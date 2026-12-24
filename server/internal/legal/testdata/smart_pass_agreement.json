@@ -30362,7 +30362,12 @@
                   },
                   {
                     "kind": "static",
-                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
                   }
                 ]
               }
@@ -30795,7 +30800,12 @@
                   },
                   {
                     "kind": "static",
-                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
                   }
                 ]
               }
@@ -31448,7 +31458,12 @@
                   },
                   {
                     "kind": "static",
-                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
                   }
                 ]
               }
@@ -32101,7 +32116,12 @@
                   },
                   {
                     "kind": "static",
-                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
                   }
                 ]
               }
@@ -32673,7 +32693,12 @@
                   },
                   {
                     "kind": "static",
-                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast."
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
                   }
                 ]
               }
