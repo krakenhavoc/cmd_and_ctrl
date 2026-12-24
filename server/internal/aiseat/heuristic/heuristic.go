@@ -5832,6 +5832,16 @@ type Config struct {
 	// `heuristic-without:HelpfulCastSparesOpponents`) Presumed Dead is
 	// priced as removal at its pick.
 	HelpfulCastSparesOpponents bool
+	// ChosenTypeKeepsMost answers the creature-type prompt of the bot's
+	// own sweep that spares the chosen type (Kindred Dominance,
+	// game.Sweep.SparesChosenType) with the type that keeps the most:
+	// the bot's own creatures of it at what losing them costs, an
+	// opponent's at minus their value (chosen_type_keep.go, #7756,
+	// judged54: two Ornithopters kept and the commander destroyed). Off
+	// (the baseline and the arena's
+	// `heuristic-without:ChosenTypeKeepsMost`) the first type offered,
+	// the bot's most common, is named.
+	ChosenTypeKeepsMost bool
 	// CreditOwnDrawTriggers adds what the bot's own triggers on an
 	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
@@ -7335,6 +7345,8 @@ func DefaultConfig() Config {
 		// judged52: a pump or a buff Aura is not cast at an opponent's
 		// creature.
 		HelpfulCastSparesOpponents: true,
+		// judged54: Kindred Dominance names the type that keeps the most.
+		ChosenTypeKeepsMost: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
 		// #7682: a sweep is priced net of what it gives back.
@@ -8200,6 +8212,7 @@ func BaselineConfig() Config {
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
 	c.HelpfulCastSparesOpponents = false
+	c.ChosenTypeKeepsMost = false
 	c.CreditOwnDrawTriggers = false
 	c.PriceSweepReturns = false
 	c.PriceLandfallTokenBodies = false

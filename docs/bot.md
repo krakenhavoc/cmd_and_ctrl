@@ -5353,6 +5353,20 @@ own Savanti at +0.40), and Gigantiform went on an opponent's Delighted
 Halfling when the bot had no creature (+1.11 over Mind Stone).
 `heuristic-without:HelpfulCastSparesOpponents` seats the switch off.
 
+With `Config.ChosenTypeKeepsMost` (`chosen_type_keep.go`, #7756,
+judged54) the creature type the bot names for its own sweep that spares
+the chosen type (Kindred Dominance, Kindred Judgment, Crippling Fear,
+Raise the Palisade: `Sweep.SparesChosenType`, declared beside `Partial`)
+is the one that keeps the most. Each of the bot's own creatures of that
+type counts at what losing it would cost, and each opponent's at minus its
+value, both weighted by the share the sweep would otherwise take. Before
+it, no reader priced the `choose_creature_type` prompt: the first offered
+type (the bot's most common) was named, and seed 7854601's Kindred Dominance
+kept two Ornithopters and destroyed Yuriko, the bot's commander, where
+Ninja keeps Yuriko and spares nothing else. A sweep that hits the chosen
+type (Extinction) does not declare the field and keeps the first answer
+(#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off.
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an

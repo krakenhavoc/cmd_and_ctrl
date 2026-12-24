@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "b5dce42a-a769-4d7d-b29e-8722f79d4092",
 		Name:         "Kindred Judgment",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, SparesChosenType: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Kindred Judgment — choose a creature type",
 				ctx.ItemTail(kindredJudgmentTypeChosen))

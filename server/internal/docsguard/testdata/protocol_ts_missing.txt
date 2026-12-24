@@ -149,6 +149,7 @@ SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
 SweepView.keeps_one_of_each_type
+SweepView.spares_chosen_type
 TargetMaxByPickView
 TargetPurposeView.animates
 TargetPurposeView.copies
