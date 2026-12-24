@@ -6375,6 +6375,13 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// OutletSacrificesLast prices an outlet's sacrifice of itself, in a
+	// dying-anyway window where the same row offers other doomed
+	// sacrifices, just under the cheapest of them, so the outlet goes
+	// last. Off (the baseline) Viscera Seer scried off itself under its
+	// own wipe while Skeleton Pirate and Cordial Vampire died for nothing
+	// (outlet_last.go, #7853, judged59).
+	OutletSacrificesLast bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8001,6 +8008,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7853: under a wipe, an outlet sacrifices itself last.
+		OutletSacrificesLast: true,
 	}
 }
 
@@ -8939,6 +8948,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.OutletSacrificesLast = false
 	return c
 }
 
@@ -9783,6 +9793,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// judged46 (special_yield.go): a special action waits for the
 		// mana source it can't be paid beside.
 		if y, why, ok := p.specialYield(st, moves, i, v, threshold); ok {
+			v, reason = y, reason+why
+		}
+		// #7853 (outlet_last.go): under a wipe, an outlet sacrifices
+		// itself after the rest of the doomed fodder.
+		if y, why, ok := p.outletLast(st, moves, i, v); ok {
 			v, reason = y, reason+why
 		}
 		if w, why, ok := p.companionWait(st, moves, i, v, threshold); ok {
