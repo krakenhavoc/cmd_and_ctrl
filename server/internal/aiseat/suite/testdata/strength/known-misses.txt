@@ -248,7 +248,6 @@ judged-b928f709-1130-s1 judged (target): Returning Necromantic Selection makes a
 judged-ce8cc171-1023-s1 judged (choice): Kodama is summoning sick, so keeping it untapped as a 6/6 reach blocker against 8 damage a turn is worth far more than denying a 1/1 lifelink token. [#3615]; chose "Charismatic Conqueror — tap Kodama of the East Tree?: Tap it"
 judged-299253d8-920-s0 judged (target): Grow Wanderer loyalty and add an age counter to opponent's Mystic Remora, raising its upkeep cost; both benefit us. [#3615]
 judged-304f69a8-1803-s2 judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]
-judged-3b87c178-1365-s2 judged (block): Wurmcoil deathtouch kills Sun Titan, gains life, leaves two Wurm tokens if it dies. [#7141]
 judged-73611313-893-s3 judged (target): Draw a card now and still play Breeding Pool as next turn's land drop; putting it in loses a card. [#6764]
 judged-ef3707ec-1685-s2 judged (activate): Loran likely dies anyway; opponent's draw triggers Consecrated Sphinx and Tithe for big value. [#7681: the bot credits its own draw triggers now, but the frozen Sphinx row declares nothing, and with nine cards in hand its two draws count a quarter each, so passing wins even with it declared; with four in hand it draws]
 judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords to Plowshares as next draw; enough mana for Entreat already. [#7331]
