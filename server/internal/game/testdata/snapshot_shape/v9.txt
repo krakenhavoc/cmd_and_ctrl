@@ -70362,6 +70362,7 @@ pausedStepWalk.then	string
 pendingChoices	array
 pendingChoices[]	object
 pendingChoices[].acceptDraws	number:int
+pendingChoices[].acceptExilesHand	bool
 pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int
@@ -76730,6 +76731,7 @@ pendingChoices[].councilVote.options[]	object
 pendingChoices[].councilVote.options[].Cards	array
 pendingChoices[].councilVote.options[].Cards[]	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Dungeon	string
+pendingChoices[].councilVote.options[].GivesSourceTo	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Grants	string
 pendingChoices[].councilVote.options[].GrantsTo	array
 pendingChoices[].councilVote.options[].GrantsTo[]	custom(uuid.UUID)
@@ -76739,6 +76741,7 @@ pendingChoices[].councilVote.options[].LifeCost	number:int
 pendingChoices[].councilVote.options[].ManaCost	string
 pendingChoices[].councilVote.options[].Player	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Room	string
+pendingChoices[].councilVote.options[].Sacrifices	string
 pendingChoices[].councilVote.othersOnly	bool
 pendingChoices[].councilVote.question	string
 pendingChoices[].councilVote.secret	bool
@@ -85061,6 +85064,7 @@ pendingChoices[].pickOptions[]	object
 pendingChoices[].pickOptions[].Cards	array
 pendingChoices[].pickOptions[].Cards[]	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Dungeon	string
+pendingChoices[].pickOptions[].GivesSourceTo	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Grants	string
 pendingChoices[].pickOptions[].GrantsTo	array
 pendingChoices[].pickOptions[].GrantsTo[]	custom(uuid.UUID)
@@ -85070,6 +85074,7 @@ pendingChoices[].pickOptions[].LifeCost	number:int
 pendingChoices[].pickOptions[].ManaCost	string
 pendingChoices[].pickOptions[].Player	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Room	string
+pendingChoices[].pickOptions[].Sacrifices	string
 pendingChoices[].pickSlots	array
 pendingChoices[].pickSlots[]	number:int
 pendingChoices[].pickTail	object

@@ -2853,6 +2853,14 @@ export interface PickOptionView {
    */
   harm?: number;
   /**
+   * The permanent this option gives up (#7496, Custody Battle): the card
+   * type of the one its chooser sacrifices next ("land"), and the seat
+   * that gains control of the prompt's `source`. Hints a bot reads; the
+   * client shows the option's label.
+   */
+  sacrifices?: string;
+  gives_source_to?: string;
+  /**
    * ADR 0203 (#4096): the dungeon and room a venture prompt's branch
    * enters, by key — `room` on "choose the next room", `dungeon` alone on
    * "choose a dungeon". Absent on every other option.
@@ -4354,6 +4362,10 @@ export interface AlternativeCostView {
   // instance IDs in `tap_options`: the creature's power and the mana the
   // cast pays with it tapped, from the server's pricer.
   tap_prices?: Record<string, AltCostTapPriceView>;
+  // #7585: on a face-down offer (morph, megamorph, disguise), what the
+  // card's "when this is turned face up" trigger could target now, as
+  // instance IDs. Not a target of the cast; read by the bots.
+  turned_up_targets?: string[];
   // CR 107.3b (#831): the card prints an {X} in its mana cost and
   // this offer does not, so claiming it fixes X at 0 — the cast flow
   // skips the X picker and sends nothing. Absent for nearly every
@@ -5389,6 +5401,9 @@ export interface PurposeView {
   // #6918: the death_payoff row does not fire on its own source's
   // death ("another creature": Syr Konrad, Pitiless Plunderer).
   death_payoff_others_only?: boolean;
+  // #7566: the death_payoff row also fires on a creature card put into a
+  // graveyard from anywhere but the battlefield (Syr Konrad).
+  death_payoff_creature_cards?: boolean;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
@@ -6837,6 +6852,9 @@ export interface CardView extends CastSurfaceView {
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
+  // #7566 (bot data) — what that option does in the graveyard besides a
+  // cast: abilities that function there (unearth, a self-return) and dredge.
+  graveyard_uses?: number;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

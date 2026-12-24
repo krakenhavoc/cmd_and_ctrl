@@ -108,7 +108,7 @@ palette.
 
 | Token | Value | Meaning | Where |
 |---|---|---|---|
-| `--priority` (`-strong`, `-soft`) | `#d9b45c` | You have priority; whose turn it is. Not the chrome accent. | `.seat-panel.seat-turn` edge, the priority ring in `board/PlayerIdentity.svelte`, the dock's "your turn next" ring |
+| `--priority` (`-strong`, `-soft`) | `#d9b45c` | You have priority; whose turn it is. Not the chrome accent. | the active seat's edge (`.seat-turn`), the priority ring in `board/PlayerIdentity.svelte`, the dock's "your turn next" ring |
 | `--ready` (`-glow`, `-soft`, `-ink`) | `#2fd8ee` | This card, pile or button has a legal action **now** ([ADR 0105](docs/decisions/0105-legal-action-highlights.md)). Shown only while you owe a decision. | `.card.ready` outline in `board/Card.svelte` |
 | `--target` | `#6fe3a4` | A legal target while you choose one. | `.card.targetable` |
 | `--pick` | `#ffd07a` | Picked, or the source of what you are doing. | hand and strip picks, targeting arrows |
@@ -133,9 +133,13 @@ Fixed per absolute seat, the same for every viewer
 |---|---|---|---|---|---|
 | Colour | `#5fb0ff` blue | `#c98bff` purple | `#ffb45f` orange | `#5fd4a4` green | `#888888` |
 
-A seat's area sets `--seat-color` and sits on `.seat-panel` (`app.css`): a 9%
-wash of the seat colour from the top-right corner and a seat-tinted edge, so
-whose board is whose reads before any name. Use `seatColor(seat)`; never pick
+The table is one open surface, not a box per seat. A seat's board
+(`board/PlayerPanel.svelte`) sets `--seat-color` and draws a 13% wash of it from
+the edge its hand is on, with a faint hairline between neighbours; the avatar's
+ring carries the same colour. Only the seat whose turn it is has an edge, a gold
+line with a gold wash on that side. High contrast draws every seat's edge. What
+floats over the table keeps the boxed `.seat-panel` surface (`app.css`): the
+summary cards and the expanded board. Use `seatColor(seat)`; never pick
 seat hues by hand. A combat line stays `--attack`, and a small cap in the
 attacking seat's colour sits where it leaves the creature (#4327), so a seat
 colour never stands in for the attack signal.
@@ -257,7 +261,7 @@ things.
 
 **Elevation.** Surfaces are told apart by a step in tone and a hairline
 (`--border`). Shadows are for what floats (menus, popovers, dialogs, the dock)
-and the seat panels' soft drop (`.seat-panel`).
+and the seat surfaces that float (`.seat-panel`).
 
 | Token | Value | Use |
 |---|---|---|
@@ -329,6 +333,9 @@ counter, the checks, the button and the live-region line change all the same.
   footer. The bottom-right corner belongs to the action dock; the stack pile is
   left; the hover zoom is top-right; the coach card is bottom-left (ADR 0111 §4,
   ADR 0119 §1). New table UI must not cover the dock (`--dock-w`, `--dock-h`).
+- **A battlefield tile's foot** holds keyword and ability chips on the left and
+  power/toughness on the right, and nothing else. The chips' last line leaves
+  room for the number. Don't add a badge there that most cards would carry.
 - **The face-up plane** at a Planechase table (ADR 0216 §10) sits at the
   table's left edge, on the line between the opponents' row and your board,
   drawn landscape at about a command-zone card's size with its name, the

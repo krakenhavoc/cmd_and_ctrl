@@ -1562,6 +1562,7 @@ var pendingChoiceFields = plan(
 	"AcceptShufflesOrderedTop", carried, "",
 	"AcceptDraws", carried, "",
 	"AcceptMills", carried, "",
+	"AcceptExilesHand", carried, "",
 	"DeclineDraws", carried, "",
 	"DeclineLabel", carried, "",
 	"ChooseCards", carried, "",

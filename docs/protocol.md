@@ -598,6 +598,12 @@ Tampering's "mill three cards?", Barrowgoyf's hit, Shard of Broken Glass. A bot
 declines one that would leave its library too short. The field is omitted when
 the prompt declares no mill.
 
+**Hand-exile hint (#7530):** a `confirm` pending choice may carry
+`accept_exiles_hand: true` when its "yes" exiles the chooser's whole hand and
+then draws `accept_draws` cards: Wheel of Potential's "exile your hand and draw
+N cards?", Herigast, Erupting Nullkite's cast trigger. A bot keeps a hand worth
+more than the draw. The field is omitted when the prompt declares no exile.
+
 **Decline-draws hint (#6764):** a `choose_cards` pending choice may carry
 `decline_draws: N` when choosing nothing draws N cards for the chooser: Hakbal
 of the Surging Soul's "you may put a land card from your hand onto the
@@ -2318,6 +2324,9 @@ canonical type definition. High-level shape:
   **`council_vote` ([ADR 0146](decisions/0146-voting.md), #2143, CR 701.38)** marks an `option_pick` as one player's BALLOT in a vote (Council's Judgment, Plea for Power, Expropriate) and carries the vote so far: `{ controller, voter, zone?, options: string[], tally: int[], ballots?: [{ voter, option }], offered: int[], optional?, votes_left?, for_controller?: int[], for_opponents?: int[] }`. `options` are the vote's choices in printed order and `tally` the votes each has; `offered[i]` maps `pick_options[i]` to its index in `options`, and `-1` is the "Don't vote again" option of an extra vote the voter may decline (`optional`, CR 701.38d). `zone` (`"graveyard"`, [ADR 0146](decisions/0146-voting.md) second amendment of 2026-10-13, Custodi Squire) says the cards the options name are in that zone rather than on the battlefield; absent for a vote over permanents, words or players. `voter` is whose vote it is, and `chooser` on the prompt is who casts it: they differ only while Illusion of Choice is in effect ("you choose how each player votes this turn"), when the caster is asked each voter's ballot in turn and the log still names the voter. It is **public**: every seat receives the open ballot with its tally, which is how the table sees each vote as it is cast, and each ballot is also a `vote` log entry. The voter answers with `option_index` as for any option pick; the next voter's ballot follows in turn order. `for_controller` / `for_opponents` are the card's hints to a bot (how much the vote's controller, and an opponent of theirs, wants each option to win). This is not the sandbox `vote` of `start_vote` / `cast_vote` / `end_vote`: nobody may cast out of turn, change a ballot or end it. **A secret vote** ([ADR 0180](decisions/0180-secret-council.md), #2926, secret council) adds `secret: true`, `voted?: string[]` (the players who have cast a ballot so far), `abstain?` and `self_best?`. Its `tally` is all zeros and `ballots` holds only the **viewer's own** ballots (`FilterViewFor` puts them back per seat; a spectator and the admin get none), so no other seat's vote is on any wire until the last ballot is in. Each secret ballot is a `vote_secret` log entry naming the voter and not the option, and the end of the vote is one `votes_revealed` entry: `seat` the vote's controller, `card_id` the card, and `seats` / `votes` parallel, each voter and what they voted for (`"nothing"` for a vote for nothing). `abstain` is the label of the "vote for nothing" option of a vote for "up to one creature", which `offered` marks `-2`. `self_best` is a bot hint: the option naming the voter is the one the voter wants. A vote for "another player" simply does not offer the voter themselves. **A secret choice** (Prisoner's Dilemma, and the secret choice rounds of [ADR 0180](decisions/0180-secret-council.md)'s amendment of 2026-11-24, #5948: Itazura, Lingering Wick, The Toymaker's Trap, Gollum, Scheming Guide and Call to the Void) adds `choice: true` to a secret vote: the same hiding and the same per-seat `ballots`, worded as choosing. A round asks different players different questions, so `offered` on each prompt is only that ask's options (a subset of `options`), and an ask whose answer is a number is a **`pay_amount`** prompt (`resource: "none"`, `unit: "other"`, `no_max` for "a number 0 or greater") that carries the same `council_vote`; its ballot is `{ voter, option: -3, number }`, shown back to its own seat only. Each answer is a `vote_secret` log entry with `cause: "secret_choice"` ("Ann chose in secret (Itazura, Lingering Wick)"), and the reveal is one `votes_revealed` entry with `cause: "secret_choice"` whose `votes` name each answer, a number as its digits ("Choices revealed (Itazura, Lingering Wick): Bob chose 3, Cy chose 5"). A seat may not undo the answer that revealed a round (`undo_blocked: "secret_vote"`), as for a secret vote. A secret choice is not a vote: nothing "finishes voting". **A table agreement** (S7-28, #6479: "if each player in the game agrees", owner answer Q12 of `s82/GAP7PLAN.md`) adds `agreement: true` (with `choice: true`) to an open, non-secret `council_vote` whose `options` are `["Agree", "Decline"]`: each player in the game answers in turn order, the tally and `ballots` are public as they are given, and each answer is a `vote` log entry with `cause: "agreement"` and `choice` "Agree" or "Decline" ("Ann agreed (Card)", "Bob declined (Card)"). It is not a vote: no extra votes, no "whenever a player votes", nothing "finishes voting".
 
   **A villainous choice ([ADR 0018](decisions/0018-triggers-on-the-stack.md)'s 2026-10-13 amendment, #3140, CR 701.55)** is an `option_pick` of exactly two options addressed to the player who FACES the choice, never to the controller of the effect that asked. Both options are always offered (CR 701.55b lets a player pick an option they cannot carry out and perform as much as they can), so a client shows both and a bot's enumerator offers both. `pick_options[i].harm` (omitted when 0) is the card's hint of what that option costs the chooser besides life and mana, in cards (a card from hand is 1, a creature 2); `pick_options[i].life_cost` is the life it makes them lose. Both are hints for a bot choosing the lesser evil: the engine never reads them, and an option that would do nothing to this player right now arrives with both at 0. The controller's hand is never read into a hint. A player who faces the choice an additional time (CR 701.55c, The Valeyard) is asked again after each answer, one question at a time; several players are asked in turn order from the active player (CR 701.55d).
+
+  **What a branch gives up (#7496)** is `pick_options[i].sacrifices` (a card type, `"land"`: the chooser sacrifices one of its permanents of that type next, picked in its own prompt) and `pick_options[i].gives_source_to` (a seat: that player gains control of the permanent in the prompt's `source`). Custody Battle's upkeep carries one on each of its two options. Both are hints for a bot, which the engine never reads; each is omitted when it does not apply. They are public and neither names a card, so a face-down host stays hidden.
+
   **A venture ([ADR 0203](decisions/0203-the-initiative-and-dungeons.md), #4096, CR 701.49)** is an `option_pick` addressed to the venturing player, `reason` `"venture: choose the next room"` when two arrows lead on from their room, or `"venture: choose a dungeon"` when more than one dungeon may be entered. Each option names what it enters: **`room`** (the room's key, with **`dungeon`** the dungeon's key) on the first, **`dungeon`** alone on the second; `label` reads "Forge — Put two +1/+1 counters on target creature.". Both fields are public and absent on every other option. The answer is the ordinary `option_index`; the engine reads the room off the chosen option, and the prompt holds no closure, so a table waiting on it is a restore point.
 
   **A pile split is two prompts, not a kind.** Fact or Fiction sends a `choose_cards` prompt to the SPLITTER (an opponent) with `choose_min: 0` — an empty pile is a legal split — and, from its answer, an `option_pick` back to the controller whose two options each carry a pile in `cards`.
@@ -3398,6 +3407,14 @@ opponent's or non-creature permanent, or two creatures, is refused as
 it would leave the stack. An effect that grants harmonize (Songcrafter
 Mage) stamps the same offer, priced at the card's mana cost.
 
+**What a flip could hit (#7585, CR 708.8).** A face-down offer (morph,
+megamorph, disguise) carries `turned_up_targets`: the instance IDs the
+card's own "when this is turned face up" trigger could target now. They are
+not targets of the cast. The field is absent for a card with no such trigger
+and for one with nothing to target, and is stripped from a public pile with
+`legal_targets`. The bots read it to weigh the face-down cast against the
+face-up one.
+
 ## Optional additional costs and the cast gate (S42, ADR 0073)
 
 Two additive fields on `CardView` and one on `cast_spell`, both
@@ -3664,6 +3681,23 @@ as it did.
   options. The heuristic bot reads it when the search puts the card into its
   graveyard (`Config.PriceGraveyardSearch`, docs/bot.md). Computed on every
   view, never stored, so no snapshot change.
+
+## What a searched card does in the graveyard (#7566)
+
+Two additive fields. A client that ignores them behaves exactly as it did.
+
+- **`CardView.graveyard_uses`** (int, omitted when zero) counts what a
+  `search_library` option does while in a graveyard beside a cast: each
+  activated or triggered ability that functions there (Hellspark Elemental's
+  unearth, Bloodghast's landfall return) and dredge. Set beside
+  `casts_from_graveyard`, on the options only the searcher is sent.
+- **`PurposeView.death_payoff_creature_cards`** (bool, omitted when false)
+  marks a `death_payoff` row that also fires when a creature card is put
+  into a graveyard from anywhere but the battlefield: Syr Konrad, the Grim.
+
+The heuristic bot reads both when a search puts the card into its graveyard
+(`Config.GraveyardPickByUse`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
 
 ## A hand card's flashback cost (#6639)
 

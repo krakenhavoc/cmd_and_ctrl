@@ -78,6 +78,8 @@ func TestCreatureEnterPayoffGuard(t *testing.T) {
 		{"on the card", effects.PurposeOnCard, game.Purpose{CreatureEnterPayoff: ok}, "off a triggered row"},
 		{"on an activated row", effects.PurposeOnActivated, game.Purpose{CreatureEnterPayoff: ok}, "off a triggered row"},
 		{"pays nothing", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: &game.CreatureEnterPayoff{}}, "pays nothing"},
+		// #7317: a reader adds both forms up, so a row may not carry both.
+		{"beside Fires creature_enters", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: ok, Fires: game.FiresCreatureEnters, Draws: 1}, "beside a payoff that already says when it pays"},
 		{"creature tokens within tokens", effects.PurposeOnCard, game.Purpose{Tokens: 2, CreatureTokens: 2}, ""},
 		{"more creature tokens than tokens", effects.PurposeOnCard, game.Purpose{Tokens: 1, CreatureTokens: 2}, "more CreatureTokens"},
 		{"per controlled on an activated row", effects.PurposeOnActivated, game.Purpose{TokensPerControlled: "goblin"}, ""},

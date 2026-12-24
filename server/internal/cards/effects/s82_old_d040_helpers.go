@@ -70,8 +70,10 @@ func OldD040SacrificeALandOrOpponentGainsControl(name string) Effect {
 		return PickOption{
 			Question: name + " — sacrifice a land, or the target opponent gains control of this creature",
 			Options: []game.ChoiceOption{
-				{Label: "Sacrifice a land"},
-				{Label: "Target opponent gains control"},
+				// #7496: what each branch gives up, so that a bot can
+				// weigh the land against the creature (the source).
+				{Label: "Sacrifice a land", Sacrifices: "land"},
+				{Label: "Target opponent gains control", GivesSourceTo: opp},
 			},
 			ThenKey: oldD040SacrificeALandOrHandOver,
 			Carry:   []uuid.UUID{opp},
