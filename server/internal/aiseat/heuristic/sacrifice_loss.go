@@ -61,6 +61,8 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 	if cfg.SacrificeDiesCredit && isType(c, "land") && len(c.ManaAbilities) > 0 && st.handNeedsMana() {
 		v += st.w.ManaSource
 	}
+	// #7629: and a mana creature's mana (sacrifice_mana.go).
+	v += st.sacrificedManaLoss(cfg, c)
 	if c.IsCommander && c.Owner == st.me {
 		v += cfg.CommanderBonus + st.w.CommanderTax*float64(1+st.commanderCasts(c.InstanceID))
 	}

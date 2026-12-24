@@ -97,6 +97,8 @@ func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []st
 	}
 	cfg := p.cfg
 	cfg.PriceSacrificeLoss = true
+	// #7629: PayoffManaEngines above is this price's charge for its mana.
+	cfg.SacrificeKeepsMana = false
 	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
 		v += keep * extra
 	}

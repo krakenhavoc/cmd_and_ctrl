@@ -555,6 +555,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceEdictPicks`.
 	PriceEdictPicks bool
+	// SacrificeKeepsMana adds a mana creature's mana to the price of
+	// sacrificing it while the bot holds a card it cannot yet cast
+	// (sacrifice_mana.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:SacrificeKeepsMana`.
+	SacrificeKeepsMana bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -6118,6 +6123,8 @@ func DefaultConfig() Config {
 		PriceDepartedSources: true,
 		// #7629: an edict goes where it takes the most.
 		PriceEdictPicks: true,
+		// #7629: a mana creature is not the first body given up.
+		SacrificeKeepsMana: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -7267,6 +7274,7 @@ func BaselineConfig() Config {
 	c.PricePlayerDrawPicks = false
 	c.PriceDepartedSources = false
 	c.PriceEdictPicks = false
+	c.SacrificeKeepsMana = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
