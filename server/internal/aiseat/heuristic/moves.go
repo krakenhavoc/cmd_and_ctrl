@@ -413,7 +413,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// worth having, so the score is a small negative rather than
 		// a refusal, and a bot takes it only when there is nothing
 		// better on the list.
-		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) {
+		// #6665: a sweep of "mana value X or less" is not nothing at X=0,
+		// since it takes the tokens, so it is priced by what it takes.
+		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) &&
+			!(p.cfg.PriceColoredSweeps && sweepsAtZeroX(rowPurpose(st.bf[cp.SourceCardID], cp.AbilityIndex))) {
 			return zeroXActivation, "activate for X=0"
 		}
 		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).

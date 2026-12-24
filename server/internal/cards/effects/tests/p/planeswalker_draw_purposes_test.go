@@ -49,3 +49,47 @@ func TestLoyaltyDrawsDeclareTheirCards(t *testing.T) {
 		}
 	}
 }
+
+// #6665: Ugin, the Spirit Dragon's −X declares what it exiles, exactly:
+// colored permanents with mana value X or less, so nothing partial.
+func TestUginDeclaresHisSweep(t *testing.T) {
+	spec, ok := effects.Lookup("eecb3047-a563-441a-9175-200421981ac3")
+	if !ok || len(spec.Activated) != 3 {
+		t.Fatal("Ugin, the Spirit Dragon is not registered with three rows")
+	}
+	want := game.Purpose{Sweep: game.Sweep{Matches: game.SweepColoredManaValueXOrLess, How: game.SweepExile}}
+	if got := spec.Activated[1].Purpose; got != want {
+		t.Errorf("the −X declares %+v, want %+v", got, want)
+	}
+}
+
+// A "mana value X or less" sweep is refused on a row that announces no X.
+func TestSweepOfManaValueXNeedsAnX(t *testing.T) {
+	register := func(cost game.AbilityCost, s game.Sweep) (refused bool) {
+		defer func() { refused = recover() != nil }()
+		effects.CheckSpecPurposes(effects.Spec{Name: "Test Sweeper", Activated: []effects.ActivatedAbility{{
+			Label: "Sweep.", Cost: cost, Purpose: game.Purpose{Sweep: s}}}})
+		return false
+	}
+	exile := game.Sweep{Matches: game.SweepColoredManaValueXOrLess, How: game.SweepExile}
+	if !register(effects.LoyaltyCost(-3), exile) {
+		t.Error("a −3 that announces no X was accepted")
+	}
+	if register(effects.LoyaltyMinusX(), exile) || register(effects.ManaCost("{X}"), exile) {
+		t.Error("a cost that announces X was refused")
+	}
+}
+
+// #6665: Chivalric Alliance declares the Knight it makes, body and keyword,
+// so the token is priced as a 2/2 and not at the flat token weight.
+func TestChivalricAllianceDeclaresItsKnight(t *testing.T) {
+	spec, ok := effects.Lookup("9b8d9236-0452-4509-aca4-a53a399fff85")
+	if !ok || len(spec.Activated) != 1 {
+		t.Fatal("Chivalric Alliance is not registered with one activated row")
+	}
+	want := game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1,
+		CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "vigilance"}
+	if got := spec.Activated[0].Purpose; got != want {
+		t.Errorf("the row declares %+v, want %+v", got, want)
+	}
+}

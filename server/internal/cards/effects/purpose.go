@@ -1343,6 +1343,10 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 	}
 	checkTargetPurposes(name, where, a.Purpose, a.Targets, true)
 	checkModePurposes(name, where, PurposeOnMode, a.Modes)
+	// #6665: "mana value X or less" needs an X its cost announces.
+	if a.Purpose.Sweep.Matches == game.SweepColoredManaValueXOrLess && !a.Cost.LoyaltyX && a.Cost.XSlots() == 0 {
+		panic(fmt.Sprintf("effects.Register: %q %s declares a sweep of mana value X or less but its cost announces no X (#6665)", name, where))
+	}
 }
 
 // checkTriggeredPurpose checks one triggered row's purpose and its
