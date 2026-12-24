@@ -4024,6 +4024,14 @@ type Config struct {
 	// baseline and `heuristic-keywordchoiceflat`) the row keeps the flat
 	// ActivateBase and the first keyword is taken.
 	PriceKeywordChoices bool
+	// PriceKeywordCounters answers "put your choice of a first strike,
+	// vigilance, or lifelink counter on it" (The Night of the Doctor,
+	// Aragorn, Company Leader) by the keyword that stays: never one the
+	// creature already has while another option adds one, and otherwise
+	// the keyword worth most now, with a floor for one it lacks
+	// (keyword_counter_pick.go, #7834). It needs PriceKeywordChoices. Off
+	// (the baseline) the options are not priced and the first is taken.
+	PriceKeywordCounters bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -7719,6 +7727,21 @@ func DefaultConfig() Config {
 		ManaSourceWaitsForUse:    true,
 		SpareRockHoldsInstants:   true,
 		LandfallTeamCounters:     true,
+		FightRowsHarmOwn:          true,
+		FightRowsReadEnrage:       true,
+		FightRowsReadOutcome:      true,
+		OwnFlickersPriced:         true,
+		IdleKeywordGrants:         true,
+		IdleCombatRows:            true,
+		CombatGrantWindows:        true,
+		PriceKeywordChoices:       true,
+		PriceKeywordCounters:      true,
+		SpareRockHandNeed:         true,
+		HandRockMatchesMana:       true,
+		HandRockNextTurn:          true,
+		ManaSourceWaitsForUse:     true,
+		SpareRockHoldsInstants:    true,
+		LandfallTeamCounters:      true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -9394,6 +9417,7 @@ func BaselineConfig() Config {
 	c.IdleCombatRows = false
 	c.CombatGrantWindows = false
 	c.PriceKeywordChoices = false
+	c.PriceKeywordCounters = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
