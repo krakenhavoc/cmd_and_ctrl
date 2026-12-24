@@ -5381,6 +5381,10 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #7709: the spell returns every card of this sweep class from its
+  // controller's graveyard to the battlefield (Redress Fate:
+  // "artifacts_and_enchantments").
+  returns_own_graveyard?: string;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";
