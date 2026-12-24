@@ -37,7 +37,10 @@ import (
 // waitsForMain reports whether m is a cast held for the bot's main phase
 // (Config.WaitForMain).
 func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
-	if p.activationWaitsForMain(st, m) {
+	if p.closesBeforeMain(st, m) {
+		return false
+	}
+	if p.activationWaitsForMain(st, m) || p.handPlayWaitsForMain(st, m) {
 		return true
 	}
 	return p.cfg.WaitForMain && p.beforeMain(st) && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
