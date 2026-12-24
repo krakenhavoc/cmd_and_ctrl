@@ -708,6 +708,20 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-24: a held card is weighed at what it costs now ([#7677](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7677))
+
+**Why.** The held cards' judge and the generic recruit's colour hold read a held card's printed cost. So {2} from Llanowar Elves, an Island, a Mountain and a Plains kept the Elves and the Island for a Kinnan {G}{U} in the command zone that had been cast once and cost {2}{G}{U}, and a held Izzet Charm lost its Mountain. Beside Goblin Electromancer the reverse happened: Cultivate, {1}{G} there, was given up as a three-mana card.
+
+**What changes.** Both read `heldCostLocked` (`autotap_held_cost.go`): the cast pricer's own total (`priceCastLocked`) for a cast that announces nothing, X as zero. The commander tax, the increases, the reductions and a Trinisphere are in it. This replaces "the held card's printed cost" in the amendments above. The printed cost still stands for a card the pricer refuses. It also stands for a card that a "the next spell you cast costs less" promise reprices, because the payment may be the spell that spends the promise. A card nothing reprices has its printed cost, so its payments are planned as before. The hand is priced once per payment for each of the two readers, and once per pass for the legal-move enumerator (`ManaSourceMemo`).
+
+**A limit.** "The first creature spell you cast each turn costs {2} less" is a condition the board's modifier tests itself, so the planner can't see that the spell being paid for is the one that uses it up. A second such card in hand reads {2} too cheap during that one payment.
+
+**Never weaker or stronger.** Ordering only: the price decides which cards two plans of the same cost are compared on, and nothing is paid from it. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_held_cost_test.go`. Reading the printed cost again fails `TestAutoTapKeepsNothingForACommanderItsTaxPutsOutOfReach`, `TestAutoTapKeepsManaForACardACostReducerBringsIntoReach` and `TestHeldCostIsWhatTheCardCostsNow`. The untaxed commander in the first and the plain creature in the last are the guards.
+
+---
+
 ### Amendment 2026-12-22: #7030's plan weighed for the held cards and the overshoot ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
 
 **Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp beside Karplusan Forest. The Swamp funded the Signet and the Rot Farm's spare {G} floated, where the Rot Farm's {B} funds the Signet and three permanents pay with one point of life. One dear source is unavoidable there, so #6779's cheap costed retry finds nothing and [#7030's](#amendment-2026-12-19-a-neighbour-left-out-for-a-fuller-ability-a-signet-spares-a-second-dear-source-7029-7030) `lessDearCostedLocked` finds the plan. That plan was carried out as the costed planner first built it: the cheap costed plan just above it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and this one never did.

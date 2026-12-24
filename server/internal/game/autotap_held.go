@@ -43,8 +43,8 @@ import (
 //     plan that leaves more held cards payable may tap one source more
 //     (oneMoreTapLocked).
 //
-// "Payable" is the planner's own answer for the held card's printed cost
-// from the sources this payment leaves, a Signet funded from the others
+// "Payable" is the planner's own answer for what the held card would cost
+// now (#7677, heldCostLocked) from the sources this payment leaves, a Signet funded from the others
 // among them (#6858), the floating pool aside, with one
 // land from hand played first while the player has a land drop left. A
 // held card is a card in hand or in the command zone whose cost prints a
@@ -94,8 +94,8 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if !g.heldCastableLocked(controller, &c, z.Kind) {
 				continue // #7678: not before the player's permanents untap
 			}
-			parsed, err := ParseCost(c.ManaCost)
-			if err != nil {
+			parsed, ok := g.heldCostLocked(controller, &c, z.Kind)
+			if !ok {
 				continue
 			}
 			h := heldCard{cost: parsed.unfolded()}
@@ -237,7 +237,11 @@ type heldJudge struct {
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
 func (j *heldJudge) solveWish() *autoTapWish {
-	return &autoTapWish{sources: j.sources, tapped: j.tapped}
+	w := &autoTapWish{sources: j.sources, tapped: j.tapped}
+	if j.wish != nil {
+		w.needs = j.wish.needs
+	}
+	return w
 }
 
 // payable reports whether `h` could be paid for from the sources not in
@@ -524,7 +528,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if len(plan) == 0 {
 		return plan
 	}
-	held := heldCardsFor(g, controller, wish.paidCard())
+	held := wish.heldCards(g, controller)
 	sources := gatherWishedSources(g, controller, excluded, wish)
 	keeps := false
 	for _, e := range plan {
