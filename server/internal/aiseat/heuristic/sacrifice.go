@@ -75,6 +75,10 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		if p.spareToken(st, c, ids) {
 			lost = min(lost, p.spareTokenCost(st, c))
 		}
+		// #7626: a Food while the bot can't gain life (gain_lock.go).
+		if st.lockedGainToken(p.cfg, c) {
+			lost = min(lost, lockedGainTokenCost)
+		}
 		// #5085: a spare mana rock costs what is left of it
 		// (spare_mana.go).
 		lost = p.spareManaCost(st, c, ids, lost)

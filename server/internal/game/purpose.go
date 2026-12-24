@@ -359,6 +359,11 @@ type Purpose struct {
 	// declares RemovesByExile, one that deals damage its target's Damage.
 	// Declared on an activated row only.
 	DestroysTarget bool
+	// StunsTarget is set on an activated row whose whole effect taps its
+	// single target and puts that many stun counters on it (#7620): Kaito,
+	// Bane of Nightmares' −2, 2. The target misses that many untaps and is
+	// not removed. A row that stuns X times, or does more, declares none.
+	StunsTarget int
 	// Steals is set on an instant or sorcery that gives its controller
 	// control of its target permanent for good (#7022): Entrancing Melody,
 	// Blatant Thievery. The permanent leaves the game with its owner
@@ -1385,6 +1390,9 @@ const (
 	// Armorcraft Judge's "draw a card for each creature you control with
 	// a +1/+1 counter on it").
 	DrawCountCreaturesWithPlusOneCounter DrawCount = "creatures_with_plus_one_counter"
+	// DrawCountOpponentsLostLife counts its controller's opponents who
+	// lost life this turn (#7620: Kaito, Bane of Nightmares' 0).
+	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
 )
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
@@ -1957,6 +1965,11 @@ type CastPayoff struct {
 	DamageEachOpponent int
 	// LoseLifeEachOpponent is the life each opponent loses per cast.
 	LoseLifeEachOpponent int
+	// FreeCast: each such cast may cast another spell without paying its
+	// mana cost (#7622): Sunbird's Invocation.
+	FreeCast bool
+	// FromHand: it pays only on a spell cast from its controller's hand.
+	FromHand bool
 }
 
 // The kinds of spell a CastPayoff pays on.
@@ -2435,6 +2448,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
+		StunsTarget:                 p.StunsTarget + o.StunsTarget,
 		Steals:                      p.Steals || o.Steals,
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),

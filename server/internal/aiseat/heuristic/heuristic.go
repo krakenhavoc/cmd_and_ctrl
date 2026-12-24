@@ -545,6 +545,16 @@ type Config struct {
 	// DeclaredRowsPayLife and PriceRiders. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-riderlifeproxy`.
 	RiderRowsPayLife bool
+	// ReadLifeGainLock reads "you can't gain life" on the bot's seat
+	// (gain_lock.go, #7626): a Food given up for something else costs next
+	// to nothing, and it is not eaten. On in DefaultConfig; off in BaselineConfig.
+	ReadLifeGainLock bool
+	// ShieldCommanderAfterCombat lets a shield Equipment (Lightning
+	// Greaves, Swiftfoot Boots) move in the second main phase onto the
+	// bot's commander, by what the shield is worth there
+	// (shield_commander.go, #7626). Off, it moves only to a better body. On
+	// in DefaultConfig; off in BaselineConfig.
+	ShieldCommanderAfterCombat bool
 	// PriceThreatens prices a clause that gains control of its pick until end
 	// of turn, untaps it and gives it haste by the swing the pick adds to the
 	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
@@ -3697,6 +3707,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-without:HandRockNextTurn`) only a
 	// rock castable in the window holds the draw.
 	HandRockNextTurn bool
+	// ManaSourceWaitsForUse holds a mana source's own free, instant-speed
+	// "sacrifice this: draw a card" or "return a card from your graveyard
+	// to your hand" while the bot has no mana or land drop to use the card
+	// with, unless the source is dying anyway (mana_source_wait.go,
+	// #7624). Off (the baseline and the arena's
+	// `heuristic-without:ManaSourceWaitsForUse`) the row is taken whenever
+	// it clears the bar, with the turn's mana spent too.
+	ManaSourceWaitsForUse bool
 	// SpareRockHoldsInstants keeps a mana rock from being spare while the
 	// mana open covers the instants in hand together only with it
 	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
@@ -4580,6 +4598,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nolandrefunds`.
 	PlanLandRefunds bool
+	// PlanOneShotRefunds lets the turn plan pay for such a spell with
+	// one-shot mana (a Treasure) when nothing else pays for the set and
+	// the lands sure to untap are at least its whole cost
+	// (plan_oneshot_refunds.go, #7628). It needs PlanLandRefunds. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanOneShotRefunds bool
 	// UntapForHand picks the lands an "untap up to N lands" untaps by the
 	// colours the hand needs, and lets the turn plan count on that pick
 	// (untap_for_hand.go, #7634). Off (the baseline) any N of the bot's
@@ -4612,6 +4636,18 @@ type Config struct {
 	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
 	// `heuristic-nocounteddrawslast`) orders the plan as before.
 	PlanCountedDrawsLast bool
+	// PlanCastPayoffsFirst orders a turn-plan permanent that pays
+	// whenever the bot casts a spell before the members it pays on
+	// (plan_cast_payoff.go, #7622): Guttersnipe before Faithless
+	// Looting, Sunbird's Invocation before Karn and Jace. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCastPayoffsFirst bool
+	// RockFundsActivation casts a mana rock before an activation when
+	// the mana pays for both in that order only
+	// (rock_funds_activation.go, #7622): Arcane Signet off Sol Ring, then
+	// Ransom Note off a Mountain and the Signet. On in DefaultConfig;
+	// off in BaselineConfig.
+	RockFundsActivation bool
 	// PlanEnterPayoffsFirst orders, in the turn plan, a permanent with a
 	// declared creature-enter payoff (Impact Tremors, Purphoros) before
 	// the creatures and creature tokens it pays on (plan_enter_payoff.go,
@@ -4978,6 +5014,22 @@ type Config struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// PriceStunRows prices the pick of an ability that taps its target and
+	// puts stun counters on it by the untaps it misses, not as removal for
+	// good (stun_rows.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceStunRows bool
+	// LifeLossDrawsAfterCombat prices "draw a card for each opponent who
+	// lost life this turn" by those opponents, and holds that
+	// planeswalker's activation for the second main phase when the bot's
+	// attack will add to them (after_combat_rows.go, #7620). On in
+	// DefaultConfig; off in BaselineConfig.
+	LifeLossDrawsAfterCombat bool
+	// SpendDoomedLoyalty gives a minus ability back the share of its
+	// loyalty cost that the opponents' next swing would take with the game
+	// (doomed_loyalty.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpendDoomedLoyalty bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -6367,6 +6419,8 @@ func DefaultConfig() Config {
 		PlanRestrictedMana:  true,
 		// #6767: Frantic Search's three lands pay for the next spell.
 		PlanLandRefunds: true,
+		// #7628: and a Treasure may start it when they all come back.
+		PlanOneShotRefunds: true,
 		// #7634: and the three the next spell's colours need.
 		UntapForHand: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
@@ -6377,6 +6431,10 @@ func DefaultConfig() Config {
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
 		PlanCountedDrawsLast: true,
+		// #7622: Guttersnipe before the spells that trigger it.
+		PlanCastPayoffsFirst: true,
+		// #7622: Arcane Signet before the Clue its mana helps crack.
+		RockFundsActivation: true,
 		// #7589: Impact Tremors before the Goblins it pays on.
 		PlanEnterPayoffsFirst: true,
 		IdleLateRocks:         true,
@@ -6909,6 +6967,7 @@ func DefaultConfig() Config {
 		SpareRockHandNeed:         true,
 		HandRockMatchesMana:       true,
 		HandRockNextTurn:          true,
+		ManaSourceWaitsForUse:     true,
 		SpareRockHoldsInstants:    true,
 		LandfallTeamCounters:      true,
 		// #6719: Seal of Cleansing waits for a threat.
@@ -7156,6 +7215,10 @@ func DefaultConfig() Config {
 		DeclaredRowsPayLife: true,
 		// #7187: so is a rider row's.
 		RiderRowsPayLife: true,
+		// #7626: a Food nobody can eat is cheap, and the Greaves go back to
+		// the commander after combat.
+		ReadLifeGainLock:           true,
+		ShieldCommanderAfterCombat: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
@@ -7488,6 +7551,11 @@ func DefaultConfig() Config {
 		AttackKeepsCastMana: true,
 		// #7538: a creature whose tap saves one stays home but for a kill.
 		AttackKeepsSavers: true,
+		// #7620: a stun is not removal, a life-loss draw waits for combat,
+		// and loyalty is spent before a swing that ends the game.
+		PriceStunRows:            true,
+		LifeLossDrawsAfterCombat: true,
+		SpendDoomedLoyalty:       true,
 		// #7630: one creature cannot block a menace attacker.
 		AttackReadsMenace: true,
 		// #7644: a guard for a planeswalker or against poison, or a tap
@@ -7998,6 +8066,10 @@ func BaselineConfig() Config {
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false
+	// #7620: stuns, life-loss draws and doomed loyalty as before.
+	c.PriceStunRows = false
+	c.LifeLossDrawsAfterCombat = false
+	c.SpendDoomedLoyalty = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
@@ -8089,10 +8161,13 @@ func BaselineConfig() Config {
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
 	c.PlanLandRefunds = false
+	c.PlanOneShotRefunds = false
 	c.UntapForHand = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
+	c.PlanCastPayoffsFirst = false
+	c.RockFundsActivation = false
 	c.PlanEnterPayoffsFirst = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
@@ -8409,6 +8484,7 @@ func BaselineConfig() Config {
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
+	c.ManaSourceWaitsForUse = false
 	c.SpareRockHoldsInstants = false
 	c.LandfallTeamCounters = false
 	c.OneShotAnswersWait = false
@@ -8533,6 +8609,8 @@ func BaselineConfig() Config {
 	c.DuelFaceBurnReach = false
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
+	c.ReadLifeGainLock = false
+	c.ShieldCommanderAfterCombat = false
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
 	c.PriceReplacedValue = false
@@ -8959,6 +9037,9 @@ type state struct {
 	// before the bot's turn while a held draw is priced
 	// (Config.EndStepDrawRoom, draw_value.go).
 	drawAtEndStep bool
+	// pricedAfterCombat prices a life-loss draw as it stands once this
+	// turn's attack is over (after_combat_rows.go).
+	pricedAfterCombat bool
 	// beforeMyUntap is the end step of a turn after which the bot's
 	// own turn comes next (ADR 0126 §5): the last window before every
 	// permanent the bot controls untaps. Stack or no stack.
@@ -9495,6 +9576,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.rockFundsActivation(st, in.Moves, d); ok {
+		// #7622 (rock_funds_activation.go): the rock an activation would
+		// strand, when its mana pays for the activation too.
+		d, plan = d2, nil
+	}
 	// #7318 (delve_saves.go): paid with graveyard cards nothing uses.
 	d, plan = p.delveSaves(st, in.Moves, d, plan)
 	p.notePlan(st, in.Moves, plan)
@@ -9629,9 +9715,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsOffTurn(st, moves, moves[i]) {
+		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
-			// that gives nothing usable this turn waits.
+			// that gives nothing usable this turn waits. #7624
+			// (mana_source_wait.go): so does one that spends a mana source.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}
@@ -9645,6 +9732,16 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
 				waitAct, waitActVal = i, v
+			}
+			continue
+		}
+		if p.waitsForCombat(st, moves, moves[i], v) {
+			// #7620 (after_combat_rows.go): the planeswalker's activation
+			// waits for the second main phase. Priced at nothing in vals,
+			// so no later rewrite makes it now.
+			vals[i] = 0
+			if v > threshold && (heldAct < 0 || v > heldActVal) {
+				heldAct, heldActVal = i, v
 			}
 			continue
 		}

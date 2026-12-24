@@ -223,14 +223,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter {
-		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power or creatures_with_plus_one_counter (#6593, #6790, #6655)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter or opponents_lost_life (#6593, #6790, #6655, #7620)")
 	}
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
 	if p.LandsFromHand && p.Lands == 0 {
 		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
+	}
+	if p.StunsTarget < 0 || (p.StunsTarget > 0 && slot != PurposeOnActivated) {
+		fail("stuns its target (StunsTarget) off an activated row, or below zero (#7620)")
 	}
 	if p.ExilesHost && slot != PurposeOnActivated {
 		fail("exiles its host (ExilesHost) off an activated row (#7081)")
@@ -906,7 +909,7 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 {
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }

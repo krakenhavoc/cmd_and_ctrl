@@ -1095,6 +1095,12 @@ that picks through a Harmful clause is charged its life too. Needs
 `DeclaredRowsPayLife` and `PriceRiders`. `BaselineConfig()` turns it off;
 `heuristic-riderlifeproxy` seats today's heuristic without it.
 
+**Life the bot can't gain is worth nothing** (#7626, `ReadLifeGainLock`,
+`gain_lock.go`). While the bot's seat has `cant_gain_life`, a token whose every
+ability sacrifices it and declares `life_gain` alone (a Food) costs 0.15 to
+give up, not its board value, and is not eaten: Trading Post, whose draw
+row now declares its card, turns the Food into one.
+
 **A held card's fuel price reads its alternative costs** (#7204,
 `FuelReadsAltCosts`, `fuel.go`). A card in hand that a cost would spend (a
 pitch, a discard) was priced by `resolvedValue` of its own purpose, so
@@ -3343,6 +3349,22 @@ a sorcery that declares no sweep, the best plus loyalty ability with no mana cos
 minus ability is left to the ranking, and so are a sweep, which would kill
 a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
 
+### Which loyalty ability, and when (#7620, S75)
+
+`Config.SpendDoomedLoyalty` (`doomed_loyalty.go`) gives a minus ability
+whose effect the bot can read its loyalty cost back, by the share of the
+opponents whose next swing alone kills the bot through its blockers and one
+more. `Config.LifeLossDrawsAfterCombat` (`after_combat_rows.go`) prices a
+row declared `draws_counted: opponents_lost_life` by the opponents the log
+shows losing life this turn, and holds that planeswalker's activation for
+the second main phase when an attacker nobody can block will add to them.
+`Config.PriceStunRows` (`stun_rows.go`) prices a row declared
+`stuns_target` at `tapAttackShare` of its removal price for each counter,
+plus the blocker it takes away before blocks. Only Kaito, Bane of
+Nightmares declares the last two so far. All three are off in
+`BaselineConfig()`. Measured in
+[7620-which-loyalty-ability.md](bot-measurements/7620-which-loyalty-ability.md).
+
 ### A graveyard card by what it does when it comes back (#6699, S75)
 
 `Config.PriceReturnedCards` (`returned_card.go`). A graveyard card carried
@@ -4957,7 +4979,8 @@ Three more switches (#7276, on by default) cover the windows those left:
   `heuristic-without:LandfallTeamCounters` turns it off.
 
 A hand the other sources cover, with no rock in it and no instant that needs
-this one's mana, still gives the rock up for a card.
+this one's mana, still gives the rock up for a card, once the bot can use the
+card (`ManaSourceWaitsForUse`, below).
 
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
@@ -6313,6 +6336,16 @@ at `PassThreshold` in the end step before the bot's turn, so its life is
 paid on an opponent's turn (Bloodstained Mire under Valgavoth).
 `heuristic-activatenow` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.ManaSourceWaitsForUse` (`mana_source_wait.go`, #7624), a mana
+source's own free, instant-speed "sacrifice this" row waits in every window
+while the bot can't use the card it gives. A draw (Commander's Sphere) waits
+with no mana open and no land drop left; a card returned from the graveyard
+(Atzocan Seer) waits until the open mana covers its mana value. The source
+makes its mana again meanwhile, and the row is still taken in response to
+removal. An untapped source's own mana counts as open. Colours are not read.
+`heuristic-without:ManaSourceWaitsForUse` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.RemovalRowsHarmOwn` (`own_removal_row.go`, #7274), an
 activated row that destroys or exiles its pick, never returns it, and
 declares no purpose entry for the pick (Seal of Cleansing's "Sacrifice
@@ -7212,6 +7245,12 @@ The bot counts its own mana from the view (§2, `plan.go`):
   the untap pays for, the spell goes as late as the set can be paid.
   `BaselineConfig()` turns it off, and `heuristic-nolandrefunds` seats
   today's heuristic without it.
+  With `PlanOneShotRefunds` (`plan_oneshot_refunds.go`, #7628), when no
+  other mana pays for the set, a Treasure or other one-shot source may
+  pay for such a spell, cast first, if the lands sure to come back are at
+  least its whole cost. One-shot mana still counts for nothing else in
+  the plan
+  ([the measurement](bot-measurements/7628-a-treasure-starts-a-land-refund.md)).
 - **Filter lands:** a filter land such as Flooded Grove counts as a
   filter, paid with one of the colours its cost names. When nothing can
   pay that cost, it counts as its plain {C} ability.
@@ -8239,6 +8278,14 @@ declared no `fires`, so the cast was priced as a bare artifact (0.80).
 It now declares #6595's `creature_enters` yield (a +1/+1 counter and a
 card). Measured in
 [the measurement](bot-measurements/6903-a-fetch-before-the-casts-and-the-great-henges-yield.md).
+
+**A rock before the activation it pays for** (#7622,
+`RockFundsActivation`, `rock_funds_activation.go`). The turn plan holds
+only casts, so Ransom Note's {2} was paid from Sol Ring and a Mountain
+and stranded Arcane Signet. When the decision is an activation that costs
+mana, and the mana model pays for a rock and then the activation but not
+the other way round, the rock is cast first. Measured in
+[the measurement](bot-measurements/7622-a-rock-before-an-activation-and-a-cast-payoff-first.md).
 
 **An idle rock in the first main phase** (#6835, `IdleRockFirstMain`,
 `idle_rock_first_main.go`). `IdleLateRocks` casts a late mana rock with
@@ -9274,10 +9321,12 @@ and off in `BaselineConfig()`:
 | `PlanFilterLands` | on | Filter lands modelled as filters (§2). |
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
+| `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
 | `PlanRockFundsSet` | true | A late mana rock (priced below zero, no open deficit) in a pair with one other cast, not a sweep, that the bot can pay for only with the rock first counts at 0.10 instead of its own price (#7484, `plan_rock_funds.go`): Arcane Signet off two Swamps, then Vihaan, Goldwaker off the Mountain, Commander's Sphere and the Signet, beats Vihaan alone with the Signet stranded. A pair the bot can pay either way, and any set of three or more, keeps the rock's price. The arena's `heuristic-rockfundsnothing` turns it off. |
+| `PlanCastPayoffsFirst` | true | A turn-plan permanent with a triggered row that pays on each spell the bot casts (`cast_payoff`, or `fires: you_cast`) goes before the members it pays on, unless a sweep in the window would remove it (#7622, `plan_cast_payoff.go`): Guttersnipe before a burn spell, Sunbird's Invocation before Karn and Jace. A set that order can't pay for is tried in §4's order. |
 | `PlanCostCuts` | true | A turn-plan set the bot can't pay for at today's prices is tried again with its cost reducers first and the later members at the price they leave (#7614, `plan_cost_cuts.go`): Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. It reads the reducer's `ability_rows[i].discounts` and the spell's `purpose.affinity_for`. A set the bot can pay for today keeps its order, and a token the reducer makes is not counted. `heuristic-without:PlanCostCuts` turns it off. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `PlanEnterPayoffsFirst` | true | A turn-plan member whose triggered row is a declared creature-enter payoff (Impact Tremors, Purphoros) goes before the creature and creature-token members it pays on, and moves up to the earliest class of such a member that adds no mana (#7589, `plan_enter_payoff.go`): Impact Tremors, then Goblin Rabblemaster, so the Tremors deal 1 to each opponent for it (seed 7740606). A set the new order can't pay for keeps §4's order. `heuristic-without:PlanEnterPayoffsFirst` turns it off. |
@@ -13375,6 +13424,16 @@ not the commander for a 2/2 Thopter's attack, a net +0.15 with the {1}
 unread; it is now -0.15 and the Boots stay. A bigger swing still pays
 (Boots from Sai onto Wurmcoil Engine), and Lightning Greaves' {0} is
 priced as before. `heuristic-hastemovefree` turns it off in the arena.
+
+**After combat the Greaves go back to the commander**
+([#7626](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7626),
+`Config.ShieldCommanderAfterCombat`, `shield_commander.go`). In the second
+main phase, a move of an Equipment that grants only shroud or hexproof and
+haste, between the bot's commander and another of its creatures, is judged by
+the shield it gives through the opponents' turns: 0.20 of the commander's
+worth against 0.15 of the other's, less the equip's mana at
+`AttackTaxPenalty`. Each worth leaves out what the Equipment grants, so at
+most one direction pays and it can't loop.
 
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of

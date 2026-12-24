@@ -5380,6 +5380,9 @@ export interface PurposeView {
   draws_is_x?: boolean;
   draws_counted?: string;
   pile_split?: number;
+  // #7620: the stun counters an activated row that only taps its target
+  // puts on it. Bot data.
+  stuns_target?: number;
   controller_loses_life?: number;
   discards?: number;
   lands?: number;
@@ -5563,6 +5566,9 @@ export interface PurposeView {
     min_mana_value?: number;
     damage_each_opponent?: number;
     lose_life_each_opponent?: number;
+    // #7622: Sunbird's Invocation.
+    free_cast?: boolean;
+    from_hand?: boolean;
   };
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
