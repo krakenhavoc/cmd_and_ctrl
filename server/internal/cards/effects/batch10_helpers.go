@@ -44,7 +44,10 @@ func B10EntersWithCounters(kind string, n int, label string) game.ReplacementEff
 			ev.AddCounterAtETB(kind, n)
 			return nil
 		},
-		Label: label,
+		// Unconditional, with a printed count (#7931). A caller that
+		// replaces Replace replaces this too.
+		Modification: game.ModifyEntersWithCounters(kind, n),
+		Label:        label,
 	}
 }
 

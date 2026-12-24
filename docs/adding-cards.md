@@ -5177,13 +5177,23 @@ different multipliers, or different flat adders, on one amount
 ([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
-an order (#7556). Leave it off a "may", an effect a card has on
-its own move, an exile that also puts a counter on the card or links it,
+an order (#7556). Leave it off a "may", an entry effect with a
+condition, an exile that also puts a counter on the card or links it,
 an amount the board decides, and anything else you can't state as exactly
 one of those. Leaving it off only costs a prompt; a wrong one settles a player's
 choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
 every declaration against its `Replace`. See
 [ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
+
+A permanent's own unconditional entry effect declares it too
+([#7931](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7931)):
+`SelfEntersTapped()`, `SelfEntersTappedWithCounters` and
+`B10EntersWithCounters` do it for you, and a row built by hand uses
+`game.ModifyEntersTapped()`, `game.ModifyEntersWithCounters(kind, n)` or
+`game.ModifyEntersTappedWithCounters(kind, n)`. A row with a condition
+("unless", "if you cast it"), a count that isn't printed or two kinds of
+counter declares nothing. If you copy a helper's row and change its
+`Replace`, change or clear its `Modification` as well.
 
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's

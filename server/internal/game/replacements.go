@@ -1980,7 +1980,9 @@ type ReplacementEffect struct {
 	// PureCancel's rule holds here too: leaving it unset is always safe
 	// and costs a prompt, and setting it on an effect that does anything
 	// more (a counter on the exiled card, a token, life) is not. Leave it
-	// unset on a "may", and on an effect a card has on its own move.
+	// unset on a "may". An effect a card has on its own ENTRY may declare
+	// it when it is unconditional: "enters tapped", "enters with N
+	// counters", or both (#7931); no other effect on its own move may.
 	// TestReplacementModificationsAreWhatReplaceDoes (cards/effects)
 	// checks every declaration. See replacement_modification.go.
 	Modification ReplacementModification
@@ -2538,7 +2540,7 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if len(applicable) > 1 {
 			// CR 616: affected player picks order. Queue a prompt
 			// and stash the resume frame; caller returns without
-			// applying — with six exceptions, all of which apply
+			// applying — with the exceptions below, all of which apply
 			// the gathered order inline instead, one effect per pass
 			// round this loop (CR 616.1f; applyFirstGatheredLocked).
 			//
@@ -2570,9 +2572,10 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// #7745: every applicable effect is a declared change to an
 			// entry that commutes with the others — Authority of the
 			// Consuls' "enters tapped" and Bramblewood Paragon's extra
-			// counter. One answer again.
+			// counter. One answer again. So it is for a permanent's own
+			// plain entry effect, a tapland's under Kismet (#7931).
 			if g.commutingEntryModificationsLocked(ev, applicable) {
-				g.applyFirstGatheredLocked(ev, applicable)
+				g.applyFirstGatheredLocked(ev, commutingEntryOrder(applicable))
 				continue
 			}
 			// #7929: every applicable effect is a declared multiplier, or

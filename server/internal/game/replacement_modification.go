@@ -52,6 +52,9 @@ const (
 	// modificationEntersWithCounters adds N counters of one kind to an
 	// entry (#7745): "enters with an additional +1/+1 counter on it".
 	modificationEntersWithCounters
+	// modificationEntersTappedWithCounters is both at once, printed as one
+	// effect (#7931): "enters tapped with two charge counters on it".
+	modificationEntersTappedWithCounters
 )
 
 // ReplacementModification is the ONE change a replacement effect makes to
@@ -63,11 +66,13 @@ type ReplacementModification struct {
 	op ReplacementModificationOp
 	n  int
 	// counter is the kind an entry's counters are, for
-	// modificationEntersWithCounters only.
+	// modificationEntersWithCounters and
+	// modificationEntersTappedWithCounters only.
 	counter string
 }
 
-// ModifyEntersTapped declares "enters tapped" (Kismet, Urabrask).
+// ModifyEntersTapped declares "enters tapped" (Kismet, Urabrask, and a
+// tapland's own).
 func ModifyEntersTapped() ReplacementModification {
 	return ReplacementModification{op: modificationEntersTapped}
 }
@@ -114,10 +119,19 @@ func ModifyRedirect() ReplacementModification {
 }
 
 // ModifyEntersWithCounters declares "enters with N additional counters of
-// that kind on it" (Bramblewood Paragon, Metallic Mimic), for a printed N
-// and kind, added to whatever the entry already carries (#7745).
+// that kind on it" (Bramblewood Paragon, Metallic Mimic), or a permanent's
+// own unconditional "enters with N counters on it" (Kalonian Hydra, #7931),
+// for a printed N and kind, added to whatever the entry already carries
+// (#7745).
 func ModifyEntersWithCounters(counter string, n int) ReplacementModification {
 	return ReplacementModification{op: modificationEntersWithCounters, n: n, counter: counter}
+}
+
+// ModifyEntersTappedWithCounters declares "enters tapped with N counters of
+// that kind on it" as one effect (Vivid Creek, Skyshroud Behemoth), for a
+// printed N and kind (#7931).
+func ModifyEntersTappedWithCounters(counter string, n int) ReplacementModification {
+	return ReplacementModification{op: modificationEntersTappedWithCounters, n: n, counter: counter}
 }
 
 // Redirects reports whether m is a redirection of the whole damage.
@@ -155,6 +169,13 @@ func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
 		if ev.Kind != RepEventMove {
 			return false
 		}
+		ev.AddCounterAtETB(m.counter, m.n)
+		return true
+	case modificationEntersTappedWithCounters:
+		if ev.Kind != RepEventMove {
+			return false
+		}
+		ev.EntersTapped = true
 		ev.AddCounterAtETB(m.counter, m.n)
 		return true
 	case modificationExileInstead:
@@ -237,7 +258,8 @@ func (ev *ReplacementEvent) modificationProbe() *ReplacementEvent {
 // question, owes nothing afterwards and carries no rule of its own about
 // when it applies. An effect a card has on its own entry
 // (the self-replacement ID range) and one flagged SelfReplacement are
-// left out: they keep their place in the prompt.
+// left out: they keep their place in the prompt, unless it is an entry's
+// plain change (changesEntryPlainly).
 func (a activeReplacement) interchangeable() bool {
 	e := a.effect
 	if !e.Modification.Declared() || asksItsOwnQuestion(e) || e.EntryController != nil {
@@ -300,7 +322,8 @@ const maxCommutingEntryEffects = 6
 // commutesOnEntry reports whether m is a change to an entry that no other
 // such change can undo or read: entering tapped, or extra counters added.
 func (m ReplacementModification) commutesOnEntry() bool {
-	return m.op == modificationEntersTapped || m.op == modificationEntersWithCounters
+	return m.op == modificationEntersTapped || m.op == modificationEntersWithCounters ||
+		m.op == modificationEntersTappedWithCounters
 }
 
 // commutingEntryModificationsLocked reports whether every gathered effect
@@ -320,8 +343,12 @@ func (g *Game) commutingEntryModificationsLocked(ev *ReplacementEvent, applicabl
 	if ev == nil || ev.Kind != RepEventMove || len(applicable) < 2 || len(applicable) > maxCommutingEntryEffects {
 		return false
 	}
+	// #7931: the entering permanent's own effects need a closer look.
+	if g.ownEntryWindowMovesLocked(ev, applicable) {
+		return false
+	}
 	for _, a := range applicable {
-		if !a.effect.Modification.commutesOnEntry() || !a.interchangeable() {
+		if !a.changesEntryPlainly() {
 			return false
 		}
 	}
