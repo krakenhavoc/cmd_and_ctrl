@@ -21,9 +21,14 @@ import (
 func init() {
 	const label = "Thelonite Hermit — create four 1/1 green Saproling creature tokens"
 	effects.Register(effects.Spec{
-		OracleID:         "69d2e5f3-2f4d-4a36-bcd5-181164ecd894",
-		Name:             "Thelonite Hermit",
-		Completeness:     effects.CompletenessFull,
+		OracleID:     "69d2e5f3-2f4d-4a36-bcd5-181164ecd894",
+		Name:         "Thelonite Hermit",
+		Completeness: effects.CompletenessFull,
+		// #7975: the four Saprolings come only as it turns face up, so
+		// they ride Purpose.FaceUp; the Hermit's own anthem makes each 2/2.
+		Purpose: game.Purpose{FaceUp: &game.Purpose{
+			Tokens: 4, CreatureTokens: 4, CreatureTokenPower: 2, CreatureTokenToughness: 2,
+		}},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{3}{G}{G}")},
 		Static: []game.StaticAbility{
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Saproling"}}, 1, 1),

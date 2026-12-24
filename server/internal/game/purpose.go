@@ -2590,6 +2590,10 @@ const (
 	ReturnsArtifact             = "artifact"
 	ReturnsInstantOrSorcery     = "instant_or_sorcery"
 	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
+	// ReturnsAnyCard is any card (#7975: Den Protector's "return target
+	// card from your graveyard to your hand" as it is turned face up).
+	// Purpose.FaceUp only, to hand only.
+	ReturnsAnyCard = "card"
 	// The other kinds a you_cast row names (#6696). Purpose.CastSpells
 	// only; no CastPayoff pays on them.
 	CastSpellsArtifact    = "artifact"

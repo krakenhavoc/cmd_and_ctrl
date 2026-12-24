@@ -7459,6 +7459,15 @@ type Config struct {
 	// `heuristic-without:GiftPicksSaveNothing`) such a pick is credited
 	// as if it removed the attacker.
 	GiftPicksSaveNothing bool
+	// PriceFaceUpReturns prices the turn_face_up special action of a
+	// permanent whose Purpose.FaceUp declares a graveyard return to hand
+	// by what the bot's graveyard holds of that kind, at Weights.Hand a
+	// card (face_up_return.go, #7975, data74: a face-down Den Protector
+	// was offered its megamorph flip in 42 windows and taken in none,
+	// +1.10 under the "nothing worth doing" bar with eight idle mana and
+	// five spells in the graveyard). Off (the baseline and
+	// `heuristic-without:PriceFaceUpReturns`) the return is unpriced.
+	PriceFaceUpReturns bool
 	// ChosenTypeKeepsMost answers the creature-type prompt of the bot's
 	// own sweep that spares the chosen type (Kindred Dominance,
 	// game.Sweep.SparesChosenType) with the type that keeps the most:
@@ -9534,6 +9543,8 @@ func DefaultConfig() Config {
 		HelpfulCastSparesOpponents: true,
 		// #7973: counters on an opponent's attacker don't stop its damage.
 		GiftPicksSaveNothing: true,
+		// #7975: Den Protector's flip is priced by the card it returns.
+		PriceFaceUpReturns: true,
 		// judged54: Kindred Dominance names the type that keeps the most.
 		ChosenTypeKeepsMost: true,
 		// #7777: Mob Verdict is priced by the votes it expects.
@@ -10695,6 +10706,7 @@ func BaselineConfig() Config {
 	c.PriceTypedEnterTriggers = false
 	c.HelpfulCastSparesOpponents = false
 	c.GiftPicksSaveNothing = false
+	c.PriceFaceUpReturns = false
 	c.ChosenTypeKeepsMost = false
 	c.PriceVoteSweeps = false
 	c.CreditOwnDrawTriggers = false

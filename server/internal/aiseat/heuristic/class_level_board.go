@@ -263,6 +263,9 @@ func returnKindMatches(c *protocol.CardView, kind string) bool {
 		return isType(c, "instant") || isType(c, "sorcery")
 	case "noncreature_nonland_permanent":
 		return !isCreature(c) && !isLand(c) && isPermanentSpell(c)
+	case "card":
+		// #7975: any card (Den Protector's turned-face-up return).
+		return true
 	}
 	return false
 }

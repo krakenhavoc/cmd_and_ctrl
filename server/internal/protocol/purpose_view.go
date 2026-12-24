@@ -1050,7 +1050,8 @@ func (p *PurposeView) AnswersNothing() bool {
 
 // GraveyardReturnView mirrors game.GraveyardReturn: up to Cards cards of
 // Kind ("creature", "artifact", "instant_or_sorcery" or
-// "noncreature_nonland_permanent"), to the battlefield or the hand.
+// "noncreature_nonland_permanent", or "card" for any card inside
+// TurnedFaceUp, #7975), to the battlefield or the hand.
 type GraveyardReturnView struct {
 	Kind   string `json:"kind"`
 	Cards  int    `json:"cards"`

@@ -2605,6 +2605,9 @@ func (p *Policy) turnedFaceUpValue(st *state, c *protocol.CardView) (float64, st
 		v += p.purposeValue(st, ps, 0, c, false)
 	}
 	v += p.unpricedRiderValue(st, ps, c)
+	// #7975: and the card it returns from the graveyard to hand
+	// (face_up_return.go).
+	v += p.faceUpReturnValue(st, c.Purpose.TurnedFaceUp)
 	// #3776: and the pump it gives the creature for this turn's attack
 	// (face_up_pump.go).
 	pv, note := p.faceUpPumpValue(st, c, c.Purpose.TurnedFaceUp.Pump)
