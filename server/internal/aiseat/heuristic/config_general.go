@@ -1,0 +1,454 @@
+package heuristic
+
+// GeneralConfig holds the switches and numbers for the evaluation
+// weights, the thresholds and what fits no other theme. Config embeds
+// it.
+type GeneralConfig struct {
+	Weights Weights
+	// PassThreshold is how much better than passing a move has to
+	// be before the bot takes it in its own main phase. Small and
+	// positive: the bot should act, but not for nothing.
+	PassThreshold float64
+	// InstantThreshold is the same bar outside a sorcery-speed
+	// window. Higher, because holding an instant is a real option
+	// and a bot that fires its removal at the first legal moment is
+	// the classic rule-based-AI tell.
+	InstantThreshold float64
+	// SpellFloor is the least an untargeted instant or sorcery is worth
+	// once it resolves (ADR 0126 §5): a spell whose effect the wire does
+	// not carry is priced as a card that replaces itself and does a
+	// little more. Just above Weights.Hand, so the cast clears
+	// LeftoverThreshold and stays below PassThreshold: cheap spells fill
+	// the leftover windows and never crowd out development in the first
+	// main phase. A targeted spell is priced by its targets instead
+	// (InstantThreshold's "hold it" is unchanged outside the windows,
+	// ADR 0126 Out of scope), and an unimplemented card gets no floor.
+	// Zero is off, the pre-S66 heuristic.
+	SpellFloor float64
+	// PriceReplacedValue prices an offer against what it replaces: a free cast
+	// at X=0 against the card in hand, a dredge for lands against the draw
+	// with the hand full of them, a new imprint against the old one
+	// (replaced_value.go, #7119). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-blindswap`.
+	PriceReplacedValue bool
+	// PriceFreeActivations prices a tap row in the last window before the bot
+	// untaps by the counters it puts, and a sacrifice whose creature comes
+	// back at the end step without the body (free_activation.go, #7120). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// idlefree`.
+	PriceFreeActivations bool
+	// PriceDepartedSources prices the pick of a trigger whose source has
+	// left the battlefield by what it does: the declared rows of the bot's
+	// commander in the command zone, and a plain "N damage to any target"
+	// (departed_source.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceDepartedSources`.
+	PriceDepartedSources bool
+	// PricePreconRows prices "exile enchanted creature" by the creature an
+	// Aura is on, and a land put onto the battlefield from the hand only when
+	// the hand holds one to spare (precon_rows.go, #7081). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// preconrowsflat`.
+	PricePreconRows bool
+	// PriceUnusedRows prices the activated rows that put a card onto the
+	// battlefield, play one free from exile, drain each opponent as a mode or
+	// pay for a spell with life (unused_rows.go, #6665). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-unusedrows`.
+	PriceUnusedRows bool
+	// SpellPerMana is the value-per-mana proxy for a non-permanent
+	// spell whose text the wire does not carry.
+	SpellPerMana float64
+	// CommanderBonus is the extra value of casting the commander:
+	// it is the deck's best card and it comes back when it dies.
+	CommanderBonus float64
+	// CommanderFirstCastBonus is added to CommanderBonus while the
+	// bot's commander has never been cast (#3615, fuel.go). In the
+	// curated-deck baseline the commander went uncast in a fifth of
+	// seat-games and waited a turn or more in another third, outbid
+	// every main phase by cheaper cards. A recast pays tax and keeps
+	// CommanderBonus alone. Zero (the arena's
+	// `heuristic-nocommanderfirst`) prices a first cast like a recast.
+	CommanderFirstCastBonus float64
+	// PriceCommandZoneRows reads the ability rows and purpose the
+	// command zone carries (#6659), so a commander's cast is priced by
+	// what it declares, as a hand card's is: Tatyova's landfall,
+	// Adeline's Humans, Teysa's doubled death triggers. Off (the arena's
+	// `heuristic-nocommanderrows`) the bot reads its commander as the
+	// bare body it saw before the wire sent them.
+	PriceCommandZoneRows bool
+	// ActivateBase is the flat value of using an activated ability.
+	ActivateBase float64
+	// PricePurposes turns on ADR 0126 §6's prices (purpose.go): a
+	// spell, mode, alternative cost or own activated row that declares
+	// what it does is priced by that, in place of the mana-value proxy
+	// or ActivateBase, and a permanent's declared enters effect is added
+	// to its body. Off (the zero value) is the pre-S66 heuristic.
+	PricePurposes bool
+	// CastSeesOpponentCards finds the card a cast names in an opponent's
+	// hand or library when the view shows it, so a free cast of an
+	// opponent's card (Silent-Blade Oni, Extract Brain) is priced as that
+	// card under the bot's control, not as an unknown card at −1.20
+	// (opponent_cards.go, #7270). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-blindtheircards`.
+	CastSeesOpponentCards bool
+	// PriceOpponentAmps adds to the removal price of an opponent's
+	// damage amplifier (Torbran) the extra damage it makes that seat's
+	// attackers and pingers deal the bot next turn, at LifeCostValue
+	// (opponent_amps.go, #7073). Needs DamageAmplifiers. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noopponentamps`.
+	PriceOpponentAmps bool
+	// PriceIdlePumps prices a self pump that only adds toughness (Basalt
+	// Gargoyle's "{R}: +0/+1 until end of turn") at valueInResponse
+	// outside combat when nothing on the stack threatens its source
+	// (idle_pump.go, #3615), where it was the flat ActivateBase and the
+	// bot spent its spare mana on it every turn. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noidlepumps`.
+	PriceIdlePumps bool
+	// PriceUtilityBodies prices casting a creature with ability rows at
+	// no less than the same card would be worth as a noncreature
+	// permanent (Weights.utilityPermanentValue): Blood Artist's 0/1,
+	// Thermo-Alchemist's 0/3 and Master of Etherium's */* priced their
+	// body alone and sat below holding the card, so the curated decks
+	// never cast their engines (#3615, utility_body.go). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noutilitybodies`.
+	PriceUtilityBodies bool
+	// StopOptionalLoops declines a "you may" trigger prompt the bot has
+	// already answered yes optionalLoopCap times this turn, read by the
+	// prompt's words so a loop of new objects counts as one ability
+	// (optional_loop.go). Ondu Spiritdancer under Secret Arcade copies
+	// itself, each copy triggers on its own entry with a fresh "once each
+	// turn", and a bot that always says yes never ends the turn: CR
+	// 732.2a leaves stopping an optional loop to its controller, and the
+	// engine's breaker never sees it (every yes is a decision and every
+	// token a new source). It also declines a "you may pay" of the
+	// bot's own trigger once the stack holds optionalStackCap objects
+	// (#7049: Ulalek, Fused Atrocity's copies double the stack with
+	// each payment). On in DefaultConfig; off in BaselineConfig.
+	StopOptionalLoops bool
+	// StopTargetLoops prices a target pick of the bot's own below every
+	// other once the bot has picked that target for the same prompt
+	// optionalLoopCap times this turn, read by the prompt's words
+	// (target_loop.go). A token copy of an opponent's Venser, Fervent
+	// Forger copies that Venser again with each enter trigger, and the
+	// trigger is not a "you may", so StopOptionalLoops never sees it
+	// (data42, cube deal 1042215). Off, the arena's
+	// `heuristic-targetloops`. On in DefaultConfig; off in BaselineConfig.
+	StopTargetLoops bool
+	// CommanderCapYield adds one turn of an opposing commander's declared
+	// engine yield (PriceOpposingYield's rows, PriceOpposingPayoffs's
+	// included) to #2679's cap on removal at it (net_removal.go,
+	// commander_engine.go, #7212): the cap is its tax and one turn of
+	// what it does, and for Purphoros, God of the Forge that turn is its
+	// damage, not its noncreature body. Off, the arena's
+	// `heuristic-commandercap`, the turn is its combat power alone, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	CommanderCapYield bool
+	// ActBeforeLockedTurn does not hold an instant for an opponent's turn
+	// the bot can't cast in ("your opponents can't cast spells during
+	// your turn", Dragonlord Dromoka) when it removes the creature that
+	// makes that opponent's next swing lethal (locked_turn.go, #6696),
+	// and prices that creature's removal at LethalClockFloor or more. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ActBeforeLockedTurn`.
+	ActBeforeLockedTurn bool
+	// RowCounterPicksBeneficial is PriceUndeclaredCounterPicks for the
+	// bot's own activated rows (row_counter_pick.go, #7561): a row whose
+	// effect puts +1/+1 counters on "target creature" and whose clause
+	// declares neither Beneficial nor Harmful (Shambling Shell's
+	// "Sacrifice this creature: Put a +1/+1 counter on target creature")
+	// is priced as a Beneficial row under PriceBeneficialRows, so an
+	// opponent's creature is no longer its removal target. On in
+	// DefaultConfig; off in BaselineConfig.
+	RowCounterPicksBeneficial bool
+	// PriceCastEngines credits a cast with the bot's own "whenever you
+	// cast a <kind> spell" rows it sets off (Sai), and the turn plan casts
+	// a permanent with such a row (Vedalken Archmage) before the spells it
+	// fires on and counts what it gives for them (cast_engines.go, #6696).
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceCastEngines bool
+	// CommanderPickByRecast prices an opposing commander the same way when
+	// the bot answers a target prompt of its own effect, a trigger that is
+	// already happening (commander_pick.go, #6719). Off (the baseline and
+	// the arena's `heuristic-without:CommanderPickByRecast`) it keeps #2679's cap, and
+	// the trigger takes a mana creature over the commander. A spell or an
+	// activation being weighed keeps the cap either way.
+	CommanderPickByRecast bool
+	// RefuseEmptyActivations prices below the pass an activation whose
+	// only result on this board is a loss (empty_activations.go, #7183):
+	// an undeclared row that gives up its source and removes X counters
+	// it holds none of (Hourglass of the Lost at X = 0), and a creature
+	// token whose declared toughness the bot's own entering damage
+	// reaches (Glass-Cast Heart's Vampire under Marauding Raptor), worth
+	// nothing. Off (the baseline and the arena's
+	// `heuristic-emptyactivations`) both keep their old prices.
+	RefuseEmptyActivations bool
+	// RefuseEmptyCopyRows prices below the pass a row that copies a card
+	// exiled with its source while none is (empty_copy_rows.go, #7439):
+	// Mimic Vat with nothing imprinted makes no token. So does a row that
+	// declares it only moves such cards (Currency Converter, #7459). Off (the baseline
+	// and the arena's `heuristic-copyemptyvat`) it keeps the price of
+	// what it declares.
+	RefuseEmptyCopyRows bool
+	// RefuseEmptyWhen prices below the pass a row on the board where it
+	// declares it does nothing (empty_when.go, #7613): an animated land
+	// that can't fight this turn, a self-copy under an earlier one on the
+	// stack, +1/+1 counters on a noncreature, a loot with no hand. Off
+	// (the baseline) such a row keeps its price.
+	RefuseEmptyWhen bool
+	// PriceCastLockout charges a cast that bars the bot's other spells
+	// this turn (Conduit of Worlds' graveyard cast) the best spell from
+	// its hand or command zone it could pay for instead (cast_lockout.go,
+	// #7643). On in DefaultConfig; off in BaselineConfig.
+	PriceCastLockout bool
+	// IdleCombatRows holds, with nothing of an opponent's on the stack,
+	// a self pump of power alone or a self grant of combat or evasion
+	// keywords (landwalk included) in a postcombat main or end step of
+	// any turn, and a row that declares it reads only the attacking
+	// creatures (NeedsAttackers, Tidal Flats) while none is in combat, for
+	// the stack, as IdleKeywordGrants does (idle_combat_rows.go, #7573).
+	// Off (the baseline and `heuristic-without:IdleCombatRows`) they keep
+	// the flat ActivateBase there: Immolating Souleater paid 26 life after
+	// combat.
+	IdleCombatRows bool
+	// RareCastEngines prices a noncreature "whenever you cast a <kind>
+	// spell" permanent a surveil looks at by what its trigger is expected
+	// to give, when the bot's own cards are seldom of the kind
+	// (rare_cast_engine.go, #7331): Ugin's Mastery. On in DefaultConfig;
+	// off in BaselineConfig and as `heuristic-without:RareCastEngines`.
+	RareCastEngines bool
+	// BenefitsNoThreat stops an opponent's spell or ability aimed at the
+	// bot's creature from reading as removal when its declared entry for
+	// that target is a benefit, until end of turn or lasting (answers.go
+	// declaredBenefit, #6757): Omo, Queen of Vesuva's everything counter
+	// had Mortivore regenerate in answer. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-benefitthreats`.
+	BenefitsNoThreat bool
+	// UnsupportedCasts prices no body for a creature that its own "when
+	// you control no <permanents>, sacrifice this" takes as it lands
+	// (doomed_creatures.go, #7617).
+	UnsupportedCasts bool
+	// SpecialActionValue prices a CR 116.2 special action —
+	// foretelling a card, suspending one. Positive and modest: both
+	// keywords trade this turn's mana for a cheaper or free cast
+	// later, which is real value a seat should take when it has
+	// nothing better to do with the mana, and never a reason to skip
+	// casting the spell outright (a cast is priced by what it does,
+	// and is usually worth more). It is the one price that makes
+	// Lotus Bloom and Ancestral Vision playable at all: a card with
+	// no mana cost can never be cast from hand (CR 118.6), so
+	// suspending it is the only move it will ever have.
+	SpecialActionValue float64
+	// LeaderBoost multiplies a payoff aimed at the table's biggest
+	// threat.
+	LeaderBoost float64
+	// SelfTargetPenalty prices a target pointed at the bot itself.
+	SelfTargetPenalty float64
+	// OwnPermanentTarget prices a target pointed at the bot's own
+	// permanent — presumed a pump or a protection.
+	OwnPermanentTarget float64
+	// CounterValue prices countering a spell on the stack.
+	CounterValue float64
+	// PriceRiders prices the riders a purpose declares beside its main
+	// effect (#4978, riders.go): scry, learn, discover, amass and the
+	// Ring tempting the bot, at the weights below. Off (the zero value,
+	// BaselineConfig, and the arena's `heuristic-noriders`) prices them
+	// at nothing, as before: Preordain is Opt's draw and no more.
+	PriceRiders bool
+	// RingTempt is one tempting by the Ring while the bot controls a
+	// creature to bear it; half of it with none, for the Ring's level.
+	RingTempt float64
+	// Concede enables the concede heuristic. On by default and
+	// deliberately conservative — see concede.go.
+	Concede bool
+	// ConcedeLife and ConcedeTurns are the trigger: at or below
+	// ConcedeLife, with no board and no hand, for ConcedeTurns
+	// consecutive turns.
+	ConcedeLife int
+
+	ConcedeTurns int
+	// PriceLastingMarks prices a pick whose clause declares a lasting
+	// change (TargetPurpose.Lasting) as one that removes nothing: a harm
+	// (Bounty Board's bounty counter) at an opponent's permanent is worth
+	// a little and costs that at the bot's own; a benefit (Butch DeLoria's
+	// menace counter) at an opponent's is a gift
+	// (lasting_marks.go, #7635). Off (the baseline and
+	// `heuristic-without:PriceLastingMarks`) every opposing pick is priced
+	// as removal.
+	PriceLastingMarks bool
+	// CompanionWaits takes the companion (ADR 0172 §7) only with mana
+	// nothing else wants and into a hand with room for it: its {3} counts
+	// against a held answer's mana, it is priced below a cast it can't be
+	// paid beside, and it waits while the cleanup would discard for it
+	// (companion_waits.go, #6768). Off (the baseline and the arena's
+	// `heuristic-without:CompanionWaits`) it keeps its flat price, and the bot
+	// took Jegantha into a full hand on turn 3 and discarded Path to Exile.
+	CompanionWaits bool
+	// PriceCastTriggerPicks prices the target of a cast trigger (Artisan
+	// of Kozilek) by its declared row, its source still on the stack
+	// (trigger_targets.go, #6699).
+	PriceCastTriggerPicks bool
+	// DuplicateLegendCasts prices a legendary permanent spell whose name
+	// a legendary permanent the bot controls already has without a
+	// lasting body, as DoomedCastBodies does, since the legend rule takes
+	// one of the two (legend_duplicate_cast.go, #7936): a second Krenko,
+	// Mob Boss cast beside an untapped one for 4 mana. Off (BaselineConfig
+	// and the arena's `heuristic-without:DuplicateLegendCasts`) it is
+	// priced as the only one.
+	DuplicateLegendCasts bool
+	// CommanderAwaitsReturn answers CR 903.9a's "put it into the command
+	// zone?" no when the commander is owed a return to the battlefield: a
+	// delayed end-step return (Disorder in the Court) or a waiting dies
+	// trigger that returns it (Supernatural Stamina, undying), read from
+	// delayed_triggers and pending_triggers (commander_return_owed.go,
+	// #7784). Off (the baseline) it goes home and the return is lost.
+	CommanderAwaitsReturn bool
+	// StopCastLoops stops a loop of the bot's own casts: past
+	// castLoopCap casts of the same move in one turn it no longer offers
+	// itself that cast (cast_loop.go, data70: Oathsworn Vampire into
+	// Marauding Raptor and Pitiless Plunderer ran out the arena's wall).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:StopCastLoops`.
+	StopCastLoops bool
+}
+
+// generalDefaults sets the shipped values.
+func generalDefaults(c *GeneralConfig) {
+	c.Weights = DefaultWeights()
+	c.PassThreshold = 0.25
+	c.InstantThreshold = 1.50
+	c.SpellFloor = 1.30
+	c.SpellPerMana = 0.60
+	c.CommanderBonus = 1.50
+	// #3615: the first cast is worth more than a recast.
+	c.CommanderFirstCastBonus = 1.50
+	c.PriceCommandZoneRows = true
+	c.ActivateBase = 0.50
+	c.PricePurposes = true
+	// #3615: a toughness pump with nothing to stop waits.
+	c.PriceIdlePumps = true
+	// #3615: a utility creature is worth its rows.
+	c.PriceUtilityBodies = true
+	// A "you may" loop of its own is stopped (optional_loop.go).
+	c.StopOptionalLoops = true
+	// A loop of its own through a target pick is stopped
+	// (target_loop.go).
+	c.StopTargetLoops = true
+	// #7212: an engine commander's cap counts a turn of its engine.
+	c.CommanderCapYield = true
+	// #6719: a commander picked by the bot's own trigger.
+	c.CommanderPickByRecast = true
+	// #6696: removal before a turn the bot can't cast in.
+	c.ActBeforeLockedTurn = true
+	// #6696: Vedalken Archmage before the artifacts it draws for.
+	c.PriceCastEngines = true
+	// #7561: an undeclared +1/+1 counter row's pick.
+	c.RowCounterPicksBeneficial = true
+	// #7183: an activation that only costs the bot is not made.
+	c.RefuseEmptyActivations = true
+	// #7439: no copy of a card exiled with nothing.
+	c.RefuseEmptyCopyRows = true
+	// #7613: no activation that does nothing on this board, and no
+	// mana for a mill without a plan.
+	c.RefuseEmptyWhen = true
+	// #7643: a cast that is the turn's last costs the best it bars.
+	c.PriceCastLockout = true
+	c.IdleCombatRows = true
+	// #7073: an opponent's damage amplifier is priced by its damage.
+	c.PriceOpponentAmps = true
+	// #7331: nor is an engine nothing fires worth a draw.
+	c.RareCastEngines = true
+	// #6757: a benefit aimed at the bot's creature is no threat.
+	c.BenefitsNoThreat = true
+	c.UnsupportedCasts = true
+	// #7119: an offer is weighed against what it replaces.
+	c.PriceReplacedValue = true
+	// #7120: an activation that costs nothing is taken.
+	c.PriceFreeActivations = true
+	// #7629: a dead creature's trigger is priced by what it does.
+	c.PriceDepartedSources = true
+	// #7081: an Aura exiles its host for what that is worth, and a hand land
+	// needs a land in hand.
+	c.PricePreconRows = true
+	// #6665: a row that cheats a card out is worth the card.
+	c.PriceUnusedRows = true
+	c.SpecialActionValue = 1.00
+	c.LeaderBoost = 1.50
+	c.SelfTargetPenalty = 1.50
+	c.OwnPermanentTarget = 0.40
+	c.CounterValue = 3.00
+	// #4978: the riders.
+	c.PriceRiders = true
+	c.RingTempt = 0.80
+	c.Concede = true
+	c.ConcedeLife = 3
+	c.ConcedeTurns = 3
+	// #7270: a free cast of an opponent's card is priced as the card.
+	c.CastSeesOpponentCards = true
+	c.PriceLastingMarks = true
+	// #6768: the companion waits for spare mana and hand room.
+	c.CompanionWaits = true
+	c.PriceCastTriggerPicks = true
+	// #7936: a second copy of a legend it controls keeps no body.
+	c.DuplicateLegendCasts = true
+	// #7784: a commander owed a return to the battlefield waits for it.
+	c.CommanderAwaitsReturn = true
+	// data70: a loop of its own casts stops at castLoopCap.
+	c.StopCastLoops = true
+}
+
+// generalBaseline turns off what BaselineConfig leaves out.
+func generalBaseline(c *GeneralConfig) {
+	c.CommanderFirstCastBonus = 0
+	c.PriceCommandZoneRows = false
+	// §2, mana sources (PR 3).
+	c.Weights.ManaPerExtra = 0
+	// §3, permanents by what they do (PR 4).
+	c.Weights.PermanentPerMana = 0
+	c.Weights.RowTriggered = 0
+	c.Weights.RowStatic = 0
+	c.Weights.RowActivated = 0
+	c.Weights.RowCap = 0
+	c.SpellFloor = 0
+	// §4, §6's prices and §7's discard half (PR 7).
+	c.PricePurposes = false
+	c.CastSeesOpponentCards = false
+	// ADR 0129 §7: energy, priced at nothing before it.
+	c.Weights.Energy = 0
+	// ADR 0188 Decision 10: extra and skipped turns, priced at nothing.
+	c.Weights.Turn = 0
+	c.Weights.BlockOnlyBody = 0
+	// #6665: every loyalty counter was worth the same.
+	c.Weights.SpareLoyalty = 0
+	c.PriceIdlePumps = false
+	c.PriceUtilityBodies = false
+	c.StopOptionalLoops = false
+	c.StopTargetLoops = false
+	c.CommanderCapYield = false
+	c.CommanderPickByRecast = false
+	c.ActBeforeLockedTurn = false
+	c.PriceCastEngines = false
+	c.RowCounterPicksBeneficial = false
+	c.RefuseEmptyActivations = false
+	c.RefuseEmptyCopyRows = false
+	c.RefuseEmptyWhen = false
+	c.PriceCastLockout = false
+	c.IdleCombatRows = false
+	c.PriceOpponentAmps = false
+	c.RareCastEngines = false
+	c.BenefitsNoThreat = false
+	c.UnsupportedCasts = false
+	c.PriceReplacedValue = false
+	c.PriceFreeActivations = false
+	c.PriceDepartedSources = false
+	c.PricePreconRows = false
+	c.PriceUnusedRows = false
+	// #4978: riders priced at nothing.
+	c.PriceRiders = false
+	c.PriceLastingMarks = false
+	c.CompanionWaits = false
+	c.PriceCastTriggerPicks = false
+	c.DuplicateLegendCasts = false
+	c.CommanderAwaitsReturn = false
+	c.StopCastLoops = false
+}

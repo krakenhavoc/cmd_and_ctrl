@@ -1,0 +1,1147 @@
+package heuristic
+
+// AnswerConfig holds the switches and numbers for removal, damage,
+// sweeps, edicts, fights, bounce and theft. Config embeds it.
+type AnswerConfig struct {
+	// HoldInstantRemoval keeps an instant that removes an opposing
+	// creature for an opponent's turn when casting it now clears no
+	// blocker for this turn's attack (hold_removal.go, #6596): it waits
+	// for the end step before the bot's turn, an attack at the bot, or
+	// something on the stack. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noholdremoval`.
+	HoldInstantRemoval bool
+	// OwnRemovalKeepsNoProxy prices a spell whose every pick is removal at
+	// the bot's own permanent without the mana-value proxy (own_removal.go,
+	// #7631: Commit at its own Arcane Signet, +3.80). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:OwnRemovalKeepsNoProxy`.
+	OwnRemovalKeepsNoProxy bool
+	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
+	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
+	// the mana empties, the card keeps. Not while an opponent's item is on
+	// the stack or the pick is in combat with the bot. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-leftoveranswers`.
+	LeftoverKeepsAnswers bool
+	// KeepAnswers keeps the only instant answers in hand for a real
+	// threat (keep_answers.go, #6626): an instant that removes an opposing
+	// permanent priced below KeepAnswerThreat, shared among the instant
+	// answers held, waits like held removal. WaitForMain also lets the
+	// bot's upkeep kill a permanent whose row fires on its draw
+	// (Sheoldred) before the draw step. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nokeepanswers`.
+	KeepAnswers bool
+	// KeepAnswerThreat is the removal price a target needs for the bot's
+	// only instant answer (keep_answers.go).
+	KeepAnswerThreat float64
+	// PriceEdictEngines prices a counter at an opponent's permanent
+	// spell whose triggered rows make the bot sacrifice a creature for
+	// each death on its caster's side (Grave Pact, Dictate of Erebos) by
+	// the creatures those edicts take from the bot (edict_engine.go,
+	// #6696). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noedictengines`.
+	PriceEdictEngines bool
+	// SalvageDoomedOwn prices removal with a declared return (Pongify,
+	// Beast Within) at the bot's own permanent that an opponent's item
+	// on the stack already removes at the return alone: the permanent is
+	// lost either way, and resolving first leaves the bot the token and
+	// the opponent's spell without its target (net_removal.go, #7206).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosalvage`.
+	SalvageDoomedOwn bool
+	// OwnLossUntapped charges removal at the bot's own tapped land or rock
+	// (a harmful pick, or one with a declared return) what the permanent is
+	// worth untapped, since it untaps in the bot's next untap step and the
+	// removal takes it for good: Beast Within at its own tapped Forest is
+	// not half a land (net_removal.go, #7749). On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:OwnLossUntapped`.
+	OwnLossUntapped bool
+	// OpposingLossUntapped prices removal at an opponent's tapped land or
+	// mana rock at what it is worth untapped (opposing_loss_untapped.go,
+	// data70): it untaps in its controller's next untap step and the
+	// removal takes it for good, so a tapped Sol Ring is not worth less
+	// than a Wayfarer's Bauble. On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:OpposingLossUntapped`.
+	OpposingLossUntapped bool
+	// LaterActivationsKeepAnswer makes an instant-speed mana sink, and an
+	// equip after combat, leave a held counterspell's or shield's mana in
+	// the bot's own main phase: each can be made later (later_answer.go,
+	// #6770). On in DefaultConfig; off in BaselineConfig.
+	LaterActivationsKeepAnswer bool
+	// LaterCardFlowKeepsAnswer extends that to an activation that taps its
+	// source and only scries, surveils, draws or returns a card, which the
+	// end step before the bot's turn makes as well (later_answer.go, #6770).
+	// On in DefaultConfig; off in BaselineConfig.
+	LaterCardFlowKeepsAnswer bool
+	// ActivationsKeepAnswer makes an activated ability wait when its mana
+	// is what a held counterspell or shield still needs and that hold is
+	// worth more, or when the end step before the bot's turn makes the same
+	// activation at no loss (activation_answer.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ActivationsKeepAnswer`.
+	ActivationsKeepAnswer bool
+	// PriceThreatens prices a clause that gains control of its pick until end
+	// of turn, untaps it and gives it haste by the swing the pick adds to the
+	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// threatenremoval`.
+	PriceThreatens bool
+	// ThreatenBoardOutlets has PriceThreatens look for a free sacrifice
+	// outlet among the permanents the bot controls, not in its hand
+	// (threaten.go, #7712). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ThreatenBoardOutlets`.
+	ThreatenBoardOutlets bool
+	// AimEdictsByLoss prices a "target opponent sacrifices a creature" pick
+	// by the permanent that player gives up (edict_aim.go, #7629). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AimEdictsByLoss`.
+	AimEdictsByLoss bool
+	// DamageFeedsPayoffs prices damage that does not kill an opposing
+	// creature as a loss when that creature pays its controller for being
+	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
+	// Reckoner). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:DamageFeedsPayoffs`.
+	DamageFeedsPayoffs bool
+	// StealLeavesWithOwner prices a steal of a permanent whose owner the
+	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// stealsdoomed`.
+	StealLeavesWithOwner bool
+	// StealOwnDeclined declines a cast that declares Steals and no other
+	// answer when every target is a permanent the bot already controls:
+	// taking control of its own creature does nothing (own_steal.go,
+	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
+	StealOwnDeclined bool
+	// DamagePicksReadCombat prices a trigger's or a copy's target by the
+	// damage that lands beside it: a point at a seat the swing kills with none
+	// to spare is worth its margin, and a copy counts the copies still to be
+	// aimed
+	// (combat_picks.go, #7099). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-blindpicks`.
+	DamagePicksReadCombat bool
+	// BounceIgnoresIndestructible reads a spell that returns its target to its
+	// owner's hand (RemovesByBounce) as one indestructible does not answer: no
+	// discount on the target it picks, and no indestructible save against one
+	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
+	BounceIgnoresIndestructible bool
+	// DamageKillsWalker prices damage that kills an opponent's
+	// planeswalker at the whole walker, a commander's included, rather
+	// than at what a commander's return leaves (target_purpose.go's
+	// damageCardValue, #7296). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-walkerkillnet`.
+	DamageKillsWalker bool
+	// DoomedTapRows lets an activated row that taps a permanent the bot is
+	// losing anyway (a sweep on the stack, removal aimed at it) be used in
+	// response instead of waiting for the stack (doomed_tap.go, #7303:
+	// Leyline Dowser left unused under the bot's own Nevinyrral's Disk).
+	// Needs PriceAnswers. Off, ADR 0142's declared `value` row waits for
+	// the stack whatever it taps. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-doomedtapwaits`.
+	DoomedTapRows bool
+	// PriceLethalTokenEngine prices an opposing token maker whose next
+	// activation kills the bot through creature-enter damage as what kills it
+	// (token_engine_lethal.go, #6719). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-tokenengineflat`.
+	PriceLethalTokenEngine bool
+	// PriceLethalDrawPunisher prices an opposing permanent that makes the
+	// bot lose life for each card it draws by how soon the draws it can't
+	// decline kill it (draw_punisher_lethal.go, #7633). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLethalDrawPunisher`.
+	PriceLethalDrawPunisher bool
+	// AnswerGraveyardKill prices an opposing permanent that kills the bot as
+	// the stack exiles its controller's graveyard (Syr Konrad under a Bojuka
+	// Bog trigger) as what kills the bot, and does not hold instant removal
+	// at it (stack_graveyard_kill.go, #6767). On in DefaultConfig; off in
+	// BaselineConfig.
+	AnswerGraveyardKill bool
+	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
+	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
+	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
+	// does, while the life it leaves is comfortable
+	// (doomed_life_outlet.go). The life is still priced. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodoomedlife`.
+	DoomedLifeOutlets bool
+	// DoomedAtFirstSight gives SacrificeDyingAnyway's bar only to a
+	// permanent the bot already controlled when the opponent's item that
+	// dooms it was first seen on the stack (doomed_first_sight.go,
+	// #7372). A token made in response is not one the bot was
+	// about to lose: Chatterfang's Squirrel from each Pitiless Plunderer
+	// Treasure fed Woe Strider 118 times under Calamity of Cinders, and
+	// the table ran out its wall clock. Off (BaselineConfig and the
+	// arena's `heuristic-doomedreborn`) every doomed permanent takes the
+	// bar.
+	DoomedAtFirstSight bool
+	// DoomedCounters charges counters a cost removes from a permanent
+	// the bot is about to lose only for the share it would keep, and
+	// gives such a move the dying-anyway bar (doomed_counters.go, #6682):
+	// Walking Ballista fires its counters at removal. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepdoomedcounters`.
+	DoomedCounters bool
+	// DoomedCounterBar is the bar a move that fires those counters at
+	// nothing of the bot's own clears: below LeftoverThreshold, because
+	// the counters are otherwise lost for nothing (doomed_counters.go).
+	DoomedCounterBar float64
+	// PriceAnswers reads the answers an activated row declares (ADR
+	// 0142 decision 6, answers.go). In a window with something on the
+	// stack, an untargeted protect, pump or prevent row on a creature
+	// an item there would remove is priced by what it saves, and a row
+	// declared `value` waits for the stack to resolve. A purpose-priced
+	// row that sacrifices its own source, or exiles a creature for a
+	// `sac_outlet` row, pays for it by the chance the bot would have
+	// kept it (sacrifice.go's dying anyway). It also switches on Layer
+	// A's value-only rule for the tier (rules.Options). Off (the zero
+	// value) is the heuristic before ADR 0142.
+	PriceAnswers bool
+	// PriceAnswerOnlyRows holds purely defensive rows with nothing on
+	// the stack to answer, and charges their self-sacrifice in response
+	// (#4318). Needs PriceAnswers. Off preserves the pre-fix prices.
+	PriceAnswerOnlyRows bool
+	// PriceTargetPurposes prices a target a declared purpose describes
+	// by what happens to it (ADR 0126's amendment of 2026-10-08, A1 and
+	// B1; target_purpose.go): a draw, a discard, a token or a life
+	// change given to the bot is worth what the same amounts are worth
+	// untargeted, and given to an opponent it is that seat's strength
+	// change, priced through ScoreEval's opposition weights as §4 prices
+	// a sweep. A cast or row whose targets are so priced drops the
+	// mana-value proxy and ActivateBase. Off (the zero value) prices
+	// every player target as an attack and every permanent as removal,
+	// whatever the spell does to it.
+	PriceTargetPurposes bool
+	// DamageChip is the share of a creature's removal value that damage
+	// which does not kill it is worth (owner answer 3: none).
+	DamageChip float64
+	// NetRemoval prices removal net of what its target's controller
+	// gets back (#2679, net_removal.go). An opposing commander is priced
+	// at the tax and one turn of its body, never more than its value,
+	// because it returns from the command zone (CR 903.8, 903.9a,
+	// 903.9b). A target entry's declared `returns` (a creature token,
+	// life equal to the target's power, a land) is valued as its
+	// controller would value it and taken off the removal's price, on
+	// the removal's own scale. Own targets with returns pay for the
+	// permanent lost; token bodies replace noncommander creatures only (#4319).
+	// Off (the zero value) prices opposing targets as plain
+	// removal.
+	NetRemoval bool
+	// PriceSweeps turns on ADR 0126 §4: a declared sweep is priced as
+	// the change in ScoreEval with the permanents it removes taken off
+	// the board (sweepValue), so the bot stops casting a wipe onto its
+	// own winning board. Off (the zero value) is the pre-S66 proxy.
+	PriceSweeps bool
+	// PricePickedRemoval prices a cast whose card declares an
+	// untargeted pick (Purpose.PickedRemoval, #6921, picked_removal.go)
+	// as removal of the best permanent it may pick, and scores an object
+	// vote by the same removal price: Council's Judgment. Off (the zero
+	// value) leaves such a cast at the cast floor and votes by the
+	// permanent's board value.
+	PricePickedRemoval bool
+	// PricePlusMinusX prices a row that gives its target "+X/-X until end
+	// of turn" with X announced (Chatterfang, Squirrel General, #6809,
+	// plus_minus_x.go) pick by pick: an opposing creature it kills at its
+	// removal price, the bot's own it kills at what it is worth, a
+	// survivor at nothing. Off (the zero value) keeps the declared
+	// benefit's price, which reads an opposing pick as a gift.
+	PricePlusMinusX bool
+	// PriceEdictPicks prices a choose_cards pick the engine tags as a
+	// sacrifice (game.ChooseSacrifice: an "each player sacrifices"
+	// edict's leg, #3664, and since #7551 every effects.SacrificeChoice,
+	// such as Rootcast Apprenticeship's "target opponent sacrifices a
+	// nontoken artifact of their choice") as the permanents it gives up,
+	// so the least is sacrificed. Off (the arena's
+	// `heuristic-edictpickflat`) every such pick keeps the enumerator's
+	// order, as a pick no rule reads does. On in DefaultConfig and in
+	// BaselineConfig, which had #3664's price before the switch existed.
+	PriceEdictPicks bool
+	// RemovalNetsFaceDown prices removal net of the face-down 2/2 it
+	// hands its target's controller (Returns.FaceDown: Reality Shift,
+	// Unwanted Remake), as a creature token's return already is
+	// (face_down_return.go, #7894, judged-9255e5cd-239-s2). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:RemovalNetsFaceDown`.
+	RemovalNetsFaceDown bool
+	// RemovalByThreat prices a removal pick by the threat its controller
+	// poses to the bot (removal_threat.go, #6719, #6660): LeaderBoost
+	// goes to the table threat model's leader, and an opposing commander
+	// whose next hit kills the bot by commander damage loses #2679's cap
+	// and is worth at least LethalClockFloor. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noremovalthreat`.
+	RemovalByThreat bool
+	// PriceCastMVDamage prices a trigger's target whose damage is the cast
+	// spell's mana value (Kaervek the Merciless, cast_mv_damage.go, #7213)
+	// as that much damage, so only what it kills is priced as removed. Off
+	// (the baseline and the arena's `heuristic-castmvflat`) the pick keeps
+	// the generic target price.
+	PriceCastMVDamage bool
+	// EnterDoomSkipsClock drops the commander-lethal removal floor while
+	// an opponent's creature spell on the stack sets off creature-enter
+	// damage of at least the bot's life (cast_mv_damage.go, #7213): the
+	// commander's next hit comes too late. Off (the baseline and the
+	// arena's `heuristic-castmvflat`) the floor holds.
+	EnterDoomSkipsClock bool
+	// PriceLordAnthems adds to removal at an opposing permanent what its
+	// declared anthems give the creatures they reach (lord_anthem.go,
+	// #7214, CardView.Anthems): Chief of the Foundry is worth its body
+	// and the +1/+1 of every Thopter beside it. Off, the arena's
+	// `heuristic-nolordanthems`, a lord is priced as its body, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceLordAnthems bool
+	// ReleaseMarkedKills casts instant damage now, not held for an
+	// opponent's turn, when it kills its pick only with the damage
+	// already marked on it, which cleanup removes (marked_damage.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdmarked`.
+	ReleaseMarkedKills bool
+	// HoldRemovalMana makes held instant removal (hold_removal.go) a hold
+	// card for HoldUpMana (holdup.go, #6770): in its own main phase the
+	// bot weighs keeping the removal's mana open against the development
+	// that spends it, instead of tapping out around an answer it then
+	// cannot cast. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noremovalmana`.
+	HoldRemovalMana bool
+	// KeepWipeReserve is what casting a declared sweep spends of the
+	// wipe kept for later (wipe_reserve.go, #6658), times the live
+	// opponents' mean hand size over four (capped at one). Zero (the
+	// baseline and the arena's `heuristic-nowipereserve`) prices a wipe
+	// by what it removes now only.
+	KeepWipeReserve float64
+	// VotePlayersByThreat breaks a tie between the options of a ballot
+	// over players (Mob Verdict) towards the opponent the threat model
+	// reads as closest to winning, below any difference the card's hints
+	// make (vote_players.go, #7774). On in DefaultConfig.
+	VotePlayersByThreat bool
+	// PriceSweepDrains charges a sweep the life the opponents' declared
+	// death drains take from the bot when the creatures it kills die,
+	// and refuses one whose drains would kill it (sweep_drains.go,
+	// #6712). Off (the baseline and the arena's
+	// `heuristic-nosweepdrains`) a sweep is priced without them.
+	PriceSweepDrains bool
+	// FullestTargetSets asks the enumerator to offer a multi-target
+	// clause's fullest set on each side of the table, ranked by
+	// TargetOrder, ahead of its per-source cap (#6716,
+	// legal.Options.FullestTargetSets): Lord Windgrace's −11 names six
+	// opposing permanents, not one. Off (the baseline and the arena's
+	// `heuristic-singletargets`) the clause is offered as before.
+	FullestTargetSets bool
+	// PriceXLifeSweeps charges a sweep whose X is paid in life (Toxic
+	// Deluge) the life it pays, and refuses one that would leave the bot
+	// below LifeFloor (xlife_sweep.go, #6711). Off (the baseline and the
+	// arena's `heuristic-freexlife`) the X life is free, as before.
+	PriceXLifeSweeps bool
+	// PriceEnterRemoval prices a creature whose enters trigger removes a
+	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
+	// with that removal, on a cast and on an encore or unearth
+	// (enter_removal.go, #7040). Off (the baseline and the arena's
+	// `heuristic-noenterremoval`) it is left out, as before.
+	PriceEnterRemoval bool
+	// PriceEnterEdicts prices a creature whose enters trigger makes each
+	// player or each opponent sacrifice a creature (Merciless Executioner)
+	// with what the opponents lose, less what the bot does (enter_edict.go,
+	// #7653). Off (the baseline and the arena's
+	// `heuristic-without:PriceEnterEdicts`) it is left out.
+	PriceEnterEdicts bool
+	// PriceEnterDestroys prices a permanent whose enters trigger destroys
+	// a target artifact or enchantment (Purpose.EntersDestroys) with the
+	// best opposing pick it has (enter_destroy.go, #7716). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceEnterDestroys`.
+	PriceEnterDestroys bool
+	// PriceEnterSteals prices a permanent whose enters trigger takes control
+	// of a target permanent (Purpose.EntersSteals; Thieving Skydiver when
+	// kicked) with the best opposing pick, as removed and as the bot's own
+	// (enter_steal.go, #7654). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceEnterSteals`.
+	PriceEnterSteals bool
+	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
+	// engine already on the table (Descent into Avernus,
+	// symmetric_damage.go, #6793) by the race it would win against the
+	// bot: when its growing damage kills the bot no later than some live
+	// opponent, taking it off is worth what saving the game is. Off (the
+	// baseline and the arena's `heuristic-keepdescent`) it is priced as
+	// any enchantment, as before.
+	AnswerSymmetricDamage bool
+	// PricePowerSweeps reads a "power 4 or greater" sweep (Elspeth,
+	// Sun's Champion's −3) as the creatures with power 4 or more now
+	// (#6788). Off, the arena's `heuristic-nopowersweeps`, it is
+	// read as the catalog declared it before: every creature, partially,
+	// so the bot spent the −3 on a board with nothing in range. On in
+	// DefaultConfig; off in BaselineConfig.
+	PricePowerSweeps bool
+	// PriceColoredSweeps prices a sweep of the colored permanents with
+	// mana value X or less (Ugin, the Spirit Dragon's −X, #7789) by what
+	// each X takes from each seat (colored_sweep.go). Off (the baseline
+	// and `heuristic-without:PriceColoredSweeps`) the class is read as no
+	// sweep, and the −X keeps the flat activate price that grows with X.
+	PriceColoredSweeps bool
+	// PriceWastedTargets prices an instant's or a sorcery's pick of an
+	// indestructible opposing permanent at a quarter of its removal
+	// price, and a second pick of the same opposing permanent or spell
+	// at nothing (wasted_targets.go, #3615): Krosan Grip at Purphoros,
+	// and Mystic Confluence returning one creature three times. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nowastedtargets`.
+	PriceWastedTargets bool
+	// EmptyEdictBullets prices a modal cast's edict bullet ("Target
+	// player sacrifices an enchantment of their choice.", read off the
+	// bullet's label) at nothing when the player it targets controls no
+	// permanent it could sacrifice (edict_bullets.go, data35: Dromoka's
+	// Command's sacrifice at a player with no enchantment beat its
+	// +1/+1 counter). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-emptyedicts`.
+	EmptyEdictBullets bool
+	// ExileIgnoresIndestructible keeps PriceWastedTargets' whole removal
+	// price on a pick of an indestructible opposing permanent by a cast
+	// whose purpose declares RemovesByExile (wasted_targets.go, #7088):
+	// Anguished Unmaking at Purphoros removes it, Withering Torment does
+	// not. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noexileindestructible`.
+	ExileIgnoresIndestructible bool
+	// BounceModesIgnoreIndestructible does the same for a pick of a
+	// chosen mode whose own purpose declares RemovesByBounce
+	// (wasted_targets.go, #7088): Cryptic Command's or Mystic
+	// Confluence's bounce at an indestructible Purphoros, where the
+	// card's other modes (Crosis's Charm's destroys) still take the
+	// discount. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nobouncemodes`.
+	BounceModesIgnoreIndestructible bool
+	// ShrinksAreDeaths reads a pick whose declared -N/-N kills an opposing
+	// creature as a death (kill_drains.go, #7086), on its own or summed
+	// with the move's other shrinks of the same creature (the sum only
+	// with StackShrinkPicks on): it pays the death drains it sets off
+	// (PriceKillDrains), is worth less by what the victim's own death
+	// makes (PriceVictimDies), and takes an attacker out of combat
+	// (CreditAttackerRemoval). A creature several picks kill dies once.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noshrinkdeaths`.
+	ShrinksAreDeaths bool
+	// PriceForeignPermanentPicks keeps an own_permanents pick of a
+	// permanent the bot does not control from PriceOwnPermanentPicks'
+	// give-up price, and prices a prompt that copies what it names by what
+	// the named permanents are worth (foreign_picks.go, #7085): Benthic
+	// Anomaly copies Omo, not Anger. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noforeignpicks`.
+	PriceForeignPermanentPicks bool
+	// PriceActivatedSweepDrains charges an activated sweep (a
+	// planeswalker's minus: Elspeth, Sun's Champion's −3) the death drains
+	// it sets off, and refuses one whose drains kill the bot, as
+	// PriceSweepDrains charges a cast one (sweep_drains.go, #7090). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noactivatedsweepdrains`.
+	PriceActivatedSweepDrains bool
+	// PriceSweepAftermath gives a sweep's price back the creature tokens
+	// its victims' own death rows make, and charges every seat the
+	// creatures it sacrifices to the edicts their deaths set off (Dictate
+	// of Erebos), each times the dying creatures' controller's
+	// death_extra_triggers (sweep_aftermath.go, #7090). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosweepaftermath`.
+	PriceSweepAftermath bool
+	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
+	// that declares it removes ("remove" in its answers) and nothing that
+	// helps (protect, survive, pump) at what losing the permanent costs,
+	// not at the flat OwnPermanentTarget (own_removal.go, #6566): Go for
+	// the Throat at its own Consecrated Sphinx when no opponent had a
+	// creature. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noownremoval`.
+	PriceOwnRemoval bool
+	// RemovalOrdersOwnLast ranks the bot's own permanents after every
+	// opponent's in the target order of a cast that declares removal, so
+	// the enumerator's cap keeps opponents' picks (target_order.go,
+	// #7781: Decimate's land was always its own). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
+	RemovalOrdersOwnLast bool
+	// BareModesRemove reads a chosen mode that declares no purpose of its
+	// own with the card's purpose when PriceOwnRemoval asks whether a pick
+	// of the bot's own permanent removes it (own_removal.go, #6849):
+	// Abrade's "Destroy target artifact." at its own Sol Ring. A bullet
+	// that aims at "you control" is left alone. Off (the baseline and the
+	// arena's `heuristic-baremodes`) such a mode keeps the flat
+	// OwnPermanentTarget.
+	BareModesRemove bool
+	// TokenRemovalShare is the share of its removal price an opposing
+	// token keeps when it is the only pick of a spell that declares it
+	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
+	// the opposing commander was a target. 1 prices a token as any other
+	// permanent, as before. DefaultConfig 0.5; BaselineConfig and the
+	// arena's `heuristic-notokenremoval` 1.
+	TokenRemovalShare float64
+	// StunSkipsStunned prices a trigger of the bot's own that taps or
+	// stuns its pick (Fear of Sleep Paralysis) at nothing on an opposing
+	// creature already tapped with a stun counter (stun_picks.go,
+	// #7099). Off, the arena's `heuristic-restun`, the pick is priced as
+	// removal of the creature, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	StunSkipsStunned bool
+	// StunSparesOwn prices a stun-only pick of the bot's own trigger
+	// (Fear of Sleep Paralysis) at the bot's own creature as a loss: the
+	// creature is tapped and misses its next untap (CR 122.1d), and the
+	// bot's own stun lock does not keep it locked. Off, the arena's
+	// `heuristic-without:StunSparesOwn`, the own creature fell through to
+	// the plain target price, +0.40, above an opposing creature already
+	// stunned (data55, 7700200 T10: Aminatou stunned under its own Fear).
+	// On in DefaultConfig; off in BaselineConfig.
+	StunSparesOwn bool
+	// PriceCombatDoom prices a removal or damage pick at an opposing
+	// creature that this combat's damage still to come from the bot's
+	// creatures already kills at nothing (combat_doom.go, #7099): Boros
+	// Reckoner's damage at the Kellogg that Ainok Survivalist's regular
+	// damage is about to kill. Off, the arena's `heuristic-nocombatdoom`,
+	// the pick is priced as removal of the creature, as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceCombatDoom bool
+	// PriceDestroyIndestructible prices the pick of an opposing
+	// indestructible permanent by the bot's own trigger or activated row
+	// whose text only destroys its target at nothing (destroy_targets.go,
+	// #6699): Acidic Slime at Purphoros. Off, the arena's
+	// `heuristic-nodestroyindestructible`, the pick is priced as removal.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceDestroyIndestructible bool
+	// PriceVictimDies prices a kill of one opposing creature less the
+	// creature tokens its own declared self_dies rows make for its
+	// controller (victim_dies.go, #6917): Wurmcoil Engine's two 3/3s,
+	// Hangarback Walker's Thopters, Elenda's Vampires. Off, the arena's
+	// `heuristic-novictimdies`, a kill is priced as the body gone. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceVictimDies bool
+	// PriceVictimSteals prices a kill of one opposing creature less the
+	// creature its own declared self_dies steal takes for its controller
+	// (victim_steals.go, #7810): Keiga, the Tide Star's "when Keiga
+	// dies, gain control of target creature", at the best creature that
+	// seat doesn't control. Off, `heuristic-without:PriceVictimSteals`,
+	// the steal costs nothing. On in DefaultConfig; off in BaselineConfig.
+	PriceVictimSteals bool
+	// PriceRedirectChoices prices a "retarget" prompt (Deflecting Swat's
+	// new target for an opponent's spell) by what the item does to the
+	// target it ends with, and a "tap or untap that permanent" pick
+	// (Merrow Reejerey) by whose permanent it is (redirect_choices.go,
+	// #6764): every answer scored the same, so the Swat left the target
+	// unchanged and the Reejerey always tapped. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-flatredirects`.
+	PriceRedirectChoices bool
+	// PriceSweepOpponentDamage prices the damage a sweep declares it deals
+	// each opponent too (Chandra's Ignition) as declared damage to them,
+	// and counts it in the kill search (sweep_opponent_damage.go, #7655).
+	// Off in BaselineConfig.
+	PriceSweepOpponentDamage bool
+	// DestroyAnotherOnly reads "destroy another target" as a destroy and
+	// nothing else (destroy_targets.go, #3615 judged23), so
+	// PriceDestroyIndestructible drops an indestructible pick of Noxious
+	// Gearhulk's enters trigger as it does Acidic Slime's: Gearhulk went
+	// to Heliod, Sun-Crowned. Off (the baseline and the arena's
+	// `heuristic-destroyanotherflat`) only "destroy target" and "destroy
+	// up to one target" are read that way.
+	DestroyAnotherOnly bool
+	// RemovalRowsHarmOwn prices an activated row that destroys or exiles
+	// its pick, and declares no purpose for it (Seal of Cleansing), at a
+	// pick of the bot's own permanent by what losing that permanent
+	// costs (own_removal_row.go, #7274, #3615 judged27). Off (the
+	// baseline and the arena's `heuristic-ownremovalflat`) such a pick
+	// keeps the flat OwnPermanentTarget, so the row is spent on the
+	// bot's own Arcane Signet as a mana sink.
+	RemovalRowsHarmOwn bool
+	// FightRowsHarmOwn prices an activated fight row whose fight is
+	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
+	// Ulvenwald Tracker) by what it does to them, below passing, unless
+	// a permanent of the bot's pays for its creatures being dealt damage
+	// (own_fight_row.go, #7274, #3615 judged27). Off (the baseline and
+	// the arena's `heuristic-ownfightflat`) both picks keep the flat
+	// OwnPermanentTarget and the row keeps ActivateBase.
+	FightRowsHarmOwn bool
+	// FightRowsReadEnrage (own_fight_row.go, #3615 data41) reads a
+	// keyword-labelled enrage row ("Enrage: draw a card", Ripjaw Raptor)
+	// as FightRowsHarmOwn's damage payoff, and with a payoff on the board
+	// charges a fight between the bot's own creatures the creature it
+	// kills, so Wayta fights the enrage creature without losing another.
+	// Off (the baseline and the arena's `heuristic-enrageunread`) only a
+	// row that says "is dealt damage" is a payoff, and with one every
+	// such fight keeps the flat price.
+	FightRowsReadEnrage bool
+	// FightRowsReadOutcome prices an activated fight row whose victim is
+	// an opponent's creature (Wayta, Trainer Prodigy; Domri, Anarch of
+	// Bolas's -2) by what the fight does, fightValue, in place of the
+	// victim's removal (own_fight_row.go, #7694, #3615 bot41): a fight
+	// that kills nothing and loses the fighter is below passing. A board
+	// with a damage payoff, or a fighter whose death pays, keeps the old
+	// price. Off (the baseline and `heuristic-without:FightRowsReadOutcome`)
+	// the victim is priced as removed whatever the powers.
+	FightRowsReadOutcome bool
+	// FightReflectsDamage prices an activated fight row whose fighter is
+	// the bot's own creature with a damaged_payoff row that deals "that
+	// much damage" (Brash Taunter, #7892, #3615 data71): the damage the
+	// victim's power deals the fighter comes back at the opponent it
+	// hurts most, whoever controls the victim (fight_reflect.go). Off
+	// (the baseline and `heuristic-without:FightReflectsDamage`) a fight
+	// at the bot's own creature is one with no payoff, and a fight at an
+	// opponent's is priced by its kills alone.
+	FightReflectsDamage bool
+	// OneShotAnswersWait keeps a one-shot permanent whose
+	// sacrifice-itself row targets an opponent's permanent (Seal of
+	// Cleansing) at its board value in a leftover window, instead of
+	// cracking it free as a Wayfarer's Bauble is (one_shot.go, #6719).
+	// Off (the baseline and the arena's `heuristic-crackanswers`) the
+	// Seal went at a Talisman on turn 2.
+	OneShotAnswersWait bool
+	// PriceTargetOutcomes prices the pick of the bot's own trigger by
+	// what its label says happens to the pick, for five texts no row
+	// declares (target_outcomes.go, #6763): a fight by whether the bot's
+	// creature kills and survives, a plain "N damage to any target" as
+	// its damage, Terastodon's Elephant as given to the permanent's
+	// controller, Druid Class's animated land by whether it can attack,
+	// and Bojuka Bog by the graveyard's contents; and an activated
+	// "+X/+X or -X/-X" (Liliana of the Dark Realms) as removal only where
+	// -X/-X kills. It also gives declared damage at an opponent at or
+	// under DangerLife the danger premium an undeclared pick gets. Off,
+	// the arena's `heuristic-notargetoutcomes`, the picks are priced as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceTargetOutcomes bool
+	// PriceShrinkPicks prices a Harmful pick of the bot's own creature
+	// whose label puts -1/-1 counters on it (Plague Belcher) by what the
+	// counters cost: the creature when they kill it, else the power and
+	// toughness they take (shrink_picks.go, #6699). Off, the arena's
+	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceShrinkPicks bool
+	// ShrinkPicksCreditDeaths credits a creature PriceShrinkPicks' counters
+	// kill with its own "when this dies" row and the death payoffs the bot
+	// keeps, as a sacrifice of it is credited (shrink_credit.go, #7615).
+	// Off (the baseline), the kill costs the creature's whole worth.
+	ShrinkPicksCreditDeaths bool
+	// PriceTapPicks prices the pick of an ability of the bot's own whose
+	// text only taps its target (Drowner of Hope's "Sacrifice an Eldrazi
+	// Scion: Tap target creature.") by what the tap stops: a blocker
+	// before the bot's own blocks, an attacker before its controller's
+	// attack, nothing on a creature already tapped (tap_targets.go,
+	// #6968). Off, the arena's `heuristic-notappicks`, an opposing pick is
+	// priced as removal. On in DefaultConfig; off in BaselineConfig.
+	PriceTapPicks bool
+	// PricePassingControl prices a removal pick of a permanent of the
+	// bot's whose control passes to the next player each upkeep
+	// (ControlPassesEachUpkeep: Alexios, Deimos of Kosmos) as a pick of
+	// the opponent's threat it becomes (passing_control.go, #6924). Off,
+	// the arena's `heuristic-nopassingcontrol`, it is priced as the
+	// bot's own, as before. On in DefaultConfig; off in BaselineConfig.
+	PricePassingControl bool
+	// SweepPassingControl charges a sweep's loss of such a permanent the
+	// bot holds to the opponent who takes it at the next upkeep, not to
+	// the bot (passing_control.go, #6924): Kindred Dominance is not the
+	// dead wipe to discard while the bot holds Alexios. Needs
+	// PricePassingControl. Off, the arena's `heuristic-nosweeppassing`, it
+	// is the bot's loss, as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	SweepPassingControl bool
+	// KeepAnswerForPassing keeps an answer in hand that can remove such a
+	// permanent the bot holds at the damage it will deal the bot over the
+	// opponents' next turns, or at the removal price of the opponent's
+	// threat it becomes, whichever is more (passing_damage.go, #6924):
+	// the cleanup discard gives up another card before Deadly Rollick
+	// while the bot holds Alexios. Needs PricePassingControl. Off, the
+	// arena's `heuristic-nopassingkeep`, the answer is kept by its mana
+	// value, as before. On in DefaultConfig; off in BaselineConfig.
+	KeepAnswerForPassing bool
+	// PassingControlSparesOwner leaves a permanent the bot owns out of
+	// PricePassingControl, SweepPassingControl and KeepAnswerForPassing
+	// (passing_control.go, #7840): Alexios can't attack its owner, so an
+	// Alexios of the bot's own that passes on is an attacker at the
+	// opponents, never at the bot, and Path to Exile at it removes the
+	// bot's own creature. Off, the arena's
+	// `heuristic-without:PassingControlSparesOwner`, it is priced as the
+	// opponent's threat whoever owns it, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	PassingControlSparesOwner bool
+	// PriceEdictRows prices an activated row of the bot's own whose
+	// effect is "Each opponent sacrifices a creature", read off its label,
+	// by what each opponent loses (edict_row.go,
+	// #3615): Professor Onyx's −3. Off, the arena's
+	// `heuristic-flatprecons3`, the row keeps the flat activation price.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceEdictRows bool
+	// SpreadTriggerPicks keeps a trigger of the bot's own off a pick one
+	// of its other items, on the stack or announced in the same batch,
+	// already takes (#7025, spread_triggers.go): a second bounce or steal
+	// of one permanent, a ping at a planeswalker the pending damage
+	// already kills. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nospreadtriggers`.
+	SpreadTriggerPicks bool
+	// CountSweeps prices a sweep whose amount the catalog declares as a
+	// count (Olivia's Wrath's Vampires, Showstopping Surprise's target's
+	// power) by that count on this board (sweep_count.go, #6703). Off,
+	// such a sweep reads the X the move announces, which is none, and
+	// removes nothing. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nosweepcounts`.
+	CountSweeps bool
+	// PriceBites prices a cast whose target entry declares a biter
+	// (bites.go, #6700): the other pick takes damage equal to the
+	// biter's power from the biter, so a recipient with protection from
+	// creatures takes nothing, and the biter itself is not removed. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nobites`.
+	PriceBites bool
+	// PriceFightPrompts answers a "you may have it fight <creature>"
+	// trigger prompt of the bot's own creature by what the fight does
+	// (fightValue), declining a fight that only loses the creature
+	// (fight_prompt.go, #6763: Valgavoth into Grothama's 10/8). Off, the
+	// prompt is taken as free value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-freefights`.
+	PriceFightPrompts bool
+	// PriceUpkeepEdicts charges a creature cast what an opponent's upkeep
+	// edict takes from the bot because of it (doomed_creatures.go, #7617).
+	PriceUpkeepEdicts bool
+	// RemovalConfidence discounts the assumption that a spell which
+	// may legally target an opponent's permanent is removal. It is
+	// not always true (an unrestricted "target creature gets +3/+3"
+	// may target theirs), and this is the number that says so.
+	RemovalConfidence float64
+	// DamageToPlayer prices a target pointed at an opponent.
+	DamageToPlayer float64
+	// PriceStunRows prices the pick of an ability that taps its target and
+	// puts stun counters on it by the untaps it misses, not as removal for
+	// good (stun_rows.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceStunRows bool
+	// PriceEntryPowerDamage prices the target of the bot's own "whenever a
+	// creature you control enters, it deals damage equal to its power to
+	// any target" (Pyrogoyf, Terror of the Peaks, Warstorm Surge) by that
+	// damage, not as removal of whatever it is aimed at:
+	// entry_power_damage.go, #7381. Off in BaselineConfig.
+	PriceEntryPowerDamage bool
+	// RemovalBeforeShroud lets an instant-speed move aimed at an
+	// opponent's creature that an equip on the stack is about to give
+	// shroud or hexproof (Lightning Greaves, Swiftfoot Boots) clear
+	// PassThreshold instead of InstantThreshold (shroud_window.go,
+	// #3615 judged33): it is the last window to target that creature.
+	// Off (the baseline and the arena's `heuristic-noshroudwindow`) it
+	// keeps the instant bar.
+	RemovalBeforeShroud bool
+	// DestroyLabelSkipsCost reads a row's "destroy target" text for
+	// PriceDestroyIndestructible without its cost, the words before the
+	// first ": " (destroy_targets.go, #3615 judged42). Off (the baseline
+	// and the arena's `heuristic-destroyreadscost`) a cost that sacrifices,
+	// taps or exiles counts as something the row does to its pick, so Seal
+	// of Cleansing's "Sacrifice this enchantment: Destroy target artifact
+	// or enchantment." was aimed at an indestructible Thassa, God of the
+	// Sea at +10.84.
+	DestroyLabelSkipsCost bool
+	// ZeroXDamageIsEmpty prices an activated row of the bot's own that
+	// only deals X damage, with X paid by removing counters its source
+	// holds none of, as an empty activation (empty_activations.go,
+	// #3615 judged40: Arcbound Javelineer with no counter left). Off (the
+	// baseline and the arena's `heuristic-zeroxdamage`) it is priced as
+	// its targets, as before.
+	ZeroXDamageIsEmpty bool
+	// PriceFightBullets prices a chosen mode's "Target creature you
+	// control fights target creature you don't control" bullet as the
+	// fight it is (fight_bullets.go, #7456, CR 701.14a): the kill when
+	// the bot's fighter's power kills the other creature, less the
+	// fighter when the other's power kills it back, after any +1/+1
+	// counter bullet the cast puts on either first. Off (the baseline
+	// and the arena's `heuristic-fightbulletflat`) the fighter keeps the
+	// flat own-permanent price and the other pick is priced as removed,
+	// whatever the powers.
+	PriceFightBullets bool
+	// SweepPicksSeat takes an attacker out of a wide swing under way when
+	// the creatures its own attack trigger kills at another seat make that
+	// attack worth more than the whole swing (attack_sweep_seat.go,
+	// #7638). Off (the baseline and the arena's
+	// `heuristic-without:SweepPicksSeat`) a swing under way is finished
+	// first.
+	SweepPicksSeat bool
+	// ReturnRemovalToHand prices a removal spell returned from the
+	// graveyard to hand by the creature it kills (returned_card.go, #6699).
+	ReturnRemovalToHand bool
+	// OwnSweepDrains adds to a sweep's cast what the bot's own death
+	// drains make of the creatures it kills (own_sweep_drains.go, #6699).
+	OwnSweepDrains bool
+	// HeldSweepFeedsDrains counts the deaths of a sweep the bot holds and
+	// wants to cast in the yield of a death drain put down before it
+	// (own_sweep_drains.go, #6699).
+	HeldSweepFeedsDrains bool
+	// ShrinkTheFodder puts -1/-1 counters on the creature the bot is
+	// about to sacrifice (shrink_picks.go, #6699).
+	ShrinkTheFodder bool
+	// ManaDenialByHand halves what destroying a land or a mana rock is
+	// worth when its controller is flooded, with a card in hand at most
+	// (mana_denial.go, #6699).
+	ManaDenialByHand bool
+	// DestroyRestKeepsBest prices the bot's own "choose up to one
+	// creature; destroy the rest" (Duneblast) by what each answer spares
+	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
+	// opponent's below nothing. Off, the arena's `heuristic-destroyrestnone`,
+	// every answer is unrecognised and "choose nothing" destroys the bot's
+	// whole board. On in DefaultConfig; off in BaselineConfig.
+	DestroyRestKeepsBest bool
+	// DoomedCastBodies prices a nontoken creature cast whose toughness the
+	// bot's own declared entering damage reaches (Marauding Raptor's 2)
+	// without its lasting body, keeping its enters effect
+	// (doomed_cast_body.go, #7461, #3615 judged44). Off (the baseline and
+	// the arena's `heuristic-doomedcastbody`) the body is priced as if it
+	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
+	// Pitiless Plunderer (1/4).
+	DoomedCastBodies bool
+	// StunReadsModeBullet prices the target of a modal trigger's stun as a
+	// stun's target, reading the chosen bullet (stun_mode_bullet.go,
+	// #7627). Off (the baseline) the target of Constable Odo's stun is
+	// priced as removal.
+	StunReadsModeBullet bool
+	// DiscountReleasesRemoval lets HoldInstantRemoval's hold go when the
+	// removal costs at least {2} less at its pick because the pick is
+	// attacking (discounted_removal.go, #7627: Ephara's Dispersal). Off
+	// (the baseline) it is held while the pick attacks another player.
+	DiscountReleasesRemoval bool
+	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
+	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
+	// of each number of votes, the creatures and the life that many
+	// strikes take, and the caster's draws (vote_sweep.go, #7777: 3 casts
+	// in 150 windows at the flat price). Off (the baseline and the arena's
+	// `heuristic-without:PriceVoteSweeps`) it is priced as any other
+	// Partial sweep.
+	PriceVoteSweeps bool
+	// PriceSweepReturns counts what a sweep gives the players whose
+	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
+	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
+	PriceSweepReturns bool
+	// PriceKickedEach (#7823, kicked_each.go) reads a multikicker card's
+	// kicked_each purpose: Wolfbriar Elemental's Wolf and Marshal's
+	// Anthem's graveyard return, once for each paid kick. Off (the
+	// baseline) the view loses it, and every kick count of the card is
+	// priced the same, so the unkicked cast is the one taken.
+	PriceKickedEach bool
+}
+
+// answerDefaults sets the shipped values.
+func answerDefaults(c *AnswerConfig) {
+	c.PriceTargetPurposes = true
+	c.DamageChip = 0.00
+	c.NetRemoval = true
+	c.PriceSweeps = true
+	// #6921: Council's Judgment is removal at its best pick.
+	c.PricePickedRemoval = true
+	c.PricePlusMinusX = true
+	c.PriceEdictPicks = true
+	// #7894: and its removal price nets that 2/2.
+	c.RemovalNetsFaceDown = true
+	// #6719, #6660: removal priced by the threat to the bot.
+	c.RemovalByThreat = true
+	// #7214: a lord is worth what its anthem gives.
+	c.PriceLordAnthems = true
+	// #7213: Kaervek's damage is the cast spell's mana value.
+	c.PriceCastMVDamage = true
+	c.EnterDoomSkipsClock = true
+	// #6771: a kill that needs this turn's marked damage is not held.
+	c.ReleaseMarkedKills = true
+	// #6770: held removal keeps its mana when that is worth more.
+	c.HoldRemovalMana = true
+	c.KeepWipeReserve = keepWipeReserve
+	// #7774: a tied player ballot at the opponent closest to winning.
+	c.VotePlayersByThreat = true
+	// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
+	c.PriceSweepDrains = true
+	// #6716: an "up to six targets" clause is offered its six.
+	c.FullestTargetSets = true
+	// #6711: Toxic Deluge's life is a price.
+	c.PriceXLifeSweeps = true
+	// #7040: and a creature's enters removal is priced.
+	c.PriceEnterRemoval = true
+	// #7653: and its edict, its counted size, its offspring copy and the
+	// counters its own attack doubles.
+	c.PriceEnterEdicts = true
+	// #7716: and Loran's artifact or enchantment.
+	c.PriceEnterDestroys = true
+	// #7654: enters steals, first-main rows and token doublers.
+	c.PriceEnterSteals = true
+	// #6793: a Descent that kills the bot first is worth answering.
+	c.AnswerSymmetricDamage = true
+	c.PricePowerSweeps = true
+	c.PriceColoredSweeps = true
+	// #3615: no removal at what it cannot remove.
+	c.PriceWastedTargets = true
+	// data35: no edict at a player with nothing to sacrifice.
+	c.EmptyEdictBullets = true
+	// #7088: exile answers an indestructible permanent.
+	c.ExileIgnoresIndestructible = true
+	// #7088: so does a bounce.
+	c.BounceIgnoresIndestructible = true
+	// #7088: and a modal spell's bounce mode.
+	c.BounceModesIgnoreIndestructible = true
+	// #7086: and a creature a shrink kills has died.
+	c.ShrinksAreDeaths = true
+	// #7085: what the bot does not control is not its to give up.
+	c.PriceForeignPermanentPicks = true
+	// #7090: an activated sweep pays its death drains.
+	c.PriceActivatedSweepDrains = true
+	// #7090: a sweep's deaths make tokens and edicts.
+	c.PriceSweepAftermath = true
+	// #6566: no removal at its own permanent.
+	c.PriceOwnRemoval = true
+	// #7781: a removal cast's own picks come after opponents'.
+	c.RemovalOrdersOwnLast = true
+	// #6849: and a bare modal mode reads the card's "remove".
+	c.BareModesRemove = true
+	// #6568: one-for-one removal at a token keeps half its price.
+	c.TokenRemovalShare = 0.5
+	// #7099: no second stun on a creature already stunned.
+	c.StunSkipsStunned = true
+	// data55: and no stun on the bot's own creature.
+	c.StunSparesOwn = true
+	// #7099: and no pick at what this combat already kills.
+	c.PriceCombatDoom = true
+	// #6699: no destroy at an indestructible permanent.
+	c.PriceDestroyIndestructible = true
+	// #6917: and less what its own death makes.
+	c.PriceVictimDies = true
+	// #7810: and less the creature its death steals.
+	c.PriceVictimSteals = true
+	// #6764: Deflecting Swat's new target, Merrow Reejerey's tap.
+	c.PriceRedirectChoices = true
+	c.PriceSweepOpponentDamage = true
+	c.DestroyAnotherOnly = true
+	c.RemovalRowsHarmOwn = true
+	c.FightRowsHarmOwn = true
+	c.FightRowsReadEnrage = true
+	c.FightRowsReadOutcome = true
+	c.FightReflectsDamage = true
+	// #6719: Seal of Cleansing waits for a threat.
+	c.OneShotAnswersWait = true
+	// #6763: fights, pings, Terastodon, Druid Class and Bojuka Bog.
+	c.PriceTargetOutcomes = true
+	// #6699: -1/-1 counters on the creature they cost least.
+	c.PriceShrinkPicks = true
+	// #7615: and a creature they kill pays its death rows.
+	c.ShrinkPicksCreditDeaths = true
+	// #6968: a tap is worth what it stops.
+	c.PriceTapPicks = true
+	// #6924: Alexios is the opponents' even while the bot holds it.
+	c.PricePassingControl = true
+	// #6924: and a sweep that takes it is the opponents' loss.
+	c.SweepPassingControl = true
+	// #6924: an answer kept for the Alexios the bot holds.
+	c.KeepAnswerForPassing = true
+	// #7840: but not for one the bot owns, which can't attack it.
+	c.PassingControlSparesOwner = true
+	// #3615: an edict row by what the opponents sacrifice.
+	c.PriceEdictRows = true
+	// #7025: a trigger does not repeat a pick its batch-mate takes.
+	c.SpreadTriggerPicks = true
+	// #6703: a counted sweep is priced by its count.
+	c.CountSweeps = true
+	// #6700: a bite's damage comes from the biter.
+	c.PriceBites = true
+	// #6763: a fight prompt and Summoner's Sending's counter.
+	c.PriceFightPrompts = true
+	c.PriceUpkeepEdicts = true
+	// #6596: instant removal waits for an opponent's turn.
+	c.HoldInstantRemoval = true
+	c.OwnRemovalKeepsNoProxy = true
+	// #6696: leftover mana does not spend a removal card.
+	c.LeftoverKeepsAnswers = true
+	c.KeepAnswers = true
+	c.KeepAnswerThreat = keepAnswerThreat
+	// #6696: a counter at Grave Pact by the creatures it takes.
+	c.PriceEdictEngines = true
+	// #7206: Pongify at its own creature the stack already takes.
+	c.SalvageDoomedOwn = true
+	// #7749: a tapped land it destroys is lost untapped.
+	c.OwnLossUntapped = true
+	// data70: an opponent's tapped rock is removed untapped too.
+	c.OpposingLossUntapped = true
+	// #6770: what the bot can activate later leaves a held answer's mana.
+	c.LaterActivationsKeepAnswer = true
+	// #6770: nor does a tapped surveil the end step makes as well.
+	c.LaterCardFlowKeepsAnswer = true
+	// #6770: an activation leaves a held counterspell's mana.
+	c.ActivationsKeepAnswer = true
+	// #7025: a threatened creature is worth its attack this turn, not its
+	// removal.
+	c.PriceThreatens = true
+	// #7712: its sacrifice outlet is on the battlefield.
+	c.ThreatenBoardOutlets = true
+	// #7629: an edict goes where it takes the most.
+	c.AimEdictsByLoss = true
+	// #7099: a ping that only feeds an enrage creature is a loss.
+	c.DamageFeedsPayoffs = true
+	// #7022: a stolen permanent leaves with its owner.
+	c.StealLeavesWithOwner = true
+	// #7782: a steal at its own permanent does nothing.
+	c.StealOwnDeclined = true
+	// #7099: a pick in combat reads the damage already coming.
+	c.DamagePicksReadCombat = true
+	// #7296: damage that kills an opposing walker is worth the walker.
+	c.DamageKillsWalker = true
+	c.DoomedTapRows = true
+	// #6719: Krenko beside Purphoros at 6 life is priced at LethalClockFloor
+	// or more.
+	c.PriceLethalTokenEngine = true
+	// #7633: so is Scrawling Crawler when the next draws kill the bot.
+	c.PriceLethalDrawPunisher = true
+	// #6767: Syr Konrad under a Bojuka Bog trigger at 1 life is answered.
+	c.AnswerGraveyardKill = true
+	c.RemovalConfidence = 0.80
+	c.DamageToPlayer = 1.20
+	// The mixed-table study (#3615): Warren Soultrader's 1 life.
+	c.DoomedLifeOutlets = true
+	// #7372: no dying-anyway bar for a token made in response.
+	c.DoomedAtFirstSight = true
+	c.DoomedCounters = true
+	c.DoomedCounterBar = -1.00
+	c.PriceAnswers = true
+	c.PriceAnswerOnlyRows = true
+	// #7620: a stun is not removal, a life-loss draw waits for combat,
+	// and loyalty is spent before a swing that ends the game.
+	c.PriceStunRows = true
+	// #7381: an entering creature's power, as the damage it is.
+	c.PriceEntryPowerDamage = true
+	// judged33: removal before an equip gives its target shroud.
+	c.RemovalBeforeShroud = true
+	// judged42: a destroy row's cost is not what it does to its pick.
+	c.DestroyLabelSkipsCost = true
+	// judged40: an X-damage row with no counters to pay X deals 0.
+	c.ZeroXDamageIsEmpty = true
+	// #7456: a modal fight bullet is priced by who survives.
+	c.PriceFightBullets = true
+	c.SweepPicksSeat = true
+	c.ReturnRemovalToHand = true
+	c.OwnSweepDrains = true
+	c.HeldSweepFeedsDrains = true
+	c.ShrinkTheFodder = true
+	c.ManaDenialByHand = true
+	// data51: Duneblast keeps the bot's best creature.
+	c.DestroyRestKeepsBest = true
+	// judged44: a creature its own Raptor kills as it enters keeps no body.
+	c.DoomedCastBodies = true
+	// #7627: a stun, goad, suspect or bounce where it does
+	// something.
+	c.StunReadsModeBullet = true
+	// #7627: removal while its pick makes it cheap.
+	c.DiscountReleasesRemoval = true
+	// #7777: Mob Verdict is priced by the votes it expects.
+	c.PriceVoteSweeps = true
+	// #7682: a sweep is priced net of what it gives back.
+	c.PriceSweepReturns = true
+	// #7823: a multikicker's payoff once for each kick.
+	c.PriceKickedEach = true
+}
+
+// answerBaseline turns off what BaselineConfig leaves out.
+func answerBaseline(c *AnswerConfig) {
+	// ADR 0126's amendment of 2026-10-08: a target priced by what the
+	// purpose does to it.
+	c.PriceTargetPurposes = false
+	c.DamageChip = 0
+	// #2679: removal net of what its target's controller gets back.
+	c.NetRemoval = false
+	c.PriceSweeps = false
+	c.DoomedLifeOutlets = false
+	c.DoomedAtFirstSight = false
+	c.DoomedCounters = false
+	// ADR 0142 decision 6: declared answers.
+	c.PriceAnswers = false
+	c.PriceAnswerOnlyRows = false
+	// #7620: stuns, life-loss draws and doomed loyalty as before.
+	c.PriceStunRows = false
+	c.PriceEntryPowerDamage = false
+	c.PricePickedRemoval = false
+	c.PricePlusMinusX = false
+	c.RemovalNetsFaceDown = false
+	c.RemovalByThreat = false
+	c.PriceLordAnthems = false
+	c.PriceCastMVDamage = false
+	c.EnterDoomSkipsClock = false
+	c.ReleaseMarkedKills = false
+	c.HoldRemovalMana = false
+	c.KeepWipeReserve = 0
+	c.VotePlayersByThreat = false
+	c.PriceSweepDrains = false
+	c.FullestTargetSets = false
+	c.PriceXLifeSweeps = false
+	c.PriceEnterRemoval = false
+	c.PriceEnterEdicts = false
+	c.PriceEnterDestroys = false
+	c.PriceEnterSteals = false
+	c.AnswerSymmetricDamage = false
+	c.PricePowerSweeps = false
+	c.PriceColoredSweeps = false
+	c.PriceWastedTargets = false
+	c.EmptyEdictBullets = false
+	c.ExileIgnoresIndestructible = false
+	c.BounceIgnoresIndestructible = false
+	c.BounceModesIgnoreIndestructible = false
+	c.ShrinksAreDeaths = false
+	c.PriceForeignPermanentPicks = false
+	c.PriceActivatedSweepDrains = false
+	c.PriceSweepAftermath = false
+	c.PriceOwnRemoval = false
+	c.RemovalOrdersOwnLast = false
+	c.BareModesRemove = false
+	c.TokenRemovalShare = 1
+	c.StunSkipsStunned = false
+	c.StunSparesOwn = false
+	c.PriceCombatDoom = false
+	c.PriceDestroyIndestructible = false
+	c.PriceVictimDies = false
+	c.PriceVictimSteals = false
+	c.PriceRedirectChoices = false
+	c.PriceSweepOpponentDamage = false
+	c.DestroyAnotherOnly = false
+	c.RemovalRowsHarmOwn = false
+	c.FightRowsHarmOwn = false
+	c.FightRowsReadEnrage = false
+	c.FightRowsReadOutcome = false
+	c.FightReflectsDamage = false
+	c.OneShotAnswersWait = false
+	c.PriceTargetOutcomes = false
+	c.PriceShrinkPicks = false
+	c.ShrinkPicksCreditDeaths = false
+	c.PriceTapPicks = false
+	c.PricePassingControl = false
+	c.SweepPassingControl = false
+	c.KeepAnswerForPassing = false
+	c.PassingControlSparesOwner = false
+	c.PriceEdictRows = false
+	c.SpreadTriggerPicks = false
+	c.CountSweeps = false
+	c.PriceBites = false
+	c.PriceFightPrompts = false
+	c.PriceUpkeepEdicts = false
+	c.HoldInstantRemoval = false
+	c.OwnRemovalKeepsNoProxy = false
+	c.LeftoverKeepsAnswers = false
+	c.KeepAnswers = false
+	c.PriceEdictEngines = false
+	c.SalvageDoomedOwn = false
+	c.OwnLossUntapped = false
+	c.OpposingLossUntapped = false
+	c.LaterActivationsKeepAnswer = false
+	c.LaterCardFlowKeepsAnswer = false
+	c.ActivationsKeepAnswer = false
+	c.PriceThreatens = false
+	c.ThreatenBoardOutlets = false
+	c.AimEdictsByLoss = false
+	c.DamageFeedsPayoffs = false
+	c.StealLeavesWithOwner = false
+	c.StealOwnDeclined = false
+	c.DamagePicksReadCombat = false
+	c.DamageKillsWalker = false
+	c.DoomedTapRows = false
+	c.PriceLethalTokenEngine = false
+	c.PriceLethalDrawPunisher = false
+	c.AnswerGraveyardKill = false
+	c.RemovalBeforeShroud = false
+	c.DestroyLabelSkipsCost = false
+	c.ZeroXDamageIsEmpty = false
+	c.PriceFightBullets = false
+	c.SweepPicksSeat = false
+	c.ReturnRemovalToHand = false
+	c.OwnSweepDrains = false
+	c.HeldSweepFeedsDrains = false
+	c.ShrinkTheFodder = false
+	c.ManaDenialByHand = false
+	c.DestroyRestKeepsBest = false
+	c.DoomedCastBodies = false
+	c.StunReadsModeBullet = false
+	c.DiscountReleasesRemoval = false
+	c.PriceVoteSweeps = false
+	c.PriceSweepReturns = false
+	c.PriceKickedEach = false
+}

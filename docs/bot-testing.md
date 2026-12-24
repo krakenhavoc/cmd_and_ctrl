@@ -13,8 +13,25 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 ## Adding a switch, a miss or a measurement
 
 Each of these used to be an edit to one line or one file end that every other
-bot branch edits too. They no longer are (#7514, #7515):
+bot branch edits too. They no longer are (#7514, #7515, #8003):
 
+- **A switch goes in its theme's file**, `config_<theme>.go` in
+  `aiseat/heuristic/`: a field in the struct, a line in the defaults and one in
+  the baseline. Put it beside the switches it is related to, not at the end,
+  where the next branch adds too. `scripts/split-heuristic-config.py --list`
+  prints every theme and its fields. `Config` (`config.go`) embeds the themes, so
+  code still reads `cfg.<Switch>`, and `TestConfigIsItsThemes` fails on a field
+  added to `Config` itself. Git merges these files by keeping the lines both
+  sides added (`.gitattributes`), so two branches that add at one place no longer
+  conflict; if both changed the same switch, the build or
+  `TestThemeFilesAssignEachFieldOnce` fails and says which.
+- **A branch from before the split** that added switches to `heuristic.go` stops
+  there on `git merge origin/develop`, and so does a cherry-pick or rebase of its
+  commits onto develop. Run `scripts/split-heuristic-config.py --carry` at each
+  stop. It moves the branch's switches to their theme files and merges the rest
+  of `heuristic.go`; what it can't decide it prints as `BY HAND`. Resolve any
+  other file as usual, then `git add` and commit, or `--continue`.
+  `--theme <Switch>=<theme>` overrides its choice of theme.
 - **A switch needs no arena variant.** Any bool in `heuristic.Config` is a
   contestant by its field name: `heuristic-without:BlockCalmTrade` is today's
   heuristic with it off, `heuristic-with:PriceRampCurve` with it on, and `+`
