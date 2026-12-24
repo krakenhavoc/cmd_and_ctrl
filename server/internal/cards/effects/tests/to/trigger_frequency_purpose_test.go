@@ -201,6 +201,8 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a card an opponent's artifact", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentArtifactDies, Draws: 1}, ""},
 		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
 		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
+		{"a leave trigger's return (#7737)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 2, MaxPower: 2}}, ""},
+		{"a power cap on a return of artifacts", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsArtifact, Cards: 1, MaxPower: 2}}, "MaxPower"},
 		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
 		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
 		{"a level's token copy", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, CopiesToken: true}, ""},

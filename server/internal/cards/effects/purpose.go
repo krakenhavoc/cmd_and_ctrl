@@ -156,7 +156,8 @@ import (
 //     nothing one firing does; EnteringCounters, EnteringDamage or
 //     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
-//     DoublesPlusOneCounters off the card or on one with no Replacement,
+//     DoublesPlusOneCounters or ExtraPlusOneCounters off the card or on
+//     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
 //     Replacement.
 
@@ -600,8 +601,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
 		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
 	}
-	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
-		fail("sets DoublesPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595)")
+	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
+		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
+	}
+	if p.ExtraPlusOneCounters < 0 {
+		fail("has a negative ExtraPlusOneCounters")
+	}
+	if p.EquipCost != "" {
+		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
 	if p.Fires == "" {
 		if p.PerOpponent {
@@ -680,8 +687,11 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.TargetCounters < 0 {
 		fail("has a negative amount")
 	}
-	if (p.GraveyardReturn != nil || p.CopiesToken) && p.Fires != game.FiresBecomesLevel {
-		fail("sets GraveyardReturn or CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
+		fail("sets CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	}
+	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves {
+		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving (#7080, #7737)")
 	}
 	if r := p.GraveyardReturn; r != nil {
 		switch r.Kind {
@@ -691,6 +701,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		}
 		if r.Cards < 1 {
 			fail("sets GraveyardReturn without a card to return (#7080)")
+		}
+		if r.MaxPower < 0 || (r.MaxPower > 0 && r.Kind != game.ReturnsCreature) {
+			fail("sets GraveyardReturn's MaxPower below 0 or on a return of no creature card (#7737)")
 		}
 	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
@@ -1082,6 +1095,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.LandfallExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares LandfallExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#3146)", name))
+	}
+	if spec.Purpose.ExtraPlusOneCounters != 0 && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares ExtraPlusOneCounters but has no Replacement: the purpose says what the replacement does (#7736)", name))
 	}
 	if spec.Purpose.DoublesPlusOneCounters && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesPlusOneCounters but has no Replacement: the purpose says what the replacement does (#6595)", name))

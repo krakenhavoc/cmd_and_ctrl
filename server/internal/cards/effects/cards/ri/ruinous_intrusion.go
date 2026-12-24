@@ -30,7 +30,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
 		Targets: effects.Clauses(
 			effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
-			effects.TargetCreature("target creature you control", effects.YouControl()),
+			effects.Beneficial(effects.TargetCreature("target creature you control", effects.YouControl())),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			victim, ok := ctx.ClauseTarget(0)

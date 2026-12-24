@@ -133,6 +133,13 @@ type drainBody struct {
 	// counted and not sacrificed (deathStopped, sac_kill.go).
 	stopped bool
 	makes   []deathMakes
+	// returns is the creature cards a returner's death brings back from
+	// the graveyard per firing; pending marks such a card, which joins
+	// the count only once body by dies (Config.DrainCountsReturns,
+	// drain_returns.go, #7737).
+	returns int
+	pending bool
+	by      int
 }
 
 // deathRank orders the deaths: fodder, then payoffs, then doublers, the
@@ -225,6 +232,13 @@ func drainRunInOrder(bodies []drainBody, order []int, after func(each, target, d
 		}
 	}
 	dead := make([]bool, len(bodies))
+	for i := range bodies {
+		// #7737: a card in the graveyard is not there until its
+		// returner dies.
+		dead[i] = bodies[i].pending
+	}
+	order = slices.Clone(order)
+	pos := 0
 	grown, tokens, made := 0, 0, 0
 	// die counts n deaths of body d, or of tokens when d is -1.
 	die := func(d, n int) {
@@ -259,10 +273,14 @@ func drainRunInOrder(bodies []drainBody, order []int, after func(each, target, d
 			k := min(mult*bodies[d].tokensMade(grown*bodies[d].grows), drainTokenCap-made)
 			tokens += k
 			made += k
+			if r := bodies[d].returns; r > 0 {
+				order = returnBodies(bodies, order, pos, d, mult*r, dead)
+			}
 		}
 		grown += mult * n
 	}
-	for _, d := range order {
+	for ; pos < len(order); pos++ {
+		d := order[pos]
 		if tokens > 0 && (bodies[d].deathRank() > 0 || bodies[d].swells()) {
 			n := tokens
 			tokens = 0
@@ -276,12 +294,34 @@ func drainRunInOrder(bodies []drainBody, order []int, after func(each, target, d
 	return each, target, deaths
 }
 
+// returnBodies brings back up to n of returner d's pending bodies: they
+// are no longer dead, and those that die in the count join the order
+// after position pos, the rest of it re-sorted by diesBefore (#7737).
+func returnBodies(bodies []drainBody, order []int, pos, d, n int, dead []bool) []int {
+	tail := slices.Clone(order[pos+1:])
+	for i := range bodies {
+		if n == 0 {
+			break
+		}
+		if !bodies[i].pending || bodies[i].by != d || !dead[i] {
+			continue
+		}
+		dead[i] = false
+		n--
+		if bodies[i].creature && !bodies[i].outlet {
+			tail = append(tail, i)
+		}
+	}
+	sort.SliceStable(tail, func(a, b int) bool { return bodies[tail[a]].diesBefore(&bodies[tail[b]]) })
+	return append(order[:pos+1], tail...)
+}
+
 // deathOrder is the indexes of the bodies that die in the drain count,
 // in death order: every creature but the outlets, by diesBefore.
 func deathOrder(bodies []drainBody) []int {
 	order := make([]int, 0, len(bodies))
 	for i := range bodies {
-		if bodies[i].creature && !bodies[i].outlet {
+		if bodies[i].creature && !bodies[i].outlet && !bodies[i].pending {
 			order = append(order, i)
 		}
 	}
