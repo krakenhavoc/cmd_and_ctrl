@@ -3415,6 +3415,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
   another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
   damage or a minimum.
+- **A printed amount of damage to a target** is declared on every row that
+  deals it, triggered, activated or granted:
+  `effects.ForTargets(effects.DamageToTarget(slot, n))`. Undeclared, the bot
+  prices the pick as removing the whole creature (#7099: Krovikan Plague's 1
+  damage at a 3/3). `WithRiders` keeps only riders and `Answers`; beside
+  `Draws` or `Tokens`, set `Targets: game.ForTargets(...)` in the literal.
+  `TestActivatedFixedDamageRowsDeclareIt` holds activated rows to it, and
+  `TestUndeclaredFixedDamageTriggersOnlyFall` counts the triggers left.
 - **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
   creature you control deals damage equal to its power to …"), when nothing
   grows the biter first (#6700).
@@ -3497,7 +3505,8 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
-  1`. Only a trigger on every card any opponent draws declares it: "their
+  1`, and Spiteful Visions, which fires on its controller's draws too, adds
+  `DrawerAnyPlayer`. Only a trigger on every card any opponent draws declares it: "their
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).

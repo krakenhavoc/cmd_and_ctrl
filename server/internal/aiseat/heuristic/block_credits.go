@@ -34,15 +34,24 @@ func (p *Policy) commanderSaved(st *state, atk *protocol.CardView, through, save
 	if !p.cfg.BlockCommanderDamage || atk == nil || !atk.IsCommander || st.seat == nil || saved <= 0 {
 		return 0
 	}
-	lethal := 21
-	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
-		lethal = s.CommanderDamage
-	}
-	left := lethal - st.seat.CommanderDamage[atk.InstanceID]
+	left := st.commanderTrack(atk)
 	if left-through <= st.lifeBar(p.cfg.BlockChumpLife) {
 		return p.desperateSaved(st, left, through, saved)
 	}
 	return st.w.LifeCostValue(left, through) - st.w.LifeCostValue(left, through-saved)
+}
+
+// commanderTrack is the damage the commander atk has left to deal the bot
+// before it loses to commander damage.
+func (st *state) commanderTrack(atk *protocol.CardView) int {
+	lethal := 21
+	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
+		lethal = s.CommanderDamage
+	}
+	if st.seat == nil {
+		return lethal
+	}
+	return lethal - st.seat.CommanderDamage[atk.InstanceID]
 }
 
 // ownDeathCredit is what the bot gets back when its creature c dies: its

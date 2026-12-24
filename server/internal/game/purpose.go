@@ -202,6 +202,15 @@ type Purpose struct {
 	// spell that does anything else (Manamorphose draws, Spoils of Evil
 	// gains life) does not declare it.
 	ManaOnly bool
+	// ManaCounted is set on a ManaOnly spell that adds mana for each of
+	// something counted as it resolves, and names what is counted (#7242),
+	// as DrawsCounted does for a draw: Battle Hymn's creatures, Brightstone
+	// Ritual's Goblins. With none, the spell does nothing. The bot reads
+	// it to give up such a card; it prices no cast by it.
+	ManaCounted ManaCount
+	// ManaCountSubtype is the creature type ManaCountCreaturesOfSubtype
+	// counts ("Goblin"). Empty for every other count.
+	ManaCountSubtype string
 	// NeedsExiledCard is set on an activated row that only moves cards
 	// exiled with its source (Card.ExiledWith, CR 607.2a) and so does
 	// nothing while none is (#7459): Currency Converter's "{T}: Put a card
@@ -685,6 +694,18 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// DrawerAnyPlayer: an opponent_draw row that fires on every player's
+	// draw, its controller's too, and takes the DrawerLosesLife from
+	// whoever drew (#6610): Spiteful Visions. Refused without
+	// DrawerLosesLife.
+	DrawerAnyPlayer bool
+	// ReflectsDamageOf: a triggered row that has each creature of this
+	// subtype its controller controls deal the damage it is dealt to any
+	// target, except one of that subtype (#6610): Wrathful Raptors
+	// "Dinosaur". Every such creature, whatever it is dealt damage by;
+	// a row for its own source alone declares nothing here. Lowercase.
+	// Refused off a triggered row.
+	ReflectsDamageOf string
 	// SparesDrawStepDraw: on an opponent_draw row, the first card each
 	// opponent draws in each of their own draw steps does not fire it
 	// (#7747): Orcish Bowmasters. A reader that asks whether the row
@@ -1017,6 +1038,11 @@ type Purpose struct {
 	// body's death turns the clause on. Declared on the card; refused
 	// off it.
 	GraveyardTeamWith string
+	// ExilesDiscard: a triggered row exiles each card its controller
+	// discards from their graveyard (#7242), so the card is no use there:
+	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
+	// row.
+	ExilesDiscard string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
 	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
@@ -1478,6 +1504,20 @@ const (
 	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
 )
 
+// ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
+type ManaCount string
+
+const (
+	// ManaCountCreatures counts the creatures its controller controls.
+	ManaCountCreatures ManaCount = "creatures"
+	// ManaCountCreatureCardsInYourGraveyard counts the creature cards in
+	// its controller's graveyard (Songs of the Damned).
+	ManaCountCreatureCardsInYourGraveyard ManaCount = "creature_cards_in_your_graveyard"
+	// ManaCountCreaturesOfSubtype counts the creatures of
+	// ManaCountSubtype on the battlefield, whoever controls them.
+	ManaCountCreaturesOfSubtype ManaCount = "creatures_of_subtype"
+)
+
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
 type AuraPurpose string
 
@@ -1875,7 +1915,24 @@ type DiscardPayoff struct {
 	// DamageEachOpponent is the damage its source deals to each
 	// opponent per card: Glint-Horn Buccaneer's 1.
 	DamageEachOpponent int
+	// Draws is the cards an activated row that makes its controller
+	// discard draws on top of its own Draws when a matching card is
+	// among the discarded, once however many match (#7242): Lord
+	// Windgrace's "If a land card is discarded this way, draw an
+	// additional card." 1. Refused off such a row, where it is the only
+	// amount.
+	Draws int
 }
+
+// What a triggered row does with a card its controller discards
+// (Purpose.ExilesDiscard, #7242).
+const (
+	// ExilesDiscardMay: "you may exile that card from your graveyard"
+	// (Currency Converter).
+	ExilesDiscardMay = "may"
+	// ExilesDiscardAlways: the card is exiled (Bag of Holding).
+	ExilesDiscardAlways = "always"
+)
 
 // SacrificePayoff is what one optional sacrifice of a triggered row
 // buys (#6984), as printed amounts: the reflexive "when you do" or the
@@ -2621,11 +2678,14 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.EnteringDamage = p.EnteringDamage
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
+	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
+		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

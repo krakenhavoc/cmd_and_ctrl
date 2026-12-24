@@ -136,10 +136,15 @@ func (st *state) graveyardSearchValue(cfg Config, c *protocol.CardView) float64 
 // reanimates reports whether a card declares that it returns a creature
 // from a graveyard to the battlefield.
 func reanimates(c *protocol.CardView) bool {
-	if c == nil || c.Purpose == nil || c.Purpose.Targets == nil {
+	return c != nil && purposeReanimates(c.Purpose)
+}
+
+// purposeReanimates is reanimates for a card's or a row's purpose.
+func purposeReanimates(ps *protocol.PurposeView) bool {
+	if ps == nil || ps.Targets == nil {
 		return false
 	}
-	for _, t := range *c.Purpose.Targets {
+	for _, t := range *ps.Targets {
 		if t.Reanimates {
 			return true
 		}

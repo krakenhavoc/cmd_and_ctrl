@@ -30,6 +30,7 @@ func init() {
 				Label:   "{T}: This permanent deals 1 damage to target attacking or blocking creature",
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 				Effect:  effects.SourceDealsOneToFirstTarget,
 			}},
 			Text: "{T}: This permanent deals 1 damage to target attacking or blocking creature.",

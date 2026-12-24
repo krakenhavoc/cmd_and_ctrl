@@ -149,6 +149,9 @@ type lethalPlan struct {
 	target string
 	kills  int
 	margin int
+	// cards: the line's cards kill a seat without the attack
+	// (Config.SpellKillFirst, #6610).
+	cards bool
 }
 
 // lethalBoard is what the bot's battlefield adds to every set: its cast
@@ -506,11 +509,12 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			if t.ID == st.me {
 				k.selfDamage += e.Damage + e.LifeLoss
 			}
-			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss > 0 {
+			drawn := p.forcedDrawLoss(st, t.ID, e.Draws) // #6610 (forced_draw_kill.go)
+			if o := st.evals[t.ID]; o != nil && t.ID != st.me && e.Damage+e.LifeLoss+drawn > 0 {
 				if k.face == nil {
 					k.face = map[string]int{}
 				}
-				k.face[t.ID] += e.Damage + e.LifeLoss
+				k.face[t.ID] += e.Damage + e.LifeLoss + drawn
 				if e.Damage > 0 {
 					if k.dmgFace == nil {
 						k.dmgFace = map[string]int{}
@@ -896,11 +900,15 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 	return best, found
 }
 
-// betterLine orders two kill lines: more seats killed, then more damage
-// to spare, then fewer cards.
+// betterLine orders two kill lines: more seats killed, then one whose
+// cards do it without the attack (lethalPlan.cards), then more damage to
+// spare, then fewer cards.
 func betterLine(a, b lethalPlan) bool {
 	if a.kills != b.kills {
 		return a.kills > b.kills
+	}
+	if a.cards != b.cards {
+		return a.cards
 	}
 	if a.margin != b.margin {
 		return a.margin > b.margin
@@ -1092,6 +1100,7 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			continue
 		}
 		newKill = true
+		plan.cards = plan.cards || (p.cfg.SpellKillFirst && hit >= o.Life)
 		if m := total - o.Life; plan.target == "" || m > plan.margin {
 			plan.target, plan.margin = o.ID, m
 		}
@@ -1268,6 +1277,8 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 			break
 		}
 	}
+	// #6610: what the blocked team deals on (reflected_damage.go).
+	through = max(through, reflectedBound(st, defender, weighted, blockers))
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
 	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)
