@@ -4886,6 +4886,19 @@ into another card from its owner's hand.
   the rest (Liliana, Dreadhorde General's −9). It comes with `how`
   `sacrifice`, `matches` `all_permanents` and `partial`, so a reader that
   does not know it still reads an upper bound.
+- `returns` (2026-12-24, [#7682](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7682)):
+  what the sweep gives the players whose permanents it takes, its
+  controller among them. Each amount is given for each permanent removed, to
+  the player who controlled it: `creature_tokens` of `token_power` /
+  `token_toughness` with `token_keywords` (comma separated; Rampage of the
+  Clans 1 at 3/3, March of Souls 1 at 1/1 `flying`), `draws` (Martyr's Cry
+  1) and `lands`, the basic lands that player may put onto the battlefield
+  (Settle the Wreckage 1). With `per_player` each player who controls a
+  permanent of the class is given them once instead (Fade from History 1 at
+  2/2). `total_power_counters` comes with `per_player`: the one token is a
+  0/0 with +1/+1 counters equal to the total power of the creatures its
+  controller lost (Oversimplify). Absent when the sweep gives nothing back,
+  or gives by a count these fields can't say.
 
 `answers` ([ADR 0142](decisions/0142-declared-answers-on-catalog-abilities.md))
 lists what an activated row can do in response, in this order. Each

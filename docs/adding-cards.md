@@ -3351,6 +3351,15 @@ TriggerWithPurpose(WheneverACreatureYouControlDies(...), game.Purpose{DeathPayof
 and on an activated row as `Purpose:` beside its `Label` (a loot is
 `{Draws: 1, Discards: 1}`).
 
+- **A sweep that gives its victims' controllers something** declares it in
+  `Sweep.Returns` (#7682): the tokens, cards or basic lands for each
+  permanent removed (Rampage of the Clans' `{CreatureTokens: 1,
+  TokenPower: 3, TokenToughness: 3}`), or `PerPlayer` for once to each
+  player who controls a permanent of the class (Fade from History). A gift
+  counted any other way stays undeclared: Shatter the Sky's card goes to
+  whoever controls a creature with power 4 or greater, Wave of Vitriol's
+  basics count only the lands it took, and Seeds of Innocence's life is
+  each artifact's mana value.
 - **A bounce land** declares `Purpose: game.Purpose{ReturnsLandOnEntry: true}`
   on the Spec for its mandatory return of a land you control (#4317).
   `LandEntry` is projected from the registered replacement shape, rather

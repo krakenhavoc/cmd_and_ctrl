@@ -946,6 +946,33 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	if s.KeepsOneOfEachType && (s.How != game.SweepSacrifice || s.Matches != game.SweepAllPermanents || !s.Partial) {
 		fail("sets KeepsOneOfEachType without How sacrifice, Matches all_permanents and Partial — the kept set is the condition Partial names")
 	}
+	checkSweepReturn(s, fail)
+}
+
+// checkSweepReturn is checkSweep's half for what the sweep gives back
+// (#7682): printed amounts, a token with a size or the counters that give
+// it one, and Oversimplify's counters only on its own shape.
+func checkSweepReturn(s game.Sweep, fail func(string)) {
+	r := s.Returns
+	if r.IsZero() {
+		return
+	}
+	if r.CreatureTokens < 0 || r.TokenPower < 0 || r.TokenToughness < 0 || r.Draws < 0 || r.Lands < 0 {
+		fail("has a negative sweep return (#7682)")
+	}
+	if r.CreatureTokens == 0 && r.Draws == 0 && r.Lands == 0 {
+		fail("sets a sweep return with nothing in it (#7682)")
+	}
+	if r.TotalPowerCounters {
+		if !r.PerPlayer || r.CreatureTokens != 1 || r.TokenPower != 0 || r.TokenToughness != 0 {
+			fail("sets TotalPowerCounters without PerPlayer and one 0/0 token (#7682)")
+		}
+	} else if (r.CreatureTokens > 0) != (r.TokenToughness > 0) || (r.TokenPower > 0 && r.CreatureTokens == 0) {
+		fail("returns creature tokens from a sweep without a printed toughness, or a token size with no tokens (#7682)")
+	}
+	if k := r.TokenKeywords; k != "" && (r.CreatureTokens == 0 || k != strings.ToLower(k) || strings.Contains(k, " ")) {
+		fail("sets TokenKeywords without a token, or not as lowercase comma-separated keywords (#7682)")
+	}
 }
 
 // checkModePurposes checks every bullet of a mode clause. A bullet is

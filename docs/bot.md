@@ -2472,6 +2472,19 @@ bot's own winning board is worth less than nothing.
   each player's most valuable artifact, battle, creature, enchantment,
   land and planeswalker, instead of half of each. `BaselineConfig()` turns
   it off; `heuristic-keeponeflat` seats today's heuristic without it.
+- `returns` (#7682) is what the sweep gives the players whose permanents it
+  takes. With `Config.PriceSweepReturns` (`sweep_returns.go`) each player's
+  loss is less by it: a creature token at its body, a card at `Hand`, a land
+  at `ManaSource`, for each permanent taken (half for a `partial` sweep) or
+  once with `per_player`. `total_power_counters` is one token as big as the
+  power that player lost. Oversimplify, priced as a clean wipe (+12.52),
+  leaves each opponent a Fractal of all the power it took, so the bot plays
+  Island for Kodama of the East Tree instead (`judged-bbfde25a-920-s3`, with
+  the declaration on its card). An opponent's sweep on the stack is read the
+  same way, and the tokens block a swing planned after the bot's own.
+  `BaselineConfig()` turns it off; `heuristic-without:PriceSweepReturns`
+  seats today's heuristic without it.
+  [Measurement](bot-measurements/7682-what-a-sweep-gives-back.md).
 - A counted amount (`amount_counted`, #6703) is counted on today's board
   with `CountSweeps` on (`sweep_count.go`): the bot's permanents of
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its

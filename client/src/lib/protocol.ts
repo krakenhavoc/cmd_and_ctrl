@@ -5625,6 +5625,22 @@ export interface SweepView {
   spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
+  // #7682: what the sweep gives the players whose permanents it takes.
+  returns?: SweepReturnView;
+}
+
+// SweepReturnView is what a sweep hands the controller of each permanent
+// it removes, or with per_player each player who controls one, once
+// (#7682).
+export interface SweepReturnView {
+  creature_tokens?: number;
+  token_power?: number;
+  token_toughness?: number;
+  token_keywords?: string;
+  draws?: number;
+  lands?: number;
+  per_player?: boolean;
+  total_power_counters?: boolean;
 }
 
 // CounterCostOptionView is one permanent that could pay a "remove N

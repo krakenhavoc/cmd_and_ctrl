@@ -1957,7 +1957,50 @@ type Sweep struct {
 	// control (CR 110.4: artifact, battle, creature, enchantment, land,
 	// planeswalker).
 	KeepsOneOfEachType bool
+	// Returns is what the sweep gives the players whose permanents it
+	// takes, its controller among them (#7682): Oversimplify's Fractals,
+	// Rampage of the Clans' Centaurs. The zero value is "nothing comes
+	// back".
+	Returns SweepReturn
 }
+
+// SweepReturn is what a sweep hands the controllers of the permanents it
+// removes, as printed (#7682): a sweep's TargetReturn. Each amount is given
+// once for EACH permanent the sweep removes, to the player who controlled
+// it, unless PerPlayer. A gift that counts anything else (only the lands a
+// wider sweep took, or players who control a kind of permanent the class
+// does not name) is not declared.
+type SweepReturn struct {
+	// CreatureTokens is the creature tokens that player creates: March of
+	// Souls, Rampage of the Clans and The Phasing of Zhalfir 1, Mogg
+	// Infestation 2.
+	CreatureTokens int
+	// TokenPower and TokenToughness are each such token's printed size.
+	// Both zero with TotalPowerCounters.
+	TokenPower     int
+	TokenToughness int
+	// TokenKeywords is each such token's keywords, written as
+	// Purpose.CreatureTokenKeywords: March of Souls' "flying".
+	TokenKeywords string
+	// Draws is the cards that player draws: Martyr's Cry 1.
+	Draws int
+	// Lands is the basic land cards that player may put onto the
+	// battlefield from their library: Settle the Wreckage 1, an
+	// overloaded Winds of Abandon 1.
+	Lands int
+	// PerPlayer is set when each player who controls a permanent of the
+	// sweep's class is given the amounts once, however many they lose:
+	// Fade from History's Bear, Oversimplify's Fractal.
+	PerPlayer bool
+	// TotalPowerCounters is set when the token is a 0/0 that gets +1/+1
+	// counters equal to the total power of the creatures its controller
+	// lost to the sweep: Oversimplify. Declared with PerPlayer and one
+	// CreatureTokens.
+	TotalPowerCounters bool
+}
+
+// IsZero reports whether the sweep gives nothing back.
+func (r SweepReturn) IsZero() bool { return r == SweepReturn{} }
 
 // IsZero reports whether the sweep is unset ("not a wipe").
 func (s Sweep) IsZero() bool { return s == Sweep{} }

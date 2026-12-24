@@ -5574,6 +5574,10 @@ type Config struct {
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
 	// Off (the baseline) the card is only a loss.
 	CreditOwnDrawTriggers bool
+	// PriceSweepReturns counts what a sweep gives the players whose
+	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
+	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
+	PriceSweepReturns bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6983,6 +6987,8 @@ func DefaultConfig() Config {
 		PriceCopyPicks: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
+		// #7682: a sweep is priced net of what it gives back.
+		PriceSweepReturns: true,
 	}
 }
 
@@ -7797,6 +7803,7 @@ func BaselineConfig() Config {
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
 	c.CreditOwnDrawTriggers = false
+	c.PriceSweepReturns = false
 	return c
 }
 

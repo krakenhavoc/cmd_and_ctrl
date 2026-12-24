@@ -1076,6 +1076,25 @@ type SweepView struct {
 	// each permanent type they control and sacrifices the rest
 	// (Liliana, Dreadhorde General's −9).
 	KeepsOneOfEachType bool `json:"keeps_one_of_each_type,omitempty"`
+	// Returns: what the sweep gives the players whose permanents it takes
+	// (#7682). Absent when it gives nothing back.
+	Returns *SweepReturnView `json:"returns,omitempty"`
+}
+
+// SweepReturnView is game.SweepReturn on the wire: what a sweep hands the
+// controller of each permanent it removes, or with PerPlayer each player
+// who controls one of its class, once. Every field is omitted when zero.
+type SweepReturnView struct {
+	CreatureTokens int    `json:"creature_tokens,omitempty"`
+	TokenPower     int    `json:"token_power,omitempty"`
+	TokenToughness int    `json:"token_toughness,omitempty"`
+	TokenKeywords  string `json:"token_keywords,omitempty"`
+	Draws          int    `json:"draws,omitempty"`
+	Lands          int    `json:"lands,omitempty"`
+	PerPlayer      bool   `json:"per_player,omitempty"`
+	// TotalPowerCounters: the token gets +1/+1 counters equal to the total
+	// power of the creatures its controller lost to the sweep.
+	TotalPowerCounters bool `json:"total_power_counters,omitempty"`
 }
 
 // EntryCounterView is one reliable own-entry counter amount.
@@ -1369,6 +1388,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
+		}
+		if r := s.Returns; !r.IsZero() {
+			v.Sweep.Returns = &SweepReturnView{
+				CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,
+				TokenKeywords: r.TokenKeywords, Draws: r.Draws, Lands: r.Lands,
+				PerPlayer: r.PerPlayer, TotalPowerCounters: r.TotalPowerCounters,
+			}
 		}
 	}
 	return v
