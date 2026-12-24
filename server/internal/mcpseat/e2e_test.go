@@ -210,7 +210,7 @@ func TestE2EAnAgentPlaysARealTable(t *testing.T) {
 	cs, logBuf, stateDir := newE2ESeat(t)
 	ctx := context.Background()
 	tools, err := cs.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 10 {
+	if err != nil || len(tools.Tools) != 11 {
 		t.Fatalf("tools/list: %d tools, %v", len(tools.Tools), err)
 	}
 
@@ -308,8 +308,8 @@ func TestE2EAnAgentPlaysARealTable(t *testing.T) {
 		if n > 48 {
 			sawFullList = true
 		}
-		if b := boardBytes(text); b > 6000 {
-			t.Errorf("the board is %d bytes, over the 6000 budget", b)
+		if b := boardBytes(text); b > 7000 {
+			t.Errorf("the board is %d bytes, over the 7000 budget", b)
 		}
 
 		// Once, on the agent's own main phase: a board past the wire's

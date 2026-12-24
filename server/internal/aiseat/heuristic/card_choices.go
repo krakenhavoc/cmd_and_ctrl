@@ -180,6 +180,10 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// #6768 (idle_equipment.go): nor an Equipment with nothing to wear it.
 		// #7242 (discard_graveyard.go): a card cast again from the
 		// graveyard, or one whose own life loss would kill the bot.
+		// #7242 (discard_uncastable.go): nor one whose draw would deck it.
+		if st.decksItsCaster(cfg, c) {
+			return 0
+		}
 		return st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c)))))
 	}
 	if !cfg.DiscardByDistance {
@@ -227,7 +231,7 @@ func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, w
 	// #6924 (passing_damage.go): an answer to the Alexios the bot holds
 	// is worth the damage Alexios will deal it.
 	v = max(v, st.passingAnswerKeep(cfg, c))
-	if short := st.manaShort(c, sources, without); short > 0 {
+	if short := st.manaShort(cfg, c, sources, without); short > 0 {
 		v *= math.Pow(cfg.DistanceDiscount, float64(short))
 	}
 	return v * st.deadWipeShare(cfg, c)
@@ -283,8 +287,8 @@ func (st *state) manaSources() int {
 // has and the lands it holds, leaving out the land `without` (#2691): the
 // larger of the generic gap (mana value less sources and lands in hand)
 // and the colour gap (each colour's pips less the sources and lands in
-// hand that make it).
-func (st *state) manaShort(c *protocol.CardView, sources int, without string) int {
+// hand that make it), a {C} pip counted too with DiscardSeesUncastable.
+func (st *state) manaShort(cfg Config, c *protocol.CardView, sources int, without string) int {
 	landsInHand := 0
 	handColors := map[string]int{}
 	hand := st.seatHand()
@@ -306,5 +310,7 @@ func (st *state) manaShort(c *protocol.CardView, sources int, without string) in
 			colorShort += gap
 		}
 	}
+	// #7242 (discard_uncastable.go): {C} is paid by colourless mana only.
+	colorShort += st.colorlessShort(cfg, c, without)
 	return max(short, colorShort, 0)
 }

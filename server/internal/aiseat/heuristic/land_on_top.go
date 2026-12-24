@@ -40,7 +40,7 @@ func (st *state) landOnTopValue(cfg Config, sources int) float64 {
 		if isLand(&hand[i]) {
 			continue
 		}
-		if short := st.manaShort(&hand[i], sources, ""); short > 0 && short <= landReach {
+		if short := st.manaShort(cfg, &hand[i], sources, ""); short > 0 && short <= landReach {
 			return st.w.ManaSource * 1.5
 		}
 	}

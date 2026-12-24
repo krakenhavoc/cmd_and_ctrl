@@ -43,11 +43,13 @@ func (st *state) drawValue(cfg Config, c *protocol.CardView) float64 {
 }
 
 // handShortOfMana reports whether a nonland card in the bot's hand
-// cannot yet be cast with its sources and the lands in its hand.
+// cannot yet be cast with its sources and the lands in its hand. A {C}
+// pip is left out (the zero Config): few lands make colourless mana, so
+// one is no reason to keep every land the scry shows.
 func (st *state) handShortOfMana(sources int) bool {
 	hand := st.seatHand()
 	for i := range hand {
-		if !isLand(&hand[i]) && st.manaShort(&hand[i], sources, "") > 0 {
+		if !isLand(&hand[i]) && st.manaShort(Config{}, &hand[i], sources, "") > 0 {
 			return true
 		}
 	}

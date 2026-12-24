@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "4c7e091e-e3c1-446d-a442-4aacb3cdd575",
 		Name:         "Horrific Assault",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPermanent("target creature or planeswalker you don't control",

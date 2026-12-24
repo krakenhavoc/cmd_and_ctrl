@@ -77,6 +77,9 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 	if !harms {
 		return 0, false
 	}
+	if v, ok := st.copiedBiterValue(cfg, ch, src, targets); ok {
+		return v, true
+	}
 	copies := st.copiesToAim(cfg, ch)
 	var v float64
 	var rest []targetRef
@@ -121,6 +124,26 @@ func (p *Policy) copyRetargetValue(st *state, ch *protocol.PendingChoiceView, ta
 		}
 	}
 	return v + st.targetsValue(cfg, rest), true
+}
+
+// copiedBiterValue prices the step of a copied bite that picks the
+// creature that bites (its clause is a creature "you control"): that
+// creature is not harmed, so the pick is worth the damage it deals, not
+// what losing it would cost, which picked the weakest biter.
+func (st *state) copiedBiterValue(cfg Config, ch *protocol.PendingChoiceView, src *protocol.CardView, targets []targetRef) (float64, bool) {
+	e := entryAt(src.Purpose, 0)
+	if !cfg.PriceBites || e == nil || !e.Bites || !strings.Contains(strings.ToLower(ch.Reason), " you control for the copy") {
+		return 0, false
+	}
+	var v float64
+	for _, t := range targets {
+		c := st.bf[t.ID]
+		if c == nil || c.Controller != st.me {
+			return 0, false
+		}
+		v += cfg.DamageToOpponent * float64(max(c.Power, 0))
+	}
+	return v, true
 }
 
 // copiesToKill is how many of the copies left to aim, each dealing dmg,

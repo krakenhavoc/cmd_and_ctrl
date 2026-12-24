@@ -41,7 +41,8 @@ func init() {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsToken() && !effects.B11TriggeredThisTurn(g, source.InstanceID, drawLabel)
 			}, drawLabel, effects.Do(effects.DrawCards{N: 1}))),
-			effects.Targeting(effects.BecomesLevel(2, "Caretaker's Talent — create a token that's a copy of target token you control",
+			// #7080: a second copy of a token.
+			effects.TriggerWithPurpose(effects.Targeting(effects.BecomesLevel(2, "Caretaker's Talent — create a token that's a copy of target token you control",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {
@@ -52,7 +53,7 @@ func init() {
 					}
 					return nil
 				}),
-				effects.TargetPermanent("target token you control", effects.IsTokenPredicate(), effects.YouControl())),
+				effects.TargetPermanent("target token you control", effects.IsTokenPredicate(), effects.YouControl())), game.Purpose{Fires: game.FiresBecomesLevel, CopiesToken: true}),
 		},
 		Static: []game.StaticAbility{{
 			Label:      "Creature tokens you control get +2/+2.",

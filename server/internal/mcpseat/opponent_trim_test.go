@@ -50,7 +50,7 @@ func TestOverBudgetOpponentKeepsEveryGroupedPermanent(t *testing.T) {
 		v.Battlefield.Cards = append(v.Battlefield.Cards, protocol.CardView{InstanceID: uuid.NewString(), Controller: opp,
 			Name: n, TypeLine: "Artifact"})
 	}
-	board := compactBoard(v, me, sinceLog{}, nil)
+	board := compactBoard(v, me, nil, sinceLog{}, nil)
 	if len(board) > budgetCompact {
 		t.Fatalf("compact board is %d bytes, budget %d", len(board), budgetCompact)
 	}
@@ -75,7 +75,7 @@ func TestOverBudgetOpponentEndsWithBoardtextsExactTail(t *testing.T) {
 		v.Battlefield.Cards = append(v.Battlefield.Cards, protocol.CardView{InstanceID: uuid.NewString(), Controller: opp,
 			Name: fmt.Sprintf("Distinct Artifact %d", i), TypeLine: "Artifact"})
 	}
-	board := compactBoard(v, me, sinceLog{}, nil)
+	board := compactBoard(v, me, nil, sinceLog{}, nil)
 	line := battlefieldLineOf(board, "Token Player")
 	want := "… and 18 more (call get_state(detail: \"full\"))"
 	if !strings.HasSuffix(line, want) {

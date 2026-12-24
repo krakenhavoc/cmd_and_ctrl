@@ -280,7 +280,8 @@ func (g *Game) AutoTapPlanPreferringExcluding(
 // returns: each planned card re-found, and its payment read off the
 // ability the executor's own picker would fire. A card the walk cannot
 // find (unreachable under one snapshot) is still listed, by ID alone,
-// so the list never has fewer entries than the plan.
+// so the list never has fewer sources than the plan. A permanent the plan
+// taps and then sacrifices (#7326) is one entry with both.
 //
 // `spend` is the context the plan was made under (#3874): the executor
 // re-finds a restricted ability only in it, so the description must
@@ -320,7 +321,7 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 		}
 		out = append(out, entry)
 	}
-	return out
+	return mergePairedEntries(out)
 }
 
 // plannedTap is one entry of an auto-tap plan: the source to spend,
@@ -423,9 +424,12 @@ func (p tapPlan) cardIDs() []uuid.UUID {
 	if len(p) == 0 {
 		return nil
 	}
-	out := make([]uuid.UUID, len(p))
+	out := make([]uuid.UUID, 0, len(p))
 	for i, t := range p {
-		out[i] = t.CardID
+		if p[:i].hasCard(t.CardID) {
+			continue // tapped, then sacrificed (#7326): one permanent
+		}
+		out = append(out, t.CardID)
 	}
 	return out
 }
@@ -438,6 +442,10 @@ func (p tapPlan) cardIDs() []uuid.UUID {
 // additions. The solver would otherwise happily book a Gilded Lotus
 // as three {W} AND three {U}, which is a plan the one-pick activation
 // can never honour and a permanent that can only be tapped once.
+//
+// The one permanent a plan books twice is one it taps for mana and then
+// sacrifices for more (#7326): autotap_paired.go solves the sacrifice under
+// an ID of its own, so this stays the rule for every solver.
 func (p tapPlan) hasCard(id uuid.UUID) bool {
 	for _, t := range p {
 		if t.CardID == id {
@@ -497,7 +505,15 @@ func (g *Game) autoTapPreferringLocked(
 	excluded map[uuid.UUID]bool,
 	prefer ManaSourceKinds,
 ) (tapPlan, bool) {
-	return g.autoTapWishedLocked(controller, cost, xValue, excluded, &autoTapWish{kinds: prefer})
+	wish := &autoTapWish{kinds: prefer}
+	if plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish); ok {
+		return plan, true
+	}
+	// #7326: with no plan otherwise, a Ramos artifact's tap and sacrifice.
+	short := cost
+	short.Generic, short.XSlots, short.XReduced = cost.GenericWithX(xValue), 0, 0
+	plan, _, ok := g.autoTapPairedLocked(controller, pairedAsk{shorts: []ParsedCost{short}, cost: cost, xValue: xValue}, excluded, wish)
+	return plan, ok
 }
 
 // autoTapWishedLocked is autoTapPreferringLocked with the whole wish
@@ -1244,6 +1260,11 @@ type tapSource struct {
 	// equal on everything else, the smaller creature taps first.
 	Fight int16
 
+	// Pair is the part the ability can play in a tap-then-sacrifice pair
+	// (#7326): the one case where one payment may book two of a
+	// permanent's candidates. Read only by autotap_paired.go.
+	Pair manaPairRow
+
 	// ReadsColor marks a source whose colours the spell being cast reads
 	// back (#3853): it can make a colour a Spec.WantsColors card names,
 	// or any colour at all for a converge / sunburst card. Read by the
@@ -1472,18 +1493,20 @@ func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, w
 func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	// #6736: a pass that prices many payments gathers each seat once.
 	if m := wish.memoFor(g); m != nil {
-		out := m.gatherInto(buf, g, controller, excluded, wish, costed)
+		out := wish.dropTapped(m.gatherInto(buf, g, controller, excluded, wish, costed))
 		stampActivating(out, wish)
 		stampDoomed(out, excluded)
 		stampKeepsTapless(out)
+		wish.notePairs(out)
 		return out
 	}
-	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
+	out := wish.dropTapped(gatherSourcesRaw(g, controller, excluded, wish, costed))
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)
 	stampActivating(out, wish)
 	stampDoomed(out, excluded)
 	stampKeepsTapless(out)
+	wish.notePairs(out)
 	return out
 }
 
@@ -1708,6 +1731,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
 				Taps:               picked.TapCost,
+				Pair:               manaPairRowOf(picked),
 				Ref:                cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.

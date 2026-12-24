@@ -50,6 +50,7 @@ func init() {
 		Static: []game.StaticAbility{
 			{
 				Label:      "Creatures you control get +1/+0.",
+				Anthem:     effects.AnthemOf(1, 0), // #7080, ADR 0242
 				Layer:      game.Layer7PT,
 				SubLayer:   game.SubLayer7C_Modify,
 				AppliesTo:  effects.CreaturesYouControl,

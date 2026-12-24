@@ -57,14 +57,14 @@ func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string)
 		want = p.manaWantFull(st, nil)
 	}
 	// #7276: the hand's two dearest cards, and a mana rock still to
-	// cast, want the rock too (spare_rock_hand.go).
+	// cast, want the rock too (spare_rock_hand.go, hand_rock_next.go).
 	if p.cfg.SpareRockHandNeed {
-		if p.castableManaRockInHand(st, c) {
+		if p.manaRockInHandFirst(st, c, others) {
 			return false
 		}
 		want = max(want, p.spareRockHandWant(st))
 	}
-	return others >= max(want, p.cfg.SpareManaKeep)
+	return others >= max(want, p.cfg.SpareManaKeep) && !p.rockHoldsInstants(st, c, paid)
 }
 
 // spareManaCost is what a mana rock given up to a cost costs: its whole

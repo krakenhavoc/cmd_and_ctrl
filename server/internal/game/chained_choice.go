@@ -209,6 +209,9 @@ type ConfirmPrompt struct {
 	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713): accepting
 	// keeps a card in the chooser's hand.
 	AcceptKeepsCard bool
+	// AcceptShufflesOrderedTop is PendingChoice.AcceptShufflesOrderedTop
+	// (#7410): accepting shuffles away the order the chooser just set.
+	AcceptShufflesOrderedTop bool
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920): accepting draws
 	// that many cards for the chooser.
 	AcceptDraws int

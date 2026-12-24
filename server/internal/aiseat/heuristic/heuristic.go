@@ -529,6 +529,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-drawpickharm`.
 	PricePlayerDrawPicks bool
+	// DamageFeedsPayoffs prices damage that does not kill an opposing
+	// creature as a loss when that creature pays its controller for being
+	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
+	// Reckoner). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:DamageFeedsPayoffs`.
+	DamageFeedsPayoffs bool
 	// StealLeavesWithOwner prices a steal of a permanent whose owner the
 	// attack kills this turn at nothing (owner_leaves.go, #7022). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -1596,6 +1602,14 @@ type Config struct {
 	// zero value) prices both by mana value, and a flashback that pays
 	// life is not credited at all.
 	DiscardSeesGraveyard bool
+	// DiscardSeesUncastable prices a card the bot weighs in hand by two
+	// more ways it can't be cast to any use (#7242,
+	// discard_uncastable.go): a {C} pip counts toward the mana it is short
+	// (CR 107.4c), so Eldrazi Confluence on Islands and Swamps is two
+	// short, and an instant or sorcery whose own draw is more cards than
+	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
+	// value) prices {C} as generic mana and never counts the library.
+	DiscardSeesUncastable bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -2020,6 +2034,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noclasscasts`.
 	PriceClassLevelCasts bool
+	// PriceClassLevelBoard prices the level-ups whose worth is counted
+	// from the bot's board, hand and graveyard (class_level_board.go,
+	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
+	// for, Wizard Class 3 by its draw steps, a gated anthem by the
+	// creatures it reaches, a graveyard return by the best card there. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceClassLevelBoard`.
+	PriceClassLevelBoard bool
 	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
 	// declare what it buys from being taken last as SinkManaLast takes
 	// a mana sink (class_level.go, classLevelOneShot): each level is
@@ -2744,6 +2766,13 @@ type Config struct {
 	// fodderDrainKill, #6724). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
 	DrainBeforeSwing bool
+	// DrainWinsNow sacrifices to a free outlet at any priority window,
+	// not only in the bot's empty-stack main phase, when the deaths
+	// drain out every opponent left, counting the creature tokens those
+	// deaths make and the counters they add (Elenda, the Dusk Rose:
+	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:DrainWinsNow`.
+	DrainWinsNow bool
 	// DrainCountsSacrificeGain makes the drain kill count what each
 	// opponent gains back for each sacrifice (an opponent_sacrifice row's
 	// LifeGain: Carmen, Cruel Skymarcher), and lets a creature outlet die
@@ -3218,6 +3247,26 @@ type Config struct {
 	// `heuristic-handrockanycast`) any castable rock holds the draw:
 	// Dreamstone Hedron's three cards waited for a Commander's Sphere.
 	HandRockMatchesMana bool
+	// HandRockNextTurn also holds a spare mana rock for a rock in hand
+	// the bot's other sources could cast next turn, and lets idleRock
+	// cast the one the draw waits for past a row that only feeds the
+	// table (hand_rock_next.go, #7276): Commander's Sphere was cashed in
+	// with Mind Stone in hand and the turn's mana spent. Off (the
+	// baseline and the arena's `heuristic-without:HandRockNextTurn`) only a
+	// rock castable in the window holds the draw.
+	HandRockNextTurn bool
+	// SpareRockHoldsInstants keeps a mana rock from being spare while the
+	// mana open covers the instants in hand together only with it
+	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
+	// Heroic Intervention and Fog in hand and three sources open. Off
+	// (the baseline and the arena's `heuristic-without:SpareRockHoldsInstants`)
+	// only next turn's sources are counted.
+	SpareRockHoldsInstants bool
+	// LandfallTeamCounters prices the bot's own landfall rows that put
+	// +1/+1 counters on a team (landfall_team.go, #7276): Avenger of
+	// Zendikar's on each Plant. Off (the baseline and the arena's
+	// `heuristic-without:LandfallTeamCounters`) such a row pays nothing.
+	LandfallTeamCounters bool
 	// OneShotAnswersWait keeps a one-shot permanent whose
 	// sacrifice-itself row targets an opponent's permanent (Seal of
 	// Cleansing) at its board value in a leftover window, instead of
@@ -4647,6 +4696,13 @@ type Config struct {
 	// exchanges (cmdr_crack.go, #7055). On in DefaultConfig; off in
 	// BaselineConfig.
 	CrackBackCommanderDamage bool
+	// CrackBackAnswered counts an opponent whose swing kills the bot once
+	// an activated ability on its own board takes one blocker away as an
+	// opponent who could kill it: in the needed-at-home price, and in the
+	// race and the attrition exchanges when the swing is what opens it
+	// (crack_answered.go, #6791). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CrackBackAnswered`.
+	CrackBackAnswered bool
 	// BlockNextAttack prices the damage a block of spare creature tokens
 	// saves at the desperate rate when the life this combat leaves is no
 	// more than the power attacking the bot (block_next_attack.go,
@@ -4740,6 +4796,17 @@ type Config struct {
 	// trick risk unless the attacker has prowess (block_free.go, #7235). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blocktrickanyway`.
 	BlockFreeSurvivors bool
+	// BlockSpendsSaves prices a lost blocker by what the bot cannot keep
+	// of it: its own free sacrifice row (Sakura-Tribe Elder), or an
+	// instant in hand that saves it in a block that kills the attacker
+	// (block_salvage.go, #7235). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:BlockSpendsSaves+BlockStopsHits`.
+	BlockSpendsSaves bool
+	// BlockStopsHits counts the attacker's combat damage triggers a block
+	// stops, unless the block is a chump (block_salvage.go, #7235). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockSpendsSaves+BlockStopsHits`.
+	BlockStopsHits bool
 	// BlockOwnDamageBonus has a block read the bot's own damage bonuses
 	// (Purpose.DamageBonus) on its blockers' damage, and its halving
 	// (DamageBonus.HalvesTaken, Gisela) on the damage the attackers at
@@ -4768,6 +4835,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-blockignoresselfsave`.
 	BlockSelfSaves bool
+	// BlockEarlyGrowth prices a block against an attacker with the +1/+1
+	// counters that the deaths in the first-strike damage step put on it
+	// before regular damage (#7477, block_early_growth.go): Yahenni,
+	// Undying Partisan grows when the Saproling chumping a first striker
+	// dies. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockEarlyGrowth`.
+	BlockEarlyGrowth bool
 	// LethalBonus is the value of a line that would finish a seat
 	// outright — an alpha strike the defender cannot absorb, or a
 	// spell pointed at a player already inside FinishLife.
@@ -4947,6 +5021,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-opptopflat`.
 	OpponentTopWorst bool
+	// KeepOrderedTop answers a "may shuffle" that follows an order the bot
+	// has just set on a library's top (Portent, Ponder) by the card it left
+	// there: kept when that beats a random card of the library, shuffled
+	// away when it is worse (ordered_top_shuffle.go, #7410). Off, the offer
+	// is always taken and the order is lost. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:KeepOrderedTop`.
+	KeepOrderedTop bool
 	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
 	// cards of your library, then put them back in any order": Ponder,
 	// Index, Sensei's Divining Top, Spy Network) by the card each answer
@@ -5448,8 +5529,10 @@ func DefaultConfig() Config {
 		SacrificeReturnsTarget: true,
 		// #7242: a discard sees flashback and a lethal life loss.
 		DiscardSeesGraveyard: true,
-		PriceSelfEvasion:     true,
-		PriceAnimateAttacks:  true,
+		// #7242: and a {C} cost, and a draw that would deck the bot.
+		DiscardSeesUncastable: true,
+		PriceSelfEvasion:      true,
+		PriceAnimateAttacks:   true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -5551,6 +5634,7 @@ func DefaultConfig() Config {
 		PriceClassLevels:       true,
 		PriceClassLevelEffects: true,
 		PriceClassLevelCasts:   true,
+		PriceClassLevelBoard:   true,
 		ClassLevelsNotSinks:    true,
 		// #6724: Hellrider's pings count in the bot's own swing.
 		AttackPings: true,
@@ -5731,6 +5815,8 @@ func DefaultConfig() Config {
 		DrainOthersOnly: true,
 		// #6724: a fodder drain kill comes before the swing.
 		DrainBeforeSwing: true,
+		// #6610: a drain that wins the game starts at any window.
+		DrainWinsNow: true,
 		// #6724: Carmen's gain per sacrifice is in the drain count.
 		DrainCountsSacrificeGain: true,
 		// #6895: and to the creature it helps most.
@@ -5862,6 +5948,9 @@ func DefaultConfig() Config {
 		IdleKeywordGrants:         true,
 		SpareRockHandNeed:         true,
 		HandRockMatchesMana:       true,
+		HandRockNextTurn:          true,
+		SpareRockHoldsInstants:    true,
+		LandfallTeamCounters:      true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -6099,6 +6188,8 @@ func DefaultConfig() Config {
 		PricePlayerPickGains: true,
 		// #7472: a "target player draws" pick is our own draw.
 		PricePlayerDrawPicks: true,
+		// #7099: a ping that only feeds an enrage creature is a loss.
+		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
 		StealLeavesWithOwner: true,
 		// #7061: its own Teval's life is part of a cast's price.
@@ -6436,6 +6527,8 @@ func DefaultConfig() Config {
 		BlockDeathCredits:        true,
 		BlockCommanderDamage:     true,
 		CrackBackCommanderDamage: true,
+		// #6791: a lone blocker their board can answer.
+		CrackBackAnswered: true,
 		// #6791: spare tokens chump inside the next attack.
 		BlockNextAttack: true,
 		// #6791: Shredder's halving counts in a block.
@@ -6467,6 +6560,8 @@ func DefaultConfig() Config {
 		BlockForCrown: true,
 		// #7235: a free block is taken.
 		BlockFreeSurvivors: true,
+		BlockSpendsSaves:   true,
+		BlockStopsHits:     true,
 		// #7141: Gisela's doubling and halving in a block.
 		BlockOwnDamageBonus: true,
 		// #7141: a gang of free deaths built up to a kill.
@@ -6474,6 +6569,7 @@ func DefaultConfig() Config {
 		// #7141: Elenda's growth on each death.
 		BlockSourceGrowth: true,
 		BlockSelfSaves:    true,
+		BlockEarlyGrowth:  true,
 
 		LandsWanted:  5,
 		KeepMinLands: 2,
@@ -6523,6 +6619,8 @@ func DefaultConfig() Config {
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
 		OpponentTopWorst: true,
+		// #7410: a good order is not shuffled away.
+		KeepOrderedTop: true,
 		// #3615 data52: a look_at_top order puts the best draw on top.
 		PriceLookAtTop: true,
 		// #7270: a free cast of an opponent's card is priced as the card.
@@ -6811,6 +6909,7 @@ func BaselineConfig() Config {
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
 	c.CrackBackCommanderDamage = false
+	c.CrackBackAnswered = false
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
@@ -6825,10 +6924,13 @@ func BaselineConfig() Config {
 	c.BlockSpareKill = false
 	c.BlockSpendsCheapest = false
 	c.BlockFreeSurvivors = false
+	c.BlockSpendsSaves = false
+	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
+	c.BlockEarlyGrowth = false
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
@@ -6889,6 +6991,7 @@ func BaselineConfig() Config {
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
+	c.DiscardSeesUncastable = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false
@@ -6948,6 +7051,7 @@ func BaselineConfig() Config {
 	c.PriceClassLevels = false
 	c.PriceClassLevelEffects = false
 	c.PriceClassLevelCasts = false
+	c.PriceClassLevelBoard = false
 	c.ClassLevelsNotSinks = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
@@ -7044,6 +7148,7 @@ func BaselineConfig() Config {
 	c.StopTargetLoops = false
 	c.DrainOthersOnly = false
 	c.DrainBeforeSwing = false
+	c.DrainWinsNow = false
 	c.DrainCountsSacrificeGain = false
 	c.PriceOwnPickGain = false
 	c.PriceUndeclaredCounterPicks = false
@@ -7120,6 +7225,9 @@ func BaselineConfig() Config {
 	c.IdleKeywordGrants = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
+	c.HandRockNextTurn = false
+	c.SpareRockHoldsInstants = false
+	c.LandfallTeamCounters = false
 	c.OneShotAnswersWait = false
 	c.ShieldsMakeBlockers = false
 	c.CopyPickSeesToughness = false
@@ -7237,6 +7345,7 @@ func BaselineConfig() Config {
 	c.ClampKeepsEquipment = false
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
+	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false
@@ -7342,6 +7451,7 @@ func BaselineConfig() Config {
 	c.KeepCountsFastMana = false
 	c.FuelReadsAltCosts = false
 	c.OpponentTopWorst = false
+	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
@@ -7442,6 +7552,9 @@ type Policy struct {
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
 	loopPicksThisTurn *turnPickCounts
+	// orderedTop is the card the policy last left on top of a library it
+	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
+	orderedTop *orderedTopMemo
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -7456,6 +7569,9 @@ type Policy struct {
 	// controlled when the policy first saw the item
 	// (Config.DoomedAtFirstSight, doomed_first_sight.go).
 	doomWitness map[string]map[string]bool
+	// drainWinLast is the last sacrifice the policy made for a drain win
+	// (Config.DrainWinsNow, drain_win.go).
+	drainWinLast *drainWinMemo
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -7490,6 +7606,8 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.drainWinLast = nil
+	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
@@ -7625,6 +7743,10 @@ type state struct {
 	// copy of the board changed (block_own_amps.go, #7141). Nil
 	// elsewhere.
 	blockBase map[string]*protocol.CardView
+	// ungrown is, inside decideBlock under Config.BlockEarlyGrowth, each
+	// attacker the first-strike step grows as it is before that step's
+	// counters (beforeGrowth).
+	ungrown map[string]*protocol.CardView
 	// damageAmps is Config.DamageAmplifiers for the free functions
 	// (damage_bonus.go, #6638).
 	damageAmps bool
@@ -7662,6 +7784,8 @@ type state struct {
 	raceNeedsPower bool
 	// crackCmdr is Config.CrackBackCommanderDamage for raceAfter (#7055).
 	crackCmdr bool
+	// crackAnswered is Config.CrackBackAnswered for raceAfter (#6791).
+	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
 	// attackPings is Config.AttackPings for lethalCombatWith
@@ -7725,6 +7849,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		activatedPumpsInKill: p.cfg.ActivatedPumpsInKill,
 		raceNeedsPower:       p.cfg.RaceNeedsPower,
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
+		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
@@ -7921,6 +8046,13 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		p.noteBeneficialPick(st, in.Moves, d)
 		p.noteMayYes(st, in.Moves, d)
 		p.noteLoopPick(st, in.Moves, d)
+		p.noteOrderedTop(st, in.Moves, d)
+		return d, nil, nil
+	}
+
+	// #6610: sacrifices whose drains end the game go before anything,
+	// combat too (drain_win.go).
+	if d, ok := p.drainWin(st, in.Moves); ok {
 		return d, nil, nil
 	}
 
