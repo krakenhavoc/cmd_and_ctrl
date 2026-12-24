@@ -643,6 +643,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #7627: a goad is worth what it stops (goad_rows.go).
+		goadRow := false
+		if !across && src != nil {
+			var gv float64
+			if gv, goadRow = p.goadRowPicks(st, rowAt(src, cp.AbilityIndex), rowTargets); goadRow {
+				rowTargets = nil
+				tapV += gv
+			}
+		}
 		// #6715: a Beneficial clause's pick that helps an opponent
 		// (beneficial_pick.go).
 		var benefitV float64
@@ -1010,6 +1019,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					v -= st.permanentValue(g)
 				}
 			}
+		}
+		if goadRow && !purposed {
+			v -= p.cfg.ActivateBase
 		}
 		v += targetV - hostShort
 		// ADR 0126 §7: priced by the chance the bot would have kept

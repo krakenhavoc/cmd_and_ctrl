@@ -5341,6 +5341,10 @@ type Config struct {
 	// bot holds an instant-speed play (attacker_shield.go, #7627). Off
 	// (the baseline) every Equipment on it is priced by its mana.
 	StripAttackerShield bool
+	// PriceGoadRows prices an activated ability that only goads its target
+	// by the blocker it taps and the attack it turns away (goad_rows.go,
+	// #7627). Off (the baseline) it is priced as removal of the creature.
+	PriceGoadRows bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6691,6 +6695,7 @@ func DefaultConfig() Config {
 		ChargeWardCost:        true,
 		PickSkipsLeavingOwner: true,
 		StripAttackerShield:   true,
+		PriceGoadRows:         true,
 	}
 }
 
@@ -7477,6 +7482,7 @@ func BaselineConfig() Config {
 	c.ChargeWardCost = false
 	c.PickSkipsLeavingOwner = false
 	c.StripAttackerShield = false
+	c.PriceGoadRows = false
 	return c
 }
 
