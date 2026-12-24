@@ -3635,6 +3635,33 @@ response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-24 (#7842): a sweep of a class nothing is in answers nothing
+
+A cast whose card declares only `remove` and `value`, no modes and no
+targets, and a `Sweep` with a named class that no permanent on the
+battlefield matches, anyone's, now carries `answers_now: false`
+(`emptySweepVerdict`, `answer_window_empty_sweep.go`). Aetherize
+("Return all attacking creatures to their owner's hand") declares
+`remove` with `Sweep{attacking_creatures, bounce}`, and `remove` keeps no
+verdict (Q1), so the client counted it as a response wherever it was
+castable. pass37's audit (64 four-seat games on develop `f3af525c1`,
+seeds 3700000 + 1000·t + g) saw it hold 221 false stops on opponents'
+turns with no creature attacking: under their token, scry and upkeep
+triggers, and at their end step. With no attacker it resolves and does
+nothing (CR 506.4). `Sweep.Matches` is an upper bound (`Sweep.Partial`),
+so an empty class is certain, and an unnamed or unknown class matches
+everything (`sweepMatchesCard`). Once a creature attacks, anyone's,
+Aetherize has no verdict again, as before. This is the shape of #7787
+(a counter at a spell that can't be countered) and #7251 (a combat fog
+outside combat).
+
+Only a cast with no verdict is read: one another rule already gave a
+verdict (#7048's over-size hand at your own end step, #6523's
+own-trigger clauses) keeps it. A card that declares any other answer, a
+modal card, a cast with a target, an activation, and a sweep whose class
+holds a permanent keep the verdict they had. The change is server-side only, and the smart-pass
+agreement fixture is unchanged.
+
 ### Amendment of 2026-12-23 (#7590): removal of a draw punisher matches your own upkeep
 
 **Context.** pass28's audit of the upkeep and draw step played 32
