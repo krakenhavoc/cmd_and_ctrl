@@ -44,7 +44,7 @@ func (p *Policy) killPieceFirst(st *state, moves []legal.Move, d aiseat.Decision
 			continue
 		}
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || isLand(card) || card.InstanceID == deferred.InstanceID {
 			continue
 		}

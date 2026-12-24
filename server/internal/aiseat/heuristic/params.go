@@ -36,6 +36,9 @@ type castParams struct {
 	// face the card sits as unless an offer casts another: disturb's
 	// back face, and More Than Meets the Eye's (ADR 0152 §6).
 	Face int `json:"face"`
+	// Fuse casts both halves of a split card with fuse (CR 702.102a);
+	// Face is 0 then too (split_half.go).
+	Fuse bool `json:"fuse"`
 	// AlternativeCost is the CR 118.9 price this cast claims —
 	// "flashback", "escape", "overload", "pitch" — or "" for the
 	// printed mana cost (#673). The policy reads it to tell a

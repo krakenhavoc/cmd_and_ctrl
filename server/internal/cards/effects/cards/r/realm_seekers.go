@@ -31,7 +31,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}, Remove a +1/+1 counter from this creature: Search your library for a land card, reveal it, put it into your hand, then shuffle.",
-			Purpose: game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}{G}"), effects.RemoveCountersFromThis(game.CounterPlusOne, 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

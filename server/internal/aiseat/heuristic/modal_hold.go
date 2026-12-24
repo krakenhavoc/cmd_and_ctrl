@@ -42,7 +42,7 @@ func isHeldModal(st *state, m legal.Move) (*protocol.CardView, bool) {
 	if cp.FromZone != "" && cp.FromZone != "hand" {
 		return nil, false
 	}
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) || card.Modes == nil {
 		return nil, false
 	}

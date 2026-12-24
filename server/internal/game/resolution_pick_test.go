@@ -268,6 +268,9 @@ func TestRevealPickNarratesTheAnswer(t *testing.T) {
 	before := countEvents(g, EventCardsChosen)
 
 	g.WithWriteLock(func() {
+		// Really revealed: a hand card the table was not shown is narrated
+		// without its ID (#7882).
+		g.RevealForEffect(RevealSpec{Player: caster.ID, Source: source, Cards: revealed})
 		if _, err := g.RevealPickThenForEffect(revealPickHooked(RevealPickPrompt{
 			Chooser: opp.ID,
 			Owner:   caster.ID,

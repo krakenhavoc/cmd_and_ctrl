@@ -2,6 +2,7 @@ package cardsd
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Dark Deal — Sorcery {2}{B} (EDHREC rank 1457):
@@ -21,6 +22,7 @@ func init() {
 		OracleID:     "c527eb80-ccac-40b8-8377-c31121613128",
 		Name:         "Dark Deal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		// The draws wait for a prompt a discard asks (a madness offer;
 		// CR 608.2c), and read each player's count from the step record
 		// (#4163).

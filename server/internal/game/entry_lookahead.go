@@ -43,7 +43,7 @@ import (
 // which of its own abilities it would have lost (#7650), so the rows and
 // hooks a card's own text gives its entry are read as Blood Moon's ruling
 // says: a land that would enter with no abilities has no "enters tapped"
-// to apply. Nothing else. A face-down entry has no abilities
+// to apply; and whether counters could be put on it (#7884). Nothing else. A face-down entry has no abilities
 // (CR 708.2a) and is never looked at.
 
 // entryLookAheadNamespace seeds the ID the dry permanent runs under.
@@ -75,6 +75,11 @@ type entryLookAhead struct {
 	ownRemoved  bool
 	removedRows []OwnAbilityRemoval
 	keptGrants  []GrantedAbility
+	// noCounters: the permanent couldn't have counters put on it
+	// (Solemnity, Tatterkite; #7884), and noPlusOne: only +1/+1 counters
+	// (Blightbeetle). cant_have_counters.go reads them.
+	noCounters bool
+	noPlusOne  bool
 }
 
 // losesReplacementRow reports whether the permanent would lack the single
@@ -143,6 +148,8 @@ func (g *Game) entryLookAheadLocked(ev *ReplacementEvent) entryLookAhead {
 		result.ownRemoved = perm.lostAllAbilities()
 		result.removedRows = perm.effective.RemovedOwnAbilities
 		result.keptGrants = perm.effective.GrantedAbilities
+		result.noCounters = perm.effective.refusesCounters()
+		result.noPlusOne = perm.effective.CantHavePlusOneCounters
 		if result.readAhead && IsSaga(perm) {
 			result.finalChapter = SagaFinalChapter(perm)
 		}

@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6a2df97a-341d-4bc4-9f5c-661b6ca78fd0",
 		Name:         "Warp Core",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Warp Core — you may search for a basic land card", func(g *game.Game, item *game.StackItem) error {

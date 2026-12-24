@@ -103,3 +103,88 @@ func (p *Policy) lineHoldsSweep(st *state, cands []*planCandidate, moves []legal
 	}
 	return false
 }
+
+// Config.PlanSweepBeforeLoot (#6767) is the other way a plan loses its
+// sweep: a draw that also discards (Faithless Looting, Frantic Search)
+// goes first in §4's order, and a sweep is among the cheapest cards of a
+// hand to keep, so the plan threw away the Damnation it had already paid
+// for. A player who means to cast both, with the mana for both, casts the
+// sweep first. plan_land_refunds.go had the rule only for a set the
+// untapped lands pay for. A hand with enough cheaper cards for the
+// discard keeps the draw first: seeing the cards before the sweep is
+// worth something. The cards the draw finds are not counted on, and a
+// member of the set is not one to discard. A set the sweep-first order
+// cannot pay for keeps §4's order.
+
+// noteLootFodder marks how many cards each candidate discards, and on
+// each sweep in hand which other hand cards a discard takes before it, by
+// the price the discard prompt goes by (handKeepValue).
+func (p *Policy) noteLootFodder(st *state, cands []*planCandidate) {
+	if !p.cfg.PlanSweepBeforeLoot || st.seat == nil {
+		return
+	}
+	loots := false
+	for _, c := range cands {
+		c.discardN = 0
+		if c.discards {
+			c.discardN = castPurpose(c.card, decode[castParams](c.move.Params)).discards
+			loots = true
+		}
+	}
+	if !loots {
+		return
+	}
+	for _, c := range cands {
+		c.cheaper = nil
+		if !c.sweep || !st.inHand(c.card.InstanceID) {
+			continue
+		}
+		c.cheaper = map[string]bool{}
+		keep := st.handKeepValue(p.cfg, c.card)
+		for i := range st.seat.Hand.Cards {
+			h := &st.seat.Hand.Cards[i]
+			if h.InstanceID != c.card.InstanceID && st.handKeepValue(p.cfg, h) < keep {
+				c.cheaper[h.InstanceID] = true
+			}
+		}
+	}
+}
+
+// sweepsBeforeLoots is order with each member that discards moved behind
+// the last sweep of the set it may discard, nil when there is none.
+func (s setSearch) sweepsBeforeLoots(cands []*planCandidate, order []int, mask uint) []int {
+	last, discards := -1, 0
+	for k, i := range order {
+		if mask&(1<<i) == 0 {
+			continue
+		}
+		if c := cands[i]; c.cheaper != nil && discards > s.fodder(cands, c, mask) {
+			last = k
+		}
+		discards += cands[i].discardN
+	}
+	if last < 0 {
+		return nil
+	}
+	out := make([]int, 0, len(order))
+	var loots []int
+	for _, i := range order[:last+1] {
+		if mask&(1<<i) != 0 && cands[i].discardN > 0 {
+			loots = append(loots, i)
+			continue
+		}
+		out = append(out, i)
+	}
+	return append(append(out, loots...), order[last+1:]...)
+}
+
+// fodder is how many cards outside the set a discard takes before sweep c.
+func (s setSearch) fodder(cands []*planCandidate, c *planCandidate, mask uint) int {
+	n := len(c.cheaper)
+	for i := range cands {
+		if mask&(1<<i) != 0 && c.cheaper[cands[i].card.InstanceID] {
+			n--
+		}
+	}
+	return n
+}

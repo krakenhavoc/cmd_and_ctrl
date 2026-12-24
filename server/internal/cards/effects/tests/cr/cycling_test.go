@@ -56,7 +56,7 @@ func TestCyclingCardsDeclareAHandAbility(t *testing.T) {
 		// the bot can price the card as a cheaper discard.
 		want := game.Purpose{Answers: game.AnswerValue, Draws: 1}
 		if tc.tutors {
-			want = game.Purpose{Answers: game.AnswerValue, Tutors: 1}
+			want = game.Purpose{Answers: game.AnswerValue, Tutors: 1, TutorsLandToHand: 1}
 		}
 		if ab.Purpose != want {
 			t.Errorf("%s: purpose %+v, want %+v", tc.name, ab.Purpose, want)

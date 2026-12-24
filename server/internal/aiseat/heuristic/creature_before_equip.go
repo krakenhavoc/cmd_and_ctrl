@@ -51,7 +51,7 @@ func (p *Policy) creatureBeforeEquip(st *state, moves []legal.Move, d aiseat.Dec
 			continue
 		}
 		cp := decode[castParams](moves[i].Params)
-		c := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		c := st.castCard(cp)
 		if c == nil || !isCreature(c) || !fromHand(cp) || p.castHeld(st, moves[i]) {
 			continue
 		}

@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "fb5e53cf-e12e-469b-b9ea-9debc967e77e",
 		Name:         "Oberth-Class Starship",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Activated:    []effects.ActivatedAbility{effects.Station()},
 		Static: append(
 			effects.SpacecraftAt(6, 2, 2),

@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "a32b8502-7427-48a5-a880-14516ff2fe77",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersSteals: "artifact"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters(name+" — gain control of target artifact for as long as you control this creature",

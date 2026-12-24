@@ -1,0 +1,83 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// goad_rows.go is #7627's Config.PriceGoadRows: an activated ability that
+// only goads its target is worth what the goad stops.
+//
+// The row declares no purpose, so it was priced as removal of the creature:
+// Laurine, the Diversion sacrificed Mind Stone and paid {2} to goad a 2/2
+// (judged-ce272312-546-s3), and Sol Ring in her own upkeep for a second
+// goad while the first was still on the stack (judged-7bd6bdf4-748-s0).
+//
+// A goad makes the creature attack somebody else until the bot's next turn.
+// It is worth tapAttackShare of the creature for each of:
+//
+//   - the blocker the attack taps, when it has no vigilance and could block
+//     a creature the bot can attack with. A Vehicle is left out: it attacks
+//     by tapping another attacker;
+//   - the attack it turns away, when another opponent is there to take it
+//     and none of the bot's creatures would hold it: the whole share for
+//     goadFullPower or more, in proportion below that. One damage from a
+//     1/4 is not an attack worth paying to send elsewhere.
+//
+// That is what mass_goad.go gives each creature, with both halves read off
+// the board. It replaces the flat ActivateBase, and a goad that stops
+// nothing loses that too. goad_regoad.go still drops a creature the bot has
+// goaded already.
+
+// goadFullPower is the power whose attack a goad turns away for its whole
+// share: a tenth of a starting life.
+const goadFullPower = 4
+
+// goadRowPicks prices the picks of a goad-only row. ok is false, and the
+// targets keep their ordinary price, for any other row or with the switch
+// off.
+func (p *Policy) goadRowPicks(st *state, row *protocol.ActivatedAbilityView, targets []targetRef) (v float64, ok bool) {
+	if !p.cfg.PriceGoadRows || row == nil || row.Purpose != nil || !goadOnlyLabel(row.Label) {
+		return 0, false
+	}
+	for _, t := range targets {
+		if c := st.bf[t.ID]; t.Kind != "player" && c != nil {
+			v += p.goadPickValue(st, c)
+		}
+	}
+	return v, true
+}
+
+// goadPickValue is what goading c stops before the bot's next turn.
+func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
+	if c.Controller == st.me || !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") {
+		return 0
+	}
+	body := *c
+	body.Tapped, body.SummoningSick = false, false
+	share := tapAttackShare * p.cfg.RemovalConfidence * st.w.CreatureValue(&body)
+	blocks, held := false, false
+	for i := range st.view.Battlefield.Cards {
+		m := &st.view.Battlefield.Cards[i]
+		if m.Controller != st.me || !isCreature(m) || hasSubtypeWord(m, "vehicle") {
+			continue
+		}
+		if combatPower(m) > 0 && !hasKeyword(m, "defender") && !hasRestriction(m, "cant_attack") && couldBlock(st, c.Controller, m, c) {
+			blocks = true
+		}
+		if !m.Tapped && couldBlock(st, st.me, c, m) && (kills(m, c) || !kills(c, m)) {
+			held = true
+		}
+	}
+	v := 0.0
+	if blocks && !hasKeyword(c, "vigilance") {
+		v += share
+	}
+	others := 0
+	for _, s := range st.view.Seats {
+		if s.ID != st.me && s.ID != c.Controller && !s.Eliminated && s.Life > 0 {
+			others++
+		}
+	}
+	if power := combatPower(c); others > 0 && !held && power > 0 {
+		v += share * float64(min(power, goadFullPower)) / goadFullPower
+	}
+	return v
+}

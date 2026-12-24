@@ -68,6 +68,10 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// held for, and that turn's swing kills the bot.
 		return false
 	}
+	if p.answersGraveyardKill(st, m) {
+		// #6767 (stack_graveyard_kill.go): it kills the bot otherwise.
+		return false
+	}
 	if p.keepsAnswer(st, m, fights) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true
@@ -83,7 +87,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 	if !p.cfg.HoldRemovalThroughStack && st.opponentOnStack() {
 		return false
 	}
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return false
 	}
@@ -103,6 +107,10 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		if fights(bc.InstanceID) {
 			return false
 		}
+		if p.discountEndsWithCombat(m, card, bc) {
+			// discounted_removal.go (#7627): it costs more after combat.
+			return false
+		}
 		if st.tokenEngineLethal(p.cfg, bc) {
 			// token_engine_lethal.go (#6719): it kills the bot next turn,
 			// and a hold loses its mana to whatever develops more.
@@ -116,7 +124,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false
 		}
-		if p.cfg.HoldRemovalThroughStack && st.opponentTargetsOnStack(bc.InstanceID) {
+		if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, bc.InstanceID) {
 			// The stack item would do something to or with the pick:
 			// remove it now, before it resolves (stack_hold.go).
 			return false

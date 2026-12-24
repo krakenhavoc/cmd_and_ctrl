@@ -142,6 +142,15 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 		}
 		return n
 	}
+	if kind == "all_graveyards_creature" {
+		// #6699: every player's, again without c (Lhurgoyf, Mortivore).
+		for id, g := range st.graveyard {
+			if id != c.InstanceID && isCreature(g) {
+				n++
+			}
+		}
+		return n
+	}
 	for _, b := range st.bf {
 		if b.Controller == st.me && isType(b, kind) {
 			n++
@@ -158,7 +167,7 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 // it), and what a cast of it adds for its enters effect and its engine.
 func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64 {
 	if isLand(c) {
-		return st.cardValue(p.cfg, c)
+		return st.cardValue(p.cfg, c) + p.returnedBounceLand(st, c)
 	}
 	body := p.planeswalkerBody(st.returnedBody(c))
 	ps := cardPurpose(c)
@@ -189,6 +198,9 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 		v += drain + p.engineYieldValue(st, c)
 	} else if !p.purposePriced(cardPurpose(c)) {
 		v = st.cardValue(p.cfg, c)
+		if p.cfg.ReturnRemovalToHand {
+			v = max(v, p.removalInHandValue(st, c))
+		}
 	}
 	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
 		v *= math.Pow(handTurnDiscount, float64(short))
@@ -198,6 +210,28 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 	// A return is never worth less than nothing for the reanimation target
 	// it takes (return_aftermath.go).
 	return max(v-p.reanimationTargetLoss(st, c), min(v, 0))
+}
+
+// removalInHandValue is Config.ReturnRemovalToHand (#6699): a removal
+// spell back in hand is worth the opponents' best creature it kills, less
+// what it gives back for it (Pongify's 3/3 Ape), as a cast of it is.
+// Flat, Eternal Witness left Pongify under a 7/7 for a Bane of Progress
+// with nothing to destroy (judged-e713e487-1319-s2). Zero for a card that
+// is no removal, or whose target is not a creature.
+func (p *Policy) removalInHandValue(st *state, c *protocol.CardView) float64 {
+	if !isRemovalSpell(c) || (c.TargetMode != "creature" && c.TargetMode != "any") {
+		return 0
+	}
+	return p.bestOpposingRemoval(st, removalDamage(c.Purpose)) - st.removalReturnPrice(p.cfg, c)
+}
+
+// removalDamage is the damage a removal spell's first target takes, 0 for
+// one that does not remove by damage.
+func removalDamage(pu *protocol.PurposeView) int {
+	if pu.Targets == nil || len(*pu.Targets) == 0 {
+		return 0
+	}
+	return (*pu.Targets)[0].Damage
 }
 
 // castFromGraveyardValue is c cast as the ability resolves or this turn.
@@ -214,11 +248,7 @@ func (p *Policy) castFromGraveyardValue(st *state, c *protocol.CardView) float64
 	}
 	ps := cardPurpose(c)
 	if !p.purposePriced(ps) && pu != nil && pu.Answers != nil && slices.Contains(*pu.Answers, "remove") {
-		dmg := 0
-		if pu.Targets != nil && len(*pu.Targets) > 0 {
-			dmg = (*pu.Targets)[0].Damage
-		}
-		return p.bestOpposingRemoval(st, dmg)
+		return p.bestOpposingRemoval(st, removalDamage(pu))
 	}
 	return max(p.resolvedValueFor(st, c, 0, ps, false, false), 0)
 }
@@ -230,7 +260,8 @@ func (p *Policy) bestOpposingRemoval(st *state, dmg int) float64 {
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) || st.ownPasser(c) {
+		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) || st.ownPasser(c) ||
+			hasKeyword(c, "hexproof") || hasKeyword(c, "shroud") {
 			continue
 		}
 		if dmg > 0 && (hasKeyword(c, "indestructible") || c.Toughness-c.DamageMarked > dmg) {

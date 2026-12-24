@@ -20,7 +20,7 @@ func init() {
 		OracleID:        "a5270cf7-1eb3-4907-9f47-d787f61940d3",
 		Name:            "Sphinx Mindbreaker",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{MillPlan: true},
+		Purpose:         game.Purpose{MillPlan: true, EachOpponentMills: 10},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Sphinx Mindbreaker — each opponent mills ten cards",

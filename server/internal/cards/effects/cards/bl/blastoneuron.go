@@ -43,9 +43,10 @@ func init() {
 				}),
 				effects.TargetCardInGraveyard("target creature card with mana value 3 or less from your graveyard",
 					effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3))),
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Blastoneuron — each opponent loses 1 life and you gain 1 life",
 				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
+				game.Purpose{GraveyardLeavePayoff: &game.GraveyardLeavePayoff{OncePerBatch: true, LoseLifeEachOpponent: 1}}),
 		},
 	})
 }

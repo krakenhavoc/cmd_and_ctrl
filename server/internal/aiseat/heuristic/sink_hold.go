@@ -46,7 +46,7 @@ func (p *Policy) sinkSpendsHeld(st *state, moves []legal.Move, sink int, held ..
 			continue
 		}
 		cp := decode[castParams](moves[h].Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil {
 			continue
 		}

@@ -1119,9 +1119,14 @@ func untargetedSpellReaches(g *game.Game, seat uuid.UUID, e stackEntry) bool {
 // reaching another player's things (#7375, the owner's decision of
 // 2026-12-23): Flawless Maneuver, Heroic Intervention and Akroma's Will
 // save or strengthen their caster's own permanents. `prevent` is left
-// out: Comeuppance deals the damage it prevents back.
+// out: Comeuppance deals the damage it prevents back. `makes_blocker`
+// (#7944) only puts creature tokens onto the battlefield (Secure the
+// Wastes, Raise the Alarm), which takes nothing of anyone's: an
+// opponent's token instant read as a possible wipe stopped you for every
+// saving row you held.
 const ownSideAnswers = game.AnswerProtect | game.AnswerSurvive |
-	game.AnswerPump | game.AnswerCombatGrant | game.AnswerValue
+	game.AnswerPump | game.AnswerCombatGrant | game.AnswerValue |
+	game.AnswerMakesBlocker
 
 // readCombat reads what a combat that involves `seat` lets each kind
 // answer, by step. Beginning of combat has no case: no combat exists

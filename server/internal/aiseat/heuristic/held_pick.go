@@ -104,6 +104,9 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 		}
 		saved, ok := p.attackerSaved(st, t.ID)
 		if !ok {
+			saved, ok = p.walkerAttackerSaved(st, t.ID)
+		}
+		if !ok {
 			saved, ok = p.blockerSaved(st, t.ID)
 		}
 		if w := v + saved; !ok || best.value <= w+HeldPickMargin || best.value <= InCombatPickRatio*w {
@@ -118,8 +121,8 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 // on top of everything else attacking the bot, or on its commander-damage
 // track when that costs more. ok is false with the switch off, or when
 // the pick is in combat with the bot some other way (a blocker, or an
-// attacker at one of the bot's permanents): that combat's worth is not
-// priced here, so the pick is answered as before.
+// attacker at one of the bot's permanents: walkerAttackerSaved): that
+// combat's worth is not priced here.
 //
 // #3615's judged16 round found 63 windows in 52 games where an attacker
 // was answered at a price 2.0 or more below the same card's held best
@@ -149,6 +152,24 @@ func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 		return 0, false
 	}
 	return max(saved, p.commanderSavedAny(st, atk, power)), true
+}
+
+// walkerAttackerSaved is what removing the attacker id saves this combat
+// when it attacks the bot's planeswalker (Config.BestPickAtWalkers): the
+// planeswalker it would kill, or the share of its loyalty, as a block
+// there is priced (walkerKept). ok is false with the switch off, and for
+// an attacker already blocked, whose removal may save the blocker too:
+// that pick is answered as before.
+//
+// bot60 (#6767, seed 600021, T13): Pongify went at Yuma, Proud Protector
+// (+3.12), attacking a Jace on 2 loyalty, with Avenger of Zendikar
+// (+81.61) held at home on the same seat.
+func (p *Policy) walkerAttackerSaved(st *state, id string) (float64, bool) {
+	atk := st.bf[id]
+	if !p.cfg.BestPickAtWalkers || atk == nil || atk.Controller == st.me || len(blockersOn(st, id)) > 0 {
+		return 0, false
+	}
+	return p.walkerKept(st, atk, connects(atk, nil), 0)
 }
 
 // blockerSaved is what removing the blocker id saves this combat

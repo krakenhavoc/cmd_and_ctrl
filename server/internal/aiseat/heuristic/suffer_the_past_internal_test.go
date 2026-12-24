@@ -62,7 +62,7 @@ func TestSufferThePastIsNotAimedAtItsOwnGraveyard(t *testing.T) {
 // TestSufferThePastTakesTheOpponentsGraveyard is #3615's
 // judged-1d81f8a9-1496-s2 (#7617): X=5 at the bot's own graveyard for a
 // net 0 life, exiling the card types both Tarmogoyfs count. Declared, it
-// makes one of the plays the judge accepts, and with PriceGraveyardExile
+// aims the spell as the judge accepts, and with PriceGraveyardExile
 // off its own graveyard again.
 func TestSufferThePastTakesTheOpponentsGraveyard(t *testing.T) {
 	const id, self = "judged-1d81f8a9-1496-s2", "Suffer the Past for X=5 targeting heuristic2 "
@@ -70,8 +70,21 @@ func TestSufferThePastTakesTheOpponentsGraveyard(t *testing.T) {
 	if got := pick(DefaultConfig(), loadStrengthPosition(t, id)); !strings.Contains(got, self) {
 		t.Errorf("as frozen the bot chose %q; the test no longer shows the miss", got)
 	}
-	if got := pick(DefaultConfig(), withSufferDeclared(loadStrengthPosition(t, id))); !strings.Contains(got, "Suffer the Past for X=5 targeting heuristic1 ") {
-		t.Errorf("declared, the bot chose %q, want X=5 on heuristic1", got)
+	// The best Suffer the Past, not the best play: since #6699 sizes
+	// Lhurgoyf by every graveyard (a 7/8 here), casting it comes first, a
+	// play the judge neither accepts nor rejects.
+	in, best := withSufferDeclared(loadStrengthPosition(t, id)), ""
+	for _, c := range NewWithConfig(DefaultConfig()).Rank(context.Background(), in) {
+		if l := in.Moves[c.Index].Label; strings.Contains(l, "Suffer the Past") {
+			best = l
+			break
+		}
+	}
+	if !strings.Contains(best, "Suffer the Past for X=5 targeting heuristic1 ") {
+		t.Errorf("declared, the best Suffer the Past is %q, want X=5 on heuristic1", best)
+	}
+	if got := pick(DefaultConfig(), in); strings.Contains(got, self) {
+		t.Errorf("declared, the bot chose %q: it exiles its own graveyard", got)
 	}
 	off := DefaultConfig()
 	off.PriceGraveyardExile = false

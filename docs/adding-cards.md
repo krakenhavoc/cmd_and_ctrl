@@ -3350,7 +3350,7 @@ Declare it in the slot that does the thing, in the printed amounts:
 
 ```go
 Purpose: game.Purpose{Draws: 2},                         // Night's Whisper, on the Spec
-Purpose: game.Purpose{Lands: 1, Tutors: 1},              // Cultivate: one land to play, one to hand
+Purpose: game.Purpose{Lands: 1, Tutors: 1, TutorsLandToHand: 1}, // Cultivate: one land to play, one to hand
 Purpose: game.Purpose{Sweep: game.Sweep{                 // Wrath of God
 	Matches: game.SweepCreatures, How: game.SweepDestroy}},
 ModeWithPurpose(Mode("Exile all creatures."), game.Purpose{Sweep: ...})        // a modal bullet
@@ -3390,6 +3390,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   permanent's enters effect (Mulldrifter's `{Draws: 2}`, Wood Elves'
   `{Lands: 1}`). A modal spell declares per bullet, an overload on its
   offer, a split card on each half's Spec.
+- **A search for nothing but lands into the hand also declares
+  `TutorsLandToHand`** (#7632), equal to its `Tutors`: Sylvan Scrying,
+  Borderland Ranger, Cultivate's second land. "A creature or land card",
+  a land put on top of the library and a search the resolution may skip
+  leave it out. `TestLandTutorsMatchThePrintedCard` reads the oracle text
+  and fails a card that declares it wrongly, or that prints such a search,
+  declares `Tutors` and neither declares the field nor says why in
+  `landTutorsLeftOut`. `Typecycling` sets it from its keyword.
 - **An Aura that may enchant any creature declares `Aura`** when it
   only helps or only hurts its host: `game.Purpose{Aura:
   game.AuraBenefit}` for a pump, a keyword, a granted ability or a
@@ -3415,6 +3423,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `nonland_permanents`, partial; In Garruk's Wake is `creatures`; a
   bullet that destroys only planeswalkers declares nothing. A new
   `SweepMatch` is added only for a curated deck's card.
+  A damage sweep that deals the same X or counted amount to each opponent
+  too sets `DamagesOpponents` (Chandra's Ignition, #7655); a printed amount
+  is `DamageEachOpponent`, and "each player" is neither.
+- **"Each opponent mills N"** is `EachOpponentMills: N` on the card (its
+  spell or enters effect: Fractured Sanity 14) or an activated row, or
+  `EachOpponentMillsCounted` for the cards in their hand (Folio of Fancies)
+  or in your hand (The Water Crystal) (#7655). Any other count, a condition,
+  a triggered row and "each player mills" declare neither.
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.
@@ -3526,6 +3542,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
+  "At the beginning of your first main phase" fires
+  `game.FiresYourFirstMain`, and such a row may say what it costs with
+  `ControllerLosesLife`: Black Market Connections declares all three of its
+  bullets and their 6 life, Four Knocks `Draws: 1`
+  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)). A row
+  that makes mana, or whose amount the board decides, declares none.
   A trigger on "whenever you attack" (any attacker, not only the source)
   fires `game.FiresYouAttack`, and `PerOpponent` says one firing repeats
   for each opponent: Adeline, Resplendent Cathar's "for each opponent,
@@ -3554,6 +3576,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  An attack trigger that creates a token copy of another creature you
+  control declares `CopiesCreature` with which it can copy: Satya,
+  Aetherflux Genius is `game.Purpose{Fires: game.FiresSelfAttacks,
+  CopiesCreature: &game.CopiesCreature{Nontoken: true}}`; one that copies
+  only an attacking creature (Flamerush Rider) declares none. A "whenever a
+  creature you control enters, it deals damage equal to its power to any
+  target" trigger declares `EntryPowerDamage` without `Fires`: Terror of the
+  Peaks is `game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others:
+  true}}` ([#7381](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7381)).
   A permanent whose static abilities pump its controller's team with no
   condition declares `StandingGrant` on the card: Echoing Assault is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
@@ -3565,6 +3596,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   (Shredder, Shadow Master;
   [#6791](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6791), ADR
   0241's amendment of 2026-12-21 on halving hits).
+- **`EntersSteals`** goes on a permanent card whose enters trigger takes
+  control of one target for good or for as long as you control the card, and
+  names the types it can take: Master Thief `"artifact"`. Put it in `Kicked`
+  when the trigger needs the kicker, with `EntersStealsUpToX` when X bounds
+  the target's mana value (Thieving Skydiver). **`DoublesTokens`** goes on a
+  card that doubles every token created under your control (Parallel Lives).
+  `TestEntersStealsMatchesThePrintedCard` and
+  `TestDoublesTokensMatchesThePrintedCard` hold both to the printed text
+  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this
@@ -8378,6 +8418,14 @@ damage, proliferate), by the counter door itself, by `canPlaceCounterLocked`
 zero, so a "move a counter" onto it removes nothing (CR 122.5). Removing
 counters is unaffected. A +N loyalty cost can't be paid either. The view
 ships `cant_have_counters` and the card shows a NO COUNTERS chip.
+
+A permanent it covers **enters without** the counters it would enter with
+(#7884), wherever they come from: its own text, the cast, persist, a
+putting effect. The entry look-ahead (CR 614.12) answers, by the types and
+controller it would have on the battlefield, and a Solemnity entering in the
+same batch does not count. Riot gives haste without asking, unleash isn't
+offered and tribute can't be paid. An entry replacement whose choice depends
+on the counters asks `g.EntryCantHaveCounterForEffect(ev, kind)`.
 
 **An Aura that returns as a non-Aura enchantment (#6235).** Takklemaggot's
 dies trigger is `AuraReturnsOnHostDeath(name, grantKey)`, with

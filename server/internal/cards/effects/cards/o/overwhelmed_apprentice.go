@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "e68d6459-2f32-4320-a062-6d33f85348f9",
 		Name:         "Overwhelmed Apprentice",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Scry: 2},
+		Purpose:      game.Purpose{Scry: 2, EachOpponentMills: 2},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Overwhelmed Apprentice — each opponent mills two cards, then you scry 2",
 				func(g *game.Game, item *game.StackItem) error {

@@ -124,6 +124,7 @@ func (p *Policy) tokenCopyPickValue(st *state, ch *protocol.PendingChoiceView, t
 	if !copyPickText(text) && !(p.cfg.PriceBecomeCopyPicks && becomeCopyText(text)) {
 		return 0, false
 	}
+	becomes := !copyPickText(text)
 	var v float64
 	for _, t := range targets {
 		c := st.bf[t.ID]
@@ -145,7 +146,14 @@ func (p *Policy) tokenCopyPickValue(st *state, ch *protocol.PendingChoiceView, t
 			v += p.cfg.OwnPermanentTarget
 			continue
 		}
-		v += p.cfg.OwnPermanentTarget + copyPickTie(p.cfg, float64(copyPickCount(text, c))*st.w.permanentValue(&body))
+		worth := st.w.permanentValue(&body)
+		// #7621: a token copy enters, so it does what its original did as
+		// it entered (copy_enter_trigger.go). A permanent that becomes a
+		// copy does not enter.
+		if !becomes {
+			worth += p.copyEnterValue(st, c)
+		}
+		v += p.cfg.OwnPermanentTarget + copyPickTie(p.cfg, float64(copyPickCount(text, c))*worth)
 	}
 	return v, true
 }

@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -74,6 +76,9 @@ func Typecycling(keyword, cost, what string, pred func(game.Card) bool) Activate
 		what + ", reveal it, put it into your hand, then shuffle.)"
 	// It searches out a card rather than drawing one (#2457).
 	ab.Purpose = game.Purpose{Answers: game.AnswerValue, Tutors: 1}
+	if findsOnlyLands(keyword) {
+		ab.Purpose.TutorsLandToHand = 1
+	}
 	reason := keyword + " — " + what + ", to your hand"
 	ab.Effect = func(g *game.Game, item *game.StackItem) error {
 		return SearchLibrary{
@@ -87,6 +92,19 @@ func Typecycling(keyword, cost, what string, pred func(game.Card) bool) Activate
 		}.Apply(NewContext(g, item))
 	}
 	return ab
+}
+
+// findsOnlyLands reports whether typecycling keyword searches for nothing
+// but land cards (#7632): "Landcycling" and its qualified forms ("Basic
+// landcycling", "Artifact landcycling"), and a basic land type's
+// ("Plainscycling"), since only a land has a land type (CR 205.3d).
+func findsOnlyLands(keyword string) bool {
+	k := strings.ToLower(keyword)
+	switch k {
+	case "plainscycling", "islandcycling", "swampcycling", "mountaincycling", "forestcycling":
+		return true
+	}
+	return strings.HasSuffix(k, "landcycling")
 }
 
 // BasicLandcycling is Typecycling's commonest printing — Sylvan

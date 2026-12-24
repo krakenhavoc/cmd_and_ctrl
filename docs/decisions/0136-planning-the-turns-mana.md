@@ -889,6 +889,12 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 3. **Lands pay for it.** A rock that paid would stay tapped. `ManaKeep` prices every nonland source above any reserve for such a cast, as one group, so the enumerator locks them out where the lands and the pool can pay. The walk pays the same way. Where they cannot, it assumes the rocks paid first.
 4. **Order.** Free is not urgent. A set payable without the untap keeps its §4 order and its §5 holds, so the switch only adds sets. In a set only the untap pays for, the member goes as late as the set is still payable: before the four-drop that needs its lands, but after a Lightning Bolt and a Primal Amulet the mana already pays for (`judged-f5ae1ab5-1982-s2`). Where the floor of item 2 cannot show a later place is payable, it still goes first, with one exception: a member that also discards never goes ahead of a sweep the mana pays for without the untap, because the sweep may be what it discards (`judged-2d9fb3ec-1804-s0`).
 
+### Amendment 2026-12-23: a sweep before the draw that may discard it ([#6767](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6767))
+
+**Why.** §4 casts draws before the rest. Item 4 of the amendment above kept a draw that also discards behind a paid sweep only in a set the untapped lands pay for. With the mana for both Faithless Looting and Damnation, the plan still cast the Looting first, and a sweep is among the cheapest cards of a hand to keep.
+
+**What changes.** `Config.PlanSweepBeforeLoot` (on by default, off in `BaselineConfig`), `plan_sweep.go`: in a set payable in that order, a member that discards goes behind the last sweep from hand it may take. It may take the sweep when it discards more cards than the hand holds outside the set at a lower keep value (`handKeepValue`, the discard prompt's own price). With enough cheaper cards the draw stays first. A set that order cannot pay for keeps §4's.
+
 ### Amendment 2026-12-23: the costed retry leaves a land out with its twins ([#7493](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7493))
 
 **Why.** tap21's second audit batch found Star Compass {2} (seed 7523302 r6) paid with two Islands beside Cinder Glade and Ferrous Lake ({1}: {U}{R}), so a held Illusionary Terrain {U}{U} couldn't be cast. The costed plan funded the Lake from an Island. Its one-out retry left that Island out, and the planner booked the other Island in its place, so the plan where the Glade funds the Lake was never weighed.
@@ -938,6 +944,8 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** Ordering only, as #6690's `Keep` is: the source is still a candidate, and a cost nothing else pays still taps it (`withoutKeep`'s fallback is unchanged). A source whose cost taps or sacrifices it was already excluded. Manual tapping is untouched.
 
 **Back-outs** are in `autotap_tap24_manland_test.go`. Dropping the stamp fails `TestAutoTapPaysAManlandsAnimationWithTheOtherManland` with Vinestalk listed first. `TestAutoTapStillTapsTheManlandWhenNothingElsePays` is the guard.
+
+**Change note 2026-12-24 ([#7926](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7926)).** A mana creature that the spell or ability being paid for targets gets the same rank, on the cast and activation paths (`stampTargetedCreatures`, which `stampActivating` calls). Bonesplitter's equip onto Llanowar Elves, or a Rancor cast on it, no longer taps the Elves beside an idle Elvish Mystic that entered later. A targeted land keeps the board's order. It's ordering only, as above. The back-outs are in `server/internal/cards/effects/tests/a/autotap_tap36_target_test.go`.
 
 ### Amendment 2026-12-23: the smaller mana creature taps first ([#7558](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7558))
 
@@ -1005,6 +1013,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `server/internal/cards/effects/tests/u/wildgrowth_archaic_autotap_test.go`. Dropping the call fails the Sol Ring and three Mountains and the Sol Ring, two Mountains and an Island cases of `TestWildgrowthArchaicAutoPayTapsNoLandThatAddsNoColour`. Its Sol Ring, Forest and Mountain case, which still taps all three for a second colour, is the guard and passes both ways.
 
+### Amendment 2026-12-24: a cast that is worth more the earlier it goes ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659))
+
+**The problem.** The two-turn comparison (the amendment of 2026-10-09) could weigh which cast goes first, but only a mana source was ever offered to it. With five mana, Goreclaw, Terror of Qal Sisma leaves one, so `PlanCostCuts` has no set to pay for and the bot cast Phyrexian Hydra; Goreclaw first makes next turn's creatures {2} cheaper. A landfall payoff has the same shape: its price counts this turn's land, so Tatyova, Benthic Druid is worth less if she waits for Wurmcoil Engine.
+
+**What changes** (`plan_early.go`). With `Config.PlanDiscountTwoTurns` the comparison also weighs a permanent that makes a card the bot holds cheaper, by the `discounts` and `affinity_for` that `PlanCostCuts` reads, and next turn's casts are charged less when it is cast this turn. With `Config.PlanLandfallTwoTurns` it weighs a permanent with a landfall payoff while a land drop is left, and one left for next turn loses this turn's trigger. `PlanNextTurnDiscount` and `PlanCommanderEngine` apply as before.
+
+**What it never puts off.** A removal spell is priced by the threat it answers now. For these two kinds of cast the comparison runs only when everything the line would leave for next turn is a permanent that targets nothing and removes nothing. Without that rule the bot cast Goreclaw ahead of the Bite Down that stopped a lethal swing (`judged-c3ad5edc-1189-s2`). The rock comparison is unchanged.
+
+Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measured in [6659-casts-worth-more-early.md](../bot-measurements/6659-casts-worth-more-early.md).
+
 ### Amendment 2026-12-24: the one-mana sources left out beside an idle mana creature or utility rock ([#7846](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7846))
 
 **Why.** tap33's audit found Hedron Archive {4} paid with one Kozilek's Channeler ({C}{C}), a Mountain and a Forest, where both Channelers pay and leave the lands for a held Grizzly Bears {1}{G}. Two Hedron Archives, a Channeler and an Archive, and a Channeler and Sol Ring did the same. The 2026-12-22 amendment's one-mana try (#7162) leaves every one-mana candidate out at once, but only when the idle candidate that makes more is a plain one. Leaving out one land has the planner tap the other, so the held cards' climb never moves. Reality Smasher {4}{C} beside Battlefield Forge, a Snow-Covered Forest, both Channelers and Shrine of the Forsaken Gods (fewer than seven lands) took the Forge, the Forest, the Shrine and one Channeler, stranding two held Bears. With every one-mana source out, the two Channelers are one mana short.
@@ -1023,6 +1041,26 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** Ordering only: the same cost from the same candidates, under the judge's thrift rule (nothing dearer, no more taps, no life). A plan that leaves fewer cards payable alone never wins on `together`. The costed retry (`unstrandCostedLocked`) keeps its own comparison, so a plan that funds a Signet is not taken for a pair. A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
 
 **Back-out** is in `autotap_tap34_together_test.go` and `autotap_spare_keep_test.go`. Dropping the key fails `TestAutoTapKeepsTwoMountainsForTwoHeldRedCards`, `TestAutoTapSpendsTheSwampToKeepTwoMountainsForTwoHeldCards`, `TestAutoTapKeepsBothBlueSourcesForTwoHeldBlueCards` and `TestAutoTapSpendsAStripMineToKeepTwoHeldBlackCards`. `TestAutoTapStillKeepsTheElvesForOneHeldRedCard`, `TestAutoTapStillKeepsTheElvesWhenNoPaymentKeepsBothHeldCards` and `TestAutoTapKeepsAStripMineWhenTheLandDropCoversTheColor` are the guards.
+
+### Amendment 2026-12-24: a painful colour gives way to the same permanent's {C} ([#7919](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7919))
+
+**Why.** A painland, a Talisman, Grand Coliseum and Tarnished Citadel each have a painless {C} ability beside a coloured one that costs life, and each ability is a candidate of its own. The coloured pass books the first candidate that fits a pip. Beside a second source of the same cost (City of Brass, Mana Confluence), or a Treasure, which ranks below the pain tier, it booked the painful half for the colour and left the generic to the other source. tap35's audit of painful mana (40 four-seat games, about 7,300 payments) found 16 such payments. Talisman of Impulse and City of Brass paid {1}{G} for 2 life at 5 life (seed 3535105 r8), where the City's {G} and the Talisman's {C} pay for 1. Tarnished Citadel and two Treasures paid {2}{R} for 3 (seed 3536000 r5), where a Treasure's {R} and the Citadel's {C} pay for none.
+
+**What changes.** `painlessHalfLocked` (`autotap_painless_half.go`) is one step on the finished ordinary plan, after `spawnForTreasureLocked`, in `autoTapTopUpMemoLocked` and `autoTapPreferringLocked`. For each permanent the plan taps for an ability that costs life, it takes that permanent's painless ability of the same size, if it has one. It then solves the cost again from that ability and the abilities the plan books for its other permanents. The new plan is kept when it taps the same number of permanents for less life. A plan with a costed entry (a Signet's or a filter land's mana), a colour a spell reads, or trigger mana is left alone.
+
+**Never weaker or stronger.** Ordering only: the same permanents are tapped and sacrificed, each other one for the ability the plan booked, so no more Treasures, cards, energy or once-a-turn abilities are spent, and the held cards are left the same sources. Only the life goes down. A caller's locks and exclusions are kept, the affordability probe never reaches it, and a payer's plan is carried out on a clone first (`planFundsLocked`). Where only the painful half makes the colour, it still pays. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_painless_half_test.go`. Dropping the step fails `TestAutoTapPaysAGenericWithATalismansPainlessHalf`, `TestAutoTapPaysAGenericWithGrandColiseumsPainlessHalf` and `TestAutoTapLetsATreasureItSpendsAnywayPayTheColourOverTarnishedCitadel`. `TestAutoTapStillPaysATalismansColourWhenNothingElseMakesIt` is the guard and passes both ways.
+
+### Amendment 2026-12-24: a colour that costs life is no spare for a held card ([#7920](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7920))
+
+**Why.** The generic recruit keeps back a source of a colour a held card needs only when that colour is short (`stampScarceDemand`, #6704). Short meant the untapped permanents that make the colour are no more than the card needs. That count included a permanent that makes the colour only by paying life, so beside Grand Coliseum a lone Mountain never read as a held Lightning Bolt's last red source. The colour-count tier (#6777) then spent the Mountain before the Coliseum's {C}, and the Bolt was left to the Coliseum's 1 damage. tap35's audit (40 four-seat games on painful mana bases) found 33 such payments. At 3 life, Stormcatch Mentor's {1} was paid with a Mountain beside Grand Coliseum with {R} held (seed 3535001 r11). Three Plains paid {1}{W}{W} beside Tarnished Citadel with a {W} card held, which left the {W} to the Citadel's 3 damage (seed 3537102 r6).
+
+**What changes.** For each colour a held card needs, a permanent that makes it for nothing (no life, energy or sacrifice) is short when the untapped permanents that make it **for nothing** are no more than the card needs. A permanent that makes it only with life keeps the old test, every untapped permanent that makes it, so Grand Coliseum is still kept when nothing else makes the Bolt's {R}. `genericRecruitOrder.stamp` (#7126) reads the same rule, and `TestGenericRecruitOrderAsSort` and `TestRecruitGenericAsBefore` still hold it to `stampScarceDemand`.
+
+**Never weaker or stronger.** Ordering only: it changes which candidate the generic recruit takes first, from the same candidates, for the same cost. A board with no source that costs life is stamped exactly as before. Every check after the recruit (the held cards' judge, the costed retries, the clone check) runs unchanged. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_painless_half_test.go`. Dropping the rule fails `TestAutoTapPaysAGenericWithAPainlessHalfToKeepAFreeColourForAHeldCard` and `TestAutoTapSpendsATalismansPainlessHalfBeforeTheLastFreeSourceOfAHeldColour`.
 
 ## Worked: the evidence windows under the plan
 

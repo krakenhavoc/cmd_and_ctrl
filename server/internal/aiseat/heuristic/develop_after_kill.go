@@ -40,7 +40,7 @@ func (p *Policy) developAfterKill(st *state, moves []legal.Move, d aiseat.Decisi
 	}
 	m := moves[d.Index]
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || isLand(card) || isType(card, "aura") || !onlyDevelops(card) {
 		return d, false
 	}

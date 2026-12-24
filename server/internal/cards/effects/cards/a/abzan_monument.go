@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "93563b7b-5685-4832-b164-0701dbf3cf18",
 		Name:         "Abzan Monument",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Abzan Monument — search for a basic Plains, Swamp, or Forest card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "44f87b6e-0cc8-4088-8a94-8272b6b26869",
 		Name:         "Liliana's Shade",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Liliana's Shade — search for a Swamp card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

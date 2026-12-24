@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "38d924b8-5910-412f-898d-b06f4a513ca2",
 		Name:         "Hollowhenge Wrangler",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Hollowhenge Wrangler — seek a land card", effects.Do(effects.Seek{N: 1, Match: func(c game.Card) bool {
 				return c.IsLand()

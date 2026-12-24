@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "0b2b7d04-73f3-43f6-86e0-fa00cbbc6469",
 		Name:         "Jeskai Monument",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Jeskai Monument — search for a basic Island, Mountain, or Plains card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

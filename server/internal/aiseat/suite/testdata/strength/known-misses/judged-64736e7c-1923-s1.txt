@@ -1,1 +1,0 @@
-judged (attack): The bot sent the 6/6 Aetherborn and never attacked with Satya, whose attack trigger copies Pyrogoyf for two 6-damage enter triggers that kill heuristic0 at 3 life; heuristic0 died only to an incidental Brash Taunter trigger. [#7381]; chose "Attack heuristic2 with Aetherborn"

@@ -805,6 +805,24 @@ type ManaSpendContext struct {
 	// a stored AssistPrompt.Spend reads without it, the weaker direction. Empty
 	// for a face-down spell and for a card with no printing or no watermark.
 	spellWatermark string
+
+	// lifeOwed is the life this payment's own cost takes besides its mana
+	// (#7937): an activation's "Pay N life" and the Phyrexian life it
+	// announced, which ActivateCatalogAbility pays after the mana. The
+	// auto-tapper's pain budget (autoTapSpendBudget) leaves it out, so a
+	// painful source never takes the payer to 0 with the life the same
+	// click pays. A BUDGET input, read while the payment is planned and
+	// never stored, like targets.
+	lifeOwed int
+}
+
+// WithLifeOwed is the context with n more life owed by the payment's own
+// cost (#7937).
+func (ctx ManaSpendContext) WithLifeOwed(n int) ManaSpendContext {
+	if n > 0 {
+		ctx.lifeOwed += n
+	}
+	return ctx
 }
 
 // ManaRestrictSpellWatermarkIs permits the token only on a spell whose card's

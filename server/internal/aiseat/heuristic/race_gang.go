@@ -51,7 +51,7 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 			now, priced = p.defenceValue(st, def, swing, d), true
 		}
 		if p.defenceValue(st, def, swing, g) > now {
-			g.turned = true
+			g.turned, g.ganged = true, true
 			return g
 		}
 	}

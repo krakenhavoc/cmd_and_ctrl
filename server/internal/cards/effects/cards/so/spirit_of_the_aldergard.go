@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "ff3bc67b-f435-4bb7-9c21-8d24d8808c1a",
 		Name:         "Spirit of the Aldergard",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Static:       []game.StaticAbility{pump},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Spirit of the Aldergard — search your library for a snow land card, reveal it, put it into your hand, then shuffle",

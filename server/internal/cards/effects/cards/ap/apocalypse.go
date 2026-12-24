@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "82c8f5dd-563d-4fd0-bd43-7ee2001d3777",
 		Name:         "Apocalypse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepExile}},
+		Purpose:      game.Purpose{DiscardsHand: true, Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepExile}},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.ExileAllMatching{Match: effects.Permanent()}.Apply(ctx)

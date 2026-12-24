@@ -20,7 +20,7 @@ func init() {
 		OracleID:        "66155010-cc2c-449a-85d5-92c95aade514",
 		Name:            "Pilgrim's Eye",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Tutors: 1},
+		Purpose:         game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Pilgrim's Eye — search for a basic land card", effects.MayFetchABasicLandToHand("Pilgrim's Eye")),

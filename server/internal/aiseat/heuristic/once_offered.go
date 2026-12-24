@@ -28,6 +28,6 @@ func (p *Policy) castOfferedOnce(st *state, m legal.Move) bool {
 		return true
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	return card != nil && card.ExilePlay != nil && card.ExilePlay.ClosesOnPass && card.ExilePlay.Player == st.me
 }

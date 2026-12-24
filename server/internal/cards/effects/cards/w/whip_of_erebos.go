@@ -74,7 +74,9 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{2}{B}{B}"), effects.TapCost()),
 			Targets:      effects.TargetCreatureInYourGraveyard(),
 			SorcerySpeed: true,
-			Effect:       b06WhipReanimate,
+			// #7901: a return for the turn, priced as unearth is.
+			Purpose: effects.ForTargets(effects.ReanimatesForTurn(0)),
+			Effect:  b06WhipReanimate,
 		}},
 	})
 }

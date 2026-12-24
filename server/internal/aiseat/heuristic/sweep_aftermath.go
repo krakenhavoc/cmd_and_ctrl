@@ -38,23 +38,28 @@ import (
 func (st *state) sweepDeaths(sweeps []protocol.SweepView, x int, spares map[string]bool) map[string]bool {
 	out := map[string]bool{}
 	for _, c := range st.bf {
-		if !isCreature(c) || spares[c.InstanceID] {
-			continue
-		}
-		for k := range sweeps {
-			s := &sweeps[k]
-			switch s.How {
-			case "destroy", "damage", "minus", "sacrifice":
-			default:
-				continue
-			}
-			if st.sweepRemoves(c, s, st.me, x) >= 1 {
-				out[c.InstanceID] = true
-				break
-			}
+		if isCreature(c) && !spares[c.InstanceID] && st.sweepsKill(c, sweeps, x) {
+			out[c.InstanceID] = true
 		}
 	}
 	return out
+}
+
+// sweepsKill reports whether creature c dies to one of the bot's sweeps at
+// X: an exile or a bounce is no death.
+func (st *state) sweepsKill(c *protocol.CardView, sweeps []protocol.SweepView, x int) bool {
+	for k := range sweeps {
+		s := &sweeps[k]
+		switch s.How {
+		case "destroy", "damage", "minus", "sacrifice":
+		default:
+			continue
+		}
+		if st.sweepRemoves(c, s, st.me, x) >= 1 {
+			return true
+		}
+	}
+	return false
 }
 
 // sweepAftermath is, by seat, what the deaths of sweeps at X give back

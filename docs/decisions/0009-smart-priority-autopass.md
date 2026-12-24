@@ -2344,6 +2344,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
 - *#7375.* An opponent's untargeted instant or sorcery whose chosen modes
   declare only `protect`, `survive`, `pump`, `combat_grant` and `value`
   can't reach you. `prevent` is left out (Comeuppance deals damage back).
+  #7944 adds `makes_blocker`: a token instant (Secure the Wastes, Raise the
+  Alarm) only puts its caster's creature tokens onto the battlefield.
   An undeclared spell, and a declared sweep that reaches you, still match.
 
 **Given up.** Hexproof or protection in response would counter a goad or a
@@ -4013,6 +4015,45 @@ against the pin is identical (19 / 24, suite 2188 / 2639).
 (internal/legal) fails without the change. `smart_pass_agreement.json`
 gains `opponent_removal_ability_on_your_creature` (stop) and
 `opponent_removal_ability_on_other_creature` (pass). Server-side only.
+
+### Amendment of 2026-12-24 (#7915, the edict half): indestructible answers no sacrifice edict
+
+**The problem.** An opponent's untargeted triggered edict declares
+`remove` and no `Sweep`, so #7704's reading of a sweep's `How` never saw
+it, and it matched every saving kind, `survive` included. Flawless
+Maneuver or Boros Charm's indestructible mode stopped you under Grave
+Pact's trigger.
+
+**The rule.** A sacrifice is not destruction (CR 701.21a), so
+indestructible and regeneration save nothing from it (CR 702.12b,
+701.19a). The registry marks a triggered row `Purpose.EdictSacrifices`
+when its effect is a `Do` of `EachPlayerSacrifices` steps with nothing
+keyed after them, read through `DoStepsOf` as `source_blind.go` reads a
+row (`effects/edict_sacrifice.go`). The flag is the registry's to set,
+never a card file's, and is catalog data only. `abilitySweeps` reads such
+a row as a sweep whose `How` is `sacrifice`, so #7704's rule leaves
+`survive` out. 29 of the catalog's 132 untargeted triggered edict rows
+qualify, Grave Pact, Butcher of Malakir and Fleshbag Marauder among them.
+
+**Kept.** A row whose effect is a closure or a build, or that keys a
+clause after the edict, keeps `survive`: a missed answer costs more than
+an extra stop. Every other saving kind still matches, since a sacrifice
+outlet still trades the creature away. `protect` still matches, so
+Heroic Intervention's stop under Grave Pact (#7915's own case) stays
+until the owner decides its `protect` half.
+
+**Measured.** pass40's 32 four-seat games, `boteval arena --autopass` on
+develop `5cd172783` against the branch (seeds 4000000 + 1000·t + g, four
+tables): every count is the same (63,609 windows, 8,385 stops, 2,253
+false stops, 57 missed), and so are all 32 games. No arena deck holds a
+survive-only instant beside an opponent's sacrifice edict.
+
+**Tests.** `TestAnswersNowSurviveSkipsASacrificeEdict` (internal/legal)
+fails without the change; `TestAnswersNowSurviveKeepsADestroyingTrigger`
+and `TestEdictSacrificeRowsAreClassified` (internal/decks) hold the rest.
+Two `TestAnswersNowByKind` rows with Fleshbag Marauder's edict now expect
+no `survive`. Server-side only.
+
 
 ### Amendment of 2026-12-24 (#7704): indestructible answers only a sweep that could destroy
 

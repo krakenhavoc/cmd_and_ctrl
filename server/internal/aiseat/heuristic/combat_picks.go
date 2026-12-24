@@ -115,7 +115,7 @@ func (p *Policy) opposingShrinkValue(st *state, ch *protocol.PendingChoiceView, 
 		case c.Toughness-n <= 0 || !hasKeyword(c, "indestructible") && c.DamageMarked >= c.Toughness-n:
 			v += st.threatRemovalValue(p.cfg, c, st.w.CreatureValue(c)+st.engineGrowth(p.cfg, c))
 		default:
-			v += loss * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+			v += p.goadedShrinkLoss(st, c, n) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 		}
 	}
 	return v, true

@@ -5,6 +5,7 @@
 # line here. One line each, sorted; from server/, rewrite it with
 #   go test ./internal/docsguard -run ClientProtocol -update-protocol-ts
 # A line ending in "pending" waits for a pull request opened before this test.
+AbilityRowView.grants_keywords
 ActivatedAbilityView.level_adds
 ActivatedAbilityView.level_anthems
 AdditionalCostView.counter_add_blocked
@@ -168,6 +169,7 @@ TargetPurposeView.exile_counter_at
 TargetPurposeView.flickers
 TargetPurposeView.flickers_later
 TargetPurposeView.phases_out
+TargetPurposeView.reanimates_for_turn
 TargetPurposeView.redirects
 TargetPurposeView.threatens
 TargetPurposeView.to_hand

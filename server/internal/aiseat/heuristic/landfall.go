@@ -172,6 +172,15 @@ const landfallCastTurns = 2
 // without it, times expectedLandfalls. Zero for a card with no landfall
 // row and no doubling, and when the Config does not price it.
 func (p *Policy) landfallCastValue(st *state, c *protocol.CardView) float64 {
+	gain := p.landfallCastGain(st, c)
+	if gain == 0 {
+		return 0
+	}
+	return gain * st.expectedLandfalls(c)
+}
+
+// landfallCastGain is landfallCastValue for one land.
+func (p *Policy) landfallCastGain(st *state, c *protocol.CardView) float64 {
 	cfg := p.cfg
 	if !cfg.PriceLandfallCasts || !cfg.PriceLandfallPayoffs || st.view == nil || c == nil ||
 		isLand(c) || !(isCreature(c) || isPermanentSpell(c)) {
@@ -190,7 +199,7 @@ func (p *Policy) landfallCastValue(st *state, c *protocol.CardView) float64 {
 	if gain <= 0 {
 		return 0
 	}
-	return gain * st.expectedLandfalls(c)
+	return gain
 }
 
 // expectedLandfalls is how many lands the bot expects to put onto the
@@ -213,12 +222,24 @@ func (st *state) expectedLandfalls(self *protocol.CardView) float64 {
 	if self.Purpose != nil {
 		drops += self.Purpose.ExtraLandDrops
 	}
-	now := 0
-	if st.myTurn {
-		now = min(hand, max(0, st.seat.LandDropsPerTurn-st.seat.LandsPlayedThisTurn))
-	}
+	now := st.landsThisTurn(self)
 	later := min(float64(hand-now)+millLandShare*landfallCastTurns, float64(drops*landfallCastTurns))
 	return float64(now) + later
+}
+
+// landsThisTurn is the lands in hand, `self` left out, that the bot's
+// unused land drops play this turn.
+func (st *state) landsThisTurn(self *protocol.CardView) int {
+	if st.seat == nil || !st.myTurn {
+		return 0
+	}
+	hand := 0
+	for i := range st.seat.Hand.Cards {
+		if c := &st.seat.Hand.Cards[i]; c.InstanceID != self.InstanceID && isLand(c) {
+			hand++
+		}
+	}
+	return min(hand, max(0, st.seat.LandDropsPerTurn-st.seat.LandsPlayedThisTurn))
 }
 
 // fetchRow reports whether an activated row of src is a fetch: src is a

@@ -2,6 +2,7 @@ package cardsp
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Path of the Pyromancer — Sorcery {4}{R} (March of the Machine
@@ -28,6 +29,7 @@ func init() {
 		OracleID:     "b908fad9-25a6-441b-bba8-0d7fc12ee2dc",
 		Name:         "Path of the Pyromancer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				n, err := effects.DiscardWholeHand(ctx.Game, ctx.Controller())

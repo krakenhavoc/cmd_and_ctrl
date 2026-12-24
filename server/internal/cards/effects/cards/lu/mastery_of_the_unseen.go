@@ -29,8 +29,10 @@ func init() {
 				effects.Cmdr2S37GainLifePerCreature),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{3}{W}: Manifest the top card of your library.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Label: "{3}{W}: Manifest the top card of your library.",
+			// #7916: the manifest is a face-down 2/2 creature put onto
+			// the battlefield under its controller's control.
+			Purpose: game.Purpose{Answers: game.AnswerValue, FaceDown: 1},
 			Cost:    effects.ManaCost("{3}{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Manifest{N: 1}.Apply(effects.NewContext(g, item))

@@ -50,6 +50,7 @@ func ForgetDef(key string) {
 func FileDef(key string, d *game.CardDef) {
 	game.IdentifyCatalogRows(key, d)
 	classifySourceBlind(d)
+	classifyEdictSacrifices(d)
 	classifyFootprint(d)
 	classifyEntersTreasures(d)
 	Defs[key] = d

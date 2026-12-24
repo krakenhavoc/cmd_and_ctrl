@@ -28,10 +28,9 @@ func init() {
 		Name:         "Chandra's Ignition",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		// #7655: the sweep, as Showstopping Surprise declares it. No purpose
-		// names how much a counted damage deals each opponent, only that it
-		// does (DamagesUntargetedPlayer).
-		Purpose: game.Purpose{DamagesUntargetedPlayer: true, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountCounted: game.SweepCountTargetPower, SparesTarget: true}},
+		// #7655: the sweep, as Showstopping Surprise declares it, and the
+		// same damage to each opponent.
+		Purpose: game.Purpose{DamagesUntargetedPlayer: true, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountCounted: game.SweepCountTargetPower, SparesTarget: true, DamagesOpponents: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

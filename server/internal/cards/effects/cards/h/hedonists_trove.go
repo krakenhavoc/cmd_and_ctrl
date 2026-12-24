@@ -34,6 +34,7 @@ import (
 func init() {
 	enters := effects.WhenThisEnters("Hedonist's Trove — exile target opponent's graveyard", effects.ExileTargetPlayersGraveyardLinked)
 	enters.Targets = effects.TargetPlayer("target opponent", effects.Opponent())
+	enters.Purpose = game.Purpose{ExilesTargetGraveyard: true}
 	effects.Register(effects.Spec{
 		OracleID:     "9d5f712a-d46c-4d7e-8fea-45fdadb458df",
 		Name:         "Hedonist's Trove",

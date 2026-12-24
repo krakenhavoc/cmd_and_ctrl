@@ -83,9 +83,15 @@ func spellSweeps(e stackEntry) ([]game.Sweep, bool) {
 	return out, true
 }
 
-// abilitySweeps is the sweep an opponent's ability's row declares.
+// abilitySweeps is the sweep an opponent's ability's row declares. A
+// triggered edict with no Sweep whose effect only makes players sacrifice
+// (Purpose.EdictSacrifices, #7915: Grave Pact) reads as a sweep whose How
+// is a sacrifice: indestructible saves nothing from it (CR 701.21a).
 func abilitySweeps(g *game.Game, item *game.StackItem) ([]game.Sweep, bool) {
 	p, ok := item.AbilityPurpose(battlefieldCardByID(g, item.SourceCardID))
+	if ok && p.Sweep.IsZero() && p.EdictSacrifices {
+		return []game.Sweep{{How: game.SweepSacrifice}}, true
+	}
 	if !ok || p.Sweep.IsZero() {
 		return nil, false
 	}

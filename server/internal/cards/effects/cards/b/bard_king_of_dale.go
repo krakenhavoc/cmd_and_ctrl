@@ -26,6 +26,7 @@ func init() {
 		OracleID:        "d05db2c1-a19a-4803-8e8a-fa2f9b798181",
 		Name:            "Bard, King of Dale",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{DoublesTokens: true},
 		PrintedKeywords: []string{"reach", "vigilance"},
 		Replacements: []game.ReplacementEffect{
 			effects.YouDrawTwiceInsteadExceptTheFirst("Bard, King of Dale: draw two cards instead"),
