@@ -276,7 +276,10 @@ func (c CondPowerAtLeast) Condition() (game.FootprintStep, bool) {
 // names, Lux Artillery's thirty counters. Test may read only the
 // permanents on the battlefield (through the layers), the item's
 // controller, source and triggering event, and this turn's event log; it
-// declares a read of the whole battlefield (game.FootprintCondBoard).
+// declares a read of the whole battlefield (game.FootprintCondBoard). It
+// never reads a life total or a hand: the check takes a gain or a draw to
+// change no board condition, so a condition that reads one is a
+// CondPlayers (footprint_players.go, #7660).
 type CondBoard struct {
 	// Name says what it checks, for a reader of the card file.
 	Name string

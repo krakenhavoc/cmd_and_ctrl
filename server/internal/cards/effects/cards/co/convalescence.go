@@ -21,7 +21,8 @@ func init() {
 		Name:         "Convalescence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you have 10 or less life", effects.S82OldB743LifeAtMostTen,
+			effects.InterveningIfPlayers("you have 10 or less life",
+				effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)}, effects.S82OldB743LifeAtMostTen,
 				effects.AtYourUpkeep("Convalescence — you gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 		},
 	})

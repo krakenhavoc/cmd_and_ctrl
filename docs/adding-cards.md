@@ -9198,6 +9198,20 @@ ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
+An "if" about the permanents on the battlefield is `CondBoard`, or
+`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+not read a life total or a hand: the check takes a gain or a draw to change
+no board condition, so the order prompt is skipped and the trigger can be
+lost (#7660). "If you have 5 or less life" and "if you have no cards in
+hand" are `CondPlayers`, or `InterveningIfPlayers(name, reads, test, row)`,
+where `reads` says whose life or hand it is and which way it moves to break
+the condition: `PlayerReads{LifeAtMost(game.FootprintYou)}`, and likewise
+`LifeAtLeast`, `LifeAny`, `HandAtMost`, `HandAtLeast` and `HandAny`. Set
+`Board: true` on a `CondPlayers` that reads the battlefield as well, and
+`Reads` on a `CreateTokensForEach` or `InvestigateForEach` that counts by
+hands or life. `TestBoardConditionsReadNoLifeTotalOrHand` fails on a read
+that isn't declared, and `TestPlayerConditionsBreakOnlyTheWayTheyDeclare`
+on a direction that is wrong.
 "Create an X/X token" with X from the cast is `CreateXByXToken` on a
 row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that

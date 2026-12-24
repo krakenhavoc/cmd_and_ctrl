@@ -67,17 +67,25 @@ func (p *Policy) valueExileForPut(st *state, ch *protocol.PendingChoiceView, nam
 		return 0, true
 	}
 	best := 0.0
+	var put *protocol.CardView
+	gone := make(map[string]bool, len(named))
 	for _, id := range named {
+		gone[id] = true
 		c := opts[id]
 		if c == nil || !isPermanentSpell(c) {
 			continue
 		}
 		v := libraryTakeFloor
 		if !entersDeadWithoutX(c) {
-			v += st.cardValue(p.cfg, c)
+			v += p.exiledPutWorth(st, c, false)
 		}
-		best = max(best, v)
+		if v > best {
+			best, put = v, st.graveyard[id]
+		}
 	}
+	// #7643 (exile_put_board.go): and what the permanent put returns from
+	// the graveyard this set leaves.
+	best += p.enterReturnWorth(st, put, gone)
 	return best - exiledYardCost*float64(len(named)), true
 }
 
@@ -92,6 +100,7 @@ func (p *Policy) valueExilePut(st *state, ch *protocol.PendingChoiceView, named 
 	default:
 		return 0, false
 	}
+	tapped := ch.ChooseDestination == chooseOntoBattlefieldTapped
 	foreign := p.takesForeignExile(ch)
 	opts := make(map[string]*protocol.CardView, len(ch.Options))
 	for i := range ch.Options {
@@ -111,7 +120,7 @@ func (p *Policy) valueExilePut(st *state, ch *protocol.PendingChoiceView, named 
 		if entersDeadWithoutX(c) {
 			continue
 		}
-		v += st.cardValue(p.cfg, c)
+		v += p.exiledPutWorth(st, c, tapped)
 	}
 	return v, true
 }

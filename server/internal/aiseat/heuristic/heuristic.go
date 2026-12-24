@@ -674,6 +674,16 @@ type Config struct {
 	// the attacker it kills (block_own_sweep.go, #7140). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-blocksweepblind`.
 	BlockBeforeOwnSweep bool
+	// BlockSweepPaysDeaths discounts what a blocker's death pays the bot by
+	// the same share when that sweeper kills it anyway
+	// (block_sweep_deaths.go, #7639). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockSweepPaysDeaths bool
+	// BlockReadsDeathDrains calls a combat desperate when one death on the
+	// board of the opponent with the biggest death drain would take what it
+	// leaves to BlockChumpLife (block_death_drains.go, #7639). On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockReadsDeathDrains bool
 	// BlockDeadEitherWay lets a creature card chump, not only a token, when
 	// the attacking player's next swing kills the bot whether it chumps now or
 	// not (block_next_attack.go, #6791). On in DefaultConfig; off in
@@ -3044,6 +3054,17 @@ type Config struct {
 	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
 	// target has, its tax and a turn, and two small blockers outrank it.
 	CommanderKillByRecast bool
+	// KillReadsAbilityThreat adds, to a blocker a division of the bot's
+	// combat damage kills, part of the best permanent of the bot's its own
+	// activated ability could destroy (kill_ability_threat.go, #7641). Off
+	// (the baseline) Cathar Commando is worth no more than another 3/1.
+	KillReadsAbilityThreat bool
+	// ProtectionReadsCombat names a protection colour for the bot's
+	// creature in combat by the opponent it is fighting: what is aimed at
+	// it, that seat's blockers or attacker, and the open mana
+	// (protection_combat_color.go, #7641). Off (the baseline) the biggest
+	// opposing permanent on the table names it.
+	ProtectionReadsCombat bool
 	// CommanderPickByRecast prices an opposing commander the same way when
 	// the bot answers a target prompt of its own effect, a trigger that is
 	// already happening (commander_pick.go, #6719). Off (the baseline and
@@ -3168,6 +3189,17 @@ type Config struct {
 	// such a pick keeps choose_cards' flat price and the bot takes
 	// nothing.
 	PriceForeignExilePuts bool
+	// ExilePutsByBoard prices the card such a put chooses by the
+	// permanent it becomes, not by when the bot could cast it, and in
+	// Winter's exile pick adds the creature its enters trigger returns
+	// from what is left of the graveyard (exile_put_board.go, #7643).
+	// Needs PriceExilePuts. On in DefaultConfig; off in BaselineConfig.
+	ExilePutsByBoard bool
+	// PriceCastLockout charges a cast that bars the bot's other spells
+	// this turn (Conduit of Worlds' graveyard cast) the best spell from
+	// its hand or command zone it could pay for instead (cast_lockout.go,
+	// #7643). On in DefaultConfig; off in BaselineConfig.
+	PriceCastLockout bool
 	// PriceConvertPicks prices a choose_cards pick that sends an exiled
 	// card to its owner's graveyard for a token (Currency Converter's
 	// Treasure or 2/2 Rogue) by the token it makes (convert_pick.go,
@@ -5509,6 +5541,32 @@ type Config struct {
 	// `heuristic-chumpovertrade`) a combat that leaves BlockChumpLife or
 	// less prices the extra damage above the kill.
 	BlockCalmTrade bool
+	// BlockOwnDeathTokens takes the creature tokens a blocker's own dies
+	// row makes off what losing it costs, when they are worth more than
+	// the flat card, and doubles a clamped blocker's draws by the bot's
+	// death_extra_triggers (block_own_death.go, #7636). On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockOwnDeathTokens bool
+	// BlockCashesCards lets a creature card chump before a lethal next
+	// attack as a spare token does (BlockNextAttack), when its own death
+	// pays back enough that losing it costs no more than a token of its
+	// body (block_own_death.go, #7636). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockCashesCards bool
+	// BlockDropsSpentEnters leaves an enters trigger out of what a
+	// creature in a block is worth, on both sides
+	// (block_spent_enters.go, #7637). Off (the baseline) the spent
+	// trigger is priced as a row that still works.
+	BlockDropsSpentEnters bool
+	// BlockCountsEnterBurn counts the damage opposing token makers deal
+	// next turn through creature-enter payoffs when a block asks whether
+	// the life it saves is needed (block_enter_burn.go, #7637). Off (the
+	// baseline) only attackers threaten the life this combat leaves.
+	BlockCountsEnterBurn bool
+	// BlockKillReturns makes killing an attacker that returns from the
+	// graveyard on its own trigger worth nothing (block_returns.go,
+	// #7637). Off (the baseline) it is a card gone for good.
+	BlockKillReturns bool
 	// SacrificeKeepsGrants charges a creature the bot gives up for the
 	// keywords and anthems it gives the bot's other creatures, from the
 	// creatures the view says each static reaches (sacrifice_grant.go,
@@ -6153,6 +6211,9 @@ func DefaultConfig() Config {
 		DamageByKills:       true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
+		// #7641: combat choices read the opposing board.
+		KillReadsAbilityThreat: true,
+		ProtectionReadsCombat:  true,
 		// #6719: a commander picked by the bot's own trigger.
 		CommanderPickByRecast: true,
 		FoodByLife:            true,
@@ -6200,6 +6261,10 @@ func DefaultConfig() Config {
 		// #7439: no copy of a card exiled with nothing.
 		RefuseEmptyCopyRows: true,
 		PriceExilePuts:      true,
+		// #7643: an exiled card put in is the permanent it becomes.
+		ExilePutsByBoard: true,
+		// #7643: a cast that is the turn's last costs the best it bars.
+		PriceCastLockout: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -6541,6 +6606,10 @@ func DefaultConfig() Config {
 		BlockReadsClampDeaths: true,
 		// #7140: bodies my sweeper takes next turn are nearly spent already.
 		BlockBeforeOwnSweep: true,
+		// #7639: that sweeper pays my death payoffs too.
+		BlockSweepPaysDeaths: true,
+		// #7639: an opponent's death drains are life I don't have to spend.
+		BlockReadsDeathDrains: true,
 		// #6791: a creature card chumps when the next swing kills either way.
 		BlockDeadEitherWay: true,
 		// #6791: the attackers' death triggers in what a combat takes.
@@ -7032,6 +7101,14 @@ func DefaultConfig() Config {
 		FoodFeedsLifePayoffs: true,
 		// #7502: a trade before a chump whose life is not needed.
 		BlockCalmTrade: true,
+		// #7636: Wurmcoil Engine's own Wurms, and Common Crook's Treasure.
+		BlockOwnDeathTokens: true,
+		BlockCashesCards:    true,
+		// #7637: a spent enters trigger, next turn's token burn, and a
+		// kill that comes back.
+		BlockDropsSpentEnters: true,
+		BlockCountsEnterBurn:  true,
+		BlockKillReturns:      true,
 		// #7498: a sacrifice keeps the creature that gives the others
 		// first strike.
 		SacrificeKeepsGrants: true,
@@ -7547,6 +7624,8 @@ func BaselineConfig() Config {
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
 	c.CommanderKillByRecast = false
+	c.KillReadsAbilityThreat = false
+	c.ProtectionReadsCombat = false
 	c.CommanderPickByRecast = false
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
@@ -7572,6 +7651,8 @@ func BaselineConfig() Config {
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
+	c.ExilePutsByBoard = false
+	c.PriceCastLockout = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
@@ -7753,6 +7834,8 @@ func BaselineConfig() Config {
 	c.BlockPricesDeathTokens = false
 	c.BlockReadsClampDeaths = false
 	c.BlockBeforeOwnSweep = false
+	c.BlockSweepPaysDeaths = false
+	c.BlockReadsDeathDrains = false
 	c.BlockDeadEitherWay = false
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
@@ -7885,6 +7968,11 @@ func BaselineConfig() Config {
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
+	c.BlockOwnDeathTokens = false
+	c.BlockCashesCards = false
+	c.BlockDropsSpentEnters = false
+	c.BlockCountsEnterBurn = false
+	c.BlockKillReturns = false
 	c.SacrificeKeepsGrants = false
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
