@@ -5,7 +5,7 @@ package ws
 //
 // A game leaves three files under the data root: games/<id>.json (the
 // last view, written for crash forensics), replays/<id>.jsonl (one full
-// unfiltered view per commit) and restore/<id>.json (the engine
+// unfiltered view per commit, .zst once the table is quiet) and restore/<id>.json (the engine
 // snapshot, kept for EndedTableRetention). All three are JSON, and all
 // three name a seat by its player id beside its name and Discord
 // metadata. The game log inside them is structured (seat indexes, card
@@ -29,6 +29,8 @@ import (
 	"path/filepath"
 
 	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // identityKeys are the keys on a player object that identify a person
@@ -109,6 +111,44 @@ func scrubLine(line []byte, ids map[string]bool, name string) ([]byte, bool, err
 	return bytes.TrimRight(buf.Bytes(), "\n"), true, nil
 }
 
+// scrubLines copies r to w, scrubbing each line, and reports whether any
+// line changed. A line that is not JSON is an error, unless dropBad says to
+// leave it out.
+func scrubLines(w io.Writer, src io.Reader, ids map[string]bool, name string, dropBad bool) (bool, error) {
+	r := bufio.NewReaderSize(src, 1<<20)
+	rewrote := false
+	for {
+		line, rerr := r.ReadBytes('\n')
+		hadNL := bytes.HasSuffix(line, []byte("\n"))
+		body := bytes.TrimRight(line, "\r\n")
+		if len(bytes.TrimSpace(body)) > 0 {
+			out, changed, serr := scrubLine(body, ids, name)
+			switch {
+			case serr == nil:
+				rewrote = rewrote || changed
+				body = out
+			case dropBad:
+				rewrote = true
+				body, hadNL = nil, false
+			default:
+				return false, serr
+			}
+		}
+		if hadNL {
+			body = append(body[:len(body):len(body)], '\n')
+		}
+		if _, werr := w.Write(body); werr != nil {
+			return false, werr
+		}
+		if errors.Is(rerr, io.EOF) {
+			return rewrote, nil
+		}
+		if rerr != nil {
+			return false, rerr
+		}
+	}
+}
+
 // scrubFile rewrites one file line by line, atomically, and does
 // nothing if the file is absent or no line changes. A line that is not
 // JSON is an error: the file is left as it was.
@@ -136,36 +176,9 @@ func scrubFile(path string, ids map[string]bool, name string) error {
 	}()
 
 	w := bufio.NewWriter(tmp)
-	r := bufio.NewReaderSize(src, 1<<20)
-	rewrote := false
-	for {
-		line, rerr := r.ReadBytes('\n')
-		hadNL := bytes.HasSuffix(line, []byte("\n"))
-		body := bytes.TrimRight(line, "\r\n")
-		if len(bytes.TrimSpace(body)) > 0 {
-			out, changed, serr := scrubLine(body, ids, name)
-			if serr != nil {
-				return fmt.Errorf("scrub %s: %w", filepath.Base(path), serr)
-			}
-			if changed {
-				rewrote = true
-			}
-			body = out
-		}
-		if _, werr := w.Write(body); werr != nil {
-			return werr
-		}
-		if hadNL {
-			if _, werr := w.WriteString("\n"); werr != nil {
-				return werr
-			}
-		}
-		if errors.Is(rerr, io.EOF) {
-			break
-		}
-		if rerr != nil {
-			return rerr
-		}
+	rewrote, err := scrubLines(w, src, ids, name, false)
+	if err != nil {
+		return fmt.Errorf("scrub %s: %w", filepath.Base(path), err)
 	}
 	if !rewrote {
 		return nil // nothing to scrub; leave the file alone
@@ -212,12 +225,22 @@ func (m *RoomManager) ScrubPlayerFiles(gameID uuid.UUID, players []uuid.UUID, na
 	var first error
 	for _, path := range []string{
 		snapshotPath(dir, gameID),
-		replayPath(dir, gameID),
 		restorePointPath(dir, gameID),
 	} {
 		if err := scrubFile(path, ids, name); err != nil && first == nil {
 			first = err
 		}
+	}
+	m.replayMu.Lock()
+	defer m.replayMu.Unlock()
+	// An append cut short leaves a line that is not JSON (#7663). Nothing can
+	// read it, and it may hold the name, so it goes rather than keep the
+	// whole replay unscrubbed.
+	err := replayfile.Rewrite(replayPath(dir, gameID), func(w io.Writer, r io.Reader) (bool, error) {
+		return scrubLines(w, r, ids, name, true)
+	})
+	if err != nil && first == nil {
+		first = fmt.Errorf("scrub replay %s: %w", gameID, err)
 	}
 	return first
 }

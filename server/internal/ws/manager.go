@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // RoomManager is the keyed registry of active Rooms, one per active
@@ -43,6 +44,16 @@ type RoomManager struct {
 	// way of turning the option on. Off by default: a forgotten call
 	// fails closed.
 	planechaseOffered bool
+	// replayMu is held while a replay file is replaced or removed, so the
+	// compression sweep (replay_compress.go), an account deletion's scrub
+	// and a table's deletion never cross. Taken after a room's mu.
+	replayMu sync.Mutex
+
+	// onPanicClose is the lobby's half of closing a table after a panic
+	// (panic.go), and crashes the crash record the boot read, with the
+	// tables it quarantines (crash_record.go). Both guarded by mu.
+	onPanicClose func(id uuid.UUID, r *Room)
+	crashes      crashRecord
 }
 
 // SetPlanechaseOffered sets whether tables may turn Planechase on. The
@@ -108,6 +119,7 @@ func (m *RoomManager) Create(g *game.Game) *Room {
 	}
 	r := NewRoom(g, m.log, m.dumpDir)
 	r.restoreEvery = m.restoreEvery
+	r.onPanicClose = m.dropAfterPanic
 	m.rooms[g.ID] = r
 	return r
 }
@@ -126,6 +138,7 @@ func (m *RoomManager) CreateEphemeral(g *game.Game) *Room {
 		return existing
 	}
 	r := NewRoom(g, m.log, "")
+	r.onPanicClose = m.dropAfterPanic
 	m.rooms[g.ID] = r
 	return r
 }
@@ -136,6 +149,7 @@ func (m *RoomManager) CreateEphemeral(g *game.Game) *Room {
 func (m *RoomManager) Register(r *Room) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	r.onPanicClose = m.dropAfterPanic
 	m.rooms[r.Game.ID] = r
 }
 
@@ -187,17 +201,22 @@ func (m *RoomManager) Delete(id uuid.UUID) {
 	if dumpDir == "" {
 		return
 	}
+	m.forgetCrashes(id)
 	// snapshotPath / replayPath (room.go) are the same helpers the
 	// writers use, so the reaper can't drift from the layout.
 	for _, path := range []string{
 		snapshotPath(dumpDir, id),
-		replayPath(dumpDir, id),
 		// A deleted game must not be rebuilt by the next boot.
 		restorePointPath(dumpDir, id),
 	} {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			m.log.Warn("delete game artifact failed", "path", path, "err", err)
 		}
+	}
+	m.replayMu.Lock()
+	defer m.replayMu.Unlock()
+	if err := replayfile.Remove(replayPath(dumpDir, id)); err != nil {
+		m.log.Warn("delete game artifact failed", "path", replayPath(dumpDir, id), "err", err)
 	}
 }
 
@@ -219,6 +238,7 @@ func (m *RoomManager) Unload(id uuid.UUID) {
 	if dumpDir == "" {
 		return
 	}
+	m.forgetCrashes(id)
 	for _, path := range []string{
 		snapshotPath(dumpDir, id),
 		restorePointPath(dumpDir, id),
@@ -226,6 +246,21 @@ func (m *RoomManager) Unload(id uuid.UUID) {
 		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 			m.log.Warn("unload game artifact failed", "path", path, "err", err)
 		}
+	}
+}
+
+// Release takes a room out of memory and leaves everything it has on
+// disk, so a later restore pass brings the table back. Unlike Delete and
+// Unload it removes nothing: it is for a table that was rebuilt but that
+// the lobby could not take in just now. The room writes no restore point
+// from here on.
+func (m *RoomManager) Release(id uuid.UUID) {
+	m.mu.Lock()
+	r := m.rooms[id]
+	delete(m.rooms, id)
+	m.mu.Unlock()
+	if r != nil {
+		r.closeRestorePoints()
 	}
 }
 

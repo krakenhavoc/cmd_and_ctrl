@@ -27,7 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:           "a2006755-8812-4aad-8567-e8df6e8923da",
 		Name:               "Heavy Fog",
-		Purpose:            game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:            game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 		Completeness:       effects.CompletenessFull,
 		CastCondition:      effects.YouWereAttackedThisStep,
 		CastConditionLabel: effects.AttackedThisStepLabel,

@@ -32,8 +32,8 @@ func init() {
 		PrintedKeywords:  []string{"menace"},
 		AlternativeCosts: []game.AlternativeCost{effects.Blitz("{3}{R}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverThisAttacks("Star Athlete — sacrifice it, or take 5 damage", starAthletePunish),
-				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)),
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.WheneverThisAttacks("Star Athlete — sacrifice it, or take 5 damage", starAthletePunish),
+				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1))),
 		},
 	})
 }

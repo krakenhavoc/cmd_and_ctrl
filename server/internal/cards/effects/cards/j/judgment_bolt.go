@@ -25,7 +25,7 @@ func init() {
 		Name:         "Judgment Bolt",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5)), Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 5)), Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

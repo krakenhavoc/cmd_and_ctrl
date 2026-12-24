@@ -30,6 +30,14 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		oracle, name string
 		want         []game.Purpose
 	}{
+		// #7477: a counter on its source for each opposing creature that dies.
+		{"fdba89eb-1cf5-46e6-9d09-1adb9bc40fcd", "Yahenni, Undying Partisan", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"4fbaf052-a8c3-4395-8f40-0cb3a10d5ccd", "Malakir Cullblade", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"ab431f93-73bb-49d9-9321-a0712f096ed7", "Slaughter Specialist", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"ddc12487-f577-4def-acdb-491f7ba6dc51", "Legolas, Counter of Kills", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
+		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
+		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
 			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},
@@ -66,6 +74,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #6659: a Human for each opponent, each time its controller attacks.
 		{"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba", "Adeline, Resplendent Cathar", []game.Purpose{
 			{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true},
+		}},
+		// #7205: its own attack makes a Goblin attacking each opponent.
+		{"8c1fda45-09f1-4b58-a487-e11c868e1357", "Ainok Strike Leader", []game.Purpose{
+			{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true},
 		}},
 		// #6724: 1 to the defender, once for each creature its controller attacks with.
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
@@ -173,6 +185,17 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},
 		{"counted by counters on the card", effects.PurposeOnCard, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, ""},
 		{"counted by counters on a trigger", effects.PurposeOnTriggered, game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}, "off the card"},
+		{"the cast spell's mana value", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsTreasurePaid, DamageEachOpponentCastMV: true}, ""},
+		{"the cast spell's mana value on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouDraw, DamageEachOpponentCastMV: true}, "does not fire on its controller casting"},
+		{"a target's counter per draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouDraw, TargetCounters: 1}, ""},
+		{"a target's counter without fires", effects.PurposeOnTriggered, game.Purpose{TargetCounters: 1}, "without Fires"},
+		{"a card an opponent's artifact", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentArtifactDies, Draws: 1}, ""},
+		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
+		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
+		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
+		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
+		{"a level's token copy", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, CopiesToken: true}, ""},
+		{"a Treasure's mana on a row", effects.PurposeOnTriggered, game.Purpose{TreasureExtraMana: 1}, "LevelUpWithStatic"},
 		{"an unknown count", effects.PurposeOnCard, game.Purpose{DrawsCounted: "lands_with_a_counter"}, "other than creatures"},
 	}
 	for _, c := range cases {

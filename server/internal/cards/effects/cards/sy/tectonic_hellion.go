@@ -30,8 +30,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Tectonic Hellion — each player who controls the most lands sacrifices two lands",
-				c19TectonicHellionEdict),
+			effects.TriggerEdict(effects.WheneverThisAttacks("Tectonic Hellion — each player who controls the most lands sacrifices two lands",
+				c19TectonicHellionEdict)),
 		},
 	})
 }

@@ -26,7 +26,7 @@ func init() {
 	Register(Spec{
 		OracleID:        "7d079c78-b2a9-444f-ab54-c61c041baa6d",
 		Name:            "Selfless Squire",
-		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, ShieldsController: true},
+		Purpose:         game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, ShieldsController: true, PreventsOnlyDamageToYou: true},
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

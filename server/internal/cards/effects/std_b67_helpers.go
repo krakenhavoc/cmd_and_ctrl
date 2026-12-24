@@ -11,6 +11,13 @@ func WithAnswers(p game.Purpose, a game.Answers) game.Purpose {
 	return p
 }
 
+// WithNeedsLandTypes is p for a spell that does nothing unless its
+// controller controls a land with one of these land types (#7442).
+func WithNeedsLandTypes(p game.Purpose, types string) game.Purpose {
+	p.NeedsLandTypes = types
+	return p
+}
+
 // modeTargetPlayerDraws is the "Target player draws a card." bullet: the
 // mode occurrence's target player draws one card, nothing if the target is
 // no longer legal (Sublime Epiphany, Sygg's Command).

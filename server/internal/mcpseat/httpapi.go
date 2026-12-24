@@ -266,9 +266,22 @@ type deckAnswer struct {
 	CardCount     int      `json:"card_count"`
 	Commanders    []string `json:"commanders"`
 	Unimplemented []string `json:"unimplemented"`
-	Warnings      []struct {
+	// Cards is the installed list; a server from before seat revision 6
+	// does not send it.
+	Cards    []deckCard `json:"cards"`
+	Warnings []struct {
 		Message string `json:"message"`
 	} `json:"warnings"`
+}
+
+// deckCard is one distinct card of the seat's own list.
+type deckCard struct {
+	Name       string `json:"name"`
+	Count      int    `json:"count"`
+	ScryfallID string `json:"scryfall_id"`
+	TypeLine   string `json:"type_line,omitempty"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	Commander  bool   `json:"commander,omitempty"`
 }
 
 // setDeck installs a deck on the seat.

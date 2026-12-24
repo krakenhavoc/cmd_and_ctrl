@@ -38,7 +38,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Elf"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Thranduil, Sindarin Liege — create a 1/1 green Elf", game.LandfallPayoff{Tokens: 1},
+			effects.LandfallPaying("Thranduil, Sindarin Liege — create a 1/1 green Elf", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1},
 				effects.B34CreateTokens(effects.ThranduilElfToken, 1)),
 		},
 	})

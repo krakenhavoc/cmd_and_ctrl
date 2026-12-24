@@ -32,6 +32,7 @@ package lobby
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -200,6 +201,11 @@ func (l *Lobby) persistGameLocked(entry *gameEntry) {
 // how a game that ends over the WebSocket (concede, a state-based
 // loss) gets its ended_at without anybody opening the lobby.
 func (l *Lobby) syncStateLocked(entry *gameEntry) {
+	if entry.room.ClosedByPanic() {
+		// ADR 0244: the game stopped half way through a change. What it
+		// says now is not recorded; the row stays as it was.
+		return
+	}
 	// The format rides the engine's settings, which a restart restores
 	// from the snapshot; the meta's copy is refreshed wherever the
 	// state is (ADR 0222 §1).
@@ -252,12 +258,11 @@ func (l *Lobby) watchEnd(entry *gameEntry) {
 	timer := time.NewTimer(time.Hour)
 	defer timer.Stop()
 	for {
+		if entry.room.ClosedByPanic() {
+			return
+		}
 		if entry.room.Game.CurrentState() == game.StateEnded {
-			l.mu.Lock()
-			if l.games[entry.meta.ID] == entry {
-				l.syncStateLocked(entry)
-			}
-			l.mu.Unlock()
+			l.syncState(entry)
 			return
 		}
 		var due <-chan time.Time
@@ -284,6 +289,15 @@ func (l *Lobby) watchEnd(entry *gameEntry) {
 		case <-entry.stop:
 			return
 		}
+	}
+}
+
+// syncState is syncStateLocked for an entry still in the registry.
+func (l *Lobby) syncState(entry *gameEntry) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.games[entry.meta.ID] == entry {
+		l.syncStateLocked(entry)
 	}
 }
 
@@ -320,7 +334,7 @@ func (l *Lobby) startWatchLocked(entry *gameEntry) {
 		return
 	}
 	entry.watching = true
-	go l.watchEnd(entry)
+	go l.watchContained(entry, func() { l.watchEnd(entry) })
 }
 
 // dropEntryLocked removes an entry from the registry and stops its
@@ -377,7 +391,9 @@ type legacyImporter interface {
 //     caused it.
 //  3. Each restored room is paired with its games and seats rows. A
 //     room with no row is dropped and unregistered — a game nobody
-//     can produce an invite for is not a game.
+//     can produce an invite for is not a game. A room whose rows could
+//     not be READ is only set aside: its files and rows stay for the
+//     next pass.
 //  4. Any unfinished row still without a room is marked ended.
 //
 // Rows whose game did not come back are kept, and so is a finished
@@ -435,20 +451,27 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 	keep := map[uuid.UUID]bool{}
 	unattributable := false
 	for _, o := range outcomes {
-		if keepsRestorePointForRollForward(o) || o.Deferred {
+		if keepsRestorePointForRollForward(o) || o.Deferred || o.Quarantined || o.Reason == ws.ReasonPanic {
 			// A deferred table (the load cap, ADR 0148) is the same
 			// promise as a roll-forward one: its file stays on disk and
-			// its row stays as it is, for a boot that has room.
+			// its row stays as it is, for a boot that has room. So are
+			// a quarantined table and one whose restore panicked (ADR
+			// 0244): a release, or a binary with the bug fixed, brings
+			// it back.
 			keep[o.GameID] = true
 		}
-		if o.Reason == ws.ReasonReadError {
+		if o.Reason == ws.ReasonReadError || (o.Reason == ws.ReasonPanic && o.GameID == uuid.Nil) {
 			unattributable = true
 		}
 		if !o.Restored() {
 			continue
 		}
-		if l.adoptRestored(log, o) {
+		adopted, kept := l.adoptContained(log, o)
+		if adopted {
 			restored++
+		}
+		if kept {
+			keep[o.GameID] = true
 		}
 	}
 
@@ -469,26 +492,54 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 // adoptRestored pairs one restored room with its games and seats rows,
 // registers the table in the lobby, and relaunches its bot runners. It
 // is the second half of a restore, shared by the boot pass
-// (RestoreFromDisk) and the hot pass (RestoreDeferred). A room with no
-// usable row is dropped and unregistered, and false is returned.
-func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) bool {
+// (RestoreFromDisk) and the hot pass (RestoreDeferred).
+//
+// A room with no games row is dropped, files and all. Any other failure
+// to load the rows says nothing about the table, only that the database
+// did not answer, so the room is let go with its files untouched and
+// kept is true: the row must stay as it is, and the next pass tries
+// again.
+func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) (adopted, kept bool) {
 	entry, err := l.loadEntry(o.GameID, o.Room)
-	if err != nil {
-		log.Error("restored game has no usable lobby metadata; dropping it (nobody could be invited back in)",
+	if errors.Is(err, ErrStoreNotFound) {
+		log.Error("restored game has no lobby metadata; dropping it (nobody could be invited back in)",
 			"game_id", o.GameID, "err", err)
 		l.mgr.Delete(o.GameID)
-		return false
+		return false, false
+	}
+	if err != nil {
+		log.Error("restored game's lobby metadata could not be read; its files are kept, and a restart or POST /admin/capacity/restore-deferred tries again",
+			"game_id", o.GameID, "err", err)
+		l.mgr.Release(o.GameID)
+		return false, true
 	}
 
 	// The host rides the games row, not the engine snapshot; hand it
 	// back to the room so is_host and the host gates survive the
 	// restart (ADR 0075 §2.1).
 	o.Room.SetHost(entry.meta.HostPlayerID)
+	startBots, startStandIns := l.registerRestored(entry)
+	if startBots != nil {
+		startBots()
+		log.Info("relaunched bot runners for a restored game", "game_id", o.GameID)
+	}
+	if startStandIns != nil {
+		startStandIns()
+		log.Info("relaunched stand-in runners for a restored game", "game_id", o.GameID)
+	}
+	return true, false
+}
+
+// registerRestored puts a restored entry in the registry and returns
+// what starts its bots and stand-ins, nil for none, to run after l.mu is
+// released.
+func (l *Lobby) registerRestored(entry *gameEntry) (startBots, startStandIns func()) {
 	l.mu.Lock()
+	defer l.mu.Unlock()
 	// ADR 0177 §4: the room learns which seats a bot plays for their
 	// person, so the mark and the action gate survive the restart.
 	markStandInsLocked(entry)
-	l.games[o.GameID] = entry
+	l.games[entry.meta.ID] = entry
 	// The engine is authoritative for lifecycle state; the row can
 	// be stale if the process died between the two writes.
 	l.syncStateLocked(entry)
@@ -505,24 +556,14 @@ func (l *Lobby) adoptRestored(log *slog.Logger, o ws.RestoreOutcome) bool {
 	// and SetArchived stopped its runners on the way out. Booting
 	// them again here would resurrect exactly the goroutines
 	// archiving exists to stop.
-	var startBots, startStandIns func()
-	if o.Room.Game.CurrentState() == game.StateActive {
+	if entry.room.Game.CurrentState() == game.StateActive {
 		l.startWatchLocked(entry)
 		if !entry.meta.Archived() {
 			startBots = l.botStartLocked(entry)
 			startStandIns = l.standInStartLocked(entry)
 		}
 	}
-	l.mu.Unlock()
-	if startBots != nil {
-		startBots()
-		log.Info("relaunched bot runners for a restored game", "game_id", o.GameID)
-	}
-	if startStandIns != nil {
-		startStandIns()
-		log.Info("relaunched stand-in runners for a restored game", "game_id", o.GameID)
-	}
-	return true
+	return startBots, startStandIns
 }
 
 // loadEntry rebuilds one restored game's lobby entry from its rows and
@@ -545,7 +586,7 @@ func (l *Lobby) loadEntry(id uuid.UUID, room *ws.Room) (*gameEntry, error) {
 	rec, seats, err := l.store.LoadGame(ctx, id)
 	if err != nil {
 		if errors.Is(err, ErrStoreNotFound) {
-			return nil, errors.New("no games row")
+			return nil, fmt.Errorf("no games row: %w", err)
 		}
 		return nil, err
 	}

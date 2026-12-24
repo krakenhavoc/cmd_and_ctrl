@@ -17,7 +17,7 @@ import (
 )
 
 // prompt_audit_test.go — the trigger-prompt audit of #6720, kept so it
-// can be rerun (docs/bot-testing.md, "Trigger prompts a player sees").
+// can be rerun (docs/bot-measurements/6720-trigger-prompts-a-player-sees.md).
 // Four heuristic seats play on the curated, wide and first three precon
 // tables, and every prompt a seat owed is written once (by game and
 // choice id) to a JSONL file, with what a human in that seat would have

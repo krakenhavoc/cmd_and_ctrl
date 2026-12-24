@@ -48,8 +48,9 @@ func init() {
 
 // msc7TenAboveStarting is "you have at least 10 life more than your
 // starting life total", read as the trigger resolves.
-var msc7TenAboveStarting = effects.CondBoard{
-	Name: "at least 10 life more than your starting life total",
+var msc7TenAboveStarting = effects.CondPlayers{
+	Name:  "at least 10 life more than your starting life total",
+	Reads: effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou)},
 	Test: func(ctx *effects.Context) bool {
 		p := ctx.PlayerByID(ctx.Controller())
 		return p != nil && p.Life >= effects.StartingLifeOfPlayer(ctx.Game, p)+10

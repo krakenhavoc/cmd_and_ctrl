@@ -22,10 +22,10 @@ func init() {
 		Name:         "Hurloon Shaman",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies("Hurloon Shaman — each player sacrifices a land", effects.Do(effects.EachPlayerSacrifices{
+			effects.TriggerEdict(effects.WhenThisDies("Hurloon Shaman — each player sacrifices a land", effects.Do(effects.EachPlayerSacrifices{
 				Match: effects.Land(),
 				Label: "a land",
-			})),
+			}))),
 		},
 	})
 }

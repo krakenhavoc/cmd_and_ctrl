@@ -83,7 +83,8 @@ func manaLeftSplit(plan tapPlan, ordinary, costed []tapSource) (int, int) {
 			most[s.CardID] = n
 		}
 	}
-	left, extra := 0, 0
+	// #7326: a permanent whose tap and sacrifice both pay is worth both.
+	left, extra := pairedManaLeft(in, ordinary), 0
 	for _, n := range most {
 		left += n
 	}
@@ -189,6 +190,15 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 	consider := func(c tapPlan) {
 		now, nowThrift := j.judge(c, all)
 		left := manaLeftAfter(c, ordinary, costed)
+		// tap20 (#7446): for an overshoot, the alternative may tap more
+		// permanents, as fullerPlanLocked's overshoot tries may (#7031),
+		// when it leaves more mana to make: from the same sources for the
+		// same cost, that is floating less. Thran Dynamo paid Accursed
+		// Duneyard's {2} alone and floated a {C} where an Island funds
+		// Izzet Signet exactly (seed 113201 r10).
+		if over && nowThrift.taps > wasThrift.taps && left > wasLeft {
+			nowThrift.taps = wasThrift.taps
+		}
 		if now.payable < was.payable || now.keep > was.keep || !nowThrift.noDearerThan(wasThrift) {
 			return
 		}
@@ -334,6 +344,24 @@ func (g *Game) unstrandCostedLocked(p *Player, plan tapPlan, short, cost ParsedC
 					consider(alt)
 				}
 			}
+		}
+	}
+	// #7247: every alternative above changes the costed plan in one place.
+	// While the best of them still leaves a held card unpayable, ask with
+	// one held card's own payment set aside (autotap_stranded_reserve.go).
+	for _, second := range []bool{false, true} {
+		cur, payable := plan, was.payable
+		if best != nil {
+			cur, payable = best, bestScore.payable
+		}
+		if payable == len(j.held) {
+			break
+		}
+		for _, alt := range g.reservedCostedPlansLocked(p, j, cur, cost, xValue, excluded, wish, all, filter, second) {
+			consider(alt)
+		}
+		if best != nil && bestScore.payable > payable {
+			break
 		}
 	}
 	return best, best != nil

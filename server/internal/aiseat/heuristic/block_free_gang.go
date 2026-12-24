@@ -73,12 +73,12 @@ func (p *Policy) freeGangKill(st *state, moves []legal.Move, atk *protocol.CardV
 	if !gangKills(atk, all) {
 		return 0
 	}
-	return max(p.tradeKillValue(st, atk)-p.attackerDeathCost(st, atk), 0)
+	return max(p.tradeKillValue(st, atk)-p.attackerDeathCost(st, atk, true), 0)
 }
 
 // freeDeath reports whether the bot's creature c dies for free in a
 // block: what its death costs (blockerLoss) is no more than what the
 // bot's death payoffs return for it (ownDeathCredit).
 func (p *Policy) freeDeath(st *state, c *protocol.CardView) bool {
-	return p.cfg.BlockTradesByCard && p.blockerLoss(st, c) <= p.ownDeathCredit(st, c)
+	return p.cfg.BlockTradesByCard && p.blockerLoss(st, c) <= p.sweptDeathCredit(st, c, p.ownDeathCredit(st, c))
 }

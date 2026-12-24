@@ -47,6 +47,12 @@ import (
 // is priced as develop priced it, by equipHasteValue; with
 // EquipHasteToFresh off nothing prices a haste move by its attack.
 //
+// With Config.HasteMovePaysMana (#7283) the mana the equip costs comes off
+// too, at AttackTaxPenalty a mana: the mana buys an attack, as a CR 508.1h
+// attack tax does. In data28's curated 52210 A, Swiftfoot Boots' {1} took
+// hexproof off a 3/3 Grumgully for a 2/2 Thopter's attack, a net +0.15
+// that did not see the {1}. Lightning Greaves' {0} is priced as before.
+//
 // An Equipment moves this way at most once a turn (p.hasteMoves), so a
 // host left sick can not pull it back in the same main phase.
 
@@ -93,8 +99,9 @@ type turnHasteMoves struct {
 // hasteMoveByPlan prices an equip that moves a haste Equipment from one
 // of the bot's creatures onto another of them. ruled is true when this
 // rule, not equipHasteValue, judges the move; pays is then whether the
-// planner sends the new host for more damage, net of the shields moved.
-func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateParams) (pays, ruled bool) {
+// planner sends the new host for more damage, net of the shields moved
+// and, with Config.HasteMovePaysMana, of the mana the equip costs.
+func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateParams, mana int) (pays, ruled bool) {
 	if !p.cfg.MoveHasteByPlan || !p.cfg.EquipHasteToFresh || src == nil || src.Controller != st.me || st.view == nil || !st.myTurn {
 		return false, false
 	}
@@ -164,6 +171,9 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 			hostShare = commanderShieldShare
 		}
 		v += attachShieldShare*st.permanentValue(target) - hostShare*st.permanentValue(host)
+	}
+	if p.cfg.HasteMovePaysMana {
+		v -= float64(mana) * p.cfg.AttackTaxPenalty
 	}
 	return v > 0, true
 }

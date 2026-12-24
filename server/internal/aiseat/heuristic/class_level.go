@@ -30,17 +30,22 @@ import (
 // classLevelValue prices a level-up row of the bot's own Class by its
 // level_adds; false when the Config or the row does not price one.
 func (p *Policy) classLevelValue(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView) (float64, bool) {
-	if !p.cfg.PriceClassLevels || src == nil || row == nil || len(row.LevelAdds) == 0 || src.Controller != st.me || st.seat == nil {
+	if !p.cfg.PriceClassLevels || src == nil || row == nil || len(row.LevelAdds)+len(row.LevelAnthems) == 0 || src.Controller != st.me || st.seat == nil {
 		return 0, false
 	}
 	// The Class itself is already on the battlefield, so the yield reads
 	// a copy without its rows: they are counted there once.
 	self := *src
 	self.AbilityRows = nil
-	v := 0.0
+	// The fourth slice's rows (class_level_board.go). A level with no
+	// other row keeps the flat price unless they add more.
+	v := p.classLevelBoardValue(st, &self, row)
+	if v <= p.cfg.ActivateBase && !classLevelRowsBefore(row) {
+		return 0, false
+	}
 	for i := range row.LevelAdds {
 		pp := &row.LevelAdds[i]
-		if pp.Fires == "" {
+		if pp.Fires == "" || classLevelBoardRow(pp) {
 			continue
 		}
 		if p.cfg.PriceClassLevelCasts && pp.Fires == "you_cast" {
@@ -148,5 +153,24 @@ func (p *Policy) classLevelOneShot(st *state, m legal.Move) bool {
 		return false
 	}
 	row := activatedRow(src, ap.AbilityIndex)
-	return row != nil && len(row.LevelAdds) > 0
+	if row == nil {
+		return false
+	}
+	if classLevelRowsBefore(row) {
+		return true
+	}
+	self := *src
+	self.AbilityRows = nil
+	return p.classLevelBoardValue(st, &self, row) > p.cfg.ActivateBase
+}
+
+// classLevelRowsBefore reports whether a level-up row carries a purpose
+// the slices before PriceClassLevelBoard read.
+func classLevelRowsBefore(row *protocol.ActivatedAbilityView) bool {
+	for i := range row.LevelAdds {
+		if !classLevelBoardRow(&row.LevelAdds[i]) {
+			return true
+		}
+	}
+	return false
 }

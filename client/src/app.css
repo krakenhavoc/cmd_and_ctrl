@@ -311,10 +311,15 @@
   --ready-ink: #000;
 }
 
-/* Respect the user's reduce-motion preference. */
+/* Respect the user's reduce-motion preference. A transition's duration is
+   0s, not 0.01ms: every element's default is `transition: all 0s`, so any
+   longer duration animates every property of every element, and a style set
+   and measured in the same frame (rowFit.ts) reads the old value back. The
+   land strip then took its overlapped width for its spread one and hid
+   half the lands. An animation keeps 0.01ms so it still ends. */
 :root[data-reduce-motion="1"] * {
   animation-duration: 0.01ms !important;
-  transition-duration: 0.01ms !important;
+  transition-duration: 0s !important;
 }
 
 /* The OS preference holds from first paint, before the settings load and
@@ -325,7 +330,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -392,11 +397,8 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  /* Flat ink with one warm pool of light at the top — no vignettes
-     or bevels; the cards are the colour. */
-  background:
-    radial-gradient(900px 520px at 50% -10%, var(--accent-glow), transparent 70%), var(--bg);
-  background-attachment: fixed;
+  /* Flat ink: the cards and the seats are the colour. */
+  background: var(--bg);
   color: var(--fg);
 }
 
@@ -583,21 +585,13 @@ body {
   padding: 22px;
   box-sizing: border-box;
 }
-/* On site pages (never the table), a filled button answers the pointer:
-   it lifts a glow of its own colour on hover and presses on click. */
+/* On site pages (never the table), a button presses on click. */
 :where(.site-page) .btn {
   transition:
     background 120ms var(--ease),
     border-color 120ms var(--ease),
     color 120ms var(--ease),
-    box-shadow 160ms var(--ease),
     transform 80ms var(--ease);
-}
-:where(.site-page) .btn.primary:hover {
-  box-shadow: 0 10px 30px -12px var(--accent);
-}
-:where(.site-page) .btn.discord:hover {
-  box-shadow: 0 10px 30px -12px #5865f2;
 }
 :where(.site-page) .btn:active {
   transform: translateY(1px);
@@ -626,6 +620,20 @@ h2 {
   color: var(--fg-dim);
   text-transform: uppercase;
   letter-spacing: 0.14em;
+}
+
+/* A section heading on a site page: one voice on every page. The bare h2
+   above is the table's small mono label, and a page that overrode only its
+   font kept the capitals and the dim ink. The page's own h2 rule still wins. */
+:where(.site-page) h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--fg);
 }
 
 a {

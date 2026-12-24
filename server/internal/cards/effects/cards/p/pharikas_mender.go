@@ -22,6 +22,8 @@ func init() {
 		OracleID:     "00771a33-7443-43f9-a61e-1737b62b1f81",
 		Name:         "Pharika's Mender",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature,enchantment"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Pharika's Mender — you may return target creature or enchantment card from your graveyard to your hand", effects.ReturnTargetedCardToHand),
 				effects.TargetCardInGraveyard("target creature or enchantment card from your graveyard", effects.Or(effects.Creature(), effects.Enchantment()), effects.YouOwn())),

@@ -22,6 +22,8 @@ func init() {
 		OracleID:     "82b9ad93-df75-4417-9746-798db8fe6ba0",
 		Name:         "Anarchist",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "sorcery"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(effects.WhenThisEnters("Anarchist — you may return target sorcery card from your graveyard to your hand", effects.ReturnTargetedCardToHand),
 				effects.TargetCardInGraveyard("target sorcery card from your graveyard", effects.Sorcery(), effects.YouOwn())),

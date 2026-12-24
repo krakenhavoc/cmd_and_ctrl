@@ -43,7 +43,7 @@ func (p *Policy) counterAtMe(st *state, m legal.Move) bool {
 	}
 	for _, t := range targets {
 		sc := st.stack[t.ID]
-		if t.Kind != "card" || sc == nil || sc.Controller == st.me || !st.spellAimedAtMe(sc) {
+		if t.Kind != "card" || sc == nil || sc.Controller == st.me || !st.spellAimedAtMe(p.cfg, sc) {
 			return false
 		}
 	}
@@ -53,7 +53,7 @@ func (p *Policy) counterAtMe(st *state, m legal.Move) bool {
 // spellAimedAtMe reports whether c, a spell on the stack, is a declared
 // sweep that costs the bot or targets the bot, a permanent of its or a
 // spell of its.
-func (st *state) spellAimedAtMe(c *protocol.CardView) bool {
+func (st *state) spellAimedAtMe(cfg Config, c *protocol.CardView) bool {
 	var item *protocol.StackItemView
 	for i := range st.view.StackItems {
 		if it := &st.view.StackItems[i]; it.SourceCardID == c.InstanceID && it.Kind == "spell" {
@@ -65,7 +65,7 @@ func (st *state) spellAimedAtMe(c *protocol.CardView) bool {
 		return false
 	}
 	for _, p := range stackItemPurposes(c, item) {
-		if p.Sweep != nil && st.sweepCostBy(p.Sweep, item.Controller, item.XValue) > 0 {
+		if p.Sweep != nil && st.sweepCostBy(cfg, p.Sweep, item.Controller, item.XValue) > 0 {
 			return true
 		}
 	}

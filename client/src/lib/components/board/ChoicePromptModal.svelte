@@ -87,6 +87,7 @@
     anyPlayerWhose,
     isAnyPlayerEachLeg,
     ballotNote,
+    optionOwnerNote,
     choiceRequest,
     inlineRefusal,
     isInlineChoice,
@@ -355,10 +356,10 @@
           : preselect || searchPreselect
             ? new Set(options.map((c) => c.instance_id))
             : new Set();
-      // #6689: a trigger-order prompt opens on the game's suggested
+      // #6689, #7556: an order prompt opens on the game's suggested
       // order, so one click accepts it; the player's clicks are the
       // deviation.
-      ordered = active?.kind === "trigger_order" ? suggestedTriggerOrder(active) : [];
+      ordered = suggestedOrder(active);
       rejection = null;
       remember = false;
       rememberRefusal = null;
@@ -1311,17 +1312,33 @@
   // player gets out without placing every row.
   function autoOrderTriggers(): void {
     if (!active || !viewerID) return;
-    const suggested = suggestedTriggerOrder(active);
+    const suggested = suggestedOrder(active);
     answer({
       order: suggested.length > 0 ? suggested : replacementOptions.map((o) => o.id).reverse(),
     });
   }
 
-  // #6689: the prompt's suggested order when it names every trigger
-  // once, else nothing (the list then starts empty, as before).
-  function suggestedTriggerOrder(c: PendingChoiceView | null | undefined): string[] {
-    const ids = (c?.trigger_options ?? []).map((o) => o.id);
-    const sug = c?.trigger_order_suggested ?? [];
+  // #7556: the same button on a replacement_order prompt sends the
+  // suggestion. It is offered only when there is one: the listed order
+  // is nobody's choice there.
+  const hasSuggestedReplacementOrder = $derived(
+    isReplacementOrder && suggestedOrder(active).length > 0,
+  );
+  function autoOrderReplacements(): void {
+    if (!active || !viewerID || !hasSuggestedReplacementOrder) return;
+    answer({ order: suggestedOrder(active) });
+  }
+
+  // #6689, #7556: the prompt's suggested order when it names every
+  // option once, else nothing (the list then starts empty, as before).
+  function suggestedOrder(c: PendingChoiceView | null | undefined): string[] {
+    const [options, sug] =
+      c?.kind === "trigger_order"
+        ? [c.trigger_options ?? [], c.trigger_order_suggested ?? []]
+        : c?.kind === "replacement_order"
+          ? [c.replacement_options ?? [], c.replacement_order_suggested ?? []]
+          : [[], []];
+    const ids = options.map((o) => o.id);
     if (sug.length !== ids.length || new Set(sug).size !== sug.length) return [];
     return sug.every((id) => ids.includes(id)) ? [...sug] : [];
   }
@@ -2670,14 +2687,25 @@
           submitReplacementOrder,
           { disabled: ordered.length !== replacementOptions.length },
         ),
-        secondary: isTriggerOrder
-          ? [
-              { id: "auto-order", label: "Auto-order", onPress: autoOrderTriggers },
-              ...(ordered.length > 0
-                ? [{ id: "clear-order", label: L.clearTriggerOrder, onPress: () => (ordered = []) }]
-                : []),
-            ]
-          : [],
+        secondary:
+          isTriggerOrder || hasSuggestedReplacementOrder
+            ? [
+                {
+                  id: "auto-order",
+                  label: L.autoOrder,
+                  onPress: isTriggerOrder ? autoOrderTriggers : autoOrderReplacements,
+                },
+                ...(ordered.length > 0
+                  ? [
+                      {
+                        id: "clear-order",
+                        label: L.clearTriggerOrder,
+                        onPress: () => (ordered = []),
+                      },
+                    ]
+                  : []),
+              ]
+            : [],
       };
     }
     // The card grid.
@@ -3592,9 +3620,12 @@
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}
+          {@const whose = active
+            ? optionOwnerNote(active, i, viewerID, snap.seats, snap.battlefield?.cards)
+            : undefined}
           <li>
             <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
-              <span class="pick-label">{opt.label}</span>
+              <span class="pick-label">{opt.label}{whose ? ` (${whose})` : ""}</span>
               {#if active && ballotNote(active, i) !== undefined}
                 <!-- ADR 0146: a ballot shows each option's votes so far. -->
                 <span class="pick-votes">{ballotNote(active, i)} votes</span>
@@ -4098,6 +4129,11 @@
         {:else if isTriggerOrder}
           Two or more of your abilities triggered at once. Click them in the order they should
           resolve — the first you pick resolves first.
+        {:else if hasSuggestedReplacementOrder}
+          Two or more effects change the same event. They are in a suggested order, the first
+          applies first{active.replacement_order_suggested_why
+            ? ` (${active.replacement_order_suggested_why})`
+            : ""}. Click an effect to take it out, and again to put it last.
         {:else}
           Click each effect in the order it should apply. Different orders can produce different
           results — you choose as the affected player.
@@ -4282,8 +4318,10 @@
               ? ", and you choose their order next"
               : ""}. The rest are your opening hand.
           {:else if active.choose_destination === "sacrifice"}
-            <!-- #3664: an "each player sacrifices" edict (CR 101.4). -->
-            The permanents you pick are sacrificed once every player has chosen, all at the same time.
+            <!-- #3664: an "each player sacrifices" edict (CR 101.4); #7551: also one
+                 player's "sacrifices a … of their choice". -->
+            The permanents you pick are sacrificed. If other players are choosing too, everyone's go at
+            the same time, once every player has chosen.
           {:else if active.choose_destination === "cast_free_outside"}
             <!-- #3955: Spawnsire of Ulamog's {20}. -->
             These are the cards you own outside the game: your sideboard. Each one you pick can be cast

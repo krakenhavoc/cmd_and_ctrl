@@ -110,3 +110,35 @@ func TestReturnedDamageSpellNeedsAKill(t *testing.T) {
 		t.Errorf("chose %q, want Infernal Grasp", got)
 	}
 }
+
+// #6764, judged-7a537e1e-1454-s2: with every source tapped and a land still
+// to play, the card to cast this turn is one the land's mana pays for. No
+// land, no drop left or a land known to enter tapped leaves nothing castable.
+func TestCastThisTurnCountsTheLandDropToCome(t *testing.T) {
+	stroke := spellCard(cardID(3), 1, "Concentrate", "{2}{U}", &protocol.PurposeView{Draws: 3})
+	one := spellCard(cardID(4), 1, "Sleight", "{U}", &protocol.PurposeView{Draws: 1})
+	table := func(hand ...protocol.CardView) aiseat.Input {
+		in := returnInput(t, protocol.TargetPurposeView{CastsThisTurn: true}, 1, 0, 0, stroke, one)
+		in.View.Seats[0].Hand = protocol.ZoneView{Kind: "hand", Owner: seatID(0).String(), Count: len(hand), Cards: hand}
+		in.View.Seats[0].LandDropsPerTurn = 1
+		return in
+	}
+	off := heuristic.DefaultConfig()
+	off.CastPickCountsLandDrop = false
+	in := table(land(cardID(20), 0))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Sleight" {
+		t.Errorf("with a land to play the heuristic picked %q, want the one-mana spell", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Concentrate" {
+		t.Errorf("with CastPickCountsLandDrop off it picked %q; the test no longer shows the difference", got)
+	}
+	tapped := land(cardID(20), 0)
+	tapped.Purpose = &protocol.PurposeView{LandEntry: "tapped"}
+	played := table(land(cardID(20), 0))
+	played.View.Seats[0].LandsPlayedThisTurn = 1
+	for name, in := range map[string]aiseat.Input{"a tapped land": table(tapped), "no land": table(), "the drop is used": played} {
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Concentrate" {
+			t.Errorf("%s: picked %q, want the first card listed, since none can be cast", name, got)
+		}
+	}
+}

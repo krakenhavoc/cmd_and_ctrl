@@ -24,6 +24,8 @@ func init() {
 		OracleID:     "b9d89f7c-a362-48dc-a335-f0e556e83f35",
 		Name:         "Daring Archaeologist",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "artifact"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
 				effects.WhenThisEnters("Daring Archaeologist — you may return target artifact card from your graveyard to your hand",

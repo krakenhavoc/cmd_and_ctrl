@@ -21,9 +21,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "6ee9802a-7a44-49c7-93d9-f75c4d42e71e",
-		Name:            "Sanctum Gargoyle",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "6ee9802a-7a44-49c7-93d9-f75c4d42e71e",
+		Name:         "Sanctum Gargoyle",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "artifact"},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

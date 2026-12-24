@@ -193,7 +193,7 @@ func (st *state) blockMove(m legal.Move) (*protocol.CardView, []*protocol.CardVi
 		}
 		blockers = append(blockers, blk)
 	}
-	return atk, blockers
+	return atk, st.flanked(atk, blockers)
 }
 
 // losses is the blockers the attacker's damage kills. The attacker's
@@ -220,6 +220,9 @@ func (st *state) losses(atk *protocol.CardView, blockers []*protocol.CardView) [
 // lossesBy is losses with the attacker's controller killing the most of
 // val rather than of combat value (#7140, Config.BlockSpendsCheapest).
 func (st *state) lossesBy(atk *protocol.CardView, blockers []*protocol.CardView, val func(*protocol.CardView) float64) []*protocol.CardView {
+	if gone, rest := st.splitFlanked(blockers); len(gone) > 0 {
+		return append(gone, st.lossesBy(atk, rest, val)...)
+	}
 	power := assignable(atk, blockers)
 	if power <= 0 || len(blockers) == 0 {
 		return nil
@@ -346,6 +349,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	// #3615: one kill at a time, and nothing more at a seat that is
 	// already dead (lethal_push.go).
 	secured := p.trimLethalPush(st, push)
+	// #7450: a creature alone, with Squall's double strike or exalted,
+	// kills a seat no all-in swing does (lone_attack.go).
+	if len(push) == 0 && len(secured) == 0 {
+		if d, stop, ok := p.loneAttack(st, moves); ok {
+			return d, !stop
+		}
+	}
 	// #6610: a swing that already kills every opponent left wins the
 	// game; the spare attackers join it at the thinnest kill.
 	if won := p.winningSwing(st, secured); won != "" {
@@ -721,6 +731,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		if p.cfg.ProtectionEvasion {
 			attackers = grownByAttackTokens(attackers, st.attackTokensMade())
 		}
+	}
+	// #7205: and an attacker's own (self_attack_tokens.go).
+	if p.cfg.SelfAttackTokensInKill {
+		attackers = append(attackers, st.selfAttackTokens(def.ID, attackers)...)
 	}
 	// #7121: only the attackers the bot's mana pays the seat's attack
 	// tax for (kill_tax.go). The pumps below read the same open mana; a
@@ -1174,6 +1188,12 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// #7141 (Config.BlockOwnDamageBonus): the bot's own damage bonus
 	// and halving in who dies (block_own_amps.go).
 	st = p.blockAmpState(st)
+	// #7141 (Config.BlockReadsFlanking): blockers at -1/-1 in front of a
+	// flanking attacker (block_flanking.go).
+	st = p.blockFlankState(st)
+	// #7477 (Config.BlockEarlyGrowth): the counters the first-strike
+	// step's deaths put on an attacker (block_early_growth.go).
+	st = p.earlyGrowthState(st)
 	// Everything currently pointed at this seat, with whatever already
 	// blocks it (#1706: a creature blocking several attackers is in
 	// front of each).
@@ -1201,6 +1221,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// lifelink drains take, whatever is blocked.
 	sureDrain, pickedDrain := p.combatLifeGainDrains(st)
 	life -= sureDrain
+	// #6791 (Config.BlockDeathTriggers): and what the opposing death
+	// triggers take as creatures die in the blocks already made
+	// (block_death_triggers.go).
+	deaths := p.newDeathTriggers(st)
+	deathLoss, deathPicked := deaths.declared()
+	life -= deathLoss
+	pickedDrain += deathPicked
 	// Config.BlockTargetDrains: a "target opponent loses that much" row
 	// whose controller can kill the bot with it picks the bot.
 	if pickedDrain > 0 && life-through-pickedDrain <= 0 {
@@ -1213,6 +1240,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
+	// #7639 (Config.BlockReadsDeathDrains): an opponent's death drain
+	// already on the battlefield (block_death_drains.go).
+	life -= p.drainedToChump(st, life, through)
 	desperate := life-through <= st.lifeBar(p.cfg.BlockChumpLife) && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
@@ -1223,8 +1253,16 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// creatures survives is ruled out, as long as some block on offer
 	// leaves one (blockset.go).
 	var set *blockSet
+	if fogCovers {
+		deaths = nil // no damage, no deaths
+	}
 	if p.cfg.BlockSetSurvives && !fogCovers {
-		if b := newBlockSet(st, moves); b.dies() {
+		b := newBlockSet(st, moves)
+		if deaths != nil {
+			b.deaths = deaths
+			b.life -= sureDrain
+		}
+		if b.dies() {
 			set = b
 		}
 	}
@@ -1232,6 +1270,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if !desperate && !nextLethal {
 		st.blockSweep = p.ownNextSweep(st)
 	}
+	// #7637 (Config.BlockCountsEnterBurn): block_enter_burn.go.
+	burn := st.enterBurnNextTurn()
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	var cands []blockCand
@@ -1276,6 +1316,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// the Wurm's damage still kills only one of them.
 			have := blockersOn(st, atk.InstanceID)
 			gang := append(append(make([]*protocol.CardView, 0, len(have)), have...), adding...)
+			atk = st.beforeGrowth(atk, gang)
 			v := 0.0
 			walker := false
 			calmed, chump := 0.0, false
@@ -1288,6 +1329,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				// fewer losses, or less trample damage over the top.
 				reason = "gang block"
 			}
+			// #6791 (Config.BlockDeathTriggers): what the deaths this
+			// block adds cost, off the life it saves.
+			deathCost := deaths.added(atk, gang, deathLoss)
 			if wv, ok := p.walkerSaved(st, atk, have, gang); ok {
 				// #6899 (Config.BlockSavesWalkers): loyalty, not life.
 				if wv > 0 {
@@ -1295,7 +1339,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					walker = true
 					reason = "block for my planeswalker"
 				}
-			} else if saved := hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved); saved > 0 {
+			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 {
+				deathCost = 0
 				if fogCovers {
 					// The Fog comes only while the damage left is
 					// lethal; a block that ends that is not taken.
@@ -1316,12 +1361,18 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
-				case nextLethal && allSpareTokens(adding):
+				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"
+				case p.burnNeedsLife(st, atk, burn, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump before the next turn's burn"
+				case nextLethal && p.chumpsNowNotNext(st, atk, adding, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump now, not next turn"
 				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}
@@ -1333,6 +1384,14 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					reason = "block for commander damage"
 				}
 				v += sv
+			}
+			if deathCost > 0 {
+				// No life saved, or less than the deaths take.
+				if desperate || nextLethal {
+					v -= p.desperateSaved(st, life, through+deathCost, deathCost)
+				} else {
+					v -= float64(deathCost) * st.w.MarginalLife(life)
+				}
 			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.
@@ -1361,7 +1420,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				chump = false
 				v += p.tradeKillValue(st, atk)
 				// #6701: the attacking player's death triggers.
-				v -= p.attackerDeathCost(st, atk)
+				v -= p.attackerDeathCost(st, atk, deaths == nil)
 				if len(have) > 0 {
 					reason = "gang block to kill"
 				}
@@ -1432,6 +1491,11 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if !p.freeBlockSkipsTrick(st, atk, have, adding, gang) {
 				v -= p.trickRisk(st, atk, gang, adding, desperate)
 			}
+			// #7235 (block_salvage.go): a lost blocker's worth the bot can
+			// keep, and the hit triggers the block stops.
+			sv, why := p.blockSalvage(st, atk, have, gang, adding, kept, desperate)
+			v += sv
+			reason += why
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
 			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {

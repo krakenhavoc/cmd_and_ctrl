@@ -5,6 +5,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 )
 
 // AwayGrace is how long into a pick a seat with no socket is waited
@@ -75,7 +78,9 @@ func NewRoom(d *Draft, src Source) *Room {
 		wake:   make(chan struct{}, 1),
 	}
 	r.after = func(wait time.Duration, f func()) func() {
-		t := time.AfterFunc(wait, f)
+		// A bug in a pick made on the clock is this draft's, not the
+		// server's (ADR 0244). The next pick arms the clock again.
+		t := time.AfterFunc(wait, func() { contain.Do(nil, metrics.PanicLobby, f, "draft_id", d.ID) })
 		return func() { t.Stop() }
 	}
 	r.lastHuman = r.clock()

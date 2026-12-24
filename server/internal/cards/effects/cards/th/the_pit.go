@@ -30,8 +30,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouPlaneswalkToThis("The Pit — each player creates their choice of a 3/3 white Angel or a 6/6 black Demon token", effects.F004PitTokens),
-			effects.WheneverChaosEnsues("The Pit — each player sacrifices a nonartifact creature",
-				effects.Do(effects.EachPlayerSacrifices{Match: effects.And(effects.Creature(), effects.Not(effects.Artifact())), Label: "a nonartifact creature"})),
+			effects.TriggerEdict(effects.WheneverChaosEnsues("The Pit — each player sacrifices a nonartifact creature",
+				effects.Do(effects.EachPlayerSacrifices{Match: effects.And(effects.Creature(), effects.Not(effects.Artifact())), Label: "a nonartifact creature"}))),
 		},
 	})
 }

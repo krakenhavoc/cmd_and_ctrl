@@ -25,7 +25,9 @@ func init() {
 		OracleID:     "423c1079-bdba-42fc-8732-59cb83ebafc3",
 		Name:         "Sibsig Muckdraggers",
 		Completeness: effects.CompletenessFull,
-		Delve:        true,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
+		Delve:   true,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Sibsig Muckdraggers — return target creature card to your hand", effects.ReturnTargetCardToHand),

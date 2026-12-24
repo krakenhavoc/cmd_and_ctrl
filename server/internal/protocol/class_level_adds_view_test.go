@@ -3,8 +3,11 @@ package protocol
 import (
 	"testing"
 
-	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/g" // Gourmand's Talent
-	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/w" // Wizard Class
+	"github.com/google/uuid"
+
+	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/bu" // Caretaker's Talent
+	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/g"  // Gourmand's Talent
+	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/w"  // Wizard Class
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -118,5 +121,60 @@ func TestClassLevelRowCarriesItsCastTrigger(t *testing.T) {
 	}
 	if got := l3.LevelAdds[0]; got.Fires != "you_cast" || got.CastSpells != "instant_or_sorcery" || got.CreatureTokens != 1 || got.CreatureTokenPower != 1 {
 		t.Errorf("level 3 adds %+v, want a you_cast row of instants and sorceries making one 1/1", got)
+	}
+}
+
+const alchemistsTalentOracle = "5a2dfff5-9dba-42f5-bcca-918c16f23807"
+
+// levelRow is the activated row with this label on a Class of the active
+// player's, entered beside extra.
+func levelRow(t *testing.T, name, oracle, label string, extra ...game.Card) *ActivatedAbilityView {
+	t.Helper()
+	g := buildActiveGame(t)
+	me := g.Seats[0].ID
+	class := game.NewCard(name, me)
+	class.TypeLine = "Enchantment — Class"
+	class.OracleID = oracle
+	class.Controller = me
+	g.Battlefield.PushTop(class)
+	for _, c := range extra {
+		c.Owner, c.Controller = me, me
+		g.Battlefield.PushTop(c)
+	}
+	c := conditionCardView(t, g, class.InstanceID)
+	for i := range c.ActivatedAbilities {
+		if c.ActivatedAbilities[i].Label == label {
+			return &c.ActivatedAbilities[i]
+		}
+	}
+	t.Fatalf("%s has no row %q: %+v", name, label, c.ActivatedAbilities)
+	return nil
+}
+
+// TestAlchemistsTalentRowsCarryTheirTreasures: level 3's trigger on a
+// spell paid with Treasure mana, and level 2's static (#7080).
+func TestAlchemistsTalentRowsCarryTheirTreasures(t *testing.T) {
+	l3 := levelRow(t, "Alchemist's Talent", alchemistsTalentOracle, "{4}{R}: Level 3")
+	if len(l3.LevelAdds) != 1 || l3.LevelAdds[0].Fires != "you_cast" || l3.LevelAdds[0].CastSpells != "treasure_paid" || !l3.LevelAdds[0].DamageEachOpponentCastMV {
+		t.Errorf("level 3 level_adds = %+v, want a you_cast row of Treasure-paid spells dealing their mana value", l3.LevelAdds)
+	}
+	l2 := levelRow(t, "Alchemist's Talent", alchemistsTalentOracle, "{1}{R}: Level 2")
+	if len(l2.LevelAdds) != 1 || l2.LevelAdds[0].TreasureExtraMana != 1 {
+		t.Errorf("level 2 level_adds = %+v, want one more mana a Treasure", l2.LevelAdds)
+	}
+}
+
+// TestClassLevelRowCarriesItsAnthem: Caretaker's Talent's level 3 lists
+// the creature tokens its +2/+2 would reach, and nothing else, before it
+// is reached (#7080).
+func TestClassLevelRowCarriesItsAnthem(t *testing.T) {
+	bear := game.NewCard("Grizzly Bears", uuid.Nil)
+	bear.TypeLine = "Creature — Bear"
+	token := game.NewCard("Soldier", uuid.Nil)
+	token.TypeLine = "Token Creature — Soldier"
+	l3 := levelRow(t, "Caretaker's Talent", "c97957a2-8310-4cff-8aad-871b7901d124", "{3}{W}: Level 3", bear, token)
+	if len(l3.LevelAnthems) != 1 || l3.LevelAnthems[0].Power != 2 || l3.LevelAnthems[0].Toughness != 2 ||
+		len(l3.LevelAnthems[0].Creatures) != 1 || l3.LevelAnthems[0].Creatures[0] != token.InstanceID.String() {
+		t.Errorf("level 3 level_anthems = %+v, want +2/+2 on the one token", l3.LevelAnthems)
 	}
 }

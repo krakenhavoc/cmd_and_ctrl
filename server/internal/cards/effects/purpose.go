@@ -44,11 +44,18 @@ import (
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
 //     activated row, or a Pump that gives nothing (ADR 0130's
 //     amendment of 2026-10-07);
-//   - PreventsCombatDamageOnly without AnswerPrevent (#7251);
-//   - NeedsExiledCard off an activated row (#7459);
+//   - PreventsCombatDamageOnly without AnswerPrevent (#7251), or
+//     PreventsOnlyDamageToYou without it (#7313);
+//   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
+//     activated or triggered row (#7313);
+//   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
+//   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
+//     without it (#6665);
+//   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
+//   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
@@ -58,7 +65,8 @@ import (
 //   - ExtraLoyaltyActivations anywhere but the card or an activated
 //     row of the controller's own (#4191);
 //   - SourceCounters anywhere but an activated row of the controller's
-//     own or a DeathPayoff trigger (#5083, #7141);
+//     own, a DeathPayoff trigger or an opponent_creature_dies trigger
+//     (#5083, #7141, #7477);
 //   - a CastPayoff anywhere but a triggered row, one that pays nothing,
 //     or one that names an unknown kind of spell (#6610);
 //   - InstantSorceryExtraTriggers anywhere but the card, or on a card
@@ -68,9 +76,12 @@ import (
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
-//     DeathPayoffOthersOnly without it (#6918);
+//     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
+//     (#6918, #7566);
 //   - SizeCounts off the card or naming neither lands nor artifacts, and
 //     TargetsSpell at all, which is derived (#6699);
+//   - NeedsLandTypes off the card, or naming a word that is no land type
+//     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
@@ -82,8 +93,13 @@ import (
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
 //     TeamSubtype without TeamCounters (#6899);
+//   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
+//     Fires, GraveyardReturn (of an unknown kind or of no card) or
+//     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
+//     which only a Class's LevelStatic says (#7080);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
+//   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
 //   - NextSpellForLife anywhere but an activated row of the
@@ -178,7 +194,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Draws < 0 || p.ControllerLosesLife < 0 || p.Discards < 0 || p.Lands < 0 ||
 		p.Tutors < 0 || p.SelfMillTutor < 0 || p.Tokens < 0 || p.Energy < 0 || p.Sweep.Amount < 0 ||
 		p.ExtraCombat < 0 || p.ExtraTurns < 0 || p.SkipsTurns < 0 || p.DamageToCreature < 0 || p.DamageEachOpponent < 0 || p.LifeGain < 0 ||
-		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
+		p.AwakenLand < 0 || p.ExtraLandDrops < 0 || p.LandfallExtraTriggers < 0 || p.InstantSorceryExtraTriggers < 0 || p.DeathExtraTriggers < 0 || p.LoseLifeEachOpponent < 0 || p.ExtraLoyaltyActivations < 0 || p.LandsUntapped < 0 || p.RefundsLands < 0 || p.Impulse < 0 || p.CreatureTokens < 0 || p.SourceCounters < 0 {
 		fail("has a negative amount")
 	}
 	if p.PileSplit < 0 {
@@ -245,8 +261,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLoyaltyActivations != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets ExtraLoyaltyActivations off the card or an activated row of its controller's own — it grants the planeswalkers of whoever resolves it (#4191)")
 	}
-	if p.SourceCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.DeathPayoff) {
-		fail("sets SourceCounters off an activated row of its controller's own or a death_payoff trigger — it is the +1/+1 counters a row puts on its own source, and an any-player row grows another player's permanent (#5083, #7141)")
+	if p.SourceCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresOpponentCreatureDies)) {
+		fail("sets SourceCounters off an activated row of its controller's own, a death_payoff trigger or an opponent_creature_dies trigger — it is the +1/+1 counters a row puts on its own source, and an any-player row grows another player's permanent (#5083, #7141, #7477)")
 	}
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
@@ -269,8 +285,19 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
+	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
+		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
+	}
 	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	}
+	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
+		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
+	}
+	for _, t := range strings.Fields(p.NeedsLandTypes) {
+		if !game.IsLandType(t) {
+			fail(fmt.Sprintf("names %q in NeedsLandTypes, which is no land type (CR 205.3i, #7442)", t))
+		}
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")
@@ -298,14 +325,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	switch p.ReturnsSource {
 	case "":
 	case game.ReturnsSourceBattlefield, game.ReturnsSourceUnearth, game.ReturnsSourceEncore:
-		if slot != PurposeOnActivated {
-			fail("sets ReturnsSource off an activated row — it returns the row's own card from its controller's graveyard (#7009)")
+		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.ReturnsSource == game.ReturnsSourceBattlefield) {
+			fail("sets ReturnsSource off an activated row or, for battlefield, a triggered one — it returns the row's own card from its controller's graveyard (#7009, #7637)")
 		}
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
+	}
+	if p.ReturnsLandsToHand < 0 || (p.ReturnsLandsToHand != 0 && slot != PurposeOnCard) {
+		fail("sets ReturnsLandsToHand below zero or off the card — it is how many land cards the spell takes back (#6764)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
@@ -371,14 +401,39 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Answers != 0 && !answersSlot(slot) && !(slot == PurposeOnTriggered && p.Answers == game.AnswerRemove) {
 		fail("declares Answers off an activated row, the card, a spell's mode or an alternative cost, other than AnswerRemove (an edict) on a triggered one — nothing reads it there (ADR 0142 §2 and its amendment of 2026-10-30, ADR 0009 #3882)")
 	}
+	switch p.EdictPlayer {
+	case "":
+	case game.EdictEventActor, game.EdictEventTarget:
+		if slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove) {
+			fail("sets EdictPlayer off a triggered row or without AnswerRemove — it says whose permanents a triggered edict takes (#7595)")
+		}
+	default:
+		fail("names an EdictPlayer this build does not know (#7595)")
+	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
+	}
+	if p.PreventsOnlyDamageToYou && !p.Answers.Has(game.AnswerPrevent) {
+		fail("sets PreventsOnlyDamageToYou without AnswerPrevent — it narrows the prevent answer it sits beside (#7313)")
+	}
+	if p.DamagesUntargetedPlayer && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated &&
+		slot != PurposeOnAnyPlayerActivated && slot != PurposeOnTriggered {
+		fail("sets DamagesUntargetedPlayer off the card, a spell's mode, or an activated or triggered row — nothing reads it there (#7313)")
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
+	if p.ExiledCardForToken && !p.NeedsExiledCard {
+		fail("sets ExiledCardForToken without NeedsExiledCard — the card it trades for a token is one exiled with its source (#6665)")
+	}
+	if p.NeedsAttackers && slot != PurposeOnActivated {
+		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
+		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)
@@ -451,6 +506,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
 		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
 	}
+	if p.TreasureExtraMana != 0 {
+		fail("sets TreasureExtraMana on a purpose — it is what a Class's level turns on, declared by LevelUpWithStatic (#7080)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
@@ -508,6 +566,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
+		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || p.GraveyardReturn != nil || p.CopiesToken {
+			fail("sets DamageEachOpponentCastMV, TargetCounters, GraveyardReturn or CopiesToken without Fires — each is what one firing does (#7080)")
+		}
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
 		}
@@ -550,9 +611,28 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
 	}
 	switch p.CastSpells {
-	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary:
+	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
+	}
+	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
+		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
+	}
+	if p.TargetCounters < 0 {
+		fail("has a negative amount")
+	}
+	if (p.GraveyardReturn != nil || p.CopiesToken) && p.Fires != game.FiresBecomesLevel {
+		fail("sets GraveyardReturn or CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
+	}
+	if r := p.GraveyardReturn; r != nil {
+		switch r.Kind {
+		case game.ReturnsCreature, game.ReturnsArtifact, game.ReturnsInstantOrSorcery, game.ReturnsNoncreaturePermanent:
+		default:
+			fail("sets GraveyardReturn to an unknown kind of card " + strconv.Quote(r.Kind) + " (#7080)")
+		}
+		if r.Cards < 1 {
+			fail("sets GraveyardReturn without a card to return (#7080)")
+		}
 	}
 	if p.DamageDefender != 0 && p.Fires != game.FiresCreatureAttacks {
 		fail("sets DamageDefender on a row that does not fire on each creature its controller attacks with (#6724)")
@@ -767,6 +847,14 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
 		fail("has a negative landfall amount")
 	}
+	// #7684: the token's body, which describes the tokens it declares.
+	if l.TokenPower < 0 || l.TokenToughness < 0 || (l.TokenToughness > 0 && l.Tokens <= 0) ||
+		(l.TokenToughness == 0 && (l.TokenPower != 0 || l.TokenKeywords != "")) {
+		fail("declares a landfall token's body without Tokens or a TokenToughness, or with a negative one (#7684)")
+	}
+	if l.TokenKeywords != strings.ToLower(l.TokenKeywords) || strings.Contains(l.TokenKeywords, " ") {
+		fail("sets TokenKeywords not as lowercase comma-separated keywords (#7684)")
+	}
 	// #7135: a cost and a land subtype say when it pays, not what.
 	pays := *l
 	pays.Cost, pays.LandSubtype = 0, ""
@@ -869,6 +957,33 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	// but the kept set, declared as its upper bound.
 	if s.KeepsOneOfEachType && (s.How != game.SweepSacrifice || s.Matches != game.SweepAllPermanents || !s.Partial) {
 		fail("sets KeepsOneOfEachType without How sacrifice, Matches all_permanents and Partial — the kept set is the condition Partial names")
+	}
+	checkSweepReturn(s, fail)
+}
+
+// checkSweepReturn is checkSweep's half for what the sweep gives back
+// (#7682): printed amounts, a token with a size or the counters that give
+// it one, and Oversimplify's counters only on its own shape.
+func checkSweepReturn(s game.Sweep, fail func(string)) {
+	r := s.Returns
+	if r.IsZero() {
+		return
+	}
+	if r.CreatureTokens < 0 || r.TokenPower < 0 || r.TokenToughness < 0 || r.Draws < 0 || r.Lands < 0 {
+		fail("has a negative sweep return (#7682)")
+	}
+	if r.CreatureTokens == 0 && r.Draws == 0 && r.Lands == 0 {
+		fail("sets a sweep return with nothing in it (#7682)")
+	}
+	if r.TotalPowerCounters {
+		if !r.PerPlayer || r.CreatureTokens != 1 || r.TokenPower != 0 || r.TokenToughness != 0 {
+			fail("sets TotalPowerCounters without PerPlayer and one 0/0 token (#7682)")
+		}
+	} else if (r.CreatureTokens > 0) != (r.TokenToughness > 0) || (r.TokenPower > 0 && r.CreatureTokens == 0) {
+		fail("returns creature tokens from a sweep without a printed toughness, or a token size with no tokens (#7682)")
+	}
+	if k := r.TokenKeywords; k != "" && (r.CreatureTokens == 0 || k != strings.ToLower(k) || strings.Contains(k, " ")) {
+		fail("sets TokenKeywords without a token, or not as lowercase comma-separated keywords (#7682)")
 	}
 }
 
@@ -974,6 +1089,9 @@ func CheckConditionalPurposes(spec Spec) {
 			fail("declares Targets — a conditional purpose has no clause list of its own")
 		case p.Aura != "" || p.ExtraLandDrops != 0 || p.LandfallExtraTriggers != 0 || p.InstantSorceryExtraTriggers != 0 || p.DeathExtraTriggers != 0 || p.FlashCleanupSacrifice:
 			fail("declares Aura, ExtraLandDrops, LandfallExtraTriggers or FlashCleanupSacrifice, which are the card's own")
+		case p.DamagesUntargetedPlayer:
+			// #7313: nothing reads it here, like the answers below.
+			fail("declares DamagesUntargetedPlayer — declare it on the card")
 		case p.Answers != 0:
 			// #2877: what a spell answers is declared on the card, as the
 			// union of everything it can do (ADR 0142 sweep ruling 4), so
@@ -1553,6 +1671,21 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 	return t
 }
 
+// DamagingUntargetedPlayer is p with DamagesUntargetedPlayer set (#7313),
+// for a purpose a constructor builds.
+func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
+	p.DamagesUntargetedPlayer = true
+	return p
+}
+
+// TriggerDamagingUntargetedPlayer is a triggered row that also deals
+// damage to a player it doesn't target (#7313), its other declarations
+// kept.
+func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
+	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
+	return t
+}
+
 // TriggerEdict declares a triggered row an untargeted edict ("each
 // opponent sacrifices a creature"): it sets AnswerRemove on the row's
 // Purpose, keeping what it already declares. Smart autopass reads it,
@@ -1563,6 +1696,18 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 //	TriggerEdict(WhenThisEnters("Fleshbag Marauder — each player sacrifices a creature", ...))
 func TriggerEdict(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose.Answers |= game.AnswerRemove
+	return t
+}
+
+// TriggerEdictOf is TriggerEdict for an edict on one player the
+// triggering event names ("at the beginning of each player's upkeep, that
+// player sacrifices a creature"), so that smart autopass reads it as a
+// threat to that player alone (#7595).
+//
+//	TriggerEdictOf(game.EdictEventActor, AtEachUpkeep("Molder Slug — that player sacrifices an artifact", ...))
+func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EdictPlayer = who
 	return t
 }
 

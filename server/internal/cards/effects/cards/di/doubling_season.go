@@ -100,6 +100,7 @@ func init() {
 					ev.CounterDelta *= 2
 					return nil
 				},
+				Modification: game.ModifyMultiply(2),
 				Controller: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},

@@ -53,7 +53,8 @@ func OldB478PreventDamageToYouAndYourCreatures(name string, n, from, to int) gam
 			}
 			return nil
 		},
-		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-		Label:      name + " — prevent " + roeB1Digits(n) + " of that damage",
+		Modification: game.ModifyPrevent(n),
+		Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+		Label:        name + " — prevent " + roeB1Digits(n) + " of that damage",
 	}
 }

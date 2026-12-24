@@ -1,8 +1,6 @@
 package cardse
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -39,7 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny(effects.TheTwoActivationKinds, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.Actor == source.Controller && elrondActivatedACreatureAbility(ev, g) &&
+				return ev.Actor == source.Controller && effects.ActivationSourceMatches(g, ev, effects.SourceOfType("Creature")) &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, elrondDrawLabel)
 			}, elrondDrawLabel, effects.Do(effects.DrawCards{N: 1})),
 		},
@@ -54,22 +52,4 @@ func init() {
 			},
 		}},
 	})
-}
-
-// elrondActivatedACreatureAbility is "an ability of a creature" for an
-// activation event: the source is a creature on the battlefield now, or
-// (a sacrifice cost took it away) was one as the ability named it.
-func elrondActivatedACreatureAbility(ev game.Event, g *game.Game) bool {
-	if effects.ActivationSourceMatches(g, ev, effects.Creature()) {
-		return true
-	}
-	if ev.Kind != game.EventActivateAbility {
-		return false
-	}
-	item := g.StackItemForEffect(ev.StackItemID)
-	if item == nil {
-		return false
-	}
-	info, ok := g.LastKnownPermanentForEffect(item.SourceObject.ID)
-	return ok && info.Epoch == item.SourceObject.Epoch && slices.Contains(info.Characteristic.Types, "Creature")
 }

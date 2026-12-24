@@ -1,6 +1,8 @@
 package cardsco
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -40,8 +42,8 @@ func curseArtifactUpkeep(g *game.Game, item *game.StackItem) error {
 		Player:   player,
 		Question: "Curse Artifact — take 2 damage, or sacrifice the enchanted artifact?",
 		Options: []game.ChoiceOption{
-			{Label: "Take 2 damage"},
-			{Label: "Sacrifice the artifact"},
+			{Label: "Take 2 damage", LifeCost: 2},
+			{Label: "Sacrifice the artifact", Harm: effects.SacrificeHarm(g, []uuid.UUID{artifact.ID}, 1)},
 		},
 		ThenKey: curseArtifactAnswer,
 		Carry:   effects.OldB860CarryOf(artifact),

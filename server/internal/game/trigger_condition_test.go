@@ -194,6 +194,114 @@ func TestTheSourceConditionReadsTheSource(t *testing.T) {
 	}
 }
 
+// Increment's "greater than this creature's power or toughness" reads the
+// source and its size (#7455): a counter or a pump on the source ties
+// with it, and another creature's counter does not on a board with no
+// static to carry it over.
+func TestTheSourceSizeConditionReadsTheSourceAndItsSize(t *testing.T) {
+	f := newCondFixture(t)
+	other := uuid.New()
+	f.g.Battlefield.PushTop(Card{
+		InstanceID: other, Name: "Other", TypeLine: "Creature — Test",
+		Power: 1, Toughness: 1, Owner: f.me.ID, Controller: f.me.ID,
+	})
+	counter := FootprintStep{Kind: FootprintCounterOnSource, N: 1, Counter: CounterPlusOne}
+	a := f.mustAccess(t, cond(FootprintCondSourceSize, 0), gainOne)
+	if !a.reads[f.src] || !a.charReads || a.boardReads {
+		t.Fatalf("the size condition reads the source and its size, not the board: %+v", a)
+	}
+	for _, step := range []FootprintStep{counter, {Kind: FootprintPumpSource, N: 1}} {
+		if r := f.conflict(a, f.mustAccess(t, step)); r != TriggerOrderReasonObjectTie {
+			t.Errorf("%s on the same source: %q, want %q", step.Kind, r, TriggerOrderReasonObjectTie)
+		}
+	}
+	f.src = other
+	if r := f.conflict(a, f.mustAccess(t, counter)); r != "" {
+		t.Errorf("another creature's counter conflicts under %q", r)
+	}
+}
+
+// A row that checks a board condition and then the size condition still
+// reads the board: the size step adds to what the item reads and takes
+// nothing back (#7455).
+func TestTheSizeConditionKeepsAnEarlierBoardRead(t *testing.T) {
+	f := newCondFixture(t)
+	const key = "x-7455-board-then-size"
+	prev := CatalogTriggers
+	t.Cleanup(func() { CatalogTriggers = prev })
+	row := TriggeredAbility{
+		Watches: []EventKind{EventCast}, Key: "probe",
+		Footprint: []FootprintStep{cond(FootprintCondBoard, 0), cond(FootprintCondSourceSize, 0), gainOne},
+	}
+	CatalogTriggers = func(k string) []TriggeredAbility {
+		if k == key {
+			return []TriggeredAbility{row}
+		}
+		return nil
+	}
+	item := f.item()
+	item.Body = CatalogTriggeredBodyKey
+	item.Params.Ability = &AbilityRef{Key: key, Slot: AbilitySlotTriggered, Name: "probe", Ref: OwnAbilityRef(0)}
+	item.Params.Amount = 4
+	a, ok := f.g.triggerAccessLocked(item)
+	if !ok {
+		t.Fatal("the check refused the row")
+	}
+	if !a.boardReads || !a.charReads || !a.reads[f.src] {
+		t.Fatalf("the row reads the board, its source and its size: %+v", a)
+	}
+	if r := f.conflict(a, f.mustAccess(t, FootprintStep{Kind: FootprintCreateToken, N: 1})); r != TriggerOrderReasonCondition {
+		t.Errorf("a token beside it: %q, want %q", r, TriggerOrderReasonCondition)
+	}
+}
+
+// Two copies of one trigger with the same Params stay skipped on a board
+// with no static, whatever they read and write: only increment's differing
+// amounts tie an identical batch (#7455). The row here puts a counter on
+// its own source and gains life off that source, so each copy writes what
+// the other reads through the layers.
+func TestAnIdenticalBatchThatWritesWhatItReadsStaysSkipped(t *testing.T) {
+	const key = "x-7455-identical"
+	prev := CatalogTriggers
+	t.Cleanup(func() { CatalogTriggers = prev })
+	counter := FootprintStep{Kind: FootprintCounterOnSource, N: 1, Counter: CounterPlusOne}
+	for _, c := range []struct {
+		name  string
+		steps []FootprintStep
+		amts  [2]int
+		ask   bool
+	}{
+		{"a gain off the source", []FootprintStep{{Kind: FootprintGainLife, AmountFromSubject: true}, counter}, [2]int{}, false},
+		{"a source condition", []FootprintStep{cond(FootprintCondSource, 3), counter}, [2]int{}, false},
+		{"a board condition", []FootprintStep{cond(FootprintCondBoard, 0), counter}, [2]int{}, false},
+		{"one amount", []FootprintStep{cond(FootprintCondSourceSize, 0), counter}, [2]int{4, 4}, false},
+		{"two amounts", []FootprintStep{cond(FootprintCondSourceSize, 0), counter}, [2]int{3, 4}, true},
+	} {
+		CatalogTriggers = func(k string) []TriggeredAbility {
+			if k == key {
+				return []TriggeredAbility{{Watches: []EventKind{EventETB}, Key: "probe", Footprint: c.steps}}
+			}
+			return nil
+		}
+		f := newCondFixture(t)
+		var items []*StackItem
+		for _, n := range c.amts {
+			item := f.item()
+			item.Label, item.Body = "probe", CatalogTriggeredBodyKey
+			item.Params.Ability = &AbilityRef{Key: key, Slot: AbilitySlotTriggered, Name: "probe", Ref: OwnAbilityRef(0)}
+			item.Params.Amount = n
+			item.Trigger = &TriggerContext{Object: &ObjectSnapshot{ID: f.src}}
+			if _, ok := f.g.triggerAccessLocked(item); !ok {
+				t.Fatalf("%s: the check refused the row, so the case proves nothing", c.name)
+			}
+			items = append(items, item)
+		}
+		if ask, reason := f.g.triggerOrderAskLocked(items, TriggerOrderWhenItMatters); ask != c.ask {
+			t.Errorf("%s: asked %v (%q), want %v", c.name, ask, reason, c.ask)
+		}
+	}
+}
+
 func TestABoardConditionConflictsWithWhatChangesTheBoard(t *testing.T) {
 	f := newCondFixture(t)
 	// The guarded step is a gain, so a scry or a mill shares no library

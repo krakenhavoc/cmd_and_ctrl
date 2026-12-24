@@ -226,9 +226,8 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	v += p.attackerRemovalSave(st, targets, entryOf, source)
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
-	dv, refuse := p.killDrainCost(st, targets, func(t targetRef, c *protocol.CardView) bool {
-		return entryKills(entryOf(t), c, source)
-	})
+	killed := p.killedPicks(st, targets, entryOf, source)
+	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true
 	}
@@ -240,9 +239,7 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	}
 	dv += gv
 	// #6917 (victim_dies.go): and what the kills' own deaths make.
-	v -= p.victimDiesValue(st, targets, func(t targetRef, c *protocol.CardView) bool {
-		return entryKills(entryOf(t), c, source)
-	})
+	v -= p.victimDiesValue(st, killed)
 	return v - dv, priced
 }
 
@@ -452,7 +449,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		cp.Strength += x
 		after[seat] = &cp
 	}
-	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal
+	// #7681 (own_draw_triggers.go): and the bot's own triggers on the
+	// cards the opponents draw.
+	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal + p.ownDrawTriggers(st, gifts)
 }
 
 // reanimationValue is a declared reanimation's price at the graveyard
@@ -493,6 +492,7 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 		return 0, false
 	}
 	mine := c.Controller == st.me && !st.passesAway(c) // #6924
+	dealt := dmg                                       // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
@@ -523,6 +523,9 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 		}
 		if mine {
 			return 0, true
+		}
+		if p.feedsDamagedPayoff(c, source, dealt) {
+			return -damagedPayoffCost, true
 		}
 		return p.cfg.DamageChip * value * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c), true
 	case isType(c, "planeswalker"):

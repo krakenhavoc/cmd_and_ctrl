@@ -103,6 +103,62 @@ describe("passHint", () => {
     expect(passHint(v, true)).toBe("passing lets Lightning Bolt resolve");
   });
 
+  // An activated ability's label is its cost and effect ("Equip {1}"),
+  // so the line names it by its source, as the stack lane's summary
+  // does; a trigger likewise. Without a nameable source the label is
+  // all there is.
+  describe("names an ability by its source", () => {
+    const clamp = {
+      instance_id: "clamp",
+      name: "Skullclamp",
+      owner: "a",
+      controller: "a",
+    } as CardView;
+    const study = { ...clamp, instance_id: "study", name: "Rhystic Study" } as CardView;
+    const onBoard = (item: StackItemView) =>
+      view("precombat_main", {
+        battlefield: zone("battlefield", [clamp, study]) as GameView["battlefield"],
+        stack_items: [item],
+      });
+
+    it("an activated ability", () => {
+      const equip: StackItemView = {
+        id: "s1",
+        kind: "activated",
+        controller: "a",
+        owner: "a",
+        source_card_id: "clamp",
+        label: "Equip {1}",
+      };
+      expect(passHint(onBoard(equip), true)).toBe("passing lets Skullclamp's ability resolve");
+    });
+
+    it("a triggered ability", () => {
+      const draw: StackItemView = {
+        id: "s2",
+        kind: "triggered",
+        controller: "a",
+        owner: "a",
+        source_card_id: "study",
+        label: "Rhystic Study — draw unless caster pays {1}",
+      };
+      expect(passHint(onBoard(draw), true)).toBe("passing lets Rhystic Study's trigger resolve");
+    });
+
+    it("an ability whose source the view cannot name keeps its label", () => {
+      // A ninjutsu activated from a hand the viewer cannot see.
+      const ninjutsu: StackItemView = {
+        id: "s3",
+        kind: "activated",
+        controller: "a",
+        owner: "a",
+        source_card_id: "hidden",
+        label: "Ninjutsu {1}{U}",
+      };
+      expect(passHint(onBoard(ninjutsu), true)).toBe("passing lets Ninjutsu {1}{U} resolve");
+    });
+  });
+
   it.each([
     ["upkeep", "passing moves to Draw"],
     ["draw", "passing moves to Main 1"],

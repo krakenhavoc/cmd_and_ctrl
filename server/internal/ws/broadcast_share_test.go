@@ -16,7 +16,7 @@ import (
 func broadcastClient(h *Hub, gameID, playerID uuid.UUID, admin bool) *Client {
 	c := &Client{
 		hub:      h,
-		send:     make(chan []byte, 4),
+		send:     make(chan outFrame, 4),
 		log:      slog.New(slog.NewTextHandler(io.Discard, nil)),
 		gameID:   gameID,
 		playerID: playerID,
@@ -29,13 +29,13 @@ func broadcastClient(h *Hub, gameID, playerID uuid.UUID, admin bool) *Client {
 func onlyFrame(t *testing.T, c *Client) []byte {
 	t.Helper()
 	select {
-	case raw := <-c.send:
+	case f := <-c.send:
 		select {
 		case extra := <-c.send:
-			t.Fatalf("client got a second frame: %.80s", extra)
+			t.Fatalf("client got a second frame: %.80s", extra.raw)
 		default:
 		}
-		return raw
+		return f.raw
 	default:
 		t.Fatal("client got no frame")
 		return nil
@@ -80,8 +80,8 @@ func TestBroadcastBuildsOneFramePerViewer(t *testing.T) {
 		}
 	}
 	select {
-	case raw := <-elsewhere.send:
-		t.Fatalf("a client of another game got a frame: %.80s", raw)
+	case f := <-elsewhere.send:
+		t.Fatalf("a client of another game got a frame: %.80s", f.raw)
 	default:
 	}
 

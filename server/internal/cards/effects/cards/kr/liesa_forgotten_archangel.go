@@ -72,6 +72,7 @@ func init() {
 				ev.NewZoneOwner = uuid.Nil
 				return nil
 			},
+			Modification: game.ModifyExileInstead(),
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

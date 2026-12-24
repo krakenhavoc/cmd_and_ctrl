@@ -26,6 +26,8 @@ package game
 // autoTapCostedLocked try once more in the old order when the new one
 // finds nothing (withoutKeep): a cost the planner paid before still pays.
 
+import "github.com/google/uuid"
+
 const (
 	// keepPlain is a source with nothing to lose by tapping but its mana.
 	keepPlain int8 = 0
@@ -37,6 +39,11 @@ const (
 	// attack, or block until its controller untaps. A creature's GRANTED
 	// mana (Cryptolith Rite) is already a last resort (GrantedCreature).
 	keepManaCreature int8 = 2
+	// keepActivating is the permanent whose own ability the payment
+	// activates (tap24, #7559): tapped for mana, it spends what the
+	// activation is for. A manland tapped to pay its own animation is a
+	// creature that can neither attack nor block.
+	keepActivating int8 = 3
 )
 
 // autoTapKeepRank is how much leaving c untapped is worth, for the
@@ -57,6 +64,39 @@ func autoTapKeepRank(c *Card) int8 {
 		}
 	}
 	return keepPlain
+}
+
+// stampActivating ranks the permanent an activation's own payment is
+// for (the wish's spend context: an activation, its Object) last of
+// every Keep tier. Ordering only, as Keep is: the source is still a
+// candidate, and a cost nothing else pays still taps it.
+func stampActivating(sources []tapSource, wish *autoTapWish) {
+	if wish == nil || wish.spend.Purpose != SpendPurposeActivate || wish.spend.Object == uuid.Nil {
+		return
+	}
+	for i := range sources {
+		if sources[i].CardID == wish.spend.Object && !sources[i].LeavesHand {
+			sources[i].Keep = keepActivating
+		}
+	}
+}
+
+// autoTapFightRank is what tapping c for mana costs in combat (tap23):
+// zero for a permanent that is not a creature, else its power, then its
+// toughness, read as it is now (layers applied). The last key of both
+// comparators, so between two mana creatures equal on every other key
+// a Llanowar Elves pays before a Werebear that could attack or block.
+// ORDERING ONLY, as Keep is.
+func autoTapFightRank(c *Card) int16 {
+	if !c.IsCreature() {
+		return 0
+	}
+	p, t := c.CurrentPower(), c.CurrentToughness()
+	if t < 0 {
+		t = 0
+	}
+	p, t = min(p, 400), min(t, 63)
+	return int16(1 + p*64 + t)
 }
 
 // withoutKeep clears every candidate's Keep and reports whether any was

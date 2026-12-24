@@ -124,7 +124,8 @@ type ChoiceOption struct {
 	// wire payload otherwise prices "lose 3 life" exactly like
 	// "discard a card", and a bot at 3 life picks the life and dies.
 	//
-	// The engine does NOT deduct it. The branch does.
+	// The engine does NOT deduct it. The branch does. "Take 2 damage"
+	// declares 2 as well (#7593).
 	LifeCost int
 
 	// Player is the SEAT this option is about, for an option list
@@ -173,11 +174,23 @@ type ChoiceOption struct {
 	// mana, as the card's own estimate in cards (1 is about one card
 	// from hand, 2 about a creature), or 0 for a branch that costs
 	// nothing a policy could price (#3140). It exists for the prompts
-	// whose branches are both bad — a villainous choice (CR 701.55) —
-	// so a bot can take the lesser. It is a hint on the wire and
+	// whose branches are both bad — a villainous choice (CR 701.55), or
+	// "lose 3 life unless you sacrifice a creature" (#7593) — so a bot
+	// can take the lesser. It is a hint on the wire and
 	// nothing more: the engine never reads it, the branch does the
 	// harm.
 	Harm int `json:",omitempty"`
+
+	// Sacrifices and GivesSourceTo say what a branch gives up when it is
+	// a permanent (#7496), for a policy that weighs one branch against
+	// the other: "target opponent gains control of this creature unless
+	// you sacrifice a land" (Custody Battle). Sacrifices is the card type
+	// of the permanent the chooser sacrifices next, lower case ("land");
+	// GivesSourceTo is the player who gains control of the prompt's
+	// Source. Neither names a card, so a face-down one stays unnamed.
+	// Hints, like Harm: the engine never reads them.
+	Sacrifices    string `json:",omitempty"`
+	GivesSourceTo uuid.UUID
 
 	// Dungeon and Room name the dungeon card and the room this branch
 	// enters, by key, on a venture prompt (CR 701.49, ADR 0203): Room
@@ -379,7 +392,8 @@ type OptionPickPrompt struct {
 
 	// Purpose is what the choice does to the player it names, for a
 	// "choose a player / an opponent" (ChoosePlayerPrompt.Purpose):
-	// ControlForHarm or ControlForBenefit, the card's own reading, as
+	// ControlForHarm or ControlForBenefit, the card's own reading (or
+	// ControlForAttack, for "what does it attack?"), as
 	// ADR 0102 gives one for the entry_controller prompt. Projected as
 	// `control_purpose`. Empty when the card gave none, and on every
 	// other option pick.

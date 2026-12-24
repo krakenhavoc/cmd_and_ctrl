@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -43,6 +44,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/playmat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/pods"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/schedule"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/shoplinks"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/social"
@@ -1277,6 +1279,9 @@ func Handler(c Config) http.Handler {
 	// Brings back the tables the boot left on disk because the load cap
 	// was full, as load frees up (ADR 0148, #3103; restore_deferred.go).
 	mux.Handle("POST /admin/capacity/restore-deferred", requireAdmin(c, handlerFunc(c, adminRestoreDeferred)))
+	// Lets a table back that the boot set aside because it was busy in
+	// recent crashes (ADR 0244, #7507; panic.go).
+	mux.Handle("POST /admin/games/{id}/release-quarantine", requireAdmin(c, handlerFunc(c, adminReleaseQuarantine)))
 
 	return mux
 }
@@ -2831,6 +2836,17 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		phyrexian = v
 	}
+	// #7578: ?x_best=1 asks for the largest X the auto-tapper can pay
+	// for, the X picker's opening number. Asked for once per picker, not
+	// on every X change, since it plans the payment once per X.
+	wantXBest := false
+	if xb := r.URL.Query().Get("x_best"); xb != "" {
+		v, err := strconv.ParseBool(xb)
+		if err != nil {
+			return httpError(http.StatusBadRequest, "x_best must be a boolean")
+		}
+		wantXBest = v
+	}
 	locked, err := uuidListParam(r.URL.Query().Get("exclude"), "exclude")
 	if err != nil {
 		return err
@@ -2942,7 +2958,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, wantXBest, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3009,7 +3025,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		xMax = &ceiling
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, w)
+		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, wantXBest, w)
 }
 
 // castParamsFromPreviewQuery reads the announce-time half of the cast
@@ -3272,6 +3288,7 @@ func writeAutoTapPreview(
 	delveBudget int,
 	loyaltyBudget int,
 	xMax *int,
+	wantXBest bool,
 	w http.ResponseWriter,
 ) error {
 	// ADR 0118 §1: the plan for what the floating pool is missing, the
@@ -3325,8 +3342,23 @@ func writeAutoTapPreview(
 		// the cast may announce. Absent for a card with no ceiling and
 		// on the ability branch; present-and-0 means only X = 0.
 		XMax *int `json:"x_max,omitempty"`
+		// XBest is the largest X the auto-tapper can pay for from the
+		// pool and the untapped sources, under XMax (#7578): the X
+		// picker's opening number. Only when the request asks
+		// (?x_best=1) and the cost has {X}; absent when even X = 0
+		// cannot be paid.
+		XBest *int `json:"x_best,omitempty"`
 	}
 	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax}
+	if wantXBest {
+		ceiling := -1
+		if xMax != nil {
+			ceiling = *xMax
+		}
+		if best, found := g.AutoTapLargestX(playerID, cost, spend, excluded, prefer, ceiling); found {
+			body.XBest = &best
+		}
+	}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))
@@ -3429,16 +3461,12 @@ func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 	// Apply yet has no replay file. Returning 204 keeps the contract
 	// "the route exists; there's just nothing to stream" without
 	// 404-confusing the client.
-	info, err := os.Stat(path)
+	f, err := replayfile.Open(path)
 	if err != nil {
-		if os.IsNotExist(err) {
+		if errors.Is(err, fs.ErrNotExist) {
 			w.WriteHeader(http.StatusNoContent)
 			return nil
 		}
-		return httpError(http.StatusInternalServerError, "stat replay: "+err.Error())
-	}
-	f, err := os.Open(path)
-	if err != nil {
 		return httpError(http.StatusInternalServerError, "open replay: "+err.Error())
 	}
 	// ServeContent does NOT close its ReadSeeker, and it completes
@@ -3454,7 +3482,16 @@ func downloadReplay(c Config, w http.ResponseWriter, r *http.Request) error {
 		// Verbatim. ServeContent is a zero-copy sendfile path and
 		// brings Range support plus a Content-Length along with it —
 		// worth keeping on the one path that doesn't transform.
-		http.ServeContent(w, r, id.String()+".jsonl", info.ModTime(), f)
+		if plain := f.Plain(); plain != nil {
+			http.ServeContent(w, r, id.String()+".jsonl", f.ModTime, plain)
+			return nil
+		}
+		// A finished table's replay is stored compressed (#7511) and
+		// sent as the JSONL it holds.
+		w.Header().Set("Content-Length", strconv.FormatInt(f.Size, 10))
+		if _, err := io.Copy(w, f); err != nil {
+			logReplayWarning(c, "replay stream ended early", err, 0)
+		}
 		return nil
 	}
 	streamFilteredReplay(c, w, f, viewerID)
@@ -3652,6 +3689,44 @@ type uploadDeckResponse struct {
 	// could not be saved to the library: today only the 200-deck cap
 	// (decklibrary.ErrLibraryFull, ADR 0110 section 6).
 	LibraryNote string `json:"library_note,omitempty"`
+	// Cards is the seated commanders and mainboard, one entry per
+	// distinct card in decklist order (#3615). Whoever installed the deck
+	// sent it or picked it, so it tells them nothing new; the MCP seat
+	// reads it, since an agent that took a pre-built deck by id has no
+	// other way to learn what is in it.
+	Cards []seatedDeckCard `json:"cards,omitempty"`
+}
+
+// seatedDeckCard is one distinct card of an installed deck.
+type seatedDeckCard struct {
+	Name       string `json:"name"`
+	Count      int    `json:"count"`
+	ScryfallID string `json:"scryfall_id"`
+	TypeLine   string `json:"type_line,omitempty"`
+	ManaCost   string `json:"mana_cost,omitempty"`
+	Commander  bool   `json:"commander,omitempty"`
+}
+
+// seatedDeckCards folds a deck's cards by name, commanders apart.
+func seatedDeckCards(cards []game.Card) []seatedDeckCard {
+	type key struct {
+		name      string
+		commander bool
+	}
+	at := map[key]int{}
+	var out []seatedDeckCard
+	for i := range cards {
+		c := &cards[i]
+		k := key{c.Name, c.IsCommander}
+		if j, ok := at[k]; ok {
+			out[j].Count++
+			continue
+		}
+		at[k] = len(out)
+		out = append(out, seatedDeckCard{Name: c.Name, Count: 1, ScryfallID: c.ScryfallID,
+			TypeLine: c.TypeLine, ManaCost: c.ManaCost, Commander: c.IsCommander})
+	}
+	return out
 }
 
 // detectDeckFormat guesses a decklist's format from its first non-
@@ -3956,6 +4031,9 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 		Warnings:      warnings,
 		Unimplemented: game.UnimplementedNames(gameCards),
 		LibraryNote:   libraryNote,
+		// ToGameCards seats these first; the companion, sideboard and
+		// the rest follow.
+		Cards: seatedDeckCards(gameCards[:len(list.Commanders)+len(list.Mainboard)]),
 	})
 }
 

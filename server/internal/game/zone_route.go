@@ -997,6 +997,7 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 			CardID: ev.CardID,
 		}
 		r.Cause.stampCause(&out)
+		g.stampCounterSourceLocked(&out, r.Cause.Item)
 		g.EmitEvent(out)
 	case r.Discard:
 		// CR 701.9a: the discard is the move OUT of the hand, so it

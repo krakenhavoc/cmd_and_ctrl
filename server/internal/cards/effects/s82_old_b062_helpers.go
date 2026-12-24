@@ -106,14 +106,14 @@ func S82OldB062LanternEffect(g *game.Game, item *game.StackItem) error {
 // s82OldB062LanternOptions lists what the victim may do, the life loss first
 // (a branch they can always take), and the kind of each option.
 func s82OldB062LanternOptions(g *game.Game, victim uuid.UUID) ([]game.ChoiceOption, []int) {
-	options := []game.ChoiceOption{{Label: "Lose 3 life"}}
+	options := []game.ChoiceOption{{Label: "Lose 3 life", LifeCost: 3}}
 	kinds := []int{s82OldB062LanternLife}
-	if len(NonlandPermanentsControlledBy(g, victim)) > 0 {
-		options = append(options, game.ChoiceOption{Label: "Sacrifice a nonland permanent"})
+	if candidates := NonlandPermanentsControlledBy(g, victim); len(candidates) > 0 {
+		options = append(options, game.ChoiceOption{Label: "Sacrifice a nonland permanent", Harm: SacrificeHarm(g, candidates, 1)})
 		kinds = append(kinds, s82OldB062LanternSacrifice)
 	}
 	if p := g.PlayerByIDForEffect(victim); p != nil && p.Hand != nil && p.Hand.Size() > 0 {
-		options = append(options, game.ChoiceOption{Label: "Discard a card"})
+		options = append(options, game.ChoiceOption{Label: "Discard a card", Harm: HarmCard})
 		kinds = append(kinds, s82OldB062LanternDiscard)
 	}
 	return options, kinds

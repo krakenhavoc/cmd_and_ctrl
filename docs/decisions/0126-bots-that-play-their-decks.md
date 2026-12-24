@@ -153,7 +153,7 @@ The owner's decision (Ian, 2026-12-21, on both issues): **ramp first on turns 2 
 
 As built (`ramp_first.go`, `Config.RampFirstEarly`): in the bot's own main phase with an empty stack on rounds 2 and 3, when the decision casts a creature that is not a commander and makes no mana with power (plus an X creature's X) of 2 or less, or a noncreature spell aimed at opponents' creatures and no other permanent, each with power (counters included) of 2 or less and none a commander, and a ramp cast priced above the pass bar is on offer, the ramp cast goes first. A ramp cast is a noncreature, noncommander card that is a repeatable mana source or whose purpose puts lands onto the battlefield, with this section's premium open. The one that makes the most mana is taken, then the dearer. A land drop, a mana creature, the commander, a bigger creature and removal at a creature with 3 or more power or at a commander are left alone; the next window decides again with the rock on the battlefield. `heuristic-norampfirst` seats the old rule.
 
-Measured on develop `47423f476`, 2026-12-21 UTC, on the mixed tables M1–M8 of #6850 (decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened, lockstep, rotation, both seatings of every deal, Wilson 95%): head to head against `heuristic-norampfirst`, seeds 96000–96012, 208 games, 109 / 99, 52.4% (45.6–59.1), Elo +17; deal pairs won both ways 5 / 0, 99 split. Against the pin, seeds 96100–96103, 64 games: 36 / 28 (56.2%) with the switch on and 34 / 30 (53.1%) with it off on the same deals. On the curated tables A–C (`--seeds 24`, seeds 96200–96223, 144 games, develop `7e6c6e377`): 87 / 57 (60.4%, 52.3–68.0) on and 85 / 59 (59.0%) off. The strength suite, rebased on develop `7e6c6e377`, passes 573 of 685 judged positions (571 with it off), `judged-a7a7de1a-261-s1` and `judged-ad718dd3-369-s2` among them, and loses none. It does not lose games, so it is on in `DefaultConfig()` and off in `BaselineConfig()`. Details in [bot-testing.md](../bot-testing.md#ramp-first-on-turns-2-and-3-6655-6625-s75).
+Measured on develop `47423f476`, 2026-12-21 UTC, on the mixed tables M1–M8 of #6850 (decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened, lockstep, rotation, both seatings of every deal, Wilson 95%): head to head against `heuristic-norampfirst`, seeds 96000–96012, 208 games, 109 / 99, 52.4% (45.6–59.1), Elo +17; deal pairs won both ways 5 / 0, 99 split. Against the pin, seeds 96100–96103, 64 games: 36 / 28 (56.2%) with the switch on and 34 / 30 (53.1%) with it off on the same deals. On the curated tables A–C (`--seeds 24`, seeds 96200–96223, 144 games, develop `7e6c6e377`): 87 / 57 (60.4%, 52.3–68.0) on and 85 / 59 (59.0%) off. The strength suite, rebased on develop `7e6c6e377`, passes 573 of 685 judged positions (571 with it off), `judged-a7a7de1a-261-s1` and `judged-ad718dd3-369-s2` among them, and loses none. It does not lose games, so it is on in `DefaultConfig()` and off in `BaselineConfig()`. Details in [the measurement](../bot-measurements/6655-ramp-first-on-turns-2-and-3.md).
 
 ### 3. Other permanents: priced by mana value and by what their rows say
 
@@ -3248,3 +3248,26 @@ A loyalty ability is priced once its walker is on the battlefield, from its lega
 2. **The catalog declares it.** A loyalty row still declares no `answers` (ADR 0142). It declares `RemovesByExile`, a target's `Damage`, or the new `DestroysTarget`.
 3. **The price is the best one, once.** The best opposing target's removal price less the loyalty spent is added to the body. It is not a sum over abilities, since one loyalty ability is activated a turn (CR 606.3).
 4. **Left out:** a bounce (the card is not lost), a steal, a sweep, and a -X ability, whose price depends on the X. Each keeps the body's price.
+
+## Amendment 2026-12-23 (#7442): a spell that needs a land of a type says so
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastNeedsLandTypes`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-landlesscasts` is `DefaultConfig()` with it off.
+**Issue:** [#7442](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7442). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §6 (a declared purpose).
+
+### The problem
+
+March from Velis Vel makes a copy of each land its caster controls of a chosen nonbasic land type. The type is chosen as the spell resolves, so the cast is legal with no such land, and the view carries no oracle text for a card in hand. The bot cast it with two Islands and a Forest, priced as a plain `value` spell.
+
+### Decision
+
+1. **The catalog declares the types.** `Purpose.NeedsLandTypes` (`needs_land_types` on the wire) is the land types, space separated as `land_entry_unless_land_types` is, one of which a land its controller controls must have for the spell to do anything. `effects.Register` refuses it off the card and refuses a word that is no land type. It is not a price: `Priced` ignores it.
+2. **Declared only when nothing is left without the land.** March declares every nonbasic land type. Eighteen spells that only count one type of their caster's lands declare that type (Corrupt "Swamp", Gates Ablaze "Gate").
+3. **The cast is declined below passing** (`aiseat/heuristic/cast_land_types.go`) while the bot controls no land with a listed type, read off each land's type line. With one, the price is unchanged.
+
+### Not declared
+
+- A spell that still does something without the land: Desert's Due, Flow of Knowledge (its discard), Gather the White Lotus (its scry), Beacon of Creation (it shuffles itself in), Lay Down Arms (a mana value of 0), Calamitous Cave-In (it counts the graveyard too).
+- Mutilate, whose sweep already counts its Swamps (`amount_counted`).
+- An Arcane spell, onto which another card can be spliced (Horobi's Whisper, the sweep spells of Saviors of Kamigawa).
+- The domain spells, which need any basic land type. They fit the field and can be declared later.

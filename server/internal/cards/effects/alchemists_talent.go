@@ -51,11 +51,14 @@ func init() {
 			ActiveWhen:     Level(2),
 		}},
 		Activated: []ActivatedAbility{
-			LevelUp(2, ManaCost("{1}{R}")),
+			// #7080: each Treasure makes one more mana.
+			LevelUpWithStatic(2, ManaCost("{1}{R}"), game.Purpose{TreasureExtraMana: 1}),
 			LevelUp(3, ManaCost("{4}{R}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			AtLevel(3, On(game.EventCast, SpellPaidWithTreasureMana,
+			// #7080: the level-3 row is priced by the spells its
+			// controller's Treasures will pay for.
+			TriggerWithPurpose(AtLevel(3, On(game.EventCast, SpellPaidWithTreasureMana,
 				"Alchemist's Talent — damage equal to that spell's mana value to each opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)
@@ -68,7 +71,7 @@ func init() {
 						}
 						return nil
 					})
-				})),
+				})), game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsTreasurePaid, DamageEachOpponentCastMV: true}),
 			WhenThisEnters("Alchemist's Talent — create two tapped Treasure tokens",
 				Do(CreateTokenAdvanced{Spec: Token(TreasureToken()).EntersTapped(), N: 2})),
 		},

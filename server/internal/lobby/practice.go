@@ -289,7 +289,7 @@ func (l *Lobby) CreatePractice(human PracticeHuman, bot PracticeBot) (GameMeta, 
 	l.syncStateLocked(entry)
 	l.syncHostLocked(entry)
 	l.startWatchLocked(entry)
-	go l.watchPractice(entry, limits)
+	go l.watchContained(entry, func() { l.watchPractice(entry, limits) })
 	if start := l.botStartLocked(entry); start != nil {
 		after = append(after, start)
 	}
@@ -372,16 +372,22 @@ func (l *Lobby) watchPractice(entry *gameEntry, limits PracticeLimits) {
 		case <-age.C:
 			why = "max_age"
 		}
-		l.mu.Lock()
-		if l.games[entry.meta.ID] != entry {
-			l.mu.Unlock()
-			return
+		if after := l.reapPractice(entry, why); after != nil {
+			after()
 		}
-		after := l.dropPracticeLocked(entry.meta.ID, why)
-		l.mu.Unlock()
-		after()
 		return
 	}
+}
+
+// reapPractice is dropPracticeLocked for an entry still in the registry,
+// nil when it has gone.
+func (l *Lobby) reapPractice(entry *gameEntry, why string) func() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.games[entry.meta.ID] != entry {
+		return nil
+	}
+	return l.dropPracticeLocked(entry.meta.ID, why)
 }
 
 // PracticeOwner returns the owner key of the live practice table id,

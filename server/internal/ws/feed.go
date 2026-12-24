@@ -78,7 +78,7 @@ func (h *Hub) ServeFeed(w http.ResponseWriter, r *http.Request, feed Feed, b Fee
 		h.refuseFull(w, r)
 		return
 	}
-	conn, err := h.upgrader.Upgrade(w, r, nil)
+	conn, err := h.upgrade(w, r)
 	if err != nil {
 		metrics.WSUpgradeRejected(metrics.RejectUpgradeFailed)
 		h.log.Error("ws feed upgrade failed", "err", err, "remote", clientip.FromRequest(r))
@@ -87,7 +87,7 @@ func (h *Hub) ServeFeed(w http.ResponseWriter, r *http.Request, feed Feed, b Fee
 	client := &Client{
 		hub:       h,
 		conn:      conn,
-		send:      make(chan []byte, 16),
+		send:      make(chan outFrame, 16),
 		log:       h.log.With("remote", clientip.FromRequest(r), "feed", b.Label),
 		userID:    b.UserID,
 		issuedAt:  b.IssuedAt,
@@ -169,12 +169,12 @@ type feedFrame struct {
 // taken yet (#5698). It does not go through send, so a burst of feed
 // frames never fills the send buffer. A feed sends from its own
 // goroutines, which can race the socket's teardown; once the socket is
-// gone (feedGone, set by unregister under the hub's lock) the frame is
+// gone (c.gone, set by unregister under the hub's lock) the frame is
 // dropped. Before the client is admitted (the first frame, staged by
 // Attach) the writer has not started, and the frame waits for it.
 func (c *Client) sendFeed(kind protocol.Kind, raw []byte) {
 	c.hub.mu.RLock()
-	gone := c.feedGone
+	gone := c.gone
 	c.hub.mu.RUnlock()
 	if gone {
 		return

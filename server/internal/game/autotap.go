@@ -280,7 +280,8 @@ func (g *Game) AutoTapPlanPreferringExcluding(
 // returns: each planned card re-found, and its payment read off the
 // ability the executor's own picker would fire. A card the walk cannot
 // find (unreachable under one snapshot) is still listed, by ID alone,
-// so the list never has fewer entries than the plan.
+// so the list never has fewer sources than the plan. A permanent the plan
+// taps and then sacrifices (#7326) is one entry with both.
 //
 // `spend` is the context the plan was made under (#3874): the executor
 // re-finds a restricted ability only in it, so the description must
@@ -320,7 +321,7 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 		}
 		out = append(out, entry)
 	}
-	return out
+	return mergePairedEntries(out)
 }
 
 // plannedTap is one entry of an auto-tap plan: the source to spend,
@@ -423,9 +424,12 @@ func (p tapPlan) cardIDs() []uuid.UUID {
 	if len(p) == 0 {
 		return nil
 	}
-	out := make([]uuid.UUID, len(p))
+	out := make([]uuid.UUID, 0, len(p))
 	for i, t := range p {
-		out[i] = t.CardID
+		if p[:i].hasCard(t.CardID) {
+			continue // tapped, then sacrificed (#7326): one permanent
+		}
+		out = append(out, t.CardID)
 	}
 	return out
 }
@@ -438,6 +442,10 @@ func (p tapPlan) cardIDs() []uuid.UUID {
 // additions. The solver would otherwise happily book a Gilded Lotus
 // as three {W} AND three {U}, which is a plan the one-pick activation
 // can never honour and a permanent that can only be tapped once.
+//
+// The one permanent a plan books twice is one it taps for mana and then
+// sacrifices for more (#7326): autotap_paired.go solves the sacrifice under
+// an ID of its own, so this stays the rule for every solver.
 func (p tapPlan) hasCard(id uuid.UUID) bool {
 	for _, t := range p {
 		if t.CardID == id {
@@ -497,7 +505,15 @@ func (g *Game) autoTapPreferringLocked(
 	excluded map[uuid.UUID]bool,
 	prefer ManaSourceKinds,
 ) (tapPlan, bool) {
-	return g.autoTapWishedLocked(controller, cost, xValue, excluded, &autoTapWish{kinds: prefer})
+	wish := &autoTapWish{kinds: prefer}
+	if plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish); ok {
+		return plan, true
+	}
+	// #7326: with no plan otherwise, a Ramos artifact's tap and sacrifice.
+	short := cost
+	short.Generic, short.XSlots, short.XReduced = cost.GenericWithX(xValue), 0, 0
+	plan, _, ok := g.autoTapPairedLocked(controller, pairedAsk{shorts: []ParsedCost{short}, cost: cost, xValue: xValue}, excluded, wish)
+	return plan, ok
 }
 
 // autoTapWishedLocked is autoTapPreferringLocked with the whole wish
@@ -1100,7 +1116,13 @@ func sortTapSources(sources []tapSource) {
 		// tap17 (#7326): between sources equal on every key above, the
 		// tap of a permanent that keeps a tapless row (Heart of Ramos's
 		// sacrifice) before a Mountain: it still makes that mana after.
-		return sources[i].KeepsTapless && !sources[j].KeepsTapless
+		if sources[i].KeepsTapless != sources[j].KeepsTapless {
+			return sources[i].KeepsTapless
+		}
+		// #7558 (tap23): between two mana creatures equal on every key above,
+		// the smaller body first, so a Werebear stays untapped to attack
+		// or block and the Llanowar Elves pays.
+		return sources[i].Fight < sources[j].Fight
 	})
 }
 
@@ -1231,6 +1253,17 @@ type tapSource struct {
 	// ORDERING key only, the last before the slot count.
 	Taps         bool
 	KeepsTapless bool
+
+	// Fight is a mana creature's body (autoTapFightRank): its power,
+	// then its toughness. Zero on every source that is not a creature.
+	// The LAST key of both comparators (tap23): between two candidates
+	// equal on everything else, the smaller creature taps first.
+	Fight int16
+
+	// Pair is the part the ability can play in a tap-then-sacrifice pair
+	// (#7326): the one case where one payment may book two of a
+	// permanent's candidates. Read only by autotap_paired.go.
+	Pair manaPairRow
 
 	// ReadsColor marks a source whose colours the spell being cast reads
 	// back (#3853): it can make a colour a Spec.WantsColors card names,
@@ -1460,16 +1493,20 @@ func gatherSources(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, w
 func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool, wish *autoTapWish, costed bool) []tapSource {
 	// #6736: a pass that prices many payments gathers each seat once.
 	if m := wish.memoFor(g); m != nil {
-		out := m.gatherInto(buf, g, controller, excluded, wish, costed)
+		out := wish.dropTapped(m.gatherInto(buf, g, controller, excluded, wish, costed))
+		stampActivating(out, wish)
 		stampDoomed(out, excluded)
 		stampKeepsTapless(out)
+		wish.notePairs(out)
 		return out
 	}
-	out := gatherSourcesRaw(g, controller, excluded, wish, costed)
+	out := wish.dropTapped(gatherSourcesRaw(g, controller, excluded, wish, costed))
 	stampHandDemand(g, controller, wish.paidCard(), out)
 	wish.stampReads(out)
+	stampActivating(out, wish)
 	stampDoomed(out, excluded)
 	stampKeepsTapless(out)
+	wish.notePairs(out)
 	return out
 }
 
@@ -1694,6 +1731,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
 				Taps:               picked.TapCost,
+				Pair:               manaPairRowOf(picked),
 				Ref:                cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.
@@ -1711,6 +1749,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Cost: cand.cost,
 				// #6690: what tapping it costs besides its mana.
 				Keep: keepOf(),
+				// tap23: the body a tap keeps out of combat.
+				Fight: autoTapFightRank(&c),
 			}
 			// ADR 0074 amendment (#4716): CR 106.12 — only an ability
 			// whose cost includes {T} taps the permanent for mana, so only
@@ -3685,6 +3725,9 @@ type genericRank struct {
 	tapless    bool // tap17 #7326: a {T} row whose permanent keeps a tapless row
 	tier       int  // 0 = colorless-only, else how many colours (#2278)
 	slotCnt    int
+
+	// tap23: a mana creature's body, smaller first.
+	fight int16
 }
 
 func genericRankOf(i int, s tapSource, tier int) genericRank {
@@ -3706,6 +3749,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		keep:       s.Keep,
 		doomed:     s.Doomed,
 		tapless:    s.KeepsTapless,
+		fight:      s.Fight,
 		tier:       tier,
 		slotCnt:    len(s.Slots),
 	}
@@ -3855,7 +3899,11 @@ func cmpGenericBelow(a, b genericRank) int {
 	if c := firstIf(a.tapless, b.tapless); c != 0 {
 		return c
 	}
-	return cmp.Compare(b.slotCnt, a.slotCnt)
+	if c := cmp.Compare(b.slotCnt, a.slotCnt); c != 0 {
+		return c
+	}
+	// tap23: the smaller mana creature first, as in the coloured pass.
+	return cmp.Compare(a.fight, b.fight)
 }
 
 // tierForGeneric scores a source's "generic-spending preference"

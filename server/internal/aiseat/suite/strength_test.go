@@ -21,7 +21,7 @@ import (
 // remove your own permanent, take the land a search offers). Each
 // position's first tag is its area: combat, targeting, mana,
 // multiplayer, choice or judged (an expert's call on a sampled window,
-// docs/bot-testing.md "Judged positions").
+// docs/bot-measurements/3615-judged-positions.md).
 //
 // Two things fail the build, both in milliseconds:
 //   - a GATED position missed by today's heuristic (a small subset, the

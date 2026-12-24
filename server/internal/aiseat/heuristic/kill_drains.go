@@ -49,30 +49,29 @@ func (st *state) killDrainLoss(victim *protocol.CardView) int {
 				continue
 			}
 			per := r.each
-			if r.target > 0 && st.closestToDeadFor(c.Controller) {
+			if r.target > 0 && st.closestToDeadFor(c.Controller, st.me) {
 				per += r.target
 			}
 			loss += per * (1 + extra[c.Controller])
 		}
 	}
-	return loss + st.selfDiesDrain(victim)*(1+extra[victim.Controller])
+	return loss + st.selfDiesDrain(victim, st.me)*(1+extra[victim.Controller])
 }
 
-// killDrainCost is what the death drains of the opposing creatures the
-// picks kill cost the bot at its life, and whether the move must be
-// refused because they would kill it. kills reports whether the pick of
-// card id kills it.
-func (p *Policy) killDrainCost(st *state, targets []targetRef, kills func(t targetRef, c *protocol.CardView) bool) (float64, bool) {
+// killDrainCost is what the death drains of the opposing creatures
+// killed names (the picks that kill, killedPicks) cost the bot at its
+// life, and whether the move must be refused because they would kill it.
+func (p *Policy) killDrainCost(st *state, killed []targetRef) (float64, bool) {
 	if !p.cfg.PriceKillDrains {
 		return 0, false
 	}
 	loss := 0
-	for _, t := range targets {
+	for _, t := range killed {
 		if t.Kind == "player" {
 			continue
 		}
 		c := st.bf[t.ID]
-		if c == nil || c.Controller == st.me || !isCreature(c) || !kills(t, c) {
+		if c == nil || c.Controller == st.me || !isCreature(c) {
 			continue
 		}
 		loss += st.killDrainLoss(c)
@@ -87,6 +86,50 @@ func (p *Policy) killDrainCost(st *state, targets []targetRef, kills func(t targ
 	return st.w.LifeCostValue(life, loss), false
 }
 
+// killedPicks is the move's picks that kill an opposing creature: by
+// their own entry (entryKills) or, with Config.ShrinksAreDeaths (#7086),
+// by the toughness they take until end of turn (shrinkKills), alone or
+// summed with the move's other shrinks of the same creature
+// (stackedShrinks). A shrink to toughness 0 is no destruction, so an
+// indestructible creature dies to it too (CR 704.5f, 702.12b). With the
+// switch on a creature is named once, however many picks kill it: it dies
+// once. Only a harm is read as a shrink, so a pump is never a kill.
+func (p *Policy) killedPicks(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, source *protocol.CardView) []targetRef {
+	var stacked map[string]int
+	var seen map[string]bool
+	if p.cfg.ShrinksAreDeaths {
+		stacked = p.stackedShrinks(st, targets, entryOf)
+		seen = map[string]bool{}
+	}
+	var killed []targetRef
+	for _, t := range targets {
+		if t.Kind == "player" || seen[t.ID] {
+			continue
+		}
+		c := st.bf[t.ID]
+		if c == nil || c.Controller == st.me || !isCreature(c) {
+			continue
+		}
+		e := entryOf(t)
+		dies := entryKills(e, c, source)
+		if !dies && p.cfg.ShrinksAreDeaths && e != nil && e.UntilEndOfTurn == targetHarm && e.Pump != nil {
+			pump := *e.Pump
+			if total, ok := stacked[t.ID]; ok {
+				pump.Toughness = total
+			}
+			dies = shrinkKills(c, &pump)
+		}
+		if !dies {
+			continue
+		}
+		if seen != nil {
+			seen[t.ID] = true
+		}
+		killed = append(killed, t)
+	}
+	return killed
+}
+
 // entryKills reports whether a pick whose declared entry is e kills
 // opposing creature c, as the pick prices it: a declared damage that is
 // lethal (damageCardValue), or a plain removal pick with no entry, or
@@ -94,7 +137,7 @@ func (p *Policy) killDrainCost(st *state, targets []targetRef, kills func(t targ
 // (Generous Gift, Beast Within; Swords to Plowshares' life and Path to
 // Exile's land mark an exile). An indestructible creature is not destroyed (CR
 // 702.12b). A pick that pumps, shrinks until end of turn or touches a
-// graveyard is not read as a death.
+// graveyard is not read as a death here; killedPicks reads the shrinks.
 func entryKills(e *protocol.TargetPurposeView, c, source *protocol.CardView) bool {
 	if e != nil && e.Damage > 0 {
 		return damageKills(source, c, e.Damage)

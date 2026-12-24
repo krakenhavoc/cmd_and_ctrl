@@ -39,7 +39,7 @@ func init() {
 				Label:   "−2: Chandra deals 4 damage to target creature and 2 damage to that creature's controller.",
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target creature"),
-				Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
+				Purpose: effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 4))),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)

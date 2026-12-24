@@ -54,10 +54,20 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// ExiledCardForToken: that row puts one such card into its owner's
+	// graveyard for a token, a Treasure for a land card and a 2/2 creature
+	// for any other (#6665).
+	ExiledCardForToken bool `json:"exiled_card_for_token,omitempty"`
+	// NeedsAttackers: the row reads only the creatures attacking as it
+	// resolves, and does nothing while none is (#7573).
+	NeedsAttackers bool `json:"needs_attackers,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
-	ReturnsLandOnEntry bool              `json:"returns_land_on_entry,omitempty"`
+	// YesSpellTax: an optional trigger's yes makes its chooser's spells
+	// cost this much more generic mana this turn (#7574).
+	YesSpellTax        int  `json:"yes_spell_tax,omitempty"`
+	ReturnsLandOnEntry bool `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -111,6 +121,10 @@ type PurposeView struct {
 	// enters trigger destroys or exiles, on the card and on a graveyard
 	// row that returns it (#7040, Ravenous Chupacabra 1).
 	EntersRemovesCreature int `json:"enters_removes_creature,omitempty"`
+	// EntersReturnsToHand: the card types its enters trigger returns from
+	// its controller's graveyard to their hand, comma-separated,
+	// "permanent" or "card" (#6655, Eternal Witness "card").
+	EntersReturnsToHand string `json:"enters_returns_to_hand,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -125,6 +139,10 @@ type PurposeView struct {
 	// controls (#6699: Lumra, Master of Etherium). Off the battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
+	// NeedsLandTypes: the spell does nothing unless its controller controls
+	// a land with one of these land types, space separated (#7442, March
+	// from Velis Vel's nonbasic types, Corrupt "Swamp").
+	NeedsLandTypes string `json:"needs_land_types,omitempty"`
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
@@ -167,6 +185,8 @@ type PurposeView struct {
 	// mana is there the turn it resolves (ADR 0136 §2). Never more than
 	// Lands.
 	LandsUntapped int `json:"lands_untapped,omitempty"`
+	// RefundsLands is the N of its "untap up to N lands" (#6767).
+	RefundsLands int `json:"refunds_lands,omitempty"`
 	// TutorsOntoBattlefield is how many of Tutors it puts onto the
 	// battlefield rather than into the hand (#6665): Kuldotha
 	// Forgemaster 1.
@@ -218,6 +238,10 @@ type PurposeView struct {
 	// DeathPayoffOthersOnly: the death_payoff row does not fire on its
 	// own source's death, "another creature" (#6918): Syr Konrad.
 	DeathPayoffOthersOnly bool `json:"death_payoff_others_only,omitempty"`
+	// DeathPayoffCreatureCards: the death_payoff row also fires when a
+	// creature card is put into a graveyard from anywhere other than the
+	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
+	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
 	// ReturnsGraveyardCreatures: the spell puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control, beside a Sweep that sacrifices every creature
@@ -260,9 +284,10 @@ type PurposeView struct {
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
-	// "becomes_level" (#7080, once) or "you_cast" (#7080, each spell of
-	// CastSpells' kind its controller casts), once per event. The row's other amounts are what one
-	// firing does. Not an amount: Priced ignores it.
+	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
+	// CastSpells' kind its controller casts), "you_draw" (#7080) or
+	// "opponent_artifact_dies" (#7080), once per event. The row's other
+	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
 	// attacks with at least this many creatures (#6922): Aurelia, the
@@ -302,9 +327,26 @@ type PurposeView struct {
 	// for a noncreature token (#7023).
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
 	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
-	// "noncreature" or "legendary" spells; empty is any spell (#7080).
-	// Not an amount: Priced ignores it.
+	// "noncreature", "legendary" or "treasure_paid" spells; empty is any
+	// spell (#7080). Not an amount: Priced ignores it.
 	CastSpells string `json:"cast_spells,omitempty"`
+	// DamageEachOpponentCastMV: a you_cast row deals each opponent damage
+	// equal to the cast spell's mana value (#7080). This field and the
+	// four below are read by a Class level's price alone: Priced ignores
+	// them.
+	DamageEachOpponentCastMV bool `json:"damage_each_opponent_cast_mv,omitempty"`
+	// TargetCounters is the +1/+1 counters one firing puts on one target
+	// creature its controller controls (#7080).
+	TargetCounters int `json:"target_counters,omitempty"`
+	// GraveyardReturn is the cards a becomes_level row returns from its
+	// controller's graveyard (#7080).
+	GraveyardReturn *GraveyardReturnView `json:"graveyard_return,omitempty"`
+	// CopiesToken: a becomes_level row copies a token its controller
+	// controls (#7080).
+	CopiesToken bool `json:"copies_token,omitempty"`
+	// TreasureExtraMana is the additional mana each of its controller's
+	// Treasures makes, in a level's level_adds only (#7080).
+	TreasureExtraMana int `json:"treasure_extra_mana,omitempty"`
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
@@ -387,7 +429,8 @@ type PurposeView struct {
 	// controller's own puts on its own source, to stay (#5083):
 	// Hangarback Walker's {1}, {T} row 1. On a death_payoff row, the
 	// counters one death puts on the row's source (#7141): Elenda, the
-	// Dusk Rose's 1.
+	// Dusk Rose's 1. On an opponent_creature_dies row, the same for one
+	// such death (#7477): Yahenni, Undying Partisan's 1.
 	SourceCounters int `json:"source_counters,omitempty"`
 	// DoublesTeamCounters: an activated row of the controller's own
 	// doubles the +1/+1 counters on each creature its controller
@@ -404,11 +447,16 @@ type PurposeView struct {
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
 	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// ReturnsLandsToHand: the spell returns up to this many land cards
+	// from its controller's graveyard to their hand (#6764): Life from the
+	// Loam 3.
+	ReturnsLandsToHand int `json:"returns_lands_to_hand,omitempty"`
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
 	// haste until the next end step) or "encore" (a hasty token copy
-	// per opponent until the next end step).
+	// per opponent until the next end step). "battlefield" also on a
+	// triggered row that returns its card for no cost (#7637): Bloodghast.
 	ReturnsSource string `json:"returns_source,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
@@ -569,18 +617,27 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	// What only a Class level's price reads (#7080, class_level_board.go).
+	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor when the row does something (#7573, idle_combat_rows.go).
+	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// Nor what an optional trigger's yes costs (#7574, draw_tax.go).
+	q.YesSpellTax = 0
 	// So are counters on the team (team_counters.go, #6665).
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the lands a spell takes back to hand, which a dredge offer's
+	// price reads (dredge.go, #6764).
+	q.ReturnsLandsToHand = 0
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
@@ -592,7 +649,7 @@ func (p *PurposeView) Priced() bool {
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX, q.TeamBaseXHand = false, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
-	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly = false, false
+	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
 	q.CreatureTokenPower, q.CreatureTokenToughness, q.CreatureTokenKeywords = 0, 0, ""
 	// Tokens its source counts are read by their own price (#6917,
@@ -601,6 +658,9 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// Lands a spell untaps are mana for the turn plan alone (#6767,
+	// plan_land_refunds.go).
+	q.RefundsLands = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills = 0
 	// A strip of the opponents' protection only opens the way (#7112).
@@ -611,12 +671,16 @@ func (p *PurposeView) Priced() bool {
 	q.DamagesController = 0
 	// And an enters trigger's removal (#7040, enter_removal.go).
 	q.EntersRemovesCreature = 0
+	// And an enters trigger's return to hand (#6655, idle_return.go).
+	q.EntersReturnsToHand = ""
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
+	// Nor does what a spell needs to do anything (#7442).
+	q.NeedsLandTypes = ""
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
@@ -671,6 +735,15 @@ func (p *PurposeView) Declares(a string) bool {
 // False for a row that declares no answers at all. Nil-safe.
 func (p *PurposeView) AnswersNothing() bool {
 	return p != nil && p.Answers != nil && len(*p.Answers) == 1 && (*p.Answers)[0] == "value"
+}
+
+// GraveyardReturnView mirrors game.GraveyardReturn: up to Cards cards of
+// Kind ("creature", "artifact", "instant_or_sorcery" or
+// "noncreature_nonland_permanent"), to the battlefield or the hand.
+type GraveyardReturnView struct {
+	Kind   string `json:"kind"`
+	Cards  int    `json:"cards"`
+	ToHand bool   `json:"to_hand,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -912,6 +985,14 @@ type LandfallPayoffView struct {
 	// LandSubtype is the land subtype a land must have to trigger the
 	// row ("Forest"); absent for any land (#7135).
 	LandSubtype string `json:"land_subtype,omitempty"`
+	// TokenPower and TokenToughness are each token's printed power and
+	// toughness, when every token is a creature with that one body; both
+	// are absent when none is declared (#7684).
+	TokenPower     int `json:"token_power,omitempty"`
+	TokenToughness int `json:"token_toughness,omitempty"`
+	// TokenKeywords is each such token's keyword abilities, comma
+	// separated and lowercase.
+	TokenKeywords string `json:"token_keywords,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
@@ -1008,6 +1089,25 @@ type SweepView struct {
 	// each permanent type they control and sacrifices the rest
 	// (Liliana, Dreadhorde General's −9).
 	KeepsOneOfEachType bool `json:"keeps_one_of_each_type,omitempty"`
+	// Returns: what the sweep gives the players whose permanents it takes
+	// (#7682). Absent when it gives nothing back.
+	Returns *SweepReturnView `json:"returns,omitempty"`
+}
+
+// SweepReturnView is game.SweepReturn on the wire: what a sweep hands the
+// controller of each permanent it removes, or with PerPlayer each player
+// who controls one of its class, once. Every field is omitted when zero.
+type SweepReturnView struct {
+	CreatureTokens int    `json:"creature_tokens,omitempty"`
+	TokenPower     int    `json:"token_power,omitempty"`
+	TokenToughness int    `json:"token_toughness,omitempty"`
+	TokenKeywords  string `json:"token_keywords,omitempty"`
+	Draws          int    `json:"draws,omitempty"`
+	Lands          int    `json:"lands,omitempty"`
+	PerPlayer      bool   `json:"per_player,omitempty"`
+	// TotalPowerCounters: the token gets +1/+1 counters equal to the total
+	// power of the creatures its controller lost to the sweep.
+	TotalPowerCounters bool `json:"total_power_counters,omitempty"`
 }
 
 // EntryCounterView is one reliable own-entry counter amount.
@@ -1019,6 +1119,8 @@ type EntryCounterView struct {
 
 // viewOfPurpose projects a declared purpose, nil when none is declared.
 func viewOfPurpose(p game.Purpose) *PurposeView {
+	// Server-side only (#7313): a purpose that says nothing else is no view.
+	p.DamagesUntargetedPlayer = false
 	if p.IsZero() {
 		return nil
 	}
@@ -1031,7 +1133,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		ExiledCardForToken:          p.ExiledCardForToken,
+		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
+		YesSpellTax:                 p.YesSpellTax,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
 		Draws:                       p.Draws,
@@ -1047,9 +1152,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature,
+		EntersReturnsToHand:         p.EntersReturnsToHand,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
+		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
@@ -1065,6 +1172,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Discards:                    p.Discards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,
+		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
 		Tutors:                      p.Tutors,
 		SelfMillTutor:               p.SelfMillTutor,
@@ -1079,6 +1187,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
+		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraTurns:                  p.ExtraTurns,
@@ -1113,6 +1222,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
+		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
@@ -1140,8 +1250,15 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SacrificerPoison:            p.SacrificerPoison,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
+		DamageEachOpponentCastMV:    p.DamageEachOpponentCastMV,
+		TargetCounters:              p.TargetCounters,
+		CopiesToken:                 p.CopiesToken,
+		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
+	}
+	if r := p.GraveyardReturn; r != nil {
+		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand}
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))
@@ -1191,6 +1308,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
+			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {
@@ -1285,6 +1403,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
+		}
+		if r := s.Returns; !r.IsZero() {
+			v.Sweep.Returns = &SweepReturnView{
+				CreatureTokens: r.CreatureTokens, TokenPower: r.TokenPower, TokenToughness: r.TokenToughness,
+				TokenKeywords: r.TokenKeywords, Draws: r.Draws, Lands: r.Lands,
+				PerPlayer: r.PerPlayer, TotalPowerCounters: r.TotalPowerCounters,
+			}
 		}
 	}
 	return v

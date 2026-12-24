@@ -2604,11 +2604,17 @@ type pendingChoiceSnapshot struct {
 	DeclineEndsLoop bool `json:"declineEndsLoop,omitempty"`
 	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713).
 	AcceptKeepsCard bool `json:"acceptKeepsCard,omitempty"`
+	// AcceptShufflesOrderedTop is PendingChoice.AcceptShufflesOrderedTop
+	// (#7410). Additive.
+	AcceptShufflesOrderedTop bool `json:"acceptShufflesOrderedTop,omitempty"`
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920).
 	AcceptDraws int `json:"acceptDraws,omitempty"`
 	// AcceptMills is PendingChoice.AcceptMills (#7175).
 	AcceptMills  int    `json:"acceptMills,omitempty"`
 	DeclineLabel string `json:"declineLabel,omitempty"`
+
+	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530).
+	AcceptExilesHand bool `json:"acceptExilesHand,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
 	// card in a hidden zone, so the wire strips its words from every viewer
 	// but the chooser. Carried since the opening-hand offer is keyed.
@@ -4392,6 +4398,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptExilesHand:      c.AcceptExilesHand,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -4438,6 +4445,9 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AskedByHand:           c.AskedByHand,
 		PromptRun:             c.promptRun,
 		Ordered:               cloneOrderedPicks(c.ordered),
+
+		// #7410.
+		AcceptShufflesOrderedTop: c.AcceptShufflesOrderedTop,
 	}
 	// #4361 S14a: a trigger paused in its announcement, written by its
 	// catalog row. nil for an ability that cannot be named (owner
@@ -5710,6 +5720,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptExilesHand:      c.AcceptExilesHand,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,
 		GuardsStackItem:       c.GuardsStackItem,
@@ -5760,6 +5771,9 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		// Every resume frame stays nil. This is the phase-1 line in
 		// the sand, and the census is how it is enforced rather than
 		// hoped for.
+
+		// #7410.
+		AcceptShufflesOrderedTop: c.AcceptShufflesOrderedTop,
 	}
 	if c.DamageAssignment != nil {
 		da := *c.DamageAssignment

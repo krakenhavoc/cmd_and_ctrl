@@ -187,10 +187,21 @@ const (
 	// FootprintCondSource: a fact about the item's source object, such as
 	// its counters (Runaway Steam-Kin's "fewer than three").
 	FootprintCondSource FootprintCond = "source"
+	// FootprintCondSourceSize: whether the item's source is a creature with
+	// power or toughness below the item's own Params.Amount (increment, CR
+	// 702.191a: the mana spent on the spell, frozen as it was cast), read
+	// through the layers (#7455).
+	FootprintCondSourceSize FootprintCond = "source_size"
 	// FootprintCondBoard: a fact about the permanents on the battlefield,
 	// read through the layers (a creature with power 4 or greater, three
 	// artifacts, seven land names, thirty counters).
+	// Never a life total or a hand: FootprintCondPlayers says those.
 	FootprintCondBoard FootprintCond = "board"
+	// FootprintCondPlayers: a fact about players, a life total or a hand
+	// size (Convalescent Care's "if you have 5 or less life"). The step's
+	// PlayerReads say which, whose, and which way it has to move to break
+	// the condition (#7660).
+	FootprintCondPlayers FootprintCond = "players"
 	// FootprintCondGraveyard: a fact about the cards in the item's
 	// controller's graveyard (Walltop Sentries' "if there's a Lesson card
 	// in your graveyard").
@@ -284,6 +295,10 @@ type FootprintStep struct {
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
+	// PlayerReads are the life totals and hand sizes a FootprintCondition
+	// step reads: all of it for a FootprintCondPlayers, and besides the
+	// battlefield for a FootprintCondBoard (#7660).
+	PlayerReads []FootprintPlayerRead
 	// AmountFromItem marks a FootprintLoseLifeEachOpponent step whose
 	// amount is the item's own Params.Amount, frozen as the trigger was
 	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
@@ -389,6 +404,11 @@ type triggerAccess struct {
 	// the trigger's subject, #3013): a static on the board can change
 	// it when another item changes what that static reads.
 	charReads bool
+	// ownReads is set when the item reads something its own triggering
+	// event names, or checks an intervening "if" that may, so another
+	// item of the same ability may do something else
+	// (interchangeableItems, #7455).
+	ownReads bool
 	// boardReads is set when the item's intervening "if" reads the
 	// battlefield (FootprintCondBoard): another item that changes a
 	// permanent, puts one onto or off the battlefield, or changes what a
@@ -403,7 +423,14 @@ type triggerAccess struct {
 	// moves a card between zones or changes a permanent (which can put it
 	// there) can change whether the item does anything.
 	graveyardReads bool
-	emits          map[EventKind]bool
+	// lifeReads and handReads are the players whose life total or hand
+	// size the item's intervening "if" reads, with the directions a
+	// change could break it in (trigger_player_reads.go, #7660).
+	lifeReads, handReads map[uuid.UUID]lifeDirection
+	// condHolds is set while the item's outermost intervening "if" is
+	// being added, if it holds now.
+	condHolds bool
+	emits     map[EventKind]bool
 	// entries are the permanents the item's steps put onto the
 	// battlefield, as far as the footprint says (#3556). An item that
 	// emits EventETB with none recorded is read as putting anything
@@ -538,6 +565,8 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		beyondDraw:   map[uuid.UUID]bool{},
 		draws:        map[uuid.UUID]int{},
 		playerReads:  map[uuid.UUID]bool{},
+		lifeReads:    map[uuid.UUID]lifeDirection{},
+		handReads:    map[uuid.UUID]lifeDirection{},
 		emits:        map[EventKind]bool{},
 	}
 }
@@ -764,6 +793,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	for i := range accs {
 		for j := i + 1; j < len(accs); j++ {
+			if !accs[i].ownReads && !accs[j].ownReads && interchangeableItems(items[i], items[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -813,6 +845,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.boardReads && boardConditionSees(a, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if playerConditionSees(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if b.graveyardReads && graveyardConditionSees(a) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -847,8 +882,10 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// to anything p owns or controls, depends on whether b comes
 		// first. Another loss of life is the same either way.
 		// A player who leaves takes their permanents with them (CR
-		// 800.4a), which a board condition sees.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads {
+		// 800.4a), which a board condition sees, and is no longer one
+		// of the players a life or hand condition compares.
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads ||
+			b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -923,16 +960,37 @@ func graveyardConditionSees(a *triggerAccess) bool {
 //     (monarchRead).
 //   - The source: a read of the item's source object, as a counter on
 //     it is.
+//   - The source's size (increment): a read of the source object and of
+//     its power, toughness and creature type through the layers
+//     (charReads), so a counter or pump on the source conflicts, and so
+//     does any change to a permanent while a static on the board could
+//     carry it to the source. charReads asks about the statics that set
+//     power and toughness; one that sets types makes it a board read. The
+//     amount it is compared with is a constant of the item.
 //   - The board: boardReads, which boardConditionSees conflicts with.
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
+//   - A life total or a hand size: lifeReads and handReads, by player
+//     and direction, which playerConditionSees conflicts with
+//     (addPlayerReadsLocked, #7660).
 //
 // Caller must hold g.mu.
 func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
 	you := t.Controller
 	tally := g.TurnTallyFor(you)
 	atLeast := max(s.N, 1)
+	if len(s.PlayerReads) > 0 {
+		// Only these two conditions say what else they read.
+		if s.Cond != FootprintCondPlayers && s.Cond != FootprintCondBoard {
+			return false
+		}
+		if !g.addPlayerReadsLocked(a, t, s.PlayerReads) {
+			return false
+		}
+	}
 	switch s.Cond {
+	case FootprintCondPlayers:
+		return len(s.PlayerReads) > 0
 	case FootprintCondLifeGained:
 		return tally.LifeGained >= atLeast
 	case FootprintCondLifeLost:
@@ -993,6 +1051,10 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		// The starting seat is fixed before the game's first turn.
 	case FootprintCondSource:
 		a.reads[t.SourceCardID] = true
+	case FootprintCondSourceSize:
+		a.reads[t.SourceCardID] = true
+		a.charReads = true
+		a.boardReads = a.boardReads || g.boardChangesTypesLocked()
 	case FootprintCondBoard:
 		a.boardReads = true
 	case FootprintCondGraveyard:
@@ -1087,8 +1149,19 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 	}
 	for i := range accs {
 		for j := range accs {
-			if i == j {
+			if i == j || !accs[i].ownReads && !accs[j].ownReads && interchangeableItems(items[i], items[j]) {
 				continue
+			}
+			// Two of one creature's increments carrying different amounts
+			// (two spells cast in one resolution): the smaller first can
+			// be two counters, the larger first one. Items with the same
+			// Params give one game in either order (#7455).
+			if !reflect.DeepEqual(items[i].Params, items[j].Params) {
+				for _, id := range sortedIDs(accs[i].writes) {
+					if accs[j].reads[id] {
+						return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: accs[j].writes[id]}, true
+					}
+				}
 			}
 			if card, conflict := characteristicReadConflict(&accs[i], &accs[j], statics); conflict {
 				return triggerOrderWhy{
@@ -1154,6 +1227,11 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	params := t.Params
 	params.Ability = nil
+	if comparesItemAmount(row.Footprint) {
+		// The amount a FootprintCondSourceSize step compares with is a
+		// constant of the item, as an X from its cast is (#7455).
+		params.Amount = 0
+	}
 	// An X the engine stamped from its own cast record (XFromCast) is a
 	// constant of the item, fixed before the batch exists (#3033).
 	if !reflect.ValueOf(params).IsZero() || len(t.Payload) > 0 || (t.XValue != 0 && !row.XFromCast) || len(t.Distribution) > 0 {
@@ -1176,13 +1254,43 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// CR 608.2b: a target's legality is read through the layers.
 		a.traitReads = true
 	}
-	for _, s := range row.Footprint {
+	for i, s := range row.Footprint {
+		// The outermost "if" is the row's first step, and the one its
+		// declared condition answers for.
+		a.condHolds = i == 0 && len(s.PlayerReads) > 0 && g.triggerConditionHoldsLocked(row, t)
 		if !g.addFootprintStepLocked(&a, t, s, targetCards) {
 			return triggerAccess{}, false
 		}
 	}
 	g.markRulesLocked(&a)
 	return a, true
+}
+
+// comparesItemAmount reports a footprint with a step that compares the
+// item's frozen Params.Amount with its source (FootprintCondSourceSize).
+func comparesItemAmount(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if s.Kind == FootprintCondition && s.Cond == FootprintCondSourceSize {
+			return true
+		}
+	}
+	return false
+}
+
+// interchangeableItems reports whether two items of a batch are the same
+// ability of the same object, carrying nothing that differs: exchanging
+// them gives the same sequence of effects, whatever they do and whatever
+// is on the board (#7455: two draws put two of Lorescale Coatl's counter
+// on it beside another trigger). It is the per-pair form of the identical
+// batch skip (identicalItems), and stricter: the items may differ only in
+// their triggering events, so it is no answer for an item whose footprint
+// reads its own (triggerAccess.ownReads).
+func interchangeableItems(a, b *StackItem) bool {
+	return a.SourceCardID == b.SourceCardID && a.SourceEpoch == b.SourceEpoch &&
+		a.SourceObject == b.SourceObject && a.Controller == b.Controller &&
+		a.Label == b.Label && a.Body == b.Body && a.XValue == b.XValue &&
+		reflect.DeepEqual(a.Params, b.Params) &&
+		len(a.Targets) == 0 && len(b.Targets) == 0
 }
 
 // keyedTriggerAccessLocked resolves an engine keyword trigger's item
@@ -1267,6 +1375,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	switch s.Kind {
 	case FootprintGainLife:
 		if s.AmountFromSubject {
+			a.ownReads = true
 			if t.Trigger == nil || t.Trigger.Object == nil {
 				return false
 			}
@@ -1401,6 +1510,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.monarch = true
 		a.emit(EventHeadChefChanged)
 	case FootprintCondition:
+		// Increment's compares its own source with its own amount, which
+		// interchangeableItems compares; any other may read the event.
+		a.ownReads = a.ownReads || s.Cond != FootprintCondSourceSize
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintPumpSource:
 		// resolveProwess: nothing for a source that left, or left and
@@ -1889,9 +2001,32 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 			if written[c.InstanceID] {
 				continue
 			}
-			if mentionsAnyID(reflect.ValueOf(c), written, seen) {
+			if cardMentionsAnyID(c, written, seen) {
 				return true
 			}
+		}
+	}
+	return false
+}
+
+// damageRecordCardFields are the Card fields that only record damage
+// already dealt: whom the card has dealt damage to, and which sources
+// dealt the damage marked on it. Such a record names an object without
+// following it: changing the object, or moving it, neither changes the
+// record nor lets the record change anything (what reads one is an effect
+// the check cannot describe, or a rules slot that makes the board opaque).
+// So it is no ripple. Before #7455 a creature that had once attacked Ral,
+// Crackling Wit made every later loyalty counter on him ask.
+var damageRecordCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true}
+
+// cardMentionsAnyID is mentionsAnyID over a card's fields, less
+// damageRecordCardFields.
+func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
+	v := reflect.ValueOf(c).Elem()
+	ty := v.Type()
+	for i := 0; i < v.NumField(); i++ {
+		if !damageRecordCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+			return true
 		}
 	}
 	return false

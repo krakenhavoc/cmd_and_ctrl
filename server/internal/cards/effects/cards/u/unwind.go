@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e38b8ecb-e7ae-474d-b6a4-29cc1aa8ccd9",
 		Name:         "Unwind",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RefundsLands: 3},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		OnResolve:    effects.B09CounterThenUntapLands(3, "Unwind — untap up to three lands"),

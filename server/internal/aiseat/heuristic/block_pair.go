@@ -59,10 +59,12 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk, first *proto
 		}
 		seen[q.InstanceID] = true
 		pair := []*protocol.CardView{first, q}
+		// #7477: first strikers that kill it come before its counters.
+		atk := st.beforeGrowth(atk, pair)
 		if gangKills(atk, []*protocol.CardView{q}) || !gangKills(atk, pair) {
 			continue
 		}
-		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk) - p.blockLossValue(st, atk, pair) - alt(q) + clamp(pair)
+		v := p.tradeKillValue(st, atk) - p.attackerDeathCost(st, atk, true) - p.blockLossValue(st, atk, pair) - alt(q) + clamp(pair)
 		if p.cfg.BlockDeathGrowth {
 			v -= p.deathGrowthCost(st, blockDeaths(st, atk, nil, pair, nil))
 		}

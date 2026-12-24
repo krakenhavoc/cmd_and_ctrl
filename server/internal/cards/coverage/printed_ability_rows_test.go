@@ -179,7 +179,7 @@ func fullCard(key string) bool {
 		base, _ := BaseOracleID(key)
 		s = effects.Registry[base]
 	}
-	return s.Completeness == effects.CompletenessFull
+	return s.Spec().Completeness == effects.CompletenessFull
 }
 
 // groupingProblem is why a face's grouping is not complete, "" when it

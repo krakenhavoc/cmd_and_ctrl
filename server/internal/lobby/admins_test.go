@@ -484,6 +484,8 @@ func TestRequireAdminOnEveryAdminRoute(t *testing.T) {
 		{"GET", "/admin/live", nil},
 		{"GET", "/admin/stats", nil},
 		{"POST", "/admin/capacity/restore-deferred", nil},
+		// No such quarantined table, so an admin gets the 404.
+		{"POST", "/admin/games/" + meta.ID.String() + "/release-quarantine", nil},
 		// Last: it deletes the table the others use.
 		{"DELETE", "/games/" + meta.ID.String(), nil},
 	}

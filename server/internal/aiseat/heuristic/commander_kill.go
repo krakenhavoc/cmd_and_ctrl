@@ -39,20 +39,19 @@ func (st *state) commanderCastsOf(c *protocol.CardView) int {
 
 // blockerKillValue is what killing opposing blocker b is worth in a
 // division of the bot's combat damage: its removal price, or for a
-// commander that comes back what the recast costs its owner.
+// commander that comes back what the recast costs its owner, plus what its
+// own destroy ability threatens.
 func (st *state) blockerKillValue(cfg Config, b *protocol.CardView) float64 {
 	capped := st.cardTargetValue(cfg, b.InstanceID)
+	// #7641 (kill_ability_threat.go): the bot's permanent it threatens.
+	threat := st.abilityThreat(cfg, b)
 	if !cfg.CommanderKillByRecast || !cfg.NetRemoval || !b.IsCommander || b.Owner != b.Controller {
-		return capped
+		return capped + threat
 	}
 	open := cfg
 	open.NetRemoval = false
 	full := st.cardTargetValue(open, b.InstanceID)
 
-	fresh := copyBody(b)
-	back := cfg.SpellPerMana * float64(manaValue(b.ManaCost, 0)+2*st.commanderCastsOf(b))
-	back += max(st.w.CreatureValue(b)-st.w.CreatureValue(&fresh), 0)
-	back += cfg.DamageToOpponent*float64(max(b.Power, 0)) + st.commanderEngineTurn(cfg, b)
-	back *= cfg.RemovalConfidence * st.removalBoost(cfg, b)
-	return max(capped, min(full, back))
+	back := st.commanderRecastCost(cfg, b) * cfg.RemovalConfidence * st.removalBoost(cfg, b)
+	return max(capped, min(full, back)) + threat
 }

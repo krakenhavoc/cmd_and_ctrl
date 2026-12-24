@@ -29,7 +29,8 @@ import (
 //     cast costs the total mana its move charges (legal.MoveCost.Mana).
 //     A rock, a hasty dork, or a ramp spell whose lands enter untapped
 //     (PurposeView.lands_untapped) adds its mana for the members after
-//     it.
+//     it, and so do the tapped lands a spell untaps (refunds_lands,
+//     plan_land_refunds.go).
 //   - A set's value (§3) is the sum of its members' prices with the ramp
 //     premium shared: each member's own premium comes out, and one
 //     premium for the set goes back, measured against the deficit of
@@ -90,6 +91,13 @@ const (
 	manaRestrictedShift = 8
 	manaClassShift      = 16
 	manaClassMax        = 1<<(32-manaClassShift) - 1
+
+	// manaOfLand and manaOfPool mark, under mm.tagSources, a unit an
+	// untapped land makes and one floating in the pool
+	// (plan_land_refunds.go). Neither is a symbol, so nothing pays with
+	// them.
+	manaOfLand manaUnit = 1 << 14
+	manaOfPool manaUnit = 1 << 15
 )
 
 // class is u's restriction class: 0 for a unit any cost may spend.
@@ -166,6 +174,11 @@ type planCandidate struct {
 	cost    manaCost
 	// adds is the mana the card makes this turn once it resolves.
 	adds []manaSource
+	// refund is the lands it untaps once it resolves (#6767,
+	// plan_land_refunds.go), nil for a card that untaps none.
+	refund *landRefund
+	// discards is set when its purpose discards from the bot's hand.
+	discards bool
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
 	// is a permanent that grants extra land drops), 1 draws or tutors,
 	// 2 the rest.
@@ -177,6 +190,10 @@ type planCandidate struct {
 	// removes from the board as it stands, so among the rest it goes
 	// before any permanent the plan adds.
 	sweep bool
+	// enterFirst is a permanent whose triggered row is a declared
+	// creature-enter payoff, put before the creatures it pays on
+	// (Config.PlanEnterPayoffsFirst, plan_enter_payoff.go, #7589).
+	enterFirst bool
 	// lands is the lands its purpose puts onto the battlefield, net of
 	// any it sacrifices (Harrow), which make mana from next turn on
 	// (rocknow.go).
@@ -224,7 +241,14 @@ func planEligible(m legal.Move) bool {
 // members is feasible. The plan carries its candidates either way, for
 // the two-turn comparison (rocknow.go).
 func (p *Policy) planTurn(ctx context.Context, st *state, moves []legal.Move, vals []float64) (turnPlan, bool) {
-	cands := p.planCandidates(st, moves, vals)
+	out, ok := p.searchPlan(ctx, st, p.planCandidates(st, moves, vals))
+	// #7495: and with a Phyrexian card's all-life cast in place of its
+	// mana one (plan_phyrexian.go).
+	return p.phyrexianPlan(ctx, st, moves, vals, out, ok)
+}
+
+// searchPlan is planTurn's search over one list of ranked candidates.
+func (p *Policy) searchPlan(ctx context.Context, st *state, cands []*planCandidate) (turnPlan, bool) {
 	out := turnPlan{cands: cands}
 	if len(cands) < 2 {
 		return out, false
@@ -292,10 +316,12 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				maxMana += n
 			}
 		}
+		maxMana += c.refund.most()
 	}
 	n := len(cands)
 	order := identityOrder(n)
 	alt, amended := altOrder(cands)
+	plain := withoutRefunds(cands)
 	bestMask, bestVal, bestHeld := uint(0), 0.0, uint(0)
 	var bestOrder []int
 	units := make([]manaUnit, 0, maxMana)
@@ -344,18 +370,20 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 		var held uint
 		if size == 1 && s.trustSingles {
 			if s.hold {
-				held, _ = holdsFor(s.base, cands, order, mask, units)
+				held, _ = holdsFor(s.base, plain, order, mask, units)
 			}
 		} else {
-			h, ok := s.feasible(cands, order, mask, units)
-			if !ok {
-				if mask&amended == 0 {
-					continue
-				}
-				if h, ok = s.feasible(cands, alt, mask, units); !ok {
-					continue
-				}
+			h, ok := s.feasible(plain, order, mask, units)
+			if !ok && mask&amended != 0 {
+				h, ok = s.feasible(plain, alt, mask, units)
 				used = alt
+			}
+			if !ok {
+				// #6767: the lands a member untaps may still pay for it.
+				h, used, ok = s.refunded(cands, order, mask, units)
+			}
+			if !ok {
+				continue
 			}
 			held = h
 		}
@@ -392,7 +420,8 @@ func identityOrder(n int) []int {
 func altOrder(cands []*planCandidate) ([]int, uint) {
 	var amended uint
 	for i, c := range cands {
-		if c.class != c.baseClass {
+		// #7589: a payoff put first falls back to §4's order too.
+		if c.class != c.baseClass || c.enterFirst {
 			amended |= 1 << i
 		}
 	}
@@ -411,7 +440,11 @@ func setFeasible(base []manaUnit, cands []*planCandidate, mask uint, scratch []m
 		return true
 	}
 	alt, amended := altOrder(cands)
-	return mask&amended != 0 && planFeasible(base, cands, alt, mask, scratch)
+	if mask&amended != 0 && planFeasible(base, cands, alt, mask, scratch) {
+		return true
+	}
+	_, _, ok := setSearch{base: base}.refunded(cands, identityOrder(len(cands)), mask, scratch)
+	return ok
 }
 
 // planCandidates is each card's best plan-eligible cast, in §4's order,
@@ -497,6 +530,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			c.lands = max(0, ps.lands-len(cp.SacrificeIDs))
 		}
 		c.adds = castAddsMana(c.card, ps, p.manaModel(st))
+		c.refund = p.landRefundOf(st, ps)
+		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):
 		// only an instant-speed cast whose declared purpose is ramp or
@@ -528,6 +563,9 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
 	p.orderCountedDrawsLast(st, out)
+	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
+	// creatures it pays on.
+	p.orderEnterPayoffsFirst(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out
@@ -545,11 +583,17 @@ func planBefore(a, b *planCandidate, base bool) bool {
 	if ac != bc {
 		return ac < bc
 	}
+	if !base && ac < 2 && a.enterFirst != b.enterFirst {
+		return a.enterFirst
+	}
 	if ac < 2 && a.cost.total() != b.cost.total() {
 		return a.cost.total() < b.cost.total()
 	}
 	if a.sweep != b.sweep {
 		return a.sweep
+	}
+	if !base && a.enterFirst != b.enterFirst {
+		return a.enterFirst
 	}
 	if a.value != b.value {
 		return a.value > b.value
@@ -582,6 +626,7 @@ func planFeasible(base []manaUnit, cands []*planCandidate, order []int, mask uin
 func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held uint, after int, scratch []manaUnit) (left int, ok bool) {
 	units := append(scratch[:0], base...)
 	seq := paySequence(order, mask, held)
+	refunds := newRefundWalk(cands, seq)
 	left = -1
 	for k, i := range seq {
 		c := cands[i]
@@ -591,12 +636,13 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		for _, j := range seq[k+1:] {
 			later = append(later, cands[j].cost.colored...)
 		}
-		if units, ok = payMana(units, c.cost, later); !ok {
+		if units, ok = refunds.pay(units, c, later); !ok {
 			return left, false
 		}
 		for _, a := range c.adds {
 			units = addSource(units, a, later)
 		}
+		units = refunds.untap(units, c)
 		if i == after {
 			left = len(units)
 		}
@@ -727,6 +773,9 @@ type manaModel struct {
 	// skip leaves these permanents out of the sources: the mana
 	// creatures an attack taps (attack_cast_mana.go, #7191).
 	skip map[string]bool
+	// tagSources marks the units of lands and of the pool, for a hand
+	// that holds a spell that untaps lands (plan_land_refunds.go).
+	tagSources bool
 }
 
 // manaModel is the mana model p plans with in st.
@@ -735,6 +784,7 @@ func (p *Policy) manaModel(st *state) manaModel {
 	if p.cfg.PlanRestrictedMana {
 		mm.classes = st.restrictionClasses()
 	}
+	mm.tagSources = p.cfg.PlanLandRefunds && len(st.landRefundSpells()) > 0
 	return mm
 }
 
@@ -871,6 +921,9 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 				}
 				m = m<<manaRestrictedShift | manaUnit(k)<<manaClassShift
 			}
+			if mm.tagSources {
+				m |= manaOfPool
+			}
 			for range run.Count {
 				units = append(units, m)
 			}
@@ -890,7 +943,7 @@ func (st *state) manaAvailable(mm manaModel) []manaUnit {
 			filters = append(filters, src)
 			continue
 		}
-		units = append(units, src.units...)
+		units = append(units, mm.tagLand(c, src).units...)
 	}
 	for _, f := range filters {
 		units = addSource(units, f, nil)

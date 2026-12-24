@@ -126,6 +126,20 @@ groups:
           summary: "{{ $labels.env }}: the last restart on {{ $labels.host }} abandoned {{ $value }} game(s)"
           description: "The {{ $labels.env }} server on {{ $labels.host }} could not restore {{ $value }} table(s) from their restore points at boot. Their players lost the game."
 
+      # A recovered panic is a bug that would have ended the process
+      # (ADR 0244). The label set is complete from the start, so the
+      # first one counts as an increase.
+      - alert: PanicRecovered
+        expr: >-
+          sum by (env, host, where) (
+            increase(cmdctrl_panics_recovered_total{job="cmdctrl-server"}[15m])
+          ) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.env }}: the server on {{ $labels.host }} recovered from a panic ({{ $labels.where }})"
+          description: "A panic was contained on {{ $labels.host }} ({{ $labels.env }}), in {{ $labels.where }}. The ERROR line \"panic recovered\" has the stack and the table. A table that could not be put back was closed, with its files kept."
+
       # A deploy now would rewind a live table by more than 10 minutes. A
       # restart does not trip this, so dev shares the rule.
       - alert: RestorePointLagging
@@ -153,6 +167,17 @@ groups:
         annotations:
           summary: "{{ $labels.env }}: {{ $value }} table(s) on {{ $labels.host }} are waiting on disk, not restored"
           description: "{{ $value }} table(s) on {{ $labels.host }} ({{ $labels.env }}) were not restored at the last boot because the table-load cap was full. Their players see \"game not found\". Free load and POST /admin/capacity/restore-deferred, or restart with a raised cap."
+
+      # Tables that were busy at the instant of two of the last three
+      # crashes, left on disk so they cannot cause another (ADR 0244).
+      # Like the gauge above it stays until somebody acts.
+      - alert: RestoreQuarantinedGames
+        expr: cmdctrl_boot_restore_quarantined_games{job="cmdctrl-server"} > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.env }}: {{ $value }} table(s) on {{ $labels.host }} are quarantined after repeated crashes"
+          description: "{{ $value }} table(s) on {{ $labels.host }} ({{ $labels.env }}) were busy when the server crashed in two of its last three crashes, so they were not restored. Their files are kept. Fix the crash, then POST /admin/games/{id}/release-quarantine."
 
       # ADR 0148: a cap this close to full is about to turn people away.
       # The ratio is per resource (table_load, ws_connections). A cap that

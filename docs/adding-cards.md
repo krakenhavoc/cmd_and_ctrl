@@ -2485,6 +2485,10 @@ not.
 - **`RowLabel`, not `Label`, on a replacement.** `ReplacementEffect.Label`
   is the CR 616 ordering prompt's header; the chip's wording is
   separate so changing one never changes the other.
+- **A replacement needs words for its order prompt** (#7555). A row with no
+  `Label` reads as the card's name and its `RowLabel`. One that changes
+  damage needs a `Label` ("City on Fire: triple that damage"), because the
+  bot reads it. `TestEveryCatalogReplacementSaysWhatItDoes` checks both.
 - **A replacement spent on entry sets `EntryOnly: true`.** The chip
   drops it once the permanent is on the battlefield
   (`game.AbilityRowsOnBattlefield`); the hand tile keeps it.
@@ -3347,6 +3351,15 @@ TriggerWithPurpose(WheneverACreatureYouControlDies(...), game.Purpose{DeathPayof
 and on an activated row as `Purpose:` beside its `Label` (a loot is
 `{Draws: 1, Discards: 1}`).
 
+- **A sweep that gives its victims' controllers something** declares it in
+  `Sweep.Returns` (#7682): the tokens, cards or basic lands for each
+  permanent removed (Rampage of the Clans' `{CreatureTokens: 1,
+  TokenPower: 3, TokenToughness: 3}`), or `PerPlayer` for once to each
+  player who controls a permanent of the class (Fade from History). A gift
+  counted any other way stays undeclared: Shatter the Sky's card goes to
+  whoever controls a creature with power 4 or greater, Wave of Vitriol's
+  basics count only the lands it took, and Seeds of Innocence's life is
+  each artifact's mana value.
 - **A bounce land** declares `Purpose: game.Purpose{ReturnsLandOnEntry: true}`
   on the Spec for its mandatory return of a land you control (#4317).
   `LandEntry` is projected from the registered replacement shape, rather
@@ -3397,6 +3410,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   is X or counted at resolution is not declared.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
+- **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
+  "whenever this creature is dealt damage" row that pays its controller
+  (#7099). `Cmdr2B08EnrageTrigger` sets it; wrap a row that costs its
+  controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
+  another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
+  damage or a minimum.
+- **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
+  creature you control deals damage equal to its power to …"), when nothing
+  grows the biter first (#6700).
 - **`LandfallPayoff`** goes on a landfall row: what it pays its
   controller for each land that enters under their control
   ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)).
@@ -3406,11 +3428,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   LandfallPaying("Tatyova — gain 1 life and draw a card (landfall)",
   	game.LandfallPayoff{Draws: 1, LifeGain: 1}, effect)
   Optional(LandfallPaying("Emeria Angel — create a Bird",
-  	game.LandfallPayoff{Tokens: 1}, effect), "…")
+  	game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1,
+  		TokenKeywords: "flying"}, effect), "…")
   ```
 
   The amounts are `Draws`, `LifeGain`, `Tokens`, `Mana` (Lotus Cobra),
-  `Counters` (on its source), `Energy` and `DamageEachOpponent`. A
+  `Counters` (on its source), `Energy` and `DamageEachOpponent`. When
+  every token is a creature with one printed body, declare it in
+  `TokenPower`, `TokenToughness` and `TokenKeywords` (#7684); leave them out
+  for a Clue, or when the board decides which token is made (Scute Swarm). A
   payoff counted at resolution (Avenger of Zendikar's counter on each
   Plant) or conditioned on the lands (Field of the Dead, a Mountain's
   extra mana on Koth, the Geomancer) leaves that part out; a row with
@@ -3518,7 +3544,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares
-  `AnswerRemove`; a sweep on a triggered row (a saga chapter that
+  `AnswerRemove`. When it takes from one player the triggering event names
+  ("at the beginning of each player's upkeep, that player sacrifices ...",
+  "deals combat damage to a player, that player sacrifices ..."), wrap it in
+  `TriggerEdictOf(game.EdictEventActor, ...)` or
+  `TriggerEdictOf(game.EdictEventTarget, ...)`, so nobody else stops for it
+  (#7595). A sweep on a triggered row (a saga chapter that
   destroys all creatures) declares its `Sweep` as above. Smart autopass
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
@@ -4733,6 +4764,12 @@ Double returning as a copy of a planeswalker gets the loyalty counter.
 Loyalty counters a planeswalker enters with are added to its printed
 loyalty (CR 306.5b), never in place of it.
 
+A card's own entry clauses (its entry `Replacements`,
+`EntersWithCountersFromCast`, `AsEnters`, `AsEntersOthers`) are skipped
+by the engine when the same look-ahead says it would have no abilities
+(#7650): Blood Moon and a shockland, Dress Down and a Triskelion. A card
+file never checks for that itself.
+
 Whatever seeds them, the settled map is **drained by one helper**,
 `(*Game).applyEntryCountersLocked`
 ([game/entry_counters.go](../server/internal/game/entry_counters.go)) —
@@ -5037,6 +5074,23 @@ armor) declares `ActsOnItsSource`, which does the same. Any other
 `Replace` that writes its own source into the event ("put the counter on
 *this* creature instead") should declare it too. See
 [ADR 0013 §5a](decisions/0013-replacement-effects.md).
+
+**Two different cards that make the same change need a declaration.** When
+your `Replace` does nothing but one fixed, printed change, say so with
+`Modification`, and the engine skips the prompt when everything applicable
+declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
+`game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
+`game.ModifyAdd(n)` (counters, damage) or `game.ModifyMultiply(n)`
+(counters, damage, tokens). `game.ModifyHalve()` ("prevent half, rounded
+up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
+to skip the prompt for a prevention effect, but they let the prompt suggest
+an order (#7556). Leave it off a "may", an effect a card has on
+its own move, an exile that also puts a counter on the card or links it,
+an amount the board decides, and anything else you can't state as exactly
+one of those. Leaving it off only costs a prompt; a wrong one settles a player's
+choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
+every declaration against its `Replace`. See
+[ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
 
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
@@ -9144,6 +9198,20 @@ ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
+An "if" about the permanents on the battlefield is `CondBoard`, or
+`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+not read a life total or a hand: the check takes a gain or a draw to change
+no board condition, so the order prompt is skipped and the trigger can be
+lost (#7660). "If you have 5 or less life" and "if you have no cards in
+hand" are `CondPlayers`, or `InterveningIfPlayers(name, reads, test, row)`,
+where `reads` says whose life or hand it is and which way it moves to break
+the condition: `PlayerReads{LifeAtMost(game.FootprintYou)}`, and likewise
+`LifeAtLeast`, `LifeAny`, `HandAtMost`, `HandAtLeast` and `HandAny`. Set
+`Board: true` on a `CondPlayers` that reads the battlefield as well, and
+`Reads` on a `CreateTokensForEach` or `InvestigateForEach` that counts by
+hands or life. `TestBoardConditionsReadNoLifeTotalOrHand` fails on a read
+that isn't declared, and `TestPlayerConditionsBreakOnlyTheWayTheyDeclare`
+on a direction that is wrong.
 "Create an X/X token" with X from the cast is `CreateXByXToken` on a
 row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that
@@ -13167,7 +13235,9 @@ puts the names exiled so far in `Word` (one per line) and the card just exiled i
 `Carry`; Sylvan Library carries the chosen cards still to settle; Tempt with
 Discovery carries the opponents still to ask. The answer reads them back and,
 for the next round, asks again with the shorter list. `MayChoice{DeclineEndsLoop}`
-is the bot's hint (Channel Harm). An engine confirm that is not a card's "you
+is the bot's hint (Channel Harm), and `MayChoice{AcceptShufflesOrderedTop}` is
+declared on a "may shuffle" right after the same player ordered that library's
+top (Ponder, Portent). An engine confirm that is not a card's "you
 may" uses the same door: `game.RegisterConfirmThen` and `QueueConfirmKeyedForEffect`
 (the opening-hand offer, explore's graveyard question, The Creation of Avacyn's
 third chapter). A prompt whose words name a card in a hidden zone sets
@@ -13594,6 +13664,16 @@ list out of what the chooser can actually DO (CR 608.2) and put a
 branch that always works FIRST — the enumerator marks that one
 always-legal, and a prompt whose every branch can fail is a seat that
 can be stuck (#544).
+
+**Two bad branches (#7593).** "Loses 3 life unless they sacrifice a
+creature or discard a card", "exile this creature unless you pay 2 life":
+price every branch, or a bot takes the first one listed whatever its life
+total. Put the life (or damage) in `game.ChoiceOption.LifeCost` and the rest
+in `Harm`: `SacrificeHarm(g, candidates, n)` for a sacrifice, `HarmCard` per
+card discarded, `TapHarm(g, id)` for a tap
+([option_harm.go](../server/internal/cards/effects/option_harm.go)). A branch
+that costs the chooser nothing gets no `Harm`. They are hints on the prompt;
+the branch still does the losing. See `punisher_repeat.go`.
 
 **A choice among payments (#2854).** "May pay {1} or {2}", "unless
 they pay {B} or {3}": give each paid option its price in

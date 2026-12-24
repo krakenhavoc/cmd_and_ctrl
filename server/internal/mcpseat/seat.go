@@ -100,6 +100,9 @@ type window struct {
 	kind       string
 	// me is the seat's own player id, so a move line can say "you".
 	me string
+	// folded is the moves the agent last saw only as part of a row that
+	// names no target (foldtargets.go).
+	folded map[int]bool
 }
 
 // reply is a frame answering one of the seat's own frames, by id, or the
@@ -162,7 +165,13 @@ type Seat struct {
 
 	autoSince   map[string]int
 	logSeqShown uint64
-	chatSince   []string
+	// What a later frame may no longer carry (noteViewLocked).
+	logTurnShown int
+	logPending   []protocol.LogEvent
+	commanders   map[string]protocol.CardView
+	out          *protocol.LogEvent // the entry that put this seat out
+	toldOut      bool
+	chatSince    []string
 
 	cardCache map[string]*cardMeta
 	stats     stats
@@ -440,6 +449,7 @@ func (s *Seat) onSnapshot(raw json.RawMessage) {
 		s.mu.Unlock()
 		return
 	}
+	rewound := s.haveView && p.Generation != s.key.gen
 	view := p.Game
 	s.view = &view
 	s.haveView = true
@@ -455,6 +465,7 @@ func (s *Seat) onSnapshot(raw json.RawMessage) {
 			s.passMode = passNone
 		}
 	}
+	s.noteViewLocked(&view, rewound)
 	s.lastActive = view.Turn.ActiveSeat
 	over := gameOver(&view) && !s.reportedOver
 	if over {

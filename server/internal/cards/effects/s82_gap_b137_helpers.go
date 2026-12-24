@@ -43,8 +43,9 @@ func GapB137ALifeLeaderExists(_ game.Event, _ *game.Card, _ game.Characteristic,
 // gapB137LifeLeaderCondition is the same condition as the trigger resolves
 // (CR 603.4).
 func GapB137LifeLeaderCondition() Condition {
-	return CondBoard{
-		Name: "a player has more life than each other player",
+	return CondPlayers{
+		Name:  "a player has more life than each other player",
+		Reads: PlayerReads{LifeAny(game.FootprintEachPlayer)},
 		Test: func(ctx *Context) bool {
 			_, ok := GapB137LifeLeader(ctx.Game)
 			return ok

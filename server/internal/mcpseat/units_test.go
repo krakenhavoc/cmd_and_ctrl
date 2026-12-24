@@ -263,7 +263,7 @@ func TestTheCompactBoardHoldsItsBudgetAndTheMovesAreNeverCut(t *testing.T) {
 		logLines = append(logLines, untrusted(fmt.Sprintf("Player 1 cast a very long spell name number %d at Player 2", i), maxLogLen))
 		chat = append(chat, chatLine(protocol.ChatPayload{AuthorName: "Bob", Text: strings.Repeat("blah ", 50)}))
 	}
-	board := compactBoard(v, me, sinceLog{lines: logLines, weights: ones(len(logLines))}, chat)
+	board := compactBoard(v, me, nil, sinceLog{lines: logLines, weights: ones(len(logLines)), ranks: make([]logRank, len(logLines))}, chat)
 	if len(board) > budgetCompact {
 		t.Fatalf("compact board is %d bytes, budget %d", len(board), budgetCompact)
 	}
@@ -273,7 +273,7 @@ func TestTheCompactBoardHoldsItsBudgetAndTheMovesAreNeverCut(t *testing.T) {
 	if !strings.Contains(board, "earlier log entries not shown") {
 		t.Errorf("log lines cut to fit the budget went unmentioned:\n%s", board)
 	}
-	full := fullBoard(v, me)
+	full := fullBoard(v, me, nil)
 	if len(full) > budgetFull {
 		t.Fatalf("full board is %d bytes, budget %d", len(full), budgetFull)
 	}
@@ -282,7 +282,7 @@ func TestTheCompactBoardHoldsItsBudgetAndTheMovesAreNeverCut(t *testing.T) {
 	for i := 0; i < 400; i++ {
 		w.moves = append(w.moves, legal.Move{Type: legal.TypeCastSpell, Kind: legal.KindCast, Label: fmt.Sprintf("Cast thing %d", i)})
 	}
-	moves := renderMoves(v, w, "")
+	moves := renderMoves(v, w)
 	if !strings.Contains(moves, "  399: Cast thing 399") {
 		t.Error("the move list was cut")
 	}
@@ -292,7 +292,7 @@ func TestTheUnimplementedNoteIsSpelledOut(t *testing.T) {
 	me := uuid.NewString()
 	v := &protocol.GameView{State: "active", Seats: []protocol.PlayerView{{ID: me, Name: "Agent"}}}
 	v.Battlefield.Cards = []protocol.CardView{{InstanceID: "a", Controller: me, Name: "Odd Card", Unimplemented: true}}
-	board := compactBoard(v, me, sinceLog{}, nil)
+	board := compactBoard(v, me, nil, sinceLog{}, nil)
 	if !strings.Contains(board, "unimplemented: the engine does not run this card's text") {
 		t.Errorf("no unimplemented note:\n%s", board)
 	}
@@ -336,7 +336,7 @@ func TestTheSinceLogCollapsesRepeatsAndCountsWhatItCuts(t *testing.T) {
 	}
 	me := uuid.NewString()
 	v := &protocol.GameView{State: "active", Seats: []protocol.PlayerView{{ID: me, Name: "Agent"}}}
-	board := compactBoard(v, me, got, nil)
+	board := compactBoard(v, me, nil, got, nil)
 	if !strings.Contains(board, "SINCE YOUR LAST DECISION (public log, oldest first)\n  … 7 earlier log entries not shown (get_state(detail: \"full\") has the last 24)\n  «Avenger") {
 		t.Errorf("the cut is not stated:\n%s", board)
 	}
@@ -350,7 +350,7 @@ func TestFullBoardTitlesItsLogAndSaysWhenEntriesWereCut(t *testing.T) {
 	for i := 0; i < 30; i++ {
 		v.Log = append(v.Log, protocol.LogEvent{Seq: uint64(i + 1), Text: fmt.Sprintf("entry %d", i)})
 	}
-	full := fullBoard(v, me)
+	full := fullBoard(v, me, nil)
 	if strings.Contains(full, "SINCE YOUR LAST DECISION") {
 		t.Errorf("full view calls its log since the last decision:\n%s", full)
 	}
@@ -362,7 +362,7 @@ func TestFullBoardTitlesItsLogAndSaysWhenEntriesWereCut(t *testing.T) {
 	}
 
 	short := &protocol.GameView{State: "active", Seats: v.Seats, Log: v.Log[:5]}
-	if got := fullBoard(short, me); !strings.Contains(got, "LOG (last 5 entries, oldest first)\n") || strings.Contains(got, "not shown") {
+	if got := fullBoard(short, me, nil); !strings.Contains(got, "LOG (last 5 entries, oldest first)\n") || strings.Contains(got, "not shown") {
 		t.Errorf("a short log is mislabelled:\n%s", got)
 	}
 }

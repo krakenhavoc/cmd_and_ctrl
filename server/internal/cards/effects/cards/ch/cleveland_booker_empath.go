@@ -26,7 +26,7 @@ func init() {
 		Name:         "Cleveland Booker, Empath",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Cleveland Booker, Empath — create a 2/2 Worm that can't block (landfall)", game.LandfallPayoff{Tokens: 1},
+			effects.LandfallPaying("Cleveland Booker, Empath — create a 2/2 Worm that can't block (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2},
 				effects.Do(effects.CreateToken{Template: effects.TrekB23CantBlockWormToken(), N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{

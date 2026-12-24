@@ -43,9 +43,14 @@ export const DRAFT_PICK_REFUSED = ErrorCode.DraftPickRefused;
 /** The code of a deck the draft would not take (#5440). */
 export const DRAFT_DECK_REFUSED = ErrorCode.DraftDeckRefused;
 
-// The same cadence as the game socket's heartbeat (ws.ts, #3047).
+// The same cadence as the game socket's heartbeat (ws.ts, #3047). The
+// timeout is counted in beats, not read off the clock: a browser runs a
+// hidden tab's timers late (Chrome once a minute, a phone not at all), so
+// a long silence only means a dead server if beats went unanswered in it
+// (#7657).
 export const DRAFT_HEARTBEAT_INTERVAL_MS = 5_000;
-export const DRAFT_HEARTBEAT_TIMEOUT_MS = DRAFT_HEARTBEAT_INTERVAL_MS * 2;
+const QUIET_BEATS = 2;
+export const DRAFT_HEARTBEAT_TIMEOUT_MS = DRAFT_HEARTBEAT_INTERVAL_MS * QUIET_BEATS;
 const CLOSE_HEARTBEAT_TIMEOUT = 4002;
 
 export interface DraftFrame<P = unknown> {
@@ -96,7 +101,8 @@ export class DraftSocket {
   private everHadView = false;
   private gotViewThisDial = false;
   private lastSeq = -1;
-  private lastFrameAt = 0;
+  /** Heartbeats on this dial since its last frame. */
+  private quietBeats = 0;
   private retry: ReturnType<typeof setTimeout> | null = null;
   private beat: ReturnType<typeof setInterval> | null = null;
   private checking = false;
@@ -197,7 +203,7 @@ export class DraftSocket {
     }
     this.socket = socket;
     this.gotViewThisDial = false;
-    this.lastFrameAt = Date.now();
+    this.quietBeats = 0;
 
     const onMessage = (ev: { data: unknown }): void => this.message(socket, ev.data);
     const onClose = (ev: { code?: number; reason?: string }): void => {
@@ -224,13 +230,16 @@ export class DraftSocket {
 
   private heartbeat(socket: SocketLike): void {
     if (this.socket !== socket) return;
-    if (Date.now() - this.lastFrameAt > DRAFT_HEARTBEAT_TIMEOUT_MS) {
+    if (this.quietBeats >= QUIET_BEATS) {
       // Half-open: nothing has come back for two beats. Treat it as a
       // drop without waiting for a close event that may never come.
       this.dropSocket(CLOSE_HEARTBEAT_TIMEOUT, "heartbeat timeout");
       this.dropped();
       return;
     }
+    // Counted even when the ping cannot go out, so a dial that never
+    // opens is given up on too.
+    this.quietBeats += 1;
     this.send("ping", { msg: "heartbeat" });
   }
 
@@ -243,7 +252,7 @@ export class DraftSocket {
       return;
     }
     if (!frame || typeof frame.kind !== "string") return;
-    this.lastFrameAt = Date.now();
+    this.quietBeats = 0;
     switch (frame.kind) {
       case "draft": {
         const view = frame.payload as DraftView | undefined;

@@ -948,7 +948,7 @@ describe("the order kinds are sheets", () => {
 
   it("trigger_order: Auto-order answers in the order a skipped batch stacks", () => {
     const { sent } = mount(snap({ kind: "trigger_order", trigger_options: opts }));
-    click(barButton("Auto-order")!);
+    click(barButton(L.autoOrder)!);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
   });
 
@@ -971,7 +971,7 @@ describe("the order kinds are sheets", () => {
     const first = mount(
       snap({ kind: "trigger_order", trigger_options: opts, trigger_order_suggested: ["t1", "t2"] }),
     );
-    click(barButton("Auto-order")!);
+    click(barButton(L.autoOrder)!);
     expect(first.sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
     cleanup();
     const { sent } = mount(
@@ -990,9 +990,45 @@ describe("the order kinds are sheets", () => {
     expect(barButton("Resolve in this order")!.disabled).toBe(true);
   });
 
-  it("replacement_order has no Auto-order", () => {
+  it("replacement_order without a suggestion opens empty and has no Auto-order", () => {
     mount(snap({ kind: "replacement_order", replacement_options: opts }));
-    expect(barButton("Auto-order")).toBeFalsy();
+    expect(barButton(L.autoOrder)).toBeFalsy();
+    expect(barButton(L.clearTriggerOrder)).toBeFalsy();
+    expect(barButton("Apply in this order")!.disabled).toBe(true);
+  });
+
+  // #7556: the game's suggested order, as on a trigger_order.
+  const suggestedReplacements = {
+    kind: "replacement_order" as const,
+    replacement_options: opts,
+    replacement_order_suggested: ["t2", "t1"],
+    replacement_order_suggested_why: "least damage: 4 instead of 5",
+  };
+
+  it("replacement_order: opens on the suggested order with its reason, one click accepts it", () => {
+    const { sent } = mount(snap(suggestedReplacements));
+    expect(sheetPanel()!.textContent).toContain("least damage: 4 instead of 5");
+    click(barButton("Apply in this order")!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+  });
+
+  it("replacement_order: Auto-order sends the suggestion; Clear order lets the player place each", () => {
+    const first = mount(snap(suggestedReplacements));
+    click(barButton(L.autoOrder)!);
+    expect(first.sent[0].params).toEqual({ choice_id: "choice-1", order: ["t2", "t1"] });
+    cleanup();
+    const { sent } = mount(snap(suggestedReplacements));
+    click(barButton(L.clearTriggerOrder)!);
+    click(inSheet("button.prompt-opt")[0]);
+    click(inSheet("button.prompt-opt")[1]);
+    click(barButton("Apply in this order")!);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", order: ["t1", "t2"] });
+  });
+
+  it("replacement_order: a suggestion that does not name every effect is ignored", () => {
+    mount(snap({ ...suggestedReplacements, replacement_order_suggested: ["t1"] }));
+    expect(barButton(L.autoOrder)).toBeFalsy();
+    expect(barButton("Apply in this order")!.disabled).toBe(true);
   });
 
   it("replacement_order: Apply in this order", () => {
@@ -1153,6 +1189,31 @@ describe("a long option_pick is a sheet", () => {
     keyFromBody("Enter");
     keyFromBody("Escape");
     expect(sent).toEqual([]);
+    click(inSheet("button.pick-option")[1]);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", option_index: 1 });
+  });
+});
+
+describe("a vote over permanents that share a name (#7591)", () => {
+  it("says whose each one is, and leaves a unique name alone", () => {
+    const mine = card("r1", "Sol Ring");
+    const theirs = card("r2", "Sol Ring", { controller: "them" });
+    const other = card("r3", "Mox Opal", { controller: "them" });
+    const { sent } = mount(
+      snap(
+        {
+          kind: "option_pick",
+          reason: "Council's Judgment — vote for a nonland permanent its caster doesn't control",
+          pick_options: [mine, theirs, other].map((c) => ({ label: c.name, cards: [c] })),
+        },
+        { battlefield: [mine, theirs, other] },
+      ),
+    );
+    expect(inSheet(".pick-label").map((e) => e.textContent)).toEqual([
+      "Sol Ring (yours)",
+      "Sol Ring (Them's)",
+      "Mox Opal",
+    ]);
     click(inSheet("button.pick-option")[1]);
     expect(sent[0].params).toEqual({ choice_id: "choice-1", option_index: 1 });
   });

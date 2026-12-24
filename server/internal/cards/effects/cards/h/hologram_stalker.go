@@ -30,6 +30,8 @@ func init() {
 		OracleID:     "8f91e7aa-a2d4-42ed-a959-3acd621679a5",
 		Name:         "Hologram Stalker",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "permanent"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Hologram Stalker — return target permanent card from your graveyard to your hand",
 				effects.ReturnTargetGraveyardCardToHand),

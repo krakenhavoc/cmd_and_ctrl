@@ -96,8 +96,15 @@ export const SEAT_REMOVED_MESSAGE = "removed from table";
 // was a silent disconnect.
 export const REMOVED_NOTICE = "You were removed from this table.";
 
+// TABLE_ERROR_MESSAGE is the server's close reason, on code 1000, when it
+// closed one table after an error on it (ADR 0244, ws.TablePanicReason).
+// TABLE_ERROR_NOTICE is what its players read, in the same banner.
+export const TABLE_ERROR_MESSAGE = "table closed after a server error";
+export const TABLE_ERROR_NOTICE =
+  "This table was closed because of a server error. It is saved, and can come back when the server restarts.";
+
 // removedNotice holds REMOVED_NOTICE from the moment the client learns
-// its seat is gone until the player dismisses it. It lives here, not on
+// its seat is gone (or TABLE_ERROR_NOTICE, its table) until the player dismisses it. It lives here, not on
 // the GameClient, because the news arrives two ways: the table's socket
 // closing, and the lobby's next request coming back 401. Both land in
 // the same banner (RemovedNotice.svelte).

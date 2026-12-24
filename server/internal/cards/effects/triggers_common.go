@@ -1,6 +1,9 @@
 package effects
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -646,7 +649,9 @@ func EnteredFromYourGraveyard(ev game.Event, source *game.Card, lki game.Charact
 
 // WhenThisEnters — "When ~ enters".
 func WhenThisEnters(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, Self, label, effect)
+	t := On(game.EventETB, Self, label, effect)
+	t.Enters = true
+	return t
 }
 
 // WhenThisDies — "When ~ dies" (graveyard only).
@@ -889,15 +894,13 @@ func WheneverYouActivateAnExhaustAbility(label string, effect Effect) game.Trigg
 //     place that knows (CR 605.1a: a mana ability never reaches the
 //     stack and carries its own event kind precisely so a watcher can
 //     tell the difference).
-//   - OF WHAT. `of` runs against the ability's SOURCE object, looked
-//     up live on the battlefield: "an ability of an artifact,
-//     creature, or land on the battlefield" (Harsh Mentor), "of a
-//     creature or land" (Runic Armasaur). Nil is "any source", the
-//     plain "whenever an opponent activates an ability" clause. A
-//     source that is no longer on the battlefield — a Lotus Petal
-//     that sacrificed itself to its own cost — matches nothing, which
-//     is the printed reading of "on the battlefield" and the safe
-//     direction for a clause that does not print it.
+//   - OF WHAT. `of` runs against the ability's SOURCE permanent: "an
+//     ability of an artifact, creature, or land on the battlefield"
+//     (Harsh Mentor), "of a creature or land" (Runic Armasaur). Nil is
+//     "any source", the plain "whenever an opponent activates an
+//     ability" clause. A source that left to pay its own cost counts,
+//     as it last existed on the battlefield (ActivationSourceMatches,
+//     #7665).
 //
 // `build` receives the ACTIVATOR (Event.Actor) and returns the
 // effect: "this creature deals 2 damage to THAT PLAYER". It does not
@@ -910,7 +913,7 @@ func WheneverYouActivateAnExhaustAbility(label string, effect Effect) game.Trigg
 //
 // Compose Optional() over the result for a "you may" (Runic
 // Armasaur), exactly as with any other trigger.
-func WheneverAnOpponentActivates(label string, of CardPredicate, includeMana bool, build func(activator uuid.UUID) Effect) game.TriggeredAbility {
+func WheneverAnOpponentActivates(label string, of ActivationSourceClause, includeMana bool, build func(activator uuid.UUID) Effect) game.TriggeredAbility {
 	kinds := []game.EventKind{game.EventActivateAbility}
 	if includeMana {
 		kinds = TheTwoActivationKinds
@@ -940,33 +943,78 @@ func TriggeringActor(item *game.StackItem) uuid.UUID {
 	return item.Trigger.Event.Actor
 }
 
-// activationSourceMatches runs `of` against the object whose ability
-// was activated, as it stands on the battlefield NOW.
+// ActivationSource is what an "ability of a …" clause may ask of the
+// permanent whose ability was activated. It is a closed list and not a
+// Card on purpose: every field is one the last-known record holds too, so
+// a clause cannot read something that is silently blank for a source its
+// own cost has taken away.
+type ActivationSource struct {
+	// Controller is who controls the permanent.
+	Controller uuid.UUID
+	// Types are its card types after continuous effects.
+	Types []string
+}
+
+// ActivationSourceClause is the "of a …" half of an activation watch.
+type ActivationSourceClause func(ActivationSource) bool
+
+// SourceOfType is "of an artifact, creature, or land": the source has at
+// least one of the card types, named as they print ("Artifact").
+func SourceOfType(types ...string) ActivationSourceClause {
+	return func(src ActivationSource) bool {
+		return slices.ContainsFunc(types, func(t string) bool {
+			return slices.ContainsFunc(src.Types, func(have string) bool { return strings.EqualFold(have, t) })
+		})
+	}
+}
+
+// SourceIsAPermanent is "of a permanent": any source that was on the
+// battlefield as its ability was activated.
+func SourceIsAPermanent(ActivationSource) bool { return true }
+
+// ActivationSourceMatches runs `of` against the permanent whose ability
+// was activated.
 //
-// The event carries the source's ID and not a snapshot of it, so a
-// source that has left — a Lotus Petal sacrificed to its own cost, a
-// creature that died in response — matches nothing. Both printed
-// cards say "on the battlefield" or name permanent types, so that is
-// the reading, and it is the one that cannot over-trigger.
+// The event is emitted once the costs are paid (#7665), so a source its
+// own cost sacrificed, exiled or returned to hand is already gone: a
+// fetchland, a Wayfarer's Bauble, a Treasure. It was on the battlefield as
+// the ability was activated, so it is read as it last existed there
+// (CR 113.7a). Harsh Mentor's "on the battlefield" is about where the
+// ability was activated from, and it counts there too.
 //
-// A nil predicate skips the lookup entirely: "whenever an opponent
+// An ability activated from any other zone (cycling, an embalm, a Spirit
+// Guide's mana) matches nothing: Event.ActivatedFrom says so. That is what
+// keeps a creature that died earlier this turn, and still has a record,
+// from answering for its graveyard ability. An ability on the stack names
+// its source object as well, and only that object's record answers.
+//
+// A nil clause skips the lookup entirely: "whenever an opponent
 // activates an ability" asks nothing about the source and must not
 // start caring whether it is still there.
-func ActivationSourceMatches(g *game.Game, ev game.Event, of CardPredicate) bool {
+func ActivationSourceMatches(g *game.Game, ev game.Event, of ActivationSourceClause) bool {
 	if of == nil {
 		return true
 	}
-	if g == nil || g.Battlefield == nil {
+	if g == nil || g.Battlefield == nil || ev.ActivatedFrom != "" {
 		return false
 	}
 	for i := range g.Battlefield.Cards {
-		c := g.Battlefield.Cards[i]
-		if c.InstanceID != ev.CardID {
-			continue
+		c := &g.Battlefield.Cards[i]
+		if c.InstanceID == ev.CardID {
+			return of(ActivationSource{Controller: c.Controller, Types: c.Effective().Types})
 		}
-		return of(g, ev.Actor, c)
 	}
-	return false
+	info, ok := g.LastKnownPermanentForEffect(ev.CardID)
+	if !ok {
+		return false
+	}
+	if ev.Kind == game.EventActivateAbility {
+		item := g.StackItemForEffect(ev.StackItemID)
+		if item == nil || item.SourceObject.ID != ev.CardID || item.SourceObject.Epoch != info.Epoch {
+			return false
+		}
+	}
+	return of(ActivationSource{Controller: info.Controller, Types: info.Characteristic.Types})
 }
 
 // --- where the ability watches from (CR 113.6, #925) ----------------

@@ -814,7 +814,7 @@ func (g *Game) runEntryHooksLocked(l entryLanding) {
 	if c := findBattlefieldCard(g, l.entered); c != nil && c.TextBox != nil {
 		key = catalogKeyOf(c)
 	}
-	g.fireETBHookLocked(l.entered, key)
+	g.fireETBHookLocked(l.entered, key, l.ev)
 	if l.ev.stackItem != nil {
 		// S9-15: "enters with your choice of" a counter kind, a spell
 		// mark's choice, asked as it enters (spell_entry_choice_mark.go).

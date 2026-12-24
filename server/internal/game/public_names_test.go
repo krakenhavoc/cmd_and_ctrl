@@ -97,3 +97,89 @@ func TestHiddenObjectsAreNeverNamedOnAnEvent(t *testing.T) {
 		t.Errorf("PublicNames = %v, want none: nothing here is public", ev.PublicNames)
 	}
 }
+
+// A spell copy's own events name it, the one emitted after it has left the
+// stack included; the original, a card, is still never captured (#7596).
+func TestEventsNameACopyOfASpellButNotTheSpell(t *testing.T) {
+	g := newActiveGame(t)
+	orig, cp := copyOfSpellForTest(t, g, g.Seats[0].ID)
+	g.WithWriteLock(func() {
+		g.EmitEvent(Event{Kind: EventVoteCast, Source: cp, Target: orig})
+	})
+	ev := lastPublicNamesEvent(g, EventVoteCast)
+	if got := ev.PublicNames[cp]; got != "Lightning Bolt" {
+		t.Errorf("PublicNames[copy] = %q, want its name", got)
+	}
+	if got, ok := ev.PublicNames[orig]; ok {
+		t.Errorf("the original spell is captured as %q; the view names it", got)
+	}
+	g.WithWriteLock(func() { g.ceaseToExistLocked(cp) })
+	if got := lastPublicNamesEvent(g, EventZoneMove).PublicNames[cp]; got != "Lightning Bolt" {
+		t.Errorf("the ceasing event names the copy %q, want its name", got)
+	}
+}
+
+// The same events name nothing when the copy is face down.
+func TestEventsNeverNameAFaceDownCopyOfASpell(t *testing.T) {
+	g := newActiveGame(t)
+	_, cp := copyOfSpellForTest(t, g, g.Seats[0].ID)
+	g.WithWriteLock(func() {
+		c, _ := g.LookupCardPtrForEffect(cp)
+		c.FaceDown = true
+		g.EmitEvent(Event{Kind: EventVoteCast, Source: cp})
+		g.ceaseToExistLocked(cp)
+	})
+	for _, kind := range []EventKind{EventVoteCast, EventZoneMove} {
+		if ev := lastPublicNamesEvent(g, kind); len(ev.PublicNames) != 0 {
+			t.Errorf("%s names a face-down copy: %v", kind, ev.PublicNames)
+		}
+	}
+}
+
+// #7646: a card whose name can change is captured under the name it has
+// now, in a public zone only. An ordinary permanent is not worth the bytes.
+func TestAnEventKeepsTheNameOfACardThatCanChangeIt(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	faces := func() Card {
+		c := NewCard("", me.ID)
+		c.Layout = LayoutTransform
+		c.Faces = []Face{{Name: "Day Side", TypeLine: "Creature — Human"}, {Name: "Night Side", TypeLine: "Creature — Werewolf"}}
+		c.SetFace(1)
+		return c
+	}
+	ordinary := func() Card { return NewCard("Grizzly Bears", me.ID) }
+	for _, tc := range []struct {
+		name string
+		zone *Zone
+		card Card
+		edit func(*Card)
+		want string
+	}{
+		{"back face on the battlefield", g.Battlefield, faces(), nil, "Night Side"},
+		{"in exile", g.Exile, faces(), nil, "Night Side"},
+		{"in a hand", me.Hand, faces(), nil, ""},
+		{"in a library", me.Library, faces(), nil, ""},
+		{"face down", g.Exile, faces(), func(c *Card) { c.SetFaceDown(FaceDownPermitted) }, ""},
+		{"known to one seat", g.Exile, faces(), func(c *Card) { c.KnownBy = map[uuid.UUID]bool{me.ID: true} }, ""},
+		{"an ordinary spell", g.Stack, ordinary(), nil, "Grizzly Bears"},
+		{"an ordinary permanent", g.Battlefield, ordinary(), nil, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := tc.card
+			for _, s := range g.Seats {
+				c.AddKnower(s.ID)
+			}
+			if tc.edit != nil {
+				tc.edit(&c)
+			}
+			g.WithWriteLock(func() {
+				tc.zone.PushTop(c)
+				g.EmitEvent(Event{Kind: EventPhaseIn, CardID: c.InstanceID})
+			})
+			if got := lastPublicNamesEvent(g, EventPhaseIn).NamesThen[c.InstanceID]; got != tc.want {
+				t.Errorf("captured %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

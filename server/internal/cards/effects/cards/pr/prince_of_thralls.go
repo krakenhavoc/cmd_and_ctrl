@@ -55,7 +55,7 @@ func init() {
 }
 
 var princeOfThrallsAsk = effects.NewOldB015PayThreeLifeUnless("option-pick/prince-of-thralls-pay-or-take",
-	"Prince of Thralls — let them put your card onto the battlefield, or pay 3 life?", "Let them take it",
+	"Prince of Thralls — let them put your card onto the battlefield, or pay 3 life?", "Let them take it", effects.HarmCard,
 	func(ctx *effects.Context, card uuid.UUID) error {
 		if !effects.DiedCardStillInGraveyard(ctx, card) {
 			return nil

@@ -2084,6 +2084,12 @@ one constructor and no engine change at all — which was the claim
   "of a creature or land" (Runic Armasaur). A nil predicate is "any
   source", which is the plain "whenever an opponent activates an
   ability" clause.
+  **Corrected 2026-12-23 (#7665):** the event comes after the costs, so
+  a live lookup missed a fetchland, a Bauble or a Treasure that paid for
+  its own ability. The source is now read as it last existed when its
+  cost took it away, an ability activated from another zone matches
+  nothing (`Event.ActivatedFrom`, now on both activation kinds), and `of`
+  is an `ActivationSourceClause` over the controller and card types.
 - **"That player."** `build func(activator uuid.UUID) Effect` is
   handed `Event.Actor`, captured in the `Build` closure the way Ob
   Nixilis, the Hate-Twisted captures a drawer. It does NOT target:
@@ -4716,6 +4722,32 @@ The #3013 closing note left 24 cards on the ratchet. 21 of them re-check an inte
 - **The ratchet file is empty.** `unfootprinted_trigger_lines.txt` keeps only its header, and the audit still fails
   on any new one-sentence trigger written as a closure.
 
+### Note (2026-12-23): training, increment, and one ability queued twice (#7455)
+
+The trig24 audit found prompts for batches whose order could not change the game.
+
+- **Training.** It is a catalog row, not an engine keyed body, so it needs no `keyedBodyFootprints` entry. Its
+  effect is `Do(CounterOnThis{+1/+1, 1})`, which has the argument and the conformance case already, and keeps the
+  CR 400.7 guard the hand-written body had.
+- **Increment.** `Do(If{CondManaSpentExceedsThis, CounterOnThis})`. The condition compares the item's
+  `Params.Amount`, frozen as the spell was cast, with the source's power and toughness as it resolves (CR 603.4).
+  `FootprintCondSourceSize` declares a read of the source and of its characteristics, so a counter or pump on the
+  same creature asks (`object_tie`), and any changed permanent asks while a static that sets power and toughness is
+  on the board (`characteristic`) or one that sets types is (`condition`). The amount is accepted on such a row as an
+  `XFromCast` X is: a constant of the item.
+- **One ability queued twice.** Two draws beside two Lorescale Coatls queue each Coatl's counter twice, and the two
+  that share a source tied with each other. Items with the same source object, row, label, amount and no targets
+  are exchangeable whatever they do (`interchangeableItems`), so that pair is no conflict. An item that reads its
+  own triggering event, or an "if" that may, is not covered (#3021's Valkyrie gains still ask). The other way
+  round, one creature's increments with two different amounts were skipped as identical and now ask. Only items
+  whose `Params` differ are checked for that, so every other identical batch is skipped as before.
+- **Damage records.** `DealtDamageThisGame` and `MarkedBySource` name an object without following it, so they no
+  longer count as a ripple. A creature that had once damaged Ral, Crackling Wit made every later loyalty counter on
+  him beside a prowess trigger ask.
+- **What still asks.** Ral beside prowess asks while any permanent watches counters (`reactor`), Cloaked Cadet
+  included, though a loyalty counter does not trigger it: owner decision 3 of #3013 stands. The tests are in
+  `trigger_independence_7455_test.go`.
+
 ## Amendment 2026-10-15 (fifth) — the attachments of a permanent that left (#3780) · Accepted
 
 Decision 12's `PermanentInfo` records what a departed permanent was attached TO (`AttachedTo`, `AttachedObject`) but not what was attached to IT. By the time a sacrifice-cost ability resolves, the state-based action has already unattached an Equipment from the departed host (CR 704.5n) or put an Aura into a graveyard (CR 704.5m), so the attachment's own link is gone. Zack Fair's "attach an Equipment that was attached to Zack Fair to that creature" (the Cloud, Ex-SOLDIER deck, #3656) had nothing to read and shipped with a caveat.
@@ -5370,3 +5402,55 @@ once.
 - `game/announce_turn_order_test.go`: both battlefield orders, the refused early answer, a copy of the game, APNAP
   placement, and the wait ending when the earlier player leaves.
 - `legal/announce_turn_order_test.go`: the waiting prompt is on neither the wire nor the move list until its turn.
+
+## Amendment 2026-12-24 — an intervening "if" that reads a life total or a hand (#7660) · Accepted · S83
+
+Issue [#7660](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7660).
+
+### What was wrong
+
+`CondBoard` (the #3033 amendment above) declares a read of the battlefield, and `boardConditionSees` therefore ignores
+a life gain and a draw. 40 cards had a `CondBoard`, or a count declared the same way, whose test read a life total or a
+hand. "When it matters" then skipped the order prompt for a batch whose order decided whether the "if" still held:
+
+- **Life.** Convalescent Care at 5 life beside Fountain of Renewal: 9 life and a card, or 6 life and no card.
+- **Hand.** Hollowborn Barghest with no cards in hand beside Staff of Nin's draw: each opponent loses 2, or nothing.
+  Wojek Investigator's count of opponents with more cards in hand has the same fault beside a draw.
+
+### Decision
+
+1. **A new condition, `FootprintCondPlayers`.** `effects.CondPlayers` (and `InterveningIfPlayers`, for a test about the
+   ability's controller) declares `PlayerReads`. Each names a fact (a life total or a hand size), whose it is (you,
+   your opponents, each player, or "that player", the actor of the trigger's event) and what breaks the condition (a
+   rise, a fall, or either).
+2. **What it conflicts with** (`playerConditionSees`). Another item conflicts if it moves a life total the condition
+   reads in a direction that could break it, or draws for a player whose hand it reads. A draw is the only step that
+   changes a hand, and it only adds to it. An item that could take a player it reads out of the game also conflicts.
+   The reason is `condition`, as for a board read.
+3. **The direction counts only while the condition holds.** A draw can't break "seven or more cards in hand", but it
+   could make it true. So the check asks the row's outermost "if" (`CatalogTriggerInterveningIf`) whether it holds now.
+   If it doesn't, or the "if" is nested in another, either direction conflicts. This keeps Ivory Crane Netsuke beside
+   a draw from asking: both orders give the same game.
+4. **A player condition doesn't read the battlefield**, so a token or a counter no longer makes one ask. One that reads
+   both sets `Board` (Happily Ever After), and conflicts with either.
+5. **A count can declare the same reads.** `CreateTokensForEach` and `InvestigateForEach` take `Reads` in place of the
+   board read.
+
+**Rejected:** treating every change to the fact as a conflict. It is simpler, but it asks about orders that can't
+matter, which is what "when it matters" exists to avoid.
+
+### What changes for players
+
+Seven rows have a footprint, so only their batches change: Convalescent Care, Convalescence, Hollowborn Barghest, Ivory
+Crane Netsuke, Kiyomaro, Linvala, the Preserver (its life gain) and Wojek Investigator. The other cards already asked,
+because their effects are undescribed. They declare the read so that describing the effect later doesn't bring the fault
+back. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_player_reads_test.go`: each fact, player and direction against the steps that can and can't change it.
+- `ws/trigger_order_player_condition_test.go`: the batches above from the real cards, in both harvest orders, with both
+  answers played out; and four batches that still don't ask, two plain life gains among them.
+- `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
+  hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
+  every declared condition to whose it says and which way.

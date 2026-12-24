@@ -144,6 +144,12 @@ describe("nextItems", () => {
   });
 });
 
+describe("nextItems with nothing queued", () => {
+  it("is empty when the server sends null, so the page still loads", () => {
+    expect(nextItems({ next: null, items: all })).toEqual([]);
+  });
+});
+
 describe("impactLine", () => {
   it("names both measurements, separately", () => {
     expect(impactLine(extraCombats)).toBe("Unblocks 28 cards · 2 waiting");

@@ -1793,10 +1793,21 @@ export interface LogEvent {
   // A coin call on a `flip`; on an `auto_answer` (ADR 0127), the answer,
   // "order" for a remembered trigger order (#3016, `label` the rows),
   // "cant_pay" for a payment declined because the player couldn't pay it
-  // (#6804, `label` the cost).
+  // (#6804, `label` the cost), "target" for a trigger's only legal target
+  // (#7492, `target` or `target_seat`).
   // On a `fizzle`, "condition": an optional trigger's intervening "if"
   // no longer held as it resolved (CR 603.4, #3907).
-  call?: "heads" | "tails" | "pay" | "dont_pay" | "cant_pay" | "yes" | "no" | "order" | "condition";
+  call?:
+    | "heads"
+    | "tails"
+    | "pay"
+    | "dont_pay"
+    | "cant_pay"
+    | "yes"
+    | "no"
+    | "order"
+    | "target"
+    | "condition";
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
@@ -2283,8 +2294,11 @@ export interface PendingChoiceView {
   // entering permanent away does to the seat that receives it. The
   // picker reads it only for its wording. #3615: also on a player-choosing
   // "option_pick" (what the card does to the seat chosen), read by the bot
-  // only.
-  control_purpose?: "harm" | "benefit" | "tribute" | string;
+  // only, as is #7552's "attack": the option chosen is what `subject`, put
+  // onto the battlefield attacking, attacks. #7553's "defense" is on a
+  // "secretly choose an opponent" whose card then answers that player's
+  // attack (Stalking Leonin).
+  control_purpose?: "harm" | "benefit" | "tribute" | "attack" | "defense" | string;
   // #3309: populated for kind "aura_host" — what the entering Aura does
   // to the permanent it enchants. Absent when the card declares none.
   // The bot reads it; the client ignores it.
@@ -2303,7 +2317,9 @@ export interface PendingChoiceView {
   // #4877: on a "trigger_prompt" whose question is about one card (Lazav,
   // Dimir Mastermind's "become a copy of that card"), that card. Only
   // ever a card face up in a public zone; absent on every other prompt,
-  // and on one whose card the table can't see.
+  // and on one whose card the table can't see. #7552: on an "option_pick"
+  // with purpose "attack" and an "entry_attack_target", the attacker, which
+  // its chooser is sent even from a library or a hand; the bot reads it.
   subject?: CardView;
   // #6764: on a "retarget" prompt (CR 115.7), the stack item whose
   // target is changing and which of its targets is asked about. The
@@ -2398,6 +2414,13 @@ export interface PendingChoiceView {
   // follows ("scry before draws"), absent when none moved a trigger.
   trigger_order_suggested?: string[];
   trigger_order_suggested_why?: string;
+  // #7556: for kind "replacement_order", every replacement_options ID in
+  // the order the game suggests applying them: the best result for the
+  // chooser. The list starts from it; display only. Absent when the game
+  // can't tell. replacement_order_suggested_why says what it gets ("least
+  // damage: 4 instead of 5").
+  replacement_order_suggested?: string[];
+  replacement_order_suggested_why?: string;
   // S20 sub-PR 2: populated for kind "pick_target" — a targeted
   // trigger's controller chooses its target. The client enters the
   // board-click targeting flow with this legal set (no modal) and
@@ -2818,6 +2841,14 @@ export interface PickOptionView {
    * The client shows the option's label and nothing of this.
    */
   harm?: number;
+  /**
+   * The permanent this option gives up (#7496, Custody Battle): the card
+   * type of the one its chooser sacrifices next ("land"), and the seat
+   * that gains control of the prompt's `source`. Hints a bot reads; the
+   * client shows the option's label.
+   */
+  sacrifices?: string;
+  gives_source_to?: string;
   /**
    * ADR 0203 (#4096): the dungeon and room a venture prompt's branch
    * enters, by key — `room` on "choose the next room", `dungeon` alone on
@@ -4313,6 +4344,10 @@ export interface AlternativeCostView {
   // instance IDs in `tap_options`: the creature's power and the mana the
   // cast pays with it tapped, from the server's pricer.
   tap_prices?: Record<string, AltCostTapPriceView>;
+  // #7585: on a face-down offer (morph, megamorph, disguise), what the
+  // card's "when this is turned face up" trigger could target now, as
+  // instance IDs. Not a target of the cast; read by the bots.
+  turned_up_targets?: string[];
   // CR 107.3b (#831): the card prints an {X} in its mana cost and
   // this offer does not, so claiming it fixes X at 0 — the cast flow
   // skips the X picker and sends nothing. Absent for nearly every
@@ -5284,9 +5319,18 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // That row trades one such card for a token: a Treasure for a land
+  // card, a 2/2 creature for any other (#6665).
+  exiled_card_for_token?: boolean;
+  // An activated row that reads only the creatures attacking as it
+  // resolves, and does nothing while none is (#7573).
+  needs_attackers?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   returns_land_on_entry?: boolean;
+  // An optional trigger's yes makes its chooser's spells cost this much
+  // more generic mana this turn (#7574).
+  yes_spell_tax?: number;
   // #3309: on an Aura card, what it does to the permanent it enchants.
   aura?: "benefit" | "harm" | string;
   // #3712: the card may be cast as though it had flash and is sacrificed
@@ -5309,6 +5353,8 @@ export interface PurposeView {
   // ADR 0136 §2: how many of `lands` enter untapped (Harrow 2, Nature's
   // Lore 1). Never more than `lands`; absent when they enter tapped.
   lands_untapped?: number;
+  // #6767: the N of "untap up to N lands" (Frantic Search 3).
+  refunds_lands?: number;
   tutors?: number;
   self_mill_tutor?: number;
   tokens?: number;
@@ -5334,6 +5380,9 @@ export interface PurposeView {
   // #6918: the death_payoff row does not fire on its own source's
   // death ("another creature": Syr Konrad, Pitiless Plunderer).
   death_payoff_others_only?: boolean;
+  // #7566: the death_payoff row also fires on a creature card put into a
+  // graveyard from anywhere but the battlefield (Syr Konrad).
+  death_payoff_creature_cards?: boolean;
   // #6924: the permanent's control passes to the player whose upkeep
   // begins, every upkeep (Alexios, Deimos of Kosmos).
   control_passes_each_upkeep?: boolean;
@@ -5344,6 +5393,9 @@ export interface PurposeView {
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";
+  // #7442: the spell does nothing unless its controller controls a land
+  // with one of these land types, space separated (Corrupt "Swamp").
+  needs_land_types?: string;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5410,6 +5462,9 @@ export interface PurposeView {
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
+  // #6764: a spell that returns up to this many land cards from its
+  // controller's graveyard to their hand (Life from the Loam 3).
+  returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
   // "encore".
@@ -5554,6 +5609,12 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7684: each token's printed body, when every token is a creature
+  // with that one body (Omnath, Locus of Rage 5/5).
+  token_power?: number;
+  token_toughness?: number;
+  // Its keyword abilities, comma separated and lowercase ("flying").
+  token_keywords?: string;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.
@@ -5573,6 +5634,22 @@ export interface SweepView {
   spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
+  // #7682: what the sweep gives the players whose permanents it takes.
+  returns?: SweepReturnView;
+}
+
+// SweepReturnView is what a sweep hands the controller of each permanent
+// it removes, or with per_player each player who controls one, once
+// (#7682).
+export interface SweepReturnView {
+  creature_tokens?: number;
+  token_power?: number;
+  token_toughness?: number;
+  token_keywords?: string;
+  draws?: number;
+  lands?: number;
+  per_player?: boolean;
+  total_power_counters?: boolean;
 }
 
 // CounterCostOptionView is one permanent that could pay a "remove N
@@ -6760,6 +6837,9 @@ export interface CardView extends CastSurfaceView {
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
+  // #7566 (bot data) — what that option does in the graveyard besides a
+  // cast: abilities that function there (unearth, a self-return) and dredge.
+  graveyard_uses?: number;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.
@@ -6908,9 +6988,18 @@ export interface AbilityRowView {
   // #6611: true on a row that triggers when its own object dies
   // (Doomed Traveler). Bot data.
   dies?: true;
+  // #7099: true on a row that pays its controller whenever its own object
+  // is dealt damage (Boros Reckoner). Bot data.
+  damaged_payoff?: true;
+  // #7637: true on a row that triggers only as its own object enters (Gray
+  // Merchant of Asphodel). Bot data.
+  enters?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
+  // #6696: true on the static row "your opponents can't cast spells
+  // during your turn" (Dragonlord Dromoka). Bot data.
+  locks_opponents_on_your_turn?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

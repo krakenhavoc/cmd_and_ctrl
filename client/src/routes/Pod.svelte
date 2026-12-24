@@ -230,7 +230,7 @@
   }
 </script>
 
-<Page eyebrow="Pod" title={pod?.name ?? "Pod"}>
+<Page title={pod?.name ?? "Pod"}>
   {#snippet lede()}
     {#if pod}
       {pod.owner ? `Owned by ${pod.owner.display_name} · ` : ""}{memberCountLine(
@@ -523,9 +523,22 @@
     gap: 18px;
     align-items: start;
   }
+  /* The side column is one panel: inviting, managing and leaving are
+     sections of it, ruled apart, not a box each. */
   .col {
-    display: grid;
-    gap: 18px;
+    padding: 0 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .col > .card {
+    padding: 20px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .col > .card + .card {
+    border-top: 1px solid var(--border);
   }
   @media (max-width: 819px) {
     .grid {
@@ -537,16 +550,12 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
   }
   h3 {
     margin: 16px 0 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--fg-muted);
   }
   .count {

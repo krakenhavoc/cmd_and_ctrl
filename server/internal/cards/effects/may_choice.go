@@ -106,6 +106,11 @@ type MayChoice struct {
 	// (Sylvan Library). A hint for a bot.
 	AcceptKeepsCard bool
 
+	// AcceptShufflesOrderedTop is PendingChoice.AcceptShufflesOrderedTop
+	// (#7410): saying yes shuffles away a library order the chooser has just
+	// set (Ponder, Portent). A hint for a bot.
+	AcceptShufflesOrderedTop bool
+
 	// Draws, when above zero, says the YES branch is a choice to draw
 	// that many cards, for Drawer. A player a draw limit stops drawing
 	// that many can't choose to (CR 121.2b, CR 121.3), and neither can
@@ -124,6 +129,15 @@ type MayChoice struct {
 	// carries it (PendingChoice.AcceptMills, #7175) so a policy can
 	// refuse a mill its library can't spare.
 	Mills int
+
+	// ExilesHand says the YES branch exiles the chooser's whole hand and
+	// then draws HandDraws cards (Wheel of Potential, Herigast, Erupting
+	// Nullkite). Like Mills it changes nothing the answer does, and
+	// unlike Draws it asks nothing of the draw limits: the prompt carries
+	// it (PendingChoice.AcceptExilesHand and AcceptDraws, #7530) so a
+	// policy can keep a hand worth more than the draw.
+	ExilesHand bool
+	HandDraws  int
 
 	// Then is the answer, a REGISTERED one (MayAnswer, MayYes, MayYesNo,
 	// #4264), and Carry the plain data it is handed: the prompt holds no
@@ -232,6 +246,10 @@ func (m MayChoice) Apply(ctx *Context) error {
 	if m.Draws > 0 && (m.Drawer == uuid.Nil || m.Drawer == chooser) {
 		acceptDraws = m.Draws
 	}
+	// #7530: a yes that trades the hand for a draw says both halves.
+	if m.ExilesHand && acceptDraws == 0 {
+		acceptDraws = max(m.HandDraws, 0)
+	}
 	_, err := ctx.Game.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
 		AcceptDraws:     acceptDraws,
 		AcceptMills:     acceptMills,
@@ -247,6 +265,10 @@ func (m MayChoice) Apply(ctx *Context) error {
 		Asked:           asked,
 		Word:            m.Word,
 		Objects:         m.Objects,
+
+		AcceptExilesHand: m.ExilesHand,
+
+		AcceptShufflesOrderedTop: m.AcceptShufflesOrderedTop,
 	}, m.Then, carry)
 	return err
 }

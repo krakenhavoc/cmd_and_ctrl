@@ -6,6 +6,7 @@
 #   go test ./internal/docsguard -run ClientProtocol -update-protocol-ts
 # A line ending in "pending" waits for a pull request opened before this test.
 ActivatedAbilityView.level_adds
+ActivatedAbilityView.level_anthems
 AdditionalCostView.counter_add_blocked
 AdditionalCostView.counter_cost_add
 AdditionalCostView.counter_cost_add_kind
@@ -42,6 +43,7 @@ DraftPickPayload
 DraftTradePayload
 EarlierChoiceView
 EntryCounterView
+GraveyardReturnView
 KeywordGrantView
 LandTypeEffectView
 LandfallPayoffView.cost
@@ -59,8 +61,10 @@ ModeBoundsView
 OutsidePlayView
 PaperPaymentSlot
 PendingChoiceView.accept_draws
+PendingChoiceView.accept_exiles_hand
 PendingChoiceView.accept_keeps_card
 PendingChoiceView.accept_mills
+PendingChoiceView.accept_shuffles_ordered_top
 PendingChoiceView.mode_bullets
 PendingChoiceView.search_dest
 PendingChoiceView.search_enters_tapped
@@ -70,6 +74,7 @@ PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least
 PurposeView.cast_spells
+PurposeView.copies_token
 PurposeView.counter_anthem
 PurposeView.counter_unless_pays
 PurposeView.creature_entry_counters
@@ -77,6 +82,7 @@ PurposeView.creature_token_power
 PurposeView.creature_token_toughness
 PurposeView.damage_bonus
 PurposeView.damage_defender
+PurposeView.damage_each_opponent_cast_mv
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
@@ -97,6 +103,7 @@ PurposeView.free_cast_top
 PurposeView.free_play_exiled
 PurposeView.gain_life_x
 PurposeView.goads_opponents
+PurposeView.graveyard_return
 PurposeView.halves_life
 PurposeView.halves_x
 PurposeView.land_entry_basics_at_least
@@ -124,11 +131,13 @@ PurposeView.shields_controller
 PurposeView.steals
 PurposeView.strips_protection
 PurposeView.survive_needs_gift
+PurposeView.target_counters
 PurposeView.team_base_x
 PurposeView.team_base_x_hand
 PurposeView.team_pump_except_subtype
 PurposeView.team_pump_subtype
 PurposeView.team_subtype
+PurposeView.treasure_extra_mana
 PurposeView.unlocks_at_power
 PurposeView.untaps_lands
 PurposeView.upkeep_damage_each_player_grows

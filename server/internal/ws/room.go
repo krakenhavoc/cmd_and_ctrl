@@ -14,10 +14,12 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/contain"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/replayfile"
 )
 
 // Room bundles an authoritative game.Game with the wire-format
@@ -40,7 +42,10 @@ import (
 // frames per broadcast — one per connected viewer.
 type Room struct {
 	Game *game.Game
-	log  *slog.Logger
+	// id is Game.ID, for a caller that holds no lock: an undo writes the
+	// game's own copy again (Game.RestoreFrom).
+	id  uuid.UUID
+	log *slog.Logger
 
 	// mu serializes the mutate → capture → (optional dump) sequence
 	// in Apply and Snapshot. Taken before any game lock.
@@ -227,6 +232,18 @@ type Room struct {
 	// (chat_recent.go). Its own mutex; in memory only.
 	chat chatRing
 
+	// Panic containment (ADR 0244, panic.go). panics counts the panics
+	// this table has survived and staged holds a commit's restore
+	// points back until it is complete (restore_rate.go); both guarded
+	// by mu. closedByPanic is set once, for good. onPanicClose is the
+	// manager's, set when the room is registered. busy is the marker a
+	// crash leaves behind (crash_record.go), with its own leaf lock.
+	panics        int
+	staged        *stagedRestorePoint
+	closedByPanic atomic.Bool
+	onPanicClose  func(*Room)
+	busy          busyCount
+
 	// loopBudget overrides game.MaxLoopReplayDispatches for this room's
 	// loop replays (loop_replay.go); zero is the default. Set by tests.
 	loopBudget int
@@ -405,6 +422,7 @@ func NewRoom(g *game.Game, log *slog.Logger, dumpDir string) *Room {
 	legal.ShareEnumerations(g)
 	return &Room{
 		Game:    g,
+		id:      g.ID,
 		log:     log,
 		dumpDir: dumpDir,
 	}
@@ -435,7 +453,7 @@ func (r *Room) Apply(caller uuid.UUID, fn func() error) (protocol.GameView, uint
 func (r *Room) ApplyAction(tag ActionTag, fn func() error) (protocol.GameView, uint64, error) {
 	st := r.startCommit(tag)
 	view, seq, err := r.apply(tag.Actor, fn, &st)
-	st.record()
+	st.record(err)
 	if err == nil {
 		r.noteActed(tag.Actor)
 		r.noteHuman(st.human)
@@ -444,10 +462,16 @@ func (r *Room) ApplyAction(tag ActionTag, fn func() error) (protocol.GameView, u
 	return view, seq, err
 }
 
-func (r *Room) apply(caller uuid.UUID, fn func() error, st *commitStat) (protocol.GameView, uint64, error) {
+func (r *Room) apply(caller uuid.UUID, fn func() error, st *commitStat) (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	defer st.hold()()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	back := r.markLocked()
+	defer r.containLocked(metrics.PanicCommit, &back, &err)
 
 	// Stash a pre-mutation clone for the undo stack BEFORE running
 	// fn. Done eagerly so a failing fn doesn't grow history with a
@@ -457,6 +481,7 @@ func (r *Room) apply(caller uuid.UUID, fn func() error, st *commitStat) (protoco
 	var pre *game.Game
 	if barrier == barrierNone {
 		pre = r.Game.Clone()
+		back.pre = pre
 	}
 	number, between := r.Game.MatchMark()
 	if err := fn(); err != nil {
@@ -557,7 +582,19 @@ func (r *Room) autoAnswerLocked(choiceID uuid.UUID) (uint64, error) {
 // every action; the settle here covers the commits that are not
 // actions (a lobby step) and every automatic answer, whose pass is
 // part of the answer's commit.
+//
+// The restore points captured on the way are held back until the whole
+// commit is done (ADR 0244): a panic after the second automatic answer
+// must not leave the first one's frame, which nobody saw, on disk as the
+// table a restart brings back.
 func (r *Room) autoAnswerThenCaptureLocked() (protocol.GameView, uint64, error) {
+	r.staged = &stagedRestorePoint{}
+	view, seq, err := r.autoAnswerAllThenCaptureLocked()
+	r.settleStagedRestorePointLocked()
+	return view, seq, err
+}
+
+func (r *Room) autoAnswerAllThenCaptureLocked() (protocol.GameView, uint64, error) {
 	r.Game.SettlePassTurn()
 	for i := 0; i < maxAutoAnswersPerCommit; i++ {
 		choiceID, chooser, ok := r.Game.NextAutoAnswer()
@@ -648,7 +685,7 @@ var ErrEmptyBundle = errSentinel("ws: bundle has no steps")
 func (r *Room) ApplyBundle(b Bundle) (protocol.GameView, uint64, error) {
 	st := r.startCommit(ActionTag{Actor: b.Actor, fixedType: metrics.ActionTypeBundle})
 	view, seq, err := r.applyBundle(b, &st)
-	st.record()
+	st.record(err)
 	if err == nil {
 		r.noteActed(b.Actor)
 		r.noteHuman(st.human)
@@ -657,7 +694,7 @@ func (r *Room) ApplyBundle(b Bundle) (protocol.GameView, uint64, error) {
 	return view, seq, err
 }
 
-func (r *Room) applyBundle(b Bundle, st *commitStat) (protocol.GameView, uint64, error) {
+func (r *Room) applyBundle(b Bundle, st *commitStat) (_ protocol.GameView, _ uint64, err error) {
 	if len(b.Steps) == 0 {
 		return protocol.GameView{}, 0, ErrEmptyBundle
 	}
@@ -665,12 +702,19 @@ func (r *Room) applyBundle(b Bundle, st *commitStat) (protocol.GameView, uint64,
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	defer st.hold()()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	back := r.markLocked()
+	defer r.containLocked(metrics.PanicCommit, &back, &err)
 
 	// A bundle always clones, because a failing step rolls back to it;
 	// under a bot's stamp the entry drops it once the bundle commits
 	// (ADR 0194). An improvisation is nil-stamped and keeps it.
 	barrier := r.undoBarrierFor(b.Caller)
 	pre := r.Game.Clone()
+	back.pre = pre
 	for i, step := range b.Steps {
 		if step == nil {
 			r.rollbackLocked(pre)
@@ -739,7 +783,7 @@ func (r *Room) ApplyExternalClearingUndo(fn func() error) (protocol.GameView, ui
 func (r *Room) ApplyExternalAction(tag ActionTag, fn func() error) (protocol.GameView, uint64, error) {
 	st := r.startCommit(tag)
 	view, seq, err := r.applyExternal(fn, &st)
-	st.record()
+	st.record(err)
 	if err == nil {
 		// The lobby's own commits carry no actor and stamp nothing; a
 		// seat's opening roll, mulligan, table roll or settings change
@@ -750,10 +794,22 @@ func (r *Room) ApplyExternalAction(tag ActionTag, fn func() error) (protocol.Gam
 	return view, seq, err
 }
 
-func (r *Room) applyExternal(fn func() error, st *commitStat) (protocol.GameView, uint64, error) {
+func (r *Room) applyExternal(fn func() error, st *commitStat) (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	defer st.hold()()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	back := r.markLocked()
+	defer r.containLocked(metrics.PanicCommit, &back, &err)
+	// These commits mint no undo entry, so the clone is only for a
+	// panic. They are rare (a join, a setting, a timer), and one that
+	// panicked would otherwise close the table (ADR 0244 decision 1).
+	if contain.Enabled() {
+		back.pre = r.Game.Clone()
+	}
 
 	number, between := r.Game.MatchMark()
 	if err := fn(); err != nil {
@@ -867,9 +923,16 @@ func (r *Room) UndoBy(caller uuid.UUID, admin bool) (protocol.GameView, uint64, 
 	return view, seq, err
 }
 
-func (r *Room) undo(caller uuid.UUID, human bool) (protocol.GameView, uint64, error) {
+func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	// No clone to go back to: the undo spends the one it restores.
+	back := r.markLocked()
+	defer r.containLocked(metrics.PanicUndo, &back, &err)
 	if len(r.undoStack) == 0 {
 		return protocol.GameView{}, 0, ErrNothingToUndo
 	}
@@ -987,9 +1050,14 @@ func IsErrNotYourUndo(err error) bool   { return errors.Is(err, ErrNotYourUndo) 
 // shared counter, existing clients would see a seq jump of +2 on
 // their next broadcast (Apply→seq+1 AND Snapshot→seq+1) and flag it
 // as a dropped frame.
-func (r *Room) Snapshot() (protocol.GameView, uint64, error) {
+func (r *Room) Snapshot() (_ protocol.GameView, _ uint64, err error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.ClosedByPanic() {
+		return protocol.GameView{}, 0, ErrTableClosedByPanic
+	}
+	defer r.Busy()()
+	defer r.containLocked(metrics.PanicRead, &rollbackPoint{read: true}, &err)
 	return r.captureLocked(false)
 }
 
@@ -999,11 +1067,18 @@ func (r *Room) Snapshot() (protocol.GameView, uint64, error) {
 // sees the same bytes a human at that seat does (aiseat's
 // TestBotInputViewIsByteIdenticalToTheHumanView). Unlike Snapshot it
 // writes nothing to disk and leaves the pending annotation alone.
+//
+// A panic in it is the caller's to contain: it has no error to return,
+// and a bot must not decide on an empty view. The runner does (ADR 0244).
 func (r *Room) ViewFor(viewerID string) protocol.GameView {
+	defer r.Busy()()
+	return protocol.FilterViewFor(r.fullView(), viewerID)
+}
+
+func (r *Room) fullView() protocol.GameView {
 	r.mu.Lock()
-	view := r.viewLocked()
-	r.mu.Unlock()
-	return protocol.FilterViewFor(view, viewerID)
+	defer r.mu.Unlock()
+	return r.viewLocked()
 }
 
 // viewLocked is the full projection with the room's own stamps (host,
@@ -1152,10 +1227,7 @@ func (r *Room) captureLocked(advanceSeq bool) (protocol.GameView, uint64, error)
 // produces exactly one line, in order, so a downstream consumer can
 // re-derive the full game timeline by streaming it back.
 //
-// Format: JSONL (one protocol.SnapshotPayload per line). Open with
-// O_APPEND so concurrent writes from different goroutines (which
-// shouldn't happen — caller holds r.mu — but defense in depth) get
-// atomic POSIX-compliant single-line appends.
+// Format: JSONL (one protocol.SnapshotPayload per line).
 //
 // Caller MUST hold r.mu. ReplayPath returns the on-disk location.
 func (r *Room) appendReplayLocked(payload []byte) error {
@@ -1163,20 +1235,13 @@ func (r *Room) appendReplayLocked(payload []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-	if _, err := f.Write(append(payload, '\n')); err != nil {
-		return fmt.Errorf("append replay line: %w", err)
-	}
-	return nil
+	return replayfile.Append(path, payload)
 }
 
-// ReplayPath returns the on-disk path to the replay JSONL for this
+// ReplayPath returns the plain path of the replay JSONL for this
 // room's game, or an empty string when crash recovery / replay is
-// disabled (dumpDir empty). Used by the lobby's GET
+// disabled (dumpDir empty). A finished table's replay is stored
+// compressed, so read it with replayfile.Open, never os.Open. Used by the lobby's GET
 // /games/{id}/replay handler to stream the file back to the client.
 func (r *Room) ReplayPath() string {
 	if r.dumpDir == "" {

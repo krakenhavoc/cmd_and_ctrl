@@ -844,6 +844,20 @@ export function buildStackLane(input: StackLaneInput): StackLaneModel {
 }
 
 /**
+ * stackSubject is how a stack item is named in a sentence: the spell's
+ * name, or "<source>'s trigger / ability" for an ability whose source
+ * can be named. An ability's label alone is no name: a trigger's is
+ * "<source> — <effect>", but an activated ability's is its cost and
+ * effect ("Equip {1}", "Sacrifice a creature: Scry 1."), which says
+ * nothing of whose it is (#7539). With no nameable source (a face-down
+ * or hidden card, the monarch) the label is all there is.
+ */
+export function stackSubject(item: Pick<StackLaneItem, "kind" | "name" | "sourceName">): string {
+  if (item.kind === "spell" || !item.sourceName) return item.name;
+  return `${possessive(item.sourceName)} ${item.kind === "triggered" ? "trigger" : "ability"}`;
+}
+
+/**
  * summarize is the plain-words line for the top item. The subject is
  * the spell's name, or "<source>'s trigger / ability" for an ability
  * (its label is already "<source> — <effect>", so repeating it whole
@@ -860,10 +874,7 @@ export function summarize(
     if (pending.length > 1) return `${pending.length} triggers are waiting to go on the stack`;
     return "";
   }
-  const subject =
-    top.kind === "spell" || !top.sourceName
-      ? top.name
-      : `${possessive(top.sourceName)} ${top.kind === "triggered" ? "trigger" : "ability"}`;
+  const subject = stackSubject(top);
   const head = run > 1 ? `${subject} resolves next (1 of ${run})` : `${subject} resolves next`;
   const targets = joinPhrases(top.targets.map((t) => t.phrase));
   const eff = top.effect;

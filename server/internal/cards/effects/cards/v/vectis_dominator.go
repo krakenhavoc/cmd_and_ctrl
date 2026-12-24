@@ -53,7 +53,7 @@ func S82OldB502TapUnlessPaysLife(name string, life int) effects.Effect {
 			if !ok {
 				return nil
 			}
-			options := []game.ChoiceOption{{Label: "Let it be tapped"}}
+			options := []game.ChoiceOption{{Label: "Let it be tapped", Harm: effects.TapHarm(g, t.ID)}}
 			if p := g.PlayerByIDForEffect(c.Controller); p != nil && p.Life >= life {
 				options = append(options, game.ChoiceOption{Label: "Pay life", LifeCost: life})
 			}

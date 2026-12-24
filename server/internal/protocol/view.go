@@ -541,7 +541,11 @@ type PendingChoiceView struct {
 	// Also on an "option_pick" whose options are players ("choose an
 	// opponent", #3615): what the rest of the card does to the seat
 	// chosen, "harm" (Myrkul's Edict) or "benefit" (Wishclaw
-	// Talisman), when the card says. Absent on every other kind.
+	// Talisman), when the card says; and "attack" on one that asks what
+	// a creature put in attacking attacks (#7552), and "defense" on a
+	// "secretly choose an opponent" whose card answers that player's
+	// attack (#7553; the answer is never on a view). Absent on every
+	// other kind.
 	ControlPurpose string `json:"control_purpose,omitempty"`
 
 	// AuraPurpose populates the "aura_host" kind (#3309): what the
@@ -585,7 +589,17 @@ type PendingChoiceView struct {
 	// graveyard, exile, the battlefield or the command zone), so it
 	// shows nothing any seat could not already see. Absent on every
 	// other prompt, and on one whose card is hidden.
+	//
+	// #7552: "what does it attack?" (an "option_pick" with purpose
+	// "attack", an "entry_attack_target") names the attacker, which is
+	// often still in a library or a hand. Its chooser, who has seen that
+	// card, is sent it; nobody else is.
 	Subject *CardView `json:"subject,omitempty"`
+
+	// privateSubject is an attacker that is not public, held back from
+	// the wire. filterPendingChoices makes it the Subject for a chooser
+	// who knows the card and drops it for everyone else.
+	privateSubject *CardView
 
 	// RetargetItem and RetargetSlot populate a "retarget" prompt (CR
 	// 115.7, #1196): the stack item whose target is being changed and
@@ -727,6 +741,16 @@ type PendingChoiceView struct {
 	// ("scry before draws; life gain before life loss"), or is absent
 	// when no rule moved a trigger.
 	TriggerOrderSuggestedWhy string `json:"trigger_order_suggested_why,omitempty"`
+	// ReplacementOrderSuggested is, on a "replacement_order" prompt, every
+	// ReplacementOptions ID once, in the order the game suggests applying
+	// them (#7556): the best result for the chooser, the player the event
+	// affects, worked out on the event's own amount. The client starts the
+	// list from it. Display only, and public, like the options. Absent when
+	// the game doesn't know every effect or which result is better.
+	ReplacementOrderSuggested []string `json:"replacement_order_suggested,omitempty"`
+	// ReplacementOrderSuggestedWhy says what that order gets: "least
+	// damage: 4 instead of 5". Present whenever the suggestion is.
+	ReplacementOrderSuggestedWhy string `json:"replacement_order_suggested_why,omitempty"`
 
 	// PickTarget populates the S20 "pick_target" kind: the legal
 	// players / cards a targeted trigger's controller may choose
@@ -954,6 +978,12 @@ type PendingChoiceView struct {
 	// Library's "pay 4 life to keep it"). A hint: a bot prices the keep
 	// by the room left in its hand. The client may ignore it.
 	AcceptKeepsCard bool `json:"accept_keeps_card,omitempty"`
+	// AcceptShufflesOrderedTop marks a "confirm" whose accept shuffles a
+	// library whose top cards the chooser has just put in order (#7410,
+	// Ponder's "You may shuffle", Portent's "You may have that player
+	// shuffle"). A hint: a bot declines while the order it set beats a
+	// random top. The client may ignore it.
+	AcceptShufflesOrderedTop bool `json:"accept_shuffles_ordered_top,omitempty"`
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm or trigger_prompt (#6920: Rhystic Study's
 	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
@@ -964,6 +994,11 @@ type PendingChoiceView struct {
 	// upkeep). A hint: a bot refuses a mill its library can't spare.
 	// Absent when none is declared.
 	AcceptMills int `json:"accept_mills,omitempty"`
+	// AcceptExilesHand says a "yes" exiles the chooser's whole hand
+	// before it draws AcceptDraws cards (#7530: Wheel of Potential,
+	// Herigast, Erupting Nullkite). A hint: a bot weighs the hand it
+	// gives up against the draw. Absent when none is declared.
+	AcceptExilesHand bool `json:"accept_exiles_hand,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -1376,6 +1411,13 @@ type PickOptionView struct {
 	// in cards (#3140): a villainous choice's two bad options, so a bot
 	// can take the lesser. A hint; absent when the card gave none.
 	Harm int `json:"harm,omitempty"`
+	// Sacrifices and GivesSourceTo are the permanent the branch gives up
+	// (#7496, Custody Battle): the card type of the one the chooser
+	// sacrifices next ("land"), and the seat that gains control of the
+	// prompt's `source`. Hints for a bot; absent on every other option.
+	// Neither names a card, and the table sees both in the prompt's words.
+	Sacrifices    string `json:"sacrifices,omitempty"`
+	GivesSourceTo string `json:"gives_source_to,omitempty"`
 	// Dungeon and Room name the dungeon and the room a venture prompt's
 	// branch enters, by key (CR 701.49, ADR 0203): Room on "choose the
 	// next room", Dungeon alone on "choose a dungeon". Public — a
@@ -2574,6 +2616,14 @@ type AlternativeCostView struct {
 	// for every other offer. Per viewer, like `tap_options`.
 	TapPrices map[string]AltCostTapPriceView `json:"tap_prices,omitempty"`
 
+	// TurnedUpTargets is, on a face-down offer (morph, megamorph,
+	// disguise), the instance IDs the card's own "when this is turned
+	// face up" trigger (CR 708.8) could target now (#7585): what a
+	// face-up cast gives up. Not a target of the cast. Absent for a card
+	// with no such trigger, and for one with nothing to target. Per
+	// viewer, like `legal_targets`.
+	TurnedUpTargets []string `json:"turned_up_targets,omitempty"`
+
 	// CounterCost* are the offer's counter-removal component (#5390):
 	// Quilled Greatwurm's "removing six counters from among creatures you
 	// control". The fields an activated ability's counter cost ships
@@ -3040,7 +3090,16 @@ type ReplacementOptionView struct {
 	// the only kind it may remember. Absent on an unkeyed prompt and on
 	// every other kind. The chooser's alone, like AutoAnswerKey.
 	Row int `json:"row,omitempty"`
+
+	// hidden marks a row that names a card in a hidden zone (#7555);
+	// filterPendingChoices takes its words and card from everyone but the
+	// chooser. Never on the wire.
+	hidden bool
 }
+
+// hiddenReplacementLabel is what another seat reads for a row that names a
+// card it may not see yet.
+const hiddenReplacementLabel = "An effect of the card that is moving"
 
 // StackItemView is the wire shape of a stack-item's announce-time
 // metadata. Mirrors `game.StackItem` with UUIDs serialised as
@@ -4902,7 +4961,8 @@ type CardView struct {
 	// mana abilities (ADR 0105's drop pip) are left out.
 	//
 	// On the battlefield, the hand, the command zone, the stack and,
-	// since #6699, a face-up graveyard card. Public on
+	// since #6699, a face-up graveyard card, and (#7411) on a library
+	// look's options in pending_choices. Public on
 	// a card the viewer can see, like the ability rows, and cleared
 	// with them for a viewer who cannot. Absent for an uncatalogued
 	// card, which keeps its `unimplemented` mark instead.
@@ -4917,7 +4977,8 @@ type CardView struct {
 	// overload on its offer (`alternative_costs[].purpose`) instead.
 	//
 	// On the hand, the battlefield, the command zone, the stack, exile
-	// and, since #6699, every face-up graveyard card. Public on a card the
+	// and, since #6699, every face-up graveyard card, and on the options
+	// of a library search (#6634) or look (#7411). Public on a card the
 	// viewer can see, and cleared with `ability_rows` for a viewer who
 	// cannot, so an opponent's hand card and a face-down object never
 	// carry one. The one thing a face-down permanent's controller is
@@ -4946,6 +5007,12 @@ type CardView struct {
 	// tell Dread Return from Zombify (#7147). Set on search_library options
 	// only, which only the searcher is sent.
 	CastsFromGraveyard bool `json:"casts_from_graveyard,omitempty"`
+	// GraveyardUses counts what a card a library search offers does
+	// while in a graveyard beside a cast (#7566, game.CardGraveyardUses):
+	// an activated or triggered ability that functions there (unearth,
+	// embalm, Bloodghast's return) and dredge. Set on search_library
+	// options only, as CastsFromGraveyard is.
+	GraveyardUses int `json:"graveyard_uses,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -6587,6 +6654,11 @@ type ActivatedAbilityView struct {
 	// every other row and when the level's abilities declare nothing.
 	// Public with the row.
 	LevelAdds []PurposeView `json:"level_adds,omitempty"`
+	// LevelAnthems is, on the same row, each declared anthem level N turns
+	// on, with the creatures it would reach now (game.ClassLevelAnthems,
+	// #7080): Paladin Class's level 2. Absent when it has none, and off
+	// the battlefield. Public with the row.
+	LevelAnthems []AnthemView `json:"level_anthems,omitempty"`
 }
 
 // CounterCostView describes the counter components of an ability's
@@ -8363,6 +8435,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.SacrificePrices = nil
 		// #3931: and a harmonize price per creature YOU control.
 		o.TapPrices = nil
+		// #7585: resolved for the asking seat, like legal_targets.
+		o.TurnedUpTargets = nil
 		// #3225: folded with the card's board-set ceiling, so it is the
 		// asking seat's number like the card's own `x_max`.
 		o.XMax = nil
@@ -10128,6 +10202,10 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			if ceiling, ok := flashIf.XCeilingUnder(g.SpellXCeilingForOfferEffect(caster, game.CatalogKey(*live), &ac)); ok {
 				v.XMax = &ceiling
 			}
+		}
+		if ac.FaceDown != nil && live != nil {
+			// #7585: what the flip could hit now.
+			v.TurnedUpTargets = cardIDStrings(g.TurnedUpTargetsForEffect(caster, live))
 		}
 		v.PhyrexianSymbols, v.PhyrexianGranted = lifePayableSymbolsIn(g, caster, ac.ManaCost)
 		// #6256: the opponents who could be given the life, the list the
@@ -12321,6 +12399,27 @@ func stampManaSacrificeOptions(g *game.Game, card *game.Card, controller uuid.UU
 	}
 }
 
+// anySubjectView is the view of card id in whatever zone holds it, nil when
+// none does. It may be hidden: the caller must not put it on the wire
+// unredacted (PendingChoiceView.privateSubject). Caller must hold g's read
+// lock.
+func anySubjectView(g *game.Game, id uuid.UUID) *CardView {
+	if id == uuid.Nil {
+		return nil
+	}
+	z := g.FindCardZoneForEffect(id)
+	if z == nil {
+		return nil
+	}
+	for i := range z.Cards {
+		if z.Cards[i].InstanceID == id {
+			v := viewOfCardPtr(&z.Cards[i])
+			return &v
+		}
+	}
+	return nil
+}
+
 // publicSubjectView is the view of a prompt's subject card (#4877) when
 // every seat may see it: face up in a public zone. A card in a library
 // or a hand, a face-down card, or one no zone holds gives nil, and the
@@ -12694,6 +12793,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
+					// #7566: and what it does there besides.
+					cv.GraveyardUses = game.CardGraveyardUses(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -12744,6 +12845,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #7175: a "you may mill" says how many it mills.
 		if c.Kind == game.PendingChoiceConfirm {
 			v.AcceptMills = c.AcceptMills
+			// #7530: a "you may exile your hand and draw" says so.
+			v.AcceptExilesHand = c.AcceptExilesHand
+			// #7410: a "may shuffle" says it undoes the order just set.
+			v.AcceptShufflesOrderedTop = c.AcceptShufflesOrderedTop
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,
@@ -12852,7 +12957,18 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					card, ok = g.LookupOutsideCardForEffect(id)
 				}
 				if ok {
-					v.Options = append(v.Options, viewOfCard(card))
+					cv := viewOfCard(card)
+					// #7411: a card looked at in a library says what it
+					// does, as a hand card does, so the chooser can tell a
+					// clean answer from one that gives back a 3/3, or a
+					// wipe of its own board. The library zone itself
+					// carries neither field. A viewer who does not know the
+					// card is not sent them (redactChoiceCards).
+					if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneLibrary {
+						cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
+						cv.AbilityRows = viewOfAbilityRowsPtr(&card)
+					}
+					v.Options = append(v.Options, cv)
 				}
 			}
 		}
@@ -12900,7 +13016,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room}
+				if opt.GivesSourceTo != uuid.Nil {
+					out.GivesSourceTo = opt.GivesSourceTo.String()
+				}
 				if opt.Player != uuid.Nil {
 					out.Player = opt.Player.String()
 				}
@@ -12942,6 +13061,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// Dark Realms' "+X/+X or -X/-X"), while it is public.
 		if c.Kind == game.PendingChoiceOptionPick && c.OptionSubject != uuid.Nil {
 			v.Subject = publicSubjectView(g, c.OptionSubject)
+		}
+		// #7552: what a creature put in attacking attacks is asked
+		// about that creature, public or not.
+		if c.Kind == game.PendingChoiceEntryAttackTarget ||
+			(c.Kind == game.PendingChoiceOptionPick && c.ControlPurpose == game.ControlForAttack) {
+			v.Subject = publicSubjectView(g, c.OptionSubject)
+			if v.Subject == nil {
+				v.privateSubject = anySubjectView(g, c.OptionSubject)
+			}
 		}
 		if c.Kind == game.PendingChoiceAuraHost {
 			v.AuraPurpose = string(g.AuraHostPurpose(c))
@@ -13121,16 +13249,22 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceReplacementOrder && len(c.ReplacementEffectIDs) > 0 {
 			v.ReplacementOptions = make([]ReplacementOptionView, 0, len(c.ReplacementEffectIDs))
 			for _, id := range c.ReplacementEffectIDs {
-				label, srcID := g.ReplacementOptionMetaForEffect(id)
+				row := g.ReplacementOptionForEffect(c, id)
 				opt := ReplacementOptionView{
-					ID:    game.ReplacementEffectIDToString(id),
-					Label: label,
+					ID:     game.ReplacementEffectIDToString(id),
+					Label:  row.Label,
+					hidden: row.Hidden,
 				}
-				if srcID != (uuid.UUID{}) {
-					opt.SourceCardID = srcID.String()
+				if row.Card != (uuid.UUID{}) {
+					opt.SourceCardID = row.Card.String()
 				}
 				v.ReplacementOptions = append(v.ReplacementOptions, opt)
 			}
+			suggested, why := c.ReplacementOrderSuggestion()
+			for _, id := range suggested {
+				v.ReplacementOrderSuggested = append(v.ReplacementOrderSuggested, game.ReplacementEffectIDToString(id))
+			}
+			v.ReplacementOrderSuggestedWhy = why
 		}
 		// PendingChoicePickTarget — S20 sub-PR 2: the frozen legal set.
 		// S27: the legend rule asks the same question shape — pick one
@@ -14512,6 +14646,13 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 	out := make([]PendingChoiceView, len(src))
 	for i, c := range src {
 		out[i] = c
+		// #7552: a hidden attacker is shown to its chooser alone, who
+		// has seen the card.
+		out[i].privateSubject = nil
+		if s := c.privateSubject; s != nil && c.Chooser == viewerID && isKnower(*s) {
+			known := redactCardForViewer(*s, true)
+			out[i].Subject = &known
+		}
 		// ADR 0180: a secret vote's ballots go back to their own voter
 		// and to nobody else — not another seat, not a spectator, not
 		// the admin's omniscient view.
@@ -14534,6 +14675,19 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 					opts[j] = o
 				}
 				out[i].TriggerOptions = opts
+			}
+			// #7555: a card put onto the battlefield from a library or a
+			// hand is still there while its order prompt is open, so a row
+			// about its own effect is the chooser's to read.
+			if slices.ContainsFunc(c.ReplacementOptions, func(o ReplacementOptionView) bool { return o.hidden }) {
+				opts := slices.Clone(c.ReplacementOptions)
+				for j := range opts {
+					if opts[j].hidden {
+						opts[j].Label = hiddenReplacementLabel
+						opts[j].SourceCardID = ""
+					}
+				}
+				out[i].ReplacementOptions = opts
 			}
 			// #3817: so is the trigger's card identity, which names the
 			// card behind a prompt only its chooser answers.
@@ -15285,6 +15439,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
 	out.CastsFromGraveyard = false
+	out.GraveyardUses = 0
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""
@@ -16588,6 +16743,9 @@ func viewOfActivatedAbilityRows(g *game.Game, c game.Card, raw []game.ActivatedA
 				if pv := viewOfPurpose(lp); pv != nil {
 					v.LevelAdds = append(v.LevelAdds, *pv)
 				}
+			}
+			if zone == game.ZoneBattlefield {
+				v.LevelAnthems = anthemViews(g.ClassLevelAnthems(&c, a.ClassLevelTo))
 			}
 		}
 		// #1594: a computed life component (War Room's "pay life

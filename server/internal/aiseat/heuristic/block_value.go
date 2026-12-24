@@ -32,7 +32,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // blockKillValue is what killing the attacker atk in a block is worth.
 func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
-	atk = st.baseCard(atk)
+	atk = p.spentEntersDropped(st.baseCard(atk))
 	v := st.w.CombatValue(atk)
 	if p.cfg.BlockTradesByCard {
 		v = max(v, st.permanentValue(atk))
@@ -47,7 +47,7 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 
 // blockerLoss is what the bot loses when its blocker c dies.
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
-	c = st.baseCard(c)
+	c = p.spentEntersDropped(st.baseCard(c))
 	v := st.w.CombatValue(c)
 	if !p.cfg.BlockTradesByCard {
 		return st.sweptNextTurn(c, v)
@@ -83,7 +83,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		}
 		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
 		// for it.
-		v += max(l-p.ownDeathCredit(st, blk), 0)
+		v += max(l-p.sweptDeathCredit(st, blk, p.ownDeathCredit(st, blk)), 0)
 	}
 	return v
 }

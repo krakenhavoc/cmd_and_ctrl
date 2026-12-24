@@ -72,6 +72,8 @@ type fakeServer struct {
 	wsDown bool
 	// seatRev is what the server advertises as the newest seat revision.
 	seatRev string
+	// deckCards is the list a deck install answers with (#3615).
+	deckCards []map[string]any
 }
 
 func newFakeServer(t *testing.T) *fakeServer {
@@ -171,13 +173,14 @@ func (f *fakeServer) handleDecks(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	f.mu.Lock()
 	f.decks = append(f.decks, body)
+	cards := f.deckCards
 	f.mu.Unlock()
 	if body["deck"] == "nope" {
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		_, _ = w.Write([]byte(`{"error":"unknown deck \"nope\"; this server has: izzet-aggro, mono-white"}`))
 		return
 	}
-	_ = json.NewEncoder(w).Encode(map[string]any{"deck_name": "Mono White", "card_count": 100, "commanders": []string{"Test Commander"}})
+	_ = json.NewEncoder(w).Encode(map[string]any{"deck_name": "Mono White", "card_count": 100, "commanders": []string{"Test Commander"}, "cards": cards})
 }
 
 func (f *fakeServer) handleDeckCatalog(w http.ResponseWriter, r *http.Request) {

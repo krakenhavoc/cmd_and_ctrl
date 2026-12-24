@@ -537,6 +537,13 @@ func (g *Game) autoTapTopUpMemoLocked(
 					}
 					return cplan, cost, true
 				}
+				// tap20: one Keep source is unavoidable, and a Signet may
+				// still spare a second (autotap_keep_second.go).
+				if !probe && !spends.dear {
+					if cplan, cok := g.fewerKeepCostedLocked(p, plan, cost, xValue, excluded, wish); cok && g.planFundsLocked(p, cplan, cost, cost, xValue, ctx) {
+						return cplan, cost, true
+					}
+				}
 			}
 			// #6779: the plan spends a Treasure, life or the like, and
 			// the costed planner is asked only when no plan exists, so a
@@ -601,7 +608,10 @@ func (g *Game) autoTapTopUpMemoLocked(
 		}
 		return plan, cost, true
 	}
-	return nil, ParsedCost{}, false
+	// #7326: the last resort, a permanent tapped for mana and then
+	// sacrificed for more (a Ramos artifact): autotap_paired.go.
+	return g.autoTapPairedLocked(controller, pairedAsk{shorts: poolShortfalls(p.ManaPool, cost, xValue, ctx),
+		p: p, pool: p.ManaPool, cost: cost, xValue: xValue, probe: probe}, excluded, wish)
 }
 
 // AutoTapTopUpForEffectExcluding reports whether `controller` can pay

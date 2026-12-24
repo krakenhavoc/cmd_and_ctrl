@@ -80,6 +80,12 @@ type AbilityRow struct {
 	// Dies is the triggered row's TriggeredAbility.Dies (#6611): the row
 	// triggers when its own object dies.
 	Dies bool
+	// DamagedPayoff is the triggered row's TriggeredAbility.DamagedPayoff
+	// (#7099): the row pays when its own object is dealt damage.
+	DamagedPayoff bool
+	// Enters is the triggered row's TriggeredAbility.Enters (#7637): the
+	// row triggers only as its own object enters.
+	Enters bool
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life: Carrion
 	// Feeder's and Viscera Seer's "Sacrifice a creature:" (#6610). It
@@ -87,6 +93,10 @@ type AbilityRow struct {
 	// says the row can turn every creature its controller has into a
 	// death this turn without mana.
 	SacrificeOutlet bool
+	// LocksOpponentsOnYourTurn is true on the static row of "your
+	// opponents can't cast spells during your turn" (#6696, Dragonlord
+	// Dromoka), read off CastRestriction.LocksOpponentsOnYourTurn.
+	LocksOpponentsOnYourTurn bool
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -133,7 +143,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {
@@ -421,6 +431,7 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 	for i := 0; i < v.Len(); i++ {
 		e := v.Index(i)
 		label := ""
+		locks := false
 		if e.Kind() == reflect.Struct {
 			if gate := e.FieldByName("ActiveWhen"); gate.IsValid() && gate.Type() == designationType {
 				if d := gate.Interface().(Designation); d.IsGate() && !d.Active(*c) {
@@ -452,9 +463,12 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 			if f := e.FieldByName("RowLabel"); f.IsValid() && f.Kind() == reflect.String && f.String() != "" {
 				label = f.String()
 			}
+			if r, ok := e.Interface().(CastRestriction); ok {
+				locks = r.LocksOpponentsOnYourTurn
+			}
 		}
 		text, generic := abilityRowText(label, names, s.fallback)
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, LocksOpponentsOnYourTurn: locks})
 	}
 	return out
 }

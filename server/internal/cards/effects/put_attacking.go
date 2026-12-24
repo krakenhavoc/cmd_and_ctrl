@@ -8,6 +8,52 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
+// AttackPick is "what does it attack?" for `card`, asked of the resolving
+// effect's controller over `targets` (CR 508.4): one option per defender,
+// each naming it. The prompt declares its purpose and shows its chooser the
+// card, so a bot prices the attack (#7552). The carry is the card and then
+// the targets; a caller that carries more sets Carry itself, and
+// AttackPicked reads the answer.
+func AttackPick(ctx *Context, question string, card uuid.UUID, targets []uuid.UUID, then game.OptionPickThen) PickOption {
+	return PickOption{
+		Question: question,
+		Options:  ctx.Game.EntryAttackOptionsForEffect(targets),
+		Purpose:  game.ControlForAttack,
+		Subject:  card,
+		ThenKey:  then,
+		Carry:    append([]uuid.UUID{card}, targets...),
+	}
+}
+
+// AttackPicked is the defender an AttackPick's answer names. It reads the
+// option itself, because a player who leaves while the question is open takes
+// their option with them (#994) and shifts the index. A prompt restored from
+// before its options named their defenders is read by index over `targets`,
+// as is one nobody answered, which takes the first.
+func AttackPicked(r game.OptionPicked, targets []uuid.UUID) uuid.UUID {
+	if r.Option != nil {
+		if id := game.EntryAttackOptionTarget(*r.Option); id != uuid.Nil {
+			return id
+		}
+	}
+	if len(targets) == 0 {
+		return uuid.Nil
+	}
+	if r.Index < 0 || r.Index >= len(targets) {
+		return targets[0]
+	}
+	return targets[r.Index]
+}
+
+// AttackTargetIDs is the defenders of refs, in order.
+func AttackTargetIDs(refs []game.AttackTargetRef) []uuid.UUID {
+	ids := make([]uuid.UUID, len(refs))
+	for i, r := range refs {
+		ids[i] = r.ID
+	}
+	return ids
+}
+
 // putAttackingYourChoice asks what `card` attacks — any player,
 // planeswalker or battle the controller could attack — and puts it onto
 // the battlefield under the controller's control tapped and attacking
@@ -69,21 +115,7 @@ func (f PutAttackingForm) Choose(ctx *Context, card uuid.UUID, name string) erro
 	if len(refs) == 1 {
 		return PutAttacking(ctx.Game, me, card, f, refs[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{card}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(ctx.Game, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return PickOption{
-		Question: name + " — what does it attack?",
-		Options:  options,
-		ThenKey:  then,
-		Carry:    carry,
-	}.Apply(ctx)
+	return AttackPick(ctx, name+" — what does it attack?", card, AttackTargetIDs(refs), then).Apply(ctx)
 }
 
 // putAttacking is the entry itself: the card, if it is still where the
@@ -121,10 +153,6 @@ func PutAttackingAnswer(form PutAttackingForm) func(ctx *Context, r game.OptionP
 			return nil
 		}
 		card, targets := r.Carry[0], r.Carry[1:]
-		index := r.Index
-		if index < 0 || index >= len(targets) {
-			index = 0
-		}
-		return PutAttacking(ctx.Game, ctx.Controller(), card, form, targets[index])
+		return PutAttacking(ctx.Game, ctx.Controller(), card, form, AttackPicked(r, targets))
 	}
 }

@@ -49,9 +49,12 @@ func init() {
 			Label: "Istvan, Butcher of Eln — prevent all damage that would be dealt to it by creatures",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
+			// #7477: a counter for each opposing creature that dies, which a
+			// block reads before regular damage when first strike kills it.
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
 				"Istvan, Butcher of Eln — put two +1/+1 counters on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2})),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}),
 		},
 	})
 }

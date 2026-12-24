@@ -63,8 +63,9 @@ func init() {
 				),
 			},
 			{
-				Label: "−2: Draw a card, then you may discard a card. When you discard a nonland card this way, Narset deals damage equal to that card's mana value to target creature or planeswalker.",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Draw a card, then you may discard a card. When you discard a nonland card this way, Narset deals damage equal to that card's mana value to target creature or planeswalker.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Draws: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return g.DrawNThenForEffect(item.Controller, 1, game.DrawThen{
 						Ref: narsetAncientWayDiscard, Player: item.Controller, Source: item.SourceCardID, N: 1,

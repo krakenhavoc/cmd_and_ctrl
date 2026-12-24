@@ -40,7 +40,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a palliation counter from this enchantment: Prevent the next 1 damage that would be dealt to you this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Purpose: game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 			Cost:    effects.RemoveCountersFromThis("palliation", 1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

@@ -32,11 +32,25 @@ type AbilityRowView struct {
 	// dies (game.TriggeredAbility.Dies, #6611): Doomed Traveler's "When
 	// this creature dies, create a 1/1 Spirit". Absent on every other row.
 	Dies bool `json:"dies,omitempty"`
+	// DamagedPayoff is true on a triggered row that pays its controller
+	// whenever its own object is dealt damage
+	// (game.TriggeredAbility.DamagedPayoff, #7099): Boros Reckoner, an
+	// enrage creature. Absent on every other row.
+	DamagedPayoff bool `json:"damaged_payoff,omitempty"`
+	// Enters is true on a triggered row that triggers only as its own
+	// object enters (game.TriggeredAbility.Enters, #7637): Gray Merchant
+	// of Asphodel's drain. Absent on every other row.
+	Enters bool `json:"enters,omitempty"`
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
 	// "Sacrifice a creature:". Absent on every other row.
 	SacrificeOutlet bool `json:"sacrifice_outlet,omitempty"`
+	// LocksOpponentsOnYourTurn is true on the static row "your opponents
+	// can't cast spells during your turn", every spell and no other
+	// condition (game.AbilityRow.LocksOpponentsOnYourTurn, #6696):
+	// Dragonlord Dromoka, Grand Abolisher. Absent on every other row.
+	LocksOpponentsOnYourTurn bool `json:"locks_opponents_on_your_turn,omitempty"`
 }
 
 // viewOfAbilityRows projects game.AbilityRowsOf. Stamped by viewOfZone
@@ -64,7 +78,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, SacrificeOutlet: r.SacrificeOutlet}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, SacrificeOutlet: r.SacrificeOutlet, LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

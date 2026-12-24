@@ -24,7 +24,8 @@ func init() {
 		Name:         "Scalding Tongs",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.InterveningIfYou("you have three or fewer cards in hand",
+			effects.Targeting(effects.InterveningIfPlayers("you have three or fewer cards in hand",
+				effects.PlayerReads{effects.HandAtMost(game.FootprintYou)},
 				func(g *game.Game, you uuid.UUID) bool { return effects.CardsInHand(g, you) <= 3 },
 				effects.AtYourUpkeep("Scalding Tongs — 1 damage to target opponent or planeswalker", effects.DealDamageToTheTarget(1))),
 				effects.TargetOpponentOrPlaneswalker()),

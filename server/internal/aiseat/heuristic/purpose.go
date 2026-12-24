@@ -73,6 +73,9 @@ type purposeSet struct {
 	// landsUntapped is how many of `lands` enter untapped (ADR 0136 §2):
 	// mana the turn plan may spend this turn. Not priced.
 	landsUntapped int
+	// refundsLands is the N of its "untap up to N lands" (#6767,
+	// plan_land_refunds.go): mana back for the turn plan. Not priced.
+	refundsLands int
 	// landsFromHand is how many of lands come from the hand, and
 	// landsFromHandUntapped how many of those enter untapped (#7081,
 	// precon_rows.go).
@@ -112,6 +115,11 @@ type purposeSet struct {
 	// what it does is then declared, so the proxy goes. Never set on a
 	// card being spent, which points at nothing.
 	targetsPriced bool
+	// doomedBody is set by valueOfCast on a nontoken creature cast the
+	// bot's own entering damage kills as it enters (#7461,
+	// Config.DoomedCastBodies, doomed_cast_body.go): resolvedValueFor
+	// prices no lasting body. Never set on a card being spent.
+	doomedBody bool
 
 	// riders is what it declares beside its main effect: scry, learn,
 	// discover, amass, the Ring (#4978, riders.go). Priced under
@@ -142,6 +150,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.landsFromHandUntapped += p.LandsUntapped
 	}
 	ps.landsUntapped += p.LandsUntapped
+	ps.refundsLands += p.RefundsLands
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
 	ps.selfMill += p.SelfMillTutor
@@ -432,24 +441,28 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if cfg.PriceKeepOneOfEach && anyKeepsOneOfEach(sweeps) {
 		kept = st.keptOneOfEach()
 	}
+	// takes is the share of c that one sweep removes.
+	takes := func(c *protocol.CardView, sw *protocol.SweepView) float64 {
+		if spares[c.InstanceID] {
+			return 0
+		}
+		var t float64
+		if kept != nil && sw.KeepsOneOfEachType {
+			t = st.keepOneShare(c, sw, kept)
+		} else {
+			t = st.sweepShare(c, sw, x)
+		}
+		if t > 0 {
+			// #7123: an opponent's free save (sweep_saves.go).
+			t *= st.freeSaveShare(cfg, c, sw)
+		}
+		return t
+	}
 	for i := range cards {
 		c := &cards[i]
-		if spares[c.InstanceID] {
-			continue
-		}
 		var s float64
 		for j := range sweeps {
-			var t float64
-			if kept != nil && sweeps[j].KeepsOneOfEachType {
-				t = st.keepOneShare(c, &sweeps[j], kept)
-			} else {
-				t = st.sweepShare(c, &sweeps[j], x)
-			}
-			if t > 0 {
-				// #7123: an opponent's free save (sweep_saves.go).
-				t *= st.freeSaveShare(cfg, c, &sweeps[j])
-			}
-			if t > s {
+			if t := takes(c, &sweeps[j]); t > s {
 				s = t
 			}
 		}
@@ -497,6 +510,10 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 		for id, a := range st.sweepAftermath(sweeps, x, spares) {
 			loss[id] += a
 		}
+	}
+	// #7682 (sweep_returns.go): and what the sweep itself gives back.
+	for id, g := range st.sweepReturns(cfg, sweeps, takes) {
+		loss[id] -= g.value
 	}
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {

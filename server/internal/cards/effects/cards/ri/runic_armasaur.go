@@ -50,7 +50,7 @@ func init() {
 			effects.OptionalDraw(
 				effects.WheneverAnOpponentActivates(
 					"Runic Armasaur — draw a card",
-					effects.Or(effects.Creature(), effects.Land()),
+					effects.SourceOfType("Creature", "Land"),
 					false,
 					func(uuid.UUID) effects.Effect { return effects.Do(effects.DrawCards{N: 1}) }),
 				"Runic Armasaur — draw a card?", 1),

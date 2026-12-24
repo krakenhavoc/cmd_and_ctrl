@@ -61,6 +61,30 @@ func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
 	}
 }
 
+// Before blocks the combat adds none of the kinds that wait for them
+// (#7229), so what an opponent's item does to your permanent decides
+// there too: a goad matches none, an exile all but survive (#7396).
+func TestTargetOnYourPermanentReadsWhatTheItemDoesBeforeBlocks(t *testing.T) {
+	const combat = game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker
+	for text, want := range map[string]game.Answers{
+		"{T}: Goad target creature.":    combat,
+		"{T}: Exile target creature.":   combat | saving&^game.AnswerSurvive,
+		"{T}: Destroy target creature.": combat | saving,
+	} {
+		t.Run(text, func(t *testing.T) {
+			withOracleTexts(t, map[string]string{oidTOP: text})
+			b := newKindBoard(t, 1, false)
+			b.attack(t, battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3)), b.seat.ID)
+			src := creature("Source", "{2}", 2, 2)
+			src.OracleID = oidTOP
+			id := battlefieldCard(b.g, b.active, src)
+			pushAbilityAW(b.g, b.active, id, game.StackItemActivated, "Source", nil, targetCard(b.bear))
+			givePriority(b.g, b.seat)
+			b.check(t, want)
+		})
+	}
+}
+
 // A spell does everything its text says, so every line is read.
 func TestTargetOnYourPermanentReadsEveryLineOfASpell(t *testing.T) {
 	for _, c := range []struct {

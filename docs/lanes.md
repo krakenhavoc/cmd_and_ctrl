@@ -16,7 +16,9 @@ them building the same fix, and stop taken branches piling up (#7510).
    the first line of code. If two claims cross, the earlier comment wins.
 3. Look again just before you commit.
 4. Drop the claim (remove the label and say so) if you stop without a fix. The
-   label comes off when the issue closes.
+   label comes off by itself when the issue closes
+   (`.github/workflows/issue-claim-release.yml`, or the script that closed it).
+   A reopened issue is unclaimed: claim it again before you work on it.
 
 A claim is **stale** when 24 hours have passed with no comment from the claimant
 and no new commit on the branch they named. Comment that you are taking it over,

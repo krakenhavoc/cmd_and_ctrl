@@ -31,7 +31,7 @@ func init() {
 		OracleID:      "ea96fe35-88ed-432b-a495-08e787d23d0b",
 		Name:          "Piercing Exhale",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       effects.BitePurpose(),
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),

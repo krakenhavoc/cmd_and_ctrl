@@ -30,7 +30,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Each creature token is then worth the enter payoffs the bot's
 // battlefield holds, and a count-at-resolution row is also worth
 // TokenWeight per token, as a printed `tokens` is. A creature spell's own
-// entry is not repriced: only the tokens a declared purpose makes.
+// entry is priced by Config.PriceCastEnterPayoffs (cast_enter_payoff.go).
 
 // creatureEnterPayoff is what one creature entering under the bot's
 // control pays it: the sum, over the triggered rows of the permanents it

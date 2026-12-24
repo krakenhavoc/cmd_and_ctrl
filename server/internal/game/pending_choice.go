@@ -1267,6 +1267,13 @@ type PendingChoice struct {
 	// hand, since a card kept past the hand size is discarded at cleanup.
 	AcceptKeepsCard bool
 
+	// AcceptShufflesOrderedTop marks a confirm whose ACCEPT shuffles a
+	// library whose top cards its chooser has just put in order (#7410):
+	// "You may shuffle" after Ponder's look, "You may have that player
+	// shuffle" after Portent's. A hint on the wire, like AcceptKeepsCard: a
+	// policy declines while the order it set beats a random top.
+	AcceptShufflesOrderedTop bool
+
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm (MayChoice.Draws: Rhystic Study's offer) or
 	// an optional trigger whose row declares its yes a draw
@@ -1282,6 +1289,12 @@ type PendingChoice struct {
 	// the wire, like AcceptDraws (#7175): a policy refuses a mill its
 	// library can't spare.
 	AcceptMills int
+
+	// AcceptExilesHand says a "yes" exiles the chooser's whole hand before
+	// it draws AcceptDraws cards (Wheel of Potential, Herigast, Erupting
+	// Nullkite). A hint on the wire, like AcceptMills (#7530): a policy
+	// weighs the hand it gives up against the cards it draws.
+	AcceptExilesHand bool
 
 	// private marks a prompt whose WORDS name a card in a hidden zone
 	// (ADR 0133: the question an opening-hand action asks names the
@@ -1969,6 +1982,12 @@ type DamageAssignmentFrame struct {
 type replacementResumeFrame struct {
 	ev         *ReplacementEvent
 	applicable []activeReplacement
+
+	// suggested is the order a replacement_order prompt suggests, with
+	// its reason (#7556, replacement_order_suggest.go). Worked out again
+	// on a restore, never captured.
+	suggested    []ReplacementEffectID
+	suggestedWhy string
 }
 
 // QueueChoiceForEffect appends a PendingChoice to the game's queue.
@@ -2866,6 +2885,7 @@ func (g *Game) queueReplacementOrderPromptLocked(ev *ReplacementEvent, applicabl
 		ids = append(ids, a.id)
 	}
 	chooser := affectedPlayerForEvent(ev, applicable, g)
+	suggested, why := g.suggestReplacementOrderLocked(ev, applicable, chooser)
 	choice := PendingChoice{
 		Kind:                 PendingChoiceReplacementOrder,
 		Chooser:              chooser,
@@ -2873,8 +2893,10 @@ func (g *Game) queueReplacementOrderPromptLocked(ev *ReplacementEvent, applicabl
 		Reason:               "Order replacement effects",
 		ReplacementEffectIDs: ids,
 		replacementResume: &replacementResumeFrame{
-			ev:         ev,
-			applicable: applicable,
+			ev:           ev,
+			applicable:   applicable,
+			suggested:    suggested,
+			suggestedWhy: why,
 		},
 	}
 	g.QueueChoiceForEffect(choice)
@@ -4620,10 +4642,18 @@ func (g *Game) ResolvePickTargetsDivided(choiceID, chooserID uuid.UUID, targets 
 		}
 		return g.resolveOpponentTargetsLocked(idx, choice, of, chooserID, targets)
 	}
+	return g.answerPickTargetsLocked(idx, choice, chooserID, targets, dist, false)
+}
+
+// answerPickTargetsLocked is ResolvePickTargetsDivided's body for a
+// trigger's target walk, shared with the automatic pick of an only target
+// (#7492): `auto` takes the prompt out of the queue without counting it as
+// a player decision. Caller must hold g.mu.
+func (g *Game) answerPickTargetsLocked(idx int, choice *PendingChoice, chooserID uuid.UUID, targets []TargetRef, dist map[uuid.UUID]int, auto bool) error {
 	frame := choice.pickTargetResume
 	step := frame.currentClause()
 	if frame == nil || !frame.ability.builds() || step == nil {
-		g.dequeueChoiceLocked(idx)
+		g.answerChoiceLocked(idx, auto)
 		// #1529: the batch this trigger belonged to was held for it.
 		g.runStateChecksLocked()
 		return nil
@@ -4682,7 +4712,7 @@ func (g *Game) ResolvePickTargetsDivided(choiceID, chooserID uuid.UUID, targets 
 		}
 		frame.dist[id] = v
 	}
-	g.dequeueChoiceLocked(idx)
+	g.answerChoiceLocked(idx, auto)
 	frame.picked = append(frame.picked, stamped...)
 	frame.step++
 	g.queuePickTargetStepLocked(frame)

@@ -1245,7 +1245,7 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "paragraph",
     owners: [`${BOARD}XCostModal.svelte`],
-    doc: "the X picker's ceiling for a special action's {X} (#5249, CR 107.3d): the largest X the server says the viewer can pay from the pool and auto-tap",
+    doc: "the X picker's ceiling for a special action's {X} (#5249, CR 107.3d), and for a cast or an activated ability's {X} the auto-tap preview's `x_best` (#7578): the largest X the server says the viewer can pay from the pool and auto-tap",
   }),
   castFree: label({
     name: "Cast without paying its mana cost",
@@ -3163,12 +3163,19 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: "the toggle under the trigger-order list (#3016, ADR 0018's eighth amendment); on, the next batch of the same abilities is ordered the same way for you. Disabled on an order that splits one card's triggers apart",
   }),
+  autoOrder: label({
+    name: "Auto-order",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "the secondary action on an order prompt that sends the suggested order at once: always on a trigger order (#6689), and on a CR 616 replacement order that has a suggestion (#7556)",
+  }),
   clearTriggerOrder: label({
     name: "Clear order",
     kind: "text",
     role: "button",
     owners: [`${BOARD}ChoicePromptModal.svelte`],
-    doc: "the secondary action on the trigger-order prompt (#6689): takes every trigger out of the suggested order the prompt opens with, so the player places each one by hand",
+    doc: "the secondary action on the trigger-order prompt (#6689), and on a CR 616 replacement order that has a suggestion (#7556): takes everything out of the suggested order the prompt opens with, so the player places each one by hand",
   }),
   searchLibraryAndGraveyard: label({
     name: "Library and graveyard",

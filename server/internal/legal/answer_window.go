@@ -62,7 +62,9 @@ import (
 //     its own (CR 603.3). Your own items never threaten you. An item that
 //     targets a permanent you control matches survive only when it could
 //     destroy it, and a survive row that declares Saves only when one
-//     such target is in its class (#7396, survive_target.go);
+//     such target is in its class (#7396, survive_target.go). A threat
+//     under an opponent's item that threatens nothing matches only once
+//     that item has resolved (#7173, readStack);
 //   - restrict: an opponent's upkeep (the first step anyone gets
 //     priority in, CR 502.4 and 503.1), or an opponent's spell on the
 //     stack, a copy included (CR 707.10). Never an opponent's ability;
@@ -101,12 +103,11 @@ import (
 //   - declare attackers, after the declaration (CR 508.2): you or yours
 //     is attacked, or you attacked, for the saving kinds and
 //     combat_grant; only you or yours attacked for animate and
-//     makes_blocker. With nothing of an opponent's on the stack, of
-//     the saving kinds only pump matches here (#7111, the owner's
-//     decision of 2026-12-21, and #7166 for the seat's own items):
-//     sac_outlet, survive, protect and prevent wait for declare blockers
-//     (beforeBlocksIdle). An opponent's item on the stack still matches
-//     them as it does in any step;
+//     makes_blocker. Of the saving kinds the combat matches only pump
+//     here (#7111, #7166 and #7229): sac_outlet, survive, protect and
+//     prevent wait for declare blockers (beforeBlocksIdle). An opponent's
+//     item on the stack still matches them through what it threatens, as
+//     it does in any step;
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
@@ -195,12 +196,13 @@ import (
 // threat (threatGated).
 const savingAnswers = threatGated
 
-// beforeBlocksIdle are the saving kinds that match nothing in the
-// declare attackers step while no opponent's item is on the stack (#7111
-// and #7166, ADR 0009's amendments of 2026-12-21 and 2026-12-22): what
-// they save is a blocked or blocking creature, and blockers are not
-// declared yet. Pump stays: power and toughness before blocks change the
-// blocks.
+// beforeBlocksIdle are the saving kinds the combat does not match in the
+// declare attackers step, whatever is on the stack (#7111, #7166 and
+// #7229, ADR 0009's amendments of 2026-12-21 to 2026-12-23): what they
+// save is a blocked or blocking creature, and blockers are not declared
+// yet. Pump stays: power and toughness before blocks change the blocks.
+// An opponent's item still matches them through what it threatens
+// (readStack).
 const beforeBlocksIdle = game.AnswerSacOutlet | game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent
 
 // targetOnYou is what an item that targets you can threaten (Q4 (a)):
@@ -228,6 +230,10 @@ type answerWindow struct {
 	// target (#7416): a second Spellskite activation at the spell the
 	// first is already moving adds nothing.
 	ownAims map[uuid.UUID]bool
+	// ownItems holds the stack ids of the seat's own spells and abilities
+	// (#7467): a counter aimed only at one of them answers nothing an
+	// opponent put on the stack.
+	ownItems map[uuid.UUID]bool
 	// combatStep is set in declare attackers, declare blockers and the
 	// first-strike damage step: where owner answer 4's blocking creature
 	// can still be saved, and more power on a fighting creature counts.
@@ -237,7 +243,8 @@ type answerWindow struct {
 	// creature waits for the block (#7300).
 	ownBlocked map[uuid.UUID]bool
 	// targetedByOpp holds every card an opponent's item on the stack
-	// targets: owner answer 4's threatened creature.
+	// targets, unless a harmless one sits above it (#7173): owner answer
+	// 4's threatened creature.
 	targetedByOpp map[uuid.UUID]bool
 	// ownBeginCombat is set at the seat's own beginning of combat with no
 	// opponent's item on the stack: where an unmatched animate or
@@ -339,6 +346,10 @@ type answerWindow struct {
 	// with no verdict of its own matches when it targets one
 	// (combatTargetVerdict). Nil in every other window.
 	seatFight map[uuid.UUID]bool
+	// ownFight is the part of seatFight the seat controls, on its own turn
+	// only (#7457): a clause that only deals damage, aimed at one of them,
+	// answers nothing.
+	ownFight map[uuid.UUID]bool
 	// forcedAttack is set at an opponent's beginning of combat while that
 	// player controls a creature that could attack (#7164): the last
 	// priority before attackers are declared (CR 507.2, 508.1), where a
@@ -349,7 +360,8 @@ type answerWindow struct {
 	// `prevent` match (readCombat), as opposed to an item on the stack
 	// (#7251): the only place a prevention of combat damage alone
 	// (Purpose.PreventsCombatDamageOnly: Fog, Spore Frog,
-	// Arachnogenesis) does anything (CR 510.1).
+	// Arachnogenesis) does anything (CR 510.1). Never set before blockers
+	// are declared (beforeBlocksIdle).
 	combatPrevent bool
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
@@ -369,6 +381,18 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// drawPunishers holds, in the seat's own upkeep, the permanents its
+	// opponents control with a triggered row declared to fire on each
+	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
+	// Sheoldred, the Apocalypse, Smothering Tithe. Nil in every other
+	// window.
+	drawPunishers map[uuid.UUID]bool
+	// youPrevent and youCombatPrevent are set where a threat, or a combat,
+	// could deal damage to the seat itself (#7313, you_prevent.go).
+	youPrevent, youCombatPrevent bool
+	// threats are the stack items whose threat counts now (readStack,
+	// #7173), for readYouThreat.
+	threats []stackEntry
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -393,6 +417,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.surviveWide = true
 	}
 	w.matched |= fromStack
+	w.readYouThreat(g, seat)
 	if g.Turn.Step == game.StepUpkeep && !active {
 		w.matched |= game.AnswerRestrict
 	}
@@ -404,6 +429,9 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
+	if active && g.Turn.Step == game.StepUpkeep {
+		w.drawPunishers = opposingDrawPunishers(g, seat)
+	}
 	w.readOwnTop(g, seat)
 	return w
 }
@@ -534,6 +562,22 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 	}
 	yes := true
 	return &yes
+}
+
+// handSizeActivationVerdict is handSizeVerdict for an activated ability
+// (#7543): at the seat's own end step with an empty stack, while its hand
+// holds more cards than its maximum hand size, an ability activated from
+// that hand whose cost discards or exiles the card itself (cycling,
+// typecycling, channel) matches, whatever it declares. The card would
+// otherwise be one the cleanup step can make the seat discard (CR 514.1),
+// and cycling it first turns it into a new card. An ability activated from
+// any other zone, one whose card stays in the hand, and every other window
+// keep `v`.
+func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.ZoneKind, cost game.AbilityCost, v *bool) *bool {
+	if source == nil || zone != game.ZoneHand || !(cost.DiscardSelf || cost.ExileSelf) {
+		return v
+	}
+	return w.handSizeVerdict(source.InstanceID, v)
 }
 
 // ownTriggerVerdict is #6523's match, laid over a move's verdict, as
@@ -672,6 +716,47 @@ func (w *answerWindow) redirectVerdict(g *game.Game, targets []game.TargetRef, p
 	return &now
 }
 
+// ownStackOnlyVerdict is #7467: with an opponent's item on the stack, a
+// cast or activation whose every target is a spell or ability the seat
+// controls answers nothing that opponent did. Negate's only legal target
+// under an opponent's Consecrated Sphinx trigger is the seat's own
+// Divination below it; countering it is no response to the trigger, and
+// with the seat's own items alone on the stack the client already passes
+// (#4186). It is false, whatever the move declares (a counter declares
+// remove, which otherwise keeps no verdict, Q1), as #7299 made a removal
+// aimed only at the seat's own unblocked attacker false.
+//
+// A target an opponent's item targets keeps `v`: Remand or a copy of the
+// seat's spell under an opponent's Counterspell saves it. So does a slot
+// that copies or redirects its pick (#6999's copy clause, #7416's
+// redirects), and a move with any other target. #6523's own-trigger
+// clauses are laid over this one, so Stifling the seat's own trigger on
+// top keeps its match.
+func (w *answerWindow) ownStackOnlyVerdict(targets []game.TargetRef, purposes *game.TargetPurposes, v *bool) *bool {
+	if !w.oppItem || len(targets) == 0 {
+		return v
+	}
+	for _, r := range targets {
+		if r.Kind != game.TargetCard || !w.ownItems[r.ID] || w.targetedByOpp[r.ID] ||
+			slotCopies(purposes, r.Slot) || slotRedirects(purposes, r.Slot) {
+			return v
+		}
+	}
+	no := false
+	return &no
+}
+
+// slotRedirects reports whether target slot `slot` is declared to
+// redirect its pick (TargetPurpose.Redirects).
+func slotRedirects(purposes *game.TargetPurposes, slot int) bool {
+	for _, t := range purposes.List() {
+		if t.Slot == slot && t.Redirects {
+			return true
+		}
+	}
+	return false
+}
+
 // slotCopies reports whether target slot `slot` is declared to copy its
 // pick (TargetPurpose.Copies).
 func slotCopies(purposes *game.TargetPurposes, slot int) bool {
@@ -730,10 +815,56 @@ func stackEntries(g *game.Game) []stackEntry {
 
 // readStack reads what the opponents' items on the stack let each kind
 // answer.
+//
+// A threat under an opponent's item that threatens nothing is no threat
+// yet (#7173, the owner's option 2 of 2026-12-22): a spell cast into a
+// table of "whenever a player casts" triggers has them above it before
+// anyone gets priority (CR 117.5, 603.3), and each resolves in turn with
+// the same threat underneath. The seat stops once they have resolved and
+// the threat is on top. A threatening item above it matches as its own
+// item, and the seat's own items bury nothing. Only what the item
+// threatens waits: restrict, graveyard and oppItem read it wherever it
+// sits. An item with no Seq (a snapshot older than the field) neither
+// buries nor is buried.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
-	for _, e := range stackEntries(g) {
+	entries := stackEntries(g)
+	// topHarmless is the Seq of the highest opponent's item that threatens
+	// nothing (CR 405.2).
+	var topHarmless uint64
+	for _, e := range entries {
+		if e.item == nil || e.controller == seat || e.item.EndsOnlyExpiredGoads() {
+			continue
+		}
+		var alone answerWindow
+		alone.readStackEntries(g, seat, []stackEntry{e})
+		if !alone.matched.HasAny(savingAnswers) {
+			topHarmless = max(topHarmless, e.item.Seq)
+		}
+	}
+	read := entries[:0:0]
+	for _, e := range entries {
+		if e.controller != seat && e.item != nil && e.item.Seq != 0 && e.item.Seq < topHarmless {
+			var buried answerWindow
+			buried.readStackEntries(g, seat, []stackEntry{e})
+			w.matched |= buried.matched &^ savingAnswers
+			w.oppItem = w.oppItem || buried.oppItem
+			continue
+		}
+		read = append(read, e)
+	}
+	w.threats = read
+	w.readStackEntries(g, seat, read)
+}
+
+// readStackEntries is readStack for the items whose threat counts now.
+func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []stackEntry) {
+	for _, e := range entries {
 		if e.controller == seat {
 			w.ownItem = true
+			if w.ownItems == nil {
+				w.ownItems = map[uuid.UUID]bool{}
+			}
+			w.ownItems[e.id] = true
 			if e.item != nil {
 				for _, r := range e.item.Targets {
 					if r.Kind == game.TargetCard {
@@ -908,25 +1039,22 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 		}
 		if attacked || attacking {
-			combat := savingAnswers | game.AnswerCombatGrant
-			// #7111 (the owner's decision of 2026-12-21): with nothing on
-			// the stack, nothing of the seat's is in danger from the
-			// combat before blockers are declared, so the kinds that only
-			// save or trade away a creature (sac_outlet, survive,
-			// protect, prevent) wait for declare blockers, which matches
-			// them once a creature is blocked or blocking (CR 509.2). A
-			// pump and a combat grant still change the blocks.
+			// #7111 (the owner's decision of 2026-12-21): nothing of the
+			// seat's is in danger from the combat before blockers are
+			// declared, so the kinds that only save or trade away a
+			// creature (sac_outlet, survive, protect, prevent) wait for
+			// declare blockers, which matches them once a creature is
+			// blocked or blocking (CR 509.2). A pump and a combat grant
+			// still change the blocks.
 			//
-			// The same holds with only the seat's own items on the stack
-			// (#7166): its own items never threaten it, so its own
-			// attack trigger is no more a danger than an empty stack.
-			// readStack runs first and sets oppItem; an opponent's item
-			// still matches the four kinds here, whatever it does.
-			if !w.oppItem {
-				combat &^= beforeBlocksIdle
-			}
-			w.matched |= combat
-			w.combatPrevent = combat.Has(game.AnswerPrevent)
+			// That holds whatever is on the stack. The seat's own items
+			// never threaten it (#7166), and an opponent's item matches
+			// what it threatens through readStack, so one that threatens
+			// nothing of the seat's is no more a danger than an empty
+			// stack (#7229, the owner's decision of 2026-12-22).
+			// combatPrevent stays unset with them: a fog answers the
+			// combat alone (#7251), never the item beside it.
+			w.matched |= (savingAnswers | game.AnswerCombatGrant) &^ beforeBlocksIdle
 		}
 		if attacking {
 			w.powerPump = true
@@ -983,6 +1111,14 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		// prevent match above, so it waits on your own unblocked attack too.
 		w.combatPrevent = blocking || blocked || unblockedAtYou
 		w.seatFight = seatFight(g, seat)
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; w.active && c.Controller == seat && w.seatFight[c.InstanceID] {
+				if w.ownFight == nil {
+					w.ownFight = map[uuid.UUID]bool{}
+				}
+				w.ownFight[c.InstanceID] = true
+			}
+		}
 	}
 }
 
@@ -1040,27 +1176,97 @@ func seatFight(g *game.Game, seat uuid.UUID) map[uuid.UUID]bool {
 // removing it only takes its damage away. A move that declares nothing
 // keeps the match there, since it could be a pump, which is a play on an
 // unblocked attacker (ADR 0009's #7261 amendment).
-func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, removes bool, v *bool) *bool {
+//
+// On the seat's own turn, a target of its own in the fight that the row's
+// declared clause only deals damage to (damageOnlyClause) doesn't match
+// either, and a move with only such targets gets false (#7457): Walking
+// Ballista's ping at the seat's own attacker only brings it closer to
+// dying.
+func (w *answerWindow) combatTargetVerdict(targets []game.TargetRef, slots *game.TargetPurposes, removes bool, v *bool) *bool {
+	// #7590: the same reading of a move with no verdict, in the seat's
+	// own upkeep, at an opponent's draw punisher.
+	if pv := w.drawPunisherVerdict(targets, v); pv != v {
+		return pv
+	}
 	if v != nil || len(w.seatFight) == 0 {
 		return v
 	}
-	ownUnblocked := false
+	ownOnly := false
 	for _, r := range targets {
 		if r.Kind != game.TargetCard || !w.seatFight[r.ID] {
 			continue
 		}
-		if removes && w.ownUnblockedAttackers[r.ID] {
-			ownUnblocked = true
+		if (removes && w.ownUnblockedAttackers[r.ID]) || (w.ownFight[r.ID] && damageOnlyClause(slots, r.Slot)) {
+			ownOnly = true
 			continue
 		}
 		yes := true
 		return &yes
 	}
-	if ownUnblocked {
+	if ownOnly {
 		no := false
 		return &no
 	}
 	return v
+}
+
+// damageOnlyClause reports whether the declared purpose of target clause
+// `slot` deals damage to its pick and does nothing else to it
+// (effects.DamageToTarget and its X, per-tapped and cast-MV forms). An
+// undeclared clause is not: it could be a pump.
+func damageOnlyClause(slots *game.TargetPurposes, slot int) bool {
+	for _, t := range slots.List() {
+		if t.Slot != slot {
+			continue
+		}
+		if t.Damage <= 0 && !t.DamageIsX && t.DamagePerTapped <= 0 && !t.DamageIsCastMV {
+			return false
+		}
+		t.Slot, t.Damage, t.DamageIsX, t.DamagePerTapped, t.DamageIsCastMV = 0, 0, false, 0, false
+		return reflect.DeepEqual(t, game.TargetPurpose{})
+	}
+	return false
+}
+
+// outsideDamageVerdict is #7457 (the owner's delegated decision of
+// 2026-12-23): in the seat's own declare blockers and first-strike damage
+// steps, an activated row that only deals damage and declares no answer
+// kind (Walking Ballista's ping) is no response when it targets nothing in
+// the fight. A ping at a player or at a creature outside the fight is as
+// good in the second main phase. `v` is combatTargetVerdict's, which has
+// already answered for a target in the fight. It keeps no verdict, and so
+// the stop, where waiting could cost something:
+//
+//   - an opposing creature is in the fight. Killing a creature outside it
+//     that pumps the blocker, or the player who controls it (CR 800.4a),
+//     changes the combat, and the per-source cap can leave the ping at the
+//     blocker itself off the list;
+//   - the row's source has been blocked, and its counters could die with
+//     it;
+//   - an opponent's item is on the stack, which could take the source or
+//     save what the ping would kill;
+//   - the row sacrifices another permanent, which the fight could kill.
+func (w *answerWindow) outsideDamageVerdict(p game.Purpose, source *game.Card, sacrifices bool, v *bool) *bool {
+	if v != nil || !w.active || len(w.seatFight) == 0 || len(w.seatFight) != len(w.ownFight) ||
+		w.oppItem || sacrifices || w.ownBlocked[source.InstanceID] || !damageOnlyRow(p) {
+		return v
+	}
+	no := false
+	return &no
+}
+
+// damageOnlyRow reports whether a row declares target clauses that only
+// deal damage and nothing else, no answer kind included.
+func damageOnlyRow(p game.Purpose) bool {
+	list := p.Targets.List()
+	for _, t := range list {
+		if !damageOnlyClause(p.Targets, t.Slot) {
+			return false
+		}
+	}
+	// Damage to a player it doesn't target (#7313) is still only damage.
+	p.Targets, p.DamagesUntargetedPlayer = nil, false
+	return len(list) > 0 && reflect.DeepEqual(p, game.Purpose{})
 }
 
 // verdict is Move.AnswersNow for a move whose announcement declares
@@ -1105,7 +1311,7 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
-	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
+	matched := w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou)
 	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -1537,12 +1743,14 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // whatever else it declares (#6965).
 //
 // combatOnly is whether every prevention the announcement declares is of
-// combat damage alone (castPreventsCombatOnly, #7251).
+// combat damage alone (castPreventsCombatOnly, #7251), and youOnly
+// whether every one is of damage to its caster (castPreventsYouOnly,
+// #7313).
 //
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
 // the one verdict a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1562,5 +1770,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdictMatching(w.combatOnlyPrevent(w.matched, combatOnly), answers, targetsStack, nil)
+	return w.verdictMatching(w.narrowPrevent(w.matched, combatOnly, youOnly), answers, targetsStack, nil)
 }
