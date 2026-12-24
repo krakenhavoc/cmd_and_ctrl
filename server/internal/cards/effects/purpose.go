@@ -542,6 +542,12 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
 		fail("sets UnlocksAtPower below 0 or off a triggered row — it is the power checked after the row's +1/+1 counter (#7380)")
 	}
+	if p.DrawerAnyPlayer && p.DrawerLosesLife == 0 {
+		fail("sets DrawerAnyPlayer without DrawerLosesLife — it widens a draw punisher to every player's draw (#6610)")
+	}
+	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
+		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
+	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
 		fail("sets DoublesPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595)")
 	}

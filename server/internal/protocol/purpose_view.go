@@ -310,6 +310,13 @@ type PurposeView struct {
 	// DrawerLosesLife: an opponent_draw row makes the opponent who drew
 	// lose this much life (#6626).
 	DrawerLosesLife int `json:"drawer_loses_life,omitempty"`
+	// DrawerAnyPlayer: the opponent_draw row fires on every player's draw,
+	// its controller's too (#6610). Not an amount.
+	DrawerAnyPlayer bool `json:"drawer_any_player,omitempty"`
+	// ReflectsDamageOf: each creature of this subtype the row's controller
+	// controls deals the damage it is dealt to any target that isn't one
+	// (#6610): Wrathful Raptors "dinosaur". Priced ignores it.
+	ReflectsDamageOf string `json:"reflects_damage_of,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -613,6 +620,9 @@ func (p *PurposeView) Priced() bool {
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor who a draw punisher fires on, nor the damage a team reflects,
+	// which the swing reads (#6610, reflected_damage.go).
+	q.DrawerAnyPlayer, q.ReflectsDamageOf = false, ""
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -1205,6 +1215,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
 		UnlocksAtPower:              p.UnlocksAtPower,
+		DrawerAnyPlayer:             p.DrawerAnyPlayer,
+		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		SacrificerPoison:            p.SacrificerPoison,

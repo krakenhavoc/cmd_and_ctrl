@@ -3493,7 +3493,8 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "Whenever an opponent draws a card" fires `game.FiresOpponentDraw`, with
   what one card pays: Consecrated Sphinx is `game.Purpose{Fires:
   game.FiresOpponentDraw, Draws: 2}`, Razorkin Needlehead `DrawerLosesLife:
-  1`. Only a trigger on every card any opponent draws declares it: "their
+  1`, and Spiteful Visions, which fires on its controller's draws too, adds
+  `DrawerAnyPlayer`. Only a trigger on every card any opponent draws declares it: "their
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).

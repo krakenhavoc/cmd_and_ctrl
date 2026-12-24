@@ -502,6 +502,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #6610: a blocked team's reflected damage goes at the seat it
+		// finishes (reflected_damage.go).
+		if v, ok := p.reflectTargetValue(st, ch, targets); ok {
+			return v, "pick target: the reflected damage finishes the seat"
+		}
 		// #6626: a divided damage share is worth its target only where it
 		// kills (keep_answers.go).
 		if v, ok := st.dividedDamageValue(p.cfg, ch, targets, cp.Distribution); ok {

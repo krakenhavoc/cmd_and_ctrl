@@ -556,6 +556,18 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// DrawerAnyPlayer: an opponent_draw row that fires on every player's
+	// draw, its controller's too, and takes the DrawerLosesLife from
+	// whoever drew (#6610): Spiteful Visions. Refused without
+	// DrawerLosesLife.
+	DrawerAnyPlayer bool
+	// ReflectsDamageOf: a triggered row that has each creature of this
+	// subtype its controller controls deal the damage it is dealt to any
+	// target, except one of that subtype (#6610): Wrathful Raptors
+	// "Dinosaur". Every such creature, whatever it is dealt damage by;
+	// a row for its own source alone declares nothing here. Lowercase.
+	// Refused off a triggered row.
+	ReflectsDamageOf string
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -2250,11 +2262,14 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = p.Fires, p.EnteringCounters, p.DrawsAtPower, p.LoseLifeThatMuch, p.DrawerLosesLife
 	out.EnteringDamage = p.EnteringDamage
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
+	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
+		out.DrawerAnyPlayer = o.DrawerAnyPlayer
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

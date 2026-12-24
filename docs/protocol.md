@@ -4725,6 +4725,8 @@ Every field is omitted when zero.
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |
 | `drawer_loses_life` | on an `opponent_draw` row: the opponent whose draw fired it loses this much life (#6626) | Sheoldred, the Apocalypse |
+| `drawer_any_player` | on an `opponent_draw` row with `drawer_loses_life`: it fires on every player's draw, its controller's too (#6610). Not an amount | Spiteful Visions |
+| `reflects_damage_of` | on a triggered row: each creature of this subtype its controller controls deals the damage it is dealt to any target that isn't one (#6610). Not an amount | Wrathful Raptors `dinosaur` |
 | `sacrificer_poison` | on an `opponent_sacrifice` row: the opponent whose sacrifice fired it gets this many poison counters (#7023) | Bloodroot Apothecary 2 |
 | `cast_spells` | on a `you_cast` row: the kind of spell it fires on, `instant_or_sorcery`, `noncreature`, `legendary` or `treasure_paid` (mana from a Treasure was spent to cast it); absent is any spell (#7080). Not an amount | Stormchaser's Talent |
 | `damage_each_opponent_cast_mv` | on a `you_cast` row: one firing deals each opponent the cast spell's mana value (#7080). `Priced` ignores this and the four fields below | Alchemist's Talent's level 3 |

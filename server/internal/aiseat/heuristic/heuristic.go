@@ -1938,6 +1938,27 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// ForcedDrawKills counts, in a kill line, the life the draw punishers
+	// on the battlefield take from an opponent a cast makes draw
+	// (forced_draw_kill.go, #6610: Blood Pact at 4 life under Spiteful
+	// Visions). On in DefaultConfig; off in BaselineConfig.
+	ForcedDrawKills bool
+	// SpellKillFirst ranks, among kill lines that kill as many seats, one
+	// whose cards kill without the attack above one that needs it
+	// (forced_draw_kill.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpellKillFirst bool
+	// ReflectedDamageKills counts, in what the bot's swing deals, the
+	// damage its blocked creatures are dealt and deal on (Wrathful
+	// Raptors), and aims it at the seat it finishes (reflected_damage.go,
+	// #6610). On in DefaultConfig; off in BaselineConfig.
+	ReflectedDamageKills bool
+	// PunisherKillsSeat sends no attacker at a seat an attack-count
+	// trigger (Aurelia, the Law Above) kills before blocks, when the
+	// attack reaches the trigger's count without it
+	// (attack_punisher_seat.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig.
+	PunisherKillsSeat bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -5567,6 +5588,12 @@ func DefaultConfig() Config {
 		SweepSeesFreeSaves: true,
 		// #6610: a kill line's own wipe goes last.
 		KillWipeLast: true,
+		// #6610: a forced draw's punishers, a blocked team's reflected
+		// damage, and the seat an attack-count trigger kills.
+		ForcedDrawKills:      true,
+		SpellKillFirst:       true,
+		ReflectedDamageKills: true,
+		PunisherKillsSeat:    true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #7210: and so does a spend that leaves the attack tax unpaid.
@@ -6987,6 +7014,10 @@ func BaselineConfig() Config {
 	c.SweepAfterKill = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
+	c.ForcedDrawKills = false
+	c.SpellKillFirst = false
+	c.ReflectedDamageKills = false
+	c.PunisherKillsSeat = false
 	c.DevelopAfterKill = false
 	c.HoldTaxedKillMana = false
 	c.HoldTaxedSwingMana = false
@@ -7734,6 +7765,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// reflectedDamage is Config.ReflectedDamageKills for lethalCombatWith
+	// and unblockedPower (reflected_damage.go, #6610).
+	reflectedDamage bool
 	// counterAnthems is Config.CounterAnthems for lethalCombatWith
 	// (counter_anthem.go, #6724).
 	counterAnthems bool
@@ -7794,6 +7828,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
+		reflectedDamage:  p.cfg.ReflectedDamageKills,
 		passingControl:   p.cfg.PricePassingControl,
 		// #6724 (counter_anthem.go).
 		counterAnthems: p.cfg.CounterAnthems,
@@ -8011,7 +8046,13 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7538: a creature whose {T} saves one stays home unless its
 		// damage completes a kill (attack_keeps_savers.go).
 		am, back := p.keepSaversHome(st, in.Moves)
-		if d, ok := p.decideAttack(st, am); ok {
+		d, ok := p.decideAttack(st, am)
+		// #6610: the seat an attack-count trigger kills needs no attacker
+		// (attack_punisher_seat.go).
+		if d2, ok := p.punisherSeatPick(st, am, d, ok); ok {
+			return back(d2), nil, nil
+		}
+		if ok {
 			// #6922: the kill made under an opponent's attack-count
 			// trigger when it can be (attack_punisher_kill.go).
 			if d2, ok := p.punisherKillPick(st, am, d); ok {
