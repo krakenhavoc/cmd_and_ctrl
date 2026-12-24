@@ -34,6 +34,7 @@ func init() {
 			}
 			return effects.DamageToEachOpponent(g, item, x)
 		})
+	attack = effects.TriggerDamagingUntargetedPlayer(attack)
 	attack.Targets = effects.TargetCreature("target creature you control", effects.YouControl())
 	effects.Register(effects.Spec{
 		OracleID:        "3d713c11-36a7-4b19-8c42-a9b61ef5902c",

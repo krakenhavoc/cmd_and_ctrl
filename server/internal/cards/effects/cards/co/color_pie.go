@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Sacrifice this artifact: You gain 3 life. Draw a card. Exile up to one target card from a graveyard. This artifact deals 1 damage to each opponent. Target player adds one mana of any color.",
-			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue, DamagesUntargetedPlayer: true},
 			Cost:    game.AbilityCost{Mana: "{2}", Tap: true, SacrificeSelf: true},
 			Targets: effects.Clauses(
 				effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1),

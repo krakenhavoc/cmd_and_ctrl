@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "bf0b6800-8e6b-4ccd-8e4d-96e61342f981",
 		Name:         "Structural Distortion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target artifact or land", effects.Or(effects.Artifact(), effects.Land())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

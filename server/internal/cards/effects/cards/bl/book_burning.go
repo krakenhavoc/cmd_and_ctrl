@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "644a8946-4890-4c2b-978f-02eedc95b5ad",
 		Name:         "Book Burning",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve:    effects.AnyPlayerMayTakeDamageFromThis("Book Burning", 6, "the mill", bookBurningMills),
 	})

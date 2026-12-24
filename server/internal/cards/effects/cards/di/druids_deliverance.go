@@ -53,7 +53,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fde7645a-5f02-4d5f-b38c-8390f325899e",
 		Name:         "Druid's Deliverance",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, PreventsCombatDamageOnly: true, ShieldsController: true}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, PreventsCombatDamageOnly: true, ShieldsController: true, PreventsOnlyDamageToYou: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.PreventAllCombatDamageThisTurn{

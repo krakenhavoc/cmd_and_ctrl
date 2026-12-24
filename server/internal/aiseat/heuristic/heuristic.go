@@ -1390,6 +1390,12 @@ type Config struct {
 	// and the arena's `heuristic-landgiveupflat`) every land of one mana
 	// is priced alike and the first offered goes.
 	LandGiveUpColors bool
+	// PriceControlTax (#7496, control_tax.go) weighs "an opponent gains
+	// control of this creature unless you sacrifice a land" (Custody
+	// Battle): the creature against the land and the next upkeep's. Off
+	// (the baseline and the arena's `heuristic-controltaxpaid`) a land
+	// goes every upkeep.
+	PriceControlTax bool
 	// SearchEntryByBoard (#7266, search_entry_board.go) reads a searched
 	// land's entry with landEntry, the land drop's resolver, so a battle
 	// land with fewer than two basics out, a check land without its type
@@ -1533,6 +1539,13 @@ type Config struct {
 	// zero value) prices a token by TokenWeight alone, and Krenko's
 	// activation at the flat ActivateBase.
 	PriceTokenPayoffs bool
+	// PriceCastEnterPayoffs adds, to a creature cast, what the bot's own
+	// declared creature-enter rows pay as the creature enters: Purphoros's
+	// damage, Guardian Project's card, Tribute to the World Tree's card or
+	// counters (cast_enter_payoff.go, #7317's first step). Off (the
+	// baseline and the arena's `heuristic-castenterflat`) a creature spell
+	// is priced by its own body and rows alone.
+	PriceCastEnterPayoffs bool
 	// PriceLifeGainPayoffs adds, to a lifelink grant on the bot's
 	// creature in combat made with spare mana, what its own declared
 	// lifegain payoffs pay for the life-gain event that creature's damage
@@ -3521,6 +3534,13 @@ type Config struct {
 	// two-mana removal and kept every land. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noscrysources`.
 	ScryBySources bool
+	// DrawFitsMana has that price read the lands in hand and what the bot
+	// can reach (draw_fit.go, #7331): a land past what the hand needs, a
+	// card three or more mana out of reach and a rock on enough sources
+	// are worth a late land. A surveil kept all of them on top. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-drawfitflat`.
+	DrawFitsMana bool
 	// PriceTaxBeforeMain weighs an opponent's mana tax asked in the bot's
 	// own upkeep or draw step (Smothering Tithe) against the casts the
 	// mana buys this turn (tax_before_main.go, #3615). Off, every such
@@ -5268,6 +5288,19 @@ type Config struct {
 	// stays, and Malcolm (2/2) is cast into the bot's own Raptor over a
 	// Pitiless Plunderer (1/4).
 	DoomedCastBodies bool
+	// PriceEntryAttacks prices "what does it attack?" for a creature put
+	// onto the battlefield attacking as the attack it is, blockers, kills
+	// and planeswalkers included (entry_attack.go, #7552: Arthur,
+	// Marigold Knight; Kira Nerys, Firebrand). Off (the baseline) an
+	// option pick goes at the first defender offered, and an
+	// entry_attack_target at the opponent with the least life.
+	PriceEntryAttacks bool
+	// PriceDefensePicks answers "secretly choose an opponent" on a card
+	// that then answers that player's attack (Stalking Leonin, Guardian
+	// Archon) with the biggest attacker the threat model reads
+	// (defense_pick.go, #7553). Off (the baseline) the first opponent
+	// offered is named.
+	PriceDefensePicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5421,6 +5454,7 @@ func DefaultConfig() Config {
 		LandfallPayoffKinds:    true,
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
+		PriceCastEnterPayoffs:  true,
 		PriceLifeGainPayoffs:   true,
 		// #6922: Aurelia's five-attacker trigger.
 		AttackPunishers: true,
@@ -5811,6 +5845,8 @@ func DefaultConfig() Config {
 		ReadComputedMana: true,
 		// #7258: a land given up by the colours it makes.
 		LandGiveUpColors: true,
+		// #7496: a creature an opponent takes unless a land goes.
+		PriceControlTax: true,
 		// #6764: Oblivion Sower's lands from an opponent's exile.
 		PriceForeignExilePuts: true,
 		// #6764: Currency Converter's pick by the token it makes.
@@ -5934,6 +5970,8 @@ func DefaultConfig() Config {
 		PriceSacrificeLoss: true,
 		// #3615: a scry reads the mana the bot will have when it draws.
 		ScryBySources: true,
+		// #7331: the next draw reads the lands in hand and the reach.
+		DrawFitsMana: true,
 		// #3615: Smothering Tithe is not paid out of this turn's casts.
 		PriceTaxBeforeMain: true,
 		// #7501: against the casts the main phase makes, with its mana.
@@ -6597,6 +6635,11 @@ func DefaultConfig() Config {
 		RaceSendsForcingExtras: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
+		// #7552: a creature put in attacking goes where its attack is
+		// worth the most.
+		PriceEntryAttacks: true,
+		// #7553: Stalking Leonin names the biggest attacker.
+		PriceDefensePicks: true,
 	}
 }
 
@@ -6866,6 +6909,8 @@ func BaselineConfig() Config {
 	c.PriceFetchLandfall = false
 	// #3165: creature-enter payoffs on tokens.
 	c.PriceTokenPayoffs = false
+	// #7317: and on creature spells.
+	c.PriceCastEnterPayoffs = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.AttackPunishers = false
@@ -7084,6 +7129,7 @@ func BaselineConfig() Config {
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false
+	c.PriceControlTax = false
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
 	c.LeftoverKeepsTreasures = false
@@ -7151,6 +7197,7 @@ func BaselineConfig() Config {
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false
 	c.ScryBySources = false
+	c.DrawFitsMana = false
 	c.PriceTaxBeforeMain = false
 	c.TaxReadsMainPhase = false
 	c.PriceGifts = false
@@ -7372,6 +7419,8 @@ func BaselineConfig() Config {
 	c.PlanRockFundsSet = false
 	c.RaceSendsForcingExtras = false
 	c.DoomedCastBodies = false
+	c.PriceEntryAttacks = false
+	c.PriceDefensePicks = false
 	return c
 }
 

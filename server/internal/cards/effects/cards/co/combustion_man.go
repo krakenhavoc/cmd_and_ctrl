@@ -30,9 +30,9 @@ func init() {
 		Name:         "Combustion Man",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverThisAttacks("Combustion Man — destroy target permanent unless its controller has him deal damage to them equal to his power",
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.WheneverThisAttacks("Combustion Man — destroy target permanent unless its controller has him deal damage to them equal to his power",
 				combustionManAsk),
-				effects.TargetPermanent("target permanent")),
+				effects.TargetPermanent("target permanent"))),
 		},
 	})
 }

@@ -27,7 +27,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove, Lands: 1},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Destroy target land unless its controller has this creature deal 2 damage to them.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Lands: 1},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Lands: 1, DamagesUntargetedPlayer: true},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPermanent("target land", effects.Land()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

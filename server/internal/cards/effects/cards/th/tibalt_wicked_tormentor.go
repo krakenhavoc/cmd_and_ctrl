@@ -51,7 +51,7 @@ func init() {
 				Label:   "+1: Tibalt, Wicked Tormentor deals 4 damage to target creature or planeswalker unless its controller has Tibalt deal 4 damage to them. If they do, you may discard a card. If you do, draw a card.",
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
-				Purpose: effects.ForTargets(effects.DamageToTarget(0, 4)),
+				Purpose: effects.DamagingUntargetedPlayer(effects.ForTargets(effects.DamageToTarget(0, 4))),
 				Effect:  tibaltWickedTormentorAsk,
 			},
 			{

@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "af669df1-3526-46ca-b90c-19b112b7ba44",
 		Name:         "Samite Ministration",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.SourceShieldSpell(effects.PreventDamageFromChosenSource(effects.ShieldYou).WithThen(effects.PreventedBlackOrRedTriggerBody)),
 	})

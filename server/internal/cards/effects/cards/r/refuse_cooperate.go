@@ -28,7 +28,7 @@ func init() {
 		OracleID:     oracleID,
 		Name:         "Refuse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

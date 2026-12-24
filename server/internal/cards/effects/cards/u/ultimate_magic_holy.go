@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1eae48aa-f01d-4398-a68e-3b5af0542ab1",
 		Name:         "Ultimate Magic: Holy",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 		Completeness: effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{
 			effects.Foretell("{2}{W}"),

@@ -3482,3 +3482,73 @@ window as the MCP seat does: it passes with Ballista the only possible
 response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
+
+**Problem.** A row or spell whose only prevention is of damage that would
+be dealt to its controller (Thought Lash's "Prevent the next 1 damage
+that would be dealt to you this turn", Riot Control, Conservator, the
+Circles of Protection) declares a bare `prevent`, one of the saving
+kinds. It matched wherever a threat to anything of the viewer's did: an
+opponent's item aimed only at one of the viewer's permanents, and a fight
+of the viewer's blocked or blocking creatures. A prevention of damage to
+the player saves no permanent. In passaudit11's 96 four-player games
+(seeds 400000 + 100·t + g, `boteval arena --autopass`) Thought Lash and
+Riot Control held 40 matched stops where the heuristic did nothing, 19 of
+them where no threat reached the player.
+
+**The rule.** A row or spell can declare `PreventsOnlyDamageToYou`
+(server-side, not on the wire). Its `prevent` then matches only where it
+matched before and one of these could damage the viewer:
+
+- an opponent's item on the stack that targets the viewer and matches
+  `prevent` there (Q4 (a) as #7334 narrowed it);
+- an untargeted opponent's item that reaches the viewer (a possible wipe,
+  which may deal damage to players too);
+- an opponent's item with a target that also damages a player it doesn't
+  target (Smash to Smithereens, Devastate), as declared: see below;
+- once blockers are declared (the combat matches no `prevent` before,
+  #7229), an attacker attacking the viewer, not a planeswalker or battle
+  (CR 510.1b), that is unblocked, has trample (CR 702.19b) or may assign
+  its damage as though it weren't blocked. An attacker with trample over
+  planeswalkers at the viewer's planeswalker counts too (CR 702.19c).
+
+An item held back under an opponent's harmless one (#7173) is held back
+here too.
+
+A row that also declares `PreventsCombatDamageOnly` (#7251: Inkshield,
+Druid's Deliverance) matches only through the last. A fused spell keeps
+the flag only when every half that prevents says so, and a modal cast
+only when every chosen mode that prevents does. `NextDamageShieldRow`
+declares it for any shield that protects only "you", which covers the
+Circles and Runes of Protection. The cards are pinned by
+`TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou` (internal/decks).
+A shield that also covers a creature or planeswalker (Safe Passage,
+Comeuppance) and a redirection of damage dealt to you (Beacon of Destiny)
+keep the plain `prevent`, as do every row's other kinds.
+
+**The declared fact.** `DamagesUntargetedPlayer` (server-side, not on the
+wire) is set on a spell, mode, activated or triggered row that has a
+target and also deals damage, or can, to a player it doesn't target: the
+controller or owner of what it targets, each player or each opponent. It
+is read off the stack item: the card's `Purpose` or a chosen mode's for a
+spell, the row's through `StackItem.AbilityPurpose` for an ability. Card
+text is not read (#7528). An item whose purpose can't be read (an
+uncatalogued card, a reflexive trigger, a face-down source, a spliced
+spell) keeps its match, so it still stops. 106 cards declare it.
+`TestDamageToAnUntargetedPlayerIsDeclared` (internal/cards/coverage)
+searches the oracle fixtures and fails on a card that looks like it and
+neither declares it nor is in `testdata/undeclared_player_damage.txt` with
+a reason.
+
+**Given up.** A catalogued card that prints the damage and is listed there
+in error, or whose wording the search doesn't find, no longer matches.
+
+**Measured.** [bot-measurements/7313-prevent-damage-to-you.md](../bot-measurements/7313-prevent-damage-to-you.md):
+over 12 four-player games, false stops outside the seats' own main phases
+went 469 → 460, and missed answers stayed at 17.
+
+**Tests.** `TestAnswersNowYouOnlyPreventMatchesOnlyAThreatToYou`,
+`TestAnswersNowRiotControlAndThoughtLashOnlyForYou` and
+`TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
+fail without the change. Server-side only.

@@ -195,6 +195,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	case choiceEntryReadAhead:
 		return readAheadValue(cp.OptionIndex)
 	case choiceEntryAttackTarget:
+		if v, why, ok := p.entryAttackValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		return st.entryAttackTargetValue(ch, cp.OptionIndex)
 	case choiceEntryCounterKind:
 		return entryCounterKindValue(ch, cp.OptionIndex)
@@ -231,12 +234,26 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.villainousValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7496: "sacrifice a land, or an opponent gains control of this
+		// creature" (control_tax.go).
+		if v, why, ok := p.controlTaxValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// ADR 0206: "choose left or right" (attack_direction.go).
 		if v, why, ok := st.attackDirectionValue(ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// ADR 0203: a venture's room choice (venture.go).
 		if v, why, ok := st.ventureRoomValue(ch, cp.OptionIndex); ok {
+			return v, why
+		}
+		// #7552: "what does it attack?" (entry_attack.go).
+		if v, why, ok := p.entryAttackValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
+		// #7553: a card that will answer the chosen player's attack
+		// (defense_pick.go).
+		if v, why, ok := p.defensePickValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// #3615: "choose a player / an opponent" (choose_player.go).

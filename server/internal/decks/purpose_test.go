@@ -559,6 +559,57 @@ func TestRitualsDeclareManaOnly(t *testing.T) {
 	}
 }
 
+// TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou pins which cards
+// declare PreventsOnlyDamageToYou (#7313): every prevention they declare
+// is of damage to their controller, so smart auto-pass matches their
+// `prevent` only where a threat could damage the player. A shield that
+// also covers a creature or planeswalker (Safe Passage, Comeuppance) must
+// not be here.
+func TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou(t *testing.T) {
+	want := []string{
+		"Al-abara's Carpet", "Auriok Replica", "Bone Mask", "Cho-Arrim Alchemist",
+		"Circle of Protection: Art", "Circle of Protection: Artifacts",
+		"Circle of Protection: Black", "Circle of Protection: Blue",
+		"Circle of Protection: Green", "Circle of Protection: Red",
+		"Circle of Protection: Shadow", "Circle of Protection: White",
+		"Circle of Solace", "Conservator", "Consulate Surveillance", "Dark Sphere",
+		"Decorated Griffin", "Deep Wood", "Deflecting Palm", "Druid's Deliverance",
+		"Esper Battlemage", "Festival of the Guildpact", "Forcefield",
+		"Greater Realm of Preservation", "Haazda Shield Mate", "Heavy Fog",
+		"Inkshield", "Intervention Pact", "Invulnerability", "Judgment of Alexander",
+		"Mercenaries", "New Way Forward", "Palliation Accord", "Pentagram of the Ages",
+		"Prismatic Circle", "Protective Sphere", "Reinforced Bulwark",
+		"Reverse Damage", "Rhystic Circle", "Righteous Aura", "Riot Control",
+		"Rune of Protection: Artifacts", "Rune of Protection: Black",
+		"Rune of Protection: Blue", "Rune of Protection: Green",
+		"Rune of Protection: Lands", "Rune of Protection: Red",
+		"Rune of Protection: White", "Samite Ministration", "Scarecrow",
+		"Seasoned Tactician", "Security Blockade", "Selfless Squire",
+		"Shield of the Ages", "Story Circle", "Stuffy Doll Avatar", "Thought Lash",
+		"Ultimate Magic: Holy",
+	}
+	var got []string
+	for _, spec := range effects.All() {
+		declares := spec.Purpose.PreventsOnlyDamageToYou
+		for _, ab := range spec.Activated {
+			declares = declares || ab.Purpose.PreventsOnlyDamageToYou
+		}
+		for _, grant := range spec.Grants {
+			for _, ab := range grant.Activated {
+				declares = declares || ab.Purpose.PreventsOnlyDamageToYou
+			}
+		}
+		if declares {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	sort.Strings(want)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("cards declaring PreventsOnlyDamageToYou:\n got %q\nwant %q", got, want)
+	}
+}
+
 // TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows
 // declare PreventsCombatDamageOnly (#7251): the catalog's fogs, whose
 // every prevention is of combat damage, so smart auto-pass matches their

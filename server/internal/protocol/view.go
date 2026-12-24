@@ -541,7 +541,11 @@ type PendingChoiceView struct {
 	// Also on an "option_pick" whose options are players ("choose an
 	// opponent", #3615): what the rest of the card does to the seat
 	// chosen, "harm" (Myrkul's Edict) or "benefit" (Wishclaw
-	// Talisman), when the card says. Absent on every other kind.
+	// Talisman), when the card says; and "attack" on one that asks what
+	// a creature put in attacking attacks (#7552), and "defense" on a
+	// "secretly choose an opponent" whose card answers that player's
+	// attack (#7553; the answer is never on a view). Absent on every
+	// other kind.
 	ControlPurpose string `json:"control_purpose,omitempty"`
 
 	// AuraPurpose populates the "aura_host" kind (#3309): what the
@@ -585,7 +589,17 @@ type PendingChoiceView struct {
 	// graveyard, exile, the battlefield or the command zone), so it
 	// shows nothing any seat could not already see. Absent on every
 	// other prompt, and on one whose card is hidden.
+	//
+	// #7552: "what does it attack?" (an "option_pick" with purpose
+	// "attack", an "entry_attack_target") names the attacker, which is
+	// often still in a library or a hand. Its chooser, who has seen that
+	// card, is sent it; nobody else is.
 	Subject *CardView `json:"subject,omitempty"`
+
+	// privateSubject is an attacker that is not public, held back from
+	// the wire. filterPendingChoices makes it the Subject for a chooser
+	// who knows the card and drops it for everyone else.
+	privateSubject *CardView
 
 	// RetargetItem and RetargetSlot populate a "retarget" prompt (CR
 	// 115.7, #1196): the stack item whose target is being changed and
@@ -1392,6 +1406,13 @@ type PickOptionView struct {
 	// in cards (#3140): a villainous choice's two bad options, so a bot
 	// can take the lesser. A hint; absent when the card gave none.
 	Harm int `json:"harm,omitempty"`
+	// Sacrifices and GivesSourceTo are the permanent the branch gives up
+	// (#7496, Custody Battle): the card type of the one the chooser
+	// sacrifices next ("land"), and the seat that gains control of the
+	// prompt's `source`. Hints for a bot; absent on every other option.
+	// Neither names a card, and the table sees both in the prompt's words.
+	Sacrifices    string `json:"sacrifices,omitempty"`
+	GivesSourceTo string `json:"gives_source_to,omitempty"`
 	// Dungeon and Room name the dungeon and the room a venture prompt's
 	// branch enters, by key (CR 701.49, ADR 0203): Room on "choose the
 	// next room", Dungeon alone on "choose a dungeon". Public — a
@@ -12353,6 +12374,27 @@ func stampManaSacrificeOptions(g *game.Game, card *game.Card, controller uuid.UU
 	}
 }
 
+// anySubjectView is the view of card id in whatever zone holds it, nil when
+// none does. It may be hidden: the caller must not put it on the wire
+// unredacted (PendingChoiceView.privateSubject). Caller must hold g's read
+// lock.
+func anySubjectView(g *game.Game, id uuid.UUID) *CardView {
+	if id == uuid.Nil {
+		return nil
+	}
+	z := g.FindCardZoneForEffect(id)
+	if z == nil {
+		return nil
+	}
+	for i := range z.Cards {
+		if z.Cards[i].InstanceID == id {
+			v := viewOfCardPtr(&z.Cards[i])
+			return &v
+		}
+	}
+	return nil
+}
+
 // publicSubjectView is the view of a prompt's subject card (#4877) when
 // every seat may see it: face up in a public zone. A card in a library
 // or a hand, a face-down card, or one no zone holds gives nil, and the
@@ -12945,7 +12987,10 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room}
+				if opt.GivesSourceTo != uuid.Nil {
+					out.GivesSourceTo = opt.GivesSourceTo.String()
+				}
 				if opt.Player != uuid.Nil {
 					out.Player = opt.Player.String()
 				}
@@ -12987,6 +13032,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// Dark Realms' "+X/+X or -X/-X"), while it is public.
 		if c.Kind == game.PendingChoiceOptionPick && c.OptionSubject != uuid.Nil {
 			v.Subject = publicSubjectView(g, c.OptionSubject)
+		}
+		// #7552: what a creature put in attacking attacks is asked
+		// about that creature, public or not.
+		if c.Kind == game.PendingChoiceEntryAttackTarget ||
+			(c.Kind == game.PendingChoiceOptionPick && c.ControlPurpose == game.ControlForAttack) {
+			v.Subject = publicSubjectView(g, c.OptionSubject)
+			if v.Subject == nil {
+				v.privateSubject = anySubjectView(g, c.OptionSubject)
+			}
 		}
 		if c.Kind == game.PendingChoiceAuraHost {
 			v.AuraPurpose = string(g.AuraHostPurpose(c))
@@ -14563,6 +14617,13 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 	out := make([]PendingChoiceView, len(src))
 	for i, c := range src {
 		out[i] = c
+		// #7552: a hidden attacker is shown to its chooser alone, who
+		// has seen the card.
+		out[i].privateSubject = nil
+		if s := c.privateSubject; s != nil && c.Chooser == viewerID && isKnower(*s) {
+			known := redactCardForViewer(*s, true)
+			out[i].Subject = &known
+		}
 		// ADR 0180: a secret vote's ballots go back to their own voter
 		// and to nobody else — not another seat, not a spectator, not
 		// the admin's omniscient view.

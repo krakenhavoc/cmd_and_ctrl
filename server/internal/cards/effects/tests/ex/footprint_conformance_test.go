@@ -144,6 +144,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 		func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) { g.Monarch = me.ID }),
 	"If:source": ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
 	"If:power":  ifCase(effects.CondPowerAtLeast{N: 2}, effects.DamageEachOpponent{N: 2}, nil),
+	"If:source-size": {
+		step:   effects.If{Cond: effects.CondManaSpentExceedsThis{}, Then: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}}},
+		amount: 3,
+	},
 	"If:board": ifCase(effects.CondBoard{Name: "a creature", Test: func(ctx *effects.Context) bool {
 		return len(ctx.Game.Battlefield.Cards) > 0
 	}}, effects.EachOpponentLosesLife{N: 2}, nil),

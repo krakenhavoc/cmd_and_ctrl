@@ -42,21 +42,7 @@ func vowB17PutAttackingThen(ctx *Context, card uuid.UUID, name string, then game
 	if len(refs) == 1 {
 		return vowB17PutAttacking(ctx.Game, me, card, refs[0].ID, tail)
 	}
-	options := make([]game.ChoiceOption, len(refs))
-	carry := []uuid.UUID{card}
-	for i, r := range refs {
-		options[i] = game.ChoiceOption{Label: "Attack " + AttackTargetName(ctx.Game, r.ID)}
-		if r.Kind != game.AttackTargetPlayer {
-			options[i].Cards = []uuid.UUID{r.ID}
-		}
-		carry = append(carry, r.ID)
-	}
-	return PickOption{
-		Question: name + " — what does it attack?",
-		Options:  options,
-		ThenKey:  vowB17AttackAnswer,
-		Carry:    carry,
-	}.Apply(ctx)
+	return AttackPick(ctx, name+" — what does it attack?", card, AttackTargetIDs(refs), vowB17AttackAnswer).Apply(ctx)
 }
 
 func vowB17PutAttacking(g *game.Game, me, card, target uuid.UUID, tail game.KeyedTail) error {
@@ -75,10 +61,6 @@ var vowB17AttackAnswer = OptionPickThen("option-pick/olivia-crimson-bride-attack
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
-	return vowB17PutAttacking(ctx.Game, ctx.Controller(), card, targets[index],
+	return vowB17PutAttacking(ctx.Game, ctx.Controller(), card, AttackPicked(r, targets),
 		game.KeyedTail{Ref: oliviaCrimsonBrideGrantTail, Player: ctx.Controller(), Source: ctx.Source()})
 })

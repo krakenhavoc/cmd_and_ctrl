@@ -36,7 +36,8 @@ func init() {
 		AsEnters: func(card *game.Card, ctx *effects.Context) error {
 			ctx.Game.QueueSecretPlayerChoiceForEffect(card.Controller, card.InstanceID,
 				"Emissary of Grudges — secretly choose an opponent (only you see the answer until you reveal it)",
-				effects.Opponents.Seats(ctx, card.Controller))
+				// Its reveal turns that player's spell back on them.
+				effects.Opponents.Seats(ctx, card.Controller), game.ControlForHarm)
 			return nil
 		},
 		Activated: []effects.ActivatedAbility{{

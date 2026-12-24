@@ -98,19 +98,9 @@ var mathIsForBlockersReturnBody = game.DelayedBody("gap8-g003-math-is-for-blocke
 	case 1:
 		return mathIsForBlockersPut(g, item.Controller, id, targets[0].ID)
 	}
-	options := make([]game.ChoiceOption, len(targets))
-	carry := []uuid.UUID{id}
-	for i, t := range targets {
-		options[i] = game.ChoiceOption{Label: "Attack " + effects.AttackTargetName(g, t.ID)}
-		carry = append(carry, t.ID)
-	}
-	return effects.PickOption{
-		Question: "Math is for Blockers — what does it attack?",
-		Options:  options,
-		ThenKey:  mathIsForBlockersAttacks,
-		WithItem: true,
-		Carry:    carry,
-	}.Apply(effects.NewContext(g, item))
+	pick := effects.AttackPick(effects.NewContext(g, item), "Math is for Blockers — what does it attack?", id, effects.AttackTargetIDs(targets), mathIsForBlockersAttacks)
+	pick.WithItem = true
+	return pick.Apply(effects.NewContext(g, item))
 })
 
 // mathIsForBlockersAttacks is the answer to "what does it attack?". An
@@ -120,14 +110,10 @@ var mathIsForBlockersAttacks = effects.OptionPickThen("option-pick/gap8-g003-mat
 		return nil
 	}
 	card, targets := r.Carry[0], r.Carry[1:]
-	index := r.Index
-	if index < 0 || index >= len(targets) {
-		index = 0
-	}
 	if z := ctx.Game.FindCardZoneForEffect(card); z == nil || z.Kind != game.ZoneExile {
 		return nil
 	}
-	return mathIsForBlockersPut(ctx.Game, ctx.Controller(), card, targets[index])
+	return mathIsForBlockersPut(ctx.Game, ctx.Controller(), card, effects.AttackPicked(r, targets))
 })
 
 // mathIsForBlockersPut moves the card from exile, tapped and attacking

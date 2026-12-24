@@ -24,7 +24,7 @@ func init() {
 		Name:         "Dong Zhou, the Tyrant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters("Dong Zhou — target creature an opponent controls deals damage equal to its power to that player",
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.WhenThisEnters("Dong Zhou — target creature an opponent controls deals damage equal to its power to that player",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := ctx.ClauseTarget(0)
@@ -37,7 +37,7 @@ func init() {
 					}
 					return effects.DealDamage{Source: t.ID, Target: c.Controller, Amount: c.CurrentPower()}.Apply(ctx)
 				}),
-				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls())),
+				effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()))),
 		},
 	})
 }

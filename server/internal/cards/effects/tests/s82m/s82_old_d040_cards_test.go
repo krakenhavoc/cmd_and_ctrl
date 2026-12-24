@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -8,6 +9,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // s82_old_d040_cards_test.go — Onslaught, gap batch d040 (#5610, S82). Every
@@ -194,6 +196,50 @@ func TestD040CustodyBattleHandsTheCreatureOverUnlessALandIsSacrificed(t *testing
 			t.Error("with no land to sacrifice the opponent should take the creature")
 		}
 	})
+}
+
+// #7496: the open prompt says what each branch gives up, without naming the
+// creature (it may be face down), and a restored table answers it the same.
+func TestD040CustodyBattleDeclaresWhatEachBranchGivesUp(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	host := effectstest.B12Creature(g, me.ID, "Host", "Creature — Ogre", 3, 3)
+	effectstest.Enchant(t, g, "Custody Battle", d040CustodyBattle, host)
+	effectstest.SeedLand(g, me.ID, "Swamp", "Basic Land — Swamp", "")
+	effectstest.BeginUpkeep(t, g, me.ID)
+	effectstest.PickPlayerTarget(t, g, me.ID, opp.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	c := effectstest.LatestOptionPickFor(g, me.ID)
+	if c == nil {
+		t.Fatal("no option pick after the restore")
+	}
+	if c.Source != host {
+		t.Errorf("the prompt's source is %s, want the enchanted creature %s", c.Source, host)
+	}
+	if o := c.PickOptions; len(o) != 2 || o[0].Sacrifices != "land" || o[0].GivesSourceTo != uuid.Nil ||
+		o[1].Sacrifices != "" || o[1].GivesSourceTo != opp.ID {
+		t.Fatalf("options %+v, want a land sacrifice and the creature to %s", o, opp.ID)
+	}
+	var view *protocol.PendingChoiceView
+	v := protocol.ViewOfGame(g)
+	for i := range v.PendingChoices {
+		if v.PendingChoices[i].ID == c.ID.String() {
+			view = &v.PendingChoices[i]
+		}
+	}
+	if view == nil || view.PickOptions[0].Sacrifices != "land" || view.PickOptions[1].GivesSourceTo != opp.ID.String() {
+		t.Fatalf("the wire prompt is %+v, want both declarations", view)
+	}
+	if strings.Contains(view.Reason+view.PickOptions[0].Label+view.PickOptions[1].Label, "Host") {
+		t.Error("the prompt's text names the creature, which may be face down")
+	}
+	effectstest.AnswerOptionPick(t, g, me.ID, 1)
+	effectstest.PassPriorityAroundTable(t, g)
+	if d040Controller(g, host) != opp.ID {
+		t.Error("the restored prompt should hand the creature over")
+	}
 }
 
 func TestD040DaruCavalierFetchesAnotherCavalier(t *testing.T) {

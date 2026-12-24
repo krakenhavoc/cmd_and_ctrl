@@ -6748,6 +6748,12 @@ func (g *Game) runStateChecksLocked() (sbaFired bool) {
 	if g.holdForOpenResolutionLocked() {
 		return false
 	}
+	// #7572, CR 510.2: combat damage that waits on a CR 616 order is part
+	// of the step's one damage event, so nothing dies of the rest of it
+	// yet. See damage_pause.go.
+	if g.holdForPausedDamageLocked() {
+		return false
+	}
 	// S82 GAP6: proliferatelink's proliferates come before the check for
 	// lethal damage (proliferatelink.go).
 	if g.holdForProliferateLinkLocked() {
@@ -12936,6 +12942,8 @@ func (g *Game) concedeLocked(p *Player) {
 	// #1529: whether the trigger queue is being held for a trigger
 	// that is still announcing (see drainPendingTriggersAPNAPLocked).
 	heldForAnnouncement := g.triggerAnnouncementOpenLocked()
+	// #7572: and whether the boundary is waiting on paused damage.
+	heldForDamage := g.holdForPausedDamageLocked()
 	// S13.1: delegate to the unified elimination path so concede
 	// fires the same stack cleanup + cursor advance + game-end
 	// check as an SBA-driven loss. eliminatePlayerLocked leaves with
@@ -12950,6 +12958,10 @@ func (g *Game) concedeLocked(p *Player) {
 	// of the batch goes on the stack now rather than waiting for an
 	// unrelated action.
 	if heldForAnnouncement && g.State == StateActive && !g.triggerAnnouncementOpenLocked() {
+		g.runStateChecksLocked()
+	}
+	// #7572: the same for damage whose CR 616 prompt went with its chooser.
+	if heldForDamage && g.State == StateActive && !g.holdForPausedDamageLocked() {
 		g.runStateChecksLocked()
 	}
 	// #1501: and for a block declaration. A defender who leaves while
