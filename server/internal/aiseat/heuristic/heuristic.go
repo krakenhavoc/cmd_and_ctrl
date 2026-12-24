@@ -514,6 +514,11 @@ type Config struct {
 	// the bot's own main phase: each can be made later (later_answer.go,
 	// #6770). On in DefaultConfig; off in BaselineConfig.
 	LaterActivationsKeepAnswer bool
+	// LaterCardFlowKeepsAnswer extends that to an activation that taps its
+	// source and only scries, surveils, draws or returns a card, which the
+	// end step before the bot's turn makes as well (later_answer.go, #6770).
+	// On in DefaultConfig; off in BaselineConfig.
+	LaterCardFlowKeepsAnswer bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -8521,6 +8526,8 @@ func DefaultConfig() Config {
 		HoldUpChargesRows: true,
 		// #6770: what the bot can activate later leaves a held answer's mana.
 		LaterActivationsKeepAnswer: true,
+		// #6770: nor does a tapped surveil the end step makes as well.
+		LaterCardFlowKeepsAnswer: true,
 		// #7084: an instant-speed spend keeps a held card's mana.
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
@@ -10209,6 +10216,7 @@ func BaselineConfig() Config {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.LaterActivationsKeepAnswer = false
+	c.LaterCardFlowKeepsAnswer = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
 	c.ActivationsKeepAnswer = false

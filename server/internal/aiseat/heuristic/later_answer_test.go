@@ -85,3 +85,44 @@ func TestLaterActivationsKeepACounterspellsMana(t *testing.T) {
 		})
 	}
 }
+
+// tapRow is Tocasia's Dig Site's: {2}, {T} on a land that also makes mana.
+func tapRow(effect string) protocol.ActivatedAbilityView {
+	return protocol.ActivatedAbilityView{Label: "{2}, {T}: " + effect, ManaCost: "{2}", TapCost: true}
+}
+
+// TestLaterCardFlowKeepsACounterspellsMana is Config.LaterCardFlowKeepsAnswer:
+// a surveil that taps its source is on offer in the end step too, and the
+// source's own mana is part of what it spends.
+func TestLaterCardFlowKeepsACounterspellsMana(t *testing.T) {
+	const surveil = "Surveil 1."
+	for _, tc := range []struct {
+		name    string
+		effect  string
+		lands   int
+		opps    int
+		active  int
+		step    string
+		on, off string
+	}{
+		{"the last of the mana: ActivationsKeepAnswer holds that already", surveil, 2, 2, 0, "precombat_main", pass, pass},
+		{"a tapped surveil that leaves one mana waits for the end step", surveil, 3, 2, 0, "precombat_main", pass, laterMove},
+		{"and is made there", surveil, 3, 2, 2, "end", laterMove, laterMove},
+		{"four other lands pay for both", surveil, 4, 2, 0, "precombat_main", laterMove, laterMove},
+		{"one opponent's next spell is worth less than the surveil", surveil, 3, 1, 0, "precombat_main", laterMove, laterMove},
+		{"an effect the end step may not make as well is made now", "Creatures you control gain haste until end of turn.", 3, 2, 0, "precombat_main", laterMove, laterMove},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := laterTable(t, tapRow(tc.effect), "Land", tc.lands, tc.opps, tc.active, tc.step)
+			in.View.Battlefield.Cards[0].ManaAbilities = []protocol.ManaAbilityView{{TapCost: true, Produced: "{C}"}}
+			d := decide(t, heuristic.New(), in)
+			if got := chose(t, in, d); got != tc.on {
+				t.Errorf("chose %q (%s), want %q", got, d.Reason, tc.on)
+			}
+			off := withConfig(func(c *heuristic.Config) { c.LaterCardFlowKeepsAnswer = false })
+			if got := chose(t, in, decide(t, off, in)); got != tc.off {
+				t.Errorf("with the switch off chose %q, want %q", got, tc.off)
+			}
+		})
+	}
+}

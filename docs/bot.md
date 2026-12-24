@@ -828,6 +828,8 @@ again in the end step before the bot's turn) now waits when its mana leaves
 a payable counterspell or shield uncastable and the hold is worth more. An
 equip after combat (on offer again next turn) waits when the hold is worth
 more than half the equip. `BaselineConfig()` turns it off.
+`LaterCardFlowKeepsAnswer` reads a tapped surveil, scry or draw (Tocasia's Dig
+Site, Castle Vantress), which is no mana sink, the same way.
 
 **A held X draw keeps its X** (#6770 `InstantKeepsHeldX`,
 `held_xdraw.go`). `InstantKeepsHeldMana` leaves a held draw out, because
