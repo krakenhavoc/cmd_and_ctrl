@@ -1,1 +1,0 @@
-judged (target): Master of Death returns to hand next upkeep for 1 life, so discarding it costs nothing; keep the land drop and the other spells. [#7242]

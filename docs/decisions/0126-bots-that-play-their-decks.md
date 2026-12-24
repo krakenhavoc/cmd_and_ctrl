@@ -3291,3 +3291,26 @@ Elspeth, Sun's Champion was worth her body alone (+4.60) facing two commanders h
 3. **The walker must survive it.** A sweep that takes its last loyalty is left out, because the body in the price would be gone.
 4. **The loyalty cost is read off the row's label** ("−3:"). A hand card's rows carry a declared `sweep` and no cost, and `landing_abilities` lists only rows with a target. There is no wire change.
 5. **Still left out:** a bounce, a steal and a −X.
+
+## Amendment 2026-12-23 (#7317): an enter payoff for one creature type, and the cast that fires it
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `PriceTypedEnterTriggers`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceTypedEnterTriggers` is `DefaultConfig()` with it off.
+**Issue:** [#7317](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7317). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** the [amendment of 2026-10-14](#amendment-2026-10-14-token-makers-priced-by-what-the-tokens-trigger), whose `creature_enter_payoff` paid for every creature. `PriceCastEnterPayoffs`, the first step of #7317, already prices a cast by the rows any creature fires.
+
+### The problem
+
+Coercive Recruiter steals a creature for the turn whenever a Pirate enters. No declaration said "a Pirate", so no reader could price a cast by that trigger, and the bot cast a Merfolk over the Pirate that would have taken a 17-power attacker.
+
+### Decision
+
+1. **A payoff may name a creature subtype.** `CreatureEnterPayoff.CreatureSubtype` (`creature_subtype` on the wire), as a landfall payoff names a `land_subtype`. `effects.Register` refuses it on any other payoff.
+2. **A steal is not declared twice.** The row's target entry already says it (`TargetPurpose.Threatens`). A payoff with a subtype and no amount is accepted only beside declared `Targets`, and pays what they say.
+3. **A creature cast with the subtype adds the row** (`aiseat/heuristic/typed_enter_triggers.go`): its printed amounts and the best steal, in the loop that prices the untyped rows, so each row counts once.
+4. **A typed payoff is read there alone.** Every other reader of `creature_enter_payoff` does not know the entering creature's types, so it skips one.
+
+### Not declared
+
+- Swooping Pteranodon: it needs a Dinosaur with flying, which a subtype alone would overstate.
+- A nontoken-only trigger (Baboon Spirit) and one whose amount is counted. They can be declared when a reader needs them.
+- The first entry of a "this creature or another" card: its own cast is not priced by its own payoff.

@@ -72,7 +72,9 @@ func (p *Policy) discardGains(st *state, ch *protocol.PendingChoiceView, named [
 				continue // the reanimation is discarded too
 			}
 			if lt := st.reanimationReady(p.cfg, by); lt != nil {
-				best = max(best, st.returnedWorth(c)-st.bestReturnable(lt))
+				// A card that returns itself comes back once: the larger
+				// of the two credits, not both (discard_return.go).
+				best = max(best, st.returnedWorth(c)-st.bestReturnable(lt)-st.returnCredit(p.cfg, c))
 			}
 		}
 	}

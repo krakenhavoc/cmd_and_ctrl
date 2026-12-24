@@ -57,7 +57,7 @@ func (st *state) opponentAmpThreat(cfg Config, c *protocol.CardView) float64 {
 				continue
 			}
 			switch {
-			case pp.CreatureEnterPayoff != nil:
+			case untypedEnterPayoff(pp) != nil:
 				extra += float64(ampExtra(pp.CreatureEnterPayoff.DamageEachOpponent, b.Colors, amp))
 			case pp.CastPayoff != nil:
 				extra += float64(ampExtra(pp.CastPayoff.DamageEachOpponent, b.Colors, amp))

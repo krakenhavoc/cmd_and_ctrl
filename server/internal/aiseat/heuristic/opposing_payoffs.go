@@ -35,7 +35,7 @@ func (st *state) opposingPayoffYield(cfg Config, pp *protocol.PurposeView) float
 		return 0
 	}
 	switch {
-	case pp.CreatureEnterPayoff != nil:
+	case untypedEnterPayoff(pp) != nil:
 		l := protocol.LandfallPayoffView(*pp.CreatureEnterPayoff)
 		return max(st.landfallRowValue(cfg, &l), 0) * float64(engineCreatureCastsPerTurn*engineTurns)
 	case pp.CastPayoff != nil:

@@ -38,7 +38,9 @@ import (
 //     amendment of 2026-10-06);
 //   - a LandfallPayoff anywhere but a triggered row, or one that pays
 //     nothing (a Cost or LandSubtype alone) or a negative amount
-//     (#3072, #7135); a LandSubtype on any other payoff;
+//     (#3072, #7135); a LandSubtype on any other payoff; a
+//     CreatureSubtype off a CreatureEnterPayoff, or alone on one whose
+//     row declares no Targets (#7317);
 //   - a LifeGainPayoff anywhere but a triggered row, one that pays
 //     nothing or a negative amount, or one that gains life (#4979);
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
@@ -51,6 +53,9 @@ import (
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
 //     without it (#6665);
+//   - SelfReturn off a triggered or activated row, to a zone other than
+//     hand or battlefield, or with a negative life; and on an activated
+//     row, a mana price that is not the row's own mana cost (#7242);
 //   - NeedsAttackers off an activated row (#7573);
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
@@ -89,6 +94,8 @@ import (
 //     condition or kind that is not declared (#6655);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
+//   - EachPlayerReanimates off the card or below one, or
+//     EachPlayerReanimatesMaxMV without it (#7579);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923);
 //   - ReturnsOwnGraveyard off the card (#7709), and
@@ -222,6 +229,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
 		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
+	}
+	if (p.EachPlayerReanimates != 0 || p.EachPlayerReanimatesMaxMV != 0) &&
+		(slot != PurposeOnCard || p.EachPlayerReanimates <= 0 || p.EachPlayerReanimatesMaxMV < 0) {
+		fail("sets EachPlayerReanimates off the card or below one, or EachPlayerReanimatesMaxMV below zero or without it (#7579)")
 	}
 	if p.EachPlayerDraws < 0 || p.EachPlayerDraws > 0 && (p.EachPlayerDrawsX || p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
 		fail("sets EachPlayerDraws below zero or beside another draw of its controller's — the cards each player draws are the draw (#7764)")
@@ -476,6 +487,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
+	if r := p.SelfReturn; r != nil {
+		if slot != PurposeOnTriggered && slot != PurposeOnActivated {
+			fail("sets SelfReturn off a triggered or activated row — it says that row returns its own card from the graveyard (#7242)")
+		}
+		if r.To != game.ZoneHand && r.To != game.ZoneBattlefield || r.Life < 0 {
+			fail("sets a SelfReturn that goes to neither hand nor battlefield, or costs negative life (#7242)")
+		}
+	}
 	if p.ExiledCardForToken && !p.NeedsExiledCard {
 		fail("sets ExiledCardForToken without NeedsExiledCard — the card it trades for a token is one exiled with its source (#6665)")
 	}
@@ -594,9 +613,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
 	checkLandfallPayoff(p.LandfallPayoff, fail)
+	if l := p.LandfallPayoff; l != nil && l.CreatureSubtype != "" {
+		fail("is a landfall payoff with a creature subtype — CreatureSubtype is a creature-enter row's (#7317)")
+	}
 	if c := p.CreatureEnterPayoff; c != nil {
 		l := game.LandfallPayoff(*c)
-		checkLandfallPayoff(&l, fail)
+		// #7317: a typed row's own target entries can be all it pays
+		// (Coercive Recruiter's steal).
+		if l.CreatureSubtype == "" || l != (game.LandfallPayoff{CreatureSubtype: l.CreatureSubtype}) || p.Targets == nil {
+			checkLandfallPayoff(&l, fail)
+		}
 		if l.LandSubtype != "" {
 			fail("is a creature-enter payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
 		}
@@ -976,9 +1002,9 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l.TokenKeywords != strings.ToLower(l.TokenKeywords) || strings.Contains(l.TokenKeywords, " ") {
 		fail("sets TokenKeywords not as lowercase comma-separated keywords (#7684)")
 	}
-	// #7135: a cost and a land subtype say when it pays, not what.
+	// #7135, #7317: a cost and a subtype say when it pays, not what.
 	pays := *l
-	pays.Cost, pays.LandSubtype = 0, ""
+	pays.Cost, pays.LandSubtype, pays.CreatureSubtype = 0, "", ""
 	if pays == (game.LandfallPayoff{}) {
 		fail("is a landfall payoff that pays nothing — leave it nil, or set what each land pays")
 	}
@@ -1015,6 +1041,9 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	checkLandfallPayoff(&l, fail)
 	if l.LandSubtype != "" {
 		fail("is a lifegain payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
+	}
+	if l.CreatureSubtype != "" {
+		fail("is a lifegain payoff with a creature subtype — CreatureSubtype is a creature-enter row's (#7317)")
 	}
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
@@ -1288,6 +1317,9 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 	}
 	CheckPurpose(name, where, slot, a.Purpose)
 	CheckActivatedAnswers(name, where, ActivatedShapeOf(a), instantLoyalty)
+	if r := a.Purpose.SelfReturn; r != nil && r.Mana != a.Cost.Mana {
+		panic(fmt.Sprintf("effects: %s: %s declares a SelfReturn for %q, but the row costs %q (#7242)", name, where, r.Mana, a.Cost.Mana))
+	}
 	checkTargetPurposes(name, where, a.Purpose, a.Targets, true)
 	checkModePurposes(name, where, PurposeOnMode, a.Modes)
 }
@@ -1876,6 +1908,19 @@ func DiesDamageByPower(t game.TriggeredAbility) game.TriggeredAbility {
 	return TriggerWithPurpose(t, game.Purpose{Fires: game.FiresSelfDies, DamageEachOpponentPower: true})
 }
 
+// ReturnsSelfToHand is the purpose of a row that returns its own card from
+// the graveyard to its owner's hand for that much mana and life
+// (Purpose.SelfReturn, #7242).
+func ReturnsSelfToHand(mana string, life int) game.Purpose {
+	return game.Purpose{SelfReturn: &game.SelfReturn{To: game.ZoneHand, Mana: mana, Life: life}}
+}
+
+// ReturnsSelfToBattlefield is ReturnsSelfToHand for a row that puts the
+// card onto the battlefield.
+func ReturnsSelfToBattlefield(mana string) game.Purpose {
+	return game.Purpose{SelfReturn: &game.SelfReturn{To: game.ZoneBattlefield, Mana: mana}}
+}
+
 // TriggerEdict declares a triggered row an untargeted edict ("each
 // opponent sacrifices a creature"): it sets AnswerRemove on the row's
 // Purpose, keeping what it already declares. Smart autopass reads it,
@@ -1922,8 +1967,12 @@ func LandfallPaying(label string, pays game.LandfallPayoff, effect Effect) game.
 //
 //	CreatureEnterPaying(WheneverAnotherCreatureEntersUnderYourControl(...),
 //		game.CreatureEnterPayoff{DamageEachOpponent: 2})
+//
+// Target entries the row already declares are kept, so Coercive Recruiter
+// is a ForTargets(ThreatensTarget(0)) row wrapped with {CreatureSubtype:
+// "Pirate"} (#7317).
 func CreatureEnterPaying(t game.TriggeredAbility, pays game.CreatureEnterPayoff) game.TriggeredAbility {
-	return TriggerWithPurpose(t, game.Purpose{CreatureEnterPayoff: &pays})
+	return TriggerWithPurpose(t, game.Purpose{CreatureEnterPayoff: &pays, Targets: t.Purpose.Targets})
 }
 
 // CastPaying is a "whenever you cast" row with what it pays for each

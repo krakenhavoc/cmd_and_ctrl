@@ -46,6 +46,8 @@ func init() {
 		OracleID:     "fbe61f74-1b3c-4e12-8758-7029872c9ff1",
 		Name:         "Exhume",
 		Completeness: effects.CompletenessFull,
+		// #7579: each player's own pick, so no target entry declares it.
+		Purpose: game.Purpose{EachPlayerReanimates: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B38EachPlayerReanimatesOne(ctx.Game, item,
 				"Exhume — put a creature card from your graveyard onto the battlefield")

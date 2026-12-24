@@ -599,6 +599,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return gv, "extra loyalty activation for its planeswalkers"
 			}
 		}
+		// #7579 (castable_return_row.go): a return to hand of cards the
+		// bot can already cast from its graveyard.
+		if !across && p.returnsOnlyCastable(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "return to hand: already castable from the graveyard"
+		}
 		// #2777: a free activation the bot already made this turn
 		// buys nothing more (free_repeat.go).
 		if !across && p.repeatsFreeActivation(st, m) {
@@ -1600,7 +1605,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// (cast_enter_payoff.go); a bestowed one enters as an Aura. They
 		// fire for a body that dies as it enters too (CR 603.6a).
 		if !p.isBestowCast(cp) {
-			v += p.castEnterPayoffs(st, card, cp)
+			v += p.castEnterPayoffs(st, m, card, cp)
 		}
 		// #6655: nor one whose condition or X is empty (idle_enters.go),
 		// and Treasures counted on this board (counted_treasures.go).
@@ -2259,9 +2264,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	// that puts a card back where we can use it.
 	if c := st.graveyard[id]; c != nil {
 		if c.Owner == st.me {
-			// #7579 (castable_regrowth.go): a card it can already cast
-			// from there gains less.
-			return st.regrowthGain(cfg, c, st.cardValue(cfg, c))
+			// #7579: a card it can already cast from there gains less
+			// (castable_regrowth.go), and Exhume is worth the creature it
+			// would return (each_reanimates.go).
+			return max(st.regrowthGain(cfg, c, st.cardValue(cfg, c)), st.regrownReanimationValue(cfg, c))
 		}
 		return cfg.OwnPermanentTarget
 	}

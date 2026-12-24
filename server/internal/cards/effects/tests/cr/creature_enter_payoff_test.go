@@ -1,6 +1,7 @@
 package testscr
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -23,6 +24,13 @@ func TestCreatureEnterPayoffDeclarations(t *testing.T) {
 		{"90fdfba8-f29e-44f9-91d2-7bf3c458a9c1", "Molten Gatekeeper", game.CreatureEnterPayoff{DamageEachOpponent: 1}},
 		{"e1a2bd31-b800-47cd-8866-1b849a601b09", "Agate Instigator", game.CreatureEnterPayoff{DamageEachOpponent: 1}},
 		{"a4d33e21-d3fe-4d5b-903c-b75e859d6f7f", "Elas il-Kor, Sadistic Pilgrim", game.CreatureEnterPayoff{LifeGain: 1}},
+		// #7317: rows that fire on one creature type.
+		{"ad33530c-a8df-4c1c-a863-501e583290b6", "Coercive Recruiter", game.CreatureEnterPayoff{CreatureSubtype: "Pirate"}},
+		{"68e45c07-96c5-4f87-a816-d9fa4f119740", "Gemcutter Buccaneer", game.CreatureEnterPayoff{Tokens: 1, CreatureSubtype: "Pirate"}},
+		{"af4684cf-f109-44be-adfb-7c551a36635e", "Bishop of Wings", game.CreatureEnterPayoff{LifeGain: 4, CreatureSubtype: "Angel"}},
+		{"da1e019c-2ffb-412d-90d7-f2e5e5c44c4b", "Bloomvine Regent", game.CreatureEnterPayoff{LifeGain: 3, CreatureSubtype: "Dragon"}},
+		{"df63e124-1542-48d6-b255-cf45855f1e93", "Woodland Liege", game.CreatureEnterPayoff{Draws: 1, CreatureSubtype: "Beast"}},
+		{"6d37ba4b-ff56-4eec-9dc2-2d7f357dc9c9", "Youthful Valkyrie", game.CreatureEnterPayoff{Counters: 1, CreatureSubtype: "Angel"}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)
@@ -39,6 +47,19 @@ func TestCreatureEnterPayoffDeclarations(t *testing.T) {
 		if len(got) != 1 || *got[0] != c.want {
 			t.Errorf("%s declares %v, want exactly %+v", c.name, got, c.want)
 		}
+	}
+}
+
+// #7317: Coercive Recruiter's payoff is the steal its target entry
+// declares, which the wrapper keeps.
+func TestCoerciveRecruiterKeepsItsTargetEntry(t *testing.T) {
+	spec, ok := effects.Lookup("ad33530c-a8df-4c1c-a863-501e583290b6")
+	if !ok || len(spec.Triggered) != 1 {
+		t.Fatal("Coercive Recruiter is not registered with one trigger")
+	}
+	want := game.ForTargets(effects.ThreatensTarget(0))
+	if got := spec.Triggered[0].Purpose.Targets; got == nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("declares targets %+v, want %+v", got, want)
 	}
 }
 
@@ -87,6 +108,10 @@ func TestCreatureEnterPayoffGuard(t *testing.T) {
 		{"pays nothing", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: &game.CreatureEnterPayoff{}}, "pays nothing"},
 		// #7317: a reader adds both forms up, so a row may not carry both.
 		{"beside Fires creature_enters", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: ok, Fires: game.FiresCreatureEnters, Draws: 1}, "beside a payoff that already says when it pays"},
+		{"a creature subtype with an amount", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: &game.CreatureEnterPayoff{Tokens: 1, CreatureSubtype: "Pirate"}}, ""},
+		{"a creature subtype alone", effects.PurposeOnTriggered, game.Purpose{CreatureEnterPayoff: &game.CreatureEnterPayoff{CreatureSubtype: "Pirate"}}, "pays nothing"},
+		{"a landfall creature subtype", effects.PurposeOnTriggered, game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, CreatureSubtype: "Pirate"}}, "creature subtype"},
+		{"a lifegain creature subtype", effects.PurposeOnTriggered, game.Purpose{LifeGainPayoff: &game.LifeGainPayoff{Tokens: 1, CreatureSubtype: "Pirate"}}, "creature subtype"},
 		{"creature tokens within tokens", effects.PurposeOnCard, game.Purpose{Tokens: 2, CreatureTokens: 2}, ""},
 		{"more creature tokens than tokens", effects.PurposeOnCard, game.Purpose{Tokens: 1, CreatureTokens: 2}, "more CreatureTokens"},
 		{"per controlled on an activated row", effects.PurposeOnActivated, game.Purpose{TokensPerControlled: "goblin"}, ""},

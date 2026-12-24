@@ -1,1 +1,0 @@
-judged (target): Bloodghast returns free on any landfall, and Dryad gave an extra land drop this turn (a land was played right after). Discarding it costs nothing. The bot instead lost Aftermath Analyst and then spent {B}{B} hardcasting Bloodghast. [#7242]; chose "Lord Windgrace — discard a card, then draw a card: choose Aftermath Analyst"

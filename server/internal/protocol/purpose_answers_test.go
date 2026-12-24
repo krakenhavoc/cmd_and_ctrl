@@ -47,6 +47,7 @@ func TestPurposeViewPriced(t *testing.T) {
 		{"sweep", viewOfPurpose(game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}}), true},
 		{"pump", viewOfPurpose(game.Purpose{Pump: &game.Pump{Power: 1}}), true},
 		{"targets", viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Damage: 3})}), true},
+		{"returns itself (#7242)", viewOfPurpose(game.Purpose{Answers: game.AnswerValue, SelfReturn: &game.SelfReturn{To: game.ZoneHand}}), false},
 		{"death payoff", viewOfPurpose(game.Purpose{DeathPayoff: true}), true},
 	} {
 		if got := c.v.Priced(); got != c.want {

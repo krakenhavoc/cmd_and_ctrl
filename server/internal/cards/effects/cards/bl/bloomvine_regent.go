@@ -43,9 +43,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B14SelfOrDragonYouControlEntered(ev, source, g)
 			}, "Bloomvine Regent — you gain 3 life", effects.Do(effects.GainLife{Amount: 3})),
+				game.CreatureEnterPayoff{LifeGain: 3, CreatureSubtype: "Dragon"}),
 		},
 	})
 	effects.Register(effects.Spec{

@@ -22,9 +22,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     3, and a spell whose declared life loss is at least the bot's life
 //     is a dead card: it keeps nothing.
 //
-// Bloodghast's landfall return (judged-7cfe592e-755-s0) is not read: its
-// trigger row says nothing structured about returning from the
-// graveyard, and how it should is an owner decision on #7242.
+// Bloodghast's landfall return (judged-7cfe592e-755-s0) is
+// Config.DiscardSeesReturn's (discard_return.go).
 
 // graveyardDiscardKeep is a nonland hand card's discard keep value `v`
 // under DiscardSeesGraveyard.

@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}: Return this card from your graveyard to the battlefield tapped.",
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, SelfReturn: &game.SelfReturn{To: game.ZoneBattlefield, Mana: "{2}{B}"}},
 			Cost:    effects.ManaCost("{2}{B}"),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Effect:  effects.ReturnThisFromGraveyardTapped,

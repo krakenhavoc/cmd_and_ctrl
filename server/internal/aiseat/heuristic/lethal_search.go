@@ -269,7 +269,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 				b.payoffCols = append(b.payoffCols, c.Colors)
 				b.payoffBodies = append(b.payoffBodies, isCreature(c))
 			}
-			if ce := r.Purpose.CreatureEnterPayoff; ce != nil {
+			if ce := untypedEnterPayoff(r.Purpose); ce != nil {
 				b.onEnter += ce.DamageEachOpponent
 				b.enterHits = append(b.enterHits, colouredHit{ce.DamageEachOpponent, c.Colors})
 			}

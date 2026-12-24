@@ -2753,8 +2753,7 @@ graveyard: connive pitches Deep Analysis over Lightning Strike
 (`damages_controller`) is at least the bot's life keeps nothing: at 1 life
 Anguished Unmaking (now declaring 3) goes before a Mountain
 (`judged-719f0c8c-1807-s2`). With it off, a flashback that pays life is
-not credited to a hand cast either. Bloodghast's landfall return is not
-read (an owner decision on #7242). `heuristic-discardmissesgraveyard` turns
+not credited to a hand cast either. `heuristic-discardmissesgraveyard` turns
 it off.
 
 `Config.DiscardSeesUncastable` (on, #7242, `discard_uncastable.go`) reads two
@@ -2768,6 +2767,33 @@ nothing: Shamanic Revelation goes before Counterspell
 (`judged-e772f1dc-2289-s3`). The `{C}` gap is also read by a look at the
 library and the opening hand's bottom. `heuristic-without:DiscardSeesUncastable`
 turns it off.
+
+`Config.DiscardKeepsAnswers` (on, #7242, `discard_answers.go`) charges 0.5
+more for discarding a card that declares the `remove` answer (removal or a
+counterspell), discounted for the mana the bot is short of casting it. A
+card the bot has no use for (`DiscardSeesDeadCards`) gets nothing. By
+body alone, High Priest of Penance (1/1) went to Mindlash Sliver before
+Elvish Healer (1/2) (`judged-d085e272-341-s2`).
+`heuristic-without:DiscardKeepsAnswers` turns it off.
+
+`Config.DiscardSeesReturn` (on, #7242, `discard_return.go`) credits a
+discard with `FuelRecast` (0.55) of the card's keep value when a row of the
+card declares that it returns itself from the graveyard (`self_return`) for
+mana and life the bot can pay, unless a permanent exiles every discard. A
+creature a held reanimation would return as well gets the larger of the two
+credits, not both. Bloodghast goes to Lord Windgrace before
+Aftermath Analyst (`judged-7cfe592e-755-s0`) and Abrade
+(`judged-acea2fa5-832-s0`), and Master of Death before Whispering Snitch
+(`judged-3f9daae6-1343-s3`); those frozen views now carry the declaration,
+as #6655's and #6696's refreshes did, and leave `known-misses.txt`. The owner
+decided on 2026-12-24 that the return is declared on the card, not read from
+the row's label or zone. Declared so far: the landfall and upkeep returns
+(Bloodghast, Squee, Master of Death, Pyre Zombie, Silvan Reveler, Hormagaunt
+Horde, Ghastly Remains, Akoum Firebird) and seven with a mana cost
+(Reassembling Skeleton and its kin). A return with another condition or cost
+is left out. So is Anger, which works from the graveyard without returning
+(`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
+`heuristic-without:DiscardSeesReturn` turns it off.
 
 `Config.DiscardSeesDeadCards` (on, #7242, `discard_dead_cards.go`) reads four
 more cards the bot has no use for:
@@ -2804,9 +2830,8 @@ reanimation it can pay for would return (Persist in hand) is worth its body,
 less the best body that reanimation could already return; Currency
 Converter's "you may exile that card" is then declined. A permanent that
 exiles every discard (Bag of Holding, `exiles_discard`) takes the land's and
-the creature's credit away, and one that may takes the land's. Bloodghast's
-landfall return is still not read. `heuristic-without:DiscardSeesGains` turns it
-off.
+the creature's credit away, and one that may takes the land's.
+`heuristic-without:DiscardSeesGains` turns it off.
 
 ### The order of its own triggers (#6676, S75)
 
@@ -4308,14 +4333,26 @@ row's one firing (Guardian Project's card, The Great Henge's counter and
 card, Tribute to the World Tree's card at power 3 or two counters below
 it). The cards are priced together by `drawsValue`, and `draws_at_power`
 reads the power the creature enters with, its declared entry counters and
-an announced X included. A trigger limited to a creature type (Coercive
-Recruiter's "another Pirate you control") declares neither form, so it is
-still not priced, nor is Marauding Raptor's damage to the creature cast.
-A creature whose enter trigger makes creature tokens declares them on the
-card (Siege-Gang Commander's three Goblins), so each fires
+an announced X included. Marauding Raptor's damage to the creature cast is
+not priced. A creature whose enter trigger makes creature tokens declares
+them on the card (Siege-Gang Commander's three Goblins), so each fires
 `creature_enter_payoff` through `PriceTokenPayoffs` as well. Off, as the
-arena's `heuristic-castenterflat`, a creature spell is priced by its own
-body and rows alone.
+arena's `heuristic-castenterflat`, a creature spell fires none of these rows.
+
+A payoff limited to a creature type names it (`creature_subtype`), and
+`PriceTypedEnterTriggers` (`typed_enter_triggers.go`, #7317) prices it in
+the same loop when the card's type line has the type, and never for a
+face-down cast. When the row's target entry `threatens` (Coercive
+Recruiter's "another Pirate you control enters: gain control of target
+creature"), it is worth the best `threatenValue` among the four most
+powerful opposing creatures it can take, leaving out hexproof, shroud, any
+protection and a ward the bot could not pay after the cast; a second such
+row adds no second steal. Every other reader of `creature_enter_payoff`
+(tokens, the kill search, amplifiers, opposing payoffs) skips a typed one,
+since it does not know the entering creature's types. In #3615 judged31
+(`judged-7edad8b7-1886-s0`) the bot cast Deeproot Historian beside its own
+Recruiter, where Gemcutter Buccaneer, a Pirate, takes a 17-power Necrogoyf
+for the turn. `heuristic-without:PriceTypedEnterTriggers` seats it off.
 
 A search reads the same rows. With `SearchEnterPayoffs` on
 (`search_enter_payoff.go`, #7317), a card searched for is also worth what
@@ -13390,6 +13427,29 @@ crack-back as lethal in the same case, but only when their own swing opens
 it. A removal spell in a hand is not guessed at.
 `heuristic-without:CrackBackAnswered` turns it off; `BaselineConfig()` turns it off.
 
+**The crack-back reads team growth (#7546).** With
+`Config.CrackBackTeamGrowth` (on, `crack_back_growth.go`) an opponent's
+attackers swing as big as the best of its own activated growth rows makes
+them on its next turn: a declared `team_counters` or a `team_pump` with
+power (and its toughness and keywords), narrowed by the row's subtype and
+minimum-power fields. The row is activated as often as the seat can pay.
+The mana is what its noncreature permanents make, tapped or not (only
+the untapped ones on its own turn). Its creatures don't count, since the
+crack-back has them all attacking. A sacrifice clause is paid from the
+row's `sacrifice_options`, noncreature permanents only, and a Treasure
+sacrificed that way makes no mana: Olivia, Opulent Outlaw beside six lands
+and five Treasures counts twice, and with one Treasure not at all. A row
+that taps or sacrifices its source, or costs life, cards, counters or
+energy, counts once. Left out: a row with X or no mana cost, a
+per-creature pump, a spent or barred row, and a creature with no power
+before the growth. It applies to the keep-home price, the wide swing, the
+dead-anyway swing, tap costs, the lookahead, the race's `raceAfter`, the
+attrition wait, the low-life picks (`stopsNextKill`) and the
+"this commander makes its seat's swing lethal" removal read. The block
+side's next swing (`swingAfter`, `nextAttackLethal`) still reads power as
+it is. `BaselineConfig()` turns it off; `heuristic-without:CrackBackTeamGrowth`
+seats today's heuristic without it.
+
 **A creature kept home that protects nothing (#7640).** Three switches
 (on, `home_worth.go`) drop the charge for leaving home where nothing at
 home helps. What the attack is worth, and what a block costs it, are
@@ -14658,6 +14718,31 @@ earns nothing, because the trigger may be a pump, so Skinthinner beside the
 bot's own nonblack creature prices as before. `BaselineConfig()` turns it
 off, `heuristic-without:FaceDownKeepsFlip` in the arena.
 [Measurement](bot-measurements/7585-a-face-down-cast-keeps-its-flip.md).
+
+## Exhume by the creatures it returns (#7579, S75)
+
+Exhume names no target, so nothing said it reanimates and it was priced by
+its mana value: held with a big creature of the bot's to return, and left in
+the graveyard by a return to hand. Exhume and Crypt Champion now declare
+`each_player_reanimates` (Crypt Champion with a mana value limit of 3). With
+`Config.PriceEachPlayerReanimation` (`each_reanimates.go`) the return is the
+change in `ScoreEval` with each seat's best creature card back on its board,
+and a pick that returns one of the bot's graveyard cards to its hand prices
+Exhume by the same. `BaselineConfig()` turns it off;
+`heuristic-without:PriceEachPlayerReanimation` seats today's heuristic
+without it. A targeted reanimation spell (Zombify) in the graveyard is still
+priced by its mana value there.
+
+## No mana to return a card castable from the graveyard (#7579, S75)
+
+Phyrexian Reclamation paid {1}{B} and 2 life to return a creature Muldrotha
+already let the bot cast from the graveyard. Its row now declares `to_hand`,
+and with `Config.ReturnRowSkipsCastable` (`castable_return_row.go`) an
+activation that does nothing else ranks below the pass when every pick is
+castable from the graveyard now (`castable_here`, or an alternative cost on
+offer). Outside the bot's turn Muldrotha's permission is shut, so the view
+does not say so and the row keeps its price. `BaselineConfig()` turns it off;
+`heuristic-without:ReturnRowSkipsCastable` seats today's heuristic without it.
 
 ## Two additions that complete a block's kill, and Uncivil Unrest's double (#7729, S75)
 

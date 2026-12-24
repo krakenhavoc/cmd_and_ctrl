@@ -136,6 +136,17 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerReanimates is how many creature cards each player, its
+	// controller among them, puts from their own graveyard onto the
+	// battlefield, each choosing their own with no target (#7579): Exhume
+	// 1, Crypt Champion's enters trigger 1. A reader prices the
+	// controller's return as its own gain and each opponent's as a gift.
+	// Declared on the card only.
+	EachPlayerReanimates int
+	// EachPlayerReanimatesMaxMV is the greatest mana value a card
+	// EachPlayerReanimates returns may have (#7579): Crypt Champion 3.
+	// Zero is no limit. Refused without EachPlayerReanimates.
+	EachPlayerReanimatesMaxMV int
 	// EachPlayerDraws is how many cards each player, its controller among
 	// them, draws when the number is printed (#7764): Temple Bell's "{T}:
 	// Each player draws a card" 1, Vision Skeins 2. Draws is then zero,
@@ -249,6 +260,18 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// SelfReturn is set on a triggered or activated row that returns its
+	// own card from the graveyard (#7242), so a holder knows that
+	// discarding the card costs little: Bloodghast's landfall, Master of
+	// Death's upkeep, Reassembling Skeleton's "{1}{B}:". Declared, by the
+	// owner's decision of 2026-12-24, never read from the label or the
+	// row's zone. Only for a return its owner can count on: one that needs
+	// nothing but a land drop, an upkeep, or the price it names. A row that
+	// also wants a sacrifice, a discard, an exile, a die roll or a board
+	// condition does not declare it, nor does a dies trigger.
+	// ReturnsSource also marks a free return to the battlefield, for the
+	// price of the card's death (#7637); Bloodghast declares both.
+	SelfReturn *SelfReturn
 	// NeedsAttackers is set on an activated row whose effect reads only
 	// the creatures attacking as it resolves, and does nothing while none
 	// is (#7573): Tidal Flats' "For each attacking creature without
@@ -2071,6 +2094,11 @@ type LandfallPayoff struct {
 	// row, "whenever a Forest you control enters" (#7135): Titania,
 	// Nature's Force "Forest". Empty for any land. Landfall rows only.
 	LandSubtype string
+	// CreatureSubtype is the creature subtype an entering creature must
+	// have to trigger the row, "whenever another Pirate you control
+	// enters" (#7317): Coercive Recruiter "Pirate". Empty for any
+	// creature. Creature-enter rows only.
+	CreatureSubtype string
 	// TokenPower and TokenToughness are each token's printed power and
 	// toughness, when every token it creates is a creature with that one
 	// body (#7684): Omnath, Locus of Rage 5/5. Zero when the token is not
@@ -2091,7 +2119,9 @@ type LandfallPayoff struct {
 // CreatureEnterPayoff is what a row pays its controller for each
 // creature that enters under their control, in LandfallPayoff's units
 // and with the same rules (#3165): printed amounts only, none counted at
-// resolution.
+// resolution. One that says no amount beside the row's own Targets pays
+// what those entries declare: Coercive Recruiter's is {CreatureSubtype:
+// "Pirate"} beside a target it Threatens (#7317).
 type CreatureEnterPayoff LandfallPayoff
 
 // CounterAnthem is Purpose.CounterAnthem (#6724): the counter kind one
@@ -2114,6 +2144,17 @@ type StandingGrant struct {
 	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
 	// have it (Archetype of Imagination).
 	OpponentsLoseFlying bool
+}
+
+// SelfReturn is Purpose.SelfReturn (#7242): the zone a card returns itself
+// to from its owner's graveyard (ZoneHand or ZoneBattlefield), and the
+// whole price of one return: mana as a cost string, and life. Both are
+// empty for a free one. An activated row repeats its mana cost here,
+// because the view of a hand card carries no activation costs.
+type SelfReturn struct {
+	To   ZoneKind
+	Mana string
+	Life int
 }
 
 // DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters
@@ -2630,6 +2671,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SelfMills:           p.SelfMills + o.SelfMills,
 		MillPlan:            p.MillPlan || o.MillPlan,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
+		// Declared on the card alone, so at most one half has them.
+		EachPlayerReanimates:      p.EachPlayerReanimates + o.EachPlayerReanimates,
+		EachPlayerReanimatesMaxMV: max(p.EachPlayerReanimatesMaxMV, o.EachPlayerReanimatesMaxMV),
 		// Combat-only when every half that prevents says so.
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&

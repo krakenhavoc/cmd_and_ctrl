@@ -5337,6 +5337,14 @@ export interface ActivatedAbilityView {
   purpose?: PurposeView;
 }
 
+// The price and destination of a row that returns its own card from the
+// graveyard (#7242): mana and life are absent for a free return.
+export interface SelfReturnView {
+  to: "hand" | "battlefield";
+  mana?: string;
+  life?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5365,6 +5373,9 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // The row returns its own card from the graveyard, and the whole price
+  // of one return (#7242).
+  self_return?: SelfReturnView;
   // That row trades one such card for a token: a Treasure for a land
   // card, a 2/2 creature for any other (#6665).
   exiled_card_for_token?: boolean;
@@ -5460,6 +5471,11 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #7579: how many creature cards each player returns from their own
+  // graveyard to the battlefield (Exhume, Crypt Champion), and the
+  // greatest mana value each may have (Crypt Champion 3).
+  each_player_reanimates?: number;
+  each_player_reanimates_max_mv?: number;
   // #7709: the spell returns every card of this sweep class from its
   // controller's graveyard to the battlefield (Redress Fate:
   // "artifacts_and_enchantments").
@@ -5704,6 +5720,9 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7317: on a creature_enter_payoff, the creature subtype an entering
+  // creature must have to trigger the row (Coercive Recruiter "Pirate").
+  creature_subtype?: string;
   // #7614: the cards a target player or each opponent mills per land.
   mills_others?: number;
   // #7684: each token's printed body, when every token is a creature

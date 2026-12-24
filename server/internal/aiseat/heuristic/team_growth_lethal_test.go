@@ -55,9 +55,16 @@ func growthBoard(t *testing.T, dealt, treasures int) aiseat.Input {
 		castMove(t, 0, cardID(20), "Murder the Hydra", cardTarget(shifter.InstanceID)))
 }
 
-func noTeamGrowth() *heuristic.Policy {
+// noTeamGrowth reads no team growth, and commanderGrowthOnly only a
+// commander's: both leave out the crack-back's read of it
+// (CrackBackTeamGrowth, crack_back_growth.go), which moves the same prices.
+func noTeamGrowth() *heuristic.Policy { return teamGrowth(false) }
+
+func commanderGrowthOnly() *heuristic.Policy { return teamGrowth(true) }
+
+func teamGrowth(commander bool) *heuristic.Policy {
 	c := heuristic.DefaultConfig()
-	c.CommanderReadsTeamGrowth = false
+	c.CommanderReadsTeamGrowth, c.CrackBackTeamGrowth = commander, false
 	return heuristic.NewWithConfig(c)
 }
 
@@ -80,7 +87,7 @@ func TestRemovalGoesAtACommanderHerTreasuresMakeLethal(t *testing.T) {
 // damage, 7 + 6 falls short, and the switch prices her as before.
 func TestTeamGrowthShortOfLethalChangesNothing(t *testing.T) {
 	in := growthBoard(t, 4, 5)
-	on := rankValue(t, heuristic.New(), in, "Murder Olivia")
+	on := rankValue(t, commanderGrowthOnly(), in, "Murder Olivia")
 	off := rankValue(t, noTeamGrowth(), in, "Murder Olivia")
 	if on != off {
 		t.Errorf("at 4 commander damage removing Olivia priced %.3f with the switch, %.3f without; want the same", on, off)
@@ -102,7 +109,7 @@ func TestTeamGrowthNeedsTheManaToPay(t *testing.T) {
 	in := input(0, v, passMove(0),
 		castMove(t, 0, cardID(20), "Murder Olivia", cardTarget(cmdr.InstanceID)),
 		castMove(t, 0, cardID(20), "Murder the Hydra", cardTarget(shifter.InstanceID)))
-	on := rankValue(t, heuristic.New(), in, "Murder Olivia")
+	on := rankValue(t, commanderGrowthOnly(), in, "Murder Olivia")
 	off := rankValue(t, noTeamGrowth(), in, "Murder Olivia")
 	if on != off {
 		t.Errorf("with no mana sources removing Olivia priced %.3f with the switch, %.3f without; want the same", on, off)

@@ -6,8 +6,15 @@
 # promotes them to main. Once that lands, this walks the promotion's commits
 # back to each original develop PR, reads the closing directives at the start
 # of lines in its `## Issues` section and closes those issues with a comment.
+# A closing line anywhere else in the body closes nothing and prints a warning.
 # It also drops their `in-progress` label: a close made with Actions' own token
 # starts no workflow, so issue-claim-release.yml never sees it.
+#
+# The develop PR may come from a fork (#7607). Its author can still edit the
+# body after the merge, and REST doesn't say that a body was edited, so an edit
+# before the promotion can add or drop an issue here. The reach is small: only
+# open issues of this repository are closed, each with a comment naming the PR,
+# and reopening one undoes it.
 #
 # Usage (from .github/workflows/main-promotion-issue-close.yml):
 #   scripts/main-promotion-issue-close.sh resolve <sha>   # print the merged promotion PR whose merge commit is <sha>, or nothing
@@ -78,8 +85,11 @@ cmd_latest() {
     "[.[] | select(${PROMOTION_FILTER})] | sort_by(.merged_at) | last | .number // empty"
 }
 
+# extract_issue_numbers BODY [WHOLE]: the issue numbers of the closing
+# directives in BODY's `## Issues` section, one per line; with WHOLE=1, of
+# those anywhere in BODY. Prints digits only.
 extract_issue_numbers() {
-  local pr_body="$1"
+  local pr_body="$1" whole="${2:-0}"
   local issues_section
 
   # Track fences and comments across the whole body. That prevents a
@@ -87,7 +97,7 @@ extract_issue_numbers() {
   # becoming the real automation section. Indented code and quotes
   # are ignored for the same reason.
   issues_section=$(
-    printf '%s\n' "${pr_body}" | awk '
+    printf '%s\n' "${pr_body}" | awk -v whole="${whole}" '
       function opens_fence(s,    text, char, n) {
         text = s
         sub(/^[ ]*/, "", text)
@@ -109,7 +119,7 @@ extract_issue_numbers() {
         rest = substr(text, n + 1)
         return n >= fence_length && rest ~ /^[[:space:]]*$/
       }
-      BEGIN { active = 0; fenced = 0; comment = 0 }
+      BEGIN { active = whole; fenced = 0; comment = 0 }
       {
         line = $0
         if (fenced) {
@@ -134,7 +144,7 @@ extract_issue_numbers() {
           active = 1
           next
         }
-        if (active && line ~ /^[ ]*##[[:space:]]+/) { exit }
+        if (active && !whole && line ~ /^[ ]*##[[:space:]]+/) { exit }
         if (active) { print line }
       }
     '
@@ -176,7 +186,9 @@ cmd_close() {
 
   # GitHub preserves the association between a develop PR and its
   # squash commit. Promotion PRs use merge commits, so their commit list
-  # is the lossless bridge back to each original PR body.
+  # is the lossless bridge back to each original PR body. The PR's base must
+  # be this repository's develop; its head may be a fork, or null once that
+  # fork is deleted.
   declare -A source_pr_bodies=()
   local page=1 commits_json commit_count commit_sha pulls_json source_pr body_base64
   local -a commit_shas
@@ -197,8 +209,8 @@ cmd_close() {
           '.[]
             | select(
                 .number != $promotion
+                and .base.repo.full_name == $repository
                 and .base.ref == "develop"
-                and .head.repo.full_name == $repository
                 and .merged_at != null
               )
             | [.number, ((.body // "") | @base64)]
@@ -217,18 +229,26 @@ cmd_close() {
     return 0
   fi
 
-  declare -A issue_sources=()
+  declare -A issue_sources=() directives_read=()
   local -a source_pr_numbers
   local pr_body issue_number
   mapfile -t source_pr_numbers < <(printf '%s\n' "${!source_pr_bodies[@]}" | sort -n)
   for source_pr in "${source_pr_numbers[@]}"; do
     pr_body=$(printf '%s' "${source_pr_bodies[${source_pr}]}" | base64 --decode)
+    directives_read=()
     while read -r issue_number; do
       [ -n "${issue_number}" ] || continue
+      directives_read["${issue_number}"]=1
       if [ -z "${issue_sources[${issue_number}]+present}" ]; then
         issue_sources["${issue_number}"]="${source_pr}"
       fi
     done < <(extract_issue_numbers "${pr_body}")
+    # PR text can hold workflow commands: print only the two numbers.
+    while read -r issue_number; do
+      if [ -n "${issue_number}" ] && [ -z "${directives_read[${issue_number}]+present}" ]; then
+        echo "::warning::PR #${source_pr} has a closing line for #${issue_number} outside its '## Issues' section, so it closes nothing. If #${issue_number} is done, close it by hand."
+      fi
+    done < <(extract_issue_numbers "${pr_body}" 1 | sort -nu)
   done
 
   if [ "${#issue_sources[@]}" -eq 0 ]; then

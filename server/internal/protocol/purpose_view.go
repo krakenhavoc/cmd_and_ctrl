@@ -59,6 +59,9 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// SelfReturn: the row returns its own card from the graveyard, and
+	// where to and for what (#7242).
+	SelfReturn *SelfReturnView `json:"self_return,omitempty"`
 	// ExiledCardForToken: that row puts one such card into its owner's
 	// graveyard for a token, a Treasure for a land card and a 2/2 creature
 	// for any other (#6665).
@@ -119,6 +122,12 @@ type PurposeView struct {
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
 	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
+	// EachPlayerReanimates: each player, its controller among them, puts
+	// this many creature cards from their own graveyard onto the
+	// battlefield (#7579, Exhume 1), each of mana value at most
+	// EachPlayerReanimatesMaxMV when that is set (Crypt Champion 3).
+	EachPlayerReanimates      int `json:"each_player_reanimates,omitempty"`
+	EachPlayerReanimatesMaxMV int `json:"each_player_reanimates_max_mv,omitempty"`
 	// EachPlayerDraws: each player, its controller among them, draws
 	// this many cards, a printed number (#7764, Temple Bell 1). Draws is
 	// then zero.
@@ -742,6 +751,9 @@ func (p *PurposeView) Priced() bool {
 	// And what a death does by its source's power, and a clause that works
 	// from the graveyard, which the drains and the blocks read (#7141).
 	q.DamageEachOpponentPower, q.GraveyardTeamWith = false, ""
+	// And that a card returns itself, which its discard reads
+	// (discard_return.go, #7242).
+	q.SelfReturn = nil
 	// And a row that exiles its controller's discards (discard_gains.go,
 	// #7242).
 	q.ExilesDiscard = ""
@@ -1150,6 +1162,10 @@ type LandfallPayoffView struct {
 	// LandSubtype is the land subtype a land must have to trigger the
 	// row ("Forest"); absent for any land (#7135).
 	LandSubtype string `json:"land_subtype,omitempty"`
+	// CreatureSubtype is the creature subtype an entering creature must
+	// have to trigger the row ("Pirate"); absent for any creature. On a
+	// creature-enter payoff only (#7317).
+	CreatureSubtype string `json:"creature_subtype,omitempty"`
 	// TokenPower and TokenToughness are each token's printed power and
 	// toughness, when every token is a creature with that one body; both
 	// are absent when none is declared (#7684).
@@ -1165,7 +1181,8 @@ type LandfallPayoffView struct {
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
 // row pays its controller for each creature that enters under their
-// control (#3165), in LandfallPayoffView's fields.
+// control (#3165), in LandfallPayoffView's fields. One with no amount pays
+// what the row's `targets` declare (#7317).
 type CreatureEnterPayoffView LandfallPayoffView
 
 // CastPayoffView is game.CastPayoff on the wire: what a row pays its
@@ -1192,6 +1209,15 @@ type CastPayoffView struct {
 // its controller for each life-gain event of theirs (#4979), in
 // LandfallPayoffView's fields. Its life_gain is always absent.
 type LifeGainPayoffView LandfallPayoffView
+
+// SelfReturnView is game.SelfReturn on the wire (#7242): `to` is "hand" or
+// "battlefield"; `mana` and `life` are the price of one return, absent
+// for a free one.
+type SelfReturnView struct {
+	To   string `json:"to"`
+	Mana string `json:"mana,omitempty"`
+	Life int    `json:"life,omitempty"`
+}
 
 // DevotionGateView is game.DevotionGate on the wire (#6659): a God is a
 // creature only while its controller's devotion to `colors` is at least
@@ -1334,6 +1360,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
+		EachPlayerReanimates:        p.EachPlayerReanimates,
+		EachPlayerReanimatesMaxMV:   p.EachPlayerReanimatesMaxMV,
 		EachPlayerDraws:             p.EachPlayerDraws,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
@@ -1520,7 +1548,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable, MillsOthers: l.MillsOthers,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
-			TokenPower: l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
+			CreatureSubtype: l.CreatureSubtype,
+			TokenPower:      l.TokenPower, TokenToughness: l.TokenToughness, TokenKeywords: l.TokenKeywords,
 			TargetCounters: l.TargetCounters,
 		}
 	}
@@ -1536,6 +1565,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
 			FreeCast: c.FreeCast, FromHand: c.FromHand}
+	}
+	if r := p.SelfReturn; r != nil {
+		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}
 	}
 	if dg := p.CreatureAtDevotion; dg != nil {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}

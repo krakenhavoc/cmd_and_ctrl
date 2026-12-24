@@ -922,6 +922,22 @@ type Config struct {
 	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noreturnedcards`.
 	PriceReturnedCards bool
+	// PriceEachPlayerReanimation prices a spell or an enters trigger that
+	// has each player return a creature card from their own graveyard
+	// (EachPlayerReanimates: Exhume, Crypt Champion) by the best creature
+	// each seat gets back, and Exhume in the bot's graveyard, picked to
+	// return to its hand, by the same (each_reanimates.go, #7579). Off,
+	// Exhume is priced by its mana value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PriceEachPlayerReanimation`.
+	PriceEachPlayerReanimation bool
+	// ReturnRowSkipsCastable ranks below the pass an activation that does
+	// nothing but return the bot's graveyard cards to its hand when it can
+	// already cast each of them from the graveyard: Phyrexian Reclamation
+	// at a creature Muldrotha lets it cast (castable_return_row.go,
+	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReturnRowSkipsCastable`.
+	ReturnRowSkipsCastable bool
 	// SelfExilePickSkipsSource prices the source of the bot's own trigger
 	// at nothing as its pick when the trigger exiles that source from the
 	// graveyard before it returns the pick: Greenwarden of Murasa's dies
@@ -1887,6 +1903,17 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardKeepsAnswers charges answerInHandKeep more for discarding a
+	// card that declares it removes something or counters a spell (#7242,
+	// discard_answers.go), discounted for the mana the bot is short of it.
+	// Off (the zero value) prices it by mana value or body alone.
+	DiscardKeepsAnswers bool
+	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
+	// discard when it declares that it returns itself from the graveyard
+	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
+	// discard_return.go): Bloodghast, Master of Death. Off (the zero
+	// value) charges the whole card.
+	DiscardSeesReturn bool
 	// DiscardSeesDeadCards prices four more cards the bot has no use for
 	// (#7242, discard_dead_cards.go). A spell whose cast an opponent's
 	// punisher (TargetPurpose.DamageIsCastMV: Kaervek the Merciless) turns
@@ -5464,6 +5491,13 @@ type Config struct {
 	// not attack the bot. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindgoad`.
 	CrackBackReadsGoad bool
+	// CrackBackTeamGrowth reads each opponent's attackers in the
+	// crack-back as big as its own activated team rows (TeamCounters,
+	// TeamPump) can make them on its next turn, with the mana and the
+	// sacrifices it can pay (crack_back_growth.go, #7546): Olivia, Opulent
+	// Outlaw's Treasure counters, Purphoros's {2}{R}. On in DefaultConfig;
+	// off in BaselineConfig.
+	CrackBackTeamGrowth bool
 	// BorrowedCreaturesAttack reads a creature the bot controls until end
 	// of turn as neither a blocker at home nor an attacker next turn, and
 	// sends it when the planner leaves it out (home_worth.go, #7640). On
@@ -6529,6 +6563,14 @@ type Config struct {
 	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
 	// first creature listed is named.
 	PriceCopyPicks bool
+	// PriceTypedEnterTriggers adds, to a creature cast, the bot's own
+	// creature-enter rows that need a creature subtype the card has: their
+	// printed amounts, and the best steal of one that threatens its target
+	// (typed_enter_triggers.go, #7317). PriceCastEnterPayoffs prices the
+	// rows any creature fires. Off (the baseline and
+	// `heuristic-without:PriceTypedEnterTriggers`) Gemcutter Buccaneer
+	// beside Coercive Recruiter is a 1/3.
+	PriceTypedEnterTriggers bool
 	// HelpfulCastSparesOpponents prices a spell's pick of another
 	// player's creature through a statement that only helps it (a pump
 	// or a survive shield, no remove) as a gift rather than removal, and
@@ -6847,6 +6889,10 @@ func DefaultConfig() Config {
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
 		DiscardSeesUncastable: true,
+		// #7242: and removal or a counter is worth more than its size.
+		DiscardKeepsAnswers: true,
+		// #7242: and a card that returns itself costs little.
+		DiscardSeesReturn: true,
 		// #7242: and a dead spell, spare ramp and a land with no drop.
 		DiscardSeesDeadCards: true,
 		PriceSelfEvasion:     true,
@@ -7755,6 +7801,10 @@ func DefaultConfig() Config {
 		ManifestKeepsCreature: true,
 		// #6699: a graveyard return is priced by what the card does.
 		PriceReturnedCards: true,
+		// #7579: Exhume by the creatures it returns, and no mana paid to
+		// return a card castable from the graveyard.
+		PriceEachPlayerReanimation: true,
+		ReturnRowSkipsCastable:     true,
 		// #7577: a self-exiling trigger is not aimed at its own source.
 		SelfExilePickSkipsSource: true,
 		// #7579: a card castable from the graveyard gains less from a regrowth.
@@ -8020,6 +8070,8 @@ func DefaultConfig() Config {
 		CrackBackTrample:     true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
+		// #7546 (crack_back_growth.go).
+		CrackBackTeamGrowth: true,
 		// #7640: a creature kept home that protects nothing attacks.
 		BorrowedCreaturesAttack: true,
 		DoomedKeepsNothing:      true,
@@ -8322,6 +8374,8 @@ func DefaultConfig() Config {
 		CastPickCountsLandDrop: true,
 		// #6764: each player's leg of a copy pick names its best.
 		PriceCopyPicks: true,
+		// #7317: a Pirate cast fires the bot's own "another Pirate" rows.
+		PriceTypedEnterTriggers: true,
 		// judged52: a pump or a buff Aura is not cast at an opponent's
 		// creature.
 		HelpfulCastSparesOpponents: true,
@@ -8546,6 +8600,7 @@ func BaselineConfig() Config {
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false
+	c.CrackBackTeamGrowth = false
 	c.BorrowedCreaturesAttack = false
 	c.DoomedKeepsNothing = false
 	c.ReserveReadsGoad = false
@@ -8672,6 +8727,8 @@ func BaselineConfig() Config {
 	c.SacrificePickReadsPayoff = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardKeepsAnswers = false
+	c.DiscardSeesReturn = false
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesGains = false
 	c.PriceSelfEvasion = false
@@ -9161,6 +9218,8 @@ func BaselineConfig() Config {
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
+	c.PriceEachPlayerReanimation = false
+	c.ReturnRowSkipsCastable = false
 	c.SelfExilePickSkipsSource = false
 	c.RegrowthSkipsCastable = false
 	c.PriceCommanderClock = false
@@ -9322,6 +9381,7 @@ func BaselineConfig() Config {
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
+	c.PriceTypedEnterTriggers = false
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
 	c.PriceVoteSweeps = false
@@ -9674,6 +9734,8 @@ type state struct {
 	crackAnswered bool
 	// readGoad is Config.CrackBackReadsGoad (goad_crack.go, #7170).
 	readGoad bool
+	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
+	crackGrowth bool
 	// borrowed is the bot's creatures that go back to their owner at end
 	// of turn (home_worth.go, #7640). Nil with
 	// Config.BorrowedCreaturesAttack off.
@@ -9757,6 +9819,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackCmdr:            p.cfg.CrackBackCommanderDamage,
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
+		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		// #6724 (attack_pings.go).
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
