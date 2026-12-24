@@ -4499,7 +4499,8 @@ Three more switches (#7276, on by default) cover the windows those left:
   `heuristic-without:LandfallTeamCounters` turns it off.
 
 A hand the other sources cover, with no rock in it and no instant that needs
-this one's mana, still gives the rock up for a card.
+this one's mana, still gives the rock up for a card, once the bot can use the
+card (`ManaSourceWaitsForUse`, below).
 
 With `SacrificedRockUntaps` on (#7149, `sacrificed_rock.go`; on by
 default), a rock that is not spare costs its *untapped* value even when
@@ -5665,6 +5666,16 @@ when a mana source's cast is already on offer. A waiting fetch is cracked
 at `PassThreshold` in the end step before the bot's turn, so its life is
 paid on an opponent's turn (Bloodstained Mire under Valgavoth).
 `heuristic-activatenow` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.ManaSourceWaitsForUse` (`mana_source_wait.go`, #7624), a mana
+source's own free, instant-speed "sacrifice this" row waits in every window
+while the bot can't use the card it gives. A draw (Commander's Sphere) waits
+with no mana open and no land drop left; a card returned from the graveyard
+(Atzocan Seer) waits until the open mana covers its mana value. The source
+makes its mana again meanwhile, and the row is still taken in response to
+removal. An untapped source's own mana counts as open. Colours are not read.
+`heuristic-without:ManaSourceWaitsForUse` turns it off; `BaselineConfig`
+leaves it off.
 
 With `Config.RemovalRowsHarmOwn` (`own_removal_row.go`, #7274), an
 activated row that destroys or exiles its pick, never returns it, and

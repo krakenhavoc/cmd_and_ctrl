@@ -3180,6 +3180,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-without:HandRockNextTurn`) only a
 	// rock castable in the window holds the draw.
 	HandRockNextTurn bool
+	// ManaSourceWaitsForUse holds a mana source's own free, instant-speed
+	// "sacrifice this: draw a card" or "return a card from your graveyard
+	// to your hand" while the bot has no mana or land drop to use the card
+	// with, unless the source is dying anyway (mana_source_wait.go,
+	// #7624). Off (the baseline and the arena's
+	// `heuristic-without:ManaSourceWaitsForUse`) the row is taken whenever
+	// it clears the bar, with the turn's mana spent too.
+	ManaSourceWaitsForUse bool
 	// SpareRockHoldsInstants keeps a mana rock from being spare while the
 	// mana open covers the instants in hand together only with it
 	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
@@ -5894,6 +5902,7 @@ func DefaultConfig() Config {
 		SpareRockHandNeed:      true,
 		HandRockMatchesMana:    true,
 		HandRockNextTurn:       true,
+		ManaSourceWaitsForUse:  true,
 		SpareRockHoldsInstants: true,
 		LandfallTeamCounters:   true,
 		// #6719: Seal of Cleansing waits for a threat.
@@ -7173,6 +7182,7 @@ func BaselineConfig() Config {
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
+	c.ManaSourceWaitsForUse = false
 	c.SpareRockHoldsInstants = false
 	c.LandfallTeamCounters = false
 	c.OneShotAnswersWait = false
@@ -8255,9 +8265,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsOffTurn(st, moves, moves[i]) {
+		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
-			// that gives nothing usable this turn waits.
+			// that gives nothing usable this turn waits. #7624
+			// (mana_source_wait.go): so does one that spends a mana source.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}
