@@ -1654,6 +1654,13 @@ type Config struct {
 	// worth to the bot (cardValue), not a flat Weights.Hand. Off (the
 	// zero value) is the pre-S66 flat price.
 	DiscardCostByCard bool
+	// AltDiscardByCard prices a card an alternative cost discards from
+	// hand (jump-start, retrace, Snag's Forest) as DiscardCostByCard
+	// prices an additional cost's discard (alt_cost_discard.go, #7983).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AltDiscardByCard`, where it is fuelValue, a card
+	// in hand on top.
+	AltDiscardByCard bool
 	// LastLandDiscard is what discarding the last land in hand costs on
 	// top of its cardValue while the bot is short of LandsWanted: the
 	// land drop it may miss (discardCost).
@@ -7747,6 +7754,8 @@ func DefaultConfig() Config {
 		PriceSweeps:         true,
 		DiscardCostByCard:   true,
 		LastLandDiscard:     1.00,
+		// #7983: and an alternative cost's discard alike.
+		AltDiscardByCard: true,
 		// #7814: a discard is priced against every source, tapped or not.
 		DiscardCountsAllSources: true,
 
@@ -9780,6 +9789,7 @@ func BaselineConfig() Config {
 	c.Weights.Turn = 0
 	c.PriceSweeps = false
 	c.DiscardCostByCard = false
+	c.AltDiscardByCard = false
 	c.LastLandDiscard = 0
 	c.DiscardCountsAllSources = false
 	// §7, sacrifice outlets (PR 8).

@@ -1867,6 +1867,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v -= p.altSacrificeCost(st, id)
 			continue
 		}
+		if p.altDiscardByCard(card, cp) {
+			// #7983 (alt_cost_discard.go): a discarded card costs what
+			// an additional cost's discard costs.
+			v -= p.discardCost(st, id, cp.InstanceID, cp.AltCostIDs)
+			continue
+		}
 		v -= p.fuelValue(st, id)
 	}
 	// #3868: a mandatory "tap an untapped Vampire you control" (New
