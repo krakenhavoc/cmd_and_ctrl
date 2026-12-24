@@ -49,6 +49,9 @@ func TestRegrowthTakesExhumeForTheCreatureItReturns(t *testing.T) {
 	big.ManaCost = "{9}"
 	strider := creature(cardID(7), 0, "Woe Strider", 3, 2)
 	strider.ManaCost, strider.CastableHere = "{2}{B}", true
+	angler := creature(cardID(8), 0, "Baithook Angler", 2, 1)
+	angler.ManaCost, angler.CastableHere = "{1}{U}", true
+	murder, kodama, mulch := spell(cardID(6), 0, "Murder", "{1}{B}{B}"), spell(cardID(9), 0, "Kodama's Reach", "{2}{G}"), spell(cardID(10), 0, "Mulch", "{1}{G}")
 	ex := exhume(cardID(4))
 	// RegrowthSkipsCastable (#7579, castable_regrowth.go) alone moves the
 	// bot40 pick off Woe Strider, so the control is without it too.
@@ -62,6 +65,7 @@ func TestRegrowthTakesExhumeForTheCreatureItReturns(t *testing.T) {
 	}{
 		{"four lands: Exhume brings the Titan now", witnessInput(t, 4, nil, titan, reaper, ex), "Exhume", "Grave Titan"},
 		{"bot40 seed 7750006 turn 8: over a Woe Strider with escape", witnessInput(t, 8, nil, strider, reaper, ex), "Exhume", "Woe Strider"},
+		{"bot40 seed 7750005 turn 7: under Muldrotha's permission", witnessInput(t, 7, nil, angler, murder, kodama, mulch, ex), "Exhume", "Baithook Angler"},
 		{"with no creature to return it is a cheap spell", witnessInput(t, 4, nil, ex, spell(cardID(6), 0, "Murder", "{1}{B}{B}")), "Murder", "Murder"},
 		{"an opponent gets back more", witnessInput(t, 4, []protocol.CardView{big}, reaper, ex), "Cemetery Reaper", "Cemetery Reaper"},
 	} {
