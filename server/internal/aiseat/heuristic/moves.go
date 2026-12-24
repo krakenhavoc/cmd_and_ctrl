@@ -1354,7 +1354,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// declares an entry for is priced by what the spell does to it, and
 	// the cast is then priced by its purpose rather than its mana value.
 	castEntry := func(t targetRef) *protocol.TargetPurposeView {
-		return entryAtTapped(entryAtX(castEntryFor(card, cp, t), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
+		return entryAtTapped(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, p.cfg.PriceXPumps), len(cp.TeamworkIDs))
 	}
 	// #7275: its pick's ward, unpaid after the cast, counters it
 	// (ward_cast.go).

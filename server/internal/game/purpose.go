@@ -1450,6 +1450,13 @@ type TargetPurpose struct {
 	// value"). Damage is then zero, and a reader takes the mana value of
 	// the spell on the stack the trigger answers.
 	DamageIsCastMV bool
+	// DamageKicked is the damage dealt to the target instead of Damage
+	// when the spell's kicker is paid (#7780): Burst Lightning's "it
+	// deals 4 damage instead" is Damage 2, DamageKicked 4. Declared on
+	// the card slot of a card with exactly one optional cost, a kicker,
+	// beside a smaller Damage; a reader takes it on a cast that names
+	// the kicker, and Damage on any other.
+	DamageKicked int
 	// Returns is what the target's CONTROLLER is given when the spell
 	// or ability removes the target (#2679): Rapid Hybridization's 3/3
 	// Frog Lizard, Swords to Plowshares' life, Path to Exile's basic

@@ -5146,6 +5146,7 @@ opponent.
 | `damage` | damage dealt to the target, player or permanent | Lightning Bolt 3 |
 | `damage_is_x` | the damage dealt to the target is the announced X (#1944); `damage` is then absent | Chandra, Awakened Inferno's −X |
 | `damage_per_tapped` | the damage dealt to the target is this many times the number of permanents the cast's "tap any number" cost taps, the length of its `teamwork_ids` (#3961); `damage` is then absent | Burn at the Stake 3 |
+| `damage_kicked` | the damage dealt to the target instead of `damage` on a cast that pays the card's one optional cost, its kicker (#7780); absent when the kicker adds no damage | Burst Lightning 2, kicked 4 |
 | `reanimates` | the spell puts the picked graveyard card onto the battlefield under its caster's control (#3161); the bot prices the pick as the permanent it becomes, whoever owns the graveyard | Reanimate, Animate Dead |
 | `exiles` | the effect exiles the picked graveyard card (#4559); the bot prices the pick by what the exile takes away, its own card as one its graveyard loses and an opponent's as one their recursion loses | Lion Sash, Scavenging Ooze |
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
