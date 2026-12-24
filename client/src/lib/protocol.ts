@@ -5387,6 +5387,9 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #6659: on the card only, which spells its controller casts for less
+  // while it is on the battlefield (Goreclaw, Terror of Qal Sisma).
+  cast_discount?: CastDiscountView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5585,6 +5588,19 @@ export interface TargetReturnView {
   lands?: number;
   lands_untapped?: number;
   face_down?: number;
+}
+
+// CastDiscountView is what a permanent takes off its controller's spells
+// (#6659). Bot data; every field but amount is absent when it asks nothing.
+export interface CastDiscountView {
+  /** The generic mana each such spell costs less. */
+  amount: number;
+  /** Lowercase type-line words, space separated; the spell has one of them. */
+  types?: string;
+  /** Color letters; the spell is at least one of them. */
+  colors?: string;
+  /** The least power of the spell's card. */
+  min_power?: number;
 }
 
 // LandfallPayoffView is what a landfall row pays its controller for each
