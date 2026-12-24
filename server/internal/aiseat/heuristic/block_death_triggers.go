@@ -19,8 +19,9 @@ import (
 // count of what connects saw none of it.
 //
 // With the switch on, each creature that dies with the blocks as they
-// stand fires each opposing `death_payoff` row that sees that death,
-// times one plus its controller's death_extra_triggers:
+// stand fires each opposing row that sees that death, a `death_payoff`
+// row or (#7692) one that `fires` on opponent_creature_dies, times one
+// plus its controller's death_extra_triggers:
 //
 //   - a drain (LoseLifeEachOpponent, DamageEachOpponent: Zulaport
 //     Cutthroat, Syr Konrad) takes its amount;
@@ -45,11 +46,17 @@ import (
 // else. The survivable-set search (blockset.go) reads the same loss, and
 // the attackers' lifelink drains with it.
 //
-// Not counted: a row that declares no purpose (Sangromancer's "a creature
-// an opponent controls dies"), and a sacrifice the attacker makes in
-// response.
+// A death_payoff row sees its controller's creatures die, or every
+// creature. An opponent_creature_dies row sees only the creatures its
+// controller doesn't control: Sangromancer's 3 life for each of the bot's
+// chumps, and for a third seat's attacker the bot kills, never for an
+// attacker of its own controller's.
+//
+// Not counted: a row that declares no purpose, and a sacrifice the
+// attacker makes in response.
 
-// deathTriggerRow is one opposing death_payoff row.
+// deathTriggerRow is one opposing death_payoff or opponent_creature_dies
+// row.
 type deathTriggerRow struct {
 	src                *protocol.CardView
 	pp                 *protocol.PurposeView
@@ -97,7 +104,7 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 					t.gainThatMuch[c.Controller]++
 				}
 			}
-			if !pp.DeathPayoff {
+			if !pp.DeathPayoff && pp.Fires != "opponent_creature_dies" {
 				continue
 			}
 			row := deathTriggerRow{src: c, pp: pp, each: pp.LoseLifeEachOpponent + pp.DamageEachOpponent, gain: pp.LifeGain}
@@ -118,6 +125,9 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 
 // sees reports whether the row fires when d dies.
 func (r *deathTriggerRow) sees(d *protocol.CardView) bool {
+	if r.pp.Fires == "opponent_creature_dies" {
+		return d.Controller != r.src.Controller
+	}
 	return (d.Controller == r.src.Controller || r.pp.DeathPayoffAnyCreature) &&
 		(!r.pp.DeathPayoffOthersOnly || d.InstanceID != r.src.InstanceID)
 }

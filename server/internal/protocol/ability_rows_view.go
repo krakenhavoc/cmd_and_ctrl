@@ -46,6 +46,22 @@ type AbilityRowView struct {
 	// on Sword of the Animist's, "combat_damage" on Sword of Fire and
 	// Ice's. Absent on every other row.
 	HostTrigger string `json:"host_trigger,omitempty"`
+	// EntersTreasures is how many untapped Treasures an `enters` row is
+	// sure to make for its controller
+	// (game.TriggeredAbility.EntersTreasures, #7871): Prosperous
+	// Innkeeper 1. Absent on every other row, and on one that makes them
+	// tapped or only if something holds.
+	EntersTreasures int `json:"enters_treasures,omitempty"`
+	// TapsArtifacts is on a static row that makes artifacts enter tapped
+	// (game.AbilityRow.TapsArtifacts, #7871): "all" (Root Maze) or
+	// "opponents", relative to the row's controller (Kismet). Absent on
+	// every other row.
+	TapsArtifacts string `json:"taps_artifacts,omitempty"`
+	// Spent is true on a triggered row of a permanent on the battlefield
+	// that has had its one chance to trigger: it triggers only as its
+	// object is cast, enters or is turned face up (game.AbilityRow.Spent,
+	// #7619). Absent on every other row, and off the battlefield.
+	Spent bool `json:"spent,omitempty"`
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
@@ -66,6 +82,12 @@ type AbilityRowView struct {
 	// Goblin Electromancer. Absent on every other row, and on a discount
 	// too narrow for its fields.
 	Discounts *SpellDiscountView `json:"discounts,omitempty"`
+	// GrantsKeywords is on a static row that gives other creatures
+	// keywords (game.AbilityRow.GrantsKeywords, #7901): ["lifelink"] on
+	// Whip of Erebos's "Creatures you control have lifelink.", in hand as
+	// on the battlefield. Absent on every other row. A pointer so
+	// AbilityRowView stays comparable.
+	GrantsKeywords *[]string `json:"grants_keywords,omitempty"`
 }
 
 // SpellDiscountView is game.SpellDiscount on the wire: the generic mana
@@ -130,7 +152,16 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, HostTrigger: string(r.HostTrigger), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
+}
+
+// viewOfGrants is a static row's keyword grants on the wire, nil for none.
+func viewOfGrants(ks []string) *[]string {
+	if len(ks) == 0 {
+		return nil
+	}
+	out := append([]string(nil), ks...)
+	return &out
 }

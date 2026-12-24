@@ -30,7 +30,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Gorilla Pack — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Gorilla Pack — sacrifice it"),
 		},
 	})
 }

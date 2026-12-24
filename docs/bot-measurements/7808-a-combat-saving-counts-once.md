@@ -23,6 +23,9 @@ develop `30cde900da`; the prices are the issue's.
 | 580044 T10, Reality Shift at Olivia | 3.48 | 0.36 | Kamber 7.56 | 7.68 | the ratio | goes at Kamber (bar 7.32) |
 | 580013 T9, Beast Within at Keiga | 5.01 | 0.60 | Nighthawk Scavenger 6.68 | 11.22 | the ratio | the same |
 
+On the merge with develop `59eea48137` the answers are the same but for 580044,
+where develop now prices Olivia at nothing and the bot passes.
+
 None is an early return. In 580020 and 580042 the pick is one of the blockers
 that together kill the bot's attacker, so its removal is worth the pick and
 that attacker, which is as much as the better target. By the issue's own test
@@ -88,9 +91,10 @@ Scryfall default cards of 2026-12-23 with `reversible_card` printings
 flattened, lockstep, rotation, turn budget 60, Wilson 95% intervals, no stalls
 in these runs, all on develop `30cde900da` plus this change. That is before
 `BestPickAtWalkers` (#6767) was merged, so an attacker at the bot's
-planeswalker was answered as before in every game here; the new bar applies to
-it since the merge and has a unit test only
-(`TestAWalkersSavingCountsOnce`).
+planeswalker was answered as before in every game here. The merge keeps
+`BestPickAtWalkers`' own bar for that attacker, with the ratio on the saving
+too: the lower bar would let a 2/2 kill a planeswalker on 2, and nothing here
+measured that (`TestAPlaneswalkersAttackerKeepsTheOldBar`).
 
 | run | seeds | games | result |
 |---|---|---:|---|
@@ -105,8 +109,9 @@ Both head to heads are the same games twice over: the rule never acted in them,
 so they show nothing about it. The evidence is the 13 seats of the paired
 replay and the two pin games.
 
-Strength suite on `30cde900da`: 2485 of 2752 with the switch on and off, and no
-position's answer differs.
+Strength suite: 2485 of 2752 on `30cde900da`, and 2545 of 2774 on the merge with
+develop `59eea48137`, which is develop's own count. On both, no position's
+answer differs between the switch on and off.
 
 ## What became of the target and the bot
 

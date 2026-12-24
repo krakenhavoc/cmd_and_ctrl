@@ -105,7 +105,7 @@ func (p *Policy) heldCastOf(st *state, moves []legal.Move, i int, v float64) (he
 		return heldCast{}, false
 	}
 	cp := decode[castParams](moves[i].Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil {
 		return heldCast{}, false
 	}
@@ -153,7 +153,7 @@ func (p *Policy) moveCost(st *state, m legal.Move) (manaCost, bool) {
 	switch m.Kind {
 	case legal.KindCast:
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil {
 			return manaCost{}, false
 		}

@@ -76,6 +76,7 @@ func TestAFinishedGameGetsAStatsRecord(t *testing.T) {
 type countingStats struct{ puts atomic.Int32 }
 
 func (c *countingStats) Put(context.Context, gamestats.Game) error { c.puts.Add(1); return nil }
+func (c *countingStats) Delete(context.Context, uuid.UUID) error   { return nil }
 func (c *countingStats) Get(context.Context, uuid.UUID) (gamestats.Game, error) {
 	return gamestats.Game{}, gamestats.ErrNotFound
 }

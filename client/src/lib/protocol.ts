@@ -1166,9 +1166,10 @@ export interface LegalMoveView {
   // or Fiction. It targets nothing on the stack and gives up no
   // creature as a cost. Smart autopass does not count it as a response
   // to an opponent's stack item unless gameplay.respondValueInstants
-  // is on; in combat and at an opponent's end step it is an instant
-  // like any other. Never on an activation. Absent on older servers
-  // and on every cast that declares something else or nothing.
+  // is on; in an opponent's combat and end step it is an instant like
+  // any other (#7816: in the viewer's own combat answers_now is false).
+  // Never on an activation. Absent on older servers and on every cast
+  // that declares something else or nothing.
   value_only?: boolean;
   // #4734 (ADR 0009's amendment of 2026-10-30): on a cast, activation or
   // mana move whose declared answers (ADR 0142) are something other than
@@ -2883,6 +2884,8 @@ export interface PickOptionView {
    */
   grants?: string;
   grants_to?: string[];
+  /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
+  grants_stays?: boolean;
 }
 
 export interface ReplacementOptionView {
@@ -3063,6 +3066,10 @@ export interface StackItemView {
   // (Spider-Punk). Read from the engine's one counter gate; absent when
   // false.
   cant_be_countered?: boolean;
+  // #7855: on a triggered item whose row counters the spell whose cast
+  // triggered it ("counter that spell": Chalice of the Void), that
+  // spell's stack id. Absent on every other item.
+  counters_spell?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -5351,6 +5358,15 @@ export interface SelfReturnView {
   life?: number;
 }
 
+// GraveyardLeavePayoffView is what a purpose's graveyard_leave_payoff does
+// each time it triggers (#6767).
+export interface GraveyardLeavePayoffView {
+  creature_cards?: boolean;
+  once_per_batch?: boolean;
+  damage_each_opponent?: number;
+  lose_life_each_opponent?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5394,6 +5410,9 @@ export interface PurposeView {
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
   target_mills?: number;
+  // #7655: each opponent mills this many cards, or a count.
+  each_opponent_mills?: number;
+  each_opponent_mills_counted?: "cards_in_their_hand" | "cards_in_your_hand";
   mill_plan?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
@@ -5454,11 +5473,15 @@ export interface PurposeView {
   // #6917: what of its source counts the creature tokens a row makes,
   // each creature_token_power/creature_token_toughness:
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
-  // "source_counters" (Twitching Doll), "source_power" (Elenda).
+  // "source_counters" (Twitching Doll), "source_power" (Elenda),
+  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
   tokens_counted?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
+  // #7916: the face-down 2/2 creatures it puts onto the battlefield under
+  // its controller's control (a manifest or a cloak). Not tokens.
+  face_down?: number;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
   sweep?: SweepView;
@@ -5492,11 +5515,31 @@ export interface PurposeView {
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
-  // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact" | "graveyard_creature";
+  // permanents its controller controls (Lumra, Master of Etherium), the
+  // creature cards in its controller's graveyard (Old Stickfingers), or
+  // those in all graveyards (Lhurgoyf, Mortivore).
+  // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
+  // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
+  // one permanent of this kind (Sheoldred, Whispering One).
+  player_sacrifices?: "creature";
+  // #7617: a state trigger sacrifices its source while its controller
+  // controls no other permanent whose type line has all these words, space
+  // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").
+  sacrificed_without?: string;
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #7634: its controller always discards their whole hand as the spell
+  // resolves (Windfall), so `discards` is absent.
+  discards_hand?: boolean;
+  // #7381: on a triggered row, whenever a creature it names enters under
+  // its controller's control, that creature's power in damage to any target
+  // (Terror of the Peaks).
+  entry_power_damage?: EntryPowerDamageView;
+  // #7381: on a self_attacks row, one firing makes a token copy of another
+  // creature its controller controls (Satya, Aetherflux Genius).
+  copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5568,6 +5611,9 @@ export interface PurposeView {
   // #6665: an activated row that puts this many +1/+1 counters on each
   // creature its controller controls (Leyline of Abundance 1).
   team_counters?: number;
+  // #7692: a your_combat row puts counters equal to its source's power on
+  // each creature its controller controls (Ouroboroid).
+  team_counters_source_power?: boolean;
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
@@ -5593,6 +5639,9 @@ export interface PurposeView {
   // #6665: how many of `tutors` go onto the battlefield rather than into
   // the hand (Kuldotha Forgemaster 1).
   tutors_onto_battlefield?: number;
+  // #7632: how many of `tutors` can find nothing but a land card, put into
+  // the hand (Sylvan Scrying 1).
+  tutors_land_to_hand?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
@@ -5643,6 +5692,24 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7654: the card types its enters trigger takes control of one of (at
+  // mana value X or less with the flag), and a card that doubles its
+  // controller's tokens. Bot data.
+  enters_steals?: string;
+  enters_steals_up_to_x?: boolean;
+  doubles_tokens?: boolean;
+  // #6767: on a row that hurts each opponent whenever cards leave its
+  // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
+  graveyard_leave_payoff?: GraveyardLeavePayoffView;
+  // #6767: the row exiles the whole graveyard of the player it targets
+  // (Bojuka Bog).
+  exiles_target_graveyard?: boolean;
+  // #7900: the card types its enters trigger returns from its
+  // controller's graveyard to the battlefield ("creature"), and whether
+  // its controller then loses life equal to the returned card's mana
+  // value (Phyrexian Delver). Bot data.
+  enters_reanimates?: string;
+  enters_reanimates_loses_life?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -5683,6 +5750,9 @@ export interface TargetPurposeView {
   // #7780: the damage instead of `damage` on a cast that pays the card's
   // kicker (Burst Lightning 4).
   damage_kicked?: number;
+  /** The damage is the power of the creature whose entering triggered the
+   *  ability (#6719); `damage` is then absent. */
+  damage_is_entered_power?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).
@@ -5742,6 +5812,23 @@ export interface TargetReturnView {
   face_down?: number;
 }
 
+// EntryPowerDamageView says which entering creatures fire the row (#7381).
+// Bot data.
+export interface EntryPowerDamageView {
+  /** The creature type it needs, lowercase; absent for any. The row's source needs none. */
+  subtype?: string;
+  /** Only a creature other than the row's source fires it. */
+  others?: boolean;
+}
+
+// CopiesCreatureView says which creatures the row can copy (#7381). Bot data.
+export interface CopiesCreatureView {
+  /** A nontoken creature only. */
+  nontoken?: boolean;
+  /** The creature type it needs, lowercase; absent for any. */
+  subtype?: string;
+}
+
 // LandfallPayoffView is what a landfall row pays its controller for each
 // land that enters under their control (#3072). Bot data; every field is
 // absent when zero.
@@ -5781,6 +5868,9 @@ export interface SweepView {
   count_subtype?: string;
   spares_subtype?: string;
   spares_target?: boolean;
+  // #7655: a damage sweep that deals its X or counted amount to each
+  // opponent too.
+  damages_opponents?: boolean;
   defending_player?: boolean;
   spares_keyword?: string;
   opponents_only?: boolean;
@@ -7001,6 +7091,10 @@ export interface CardView extends CastSurfaceView {
   // #7243 (bot data) — the entries of `abilities` a resolved effect gave this
   // permanent until the end of the current turn. Never a keyword it prints.
   temporary_keywords?: string[];
+  // #7833 (bot data) — a permanent whose printed card is not a creature and
+  // that is one only until the current turn ends (Bello's "during your turn"
+  // 4/4s, a manland animated until end of turn).
+  creature_this_turn_only?: boolean;
   // #7147 (bot data) — a search_library option its owner may cast from the
   // graveyard by its own text (flashback, escape).
   casts_from_graveyard?: boolean;
@@ -7031,7 +7125,8 @@ export interface CardView extends CastSurfaceView {
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
   // the labels on hover or focus. Battlefield, hand, command zone,
-  // stack (#6696) and face-up graveyard cards (#6699), for the bots:
+  // stack (#6696) and face-up graveyard cards (#6699), and the options of
+  // a library look (#7411) or a surveil (#7331), for the bots:
   // neither the stack lane nor a graveyard draws chips; absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
@@ -7168,6 +7263,16 @@ export interface AbilityRowView {
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
+  // #7871: the untapped Treasures such a row is sure to make for its
+  // controller (Prosperous Innkeeper). Bot data.
+  enters_treasures?: number;
+  // #7871: on a static row that makes artifacts enter tapped: everyone's
+  // (Root Maze) or its controller's opponents' (Kismet). Bot data.
+  taps_artifacts?: "all" | "opponents";
+  // #7619: true on a triggered row of a permanent on the battlefield that
+  // has had its one chance to trigger: it triggers only as its object is
+  // cast, enters or is turned face up (Ainok Survivalist). Bot data.
+  spent?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

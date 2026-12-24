@@ -31,8 +31,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Concert Kaboomist — deals X damage to target opponent, where X is the number of noncreature spells you've cast since the beginning of your last turn",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Concert Kaboomist — deals X damage to target opponent, where X is the number of noncreature spells you've cast since the beginning of your last turn",
 					func(g *game.Game, item *game.StackItem) error {
 						x := effects.NoncreatureSpellsCastSinceYourLastTurnBegan(g, item.Controller)
 						if x <= 0 {

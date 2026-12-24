@@ -37,10 +37,12 @@ func sphereBoard(t *testing.T, lands int, hand ...protocol.CardView) aiseat.Inpu
 }
 
 // tappedRockSac is today's heuristic with the switch off, as the arena's
-// `heuristic-tappedrocksac` seats it.
+// `heuristic-tappedrocksac` seats it, and with #7872's price for a rock the
+// hand wants (WantedRockCostsMana) off too, since it keeps the Sphere alone.
 func tappedRockSac() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.SacrificedRockUntaps = false
+	cfg.WantedRockCostsMana = false
 	return heuristic.NewWithConfig(cfg)
 }
 

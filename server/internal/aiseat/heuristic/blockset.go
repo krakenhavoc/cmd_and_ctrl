@@ -51,6 +51,9 @@ type blockSet struct {
 
 	life, poison int
 	cantLoseLife bool
+	// fsTramples is Config.BlockFirstStrikeTramples
+	// (block_first_strike_trample.go).
+	fsTramples bool
 	// cmdrTaken is the combat damage each commander has dealt the bot
 	// so far, and cmdrLethal the total from one that loses (CR
 	// 903.10a; the table's setting, 21 by default).
@@ -135,6 +138,9 @@ func (b *blockSet) through(i int) int {
 		on = nil
 	}
 	d := connects(atk, on)
+	if n, ok := firstStrikeTrampleConnects(b.fsTramples, atk, on); ok {
+		d = n
+	}
 	if hasKeyword(atk, "double strike") {
 		d *= 2
 	}

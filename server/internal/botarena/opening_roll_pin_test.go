@@ -243,6 +243,15 @@ import (
 // still gives the digests above it: with the reasons stripped the logs
 // are identical, seed 107's to its last move.
 //
+// #7851 (Config.AttackOutnumberTrades): a blocker that trades with an
+// outnumbering attacker exposes it. In seed 31 the first 185 moves are
+// the 372-move game's; at move 186 seat 0's Commander Bear no longer
+// attacks "outnumbers their blockers (focus) (+1.65)" into seat 1's
+// untapped Commander Bear, which blocked it and traded, and seat 0
+// passes. The game runs 352 moves to the same turn 9, no winner.
+// Checked by diffing the move logs with the switch off, which gives the
+// 372-move digest. Seeds 1503 and 107 are unchanged.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -284,7 +293,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 372, turns: 9, winner: -1, digest: "34ca8a78340652fac2a8ab46f23948268e0d487f526f551403c30cbdc65b8f46",
+			moves: 352, turns: 9, winner: -1, digest: "dbd63e19241134a036ab4e23517719947bb267f1925d3f86a3b1d5097afd9a12",
 		},
 		{
 			name: "four heuristic seats to a winner",

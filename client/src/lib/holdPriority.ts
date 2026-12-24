@@ -157,12 +157,15 @@ export function ownsEveryStackItem(
 // carve-out that does not pass on its own: nobody chose to put a trigger
 // on the stack, so a move that answers it (Strionic Resonator copying
 // it) is a reason to hold, where casting a spell already was the
-// decision.
+// decision. Since #7859 it also passes over an opponent's item below, so
+// it is false while a trigger is still queuing (CR 603.3b): that one goes
+// on top and may be anyone's.
 export function topIsOwnTrigger(
   snap: GameView | null | undefined,
   viewerID: string | null | undefined,
 ): boolean {
   if (!snap || !viewerID) return false;
+  if ((snap.pending_triggers?.length ?? 0) > 0) return false;
   const items = snap.stack_items ?? [];
   const top = items[items.length - 1];
   return !!top && top.kind === "triggered" && top.controller === viewerID;

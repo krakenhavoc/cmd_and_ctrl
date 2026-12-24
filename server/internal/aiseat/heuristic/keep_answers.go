@@ -44,7 +44,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return false
 	}

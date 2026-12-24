@@ -29,8 +29,10 @@ func (p *Policy) inCombatBar(st *state, id string, v, saved float64) float64 {
 }
 
 // savingIsAll reports whether the saving attackerSaved or blockerSaved
-// gives is all that removing id saves. For an attacker at the bot it is not
-// when
+// gives is all that removing id saves. For an attacker at the bot's
+// planeswalker it is never taken to be: walkerAttackerSaved is a board price
+// too, and no game has measured the lower bar there. For an attacker at the
+// bot it is not when
 //
 //   - its hit is half or more of the bot's life, or of what is left on its
 //     commander-damage track: a hit that size is answered;
@@ -43,8 +45,11 @@ func (p *Policy) inCombatBar(st *state, id string, v, saved float64) float64 {
 //     through.
 func (p *Policy) savingIsAll(st *state, id string) bool {
 	atk := st.bf[id]
-	if atk == nil || atk.AttackingTarget != st.me {
+	if atk == nil || atk.AttackingTarget == "" {
 		return true
+	}
+	if atk.AttackingTarget != st.me {
+		return false
 	}
 	power := combatPower(atk)
 	if st.myEval == nil || 2*power >= st.myEval.Life || atk.IsCommander && 2*power >= st.commanderTrack(atk) ||

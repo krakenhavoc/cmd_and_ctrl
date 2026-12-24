@@ -103,6 +103,9 @@ type arenaFlags struct {
 	printMD   bool
 	printJSON bool
 	autopass  bool
+	// oracleText installs the dump's Oracle text as game.OracleRulesText,
+	// as cmd/server does (#7942).
+	oracleText bool
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -145,6 +148,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	note := fs.String("note", "", "free-form note recorded in the report (model quantisation, what is being tested)")
 	printMD := fs.Bool("md", false, "print the Markdown report to stdout (the default when neither --md nor --json is given)")
 	printJSON := fs.Bool("json", false, "print the summary as JSON to stdout")
+	oracleText := fs.Bool("oracle-text", false, "install the dump's Oracle text as the live server does (game.OracleRulesText, #7942), so smart auto-pass's readings of a spell's text (#7334, #7357, #7396, #7540) are measured; the text also feeds the engine, so it can change games: compare runs with the same setting. Needs --dump")
 	autopass := fs.Bool("autopass", false, "measure smart auto-pass (#4734 slice 8): read every priority window through the browser's rule at the default settings and report stops, passes, false stops and missed answers by window kind")
 	// One line per variant, off the --seats line above: every bot change edits
 	// that one, and two of them in flight always conflict.
@@ -167,7 +171,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		games: *games, seed: *seed, rotate: *rotate, lockstep: *lockstep, turns: *turns, life: *startLife, wall: *wall,
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
 		decLog: *decLog, decMode: *decMode,
-		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass,
+		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, oracleText: *oracleText,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -192,6 +196,8 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	// A model seat wants the deck PROFILE too, which is built from
 	// the same index; without it the prompt carries card names only.
 	a.needsIndex = a.needsIndex || (a.needsModel && anyDeck(a.decks))
+	// --oracle-text reads its text from the same index.
+	a.needsIndex = a.needsIndex || a.oracleText
 
 	a.endpoint = firstNonEmpty(*endpoint, os.Getenv(model.EnvOpenAIEndpoint))
 	a.modelID = firstNonEmpty(*modelID, os.Getenv("CMDCTRL_BOT_MODEL"))
@@ -416,6 +422,14 @@ func runArena(args []string) int {
 			fmt.Fprintln(os.Stderr, "boteval arena: curated decks need a Scryfall dump: pass --dump or set CMDCTRL_SCRYFALL_DUMP")
 			return 2
 		}
+	}
+	if a.oracleText {
+		if idx == nil {
+			fmt.Fprintln(os.Stderr, "boteval arena: --oracle-text needs a Scryfall dump: pass --dump or set CMDCTRL_SCRYFALL_DUMP")
+			return 2
+		}
+		installOracleText(idx)
+		say(progress, "oracle text: installed from the dump, as the live server does (#7942)\n")
 	}
 
 	started := time.Now().UTC()

@@ -5,8 +5,8 @@
 #                                       the order ci-cd.yml's matrix lists them
 #   scripts/ci-test-shard.sh <name>     that shard's `go test` arguments, one
 #                                       per line: -race unless the shard is
-#                                       in NORACE, a -run or -skip flag if
-#                                       it has one, then its packages'
+#                                       in NORACE, a -part flag if it is in
+#                                       PARALLEL, then its packages'
 #                                       import paths, sorted
 #
 # `server-test` in .github/workflows/ci-cd.yml is a matrix with one job per
@@ -18,25 +18,22 @@
 # lands in the last shard, `rest`, which `go list ./...` fills at run time.
 # A new package is therefore tested with no edit here.
 #
-# A package too slow for one runner is SPLIT across two shards by test
-# name with one regular expression: the first shard runs it with
-# `-skip RE`, the second with `-run RE`. Go applies both to the same
-# top-level names, so the two halves are complements and no test can fall
-# between them. A split shard runs that one package and nothing else,
-# because -run and -skip apply to every package on the command line.
+# A package of many serial tests is in PARALLEL: its shards run it with
+# scripts/go-test-parallel.sh, one process per core, each shard taking one
+# numbered part of the test list. Such a shard runs that one package.
 #
 # TestCITestShardsCoverEveryPackageOnce (server/internal/docsguard) holds
-# the contract: every package in exactly one shard, or in exactly the two
-# halves of one split; the union is exactly `go list ./...`; and the
+# the contract: every package in exactly one shard, or in exactly the
+# parts of one PARALLEL package; the union is exactly `go list ./...`; and the
 # workflow's matrix names every shard.
 #
-# To rebalance: move a package between the PINNED lines, move a split's
-# letter range, or add a line (and its name to the matrix in ci-cd.yml).
+# To rebalance: move a package between the PINNED lines, change a package's
+# parts, or add a line (and its name to the matrix in ci-cd.yml).
 # A pinned package that no longer exists fails this script, so a rename
 # cannot drop a package silently. A PINNED entry ending in /... pins every
 # package of that tree (#5906: internal/cards/effects/... is the core, the
 # card shards, effectstest and the test packages); it fails if the tree has
-# no package. A SPLITS line names one package, never a pattern. A package in
+# no package. A PARALLEL line names one package, never a pattern. A package in
 # EXCEPT is left out of a pinned tree and so lands in `rest`.
 set -euo pipefail
 
@@ -59,10 +56,13 @@ MODULE=github.com/krakenhavoc/cmd_and_ctrl/server
 # leaves room for it.
 # coverage and deckcoverage are beside the card tests because, like them,
 # each loads the whole catalog and starts no goroutine (NORACE below).
+# services holds the packages that spend their time in SQLite and HTTP
+# tests, about half of what `rest` used to run.
 PINNED=(
   "effects internal/cards/effects/... internal/cards/coverage internal/deckcoverage"
   "bots internal/botarena internal/protocol"
   "suite internal/aiseat/suite cmd/boteval"
+  "services cmd/server internal/accountdelete internal/db internal/draft internal/draftpacks internal/moderation internal/playmat internal/pods internal/users internal/ws"
 )
 
 # Packages a pinned tree leaves to `rest`. tests/cr holds the one card test
@@ -82,15 +82,13 @@ NORACE=(
   effects
 )
 
-# package, the regular expression, the -skip shard, the -run shard.
-# internal/game: about 4,200 small serial tests. ^Test[N-Z] splits its
-# measured time roughly in half (TestEveryCarriedFieldSurvivesTheSnapshot
-# is in the first half).
-# internal/lobby: about 1,060 serial tests, 25 to 28 minutes in one binary
-# under -race. ^Test[M-Z] is just over half of its measured time (#7508).
-SPLITS=(
-  "internal/game ^Test[N-Z] game-1 game-2"
-  "internal/lobby ^Test[M-Z] lobby-1 lobby-2"
+# package, then the shards that share it (one -part each). One process per core
+# took internal/game from about 35 minutes of tests to 12 on the 4-core runner,
+# and internal/lobby from 15 to 9 (#7927, #7956), so one runner each is enough. To put
+# a package on two runners, give its line a second shard name.
+PARALLEL=(
+  "internal/game game"
+  "internal/lobby lobby"
 )
 
 REST=rest
@@ -109,10 +107,9 @@ usage() {
 want="$1"
 
 if [ "$want" = "--names" ]; then
-  for line in "${SPLITS[@]}"; do
+  for line in "${PARALLEL[@]}"; do
     read -r -a f <<<"$line"
-    echo "${f[2]}"
-    echo "${f[3]}"
+    printf '%s\n' "${f[@]:1}"
   done
   for line in "${PINNED[@]}"; do
     echo "${line%% *}"
@@ -156,22 +153,21 @@ claim_one() { # claim_one <import path> <package-relative> <owner>
 }
 
 name_ok() {
-  [ "$1" != "$REST" ] || die "a pinned or split shard may not be called '$REST'"
+  [ "$1" != "$REST" ] || die "a pinned or parallel shard may not be called '$REST'"
   [ -z "${names[$1]:-}" ] || die "two shards are called '$1'"
   names[$1]=1
 }
 
-for line in "${SPLITS[@]}"; do
+for line in "${PARALLEL[@]}"; do
   read -r -a f <<<"$line"
-  [ "${#f[@]}" -eq 4 ] || die "a SPLITS line is <package> <regexp> <skip shard> <run shard>: '$line'"
-  name_ok "${f[2]}"
-  name_ok "${f[3]}"
-  claim "${f[0]}" "${f[2]}+${f[3]}"
-  if [ "$want" = "${f[2]}" ]; then
-    split_out=$(printf '%s\n' "-skip=${f[1]}" "$MODULE/${f[0]}")
-  elif [ "$want" = "${f[3]}" ]; then
-    split_out=$(printf '%s\n' "-run=${f[1]}" "$MODULE/${f[0]}")
-  fi
+  [ "${#f[@]}" -ge 2 ] || die "a PARALLEL line is <package> <shard>...: '$line'"
+  claim "${f[0]}" "${f[*]:1}"
+  for ((i = 1; i < ${#f[@]}; i++)); do
+    name_ok "${f[i]}"
+    if [ "$want" = "${f[i]}" ]; then
+      split_out=$(printf '%s\n' "-part=$i/$((${#f[@]} - 1))" "$MODULE/${f[0]}")
+    fi
+  done
 done
 
 for line in "${PINNED[@]}"; do

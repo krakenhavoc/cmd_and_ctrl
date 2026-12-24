@@ -31,9 +31,9 @@ func init() {
 		Name:         "Jirina, Dauntless General",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Jirina, Dauntless General — exile target player's graveyard", effects.ExileTargetPlayersGraveyard),
-				effects.TargetPlayer("target player")),
+				effects.TargetPlayer("target player")), game.Purpose{ExilesTargetGraveyard: true}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice Jirina: Humans you control gain hexproof and indestructible until end of turn.",

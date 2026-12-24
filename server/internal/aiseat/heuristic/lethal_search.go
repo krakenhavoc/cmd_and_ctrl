@@ -101,6 +101,9 @@ type killPiece struct {
 	// wipesOwn is a sweep that removes the bot's creatures too: a line
 	// with it attacks with nothing.
 	wipesOwn bool
+	// spares is the bot's creature that sweep spares and that can still
+	// attack after it (sweep_opponent_damage.go, #7655).
+	spares string
 	// value is the move's own price (valueOf), read only once the search
 	// runs.
 	value float64
@@ -343,7 +346,7 @@ func (p *Policy) killPieces(st *state, moves []legal.Move, b lethalBoard) [][]*k
 			continue
 		}
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || isType(card, "land") {
 			continue
 		}
@@ -482,6 +485,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		if sw := pv.Sweep; sw != nil && !sw.OpponentsOnly {
 			k.wipesOwn = true
 		}
+		p.sweepHitsOpponents(st, k, pv, cp) // #7655 (sweep_opponent_damage.go)
 		if pv.OpponentsCantBlock && p.cfg.CantBlockSpells {
 			k.noBlocks = true
 		}
@@ -496,6 +500,10 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	// #6724: Gray Merchant's drain counts the bot's devotion with it.
 	k.eachOpp += p.devotionDrain(st, card)
 	for _, t := range cp.Targets {
+		if k.spares != "" && t.ID == k.spares {
+			// #7655: the bot's creature that deals the sweep's damage.
+			continue
+		}
 		e := entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, false)
 		if e == nil && t.Kind != "player" {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
@@ -547,7 +555,8 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	if b.precomb {
 		p.addStandingGrants(st, k, card, cp)
 	}
-	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
+	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented &&
+		st.lifeAmpLive(card.Purpose.DamageBonus, st.me) {
 		k.amp = card.Purpose.DamageBonus
 	}
 	if k.creature {
@@ -795,7 +804,7 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 			}
 		}
 	}
-	if !p.anyKill(st, b, noWipe, true) && (len(noWipe) == len(all) || !p.anyKill(st, b, all, true)) {
+	if !p.anyKill(st, b, noWipe, true) && (len(noWipe) == len(all) || !p.anyKill(st, b, all, true)) && !p.anySparingKill(st, b, noWipe, all) {
 		return lethalPlan{}, false
 	}
 	// Only now, with a kill in reach, is each move priced: a move the
@@ -1065,6 +1074,10 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	for _, k := range line {
 		wiped = wiped || k.wipesOwn
 	}
+	if id := sparedByAll(line); wiped && id != "" {
+		// #7655: the creature the sweep spares still attacks.
+		wiped, tapped = false, st.othersTapped(id, bodies, tapped)
+	}
 	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil || noBlocks || removed != nil
 	var plan lethalPlan
 	newKill := false
@@ -1247,6 +1260,7 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	// #6724: Drana's first-strike hit puts its counters on the rest
 	// before the regular damage step (first_strike_counters.go).
 	attackers = firstStrikeHitCountered(st, defender, attackers, blockers)
+	lifeTimes := lifeLossTimes(st, defender, attackers, extra)
 	attackers = ampAttackers(st, attackers, extra)
 	weighted := make([]*protocol.CardView, len(attackers))
 	for i, a := range attackers {
@@ -1279,6 +1293,9 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 	}
 	// #6610: what the blocked team deals on (reflected_damage.go).
 	through = max(through, reflectedBound(st, defender, weighted, blockers))
+	// #7841: what connects is lost twice over under Bloodletter in its
+	// controller's turn (life_amps.go).
+	through *= lifeTimes
 	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #6724:
 	// Hellrider's pings land before any block (attack_pings.go).
 	return netOfLifelink(st, defender, through, attackers, blockers) + attackPings(st, attackers, extra) + selfAttackDamage(st, attackers, extra)

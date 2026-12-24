@@ -223,8 +223,13 @@ func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 // edictReaches reports whether a triggered edict takes from `seat`: the
 // player its triggering event names (Braids, Cabal Minion's upkeep player,
 // #7595), or anyone when the row names nobody. An item that carries no
-// such player says yes: a stop over a missed window (ADR 0009 §3).
+// such player says yes: a stop over a missed window (ADR 0009 §3). A row
+// that takes only from its controller's opponents (EdictOpponents,
+// #7858) never reaches its controller.
 func edictReaches(seat uuid.UUID, item *game.StackItem, who game.EdictPlayer) bool {
+	if who == game.EdictOpponents {
+		return seat != item.Controller
+	}
 	if item.Trigger == nil {
 		return true
 	}
@@ -355,6 +360,13 @@ func untargetedFlags(g *game.Game, seat uuid.UUID, source *game.Card, zone game.
 	}
 	answers := ab.Purpose.Answers
 	if answers == 0 {
+		// #7759: a loyalty row can't declare unless its own card opens it
+		// at instant speed, so one a grant opens is a value ability, as
+		// Teferi, Master of Time's declared +1 is. loyaltyEndStepVerdict
+		// holds it at an opponent's end step.
+		if untargetedLoyalty(ab, targets) {
+			return false, combatFlags{}
+		}
 		// Undeclared (ADR 0142 owner answer 3): a stop over a missed
 		// window. Every catalog row in the ratchet's scope declares, so
 		// this is a row carried on a card instance, or a catalog row the

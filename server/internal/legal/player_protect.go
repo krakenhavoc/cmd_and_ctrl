@@ -20,6 +20,9 @@ import (
 // owner's decision of 2026-12-23). The whole card is read, not the one
 // row, and a card with no readable text keeps the match: a missed answer
 // costs the player more than an extra stop.
+//
+// #7702 reads the same row against unblocked attackers in the seat's
+// combat, where only a clause that stops damage counts.
 
 // savesPlayer is a clause that can stop an item aimed at the player:
 //
@@ -42,20 +45,66 @@ var savesPlayer = regexp.MustCompile(`(?i)\b(?:you|players?|player\b[^.;]*?\bthe
 	`|\bexile all cards from your hand\b`)
 
 // playerProtectNarrow drops `protect` from matched for a row of card where
-// the only match for it is an item aimed at the seat itself
-// (protectOnlyYou) and card's text has no clause that saves the player.
+// the only matches for it are an item aimed at the seat itself
+// (protectOnlyYou) and unblocked attackers (protectUnblocked, #7702), and
+// card's text has no clause that saves the player from the one or stops the
+// damage of the other.
 func (w *answerWindow) playerProtectNarrow(matched game.Answers, card *game.Card) game.Answers {
-	if !w.protectOnlyYou || !matched.Has(game.AnswerProtect) {
+	if !(w.protectOnlyYou || w.protectUnblocked) || !matched.Has(game.AnswerProtect) {
 		return matched
 	}
 	if card == nil || card.FaceDown || card.OracleID == "" || game.OracleRulesText == nil {
 		return matched
 	}
 	text, ok := game.OracleRulesText(card.OracleID)
-	if !ok || text == "" || savesPlayer.MatchString(text) {
+	if !ok || text == "" ||
+		(w.protectOnlyYou && savesPlayer.MatchString(text)) ||
+		(w.protectUnblocked && w.stopsUnblockedDamage(text)) {
 		return matched
 	}
 	return matched &^ game.AnswerProtect
+}
+
+// stopsUnblockedDamage reports whether a card's text has a clause that
+// could stop the combat damage of the unblocked attackers at the seat
+// (#7702, the owner's decision of 2026-12-24). It is stricter than
+// savesPlayer: combat damage targets nothing, so hexproof and shroud on the
+// player do nothing (CR 702.11c, 702.18a), nor does moving a target.
+//
+//   - At the player: the player gains protection (CR 702.16e), can't lose
+//     life or the game, or has a life total that can't change, or the
+//     damage is prevented.
+//   - At a planeswalker or a battle: a permanent gains protection, or leaves
+//     the fight (it phases out, is exiled or is returned).
+func (w *answerWindow) stopsUnblockedDamage(text string) bool {
+	lower := strings.ToLower(text)
+	if w.unblockedAtPlayer {
+		for _, m := range savesPlayer.FindAllStringIndex(lower, -1) {
+			clause, _, _ := strings.Cut(lower[m[0]:], ".")
+			if containsAny(clause, "protection", "can't lose", "life total can't change", "prevent") {
+				return true
+			}
+		}
+	}
+	if w.unblockedAtPermanent {
+		for _, clause := range strings.FieldsFunc(lower, func(r rune) bool { return r == '.' || r == '\n' }) {
+			if containsAny(clause, "permanent", "planeswalker", "battle ") &&
+				containsAny(clause, "protection from", "phase out", "phases out", "exile target", "exile up to", "return target") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// containsAny reports whether s contains one of the substrings.
+func containsAny(s string, subs ...string) bool {
+	for _, sub := range subs {
+		if strings.Contains(s, sub) {
+			return true
+		}
+	}
+	return false
 }
 
 // reachesPastYou reports whether an item that targets the seat could also

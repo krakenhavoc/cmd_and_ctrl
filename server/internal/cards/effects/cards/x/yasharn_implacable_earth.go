@@ -32,7 +32,7 @@ func init() {
 		Name:         "Yasharn, Implacable Earth",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126: the entry search finds two basic lands for the hand.
-		Purpose: game.Purpose{Tutors: 2},
+		Purpose: game.Purpose{Tutors: 2, TutorsLandToHand: 2},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Yasharn — search for a basic Forest card and a basic Plains card",
 				func(g *game.Game, item *game.StackItem) error {

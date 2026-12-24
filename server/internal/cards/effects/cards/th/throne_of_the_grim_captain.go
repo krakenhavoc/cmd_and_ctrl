@@ -59,7 +59,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "trample", "lifelink", "hexproof"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WheneverThisAttacks("The Grim Captain — each opponent sacrifices a nonland permanent", grimCaptainAttacks)),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WheneverThisAttacks("The Grim Captain — each opponent sacrifices a nonland permanent", grimCaptainAttacks)),
 		},
 	})
 }

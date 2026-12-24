@@ -22,11 +22,43 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // (attacks, blocks, the board's strength) still reads it as the bot's
 // creature while it holds it, as it is.
 
+// #7840 (Config.PassingControlSparesOwner): not when the bot owns it.
+// Alexios, the one card that declares ControlPassesEachUpkeep, can't
+// attack its owner, so one of the bot's own goes round the table as an
+// attacker at the opponents and comes back at the bot's upkeep. In the
+// data69 round (seed 9969407, turn 5) group-hug cast its own Alexios and
+// then Path to Exile at it (+6.45, over Path at Y'shtola), read as the
+// opponent's 4/4 trampler it would become. The view sends no "can't
+// attack its owner" row while the owner holds it (a row naming the
+// controller says nothing), so the owner is read here.
+
 // passesAway reports whether c is a permanent of the bot's whose
 // control passes on at the next upkeep, priced as an opponent's.
 func (st *state) passesAway(c *protocol.CardView) bool {
+	if st.passingSparesOwner && c != nil && c.Owner == st.me {
+		return false
+	}
 	return st.passingControl && c != nil && c.Controller == st.me && !c.Unimplemented &&
 		c.Purpose != nil && c.Purpose.ControlPassesEachUpkeep
+}
+
+// ownPasser reports whether c is a permanent the bot owns whose control
+// passes each upkeep, held by an opponent now (#7840): an Alexios of the
+// bot's own that came back to it at its upkeep and goes round again,
+// never attacking it. Removal at it is priced as at the bot's own. In
+// data69's seed 9969407, turn 6, the Alexios the bot had just cast
+// passed to an opponent, and Path to Exile went at it (+10.62).
+func (st *state) ownPasser(c *protocol.CardView) bool {
+	return st.passingSparesOwner && c != nil && c.Owner == st.me && c.Controller != st.me && !c.Unimplemented &&
+		c.Purpose != nil && c.Purpose.ControlPassesEachUpkeep
+}
+
+// countsAsMine reports whether a removal pick of c is priced as the
+// loss of the bot's own permanent: one it controls that stays (not
+// passesAway), or one of its own an opponent holds for a turn
+// (ownPasser).
+func (st *state) countsAsMine(c *protocol.CardView) bool {
+	return c != nil && ((c.Controller == st.me && !st.passesAway(c)) || st.ownPasser(c))
 }
 
 // sweepLoser is the seat a sweep's removal of permanent c is charged to:

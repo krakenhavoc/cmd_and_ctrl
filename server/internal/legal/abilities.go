@@ -1428,7 +1428,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 									// own card (cycling, channel).
 									// #7542: and an untargeted {T} row that would
 									// be lost at the end step before the seat's turn.
-									AnswersNow: e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue,
+									// #7758: a {T} row whose every target is a
+									// player follows the same rule.
+									// #7751, #7759: and an untargeted loyalty
+									// ability not yet used this turn, at an
+									// opponent's empty end step.
+									AnswersNow: e.lastTapVerdict(source, zone, ab, targets, phyrexianLife > 0, tapXValue, e.loyaltyEndStepVerdict(source, zone, ab, targets,
 										e.answerWindow().ownTriggerVerdict(targets, ab.Purpose.Targets, true,
 											e.answerWindow().ownStackOnlyVerdict(targets, ab.Purpose.Targets,
 												e.answerWindow().handSizeActivationVerdict(source, zone, ab.Cost,
@@ -1437,8 +1442,9 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 															e.answerWindow().combatTargetVerdict(targets, ab.Purpose.Targets, ab.Purpose.Answers.Has(game.AnswerRemove),
 																e.answerWindow().targetedEvasionVerdict(ab.Purpose, targets, ab.Cost.SacrificeSelf || len(sacs) > 0,
 																	e.answerWindow().redirectVerdict(g, targets, ab.Purpose.Targets,
-																		e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
-																			selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))))))))),
+																		e.answerWindow().playerTapVerdict(ab, targets, selfSacrificed(source, zone, ab.Cost.SacrificeSelf),
+																			e.answerWindow().activationVerdict(ab.Purpose, targetsStack, source, e.rowPrinter(source),
+																				selfSacrificed(source, zone, ab.Cost.SacrificeSelf))))))))))))),
 									Params: mustJSON(activateParams{
 										SourceCardID:      source.InstanceID.String(),
 										AbilityIndex:      wireIndex,
@@ -2186,7 +2192,9 @@ func (e *enumerator) affordablePayment(
 	reservedLife int,
 	excluded map[uuid.UUID]bool,
 ) (int, int, bool) {
-	if x, ok := e.affordableXExcluding(cost, spend, floor, excluded); ok {
+	// #7937: the life the activation pays beside its mana comes off the
+	// auto-tapper's pain budget, as payAbilityManaCostNoteLocked plans it.
+	if x, ok := e.affordableXExcluding(cost, spend.WithLifeOwed(reservedLife), floor, excluded); ok {
 		return x, 0, true
 	}
 	// ADR 0131: count the symbols a life-for-mana grant (K'rrik) makes
@@ -2204,7 +2212,7 @@ func (e *enumerator) affordablePayment(
 		if !e.g.CanPayLifeToCastOrActivateWith(e.p, reservedLife+life, e.worldBars()) {
 			break
 		}
-		if x, ok := e.affordableXExcluding(reduced, spend, floor, excluded); ok {
+		if x, ok := e.affordableXExcluding(reduced, spend.WithLifeOwed(reservedLife+life), floor, excluded); ok {
 			return x, n, true
 		}
 	}
@@ -2547,8 +2555,13 @@ func (e *enumerator) sacrificePool(sourceID uuid.UUID, selfToo bool, spec *game.
 // addendum §15). `sourceID` is the ability's source, or uuid.Nil for a
 // spell's additional cost.
 //
-//   - N = 1: every candidate is its own payment, in board order, up to
-//     MaxExpansionPerSource — unchanged from before #747.
+//   - N = 1: every candidate is its own payment, up to
+//     MaxExpansionPerSource, cheapest to keep first when the seat has an
+//     opinion (cheapestFuelFirst, #7849) and in board order when it has
+//     none. The target walk shares that budget, so a later target is
+//     offered only the first few payments: in board order those were
+//     the seat's own creatures, and Laurine, the Diversion's second goad
+//     target was offered Laurine and no Blood token.
 //   - N ≥ 2: ONE payment, the first N of
 //     game.SacrificePaymentOrderForEffect (tokens first, then lower
 //     mana value, then the source last, then board order). The sets
@@ -2591,7 +2604,7 @@ func (e *enumerator) sacrificePayments(pool []uuid.UUID, spec *game.TargetSpec, 
 	}
 	n := game.SacrificeCostCount(spec)
 	if n <= 1 {
-		return e.combos(pool, 1, 1, e.opts.MaxExpansionPerSource, CapPerSource)
+		return e.combos(e.cheapestFuelFirst(pool), 1, 1, e.opts.MaxExpansionPerSource, CapPerSource)
 	}
 	if len(pool) < n {
 		return nil

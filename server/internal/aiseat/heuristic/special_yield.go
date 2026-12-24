@@ -56,7 +56,7 @@ func (p *Policy) specialYield(st *state, moves []legal.Move, i int, v, threshold
 			continue
 		}
 		cp := decode[castParams](moves[j].Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || p.rampPremium(st, card) <= 0 {
 			continue
 		}

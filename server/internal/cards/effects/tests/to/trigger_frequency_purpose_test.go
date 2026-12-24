@@ -1,6 +1,8 @@
 package teststo
 
 import (
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -38,6 +40,14 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
 		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
 		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
+		// #7654: once each of its controller's first main phases.
+		{"d2664f28-49e1-46f8-a863-b217e961a57c", "Black Market Connections", []game.Purpose{{Fires: game.FiresYourFirstMain, Draws: 1, Tokens: 2, CreatureTokens: 1,
+			CreatureTokenPower: 3, CreatureTokenToughness: 2, ControllerLosesLife: 6}}},
+		{"64fe83b1-5aae-4433-82c3-a11c8c83137e", "Four Knocks", []game.Purpose{{Fires: game.FiresYourFirstMain, Draws: 1}}},
+		// #7692: life for each opposing creature that dies.
+		{"920445ab-0ac2-4de7-bc1c-f5e58eb4424c", "Sangromancer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 3}}},
+		{"0b620775-70a5-4423-8453-e403a5b79554", "Kamber, the Plunderer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}}},
+		{"127de52b-df75-4342-95a0-20d84c5bf916", "The Meathook Massacre", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
 			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},
@@ -58,6 +68,19 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
+		// #7617: what its controller's own draws pay.
+		{"2876e74f-a242-4995-9702-0b737a1ab67a", "Psychosis Crawler", []game.Purpose{{Fires: game.FiresYouDraw, LoseLifeEachOpponent: 1}}},
+		{"a1ed77f9-51ac-4cca-a9ce-d3874f3948ad", "Horizon Chimera", []game.Purpose{{Fires: game.FiresYouDraw, LifeGain: 1}}},
+		{"e025a714-02da-4b0c-8021-cf3e8dc9b19e", "The Locust God", []game.Purpose{
+			{Fires: game.FiresYouDraw, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,haste"},
+		}},
+		// #7617: a creature from the player whose upkeep it is.
+		{"9218b56d-aaec-482f-99e9-d95d227bfe25", "Sheoldred, Whispering One", []game.Purpose{
+			{Fires: game.FiresOpponentUpkeep, PlayerSacrifices: game.SacrificesCreature, Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},
+		}},
+		{"21ea9501-9a0f-43a3-a2cc-e9648325c45e", "Woebringer Demon", []game.Purpose{
+			{Fires: game.FiresEachUpkeep, PlayerSacrifices: game.SacrificesCreature, Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},
+		}},
 		// #7140: the damage a clamped blocker's draws take.
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
@@ -81,6 +104,9 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"8c1fda45-09f1-4b58-a487-e11c868e1357", "Ainok Strike Leader", []game.Purpose{
 			{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true},
 		}},
+		// #7692: counters on the team at the beginning of its controller's combat.
+		{"50d6fd91-23d3-4d32-804f-6233e4386904", "Ouroboroid", []game.Purpose{{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}}},
+		{"730be0d6-2612-44d6-9d36-e1fc6510c6bd#1", "Hollowhenge Huntmaster", []game.Purpose{{Fires: game.FiresYourCombat, TeamCounters: 2}}},
 		// #6724: 1 to the defender, once for each creature its controller attacks with.
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
 		// #7618: what +1/+1 counters put on the source set off.
@@ -140,12 +166,19 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		want         game.Purpose
 	}{
 		{"28fe909b-06e0-424c-9f75-c824a25f5865", "Branching Evolution", game.Purpose{DoublesPlusOneCounters: true}},
-		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true}},
+		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true, DoublesTokens: true}},
+		// #7692: the other doublers of its controller's creatures' counters.
+		{"ca0cc02b-b106-4eca-9388-d4b48dd3be49", "Corpsejack Menace", game.Purpose{DoublesPlusOneCounters: true}},
+		{"5e7ef7fe-968b-4ada-9fe4-6fda0541aafc", "The Earth Crystal", game.Purpose{DoublesPlusOneCounters: true}},
+		{"16156274-8dc0-439c-94c4-e8c89bbb5687", "Loading Zone", game.Purpose{DoublesPlusOneCounters: true}},
+		{"14d3e014-9c4f-4864-8f1e-a45ac27e4dbf", "Shang-Chi, Martial Mentor", game.Purpose{DoublesPlusOneCounters: true}},
 		{"acfa77fd-3610-4f12-9c3c-bd860ce91700", "Rhythm of the Wild", game.Purpose{CreatureEntryCounters: 1}},
 		// #6655: Grumgully's counter is a Replacement, not a Static.
 		{"fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332", "Grumgully, the Generous", game.Purpose{CreatureEntryCounters: 1}},
 		// #6655: the enters trigger's draw, counted at resolution.
 		{"d7f49243-a96e-499f-b2d7-8e9842432420", "Armorcraft Judge", game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}},
+		// #7839: Inspiring Call's draw counts the same creatures.
+		{"9b9a10ff-5a5d-4df8-88aa-18d84ff9117c", "Inspiring Call", game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump, DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
 		if !ok {
@@ -177,6 +210,13 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: 2}, ""},
 		{"entering damage on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringDamage: 2}, "does not fire on a creature entering"},
 		{"entering damage without fires", effects.PurposeOnTriggered, game.Purpose{EnteringDamage: 2}, "without Fires"},
+		{"entry power damage", effects.PurposeOnTriggered, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"}}, ""},
+		{"entry power damage off a trigger", effects.PurposeOnCard, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{}}, "sets EntryPowerDamage"},
+		{"entry power damage beside fires", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EntryPowerDamage: &game.EntryPowerDamage{}}, "sets EntryPowerDamage"},
+		{"entry power damage of a capitalised type", effects.PurposeOnTriggered, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Subtype: "Lhurgoyf"}}, "sets EntryPowerDamage"},
+		{"copies a creature", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}}, ""},
+		{"copies a creature without fires", effects.PurposeOnTriggered, game.Purpose{CopiesCreature: &game.CopiesCreature{}}, "sets CopiesCreature"},
+		{"copies a creature on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, CopiesCreature: &game.CopiesCreature{}}, "sets CopiesCreature"},
 		{"an end-step return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReanimatesLesserPower(0))}, ""},
 		{"a surveil that returns off the card", effects.PurposeOnTriggered, game.Purpose{SurveilsThenReturnsCreature: true}, "off the card"},
 		{"negative entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: -1}, "negative"},
@@ -191,6 +231,13 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"reflected damage", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "dinosaur"}, ""},
 		{"reflected damage on the card", effects.PurposeOnCard, game.Purpose{ReflectsDamageOf: "dinosaur"}, "ReflectsDamageOf off a triggered row"},
 		{"reflected damage capitalised", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "Dinosaur"}, "not in lowercase"},
+		{"an upkeep edict", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentUpkeep, PlayerSacrifices: game.SacrificesCreature}, ""},
+		{"an edict on its own upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, PlayerSacrifices: game.SacrificesCreature}, "does not fire on another player's upkeep"},
+		{"an edict without fires", effects.PurposeOnTriggered, game.Purpose{PlayerSacrifices: game.SacrificesCreature}, "without Fires"},
+		{"an edict on an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachUpkeep, PlayerSacrifices: "non-Elf creature"}, "unknown kind of permanent"},
+		{"what it needs to stay", effects.PurposeOnTriggered, game.Purpose{SacrificedWithout: "snow land"}, ""},
+		{"what it needs to stay, on the card", effects.PurposeOnCard, game.Purpose{SacrificedWithout: "artifact"}, "SacrificedWithout off a triggered row"},
+		{"what it needs to stay, capitalised", effects.PurposeOnTriggered, game.Purpose{SacrificedWithout: "Island"}, "not in lowercase"},
 		{"the sacrificer's poison", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true}, ""},
 		{"the sacrificer's poison on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, SacrificerPoison: 2}, "does not fire on an opponent sacrificing"},
 		{"the sacrificer's poison without fires", effects.PurposeOnTriggered, game.Purpose{SacrificerPoison: 2}, "without Fires opponent_sacrifice"},
@@ -211,7 +258,18 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
+		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
+		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
+		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
+		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
+		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},
+		{"a steal on a row", effects.PurposeOnTriggered, game.Purpose{EntersSteals: "artifact"}, "off the card"},
+		{"an X limit without a steal", effects.PurposeOnCard, game.Purpose{EntersStealsUpToX: true}, "without it"},
 		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
+		{"counters equal to its power at combat", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}, ""},
+		{"counters equal to its power on another trigger", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
+		{"counters equal to its power on an activated row", effects.PurposeOnActivated, game.Purpose{TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
+		{"counters equal to its power beside a number", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 1, TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
 		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
 		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},
 		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},
@@ -225,6 +283,7 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a level's return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, ""},
 		{"a level's return on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}, "does not fire on its Class"},
 		{"a leave trigger's return (#7737)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 2, MaxPower: 2}}, ""},
+		{"a dies trigger's return (#7615)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfDies, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}}, ""},
 		{"a power cap on a return of artifacts", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfLeaves, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsArtifact, Cards: 1, MaxPower: 2}}, "MaxPower"},
 		{"a level's return of nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature}}, "without a card to return"},
 		{"a level's return of an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: "land", Cards: 1}}, "unknown kind"},
@@ -250,5 +309,73 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 				t.Errorf("got %q, want a refusal containing %q", msg, c.want)
 			}
 		})
+	}
+}
+
+// TestDiesReturnsAreDeclared (#7615): the dies triggers that return a
+// creature card to hand say so.
+func TestDiesReturnsAreDeclared(t *testing.T) {
+	want := game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1, ToHand: true}
+	for oracle, name := range map[string]string{
+		"426fa8e8-b0f9-4b6c-b22b-04ec2073187a": "Undead Butler",
+		"37042a3e-c377-4282-80f9-068e4955f8a1": "Doombot Harbinger",
+		"e9195f10-8cc2-482a-9e28-0be9a37099b4": "Dutiful Attendant",
+		"e98361d9-1e3a-464e-bac6-75314fc49f32": "Sylvan Hierophant",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok || spec.Name != name {
+			t.Errorf("%s is not registered under %s", name, oracle)
+			continue
+		}
+		found := false
+		for _, tr := range spec.Triggered {
+			if tr.Dies && tr.Purpose.Fires == game.FiresSelfDies && tr.Purpose.GraveyardReturn != nil && *tr.Purpose.GraveyardReturn == want {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: no dies trigger declares its return", name)
+		}
+	}
+}
+
+// TestSacrificedWithoutDeclarations: every "when you control no
+// <permanents>, sacrifice this creature" says what it needs (#7617).
+func TestSacrificedWithoutDeclarations(t *testing.T) {
+	want := map[string]string{
+		"Barbarian Outcast": "swamp", "Bog Serpent": "swamp", "Covetous Dragon": "artifact", "Dandân": "island",
+		"Emperor Crocodile": "creature", "Giant Shark": "island", "Gorilla Pack": "forest", "Island Fish Jasconius": "island",
+		"Kukemssa Serpent": "island", "Manta Ray": "island", "Marjhan": "island", "Merchant Ship": "island",
+		"Pirate Ship": "island", "Ronom Serpent": "snow land", "Sea Serpent": "island", "Seasinger": "island",
+		"Serendib Djinn": "land", "Skeleton Ship": "island", "Slipstream Serpent": "island", "Synod Centurion": "artifact",
+		"Tethered Griffin": "enchantment", "Vodalian Knights": "island",
+	}
+	got := map[string]string{}
+	for _, spec := range effects.All() {
+		for _, tr := range spec.Triggered {
+			if tr.Purpose.SacrificedWithout != "" {
+				got[spec.Name] = tr.Purpose.SacrificedWithout
+			}
+		}
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("declared %v, want %v", got, want)
+	}
+}
+
+// TestHandSizedDeclarations: a creature whose power and toughness are each
+// the cards in its controller's hand says so (#7617).
+func TestHandSizedDeclarations(t *testing.T) {
+	want := []string{"Aeon Chronicler", "Kagemaro, First to Suffer", "Kiyomaro, First to Stand", "Maro", "Psychosis Crawler",
+		"Sage of Ancient Lore", "Soramaro, First to Dream", "Sturmgeist"}
+	var got []string
+	for _, spec := range effects.All() {
+		if spec.Purpose.SizeCounts == game.SizeCountsHand {
+			got = append(got, spec.Name)
+		}
+	}
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Errorf("declared %v, want %v", got, want)
 	}
 }

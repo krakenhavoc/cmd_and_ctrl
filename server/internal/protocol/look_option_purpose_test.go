@@ -23,6 +23,9 @@ func TestLookOptionsCarryPurposeAndRows(t *testing.T) {
 	put("Rapid Hybridization", "06692cd9-ac2f-4a32-8fd1-043ba3c0fe71", "Instant")
 	put("Oversimplify", "25e1d5fe-c2d8-4a11-ad54-bf1626f9ab45", "Sorcery")
 	put("Scrawling Crawler", "1d60c80d-9a95-4051-bbf7-02ca51ee1be2", "Artifact Creature — Phyrexian Construct")
+	theirs := game.NewCard("Runeclaw Bear", them.ID)
+	theirs.TypeLine, theirs.Controller = "Creature — Bear", them.ID
+	g.Battlefield.PushTop(theirs)
 	g.WithWriteLock(func() {
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 			Chooser: me.ID, Question: "Look — put one of them into your hand",
@@ -37,6 +40,13 @@ func TestLookOptionsCarryPurposeAndRows(t *testing.T) {
 	}
 	if p := opts["Rapid Hybridization"].Purpose; p == nil || p.Targets == nil || (*p.Targets)[0].Returns == nil || (*p.Targets)[0].Returns.CreatureTokens != 1 {
 		t.Errorf("Rapid Hybridization purpose = %+v, want the returned 3/3", p)
+	}
+	// #7147: and what it could target now.
+	if lt := opts["Rapid Hybridization"].LegalTargets; lt == nil || len(lt.Cards) != 1 || lt.Cards[0] != theirs.InstanceID.String() {
+		t.Errorf("Rapid Hybridization legal targets = %+v, want the opponent's Bear", lt)
+	}
+	if lt := opts["Scrawling Crawler"].LegalTargets; lt != nil {
+		t.Errorf("Scrawling Crawler carries legal targets %+v", lt)
 	}
 	if p := opts["Oversimplify"].Purpose; p == nil || p.Sweep == nil || p.Sweep.Matches != "creatures" {
 		t.Errorf("Oversimplify purpose = %+v, want a creature sweep", p)
@@ -99,5 +109,44 @@ func TestLookOptionsSayWhatTheyDoInTheGraveyard(t *testing.T) {
 	}
 	if w := opts["Worldspine Wurm"]; !w.LeavesGraveyard || w.GraveyardUses != 0 {
 		t.Errorf("Worldspine Wurm: leaves %v, graveyard uses %d; want it to leave with no use", w.LeavesGraveyard, w.GraveyardUses)
+	}
+}
+
+// #7331: a surveil chooses what goes to the graveyard, so its options carry
+// their ability rows and a return declared there (Reassembling Skeleton). A
+// scry's bottom is the library, so its options stay as they were, and an
+// opponent is sent none of either.
+func TestSurveilOptionsCarryTheirRows(t *testing.T) {
+	for _, surveil := range []bool{true, false} {
+		g := newTwoSeatGame(t)
+		me, them := g.Seats[0], g.Seats[1]
+		c := game.NewCard("Reassembling Skeleton", me.ID)
+		c.TypeLine, c.OracleID, c.Controller = "Creature — Skeleton Warrior", "9dbc3530-b278-4c8d-b2cc-a09dfac9d5e5", me.ID
+		me.Library.PushTop(c)
+		g.WithWriteLock(func() {
+			if surveil {
+				g.SurveilKeyedForEffect(me.ID, uuid.Nil, 1, game.KeyedTail{})
+			} else {
+				g.ScryKeyedForEffect(me.ID, uuid.Nil, 1, game.KeyedTail{})
+			}
+		})
+		o := FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].Options[0]
+		if !surveil {
+			if o.AbilityRows != nil {
+				t.Errorf("a scry's option carries rows %+v", o.AbilityRows)
+			}
+			continue
+		}
+		if len(o.AbilityRows) != 1 || o.AbilityRows[0].Purpose == nil || o.AbilityRows[0].Purpose.SelfReturn == nil {
+			t.Fatalf("a surveil's option carries rows %+v, want the Skeleton's return", o.AbilityRows)
+		}
+		if r := *o.AbilityRows[0].Purpose.SelfReturn; r != (SelfReturnView{To: "battlefield", Mana: "{1}{B}"}) {
+			t.Errorf("the return is %+v, want the battlefield for {1}{B}", r)
+		}
+		for _, pc := range FilterViewFor(ViewOfGame(g), them.ID.String()).PendingChoices {
+			if len(pc.Options) != 0 {
+				t.Errorf("the opponent sees %d surveilled cards", len(pc.Options))
+			}
+		}
 	}
 }

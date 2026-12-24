@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "337e322b-6144-4e0b-b998-df475166fcf6",
 		Name:         "Crash the Party",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, CountsFightCreatures: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 0
 			for _, c := range ctx.Game.BattlefieldCardsForEffect() {

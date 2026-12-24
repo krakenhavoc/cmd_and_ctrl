@@ -208,7 +208,9 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// behind the next drops with nothing to cast (discard_dead_cards.go).
 		v = max(v, cfg.DiscardLandFloor)
 	}
-	return v + st.scarceColorValue(cfg, c) // #7615 (discard_board.go)
+	// #7615: the last land in hand (color_short.go), and the scarcer
+	// colour of two lands (discard_board.go).
+	return v + st.lastLandKeep(cfg, c, sources) + st.scarceColorValue(cfg, c)
 }
 
 // nonlandKeepValue is handKeepValue for a nonland card before
@@ -312,6 +314,11 @@ func (st *state) manaShort(cfg Config, c *protocol.CardView, sources int, withou
 		if gap := n - have[k] - handColors[k]; gap > 0 {
 			colorShort += gap
 		}
+	}
+	if cfg.ShortPaysPipsOnce {
+		// #7615 (color_short.go): a source pays one pip, not one of each
+		// colour it makes.
+		colorShort = max(colorShort, st.colorGap(c, without))
 	}
 	// #7242 (discard_uncastable.go): {C} is paid by colourless mana only.
 	colorShort += st.colorlessShort(cfg, c, without)

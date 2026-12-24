@@ -1,0 +1,1 @@
+judged (attack): Evolution Sage (4/1) stays home from Lord Windgrace (loyalty 9), whose controller has an untapped 3/3 Ape token that blocks and trades for it. The judge's note does not mention the blockers; the owner's decision on #7544 (Config.RaceDefenderTradesSpares) accepts the pass. [#7544]; chose "Pass priority"

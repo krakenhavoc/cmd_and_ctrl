@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "e83236f8-1c45-4d31-8937-1c76db549955",
 		Name:         "Nissa's Pilgrimage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			hand := 1
 			if effects.SpellMastery(ctx.Game, item.Controller) {

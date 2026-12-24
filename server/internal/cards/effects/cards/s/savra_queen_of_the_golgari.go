@@ -28,7 +28,7 @@ func init() {
 		Name:         "Savra, Queen of the Golgari",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(game.TriggeredAbility{
+			effects.TriggerEdictOf(game.EdictOpponents, game.TriggeredAbility{
 				Watches:   []game.EventKind{game.EventSacrifice},
 				AppliesTo: savraYouSacrificedACreatureOfColor("B"),
 				Key:       "Savra, Queen of the Golgari — you may pay 2 life; if you do, each other player sacrifices a creature",

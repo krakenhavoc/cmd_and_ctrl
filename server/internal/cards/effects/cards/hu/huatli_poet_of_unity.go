@@ -60,7 +60,7 @@ func init() {
 		OracleID:     HuatliPoetOfUnityOracle,
 		Name:         "Huatli, Poet of Unity",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Huatli, Poet of Unity — search for a basic land card, reveal it, put it into your hand", huatliSearchBasic),
 		},

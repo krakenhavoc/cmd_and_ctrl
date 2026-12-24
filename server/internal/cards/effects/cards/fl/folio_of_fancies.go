@@ -42,7 +42,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{U}, {T}: Each opponent mills cards equal to the number of cards in their hand.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Answers: game.AnswerValue, EachOpponentMillsCounted: game.MillCountTheirHand},
 				Cost:    effects.Plus(effects.ManaCost("{2}{U}"), effects.TapCost()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					// Each opponent's hand is counted as the ability resolves,

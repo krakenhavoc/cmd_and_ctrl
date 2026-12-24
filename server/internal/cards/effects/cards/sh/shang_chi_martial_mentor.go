@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "14d3e014-9c4f-4864-8f1e-a45ac27e4dbf",
 		Name:         "Shang-Chi, Martial Mentor",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{{
 			Watches:   []game.EventKind{game.EventCounterPlaced},
 			AppliesTo: effects.PlusOneCountersOnACreatureYouControl,

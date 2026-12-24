@@ -195,8 +195,9 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 	if hasVariantKeyword(x, variantReadyToRun) && hasVariantKeyword(y, variantReadyToRun) {
 		return true, false
 	}
+	// Precious lets a card that is no commander by itself be the second.
 	if hasVariantKeyword(x, variantPrecious) && isLegendaryNoncreatureArtifact(y) {
-		return true, false
+		return true, true
 	}
 	return false, false
 }

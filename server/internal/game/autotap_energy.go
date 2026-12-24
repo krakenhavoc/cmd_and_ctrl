@@ -27,11 +27,18 @@ type spendBudget struct {
 }
 
 // autoTapSpendBudget is the budget a plan for `controller` starts with.
+// #7937: the life the payment's own cost takes (the wish's lifeOwed)
+// comes off the pain budget first, so Greed's "Pay 2 life" at 3 life
+// leaves nothing for City of Brass.
 //
 // Caller must hold g.mu.
-func autoTapSpendBudget(g *Game, controller uuid.UUID) spendBudget {
+func autoTapSpendBudget(g *Game, controller uuid.UUID, wish *autoTapWish) spendBudget {
+	life := painBudgetFor(g, controller)
+	if wish != nil {
+		life = max(0, life-wish.spend.lifeOwed)
+	}
 	return spendBudget{
-		life:   painBudgetFor(g, controller),
+		life:   life,
 		energy: PlayerEnergy(g.playerByIDLocked(controller)),
 	}
 }

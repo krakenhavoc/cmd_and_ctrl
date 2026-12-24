@@ -164,7 +164,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 					g += p.wideLoss(st, unpumped[j])
 				}
 				if attackerKills {
-					g -= st.w.CombatValue(b)
+					g -= p.tradedBlockerLoss(st, b, st.w.CombatValue(b))
 				}
 				if g > gain {
 					bi, ai, gain, bk, ak = i, j, g, blockerKills, attackerKills
@@ -179,7 +179,7 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 			v -= p.wideLoss(st, unpumped[ai])
 		}
 		if ak {
-			v += st.w.CombatValue(blockers[bi])
+			v += p.tradedBlockerLoss(st, blockers[bi], st.w.CombatValue(blockers[bi]))
 		}
 	}
 	through := 0

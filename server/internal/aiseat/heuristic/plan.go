@@ -181,8 +181,17 @@ type planCandidate struct {
 	// refund is the lands it untaps once it resolves (#6767,
 	// plan_land_refunds.go), nil for a card that untaps none.
 	refund *landRefund
+	// treasures is the untapped Treasures it makes as it enters (#7871,
+	// plan_treasures.go), counted only in a set nothing else pays for.
+	treasures int
 	// discards is set when its purpose discards from the bot's hand.
 	discards bool
+	// discardN is how many cards it discards, with
+	// Config.PlanSweepBeforeLoot, and 0 otherwise.
+	discardN int
+	// cheaper is, on a sweep cast from hand, the other hand cards a discard
+	// takes before it (Config.PlanSweepBeforeLoot). Nil on any other cast.
+	cheaper map[string]bool
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
 	// is a permanent that grants extra land drops), 1 draws or tutors,
 	// 2 the rest.
@@ -202,6 +211,13 @@ type planCandidate struct {
 	// any it sacrifices (Harrow), which make mana from next turn on
 	// (rocknow.go).
 	lands int
+	// fillsDrop is a cast that puts this turn's land drop into the hand
+	// (searched_land_drop.go, #7632), and dropValue what its price counts
+	// for that beside the ramp premium. dropMana says the last of adds is
+	// that land's mana. A set has one drop to fill (oneLandDrop).
+	fillsDrop bool
+	dropValue float64
+	dropMana  bool
 	// instant is an instant-speed cast whose declared purpose is ramp
 	// or draw, which §5 may hold for the end step before the bot's turn
 	// (Config.PlanHoldInstants), and drawer one whose purpose draws or
@@ -331,7 +347,7 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				maxMana += n
 			}
 		}
-		maxMana += c.refund.most()
+		maxMana += c.refund.most() + c.treasures
 	}
 	n := len(cands)
 	order := identityOrder(n)
@@ -363,6 +379,11 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			premium += c.premium
 			amount += c.amount
 		}
+		// #7632 (searched_land_drop.go): one land drop, however many
+		// members find a land for it.
+		twice, again := oneLandDrop(cands, mask)
+		value -= twice
+		amount -= again
 		if cost > maxMana && cost > maxMana+cutsWithin(cands, mask) {
 			continue
 		}
@@ -391,7 +412,17 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				held, _ = holdsFor(s.base, plain, order, mask, units)
 			}
 		} else {
-			h, ok := s.feasible(plain, order, mask, units)
+			var h uint
+			ok := false
+			if first := s.sweepsBeforeLoots(cands, order, mask); first != nil {
+				// #6767: the loot may discard the sweep, so the sweep first.
+				if h, ok = s.feasible(plain, first, mask, units); ok {
+					used = first
+				}
+			}
+			if !ok {
+				h, ok = s.feasible(plain, order, mask, units)
+			}
 			if !ok && mask&amended != 0 {
 				h, ok = s.feasible(plain, alt, mask, units)
 				used = alt
@@ -408,6 +439,10 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				// #7614: a member that makes a later one cheaper goes first.
 				h = 0
 				used, ok = s.reducersFirst(cands, order, mask, units)
+			}
+			if !ok {
+				// #7871: or the Treasures a member makes as it enters.
+				h, used, ok = s.treasured(plain, order, mask, units)
 			}
 			if !ok {
 				continue
@@ -477,7 +512,11 @@ func setFeasible(base []manaUnit, cands []*planCandidate, mask uint, scratch []m
 	if mask&amended != 0 && planFeasible(base, cands, alt, mask, scratch) {
 		return true
 	}
-	_, _, ok := setSearch{base: base}.refunded(cands, identityOrder(len(cands)), mask, scratch)
+	s := setSearch{base: base}
+	if _, _, ok := s.refunded(cands, identityOrder(len(cands)), mask, scratch); ok {
+		return true
+	}
+	_, _, ok := s.treasured(withoutRefunds(cands), identityOrder(len(cands)), mask, scratch)
 	return ok
 }
 
@@ -570,14 +609,16 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			// no counters and taps for nothing, this turn or the next.
 			c.adds, c.noRockMana = nil, true
 		}
+		p.markLandDrop(st, c, ps)
 		c.refund = p.landRefundOf(st, ps)
+		c.treasures = p.enterTreasures(st, c.card, cp)
 		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):
 		// only an instant-speed cast whose declared purpose is ramp or
 		// draw is held. Removal, burn and flash creatures are not.
 		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && !c.noRockMana && repeatableMana(c.card) > 0)
-		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer)
+		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer) && !c.dropMana
 		if !c.instant && p.cfg.PlanHoldInstants && p.planHoldsFlash(st, m) {
 			// #6680 (flash_hold.go): a flash creature is held too.
 			c.instant = true
@@ -601,6 +642,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	}
 	// #7614 (plan_cost_cuts.go): what each makes the others cost.
 	p.markCostCuts(out)
+	// #6767 (plan_sweep.go): what a loot may discard.
+	p.noteLootFodder(st, out)
 	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.
@@ -612,6 +655,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	p.orderEnterPayoffsFirst(out)
 	// #6696 (cast_engines.go): a cast engine before what sets it off.
 	p.orderCastEnginesFirst(st, out)
+	// #7634 (plan_hand_discard.go): a whole-hand discard after the rest.
+	p.orderHandDiscardsLast(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out
@@ -673,6 +718,7 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 	units := append(scratch[:0], base...)
 	seq := paySequence(order, mask, held)
 	refunds := newRefundWalk(cands, seq)
+	dropped := false
 	left = -1
 	for k, i := range seq {
 		c := cands[i]
@@ -685,7 +731,14 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		if units, ok = refunds.pay(units, c, later); !ok {
 			return left, false
 		}
-		for _, a := range c.adds {
+		adds := c.adds
+		if c.dropMana {
+			if dropped {
+				adds = adds[:len(adds)-1]
+			}
+			dropped = true
+		}
+		for _, a := range adds {
 			units = addSource(units, a, later)
 		}
 		units = refunds.untap(units, c, later)

@@ -735,9 +735,9 @@ func TestAnAbandonedDraftClosesWhenItsMatchStalls(t *testing.T) {
 		defer s.lobby.mu.Unlock()
 		return len(s.lobby.games) == 0
 	})
-	if n := len(bots.Runners(table)); n != 0 {
-		t.Fatalf("%d bot runners are left on the closed table", n)
-	}
+	// The bots are stopped just after the table leaves the registry, once
+	// the lobby's lock is released, so this is waited for too.
+	draftEventually(t, "no bot runner is left on the closed table", func() bool { return len(bots.Runners(table)) == 0 })
 	var n int
 	if err := d.QueryRow(`SELECT COUNT(*) FROM draft_history WHERE user_id = ?`, user.String()).Scan(&n); err != nil || n != 1 {
 		t.Fatalf("the person's draft was not saved before it closed: %d rows (%v)", n, err)

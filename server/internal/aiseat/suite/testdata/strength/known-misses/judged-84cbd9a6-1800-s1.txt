@@ -1,1 +1,0 @@
-judged (target): Syr Konrad is 5/4, so Omnath's 3 damage won't kill it and there is no other instant-speed damage available (one untapped Mountain, Walking Ballista is sorcery-speed). Hitting yourself is pointless, so the only value is 3 damage to heuristic2. [#3615]

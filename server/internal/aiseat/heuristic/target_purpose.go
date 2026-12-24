@@ -227,6 +227,10 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
 	killed := p.killedPicks(st, targets, entryOf, source)
+	if p.cfg.ExilesSetOffNoDeaths {
+		// #6767: an exile is no death.
+		killed = notExiled(killed, entryOf, self)
+	}
 	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true
@@ -278,6 +282,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				}
 			}
 			if v, ok := p.ownRemovalReturnValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #7901: Whip of Erebos's return for the turn, as unearth
+			// is priced (reanimate_engine.go).
+			if v, ok := p.reanimateForTurnValue(st, t.ID, e); ok {
 				cards += v
 				priced = true
 				continue
@@ -345,6 +356,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #7086: a flicker, removal only of a token
 			// (flicker_picks.go).
 			if v, ok := p.flickerValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #7877: a flicker that returns later, by the turns its
+			// pick is gone (flicker_later.go).
+			if v, ok := p.delayedFlickerValue(st, t, e); ok {
 				cards += v
 				priced = true
 				continue
@@ -419,6 +437,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 	if len(gifts) == 0 || st.evals[st.me] == nil {
 		return 0
 	}
+	// #7617 (gift_draw_payoffs.go): what a card given to an opponent
+	// sets off on that opponent's side.
+	gifts = p.withDrawPayoffs(st, gifts)
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
 		after[id] = e
@@ -503,8 +524,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	if c == nil {
 		return 0, false
 	}
-	mine := c.Controller == st.me && !st.passesAway(c) // #6924
-	dealt := dmg                                       // before what the stack adds
+	mine := st.countsAsMine(c) // #6924, #7840
+	dealt := dmg               // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
@@ -521,6 +542,16 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			}
 			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
 				dmg += h.damage
+			}
+		}
+		if p.cfg.SweepFinishesDamage && !mine {
+			// judged58 (sweep_finish.go): a sweep on the stack.
+			after, sweepDmg, ok := st.stackSweepLeaves(c)
+			if ok && after == nil {
+				return 0, true
+			}
+			if ok {
+				c, dmg = after, dmg+sweepDmg
 			}
 		}
 		if damageKills(source, c, dmg) {

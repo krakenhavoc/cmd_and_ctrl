@@ -50,7 +50,9 @@ func init() {
 		AttackLimits:    []game.AttackLimit{effects.NoMoreThanNCanAttackThisEachCombat(1)},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "+1: Exile up to one target artifact or creature. Return that card to the battlefield under its owner's control at the beginning of that player's next end step.",
+				Label: "+1: Exile up to one target artifact or creature. Return that card to the battlefield under its owner's control at the beginning of that player's next end step.",
+				// #7877: the pick is gone until its owner's next end step.
+				Purpose: effects.ForTargets(effects.FlickersLaterTarget(0)),
 				Cost:    effects.LoyaltyCost(1),
 				Targets: effects.TargetPermanent("up to one target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 1),
 				Effect: func(g *game.Game, item *game.StackItem) error {

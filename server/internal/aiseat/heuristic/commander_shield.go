@@ -60,7 +60,7 @@ func (p *Policy) flashShieldSaves(st *state, m legal.Move) bool {
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	return p.flashShield(castFaceOf(st.castSource(cp.InstanceID), cp.Face)) && st.combatKills(nil, 0)
+	return p.flashShield(st.castCard(cp)) && st.combatKills(nil, 0)
 }
 
 // flashShieldValue is flashShieldSaves' credit on a cast's price.

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/google/uuid"
@@ -559,13 +560,27 @@ func (g *Game) applyCastEntryCountersLocked(ev *ReplacementEvent, card Card, ite
 // reason to fail the entry.
 //
 // Caller must hold g.mu.
-func (g *Game) applyEntryCountersLocked(cardID uuid.UUID, counters map[string]int) {
+func (g *Game) applyEntryCountersLocked(cardID uuid.UUID, counters map[string]int, ev *ReplacementEvent) {
 	if cardID == uuid.Nil || len(counters) == 0 {
 		return
 	}
+	// Nothing has announced the landing, so nothing has marked the layers
+	// stale for it yet. The placements below ask what the permanent is
+	// (Melira's "creatures you control", Hardened Scales), and that is what
+	// it is on the battlefield, not what it prints (CR 614.12).
+	// Run without marking them stale first: the version is in the snapshot,
+	// and the landing's own announcement moves it.
+	g.recomputeLayersLocked()
 	kinds := make([]string, 0, len(counters))
-	for name := range counters {
+	for name, n := range counters {
+		// #7884: a permanent that can't have them enters without them.
+		if n > 0 && g.entryRefusesCounterLocked(ev, cardID, name) {
+			continue
+		}
 		kinds = append(kinds, name)
+	}
+	if len(kinds) == 0 {
+		return
 	}
 	sort.Strings(kinds)
 	// Read ahead (CR 702.155a) asks whether a Saga entered this turn
@@ -590,7 +605,7 @@ func (g *Game) applyEntryCountersLocked(cardID uuid.UUID, counters map[string]in
 	// first here and the one fireETBHookLocked runs later finds it
 	// done. A walker with no printed loyalty (Jeska, Thrice Reborn,
 	// whose counters are all "enters with") stamps nothing, as before.
-	if counters[CounterLoyalty] > 0 {
+	if slices.Contains(kinds, CounterLoyalty) && counters[CounterLoyalty] > 0 {
 		if c, ok := g.battlefieldCardLocked(cardID); ok {
 			g.stampStartingLoyaltyLocked(cardID, catalogKeyOf(c))
 		}

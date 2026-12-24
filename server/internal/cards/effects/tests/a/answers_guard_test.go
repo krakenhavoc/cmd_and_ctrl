@@ -28,6 +28,9 @@ func TestAnswersGuardOnSlots(t *testing.T) {
 		{"an edict player without the edict", effects.PurposeOnTriggered, game.Purpose{EdictPlayer: game.EdictEventActor}, "EdictPlayer"},
 		{"an edict player on the card", effects.PurposeOnCard, game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor}, "EdictPlayer"},
 		{"an unknown edict player", effects.PurposeOnTriggered, game.Purpose{Answers: game.AnswerRemove, EdictPlayer: "nobody"}, "EdictPlayer"},
+		{"an opponents' edict on a triggered edict", effects.PurposeOnTriggered, game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}, ""},
+		{"an opponents' edict without the edict", effects.PurposeOnTriggered, game.Purpose{EdictPlayer: game.EdictOpponents}, "EdictPlayer"},
+		{"an opponents' edict on the card", effects.PurposeOnCard, game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}, "EdictPlayer"},
 		{"on an ability's mode", effects.PurposeOnMode, game.Purpose{Answers: game.AnswerRemove}, "off an activated row"},
 		{"on a turn face up", effects.PurposeOnFaceUp, game.Purpose{Answers: game.AnswerValue}, "off an activated row"},
 		{"value beside another on the card", effects.PurposeOnCard, game.Purpose{Answers: game.AnswerRemove | game.AnswerValue}, "value stands alone"},
@@ -108,6 +111,32 @@ func TestAnswersGuardOnTargetedRows(t *testing.T) {
 			}
 			if c.want != "" && !strings.Contains(msg, c.want) {
 				t.Fatalf("got %q, want a refusal naming %q", msg, c.want)
+			}
+		})
+	}
+}
+
+// #7758: `value` says something on a {T} row whose every target is a
+// player, which smart auto-pass reads as an untargeted one.
+func TestAnswersGuardOnPlayerTapRows(t *testing.T) {
+	player := &game.TargetSpec{Label: "target player", Min: 1, Max: 1, Players: true}
+	anyTarget := &game.TargetSpec{Label: "any target", Min: 1, Max: 1, Players: true, Zones: []game.ZoneKind{game.ZoneBattlefield}}
+	both := &game.TargetSpec{Label: "target player", Min: 1, Max: 1, Players: true, Rest: []game.TargetClause{{Label: "target creature", Min: 1, Max: 1, Zones: []game.ZoneKind{game.ZoneBattlefield}}}}
+	for _, c := range []struct {
+		name    string
+		tap     bool
+		targets *game.TargetSpec
+		refused bool
+	}{
+		{"{T}, target player", true, player, false},
+		{"no {T}, target player", false, player, true},
+		{"{T}, any target", true, anyTarget, true},
+		{"{T}, target player and target creature", true, both, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			ab := game.ActivatedAbilityShape{Cost: game.AbilityCost{Tap: c.tap}, Targets: c.targets, Purpose: game.Purpose{Answers: game.AnswerValue}}
+			if msg := effectstest.Refusal(func() { effects.CheckActivatedAnswers("Test Card", "ability 0", ab, false) }); (msg != "") != c.refused {
+				t.Fatalf("refusal %q, want refused %v", msg, c.refused)
 			}
 		})
 	}

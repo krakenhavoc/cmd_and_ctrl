@@ -42,7 +42,11 @@ func costCutBoard(t *testing.T, forests, polukranosPower int) aiseat.Input {
 	return in
 }
 
-func costCutsOff(c *heuristic.Config) { c.PlanCostCuts = false }
+// costCutsOnly and costCutsOff leave the two-turn comparison without
+// reducers (PlanDiscountTwoTurns, #6659), which finds some of these plays
+// by itself.
+func costCutsOnly(c *heuristic.Config) { c.PlanDiscountTwoTurns = false }
+func costCutsOff(c *heuristic.Config)  { c.PlanCostCuts, c.PlanDiscountTwoTurns = false, false }
 
 // TestReducerGoesFirstWhenBothThenFit: Goreclaw for four leaves the {G}{G}
 // Polukranos costs after it.
@@ -52,7 +56,7 @@ func TestReducerGoesFirstWhenBothThenFit(t *testing.T) {
 	if got := moveLabel(in, off); got != "Cast Rampaging Baloths" {
 		t.Fatalf("with PlanCostCuts off the bot casts %q (%s); this board no longer shows the problem", got, off.Reason)
 	}
-	on := decideWith(t, in, nil)
+	on := decideWith(t, in, costCutsOnly)
 	if got := moveLabel(in, on); got != "Cast Goreclaw, Terror of Qal Sisma" {
 		t.Errorf("the bot casts %q (%s), want Goreclaw, then Polukranos for {G}{G}", got, on.Reason)
 	}
@@ -66,7 +70,7 @@ func TestReducerStrandsNoMana(t *testing.T) {
 		"one mana short": costCutBoard(t, 5, 5),
 		"power too low":  costCutBoard(t, 6, 3),
 	} {
-		off, on := decideWith(t, in, costCutsOff), decideWith(t, in, nil)
+		off, on := decideWith(t, in, costCutsOff), decideWith(t, in, costCutsOnly)
 		if moveLabel(in, on) != moveLabel(in, off) {
 			t.Errorf("%s: with the switch the bot casts %q (%s), without it %q (%s)", name, moveLabel(in, on), on.Reason, moveLabel(in, off), off.Reason)
 		}
@@ -101,11 +105,11 @@ func TestArtifactGoesBeforeTheAffinitySpell(t *testing.T) {
 	if off := decideWith(t, in, costCutsOff); moveLabel(in, off) != "Cast Thought Monitor" {
 		t.Fatalf("with PlanCostCuts off the bot casts %q (%s); this board no longer shows the problem", moveLabel(in, off), off.Reason)
 	}
-	if on := decideWith(t, in, nil); moveLabel(in, on) != "Cast Chief of the Foundry" {
+	if on := decideWith(t, in, costCutsOnly); moveLabel(in, on) != "Cast Chief of the Foundry" {
 		t.Errorf("the bot casts %q (%s), want the Chief, then Thought Monitor for {U}", moveLabel(in, on), on.Reason)
 	}
 	in = board("Creature — Construct")
-	if on := decideWith(t, in, nil); moveLabel(in, on) != "Cast Thought Monitor" {
+	if on := decideWith(t, in, costCutsOnly); moveLabel(in, on) != "Cast Thought Monitor" {
 		t.Errorf("a creature that is no artifact makes nothing cheaper, but the bot casts %q (%s)", moveLabel(in, on), on.Reason)
 	}
 }

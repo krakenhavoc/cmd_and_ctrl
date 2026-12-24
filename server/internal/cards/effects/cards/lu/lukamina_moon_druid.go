@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "10ef0ff6-60aa-43f7-9daa-e87aa62b28b6",
 		Name:         "Lukamina, Moon Druid",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Activated:    []effects.ActivatedAbility{effects.LukaminaWildShape()},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},

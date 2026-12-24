@@ -36,7 +36,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Vodalian Knights — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Vodalian Knights — sacrifice it"),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}: This creature gains flying until end of turn.",

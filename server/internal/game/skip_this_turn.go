@@ -120,6 +120,24 @@ func (g *Game) stepSkippedThisTurnLocked() bool {
 	})
 }
 
+// MainPhaseAheadThisTurnForEffect reports whether the turn in progress
+// still has a main phase to come: one is in the turn plan, and no record
+// skips the active player's main phases this turn (#7816).
+//
+// Caller must hold g.mu.
+func (g *Game) MainPhaseAheadThisTurnForEffect() bool {
+	active := g.activePlayerIDLocked()
+	if slices.ContainsFunc(g.ScopedEffects, func(e ScopedEffect) bool {
+		m, ok := skipThisTurnRecord(e)
+		return ok && m.Player == active && m.Amount == g.Turn.Seq && m.Text == SkipThisTurnMain
+	}) {
+		return false
+	}
+	return slices.ContainsFunc(g.UpcomingStepsForEffect(), func(s PlannedStep) bool {
+		return skipThisTurnPart(s.Step) == SkipThisTurnMain
+	})
+}
+
 // sweepSkipThisTurnLocked drops the records of earlier turns, as a turn
 // begins.
 //

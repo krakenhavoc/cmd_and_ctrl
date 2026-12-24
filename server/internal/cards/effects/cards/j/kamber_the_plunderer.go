@@ -31,10 +31,11 @@ func init() {
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.PartnerWith("Kamber, the Plunderer", "Laurine, the Diversion"),
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Kamber, the Plunderer — you gain 1 life and create a Blood token",
 				effects.Do(effects.GainLife{Amount: 1}, effects.CreateToken{Template: effects.BloodToken(), N: 1})),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}),
 		},
 	})
 }

@@ -45,7 +45,7 @@ func init() {
 			{
 				Label:   "+2: Search your library for a basic Mountain card, reveal it, put it into your hand, then shuffle.",
 				Cost:    effects.LoyaltyCost(2),
-				Purpose: game.Purpose{Tutors: 1},
+				Purpose: game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{
 						Player:    item.Controller,

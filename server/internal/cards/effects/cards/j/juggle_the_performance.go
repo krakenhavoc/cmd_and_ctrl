@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "0ff41fce-fbd4-4892-81b2-62f9c4bc5724",
 		Name:         "Juggle the Performance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			players := effects.TablePlayers(ctx)
 			for _, id := range players {

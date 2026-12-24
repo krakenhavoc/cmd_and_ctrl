@@ -152,7 +152,7 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 func (st *state) targetedByAnOpponent(id string) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if !st.opposingThreat(it) {
+		if !st.opposingThreat(it) || st.counteredOnStack(i) {
 			continue
 		}
 		for _, t := range it.Targets {
@@ -182,7 +182,7 @@ func (st *state) stackSweepShare(c *protocol.CardView) float64 {
 			}
 			continue
 		}
-		if it.Kind != "spell" {
+		if it.Kind != "spell" || st.counteredOnStack(i) {
 			continue
 		}
 		card := st.stack[it.SourceCardID]
@@ -239,7 +239,12 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	if s.OpponentsOnly && c.Controller == caster {
 		return 0
 	}
-	if !sweepClassHolds(c, s.Matches) {
+	if s.Matches == coloredXSweep {
+		// #6665 (colored_sweep.go): Ugin's −X, whoever activates it.
+		if !coloredUpToX(c, x) {
+			return 0
+		}
+	} else if !sweepClassHolds(c, s.Matches) {
 		return 0
 	}
 	share := 1.0

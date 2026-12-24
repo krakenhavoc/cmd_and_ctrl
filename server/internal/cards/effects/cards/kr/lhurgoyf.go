@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0fe76004-b2f4-4b11-abce-75fd76f68b4d",
 		Name:         "Lhurgoyf",
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsAllGraveyardCreatures}, // #6699
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
 			Label:     "Power is equal to the number of creature cards in all graveyards and toughness is equal to that number plus 1.",

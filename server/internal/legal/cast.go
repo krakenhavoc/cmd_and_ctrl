@@ -2252,6 +2252,7 @@ func (e *enumerator) castMoveEmitter(
 			ReturnIDs:         returnIDs,
 			ExilePermanentIDs: exileIDs,
 		}, offer))
+		valueOnly := castValueOnly(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid)
 		e.add(Move{
 			Type:   TypeCastSpell,
 			Player: e.seat,
@@ -2281,7 +2282,7 @@ func (e *enumerator) castMoveEmitter(
 			TargetsStack: targetsStack,
 			HasTargets:   hasTargets(targets),
 			// #2877: an announcement declared to answer nothing.
-			ValueOnly: castValueOnly(g, answers, targetsStack, sacs, exileIDs, returnIDs, altPaid),
+			ValueOnly: valueOnly,
 			// #4734: whether the announcement's declared answers match
 			// the window.
 			// #6523: and a cast aimed at the seat's own trigger on top
@@ -2296,13 +2297,16 @@ func (e *enumerator) castMoveEmitter(
 			// item off the seat or something of the seat's.
 			// #7467: and not when its every target is the seat's own
 			// spell or ability, under an opponent's item.
+			// #7816: and a value cast answers nothing in the seat's own
+			// combat, with its postcombat main phase to come.
 			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
 						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
-									e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid))))))),
+									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
+										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

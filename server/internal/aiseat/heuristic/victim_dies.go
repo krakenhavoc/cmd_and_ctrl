@@ -145,5 +145,8 @@ func (p *Policy) countedTokensRowValue(st *state, src *protocol.CardView, row *p
 	if !p.cfg.PriceCountedTokens || src == nil || row == nil || row.Purpose == nil || row.Purpose.TokensCounted == "" {
 		return 0, false
 	}
+	if row.Purpose.TokensCounted == tokensByLands {
+		return p.landCountedTokensValue(st, src, row.Purpose)
+	}
 	return st.countedTokensValue(src, row.Purpose), true
 }

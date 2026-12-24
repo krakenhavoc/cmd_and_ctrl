@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -9,7 +10,9 @@ import (
 // judged-3062907e-1217-s3: an attrition plan has declared Gisa and
 // Glamer Spinners, and Phoenix of Ash, flying and unable to block, has no
 // flier across the table to stop it. It is no part of the reserve, so it
-// attacks. Off, the plan keeps it home, as before.
+// attacks. Off, the plan keeps it home, as before. Config.
+// RaceDefenderTradesSpares (#7544) finds the attack too, by another plan,
+// so it is off in the switch's own comparison.
 func TestRaceSendsAFreeAttackerThatCantBlock(t *testing.T) {
 	in := loadStrengthInput(t, "judged-3062907e-1217-s3")
 	pick := func(cfg Config) string {
@@ -23,7 +26,12 @@ func TestRaceSendsAFreeAttackerThatCantBlock(t *testing.T) {
 		got != "Attack heuristic1 with Phoenix of Ash" && got != "Attack heuristic2 with Phoenix of Ash" {
 		t.Errorf("chose %q, want Phoenix of Ash to attack", got)
 	}
-	off := DefaultConfig()
+	alone := DefaultConfig()
+	alone.RaceDefenderTradesSpares = false
+	if got := pick(alone); !strings.Contains(got, "with Phoenix of Ash") {
+		t.Errorf("RaceDefenderTradesSpares off: chose %q, want Phoenix of Ash to attack", got)
+	}
+	off := alone
 	off.RaceSendsFreeExtras = false
 	if got := pick(off); got != "Pass priority" {
 		t.Errorf("switch off: chose %q, want the plan's pass, as before", got)

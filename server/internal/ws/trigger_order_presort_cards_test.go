@@ -258,9 +258,9 @@ func TestPresortPlaysYourDestroyAllBeforeYourNewCreature(t *testing.T) {
 	})
 }
 
-// #7674: Impending Disaster takes the six lands Dragonmaster Outcast
-// checks again as it resolves (CR 603.4), and not its Dragon, so the
-// pre-sort never moves the destroy ahead of it.
+// #7674, #7876: Impending Disaster takes the six lands Dragonmaster
+// Outcast checks again as it resolves (CR 603.4), and not its Dragon, so
+// the pre-sort puts the Outcast first from either harvest order.
 func TestPresortKeepsADestroyOfLandsBehindWhatNeedsThem(t *testing.T) {
 	const (
 		disasterOracle = "cf0799f3-ef64-4fcc-924a-5265e52c9727"
@@ -270,7 +270,7 @@ func TestPresortKeepsADestroyOfLandsBehindWhatNeedsThem(t *testing.T) {
 	for _, tc := range []struct {
 		first   string
 		dragons int
-	}{{"Dragonmaster Outcast", 1}, {"Impending Disaster", 0}} {
+	}{{"Dragonmaster Outcast", 1}, {"Impending Disaster", 1}} {
 		t.Run(tc.first+" first as harvested", func(t *testing.T) {
 			_, g := newAutoAnswerRoom(t)
 			for _, p := range g.Seats {
@@ -302,8 +302,8 @@ func TestPresortKeepsADestroyOfLandsBehindWhatNeedsThem(t *testing.T) {
 				g.WithWriteLock(func() { slices.Reverse(prompt.TriggerOrderIDs) })
 			}
 			order := protocol.SuggestedTriggerOrder(g, prompt.ID)
-			if len(order) != 2 || !strings.HasPrefix(label(order[0]), tc.first) {
-				t.Fatalf("suggested %v, want the harvest order kept, %s first", order, tc.first)
+			if len(order) != 2 || !strings.HasPrefix(label(order[0]), "Dragonmaster Outcast") {
+				t.Fatalf("suggested %v from %s first, want Dragonmaster Outcast first", order, tc.first)
 			}
 			if err := g.ResolveTriggerOrder(prompt.ID, me.ID, order); err != nil {
 				t.Fatal(err)

@@ -850,6 +850,30 @@ untargeted row whose label reads as an edict to a declaration or a named
 exception (Pharika's Spawn, above; The Five Stages of Grief, whose undeclared
 targeted chapters the bot would then read as the removal).
 
+### Amendment of 2026-12-24: an edict on each opponent never reaches its controller (#7858)
+
+**Status:** Accepted · 2026-12-24 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
+
+The amendment above left "each opponent sacrifices" naming nobody, so it
+reached everyone, the seat's own Dictate of Erebos included. #7434's
+own-stack hold then kept the seat's sacrifice outlets stopped under its own
+trigger, the one thing that trigger can never take. `EdictPlayer` gains
+`opponents`: the row takes only from its controller's opponents, and
+`edictReaches` reads it as reaching every seat but the item's controller,
+with or without a triggering event. The untargeted triggered rows whose label
+says each opponent, each other player or defending player sacrifices declare
+it (Grave Pact, Butcher of Malakir, Dictate of Erebos, Thraximundar, the saga
+chapters), and `TestOpponentEdictRowsDeclareTheirOpponents` (internal/decks)
+holds them to it. Gisa's Favorite Shovel is the named exception: an
+Equipment's controller need not be the attacking player. "Each player
+sacrifices" rows (Fleshbag Marauder) are unchanged, and an opponent's Dictate
+still reaches you.
+
+**Measured.** pass37's table T0 (seeds 3700000–007, `--autopass`, lockstep):
+the same 8 games, stops 2,247 → 2,245, own-stack false stops 2 → 0, missed
+answers 18 → 18. `boteval strength --seeds 4` against the pin is identical
+(19 / 24, suite 2383 / 2754).
+
 ### Amendment of 2026-11-02: an ability is read where the engine keeps it (#4779)
 
 **Status:** Accepted · 2026-11-02 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
@@ -2320,6 +2344,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
 - *#7375.* An opponent's untargeted instant or sorcery whose chosen modes
   declare only `protect`, `survive`, `pump`, `combat_grant` and `value`
   can't reach you. `prevent` is left out (Comeuppance deals damage back).
+  #7944 adds `makes_blocker`: a token instant (Secure the Wastes, Raise the
+  Alarm) only puts its caster's creature tokens onto the battlefield.
   An undeclared spell, and a declared sweep that reaches you, still match.
 
 **Given up.** Hexproof or protection in response would counter a goad or a
@@ -3535,6 +3561,37 @@ goad-ends trigger, a second threat on top, and an item with no `Seq`.
 Server-side only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
 
+### Amendment of 2026-12-24 (#7852): on an opponent's turn, the combat waits under their harmless item
+
+On an opponent's turn, while an opponent's item is on the stack and none
+of the opponents' items whose threat counts now (`readStack`'s
+`threats`, as #7173 above holds them back) matches a saving kind on its
+own, a combat that involves the seat matches nothing
+(`combatWaitsForStack`, `answer_window_combat_waits.go`). `readCombat`
+matched the combat kinds whatever was on the stack, so a move matched
+only by the combat stopped the seat under each of an opponent's attack
+triggers and again on the empty stack. pass37's audit (64 four-seat
+games on develop `f3af525c1`, seeds 3700000 + 1000·t + g) saw
+Trostani, Selesnya's Voice's populate hold 30 such stops under Sun
+Titan's and Beastmaster Ascension's triggers, and Filigree Racer,
+Yawgmoth, Vault of the Archangel and Wan Shi Tong more.
+
+The empty-stack window always follows: an item resolves only after
+every player passes in succession with it on top, the active player
+gets priority again in the same step (CR 117.3b, 117.4, 608.1), and the
+step ends only when everyone passes with the stack empty (CR 500.2). The
+same combat matches the same move there. This is #7434's reading of the
+seat's own trigger on top, applied to an opponent's item that threatens
+nothing of the seat's.
+
+Still matched under such an item: everything the stack itself matches
+(a counter, restrict, graveyard), an opponent's item that threatens the
+seat (a target on its creature, a sweep, an edict: the combat's matches
+stay too, since a save is lost once it resolves), and every move with
+no verdict, which the client counts as a response under any opponent's
+item (removal, Q1). The seat's own turn is unchanged. The change is
+server-side only, and the smart-pass agreement fixture is unchanged.
+
 ### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
 
 **Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any
@@ -3603,6 +3660,33 @@ window as the MCP seat does: it passes with Ballista the only possible
 response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-24 (#7842): a sweep of a class nothing is in answers nothing
+
+A cast whose card declares only `remove` and `value`, no modes and no
+targets, and a `Sweep` with a named class that no permanent on the
+battlefield matches, anyone's, now carries `answers_now: false`
+(`emptySweepVerdict`, `answer_window_empty_sweep.go`). Aetherize
+("Return all attacking creatures to their owner's hand") declares
+`remove` with `Sweep{attacking_creatures, bounce}`, and `remove` keeps no
+verdict (Q1), so the client counted it as a response wherever it was
+castable. pass37's audit (64 four-seat games on develop `f3af525c1`,
+seeds 3700000 + 1000·t + g) saw it hold 221 false stops on opponents'
+turns with no creature attacking: under their token, scry and upkeep
+triggers, and at their end step. With no attacker it resolves and does
+nothing (CR 506.4). `Sweep.Matches` is an upper bound (`Sweep.Partial`),
+so an empty class is certain, and an unnamed or unknown class matches
+everything (`sweepMatchesCard`). Once a creature attacks, anyone's,
+Aetherize has no verdict again, as before. This is the shape of #7787
+(a counter at a spell that can't be countered) and #7251 (a combat fog
+outside combat).
+
+Only a cast with no verdict is read: one another rule already gave a
+verdict (#7048's over-size hand at your own end step, #6523's
+own-trigger clauses) keeps it. A card that declares any other answer, a
+modal card, a cast with a target, an activation, and a sweep whose class
+holds a permanent keep the verdict they had. The change is server-side only, and the smart-pass
+agreement fixture is unchanged.
 
 ### Amendment of 2026-12-23 (#7590): removal of a draw punisher matches your own upkeep
 
@@ -3676,6 +3760,37 @@ couldn't remove, and the heuristic acted in none. Kiora's Follower's
 untap (a `Beneficial` target) is left for later in #7752.
 `TestAnswersNowBurnBelowAPunishersToughnessInYourOwnUpkeep`
 (internal/legal) fails without the change.
+
+### Amendment of 2026-12-24 (#7891): your own goad-ends trigger holds nothing
+
+**Problem.** Goad schedules the legacy "goad — the goad ends" delayed
+trigger for the goader's next upkeep (`game.GoadEndsBody`), and the
+goaded creatures ride on it as `Targets`. #7228 made an opponent's such
+trigger match nothing: it ends nothing in this binary, and its payload is
+no target (CR 115.1). A goad that reaches its controller's own creatures
+(Agitator Ant goads every creature that got its counters) puts the same
+trigger on top of the stack in that player's own upkeep, where #6523's
+own-trigger clauses read it as a trigger aimed at their creature. Siren
+Stormtamer's "counter target spell or ability that targets you or a
+creature you control" and Strionic Resonator's copy then carried
+`answers_now: true` and held the own-stack carve-out. pass38's audit
+counted 3 such stops in 48 games (seed 3802000, turns 5–7), and the bot
+passed every one.
+
+**The rule.** With the seat's own goad-ends trigger on top
+(`answerWindow.ownTopInert`), no own-trigger clause matches. It threatens
+nothing (`ownTopThreatens` is false), so a move that matched only
+through the window is false there, as `ownTopHold` reads any harmless own
+trigger (#7434). An own delayed trigger with any other body is unchanged.
+
+**Measured.** pass38's 48 games (`boteval arena --autopass`, six tables,
+seeds 3800000 + 1000·t + g) on develop `bb5e82b69` and with the change:
+the games are identical (113,162 windows). Stops 15,348 → 15,345, false
+stops 4,376 → 4,373, missed answers 151 → 151.
+
+**Tests.** `TestAnswersNowOwnGoadEndsTriggerIsNoPlay` (internal/legal)
+fails without the change; `TestAnswersNowOwnOtherDelayedTriggerKeepsTheMatch`
+pins what it leaves alone. Server-side only.
 
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
@@ -3901,6 +4016,45 @@ against the pin is identical (19 / 24, suite 2188 / 2639).
 gains `opponent_removal_ability_on_your_creature` (stop) and
 `opponent_removal_ability_on_other_creature` (pass). Server-side only.
 
+### Amendment of 2026-12-24 (#7915, the edict half): indestructible answers no sacrifice edict
+
+**The problem.** An opponent's untargeted triggered edict declares
+`remove` and no `Sweep`, so #7704's reading of a sweep's `How` never saw
+it, and it matched every saving kind, `survive` included. Flawless
+Maneuver or Boros Charm's indestructible mode stopped you under Grave
+Pact's trigger.
+
+**The rule.** A sacrifice is not destruction (CR 701.21a), so
+indestructible and regeneration save nothing from it (CR 702.12b,
+701.19a). The registry marks a triggered row `Purpose.EdictSacrifices`
+when its effect is a `Do` of `EachPlayerSacrifices` steps with nothing
+keyed after them, read through `DoStepsOf` as `source_blind.go` reads a
+row (`effects/edict_sacrifice.go`). The flag is the registry's to set,
+never a card file's, and is catalog data only. `abilitySweeps` reads such
+a row as a sweep whose `How` is `sacrifice`, so #7704's rule leaves
+`survive` out. 29 of the catalog's 132 untargeted triggered edict rows
+qualify, Grave Pact, Butcher of Malakir and Fleshbag Marauder among them.
+
+**Kept.** A row whose effect is a closure or a build, or that keys a
+clause after the edict, keeps `survive`: a missed answer costs more than
+an extra stop. Every other saving kind still matches, since a sacrifice
+outlet still trades the creature away. `protect` still matches, so
+Heroic Intervention's stop under Grave Pact (#7915's own case) stays
+until the owner decides its `protect` half.
+
+**Measured.** pass40's 32 four-seat games, `boteval arena --autopass` on
+develop `5cd172783` against the branch (seeds 4000000 + 1000·t + g, four
+tables): every count is the same (63,609 windows, 8,385 stops, 2,253
+false stops, 57 missed), and so are all 32 games. No arena deck holds a
+survive-only instant beside an opponent's sacrifice edict.
+
+**Tests.** `TestAnswersNowSurviveSkipsASacrificeEdict` (internal/legal)
+fails without the change; `TestAnswersNowSurviveKeepsADestroyingTrigger`
+and `TestEdictSacrificeRowsAreClassified` (internal/decks) hold the rest.
+Two `TestAnswersNowByKind` rows with Fleshbag Marauder's edict now expect
+no `survive`. Server-side only.
+
+
 ### Amendment of 2026-12-24 (#7704): indestructible answers only a sweep that could destroy
 
 **The problem.** An opponent's sweep matched every saving kind, `survive`
@@ -3973,3 +4127,249 @@ false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
 (internal/legal) fails without the change for Satya and Sunfrill
 Imitator; a trigger of the seat's own that destroys its creature keeps
 the save.
+
+### Amendment of 2026-12-24 (#7702, #7751, #7758, #7759): four stops that follow what is lost
+
+Four owner decisions of 2026-12-24, all read in `internal/legal` and carried
+by `answers_now` (and, for one, `interacts`). No reader changed.
+
+**#7702: an unblocked attacker matches only a protect row that could stop its
+damage.** In an opponent's declare blockers and first-strike damage steps,
+`protect` matched for any unblocked attacker at the seat, so Heroic
+Intervention stopped you though the damage goes to you. *Decision:* no stop
+for a permanent-only row; the stop stays for a row that could prevent the
+damage. Where unblocked attackers are the only thing `protect` matches
+(`protectUnblocked`: nothing of yours blocks or is blocked, and no item on
+the stack matches it), a row keeps `protect` only if its card's text can stop
+the damage (`stopsUnblockedDamage`):
+
+- at you: you gain protection (CR 702.16e), can't lose life or the game, or
+  have a life total that can't change, or the damage is prevented. Hexproof
+  and shroud on you don't count: combat damage targets nothing;
+- at a planeswalker or battle: a permanent gains protection, phases out, is
+  exiled or is returned. If the planeswalker is also a creature, every row
+  keeps its match.
+
+This is #7540's reading with a stricter test, on the same card text and the
+same pattern. A row whose text can't be read keeps the match. `prevent` is
+unchanged, so fogs and Teferi's Protection still stop you. With a Bolt at you
+beside the attacker, Dawn's Truce still answers the Bolt.
+
+**#7751: an opponent's empty end step holds an unused instant-speed loyalty
+ability.** Teferi, Master of Time's +1 can be activated once on every
+opponent's turn (CR 606.3) and was passed on all of them. *Decision:* yes, at
+any opponent's empty end step, while that planeswalker has activated nothing
+this turn. An untargeted loyalty ability is `true` there
+(`loyaltyEndStepVerdict`) and keeps its class everywhere else. It is read
+from the move being legal, so it also holds The Wandering Emperor's
+untargeted −1 on the turn she entered. A second activation in one turn (The
+Chain Veil) doesn't hold.
+
+**#7759: a loyalty row a grant opens follows #7751.** A row that is
+sorcery-speed on its own card can't declare what it answers, and an
+undeclared row interacts, so under Teferi, Temporal Archmage's emblem every
+walker's +1 stopped you in every window. *Decision:* an untargeted loyalty
+row that declares nothing no longer sets `interacts`, and #7751 holds it at
+the end step. Targeted rows stay exactly as they were: equip under Leonin
+Shikari, a −3, and an "up to one target" row, even announced with no target.
+So do the other sorcery-speed rows Terry Pin, Turboturtle opens.
+
+**#7758: a {T} row whose every target is a player follows #7542.** Loran of
+the Third Path's draw targets a player and declares nothing, so it stopped
+you in every window. *Decision:* for the whole class (about 166 rows, mill
+and pings included), stop only where #7542 stops an untargeted {T} row. A row
+is in the class (`PlayerTapRow`) when {T} is in its cost, every target clause
+it has, its modes' included, takes only players, and it isn't sorcery-speed
+or loyalty. "Any target" (Endbringer) is outside it. Such a move is `false`,
+and `true` at the end step just before your turn under #7542's conditions: a
+row that also costs a sacrifice, a card or life never matches there. Two
+things keep their class:
+
+- a row that declares a kind other than `value` (Relic of Progenitus's
+  graveyard, Blighted Fen's edict);
+- a row that sacrifices its own creature, while an opponent's item targets
+  that creature or it is in a fight (ADR 0142 owner answer 4).
+
+`CheckActivatedAnswers` accepts `value` on a row of the class. None needs it:
+one that declares nothing is read the same way.
+
+**What #7758 gives up.** The verdict is the class's, not the board's, so a
+row that declares nothing is passed even where it is a real answer: Brigid,
+Hero of Kinsbaile's damage to attackers, a creature sacrificed in response to
+removal (Gríma Wormtongue, The Karst, Enchanted), a ping that would finish a
+player, or life gained under lethal damage. Declaring what such a row answers
+restores its stop. Tormod's Crypt, Nihil Spellbomb, Stone of Erech and
+Tormod's Cryptkeeper declare `graveyard` for that reason, as Relic of
+Progenitus does.
+It is also `false`, not absent, so it doesn't hold a step you ticked with
+"only when I can do something" on.
+
+**Measured.** [7702-7758-four-auto-pass-stops.md](../bot-measurements/7702-7758-four-auto-pass-stops.md).
+The heuristic seats don't read `answers_now`, so no bot decision changes.
+
+**Tests.** `unblocked_protect_test.go`, `loyalty_window_test.go` and
+`player_tap_test.go` (internal/legal) pin the stop that goes and the stop
+that stays for each rule; `TestStopsUnblockedDamage` pins the clause reading
+and `TestAnswersGuardOnPlayerTapRows` the guard. `smart_pass_agreement.json`
+gains ten frames, which the browser and the MCP seat also read.
+
+### Amendment of 2026-12-24 (#7859): your own trigger on top of an opponent's item is read like a stack that is all yours
+
+**The problem.** An opponent casts a spell and your own trigger goes on
+the stack above it: Rhystic Study, Mystic Remora, Pitiless Plunderer. The
+own-stack carve-out (#323) covered only a stack that is entirely yours, so
+any response you held stopped you twice, once under your own trigger and
+again when the opponent's spell was on top.
+
+**Owner decision (2026-12-24, on #7859, option 1).** With your own trigger
+on top of an opponent's item, Smart passes unless a move answers the
+trigger itself, as it already does when the whole stack is yours. The
+opponent's item stops you once it is on top.
+
+**Why no response is lost.** An item resolves only after every player
+passes in succession with it on top (CR 117.4, 608.1), and priority is
+given out again after each resolution (CR 117.3b). So the opponent's item
+can't resolve until you have had priority with it on top. Anything your
+trigger puts on the stack is an item with its own window. If the trigger
+ends the game, or the opponent's item leaves the stack, there is nothing
+left to answer. Under a split-second spell you can cast nothing in either
+window, and a mana ability never uses the stack.
+
+**The rule.**
+
+- Client (`autopassDecision.ts` rule 6) and MCP seat
+  (`mcpseat.smartPassApplies`): the own-stack branch also covers a stack
+  whose top item is a triggered ability you control. The arena reads the
+  seat's rule.
+- Server: `ownTopHold` (#7434) no longer asks for a stack with nothing of
+  an opponent's on it. Under your own trigger, a move that matches only
+  through the window (the combat, or an opponent's threat below) carries
+  `answers_now: false` until the trigger has resolved. This is where your
+  own items bury a threat: it amends #7173's "the viewer's own items bury
+  nothing" for your own trigger on top, and `readStack` itself is
+  unchanged.
+- Still a stop: everything #6523, #6999 and #7052 match (a copy of the
+  trigger, a move aimed at the source it sacrifices, a copy of your spell
+  below it, an activation it copies), and every match under a trigger of
+  yours that threatens your own permanents (`ownTriggerThreatens`).
+
+**Unchanged.** Your own spell or activated ability on top of an opponent's
+item: a response still stops you, though the same spell on a stack that is
+all yours passes. An opponent's item on top. A pinned step, `hold`, Manual,
+and Careful, which stops at every stack with an opponent's item on it. With
+"Pass my own spells and triggers straight away" off, your own trigger on
+top always stops you, as it does on a stack that is all yours. A trigger
+still waiting to go on the stack holds the pass, since it may be anyone's.
+
+**Bluffing.** No bluff is held under your own trigger. It is held once the
+opponent's item is on top.
+
+**Given up.** Responding before your own trigger resolves, when the trigger
+takes away something the response needs in a way its catalog row doesn't
+say: a trigger that discards your hand (Carnage Interpreter) while you hold
+a counterspell, or a delayed trigger that sacrifices the creature you would
+have sacrificed. A trigger that has you draw and then discard a card you
+choose (Ledger Shredder's connive) can take the response too, by your own
+choice. The stack that is all yours already had this gap. `hold` or a
+pinned step keeps the window.
+
+**Measured.** `boteval arena --autopass`, #7852's 64 four-player
+all-heuristic games (seeds 3700000 + 1000·t + g), before and after: the
+priority windows and the bot's responses were the same. Of 1,023 windows with the
+seat's own trigger on top of an opponent's item, stops went 214 → 2, both
+for Reverberate copying the seat's own spell below the trigger. No other
+window changed. False stops outside the seat's own main phases went
+5,825 → 5,641.
+
+- The bot did nothing in 184 of the 212 removed stops. In 181 of them the
+  seat's next window without its own trigger on top was a stop. In the
+  other three there was none: twice the seat's own ward trigger was on top
+  and the opponent's item left the stack, and once the game ended.
+- The bot acted in the other 28, so its missed answers went 130 → 158. To
+  see whether those plays were lost, a second run passed for the bot
+  wherever the new rule passes, and read its next window. It passed 31
+  plays: 28 were offered again at a stop. Two were Viscera Seer activations,
+  offered again in a window that passes, as the first one did before this
+  change. One was not offered: a Mana Drain that was gone from the bot's
+  moves after its own Ledger Shredder connived, in a window that stopped
+  for the Counterspell it still held.
+
+**Tests.** `smart_pass_agreement.json` gains `own_trigger_over_opponent_spell`
+(pass) and `own_trigger_resolved_opponent_spell_on_top` (stop), a Rhystic
+Study trigger over a cast Divination played through the engine, and
+`two_own_triggers_over_opponent_spell` (pass),
+`opponent_trigger_over_own_trigger`, `own_activation_over_opponent_spell`
+and `own_trigger_over_opponent_spell_strionic_resonator` (stop).
+`answer_window_own_trigger_over_opponent_test.go` (internal/legal) passes
+the table round from each seat and finds the counterspell offered again.
+Three cases that pinned the old reading now expect no match: "your attack,
+with your own trigger over an opponent's", "Murder on your creature, under
+your own trigger", and #7434's first strike under your own trigger over an
+opponent's.
+
+### Amendment of 2026-12-24 (#7816): a value instant doesn't stop you in your own combat
+
+**The problem.** #2877 kept the stop for a value instant (Brainstorm,
+Thrill of Possibility, Sphinx's Revelation) in combat and at an opponent's
+end step. In an opponent's combat that is right: their end step may be your
+next stop. In your own combat your postcombat main phase comes next, and a
+draw spell cast there does the same. pass35 counted 27 stops in 96 games in
+the player's own declare attackers and declare blockers steps where value
+instants were the only response on offer, and the bot cast none of them.
+
+**Owner decision (2026-12-24).** A value instant doesn't stop smart
+auto-pass in your own combat steps. Opponents' combats and end steps are
+unchanged.
+
+**The rule** (`own_combat_value.go`, internal/legal). A `value_only` cast
+carries `answers_now: false` when all of these hold:
+
+- it is the caster's own turn, in any step of a combat phase. When another
+  player controls that turn (CR 723.1) it is still the active player's, so
+  the controller's own instants keep their class;
+- the stack is empty. With anything on it, #2877's rule stands;
+- a main phase is still to come this turn. Fatespinner can skip it;
+- the caster has no floating mana, which would be lost first (CR 106.4):
+  firebending's mana lasts only until end of combat.
+
+**Kept.** A card that also declares anything else (a trick, removal, a flash
+blocker) is not `value_only` and is judged by its own verdict, and so is a
+modal spell's other mode. Two kinds of value cast keep the stop, because the
+fight matters to them:
+
+- one that targets a permanent. Hunter's Insight, Warriors' Lesson, Ophidian
+  Eye and Said // Done's Done declare `value` and are played before blocks or
+  damage;
+- one whose amount counts creatures a fight can remove or untap. These
+  declare the new `Purpose.CountsFightCreatures`: Keep Watch, Crash the
+  Party, Folk Medicine, Harmonized Crescendo, Lifestream's Blessing, War
+  Report, Winged Portent and Return of the Wildspeaker's draw mode.
+
+**Consequence.** Smart auto-pass can pass a combat step where you wanted the
+card before blocks for what it might draw, or the cast itself for a trigger
+(prowess). It also no longer stops a combat step you ticked yourself when a
+value instant is all you hold and "only when I can do something" is on. A
+player who unticks their postcombat main phase gets no stop there either. A
+one-time stop on the step still works in each case.
+
+**Readers.** The browser and the MCP seat already read `answers_now: false`
+as no response, so only the settings help text changes. The heuristic seats
+don't read it, so no bot decision changes.
+
+**Measured.** `boteval arena --autopass` on 12 of pass35's games (the seeds #7816
+names, with pass35's decks and chairs), develop `a430b365a` before and after,
+lockstep, `--block-grace 0`, `GOMAXPROCS=1`. All 12 games are identical
+(26,021 windows). Stops 3,369 → 3,342: 27 fewer, 16 in the player's own
+declare attackers step and 11 in declare blockers, and no other window kind
+changed. False stops 775 → 748. The bot's 137 responses and the 36 missed
+answers are unchanged, so no response it used was lost. Of the 77 stops left
+on a player's own turn outside the main phases and the end step, none is held
+by value instants alone.
+
+**Tests.** `own_combat_value_test.go` (internal/legal) pins every combat step
+on both sides, the stack, a skipped main phase, floating mana, a controlled
+turn and the casts that keep their class.
+`TestFightCountersDeclareCountsFightCreatures` (internal/decks) lists the
+cards. `smart_pass_agreement.json` gains `own_attack_value_instant` (pass)
+and `opponent_attack_value_instant` (stop). #7417's test now expects `false`
+for Opt at the player's own beginning of combat.

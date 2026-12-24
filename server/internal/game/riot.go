@@ -161,6 +161,9 @@ func (g *Game) gatherEntryKeywordReplacementsLocked(ev *ReplacementEvent, applie
 		return out
 	}
 	src := entering
+	if la.noCounters || la.noPlusOne {
+		la.unleash = 0 // #7884: the counter it offers can't be put on
+	}
 	for i := 0; i < la.riot && i < MaxCatalogReplacementSlots; i++ {
 		if id := entryKeywordReplacementID(KeywordRiot, i); !applied[id] {
 			out = append(out, activeReplacement{effect: riotReplacement(src.Name), source: &src, id: id})
@@ -253,6 +256,14 @@ func entryKeywordController(ev *ReplacementEvent, _ *Game, src *Card) uuid.UUID 
 // Caller must hold g.mu.
 func (g *Game) offerEntryRiotLocked(ev *ReplacementEvent, chosen activeReplacement) bool {
 	chooser := g.entryChoicePlayerLocked(ev, chosen)
+	// #7884, riot's ruling (2019-01-25): "If a creature entering the
+	// battlefield has riot but can't have a +1/+1 counter put onto it, it
+	// gains haste." Nothing to ask.
+	if g.entryRefusesCounterLocked(ev, uuid.Nil, CounterPlusOne) {
+		g.markReplacementAppliedLocked(ev, chosen.id)
+		ev.EntersWithHaste = true
+		return false
+	}
 	if ev.mustSettleNow || !g.optionalReplacementResumableLocked(ev) || chooser == uuid.Nil || g.chooserGoneLocked(chooser) {
 		g.settleRiotOnTheCounterLocked(ev, chosen)
 		return false

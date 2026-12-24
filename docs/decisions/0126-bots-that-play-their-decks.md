@@ -3314,3 +3314,19 @@ Coercive Recruiter steals a creature for the turn whenever a Pirate enters. No d
 - Swooping Pteranodon: it needs a Dinosaur with flying, which a subtype alone would overstate.
 - A nontoken-only trigger (Baboon Spirit) and one whose amount is counted. They can be declared when a reader needs them.
 - The first entry of a "this creature or another" card: its own cast is not priced by its own payoff.
+
+## Amendment 2026-12-24 (#7634): a cast's sacrifice is credited with the life it drains
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastDeathDrainByLife`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:CastDeathDrainByLife` is `DefaultConfig()` with it off.
+**Issue:** [#7634](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7634). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §7 (death payoffs).
+
+### The problem
+
+§7 adds a flat `DeathPayoff` (0.60) for each `death_payoff` row, whatever the row does. With the last opponent at 5, Cauldron of Essence's drain counted 0.60, where a spell that takes the same life from that seat counts 3.48. The bot passed over Deadly Dispute sacrificing a spare 3/3 token (`judged-9c0352b2-1793-s1`).
+
+### Decision
+
+1. **A declared drain is priced on each seat's life curve** when a creature is sacrificed to pay for a spell, as a targeted life loss is. The flat credit is the floor, so nothing changes while no seat is close to dead.
+2. **Only a cast is read this way.** An activated outlet can wait until its drains kill, and keeps the flat credit.
+3. **The commander keeps the flat credit.** §7's other case, a big creature, is not excluded: its board value is still charged in full, and only an opponent close to dead can outweigh it.

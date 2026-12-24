@@ -69,5 +69,8 @@ func blackMarketConnectionsTrigger() game.TriggeredAbility {
 			effects.CreateToken{Template: effects.TokenCard("3/2 colorless Shapeshifter with changeling"), N: 1},
 			effects.GainLife{Amount: -3}),
 	)
-	return t
+	// #7654: what choosing all three bullets does, for the bot. Its
+	// controller may choose fewer and lose less.
+	return effects.TriggerWithPurpose(t, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, Tokens: 2, CreatureTokens: 1,
+		CreatureTokenPower: 3, CreatureTokenToughness: 2, ControllerLosesLife: 6})
 }

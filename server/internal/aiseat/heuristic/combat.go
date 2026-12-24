@@ -376,6 +376,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #7381: a token copy whose entry kills a seat (attack_copy_kill.go).
+	if d, ok := p.copyKillAttack(st, moves, push, secured); ok {
+		return d, true
+	}
+
 	// #7284: the reserve yields to the priced crack-back while the bot
 	// lives through the worst one the table shows (attack_reserve.go).
 	if keepHome > 0 && bodies <= keepHome && p.reserveYields(st) {
@@ -390,6 +395,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		// #6724, #6791: dead to the crack-back whatever stays home, so
 		// the swing is the only out (dead_anyway.go).
 		if d, ok := p.deadAnywayAttack(st, moves); ok {
+			return d, true
+		}
+		// #7640: an opponent's token burn kills the bot next turn unless
+		// the swing kills it or its tokens' makers (attack_enter_burn.go).
+		if d, ok := p.burnSwing(st, moves); ok {
 			return d, true
 		}
 		// #6897: a planeswalker near its ultimate before any plan
@@ -501,6 +511,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		// #7351: the attacker's own hit triggers, where it connects
 		// (attack_hit_triggers.go).
 		hit := p.hitTriggerValue(st, atk, reason)
+		// #7644: a creature at home turns it face up (face_up_tapper.go).
+		faceUp := p.faceUpAttackGain(st, atk, reason)
 		if pressed {
 			reason += " (runaway leader)"
 		}
@@ -541,6 +553,10 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			if hit > 0 {
 				v += hit
 				reason += fmt.Sprintf(" (hit triggers %+.2f)", hit)
+			}
+			if faceUp > 0 {
+				v += faceUp
+				reason += fmt.Sprintf(" (turned face up %+.2f)", faceUp)
 			}
 		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
@@ -972,6 +988,10 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			if bk, ak := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk && !ak {
 				exposed = true
 				break
+			} else if bk && p.tradeExposes(st, atk, b) {
+				// #7851 (attack_outnumber_trade.go): a trade it takes.
+				exposed = true
+				break
 			}
 		}
 	}
@@ -1004,7 +1024,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			gain += killed
 		}
 		if attackerKills {
-			gain -= p.defenderBlockerLoss(st, b)
+			gain -= p.tradedBlockerLoss(st, b, p.defenderBlockerLoss(st, b))
 		}
 		// …and the damage the block saves them: all of it, with
 		// Config.AttackFreeBlocks, when the blocker lives
@@ -1303,6 +1323,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	if p.cfg.BlockSetSurvives && !fogCovers {
 		b := newBlockSet(st, moves)
+		b.fsTramples = p.cfg.BlockFirstStrikeTramples
 		if deaths != nil {
 			b.deaths = deaths
 			b.life -= sureDrain

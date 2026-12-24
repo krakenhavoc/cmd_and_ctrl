@@ -2,6 +2,7 @@ package heuristic
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -30,6 +31,13 @@ import (
 //     is charged ManaSource while the bot has clampManaSources or fewer and
 //     holds a card they can't cast. A token has no card to buy again: its
 //     body is charged.
+//   - Config.ClampDropsSpentRows (#7619): a trigger that fired as the
+//     creature was cast, entered or was turned face up does nothing more on
+//     the battlefield. Its row is not charged, and neither is the mana that
+//     paid for it: the body is capped as a token's is (tokenReplacementCap).
+//     Cloud of Faeries and Ainok Survivalist cost 2.80 against Skullclamp's
+//     2.40; they cost 1.70 now. A bot that can flicker its own permanents is
+//     charged as before: the trigger may fire again.
 //   - Config.CreditClampDeaths (#7146): a creature already wearing the
 //     clamp draws the cards however it dies, so giving it up to a sacrifice
 //     costs that much less, and after combat the clamp goes on the creature
@@ -82,8 +90,21 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	whole.Tapped, whole.SummoningSick = false, false
 	body := st.w.CombatValue(&whole)
 	if !c.IsToken {
-		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(manaValue(c.ManaCost, 0)))
+		mana := manaValue(c.ManaCost, 0)
+		if p.cfg.ClampBodyBySize {
+			// #7146: the body that is left, not what was paid for it. Cloud
+			// of Faeries' second mana bought an enters trigger that is spent
+			// (judged-7b5279b7-1257-s0, judged-8a0076f9-1085-s3).
+			mana = min(mana, max(c.Power, 1))
+		}
+		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(mana))
 	} else if p.cfg.ClampCapsTokens {
+		body = min(body, tokenReplacementCap(st))
+	}
+	dropSpent := p.cfg.ClampDropsSpentRows && !st.ownsFlicker()
+	if dropSpent && slices.ContainsFunc(c.AbilityRows, func(r protocol.AbilityRowView) bool { return rowSpent(&r) }) {
+		// Part of its mana paid for the trigger it has used: the body left
+		// costs no more to have again than a token's.
 		body = min(body, tokenReplacementCap(st))
 	}
 	if p.cfg.ClampFodderReturns && returnsAfterDeath(c) {
@@ -92,7 +113,7 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	}
 	whole.AbilityRows = nil
 	for _, r := range c.AbilityRows {
-		if !strings.HasPrefix(strings.ToLower(r.Label), "enters with ") {
+		if !strings.HasPrefix(strings.ToLower(r.Label), "enters with ") && !(dropSpent && rowSpent(&r)) {
 			whole.AbilityRows = append(whole.AbilityRows, r)
 		}
 	}
@@ -105,6 +126,32 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 		v += st.w.ManaSource
 	}
 	return v
+}
+
+// ownsFlicker reports whether the bot holds or controls a card that declares
+// it flickers one of the bot's own permanents, so an enters trigger that is
+// spent may fire again.
+func (st *state) ownsFlicker() bool {
+	flickers := func(pv *protocol.PurposeView) bool {
+		return pv != nil && pv.Targets != nil && slices.ContainsFunc(*pv.Targets, func(t protocol.TargetPurposeView) bool { return t.Flickers })
+	}
+	hand := st.seatHand()
+	for i := range hand {
+		if flickers(hand[i].Purpose) {
+			return true
+		}
+	}
+	for _, c := range st.bf {
+		if c.Controller != st.me {
+			continue
+		}
+		for i := range c.AbilityRows {
+			if flickers(c.AbilityRows[i].Purpose) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // tokenReplacementCap is Config.ClampCapsTokens (#7364): the most an X/1

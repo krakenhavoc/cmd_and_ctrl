@@ -610,7 +610,7 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 	}
 	src := st.bf[ch.Source]
 	if src == nil {
-		src = st.graveyard[ch.Source]
+		src = st.departedSource(cfg, ch.Source)
 	}
 	if src == nil || (src.Controller != "" && src.Controller != st.me && src.Owner != st.me) {
 		return 0, false
@@ -712,13 +712,19 @@ func (st *state) deathDrainYield(cfg Config, c *protocol.CardView) float64 {
 		return 0
 	}
 	own, mult := st.expectedDeaths(c), st.deathMultiplier(c)
+	// #6699: the bot's own sweep in hand makes more (own_sweep_drains.go).
+	sweepOwn, sweepAll, sweepSelf := st.heldSweepDeaths(cfg, c)
 	var v float64
 	for _, r := range rows {
 		once := cfg.DamageToOpponent * float64(r.each*len(st.opps)+r.target)
 		if r.gain > 0 && st.myEval != nil {
 			once += float64(r.gain) * st.w.MarginalLife(st.myEval.Life)
 		}
-		v += once * st.rowDeaths(cfg, r, own, mult)
+		deaths := st.rowDeaths(cfg, r, own, mult)
+		if n := r.sweepDeaths(sweepOwn, sweepAll, sweepSelf); n > 0 {
+			deaths = max(deaths, float64(n*mult))
+		}
+		v += once * deaths
 	}
 	return v
 }

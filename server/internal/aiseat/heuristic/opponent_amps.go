@@ -31,6 +31,9 @@ func (st *state) opponentAmpThreat(cfg Config, c *protocol.CardView) float64 {
 		c.Unimplemented || c.Purpose == nil || c.Purpose.DamageBonus == nil || st.myEval == nil || st.view == nil {
 		return 0
 	}
+	if c.Purpose.DamageBonus.OpponentsLifeOnOwnTurn && !cfg.OwnTurnLifeDoublers {
+		return 0
+	}
 	amp := []*protocol.DamageBonusView{c.Purpose.DamageBonus}
 	foes := 0
 	for id, e := range st.evals {

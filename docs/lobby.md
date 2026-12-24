@@ -1556,13 +1556,21 @@ so no one is pinged, whatever a seat is called. No card images.
 that ended with no outcome (closed by its host or an admin, not played out);
 a game with a concession before turn 3 (`resultsMinTurns`).
 
+**Corrected.** When the admin undoes past the end of the game (ADR 0057), the
+recorded result and the statistics are removed and the post is edited to say
+the result was withdrawn. The next ending is recorded in full and the same
+message is edited to the corrected result; if that ending is not one to post,
+it stays withdrawn. A post a moderator deleted is not made again.
+
 **Failures.** The post runs off the lobby lock on the statistics goroutine. A
 429 waits its `retry_after` (capped at 30 s) and a 5xx or timeout waits 2 s,
 three tries in all; a 403 or 404 is tried once. A dropped post is logged at
 WARN and not tried again, and a restart between the end and the post loses
 it. The game and its statistics are unaffected.
 
-**Durability.** `games.results` (migration 0024). Nothing else is stored.
+**Durability.** `games.results` (migration 0024). Nothing else is stored: the
+message id is kept in memory only. A restart between an undo and the next
+ending leaves the old post withdrawn, and the next result is a new post.
 
 **Request**
 
@@ -2339,10 +2347,16 @@ mechanics) share the same response shape. A response with fatals in
 Violation codes (stable strings, keyable by the client):
 
 - `wrong_card_count` — deck is not 100 cards
-- `missing_commander` / `too_many_commanders` / `not_a_legal_commander`
+- `missing_commander` / `too_many_commanders`
+- `not_a_legal_commander` — the commander is not one CR 903.3 allows, read
+  from its front face: a legendary creature, Vehicle, or Spacecraft with
+  power and toughness, a Background beside the commander that chose it, or
+  a card whose text says it can be your commander. The message says why it
+  is refused (carries `card`)
 - `color_identity_violation` — mainboard card outside commander's
   color identity (carries the offending `card` field)
-- `singleton_violation` — a non-basic-land card appears more than once,
+- `singleton_violation` — a non-basic-land card appears more than once
+  in the deck, the commander included (its second copy in the 99 counts),
   unless its own text allows it (CR 113.6n: "A deck can have any number
   of cards named ~" or "up to N cards named ~", read from the oracle
   text, so Nazgûl runs nine and Relentless Rats any number). Past a

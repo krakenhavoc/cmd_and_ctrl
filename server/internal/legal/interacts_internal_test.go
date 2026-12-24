@@ -57,6 +57,7 @@ func TestSweepReaches(t *testing.T) {
 		{game.SweepAttackingCreatures, false},
 		{game.SweepCreaturesPower4OrMore, false},
 		{game.SweepEnchantments, false},
+		{game.SweepColoredManaValueXOrLess, false},
 		{game.SweepArtifacts, true},
 		{game.SweepArtifactsAndEnchantments, true},
 		{game.SweepNonlandPermanents, true},
@@ -70,7 +71,7 @@ func TestSweepReaches(t *testing.T) {
 	}
 
 	put(seat, "Creature — Bear", "{1}{G}")
-	for _, m := range []game.SweepMatch{game.SweepCreatures, game.SweepCreaturesManaValue3OrLess} {
+	for _, m := range []game.SweepMatch{game.SweepCreatures, game.SweepCreaturesManaValue3OrLess, game.SweepColoredManaValueXOrLess} {
 		if !sweepReaches(g, seat, m) {
 			t.Errorf("sweepReaches(%q) = false with a 2-mana creature of the seat's", m)
 		}

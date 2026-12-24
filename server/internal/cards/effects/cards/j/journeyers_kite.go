@@ -23,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1, TutorsLandToHand: 1},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

@@ -1659,6 +1659,17 @@ func (ev *ReplacementEvent) AddCounterAtETB(name string, n int) {
 	ev.EntersWithCounters[name] += n
 }
 
+// ArtifactTapWhose is whose artifacts a ReplacementEffect.TapsArtifacts
+// clause makes enter tapped, seen from the permanent that carries it.
+type ArtifactTapWhose string
+
+const (
+	// ArtifactTapAll is every player's: Root Maze, Orb of Dreams.
+	ArtifactTapAll ArtifactTapWhose = "all"
+	// ArtifactTapOpponents is an opponent's: Kismet, Blind Obedience.
+	ArtifactTapOpponents ArtifactTapWhose = "opponents"
+)
+
 // ReplacementEffect declares one continuous replacement-effect
 // contribution from a card or the engine. Structural sibling of
 // StaticAbility (S16).
@@ -1716,6 +1727,12 @@ type ReplacementEffect struct {
 	// Set by GraveyardBecomesExile, and by a card that builds its own.
 	// Read by the ability rows; never used to execute the replacement.
 	StopsDeaths DeathStop
+	// TapsArtifacts is printed metadata for a clause that makes artifacts
+	// enter tapped, alone or among other permanents: whose (Kismet, Root
+	// Maze, #7871). Empty for every other replacement, and for a clause
+	// about its own permanent. Read by the ability rows; never used to
+	// execute the replacement.
+	TapsArtifacts ArtifactTapWhose
 	// DamageLeft is printed metadata for a standing prevention of damage:
 	// the most one damage event deals its recipient once the prevention
 	// has applied, 0 for "prevent that damage" and 1 for "prevent all but

@@ -41,7 +41,12 @@ func init() {
 				return ok && c.IsCreature()
 			},
 			Targets: effects.TargetAny(),
-			Effect:  b06WarstormSurgeDamage,
+			// #6719: the target's damage. #7381: and which entries deal it.
+			Purpose: game.Purpose{
+				Targets:          game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
+				EntryPowerDamage: &game.EntryPowerDamage{},
+			},
+			Effect: b06WarstormSurgeDamage,
 		}},
 	})
 }

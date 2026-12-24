@@ -52,3 +52,16 @@ func TestAbilityRowHostTriggerOnTheWire(t *testing.T) {
 		t.Fatalf("rows = %+v; want host_trigger on the first only", rows)
 	}
 }
+
+// #7871: a row that is sure to make untapped Treasures as its own object
+// enters, and one that makes artifacts enter tapped, say so on the wire.
+func TestAbilityRowTreasuresOnTheWire(t *testing.T) {
+	rows := viewOfAbilityRowList([]game.AbilityRow{
+		{Kind: game.AbilityRowTriggered, Label: "Create two Treasures", Enters: true, EntersTreasures: 2},
+		{Kind: game.AbilityRowStatic, Label: "Enter tapped", TapsArtifacts: game.ArtifactTapOpponents},
+	})
+	if len(rows) != 2 || rows[0].EntersTreasures != 2 || rows[0].TapsArtifacts != "" ||
+		rows[1].EntersTreasures != 0 || rows[1].TapsArtifacts != "opponents" {
+		t.Fatalf("rows = %+v; want enters_treasures 2, then taps_artifacts opponents", rows)
+	}
+}

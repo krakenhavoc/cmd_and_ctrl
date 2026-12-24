@@ -147,5 +147,15 @@ func AsTurnedFaceUp(ac game.AlternativeCost, up game.AsTurnedFaceUpCounters) gam
 // cleared. turnFaceUpLocked clears first and emits second for exactly
 // that reason (ADR 0082 decision 7).
 func WhenThisIsTurnedFaceUp(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventTurnedFaceUp, Self, label, effect)
+	t := On(game.EventTurnedFaceUp, Self, label, effect)
+	t.TurnedUp = true
+	return t
+}
+
+// WhenThisEntersOrIsTurnedFaceUp is "When this creature enters or is
+// turned face up, ...": one ability, two conditions (Ponyback Brigade).
+func WhenThisEntersOrIsTurnedFaceUp(label string, effect Effect) game.TriggeredAbility {
+	t := OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, Self, label, effect)
+	t.TurnedUp = true
+	return t
 }

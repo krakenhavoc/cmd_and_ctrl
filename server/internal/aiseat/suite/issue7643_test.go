@@ -13,7 +13,7 @@ import (
 func TestGraveyardFollowUpPositions(t *testing.T) {
 	switches := map[string]func(*heuristic.Config){
 		// Winter exiles Metamorphosis Fanatic and leaves Titania to it.
-		"judged-15383311-1401-s3": func(c *heuristic.Config) { c.ExilePutsByBoard = false },
+		"judged-15383311-1401-s3": func(c *heuristic.Config) { c.ExilePutsByBoard, c.ExileKeepsNextPut = false, false },
 		// Winter puts Carrion Grub, not a land the bot does not need.
 		"judged-7bd6bdf4-1205-s2": func(c *heuristic.Config) { c.ExilePutsByBoard = false },
 		// Conduit of Worlds' Dryad would bar The Eldest Reborn.

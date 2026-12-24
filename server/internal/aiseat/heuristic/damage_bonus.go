@@ -48,7 +48,8 @@ func (st *state) ampsOf(ctrl string) []*protocol.DamageBonusView {
 	var out []*protocol.DamageBonusView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == ctrl && c.Purpose != nil && c.Purpose.DamageBonus != nil && !c.Unimplemented {
+		if c.Controller == ctrl && c.Purpose != nil && c.Purpose.DamageBonus != nil && !c.Unimplemented &&
+			st.lifeAmpLive(c.Purpose.DamageBonus, ctrl) {
 			out = append(out, c.Purpose.DamageBonus)
 		}
 	}
@@ -138,6 +139,10 @@ func ampAttackers(st *state, attackers []*protocol.CardView, extra []*protocol.D
 			if a.Controller == st.me && len(extra) > 0 {
 				amps = append(slices.Clip(amps), extra...)
 			}
+			// #7841: a bonus to the life an opponent loses doesn't make
+			// the attacker hit its blockers harder; lethalCombatWith
+			// counts it on what connects (lifeLossTimes).
+			amps = damageOnlyAmps(amps)
 			byCtrl[a.Controller] = amps
 		}
 		p := st.ampDamageOf(a, a.Power, amps)
@@ -164,6 +169,9 @@ func ampAttackers(st *state, attackers []*protocol.CardView, extra []*protocol.D
 func (p *Policy) amplifierYield(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.DamageAmplifiers || st.view == nil || st.seat == nil || c == nil || c.Unimplemented ||
 		c.Purpose == nil || c.Purpose.DamageBonus == nil || len(st.opps) == 0 {
+		return 0
+	}
+	if c.Purpose.DamageBonus.OpponentsLifeOnOwnTurn && !p.cfg.OwnTurnLifeDoublers {
 		return 0
 	}
 	amp := []*protocol.DamageBonusView{c.Purpose.DamageBonus}

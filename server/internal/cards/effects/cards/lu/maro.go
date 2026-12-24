@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "ef32258a-d567-4fbc-ab85-8c00080f5b36",
 		Name:         "Maro",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		Static: []game.StaticAbility{
 			effects.S82OldB021CardsInHandPT("Maro's power and toughness are each equal to the number of cards in your hand."),
 		},

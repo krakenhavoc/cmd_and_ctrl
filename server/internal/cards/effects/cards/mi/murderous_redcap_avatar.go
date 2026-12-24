@@ -21,7 +21,7 @@ func init() {
 		Name:         "Murderous Redcap Avatar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.Targeting(
+			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.On(game.EventETB, creatureEnteredWithACounter,
 					"Murderous Redcap Avatar — that creature deals damage equal to its power to any target",
 					func(g *game.Game, item *game.StackItem) error {
@@ -35,6 +35,7 @@ func init() {
 					}),
 				effects.TargetAny()),
 				"Murderous Redcap Avatar — have it deal damage equal to its power to the target?"),
+				effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true})),
 		},
 	})
 }

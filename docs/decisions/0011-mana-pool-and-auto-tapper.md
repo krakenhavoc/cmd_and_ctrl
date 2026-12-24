@@ -877,6 +877,13 @@ already was for Phyrexian life (ADR 0118 §2).
   allows paying down to exactly 0, and a rider is not a cost at all. A click
   that casts a spell must not be the click that loses the game, so below the
   budget the source is one deliberate tap from its ability menu.
+  *Change note 2026-12-24 ([#7937](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7937)):*
+  the life an activation pays beside its mana (its "Pay N life" and any
+  Phyrexian life it announced, which `ActivateCatalogAbility` pays after the
+  mana) comes off the budget first, through the spend context's `lifeOwed`.
+  The legal-move enumerator prices the activation the same way. So Greed at
+  3 life with only City of Brass is refused, where it used to end at 0. A
+  cast's life costs are not counted yet.
 - **The executor** pays the life after the tap and before a sacrifice, and
   runs the rider after the mint, which is `ActivateManaAbility`'s order.
 - **The preview** says so: `AutoTapPlanEntry.Life` and `.Damage`, `life` and

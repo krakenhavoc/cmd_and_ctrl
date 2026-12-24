@@ -122,3 +122,23 @@ func TestADangerousAttackerIsAnswered(t *testing.T) {
 		})
 	}
 }
+
+// An attacker at the bot's planeswalker keeps the old bar: what it would
+// take is a board price too, and the games that measured the switch did not
+// weigh it. A 2/2 that kills the planeswalker is still answered; one that
+// only dents it is not (BestPickAtWalkers).
+func TestAPlaneswalkersAttackerKeepsTheOldBar(t *testing.T) {
+	for loyalty, want := range map[int]string{2: "Mortify the Bear", 7: "Mortify the Dragon"} {
+		in := walkerAttackerTable(t, creature(cardID(3), 1, "Bear", 2, 2), loyalty)
+		on, off := chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, savingTwice(), in))
+		if on != want || off != want {
+			t.Errorf("a 2/2 at a planeswalker on %d: chose %q, %q with the switch off; want %q", loyalty, on, off, want)
+		}
+	}
+}
+
+func TestBaselineCountsASavingTwice(t *testing.T) {
+	if heuristic.BaselineConfig().BestPickSavingOnce || !heuristic.DefaultConfig().BestPickSavingOnce {
+		t.Error("BestPickSavingOnce is on in DefaultConfig and off in BaselineConfig (#7808)")
+	}
+}

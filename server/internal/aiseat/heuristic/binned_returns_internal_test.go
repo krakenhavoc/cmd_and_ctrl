@@ -28,6 +28,7 @@ func TestSurveilWindowsOfASecondPass(t *testing.T) {
 		{"judged-ee4d0c2f-2194-s3", returns, "Surveil 1: all to graveyard", "Surveil 1: keep all on top"},
 		{"judged-a55be65c-2266-s3", returns, "Surveil 3: Ancient Stone Idol to graveyard", "Surveil 3: keep all on top"},
 		{"judged-447a49fd-2001-s3", returns, "Surveil 3: Sinister Starfish to graveyard", "Surveil 3: keep all on top"},
+		{"judged-79629853-941-s0", func(c *Config) { c.BinnedCardReturnsItself = false }, "Surveil 2: Reassembling Skeleton to graveyard", "Surveil 2: keep all on top"},
 		{"judged-1ae1fb6d-1552-s3", func(c *Config) { c.DrawKeepsInstants = false }, "Surveil 2: Plains to graveyard", "Surveil 2: all to graveyard"},
 	} {
 		t.Run(tc.position, func(t *testing.T) {

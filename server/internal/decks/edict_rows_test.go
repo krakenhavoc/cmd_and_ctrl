@@ -58,3 +58,40 @@ func TestEdictTriggerRowsDeclareTheEdict(t *testing.T) {
 		t.Errorf("only %d edict rows read, want at least 60: the label pattern has drifted", n)
 	}
 }
+
+// edictOfOpponents reads a label whose edict takes only from the row
+// controller's opponents: "each opponent sacrifices", Grave Pact's "each
+// other player sacrifices", "defending player sacrifices".
+var edictOfOpponents = regexp.MustCompile(`(?i)\b(each opponent|each other player|defending player)\b[^;]*\bsacrifices\b`)
+
+// opponentEdictNotDeclared are the rows edictOfOpponents reads that rightly
+// leave EdictOpponents off.
+var opponentEdictNotDeclared = map[string]string{
+	"Gisa's Favorite Shovel": "an Equipment's controller need not be the attacking player, so the defending player can be the Shovel's controller",
+}
+
+// TestOpponentEdictRowsDeclareTheirOpponents holds every untargeted
+// triggered edict whose label takes only from its controller's opponents
+// to EdictOpponents (#7858), so smart auto-pass doesn't read the seat's
+// own Dictate of Erebos trigger as a threat to its own creatures.
+func TestOpponentEdictRowsDeclareTheirOpponents(t *testing.T) {
+	n := 0
+	for _, spec := range effects.All() {
+		rows := spec.Triggered
+		if spec.Emblem != nil {
+			rows = append(rows[:len(rows):len(rows)], spec.Emblem.Triggered...)
+		}
+		for _, row := range rows {
+			if row.Targets != nil || row.TargetsFrom != nil || !row.Purpose.Answers.Has(game.AnswerRemove) || !row.Purpose.Sweep.IsZero() || !edictOfOpponents.MatchString(row.Key) || opponentEdictNotDeclared[spec.Name] != "" {
+				continue
+			}
+			n++
+			if row.Purpose.EdictPlayer != game.EdictOpponents {
+				t.Errorf("%s: %q takes only from opponents; declare it with TriggerEdictOf(game.EdictOpponents, ...) or EdictPlayer: game.EdictOpponents", spec.Name, row.Key)
+			}
+		}
+	}
+	if n < 50 {
+		t.Errorf("only %d opponent edict rows read, want at least 50: the label pattern has drifted", n)
+	}
+}

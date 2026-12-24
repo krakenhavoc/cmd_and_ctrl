@@ -21,6 +21,9 @@ type Store interface {
 	// Put replaces the game's record, its seats and its cards, in one
 	// transaction. The game must have a games row.
 	Put(ctx context.Context, g Game) error
+	// Delete removes the game's record: the ending it was computed from
+	// was undone. A game with none is not an error.
+	Delete(ctx context.Context, id uuid.UUID) error
 	// Get reads one game's record, seats in seat order and each seat's
 	// cards by name. ErrNotFound if there is none.
 	Get(ctx context.Context, id uuid.UUID) (Game, error)
@@ -37,6 +40,9 @@ type NoStore struct{}
 
 // Put implements Store; it does nothing.
 func (NoStore) Put(context.Context, Game) error { return nil }
+
+// Delete implements Store; there is nothing to remove.
+func (NoStore) Delete(context.Context, uuid.UUID) error { return nil }
 
 // Get implements Store; there is never a record.
 func (NoStore) Get(context.Context, uuid.UUID) (Game, error) { return Game{}, ErrNotFound }
@@ -58,6 +64,15 @@ type SQLStore struct {
 
 // NewSQLStore wraps an opened, migrated database. The caller owns d.
 func NewSQLStore(d *db.DB) *SQLStore { return &SQLStore{db: d.DB} }
+
+// Delete implements Store. The seats and cards go with the game row (ON
+// DELETE CASCADE).
+func (s *SQLStore) Delete(ctx context.Context, id uuid.UUID) error {
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM game_stats WHERE game_id = ?`, id.String()); err != nil {
+		return fmt.Errorf("gamestats: delete: %w", err)
+	}
+	return nil
+}
 
 // Put implements Store.
 func (s *SQLStore) Put(ctx context.Context, g Game) (err error) {

@@ -45,22 +45,25 @@ func TestRaceDefenderTradesACheaperBlocker(t *testing.T) {
 		name     string
 		mine, b  protocol.CardView
 		on       bool
+		noSpares bool
 		through  int
 		mineDies bool
 	}{
-		{"a 1/1 deathtoucher for a 5/5", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1, "deathtouch"), true, 0, true},
-		{"switch off", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1, "deathtouch"), false, 5, false},
-		{"a 2/2 token for a 2/2 commander", raceCommander(raceBody("mine", "me", 2, 2)), token, true, 0, true},
-		{"a Bear for a Bear is no cheaper", raceCommander(raceBody("mine", "me", 2, 2)), raceBody("b", "def", 2, 2), true, 2, false},
-		{"a 5/2 for a 2/2", raceCommander(raceBody("mine", "me", 2, 2)), raceBody("b", "def", 5, 2), true, 2, false},
-		{"one creature can't block menace", menace, raceBody("b", "def", 1, 1, "deathtouch"), true, 5, false},
-		{"an ordinary attacker is not traded", raceBody("mine", "me", 5, 5), raceBody("b", "def", 1, 1, "deathtouch"), true, 5, false},
-		{"a chump kills nothing", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1), true, 5, false},
+		{"a 1/1 deathtoucher for a 5/5", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1, "deathtouch"), true, false, 0, true},
+		{"switch off", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1, "deathtouch"), false, false, 5, false},
+		{"a 2/2 token for a 2/2 commander", raceCommander(raceBody("mine", "me", 2, 2)), token, true, false, 0, true},
+		{"a Bear for a Bear is no cheaper", raceCommander(raceBody("mine", "me", 2, 2)), raceBody("b", "def", 2, 2), true, false, 2, false},
+		{"a 5/2 for a 2/2", raceCommander(raceBody("mine", "me", 2, 2)), raceBody("b", "def", 5, 2), true, false, 2, false},
+		{"one creature can't block menace", menace, raceBody("b", "def", 1, 1, "deathtouch"), true, false, 5, false},
+		{"an ordinary attacker is traded too (#7544)", raceBody("mine", "me", 5, 5), raceBody("b", "def", 1, 1, "deathtouch"), true, false, 0, true},
+		{"an ordinary attacker, RaceDefenderTradesSpares off", raceBody("mine", "me", 5, 5), raceBody("b", "def", 1, 1, "deathtouch"), true, true, 5, false},
+		{"a chump kills nothing", raceCommander(raceBody("mine", "me", 5, 5)), raceBody("b", "def", 1, 1), true, false, 5, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			st, def := raceTradeState(tc.mine, tc.b)
 			cfg := DefaultConfig()
 			cfg.RaceDefenderTrades = tc.on
+			cfg.RaceDefenderTradesSpares = !tc.noSpares
 			e := NewWithConfig(cfg).raceNumbers(st, def, []*protocol.CardView{cardIn(st, "mine")}, []*protocol.CardView{cardIn(st, "b")})
 			if e.d.through != tc.through || e.mineDead["mine"] != tc.mineDies || e.d.deadDef["b"] != tc.mineDies {
 				t.Errorf("through %d, mine dead %v, blocker dead %v; want %d, %v, %v",

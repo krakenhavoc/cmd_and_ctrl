@@ -29,9 +29,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WhenThisEnters("Doombot Harbinger — mill four cards", effects.Do(effects.MillCards{N: 4})),
 				"Doombot Harbinger — mill four cards?"),
-			effects.Optional(
+			effects.DiesReturningACreature(effects.Optional(
 				effects.WhenThisDies("Doombot Harbinger — exile it", effects.ExileItThenRebuyACreatureCard("Doombot Harbinger")),
-				"Doombot Harbinger — exile it to return a creature card from your graveyard to your hand?"),
+				"Doombot Harbinger — exile it to return a creature card from your graveyard to your hand?")),
 		},
 	})
 }

@@ -785,7 +785,7 @@ func (r *Runner) step(ctx context.Context) bool {
 		}
 		r.log.Debug("bot move", "move", mv.Label, "reason", reason, "seq", seq)
 		if r.bc != nil {
-			r.bc.BroadcastState(r.room.Game.ID, seq, view)
+			r.bc.BroadcastState(r.room.ID(), seq, view)
 		}
 	}
 	return true
@@ -1026,7 +1026,7 @@ func (r *Runner) observe(in Input, out outcome, mv *legal.Move, seq uint64, appl
 		return
 	}
 	ev := DecisionEvent{
-		Game:        r.room.Game.ID,
+		Game:        r.room.ID(),
 		Seat:        r.seat,
 		Policy:      r.policy.Name(),
 		Seq:         seq,

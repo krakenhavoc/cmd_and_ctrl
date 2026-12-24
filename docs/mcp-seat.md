@@ -447,7 +447,9 @@ What to know about how they behave:
   answers it, such as Strionic Resonator copying it (#6523), or one it
   would change or lose: a move aimed at its source, a copy of your spell
   below it, or an activation it would copy (#6999); an
-  opponent's answer on top of it stops you when you can respond. Your
+  opponent's answer on top of it stops you when you can respond. Your own
+  trigger on top of an opponent's item is read the same way (#7859): their
+  item stops you once your trigger has resolved. Your
   upkeep and the other unticked steps of your turn pass. Your own main
   phases still stop, and so do the browser's: there the instant is a
   cast in your own sorcery window, which counts as a play on a ticked

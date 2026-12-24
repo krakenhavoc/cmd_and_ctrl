@@ -1,1 +1,0 @@
-judged (target): At 2 life the stun went to Vein Ripper, whose ward sacrifice drained the bot for 2 through Vein Ripper's own death trigger; Memory Guardian 3/4 flying, lethal next turn, was the target. [#7500]; chose "target creature an opponent controls targeting Vein Ripper"

@@ -37,7 +37,7 @@ func init() {
 				Watches:   []game.EventKind{game.EventDrawCard},
 				AppliesTo: effects.ByYou,
 				Targets:   effects.TargetAny(),
-				Purpose:   effects.ForTargets(effects.DamageToTarget(0, 1)),
+				Purpose:   game.Purpose{Fires: game.FiresYouDraw, Targets: game.ForTargets(effects.DamageToTarget(0, 1))},
 				Key:       "Niv-Mizzet, Parun — deal 1 damage to any target",
 				Effect:    effects.SourceDealsDamageToEachLegalTarget(1),
 			},

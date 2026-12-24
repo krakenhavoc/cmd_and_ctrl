@@ -34,7 +34,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Manta Ray — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Manta Ray — sacrifice it"),
 		},
 		BlockRules: []game.BlockRule{
 			effects.CantBeBlockedExceptBy(effects.OnSelf(), effects.OfColor("U"), "blue creatures"),
