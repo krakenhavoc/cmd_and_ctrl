@@ -6,7 +6,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// edict_pick.go is #7629's Config.PriceEdictPicks: a "target opponent
+// edict_aim.go is #7629's Config.AimEdictsByLoss: a "target opponent
 // sacrifices a creature" pick is priced by the permanent that player gives
 // up.
 //
@@ -32,7 +32,7 @@ const edictPickTie = 0.01
 // edictPickValue prices a one-player pick of such a trigger. ok is false for
 // every other pick.
 func (p *Policy) edictPickValue(st *state, ch *protocol.PendingChoiceView, targets []targetRef) (float64, bool) {
-	if !p.cfg.PriceEdictPicks || ch == nil || ch.PickTarget == nil || len(targets) != 1 || targets[0].Kind != "player" {
+	if !p.cfg.AimEdictsByLoss || ch == nil || ch.PickTarget == nil || len(targets) != 1 || targets[0].Kind != "player" {
 		return 0, false
 	}
 	label := strings.TrimSuffix(outcomeLabel(ch, st.bf[ch.Source]), ".") + "."

@@ -550,11 +550,11 @@ type Config struct {
 	// (departed_source.go, #7629). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceDepartedSources`.
 	PriceDepartedSources bool
-	// PriceEdictPicks prices a "target opponent sacrifices a creature" pick
-	// by the permanent that player gives up (edict_pick.go, #7629). On in
+	// AimEdictsByLoss prices a "target opponent sacrifices a creature" pick
+	// by the permanent that player gives up (edict_aim.go, #7629). On in
 	// DefaultConfig; off in BaselineConfig and the arena's
-	// `heuristic-without:PriceEdictPicks`.
-	PriceEdictPicks bool
+	// `heuristic-without:AimEdictsByLoss`.
+	AimEdictsByLoss bool
 	// SacrificeKeepsMana adds a mana creature's mana to the price of
 	// sacrificing it while the bot holds a card it cannot yet cast
 	// (sacrifice_mana.go, #7629). On in DefaultConfig; off in
@@ -6205,7 +6205,7 @@ func DefaultConfig() Config {
 		// #7629: a dead creature's trigger is priced by what it does.
 		PriceDepartedSources: true,
 		// #7629: an edict goes where it takes the most.
-		PriceEdictPicks: true,
+		AimEdictsByLoss: true,
 		// #7629: a mana creature is not the first body given up.
 		SacrificeKeepsMana: true,
 		// #7629: a proliferate ages an opponent's cumulative upkeep.
@@ -7381,7 +7381,7 @@ func BaselineConfig() Config {
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
 	c.PriceDepartedSources = false
-	c.PriceEdictPicks = false
+	c.AimEdictsByLoss = false
 	c.SacrificeKeepsMana = false
 	c.ProliferateAgesTheirs = false
 	c.OwnSpellTakesPick = false

@@ -7,12 +7,12 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// edict_pick_test.go is #7629's Config.PriceEdictPicks: an edict trigger's
+// edict_aim_test.go is #7629's Config.AimEdictsByLoss: an edict trigger's
 // player pick goes where it takes the most.
 
 func noEdictPicks() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
-	cfg.PriceEdictPicks = false
+	cfg.AimEdictsByLoss = false
 	return heuristic.NewWithConfig(cfg)
 }
 

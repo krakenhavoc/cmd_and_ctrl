@@ -6,7 +6,7 @@ still needs when it must sacrifice one; ages an opponent's cumulative upkeep whe
 proliferates; casts no removal at what its own spell on the stack takes; and counters
 the spell that would shield its own spell's target.
 
-**Switches.** `PriceDepartedSources`, `PriceEdictPicks`, `SacrificeKeepsMana`,
+**Switches.** `PriceDepartedSources`, `AimEdictsByLoss`, `SacrificeKeepsMana`,
 `ProliferateAgesTheirs`, `OwnSpellTakesPick`, `CounterOpposingShields`; off with
 `heuristic-without:<Switch>`, joined by `+`.
 
@@ -19,7 +19,7 @@ and blc-squirreled-away, jund-landfall, dimir-ninjas, mono-black-aristocrats.
 | current side | against | games | wins | share (95% Wilson) |
 |---|---|---:|---:|---|
 | with the change | the other five off | 48 | 23 | 47.9% (34.5% to 61.7%) |
-| with the change | `PriceEdictPicks` off | 48 | 24 | 50.0% (36.4% to 63.6%) |
+| with the change | `AimEdictsByLoss` off | 48 | 24 | 50.0% (36.4% to 63.6%) |
 
 The whole batch against `heuristic-pinned`, `boteval strength --seeds 8` (curated,
 seeds 1000 to 1007): 32 of 48, 66.7% (52.5% to 78.3%). That is all of develop's lead
@@ -30,7 +30,7 @@ over the pin, not the gain of this change.
 here: judged-84cbd9a6-1800-s1, judged-bdeb1f2f-556-s0, judged-299253d8-920-s0 and
 judged-8f8ac39a-1745-s0.
 
-**Why it is kept.** Four judged positions, and no measurable loss. `PriceEdictPicks`
+**Why it is kept.** Four judged positions, and no measurable loss. `AimEdictsByLoss`
 fixes no judged position; it is kept on its unit tests alone.
 
 **What the games cannot show.** A gain, or a loss of a few points. One side won both
