@@ -6469,6 +6469,15 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// StackExileIgnoresIndestructible reads a removal spell on the stack
+	// that declares RemovesByExile as taking an indestructible permanent
+	// too (stack_doom.go, data70): Anguished Unmaking exiles Thassa, God
+	// of the Sea, so the bot does not spend Endbringer's "can't attack or
+	// block" on the god its own spell is already exiling. A destroy still
+	// leaves an indestructible permanent where it is. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:StackExileIgnoresIndestructible`.
+	StackExileIgnoresIndestructible bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8122,6 +8131,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// data70: an exile on the stack takes an indestructible pick.
+		StackExileIgnoresIndestructible: true,
 	}
 }
 
@@ -9075,6 +9086,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.StackExileIgnoresIndestructible = false
 	return c
 }
 
@@ -9357,6 +9369,9 @@ type state struct {
 	// bounceRemovalKnown is Config.BounceIgnoresIndestructible for
 	// threatsTo: nor is one that declares RemovesByBounce (#7088).
 	bounceRemovalKnown bool
+	// stackExileKnown is Config.StackExileIgnoresIndestructible for
+	// stackHarmToBesides (stack_doom.go, data70).
+	stackExileKnown bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -9452,6 +9467,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
 		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
+		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
+		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).

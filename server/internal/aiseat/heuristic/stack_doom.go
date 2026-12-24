@@ -119,7 +119,10 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 			if row != nil && e == nil {
 				continue
 			}
-			if removals && plainPick(e) && declaresRemoval(card) && !hasKeyword(c, "indestructible") {
+			// data70: a removal that declares it exiles takes an
+			// indestructible pick too (Anguished Unmaking at Thassa),
+			// as #6771's triggered removal already reads.
+			if removals && plainPick(e) && declaresRemoval(card) && (st.stackExileKnown && card.Purpose.RemovesByExile || !hasKeyword(c, "indestructible")) {
 				h.removed, found = true, true
 				continue
 			}
