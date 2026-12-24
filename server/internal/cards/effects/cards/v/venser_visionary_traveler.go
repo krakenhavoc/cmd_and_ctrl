@@ -92,6 +92,7 @@ func gapB06NotCastFromHandEnterWithCounters() game.ReplacementEffect {
 			ev.AddCounterAtETB(game.CounterPlusOne, 2)
 			return nil
 		},
+		Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 2),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
