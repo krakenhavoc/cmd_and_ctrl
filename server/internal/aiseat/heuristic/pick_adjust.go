@@ -42,6 +42,7 @@ func (p *Policy) adjustPick(st *state, m legal.Move, v float64, why string) (flo
 	if !ok {
 		return v, why
 	}
+	v, why = p.attackerShieldPick(st, ch, picks, v, why)
 	v, why = p.leavingPick(st, ch, picks, v, why)
 	return p.wardChargedPick(st, picks, v, why)
 }

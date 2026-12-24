@@ -5336,6 +5336,11 @@ type Config struct {
 	// owner dies to the attackers the bot has declared
 	// (leaving_picks.go, #7627). Off (the baseline) it keeps its price.
 	PickSkipsLeavingOwner bool
+	// StripAttackerShield adds a share of a hexproof attacker to the
+	// Equipment that gives it hexproof, for a trigger's target, while the
+	// bot holds an instant-speed play (attacker_shield.go, #7627). Off
+	// (the baseline) every Equipment on it is priced by its mana.
+	StripAttackerShield bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6685,6 +6690,7 @@ func DefaultConfig() Config {
 		StunReadsModeBullet:   true,
 		ChargeWardCost:        true,
 		PickSkipsLeavingOwner: true,
+		StripAttackerShield:   true,
 	}
 }
 
@@ -7470,6 +7476,7 @@ func BaselineConfig() Config {
 	c.StunReadsModeBullet = false
 	c.ChargeWardCost = false
 	c.PickSkipsLeavingOwner = false
+	c.StripAttackerShield = false
 	return c
 }
 
