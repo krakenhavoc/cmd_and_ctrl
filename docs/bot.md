@@ -3319,7 +3319,8 @@ their destroy (#7875, decided 2026-12-24): Abdel Adrian, Gorion's Ward's
 before a destroy that may hit creatures (so do Glorious Protector and
 Lumbering Battlement), since what he exiles comes back when the destroy
 takes him; Day of the Dragons and Indoctrination Attendant keep their
-places.
+places. The same holds for #7159's damage dealt to each creature
+(Kozilek's Return beside Abdel Adrian).
 The
 expert check behind these is
 in [Trigger prompts a player
