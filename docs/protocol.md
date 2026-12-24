@@ -5007,6 +5007,9 @@ into another card from its owner's hand.
   `defending_player` sweep (Scalding Salamander's "without flying").
 - `opponents_only`: only permanents its controller's opponents control
   ("creatures your opponents control", "target player controls").
+- `min_x` (#8025): the sweep happens only when the announced X is at
+  least this (Martial Coup's and White Sun's Twilight's "If X is 5 or
+  more, destroy all other creatures"). Absent for a sweep with no floor.
 - `partial`: some permanents of the class are spared by a condition
   `matches` does not name (nonwhite, without flying, power 4 or
   greater), so `matches` is an upper bound.

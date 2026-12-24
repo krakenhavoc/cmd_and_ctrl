@@ -525,6 +525,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if !cfg.PriceColoredSweeps {
 		sweeps = dropColoredSweeps(sweeps)
 	}
+	if !cfg.SweepXFloor {
+		sweeps = legacyXFloorSweeps(sweeps)
+	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
 	// judged37 (keep_one.go): what a keep-one-of-each sweep leaves.
@@ -626,6 +629,11 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		return 0
 	}
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
+		return 0
+	}
+	// #8025: below Martial Coup's "X is 5 or more" nothing is destroyed
+	// (sweep_x_floor.go; the off path clears MinX before this).
+	if sweepBelowXFloor(s, x) {
 		return 0
 	}
 	if s.Matches == coloredXSweep {

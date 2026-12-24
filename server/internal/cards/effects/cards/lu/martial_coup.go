@@ -27,8 +27,10 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID: "2b7c4dab-e432-4b34-b058-3cec5c0d72df",
 		Name:     "Martial Coup",
-		// ADR 0126 §6: the sweep happens only when X is 5 or more, and spares the Soldiers.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		// ADR 0126 §6: the sweep happens only when X is 5 or more (MinX,
+		// #8025). The Soldiers it spares are the ones it makes, so every
+		// creature already on the battlefield is destroyed: no Partial.
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, MinX: 5}},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		// The sweep waits for a prompt the tokens ask (a CR 616 order of

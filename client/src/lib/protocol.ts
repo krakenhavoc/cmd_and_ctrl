@@ -5912,6 +5912,8 @@ export interface SweepView {
   defending_player?: boolean;
   spares_keyword?: string;
   opponents_only?: boolean;
+  // #8025: the sweep happens only at an announced X of at least this.
+  min_x?: number;
   partial?: boolean;
   // #7682: what the sweep gives the players whose permanents it takes.
   returns?: SweepReturnView;

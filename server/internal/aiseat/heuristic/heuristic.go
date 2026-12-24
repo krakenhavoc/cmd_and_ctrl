@@ -3422,6 +3422,12 @@ type Config struct {
 	// and `heuristic-without:PriceColoredSweeps`) the class is read as no
 	// sweep, and the −X keeps the flat activate price that grows with X.
 	PriceColoredSweeps bool
+	// SweepXFloor reads a sweep's declared X floor (#8025, data78,
+	// sweep_x_floor.go): Martial Coup's "If X is 5 or more, destroy all
+	// other creatures" takes nothing at X = 3 and every creature at X = 5.
+	// Off (the baseline and `heuristic-without:SweepXFloor`) the sweep is
+	// read at every X, partially, as it was declared before.
+	SweepXFloor bool
 	// CastBeforeLoot charges an activation that discards on resolution
 	// (Lord Windgrace's +2) what each card it must discard is worth to
 	// keep, when the window also offers that card's cast
@@ -8390,6 +8396,7 @@ func DefaultConfig() Config {
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
 		PriceColoredSweeps:   true,
+		SweepXFloor:          true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
 		// #7009: encore, unearth and Skeleton Crew by what they return.
@@ -10428,6 +10435,7 @@ func BaselineConfig() Config {
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
+	c.SweepXFloor = false
 	c.CastBeforeLoot = false
 	c.PlanHandDiscardsLast = false
 	c.DiscardKeepsHeldPick = false
