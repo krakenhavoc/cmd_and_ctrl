@@ -98,6 +98,8 @@ func (p *Policy) clampDrawValue(st *state, src *protocol.CardView, cp activatePa
 	if target.Toughness-target.DamageMarked > drop {
 		return 0, false
 	}
+	// #8007 (Config.ClampCountsHostDraws): and the clamps already on it.
+	draws += p.hostClampDraws(st, src, target)
 	return p.clampKillValue(st, draws, target), true
 }
 

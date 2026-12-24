@@ -25,9 +25,12 @@ func init() {
 			effects.OldB460ShrineCounterTrigger("Shrine of Loyal Legions", "W"),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{3}, {T}, Sacrifice this artifact: Create a 1/1 colorless Phyrexian Myr artifact creature token for each charge counter on this artifact.",
-			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.SacrificeThis()),
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
+			Label: "{3}, {T}, Sacrifice this artifact: Create a 1/1 colorless Phyrexian Myr artifact creature token for each charge counter on this artifact.",
+			Cost:  effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.SacrificeThis()),
+			// #8006: a 1/1 Myr per charge counter, the only kind it
+			// holds, priced by its count (Twitching Doll's shape).
+			Purpose: game.Purpose{TokensCounted: game.TokenCountSourceCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1,
+				Answers: game.AnswerMakesBlocker},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				n := effects.OldB460ChargeCountersOnSource(g, item.SourceCardID)
 				if n <= 0 {

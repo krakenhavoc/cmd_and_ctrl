@@ -2,6 +2,7 @@ package teststo
 
 import (
 	"maps"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -160,14 +161,21 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		t.Errorf("Beastmaster Ascension declares %+v, want one creature_attacks row with a quest anthem of +5/+5 at 7", got)
 	}
 	// #7331: a free return at each of its controller's end steps.
+	// Mirko also grows on each surveil (#7150), its first row.
 	for _, c := range []struct {
 		oracle, name string
+		grows        []game.Purpose
 		want         game.TargetPurpose
 	}{
-		{"1692f19e-4906-4808-965f-5f0284004f55", "Mirko, Obsessive Theorist", game.TargetPurpose{Reanimates: true, LesserPower: true}},
-		{"0310dfdb-0498-488d-9f1a-279f8239e024", "Meren of Clan Nel Toth", game.TargetPurpose{ReturnsWithinExperience: true}},
+		{"1692f19e-4906-4808-965f-5f0284004f55", "Mirko, Obsessive Theorist", []game.Purpose{{Fires: game.FiresYouSurveil, SourceCounters: 1}}, game.TargetPurpose{Reanimates: true, LesserPower: true}},
+		{"0310dfdb-0498-488d-9f1a-279f8239e024", "Meren of Clan Nel Toth", nil, game.TargetPurpose{ReturnsWithinExperience: true}},
 	} {
 		got := rows(c.oracle, c.name)
+		if len(got) != len(c.grows)+1 || !reflect.DeepEqual(got[:len(c.grows)], append([]game.Purpose{}, c.grows...)) {
+			t.Errorf("%s declares %+v, want %+v and then one your_end_step row", c.name, got, c.grows)
+			continue
+		}
+		got = got[len(c.grows):]
 		if len(got) != 1 || got[0].Fires != game.FiresYourEndStep || len(got[0].Targets.List()) != 1 || got[0].Targets.List()[0] != c.want {
 			t.Errorf("%s declares %+v, want one your_end_step row with %+v", c.name, got, c.want)
 		}

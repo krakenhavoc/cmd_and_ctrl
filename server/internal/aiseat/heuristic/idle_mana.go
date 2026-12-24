@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -63,6 +64,10 @@ func (p *Policy) idleAfter(st *state, m legal.Move) bool {
 			}
 		}
 	}
+	if m.Kind == legal.KindCast {
+		// The card being cast has no other use for the mana.
+		st = st.withoutHandCard(decode[castParams](m.Params).InstanceID)
+	}
 	held := st.heldInstantMana(open)
 	if st.myTurn {
 		held = max(held, st.biggestCastWithin(open))
@@ -87,6 +92,15 @@ func (p *Policy) idleAfter(st *state, m legal.Move) bool {
 		}
 	}
 	return open-st.manaSpentBy(m) >= held+row
+}
+
+// withoutHandCard is st with card id out of the bot's hand.
+func (st *state) withoutHandCard(id string) *state {
+	seat := *st.seat
+	seat.Hand.Cards = slices.DeleteFunc(slices.Clone(seat.Hand.Cards), func(c protocol.CardView) bool { return c.InstanceID == id })
+	out := *st
+	out.seat = &seat
+	return &out
 }
 
 // idleCrack reports whether cracking the one-shot source src costs nothing

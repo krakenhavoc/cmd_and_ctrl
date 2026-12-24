@@ -731,6 +731,17 @@ type Purpose struct {
 	// Fate's artifacts and enchantments), so it does nothing when that
 	// graveyard holds none. On the card only.
 	ReturnsOwnGraveyard SweepMatch
+
+	// ReturnedPower, ReturnedToughness and ReturnedKeywords say what
+	// each creature card ReturnsOwnGraveyard returns is as it enters
+	// (#8012: Storm of Souls' "Each of them is a 1/1 Spirit with flying
+	// in addition to its other types": 1, 1, "flying"), its own
+	// abilities kept. Zero when it enters as printed. ReturnedKeywords
+	// is lowercase and comma separated. Refused without
+	// ReturnsOwnGraveyard "creatures", or without ReturnedToughness.
+	ReturnedPower     int
+	ReturnedToughness int
+	ReturnedKeywords  string
 	// SurveilsThenReturnsCreature: the spell surveils, then returns a
 	// creature card its controller picks from their own graveyard to the
 	// battlefield (#7331: Charnel Serenade, Concoct). What the surveil
@@ -1458,12 +1469,16 @@ type Purpose struct {
 	RingTempts int
 	// Populate is how many times it populates (CR 701.36a): a copy of a
 	// creature token its controller controls. Cayth, Famed Mechanist's
-	// populate bullet 1 (#7041).
+	// populate bullet 1 (#7041), Trostani, Selesnya's Voice's row 1 (#7150).
 	Populate int
 	// Proliferate is how many times it proliferates (CR 701.34a): one
 	// more counter of each kind on any of the permanents and players
 	// its controller chooses. Cayth's proliferate bullet 1 (#7041).
 	Proliferate int
+	// Surveil is the cards its controller surveils (CR 701.25a): Mission
+	// Briefing 2. Declared on an untargeted instant that always surveils,
+	// for the FiresYouSurveil rows it sets off (#7150).
+	Surveil int
 
 	// Targets is what happens TO each target the statement names, one
 	// entry per target clause (ADR 0126's amendment of 2026-10-08, owner
@@ -1760,12 +1775,17 @@ const (
 	// fires too: every reader of one would count the tokens. The row's
 	// amounts are what one firing does.
 	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
+	// FiresYouSurveil: once each time its controller surveils (#7150;
+	// Dimir Spybug's "whenever you surveil, put a +1/+1 counter on this
+	// creature", CR 701.25). The row's SourceCounters are what one
+	// surveil puts on its source, however many cards it looks at.
+	FiresYouSurveil TriggerFrequency = "you_surveil"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -3257,6 +3277,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExilesTargetGraveyard:       p.ExilesTargetGraveyard || o.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
+		ReturnedPower:               cmp.Or(p.ReturnedPower, o.ReturnedPower),
+		ReturnedToughness:           cmp.Or(p.ReturnedToughness, o.ReturnedToughness),
+		ReturnedKeywords:            cmp.Or(p.ReturnedKeywords, o.ReturnedKeywords),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
@@ -3329,6 +3352,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	// spell keeps the half that declares one rather than adding them.
 	out.Scry, out.Learn, out.Amass, out.RingTempts = p.Scry+o.Scry, p.Learn+o.Learn, p.Amass+o.Amass, p.RingTempts+o.RingTempts
 	out.Populate, out.Proliferate = p.Populate+o.Populate, p.Proliferate+o.Proliferate
+	out.Surveil = p.Surveil + o.Surveil
 	out.Discover = p.Discover
 	if out.Discover == 0 {
 		out.Discover = o.Discover

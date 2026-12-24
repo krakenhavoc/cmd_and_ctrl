@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "e060bf7a-f266-40b4-9772-e243dcbf965b",
 		Name:             "Dreams of Laguna",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerValue, Draws: 1},
+		Purpose:          game.Purpose{Answers: game.AnswerValue, Draws: 1, Surveil: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

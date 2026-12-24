@@ -36,7 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ae92942b-919c-4ea9-b693-85fcef765d5a#1",
 		Name:         "Ice",
-		Purpose:      game.Purpose{Answers: game.AnswerRestrict},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRestrict},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: effects.ResolveSteps(

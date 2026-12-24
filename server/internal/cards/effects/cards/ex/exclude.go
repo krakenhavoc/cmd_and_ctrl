@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a8c9f91a-b1e7-451d-b6db-ae865e2b853c",
 		Name:         "Exclude",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: effects.ResolveSteps(

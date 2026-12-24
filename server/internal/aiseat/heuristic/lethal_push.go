@@ -145,7 +145,11 @@ func committedPower(st *state, def *SeatEval) int {
 		return 0
 	}
 	// #7058: with the activated team pumps still to be paid for.
-	return unblockedPower(st, def.ID, st.withActivatedPumps(attackers), defenderBlockers(st, def.ID))
+	attackers = st.withActivatedPumps(attackers)
+	if st.trimLethal {
+		return lethalCombat(st, def.ID, attackers, defenderBlockers(st, def.ID))
+	}
+	return unblockedPower(st, def.ID, attackers, defenderBlockers(st, def.ID))
 }
 
 // committedAttackers is the bot's creatures already attacking def.
@@ -185,6 +189,9 @@ func (p *Policy) answerableKill(st *state, secured, push map[string]bool) string
 		if !secured[o.ID] || o.Eliminated || o.Life <= 0 || o.UntappedMana == 0 || o.Hand == 0 {
 			continue
 		}
+		if p.cfg.MarginReadsAnswerMana && !st.answerMana(o.ID) {
+			continue
+		}
 		attackers := committedAttackers(st, o)
 		spare := committedPower(st, o) - o.Life
 		most := 0
@@ -199,4 +206,35 @@ func (p *Policy) answerableKill(st *state, secured, push map[string]bool) string
 		}
 	}
 	return seat
+}
+
+// answerMana is Config.MarginReadsAnswerMana (#7150): whether seat's untapped
+// permanents make mana an answer in hand could be cast for, which is any
+// coloured mana, or two or more. In judged-8f93164a-1548-s1 the defender's
+// one untapped source was Labyrinth of Skophos, for {C}, and answerableKill
+// sent Aurelia's 18 damage after a kill no card castable for {C} would stop.
+// A land whose mana the view does not say counts as coloured.
+func (st *state) answerMana(seat string) bool {
+	n := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != seat || !producesMana(c) {
+			continue
+		}
+		if len(c.ManaAbilities) == 0 {
+			return true
+		}
+		most := 0
+		for j := range c.ManaAbilities {
+			units := abilityUnits(&c.ManaAbilities[j])
+			if colouredAny(units) {
+				return true
+			}
+			most = max(most, len(units))
+		}
+		if n += most; n > 1 {
+			return true
+		}
+	}
+	return false
 }

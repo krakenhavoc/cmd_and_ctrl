@@ -1,6 +1,7 @@
 package testscm
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/google/uuid"
@@ -343,6 +344,48 @@ func TestCmdr2B07CeratopsGainsTheChosenKeyword(t *testing.T) {
 			if got := effectstest.HasEffectiveKeyword(t, g, cer, other); got != (other == kw) {
 				t.Errorf("picked %s: has %s = %v", kw, other, got)
 			}
+		}
+	}
+}
+
+// #7150: haste bought in the declare-attackers step is in time only while
+// nothing has been declared. The pass that lets the ability resolve ends a
+// declaration that has an attacker (CR 508.1, #3621), so the Ceratops stays
+// home; the bot's Config.HasteNeedsOpenAttack prices it so.
+func TestCmdr2B07CeratopsHasteAfterAnAttackerIsDeclaredIsTooLate(t *testing.T) {
+	for _, attackerDeclared := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		cer := effectstest.B27Push(g, me.ID, "Shifting Ceratops", "Creature — Dinosaur", cmdr2B07CeratopsOID, "{2}{G}{G}", 5, 4, "G")
+		bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+		effectstest.AdvanceToDeclareAttackersOf(t, g, 0)
+		g.WithWriteLock(func() {
+			for i := range g.Battlefield.Cards {
+				if c := &g.Battlefield.Cards[i]; c.InstanceID == cer {
+					c.SummonedThisTurn = true
+				}
+			}
+		})
+		if attackerDeclared {
+			if err := g.DeclareAttacker(bear, opp.ID); err != nil {
+				t.Fatalf("declare the Bear: %v", err)
+			}
+		}
+		cmdr2B07Fund(me, "G", 1)
+		if err := g.ActivateCatalogAbility(me.ID, cer, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+			t.Fatalf("activate: %v", err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		effectstest.AnswerOptionPick(t, g, me.ID, 2)
+		if !effectstest.HasEffectiveKeyword(t, g, cer, "haste") {
+			t.Fatal("setup: the Ceratops has no haste")
+		}
+		err := g.DeclareAttacker(cer, opp.ID)
+		if attackerDeclared && !errors.Is(err, game.ErrAttackersAlreadyDeclared) {
+			t.Errorf("with the Bear declared: err = %v, want ErrAttackersAlreadyDeclared", err)
+		}
+		if !attackerDeclared && err != nil {
+			t.Errorf("with nothing declared the hasty Ceratops was refused: %v", err)
 		}
 	}
 }

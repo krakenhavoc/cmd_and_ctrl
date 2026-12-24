@@ -25,6 +25,10 @@ func init() {
 		OracleID:     "7022ae9a-2589-493b-a050-a230fd02f80b",
 		Name:         "Storm of Souls",
 		Completeness: effects.CompletenessFull,
+		// #8012: every creature card in its controller's graveyard comes
+		// back as a 1/1 flier, so the bot prices the cast by them.
+		Purpose: game.Purpose{Answers: game.AnswerValue, ReturnsOwnGraveyard: game.SweepCreatures,
+			ReturnedPower: 1, ReturnedToughness: 1, ReturnedKeywords: "flying"},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.ReturnFromGraveyardTogether{
 				Targets:    effects.GraveyardCardIDs(ctx, ctx.Controller(), func(c game.Card) bool { return c.IsCreature() }),

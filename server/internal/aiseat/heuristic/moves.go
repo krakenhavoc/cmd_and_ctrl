@@ -108,6 +108,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		}
 		c -= poisonCostValue(st, n)
 	}
+	// #7150 (spent_counters.go): counters nothing else uses.
+	c += p.storedCountersBack(st, m)
 	// #6713 (life_buys.go): an untap of the bot's lands is worth what
 	// the mana casts this turn, in place of the payoff and life proxy.
 	if uv, why, ok := p.lifeBuysUntap(st, m, c); ok {
@@ -515,6 +517,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}
+		// #7150: before combat, when the attack kills a seat, a move is
+		// judged by the attack it leaves the bot (equip_split.go).
+		if !across && !hastePlanned {
+			if sv, ruled := p.equipSplitValue(st, src, cp, st.manaSpentBy(m)); ruled {
+				if sv < 0 {
+					return sv, "equip: the attack is better with it where it is"
+				}
+				return sv, "equip splits the attack for a kill"
+			}
+		}
 		// #7626: after combat a shield Equipment is judged by the shield it
 		// gives the commander (shield_commander.go).
 		shieldMoved := false
@@ -582,6 +594,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if row := rowAt(src, cp.AbilityIndex); !across {
 			if why, empty := st.emptyRow(p.cfg, src, row, cp); empty {
 				return emptyActivation, why
+			}
+			// #7150 (populate_new_token.go).
+			if p.emptyPopulate(st, row, len(cp.Targets)) {
+				return emptyActivation, "activate: no token worth populating"
 			}
 			if p.idleMill(st, m, row, cp.Targets) {
 				return emptyActivation, "activate: milling an opponent leads nowhere"
@@ -871,6 +887,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					return valueInResponse, "combat grant: no creature is in combat"
 				}
 			}
+			// #8010: "can't attack or block this turn" once the turn's
+			// blocks are declared (idle_restrict.go).
+			if p.cfg.IdleRestrictRows && st.idleRestrictRow(row) {
+				return valueInResponse, "restrict: this turn's blocks are declared"
+			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
 			// (landfall.go). Its declared lands are read nowhere else.
@@ -889,6 +910,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				if ps.tutorsLandToHand > 0 {
 					v += p.searchedLandDropValue(st, src, ps)
 				}
+				// #7150 (land_return.go): what a return of the graveyard's
+				// lands pays besides the lands.
+				v += p.landReturnPayoffs(st, src, row)
 				// #7090 (sweep_drains.go): an activated sweep, a
 				// planeswalker's minus, pays the death drains it sets
 				// off, as a cast one does.
@@ -1047,6 +1071,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if cv, ok := p.freeTeamCountersValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team, the tap is free)", true
 			}
+			// #7150: a counter moved onto another creature
+			// (counter_move.go), in place of ActivateBase and the pick's
+			// flat price.
+			if cv, ok := p.counterMoveValue(st, src, row, cp); ok {
+				v, reason, purposed = cv, "activate (a counter moved to a better creature)", true
+				targetV = 0
+			}
 			// #6665: creature tokens its source's counters count
 			// (victim_dies.go): Twitching Doll's Spiders.
 			if tv, ok := p.countedTokensRowValue(st, src, row); ok {
@@ -1105,7 +1136,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					reason = "activate (its best mode)"
 				}
 			}
-			v += rider
+			v += rider - p.populateCounterCost(st, row, cp)
 			// #7655: a mill that takes an opponent's last card
 			// (decking_mill.go).
 			if dv, why := p.deckingMillValue(st, rowPurpose(src, cp.AbilityIndex)); dv > 0 {
@@ -1712,6 +1743,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
+		// #7150: and what its surveil grows (surveil_growth.go).
+		v += p.surveilGrowth(st, m, card)
 		// #7617: and less what the next upkeep edict takes with it out
 		// (doomed_creatures.go).
 		fed := p.upkeepEdictCost(st, card, cp, ps)
@@ -1719,6 +1752,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
 		}
+		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
+		v += p.refundedDrawPayoffs(st, m)
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
 		v += p.offspringValue(st, card, cp)
 		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
@@ -1772,6 +1807,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// graveyard with nothing there to return.
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
+		}
+		// #8012 (own_return_value.go): and the creatures it returns.
+		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {
+			v += rv
+			reason = "cast spell (the creatures it returns)"
 		}
 		// #7939 (goaded_return.go): a goaded return to the last opponent.
 		if st.goadedReturnGift(p.cfg, card) {
@@ -1865,6 +1905,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #7976 (alt_cost_sacrifice.go): Flare of Denial's creature
 			// is sacrificed, not pitched.
 			v -= p.altSacrificeCost(st, id)
+			continue
+		}
+		if p.altDiscardByCard(st, card, cp, id) {
+			// #7983 (alt_cost_discard.go): a discarded land costs what
+			// an additional cost's discard costs.
+			v -= p.discardCost(st, id, cp.InstanceID, cp.AltCostIDs)
 			continue
 		}
 		v -= p.fuelValue(st, id)

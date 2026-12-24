@@ -334,3 +334,13 @@ Each question lists the recommended option first. The recommendation is the most
 **What changes.** Only the order. A candidate whose permanent the exclusions name FALSE (sacrifice-named) is marked `Doomed` (`autotap_doomed.go`). Both comparators rank it before every other source that costs only a tap: below the wish and the tiers that spend a sacrifice, a card, energy or life, and above the frozen tier, the hand's colour demand and #6690's `Keep`. Its `Keep` is cleared, since tapping it costs no later use. No candidate is added or dropped, so what is payable is unchanged, and a doomed permanent whose mana cannot pay any of the cost leaves the plan as it was.
 
 **Back-outs** are in `autotap_doomed_test.go`. Dropping the key from either comparator fails `TestAutoTapTapsTheLandHarrowSacrificesFirst` and `TestAutoTapTapsTheTalismanDeadlyDisputeSacrificesFirst`. `TestAutoTapPaysAroundADoomedSourceThatCannotPay` is the guard.
+
+---
+
+## Amendment (2026-12-24, [#7983](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7983)): an alternative cost's discard is priced as an additional cost's
+
+**Status:** Accepted · S75 — Agents at the table: a current seat, quieter turns, sharper bots. Found in judged65 (24 precon games).
+
+**Why.** §2 says "the heuristic already prices a hand card through `fuelValue`". `fuelValue` charges a card in hand (`Weights.Hand`) on top of what the card is worth. An additional cost's discard is charged what the card is worth alone (ADR 0126 §7's `discardCost`). Both discards leave the hand the same way (CR 701.9a), yet Radical Idea's jump-start of a spare land at 11 lands was −1.40 and Thrill of Possibility's +0.90. Radical Idea was offered 366 times and cast 4 times.
+
+**What changes.** Only the bot's price. With `Config.AltDiscardByCard` (on in `DefaultConfig`, off in `BaselineConfig`), each land an alternative cost discards (`altCostDiscards`) is charged `discardCost`, the last-land surcharge included, and its discard payoffs are credited as before. A spell keeps `fuelValue`: its `cardValue` can be below the `Weights.Hand` its own cast from hand is charged, so pricing it the same way would pitch a spell the bot should cast (Radical Idea over Ponder under Arcane Bombardment, `judged-de7e1a83-1994-s3`). A cost that taps or beholds its cards is unchanged. No engine, wire or snapshot change.

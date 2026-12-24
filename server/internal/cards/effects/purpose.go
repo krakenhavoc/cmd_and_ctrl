@@ -114,7 +114,8 @@ import (
 //   - SurveilsThenReturnsCreature off the card (#7331);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923);
-//   - ReturnsOwnGraveyard off the card (#7709), and
+//   - ReturnsOwnGraveyard off the card (#7709), and a returned size or
+//     keywords without ReturnsOwnGraveyard "creatures" (#8012), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TokensCounted of an unknown count, anywhere but an activated row
@@ -392,6 +393,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ReturnsOwnGraveyard != "" && slot != PurposeOnCard {
 		fail("sets ReturnsOwnGraveyard off the card — it is a spell's return of its controller's graveyard (#7709)")
+	}
+	if (p.ReturnedPower != 0 || p.ReturnedToughness != 0 || p.ReturnedKeywords != "") &&
+		(p.ReturnsOwnGraveyard != game.SweepCreatures || p.ReturnedPower < 0 || p.ReturnedToughness <= 0 ||
+			p.ReturnedKeywords != strings.ToLower(p.ReturnedKeywords) || strings.Contains(p.ReturnedKeywords, " ")) {
+		fail("sets ReturnedPower, ReturnedToughness or ReturnedKeywords without ReturnsOwnGraveyard \"creatures\" and a ReturnedToughness, or not as lowercase comma-separated keywords (#8012)")
 	}
 	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
 		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
@@ -984,6 +990,9 @@ func checkResolutionMana(rm *game.ResolutionMana, slot PurposeSlot, fail func(st
 func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
+	}
+	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard) {
+		fail("sets Surveil below 0 or off the card — it is what a spell surveils as it resolves (#7150)")
 	}
 	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || p.Discover != 0 || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
 		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978)")
