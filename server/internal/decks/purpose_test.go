@@ -80,7 +80,6 @@ var valueIsTheirTarget = map[string]string{
 	"Swan Song":                 "counterspell",
 	"An Offer You Can't Refuse": "counterspell",
 	"Force of Negation":         "counterspell",
-	"Fierce Guardianship":       "counterspell",
 	"Absorb":                    "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
@@ -118,7 +117,6 @@ var noPrintedAmount = map[string]string{
 	"Rise of the Dark Realms": "mass reanimation from every graveyard",
 	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
 	"Secure the Wastes":       "makes X tokens",
-	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",
 	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
 }
 

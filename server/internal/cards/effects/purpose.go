@@ -290,8 +290,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.FreeCastTopCount == 0 && (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
 		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
 	}
-	if p.FreeCastFromHandMaxMV < 0 || slot != PurposeOnCard && p.FreeCastFromHandMaxMV != 0 {
-		fail("sets FreeCastFromHandMaxMV below zero or off the card (#7974)")
+	if p.FreeCastFromHandMaxMV < 0 || slot != PurposeOnCard && (p.FreeCastFromHandMaxMV != 0 || p.FreeWithCommander) {
+		fail("sets FreeCastFromHandMaxMV below zero, or it or FreeWithCommander off the card (#7974)")
 	}
 	if p.DrawStepDraws < 0 || p.DrawStepDraws != 0 && (slot != PurposeOnTriggered || p.Fires != "") {
 		fail("sets DrawStepDraws below zero, off a triggered row or beside Fires, since it says when it fires (#7974)")

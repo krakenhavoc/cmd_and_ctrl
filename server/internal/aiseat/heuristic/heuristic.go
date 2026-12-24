@@ -5095,11 +5095,14 @@ type Config struct {
 	// opponent's second card in a turn before the opponents' draw steps,
 	// when the board has each player draw an additional card there
 	// (flash_second_draw.go, #7974). On in DefaultConfig; off in
-	// BaselineConfig, as is the next one.
+	// BaselineConfig, as are the next two.
 	FlashForSecondDraws bool
 	// FreeHandCastFirst casts a spell that lets the bot cast another card
 	// from its hand free before that card (free_hand_cast_first.go).
 	FreeHandCastFirst bool
+	// CommanderFreesHolds keeps no mana open for a spell that a commander
+	// the bot controls or is casting makes free (free_with_commander.go).
+	CommanderFreesHolds bool
 	// FetchBeforeCasts cracks a fetch land whose land enters untapped
 	// before a cast in the bot's own main phase (fetch_first.go, #6903),
 	// so the next window counts its mana and offers what it unlocks. On
@@ -8846,6 +8849,7 @@ func DefaultConfig() Config {
 		// #7974.
 		FlashForSecondDraws: true,
 		FreeHandCastFirst:   true,
+		CommanderFreesHolds: true,
 		// #6903: the fetch before the casts.
 		FetchBeforeCasts: true,
 		// #6902: the land drop before an X spell.
@@ -10413,6 +10417,7 @@ func BaselineConfig() Config {
 	c.FreeCastFirst = false
 	c.FlashForSecondDraws = false
 	c.FreeHandCastFirst = false
+	c.CommanderFreesHolds = false
 	c.DelveIsLeftover = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false

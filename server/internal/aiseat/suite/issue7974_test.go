@@ -65,6 +65,9 @@ func TestDeclaredCastsAreMade(t *testing.T) {
 			stamp7974(t, p, "Swarmyard Massacre", &protocol.PurposeView{Tokens: 2, CreatureTokens: 2, Sweep: &protocol.SweepView{
 				Matches: "creatures", How: "minus", Amount: 2, AmountCounted: "subtype_you_control", CountSubtype: kin, SparesSubtype: kin}}, nil)
 		}, nil},
+		{"judged-ad052ef7-1252-s3", func(t *testing.T, p *Position) {
+			stamp7974(t, p, "Flawless Maneuver", &protocol.PurposeView{Answers: &[]string{"survive"}, FreeWithCommander: true}, nil)
+		}, func(c *heuristic.Config) { c.CommanderFreesHolds = false }},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			decide := func(stamped bool, off func(*heuristic.Config)) Outcome {

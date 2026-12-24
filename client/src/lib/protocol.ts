@@ -5461,9 +5461,10 @@ export interface PurposeView {
   mana_count_subtype?: string;
   pile_split?: number;
   // #7974: the most mana value of the spell it lets its controller cast
-  // free from hand, and the additional cards a
+  // free from hand, a cost a commander waives, and the additional cards a
   // row has each player draw in their draw step. Bot data.
   free_cast_from_hand_max_mv?: number;
+  free_with_commander?: boolean;
   draw_step_draws?: number;
   // #7620: the stun counters an activated row that only taps its target
   // puts on it. Bot data.

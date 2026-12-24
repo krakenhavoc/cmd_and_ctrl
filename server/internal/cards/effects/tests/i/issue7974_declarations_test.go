@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -50,6 +51,35 @@ func TestIssue7974SpareSubtypes(t *testing.T) {
 		if s := all[name].Purpose.Sweep; s.SparesSubtype != spares || s.Partial {
 			t.Errorf("%s: %+v, want it to spare %s and nothing else", name, s, spares)
 		}
+	}
+}
+
+// Every card with the commander cycle's cost declares it, and no other.
+func TestFreeWithCommanderMatchesTheCost(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	seat := g.Seats[0]
+	n := 0
+	for _, s := range effects.All() {
+		free := false
+		for _, a := range s.AlternativeCosts {
+			if a.Key != "free" || a.ManaCost != "" || a.Condition == nil {
+				continue
+			}
+			before := a.Condition(g, seat.ID)
+			g.Battlefield.PushTop(game.Card{Name: "Commander", TypeLine: "Legendary Creature", IsCommander: true, Owner: seat.ID, Controller: seat.ID})
+			after := a.Condition(g, seat.ID)
+			g.Battlefield.Cards = nil
+			free = free || !before && after
+		}
+		if free {
+			n++
+		}
+		if free != s.Purpose.FreeWithCommander {
+			t.Errorf("%s: a commander frees it: %v, declared %v", s.Name, free, s.Purpose.FreeWithCommander)
+		}
+	}
+	if n < 5 {
+		t.Errorf("found %d cards of the cycle, want at least 5", n)
 	}
 }
 

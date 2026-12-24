@@ -511,6 +511,12 @@ type Purpose struct {
 	// printed cap on "a spell" with no other condition is declared.
 	// Declared on the card only.
 	FreeCastFromHandMaxMV int
+	// FreeWithCommander is set on a spell its controller may cast without
+	// paying its mana cost while they control a commander (#7974):
+	// Flawless Maneuver, Fierce Guardianship. The offer itself is on the
+	// wire only while the condition holds, so this says it before then.
+	// Declared on the card only.
+	FreeWithCommander bool
 	// DrawStepDraws is how many additional cards a triggered row has each
 	// player draw at the beginning of their own draw step (#7974):
 	// Howling Mine 1, Font of Mythos 2. Not declared for a draw the
@@ -3113,6 +3119,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
 		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
 		FreeCastFromHandMaxMV:       max(p.FreeCastFromHandMaxMV, o.FreeCastFromHandMaxMV),
+		FreeWithCommander:           p.FreeWithCommander && o.FreeWithCommander,
 		DrawStepDraws:               p.DrawStepDraws + o.DrawStepDraws,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
