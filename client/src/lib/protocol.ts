@@ -5390,6 +5390,13 @@ export interface PurposeView {
   // #6659: on the card only, which spells its controller casts for less
   // while it is on the battlefield (Goreclaw, Terror of Qal Sisma).
   cast_discount?: CastDiscountView;
+  // #7381: on a triggered row, whenever a creature it names enters under
+  // its controller's control, that creature's power in damage to any target
+  // (Terror of the Peaks).
+  entry_power_damage?: EntryPowerDamageView;
+  // #7381: on a self_attacks row, one firing makes a token copy of another
+  // creature its controller controls (Satya, Aetherflux Genius).
+  copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5588,6 +5595,23 @@ export interface TargetReturnView {
   lands?: number;
   lands_untapped?: number;
   face_down?: number;
+}
+
+// EntryPowerDamageView says which entering creatures fire the row (#7381).
+// Bot data.
+export interface EntryPowerDamageView {
+  /** The creature type it needs, lowercase; absent for any. The row's source needs none. */
+  subtype?: string;
+  /** Only a creature other than the row's source fires it. */
+  others?: boolean;
+}
+
+// CopiesCreatureView says which creatures the row can copy (#7381). Bot data.
+export interface CopiesCreatureView {
+  /** A nontoken creature only. */
+  nontoken?: boolean;
+  /** The creature type it needs, lowercase; absent for any. */
+  subtype?: string;
 }
 
 // CastDiscountView is what a permanent takes off its controller's spells

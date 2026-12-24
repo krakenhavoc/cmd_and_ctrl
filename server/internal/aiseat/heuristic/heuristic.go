@@ -4530,6 +4530,17 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attacktokensflat`.
 	AttackCountedTokens bool
+	// AttackCopyKill sends a creature whose attack trigger makes a token
+	// copy (Satya, Aetherflux Genius) when the copy's entry deals its power
+	// to any target and that kills an opponent (Pyrogoyf's 6 at a seat on
+	// 3): attack_copy_kill.go, #7381. Off in BaselineConfig.
+	AttackCopyKill bool
+	// PriceEntryPowerDamage prices the target of the bot's own "whenever a
+	// creature you control enters, it deals damage equal to its power to
+	// any target" (Pyrogoyf, Terror of the Peaks, Warstorm Surge) by that
+	// damage, not as removal of whatever it is aimed at:
+	// entry_power_damage.go, #7381. Off in BaselineConfig.
+	PriceEntryPowerDamage bool
 	// AttackForCrown prices an attack at the opponent holding the
 	// monarch or the initiative that is expected to connect (no
 	// blocker can take it, or the attackers outnumber the blockers) by
@@ -6606,6 +6617,10 @@ func DefaultConfig() Config {
 		AttackBounceOff: true,
 		// #7381: the tokens an attack trigger counts off its source.
 		AttackCountedTokens: true,
+		// #7381: an attack trigger's token copy whose entry kills a seat.
+		AttackCopyKill: true,
+		// #7381: an entering creature's power, as the damage it is.
+		PriceEntryPowerDamage: true,
 		// #7225: an attack that connects on the monarch takes the crown.
 		AttackForCrown: true,
 		CrownCards:     2,
@@ -7033,6 +7048,8 @@ func BaselineConfig() Config {
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false
 	c.AttackCountedTokens = false
+	c.AttackCopyKill = false
+	c.PriceEntryPowerDamage = false
 	c.AttackForCrown = false
 	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false

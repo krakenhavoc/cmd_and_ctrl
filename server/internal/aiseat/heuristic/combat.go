@@ -369,6 +369,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #7381: a token copy whose entry kills a seat (attack_copy_kill.go).
+	if d, ok := p.copyKillAttack(st, moves, push, secured); ok {
+		return d, true
+	}
+
 	// #1409: no kill this turn, but maybe one next turn that nothing
 	// can stop in between. A committed race decides the whole attack —
 	// who swings, at whom, and that everyone else stays home — because

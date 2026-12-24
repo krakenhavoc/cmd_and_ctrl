@@ -11651,6 +11651,20 @@ kill it, where the pin attacked. With the tokens priced it attacks one
 of them. Neither the attack reserve (#7284) nor the crack-back kept it
 home: the trigger was unpriced.
 
+An attack trigger that makes a token copy can kill a seat no combat damage
+reaches (`Config.AttackCopyKill`, #7381, on; off in `BaselineConfig`;
+`attack_copy_kill.go`). Satya, Aetherflux Genius declares `copies_creature`
+and Pyrogoyf `entry_power_damage`, so with a tapped Pyrogoyf 6/7 and an
+opponent on 3 life behind five blockers, Satya attacks that opponent and the
+copy's entry deals it 6 before blocks (`judged-64736e7c-1923-s1`). The kill is
+claimed only when one firing covers the opponent's life. The copy's power is
+read without counters, and a legendary creature is no candidate. The
+damage itself is priced as the entering creature's power
+(`Config.PriceEntryPowerDamage`, #7381, on; off in `BaselineConfig`;
+`entry_power_damage.go`): it was priced as removal of whatever it named, so
+with an opponent on 6 both 6s went at a 10/10 that neither kills. The games are in
+[the measurement](bot-measurements/7381-an-attack-triggers-copy-that-kills.md).
+
 The keep-home price is unchanged (#6652). `BaselineConfig()` turns it
 off; `heuristic-nobounceoff` seats today's heuristic with it off. The
 measurement is in

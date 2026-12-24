@@ -57,6 +57,7 @@ func init() {
 				return ok && c.IsCreature()
 			},
 			Targets: effects.TargetAny(),
+			Purpose: game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others: true}},
 			Key:     "Terror of the Peaks — damage equal to that creature's power to any target",
 			// The power at entry is a board read made at trigger time
 			// (ADR 0041 P9's fill-in Build) and goes onto Params.Amount

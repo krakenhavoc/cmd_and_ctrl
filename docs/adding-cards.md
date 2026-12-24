@@ -3509,6 +3509,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  An attack trigger that creates a token copy of another creature you
+  control declares `CopiesCreature` with which it can copy: Satya,
+  Aetherflux Genius is `game.Purpose{Fires: game.FiresSelfAttacks,
+  CopiesCreature: &game.CopiesCreature{Nontoken: true}}`; one that copies
+  only an attacking creature (Flamerush Rider) declares none. A "whenever a
+  creature you control enters, it deals damage equal to its power to any
+  target" trigger declares `EntryPowerDamage` without `Fires`: Terror of the
+  Peaks is `game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others:
+  true}}` ([#7381](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7381)).
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
