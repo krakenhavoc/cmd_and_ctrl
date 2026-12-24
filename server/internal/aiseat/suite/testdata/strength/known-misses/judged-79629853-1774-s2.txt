@@ -1,1 +1,0 @@
-judged (activate): Steelbane Hydra paid {2}{G} and a counter to destroy Garruk's Uprising while the bot's own Wickerbough Elder, on the stack, does it for {G}. [#7587]; chose "Steelbane Hydra: {2}{G}, Remove a +1/+1 counter from this creature: Destroy target artifact or enchantment. targeting Garruk's Uprising"
