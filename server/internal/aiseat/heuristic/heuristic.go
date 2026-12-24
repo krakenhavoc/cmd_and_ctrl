@@ -441,6 +441,15 @@ type Config struct {
 	// opponents' turns (modal_hold.go, #7718). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:HoldModalInstants`.
 	HoldModalInstants bool
+	// FlashReleaseNeedsABlock lets an opponent's attack release a flash
+	// creature HoldFlashCreatures holds only when the creature can block
+	// an attacker at the bot and kill it or survive it, or when the
+	// attack would kill the bot (flash_block_release.go, #7791). Off,
+	// any attack at the bot released it, and a Faerie Mastermind that
+	// could only chump a 4/4 flier came down a postcombat main phase
+	// early and blocked nothing. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:FlashReleaseNeedsABlock`.
+	FlashReleaseNeedsABlock bool
 	// SinkWaitsForStack holds an untargeted mana sink while anything is
 	// on the stack and nothing there threatens the bot's permanents
 	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
@@ -6997,6 +7006,8 @@ func DefaultConfig() Config {
 		FlashHoldCastsTheRest: true,
 		// #7718: and a modal instant fired at players.
 		HoldModalInstants: true,
+		// #7791: an attack releases it only for a block worth making.
+		FlashReleaseNeedsABlock: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
@@ -8360,6 +8371,7 @@ func BaselineConfig() Config {
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
 	c.HoldModalInstants = false
+	c.FlashReleaseNeedsABlock = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
