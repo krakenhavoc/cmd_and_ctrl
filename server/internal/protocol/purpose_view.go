@@ -86,6 +86,9 @@ type PurposeView struct {
 	// controller has with this type word (CR 702.41a, #7614).
 	AffinityFor        string `json:"affinity_for,omitempty"`
 	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
+	// EquipCost: the mana cost of the card's own equip ability
+	// (CR 702.6a, #7736), sent on the card wherever it is.
+	EquipCost string `json:"equip_cost,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -186,7 +189,7 @@ type PurposeView struct {
 	// Nightmares 2).
 	StunsTarget int `json:"stuns_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
-	// good (#7022).
+	// good (#7022); on a self_dies row, its death does (#7810, Keiga).
 	Steals bool `json:"steals,omitempty"`
 	// ExilesHost: an Aura's activated row that exiles the creature it
 	// enchants (#7081).
@@ -388,6 +391,10 @@ type PurposeView struct {
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
+	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
+	// controller's permanents are that many plus this many (#7736):
+	// Kami of Whispered Hopes' 1.
+	ExtraPlusOneCounters int `json:"extra_plus_one_counters,omitempty"`
 	// CreatureEntryCounters: on a card, the +1/+1 counters each nontoken
 	// creature its controller casts can enter with because of it
 	// (#6595): Rhythm of the Wild's riot 1, Grumgully, the Generous's
@@ -788,6 +795,9 @@ type GraveyardReturnView struct {
 	Kind   string `json:"kind"`
 	Cards  int    `json:"cards"`
 	ToHand bool   `json:"to_hand,omitempty"`
+	// MaxPower: the most power a returned creature card may have, when
+	// above zero (#7737: Reveillark's 2).
+	MaxPower int `json:"max_power,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -1342,10 +1352,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CopiesToken:                 p.CopiesToken,
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
+		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
 	if r := p.GraveyardReturn; r != nil {
-		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand}
+		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand, MaxPower: r.MaxPower}
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))
@@ -1417,6 +1428,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
 	v.AffinityFor = p.AffinityFor
+	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
 	}

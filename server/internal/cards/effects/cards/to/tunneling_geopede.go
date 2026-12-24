@@ -23,9 +23,7 @@ func init() {
 		Name:         "Tunneling Geopede",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Tunneling Geopede — 1 damage to each opponent", game.LandfallPayoff{DamageEachOpponent: 1}, func(g *game.Game, item *game.StackItem) error {
-				return effects.DamageToEachOpponent(g, item, 1)
-			}),
+			effects.LandfallPaying("Tunneling Geopede — 1 damage to each opponent", game.LandfallPayoff{DamageEachOpponent: 1}, effects.Do(effects.DamageEachOpponent{N: 1})),
 		},
 	})
 }
