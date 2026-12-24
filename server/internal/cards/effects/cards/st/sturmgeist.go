@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "b3045ee5-232b-4e63-8ea8-b5e46b49e71a",
 		Name:            "Sturmgeist",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		PrintedKeywords: []string{"flying"},
 		Static: []game.StaticAbility{
 			effects.S82OldB021CardsInHandPT("Sturmgeist's power and toughness are each equal to the number of cards in your hand."),

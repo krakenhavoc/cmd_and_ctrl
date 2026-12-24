@@ -419,6 +419,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 	if len(gifts) == 0 || st.evals[st.me] == nil {
 		return 0
 	}
+	// #7617 (gift_draw_payoffs.go): what a card given to an opponent
+	// sets off on that opponent's side.
+	gifts = p.withDrawPayoffs(st, gifts)
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
 		after[id] = e

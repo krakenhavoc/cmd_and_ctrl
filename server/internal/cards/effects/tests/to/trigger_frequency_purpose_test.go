@@ -1,6 +1,8 @@
 package teststo
 
 import (
+	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -58,6 +60,19 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
+		// #7617: what its controller's own draws pay.
+		{"2876e74f-a242-4995-9702-0b737a1ab67a", "Psychosis Crawler", []game.Purpose{{Fires: game.FiresYouDraw, LoseLifeEachOpponent: 1}}},
+		{"a1ed77f9-51ac-4cca-a9ce-d3874f3948ad", "Horizon Chimera", []game.Purpose{{Fires: game.FiresYouDraw, LifeGain: 1}}},
+		{"e025a714-02da-4b0c-8021-cf3e8dc9b19e", "The Locust God", []game.Purpose{
+			{Fires: game.FiresYouDraw, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,haste"},
+		}},
+		// #7617: a creature from the player whose upkeep it is.
+		{"9218b56d-aaec-482f-99e9-d95d227bfe25", "Sheoldred, Whispering One", []game.Purpose{
+			{Fires: game.FiresOpponentUpkeep, PlayerSacrifices: game.SacrificesCreature, Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},
+		}},
+		{"21ea9501-9a0f-43a3-a2cc-e9648325c45e", "Woebringer Demon", []game.Purpose{
+			{Fires: game.FiresEachUpkeep, PlayerSacrifices: game.SacrificesCreature, Answers: game.AnswerRemove, EdictPlayer: game.EdictEventActor},
+		}},
 		// #7140: the damage a clamped blocker's draws take.
 		{"7d66f67d-3148-4636-ac5a-2cf8a51d5e50", "Fate Unraveler", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
 		{"967cf377-ae26-464d-85ac-8448b5a911f7", "Underworld Dreams", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1}}},
@@ -191,6 +206,13 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"reflected damage", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "dinosaur"}, ""},
 		{"reflected damage on the card", effects.PurposeOnCard, game.Purpose{ReflectsDamageOf: "dinosaur"}, "ReflectsDamageOf off a triggered row"},
 		{"reflected damage capitalised", effects.PurposeOnTriggered, game.Purpose{ReflectsDamageOf: "Dinosaur"}, "not in lowercase"},
+		{"an upkeep edict", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentUpkeep, PlayerSacrifices: game.SacrificesCreature}, ""},
+		{"an edict on its own upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, PlayerSacrifices: game.SacrificesCreature}, "does not fire on another player's upkeep"},
+		{"an edict without fires", effects.PurposeOnTriggered, game.Purpose{PlayerSacrifices: game.SacrificesCreature}, "without Fires"},
+		{"an edict on an unknown kind", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresEachUpkeep, PlayerSacrifices: "non-Elf creature"}, "unknown kind of permanent"},
+		{"what it needs to stay", effects.PurposeOnTriggered, game.Purpose{SacrificedWithout: "snow land"}, ""},
+		{"what it needs to stay, on the card", effects.PurposeOnCard, game.Purpose{SacrificedWithout: "artifact"}, "SacrificedWithout off a triggered row"},
+		{"what it needs to stay, capitalised", effects.PurposeOnTriggered, game.Purpose{SacrificedWithout: "Island"}, "not in lowercase"},
 		{"the sacrificer's poison", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true}, ""},
 		{"the sacrificer's poison on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, SacrificerPoison: 2}, "does not fire on an opponent sacrificing"},
 		{"the sacrificer's poison without fires", effects.PurposeOnTriggered, game.Purpose{SacrificerPoison: 2}, "without Fires opponent_sacrifice"},
@@ -278,5 +300,46 @@ func TestDiesReturnsAreDeclared(t *testing.T) {
 		if !found {
 			t.Errorf("%s: no dies trigger declares its return", name)
 		}
+	}
+}
+
+// TestSacrificedWithoutDeclarations: every "when you control no
+// <permanents>, sacrifice this creature" says what it needs (#7617).
+func TestSacrificedWithoutDeclarations(t *testing.T) {
+	want := map[string]string{
+		"Barbarian Outcast": "swamp", "Bog Serpent": "swamp", "Covetous Dragon": "artifact", "Dandân": "island",
+		"Emperor Crocodile": "creature", "Giant Shark": "island", "Gorilla Pack": "forest", "Island Fish Jasconius": "island",
+		"Kukemssa Serpent": "island", "Manta Ray": "island", "Marjhan": "island", "Merchant Ship": "island",
+		"Pirate Ship": "island", "Ronom Serpent": "snow land", "Sea Serpent": "island", "Seasinger": "island",
+		"Serendib Djinn": "land", "Skeleton Ship": "island", "Slipstream Serpent": "island", "Synod Centurion": "artifact",
+		"Tethered Griffin": "enchantment", "Vodalian Knights": "island",
+	}
+	got := map[string]string{}
+	for _, spec := range effects.All() {
+		for _, tr := range spec.Triggered {
+			if tr.Purpose.SacrificedWithout != "" {
+				got[spec.Name] = tr.Purpose.SacrificedWithout
+			}
+		}
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("declared %v, want %v", got, want)
+	}
+}
+
+// TestHandSizedDeclarations: a creature whose power and toughness are each
+// the cards in its controller's hand says so (#7617).
+func TestHandSizedDeclarations(t *testing.T) {
+	want := []string{"Aeon Chronicler", "Kagemaro, First to Suffer", "Kiyomaro, First to Stand", "Maro", "Psychosis Crawler",
+		"Sage of Ancient Lore", "Soramaro, First to Dream", "Sturmgeist"}
+	var got []string
+	for _, spec := range effects.All() {
+		if spec.Purpose.SizeCounts == game.SizeCountsHand {
+			got = append(got, spec.Name)
+		}
+	}
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Errorf("declared %v, want %v", got, want)
 	}
 }

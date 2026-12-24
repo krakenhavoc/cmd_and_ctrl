@@ -388,7 +388,8 @@ type Purpose struct {
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
 	// SizeCountsArtifacts (Master of Etherium), or the creature cards in
 	// its controller's graveyard (SizeCountsGraveyardCreatures, #7730:
-	// Old Stickfingers). Off the battlefield the
+	// Old Stickfingers), or the cards in its controller's hand
+	// (SizeCountsHand, #7617: Psychosis Crawler). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -742,6 +743,19 @@ type Purpose struct {
 	// fires on a player's draw-step draw reads it. Refused unless Fires
 	// is opponent_draw.
 	SparesDrawStepDraw bool
+	// PlayerSacrifices is the kind of permanent the player whose upkeep
+	// fired the row sacrifices, one of their choice (#7617): "creature"
+	// (SacrificesCreature) for Sheoldred, Whispering One's "that player
+	// sacrifices a creature". Refused unless Fires is opponent_upkeep or
+	// each_upkeep, and for a narrower class ("a non-Elf creature").
+	PlayerSacrifices string
+	// SacrificedWithout is set on a "when you control no <permanents>,
+	// sacrifice this" state trigger (#7617): the words the type line of
+	// one other permanent its controller controls must hold to keep the
+	// source, space separated and lowercase: "artifact" (Covetous Dragon),
+	// "island" (Dandân), "snow land" (Ronom Serpent). It is no frequency
+	// and needs no Fires. Refused off a triggered row.
+	SacrificedWithout string
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -1386,6 +1400,13 @@ const (
 	// FiresYourUpkeep: once at the beginning of each of its
 	// controller's upkeeps (Thopter Spy Network's Thopter).
 	FiresYourUpkeep TriggerFrequency = "your_upkeep"
+	// FiresOpponentUpkeep: once at the beginning of each upkeep of each
+	// opponent of its controller (#7617; Sheoldred, Whispering One's
+	// edict).
+	FiresOpponentUpkeep TriggerFrequency = "opponent_upkeep"
+	// FiresEachUpkeep: once at the beginning of every player's upkeep,
+	// its controller's too (#7617; Woebringer Demon).
+	FiresEachUpkeep TriggerFrequency = "each_upkeep"
 	// FiresOpponentDraw: once for each card an opponent of its
 	// controller draws (Smothering Tithe).
 	FiresOpponentDraw TriggerFrequency = "opponent_draw"
@@ -1471,7 +1492,7 @@ const (
 	// Otter"). The row's amounts are what one firing does.
 	FiresYouCast TriggerFrequency = "you_cast"
 	// FiresYouDraw: once for each card its controller draws (#7080;
-	// Wizard Class's level 3).
+	// Wizard Class's level 3; #7617: Psychosis Crawler).
 	FiresYouDraw TriggerFrequency = "you_draw"
 	// FiresOpponentArtifactDies: once for each artifact an opponent of
 	// its controller controls that is put into a graveyard from the
@@ -1500,11 +1521,14 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
 		return true
 	}
 	return false
 }
+
+// SacrificesCreature is Purpose.PlayerSacrifices' "a creature" (#7617).
+const SacrificesCreature = "creature"
 
 // TokenCount is Purpose.TokensCounted: what of its source counts the
 // creature tokens a row makes (#6917).
@@ -1838,6 +1862,8 @@ const (
 	SizeCountsLands              = "land"
 	SizeCountsArtifacts          = "artifact"
 	SizeCountsGraveyardCreatures = "graveyard_creature"
+	// SizeCountsHand is the cards in its controller's hand (#7617).
+	SizeCountsHand = "hand"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked
@@ -2856,6 +2882,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
+	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
+	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage

@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(effects.QueryType("artifact"), "Covetous Dragon — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(effects.QueryType("artifact"), "Covetous Dragon — sacrifice it"),
 		},
 	})
 }

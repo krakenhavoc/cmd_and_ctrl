@@ -43,7 +43,7 @@ func init() {
 						Then:     islandFishJasconiusPaid,
 					}.Apply(effects.NewContext(g, item))
 				}),
-			effects.WhenYouControlNo(q, "Island Fish Jasconius — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Island Fish Jasconius — sacrifice it"),
 		},
 	})
 }

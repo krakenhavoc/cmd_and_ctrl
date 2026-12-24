@@ -4616,6 +4616,17 @@ type Config struct {
 	// that would leave its instant removal uncastable
 	// (tax_held_removal.go, #7617).
 	TaxKeepsRemoval bool
+	// GiftDrawPayoffs charges a card given to an opponent what that
+	// opponent's own draw triggers and hand-sized creatures make of it
+	// (gift_draw_payoffs.go, #7617).
+	GiftDrawPayoffs bool
+	// UnsupportedCasts prices no body for a creature that its own "when
+	// you control no <permanents>, sacrifice this" takes as it lands
+	// (doomed_creatures.go, #7617).
+	UnsupportedCasts bool
+	// PriceUpkeepEdicts charges a creature cast what an opponent's upkeep
+	// edict takes from the bot because of it (doomed_creatures.go, #7617).
+	PriceUpkeepEdicts bool
 	// All four are on in DefaultConfig and off in BaselineConfig.
 	// PriceExileTokenCounter adds the +1/+1 counter a graveyard exile
 	// puts on its token for a pick of at least TargetPurpose.ExileCounterAt
@@ -7841,6 +7852,9 @@ func DefaultConfig() Config {
 		PriceTapOffers:         true,
 		PriceUpkeepDraws:       true,
 		TaxKeepsRemoval:        true,
+		GiftDrawPayoffs:        true,
+		UnsupportedCasts:       true,
+		PriceUpkeepEdicts:      true,
 		PriceExileTokenCounter: true,
 		// #7588: what an exiled card lends the bot's permanents.
 		PriceExileLends: true,
@@ -9436,6 +9450,9 @@ func BaselineConfig() Config {
 	c.PriceTapOffers = false
 	c.PriceUpkeepDraws = false
 	c.TaxKeepsRemoval = false
+	c.GiftDrawPayoffs = false
+	c.UnsupportedCasts = false
+	c.PriceUpkeepEdicts = false
 	c.PriceExileTokenCounter = false
 	c.PriceExileLends = false
 	c.SearchKeepsLibrary = false

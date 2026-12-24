@@ -13,7 +13,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // loses more than today's body. The rule: it is charged as the body it
 // grows to over sizeGrowthTurns turns, one more of what it counts each
 // turn (a land drop for Lumra, an artifact for Master of Etherium, a
-// creature card dying or milled for Old Stickfingers).
+// creature card dying or milled for Old Stickfingers). A hand is spent as
+// often as it grows, so a size that counts one ("hand") is left as it is.
 //
 // Config.BlockChargesWither (#7726, judged-6d3a0a0e-2449-s3): a blocker
 // that survives costs nothing in blockLossValue, though a wither or
@@ -34,7 +35,7 @@ const sizeGrowthTurns = 2
 // grownBody is c with sizeGrowthTurns more of what its size counts, or
 // c itself when its size counts nothing or the switch is off.
 func (p *Policy) grownBody(c *protocol.CardView) *protocol.CardView {
-	if !p.cfg.BlockPricesSizeGrowth || c == nil || c.Purpose == nil || c.Purpose.SizeCounts == "" || !isCreature(c) {
+	if !p.cfg.BlockPricesSizeGrowth || c == nil || c.Purpose == nil || c.Purpose.SizeCounts == "" || c.Purpose.SizeCounts == "hand" || !isCreature(c) {
 		return c
 	}
 	body := *c

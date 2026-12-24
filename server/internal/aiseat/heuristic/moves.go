@@ -1529,7 +1529,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		ps.targetsPriced = targetsPriced
 		// #7461: a creature the bot's own entering damage kills as it
 		// enters keeps no body (doomed_cast_body.go).
-		ps.doomedBody = p.doomedCastBody(st, card, cp)
+		// #7617: nor one that its own state trigger sacrifices as it
+		// lands (doomed_creatures.go).
+		unsupported := p.unsupportedCast(st, card)
+		ps.doomedBody = unsupported || p.doomedCastBody(st, card, cp)
 		for _, t := range targets {
 			// #7575: a token the card declares (Echo Storm) is the copy
 			// the pick priced.
@@ -1622,6 +1625,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
+		// #7617: and less what the next upkeep edict takes with it out
+		// (doomed_creatures.go).
+		fed := p.upkeepEdictCost(st, card, cp, ps)
+		v -= fed
+		if fed > 0 {
+			finisherWhy += " (an upkeep edict takes it)"
+		}
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
 		v += p.offspringValue(st, card, cp)
 		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
@@ -1696,7 +1706,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if tempKind != "" {
 			reason += " (" + tempKind + ": a body that leaves this turn)"
 		}
-		if ps.doomedBody {
+		if unsupported {
+			reason += " (sacrificed as it lands: nothing it needs to stay)"
+		} else if ps.doomedBody {
 			reason += " (dies to its own entering damage)"
 		}
 		reason += finisherWhy

@@ -5493,7 +5493,15 @@ export interface PurposeView {
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact" | "graveyard_creature";
+  // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "hand";
+  // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
+  // one permanent of this kind (Sheoldred, Whispering One).
+  player_sacrifices?: "creature";
+  // #7617: a state trigger sacrifices its source while its controller
+  // controls no other permanent whose type line has all these words, space
+  // separated (Covetous Dragon "artifact", Ronom Serpent "snow land").
+  sacrificed_without?: string;
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;

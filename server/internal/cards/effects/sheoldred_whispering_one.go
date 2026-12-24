@@ -43,7 +43,7 @@ func init() {
 					SheoldredReanimate),
 				TargetCardInGraveyard("target creature card in your graveyard", YouOwn(), Creature())),
 				ForTargets(Reanimates(0))), // #6699
-			TriggerEdictOf(game.EdictEventActor, On(game.EventBeginUpkeep, ByAnOpponent,
+			TriggerUpkeepEdict(game.FiresOpponentUpkeep, On(game.EventBeginUpkeep, ByAnOpponent,
 				"Sheoldred, Whispering One — that player sacrifices a creature",
 				sheoldredEdict)),
 		},

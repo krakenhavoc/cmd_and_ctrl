@@ -57,6 +57,7 @@ func init() {
 		OracleID:     "2876e74f-a242-4995-9702-0b737a1ab67a",
 		Name:         "Psychosis Crawler",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of cards in your hand.",
 			Layer:    game.Layer7PT,
@@ -78,7 +79,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouDraw("Psychosis Crawler — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouDraw("Psychosis Crawler — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
+				game.Purpose{Fires: game.FiresYouDraw, LoseLifeEachOpponent: 1}),
 		},
 	})
 }

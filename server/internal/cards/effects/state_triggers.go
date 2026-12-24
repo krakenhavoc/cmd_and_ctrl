@@ -2,6 +2,9 @@ package effects
 
 import (
 	"fmt"
+	"reflect"
+	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -76,6 +79,33 @@ func WhenYouControlNoOther(q game.PermanentQuery, label string, effect Effect) g
 	return WhenState(label, func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
 		return !g.ControlsMatchingForEffect(controller, source.InstanceID, q.ThroughTextOf(source))
 	}, effect)
+}
+
+// SacrificeWhenYouControlNo is "When you control no <permanents matching
+// q>, sacrifice this creature", with what it needs to stay declared
+// (Purpose.SacrificedWithout, #7617), so a bot doesn't cast one that dies
+// as it lands. q names card types, supertypes and subtypes and nothing
+// else.
+func SacrificeWhenYouControlNo(q game.PermanentQuery, label string) game.TriggeredAbility {
+	return sacrificedWithout(q, WhenYouControlNo(q, label, SacrificeThisIfStillOnBattlefield))
+}
+
+// SacrificeWhenYouControlNoOther is SacrificeWhenYouControlNo for "no
+// OTHER <permanents matching q>".
+func SacrificeWhenYouControlNoOther(q game.PermanentQuery, label string) game.TriggeredAbility {
+	return sacrificedWithout(q, WhenYouControlNoOther(q, label, SacrificeThisIfStillOnBattlefield))
+}
+
+// sacrificedWithout declares q's words, in type-line order, on t.
+func sacrificedWithout(q game.PermanentQuery, t game.TriggeredAbility) game.TriggeredAbility {
+	rest := q
+	rest.Types, rest.Supertypes, rest.Subtypes = nil, nil, nil
+	words := slices.Concat(q.Supertypes, q.Types, q.Subtypes)
+	if len(words) == 0 || len(q.Types) > 1 || len(q.Subtypes) > 1 || !reflect.DeepEqual(rest, game.PermanentQuery{}) {
+		panic(fmt.Sprintf("effects: %q sacrifices its source without a permanent that is not named by its type line alone (#7617)", t.Key))
+	}
+	t.Purpose.SacrificedWithout = strings.ToLower(strings.Join(words, " "))
+	return t
 }
 
 // WhenThereAreNo is "When there are no <permanents matching q> on the
