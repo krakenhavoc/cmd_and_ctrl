@@ -52,7 +52,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{B}{G}: Until end of turn, this land becomes a black and green Plant Zombie creature with \"" + text + "\" It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{3}{B}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				self := item.SourceCardID
