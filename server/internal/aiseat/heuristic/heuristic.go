@@ -6130,6 +6130,14 @@ type Config struct {
 	// `heuristic-without:ChosenTypeKeepsMost`) the first type offered,
 	// the bot's most common, is named.
 	ChosenTypeKeepsMost bool
+	// PriceVoteSweeps prices a sweep the votes decide (Mob Verdict,
+	// game.Sweep.ByVote) by the votes it expects: each opponent's chance
+	// of each number of votes, the creatures and the life that many
+	// strikes take, and the caster's draws (vote_sweep.go, #7777: 3 casts
+	// in 150 windows at the flat price). Off (the baseline and the arena's
+	// `heuristic-without:PriceVoteSweeps`) it is priced as any other
+	// Partial sweep.
+	PriceVoteSweeps bool
 	// CreditOwnDrawTriggers adds what the bot's own triggers on an
 	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
@@ -7745,6 +7753,8 @@ func DefaultConfig() Config {
 		HelpfulCastSparesOpponents: true,
 		// judged54: Kindred Dominance names the type that keeps the most.
 		ChosenTypeKeepsMost: true,
+		// #7777: Mob Verdict is priced by the votes it expects.
+		PriceVoteSweeps: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
 		// judged54: The Eternal Wanderer's keep legs keep the opponents' least.
@@ -8663,6 +8673,7 @@ func BaselineConfig() Config {
 	c.PriceCopyPicks = false
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
+	c.PriceVoteSweeps = false
 	c.CreditOwnDrawTriggers = false
 	c.PriceKeepLegs = false
 	c.PriceSweepReturns = false
