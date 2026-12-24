@@ -125,7 +125,11 @@ import (
 // Damage dealt to each creature goes before a trigger that puts its
 // controller's creature onto the battlefield (#7159, owner decision:
 // Kozilek's Return before Artisan of Kozilek's reanimation); a maker of
-// another player's creature or a token copy keeps its place.
+// another player's creature or a token copy keeps its place. The same
+// decision covers its controller's own "destroy all" and "destroy each"
+// (#7674, owner decision of 2026-12-23: Novablast Wurm before Razorkin
+// Hordecaller's Gremlin), not a sweep that exiles, returns, shrinks or
+// makes players sacrifice.
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -402,6 +406,16 @@ type TriggerTraits struct {
 	// copy reads the creatures a sweep may kill first) are not one. It
 	// goes after damage dealt to each creature (#7159).
 	MakesOwnCreature bool
+	// DestroysEach is what a "destroy all" or "destroy each" that may
+	// reach its controller's own new creature destroys, "other creatures",
+	// "non-dinosaur creatures", several joined with ";", or "" for none
+	// (destroyedSet), #7674.
+	DestroysEach string
+	// NeedsPermanents is what its conditions and counts look for on the
+	// battlefield as it resolves, "six or more lands", "artifacts you",
+	// joined with ";" (neededPermanents): a destroy that removes them
+	// first would cost it its creatures (needsDestroyed), #7674.
+	NeedsPermanents string
 	// ChecksOwnGraveyardSize is a condition on how many cards are in its
 	// controller's graveyard, "if you have four or more creature cards in
 	// your graveyard", checked again as it resolves (CR 603.4)
@@ -893,6 +907,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	effect := strings.ToLower(withoutQuotedAbilities(triggerEffectText(item.AbilityText)))
 	ownTokens, othersTokens := tokenMakers(strings.ToLower(item.Label), effect)
 	t.MakesOwnCreature = t.MakesCreatures && !othersTokens && ownCreatureMaker(text)
+	printed := effect
+	if strings.TrimSpace(printed) == "" {
+		printed = strings.ToLower(item.Label)
+	}
+	t.DestroysEach = destroyedSet(withoutReminder(printed))
+	t.NeedsPermanents = neededPermanents(withoutReminder(printed))
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
 	// #7298: Prowess, Exalted and Melee reach the view with their
@@ -1202,6 +1222,264 @@ func ownCreatureMaker(text string) bool {
 		return false
 	}
 	return !(strings.Contains(text, "from a graveyard") && strings.Contains(text, "owner's control"))
+}
+
+// destroyedSet is what a trigger's "destroy all …" or "destroy each …"
+// destroys (#7674), or "" when it has none that is known to be able to
+// reach a creature its controller gets: one narrowed to other players'
+// permanents, to what was in combat, chosen or marked before, or to an
+// attachment. One that counts or replaces what it destroys (Whiptongue
+// Hydra, The Phasing of Zhalfir) gains from one more creature, and one
+// that only schedules the destruction (Bearer of the Heavens) reaches the
+// new creature in either order, so neither is read. Rakdos, the
+// Showstopper destroys among the creatures he flips for.
+func destroyedSet(text string) string {
+	for _, s := range []string{"destroyed this way", "at the beginning of the next", "at end of combat"} {
+		if strings.Contains(text, s) {
+			return ""
+		}
+	}
+	if _, rest, ok := strings.Cut(text, "flip a coin for each "); ok && strings.Contains(rest, "destroy each creature") {
+		set, _, _ := strings.Cut(rest, ".")
+		set, _, _ = strings.Cut(set, ";")
+		return "flipped " + set
+	}
+	var sets []string
+	for _, key := range []string{"destroy all ", "destroy each "} {
+		for _, rest := range strings.Split(text, key)[1:] {
+			if i := strings.IndexAny(rest, ".;•"); i >= 0 {
+				rest = rest[:i]
+			}
+			if !narrowedDestroy(rest) {
+				sets = append(sets, strings.TrimSpace(rest))
+			}
+		}
+	}
+	return strings.Join(sets, ";")
+}
+
+// narrowedDestroy reports a destroy that can't be read as reaching a new
+// creature of its controller's.
+func narrowedDestroy(set string) bool {
+	for _, s := range []string{"opponent", "you don't control", "that player", "target", "attached", "blocked", "blocking",
+		"untapped", "dealt damage", "this turn", "share", "name", "votes", "equal to", "that spell's", "created with", "with flying"} {
+		if strings.Contains(set, s) {
+			return true
+		}
+	}
+	return strings.Contains(set, "chosen") && !strings.Contains(set, "except") ||
+		strings.Contains(set, "counter") && !strings.Contains(set, "without")
+}
+
+// destroyMayHit reports whether a "destroy all" of set may destroy the
+// creature maker gives its controller (#7674). A token is compared by the
+// kinds its text names: Goblin Pyromancer's Goblins, Wakening Sun's
+// Avatar's non-Dinosaurs, Hulk's artifacts. A card's kinds are not known,
+// so only a set that names creatures or permanents reaches it.
+func destroyMayHit(sets string, maker TriggerTraits) bool {
+	// "Create Murf, a legendary 0/1 … token with indestructible".
+	if maker.MakesTokens && strings.Contains(maker.Creates, "indestructible") {
+		return false
+	}
+	token := tokenDescription(maker.Creates)
+	is := func(kind string) bool {
+		kind = strings.Trim(kind, ",.")
+		// The words around the kinds in "isn't a Demon, Devil, or Imp",
+		// "except for artifacts", "except creatures chosen this way".
+		if slices.Contains([]string{"a", "an", "and", "or", "for", "creatures", "chosen", "this", "way"}, kind) {
+			return false
+		}
+		return slices.Contains(token, kind) || slices.Contains(token, strings.TrimSuffix(kind, "s"))
+	}
+	hits := func(set string) bool {
+		if _, n, ok := strings.Cut(set, "with power "); ok && strings.Contains(n, "or greater") {
+			if power, known := describedPower(token); known && power < leadingInt(n) {
+				return false
+			}
+		}
+		for _, cut := range []string{" except ", " that isn't "} {
+			head, spared, _ := strings.Cut(set, cut)
+			if slices.ContainsFunc(strings.Fields(spared), is) {
+				return false
+			}
+			set = head
+		}
+		for _, cut := range []string{" other than ", " with ", " without ", " if ", ", then "} {
+			set, _, _ = strings.Cut(set, cut)
+		}
+		hit, missed := false, false
+		for _, w := range strings.Fields(strings.ReplaceAll(set, ",", " , ")) {
+			kind, not := strings.CutPrefix(w, "non")
+			switch {
+			case w == "and" || w == ",":
+				missed = false
+			case w == "other", w == "flipped":
+			case not && is(strings.TrimPrefix(kind, "-")):
+				return false
+			case not:
+			case strings.HasPrefix(w, "creature"), strings.HasPrefix(w, "permanent"):
+				hit = hit || !missed
+			case w == "tapped":
+				missed = missed || !maker.MakesTapped
+			case is(w):
+				// "Goblins" and "artifacts" name what is destroyed;
+				// "legendary creatures" goes on to the noun.
+				hit = true
+			default:
+				missed = true
+			}
+		}
+		return hit
+	}
+	return slices.ContainsFunc(strings.Split(sets, ";"), hits)
+}
+
+// tokenDescription is the words that describe the tokens a maker creates.
+// creates holds the label's wording, then the printed one: "create a
+// thopter", "create a 1/1 colorless thopter artifact creature token". A
+// description ends where the clause goes on to something else: "with
+// flying if you control six or more lands", "and attach this to it".
+func tokenDescription(creates string) []string {
+	var words []string
+	for _, made := range strings.Split(creates, "create") {
+		made, _, _ = strings.Cut(made, " token")
+		if i := strings.IndexAny(made, ",.;("); i >= 0 {
+			made = made[:i]
+		}
+		made = strings.ReplaceAll(made, "that many ", "")
+		for _, w := range strings.Fields(made) {
+			if slices.Contains([]string{"with", "for", "if", "that", "that's", "named", "where", "equal", "on", "this",
+				"then", "to", "from", "under", "unless", "when", "attached", "among", "in", "you", "your"}, w) {
+				break
+			}
+			words = append(words, w)
+		}
+	}
+	return words
+}
+
+// describedPower is the power a token description states, "2/2"; an
+// "x/x" states none, nor does a "0/0" that lives by its counters.
+func describedPower(token []string) (power int, known bool) {
+	for _, w := range token {
+		if p, _, ok := strings.Cut(w, "/"); ok && w != "0/0" && p != "" && p[0] >= '0' && p[0] <= '9' {
+			return leadingInt(p), true
+		}
+	}
+	return 0, false
+}
+
+// neededPermanents collects what a trigger's conditions, counts and costs
+// look for on the battlefield as it resolves (#7674): "if you control six
+// or more lands" (checked again as it resolves, CR 603.4), "the number of
+// Zombies you control", "for each attacking creature", "exile a non-Dalek
+// creature you control". A condition that wants fewer ("if you control no
+// creatures") needs nothing, nor does a count of cards, of counters or of
+// what happened this turn.
+func neededPermanents(text string) string {
+	var needs []string
+	has := func(s string, any ...string) bool {
+		return slices.ContainsFunc(any, func(a string) bool { return strings.Contains(s, a) })
+	}
+	isPermanent := func(w string) bool {
+		return kindOfPermanent(w) != "" || strings.TrimSuffix(w, "s") == "creature" || strings.TrimSuffix(w, "s") == "permanent"
+	}
+	for _, key := range []string{"if ", "as long as ", "number of ", "for each ", "among ", "devotion to ", "exile ", "tap ", "remove "} {
+		for _, rest := range strings.Split(" "+text, " "+key)[1:] {
+			if i := strings.IndexAny(rest, ",.;•"); i >= 0 {
+				rest = rest[:i]
+			}
+			// What entered or left "under your control" is counted from
+			// the past.
+			rest = strings.ReplaceAll(rest, "under your control", "")
+			padded := " " + rest + " "
+			needed := has(padded, " control ", " controls ")
+			switch key {
+			case "devotion to ":
+				rest, needed = "permanents", true
+			case "if ", "as long as ":
+				needed = (needed || has(padded, " on the battlefield ")) &&
+					!has(padded, " it's on the battlefield ", " control no ", "n't control ", " fewer ", " are no ", " control this ", " would ")
+			case "exile ", "tap ", "remove ":
+				needed = needed && !has(padded, " target ", "n't control ")
+			default:
+				needed = needed && !has(padded, " counters on ", " exiled ") || has(padded, " your party ") ||
+					slices.ContainsFunc(strings.Fields(rest), isPermanent) &&
+						!has(padded, "card", "counter", " died ", " this way ", " this turn ", "graveyard", " that w", " token", " times ", " mana ")
+			}
+			if needed {
+				needs = append(needs, rest)
+			}
+		}
+	}
+	return strings.Join(needs, ";")
+}
+
+// permanentKinds are the card types a destroy may name, with the subtypes
+// that stand for them in a count.
+var permanentKinds = map[string][]string{
+	"land":        {"land", "plains", "island", "swamp", "mountain", "forest", "desert", "gate", "town", "cave"},
+	"artifact":    {"artifact", "equipment", "vehicle", "treasure", "food", "clue", "powerstone"},
+	"enchantment": {"enchantment", "aura", "shrine", "room", "saga", "class", "role", "curse"},
+}
+
+// needsDestroyed reports whether a "destroy all" of sets takes what maker
+// needs for its creatures (#7674): Impending Disaster's lands before
+// Dragonmaster Outcast's "if you control six or more lands". A count of
+// creatures ("the number of Zombies you control") matters only when the
+// new creature may outlive the destroy; one that is destroyed with them
+// is no loss.
+func needsDestroyed(sets string, maker TriggerTraits) bool {
+	if maker.NeedsPermanents == "" {
+		return false
+	}
+	words := strings.FieldsFunc(maker.NeedsPermanents, func(r rune) bool { return r == ' ' || r == ';' || r == '/' })
+	creatures := false
+	for _, need := range strings.Split(maker.NeedsPermanents, ";") {
+		creatures = creatures || !slices.ContainsFunc(strings.Fields(need), func(w string) bool { return kindOfPermanent(w) != "" })
+	}
+	if (creatures || slices.Contains(words, "creatures") || slices.Contains(words, "creature")) && !surelyDestroyed(sets, maker) {
+		return true
+	}
+	return slices.ContainsFunc(words, func(w string) bool {
+		kind := kindOfPermanent(w)
+		return kind != "" && slices.ContainsFunc(strings.Split(sets, ";"), func(set string) bool {
+			set, spared, _ := strings.Cut(set, " except ")
+			return !strings.Contains(spared, kind) && !strings.Contains(set, "non"+kind) &&
+				(strings.Contains(set, kind) || strings.Contains(set, "permanent"))
+		})
+	})
+}
+
+// kindOfPermanent is the card type word names, "land" for "lands" and
+// "forests", or "".
+func kindOfPermanent(word string) string {
+	for kind, names := range permanentKinds {
+		if slices.Contains(names, word) || slices.Contains(names, strings.TrimSuffix(word, "s")) {
+			return kind
+		}
+	}
+	return ""
+}
+
+// surelyDestroyed reports whether a destroy that may hit maker's creature
+// always does: no coin flip or choice spares it, and a limit by type,
+// power or mana value is known to include it, which it never is for a
+// card or for a token of unknown power.
+func surelyDestroyed(sets string, maker TriggerTraits) bool {
+	if strings.Contains(sets, "flipped") || strings.Contains(sets, "chosen") {
+		return false
+	}
+	if maker.MakesTokens {
+		_, known := describedPower(tokenDescription(maker.Creates))
+		return known || !strings.Contains(sets, "with power")
+	}
+	for _, s := range []string{"with power", "with mana value", "legendary", "tapped", "except"} {
+		if strings.Contains(sets, s) {
+			return false
+		}
+	}
+	return !strings.Contains(strings.ReplaceAll(sets, "nonland", ""), "non")
 }
 
 // toughnessPump matches a pump that raises toughness, "gets +2/+2",
@@ -2371,6 +2649,21 @@ var triggerOrderRules = []triggerOrderRule{
 		// enters triggers happen either way. Damage counted by the board (tokens before what
 		// counts them) keeps that rule's order.
 		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature)
+	}},
+	{"your destroy-all before your new creatures", func(a, b TriggerTraits, _ int) float64 {
+		// #7674, owner decision (2026-12-23), extending #7159's to its
+		// controller's own destroy effects: Novablast Wurm's "destroy all
+		// other creatures" before Razorkin Hordecaller's Gremlin, and
+		// Rakdos, the Showstopper before Blessed Sanctuary's Unicorn. A
+		// maker that counts, sacrifices or needs the creatures the destroy
+		// would take first (Court of Embereth's "the number of creatures
+		// you control") keeps its place.
+		if a.DestroysEach == "" || a.CountsBoard || !b.MakesOwnCreature || b.DestroysEach != "" ||
+			b.CountsOwnCreatures || b.SacrificesOwn || b.SacrificesChosen || b.ReadsPowerAtLeast ||
+			needsDestroyed(a.DestroysEach, b) {
+			return 0
+		}
+		return b2f(destroyMayHit(a.DestroysEach, b))
 	}},
 	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
 		// #7268: Graveblade Marauder's "loses life equal to the number

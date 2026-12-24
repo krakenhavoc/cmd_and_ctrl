@@ -2824,7 +2824,18 @@ as the graveyard's is (#7661). Whose tokens a maker makes is read from
 the subject of its "create": Wolfcaller's Howl's Wolves "for each
 opponent" are its controller's own and go before Demonic Taskmaster's
 sacrifice, while "its controller creates" and "each opponent creates" are
-another player's (#7662).
+another player's (#7662). #7159's order also covers its controller's own
+"destroy all" and "destroy each" (#7674, owner decision, 2026-12-23):
+Novablast Wurm goes before Razorkin Hordecaller's Gremlin and Rakdos, the
+Showstopper before Blessed Sanctuary's Unicorn. A destroy that can't hit
+the new creature (the opponents' creatures only, a type or colour it
+isn't, an indestructible token), one that counts or replaces what it
+destroys, and a sweep that exiles, returns, shrinks or makes players
+sacrifice keep their places. So does a maker whose condition or count
+needs lands, artifacts or enchantments the destroy takes (Dragonmaster
+Outcast's six lands and Impending Disaster), or creatures where its own
+might outlive the destroy (Endless Ranks of the Dead and Rakdos, but not
+Novablast Wurm, which would kill the new Zombies too).
 The
 expert check behind these is
 in [Trigger prompts a player

@@ -228,3 +228,133 @@ func TestSuggestTriggerOrderReadsWhoCreatesTheTokens(t *testing.T) {
 		wantUnsorted(t, 30, others, taskmaster)
 	}
 }
+
+// #7674, owner decision (2026-12-23), extending #7159's: its controller's
+// own destroy of all or each creature goes before a trigger that gives
+// them a creature.
+func TestSuggestTriggerOrderYourDestroyAllBeforeYourNewCreature(t *testing.T) {
+	const rule = "your destroy-all before your new creatures"
+	novablast := [2]string{"Novablast Wurm — destroy all other creatures", "Whenever this creature attacks, destroy all other creatures."}
+	hordecaller := [2]string{"Razorkin Hordecaller — create a 1/1 red Gremlin creature token",
+		"Whenever you attack, create a 1/1 red Gremlin creature token."}
+	thopter := [2]string{"Pia Nalaar — create a 1/1 Thopter",
+		"When this creature enters, create a 1/1 colorless Thopter artifact creature token with flying."}
+	goblin := [2]string{"Goblin Goliath — create a Goblin for each opponent",
+		"When this creature enters, create a number of 1/1 red Goblin creature tokens equal to the number of opponents you have."}
+	dinosaur := [2]string{"Scalestorm-like — create a 3/3 green Dinosaur",
+		"When this creature enters, create a 3/3 green Dinosaur creature token with trample."}
+	black := [2]string{"Abzan-like — create a 2/2 black Zombie",
+		"When this creature enters, create a 2/2 black Zombie creature token."}
+
+	avatar := [2]string{"Wakening Sun's Avatar — destroy all non-Dinosaur creatures",
+		"When this creature enters, if you cast it from your hand, destroy all non-Dinosaur creatures."}
+	reiver := [2]string{"Reiver Demon — destroy all nonartifact, nonblack creatures",
+		"When this creature enters, if you cast it from your hand, destroy all nonartifact, nonblack creatures. They can't be regenerated."}
+	pyromancer := [2]string{"Goblin Pyromancer — destroy all Goblins", "At the beginning of the end step, destroy all Goblins."}
+	hulk := [2]string{"Hulk — destroy all artifacts", "When Hulk enters, destroy all artifacts."}
+	child := [2]string{"Child of Alara — destroy all nonland permanents",
+		"When Child of Alara dies, destroy all nonland permanents. They can't be regenerated."}
+	etchings := [2]string{"The Argent Etchings — III: destroy all other permanents except artifacts, lands, and Phyrexians, then exile this Saga and return it front face up",
+		"III — Destroy all other permanents except for artifacts, lands, and Phyrexians. Exile this Saga, then return it to the battlefield (front face up)."}
+	glyphbridge := [2]string{"Unstable Glyphbridge — choose a creature with power 2 or less for each player, destroy the rest",
+		"When this artifact enters, if you cast it, for each player, choose a creature with power 2 or less that player controls. Then destroy all creatures except creatures chosen this way."}
+	office := [2]string{"Restricted Office — destroy all creatures with power 3 or greater",
+		"When you unlock this door, destroy all creatures with power 3 or greater."}
+	sunblast := [2]string{"Sunblast Angel — destroy all tapped creatures", "When this creature enters, destroy all tapped creatures."}
+	nevinyrral := [2]string{"Nevinyrral — you may pay {1}; when you do, destroy all artifacts, creatures, and enchantments",
+		"When Nevinyrral dies, you may pay {1}. When you do, destroy all artifacts, creatures, and enchantments."}
+	fiora := [2]string{"Invasion of Fiora — choose one or both",
+		"When this Siege enters, choose one or both — • Destroy all legendary creatures. • Destroy all nonlegendary creatures."}
+
+	for _, p := range [][2][2]string{
+		{novablast, hordecaller}, {audit15Rakdos, audit15Sanctuary},
+		{novablast, artisanOfKozilek}, {avatar, artisanOfKozilek},
+		{avatar, hordecaller}, {reiver, hordecaller}, {pyromancer, goblin}, {hulk, thopter}, {child, hordecaller},
+		{etchings, hordecaller}, {etchings, goblin}, {glyphbridge, hordecaller}, {office, dinosaur}, {nevinyrral, hordecaller}, {fiora, hordecaller},
+	} {
+		wantFirst(t, 30, p[0], p[1], rule)
+	}
+
+	// A destroy that can't hit the new creature keeps its place.
+	for _, p := range [][2][2]string{
+		{avatar, dinosaur}, {reiver, black}, {reiver, thopter}, {pyromancer, hordecaller}, {hulk, hordecaller},
+		{etchings, thopter}, {office, hordecaller}, {sunblast, hordecaller},
+		{audit15Rakdos, {"Demon-like — create a 5/5 black Demon", "When this creature enters, create a 5/5 black Demon creature token with flying."}},
+		{{"Dread Cacodemon — destroy all creatures your opponents control, then tap all other creatures you control",
+			"When this creature enters, if you cast it from your hand, destroy all creatures your opponents control, then tap all other creatures you control."}, hordecaller},
+		{{"Bearer of the Heavens — destroy all permanents at the beginning of the next end step",
+			"When this creature dies, destroy all permanents at the beginning of the next end step."}, hordecaller},
+		{{"Decree of Annihilation — cycled: destroy all lands", "When you cycle this card, destroy all lands."}, hordecaller},
+		{{"Heat Stroke — destroy each creature that blocked or was blocked this turn",
+			"At end of combat, destroy each creature that blocked or was blocked this turn."}, hordecaller},
+	} {
+		wantUnsorted(t, 30, p[0], p[1])
+	}
+
+	// What counts or replaces the creatures the destroy kills: a maker
+	// that counts deaths waits for it, a destroy that pays for each kill
+	// is not moved ahead of one more creature, and a maker that counts its
+	// controller's creatures is not moved behind it.
+	wantFirst(t, 30, novablast, [2]string{"Vile Redeemer — create a 1/1 Eldrazi Scion for each nontoken creature that died under your control this turn",
+		"When you cast this spell, create a 1/1 colorless Eldrazi Scion creature token for each nontoken creature that died under your control this turn."},
+		"removal before what counts deaths")
+	for _, p := range [][2][2]string{
+		{{"The Phasing of Zhalfir — III: destroy all creatures; a 2/2 Phyrexian for each",
+			"III — Destroy all creatures. For each creature destroyed this way, its controller creates a 2/2 black Phyrexian creature token."}, hordecaller},
+		{{"Bane of Progress — destroy all artifacts and enchantments",
+			"When this creature enters, destroy all artifacts and enchantments. Put a +1/+1 counter on this creature for each permanent destroyed this way."}, thopter},
+		{novablast, {"Court of Embereth — create a 3/1 red Knight; if you're the monarch, it deals X damage to each opponent",
+			"At the beginning of your upkeep, create a 3/1 red Knight creature token. Then if you're the monarch, this enchantment deals X damage to each opponent, where X is the number of creatures you control."}},
+	} {
+		wantUnsorted(t, 30, p[0], p[1])
+	}
+
+	// Only the token's own description says what it is: not "attach this to
+	// it", "this turn" or "six or more lands" after it.
+	disaster := [2]string{"Impending Disaster — sacrifice it and destroy all lands",
+		"At the beginning of your upkeep, if there are seven or more lands on the battlefield, sacrifice this enchantment and destroy all lands."}
+	outcast := [2]string{"Dragonmaster Outcast — create a 5/5 red Dragon with flying",
+		"At the beginning of your upkeep, if you control six or more lands, create a 5/5 red Dragon creature token with flying."}
+	arsenal := [2]string{"Machinist's Arsenal — job select: create a 1/1 Hero and attach this to it",
+		"Job select (When this Equipment enters, create a 1/1 colorless Hero creature token, then attach this to it.)"}
+	accord := [2]string{"Angelic Accord — create a 4/4 Angel with flying",
+		"At the beginning of each end step, if you gained 4 or more life this turn, create a 4/4 white Angel creature token with flying."}
+	for _, p := range [][2][2]string{{etchings, outcast}, {glyphbridge, arsenal}, {glyphbridge, accord}} {
+		wantFirst(t, 30, p[0], p[1], rule)
+	}
+
+	// A maker is not moved behind a destroy that takes the permanents its
+	// condition or count needs: lands, artifacts, enchantments, and
+	// creatures where its own may outlive the destroy.
+	spies := [2]string{"Thopter Spy Network — create a 1/1 Thopter",
+		"At the beginning of your upkeep, if you control an artifact, create a 1/1 colorless Thopter artifact creature token with flying."}
+	honden := [2]string{"Honden of Life's Web — create a 1/1 colorless Spirit creature token for each Shrine you control",
+		"At the beginning of your upkeep, create a 1/1 colorless Spirit creature token for each Shrine you control."}
+	apprentice := [2]string{"Loyal Apprentice — create a 1/1 Thopter with flying that gains haste",
+		"Lieutenant — At the beginning of combat on your turn, if you control your commander, create a 1/1 colorless Thopter artifact creature token with flying. That token gains haste until end of turn."}
+	zombies := [2]string{"Endless Ranks of the Dead — create a Zombie for every two Zombies you control",
+		"At the beginning of your upkeep, create X 2/2 black Zombie creature tokens, where X is half the number of Zombies you control, rounded down."}
+	murf := [2]string{"Rok-Tahk, Budding Scientist — create Murf, a legendary 0/1 green Ooze Slug token with indestructible",
+		"When Rok-Tahk enters, create Murf, a legendary 0/1 green Ooze Slug creature token with indestructible."}
+	worldslayer := [2]string{"Worldslayer — destroy all permanents other than this Equipment",
+		"Whenever equipped creature deals combat damage to a player, destroy all permanents other than this Equipment."}
+	for _, p := range [][2][2]string{
+		{disaster, outcast}, {worldslayer, outcast}, {hulk, spies}, {child, spies}, {child, honden},
+		{audit15Rakdos, apprentice}, {audit15Rakdos, zombies}, {office, zombies}, {novablast, murf},
+	} {
+		wantUnsorted(t, 30, p[0], p[1])
+	}
+	// The Zombies made first would die with the ones they are counted from.
+	wantFirst(t, 30, novablast, zombies, rule)
+	wantFirst(t, 30, child, outcast, rule)
+
+	// The decision is about destroy: other sweeps keep their places.
+	for _, sweep := range [][2]string{
+		{"Exile-like — exile all other creatures", "When this creature enters, exile all other creatures."},
+		{"Bounce-like — return all other creatures to their owners' hands", "When this creature enters, return all other creatures to their owners' hands."},
+		{"Shefet Archfiend — all other creatures get -2/-2 until end of turn", "When this creature enters, all other creatures get -2/-2 until end of turn."},
+		{"Sacrifice-like — each player sacrifices all other creatures they control", "When this creature enters, each player sacrifices all other creatures they control."},
+	} {
+		wantUnsorted(t, 30, sweep, hordecaller)
+	}
+}

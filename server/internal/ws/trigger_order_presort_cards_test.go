@@ -214,3 +214,106 @@ func TestPresortPlaysWolfcallersHowlBeforeASacrifice(t *testing.T) {
 		}},
 	})
 }
+
+// #7674, owner decision (2026-12-23): your own destroy-all goes first.
+func TestPresortPlaysYourDestroyAllBeforeYourNewCreature(t *testing.T) {
+	const (
+		rakdosOracle      = "03a4b997-4738-41a9-933f-e1f765e3a75a"
+		sanctuaryOracle   = "1b70d7fa-ba2c-4945-b8fd-23623b88c036"
+		novablastOracle   = "c3aa2554-1cea-45e7-8fc7-1c09bd82fadb"
+		hordecallerOracle = "3fc4bdf1-7da3-4f9f-806f-f82cd18ea65f"
+	)
+	playPresortCases(t, []presortCase{
+		{"Rakdos, the Showstopper with Blessed Sanctuary", func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[g.Turn.ActiveSeat]
+			presortPermanent(t, g, me, "Blessed Sanctuary", "Enchantment", sanctuaryOracle, 0, 0)
+			effectstest.CastCatalogSpell(t, g, "Rakdos, the Showstopper", "Legendary Creature — Demon", rakdosOracle, nil)
+			effectstest.PassPriorityAroundTable(t, g)
+			return me
+		}, "Rakdos", func(t *testing.T, g *game.Game, me *game.Player) {
+			if controlsNamed(g, me, "Unicorn") != 1 {
+				t.Error("the Unicorn faced Rakdos's coin flip")
+			}
+		}},
+		{"Novablast Wurm with Razorkin Hordecaller", func(t *testing.T, g *game.Game) *game.Player {
+			me := g.Seats[g.Turn.ActiveSeat]
+			wurm := effectstest.PushDiesCreatureForTest(g, me.ID, "Novablast Wurm", novablastOracle, "Creature — Wurm", 7, 7)
+			effectstest.PushDiesCreatureForTest(g, me.ID, "Razorkin Hordecaller", hordecallerOracle, "Creature — Human", 4, 4)
+			effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+			if err := g.DeclareAttacker(wurm, g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)].ID); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 8 && triggerOrderPromptOf(g, me.ID) == nil; i++ {
+				if err := g.PassPriority(); err != nil {
+					break
+				}
+			}
+			return me
+		}, "Novablast Wurm", func(t *testing.T, g *game.Game, me *game.Player) {
+			if controlsNamed(g, me, "Gremlin") != 1 || controlsNamed(g, me, "Razorkin Hordecaller") != 0 {
+				t.Errorf("want the Gremlin alive and the Hordecaller destroyed; Gremlins %d, Hordecallers %d",
+					controlsNamed(g, me, "Gremlin"), controlsNamed(g, me, "Razorkin Hordecaller"))
+			}
+		}},
+	})
+}
+
+// #7674: Impending Disaster takes the six lands Dragonmaster Outcast
+// checks again as it resolves (CR 603.4), and not its Dragon, so the
+// pre-sort never moves the destroy ahead of it.
+func TestPresortKeepsADestroyOfLandsBehindWhatNeedsThem(t *testing.T) {
+	const (
+		disasterOracle = "cf0799f3-ef64-4fcc-924a-5265e52c9727"
+		outcastOracle  = "b6fb79c3-cd32-4045-8177-e52841eea65b"
+	)
+	usePrintedText(t)
+	for _, tc := range []struct {
+		first   string
+		dragons int
+	}{{"Dragonmaster Outcast", 1}, {"Impending Disaster", 0}} {
+		t.Run(tc.first+" first as harvested", func(t *testing.T) {
+			_, g := newAutoAnswerRoom(t)
+			for _, p := range g.Seats {
+				if err := g.SetTriggerOrderPreference(p.ID, game.TriggerOrderAlways); err != nil {
+					t.Fatal(err)
+				}
+			}
+			me := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+			presortPermanent(t, g, me, "Impending Disaster", "Enchantment", disasterOracle, 0, 0)
+			presortPermanent(t, g, me, "Dragonmaster Outcast", "Creature — Human Shaman", outcastOracle, 1, 1)
+			for range 7 {
+				presortPermanent(t, g, me, "Mountain", "Basic Land — Mountain", "", 0, 0)
+			}
+			effectstest.ToNextUpkeep(t, g)
+			prompt := triggerOrderPromptOf(g, me.ID)
+			if prompt == nil || len(prompt.TriggerOrderIDs) != 2 {
+				t.Fatalf("trigger-order prompt = %+v, want one for two triggers", prompt)
+			}
+			label := func(id uuid.UUID) string {
+				for _, it := range g.PendingTriggers {
+					if it.ID == id {
+						return it.Label
+					}
+				}
+				return ""
+			}
+			// The last trigger harvested resolves first.
+			if !strings.HasPrefix(label(prompt.TriggerOrderIDs[1]), tc.first) {
+				g.WithWriteLock(func() { slices.Reverse(prompt.TriggerOrderIDs) })
+			}
+			order := protocol.SuggestedTriggerOrder(g, prompt.ID)
+			if len(order) != 2 || !strings.HasPrefix(label(order[0]), tc.first) {
+				t.Fatalf("suggested %v, want the harvest order kept, %s first", order, tc.first)
+			}
+			if err := g.ResolveTriggerOrder(prompt.ID, me.ID, order); err != nil {
+				t.Fatal(err)
+			}
+			for i := 0; i < 6 && len(g.StackMeta) > 0 && len(g.PendingChoices) == 0; i++ {
+				effectstest.PassPriorityAroundTable(t, g)
+			}
+			if d, m := controlsNamed(g, me, "Dragon"), controlsNamed(g, me, "Mountain"); d != tc.dragons || m != 0 {
+				t.Errorf("Dragons %d, Mountains %d; want %d and 0", d, m, tc.dragons)
+			}
+		})
+	}
+}
