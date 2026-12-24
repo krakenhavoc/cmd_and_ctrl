@@ -41,12 +41,12 @@ import (
 // dropped, and dropping the board's biggest permanent is wrong for
 // every spell.
 //
-// It does not price anything off the battlefield. A spell on the
-// stack, a card in a graveyard and a planeswalker's controller all
-// score zero, which keeps them in the engine's own order. Those
-// clauses have a handful of candidates and the cap never bites on
-// them; the day one does, permanentValue is not the function to reach
-// for.
+// It does not price anything else off the battlefield. A spell on the
+// stack and a planeswalker's controller score zero, which keeps them in
+// the engine's own order. A card in a graveyard did too, until a row
+// that targets a card in any graveyard met forty of them and the cap
+// bit (#8024): with Config.GraveyardTargetOrder it is ranked by its mana
+// value (graveyard_target_order.go), not by permanentValue.
 
 // TargetOrder implements aiseat.TargetOrderer. `in` carries the View
 // and the Seat; Moves is empty, because this is called in order to
@@ -81,6 +81,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 				return v + ownRemovalOrder
 			}
 			return v
+		}
+		// #8024 (graveyard_target_order.go): a graveyard card by its
+		// mana value, so the cap keeps the biggest.
+		if card := st.graveyard[id]; card != nil && p.cfg.GraveyardTargetOrder {
+			return graveyardTargetOrder(card)
 		}
 		return 0
 	}

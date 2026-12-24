@@ -3592,6 +3592,14 @@ type Config struct {
 	// #7781: Decimate's land was always its own). On in DefaultConfig;
 	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
 	RemovalOrdersOwnLast bool
+	// GraveyardTargetOrder (#8024, graveyard_target_order.go) ranks a
+	// card in a graveyard in TargetOrder by its mana value, creature
+	// cards first among equals and lands last, so the enumerator's cap
+	// keeps the biggest reanimation targets: Scavenging Ooze is offered
+	// Sheoldred, Whispering One in a forty-card set of graveyards. Off
+	// (the baseline) a graveyard card scores zero and the cap keeps the
+	// engine's order, the first seat's graveyard oldest first.
+	GraveyardTargetOrder bool
 	// BeneficialOrdersOwnFirst ranks the bot's own permanents and its own
 	// seat before every opponent's in the target order of a clause the
 	// card declares Beneficial, so the enumerator's cap keeps the picks
@@ -8408,6 +8416,8 @@ func DefaultConfig() Config {
 		OwnSeatLast: true,
 		// #7781: a removal cast's own picks come after opponents'.
 		RemovalOrdersOwnLast: true,
+		// #8024: the cap keeps a graveyard's biggest cards.
+		GraveyardTargetOrder: true,
 		// #7854: a clause that helps its pick offers the bot's own first.
 		BeneficialOrdersOwnFirst: true,
 		// #6849: and a bare modal mode reads the card's "remove".
@@ -10416,6 +10426,7 @@ func BaselineConfig() Config {
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
 	c.RemovalOrdersOwnLast = false
+	c.GraveyardTargetOrder = false
 	c.BeneficialOrdersOwnFirst = false
 	c.BareModesRemove = false
 	c.BeneficialClauseKeeps = false
