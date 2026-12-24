@@ -151,6 +151,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:board": ifCase(effects.CondBoard{Name: "a creature", Test: func(ctx *effects.Context) bool {
 		return len(ctx.Game.Battlefield.Cards) > 0
 	}}, effects.EachOpponentLosesLife{N: 2}, nil),
+	"If:players": ifCase(effects.CondPlayers{Name: "you have 5 or less life",
+		Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
+		Test: func(ctx *effects.Context) bool {
+			p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
+			return p != nil && p.Life <= 5
+		}}, effects.GainLife{Amount: 3},
+		func(_ *testing.T, _ *game.Game, me *game.Player, _ uuid.UUID) { me.Life = 5 }),
 	// Counted and X amounts (#3033).
 	"CreateXByXToken": {step: effects.CreateXByXToken{Template: game.Card{Name: "Treefolk", TypeLine: "Token Creature — Treefolk"}}, x: 3},
 	// ADR 0208: Goblin Airbrusher's count reads the triggering placement.
@@ -554,9 +561,13 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 // read nothing resolves on a real board.
 func TestEveryConditionHasAConformanceCase(t *testing.T) {
 	fset := token.NewFileSet()
-	f, err := effectstest.FlatParseFile(fset, "footprint_if.go", nil, parser.SkipObjectResolution)
-	if err != nil {
-		t.Fatal(err)
+	var decls []ast.Decl
+	for _, name := range []string{"footprint_if.go", "footprint_players.go"} {
+		f, err := effectstest.FlatParseFile(fset, name, nil, parser.SkipObjectResolution)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decls = append(decls, f.Decls...)
 	}
 	covered := map[string]bool{}
 	var walk func(a effects.Applier)
@@ -572,7 +583,7 @@ func TestEveryConditionHasAConformanceCase(t *testing.T) {
 		walk(c.step)
 	}
 	found := 0
-	for _, d := range f.Decls {
+	for _, d := range decls {
 		fn, ok := d.(*ast.FuncDecl)
 		if !ok || fn.Recv == nil || fn.Name.Name != "Condition" || len(fn.Recv.List) != 1 {
 			continue

@@ -33,7 +33,8 @@ func init() {
 		PrintedKeywords: []string{"partner"},
 		Pregame:         &game.ConspiracyPregame{CommanderMonoColor: "W", StartingLifeAdd: 10},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("your life total is greater than your starting life total", effects.B25LifeAboveStarting,
+			effects.InterveningIfPlayers("your life total is greater than your starting life total",
+				effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou)}, effects.B25LifeAboveStarting,
 				effects.WheneverThisAttacks("Theopholos — creatures you control get +1/+1 until end of turn",
 					effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 1, Toughness: 1, Label: "Theopholos — +1/+1"}))),
 		},

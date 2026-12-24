@@ -47,6 +47,9 @@ func (p *Policy) clampDeathValue(st *state, dying []*protocol.CardView, killed *
 	if n == 0 {
 		return 0
 	}
+	if p.cfg.BlockOwnDeathTokens {
+		n *= 1 + st.deathExtraOf(st.me)
+	}
 	skip := ""
 	if killed != nil {
 		skip = killed.InstanceID

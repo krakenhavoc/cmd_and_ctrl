@@ -14,15 +14,22 @@ import (
 // InterveningIfYou narrows a trigger to an intervening "if" (CR 603.4) about
 // its controller: it triggers only while `test` holds for the controller and
 // does nothing if it has stopped holding as the ability resolves. `name`
-// words the condition for the footprint.
+// words the condition for the footprint. `test` is a CondBoard's: it never
+// reads a life total or a hand, which is what InterveningIfPlayers is for.
 func InterveningIfYou(name string, test func(g *game.Game, you uuid.UUID) bool, t game.TriggeredAbility) game.TriggeredAbility {
+	return interveningIfYou(CondBoard{Name: name, Test: func(ctx *Context) bool {
+		return test(ctx.Game, ctx.Controller())
+	}}, test, t)
+}
+
+// interveningIfYou checks `test` for the source's controller as the
+// ability triggers, and `cond`, the same test, as it resolves.
+func interveningIfYou(cond Condition, test func(g *game.Game, you uuid.UUID) bool, t game.TriggeredAbility) game.TriggeredAbility {
 	when := t.AppliesTo
 	t.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 		return source != nil && test(g, source.Controller) && (when == nil || when(ev, source, lki, g))
 	}
-	return InterveningIf(CondBoard{Name: name, Test: func(ctx *Context) bool {
-		return test(ctx.Game, ctx.Controller())
-	}}, t)
+	return InterveningIf(cond, t)
 }
 
 // CreatureCardWasPutIntoYourGraveyardThisTurn is "a creature card was put

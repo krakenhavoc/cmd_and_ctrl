@@ -29,23 +29,34 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"prowess"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("there are twenty or more instant and/or sorcery cards among cards in your graveyard, hand, and library",
-				frenziedGeistblasterTwentyOrMore,
-				effects.WhenThisEnters("Frenzied Geistblaster — you may discard a card; if you do, seek an instant or sorcery card",
-					func(g *game.Game, item *game.StackItem) error {
-						if !frenziedGeistblasterTwentyOrMore(g, item.Controller) {
-							return nil
-						}
-						return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
-							Player:   item.Controller,
-							Source:   item.SourceCardID,
-							N:        1,
-							UpTo:     true,
-							Question: "Frenzied Geistblaster — you may discard a card",
-						}, frenziedGeistblasterDiscarded, nil)
-					})),
+			effects.InterveningIf(effects.CondPlayers{
+				Name:  "there are twenty or more instant and/or sorcery cards among cards in your graveyard, hand, and library",
+				Reads: effects.PlayerReads{effects.HandAny(game.FootprintYou)},
+				// The graveyard: any card that changes zones could be one of them.
+				Board: true,
+				Test:  func(ctx *effects.Context) bool { return frenziedGeistblasterTwentyOrMore(ctx.Game, ctx.Controller()) },
+			}, frenziedGeistblasterEnters()),
 		},
 	})
+}
+
+// frenziedGeistblasterEnters is the enters trigger, with its "if" checked as
+// it would trigger; the row's CondPlayers checks it again as it resolves.
+func frenziedGeistblasterEnters() game.TriggeredAbility {
+	t := effects.WhenThisEnters("Frenzied Geistblaster — you may discard a card; if you do, seek an instant or sorcery card",
+		func(g *game.Game, item *game.StackItem) error {
+			return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
+				Player:   item.Controller,
+				Source:   item.SourceCardID,
+				N:        1,
+				UpTo:     true,
+				Question: "Frenzied Geistblaster — you may discard a card",
+			}, frenziedGeistblasterDiscarded, nil)
+		})
+	t.AppliesTo = effects.AllOf(t.AppliesTo, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return frenziedGeistblasterTwentyOrMore(g, source.Controller)
+	})
+	return t
 }
 
 // frenziedGeistblasterTwentyOrMore counts the instant and sorcery cards of

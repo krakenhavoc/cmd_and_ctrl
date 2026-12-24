@@ -33,7 +33,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{Name: "an opponent has more life than you", Test: func(ctx *effects.Context) bool {
+			effects.InterveningIf(effects.CondPlayers{Name: "an opponent has more life than you", Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou), effects.LifeAtLeast(game.FootprintOpponents)}, Test: func(ctx *effects.Context) bool {
 				return effects.B39AnOpponentHasMoreLife(ctx.Game, ctx.Controller())
 			}}, gain),
 			effects.InterveningIf(effects.CondBoard{Name: "an opponent controls more creatures than you", Test: func(ctx *effects.Context) bool {

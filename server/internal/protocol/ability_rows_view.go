@@ -37,6 +37,10 @@ type AbilityRowView struct {
 	// (game.TriggeredAbility.DamagedPayoff, #7099): Boros Reckoner, an
 	// enrage creature. Absent on every other row.
 	DamagedPayoff bool `json:"damaged_payoff,omitempty"`
+	// Enters is true on a triggered row that triggers only as its own
+	// object enters (game.TriggeredAbility.Enters, #7637): Gray Merchant
+	// of Asphodel's drain. Absent on every other row.
+	Enters bool `json:"enters,omitempty"`
 	// SacrificeOutlet is true on an activated row whose whole cost is
 	// sacrificing one creature, and perhaps paying life
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
@@ -121,7 +125,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

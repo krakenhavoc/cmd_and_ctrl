@@ -1255,6 +1255,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
+	// #7639 (Config.BlockReadsDeathDrains): an opponent's death drain
+	// already on the battlefield (block_death_drains.go).
+	life -= p.drainedToChump(st, life, through)
 	desperate := life-through <= st.lifeBar(p.cfg.BlockChumpLife) && !fogCovers
 	// #6791 (Config.BlockNextAttack): spare tokens chump when what this
 	// combat leaves is inside the attackers' next swing.
@@ -1282,6 +1285,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	if !desperate && !nextLethal {
 		st.blockSweep = p.ownNextSweep(st)
 	}
+	// #7637 (Config.BlockCountsEnterBurn): block_enter_burn.go.
+	burn := st.enterBurnNextTurn()
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	var cands []blockCand
@@ -1371,12 +1376,15 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					if len(have) == 0 {
 						reason = "chump to survive"
 					}
-				case nextLethal && allSpareTokens(adding):
+				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"
+				case p.burnNeedsLife(st, atk, burn, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump before the next turn's burn"
 				case nextLethal && p.chumpsNowNotNext(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump now, not next turn"

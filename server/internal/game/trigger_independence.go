@@ -195,7 +195,13 @@ const (
 	// FootprintCondBoard: a fact about the permanents on the battlefield,
 	// read through the layers (a creature with power 4 or greater, three
 	// artifacts, seven land names, thirty counters).
+	// Never a life total or a hand: FootprintCondPlayers says those.
 	FootprintCondBoard FootprintCond = "board"
+	// FootprintCondPlayers: a fact about players, a life total or a hand
+	// size (Convalescent Care's "if you have 5 or less life"). The step's
+	// PlayerReads say which, whose, and which way it has to move to break
+	// the condition (#7660).
+	FootprintCondPlayers FootprintCond = "players"
 	// FootprintCondGraveyard: a fact about the cards in the item's
 	// controller's graveyard (Walltop Sentries' "if there's a Lesson card
 	// in your graveyard").
@@ -289,6 +295,10 @@ type FootprintStep struct {
 	// Cond is the state a FootprintCondition step reads, with N its
 	// threshold where it has one.
 	Cond FootprintCond
+	// PlayerReads are the life totals and hand sizes a FootprintCondition
+	// step reads: all of it for a FootprintCondPlayers, and besides the
+	// battlefield for a FootprintCondBoard (#7660).
+	PlayerReads []FootprintPlayerRead
 	// AmountFromItem marks a FootprintLoseLifeEachOpponent step whose
 	// amount is the item's own Params.Amount, frozen as the trigger was
 	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
@@ -413,7 +423,14 @@ type triggerAccess struct {
 	// moves a card between zones or changes a permanent (which can put it
 	// there) can change whether the item does anything.
 	graveyardReads bool
-	emits          map[EventKind]bool
+	// lifeReads and handReads are the players whose life total or hand
+	// size the item's intervening "if" reads, with the directions a
+	// change could break it in (trigger_player_reads.go, #7660).
+	lifeReads, handReads map[uuid.UUID]lifeDirection
+	// condHolds is set while the item's outermost intervening "if" is
+	// being added, if it holds now.
+	condHolds bool
+	emits     map[EventKind]bool
 	// entries are the permanents the item's steps put onto the
 	// battlefield, as far as the footprint says (#3556). An item that
 	// emits EventETB with none recorded is read as putting anything
@@ -548,6 +565,8 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		beyondDraw:   map[uuid.UUID]bool{},
 		draws:        map[uuid.UUID]int{},
 		playerReads:  map[uuid.UUID]bool{},
+		lifeReads:    map[uuid.UUID]lifeDirection{},
+		handReads:    map[uuid.UUID]lifeDirection{},
 		emits:        map[EventKind]bool{},
 	}
 }
@@ -826,6 +845,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if b.boardReads && boardConditionSees(a, statics) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
+	if playerConditionSees(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
+	}
 	if b.graveyardReads && graveyardConditionSees(a) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
@@ -860,8 +882,10 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// to anything p owns or controls, depends on whether b comes
 		// first. Another loss of life is the same either way.
 		// A player who leaves takes their permanents with them (CR
-		// 800.4a), which a board condition sees.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads {
+		// 800.4a), which a board condition sees, and is no longer one
+		// of the players a life or hand condition compares.
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads ||
+			b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
 		if g.touchesObjectsOfLocked(b, p) {
@@ -946,13 +970,27 @@ func graveyardConditionSees(a *triggerAccess) bool {
 //   - The board: boardReads, which boardConditionSees conflicts with.
 //   - The controller's graveyard: graveyardReads, which
 //     graveyardConditionSees conflicts with.
+//   - A life total or a hand size: lifeReads and handReads, by player
+//     and direction, which playerConditionSees conflicts with
+//     (addPlayerReadsLocked, #7660).
 //
 // Caller must hold g.mu.
 func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s FootprintStep) bool {
 	you := t.Controller
 	tally := g.TurnTallyFor(you)
 	atLeast := max(s.N, 1)
+	if len(s.PlayerReads) > 0 {
+		// Only these two conditions say what else they read.
+		if s.Cond != FootprintCondPlayers && s.Cond != FootprintCondBoard {
+			return false
+		}
+		if !g.addPlayerReadsLocked(a, t, s.PlayerReads) {
+			return false
+		}
+	}
 	switch s.Cond {
+	case FootprintCondPlayers:
+		return len(s.PlayerReads) > 0
 	case FootprintCondLifeGained:
 		return tally.LifeGained >= atLeast
 	case FootprintCondLifeLost:
@@ -1225,7 +1263,10 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// CR 608.2b: a target's legality is read through the layers.
 		a.traitReads = true
 	}
-	for _, s := range row.Footprint {
+	for i, s := range row.Footprint {
+		// The outermost "if" is the row's first step, and the one its
+		// declared condition answers for.
+		a.condHolds = i == 0 && len(s.PlayerReads) > 0 && g.triggerConditionHoldsLocked(row, t)
 		if !g.addFootprintStepLocked(&a, t, s, targetCards) {
 			return triggerAccess{}, false
 		}

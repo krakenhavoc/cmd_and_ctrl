@@ -90,13 +90,12 @@ func (l *Lobby) watchContained(entry *gameEntry, watch func()) {
 
 // adoptContained is adoptRestored with a panic contained to the table:
 // it is closed again, its files and rows kept.
-func (l *Lobby) adoptContained(log *slog.Logger, o ws.RestoreOutcome) (adopted, panicked bool) {
-	panicked = contain.Do(log, metrics.PanicBoot, func() { adopted = l.adoptRestored(log, o) }, "game_id", o.GameID)
-	if panicked {
+func (l *Lobby) adoptContained(log *slog.Logger, o ws.RestoreOutcome) (adopted, kept bool) {
+	if contain.Do(log, metrics.PanicBoot, func() { adopted, kept = l.adoptRestored(log, o) }, "game_id", o.GameID) {
 		o.Room.CloseAfterPanic("bringing the restored table into the lobby panicked")
 		return false, true
 	}
-	return adopted, false
+	return adopted, kept
 }
 
 // ReleaseQuarantine lets a quarantined table back: it is taken off the

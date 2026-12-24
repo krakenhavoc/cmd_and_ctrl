@@ -249,6 +249,21 @@ func (m *RoomManager) Unload(id uuid.UUID) {
 	}
 }
 
+// Release takes a room out of memory and leaves everything it has on
+// disk, so a later restore pass brings the table back. Unlike Delete and
+// Unload it removes nothing: it is for a table that was rebuilt but that
+// the lobby could not take in just now. The room writes no restore point
+// from here on.
+func (m *RoomManager) Release(id uuid.UUID) {
+	m.mu.Lock()
+	r := m.rooms[id]
+	delete(m.rooms, id)
+	m.mu.Unlock()
+	if r != nil {
+		r.closeRestorePoints()
+	}
+}
+
 // DumpDir returns the data root this manager writes artifacts under,
 // or "" when disk persistence is disabled. Exposed so the lobby can
 // store its own metadata beside the engine snapshots without a second

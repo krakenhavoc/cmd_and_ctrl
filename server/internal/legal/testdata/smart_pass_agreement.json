@@ -338,7 +338,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -1098,7 +1099,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -1940,7 +1942,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -2737,7 +2740,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -3638,7 +3642,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -4478,7 +4483,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -5250,7 +5256,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -6157,7 +6164,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -6895,7 +6903,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -7743,7 +7752,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -8618,7 +8628,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -9442,7 +9453,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -10268,7 +10280,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -11010,7 +11023,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",
@@ -11787,7 +11801,8 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Search for a creature card with mana value 1 or less"
+                "label": "Search for a creature card with mana value 1 or less",
+                "enters": true
               },
               {
                 "kind": "activated",

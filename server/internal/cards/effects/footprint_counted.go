@@ -56,8 +56,24 @@ func (s CreateXByXToken) Footprint() (game.FootprintStep, bool) {
 type CreateTokensForEach struct {
 	Template game.Card
 	// Name says what it counts, for a reader of the card file.
-	Name  string
+	Name string
+	// Reads is set when what it counts is a life total or a hand, not
+	// permanents: whose, and which way it moves the count (always
+	// either, LifeAny or HandAny). It then declares that read in place
+	// of the board's (#7660).
+	Reads PlayerReads
 	Count func(ctx *Context) int
+}
+
+// countRead is the read a count declares: the life totals and hands in
+// reads, or, with none, the battlefield.
+func countRead(reads PlayerReads) game.FootprintStep {
+	if len(reads) == 0 {
+		return CondStep(game.FootprintCondBoard, 0)
+	}
+	s := CondStep(game.FootprintCondPlayers, 0)
+	s.PlayerReads = reads
+	return s
 }
 
 func (s CreateTokensForEach) Apply(ctx *Context) error {
@@ -76,7 +92,7 @@ func (s CreateTokensForEach) footprints() ([]game.FootprintStep, bool) {
 		return nil, false
 	}
 	return []game.FootprintStep{
-		CondStep(game.FootprintCondBoard, 0),
+		countRead(s.Reads),
 		game.FootprintTokenStep(game.FootprintCreateToken, 1, s.Template),
 	}, true
 }
