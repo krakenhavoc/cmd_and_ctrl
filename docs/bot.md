@@ -5056,6 +5056,27 @@ twice in 1 of 4 seat-games, each time followed by a cast paid in life
 (Olivia, Opulent Outlaw for 4, Orochi Soul-Reaver for 6), against 0 of
 85 windows with the switch off.
 
+**A next spell made cheaper (#7896).** Kaza, Roil Chaser's "{T}: The next
+instant or sorcery spell you cast this turn costs {X} less to cast, where X
+is the number of Wizards you control" declared only that it answers. The
+move list offers only the spells the open mana pays for now, so the spell
+the reduction would make castable was never on offer, and nothing saw the
+tap as the step that unlocks it: with two Mountains, Kaza untapped and
+Embrace the Unknown ({2}{R}) in hand the bot equipped Winged Boots and
+passed (`judged-72fab4cc-495-s2`, judged60's `judged-53bb5a74-495-s2`
+replayed). The row now declares `next_spell_reduces_per: "Wizard"` and
+`next_spell_reduces_instant_sorcery` (`Purpose.NextSpellReduces`, a fixed
+amount, is there for a row that takes off a number). Under
+`PriceNextSpellReductions` (`next_spell_cheaper.go`) it is worth the best
+card in hand the bot can cast in this window only with the reduction, off
+generic mana (CR 118.7a), with the mana open after the row: that card's
+whole worth (`nextSpellCheaperShare`), since without the row it is not cast
+this turn at all; the tapped creature is charged as any is. With no such
+card the row is below passing. `BaselineConfig()` turns it off;
+`heuristic-without:PriceNextSpellReductions` seats today's heuristic
+without it. Measured in
+[7896-a-next-spell-made-cheaper.md](bot-measurements/7896-a-next-spell-made-cheaper.md).
+
 Kuldotha Forgemaster's "{T}, Sacrifice three artifacts: Search your
 library for an artifact card, put it onto the battlefield" declares
 `tutors: 1, tutors_onto_battlefield: 1` (#6665). A tutor to hand (1.8)

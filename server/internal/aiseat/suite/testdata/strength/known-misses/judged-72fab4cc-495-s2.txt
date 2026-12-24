@@ -1,0 +1,1 @@
+judged (activate): Kaza, Roil Chaser's tap makes Embrace the Unknown castable with two Mountains; the frozen view predates the row's next_spell_reduces, and TestKazaPosition7896WithTheRowStamped passes with it as the server sends it now. [#7896]; chose "Winged Boots: Equip {1} targeting Stella Lee, Wild Card"
