@@ -93,6 +93,11 @@ const (
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
+	// FootprintSacrificeTargets: its controller sacrifices each permanent
+	// the item lists that they still control (a delayed "sacrifice it at
+	// the beginning of the next end step", #8038). A nontoken card goes to
+	// its owner's graveyard, so the step touches that player's cards.
+	FootprintSacrificeTargets FootprintKind = "sacrifice_targets"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1281,6 +1286,9 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
+	if steps, ok := delayedBodyFootprintOf(t.Body); ok {
+		return g.delayedTriggerAccessLocked(t, steps)
+	}
 	if t.Body != CatalogTriggeredBodyKey || t.Params.Ability == nil {
 		return triggerAccess{}, false
 	}
@@ -1665,6 +1673,26 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[id] = true
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintSacrificeTargets:
+		// CR 701.21a: only a permanent its controller controls can be
+		// sacrificed, and the body skips the rest (#8038). Each one it
+		// takes leaves for a graveyard: the event kinds of a zone move
+		// off the battlefield, the sacrifice itself, and a nontoken
+		// card added to its owner's graveyard.
+		for _, id := range targets {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok || c.Controller != you {
+				continue
+			}
+			if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+				continue
+			}
+			a.writes[id] = true
+			if !c.IsToken() {
+				a.cards[c.Owner] = true
+			}
+		}
+		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N

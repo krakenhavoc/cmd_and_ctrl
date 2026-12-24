@@ -6002,3 +6002,41 @@ prompt and draws one card under an opponent's Teferi +1 static, and gives none u
 still asks under an opponent's granted hexproof.
 
 **Back-out.** Making `playerStaticReadable` return false brings every prompt back.
+
+## Amendment 2026-12-24 (thirteenth) — a delayed trigger's body declares its footprint (#8038) · Accepted · S75
+
+The trig43 audit found that a delayed trigger (CR 603.7) asked for an order beside every other trigger. Its stack item
+is keyed by its registered body (`sacrifice/listed-cards`, `exile/listed-cards`, `draw/one-card`), not stamped with a
+catalog row, and no body declared what it does. So the check could never describe one: Kiki-Jiki's "sacrifice the token"
+beside God-Pharaoh's Statue's drain, an unearth exile beside a draw, two tokens leaving at once. 47 of 118 order prompts
+in the audit's 16 logged games had a delayed trigger in the batch.
+
+1. **The seam.** `BodyRef.Footprint(steps...)` declares a body's footprint beside its registration, as
+   `BodyRef.Removes` declares what it takes off the battlefield (`game/delayed_footprint.go`). It is a table filled at
+   init and never reached from a `Game`, so the closure ratchet is unchanged. `triggerAccessLocked` reads it after
+   `keyedBodyFootprints`, for an item exactly as `DelayedTrigger.stackItem` makes it: the engine's stamps, the
+   controller, the label, the body and the listed cards as its card targets. An item with `Params`, a payload, X, modes
+   or a turned-over source is refused, so it still asks.
+2. **One new step.** `FootprintSacrificeTargets`: the item's controller sacrifices each listed permanent they still
+   control, which is what the body does (CR 701.21a). It writes each such permanent, touches its owner's cards when it
+   isn't a token (it goes to their graveyard), and emits a sacrifice and a zone move off the battlefield. The exile body
+   declares `FootprintExileTargets` and the draw body `FootprintDraw` 1, the steps catalog rows already use.
+3. **The argument** is the #3013 amendment's test for a primitive. The steps touch only the listed objects and the
+   controller's library, fixed when the trigger was created and not chosen as it resolves. Everything that can make the
+   order show is already the check's: a written object that bears rules (`markRulesLocked`), a watcher of the death or
+   zone move (the reactor rule), an intervening "if" that reads the board (Platoon Dispenser's "two or more other
+   creatures"), and two items on one object.
+4. **Not covered:** a delayed return of exiled cards to the battlefield (#8039) puts a permanent onto the battlefield
+   and needs an entry step. Every body without a declaration still asks. **Snapshot:** none. The item is unchanged, and
+   the declaration is read from the body key a restored item already carries.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: every declaring body has a case, and each one resolves its
+  real item (scheduled, fired at the end step) over a token, a nontoken creature and an opponent's creature. It fails on
+  any event, player or object change outside the declaration.
+- `effects/tests/to/trigger_independence_8038_test.go`: Kiki-Jiki's copy end to end beside the Statue, an unearth exile,
+  Bauble's draw, and two tokens leaving, all with no prompt. Zulaport Cutthroat, Platoon Dispenser's "if" and two
+  removals of one token still ask, and so does an item with `Params`.
+
+**Back-out.** Dropping the `delayedBodyFootprintOf` hook from `triggerAccessLocked` brings every prompt back.
