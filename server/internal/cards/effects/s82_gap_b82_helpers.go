@@ -63,15 +63,20 @@ func GapB82IndoraptorEnrage(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	victim := pick[0]
-	if len(gapB82NontokenCreatures(g, victim)) == 0 {
+	creatures := gapB82NontokenCreatures(g, victim)
+	if len(creatures) == 0 {
 		return gapB82IndoraptorDamage(ctx, victim)
+	}
+	power := 0
+	if src, ok := g.LookupCardForEffect(ctx.Source()); ok {
+		power = max(src.CurrentPower(), 0)
 	}
 	return PickOption{
 		Player:   victim,
 		Question: "Indoraptor — take damage equal to its power, or sacrifice a nontoken creature?",
 		Options: []game.ChoiceOption{
-			{Label: GapB82IndoraptorTakeLabel},
-			{Label: gapB82IndoraptorSacLabel},
+			{Label: GapB82IndoraptorTakeLabel, LifeCost: power},
+			{Label: gapB82IndoraptorSacLabel, Harm: SacrificeHarm(g, creatures, 1)},
 		},
 		ThenKey: gapB82IndoraptorAnswer,
 	}.Apply(ctx)

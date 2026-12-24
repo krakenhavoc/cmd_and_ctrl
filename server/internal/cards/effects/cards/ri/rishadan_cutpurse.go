@@ -22,8 +22,8 @@ func init() {
 		Name:         "Rishadan Cutpurse",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Rishadan Cutpurse — each opponent sacrifices a permanent unless they pay {1}",
-				effects.RishadanEachOpponentSacrificesUnlessTheyPay("Rishadan Cutpurse", "{1}")),
+			effects.TriggerEdict(effects.WhenThisEnters("Rishadan Cutpurse — each opponent sacrifices a permanent unless they pay {1}",
+				effects.RishadanEachOpponentSacrificesUnlessTheyPay("Rishadan Cutpurse", "{1}"))),
 		},
 	})
 }

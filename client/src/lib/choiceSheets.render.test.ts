@@ -1194,6 +1194,31 @@ describe("a long option_pick is a sheet", () => {
   });
 });
 
+describe("a vote over permanents that share a name (#7591)", () => {
+  it("says whose each one is, and leaves a unique name alone", () => {
+    const mine = card("r1", "Sol Ring");
+    const theirs = card("r2", "Sol Ring", { controller: "them" });
+    const other = card("r3", "Mox Opal", { controller: "them" });
+    const { sent } = mount(
+      snap(
+        {
+          kind: "option_pick",
+          reason: "Council's Judgment — vote for a nonland permanent its caster doesn't control",
+          pick_options: [mine, theirs, other].map((c) => ({ label: c.name, cards: [c] })),
+        },
+        { battlefield: [mine, theirs, other] },
+      ),
+    );
+    expect(inSheet(".pick-label").map((e) => e.textContent)).toEqual([
+      "Sol Ring (yours)",
+      "Sol Ring (Them's)",
+      "Mox Opal",
+    ]);
+    click(inSheet("button.pick-option")[1]);
+    expect(sent[0].params).toEqual({ choice_id: "choice-1", option_index: 1 });
+  });
+});
+
 describe("pay_unless with picks is a sheet", () => {
   it("pay_cards: Pay waits for the picks, answers Y / N, never Enter", () => {
     const { sent } = mount(

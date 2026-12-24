@@ -28,10 +28,10 @@ func init() {
 				Match:    effects.OldB643CreatureOfEitherColor("B", "R"),
 				Question: "Razing Snidd — return a black or red creature you control to its owner's hand",
 			})),
-			effects.WhenThisEnters("Razing Snidd — each player sacrifices a land of their choice", effects.Do(effects.EachPlayerSacrifices{
+			effects.TriggerEdict(effects.WhenThisEnters("Razing Snidd — each player sacrifices a land of their choice", effects.Do(effects.EachPlayerSacrifices{
 				Match: effects.Land(),
 				Label: "a land",
-			})),
+			}))),
 		},
 	})
 }

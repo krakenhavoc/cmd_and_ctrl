@@ -52,7 +52,7 @@ func init() {
 				},
 				Effect: manaVortexCounterUnlessSacrifice,
 			},
-			effects.AtEachUpkeep("Mana Vortex — that player sacrifices a land", func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Mana Vortex — that player sacrifices a land", func(g *game.Game, item *game.StackItem) error {
 				player := effects.NewContext(g, item).Trigger().Event.Actor
 				if player == uuid.Nil {
 					return nil
@@ -60,7 +60,7 @@ func init() {
 				g.PlayerSacrificesForEffect(item.SourceCardID, player, effects.SacrificeSpec("a land", effects.Land()),
 					"Mana Vortex — sacrifice a land")
 				return nil
-			}),
+			})),
 			effects.WhenThereAreNo(effects.QueryType("land"), "Mana Vortex — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
 		},
 	})

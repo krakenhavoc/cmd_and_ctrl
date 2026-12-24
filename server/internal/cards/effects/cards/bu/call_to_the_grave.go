@@ -28,8 +28,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Triggered: []game.TriggeredAbility{
-			effects.AtEachUpkeep("Call to the Grave — that player sacrifices a non-Zombie creature of their choice",
-				effects.UpkeepThatPlayerSacrificesANonSubtype("Call to the Grave", "Zombie")),
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtEachUpkeep("Call to the Grave — that player sacrifices a non-Zombie creature of their choice",
+				effects.UpkeepThatPlayerSacrificesANonSubtype("Call to the Grave", "Zombie"))),
 			effects.On(game.EventBeginEndStep, func(_ game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B23NoCreaturesOnBattlefield(g)
 			}, "Call to the Grave — no creatures: sacrifice it", effects.B23SacrificeSelfWhenNoCreatures),

@@ -18,9 +18,13 @@ import "github.com/google/uuid"
 // list), persistence and the log fold's cache, and a side table would
 // have to be taught each of them.
 //
-// Only a token that is face up and known to every seat is captured. A
-// hidden-zone or face-down card is never named here, which is what keeps
-// the fallback fail-closed.
+// A copy of a spell is the other object with that life (#7596): it is on
+// the stack for every seat to read, and it ceases to exist as it leaves
+// (CR 707.10a), so its own "resolved" line outlives it at once.
+//
+// Only a token or a spell copy that is face up and known to every seat is
+// captured. A hidden-zone or face-down card is never named here, which is
+// what keeps the fallback fail-closed.
 //
 // A card can also outlive its name (#7646): a double-faced card turns
 // over, an Adventure is its creature again once it resolves, and a copy
@@ -32,7 +36,17 @@ import "github.com/google/uuid"
 // publicNameOfLocked is the name a card may be printed under in the log
 // after it has gone, or "" when it may not be. Caller must hold g.mu.
 func (g *Game) publicNameOfLocked(c *Card) string {
-	if c == nil || !IsTokenPtr(c) || c.FaceDown {
+	if c == nil || (!IsTokenPtr(c) && !g.isSpellCopyLocked(c.InstanceID)) {
+		return ""
+	}
+	return g.nameIfPublicLocked(c)
+}
+
+// nameIfPublicLocked is the name of a card that is face up and known to
+// every seat, and "" for any other. For a caller that already knows the
+// object is a token or a spell copy. Caller must hold g.mu.
+func (g *Game) nameIfPublicLocked(c *Card) string {
+	if c == nil || c.FaceDown {
 		return ""
 	}
 	for _, s := range g.Seats {
@@ -41,6 +55,91 @@ func (g *Game) publicNameOfLocked(c *Card) string {
 		}
 	}
 	return EffectiveOf(c).Name
+}
+
+// isSpellCopyLocked reports whether id is a copy of a spell on the stack:
+// one waiting to resolve, the one resolving, or one whose resolution is
+// parked behind its own prompt (Council's Judgment's vote), when neither
+// StackMeta nor the resolving slot need hold it. Caller must hold g.mu.
+func (g *Game) isSpellCopyLocked(id uuid.UUID) bool {
+	if g.stackCopyLocked(id) {
+		return true
+	}
+	t := g.pausedResolutionTail
+	return t != nil && t.item != nil && t.item.ID == id && t.isSpell() && t.item.IsCopy
+}
+
+// spellCopyNamesLocked is the PublicNames of an event about the spell copy
+// id, read while the copy is still on the stack: nil when it is not there
+// or may not be named. Caller must hold g.mu.
+func (g *Game) spellCopyNamesLocked(id uuid.UUID) map[uuid.UUID]string {
+	c, ok := g.stackCardLocked(id)
+	if !ok {
+		return nil
+	}
+	name := g.nameIfPublicLocked(c)
+	if name == "" {
+		return nil
+	}
+	return map[uuid.UUID]string{id: name}
+}
+
+// lastPublicNameLocked is the name an earlier event captured for an object
+// that is now in no zone, "" when none did. Caller must hold g.mu.
+func (g *Game) lastPublicNameLocked(id uuid.UUID) string {
+	for i := len(g.Events) - 1; i >= 0; i-- {
+		if name := g.Events[i].PublicNames[id]; name != "" {
+			return name
+		}
+	}
+	return ""
+}
+
+// stampCounterSourceLocked records, on an EventCounterSpell, the card that
+// did the countering (Event.CauseSource) and its public name (#7596). item
+// is the stack item whose resolution countered: a spell's is its own card,
+// an ability's names no card, and its source is read off the EventResolve
+// it emitted as it began to resolve. That event is in the log however late
+// the counter lands (a "counter it unless you pay" answered after the
+// resolution closed, a counter paused on a CR 616 prompt, a restore), where
+// the resolving slot is not. A counter with no such item, a sandbox one, is
+// left as it is. Caller must hold g.mu.
+func (g *Game) stampCounterSourceLocked(ev *Event, item uuid.UUID) {
+	if item == uuid.Nil {
+		return
+	}
+	var source uuid.UUID
+	for i := len(g.Events) - 1; i >= 0; i-- {
+		e := &g.Events[i]
+		if e.Kind != EventResolve {
+			continue
+		}
+		if e.CardID == item {
+			source = item
+			break
+		}
+		if e.ResolvedStackItemID == item {
+			source = e.Source
+			break
+		}
+	}
+	if source == uuid.Nil {
+		return
+	}
+	ev.CauseSource = &ObjectRef{ID: source, Epoch: g.cardObjectEpochLocked(source)}
+	name := ""
+	if z, pos := g.locateCardLocked(source); z == nil {
+		name = g.lastPublicNameLocked(source)
+	} else if pos >= 0 && pos < len(z.Cards) {
+		name = g.publicNameOfLocked(&z.Cards[pos])
+	}
+	if name == "" {
+		return
+	}
+	if ev.PublicNames == nil {
+		ev.PublicNames = make(map[uuid.UUID]string, 2)
+	}
+	ev.PublicNames[source] = name
 }
 
 // nameThenOfLocked is the name to keep for c, a nontoken card in zone, or
@@ -64,8 +163,8 @@ func (g *Game) nameThenOfLocked(c *Card, zone ZoneKind) string {
 }
 
 // stampPublicNamesLocked records, on ev, the public name of every token
-// it references that is still findable, and the name then of every card
-// whose name can change (NamesThen). A name already on the event
+// and spell copy it references that is still findable, and the name then
+// of every card whose name can change (NamesThen). A name already on the event
 // (a caller that captured it before removing the object) is kept.
 func (g *Game) stampPublicNamesLocked(ev *Event) {
 	for _, id := range [...]uuid.UUID{ev.CardID, ev.Target, ev.Source} {

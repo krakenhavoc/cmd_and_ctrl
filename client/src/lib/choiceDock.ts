@@ -651,6 +651,32 @@ export function ballotNote(c: PendingChoiceView, i: number): string | undefined 
   return String(v.tally[opt] ?? 0);
 }
 
+// optionOwnerNote says whose permanent an option_pick branch names, when
+// another branch reads the same (#7591: Council's Judgment over two Sol
+// Rings): "yours" or "Bob's". Undefined when the label is unique, or the
+// option names anything but one permanent on the battlefield this viewer
+// can see.
+export function optionOwnerNote(
+  c: Pick<PendingChoiceView, "pick_options">,
+  i: number,
+  viewerID: string | null,
+  seats: readonly Pick<PlayerView, "id" | "name">[],
+  battlefield: OwnedCards | undefined,
+): string | undefined {
+  const opts = c.pick_options ?? [];
+  const o = opts[i];
+  if (!o || o.cards?.length !== 1) return undefined;
+  if (!opts.some((other, j) => j !== i && other.label === o.label)) return undefined;
+  const id = o.cards[0].instance_id;
+  const controller = battlefield?.find((card) => card.instance_id === id)?.controller;
+  if (!controller) return undefined;
+  if (controller === viewerID) return "yours";
+  const name = seats.find((s) => s.id === controller)?.name;
+  return name ? `${name}'s` : undefined;
+}
+
+export type OwnedCards = readonly Pick<CardView, "instance_id" | "controller">[];
+
 // rememberTitle names the card and the question the toggle remembers an
 // answer for: "Remember for Rhystic Study — pay {1}?".
 function rememberTitle(c: PendingChoiceView): string {
@@ -826,9 +852,15 @@ export function councilVoteRequest(
   c: PendingChoiceView | null | undefined,
   viewerID: string | null,
   seats: Pick<PlayerView, "id" | "name">[],
+  battlefield?: OwnedCards,
 ): DockRequest | null {
   const v = c?.council_vote;
   if (!c || !v || c.chooser === viewerID) return null;
+  // #7591: two permanents with one name are told apart by whose they are.
+  const options = v.options.map((label, opt) => {
+    const whose = optionOwnerNote(c, v.offered.indexOf(opt), viewerID, seats, battlefield);
+    return whose ? `${label} (${whose})` : label;
+  });
   const nameOf = (id: string) => seats.find((s) => s.id === id)?.name ?? "A player";
   const voter = nameOf(c.chooser);
   // Illusion of Choice (ADR 0146, second amendment): the player answering
@@ -848,7 +880,7 @@ export function councilVoteRequest(
       b.option === SECRET_NUMBER_OPTION
         ? String(b.number ?? 0)
         : b.option >= 0
-          ? (v.options[b.option] ?? "?")
+          ? (options[b.option] ?? "?")
           : (v.abstain ?? "nothing"),
     );
     if (v.choice) {
@@ -867,7 +899,7 @@ export function councilVoteRequest(
       vote: {
         id: c.id,
         topic: c.reason ?? "",
-        options: v.options,
+        options,
         initiator: v.controller,
         ballots: {},
       },
@@ -890,7 +922,7 @@ export function councilVoteRequest(
     vote: {
       id: c.id,
       topic: c.reason ?? "",
-      options: v.options,
+      options,
       initiator: v.controller,
       ballots: {},
     },
