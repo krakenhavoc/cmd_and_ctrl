@@ -77,6 +77,10 @@ func (p *Policy) ownFightRowValue(st *state, cp activateParams) (float64, string
 	if fighter.Controller != st.me || victim.Controller != st.me {
 		return 0, "", false
 	}
+	if f, _ := p.reflectFight(st, cp); f != nil {
+		// #7892: the fight pays back at an opponent (fight_reflect.go).
+		return 0, "", false
+	}
 	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
 	if payoff && !p.cfg.FightRowsReadEnrage {
 		return 0, "", false

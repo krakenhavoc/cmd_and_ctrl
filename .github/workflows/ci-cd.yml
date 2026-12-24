@@ -295,25 +295,22 @@ jobs:
       # caches. So every hosted run linted the whole tree from nothing:
       # PR #4849 (run 41624504245) ran past the 6m budget then in force
       # with 0 issues, and a rerun of the same commit passed. The key is
-      # day-stamped like the Scryfall cache: one entry a day per branch,
-      # and a PR reads its base branch's entry. Results for unchanged
+      # the commit, so each run saves its own entry (about 2 MB) and starts
+      # from the newest one on its branch, else on its base branch. It was
+      # one entry a day, which the first merge to internal/game made stale
+      # for almost every package. Results for unchanged
       # packages, the standard library and the modules come back; only
       # what changed, and what imports it, is analysed again. The
       # Makefile (the pinned version) and .golangci.yml
       # are in the prefix, so a version or config change starts clean.
       # Hosted only, like the Go cache above: a self-hosted runner keeps
       # ~/.cache between jobs.
-      - name: Compute lint cache key
-        id: lint-cache-stamp
-        if: runner.environment == 'github-hosted'
-        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-
       - name: Cache golangci-lint results
         if: runner.environment == 'github-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-${{ steps.lint-cache-stamp.outputs.date }}
+          key: golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-${{ github.sha }}
           restore-keys: |
             golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-
 
@@ -374,8 +371,7 @@ jobs:
         working-directory: server
         run: make vulncheck
 
-  # Its own job so it runs beside lint, not before it: in server-check it
-  # held lint back by about four minutes.
+  # Its own job so it runs beside lint, not before it.
   server-vet:
     needs: changes
     if: needs.changes.outputs.server == 'true'
@@ -399,7 +395,7 @@ jobs:
   # here and with it in e2e-nightly.yml's `card-race` (#7508).
   # scripts/ci-test-shard.sh decides what a shard
   # runs: the heavy packages are pinned to shards of their own by
-  # measured time, internal/game (over two shards) and internal/lobby run
+  # measured time, internal/game and internal/lobby run
   # in one process per core (scripts/go-test-parallel.sh, PARALLEL), and every other package -- including any added later
   # -- falls into `rest` from `go list ./...` at run time. The matrix
   # below must list the script's shards (`--names`) in its order;
@@ -419,7 +415,7 @@ jobs:
       # Every shard reports, so one failure does not hide another.
       fail-fast: false
       matrix:
-        shard: [game-1, game-2, lobby, effects, bots, suite, services, rest]
+        shard: [game, lobby, effects, bots, suite, services, rest]
     # Explicit rather than relying on the workflow-level default above,
     # so it stays true if that default ever changes. Discussion #1231
     # review point 2 (Luke, 2026-09-23): the `contents: write` this job

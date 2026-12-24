@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "06c39c1c-0e34-4ef0-bd06-23245cb9cc59",
 		Name:         "Sister Hospitaller",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersReanimates: "creature"}, // #7900
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Sister Hospitaller — return target creature card from your graveyard to the battlefield and gain life equal to its mana value",

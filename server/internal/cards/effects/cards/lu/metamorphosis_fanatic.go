@@ -26,6 +26,7 @@ func init() {
 		Name:             "Metamorphosis Fanatic",
 		Completeness:     effects.CompletenessFull,
 		PrintedKeywords:  []string{"lifelink"},
+		Purpose:          game.Purpose{EntersReanimates: "creature"}, // #7900
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{1}{B}")},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Metamorphosis Fanatic — return up to one target creature card from your graveyard to the battlefield with a lifelink counter on it",

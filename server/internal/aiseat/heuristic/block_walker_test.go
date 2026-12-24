@@ -149,7 +149,9 @@ func TestTheOnlyBlockerThatKeepsMyPlaneswalkerIsNotSpentElsewhere(t *testing.T) 
 	if d := decideWith(t, in, nil); d.Index != 0 && d.Index != 2 {
 		t.Fatalf("chose %q (%s); want the Rogue left for the Sell-Sword", chose(t, in, d), d.Reason)
 	}
-	if off := decideWith(t, in, func(c *heuristic.Config) { c.BlockKeepsWalkerAlive = false }); off.Index != 1 {
+	// #7913's floor (BlockKeepsWalkerAtCost) prices Sorin's block up too,
+	// so the old play needs both off.
+	if off := decideWith(t, in, func(c *heuristic.Config) { c.BlockKeepsWalkerAlive, c.BlockKeepsWalkerAtCost = false, false }); off.Index != 1 {
 		t.Fatalf("knob off: chose %d (%s); want the old Rogue in front of the brute", off.Index, off.Reason)
 	}
 }

@@ -29,11 +29,11 @@ func init() {
 			Label: "Jace, Unraveler of Secrets emblem",
 			Text:  "Whenever an opponent casts their first spell each turn, counter that spell.",
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventCast, effects.AllOf(effects.AnOpponentCast(nil), func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+				effects.CountersThatSpell(effects.On(game.EventCast, effects.AllOf(effects.AnOpponentCast(nil), func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return g.CastTallyFor(ev.Actor).Total == 1
 				}), "Jace, Unraveler of Secrets emblem — counter that spell", func(g *game.Game, item *game.StackItem) error {
 					return effects.CounterTarget{StackID: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 			},
 		},
 		Activated: []effects.ActivatedAbility{
