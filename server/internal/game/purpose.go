@@ -1596,12 +1596,16 @@ const (
 	TokenCountSourceCounters TokenCount = "source_counters"
 	// TokenCountSourcePower is its source's power.
 	TokenCountSourcePower TokenCount = "source_power"
+	// TokenCountLandsYouControl is the lands its source's controller
+	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
+	// Wurm for each land you control. Only on an activated row.
+	TokenCountLandsYouControl TokenCount = "lands_you_control"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl:
 		return true
 	}
 	return false

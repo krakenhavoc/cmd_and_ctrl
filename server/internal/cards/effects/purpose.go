@@ -456,7 +456,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if c := p.TokensCounted; c != "" {
 		if !c.Known() {
-			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters or source_power (#6917)", c))
+			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power or lands_you_control (#6917, #7912)", c))
+		}
+		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated {
+			fail("sets TokensCounted lands_you_control off an activated row of its controller's own (#7912)")
 		}
 		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
 			fail("sets TokensCounted off an activated row of its controller's own, a self_dies, a self_attacks or a your_upkeep trigger — it counts its source's own state (#6917, #7381, #7618)")

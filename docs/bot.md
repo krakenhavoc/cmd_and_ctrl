@@ -4989,6 +4989,20 @@ cards declares them. Twelve did not (#6665), The Aetherspark's −5 and
 Ugin, the Spirit Dragon's −10 among them, and were worth the flat
 activation price less their loyalty.
 
+**Two ultimates the heuristic can read** (#7912). Ultimates that declare
+nothing are priced at the flat activation less their loyalty and never
+fired. Garruk, Primal Hunter's −6 ("a 6/6 green Wurm for each land you
+control") now declares `tokens_counted: lands_you_control`, 6/6, and under
+`PriceLandCountedTokens` (`land_counted_tokens.go`) each Wurm is priced at
+a 6/6 token's `CreatureValue`, counted by the lands the bot controls, as
+Twitching Doll's Spiders are. `heuristic-without:PriceLandCountedTokens`
+leaves the row at the flat price. Liliana, Death's Majesty's −7 ("destroy
+all non-Zombie creatures") declares `spares_subtype: Zombie` in place of
+`partial`, so the sweep no longer counts Liliana's own Zombie tokens as
+lost. Emblems (Elspeth, Sun's Champion, Tezzeret, Cruel Captain, Liliana
+of the Dark Realms), free casts (Ugin, Eye of the Storms) and loyalty mana
+(The Aetherspark's −10) have no purpose field and stay unfired.
+
 Loyalty a planeswalker cannot use is cheaper (#6665,
 `spare_loyalty.go`). A counter is worth `Weights.Loyalty` (0.40) up to
 the planeswalker's dearest fixed minus ability and one more, the counter

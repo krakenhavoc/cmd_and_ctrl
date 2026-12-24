@@ -5461,7 +5461,8 @@ export interface PurposeView {
   // #6917: what of its source counts the creature tokens a row makes,
   // each creature_token_power/creature_token_toughness:
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
-  // "source_counters" (Twitching Doll), "source_power" (Elenda).
+  // "source_counters" (Twitching Doll), "source_power" (Elenda),
+  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
   tokens_counted?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.

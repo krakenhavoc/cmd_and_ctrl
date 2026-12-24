@@ -46,6 +46,9 @@ func init() {
 			{
 				Label: "−6: Create a 6/6 green Wurm creature token for each land you control.",
 				Cost:  effects.LoyaltyCost(-6),
+				// #7912: the Wurms it makes, counted by the lands Garruk's
+				// controller controls, so the bot prices its ultimate.
+				Purpose: game.Purpose{TokensCounted: game.TokenCountLandsYouControl, CreatureTokenPower: 6, CreatureTokenToughness: 6},
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller())
 					return effects.CreateToken{Template: effects.TokenCard("6/6 green Wurm"), N: n}.Apply(ctx)

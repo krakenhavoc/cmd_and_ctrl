@@ -3745,6 +3745,14 @@ type Config struct {
 	// row keeps the flat activation price. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceCountedTokens bool
+	// PriceLandCountedTokens prices an activated row that creates a
+	// creature token for each land its controller controls (Garruk,
+	// Primal Hunter's −6 Wurms, TokensCounted "lands_you_control",
+	// land_counted_tokens.go, #7912) by each token's declared size, the
+	// lands counted on the battlefield. Off, `heuristic-without:
+	// PriceLandCountedTokens`, the row keeps the flat activation price.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceLandCountedTokens bool
 	// PriceFreeChoiceValue answers three prompts by what they give the
 	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
 	// creature you control" by the counters, explore's "put it into your
@@ -7836,6 +7844,8 @@ func DefaultConfig() Config {
 		PriceVictimSteals: true,
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
+		// #7912: and Garruk's Wurms, a token for each land.
+		PriceLandCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
 		PriceFreeChoiceValue:    true,
 		CounterOfferBarsAttacks: true,
@@ -9604,6 +9614,7 @@ func BaselineConfig() Config {
 	c.PriceVictimDies = false
 	c.PriceVictimSteals = false
 	c.PriceCountedTokens = false
+	c.PriceLandCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.CounterOfferBarsAttacks = false
 	c.GrantsNeedAnAttack = false
