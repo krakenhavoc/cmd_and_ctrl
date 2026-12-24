@@ -4301,6 +4301,15 @@ type Config struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// AttackReadsMenace prices an attacker with menace as unblocked where
+	// fewer than two of the defender's untapped creatures could block it
+	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
+	// whose only creature was an 8/8. An attack at a planeswalker is not
+	// changed.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AttackReadsMenace`, where the best single blocker
+	// is taken to stop it.
+	AttackReadsMenace bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -6323,6 +6332,8 @@ func DefaultConfig() Config {
 		AttackKeepsCastMana: true,
 		// #7538: a creature whose tap saves one stays home but for a kill.
 		AttackKeepsSavers: true,
+		// #7630: one creature cannot block a menace attacker.
+		AttackReadsMenace: true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -6735,6 +6746,7 @@ func BaselineConfig() Config {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
+	c.AttackReadsMenace = false
 	c.AttackPlaneswalkers = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false

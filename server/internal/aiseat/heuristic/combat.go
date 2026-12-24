@@ -928,6 +928,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			blockers = append(blockers, c)
 		}
 	}
+	// #7630: one creature cannot block a menace attacker (attack_menace.go).
+	blockers = p.blockersForMenace(atk, blockers)
 	// Earlier attackers can draw blocks, but do not reserve them. With
 	// PriceOutnumberLoss, a defender that kills THIS attacker for free
 	// still gets that choice even when attackers outnumber blockers.
