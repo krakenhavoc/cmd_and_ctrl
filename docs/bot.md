@@ -7598,6 +7598,20 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 heuristic without it. The measurement is in
 [the measurement](bot-measurements/6680-flash-creatures-held-for-the-opponents-turns.md).
 
+**The hold's pass keeps the sorcery-speed casts** (#7733,
+`Config.FlashHoldCastsTheRest`, `flash_hold_rest.go`). The held card
+keeps, but what the pass left in hand that can only be cast at sorcery
+speed waited a whole turn round. In data60's games Ancient Stone Idol was
+held three turns on 1 life beside six castable permanents, and the mana
+the hold kept went on other instants in the opponents' turns, so 19 of
+36 held cards were still in hand at the bot's next turn. When the
+decision is the hold's pass, the best other cast on offer that is not an
+instant and has no flash, priced above `PassThreshold`, is made first
+(reason `cast before the flash hold (+v), hold for an opponent's turn: …`).
+The next window decides the hold again. Off in `BaselineConfig()`, and
+`heuristic-without:FlashHoldCastsTheRest` in the arena; the measurement
+is in [its file](bot-measurements/7733-the-flash-hold-casts-the-rest.md).
+
 **The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
 A hold for the end step turns the decision into a pass: `flashToEndStep`
 holds a flash creature, and the turn plan holds members it would rather
