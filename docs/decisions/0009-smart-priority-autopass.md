@@ -2344,6 +2344,8 @@ the first kind in 48 games, and passaudit13 11 of the second in 108.
 - *#7375.* An opponent's untargeted instant or sorcery whose chosen modes
   declare only `protect`, `survive`, `pump`, `combat_grant` and `value`
   can't reach you. `prevent` is left out (Comeuppance deals damage back).
+  #7944 adds `makes_blocker`: a token instant (Secure the Wastes, Raise the
+  Alarm) only puts its caster's creature tokens onto the battlefield.
   An undeclared spell, and a declared sweep that reaches you, still match.
 
 **Given up.** Hexproof or protection in response would counter a goad or a
