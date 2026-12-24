@@ -12,7 +12,10 @@ import (
 // targets a permanent of the seat's matches the saving kinds unless the
 // item does the permanent no harm they could save it from. A goad, a tap
 // or a stun counter, "can't attack or block", removal from combat and a
-// flood counter on a land are such items.
+// flood counter on a land are such items, and so are a phase-out (#7917:
+// Teferi, Master of Time's −3), since the permanent phases back in as it
+// was, and an untap (#7918). An ability with one chosen mode is read by
+// that mode (#7918).
 //
 // It reads the item's Oracle text, as target_on_you.go does. Every clause
 // of the text has to be one it knows; one unknown clause keeps the match,
@@ -25,6 +28,18 @@ func harmlessToItsTarget(g *game.Game, e stackEntry) bool {
 	// Several chosen modes are several effects; the label picks out one.
 	if e.item != nil && len(e.item.Modes) > 1 {
 		return false
+	}
+	// An ability with one chosen mode does only that mode (#7918): its
+	// printed line is every bullet behind a "choose one —" no clause
+	// reads, so read the chosen bullet instead (Lost Jitte's "Target
+	// creature can't block this turn."). A spell keeps its whole text,
+	// which can hold lines beside the modes.
+	if !e.spell() && len(e.item.Modes) == 1 {
+		if _, _, ok := stackEntryText(g, e); ok {
+			if labels := e.item.ModeLabels(); len(labels) == 1 {
+				return readHarmlessText(labels[0], "", false)
+			}
+		}
 	}
 	text, label, ok := stackEntryText(g, e)
 	return ok && readHarmlessText(text, label, e.spell())
@@ -45,6 +60,13 @@ var (
 		`(?:goad|tap) (?:` + harmlessTarget + `|` + harmlessIt + `)`,
 		`put ` + harmlessN + ` (?:stun|flood) counters? on (?:` + harmlessTarget + `|` + harmlessIt + `)`,
 		`remove (?:` + harmlessTarget + `|` + harmlessIt + `) from combat`,
+		// A phased-out permanent is treated as though it doesn't exist
+		// until it phases back in, unchanged (CR 702.26): no harm, as a
+		// tap or "can't block" is none (#7917).
+		`(?:` + harmlessTarget + `|` + harmlessIt + `) phases? out`,
+		// An untap takes nothing from what it untaps (#7918: Lost Jitte's
+		// "Untap target land.").
+		`untap (?:` + harmlessTarget + `|` + harmlessIt + `)`,
 		`(?:` + harmlessTarget + `|` + harmlessIt + `) can't (?:attack|block|attack or block)(?: (?:this turn|this combat|until your next turn|you|you or planeswalkers you control))*`,
 		harmlessIt + ` (?:doesn't|don't) untap during (?:its|their) controllers?(?:'s|') (?:next )?untap steps?`,
 		// The flood counter's own sentence (Xolatoyac, Quicksilver Fountain).
