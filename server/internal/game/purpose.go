@@ -1266,6 +1266,12 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresSelfLeaves: once, when its source leaves the battlefield by
+	// any way, a death among them (#7737; Reveillark's "When this
+	// creature leaves the battlefield, return up to two target creature
+	// cards with power 2 or less"). The row's amounts are what that one
+	// exit does; the bot counts a sacrifice's.
+	FiresSelfLeaves TriggerFrequency = "self_leaves"
 	// FiresCreatureAttacks: once for each creature its controller
 	// attacks with (#6724; Hellrider's "whenever a creature you control
 	// attacks"). The row's DamageDefender is what one firing deals the
@@ -1334,7 +1340,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
 		return true
 	}
 	return false
@@ -1974,11 +1980,14 @@ const (
 
 // GraveyardReturn is Purpose.GraveyardReturn (#7080): up to Cards cards
 // of Kind go from its controller's graveyard to the battlefield, or to
-// the hand when ToHand is set.
+// the hand when ToHand is set. MaxPower, when above zero, is the most
+// power a returned creature card may have (#7737: Reveillark's "power 2
+// or less").
 type GraveyardReturn struct {
-	Kind   string
-	Cards  int
-	ToHand bool
+	Kind     string
+	Cards    int
+	ToHand   bool
+	MaxPower int
 }
 
 // The kinds of card a GraveyardReturn takes.
