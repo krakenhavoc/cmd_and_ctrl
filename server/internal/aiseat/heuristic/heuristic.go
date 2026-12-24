@@ -3196,6 +3196,12 @@ type Config struct {
 	// (token_doubling.go, #7654). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceTokenDoublers`.
 	PriceTokenDoublers bool
+	// PriceEnterExileEach prices a permanent whose enters trigger exiles
+	// up to one nonland permanent of each opponent
+	// (Purpose.EntersExilesEachOpponent) with each opponent's best pick
+	// (enter_exile_each.go, #7986). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceEnterExileEach`.
+	PriceEnterExileEach bool
 	// PriceEnterReanimation prices a creature whose enters trigger returns
 	// a card from the bot's graveyard to the battlefield
 	// (Purpose.EntersReanimates: Phyrexian Delver, Metamorphosis Fanatic)
@@ -8151,6 +8157,8 @@ func DefaultConfig() Config {
 		PriceEnterSteals:   true,
 		PriceFirstMainRows: true,
 		PriceTokenDoublers: true,
+		// #7986: and a per-opponent enters exile (enter_exile_each.go).
+		PriceEnterExileEach: true,
 		// #7900: an enters trigger's reanimation is priced with its return.
 		PriceEnterReanimation: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
@@ -10151,6 +10159,7 @@ func BaselineConfig() Config {
 	c.PriceEnterSteals = false
 	c.PriceFirstMainRows = false
 	c.PriceTokenDoublers = false
+	c.PriceEnterExileEach = false
 	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
