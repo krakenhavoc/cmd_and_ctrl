@@ -26,7 +26,7 @@ const answerInHandKeep = 0.5
 func (st *state) answerDiscardCost(cfg Config, c *protocol.CardView) float64 {
 	if !cfg.DiscardKeepsAnswers || c == nil || c.Purpose == nil || c.Purpose.Answers == nil ||
 		!slices.Contains(*c.Purpose.Answers, "remove") ||
-		cfg.DiscardSeesGraveyard && st.killsItsCaster(c) {
+		cfg.DiscardSeesGraveyard && st.killsItsCaster(c) || st.deadInHand(cfg, c) || st.decksItsCaster(cfg, c) {
 		return 0
 	}
 	short := st.manaShort(cfg, c, st.manaSources(), "")

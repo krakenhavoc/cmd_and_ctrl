@@ -131,6 +131,11 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 	if s := st.stackSweepShare(c); s > d {
 		d = s
 	}
+	// bot52 (ramp_creature_wait.go): a ramp creature kept waiting answers
+	// an opposing creature sweep whose counted amount it cannot read.
+	if d < 1 && p.cfg.RampCreatureWaits && st.rampCreature(c) && st.stackSweepUnread(c) {
+		d = 1
+	}
 	if d < 1 && st.step == "declare_blockers" && st.losingCombat(c) {
 		d = 1
 	}

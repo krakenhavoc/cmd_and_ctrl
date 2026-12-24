@@ -13,11 +13,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // While the bot could pay that price, by its mana sources and its life, the
 // discard is credited FuelRecast of the card's keep value: the share a card
 // cast again from the graveyard keeps everywhere else. The credit is taken
-// only at a discard; a card put on the bottom of the library earns none.
+// only at a discard; a card put on the bottom of the library earns none, nor
+// does a card a permanent of the bot's will exile (`exiles_discard`: Bag of
+// Holding).
 
 // returnCredit is what discarding hand card c gives back.
 func (st *state) returnCredit(cfg Config, c *protocol.CardView) float64 {
-	if !cfg.DiscardSeesReturn || c == nil || !st.returnsItself(c) {
+	if !cfg.DiscardSeesReturn || c == nil || !st.returnsItself(c) || st.exilesDiscards() == exilesDiscardAlways {
 		return 0
 	}
 	return min(max(cfg.FuelRecast, 0), 1) * max(st.handKeepValue(cfg, c), 0)

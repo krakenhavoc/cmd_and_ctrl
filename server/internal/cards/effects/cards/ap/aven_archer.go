@@ -26,6 +26,7 @@ func init() {
 			Label:   "{2}{W}, {T}: This creature deals 2 damage to target attacking or blocking creature.",
 			Cost:    effects.Plus(effects.ManaCost("{2}{W}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target attacking or blocking creature", effects.AttackingOrBlocking()),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Effect:  effects.DealDamageToTheTarget(2),
 		}},
 	})

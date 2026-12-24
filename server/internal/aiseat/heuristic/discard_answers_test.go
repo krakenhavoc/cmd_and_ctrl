@@ -31,3 +31,19 @@ func TestDiscardKeepsTheAnswer(t *testing.T) {
 	wantDiscard(t, in, heuristic.New(), "Healer")
 	wantDiscard(t, ownDiscard(t, 30, 6, threat, priest), heuristic.New(), "Priest")
 }
+
+// An answer the bot can never use (discard_dead_cards.go) is no answer: at
+// 2 life under Kaervek the counterspell is worth no more for being one.
+func TestDiscardKeepsNoDeadAnswer(t *testing.T) {
+	price := func(answers bool) float64 {
+		in := kaervekDiscard(t, 2, 1)
+		if answers {
+			ps := &protocol.PurposeView{Answers: &[]string{"remove"}}
+			in.View.Seats[0].Hand.Cards[0].Purpose = ps
+		}
+		return rankValue(t, heuristic.New(), in, "discard Mana Leak")
+	}
+	if with, without := price(true), price(false); !nearly(with, without) {
+		t.Errorf("a dead counterspell's discard priced %.2f declared an answer, %.2f undeclared; want the same", with, without)
+	}
+}

@@ -126,7 +126,7 @@ func (p *Policy) victimDiesValue(st *state, killed []targetRef) float64 {
 		if c == nil || c.Controller == st.me || !isCreature(c) {
 			continue
 		}
-		v += st.selfDiesTokens(c) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+		v += (st.selfDiesTokens(c) + p.selfDiesSteal(st, c)) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 	}
 	return v
 }

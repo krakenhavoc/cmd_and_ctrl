@@ -3846,6 +3846,13 @@ type PlayerView struct {
 	// its controller's), as pay_to_cancel is. Empty for almost every seat.
 	Ransoms []RansomView `json:"ransoms,omitempty"`
 
+	// HandFromGraveyard are the cards in this player's hand that would
+	// still be of use in their graveyard (#7242): a land they could play
+	// from there, a card one of their reanimations could return. The
+	// seat's own: every other viewer's frame drops it. Empty for almost
+	// every seat.
+	HandFromGraveyard []HandFromGraveyardView `json:"hand_from_graveyard,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -4742,6 +4749,13 @@ type CardView struct {
 	// state, not catalog state — exactly as an uncatalogued Saga
 	// still shows its lore counters.
 	ClassLevel int `json:"class_level,omitempty"`
+	// StationMax is a permanent's highest CR 721.2 station number
+	// (game.HighestStationNumber), present only for a permanent on the
+	// battlefield that has one (#7819). With its charge counters it says
+	// whether more stationing unlocks anything: Exploration Broodship at
+	// 11 charge counters has nothing left above its 8+. Public: it is the
+	// card's printed text.
+	StationMax int `json:"station_max,omitempty"`
 	// Doors is a Room's two CR 709.5c designations (ADR 0103): which
 	// doors are unlocked. Present only for a face-up Room on the
 	// battlefield, so `false` inside it is meaningful — a locked door —
@@ -13880,6 +13894,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
 		Ransoms:              viewOfRansoms(g, p.ID),
+		HandFromGraveyard:    viewOfHandFromGraveyard(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -14367,6 +14382,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		}
 		// #1530, #1968: the trigger-ordering preference is the seat's own.
 		if p.ID != viewerID {
+			// #7242: it names hand cards by what they are.
+			out.HandFromGraveyard = nil
 			out.TriggerOrder = ""
 			out.TriggerOrderAlwaysAsk = false
 			// ADR 0127 §8: and so are its standing answers.
@@ -15592,6 +15609,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// gives a face-down permanent no subtypes at all, so it is
 	// neither. Cleared with the rest of the type-derived bits.
 	out.ClassLevel = 0
+	out.StationMax = 0
 	out.Solved = false
 	out.Doors = nil
 	// ADR 0071 amendment (#1321): a face-down permanent (CR 708.2)
@@ -16037,6 +16055,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		if game.IsClassPtr(c) {
 			view.ClassLevel = game.ClassLevelOf(*c)
 		}
+		view.StationMax = game.HighestStationNumber(c)
 		if game.IsCasePtr(c) {
 			view.Solved = c.Solved
 		}

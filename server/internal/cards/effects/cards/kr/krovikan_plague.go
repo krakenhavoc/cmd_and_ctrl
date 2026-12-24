@@ -40,6 +40,7 @@ func init() {
 				return effects.OldB816EnchantedCreatureIsUntapped(g, source)
 			},
 			Targets: effects.TargetAny(),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.DealDamageToTheTarget(1)(g, item); err != nil {
 					return err

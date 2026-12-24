@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "7b8f4879-578e-40e4-863a-41d0c32c6bdd",
 		Name:         "Mogg War Marshal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Mogg War Marshal", "{1}{R}"),
 			effects.WhenThisEntersOrDies("Mogg War Marshal — create a 1/1 red Goblin", effects.Do(effects.CreateToken{Template: effects.RedGoblinToken(), N: 1})),

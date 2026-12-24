@@ -34,7 +34,7 @@ func init() {
 			{
 				Label:   "+2: Discard a card, then draw a card. If a land card is discarded this way, draw an additional card.",
 				Cost:    effects.LoyaltyCost(2),
-				Purpose: game.Purpose{Draws: 1, Discards: 1},
+				Purpose: game.Purpose{Draws: 1, Discards: 1, DiscardPayoff: &game.DiscardPayoff{Types: []string{"land"}, Draws: 1}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
 						Player:   item.Controller,
@@ -48,6 +48,7 @@ func init() {
 			{
 				Label:   "−3: Return up to two target land cards from your graveyard to the battlefield.",
 				Cost:    effects.LoyaltyCost(-3),
+				Purpose: effects.ForTargets(effects.Reanimates(0)),
 				Targets: effects.TargetCardInGraveyard("up to two target land cards from your graveyard", effects.YouOwn(), effects.Land()).WithCount(0, 2),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

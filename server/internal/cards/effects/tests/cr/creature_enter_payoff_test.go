@@ -71,6 +71,13 @@ func TestCreatureTokenDeclarations(t *testing.T) {
 		{"a6450b8e-eb18-431c-9eb7-7daf107978b2", "Hordeling Outburst", 3},
 		{"d0d2c45b-b6e3-4999-bdab-976e8f0d6617", "Dragon Fodder", 2},
 		{"9cfe86ae-eebe-44aa-a956-4b3e9e621105", "Krenko's Command", 2},
+		// #7317: the creatures whose enter trigger makes them.
+		{"ddc7f59a-bbb1-4ba1-82c8-6813fd191940", "Siege-Gang Commander", 3},
+		{"f5c5f64c-6911-430c-a825-b32b96d39c7d", "Beetleback Chief", 2},
+		{"4e93b23c-a7f7-4bdd-bbca-0dc48bb5c223", "Sling-Gang Lieutenant", 2},
+		{"8b022754-6d16-470e-b754-4df6e4f4709e", "Goblin Instigator", 1},
+		{"7b8f4879-578e-40e4-863a-41d0c32c6bdd", "Mogg War Marshal", 1},
+		{"4bc91d7d-37aa-475c-8fe9-763975d51add", "Goblin Marshal", 2},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
 		if !ok {

@@ -91,6 +91,9 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 // firingRowYield is what one firing row of card c (being cast) yields
 // over the window.
 func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.PurposeView) float64 {
+	if pp.DrawerAnyPlayer {
+		return 0 // #6610: it takes life from its controller too; unpriced
+	}
 	once := st.firingValue(cfg, pp)
 	if pp.PerOpponent {
 		// #6659: one firing repeats for each opponent (Adeline's Humans).

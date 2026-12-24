@@ -356,6 +356,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		EchoDue:                true,
 		LoyaltyActivated:       true,
 		ClassLevel:             3,
+		StationMax:             8,
 		Solved:                 true,
 		Harnessed:              true,
 		Monstrous:              true,

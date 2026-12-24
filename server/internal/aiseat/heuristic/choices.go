@@ -156,6 +156,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// the subset scored highest here is offered first (#6592).
 			v -= st.discardKeepPrice(p.cfg, id)
 		}
+		// #7242: what the discard gets the bot (discard_gains.go).
+		v += p.discardGains(st, nil, decode[discardSelectionParams](m.Params).CardIDs)
 		return v, "discard to hand size"
 	}
 
@@ -547,6 +549,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := st.drainTargetValue(p.cfg, ch, targets); ok {
 			return v, "drain the opponent closest to dead"
 		}
+		// #6610: a blocked team's reflected damage goes at the seat it
+		// finishes (reflected_damage.go).
+		if v, ok := p.reflectTargetValue(st, ch, targets); ok {
+			return v, "pick target: the reflected damage finishes the seat"
+		}
 		// #6626: a divided damage share is worth its target only where it
 		// kills (keep_answers.go).
 		if v, ok := st.dividedDamageValue(p.cfg, ch, targets, cp.Distribution); ok {
@@ -651,7 +658,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7612: with what it adds to the others (land_worth.go).
 			// #7411: and what the board needs (tutor_board.go).
 			// #7224: and the landfall it sets off after it enters (search_landfall.go).
-			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c)
+			// #7317: and the enter triggers it and its tokens fire (search_enter_payoff.go).
+			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c) + p.searchEnterPayoffs(st, ch, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -703,6 +711,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// (discard_payoff.go).
 				v += st.discardPayoff(p.cfg, c) + st.forcedDiscardCredit(p.cfg, c, forced) - st.answerDiscardCost(p.cfg, c) + st.returnCredit(p.cfg, c)
 			}
+		}
+		if sign < 0 {
+			v += p.discardGains(st, ch, cp.CardIDs) // #7242
 		}
 		return v, reason
 
@@ -883,6 +894,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "name what is cheapest to put back or pay for"
 		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
+			v += p.discardGains(st, ch, cp.CardIDs) // #7242
 			// #7652: a land thrown to a loot that draws one more for it
 			// (land_loot.go).
 			v += p.landLootCredit(st, ch, cp.CardIDs)
@@ -1176,6 +1188,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 0.25, "may: the old imprint is worth more"
 			}
 			return 1, "may: keep the better imprint"
+		}
+		// #7242: "you may exile that card" of a discard the bot means to
+		// reanimate (discard_gains.go).
+		if kind == choiceTriggerPrompt && p.keepsDiscardToReturn(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the discard is worth more returned"
+			}
+			return 1, "may: keep the discard to return it"
 		}
 		// #6763: "you may have it fight Grothama", by what the fight
 		// does (fight_prompt.go).

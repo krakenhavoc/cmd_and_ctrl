@@ -1106,7 +1106,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
-		v -= p.sacrificeCost(st, cp.SacrificeIDs)
+		v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
 		// the share a bounced permanent costs.
@@ -1217,7 +1217,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if c == nil || c.Tapped {
 				continue
 			}
-			if c.Power > 0 {
+			if c.Power > 0 && !p.stationFull(src) {
 				v += stationPowerPayoff * float64(c.Power)
 			}
 			if p.cfg.TapByTiming {
@@ -1741,7 +1741,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	for _, id := range cp.DiscardIDs {
 		v += st.discardPayoff(p.cfg, st.mine[id])
 	}
-	v -= p.sacrificeCost(st, cp.SacrificeIDs)
+	v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
 	// #3402: and the permanent an exile-a-permanent additional cost
 	// gives up leaves the board as surely.
 	v -= p.sacrificeCost(st, cp.ExilePermanentIDs)
@@ -1888,6 +1888,12 @@ func (p *Policy) manaWant(st *state, card *protocol.CardView) int {
 // manaWantFull is manaWant without the RampWantCap: the most mana any
 // one card in the bot's hand or command zone (its tax included) costs.
 func (p *Policy) manaWantFull(st *state, card *protocol.CardView) int {
+	return st.dearestCast(card)
+}
+
+// dearestCast is manaWantFull's count: the dearest cost in the bot's hand
+// and command zone, tax included, leaving out `card`.
+func (st *state) dearestCast(card *protocol.CardView) int {
 	if st.seat == nil {
 		return 0
 	}
