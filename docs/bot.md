@@ -7968,6 +7968,21 @@ the later spells' colours set aside first, as `KeepManaSources` keeps them.
 The set and its value stay the same. That second try is skipped for a plan
 with a sweep, or with a spell that untaps lands.
 
+**Arcane Bombardment's free copy is priced into the cast that sets it
+off** (#7895, `Config.PriceGraveyardCopyCasts`, on,
+`graveyard_copy_payoff.go`, judged60). Its trigger declares
+`cast_payoff: {spells: instant_or_sorcery, first_each_turn, graveyard_copy}`.
+The turn's first instant or sorcery adds the mean free-cast price
+(`castFromGraveyardValue`) of the instant and sorcery cards in the bot's
+graveyard, since the pick is random. The cards exiled with Bombardment on
+earlier turns are copied as well but left out, so that is a floor. A payoff
+whose source the log shows triggering this turn, or with an instant or
+sorcery of the bot's already cast this turn, adds nothing. In
+`judged-de7e1a83-1994-s3` the bot was at 9 life with Bombardment out and
+six instants and sorceries in its graveyard, Chain Reaction among them, and
+it never cast the Ponder in its hand. `heuristic-without:PriceGraveyardCopyCasts`
+turns it off; `BaselineConfig` leaves it off.
+
 **A draw for the land drop goes before a cast it can pay for** (#7654,
 `Config.DrawForLandFirst`, on, `draw_for_land.go`). With a land drop left
 and no land in hand, the bot may have a draw spell and another cast that
