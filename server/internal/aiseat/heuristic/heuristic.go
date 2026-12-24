@@ -1478,6 +1478,15 @@ type Config struct {
 	// bigger Arvinox that cannot block a flier. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-noreanimateblocker`.
 	ReanimateBlocksLethal bool
+	// PriceReanimatingEngines prices Whip of Erebos (reanimate_engine.go,
+	// #7901): a one-turn return (TargetPurpose.ReanimatesForTurn) by the
+	// creature it is for the turn, as unearth is, and the cast of a
+	// permanent with a declared reanimating activated row by
+	// reanimateEngineShare of the best creature card in the bot's
+	// graveyard, plus what its static keyword grants
+	// (AbilityRow.GrantsKeywords) add to the bot's creatures. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceReanimatingEngines bool
 	// ReanimateLeavesWithOwner prices a reanimation pick owned by an
 	// opponent the bot's swing kills this turn at nothing: the card
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
@@ -7844,6 +7853,8 @@ func DefaultConfig() Config {
 		PriceOpponentAmps: true,
 		// #7071: a reanimated blocker in front of a lethal commander.
 		ReanimateBlocksLethal: true,
+		// #7901: Whip of Erebos's return and its team lifelink.
+		PriceReanimatingEngines: true,
 		// #7072: an Aura spell is countered by what it gives its host.
 		CounterPricesAuraGrant: true,
 		// #6764: a rock is no keeper past the mana wanted.
@@ -9534,6 +9545,7 @@ func BaselineConfig() Config {
 	c.PriceStackSweeps = false
 	c.PriceOpponentAmps = false
 	c.ReanimateBlocksLethal = false
+	c.PriceReanimatingEngines = false
 	c.CounterPricesAuraGrant = false
 	c.SurplusRocks = false
 	c.IdleEquipmentKeep = 0

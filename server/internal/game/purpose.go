@@ -1702,6 +1702,12 @@ type TargetPurpose struct {
 	// power must be less than the row's source's (#7331): Mirko, Obsessive
 	// Theorist.
 	LesserPower bool
+	// ReanimatesForTurn is set beside Reanimates when the returned card
+	// gains haste and is exiled at the beginning of the next end step
+	// (#7901): Whip of Erebos's activation. The bot prices the pick as the
+	// creature it is for one turn (its attack and its enters effect), as
+	// unearth is priced, not as a permanent it keeps.
+	ReanimatesForTurn bool
 	// Exiles is set when the spell or ability exiles the picked card from
 	// its graveyard (#4559): Lion Sash and Scavenging Ooze. The bot prices
 	// the pick by what the exile takes away, not as a card it could use:

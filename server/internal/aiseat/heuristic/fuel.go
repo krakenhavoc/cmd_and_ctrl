@@ -229,6 +229,9 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		body = p.planeswalkerBody(body)
 		// #6715: and may remove something the turn it lands.
 		pv := st.w.permanentValue(body) + p.landingAbilityValue(st, c)
+		// #7901 (reanimate_engine.go): and what its reanimating row and
+		// its team keyword grant will do once it is out.
+		pv += p.reanimatingEngineValue(st, c)
 		if ov, ok := p.outletCastValue(st, c); ok {
 			pv = ov
 		}
