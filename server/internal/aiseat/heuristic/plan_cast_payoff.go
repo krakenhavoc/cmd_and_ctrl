@@ -82,7 +82,7 @@ func payableInOrder(base []manaUnit, members []*planCandidate, first int, keeps 
 		return false
 	}
 	units := append([]manaUnit(nil), base...)
-	ok := true
+	var ok bool
 	for i, c := range members {
 		cost := c.cost
 		if i == first {
