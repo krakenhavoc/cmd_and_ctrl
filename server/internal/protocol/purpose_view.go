@@ -389,6 +389,10 @@ type PurposeView struct {
 	// more every creature its controller controls gets pump (#6724):
 	// Beastmaster Ascension's {kind: quest, threshold: 7, pump: +5/+5}.
 	CounterAnthem *CounterAnthemView `json:"counter_anthem,omitempty"`
+	// StandingGrant, on a card: what the permanent's unconditional static
+	// abilities give its controller's creatures (#6724): Echoing Assault's
+	// {pump: {keywords: [menace]}, tokens_only: true}.
+	StandingGrant *StandingGrantView `json:"standing_grant,omitempty"`
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's.
@@ -727,6 +731,9 @@ func (p *PurposeView) Priced() bool {
 	// A counter anthem, by the swing it adds to (#6724,
 	// counter_anthem.go): the card's cast is priced as before.
 	q.CounterAnthem = nil
+	// A standing grant, by the kill it makes (#6724, standing_grants.go):
+	// the card's cast is priced as before.
+	q.StandingGrant = nil
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
@@ -903,6 +910,13 @@ type DamageBonusView struct {
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
+// StandingGrantView is PurposeView.StandingGrant (#6724).
+type StandingGrantView struct {
+	Pump                PumpView `json:"pump"`
+	TokensOnly          bool     `json:"tokens_only,omitempty"`
+	OpponentsLoseFlying bool     `json:"opponents_lose_flying,omitempty"`
+}
+
 // CounterAnthemView is PurposeView.CounterAnthem (#6724).
 type CounterAnthemView struct {
 	Kind      string   `json:"kind"`
@@ -1269,6 +1283,12 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if ca := p.CounterAnthem; ca != nil {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}
+	}
+	if sg := p.StandingGrant; sg != nil {
+		v.StandingGrant = &StandingGrantView{
+			Pump:       PumpView{Power: sg.Pump.Power, Toughness: sg.Pump.Toughness, Keywords: append([]string(nil), sg.Pump.Keywords...)},
+			TokensOnly: sg.TokensOnly, OpponentsLoseFlying: sg.OpponentsLoseFlying,
+		}
 	}
 	if db := p.DamageBonus; db != nil {
 		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken}

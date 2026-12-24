@@ -8012,6 +8012,35 @@ The frozen views that hold either card carry the declaration, as a live
 view does. `BaselineConfig()` turns it off;
 `heuristic-nofacedownblocker` seats today's heuristic without it.
 
+### Standing grants, menace and poison in the kill search (#6724, S75)
+
+Three gaps in the kill search, each its own switch, on in `DefaultConfig`
+and off in `BaselineConfig()`:
+
+- `Config.KillCountsStandingGrants` (`standing_grants.go`). A team pump was
+  read only from a declared purpose (Overrun). Now a permanent whose static
+  row gives the bot's creatures or creature tokens a pump or keywords is a
+  piece too: Echoing Assault's "Creature tokens you control have menace"
+  (`judged-6f25a146-1963-s3`), Archetype of Imagination, which also takes
+  flying from the opponents' blockers (`judged-1dffd6a4-1826-s2`). The card
+  declares it as `Purpose.StandingGrant` (`standing_grant`); Garruk's
+  Uprising and Marshal's Anthem do too. A static with a condition, a count
+  or another subset of creatures declares nothing.
+- `Config.MenaceNeedsTwo` (`menace_two.go`). One blocker was counted as
+  stopping a menace attacker whenever two could block it. Each now takes two
+  (CR 702.111b), as a bound that never counts more damage than connects, and
+  only with `MenaceBlocks` on. It
+  also fixes `judged-7cf76a49-2062-s3`, an attack.
+- `Config.KillLineTracks` (`kill_line_tracks.go`). A line that makes ten
+  poison or lethal commander damage is a kill, as `KillTracksNow` has it for
+  the attack: Overrun on an infect Phyrexian Hydra
+  (`judged-3d14927d-942-s1`).
+
+Resculpt, Angelic Ascension, Ravenform, Secure the Scene and Gallows at
+Willow Hill now declare the creature token they give the target's
+controller, so none of them counts as clearing a blocker. The measurement is
+in [the measurement](bot-measurements/6724-standing-grants-menace-poison-and-sturdy-races.md).
+
 ### The swing that kills goes before a sweep (#6724, S75)
 
 In two games the heuristic lost to the pin, its all-in swing already
@@ -11707,6 +11736,17 @@ away, the most damage the defender cannot avoid) and the best is sent,
 the focus first on a tie. A race with attackers already declared at
 its seat is finished, not split. `heuristic-racefocusfirst` turns it
 off. `BaselineConfig()` turns both off.
+
+**A race with something to spare (#6724).** A race counts the creatures
+the defender has now, and the defender has a turn before the second swing.
+A race is sturdy when it is still a kill without the damage of the bot's
+biggest attacker (`race_sturdy.go`). With `Config.RaceSturdySeat` (on), of
+two races that end as soon, the sturdy one is sent: The Ur-Dragon goes at
+the seat on 12, not at the open seat on 35 with 2 to spare
+(`judged-6574b032-1382-s1`). With `Config.RaceBeforeUltimate` (on), a sturdy
+race at the last opponent goes before an attack that only delays its
+planeswalker's ultimate, when that ultimate cannot be used on the turn
+between (`judged-70a39372-2341-s3`). `BaselineConfig()` turns both off.
 
 **Round 5's windows: free blocks, death triggers and the attrition
 plan's seat.** Two judged windows (#3615 round 5) still sent an

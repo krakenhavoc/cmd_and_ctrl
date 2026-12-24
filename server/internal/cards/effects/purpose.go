@@ -495,6 +495,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.CounterUnlessPays < 0 {
 		fail("sets CounterUnlessPays below zero — it is the generic mana the countered spell's controller pays (#6717)")
 	}
+	if sg := p.StandingGrant; sg != nil {
+		if slot != PurposeOnCard {
+			fail("sets StandingGrant off the card — it is what a permanent's static abilities give the team (#6724)")
+		}
+		if sg.Pump.Power < 0 || sg.Pump.Toughness < 0 || (sg.Pump.Power == 0 && sg.Pump.Toughness == 0 && len(sg.Pump.Keywords) == 0) {
+			fail("sets StandingGrant without a pump that only adds (#6724)")
+		}
+	}
 	if p.TeamPumpPerCreature && p.TeamPump == nil {
 		fail("sets TeamPumpPerCreature without a TeamPump — it says the TeamPump's amounts are per creature (#6594)")
 	}

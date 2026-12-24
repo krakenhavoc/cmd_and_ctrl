@@ -692,6 +692,13 @@ type Purpose struct {
 	// counters, seven for +5/+5. Refused on any other row. A reader
 	// counts the source's counters from the view.
 	CounterAnthem *CounterAnthem
+	// StandingGrant is what a permanent's static abilities give its
+	// controller's creatures for as long as it stays, with no condition
+	// (#6724): Echoing Assault's "Creature tokens you control have
+	// menace", Archetype of Imagination's flying. A static with a
+	// condition, a count or another subset of creatures declares nothing.
+	// Declared on the card only.
+	StandingGrant *StandingGrant
 	// HalvesLife: on a combat_damage_to_player row, the player the
 	// source hits loses half their life, rounded up (#6791): Shredder,
 	// Shadow Master's. Refused on any other row.
@@ -1802,6 +1809,18 @@ type CounterAnthem struct {
 	Kind      string
 	Threshold int
 	Pump      Pump
+}
+
+// StandingGrant is Purpose.StandingGrant (#6724): what the permanent gives
+// each creature its controller controls, the permanent itself included when
+// it is a creature. Printed amounts.
+type StandingGrant struct {
+	Pump Pump
+	// TokensOnly limits it to creature tokens (Echoing Assault).
+	TokensOnly bool
+	// OpponentsLoseFlying: the opponents' creatures lose flying and can't
+	// have it (Archetype of Imagination).
+	OpponentsLoseFlying bool
 }
 
 // DevotionGate is Purpose.CreatureAtDevotion (#6659): the colour letters

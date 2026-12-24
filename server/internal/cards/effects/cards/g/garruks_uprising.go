@@ -35,6 +35,8 @@ func init() {
 		Name:         "Garruk's Uprising",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EntersDrawsWith: game.EntersDrawsWithPower4},
+		// #6724: the kill search counts it.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"trample"}}}},
 		Static: []game.StaticAbility{{
 			Layer:          game.Layer6Ability,
 			Label:          "Creatures you control have trample.",

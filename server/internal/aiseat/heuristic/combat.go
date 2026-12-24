@@ -388,11 +388,16 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if p.cfg.AttackKeepsBlockers {
 			walkerHome = homeBlockers(st)
 		}
+		race := p.planRace(st, moves, focus)
+		// #6724: the last opponent dies first (race_sturdy.go).
+		if p.raceOverUltimate(st, race) {
+			return p.raceAttack(st, moves, race)
+		}
 		if d, ok := p.urgentWalkerAttack(st, moves, walkerHome, keepHome, bodies); ok {
 			return d, true
 		}
-		if plan := p.planRace(st, moves, focus); plan != nil {
-			d, ok := p.raceAttack(st, moves, plan)
+		if race != nil {
+			d, ok := p.raceAttack(st, moves, race)
 			return p.redirectToUltimate(st, moves, d), ok
 		}
 		// #7332: a gang that kills an opposing planeswalker past its

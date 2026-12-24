@@ -38,9 +38,11 @@ func init() {
 			effects.YouOwn(), effects.Creature()).WithCount(0, n)
 	}
 	effects.Register(effects.Spec{
-		OracleID:      "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
-		Name:          "Marshal's Anthem",
-		Completeness:  effects.CompletenessFull,
+		OracleID:     "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+		Name:         "Marshal's Anthem",
+		Completeness: effects.CompletenessFull,
+		// #6724: the kill search counts it.
+		Purpose:       game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: 1, Toughness: 1}}},
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}{W}", 20)},
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,

@@ -111,6 +111,8 @@ type racePlan struct {
 	// key ranks the swing under Config.RaceEndsSoonest (swingKey);
 	// Config.RaceBestSeat compares it across seats.
 	key swingKey
+	// sturdy is sturdyRace's answer for the plan (race_sturdy.go).
+	sturdy bool
 }
 
 // planRace looks for a two-turn race against any opponent, focus first.
@@ -142,7 +144,13 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 		if !across || len(committed) > 0 {
 			return plan
 		}
-		if best == nil || plan.key.beats(best.key) {
+		// #6724: a race that survives losing an attacker before one that
+		// does not (race_sturdy.go).
+		beats := best == nil || plan.key.beats(best.key)
+		if best != nil && p.cfg.RaceSturdySeat && plan.key.turns == best.key.turns && plan.sturdy != best.sturdy {
+			beats = plan.sturdy
+		}
+		if beats {
 			// #6985: of two races that end as soon, the runaway
 			// leader's is kept.
 			if best == nil || best.target != p.runawayLeader(st, moves) || plan.key.turns < best.key.turns {
@@ -271,6 +279,7 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 			target: def.ID, swing: swing,
 			now: e.now, next: e.next, crack: e.crack,
 			life: def.Life, myLife: st.myEval.Life,
+			sturdy: st.sturdyRace(def, e),
 		}
 		if !soonest {
 			return plan

@@ -5517,6 +5517,32 @@ type Config struct {
 	// `heuristic-without:DrainCountsOutletDeath`) the count always keeps the last outlet
 	// back, and the bot passed with exactly that kill on board.
 	DrainCountsOutletDeath bool
+	// KillCountsStandingGrants makes a permanent whose static row pumps
+	// the bot's team a piece of the kill search (standing_grants.go,
+	// #6724): Echoing Assault's "Creature tokens you control have
+	// menace", Archetype of Imagination, an anthem. Off (the baseline)
+	// only a declared team pump (Overrun, Craterhoof) is read.
+	KillCountsStandingGrants bool
+	// MenaceNeedsTwo charges the defender two blockers for each menace
+	// attacker in the kill count (menace_two.go, #6724). It refines
+	// MenaceBlocks and does nothing without it. Off (the baseline) one
+	// blocker stops a menace attacker that two could block.
+	MenaceNeedsTwo bool
+	// KillLineTracks lets the kill search count a kill by poison or
+	// commander damage (kill_line_tracks.go, #6724): Overrun on an infect
+	// creature at an open seat. Off (the baseline) only a life total
+	// brought to zero is a kill there.
+	KillLineTracks bool
+	// RaceSturdySeat sends, of two seats' races that end as soon, the one
+	// that survives the loss of the bot's biggest attacker
+	// (race_sturdy.go, #6724). Off (the baseline) a race with nothing to
+	// spare is sent when it deals more now.
+	RaceSturdySeat bool
+	// RaceBeforeUltimate sends a sturdy race at the last opponent before
+	// an attack that delays its planeswalker's ultimate, when that
+	// ultimate cannot be used on the turn between (race_sturdy.go,
+	// #6724). Off (the baseline) the planeswalker comes first.
+	RaceBeforeUltimate bool
 	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
 	// foretell, plot) just below a mana source cast on offer that the
 	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
@@ -6991,6 +7017,16 @@ func DefaultConfig() Config {
 		LowLifePicks: true,
 		// #6724: the outlet's own death ends a drain kill.
 		DrainCountsOutletDeath: true,
+		// #6724: an enchantment that gives the team menace makes the kill.
+		KillCountsStandingGrants: true,
+		// #6724: four blockers stop two menace attackers.
+		MenaceNeedsTwo: true,
+		// #6724: Overrun on an infect creature is a kill.
+		KillLineTracks: true,
+		// #6724: a race with 20 to spare before one with 2.
+		RaceSturdySeat: true,
+		// #6724: the last opponent dies before Tezzeret's emblem matters.
+		RaceBeforeUltimate: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
 		// data51: a clash's "where do you put it?" is priced as a scry.
@@ -7822,6 +7858,11 @@ func BaselineConfig() Config {
 	c.AttackCountsOwnSweep = false
 	c.LowLifePicks = false
 	c.DrainCountsOutletDeath = false
+	c.KillCountsStandingGrants = false
+	c.MenaceNeedsTwo = false
+	c.KillLineTracks = false
+	c.RaceSturdySeat = false
+	c.RaceBeforeUltimate = false
 	c.SpecialYieldsToRamp = false
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
@@ -7963,6 +8004,8 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
+	menaceTwo bool
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
@@ -8162,6 +8205,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st := &state{
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
+		menaceTwo:    p.cfg.MenaceNeedsTwo,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
 		w:            p.cfg.Weights,
 		me:           in.Seat.String(),

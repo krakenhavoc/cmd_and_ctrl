@@ -132,6 +132,7 @@ PurposeView.sacrificer_poison
 PurposeView.saves
 PurposeView.self_mills
 PurposeView.shields_controller
+PurposeView.standing_grant
 PurposeView.steals
 PurposeView.strips_protection
 PurposeView.survive_needs_gift
@@ -152,6 +153,7 @@ ResolutionManaView
 SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
+StandingGrantView
 SweepView.keeps_one_of_each_type
 TargetMaxByPickView
 TargetPurposeView.animates

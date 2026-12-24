@@ -21,9 +21,10 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "814e321d-16fd-4f7b-a8d8-2b089be76f2c",
-		Name:         "Resculpt",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // #6789: an exile
+		OracleID: "814e321d-16fd-4f7b-a8d8-2b089be76f2c",
+		Name:     "Resculpt",
+		// #6789: an exile. #6724: its controller gets a 4/4 that can block.
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, Targets: game.ForTargets(effects.RemovalReturning(0, game.TargetReturn{CreatureTokens: 1, TokenPower: 4, TokenToughness: 4}))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
