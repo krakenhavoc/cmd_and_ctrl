@@ -3603,6 +3603,19 @@ type Config struct {
 	// only a trigger's pick reads ward (PriceUnpaidWard), and Pongify is
 	// cast at Hulking Raptor's ward {2} with one mana left.
 	CastReadsWard bool
+	// ActivateReadsWard declines an activated ability of the bot's whose
+	// pick is an opponent's permanent with a ward the bot cannot pay once
+	// the ability's own mana is paid, as CastReadsWard does a cast: the
+	// ward counters it (CR 702.21a) and its cost is gone (ward_activate.go,
+	// #7829, data68: Walking Ballista pinged Winged Boots' Pteramander
+	// three times with every land tapped). WardReadsAttached reads a ward
+	// an Equipment or Aura grants from the attachment's "Ward {N}" row,
+	// where the engine puts it (ward_targets.go). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:ActivateReadsWard` and
+	// `heuristic-without:WardReadsAttached`.
+	ActivateReadsWard bool
+	WardReadsAttached bool
 	// ReserveCountsBlockers counts the bot's untapped creatures that can
 	// block toward the attack reserve (AttackReserve below ReserveLife,
 	// attack_reserve.go, #3615 judged28), not only the creatures offered
@@ -6973,6 +6986,9 @@ func DefaultConfig() Config {
 		SpareRockFullWant:  true,
 		RemovalRowsHarmOwn: true,
 		CastReadsWard:      true,
+		// #7829 (ward_activate.go, ward_targets.go).
+		ActivateReadsWard: true,
+		WardReadsAttached: true,
 		// #7266: and reads a conditional land's entry off the board.
 		SearchEntryByBoard: true,
 		// #7224: a searched fetch or bounce land is one more landfall.
@@ -8492,6 +8508,8 @@ func BaselineConfig() Config {
 	c.SpareRockFullWant = false
 	c.RemovalRowsHarmOwn = false
 	c.CastReadsWard = false
+	c.ActivateReadsWard = false
+	c.WardReadsAttached = false
 	c.SearchEntryByBoard = false
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
@@ -8985,6 +9003,8 @@ type state struct {
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
+	// wardReadsAttached is Config.WardReadsAttached (#7829).
+	wardReadsAttached bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -9252,8 +9272,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7550 (blocker_bars.go).
 		blockerBars: p.cfg.ReadBlockerBars,
 		// #7270 (opponent_cards.go).
-		castsTheirCards: p.cfg.CastSeesOpponentCards,
-		wardReadsRow:    p.cfg.WardCostReadsRow,
+		castsTheirCards:   p.cfg.CastSeesOpponentCards,
+		wardReadsRow:      p.cfg.WardCostReadsRow,
+		wardReadsAttached: p.cfg.WardReadsAttached,
 	}
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
