@@ -895,6 +895,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		if v, ok := st.valueKeptInHand(p.cfg, ch, cp.CardIDs); ok {
 			v += p.discardGains(st, ch, cp.CardIDs) // #7242
+			// #7652: a land thrown to a loot that draws one more for it
+			// (land_loot.go).
+			v += p.landLootCredit(st, ch, cp.CardIDs)
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
 				return v + d, "discard the worst for the draws"
