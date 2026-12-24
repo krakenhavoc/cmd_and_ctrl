@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "26f7e903-2a00-4878-b8b7-d5abe35c9526",
 		Name:             "Final Frontier",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Lands: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Lands: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.TrekB2BeamMeUp("{1}{G}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

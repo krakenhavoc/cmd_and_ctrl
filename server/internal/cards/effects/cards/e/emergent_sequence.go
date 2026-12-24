@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "dc859ce2-a267-481f-80d5-2cc38935baa0",
 		Name:         "Emergent Sequence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player: ctx.Controller(), Predicate: effects.IsBasicLand, Dest: game.ZoneBattlefield,

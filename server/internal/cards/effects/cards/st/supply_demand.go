@@ -37,7 +37,7 @@ func init() {
 		OracleID:     "d7158101-f6ac-4d61-9570-a3adc3c8b583#1",
 		Name:         "Demand",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

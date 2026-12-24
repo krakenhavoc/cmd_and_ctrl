@@ -5353,6 +5353,9 @@ export interface PurposeView {
   // #6767: the N of "untap up to N lands" (Frantic Search 3).
   refunds_lands?: number;
   tutors?: number;
+  // #6696: an instant or sorcery whose own instruction is "Search your
+  // library …" (Harrow).
+  searches_library?: boolean;
   self_mill_tutor?: number;
   tokens?: number;
   // #3165: how many of `tokens` are creature tokens, and the lowercase

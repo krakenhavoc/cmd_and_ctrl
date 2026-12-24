@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "3ee41993-9d14-43a8-bf92-433c4f3aab01",
 		Name:         "Pack Hunt",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB677PackHunt(ctx.Game, item)

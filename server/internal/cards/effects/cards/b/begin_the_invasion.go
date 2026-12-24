@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "4feca1da-dcc8-440c-8933-bab91782b015",
 		Name:         "Begin the Invasion",
 		XMatters:     true,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()

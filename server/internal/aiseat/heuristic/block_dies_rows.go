@@ -107,7 +107,7 @@ func (p *Policy) ownDrainCost(st *state, atk *protocol.CardView, left int) float
 	if !p.cfg.BlockKillPaysBack || atk == nil || atk.Controller == st.me {
 		return 0
 	}
-	n := st.selfDiesDrain(st.baseCard(atk)) * (1 + st.deathExtraOf(atk.Controller))
+	n := st.selfDiesDrain(st.baseCard(atk), st.me) * (1 + st.deathExtraOf(atk.Controller))
 	if n == 0 {
 		return 0
 	}

@@ -47,7 +47,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Nice",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Targets:      effects.TargetPlayer("another target player", effects.Opponent()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if _, ok := effects.FirstLegalPlayerTarget(ctx); !ok {

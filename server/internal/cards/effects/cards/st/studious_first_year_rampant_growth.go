@@ -29,7 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     id + "#1",
 		Name:         "Rampant Growth",
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.RampantGrowthSearch(),
 	})

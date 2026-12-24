@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "852bd598-6e48-43c8-9211-740ae9e0c42e",
 		Name:         "Spoils of Victory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    item.Controller,

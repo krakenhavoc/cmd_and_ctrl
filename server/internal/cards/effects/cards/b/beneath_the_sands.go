@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "27547519-9474-49fa-80e7-e604d61cb3ca",
 		Name:         "Beneath the Sands",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        item.Controller,

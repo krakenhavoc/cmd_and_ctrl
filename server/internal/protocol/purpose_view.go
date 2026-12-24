@@ -130,6 +130,10 @@ type PurposeView struct {
 	// comma-separated (#6655, Dockside Extortionist
 	// "artifact,enchantment").
 	EntersTreasuresPer string `json:"enters_treasures_per,omitempty"`
+	// SearchesLibrary: an instant or sorcery whose own instruction is
+	// "Search your library ..." (#6696, Harrow). Not an amount: Priced
+	// ignores it.
+	SearchesLibrary bool `json:"searches_library,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -290,8 +294,9 @@ type PurposeView struct {
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
 	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
-	// CastSpells' kind its controller casts), "you_draw" (#7080) or
-	// "opponent_artifact_dies" (#7080), once per event. The row's other
+	// CastSpells' kind its controller casts), "you_draw" (#7080),
+	// "opponent_artifact_dies" (#7080) or "opponent_search" (#6696, each
+	// search of an opponent's own library), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -332,8 +337,9 @@ type PurposeView struct {
 	// for a noncreature token (#7023).
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
 	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
-	// "noncreature", "legendary" or "treasure_paid" spells; empty is any
-	// spell (#7080). Not an amount: Priced ignores it.
+	// "noncreature", "legendary", "treasure_paid" (#7080), "artifact",
+	// "creature", "enchantment" or "historic" (#6696) spells; empty is
+	// any spell. Not an amount: Priced ignores it.
 	CastSpells string `json:"cast_spells,omitempty"`
 	// DamageEachOpponentCastMV: a you_cast row deals each opponent damage
 	// equal to the cast spell's mana value (#7080). This field and the
@@ -697,6 +703,9 @@ func (p *PurposeView) Priced() bool {
 	// And one that draws or makes Treasures by the board (#6655,
 	// idle_enters.go, counted_treasures.go).
 	q.EntersDrawsWith, q.EntersTreasuresPer = "", ""
+	// Nor does that a spell searches its controller's library (#6696,
+	// flash_before_search.go).
+	q.SearchesLibrary = false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// And a power that counts creatures (#6723, attack_tokens.go).
@@ -1161,6 +1170,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersReturnsToHand:         p.EntersReturnsToHand,
 		EntersDrawsWith:             p.EntersDrawsWith,
 		EntersTreasuresPer:          p.EntersTreasuresPer,
+		SearchesLibrary:             p.SearchesLibrary,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,

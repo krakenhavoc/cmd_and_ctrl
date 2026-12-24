@@ -257,6 +257,16 @@ type Purpose struct {
 	// since no printed number would be true; the reader counts from the
 	// view. Declared on the card only.
 	EntersTreasuresPer string
+	// SearchesLibrary is set on an instant or sorcery whose own printed
+	// instruction is "Search your library ..." (#6696): Harrow, Demonic
+	// Tutor, Entomb. Lands and Tutors do not say it: a land may come off
+	// the top of the library, and a Tutors card may be one looked at
+	// (Dig Through Time) or sought. A search only one mode, a condition or
+	// an activated ability of the card makes, a "library and/or graveyard"
+	// search, and another player's search declare nothing. The bot reads it
+	// off a spell on the stack, for its own "whenever an opponent searches
+	// their library" triggers. Not an amount.
+	SearchesLibrary bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -603,9 +613,12 @@ type Purpose struct {
 	// CastSpells narrows a you_cast row to the spells it fires on
 	// (#7080): CastPayoffInstantOrSorcery (Stormchaser's Talent 3,
 	// Sorcerer Class 3), CastPayoffNoncreature, CastSpellsLegendary (Bard
-	// Class 3), or "" for any spell (Leader's Talent 3). Refused unless
-	// Fires is you_cast. CastSpellsTreasurePaid (Alchemist's Talent 3) is
-	// any spell that mana from a Treasure was spent to cast.
+	// Class 3), CastSpellsArtifact (Vedalken Archmage), CastSpellsCreature
+	// (Beast Whisperer), CastSpellsEnchantment (Argothian Enchantress),
+	// CastSpellsHistoric (Jhoira, Weatherlight Captain), or "" for any
+	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
+	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
+	// spent to cast.
 	CastSpells string
 	// DamageEachOpponentCastMV: on a you_cast row, one firing deals each
 	// opponent damage equal to the mana value of the spell whose cast
@@ -1251,12 +1264,17 @@ const (
 	// one death puts on its source; the bot counts an attacker's from
 	// the first-strike damage step before regular damage.
 	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
+	// FiresOpponentSearch: once each time an opponent of its controller
+	// searches their own library (#6696; Archivist of Oghma's "Whenever
+	// an opponent searches their library, you gain 1 life and draw a
+	// card"). The row's amounts are what one firing gives its controller.
+	FiresOpponentSearch TriggerFrequency = "opponent_search"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch:
 		return true
 	}
 	return false
@@ -1887,6 +1905,13 @@ const (
 	ReturnsArtifact             = "artifact"
 	ReturnsInstantOrSorcery     = "instant_or_sorcery"
 	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
+	// The other kinds a you_cast row names (#6696). Purpose.CastSpells
+	// only; no CastPayoff pays on them.
+	CastSpellsArtifact    = "artifact"
+	CastSpellsCreature    = "creature"
+	CastSpellsEnchantment = "enchantment"
+	// CastSpellsHistoric is an artifact, a legendary or a Saga (CR 700.6).
+	CastSpellsHistoric = "historic"
 )
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -2248,6 +2273,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
+		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "652bfa31-b2eb-4cba-850f-1db02a83bb35",
 		Name:         "Call the Gatewatch",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

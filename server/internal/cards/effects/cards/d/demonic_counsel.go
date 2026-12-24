@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "712e3479-722c-40a1-9b61-d5bdde93042b",
 		Name:         "Demonic Counsel",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if effects.B16CardTypesInGraveyard(ctx.Game, item.Controller) >= 4 {
 				return effects.SearchLibrary{

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "925a3ded-b7bc-4384-8684-79c20c59ab12",
 		Name:         "Caravan Vigil",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if !effects.CondACreatureDiedThisTurn.Holds(ctx) {
 				return caravanVigilSearch(ctx, game.ZoneHand)

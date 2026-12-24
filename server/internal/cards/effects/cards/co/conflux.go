@@ -30,6 +30,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "32ebb029-9f03-49c9-b9bb-cb1954e2a324",
 		Name:         "Conflux",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return confluxSearchColor(ctx, 0)

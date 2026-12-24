@@ -37,8 +37,10 @@ func init() {
 			PayLabel:     "a tapped creature you control",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Creature(), "Silk, Web Weaver — create a 1/1 green and white Human Citizen creature token",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Creature(), "Silk, Web Weaver — create a 1/1 green and white Human Citizen creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green and white Human Citizen"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{G}{W}: Creatures you control get +2/+2 and gain vigilance until end of turn.",

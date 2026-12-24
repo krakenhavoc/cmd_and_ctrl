@@ -3051,6 +3051,18 @@ type Config struct {
 	// opponent's creature is no longer its removal target. On in
 	// DefaultConfig; off in BaselineConfig.
 	RowCounterPicksBeneficial bool
+	// FlashBeforeSearch casts a flash permanent that pays out whenever an
+	// opponent searches their library (Archivist of Oghma) in response to
+	// an opponent's search on the stack, priced with what it gives, rather
+	// than holding it (flash_before_search.go, #6696). On in DefaultConfig;
+	// off in BaselineConfig.
+	FlashBeforeSearch bool
+	// PriceCastEngines credits a cast with the bot's own "whenever you
+	// cast a <kind> spell" rows it sets off (Sai), and the turn plan casts
+	// a permanent with such a row (Vedalken Archmage) before the spells it
+	// fires on and counts what it gives for them (cast_engines.go, #6696).
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceCastEngines bool
 	// CommanderKillByRecast prices an opposing commander that a division
 	// of the bot's combat damage kills by what the death costs its owner:
 	// the mana of its next cast, its counters and a turn of it
@@ -6142,6 +6154,10 @@ func DefaultConfig() Config {
 		BlockSurvivorOverChump: true,
 		// #6696: removal before a turn the bot can't cast in.
 		ActBeforeLockedTurn: true,
+		// #6696: Archivist of Oghma in response to a search.
+		FlashBeforeSearch: true,
+		// #6696: Vedalken Archmage before the artifacts it draws for.
+		PriceCastEngines: true,
 		// #7442: March from Velis Vel names the type of the most lands.
 		LandTypePickCountsOwn: true,
 		// #7532: no copy payment with nothing worth copying.
@@ -7522,6 +7538,8 @@ func BaselineConfig() Config {
 	c.BlockKillPaysBack = false
 	c.BlockSurvivorOverChump = false
 	c.ActBeforeLockedTurn = false
+	c.FlashBeforeSearch = false
+	c.PriceCastEngines = false
 	c.LandTypePickCountsOwn = false
 	c.CopyPaymentReadsTargets = false
 	c.WardCostReadsRow = false

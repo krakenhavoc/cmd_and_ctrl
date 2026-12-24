@@ -30,9 +30,11 @@ func init() {
 			}, "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou,
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou,
 				"Saheeli, Jewel of Avishkar — create a 1/1 Thopter with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "8203c621-a1a0-4865-8c9a-0d4064c86107",
 		Name:         "Buried Alive",
-		Purpose:      game.Purpose{SelfMillTutor: 3},
+		Purpose:      game.Purpose{SearchesLibrary: true, SelfMillTutor: 3},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

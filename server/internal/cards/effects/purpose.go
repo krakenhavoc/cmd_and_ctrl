@@ -102,6 +102,7 @@ import (
 //   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
+//   - SearchesLibrary anywhere but the card (#6696);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
@@ -324,6 +325,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.EachOpponentDiscards < 0 || (p.EachOpponentDiscards != 0 && slot != PurposeOnActivated) {
 		fail("sets EachOpponentDiscards off an activated row of its controller's own, or below zero — it is what the activator's opponents discard (#6665)")
+	}
+	if p.SearchesLibrary && slot != PurposeOnCard {
+		fail("sets SearchesLibrary off the card — it is an instant's or sorcery's own instruction (#6696)")
 	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
@@ -623,7 +627,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		fail("sets CastSpells on a row that does not fire on its controller casting a spell (#7080)")
 	}
 	switch p.CastSpells {
-	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid:
+	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid,
+		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}

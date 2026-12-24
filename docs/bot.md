@@ -3318,6 +3318,21 @@ The other levels keep the flat price;
 `TestEveryClassLevelSaysWhatItAddsOrWhyNot` lists each with its reason. Off
 in `heuristic-without:PriceClassLevelBoard`.
 
+### A cast engine goes down before its fuel (#6696, S75)
+
+`Config.PriceCastEngines` (`cast_engines.go`) reads the same `you_cast`
+rows on permanents: Vedalken Archmage's card for each artifact spell,
+Sai's Thopter, Beast Whisperer, the Enchantresses, Young Pyromancer. A
+cast is worth one firing of each such row already on the bot's
+battlefield that it sets off; an instant or a card with flash is not,
+since it sets the row off whenever it is cast. In the turn plan a set
+holding an engine and spells it fires on counts one firing for each of
+them cast after it, and the engine goes first when the mana allows it.
+Spells left for later turns count nothing: pricing the whole hand put
+Monastery Mentor down over better plays in the strength suite. Off in
+`heuristic-without:PriceCastEngines`;
+[the measurement](bot-measurements/6696-search-and-cast-engines.md).
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into
@@ -7603,6 +7618,18 @@ amendment](decisions/0136-planning-the-turns-mana.md#amendment-2026-10-09-held-i
 heuristic without it. The measurement is in
 [the measurement](bot-measurements/6680-flash-creatures-held-for-the-opponents-turns.md).
 
+**Not held against a search it would see** (#6696, `FlashBeforeSearch`,
+`flash_before_search.go`). Archivist of Oghma gains a life and draws a
+card "whenever an opponent searches their library" (`fires:
+"opponent_search"`). Cast with an opponent's search on the stack, it
+resolves first and sees it. For each stack item an opponent controls that
+searches its controller's library, the cast is worth one firing of that
+row and is not held. A spell says so with `searches_library`; an ability
+when it declares `lands` and `searchesForLand` (`cast_own_stack.go`) reads
+that it searches for them. An ability that tutors to hand is not read, so
+the card stays held against one. Off in
+`heuristic-without:FlashBeforeSearch`.
+
 **The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
 A hold for the end step turns the decision into a pass: `flashToEndStep`
 holds a flash creature, and the turn plan holds members it would rather
@@ -8705,6 +8732,7 @@ and off in `BaselineConfig()`:
 | `PlanRockFundsSet` | true | A late mana rock (priced below zero, no open deficit) in a pair with one other cast, not a sweep, that the bot can pay for only with the rock first counts at 0.10 instead of its own price (#7484, `plan_rock_funds.go`): Arcane Signet off two Swamps, then Vihaan, Goldwaker off the Mountain, Commander's Sphere and the Signet, beats Vihaan alone with the Signet stranded. A pair the bot can pay either way, and any set of three or more, keeps the rock's price. The arena's `heuristic-rockfundsnothing` turns it off. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `PlanEnterPayoffsFirst` | true | A turn-plan member whose triggered row is a declared creature-enter payoff (Impact Tremors, Purphoros) goes before the creature and creature-token members it pays on, and moves up to the earliest class of such a member that adds no mana (#7589, `plan_enter_payoff.go`): Impact Tremors, then Goblin Rabblemaster, so the Tremors deal 1 to each opponent for it (seed 7740606). A set the new order can't pay for keeps §4's order. `heuristic-without:PlanEnterPayoffsFirst` turns it off. |
+| `PriceCastEngines` | true | A cast is credited with the bot's own "whenever you cast a <kind> spell" rows it sets off, and the turn plan casts a permanent with such a row before the spells it fires on (#6696, `cast_engines.go`). |
 | `LandSpendRocks` | true | The land drop's spend search (`land_spend.go`, `land_two_turns.go`) pays for a mana permanent cast this turn first and counts its mana for the spells after it (`castAddsMana`: a Signet, a Talisman, Arcane Signet), and reads a land's `trigger_adds` mana (Wolfwillow Haven), #7050. Forest, Gruul Signet and Bello off the Signet now beats Temple of Abandon on turn 3. Next turn's set in the two-turn rule still reads a rock as a spell. The arena's `heuristic-nolandspendrocks` turns it off. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |
 | `IdleRockPastWaits` | on | A move the window does not make (an instant or an instant-speed activation, which waits for the end step) no longer vetoes the idle late rock; it keeps its mana (#6754, `idle_rock_waits.go`). |

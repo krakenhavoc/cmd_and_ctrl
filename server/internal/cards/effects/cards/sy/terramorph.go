@@ -22,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "17a34f8d-a80f-4331-8be5-06cbb9d10d7b",
 		Name:            "Terramorph",
+		Purpose:         game.Purpose{SearchesLibrary: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

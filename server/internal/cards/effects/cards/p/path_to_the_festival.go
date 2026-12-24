@@ -27,7 +27,7 @@ func init() {
 		OracleID:         "e54d4ecf-ebcc-4374-98e7-c682f83c82a9",
 		Name:             "Path to the Festival",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Lands: 1, Scry: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Lands: 1, Scry: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

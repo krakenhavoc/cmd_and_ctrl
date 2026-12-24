@@ -47,6 +47,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0eecdfb3-3b05-4051-a660-060ff6df80ef",
 		Name:         "Emergent Ultimatum",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return emergentUltimatumSearch(ctx)

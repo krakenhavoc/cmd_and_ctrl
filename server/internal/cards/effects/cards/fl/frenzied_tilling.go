@@ -21,7 +21,7 @@ func init() {
 		Name:         "Frenzied Tilling",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
-		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			legal := ctx.LegalTargets()
 			if len(legal) == 0 {
