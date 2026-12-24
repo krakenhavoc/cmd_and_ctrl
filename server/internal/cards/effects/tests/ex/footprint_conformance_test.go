@@ -50,6 +50,9 @@ type conformanceCase struct {
 	// drew gives the item a triggering draw event: an opponent drew a
 	// card (DamageThePlayerWhoDrew, ThePlayerWhoDrewLosesLife, #7824).
 	drew bool
+	// drawStep gives the item a triggering draw step: an opponent's
+	// (TheDrawStepPlayerDraws, #7984).
+	drawStep bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -120,10 +123,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageThePlayerWhoDrew":          {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
 	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
-	"DamageAttackedPlayer:defending":  {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
-	"EachOpponentLosesLife":           {step: effects.EachOpponentLosesLife{N: 2}},
-	"Gap8DrainItemAmount":             {step: effects.Gap8DrainItemAmount{}, amount: 2},
-	"ExileChosenTarget":               {step: effects.ExileChosenTarget{}, target: true},
+	// #7984: Howling Mine's and Rites of Flourishing's "that player".
+	"TheDrawStepPlayerDraws":         {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
+	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
+	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
+	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -170,8 +175,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:no-spells-cast": ifCase(effects.CondNoSpellsCast{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}, nil),
 	"If:monarch": ifCase(effects.CondMonarch{}, effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1},
 		func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) { g.Monarch = me.ID }),
-	"If:source": ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
-	"If:power":  ifCase(effects.CondPowerAtLeast{N: 2}, effects.DamageEachOpponent{N: 2}, nil),
+	"If:source":   ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
+	"If:untapped": ifCase(effects.CondThisUntapped{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
+	"If:power":    ifCase(effects.CondPowerAtLeast{N: 2}, effects.DamageEachOpponent{N: 2}, nil),
 	"If:source-size": {
 		step:   effects.If{Cond: effects.CondManaSpentExceedsThis{}, Then: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}}},
 		amount: 3,
@@ -471,6 +477,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.drew {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventDrawCard, Actor: opp.ID},
+				}
+			}
+			if c.drawStep {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
 				}
 			}
 			steps, ok := effects.StepFootprints(c.step)

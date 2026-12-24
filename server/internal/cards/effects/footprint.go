@@ -120,6 +120,10 @@ func (s ThePlayerWhoDrewLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDrawerLosesLife, N: s.N}, s.N > 0
 }
 
+func (s TheDrawStepPlayerDraws) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDrawStepPlayerDraws, N: s.N}, s.N > 0
+}
+
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, N: s.N}, s.N > 0
 }
@@ -390,6 +394,27 @@ func (s ThePlayerWhoDrewLosesLife) Apply(ctx *Context) error {
 		return nil
 	}
 	return ctx.Game.ChangePlayerLifeForEffect(ctx.Item.SourceCardID, drawer, -s.N)
+}
+
+// TheDrawStepPlayerDraws is "that player draws N additional cards" on an
+// "at the beginning of each player's draw step" row (Howling Mine, Rites
+// of Flourishing, Dictate of Kruphix, #7984): the player whose draw step
+// triggered the item, the event's Actor, draws N cards if they are still
+// in the game.
+type TheDrawStepPlayerDraws struct {
+	N int
+}
+
+func (s TheDrawStepPlayerDraws) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventBeginDrawStep {
+		return nil
+	}
+	drawer := item.Trigger.Event.Actor
+	if drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
+		return nil
+	}
+	return ctx.Game.DrawNForEffect(drawer, s.N)
 }
 
 // TargetPlayerLosesLife is "target player loses N life": the first player

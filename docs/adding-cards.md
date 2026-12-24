@@ -9316,6 +9316,9 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 "to defending player", #7754), `DamageThePlayerWhoDrew` and
 `ThePlayerWhoDrewLosesLife` (a "whenever an opponent draws a card" row's
 "that player", read off the triggering draw, #7824),
+`TheDrawStepPlayerDraws` (an "at the beginning of each player's draw
+step" row's "that player draws N additional cards", read off the
+triggering draw step, #7984),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
