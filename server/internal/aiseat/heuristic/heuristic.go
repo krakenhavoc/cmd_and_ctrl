@@ -11079,6 +11079,9 @@ type Policy struct {
 	hasteMoves *turnEquipMoves
 	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
 	splitMoves *turnEquipMoves
+	// hasteRuns is the dry runs Rank and decide share within one
+	// DecideTraced call (#7962, haste_share.go); nil outside one.
+	hasteRuns *hasteShare
 	// benefitsThisTurn is how often each trigger source gave its
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
@@ -11285,6 +11288,13 @@ type state struct {
 	// equipSplits is judgeEquipSplit's answer by Equipment and new host
 	// (equip_split.go).
 	equipSplits map[string]equipSplit
+	// hasteRuns is the DecideTraced call's shared dry runs, when this
+	// is the state Rank or decide built (#7962, haste_share.go);
+	// hasteRunsOwner and hasteRunsView are the state and view it was
+	// attached to, so a copy or a swapped view does not read it.
+	hasteRuns      *hasteShare
+	hasteRunsOwner *state
+	hasteRunsView  *protocol.GameView
 	// beforeMyMain is the bot's own upkeep or draw step with an empty
 	// stack and a main phase still to come this turn: a window before
 	// its main phase, where the mana it
@@ -11701,6 +11711,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	defer p.mu.Unlock()
 
 	st := p.newState(in)
+	p.shareHasteRuns(st, in.Seat)
 	p.noteDoomWitness(st)
 
 	// Windows where the enumerator offers one family of moves and
