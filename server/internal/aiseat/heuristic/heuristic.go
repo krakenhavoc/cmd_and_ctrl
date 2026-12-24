@@ -488,6 +488,16 @@ type Config struct {
 	// DeclaredRowsPayLife and PriceRiders. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-riderlifeproxy`.
 	RiderRowsPayLife bool
+	// ReadLifeGainLock reads "you can't gain life" on the bot's seat
+	// (gain_lock.go, #7626): a Food given up for something else costs next
+	// to nothing, and it is not eaten. On in DefaultConfig; off in BaselineConfig.
+	ReadLifeGainLock bool
+	// ShieldCommanderAfterCombat lets a shield Equipment (Lightning
+	// Greaves, Swiftfoot Boots) move in the second main phase onto the
+	// bot's commander, by what the shield is worth there
+	// (shield_commander.go, #7626). Off, it moves only to a better body. On
+	// in DefaultConfig; off in BaselineConfig.
+	ShieldCommanderAfterCombat bool
 	// PriceThreatens prices a clause that gains control of its pick until end
 	// of turn, untaps it and gives it haste by the swing the pick adds to the
 	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
@@ -6125,6 +6135,10 @@ func DefaultConfig() Config {
 		DeclaredRowsPayLife: true,
 		// #7187: so is a rider row's.
 		RiderRowsPayLife: true,
+		// #7626: a Food nobody can eat is cheap, and the Greaves go back to
+		// the commander after combat.
+		ReadLifeGainLock:           true,
+		ShieldCommanderAfterCombat: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
@@ -7294,6 +7308,8 @@ func BaselineConfig() Config {
 	c.DuelFaceBurnReach = false
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
+	c.ReadLifeGainLock = false
+	c.ShieldCommanderAfterCombat = false
 	c.PriceThreatens = false
 	c.PriceReplacedValue = false
 	c.PriceFreeActivations = false

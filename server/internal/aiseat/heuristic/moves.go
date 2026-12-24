@@ -490,7 +490,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}
-		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
+		// #7626: after combat a shield Equipment is judged by the shield it
+		// gives the commander (shield_commander.go).
+		shieldMoved := false
+		if !across {
+			if pays, ruled := p.shieldAfterCombat(st, src, cp, st.manaSpentBy(m)); ruled && !pays {
+				return idleEquipMove, "equip: the shield is worth more where it is"
+			} else if ruled {
+				shieldMoved = true
+			}
+		}
+		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned && !shieldMoved {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
 		// #7205: nor is a move that gives the new host only what it has
@@ -516,6 +526,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// (empty_activations.go).
 		if p.cfg.RefuseEmptyActivations && !across && zeroXGivesUpSource(src, rowAt(src, cp.AbilityIndex)) {
 			return emptyActivation, "activate: X is 0, so it only gives up its source"
+		}
+		// #7626: life the bot can't gain (gain_lock.go).
+		if !across && st.lockedGainToken(p.cfg, src) {
+			return emptyActivation, "activate: it only gains life, and I can't gain life"
 		}
 		// #7439: a copy of a card exiled with the source, and none is
 		// (empty_copy_rows.go).

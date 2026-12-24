@@ -1000,6 +1000,12 @@ that picks through a Harmful clause is charged its life too. Needs
 `DeclaredRowsPayLife` and `PriceRiders`. `BaselineConfig()` turns it off;
 `heuristic-riderlifeproxy` seats today's heuristic without it.
 
+**Life the bot can't gain is worth nothing** (#7626, `ReadLifeGainLock`,
+`gain_lock.go`). While the bot's seat has `cant_gain_life`, a token whose every
+ability sacrifices it and declares `life_gain` alone (a Food) costs 0.15 to
+give up, not its board value, and is not eaten: Trading Post, whose draw
+row now declares its card, turns the Food into one.
+
 **A held card's fuel price reads its alternative costs** (#7204,
 `FuelReadsAltCosts`, `fuel.go`). A card in hand that a cost would spend (a
 pitch, a discard) was priced by `resolvedValue` of its own purpose, so
@@ -12218,6 +12224,16 @@ not the commander for a 2/2 Thopter's attack, a net +0.15 with the {1}
 unread; it is now -0.15 and the Boots stay. A bigger swing still pays
 (Boots from Sai onto Wurmcoil Engine), and Lightning Greaves' {0} is
 priced as before. `heuristic-hastemovefree` turns it off in the arena.
+
+**After combat the Greaves go back to the commander**
+([#7626](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7626),
+`Config.ShieldCommanderAfterCombat`, `shield_commander.go`). In the second
+main phase, a move of an Equipment that grants only shroud or hexproof and
+haste, between the bot's commander and another of its creatures, is judged by
+the shield it gives through the opponents' turns: 0.20 of the commander's
+worth against 0.15 of the other's, less the equip's mana at
+`AttackTaxPenalty`. Each worth leaves out what the Equipment grants, so at
+most one direction pays and it can't loop.
 
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of
