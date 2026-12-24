@@ -1735,6 +1735,15 @@ type ReplacementEffect struct {
 	// replacement's ID packs — never moves.
 	ActiveWhen Designation
 
+	// ManaNeverMore declares that this production replacement
+	// (RepEventProduceMana) never leaves an event holding more mana
+	// than it did: it changes the colour or type of the mana, or makes
+	// less of it (Damping Sphere's {C}). #6804's can't-pay proof reads
+	// it (manaRaisingReplacementsExistLocked, #7794): beside such a
+	// replacement the most mana a player could make is still the count.
+	// False, the zero value, is the safe claim: "may make more".
+	ManaNeverMore bool
+
 	// Watches is the set of event kinds this effect is interested
 	// in. Cheap pre-filter — if ev.Kind isn't in Watches, AppliesTo
 	// is skipped. Empty Watches matches any kind (rarely useful).
@@ -1942,11 +1951,14 @@ type ReplacementEffect struct {
 	// Modification declares the one change Replace makes to the event,
 	// when that is all it does and the change is fixed: "enters tapped",
 	// a plain "exile it instead", a printed number added to or multiplied
-	// into the counters, damage or tokens (ModifyEntersTapped,
-	// ModifyExileInstead, ModifyAdd, ModifyMultiply). When every
+	// into the counters, damage or tokens, or a printed number of extra
+	// counters on an entry (ModifyEntersTapped, ModifyExileInstead,
+	// ModifyAdd, ModifyMultiply, ModifyEntersWithCounters). When every
 	// applicable effect declares the same one, the CR 616 ordering prompt
 	// has one answer and is skipped (sameDeclaredModificationLocked,
-	// #7549): Rest in Peace beside Leyline of the Void.
+	// #7549): Rest in Peace beside Leyline of the Void. So it is when
+	// every one is "enters tapped" or extra entry counters, which commute
+	// (commutingEntryModificationsLocked, #7745).
 	//
 	// PureCancel's rule holds here too: leaving it unset is always safe
 	// and costs a prompt, and setting it on an effect that does anything
@@ -2509,7 +2521,7 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if len(applicable) > 1 {
 			// CR 616: affected player picks order. Queue a prompt
 			// and stash the resume frame; caller returns without
-			// applying — with five exceptions, all of which apply
+			// applying — with six exceptions, all of which apply
 			// the gathered order inline instead, one effect per pass
 			// round this loop (CR 616.1f; applyFirstGatheredLocked).
 			//
@@ -2535,6 +2547,14 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// modification, on different cards — Kismet and Thalia,
 			// Rest in Peace and Leyline of the Void. One answer again.
 			if g.sameDeclaredModificationLocked(ev, applicable) {
+				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
+			// #7745: every applicable effect is a declared change to an
+			// entry that commutes with the others — Authority of the
+			// Consuls' "enters tapped" and Bramblewood Paragon's extra
+			// counter. One answer again.
+			if g.commutingEntryModificationsLocked(ev, applicable) {
 				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}

@@ -27,9 +27,11 @@ import (
 const sweepNote = " (its trigger kills "
 
 // withoutSweepNote is attackValue's reason as attackValueOf gave it, for a
-// reader that matches it whole.
+// reader that matches it whole: without the sweep's note, or the pump's
+// (attack_own_pump.go).
 func withoutSweepNote(reason string) string {
 	base, _, _ := strings.Cut(reason, sweepNote)
+	base, _, _ = strings.Cut(base, ownPumpNote)
 	return base
 }
 

@@ -52,8 +52,9 @@ func init() {
 						ev.AddCounterAtETB(game.CounterPlusOne, 1)
 						return nil
 					},
-					Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
-					Label:      "Master Chef: other creatures you control enter with an additional +1/+1 counter",
+					Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1),
+					Controller:   func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID { return src.Controller },
+					Label:        "Master Chef: other creatures you control enter with an additional +1/+1 counter",
 				},
 			},
 			Text: "This creature enters with an additional +1/+1 counter on it. Other creatures you control enter with an additional +1/+1 counter on them.",

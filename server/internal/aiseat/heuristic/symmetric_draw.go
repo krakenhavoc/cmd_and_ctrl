@@ -19,6 +19,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // size can use, since a 20-card hand casts no more than a full one. Each
 // live opponent's X is a gift, priced by giftsValue at the opposition
 // weights, as a draw given to a targeted opponent is.
+//
+// #7764 (Config.PriceFixedSymmetricDraws): a printed number declared as
+// EachPlayerDraws is priced the same way. Temple Bell's "{T}: Each player
+// draws a card" declared only `value` and took the flat activation price:
+// in data62's seed 7930800 the bot tapped it three times at 7 and 3 life
+// with three opponents at the table, a card for each of them for its own
+// one, and in a duel (seed 7930705) on five turns running at +0.50 each.
 
 // defaultMaxHandSize is the hand-size cap of CR 402.2.
 const defaultMaxHandSize = 7
@@ -27,7 +34,13 @@ const defaultMaxHandSize = 7
 // to the bot: its own cards less what the opponents' cards are worth to
 // them. Zero for a purpose that declares none, or under the switch off.
 func (p *Policy) symmetricDrawValue(st *state, ps purposeSet, x int, self *protocol.CardView) float64 {
-	if !ps.eachDrawsX || !p.cfg.PriceSymmetricDraws || x <= 0 {
+	if !ps.eachDrawsX && ps.eachDraws > 0 && p.cfg.PriceFixedSymmetricDraws {
+		// #7764: a printed number (Temple Bell's 1) is priced as an X.
+		x = ps.eachDraws
+	} else if !ps.eachDrawsX {
+		return 0
+	}
+	if !p.cfg.PriceSymmetricDraws || x <= 0 {
 		return 0
 	}
 	n := float64(x)

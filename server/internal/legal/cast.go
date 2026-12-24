@@ -3336,6 +3336,7 @@ func (e *enumerator) orderCandidates(cands []game.TargetRef) {
 		score[c.ID] = e.opts.OrderTargets(TargetCandidate{
 			ID:     c.ID,
 			Player: c.Kind == game.TargetPlayer,
+			Source: e.scope.source,
 		})
 	}
 	sort.SliceStable(cands, func(i, j int) bool {

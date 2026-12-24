@@ -9,8 +9,8 @@
 | `judged-e623cdb3-1421-s2` (judged50) | eight Squirrels and a 10/10 were counted as stopping two big fliers, so the 4/4 flier stayed home at 34 life facing 23 | chumps Patron of the Vein, one of the two accepted blocks |
 | `judged-591102c2-1494-s0` (judged49) | nine damage at 21 life was priced at about one point, less than a 1/2 Plant | the same shape chumps with a Plant; the position itself was never captured, so only the unit test shows it |
 
-The first position is on the judged50 branch, not on develop. It was read
-from there with each switch on and off.
+The first position was read from the judged50 branch with each switch on and
+off. It reached develop later, in roll-up 61, and passes there.
 
 **Over-chumping.** With either switch on or off, all 2637 positions of
 develop `cdb6d87171`'s suite get the same move, the pass count is the same,

@@ -2288,6 +2288,27 @@ func manaUse(text string) (makes, pays, paysLife bool) {
 		}
 		rest = rest[i+len("pay "):]
 	}
+	// #7793: cumulative upkeep (CR 702.24a) is a payment its controller
+	// may make or decline (and sacrifice the permanent) as the trigger
+	// resolves: "Cumulative upkeep {1}" (Mystic Remora) pays mana,
+	// "Cumulative upkeep—Pay 2 life" pays life. Energy is not mana.
+	for rest := text; ; {
+		i := strings.Index(rest, "cumulative upkeep")
+		if i < 0 {
+			break
+		}
+		rest = rest[i+len("cumulative upkeep"):]
+		cost := strings.TrimLeft(rest, " —–-:")
+		if strings.HasPrefix(cost, "{") && !strings.HasPrefix(cost, "{e}") {
+			pays = true
+		}
+		if strings.HasPrefix(cost, "pay ") {
+			clause, _, _ := strings.Cut(cost[len("pay "):], ".")
+			if strings.Contains(clause, " life") || strings.HasPrefix(clause, "life") {
+				paysLife = true
+			}
+		}
+	}
 	return makes, pays, paysLife
 }
 
@@ -2816,6 +2837,23 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(!(a.MakerLosesLife && b.PaysLife))
+	}},
+	{"a draw before a payment", func(a, b TriggerTraits, _ int) float64 {
+		// #7793: Phyrexian Arena's draw before Mystic Remora's cumulative
+		// upkeep {1}, Dark Confidant's card before Lifecrafter's
+		// Bestiary's "you may pay {G}". The draw is mandatory either way,
+		// adds no mana and spends none, so it can't change what pays;
+		// first, the card is in hand when its controller decides whether
+		// to pay. A draw that makes, pays or discards keeps its place, and
+		// so does one that loses life before a payment of life (Arena's 1
+		// could leave too little to pay, CR 119.4).
+		if !a.Draws || a.Discards || a.DiscardsHand || a.MakesMana || a.PaysMana || a.PaysLife {
+			return 0
+		}
+		if !b.PaysMana && !b.PaysLife {
+			return 0
+		}
+		return b2f(!(a.LosesLife > 0 && b.PaysLife))
 	}},
 	{"a count of energy before what spends it", func(a, b TriggerTraits, _ int) float64 {
 		// #7068: Razorfield Ripper before Filigree Racer. The Ripper

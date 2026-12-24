@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "127795e6-3f0e-4318-95ad-ccb1912580ac",
 		Name:         "Ingot Chewer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Evoke("{R}"),
 		},

@@ -332,6 +332,10 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	if st.myEval != nil && st.myEval.Life < p.reserveLife(st) && p.opposingCreatures(st) > 0 {
 		keepHome = p.cfg.AttackReserve
 	}
+	if keepHome > 0 && p.reserveGuardsNothing(st) {
+		// #7640 (home_worth.go).
+		keepHome = 0
+	}
 	// #3615 judged28: the bodies the reserve counts (attack_reserve.go).
 	bodies := p.reserveBodies(st, len(available))
 
@@ -428,6 +432,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	wideOK := len(push) == 0 && len(secured) == 0
 	if wideOK {
 		if wp := p.planWide(st, moves, true); wp != nil {
+			// #7638: unless a member's own trigger is worth more at
+			// another seat (attack_sweep_seat.go).
+			if d, ok := p.sweepSeat(st, moves, wp); ok {
+				return d, true
+			}
 			if i, why, ok := p.wideAttack(st, moves, wp); ok {
 				return aiseat.Decision{Index: i, Reason: why}, true
 			}
@@ -903,7 +912,13 @@ func byPower(attackers []*protocol.CardView) []int {
 func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, declared, declaredPower int) (float64, string) {
 	// #7499 (attack_sweep.go): the creatures its own attack trigger kills.
 	defenders, swept := p.ownSweep(st, def.ID, st.attackingSeat(def.ID), []*protocol.CardView{atk})
-	v, reason := p.attackValueOf(st, atk, def, defenders, declared, declaredPower)
+	// #7638 (attack_own_pump.go): and the pump it sets off.
+	up, pumpGain := p.ownPumpedAttack(st, atk)
+	v, reason := p.attackValueOf(st, up, def, defenders, declared, declaredPower)
+	if pumpGain > 0 {
+		v += pumpGain
+		reason += ownPumpReason(pumpGain)
+	}
 	if swept > 0 {
 		v += swept
 		reason += fmt.Sprintf("%s%+.2f)", sweepNote, swept)
@@ -932,6 +947,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			blockers = append(blockers, c)
 		}
 	}
+	// #7630: one creature cannot block a menace attacker (attack_menace.go).
+	blockers = p.blockersForMenace(atk, blockers)
 	// Earlier attackers can draw blocks, but do not reserve them. With
 	// PriceOutnumberLoss, a defender that kills THIS attacker for free
 	// still gets that choice even when attackers outnumber blockers.
@@ -1519,8 +1536,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			reason += why
 			// #6701 (Config.BlockPairKills): the first of two blockers
 			// that kill the attacker together.
-			if !record && p.cfg.BlockPairKills && len(have) == 0 && len(adding) == 1 && bandSaved == 0 {
-				pv, partner := p.pairBlockValue(st, moves, atk, adding[0], func(s int) float64 {
+			// #7729 (Config.BlockGangPairKills): and the first of two
+			// that join a block and complete its kill together.
+			if !record && p.cfg.BlockPairKills && (len(have) == 0 || p.cfg.BlockGangPairKills) && len(adding) == 1 && bandSaved == 0 {
+				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], func(s int) float64 {
 					if fogCovers {
 						// A pair that ends the lethal sends the Fog home.
 						if life-(through-s) > 0 {
@@ -1543,11 +1562,14 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						}
 					}
 					return alt
-				}, func(pair []*protocol.CardView) float64 { return clamp(nil, pair, nil) })
+				}, func(have, pair []*protocol.CardView) float64 { return clamp(have, pair, nil) })
 				if partner != nil && pv > v {
 					v = pv
 					chump, kills = false, false
 					reason = "double block to kill, with " + partner.Name
+					if len(have) > 0 {
+						reason = "gang block to kill, with " + partner.Name
+					}
 				}
 			}
 			// ADR 0221 / #5375: the CR 509.1d block tax (Archangel of

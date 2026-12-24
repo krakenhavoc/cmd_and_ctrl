@@ -23,9 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Scorch Spitter — 1 damage to the player or planeswalker it's attacking",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Target, Amount: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.DamageAttackedPlayer{N: 1})), // #7754
 		},
 	})
 }

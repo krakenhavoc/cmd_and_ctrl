@@ -14,7 +14,7 @@ func sacrificesDoNotRecur() *heuristic.Policy {
 	return withConfig(func(c *heuristic.Config) { c.SacrificesRecur = false })
 }
 
-func freeOutlet(id, name, label string) protocol.CardView {
+func recurOutlet(id, name, label string) protocol.CardView {
 	c := creature(id, 0, name, 1, 1)
 	c.ActivatedAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: label,
 		Purpose: &protocol.PurposeView{Answers: &[]string{"sac_outlet"}}}}
@@ -45,8 +45,8 @@ const (
 // when the end step brings the creature back and it had nothing left to
 // do, and only then.
 func TestOutletTakesWhatTheEndStepReturns(t *testing.T) {
-	seer := freeOutlet(cardID(1), "Viscera Seer", seerLabel)
-	zealot := freeOutlet(cardID(1), "Umbral Collar Zealot", zealotLabel)
+	seer := recurOutlet(cardID(1), "Viscera Seer", seerLabel)
+	zealot := recurOutlet(cardID(1), "Umbral Collar Zealot", zealotLabel)
 	// Tapped, the outlet is no attacker that could die in its food's place.
 	restingSeer, restingZealot := seer, zealot
 	restingSeer.Tapped, restingZealot.Tapped = true, true

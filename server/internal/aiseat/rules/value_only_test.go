@@ -73,6 +73,8 @@ func TestValueOnlyEscalates(t *testing.T) {
 		"the source is a target":  {Seat: seat, View: clueView("value", clueID), Moves: []legal.Move{pass(), crackClue(t)}},
 		"a cast is on offer too":  {Seat: seat, View: clueView("value"), Moves: []legal.Move{pass(), crackClue(t), mv(legal.KindCast, "Cast Opt")}},
 		"the move is interacting": {Seat: seat, View: clueView("value"), Moves: []legal.Move{pass(), func() legal.Move { m := crackClue(t); m.Interacts = true; return m }()}},
+		// #7803: Bane of Progress's enters trigger dooms the Clue.
+		"a triggered sweep": {Seat: seat, View: baneView(), Moves: []legal.Move{pass(), crackClue(t)}},
 	}
 	for name, in := range cases {
 		if v := rules.Resolve(in); v.Rule == rules.RuleValueOnly {
@@ -87,5 +89,31 @@ func TestValueOnlyOffUnderNoValueOnly(t *testing.T) {
 	in := aiseat.Input{Seat: seat, View: clueView("value"), Moves: []legal.Move{pass(), crackClue(t)}}
 	if v := rules.ResolveWith(in, rules.Options{NoValueOnly: true}); v.Absorbed() {
 		t.Errorf("got %+v, want an escalation", v)
+	}
+}
+
+// baneView is clueView with Bane of Progress's enters trigger on the
+// stack in place of the Divination: the card declares the sweep, and its
+// one triggered row declares nothing (#7803).
+func baneView() protocol.GameView {
+	v := clueView("value")
+	other := "22222222-2222-2222-2222-222222222222"
+	bane := protocol.CardView{InstanceID: spellID, Name: "Bane of Progress", Controller: other, Owner: other, TypeLine: "Creature — Elemental",
+		Purpose:     &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "artifacts_and_enchantments", How: "destroy"}},
+		AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Label: "Destroy all artifacts and enchantments"}}}
+	v.Stack = protocol.ZoneView{Kind: "stack"}
+	v.Battlefield.Cards = append(v.Battlefield.Cards, bane)
+	v.StackItems = []protocol.StackItemView{{ID: "i", Kind: "triggered", Controller: other, SourceCardID: spellID,
+		Label: "Bane of Progress — destroy all artifacts and enchantments"}}
+	return v
+}
+
+// A trigger that declares no sweep is still a value-only pass.
+func TestValueOnlyPassesUnderATriggerThatSweepsNothing(t *testing.T) {
+	v := baneView()
+	v.Battlefield.Cards[1].Purpose = nil
+	in := aiseat.Input{Seat: seat, View: v, Moves: []legal.Move{pass(), crackClue(t)}}
+	if r := rules.Resolve(in); r.Rule != rules.RuleValueOnly {
+		t.Errorf("got %+v, want a value-only pass", r)
 	}
 }

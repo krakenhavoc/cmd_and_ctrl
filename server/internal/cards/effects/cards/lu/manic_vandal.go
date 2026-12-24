@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "9c12bdbf-80cd-4edb-bebb-b4efcf532272",
 		Name:         "Manic Vandal",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Manic Vandal — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

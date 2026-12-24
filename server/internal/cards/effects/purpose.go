@@ -86,7 +86,8 @@ import (
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
-//     sacrifices every creature (#6923), and
+//     sacrifices every creature (#6923);
+//   - ReturnsOwnGraveyard off the card (#7709), and
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TokensCounted of an unknown count, anywhere but an activated row
@@ -216,6 +217,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
 		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
 	}
+	if p.EachPlayerDraws < 0 || p.EachPlayerDraws > 0 && (p.EachPlayerDrawsX || p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
+		fail("sets EachPlayerDraws below zero or beside another draw of its controller's — the cards each player draws are the draw (#7764)")
+	}
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
@@ -291,8 +295,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
-		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures)) {
+		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts and graveyard creature cards (#6699, #7730)", p.SizeCounts))
 	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")
@@ -304,6 +308,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TargetsSpell {
 		fail("declares TargetsSpell, which is read off the card's target statement (#6699)")
+	}
+	if p.ReturnsOwnGraveyard != "" && slot != PurposeOnCard {
+		fail("sets ReturnsOwnGraveyard off the card — it is a spell's return of its controller's graveyard (#7709)")
 	}
 	if p.ReturnsGraveyardCreatures && (slot != PurposeOnCard || p.Sweep.How != game.SweepSacrifice || p.Sweep.Matches != game.SweepCreatures || p.Sweep.Partial) {
 		fail("sets ReturnsGraveyardCreatures off the card or without a Sweep that sacrifices every creature — it is the second half of Living Death's swap (#6923)")
@@ -616,6 +623,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
 	}
+	if p.SparesDrawStepDraw && p.Fires != game.FiresOpponentDraw {
+		fail("sets SparesDrawStepDraw on a row that does not fire on an opponent drawing (#7747)")
+	}
 	if (p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken) && p.Fires != game.FiresOpponentSacrifice {
 		fail("sets SacrificerPoison or SacrificedNoncreatureToken on a row that does not fire on an opponent sacrificing (#7023)")
 	}
@@ -862,7 +872,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 {
 		fail("has a negative landfall amount")
 	}
 	// #7684: the token's body, which describes the tokens it declares.
@@ -1123,6 +1133,12 @@ func CheckConditionalPurposes(spec Spec) {
 		}
 		CheckPurpose(name, where, slot, *p)
 	}
+	for _, e := range spec.Purpose.Targets.List() {
+		if e.DamageKicked != 0 && (len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey) {
+			panic(fmt.Sprintf("effects.Register: %q declares DamageKicked but not exactly one kicker optional cost — "+
+				"with two kickers the view cannot say which was paid (#7780)", spec.Name))
+		}
+	}
 	if spec.Purpose.Kicked != nil {
 		if len(spec.OptionalCosts) != 1 || spec.OptionalCosts[0].Key != game.KickerKey {
 			panic(fmt.Sprintf("effects.Register: %q declares Purpose.Kicked but not exactly one kicker optional cost — "+
@@ -1240,6 +1256,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
+		}
+		if e.DamageKicked != 0 && where != "card" {
+			fail(fmt.Sprintf("sets DamageKicked on slot %d outside the card's own purpose: only a cast pays a kicker (#7780)", e.Slot))
+		}
+		if e.DamageKicked != 0 && (e.DamageKicked <= e.Damage || e.Damage <= 0) {
+			fail(fmt.Sprintf("sets DamageKicked %d on slot %d without a smaller Damage beside it (#7780)", e.DamageKicked, e.Slot))
 		}
 		if e.DamagePerTapped != 0 && (e.Damage != 0 || e.DamageIsX) {
 			fail(fmt.Sprintf("sets DamagePerTapped beside Damage or DamageIsX on slot %d", e.Slot))
@@ -1573,6 +1595,14 @@ func DamageToTarget(slot, n int) game.TargetPurpose {
 // Awakened Inferno's −X is ForTargets(DamageXToTarget(0)).
 func DamageXToTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, DamageIsX: true}
+}
+
+// DamageOrKickedToTarget is the target entry for "deals n damage to" the
+// pick of clause `slot`, "or kicked damage instead if this spell was
+// kicked" (#7780): Burst Lightning is ForTargets(DamageOrKickedToTarget(0,
+// 2, 4)). Only on a card with exactly one optional cost, a kicker.
+func DamageOrKickedToTarget(slot, n, kicked int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Damage: n, DamageKicked: kicked}
 }
 
 // DamagePerTappedToTarget is the target entry for "deals damage to" the
