@@ -6310,6 +6310,17 @@ type Config struct {
 	// Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCostCuts bool
+	// PlanDiscountTwoTurns has the two-turn comparison weigh a permanent
+	// that makes a card the bot holds cheaper, next turn's casts charged
+	// less under it: Goreclaw, Terror of Qal Sisma now and Phyrexian Hydra
+	// for {2} less next turn (plan_early.go, #6659). Off in BaselineConfig.
+	PlanDiscountTwoTurns bool
+	// PlanLandfallTwoTurns weighs a permanent with a landfall payoff
+	// against the turn's line over two turns while a land drop is left,
+	// less this turn's trigger when it waits: Tatyova, Benthic Druid
+	// before Wurmcoil Engine (plan_early.go, #6659). Off in
+	// BaselineConfig.
+	PlanLandfallTwoTurns bool
 	// RaceSendsForcingExtras lets a committed race or attrition plan, once
 	// its swing is declared, also send an attacker at the plan's seat when
 	// the swing's damage plus that attacker's kills the seat unless it
@@ -8092,6 +8103,9 @@ func DefaultConfig() Config {
 		PlanRockFundsSet: true,
 		// #7614: the card that makes the next one cheaper goes first.
 		PlanCostCuts: true,
+		// #6659: casts that are worth more the earlier they go.
+		PlanDiscountTwoTurns: true,
+		PlanLandfallTwoTurns: true,
 		// judged47: a race sends an attacker that forces a block it survives.
 		RaceSendsForcingExtras: true,
 		// #7550: a 1/1 can't block Questing Beast.
@@ -9077,6 +9091,8 @@ func BaselineConfig() Config {
 	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false
 	c.PlanCostCuts = false
+	c.PlanDiscountTwoTurns = false
+	c.PlanLandfallTwoTurns = false
 	c.RaceSendsForcingExtras = false
 	c.ReadBlockerBars = false
 	c.CombatReadsPrevention = false

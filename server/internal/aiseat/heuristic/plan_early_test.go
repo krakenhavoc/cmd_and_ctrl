@@ -1,0 +1,135 @@
+package heuristic_test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// plan_early_test.go covers Config.PlanDiscountTwoTurns and
+// Config.PlanLandfallTwoTurns (#6659) through the decision.
+
+type handSpell struct {
+	card protocol.CardView
+	cost string
+}
+
+func discounter() handSpell {
+	c := creature(cardID(30), 0, "Goreclaw", 4, 3)
+	c.TypeLine = "Legendary Creature — Bear"
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+		Discounts: &protocol.SpellDiscountView{Amount: 2, TypeWords: "Creature", MinPower: 4}}}
+	return handSpell{c, "{3}{G}"}
+}
+
+func body(n int, name string, power int, cost string) handSpell {
+	c := creature(cardID(n), 0, name, power, power)
+	c.TypeLine = "Creature — Beast"
+	return handSpell{c, cost}
+}
+
+// discountBoard is the given spells in hand over so many Forests, each on
+// offer when the Forests pay for it.
+func discountBoard(t *testing.T, forests int, hand ...handSpell) aiseat.Input {
+	t.Helper()
+	var cards, bf []protocol.CardView
+	moves := []legal.Move{passMove(0)}
+	for _, h := range hand {
+		h.card.ManaCost = h.cost
+		cards = append(cards, h.card)
+		if h.cost != "" {
+			moves = append(moves, stampedCast(t, h.card.InstanceID, "Cast "+h.card.Name, h.cost))
+		}
+	}
+	for i := range forests {
+		bf = append(bf, planForest(cardID(100+i)))
+	}
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(cards...)), newSeat(1)},
+		withTurn(6, 0, "precombat_main"), withBattlefield(bf...))
+	return input(0, v, moves...)
+}
+
+func chosenWith(t *testing.T, in aiseat.Input, off func(*heuristic.Config)) (string, int) {
+	t.Helper()
+	cfg := heuristic.DefaultConfig()
+	if off != nil {
+		off(&cfg)
+	}
+	d, tr, err := heuristic.NewWithConfig(cfg).DecideTraced(context.Background(), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return moveLabel(in, d), len(tr.Plan)
+}
+
+func noDiscounts(c *heuristic.Config) { c.PlanDiscountTwoTurns = false }
+func noLandfall(c *heuristic.Config)  { c.PlanLandfallTwoTurns = false }
+
+// judged-7797184a-450-s0: with five mana nothing fits beside Goreclaw, but
+// cast now it makes next turn's creatures cheaper.
+func TestDiscountGoesNowForNextTurnsCasts(t *testing.T) {
+	in := discountBoard(t, 5, discounter(), body(31, "Hydra", 5, "{3}{G}{G}"), body(32, "Polukranos", 5, "{2}{G}{G}"))
+	if got, _ := chosenWith(t, in, noDiscounts); got != "Cast Hydra" {
+		t.Fatalf("with PlanDiscountTwoTurns off the bot chose %q; this board no longer shows the problem", got)
+	}
+	if got, _ := chosenWith(t, in, nil); got != "Cast Goreclaw" {
+		t.Errorf("chose %q, want Goreclaw before the creatures it makes cheaper", got)
+	}
+}
+
+// Creatures the discount does not reach give no reason to go first: power 3
+// is too small, and {G}{G}{G}{G}{G} has no generic mana (CR 118.7a).
+func TestDiscountThatReachesNothingDoesNotGoFirst(t *testing.T) {
+	for _, h := range [][2]handSpell{
+		{body(31, "Green A", 5, "{G}{G}{G}{G}{G}"), body(32, "Green B", 5, "{G}{G}{G}{G}")},
+		{body(31, "Small A", 3, "{3}{G}{G}"), body(32, "Small B", 3, "{2}{G}{G}")},
+	} {
+		in := discountBoard(t, 5, discounter(), h[0], h[1])
+		on, _ := chosenWith(t, in, nil)
+		off, _ := chosenWith(t, in, noDiscounts)
+		if on != off {
+			t.Errorf("%s: the switch changed the pick from %q to %q", h[0].card.Name, off, on)
+		}
+	}
+}
+
+func landfallBoard(t *testing.T, landsPlayed int) aiseat.Input {
+	t.Helper()
+	druid := creature(cardID(30), 0, "Druid", 3, 3)
+	druid.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Landfall",
+		Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Draws: 1, LifeGain: 1}}}}
+	forest := planForest(cardID(33))
+	in := discountBoard(t, 6, handSpell{druid, "{3}{G}{G}"}, body(31, "Wurm", 6, "{4}{G}{G}"), handSpell{card: forest})
+	in.View.Seats[0].LandDropsPerTurn, in.View.Seats[0].LandsPlayedThisTurn = 1, landsPlayed
+	return in
+}
+
+// judged-29aa56f7-757-s1: the druid and the wurm are priced alike, and
+// only the druid loses a card by waiting for the land to go first.
+func TestLandfallPayoffIsWeighedByTheLandItWouldMiss(t *testing.T) {
+	in := landfallBoard(t, 0)
+	if got, _ := chosenWith(t, in, noLandfall); got != "Cast Wurm" {
+		t.Fatalf("with PlanLandfallTwoTurns off the bot chose %q; this board no longer shows the problem", got)
+	}
+	if got, _ := chosenWith(t, in, nil); got != "Cast Druid" {
+		t.Errorf("chose %q, want the druid before the turn's land", got)
+	}
+	// With the land already played there is nothing to miss.
+	if got, _ := chosenWith(t, landfallBoard(t, 1), nil); got != "Cast Wurm" {
+		t.Errorf("chose %q with the land drop used, want the wurm", got)
+	}
+}
+
+func TestPlanEarlySwitchesAreOnOnlyInDefaultConfig(t *testing.T) {
+	on, off := heuristic.DefaultConfig(), heuristic.BaselineConfig()
+	if !on.PlanDiscountTwoTurns || !on.PlanLandfallTwoTurns {
+		t.Error("DefaultConfig leaves a #6659 switch off")
+	}
+	if off.PlanDiscountTwoTurns || off.PlanLandfallTwoTurns {
+		t.Error("BaselineConfig turns a #6659 switch on")
+	}
+}
