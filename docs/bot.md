@@ -2328,7 +2328,8 @@ bot's own winning board is worth less than nothing.
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
   artifact creatures (Battle of Wolf 359), its domain (Planar Despair,
   Drag to the Bottom's 1 plus), the power of the creature the move
-  targets (Showstopping Surprise), or its own graveyard: the card types
+  targets (Showstopping Surprise, Chandra's Ignition, whose damage to
+  each opponent is not priced, #7655), or its own graveyard: the card types
   among its cards (Deluge of Doom) or its permanent cards (Terror Tide),
   round 11 (#6755). The sweep then spares what it names:
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
@@ -2850,7 +2851,8 @@ the opposition weights, as a draw given to a targeted opponent is. At a
 four-seat table that is never worth it, and the bot holds its mana for
 the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
-flat (`judged-51f47ea7-3285-s1` stays a known miss).
+flat (`judged-51f47ea7-3285-s1` stays a known miss): no purpose declares
+what a mill takes from an opponent (#7655).
 
 **An each-player draw under the bot's own draw punisher** (#6724,
 `Config.PriceOwnDrawPunishers`, on, `symmetric_draw.go`). Scrawling
