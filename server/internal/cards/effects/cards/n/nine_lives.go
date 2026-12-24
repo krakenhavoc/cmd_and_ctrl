@@ -31,9 +31,10 @@ func init() {
 		PrintedKeywords: []string{"hexproof"},
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageASourceWouldDeal(effects.PreventionStatic{
-				To:    effects.ToYou,
-				Then:  NineLivesCounterBody,
-				Label: "Nine Lives — prevent the damage and put an incarnation counter on it",
+				To:          effects.ToYou,
+				Then:        NineLivesCounterBody,
+				ThenIsFixed: true,
+				Label:       "Nine Lives — prevent the damage and put an incarnation counter on it",
 			}),
 		},
 		Triggered: []game.TriggeredAbility{

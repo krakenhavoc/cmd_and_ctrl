@@ -7,7 +7,8 @@
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5a's "never collapsed" limit now holds on the multi-effect order paths too, see [§5h](#5h-amendment-2026-09-17-a-may-inside-a-chosen-order-is-still-a-question)
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5d's landed-outcome rule now decides the destruction COUNT as well, see [§5i](#5i-amendment-2026-09-17-destroyed-this-way-counts-what-was-destroyed)
 **Amended:** 2026-09-19 · Branch `feat/1027-1026-discard-continuation-and-springbloom` — §5x's run is shared with the prompted DISCARD, and §5g's "no continuation form" note is closed, see [§5y](#5y-amendment-2026-09-19-a-prompted-discard-is-the-same-run-and-both-verbs-share-one-body)
-**Amended:** 2026-12-24 · #7931 — a permanent's own plain entry effect no longer makes an order prompt, see the amendment at the end
+**Amended:** 2026-12-24 · #7931 — a permanent's own plain entry effect no longer makes an order prompt, see its amendment near the end
+**Amended:** 2026-12-24 · #7932 — one shield that prevents all of the damage is applied first when the other effects only change the amount, see the last amendment
 **Amended:** 2026-12-23 · #7556 — the prompt suggests an order for the player asked, see the last amendment
 **Amended:** 2026-12-23 · #7549 — §5a gains a third exception, different cards that declare the same modification, see the amendment at the end
 **Amended:** 2026-12-24 · #7929 — different multipliers, or different flat adders, commute and apply without a prompt, see the #7549 amendment
@@ -5799,7 +5800,7 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 Anything else gets no suggestion: another counter, an effect that isn't declared (a gain turned into a loss), more than six effects, or redirections that would deal the damage to different recipients. No rule here guesses.
 
-**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A prevention or a redirection still never counts toward skipping the prompt. The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
+**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A partial prevention or a redirection still never counts toward skipping the prompt (a shield that prevents all of the damage does since #7932). The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
 
 **The bot.** `Config.OrderDamageReplacements` (#7460) reads the option labels and takes the least damage summed over amounts 1 to 10. It isn't changed. The suggestion has the same direction on the event's real amount.
 
@@ -5829,3 +5830,26 @@ If the chooser leaves the game, their prompt goes with them and `concedeLocked` 
 **What holds it true.** The catalog test also requires a declared own effect to apply to every entry of its own permanent, tapped or not and from any zone, and to no other permanent's. `replacement_own_entry_test.go` (`effects/tests/r`) enters the cards of the issue's table without a prompt, then takes the declaration away and answers the prompt in every order: each gives the same permanent.
 
 **Snapshot impact.** None. A table saved at a prompt that would no longer open restores with it open.
+
+## Amendment 2026-12-24 (S75, #7932): one shield that prevents all of the damage
+
+**The problem.** Nine Lives beside Angrath's Marauders asked its controller for an order once per attacker. The damage is all prevented whichever goes first, and Nine Lives gets one counter per source either way. Take the Bait beside Torbran is the same. The owner decided that the shield is applied first and no prompt is asked.
+
+**Decision.** `ReplacementEffect.PreventsAll` declares a mandatory "prevent that damage" whose additional effect (CR 615.5), if it has one, does the same thing however much was prevented. `preventAllShieldLocked` skips the prompt when exactly one effect in a damage window declares it and every other one is a declared, `interchangeable` change of the amount (`ModifyAdd`, `ModifyMultiply`, a halving that isn't a prevention).
+
+What still asks:
+
+- **A second prevention effect**, whole or partial. Gisela's "prevent half, rounded up" takes all of 1 damage, and then Nine Lives gets no counter. Two whole shields differ in whose additional effect runs.
+- **A charged, budgeted, optional or next-time shield**, and a shield counter: using one up is a choice.
+- **A redirection** (Palisade Giant), or any effect that isn't declared.
+- **An additional effect that reads the amount.** Immortal Coil exiles a card for each 1 damage prevented.
+- **A trigger that reads the amount.** While something on the battlefield watches damage being prevented (CR 615.13; Selfless Squire), doubling first is worth more.
+- **An amount that changes the window.** Every order the other effects could be applied in before the shield is played on a copy of the event, at most six effects in all, and the replacements are gathered again each time. If the shield stops applying (one for "3 or less" damage), or another effect starts to, the prompt is asked.
+
+Damage that can't be prevented (CR 615.12) needs no case: the shield is applied and prevents nothing, its additional effect happens, and the rest of the window goes on.
+
+**Where it is declared.** `PreventAllDamageDealtTo`, the statics whose `Replace` only cancels the damage (Fog Bank, General's Kabuto), and the standing "prevent all" records a spell makes (Fog, Take the Bait). `PreventionStatic.ThenIsFixed` declares it for a shield with an additional effect: Nine Lives, the Phantoms, Oathsworn Knight, Unbreathing Horde, Undergrowth Champion, Ironscale Hydra, Weeping Angel, Outfitted Jouster and Khârn the Betrayer.
+
+**What holds it true.** `TestPreventsAllIsWhatTheShieldDoes` (`effects/tests/r/replacement_prevent_all_test.go`) runs every declared `Replace` over amounts from 1 to 23 with no game and expects no damage left. It also lists by name the cards that declare it beside an additional effect, so a new one is read by a person. The same file plays the issue's pairs without a prompt, then takes the declaration away and answers the prompt in every order.
+
+**Snapshot impact.** None. The declaration is catalog data, or is worked out from the shield's record as it is gathered.

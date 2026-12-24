@@ -1987,6 +1987,19 @@ type ReplacementEffect struct {
 	// checks every declaration. See replacement_modification.go.
 	Modification ReplacementModification
 
+	// PreventsAll declares that this Prevention effect is mandatory, that
+	// its Replace prevents ALL of the damage of any event it applies to and
+	// does nothing else, and that its additional effect (Then), if it has
+	// one, does the same thing however much was prevented: "prevent that
+	// damage and put an incarnation counter on this" (Nine Lives), and never
+	// "for each 1 damage prevented this way" (Immortal Coil). Beside effects
+	// that only change the amount it is applied first, without a CR 616
+	// prompt (preventAllShieldLocked, #7932). Never set for a shield with a
+	// charge, a budget or a next-time limit. Leaving it unset is always safe
+	// and costs a prompt. TestPreventsAllIsWhatTheShieldDoes (cards/effects)
+	// checks every declaration.
+	PreventsAll bool
+
 	// Prevention declares a PREVENTION effect (CR 615.1a: an effect
 	// that uses the word "prevent"): one that watches a damage event
 	// and prevents some or all of it. Protection's built-in (CR
@@ -2584,6 +2597,14 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// Multiplying (or adding) commutes, so one answer again.
 			if g.commutingAmountModificationsLocked(ev, applicable) {
 				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
+			// #7932: one shield prevents all of the damage and every other
+			// effect only changes how much there is — Nine Lives and
+			// Furnace of Rath. None is left in every order, so the shield
+			// goes first.
+			if shield := g.preventAllShieldLocked(ev, applicable); shield != nil {
+				g.applyFirstGatheredLocked(ev, shield)
 				continue
 			}
 			// Nobody is left to answer the prompt: the gathered

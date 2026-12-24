@@ -25,8 +25,9 @@ func init() {
 		Name:         "Armored Transport",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if ev.Kind != game.RepEventDamage || !ev.IsCombatDamage || ev.DamageTarget != src.InstanceID {
 					return false

@@ -29,8 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"first strike"},
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true,
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true,
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) bool {
 				if ev.Kind != game.RepEventDamage || !ev.IsCombatDamage || ev.DamageAmount <= 0 || ev.DamageSource == uuid.Nil {
 					return false

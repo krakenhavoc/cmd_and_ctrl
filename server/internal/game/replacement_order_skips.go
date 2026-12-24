@@ -2,13 +2,18 @@ package game
 
 import "slices"
 
-// replacement_order_skips.go — a CR 616.1 window with one answer that needs
-// a look past the declared modifications (replacement_modification.go):
-// #7931, an entry window that holds an effect the entering permanent has on
-// its OWN entry. A tapland under Kismet enters tapped whichever goes first,
-// and Kalonian Hydra under Blind Obedience enters tapped with four counters.
+// replacement_order_skips.go — two CR 616.1 windows with one answer that
+// need a look past the declared modifications (replacement_modification.go):
 //
-// The claim is checked on the board rather than trusted: every state the
+//   - #7931: an entry window that holds an effect the entering permanent has
+//     on its OWN entry. A tapland under Kismet enters tapped whichever goes
+//     first, and Kalonian Hydra under Blind Obedience enters tapped with
+//     four counters.
+//   - #7932: a damage window that holds one "prevent all of that damage"
+//     shield (Nine Lives) beside effects that only change the amount. It is
+//     all prevented in every order.
+//
+// Both check the claim on the board rather than trust it: every state the
 // other effects could leave the event in is gathered again, and a window in
 // which an effect drops out, or a new one joins, is asked as before.
 
@@ -112,4 +117,71 @@ func (g *Game) windowStillHoldsLocked(probe *ReplacementEvent, window, want []ac
 		}
 	}
 	return true
+}
+
+// preventsAllPlainly reports whether a gathered effect is a mandatory
+// "prevent all of that damage" shield whose additional effect, if any, is
+// the same however much it prevented (ReplacementEffect.PreventsAll).
+func (a activeReplacement) preventsAllPlainly() bool {
+	e := a.effect
+	return e.PreventsAll && e.Prevention && !asksItsOwnQuestion(e) && !e.SelfReplacement &&
+		!e.RedirectsDamage && !e.ActsOnItsSource && !e.ThenInstead &&
+		e.BudgetCounters == "" && e.BudgetPerTurn == 0
+}
+
+// preventAllShieldLocked is the shield that settles a damage window (#7932),
+// or nil when the order is a question: exactly one effect prevents all of
+// the damage (Nine Lives, Take the Bait), and each of the others is a
+// declared change of the amount and nothing else (Furnace of Rath, Torbran).
+// The damage is all prevented in every order, once, by that shield, so it is
+// applied first and the rest have nothing left to change.
+//
+// What still asks:
+//
+//   - another prevention effect, partial or whole, charged or not. Gisela's
+//     "prevent half, rounded up" takes all of 1 damage, and then Nine Lives
+//     gets no counter. Two shields differ in whose additional effect runs.
+//   - a redirection, or any undeclared effect.
+//   - an amount that takes the event out of the shield's reach, or brings
+//     another effect in. Every order the others could be applied in before
+//     the shield is played on a copy of the event and gathered again.
+//   - a trigger on the battlefield that reads how much was prevented (CR
+//     615.13; Selfless Squire), for which doubling first is worth more.
+//
+// Caller must hold g.mu (write).
+func (g *Game) preventAllShieldLocked(ev *ReplacementEvent, applicable []activeReplacement) []activeReplacement {
+	if ev == nil || ev.Kind != RepEventDamage || len(applicable) < 2 || len(applicable) > maxCommutingEntryEffects {
+		return nil
+	}
+	var shield, changers []activeReplacement
+	for _, a := range applicable {
+		switch {
+		case a.preventsAllPlainly():
+			shield = append(shield, a)
+		case a.effect.Modification.changesAmount() && a.interchangeable():
+			changers = append(changers, a)
+		default:
+			return nil
+		}
+	}
+	if len(shield) != 1 || g.battlefieldWatchesLocked(EventDamagePrevented) {
+		return nil
+	}
+	var walk func(left *ReplacementEvent, rest []activeReplacement) bool
+	walk = func(left *ReplacementEvent, rest []activeReplacement) bool {
+		for i, a := range rest {
+			probe := left.modificationProbe()
+			if !a.effect.Modification.Apply(probe) || !g.windowStillHoldsLocked(probe, applicable, shield) {
+				return false
+			}
+			if !walk(probe, slices.Delete(slices.Clone(rest), i, i+1)) {
+				return false
+			}
+		}
+		return true
+	}
+	if !walk(ev, changers) {
+		return nil
+	}
+	return shield
 }

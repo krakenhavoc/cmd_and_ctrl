@@ -5195,6 +5195,15 @@ A permanent's own unconditional entry effect declares it too
 counter declares nothing. If you copy a helper's row and change its
 `Replace`, change or clear its `Modification` as well.
 
+A mandatory "prevent that damage" declares `PreventsAll`
+([#7932](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7932)), and is
+then applied first, without a prompt, beside effects that only change the
+amount. `PreventAllDamageDealtTo` does it for you. For a shield with an
+additional effect, set `PreventionStatic.ThenIsFixed` when that effect is the
+same however much was prevented (Nine Lives' one counter), and never for "that
+many" or "for each 1 damage prevented this way".
+`TestPreventsAllIsWhatTheShieldDoes` lists those cards by name.
+
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
 controller before `Replace` runs, and that is now true on the

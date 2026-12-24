@@ -67,8 +67,9 @@ func PrintedGapHumanNobleToken() TokenTemplate {
 		},
 		Triggered: Cmdr2B17VanishingTriggers(),
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a — "prevent"
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true, // CR 615.1a — "prevent"
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventDamage && ev.DamageTarget == src.InstanceID && ev.DamageAmount > 0
 			},
