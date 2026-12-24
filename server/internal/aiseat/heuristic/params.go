@@ -220,6 +220,8 @@ type choiceParams struct {
 	// Modes answers a mode_pick (#764): the chosen ModeSpec indexes, in
 	// the order chosen; empty is "choose none" on an "up to" prompt.
 	Modes []int `json:"modes"`
+	// CreatureType answers a choose_creature_type prompt (#7756).
+	CreatureType string `json:"creature_type"`
 }
 
 type mulliganParams struct {

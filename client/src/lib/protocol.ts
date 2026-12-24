@@ -5426,7 +5426,7 @@ export interface PurposeView {
   returns_own_graveyard?: string;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact";
+  size_counts?: "land" | "artifact" | "graveyard_creature";
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
@@ -5561,6 +5561,9 @@ export interface PurposeView {
     damage_each_opponent?: number;
     lose_life_each_opponent?: number;
   };
+  // #7716: the card types of the one target its enters trigger
+  // destroys, comma-separated ("artifact,enchantment"). Bot data.
+  enters_destroys?: string;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -6893,6 +6896,10 @@ export interface CardView extends CastSurfaceView {
   // #7566 (bot data) — what that option does in the graveyard besides a
   // cast: abilities that function there (unearth, a self-return) and dredge.
   graveyard_uses?: number;
+  // #7643's audit (bot data) — the option's own text takes it out of a
+  // graveyard as soon as it is put there (Worldspine Wurm, Kozilek). Also set,
+  // with the two fields above, on a library look's options.
+  leaves_graveyard?: boolean;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.

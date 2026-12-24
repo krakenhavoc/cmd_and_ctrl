@@ -5454,3 +5454,45 @@ back. No snapshot, wire or closure-field change.
 - `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
   hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
   every declared condition to whose it says and which way.
+
+## Amendment 2026-12-24 (second) — a ping at the attacked player has a footprint (#7754) · Accepted · S75
+
+Issue [#7754](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7754).
+
+### What was wrong
+
+Hellrider's "1 damage to the player or planeswalker it's attacking" was a hand-written `DealDamage`, so its row had no
+footprint and "when it matters" asked about every attack that fired it beside a different card's attack trigger. The
+trig31 audit found the prompt for Hellrider with Sanctum Seeker's drain and with Druids' Repository's charge counter,
+with the reason "Hellrider's trigger is handled by the players". Each order gives the same game: the ping moves only the
+attacked player's life, which neither other trigger reads.
+
+### Decision
+
+1. **A new step, `FootprintDamageAttackedPlayer`**, declared by the primitive `effects.DamageAttackedPlayer{N}`: the
+   item's source deals N damage to what its triggering attack is at, read off the item's `Trigger.Event.Target` as it
+   resolves. `ToDefendingPlayer` is "to defending player", read the same way.
+2. **The argument for adding it** (the #3013 amendment's test for a primitive): the step touches the item's source (the
+   damage source, through `footprintDamageSourceLocked`, as `FootprintDamageEachOpponent` does) and one player fixed by
+   the triggering event, not chosen as it resolves, and its amount is a constant. The check reads it only while that
+   target is a player still in the game. An attack at a planeswalker or a battle damages a permanent, which the step
+   doesn't describe, so the item keeps its prompt. The player's loss joins the elimination rule like any other loss of
+   life.
+3. **Rows:** Hellrider, Scorch Spitter and Commander Mustard's granted "it deals 1 damage to defending player" use it.
+   Falkenrath Perforator keeps its own row: it fixes the defending player when the attack is declared, and the step
+   reads it as the ability resolves, which differs once an attacked planeswalker has left.
+
+### What changes for players
+
+A batch of these pings beside triggers that only move life or the trigger's own source (Sanctum Seeker, Scorch Spitter,
+a counter on its source) goes on the stack with no prompt. A batch with any undescribed attack trigger still asks: 2,095
+of the catalog's 2,363 attack-watching rows have no footprint, Druids' Repository and Mardu Ascendancy among them. No
+snapshot, wire or closure-field change: the rows keep their keys and labels.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamageAttackedPlayer` and its `:defending` variant resolve on a board
+  and change nothing they don't declare.
+- `effects/tests/to/trigger_independence_7754_test.go`: Hellrider with Sanctum Seeker, and with Scorch Spitter, go on
+  with no prompt and the right life totals (both fail on develop with the prompt). Hellrider attacking a planeswalker
+  beside Sanctum Seeker still asks.

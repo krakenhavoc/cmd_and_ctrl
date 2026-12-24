@@ -273,6 +273,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+	case choiceCreatureType:
+		// #7756: Kindred Dominance's type keeps the most
+		// (chosen_type_keep.go).
+		if v, why, ok := p.chosenTypeKeepValue(st, ch, cp.CreatureType); ok {
+			return v, why
+		}
 	case choiceLegendRule:
 		// data55: the legend rule's keep (legend_keep.go).
 		if p.cfg.PriceLegendKeep {
@@ -892,7 +898,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
 			// #7612: a Tron piece by what it taps for (land_worth.go).
-			return v + p.takenLandsMana(st, ch, cp.CardIDs), "take the best from the library"
+			// #7643's audit: and what the rest do in the graveyard
+			// (look_bin.go).
+			return v + p.takenLandsMana(st, ch, cp.CardIDs) + p.lookBinValue(st, ch, cp.CardIDs), "take the best from the library"
 		}
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).

@@ -139,6 +139,10 @@ type PurposeView struct {
 	// enters trigger destroys or exiles, on the card and on a graveyard
 	// row that returns it (#7040, Ravenous Chupacabra 1).
 	EntersRemovesCreature int `json:"enters_removes_creature,omitempty"`
+	// EntersDestroys: the card types of the one target its enters trigger
+	// destroys, comma-separated (#7716, Loran of the Third Path
+	// "artifact,enchantment").
+	EntersDestroys string `json:"enters_destroys,omitempty"`
 	// EntersReturnsToHand: the card types its enters trigger returns from
 	// its controller's graveyard to their hand, comma-separated,
 	// "permanent" or "card" (#6655, Eternal Witness "card").
@@ -154,7 +158,9 @@ type PurposeView struct {
 	PowerCountsCreatures bool `json:"power_counts_creatures,omitempty"`
 	// SizeCounts ("land" or "artifact"): a creature whose power and
 	// toughness are each the number of such permanents its controller
-	// controls (#6699: Lumra, Master of Etherium). Off the battlefield its
+	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
+	// the number of creature cards in its controller's graveyard (#7730:
+	// Old Stickfingers). Off the battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls
@@ -695,6 +701,8 @@ func (p *PurposeView) Priced() bool {
 	q.DamagesController = 0
 	// And an enters trigger's removal (#7040, enter_removal.go).
 	q.EntersRemovesCreature = 0
+	// And an enters trigger's artifact or enchantment removal (#7716).
+	q.EntersDestroys = ""
 	// And an enters trigger's return to hand (#6655, idle_return.go).
 	q.EntersReturnsToHand = ""
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
@@ -1101,6 +1109,9 @@ type SweepView struct {
 	CountSubtype string `json:"count_subtype,omitempty"`
 	// SparesSubtype: permanents with this subtype are spared.
 	SparesSubtype string `json:"spares_subtype,omitempty"`
+	// SparesChosenType: creatures of the type chosen as it resolves are
+	// spared (Kindred Dominance, #7756).
+	SparesChosenType bool `json:"spares_chosen_type,omitempty"`
 	// SparesTarget: the creature it targets is spared.
 	SparesTarget bool `json:"spares_target,omitempty"`
 	// DefendingPlayer: on a self_attacks row, only what that attack's
@@ -1187,6 +1198,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamagesController:           p.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature,
 		EntersReturnsToHand:         p.EntersReturnsToHand,
+		EntersDestroys:              p.EntersDestroys,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
@@ -1441,6 +1453,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
+			SparesChosenType:   s.SparesChosenType,
 		}
 		if r := s.Returns; !r.IsZero() {
 			v.Sweep.Returns = &SweepReturnView{

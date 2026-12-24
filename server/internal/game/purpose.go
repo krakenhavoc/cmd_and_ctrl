@@ -283,6 +283,15 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best opposing creatures it would remove.
 	EntersRemovesCreature int
+	// EntersDestroys is set on a permanent card whose "When this enters"
+	// trigger does nothing but destroy one target artifact or enchantment
+	// (#7716): the card types the target may be, comma-separated and lower
+	// case ("artifact", "enchantment", "artifact,enchantment"). A clause
+	// with a condition (kicked, tribute, a count of Mountains) or more
+	// effects declares nothing. Like EntersRemovesCreature the trigger is
+	// not the cast's own effect, so a reader prices it by the best
+	// opposing permanent it could destroy.
+	EntersDestroys string
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -307,7 +316,9 @@ type Purpose struct {
 	// SizeCounts is set on a creature whose power and toughness are each
 	// the number of permanents of one kind its controller controls
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
-	// SizeCountsArtifacts (Master of Etherium). Off the battlefield the
+	// SizeCountsArtifacts (Master of Etherium), or the creature cards in
+	// its controller's graveyard (SizeCountsGraveyardCreatures, #7730:
+	// Old Stickfingers). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -1587,10 +1598,13 @@ type TargetPurpose struct {
 	CastsThisTurn bool
 }
 
-// The permanents Purpose.SizeCounts names (#6699).
+// What Purpose.SizeCounts names (#6699): the permanents of a kind its
+// controller controls, or the creature cards in its controller's
+// graveyard (#7730).
 const (
-	SizeCountsLands     = "land"
-	SizeCountsArtifacts = "artifact"
+	SizeCountsLands              = "land"
+	SizeCountsArtifacts          = "artifact"
+	SizeCountsGraveyardCreatures = "graveyard_creature"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked
@@ -2025,6 +2039,13 @@ type Sweep struct {
 	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
 	// spares nothing else then needs no Partial.
 	SparesSubtype string
+	// SparesChosenType is set when the sweep spares the creatures of the
+	// creature type its controller chooses as it resolves: Kindred
+	// Dominance's "destroy all creatures that aren't of the chosen type"
+	// (#7756). Declared with Partial, which a reader that does not know
+	// it still prices as an upper bound; one that does answers the
+	// choose_creature_type prompt by what the type keeps.
+	SparesChosenType bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
@@ -2360,6 +2381,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
 		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
+		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),

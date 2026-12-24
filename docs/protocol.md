@@ -2846,6 +2846,7 @@ would fail.
 | `face` | no | The printed face being cast (ADR 0034). A modal DFC's back face has its own mana cost. Defaults to 0, the front. |
 | `x` | no | Caller-supplied X value for spells with `{X}` in their cost. Defaults to 0. |
 | `x_best` | no | #7578 — `1` asks for `x_best` in the response: the largest X the auto-tapper can pay for from the pool and the untapped sources (`game.AutoTapLargestX`, the same planner as `plan`), under `x_max`, scanning up from 0 to at most 64. The X picker asks once per prompt for its opening number, since it plans the payment once per X. Works on the `ability` branch too. Anything but a boolean is a 400. |
+| `optional_best` | no | #7760 — `1` asks for `optional_best` in the response: for each optional cost with a mana part, how many times the auto-tapper can pay it (`game.AutoTapLargestOptionalPayments`, the same pricer and planner as `plan`). The cost picker asks for it while it is open. Cast branch only. Anything but a boolean is a 400. |
 | `ability` | no | Price the card's CR 602 activated ability at this index instead of its cast cost. Every cast-shaped param above is ignored on this branch — an ability is not a cast — except `tap_ids`, which here names the permanents tapped for a TapOthers cost (#1422). #1405: priced by `Game.PriceActivation`, the function `ActivateCatalogAbility` charges, so board activation modifiers (Boom Scholar) and the ability's own cost clause (the channel lands, Dragonfire Blade) are in the plan and the `missing` list. No commander tax. |
 | `targets` | no | #1405, with `ability` only — the targets the activation announces, as comma-separated `card:<uuid>` / `player:<uuid>` entries. A price that reads the target (Dragonfire Blade's "{1} less for each color of the creature it targets") is previewed at that target's price. Omitted, the no-target price, which is what the activation charges when it names no target and what the X and Phyrexian pickers want, since they open before targeting. Any other kind, or a malformed UUID, is a 400. Slot and mode are not carried; no cost reads them. |
 | `sacrifice_ids` / `discard_ids` | no | #1242 — the permanents and cards the cast names to its additional cost's sacrifice and discard. They do not change the price — except a per-sacrifice discount, which reads the sacrifice count (ADR 0100 §3: Torgaar, Famine Incarnate previews at `{B}{B}` with three `sacrifice_ids`); the plan must not ALSO spend them on mana (an Eldrazi Spawn offered to Village Rites, a Spirit Guide offered to Thrill of Possibility), exactly as `CastSpell`'s auto-tap will not. The same holds for `tap_ids`, which the plan now excludes too. ADR 0135 §4 (owner decision 3): a permanent named to a SACRIFICE may still be tapped for mana first (CR 601.2g before 601.2h), so a Llanowar Elves offered to Village Rites can pay part of the cost; no mana ability that sacrifices it is planned. |
@@ -2877,6 +2878,18 @@ even X = 0 cannot be paid. The X picker opens at it until the player types
 an X; it replaced a client-side count of untapped sources minus one, which
 ignored the cost's pips, its `{X}` slots and sources that make more than
 one mana.
+
+**#7760:** `optional_best`, sent only when the request has
+`optional_best=1`, is a list of `{"index": <i>, "best": <n>}`, one per
+optional cost (ADR 0073) whose cost has a mana part, in index order. `best`
+is the largest number of payments of cost `i`, up to its `max_times`, at
+which the auto-tapper can fund the cast. The other announced choices
+(`optional_costs`, `alternative_cost`, `x`, `phyrexian` and so on) are
+held as given, except that costs in `i`'s exclusive group are dropped and
+`i`'s own count is scanned from 0. A cost is left out when the cast can't be
+funded even without it. The cost picker shows it as a hint and blocks
+nothing: before this, a kicker the mana couldn't pay looked the same as one
+it could, and a multikicker stepper climbed to its printed cap.
 
 **ADR 0100:** `delve_budget` is how many graveyard cards the
 announcement may exile to delve — `CastPrice.DelveBudget`, the same
@@ -3715,6 +3728,28 @@ Two additive fields. A client that ignores them behaves exactly as it did.
 The heuristic bot reads both when a search puts the card into its graveyard
 (`Config.GraveyardPickByUse`, docs/bot.md). Computed on every view, never
 stored, so no snapshot change.
+
+## A card that leaves the graveyard, and a look's bin (#7643's audit)
+
+One more additive field, and two old ones in one more place. A client that
+ignores them behaves exactly as it did.
+
+- **`CardView.leaves_graveyard`** (bool, omitted when false): the card's own
+  text takes it out of a graveyard as soon as it is put there. Worldspine
+  Wurm and the Incarnations shuffle themselves into their owner's library;
+  Kozilek, Butcher of Truth, Emrakul, the Aeons Torn and Ulamog, the Infinite
+  Gyre shuffle the whole graveyard in. That trigger is no longer counted in
+  `graveyard_uses`. Bone Rattler's exile pays out (four Skeletons), so it is
+  still a use and does not set the field.
+- The options of a look into the chooser's own library (`choose_cards`, the
+  ones that already carry `purpose` and `ability_rows` since #7411) now carry
+  `casts_from_graveyard`, `graveyard_uses` and `leaves_graveyard` too, so a
+  look that puts the rest into the graveyard (Forbidden Alchemy, Professor
+  Onyx's +1) can price what it bins.
+
+The heuristic reads them as `Config.LookBinsByUse` and
+`Config.GraveyardLeaversWorthless` (docs/bot.md). Computed on every view,
+never stored, so no snapshot change.
 
 ## A hand card's flashback cost (#6639)
 
@@ -4708,9 +4743,10 @@ Every field is omitted when zero.
 | `loses_life_target_mana_value` | its controller loses life equal to its target's mana value on resolution (#6713) | Feed the Swarm |
 | `damages_controller` | the damage it deals its controller, or the life its controller loses, on resolution (#7056) | Ashes to Ashes 5 |
 | `enters_removes_creature` | on a creature card, and on a graveyard row that returns it (encore, unearth): the creatures an opponent controls its enters trigger destroys or exiles (#7040) | Ravenous Chupacabra 1 |
+| `enters_destroys` | on a permanent card: the card types of the one target its enters trigger destroys, comma-separated (`"artifact"`, `"enchantment"`, `"artifact,enchantment"`); a trigger with a condition or another effect declares nothing (#7716) | Loran of the Third Path `"artifact,enchantment"`, Manic Vandal `"artifact"` |
 | `enters_returns_to_hand` | on a permanent card: the card types its enters trigger returns from its controller's graveyard to their hand, comma-separated, `"permanent"` or `"card"`; a narrower clause (a mana value, a subtype, a kicker) declares nothing (#6655) | Eternal Witness `"card"`, Archaeomancer `"instant,sorcery"` |
 | `power_counts_creatures` | a creature whose power is the number of creatures its controller controls, so the tokens it makes as it attacks add to its damage (#6723) | Adeline, Resplendent Cathar |
-| `size_counts` | `"land"` or `"artifact"`: a creature whose power and toughness are each the number of such permanents its controller controls; off the battlefield its `power` and `toughness` are absent, so a reader counts them ([#6699](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6699)) | Lumra, Bellow of the Woods `"land"`, Master of Etherium `"artifact"` |
+| `size_counts` | `"land"` or `"artifact"`: a creature whose power and toughness are each the number of such permanents its controller controls; `"graveyard_creature"`: the number of creature cards in its controller's graveyard ([#7730](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7730)); off the battlefield its `power` and `toughness` are absent, so a reader counts them ([#6699](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6699)) | Lumra, Bellow of the Woods `"land"`, Master of Etherium `"artifact"`, Old Stickfingers `"graveyard_creature"` |
 | `needs_land_types` | on a spell: the land types, space separated, one of which a land its controller controls must have for the spell to do anything ([#7442](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7442)) | Corrupt `"Swamp"`, March from Velis Vel every nonbasic type |
 | `targets_spell` | every target clause of the spell picks from the stack ([#6699](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6699)); read off its target statement, not declared | Absorb, Mana Drain |
 | `upkeep_damage_each_player_grows` | the counters it puts on itself in its controller's upkeep before dealing damage equal to its counters to each player, its controller among them (#6793) | Descent into Avernus 2 |

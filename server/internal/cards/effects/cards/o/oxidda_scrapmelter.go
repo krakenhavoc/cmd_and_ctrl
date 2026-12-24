@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "cef64ec6-cdfb-42a4-9a4a-3ef5448e93fc",
 		Name:         "Oxidda Scrapmelter",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Oxidda Scrapmelter — destroy target artifact", effects.DestroyFirstLegalCardTarget),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

@@ -830,7 +830,7 @@
   // answer — the picker always offers the printed cost — and is what
   // the vast majority of casts of these cards will be.
   let altCostPromptCard = $state<CardView | null>(null);
-  let altCostPromptChoices: CastChoices = {};
+  let altCostPromptChoices = $state.raw<CastChoices>({});
   // ADR 0150 §5: a forced cast pays no mana, so the modal offers no
   // Assist row for one.
   let altCostPromptForceCast = $state(false);
@@ -5366,6 +5366,8 @@
   />
   <AlternativeCostModal
     card={altCostPromptCard}
+    gameID={view.id}
+    castChoices={altCostPromptChoices}
     seats={view.seats}
     forceCast={altCostPromptForceCast}
     preferKey={altCostPromptPrefer}

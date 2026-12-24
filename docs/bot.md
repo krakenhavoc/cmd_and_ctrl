@@ -937,6 +937,16 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
+`look_bin.go`). A look that puts the cards it names into the hand and the rest
+into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
+Waves) adds the price above for every card it leaves. With Reanimate in hand
+it bins the Griselbrand it can't cast and keeps the card it can. **A card
+that leaves at once is worth nothing there** (`GraveyardLeaversWorthless`):
+an option with `leaves_graveyard` (Worldspine Wurm, Kozilek) is no
+reanimation target and no graveyard use, in a search or a look; only a
+creature-card payoff (Syr Konrad) still counts.
+
 **A tutor's pick reads what the board needs** (#7411, `TutorReadsBoard`,
 `tutor_board.go`). A search or a look still starts from the price above,
 then four corrections apply. Removal (an instant or sorcery that declares
@@ -3309,10 +3319,34 @@ goes:
   mana pays for it.
 
 A creature whose size is a count (`size_counts`: Lumra's lands, Master of
-Etherium's artifacts) shows no power or toughness off the battlefield, so
-the bot counts its own permanents. A row that declares no destination
+Etherium's artifacts, Old Stickfingers' creature cards in the graveyard)
+shows no power or toughness off the battlefield, so the bot counts its own
+permanents, or the creature cards left in its graveyard. A row that declares no destination
 keeps the old price. `BaselineConfig()` turns it off;
 `heuristic-noreturnedcards` seats today's heuristic without it.
+
+### A blocker that grows, and a blocker that keeps its counters (#7730, #7726, S75)
+
+`Config.BlockPricesSizeGrowth` (`size_growth.go`, #7730). `blockerLoss`
+priced Old Stickfingers at today's 1/1, so a double block on Satya
+(3/5) spent it before a face-down Phyrexian Arena, a vanilla 2/2 for
+good (`judged-7f2eb85e-772-s3`). A blocker whose size is a count
+(`size_counts`) is now charged as the body it grows to over two turns,
+one more of what it counts each turn. Old Stickfingers declares
+`"graveyard_creature"`. `heuristic-without:BlockPricesSizeGrowth` seats
+today's heuristic without it.
+
+`Config.BlockChargesWither` (`size_growth.go`, #7726). A blocker that
+survives cost nothing in `blockLossValue`, though a wither or infect
+attacker's damage stays on it as -1/-1 counters (CR 702.80a, 702.90b),
+so the bot blocked Village Pillagers (5/5 wither) with Valgavoth (8/6)
+at 12 life when Harsh Mentor could chump it and Valgavoth block Kellogg
+(`judged-6d3a0a0e-2449-s3`). The damage the attacker has left after the
+kills goes on the survivor it costs most, short of lethal, and that
+survivor is charged the share of its `blockerLoss` the counters take of
+its toughness. A block needed to survive is still made.
+`heuristic-without:BlockChargesWither` seats today's heuristic without
+it.
 
 ### A trigger that exiles its own source is not aimed at it (#7577, S75)
 
@@ -3344,6 +3378,17 @@ removal is priced as a removal spell's pick on that creature
 an unearth removes one, an encore one per opponent (one per token copy).
 `BaselineConfig()` turns it off; `heuristic-noenterremoval` seats
 today's heuristic without it.
+
+`Config.PriceEnterDestroys` (`enter_destroy.go`, #7716) does the same for
+an enters trigger that destroys one target artifact or enchantment
+(Loran of the Third Path, Reclamation Sage, Manic Vandal). The card
+declares `enters_destroys` with the types its target may be, and the
+trigger is priced as a removal spell's pick on the best opposing
+permanent of those types. A trigger with a condition (kicked, tribute)
+or another effect declares nothing;
+`TestEntersDestroysMatchesThePrintedCard` holds every declaration to the
+printed text both ways. `BaselineConfig()` turns it off. Measured in
+[7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
 ### A regrowth of a card castable from the graveyard (#7579, S75)
 
@@ -4464,6 +4509,21 @@ against the +1's 1.10, where it was 0.40 against 1.30
 which prices every counter the same; `heuristic-loyaltyflat` seats
 today's heuristic so.
 
+A minus ability that leaves its planeswalker within an attacker's reach
+is charged for it (#7720, `Config.PriceExposedLoyalty`,
+`exposed_loyalty.go`). An opponent is in reach when one of their
+creatures that can attack (no defender) has power at least the loyalty
+left; the creatures the ability targets are left out. Each opponent in
+reach is given `exposedChance` (0.5) of taking the walker, and the
+charge is the walker's worth after the ability times the chance the
+ability adds: the chance some opponent takes it afterwards less the
+chance one does now. A walker already in reach, one with loyalty to
+spare, and a −3 that kills the one attacker that could hit it are not
+charged. Grist's −2 from 3 and Ugin, the Ineffable's −3 from 4 at a 1/3
+now lose to their +1 (`judged-4781eba2-1292-s1`,
+`judged-3c0bc43a-729-s1`). `BaselineConfig()` turns it off. Measured in
+[7720-a-walker-out-of-reach.md](bot-measurements/7720-a-walker-out-of-reach.md).
+
 Marshland Bloodcaster's "{1}{B}, {T}: Rather than pay the mana cost of
 the next spell you cast this turn, you may pay life equal to that
 spell's mana value" declares `next_spell_for_life` (#6665). Under
@@ -5371,6 +5431,21 @@ own Savanti at +0.40), and Gigantiform went on an opponent's Delighted
 Halfling when the bot had no creature (+1.11 over Mind Stone).
 `heuristic-without:HelpfulCastSparesOpponents` seats the switch off.
 
+With `Config.ChosenTypeKeepsMost` (`chosen_type_keep.go`, #7756,
+judged54) the creature type the bot names for its own sweep that spares
+the chosen type (Kindred Dominance, Kindred Judgment, Crippling Fear,
+Raise the Palisade: `Sweep.SparesChosenType`, declared beside `Partial`)
+is the one that keeps the most. Each of the bot's own creatures of that
+type counts at what losing it would cost, and each opponent's at minus its
+value, both weighted by the share the sweep would otherwise take. Before
+it, no reader priced the `choose_creature_type` prompt: the first offered
+type (the bot's most common) was named, and seed 7854601's Kindred Dominance
+kept two Ornithopters and destroyed Yuriko, the bot's commander, where
+Ninja keeps Yuriko and spares nothing else. A sweep that hits the chosen
+type (Extinction) does not declare the field and keeps the first answer
+(#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off
+([measurement](bot-measurements/7756-kindred-dominances-creature-type.md)).
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an
@@ -6233,6 +6308,20 @@ and keywords that save or work outside combat (indestructible, hexproof,
 protection, lifelink, deathtouch) keep their price.
 `heuristic-without:IdleCombatRows` turns it off; `BaselineConfig` leaves it
 off.
+
+With `Config.CombatGrantWindows` (`combat_grant_window.go`, #7761, #3615
+data62), the same holds inside combat. A change until end of turn on the
+bot's own creature in combat is priced below passing, and not at
+`CombatGrant`, when everything it grants is past its window. Haste or
+vigilance on a creature already attacking counts (Otepec Huntmaster tapped
+to give the attacking Wrathful Raptors haste, seed 7930702), and so does reach
+in combat. Evasion counts on a blocker or once blockers are declared: "can't
+be blocked", flying, menace, landwalk, fear, intimidate, skulk, shadow and
+horsemanship (Higure made itself unblockable while it blocked, seed
+7930306). Haste keeps its price on a summoning-sick creature with a {T} row.
+Power, toughness, damage keywords and a choice of keywords keep theirs.
+`heuristic-without:CombatGrantWindows` turns it off; `BaselineConfig`
+leaves it off.
 
 With `Config.PriceKeywordChoices` (`keyword_choice.go`, #7554), "gains your
 choice of reach, trample, or haste until end of turn" (Shifting Ceratops)
@@ -7777,6 +7866,17 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 `heuristic-noeotdraws` seats today's heuristic without it. The
 measurement is in
 [the measurement](bot-measurements/6593-draw-instants-in-the-end-step.md).
+
+`Config.HoldModalInstants` (`modal_hold.go`, #7718) holds a modal instant
+the same way in the bot's own main phase, when it is the line's only
+cast, it is cast from hand for its mana alone, it chooses fewer modes
+than it prints, every target is a player and its modes neither draw nor
+put lands onto the battlefield: Kolaghan's Command for a discard and 2
+damage to a player. The reason is `hold the modal instant for a better
+pair of modes: <cast> (<the decision it replaced>)`. A cast that picks a
+permanent or a card is not held, and in the opponents' turns the
+ordinary price decides. `BaselineConfig()` turns it off. Measured in
+[7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
 
 **A draw that may find the land drop (#7598).** The hold-up above did not
 read the land drop, so with the drop open and no land in hand it held

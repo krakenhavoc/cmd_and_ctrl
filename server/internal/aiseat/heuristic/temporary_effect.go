@@ -98,6 +98,11 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 	if grantsNothingNew(c, pump) {
 		return redundantGrant
 	}
+	// #7761 (combat_grant_window.go): haste on an attacker, evasion on a
+	// blocker or after blocks, change nothing.
+	if p.grantPastWindow(st, c, pump) {
+		return redundantGrant
+	}
 	gain, _ := p.pumpAttackGain(st, c, pump)
 	if p.cfg.PriceKeywordChoices && pump != nil && len(pump.OneOf) > 0 {
 		// #7554: the best keyword of the bot's choice, which does nothing
