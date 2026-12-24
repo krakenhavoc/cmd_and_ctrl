@@ -27,6 +27,7 @@ func init() {
 			Label:   "{T}, Sacrifice this artifact: Exile target player's graveyard.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
+			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Effect:  effects.ExileTargetPlayersGraveyard,
 		}},
 		Triggered: []game.TriggeredAbility{

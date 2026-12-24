@@ -37,6 +37,7 @@ import (
 func init() {
 	enters := effects.WhenThisEnters("Assimilation Assessor — exile target opponent's graveyard", effects.ExileTargetPlayersGraveyardLinked)
 	enters.Targets = effects.TargetPlayer("target opponent", effects.Opponent())
+	enters.Purpose = game.Purpose{ExilesTargetGraveyard: true}
 	effects.Register(effects.Spec{
 		OracleID:     "48848570-00c4-4a89-a84c-e3df47a8b0d2",
 		Name:         "Assimilation Assessor",

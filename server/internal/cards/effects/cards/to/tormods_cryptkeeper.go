@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,6 +27,7 @@ func init() {
 			Label:   "{T}, Sacrifice this creature: Exile target player's graveyard.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
+			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Effect:  effects.ExileTargetPlayersGraveyard,
 		}},
 	})

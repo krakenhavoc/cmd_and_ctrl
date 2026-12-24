@@ -5353,6 +5353,15 @@ export interface SelfReturnView {
   life?: number;
 }
 
+// GraveyardLeavePayoffView is what a purpose's graveyard_leave_payoff does
+// each time it triggers (#6767).
+export interface GraveyardLeavePayoffView {
+  creature_cards?: boolean;
+  once_per_batch?: boolean;
+  damage_each_opponent?: number;
+  lose_life_each_opponent?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5645,6 +5654,12 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #6767: on a row that hurts each opponent whenever cards leave its
+  // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
+  graveyard_leave_payoff?: GraveyardLeavePayoffView;
+  // #6767: the row exiles the whole graveyard of the player it targets
+  // (Bojuka Bog).
+  exiles_target_graveyard?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

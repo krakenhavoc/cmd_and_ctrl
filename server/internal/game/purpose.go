@@ -587,6 +587,18 @@ type Purpose struct {
 	// creature card into its controller's graveyard (Entomb) pays it.
 	// Refused without DeathPayoff.
 	DeathPayoffCreatureCards bool
+	// GraveyardLeavePayoff is set on a TRIGGERED row that hurts each
+	// opponent whenever cards leave its controller's graveyard (#6767):
+	// Syr Konrad, the Grim's "or a creature card leaves your graveyard",
+	// Soul Enervation. A Syr Konrad row declares it beside DeathPayoff,
+	// each naming what its own event does. A row that works only at some
+	// level or on some turn doesn't declare it. Refused off a triggered row.
+	GraveyardLeavePayoff *GraveyardLeavePayoff
+	// ExilesTargetGraveyard is set on a triggered row or an activated row
+	// of its controller's own that exiles the whole graveyard of the
+	// player it targets (#6767): Bojuka Bog, Tormod's Crypt. Refused
+	// elsewhere, and on a row with no target.
+	ExilesTargetGraveyard bool
 	// ReturnsGraveyardCreatures: the spell then puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control (#6923: Living Death). It sits beside a Sweep
@@ -2324,6 +2336,21 @@ const (
 	CastSpellsHistoric = "historic"
 )
 
+// GraveyardLeavePayoff is what a row does to each opponent when cards
+// leave its controller's graveyard (#6767), as printed amounts.
+type GraveyardLeavePayoff struct {
+	// CreatureCards: only creature cards count, "a creature card leaves
+	// your graveyard". Off, any card does.
+	CreatureCards bool
+	// OncePerBatch: "one or more cards leave", so cards leaving together
+	// are one trigger (CR 603.2c). Off, each card is its own.
+	OncePerBatch bool
+	// DamageEachOpponent is the damage its source deals to each opponent
+	// per trigger, LoseLifeEachOpponent the life each opponent loses.
+	DamageEachOpponent   int
+	LoseLifeEachOpponent int
+}
+
 // LifeGainPayoff is what a row pays its controller for each life-gain
 // event of theirs, in LandfallPayoff's units and with the same rules
 // (#4979): printed amounts only. Its LifeGain is always zero: a row that
@@ -2818,6 +2845,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
+		GraveyardLeavePayoff:        cmp.Or(p.GraveyardLeavePayoff, o.GraveyardLeavePayoff),
+		ExilesTargetGraveyard:       p.ExilesTargetGraveyard || o.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,

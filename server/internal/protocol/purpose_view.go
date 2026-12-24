@@ -309,6 +309,13 @@ type PurposeView struct {
 	// creature card is put into a graveyard from anywhere other than the
 	// battlefield (#7566): Syr Konrad. Entomb's pick reads it.
 	DeathPayoffCreatureCards bool `json:"death_payoff_creature_cards,omitempty"`
+	// GraveyardLeavePayoff is present on a triggered row that hurts each
+	// opponent whenever cards leave its controller's graveyard (#6767:
+	// Syr Konrad, the Grim).
+	GraveyardLeavePayoff *GraveyardLeavePayoffView `json:"graveyard_leave_payoff,omitempty"`
+	// ExilesTargetGraveyard: the row exiles the whole graveyard of the
+	// player it targets (#6767: Bojuka Bog).
+	ExilesTargetGraveyard bool `json:"exiles_target_graveyard,omitempty"`
 	// ReturnsGraveyardCreatures: the spell puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control, beside a Sweep that sacrifices every creature
@@ -779,6 +786,9 @@ func (p *PurposeView) Priced() bool {
 	q.NextSpellForLife = false
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX, q.TeamBaseXHand = false, false
+	// What an emptied graveyard sets off is read off the stack alone
+	// (#6767, stack_graveyard_kill.go).
+	q.GraveyardLeavePayoff, q.ExilesTargetGraveyard = nil, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
 	q.DeathPayoffAnyCreature, q.DeathPayoffOthersOnly, q.DeathPayoffCreatureCards = false, false, false
 	// A creature token's size qualifies CreatureTokens (#6851).
@@ -1275,6 +1285,20 @@ type CastPayoffView struct {
 	FromHand bool `json:"from_hand,omitempty"`
 }
 
+// GraveyardLeavePayoffView is game.GraveyardLeavePayoff on the wire: what
+// a row does to each opponent when cards leave its controller's graveyard
+// (#6767).
+type GraveyardLeavePayoffView struct {
+	// CreatureCards: only creature cards count. Absent when any card does.
+	CreatureCards bool `json:"creature_cards,omitempty"`
+	// OncePerBatch: cards leaving together are one trigger. Absent when
+	// each card is its own.
+	OncePerBatch bool `json:"once_per_batch,omitempty"`
+	// DamageEachOpponent and LoseLifeEachOpponent are per trigger.
+	DamageEachOpponent   int `json:"damage_each_opponent,omitempty"`
+	LoseLifeEachOpponent int `json:"lose_life_each_opponent,omitempty"`
+}
+
 // LifeGainPayoffView is game.LifeGainPayoff on the wire: what a row pays
 // its controller for each life-gain event of theirs (#4979), in
 // LandfallPayoffView's fields. Its life_gain is always absent.
@@ -1482,6 +1506,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards,
+		ExilesTargetGraveyard:       p.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         string(p.ReturnsOwnGraveyard),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
@@ -1640,6 +1665,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if r := p.SelfReturn; r != nil {
 		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}
+	}
+	if gl := p.GraveyardLeavePayoff; gl != nil {
+		pay := GraveyardLeavePayoffView(*gl)
+		v.GraveyardLeavePayoff = &pay
 	}
 	if dg := p.CreatureAtDevotion; dg != nil {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}

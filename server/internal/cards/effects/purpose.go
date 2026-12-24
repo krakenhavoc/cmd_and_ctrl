@@ -84,6 +84,10 @@ import (
 //   - CopiesOwnAbilities anywhere but a triggered row (#6999);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
+//   - a GraveyardLeavePayoff anywhere but a triggered row, or one that
+//     does nothing, and ExilesTargetGraveyard anywhere but a triggered
+//     row or an activated row of the controller's own (#6767), or on a
+//     row with no target;
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
 //     (#6918, #7566);
@@ -308,6 +312,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.CopiesOwnAbilities && slot != PurposeOnTriggered {
 		fail("sets CopiesOwnAbilities off a triggered row — it says what the trigger copies when it resolves (#6999)")
+	}
+	if gl := p.GraveyardLeavePayoff; gl != nil {
+		if slot != PurposeOnTriggered {
+			fail("sets GraveyardLeavePayoff off a triggered row — it is a \"whenever cards leave your graveyard\" trigger (#6767)")
+		}
+		if gl.DamageEachOpponent < 0 || gl.LoseLifeEachOpponent < 0 || gl.DamageEachOpponent+gl.LoseLifeEachOpponent == 0 {
+			fail("declares a GraveyardLeavePayoff that does nothing to an opponent, or gives life back (#6767)")
+		}
+	}
+	if p.ExilesTargetGraveyard && slot != PurposeOnTriggered && slot != PurposeOnActivated {
+		fail("sets ExilesTargetGraveyard off a triggered row or an activated row of the controller's own (#6767)")
 	}
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")
@@ -1391,6 +1406,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 //   - an ExileLends (#7588) with no Exiles beside it, or one that names no
 //     such cards or permanents.
 func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSpec, known bool) {
+	if p.ExilesTargetGraveyard && known && (stmt.ClauseCount() == 0 || !stmt.Clause(0).Players) {
+		panic(fmt.Sprintf("effects.Register: %q %s declares ExilesTargetGraveyard but its first target clause cannot target a player (#6767)", name, where))
+	}
 	if p.Targets == nil {
 		return
 	}
