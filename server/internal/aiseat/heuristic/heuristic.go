@@ -199,6 +199,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// WaitForMainFromHand extends WaitForMain to the plays from hand that
+	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
+	// another permanent lets the bot make at instant speed, and cycling
+	// or channel. It also lets go of a miracle cast and an upkeep-only
+	// activation, which the main phase would not offer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:WaitForMainFromHand`.
+	WaitForMainFromHand bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
 	// abilities that target nothing, as with an empty stack (waitmain.go,
@@ -430,6 +438,13 @@ type Config struct {
 	// (held_xdraw.go, #6770). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantshrinksx`.
 	InstantKeepsHeldX bool
+	// ActivationsKeepAnswer makes an activated ability wait when its mana
+	// is what a held counterspell or shield still needs and that hold is
+	// worth more, or when the end step before the bot's turn makes the same
+	// activation at no loss (activation_answer.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ActivationsKeepAnswer`.
+	ActivationsKeepAnswer bool
 	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
 	// face up) its mana in holdUp's line and against held removal. Off, a
 	// special action taps out under a held answer (hold_specials.go, #7115).
@@ -3352,6 +3367,16 @@ type Config struct {
 	// `heuristic-noforcedattacks`, the row keeps the flat ActivateBase. On
 	// in DefaultConfig; off in BaselineConfig.
 	PriceForcedAttacks bool
+	// HoldForcedAttackMana makes such a row a hold card for HoldUpMana
+	// (forced_attack_hold.go, #7164): the bot keeps its mana open through
+	// its own turn when the first opponent's forced attack worth making
+	// before it untaps is worth more than what the mana develops. It also
+	// adds to that price what the attack does to the bot: the attackers
+	// its blockers kill, less the life the unblocked ones take. Needs
+	// PriceForcedAttacks. Off, the arena's `heuristic-without:HoldForcedAttackMana`, the
+	// mana is spent on the bot's own turn. On in DefaultConfig; off in
+	// BaselineConfig.
+	HoldForcedAttackMana bool
 	// PriceMassGoad prices a spell that goads every opposing creature
 	// (Purpose.GoadsOpponents: Disrupt Decorum, Fast Forward, Taunt from
 	// the Rampart; #7154, mass_goad.go) by the attacks it turns away:
@@ -5160,6 +5185,14 @@ type Config struct {
 	// `heuristic-payuntapped`) the bot paid Mana Vault's upkeep {4} with the
 	// Vault untapped, tapping four lands for nothing.
 	IdleUntapPayments bool
+	// CompanionWaits takes the companion (ADR 0172 §7) only with mana
+	// nothing else wants and into a hand with room for it: its {3} counts
+	// against a held answer's mana, it is priced below a cast it can't be
+	// paid beside, and it waits while the cleanup would discard for it
+	// (companion_waits.go, #6768). Off (the baseline and the arena's
+	// `heuristic-without:CompanionWaits`) it keeps its flat price, and the bot
+	// took Jegantha into a full hand on turn 3 and discarded Path to Exile.
+	CompanionWaits bool
 	// PriceFightBullets prices a chosen mode's "Target creature you
 	// control fights target creature you don't control" bullet as the
 	// fight it is (fight_bullets.go, #7456, CR 701.14a): the kill when
@@ -5922,6 +5955,8 @@ func DefaultConfig() Config {
 		WholeLandAuraBenefit: true,
 		// #7041: Bident of Thassa's forced attack.
 		PriceForcedAttacks: true,
+		// #7164: and its mana kept for an opponent's turn.
+		HoldForcedAttackMana: true,
 		// #7154 (mass_goad.go).
 		PriceMassGoad: true,
 		// #6969: no instant held into the cleanup's discard.
@@ -6084,6 +6119,8 @@ func DefaultConfig() Config {
 		InstantKeepsHeldMana: true,
 		// #6770: an instant-speed spend keeps a held X draw's X.
 		InstantKeepsHeldX: true,
+		// #6770: an activation leaves a held counterspell's mana.
+		ActivationsKeepAnswer: true,
 		// #7115: a special action does not spend a held answer's mana.
 		HoldUpChargesSpecials: true,
 		// #7116: a shield is held against commander damage, and may be a flash
@@ -6215,6 +6252,8 @@ func DefaultConfig() Config {
 		CastWaitsForOwnLandSearch: true,
 		// #6700: an activation that costs mana waits for the main phase.
 		ActivationsWaitForMain: true,
+		// #6700: so do cycling and a cast another permanent gives flash.
+		WaitForMainFromHand: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
 		// #6615: a crew that can neither attack nor block is not taken.
@@ -6598,6 +6637,8 @@ func DefaultConfig() Config {
 		UndeclaredModePicks: true,
 		// #7425: no untap paid for a permanent already untapped.
 		IdleUntapPayments: true,
+		// #6768: the companion waits for spare mana and hand room.
+		CompanionWaits: true,
 		// #7456: a modal fight bullet is priced by who survives.
 		PriceFightBullets: true,
 		// #7204: a counter saves an engine's yield, not its body alone.
@@ -7173,6 +7214,7 @@ func BaselineConfig() Config {
 	c.PriceTapPicks = false
 	c.WholeLandAuraBenefit = false
 	c.PriceForcedAttacks = false
+	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
 	c.ReleaseBeforeCleanup = false
 	c.MarginAtAnswerableKill = false
@@ -7254,6 +7296,7 @@ func BaselineConfig() Config {
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
 	c.InstantKeepsHeldX = false
+	c.ActivationsKeepAnswer = false
 	c.HoldUpChargesSpecials = false
 	c.HoldCommanderShields = false
 	c.MillsKeepLibrary = false
@@ -7315,6 +7358,7 @@ func BaselineConfig() Config {
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
 	c.ActivationsWaitForMain = false
+	c.WaitForMainFromHand = false
 	c.WaitPastTriggers = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
@@ -7401,6 +7445,7 @@ func BaselineConfig() Config {
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false
+	c.CompanionWaits = false
 	c.PriceFightBullets = false
 	c.CounterReadsYield = false
 	c.FoodFeedsLifePayoffs = false
@@ -8141,6 +8186,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	// heldAct is the best free activation waiting for a later window
 	// (activation_wait.go).
 	heldAct, heldActVal := -1, 0.0
+	// waitAct is the best activation the end step before the bot's turn
+	// makes instead, for a counterspell or shield in answers
+	// (activation_answer.go).
+	waitAct, waitActVal := -1, 0.0
+	answers := p.reactiveHolds(st, moves)
 	// #4559 (mana_sink.go): sink is the best mana sink that clears its
 	// bar, taken only when nothing else does. A sink is left out of best,
 	// so the turn plan is weighed against the best development move.
@@ -8173,6 +8223,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// mana source it can't be paid beside.
 		if y, why, ok := p.specialYield(st, moves, i, v, threshold); ok {
 			v, reason = y, reason+why
+		}
+		if w, why, ok := p.companionWait(st, moves, i, v, threshold); ok {
+			// #6768 (companion_waits.go): the companion can be taken on
+			// any later turn.
+			v, reason = w, reason+why
 		}
 		if d, ok := ahead[i]; ok {
 			v += d
@@ -8221,6 +8276,17 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// that gives nothing usable this turn waits.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
+			}
+			continue
+		}
+		if waits, free := p.activationWaits(st, moves, i, v, answers); waits {
+			// #6770 (activation_answer.go): its mana is a held
+			// counterspell's or shield's.
+			if v > threshold && (heldAct < 0 || v > heldActVal) {
+				heldAct, heldActVal = i, v
+			}
+			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
+				waitAct, waitActVal = i, v
 			}
 			continue
 		}
@@ -8393,6 +8459,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
 		// #7084 (held_spend.go): at instant speed the take waits while
 		// it would leave a held card worth more uncastable.
+		take = -1
+	}
+	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
+		// #6770 (activation_answer.go): the take is worth less than the
+		// activation whose mana it spends.
 		take = -1
 	}
 	xNote := ""

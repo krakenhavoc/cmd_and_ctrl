@@ -33,4 +33,4 @@ The games show no strength gain. The interval is wide enough to hide a small
 gain or loss, and the switches were measured together, so the games can't say
 what any one of them does. They are kept for the positions they fix.
 `BlockDropsSpentEnters` has no frozen position behind it, only unit and
-live-view tests. The suite is at 2191 of 2637 after the merge (pin 787).
+live-view tests. The suite is at 2195 of 2637 after develop was merged in (pin 787).
