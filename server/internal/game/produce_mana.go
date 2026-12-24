@@ -367,16 +367,42 @@ func (g *Game) producedManaPreviewLocked(playerID, source uuid.UUID, colors []st
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) producesManaReplacementsExistLocked() bool {
+	return g.manaReplacementsExistLocked(false)
+}
+
+// manaRaisingReplacementsExistLocked is producesManaReplacementsExistLocked
+// asked about the AMOUNT alone (#7794): a replacement declared
+// ManaNeverMore, which only recolours mana or makes less of it (Damping
+// Sphere, Contamination, Hall of Gemstone's colour for the turn), is
+// skipped, so a count of the most mana a player could make stays exact
+// beside one. Mana Reflection and every undeclared replacement still
+// count. The planners keep the wider question: they book colours too.
+//
+// Caller must hold g.mu (a read lock is enough).
+func (g *Game) manaRaisingReplacementsExistLocked() bool {
+	return g.manaReplacementsExistLocked(true)
+}
+
+// manaReplacementsExistLocked is the body of both: with raisingOnly set
+// it skips the replacements that never raise an event's amount.
+func (g *Game) manaReplacementsExistLocked(raisingOnly bool) bool {
+	counts := func(r *ReplacementEffect) bool {
+		return eventKindMatches(r.Watches, RepEventProduceMana) && !(raisingOnly && r.ManaNeverMore)
+	}
 	for i := range g.BuiltinReplacements {
-		if eventKindMatches(g.BuiltinReplacements[i].Watches, RepEventProduceMana) {
+		if counts(&g.BuiltinReplacements[i]) {
 			return true
 		}
 	}
-	if g.scopedReplacementsWatchLocked(RepEventProduceMana) {
+	if raisingOnly {
+		if g.scopedManaRaisingReplacementsLocked() {
+			return true
+		}
+	} else if g.scopedReplacementsWatchLocked(RepEventProduceMana) {
 		return true
 	}
 	for i := range g.testReplacements {
-		if eventKindMatches(g.testReplacements[i].Watches, RepEventProduceMana) {
+		if counts(&g.testReplacements[i]) {
 			return true
 		}
 	}
@@ -392,7 +418,7 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 		c := &g.Battlefield.Cards[i]
 		reps := CatalogReplacements(catalogAbilityKeyOf(c))
 		for j := range reps {
-			if eventKindMatches(reps[j].Watches, RepEventProduceMana) && reps[j].ActiveWhen.Active(*c) {
+			if counts(&reps[j]) && reps[j].ActiveWhen.Active(*c) {
 				return true
 			}
 		}
@@ -404,7 +430,7 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 	g.forEachEmblemLocked(func(src *Card) bool {
 		reps := CatalogReplacements(catalogAbilityKeyOf(src))
 		for j := range reps {
-			if eventKindMatches(reps[j].Watches, RepEventProduceMana) && reps[j].ActiveWhen.Active(*src) {
+			if counts(&reps[j]) && reps[j].ActiveWhen.Active(*src) {
 				found = true
 				return false
 			}

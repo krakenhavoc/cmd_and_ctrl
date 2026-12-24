@@ -1735,6 +1735,15 @@ type ReplacementEffect struct {
 	// replacement's ID packs — never moves.
 	ActiveWhen Designation
 
+	// ManaNeverMore declares that this production replacement
+	// (RepEventProduceMana) never leaves an event holding more mana
+	// than it did: it changes the colour or type of the mana, or makes
+	// less of it (Damping Sphere's {C}). #6804's can't-pay proof reads
+	// it (manaRaisingReplacementsExistLocked, #7794): beside such a
+	// replacement the most mana a player could make is still the count.
+	// False, the zero value, is the safe claim: "may make more".
+	ManaNeverMore bool
+
 	// Watches is the set of event kinds this effect is interested
 	// in. Cheap pre-filter — if ev.Kind isn't in Watches, AppliesTo
 	// is skipped. Empty Watches matches any kind (rarely useful).

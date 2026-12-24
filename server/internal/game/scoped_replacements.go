@@ -793,6 +793,35 @@ func (g *Game) scopedReplacementsWatchLocked(kind ReplacementEventKind) bool {
 	return false
 }
 
+// scopedManaRaisingReplacementsLocked is scopedReplacementsWatchLocked
+// for RepEventProduceMana asked about the amount alone (#7794): a mod
+// that only recolours a production or makes less of it is skipped, and
+// any other mod that watches one counts. Caller must hold g.mu.
+func (g *Game) scopedManaRaisingReplacementsLocked() bool {
+	for i := range g.ScopedEffects {
+		for _, m := range g.ScopedEffects[i].Mods {
+			if modKinds[m.Kind].reader == readerReplacement && eventKindMatches(scopedReplacementWatches(m.Kind), RepEventProduceMana) &&
+				!scopedManaModNeverMore(m.Kind) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// scopedManaModNeverMore reports whether a scoped production mod never
+// raises the amount of mana an event holds: every one of them today
+// recolours it (Hall of Gemstone, False Dawn, Deep Water, Pale Moon,
+// Quarum Trench Gnomes) or makes it one mana of a chosen colour.
+func scopedManaModNeverMore(kind ModKind) bool {
+	switch kind {
+	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
+		ModLandManaWhiteToColorless, ModLandManaIsTypeForPlayer:
+		return true
+	}
+	return false
+}
+
 // scopedReplacementEffect is the ReplacementEffect the gather hands the
 // pipeline for mod `mod` of record `seq`. Every closure re-reads the
 // record through the game it is handed (see the file comment); nothing
