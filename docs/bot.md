@@ -12377,7 +12377,19 @@ line that read "0 of mine for 0 of theirs". Three switches, all on:
   others join to kill it (`gangJoin`). The answer is kept when the defender
   comes out ahead (`defenceValue`: kills, less losses, less the life the
   damage costs) and still lives. At most one gang is found this way, and
-  two blockers that would each die to the attacker are not looked for.
+  two blockers that would each die to the attacker are not looked for,
+  except as below.
+- **`Config.RaceFirstStrikeGang`** (`race_first_strike_gang.go`, #7845,
+  #3615 bot62). First strikers are the exception: each dies to the
+  attacker alone, but together their first-strike damage destroys it
+  before it deals any (CR 510.4), so none dies. In seed 6262400, turn 21,
+  the race read "28 now" with Annoyed Altisaur (6/5, trample) unblocked;
+  Knight of the White Orchid and Thalia, Heretic Cathar double-blocked it
+  and killed it for nothing. Now `anchoredGang` also tries the cheapest
+  first strikers able to block the attacker until together they destroy
+  it first (`diesFirst`), priced on `lossValue` like the anchored gangs.
+  `heuristic-without:RaceFirstStrikeGang` turns it off; `BaselineConfig()`
+  leaves it off.
 
 The defender may also decline a trade or a gang, so the race has to beat
 that answer too (`plainAnswer`): its two numbers, its crack-back, its sure
