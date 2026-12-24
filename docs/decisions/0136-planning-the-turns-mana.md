@@ -1036,6 +1036,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_painless_half_test.go`. Dropping the step fails `TestAutoTapPaysAGenericWithATalismansPainlessHalf`, `TestAutoTapPaysAGenericWithGrandColiseumsPainlessHalf` and `TestAutoTapLetsATreasureItSpendsAnywayPayTheColourOverTarnishedCitadel`. `TestAutoTapStillPaysATalismansColourWhenNothingElseMakesIt` is the guard and passes both ways.
 
+### Amendment 2026-12-24: a colour that costs life is no spare for a held card ([#7920](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7920))
+
+**Why.** The generic recruit keeps back a source of a colour a held card needs only when that colour is short (`stampScarceDemand`, #6704). Short meant the untapped permanents that make the colour are no more than the card needs. That count included a permanent that makes the colour only by paying life, so beside Grand Coliseum a lone Mountain never read as a held Lightning Bolt's last red source. The colour-count tier (#6777) then spent the Mountain before the Coliseum's {C}, and the Bolt was left to the Coliseum's 1 damage. tap35's audit (40 four-seat games on painful mana bases) found 33 such payments. At 3 life, Stormcatch Mentor's {1} was paid with a Mountain beside Grand Coliseum with {R} held (seed 3535001 r11). Three Plains paid {1}{W}{W} beside Tarnished Citadel with a {W} card held, which left the {W} to the Citadel's 3 damage (seed 3537102 r6).
+
+**What changes.** For each colour a held card needs, a permanent that makes it for nothing (no life, energy or sacrifice) is short when the untapped permanents that make it **for nothing** are no more than the card needs. A permanent that makes it only with life keeps the old test, every untapped permanent that makes it, so Grand Coliseum is still kept when nothing else makes the Bolt's {R}. `genericRecruitOrder.stamp` (#7126) reads the same rule, and `TestGenericRecruitOrderAsSort` and `TestRecruitGenericAsBefore` still hold it to `stampScarceDemand`.
+
+**Never weaker or stronger.** Ordering only: it changes which candidate the generic recruit takes first, from the same candidates, for the same cost. A board with no source that costs life is stamped exactly as before. Every check after the recruit (the held cards' judge, the costed retries, the clone check) runs unchanged. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_painless_half_test.go`. Dropping the rule fails `TestAutoTapPaysAGenericWithAPainlessHalfToKeepAFreeColourForAHeldCard` and `TestAutoTapSpendsATalismansPainlessHalfBeforeTheLastFreeSourceOfAHeldColour`.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

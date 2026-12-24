@@ -146,3 +146,43 @@ func TestAutoTapStillPaysATalismansColourWhenNothingElseMakesIt(t *testing.T) {
 		t.Errorf("lost %d life, want 1", lost)
 	}
 }
+
+// #7920: seed 3535001's other shape (round 11, 3 life): a Mountain and Grand
+// Coliseum pay {1} with Lightning Bolt held. The Mountain is tapped, so
+// the Bolt's {R} can come only from the Coliseum's 1 damage. The
+// Coliseum's {C} pays the {1} and the Mountain stays for the Bolt.
+func TestAutoTapPaysAGenericWithAPainlessHalfToKeepAFreeColourForAHeldCard(t *testing.T) {
+	g, p := painHalfTable(t)
+	mountain := pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", testPainHalfMountain)
+	coliseum := pushBattlefieldForTest(g, p.ID, "Grand Coliseum", "Land", testPainHalfColiseum)
+	pushHandSpell(p, "Lightning Bolt", "Instant", "{R}")
+
+	if err := castAutoTapped(g, p, "{1}"); err != nil {
+		t.Fatalf("auto-tapped {1}: %v", err)
+	}
+	keepCostedTapped(t, g, map[string]uuid.UUID{"Grand Coliseum": coliseum}, map[string]uuid.UUID{"Mountain": mountain})
+}
+
+// #7920: seed 3535002's shape (round 5): Plains ×2, a Mountain, Talisman of
+// Conviction and Tarnished Citadel pay {2}{W} with a {W} card held. Two
+// Plains and the Mountain leave the held {W} to the Talisman's or the
+// Citadel's damage; the Talisman's {C} in a Plains' place keeps a Plains.
+func TestAutoTapSpendsATalismansPainlessHalfBeforeTheLastFreeSourceOfAHeldColour(t *testing.T) {
+	g, p := painHalfTable(t)
+	plainsA := pushBattlefieldForTest(g, p.ID, "Plains", "Basic Land — Plains", testPainHalfPlains)
+	plainsB := pushBattlefieldForTest(g, p.ID, "Plains", "Basic Land — Plains", testPainHalfPlains)
+	pushBattlefieldForTest(g, p.ID, "Mountain", "Basic Land — Mountain", testPainHalfMountain)
+	pushBattlefieldForTest(g, p.ID, "Tarnished Citadel", "Land", testPainHalfCitadel)
+	talisman := pushBattlefieldForTest(g, p.ID, "Talisman of Conviction", "Artifact", testPainHalfConviction)
+	pushHandSpell(p, "Swords to Plowshares", "Instant", "{W}")
+
+	if err := castAutoTapped(g, p, "{2}{W}"); err != nil {
+		t.Fatalf("auto-tapped {2}{W}: %v", err)
+	}
+	if !tappedForTest(g, talisman) {
+		t.Error("Talisman of Conviction was not tapped for its {C}")
+	}
+	if tappedForTest(g, plainsA) && tappedForTest(g, plainsB) {
+		t.Error("both Plains were tapped; one should stay for the held {W}")
+	}
+}

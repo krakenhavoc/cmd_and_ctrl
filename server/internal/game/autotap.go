@@ -3602,16 +3602,28 @@ func stampHandDemand(g *Game, controller uuid.UUID, wish *autoTapWish, sources [
 // permanent's other candidates make (#6777): tapping a painland for its
 // {C} spends the {U} it could have made too. The costed planner (#2455)
 // keeps the gather's coarser stamp: any colour the hand prints.
+//
+// #7920 (tap35): a colour a permanent makes only by paying life (a painland's,
+// a Talisman's or Grand Coliseum's coloured half) is not a free spare.
+// A permanent that makes a colour for nothing is short when the
+// untapped permanents that make it for nothing are no more than the
+// card needs, so a Mountain beside Grand Coliseum is kept for a held
+// Lightning Bolt and the Coliseum's {C} pays the generic. A colour a
+// permanent makes only with life counts against the old bar, every
+// untapped permanent that makes it: the Coliseum is still kept when no
+// other source of the Bolt's {R} is left.
 func stampScarceDemand(sources []tapSource, used []bool, plan tapPlan, needs []handNeed, deficit int) {
-	var left [5]int
+	var left, leftFree [5]int
 	colors := make(map[uuid.UUID][5]bool, len(sources))
+	free := make(map[uuid.UUID][5]bool, len(sources))
 	slots := make(map[uuid.UUID]int, len(sources))
 	for i := range sources {
-		had := colors[sources[i].CardID]
+		had, gratis := colors[sources[i].CardID], free[sources[i].CardID]
 		for _, k := range sourceColorIdx(sources[i]) {
 			had[k] = true
+			gratis[k] = gratis[k] || makesColourFree(sources[i])
 		}
-		colors[sources[i].CardID] = had
+		colors[sources[i].CardID], free[sources[i].CardID] = had, gratis
 		if used[i] || plan.hasCard(sources[i].CardID) {
 			continue
 		}
@@ -3623,6 +3635,9 @@ func stampScarceDemand(sources []tapSource, used []bool, plan tapPlan, needs []h
 		for k, ok := range colors[id] {
 			if ok {
 				left[k]++
+			}
+			if free[id][k] {
+				leftFree[k]++
 			}
 		}
 	}
@@ -3636,12 +3651,32 @@ func stampScarceDemand(sources []tapSource, used []bool, plan tapPlan, needs []h
 			if !ok {
 				continue
 			}
-			if need := demand["WUBRG"[k:k+1]]; need > 0 && left[k] <= need {
+			if colourShort(demand["WUBRG"[k:k+1]], free[sources[i].CardID][k], left[k], leftFree[k]) {
 				n++
 			}
 		}
 		sources[i].HandDemand = n
 	}
+}
+
+// makesColourFree reports a candidate whose mana costs nothing but its
+// tap or its activation: no life, energy or sacrifice (#7920).
+func makesColourFree(s tapSource) bool {
+	return s.costTier() == 0 && !s.lastResort()
+}
+
+// colourShort is stampScarceDemand's test for one colour of one permanent:
+// a hand card needs `need` of it, and the permanent makes it for
+// nothing (`free`) or only with life. `left` and `leftFree` count the
+// untapped permanents that make it at all, and for nothing.
+func colourShort(need int, free bool, left, leftFree int) bool {
+	if need <= 0 {
+		return false
+	}
+	if free {
+		return leftFree <= need
+	}
+	return left <= need
 }
 
 // sourceColorIdx is the distinct colours (WUBRG indices) a candidate's

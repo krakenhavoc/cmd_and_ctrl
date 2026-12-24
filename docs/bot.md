@@ -8730,6 +8730,9 @@ Since #7919 a permanent booked for a colour that costs life (a painland,
 a Talisman, Grand Coliseum, Tarnished Citadel) pays with its painless {C}
 instead when another source the plan taps anyway makes that colour, so
 Talisman of Impulse and City of Brass pay {1}{G} for 1 life, not 2.
+Since #7920 a colour a permanent makes only with life does not count as
+a spare for a held card, so a Mountain beside Grand Coliseum stays for a
+held Lightning Bolt and the Coliseum's {C} pays the generic.
 Since #6995 and #6996 a payment also tries the plans one swap away (a
 Forest for Arch of Orazca, Shattered Sanctum for Shipwreck Marsh), funds a
 stranded Signet from the land a held card does not need, and treats a
