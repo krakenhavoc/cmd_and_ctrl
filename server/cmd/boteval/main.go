@@ -66,6 +66,8 @@ func main() {
 		os.Exit(runSuite(os.Args[2:]))
 	case "strength":
 		os.Exit(runStrength(os.Args[2:]))
+	case "pressure":
+		os.Exit(runPressure(os.Args[2:]))
 	case "-h", "--help", "help":
 		usage()
 		os.Exit(0)
@@ -142,5 +144,13 @@ subcommands:
                            [--turn-budget 60] [--dump path] [--suite DIR]
                            [--baseline heuristic-pinned] [--no-games] [--no-suite]
                            [--fail-elo N] [--out DIR] [--json]
+
+  pressure  sum the per-seat pressure records of games played with
+          'boteval arena --pressure' (#8030): attackers, damage, life
+          loss, removal and targeting aimed at each seat, how often it
+          led each threat read, whether the leader's harm follows its
+          lead, and the rounds three seats all attacked one seat.
+
+          boteval pressure [--watch 0] [--name label] [--json] games.jsonl...
 `)
 }
