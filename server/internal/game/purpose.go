@@ -2188,6 +2188,11 @@ const (
 	// Added for the curated esper-control, izzet-spellslinger and
 	// mono-blue-artifacts decks (#3615).
 	SweepAttackingCreatures SweepMatch = "attacking_creatures"
+	// Ugin, the Spirit Dragon's −X: each permanent that's one or more
+	// colors with mana value X or less, X the activation's (#7789,
+	// judged55). The class reads the X the move names; a reader with no
+	// X takes every colored permanent, an upper bound.
+	SweepColoredManaValueXOrLess SweepMatch = "colored_mana_value_x_or_less"
 )
 
 // SweepCount is Sweep.AmountCounted: what a counted sweep's amount
@@ -2229,6 +2234,7 @@ var SweepMatches = []SweepMatch{
 	SweepArtifactsAndEnchantments, SweepAllPermanents,
 	SweepCreaturesManaValue3OrLess, SweepCreaturesManaValue4OrMore,
 	SweepAttackingCreatures, SweepCreaturesPower4OrMore,
+	SweepColoredManaValueXOrLess,
 }
 
 // SweepHow is how a sweep removes what it matches.

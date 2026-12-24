@@ -442,6 +442,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if !cfg.PricePowerSweeps {
 		sweeps = legacyPowerSweeps(sweeps)
 	}
+	if !cfg.PriceColoredSweeps {
+		sweeps = dropColoredSweeps(sweeps)
+	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
 	// judged37 (keep_one.go): what a keep-one-of-each sweep leaves.
@@ -545,7 +548,11 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
 		return 0
 	}
-	if !sweepMatches(c, s.Matches) {
+	if s.Matches == coloredXSweep {
+		if !coloredUpToX(c, x) {
+			return 0
+		}
+	} else if !sweepMatches(c, s.Matches) {
 		return 0
 	}
 	// #6703: Olivia's Wrath spares the Vampires it counts.
