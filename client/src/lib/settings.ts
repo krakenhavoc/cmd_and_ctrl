@@ -312,8 +312,8 @@ export interface Settings {
     //                                the server marks value_only) also
     //                                counts on an opponent's stack item.
     //                                Off by default (owner, 2026-10-30,
-    //                                option (a)); it counts in combat
-    //                                and at an opponent's end step
+    //                                option (a)); it counts in an
+    //                                opponent's combat and end step
     //                                either way, and never without
     //                                respondInstants.
     respondCounterspells: boolean;

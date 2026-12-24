@@ -1241,3 +1241,7 @@ life total becomes N by gaining or losing the difference (CR 119.5) through the 
 player (CR 704.7); a player still at ten poison counters loses at the next check, with no Throne left. With two such
 permanents, CR 616.1 lets the player choose; every kind declared so far does the same thing, so the first on the
 battlefield applies and nothing is asked. A card whose replacement differs (Lich's Mirror, Transcendence) adds a kind.
+
+## Amendment 2026-12-24: what an admin's undo past the end restores
+
+Question 1's answer stands: only the admin can undo past the end. When they do, the table's bots and stand-ins start again (#7860), and the undone ending stops being the result ([#7897](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7897), owner decision): the `games` row, the statistics and a posted result are withdrawn, and the next ending is recorded in their place ([ADR 0174](0174-a-game-results-feed-in-discord.md), amendment).

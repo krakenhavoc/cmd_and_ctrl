@@ -263,7 +263,7 @@ describe("Settings → Gameplay: value instants (#2877)", () => {
   it("says where a value instant still stops you", () => {
     const text = advanced(openGameplay()).textContent?.replace(/\s+/g, " ") ?? "";
     expect(text).toContain(
-      "A value instant, like Opt or Brainstorm, counts in combat and at an opponent's end step, and on an opponent's spell only when you tick it above.",
+      "A value instant, like Opt or Brainstorm, counts in an opponent's combat and end step, and on an opponent's spell only when you tick it above. In your own combat it can wait for your next main phase.",
     );
   });
 });

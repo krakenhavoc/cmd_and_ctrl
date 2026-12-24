@@ -247,6 +247,8 @@ type Room struct {
 	// onReopen is the manager's, set when the room is registered
 	// (reopen.go).
 	onReopen func(*Room)
+	// reopens counts the undos that took the game back past its end.
+	reopens atomic.Int64
 
 	// loopBudget overrides game.MaxLoopReplayDispatches for this room's
 	// loop replays (loop_replay.go); zero is the default. Set by tests.
@@ -987,7 +989,8 @@ func (r *Room) undo(caller uuid.UUID, human bool) (_ protocol.GameView, _ uint64
 	r.Game.WithWriteLock(func() {
 		r.Game.RestoreFrom(top.pre)
 	})
-	if ended && r.Game.CurrentState() == game.StateActive {
+	if ended && r.Game.CurrentState() != game.StateEnded {
+		r.reopens.Add(1)
 		r.noteReopened()
 	}
 	// ADR 0127 §6: an undone automatic answer reopens its prompt, and
@@ -1255,7 +1258,7 @@ func (r *Room) ReplayPath() string {
 	if r.dumpDir == "" {
 		return ""
 	}
-	return replayPath(r.dumpDir, r.Game.ID)
+	return replayPath(r.dumpDir, r.id)
 }
 
 // snapshotPath / replayPath are the single definition of the on-disk

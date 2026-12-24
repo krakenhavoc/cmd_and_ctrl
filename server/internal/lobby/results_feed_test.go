@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -27,6 +28,8 @@ import (
 type fakeResults struct {
 	mu    sync.Mutex
 	posts []discord.ResultsPost
+	// edits are the changes made to message "m1", in order.
+	edits []discord.ResultsPost
 	// errs are returned, one per call, before any post succeeds.
 	errs []error
 	// calls counts every attempt, failed ones included.
@@ -39,7 +42,7 @@ func newFakeResults(errs ...error) *fakeResults {
 	return &fakeResults{errs: errs, posted: make(chan struct{}, 8)}
 }
 
-func (f *fakeResults) Post(_ context.Context, _ *http.Client, p discord.ResultsPost) error {
+func (f *fakeResults) Post(_ context.Context, _ *http.Client, p discord.ResultsPost) (string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls++
@@ -47,11 +50,21 @@ func (f *fakeResults) Post(_ context.Context, _ *http.Client, p discord.ResultsP
 		err := f.errs[0]
 		f.errs = f.errs[1:]
 		if err != nil {
-			return err
+			return "", err
 		}
 	}
 	f.posts = append(f.posts, p)
 	f.posted <- struct{}{}
+	return fmt.Sprintf("m%d", len(f.posts)), nil
+}
+
+func (f *fakeResults) Edit(_ context.Context, _ *http.Client, id string, p discord.ResultsPost) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if id != "m1" {
+		return fmt.Errorf("edited message %q", id)
+	}
+	f.edits = append(f.edits, p)
 	return nil
 }
 
@@ -337,7 +350,7 @@ func TestPostRetriesOnlyTransientFailures(t *testing.T) {
 	feed, _ := quietFeed(api)
 	var waits []time.Duration
 	feed.wait = func(d time.Duration) { waits = append(waits, d) }
-	feed.post(id, p)
+	feed.post(id, &resultsMessage{}, p)
 	if posts, calls := api.snapshot(); len(posts) != 1 || calls != 3 {
 		t.Errorf("%d posts in %d calls; want a post on the third", len(posts), calls)
 	}
@@ -347,7 +360,7 @@ func TestPostRetriesOnlyTransientFailures(t *testing.T) {
 
 	api = newFakeResults(discord.ErrVoiceUnavailable, discord.ErrVoiceUnavailable, discord.ErrVoiceUnavailable, nil)
 	feed, buf := quietFeed(api)
-	feed.post(id, p)
+	feed.post(id, &resultsMessage{}, p)
 	if posts, calls := api.snapshot(); len(posts) != 0 || calls != resultsMaxAttempts {
 		t.Errorf("%d posts in %d calls; want to give up after %d", len(posts), calls, resultsMaxAttempts)
 	}
@@ -357,7 +370,7 @@ func TestPostRetriesOnlyTransientFailures(t *testing.T) {
 
 	api = newFakeResults(discord.ErrResultsForbidden)
 	feed, _ = quietFeed(api)
-	feed.post(id, p)
+	feed.post(id, &resultsMessage{}, p)
 	if _, calls := api.snapshot(); calls != 1 {
 		t.Errorf("a 403 was tried %d times", calls)
 	}

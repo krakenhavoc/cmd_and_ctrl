@@ -10,7 +10,7 @@ import (
 )
 
 // answer_window_own_top_hold_test.go — #7434. With the seat's own trigger
-// on top of the stack and nothing of an opponent's there, smart auto-pass
+// on top of the stack (since #7859, whatever is below it), smart auto-pass
 // holds the own-stack carve-out only for a play the trigger would change
 // or lose (the owner's decision of 2026-12-18 on #6999). A move that
 // matched only through the combat (Boros Reckoner's first strike while it
@@ -51,16 +51,20 @@ func TestAnswersNowOwnTriggerOnTopHoldsNoCombatMatch(t *testing.T) {
 	}
 }
 
-// TestAnswersNowOwnTriggerOverAnOpponentsItemKeepsTheMatch: with an
-// opponent's item below, the carve-out does not apply and the verdict is
-// the window's.
-func TestAnswersNowOwnTriggerOverAnOpponentsItemKeepsTheMatch(t *testing.T) {
+// TestAnswersNowOwnTriggerOverAnOpponentsItem: since #7859 an opponent's
+// item below changes nothing. The combat matches again, in the same step,
+// once the seat's trigger has resolved.
+func TestAnswersNowOwnTriggerOverAnOpponentsItem(t *testing.T) {
 	b, striker := strikerAttackBoard(t)
 	theirs := battlefieldCard(b.g, b.other, creature("Their Bear", "{1}{G}", 2, 2))
 	pushAbilityAW(b.g, b.other, theirs, game.StackItemTriggered, "Their Bear — an attack trigger", nil)
-	pushAbilityAW(b.g, b.seat, b.bear, game.StackItemTriggered, "Warmonger — the attacking creature gains menace", nil)
+	mine := pushAbilityAW(b.g, b.seat, b.bear, game.StackItemTriggered, "Warmonger — the attacking creature gains menace", nil)
+	if got := strikerVerdict(t, b.g, b.seat, striker, legal.KindActivate); got != "false" {
+		t.Errorf("first strike under your own trigger over an opponent's: answers_now %s, want false", got)
+	}
+	b.g.WithWriteLock(func() { delete(b.g.StackMeta, mine) })
 	if got := strikerVerdict(t, b.g, b.seat, striker, legal.KindActivate); got != "true" {
-		t.Errorf("first strike under your own trigger over an opponent's: answers_now %s, want true", got)
+		t.Errorf("first strike once your own trigger has resolved: answers_now %s, want true", got)
 	}
 }
 

@@ -1166,9 +1166,10 @@ export interface LegalMoveView {
   // or Fiction. It targets nothing on the stack and gives up no
   // creature as a cost. Smart autopass does not count it as a response
   // to an opponent's stack item unless gameplay.respondValueInstants
-  // is on; in combat and at an opponent's end step it is an instant
-  // like any other. Never on an activation. Absent on older servers
-  // and on every cast that declares something else or nothing.
+  // is on; in an opponent's combat and end step it is an instant like
+  // any other (#7816: in the viewer's own combat answers_now is false).
+  // Never on an activation. Absent on older servers and on every cast
+  // that declares something else or nothing.
   value_only?: boolean;
   // #4734 (ADR 0009's amendment of 2026-10-30): on a cast, activation or
   // mana move whose declared answers (ADR 0142) are something other than
@@ -5589,6 +5590,9 @@ export interface PurposeView {
   // #6665: an activated row that puts this many +1/+1 counters on each
   // creature its controller controls (Leyline of Abundance 1).
   team_counters?: number;
+  // #7692: a your_combat row puts counters equal to its source's power on
+  // each creature its controller controls (Ouroboroid).
+  team_counters_source_power?: boolean;
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;

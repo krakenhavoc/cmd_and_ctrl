@@ -13987,6 +13987,28 @@ side's next swing (`swingAfter`, `nextAttackLethal`) still reads power as
 it is. `BaselineConfig()` turns it off; `heuristic-without:CrackBackTeamGrowth`
 seats today's heuristic without it.
 
+**The crack-back reads beginning-of-combat counters (#7692).** With
+`Config.CrackBackCombatCounters` (on, `crack_back_combat.go`) an opponent's
+attackers swing with the +1/+1 counters its own `your_combat` rows put on
+them first: a declared `team_counters` (Hakbal of the Surging Soul's Merfolk,
+Hollowhenge Huntmaster's two on each creature) or
+`team_counters_source_power` (Ouroboroid's own power). The printed numbers go
+on first, so a source whose power is the number counts them. Each placement
+gains the `extra_plus_one_counters` its controller's permanents declare and is
+then doubled by each `doubles_plus_one_counters`. Ouroboroid at 9 power beside
+Doubling Season makes a team of 9, 9 and 3 power one of 27, 27 and 21. The rows
+are free and fire once, so nothing is paid. On the opponent's own turn they
+count until they have resolved, and not from there to combat damage.
+`CrackBackTeamGrowth` reads activated rows only, so no row counts in both; what
+a seat could activate before combat to raise Ouroboroid's number is not
+counted. It applies wherever the team growth does. The bot's own rows are
+read elsewhere: `PriceCombatCounterCasts` (#7671) prices a creature cast before
+its combat by the same declared `team_counters`, but not yet by
+`team_counters_source_power`. A row with a condition or a
+cost (Loyal Guardian, Sentry Bot) declares nothing. `BaselineConfig()` turns it
+off; `heuristic-without:CrackBackCombatCounters` seats today's heuristic
+without it.
+
 **A creature kept home that protects nothing (#7640).** Three switches
 (on, `home_worth.go`) drop the charge for leaving home where nothing at
 home helps. What the attack is worth, and what a block costs it, are
@@ -14899,8 +14921,14 @@ the row's counters on the attackers still to hit (Cordial Vampire). A
 chump's own death is taken off the damage it saves, so the bot chumps a
 regular attacker before a first striker that would grow the rest. The
 survivable-set search reads the same loss. When finishing would kill, a
-block that saves damage is still made. A row with no declared purpose
-(Sangromancer) is not counted. `BaselineConfig()` turns it off;
+block that saves damage is still made. A row that `fires` on
+`opponent_creature_dies` counts too (#7692), for the creatures its controller
+doesn't control: Sangromancer's 3 life for each chump, which costs the bot
+something only beside a `life_gain` drain of the same seat. No judged position
+shows it, and no measured game was looked at for it; the unit tests in
+`block_opposing_deaths_test.go` are the evidence. A drain of the dead
+creature's own controller (Massacre Wurm, Archfiend of the Dross) has no
+declared amount yet and is not counted. `BaselineConfig()` turns it off;
 `heuristic-deathtriggerblind` seats today's heuristic without it.
 
 ## A card that must chump next turn chumps now (#6791, S75)
