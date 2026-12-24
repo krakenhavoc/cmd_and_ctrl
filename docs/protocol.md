@@ -4718,7 +4718,10 @@ The options of a prompt that looks at library cards (`choose_cards` and
 its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
 hideaway) carry `purpose` and `ability_rows`, as a hand card does
 ([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
-library search's options have carried `purpose` since #6634. A look's
+library search's options have carried `purpose` since #6634, and a
+`surveil`'s carry `ability_rows` (not `purpose`) since
+[#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331), because
+that prompt also chooses what goes to the graveyard. A look's
 options also carry `legal_targets`, what the card could target now if the
 chooser cast it ([#7147](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7147));
 a search's do not. The library

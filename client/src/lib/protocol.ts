@@ -7090,7 +7090,8 @@ export interface CardView extends CastSurfaceView {
   // SERVER wrote (the stack's label for a triggered or activated row).
   // The art tile counts them in one chip per kind (⚡ ◆ ↻) and lists
   // the labels on hover or focus. Battlefield, hand, command zone,
-  // stack (#6696) and face-up graveyard cards (#6699), for the bots:
+  // stack (#6696) and face-up graveyard cards (#6699), and the options of
+  // a library look (#7411) or a surveil (#7331), for the bots:
   // neither the stack lane nor a graveyard draws chips; absent
   // for an uncatalogued card, a keyword-only card and a face-down
   // permanent. The client never reads oracle text for these.
