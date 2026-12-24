@@ -3033,6 +3033,12 @@ type Config struct {
 	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
 	// price and the enumerator's order chooses.
 	PriceExilePuts bool
+	// ExileKeepsNextPut credits an answer to Winter's exile pick with what
+	// the same trigger puts next turn out of the cards it leaves
+	// (exile_next_put.go, #7625). Off (the baseline) each card exiled costs
+	// a flat exiledYardCost and the best permanent is worth the whole
+	// graveyard.
+	ExileKeepsNextPut bool
 	// PriceForeignExilePuts lets PriceExilePuts price a put from exile
 	// whose cards another player owns when the put is under the bot's
 	// control (Oblivion Sower's lands, exile_put.go, #6764 judged22).
@@ -5870,6 +5876,8 @@ func DefaultConfig() Config {
 		// #7439: no copy of a card exiled with nothing.
 		RefuseEmptyCopyRows: true,
 		PriceExilePuts:      true,
+		// #7625: Winter exiles a set that leaves another put.
+		ExileKeepsNextPut: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
@@ -7175,6 +7183,7 @@ func BaselineConfig() Config {
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
 	c.PriceExilePuts = false
+	c.ExileKeepsNextPut = false
 	c.PriceForeignExilePuts = false
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false

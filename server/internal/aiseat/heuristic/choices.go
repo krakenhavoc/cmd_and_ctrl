@@ -855,7 +855,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).
 		if v, ok := p.valueExileForPut(st, ch, cp.CardIDs); ok {
-			return v, "exile the least that holds the best permanent"
+			// #7625: and what it leaves for the next one
+			// (exile_next_put.go).
+			return v + p.keptForNextPut(st, ch, cp.CardIDs), "exile the least that holds the best permanent"
 		}
 		if v, ok := st.valueTakenFromGraveyard(p.cfg, ch, cp.CardIDs); ok {
 			return v, "take the best from the graveyard"
