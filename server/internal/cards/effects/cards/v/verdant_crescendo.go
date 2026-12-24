@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "b184d12d-41d8-4a74-99b1-8c7fced212f8",
 		Name:         "Verdant Crescendo",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),

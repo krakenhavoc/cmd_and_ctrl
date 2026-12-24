@@ -172,6 +172,10 @@ type planCandidate struct {
 	premium float64
 	amount  int
 	cost    manaCost
+	// noRockMana is set on a mana permanent whose cast puts none of the
+	// counters its mana reads on it (#7811, an unkicked Everflowing
+	// Chalice): it makes no mana this turn or the next.
+	noRockMana bool
 	// adds is the mana the card makes this turn once it resolves.
 	adds []manaSource
 	// refund is the lands it untaps once it resolves (#6767,
@@ -213,6 +217,9 @@ type planCandidate struct {
 	cuts map[string]int
 	// annotated is set once rankCandidates has filled the fields above.
 	annotated bool
+	// castEngines are its "whenever you cast" rows (#6696,
+	// cast_engines.go), nil for a card with none.
+	castEngines []castEngineRowValue
 }
 
 // turnPlan is the plan chosen in one window.
@@ -371,6 +378,9 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 		}
 		// #7484: a late rock whose mana this set's other members spend.
 		value += p.rockFundsLift(s, mask, units)
+		// #6696: what a cast engine draws off the members after it.
+		lift := castEngineLift(cands, order, mask)
+		value += lift
 		// Ties go to the smaller set (§3), then to the set found first.
 		better := bestMask == 0 || value > bestVal+planEpsilon ||
 			(value > bestVal-planEpsilon && size < bits.OnesCount(bestMask))
@@ -410,6 +420,13 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				continue
 			}
 			held = h
+			if lift > 0 {
+				// The order that pays may cast the engine later.
+				value += castEngineLift(cands, used, mask) - lift
+				if bestMask != 0 && value <= bestVal+planEpsilon {
+					continue
+				}
+			}
 		}
 		bestMask, bestVal, bestOrder, bestHeld = mask, value, used, held
 	}
@@ -548,7 +565,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 				c.premium = c.value - v
 			}
 			if !isLand(c.card) {
-				c.amount += repeatableMana(c.card)
+				// #7811: an Everflowing Chalice makes what its kicks put on it.
+				c.amount += p.castMana(c.card, cp)
 			}
 			if p.cfg.PricePurposes {
 				c.amount += max(0, ps.lands-len(cp.SacrificeIDs))
@@ -558,6 +576,11 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			c.lands = max(0, ps.lands-len(cp.SacrificeIDs))
 		}
 		c.adds = castAddsMana(c.card, ps, p.manaModel(st))
+		if n, ok := p.castRockMana(c.card, cp); ok && n == 0 {
+			// #7811 (cast_counter_mana.go): an unkicked Chalice enters with
+			// no counters and taps for nothing, this turn or the next.
+			c.adds, c.noRockMana = nil, true
+		}
 		c.refund = p.landRefundOf(st, ps)
 		c.treasures = p.enterTreasures(st, c.card, cp)
 		c.discards = ps.discards > 0
@@ -565,7 +588,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):
 		// only an instant-speed cast whose declared purpose is ramp or
 		// draw is held. Removal, burn and flash creatures are not.
-		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && repeatableMana(c.card) > 0)
+		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && !c.noRockMana && repeatableMana(c.card) > 0)
 		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer)
 		if !c.instant && p.cfg.PlanHoldInstants && p.planHoldsFlash(st, m) {
 			// #6680 (flash_hold.go): a flash creature is held too.
@@ -599,6 +622,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
 	// creatures it pays on.
 	p.orderEnterPayoffsFirst(out)
+	// #6696 (cast_engines.go): a cast engine before what sets it off.
+	p.orderCastEnginesFirst(st, out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

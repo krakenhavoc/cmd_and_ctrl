@@ -45,8 +45,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Legendary(), "The Circle of Loyalty — create a 2/2 white Knight creature token with vigilance",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Legendary(), "The Circle of Loyalty — create a 2/2 white Knight creature token with vigilance",
 				effects.Do(knight())),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsLegendary, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "vigilance"}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}, {T}: Create a 2/2 white Knight creature token with vigilance.",

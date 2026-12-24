@@ -33,6 +33,8 @@ func init() {
 		PrintedKeywords: []string{"double strike"},
 		ReadsManaSpent:  game.ReadsOwnPayment,
 		WantsColors:     []string{"R"},
+		// #7579: Exhume's return, of mana value 3 or less, as it enters.
+		Purpose: game.Purpose{EachPlayerReanimates: 1, EachPlayerReanimatesMaxMV: 3},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(name+" — each player puts a creature card with mana value 3 or less from their graveyard onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {

@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "55e897e9-5c70-4e32-8f24-3e0fefa319cd",
 		Name:         "Nissa's Encouragement",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 3},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 3},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:        ctx.Controller(),

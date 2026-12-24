@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "51ff3e53-90bb-41bf-80e4-bb3fd51d574a",
 		Name:         "Hour of Promise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		OnResolve:    effects.B30SearchUpToTwoLandsTappedThenZombies,
 	})
 }

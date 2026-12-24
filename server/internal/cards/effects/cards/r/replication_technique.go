@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "163baf58-b35d-4f2b-aa53-8384b8b5800a",
 		Name:         "Replication Technique",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Triggered:    []game.TriggeredAbility{effects.Demonstrate()},
 		Targets:      effects.TargetPermanent("target permanent you control", effects.YouControl()),
 		OnResolve:    effects.TokenCopyOfSingleTarget,

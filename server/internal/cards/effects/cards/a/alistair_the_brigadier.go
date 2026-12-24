@@ -28,8 +28,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.B14Historic(), "Alistair — create a 1/1 white Soldier creature token",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.B14Historic(), "Alistair — create a 1/1 white Soldier creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsHistoric, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 			effects.WheneverThisAttacks("Alistair — you may pay {8}", func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPay{
 					Chooser:  item.Controller,

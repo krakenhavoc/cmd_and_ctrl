@@ -24,7 +24,7 @@ func init() {
 		Name:         "Nissa's Expedition",
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Lands: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),

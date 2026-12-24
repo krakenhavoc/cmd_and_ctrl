@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "d2045055-197c-436a-9874-199db5fe1c96",
 		Name:         "Enduring Ideal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: effects.Epic(func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

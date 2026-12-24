@@ -31,6 +31,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // battlefield holds, and a count-at-resolution row is also worth
 // TokenWeight per token, as a printed `tokens` is. A creature spell's own
 // entry is priced by Config.PriceCastEnterPayoffs (cast_enter_payoff.go).
+// A payoff that needs a creature subtype is not read here: a purpose names
+// no types for its tokens (typed_enter_triggers.go).
 
 // creatureEnterPayoff is what one creature entering under the bot's
 // control pays it: the sum, over the triggered rows of the permanents it
@@ -48,7 +50,7 @@ func (st *state) creatureEnterPayoff(cfg Config) float64 {
 			continue
 		}
 		for _, r := range src.AbilityRows {
-			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.CreatureEnterPayoff == nil {
+			if r.Kind != "triggered" || untypedEnterPayoff(r.Purpose) == nil {
 				continue
 			}
 			l := protocol.LandfallPayoffView(*r.Purpose.CreatureEnterPayoff)

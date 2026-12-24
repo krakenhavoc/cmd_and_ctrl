@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "947835a2-a72f-44e2-a183-99dcb019d6ff",
 		Name:         "Deathbellow War Cry",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 4},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 4},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			// "Minotaur" is a word of the spell's text (CR 612.2).
 			minotaur := ctx.TextSubtype("Minotaur")

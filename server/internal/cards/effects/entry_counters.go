@@ -73,8 +73,9 @@ func RollXDiceCounters(kind string, sides int) game.EntryCountersFromCast {
 // counters on it" is CountersPerKick(game.CounterPlusOne, 4).
 func CountersPerKick(kind string, per int) game.EntryCountersFromCast {
 	return game.EntryCountersFromCast{
-		Kind:  kind,
-		Count: func(cast game.CastCounts) int { return cast.Kicked * per },
+		Kind:    kind,
+		PerKick: per,
+		Count:   func(cast game.CastCounts) int { return cast.Kicked * per },
 	}
 }
 

@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "85ccae95-92c4-41ff-96fd-dcb515dc568e",
 		Name:         "Path of the Animist",
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

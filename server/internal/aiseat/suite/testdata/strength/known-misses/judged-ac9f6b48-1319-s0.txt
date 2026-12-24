@@ -1,0 +1,1 @@
+judged (attack): Taunt from the Rampart goaded every opposing creature and stops them blocking, and goaded creatures can't attack you while another opponent lives, so attacking with everything is free. heuristic3 (8 life) will be run over by heuristic1's goaded army anyway, so the extra damage is worth more on heuristic1 (39 life); the attacker order doesn't matter. [#3615]

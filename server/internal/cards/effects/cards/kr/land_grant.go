@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "e36f4649-934d-4e8a-bd5f-39f164ea6937",
 		Name:         "Land Grant",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		AlternativeCosts: []game.AlternativeCost{{
 			Key:        "land-grant",
 			Label:      "If you have no land cards in hand, reveal your hand rather than pay this spell's mana cost",

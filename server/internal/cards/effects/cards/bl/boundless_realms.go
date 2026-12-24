@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "e6acafb7-856f-4125-a908-a620635b8ba3",
 		Name:         "Boundless Realms",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := effects.B02CountLandsControlledBy(ctx.Game, ctx.Controller())
 			match := effects.IsBasicLand

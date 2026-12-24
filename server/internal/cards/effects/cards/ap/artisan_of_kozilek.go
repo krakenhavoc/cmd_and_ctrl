@@ -24,6 +24,7 @@ func init() {
 	cast := effects.WhenYouCastThisSpell("Artisan of Kozilek — return target creature card from your graveyard to the battlefield",
 		effects.ReturnFirstLegalGraveyardTargetToBattlefield)
 	cast.Targets = effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn())
+	cast.Purpose = effects.ForTargets(effects.Reanimates(0)) // #6699
 	effects.Register(effects.Spec{
 		OracleID:        "19409704-09c4-4a4b-a5a7-f95120b425db",
 		Name:            "Artisan of Kozilek",

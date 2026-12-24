@@ -61,7 +61,8 @@ func suiteUsage() {
   suite run      ask a policy every labelled position and report agreement.
                  boteval suite run [--dir DIR] [--policy heuristic|heuristic-pinned|assisted|strong]
                                    [--deck ID] [--max-think 20s] [--parallel 1]
-                                   [--think] [--max-tokens N] [--note text]
+                                   [--think] [--max-tokens N] [--temperature T]
+                                   [--note text]
                                    [--out report.json] [--md]
 
   suite harvest  pull candidate windows out of decision logs into an inbox of
@@ -76,7 +77,8 @@ func suiteUsage() {
                  boteval suite render --pos path/to/position.json [--deck ID]
 
 Env fallbacks: CMDCTRL_OPENAI_ENDPOINT, CMDCTRL_OPENAI_API_KEY, CMDCTRL_BOT_MODEL,
-CMDCTRL_BOT_MAX_THINK, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS, CMDCTRL_SCRYFALL_DUMP.
+CMDCTRL_BOT_MAX_THINK, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS,
+CMDCTRL_BOT_TEMPERATURE, CMDCTRL_SCRYFALL_DUMP.
 `)
 }
 
@@ -95,7 +97,9 @@ type suiteRunOpts struct {
 	// free text for the report header.
 	Think     bool
 	MaxTokens int
-	Note      string
+	// Temperature is the sampling temperature; nil sends none.
+	Temperature *float64
+	Note        string
 }
 
 func parseSuiteRun(args []string) (suiteRunOpts, error) {
@@ -109,6 +113,7 @@ func parseSuiteRun(args []string) (suiteRunOpts, error) {
 	fs.DurationVar(&o.MaxThink, "max-think", 0, "hard deadline per position (default: $CMDCTRL_BOT_MAX_THINK, else the suite's own 60s, or 120s with --think)")
 	fs.BoolVar(&o.Think, "think", false, "let the model THINK before it answers (default: $CMDCTRL_BOT_THINK); model tiers only")
 	fs.IntVar(&o.MaxTokens, "max-tokens", 0, "the model's reply budget in tokens (default: $CMDCTRL_BOT_MAX_TOKENS, else 128/256, or 8000 with --think)")
+	temperature := fs.String("temperature", "", "the model's sampling temperature, 0 to 2 (default: $CMDCTRL_BOT_TEMPERATURE, else none is sent)")
 	fs.StringVar(&o.Note, "note", "", "free-form note recorded in the report header")
 	fs.IntVar(&o.Parallel, "parallel", 1, "positions in flight at once")
 	fs.StringVar(&o.Out, "out", "", "write the report as JSON to this path")
@@ -129,6 +134,9 @@ func parseSuiteRun(args []string) (suiteRunOpts, error) {
 		return o, err
 	}
 	o.Think, o.MaxTokens = think, maxTokens
+	if o.Temperature, err = temperatureFlag(*temperature); err != nil {
+		return o, err
+	}
 	if o.MaxThink <= 0 {
 		o.MaxThink = envDuration("CMDCTRL_BOT_MAX_THINK")
 	}
@@ -218,7 +226,7 @@ func buildSuitePolicy(out *os.File, o suiteRunOpts) (aiseat.Policy, string, erro
 	if err != nil {
 		return nil, "", err
 	}
-	opt := tiers.Options{MaxThink: o.MaxThink, Think: o.Think, MaxTokens: o.MaxTokens}
+	opt := tiers.Options{MaxThink: o.MaxThink, Think: o.Think, MaxTokens: o.MaxTokens, Temperature: o.Temperature}
 	notes := []string{}
 	if tier.NeedsModel() {
 		client, url := buildClient("")
@@ -243,6 +251,9 @@ func buildSuitePolicy(out *os.File, o suiteRunOpts) (aiseat.Policy, string, erro
 			notes = append(notes, t)
 		} else {
 			notes = append(notes, "thinking off")
+		}
+		if t := temperatureNote(o.Temperature); t != "" {
+			notes = append(notes, t)
 		}
 	}
 	if strings.TrimSpace(o.Note) != "" {

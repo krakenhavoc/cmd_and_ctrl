@@ -82,7 +82,12 @@ func TestFootprintOfRowRefusesWhatItCannotRead(t *testing.T) {
 		name string
 		row  game.TriggeredAbility
 	}{
-		{"a you may", game.TriggeredAbility{Effect: gain, OptionalPrompt: &game.TriggerOptionalPrompt{}}},
+		// #7821: a plain "you may" declares its "yes"; one with another
+		// chooser, a trade, or asked before the stack does not.
+		{"a you may another player answers", game.TriggeredAbility{Effect: gain, OptionalPrompt: &game.TriggerOptionalPrompt{
+			Chooser: func(game.Event, *game.Card, *game.Game) uuid.UUID { return uuid.Nil }}}},
+		{"a you may that trades", game.TriggeredAbility{Effect: gain, OptionalPrompt: &game.TriggerOptionalPrompt{Trade: true}}},
+		{"a you may asked before the stack", game.TriggeredAbility{Effect: gain, OptionalPrompt: &game.TriggerOptionalPrompt{BeforeStack: true}}},
 		{"a mode clause", game.TriggeredAbility{Effect: gain, Modes: &game.ModeSpec{}}},
 		{"a closure", game.TriggeredAbility{Effect: func(*game.Game, *game.StackItem) error { return nil }}},
 		{"an empty Do", game.TriggeredAbility{Effect: effects.Do()}},

@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "905fead2-3f6b-48e7-89f4-db157569079d",
 		Name:         "Selfie Preservation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:    ctx.Controller(),

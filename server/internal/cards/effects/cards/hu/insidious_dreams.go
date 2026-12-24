@@ -23,7 +23,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		XMatters:       true,
 		AdditionalCost: effects.DiscardXCost(),
-		Purpose:        game.Purpose{Answers: game.AnswerValue},
+		Purpose:        game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			if x <= 0 {

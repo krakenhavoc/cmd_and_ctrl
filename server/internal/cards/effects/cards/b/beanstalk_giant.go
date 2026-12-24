@@ -35,7 +35,7 @@ func init() {
 		OracleID:     beanstalkGiantOracleID + "#1",
 		Name:         "Fertile Footsteps",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, LandsUntapped: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.Cmdr2B15SearchBasicLand("Fertile Footsteps — a basic land card, onto the battlefield", false)(ctx.Game, item)
 		},

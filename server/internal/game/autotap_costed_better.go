@@ -49,7 +49,7 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	costed := netPositiveCosted(gatherSources(g, p.ID, excluded, wish.withoutRestricted(), true))
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
 	all := append(append([]tapSource(nil), ordinary...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: wish.heldCards(g, p.ID), lands: landDropColors(g, p.ID), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 
 	score := func(c tapPlan) (heldScore, heldThrift) {
@@ -489,7 +489,7 @@ func (g *Game) fullerPlanLocked(controller uuid.UUID, plan tapPlan, short Parsed
 	if !tapsKeep && len(under) == 0 && !idle && len(bigs) == 0 && len(smalls) == 0 {
 		return nil, false
 	}
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: heldCardsFor(g, controller, wish.paidCard()), lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: wish.heldCards(g, controller), lands: landDropColors(g, controller), base: excluded,
 		sources: heldSourceMemo(g, wish)}
 	best := plan
 	bestScore, firstThrift := j.judge(plan, sources)
@@ -816,7 +816,7 @@ func (g *Game) lessDearCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xV
 	}
 	ordinary := gatherWishedSources(g, p.ID, excluded, wish)
 	all := append(append([]tapSource(nil), ordinary...), costed...)
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: wish.heldCards(g, p.ID), lands: landDropColors(g, p.ID), base: excluded}
 	firstScore, first := j.judge(plan, all)
 	if first.dear < 2 {
 		// One dear candidate is all #6779's retry could not spare.
@@ -967,7 +967,7 @@ func (g *Game) lessDearFallbackLocked(p *Player, plan tapPlan, cost ParsedCost, 
 	if dearCount(plan, all) == 0 {
 		return nil, false
 	}
-	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: heldCardsFor(g, p.ID, wish.paidCard()), lands: landDropColors(g, p.ID), base: excluded}
+	j := &heldJudge{g: g, wish: wish, controller: p.ID, held: wish.heldCards(g, p.ID), lands: landDropColors(g, p.ID), base: excluded}
 	firstScore, first := j.judge(plan, all)
 	if cplan, ok := g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, cheapSource); ok {
 		sc, th := j.judge(cplan, all)

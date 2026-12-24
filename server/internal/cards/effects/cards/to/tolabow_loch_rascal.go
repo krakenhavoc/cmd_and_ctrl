@@ -29,9 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Tolabow, Loch Rascal — create a 1/1 blue and red Otter creature token with prowess",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Otter with prowess"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "prowess"}),
 		},
 	})
 }

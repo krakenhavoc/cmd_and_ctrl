@@ -24,7 +24,9 @@ func init() {
 		OracleID:     "d96763a0-6a6e-4520-899a-468b4bb307c8",
 		Name:         "Mass Mutiny",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
+		// #6655: each pick is a threaten, priced by the attack it adds.
+		Purpose: effects.ForTargets(effects.ThreatensTarget(0), effects.ThreatensTarget(1), effects.ThreatensTarget(2)),
+		Targets: effects.PerOpponentClauses(game.MaxPlayers-1, "creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

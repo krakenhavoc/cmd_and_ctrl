@@ -29,6 +29,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "420c6dcf-966d-4a4c-a0ef-23037ab8b325",
 		Name:           "Neoform",
+		Purpose:        game.Purpose{SearchesLibrary: true},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

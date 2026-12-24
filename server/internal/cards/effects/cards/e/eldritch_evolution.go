@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "0f77c0c9-4dc4-489a-b547-e93287c4d1a5",
 		Name:           "Eldritch Evolution",
+		Purpose:        game.Purpose{SearchesLibrary: true},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: effects.ResolveSteps(

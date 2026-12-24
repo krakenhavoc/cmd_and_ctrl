@@ -1,0 +1,1 @@
+judged (activate): At its own end step the bot let Benevolent Hydra's free tap go unused; moving a counter to Primordial Hydra gives it 2 counters (7 to 9), which doubles to 18 with trample next upkeep instead of 14 without trample. [#7150]

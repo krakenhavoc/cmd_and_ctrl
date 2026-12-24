@@ -638,6 +638,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-24: a {2/R} pip paid with two plain mana before a second dear source ([#7675](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7675))
+
+**Why.** The coloured pass gives a two-mana hybrid (CR 107.4e) every source of its colour, a point of life and a Treasure included, before it pays the pip as two generic. #6779's plain retry asks only for a plan with no dear source at all. So Flame Javelin {2/R}{2/R}{2/R} from a Forest, an Island and three Treasures cracked all three, though the two lands pay one pip.
+
+**What changes.** `lessDearTwobridLocked` (`autotap_twobrid.go`) runs when the plan still spends a dear source after the held cards' climb. It solves each choice of those pips as two generic apiece, as it is and with one of the plan's dear permanents left out. It keeps the plan with the fewest dear sources, then the least life, then the least energy. More permanents may be tapped, the trade #6779 made. Every other rule is the judge's: no fewer held cards payable, no dear permanent the first plan did not book, no more frozen sources, and no wanted source, reading or rider given up. The result is weighed for the held cards once more. At most 24 solves are asked, and none for a cost without such a pip.
+
+**Never weaker or stronger.** Ordering only. A plan that finds nothing better pays as before, and `planFundsLocked` carries the new plan out on a clone first.
+
+**Back-outs** are in `autotap_twobrid_test.go`. Without the retry the Sol Ring row and both "lands for a Treasure" rows of `TestAutoTapPaysATwobridPipWithTwoPlainMana` fail. The rows with only Treasures, with red lands, with a plain {R}{R} and with a held card that needs the two lands are the guards.
+
+---
+
 ### Amendment 2026-12-22: a plan whose every entry is dear ([#7246](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7246))
 
 **Why.** Beside Goldspan Dragon the auto-tapper paid City of Brass's point of life where a land that costs nothing, or a Treasure's second mana, pays the same. Obelisk Spider {1}{B}{G} (seed 45103 r7) was paid with City of Brass, Sulfurous Springs' {B} and a Treasure's one mana, two life, where the Treasure's two and one of the lands pay for one. Every entry of that plan is dear, and `fewerBesideDearLocked` returned early on such a plan, so the change above (#7145), which lets it leave a painful entry out, never ran. Deathbloom Ritualist {3}{B}{G} (seed 49904 r8, and Rendmaw 49908 r6) paid City of Brass beside two Treasures and an untapped Overgrown Tomb; #7145's change already pays those with the Tomb.
@@ -693,6 +705,46 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 **Never weaker or stronger.** The judge decides only which of the plans paying the same cost is carried out; it pays nothing. A held card now reads payable exactly when a payment from those sources would pay it. Manual tapping is untouched.
 
 **Back-outs** are in `autotap_tap16_test.go`. Dropping the widened solve fails `TestHeldJudgeReadsAFilterChainBesideCityOfBrassPayable`; `TestHeldJudgeStillReadsTooLittleManaUnpayable` is the guard ({3}{U} from three mana, {4}{U} from four with City of Brass).
+
+---
+
+### Amendment 2026-12-24: only a held card that can be cast before the lands untap keeps mana ([#7678](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7678))
+
+**Why.** A re-run of the auto-tapper audit, on hand-built boards, found Think Twice {1}{U} paid on an opponent's turn with an Island and a Mountain, which kept the Forest for a held Llanowar Elves and Elvish Mystic and stranded a held Lightning Bolt. The lands untap before either creature can be cast. Neither the held cards' judge (`heldCardsFor`) nor the generic recruit's colour hold (`handNeedsFor`) asked whose turn it was.
+
+**What changes.** Both now count a card only when it could still be cast before its player's permanents untap (`heldCastableLocked`, `autotap_held_timing.go`). On the player's own turn, every card counts until the last main phase of the turn is over, with a spell on the stack or without, so those payments are planned as before. From their end step, and on an opponent's turn, a card counts when it could be cast at instant speed: an instant, a card with flash, or one that a permission lets them cast as though it had flash, less what an effect such as Dosan the Falling Leaf forbids. Split second is not such an effect, since the card can be cast once that spell is gone. A card with an ability that works from the hand (cycling) still counts, as before.
+
+**Never weaker or stronger.** Ordering only: it changes which cards two plans of the same cost are compared on. No candidate source is added or dropped. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_held_timing_test.go`. Dropping the check fails `TestAutoTapKeepsAHeldInstantOverCreaturesOnAnOpponentsTurn` in every land order with two creatures held. `TestAutoTapStillKeepsManaForCreaturesWithFlashOnAnOpponentsTurn`, `TestHeldCardWithAHandAbilityCountsOnAnOpponentsTurn` and `TestAutoTapKeepsManaForCreaturesUntilTheOwnMainPhasesAreOver` (all but its end step) are the guards.
+
+---
+
+### Amendment 2026-12-24: a held card is weighed at what it costs now ([#7677](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7677))
+
+**Why.** The held cards' judge and the generic recruit's colour hold read a held card's printed cost. So {2} from Llanowar Elves, an Island, a Mountain and a Plains kept the Elves and the Island for a Kinnan {G}{U} in the command zone that had been cast once and cost {2}{G}{U}, and a held Izzet Charm lost its Mountain. Beside Goblin Electromancer the reverse happened: Cultivate, {1}{G} there, was given up as a three-mana card.
+
+**What changes.** Both read `heldCostLocked` (`autotap_held_cost.go`): the cast pricer's own total (`priceCastLocked`) for a cast that announces nothing, X as zero. The commander tax, the increases, the reductions and a Trinisphere are in it. This replaces "the held card's printed cost" in the amendments above. The printed cost still stands for a card the pricer refuses. It also stands for a card that a "the next spell you cast costs less" promise reprices, because the payment may be the spell that spends the promise. A card nothing reprices has its printed cost, so its payments are planned as before. The hand is priced once per payment for each of the two readers, and once per pass for the legal-move enumerator (`ManaSourceMemo`).
+
+**A limit.** "The first creature spell you cast each turn costs {2} less" is a condition the board's modifier tests itself, so the planner can't see that the spell being paid for is the one that uses it up. A second such card in hand reads {2} too cheap during that one payment.
+
+**Never weaker or stronger.** Ordering only: the price decides which cards two plans of the same cost are compared on, and nothing is paid from it. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_held_cost_test.go`. Reading the printed cost again fails `TestAutoTapKeepsNothingForACommanderItsTaxPutsOutOfReach`, `TestAutoTapKeepsManaForACardACostReducerBringsIntoReach` and `TestHeldCostIsWhatTheCardCostsNow`. The untaxed commander in the first and the plain creature in the last are the guards.
+
+---
+
+### Amendment 2026-12-24: restricted mana is left for a held card it can pay for ([#7676](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7676))
+
+**Why.** The held cards' judge plans a held card as a cost with no spell behind it, and for such a cost the planner refuses every restricted source. So Ancient Ziggurat was worth nothing to a held creature. Delver of Secrets {U} tapped it beside two Islands, and a held Goblin Guide was stranded.
+
+**What changes.** When no other payment of a held card is found and the payer controls an untapped source of restricted mana, `heldJudge.payable` solves once more as that card's own cast (`restrictedWish`, `autotap_held_restricted.go`). A source then counts exactly when its restriction admits that card in that zone: a creature for the Ziggurat, a creature of the chosen type for Cavern of Souls. The solve carries none of the cast's preferences, and it is asked for the printed cost and for each land drop's cost alike. The costed planner still takes no restricted mana, here as in a payment. A board with no restricted source is judged as before, with one look at the battlefield per payment.
+
+**#7325 stands.** Of two plans that leave the same held cards payable, the one that spends restricted mana first still wins.
+
+**Never weaker or stronger.** Ordering only. A plan is still built and checked by the same planner, and the judge only ranks it.
+
+**Back-outs** are in `autotap_held_restricted_test.go`. Without the retry `TestAutoTapLeavesZigguratForAHeldCreature`, `TestAutoTapCountsZigguratForTheHeldCreaturesBesideABolt` and the Goblin row of `TestAutoTapLeavesCavernForAHeldCreatureOfItsType` fail. `TestAutoTapStillSpendsZigguratFirstWithNothingItCouldCast` is the guard.
 
 ---
 

@@ -23,7 +23,7 @@ func init() {
 		Name:           "Thunderherd Migration",
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.RevealOrPay("a", "Dinosaur", "{1}"),
-		Purpose:        game.Purpose{Lands: 1, Answers: game.AnswerValue},
+		Purpose:        game.Purpose{SearchesLibrary: true, Lands: 1, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),

@@ -1,0 +1,1 @@
+judged (choice): The bot declined Spirit-Sister's Call when sacrificing a 1/1 Glimmer token would have returned Nightmare Shepherd, a 4/4 flier, for almost nothing. [#6764]; chose "Spirit-Sister's Call — sacrifice a permanent that shares a card type with Nightmare Shepherd?: choose nothing"

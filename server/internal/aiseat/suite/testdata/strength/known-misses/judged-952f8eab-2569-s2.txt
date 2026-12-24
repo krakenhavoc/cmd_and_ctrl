@@ -1,0 +1,1 @@
+judged (target): A token copy of End-Raze Forerunners enters and re-triggers its ETB, giving the other attackers another +2/+2 and trample; with heuristic1 at 3 life and only small blockers, that maximises trample damage. Copies of Bello or Echoing Assault add only a 1/1. [#7216]

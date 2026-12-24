@@ -31,7 +31,7 @@ func init() {
 		PrintedKeywords: nil,
 		Activated: []ActivatedAbility{{
 			Label:   "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, SelfReturn: &game.SelfReturn{To: game.ZoneBattlefield, Mana: "{1}{B}"}},
 			Cost:    ManaCost("{1}{B}"),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Effect: func(g *game.Game, item *game.StackItem) error {

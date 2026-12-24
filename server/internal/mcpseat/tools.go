@@ -521,7 +521,12 @@ func (s *Seat) notReadyLocked() Result {
 	if s.toldOut {
 		return textResult(line, "You are out of the game and the others play on. Call wait_for_decision again to hear how it ends, or leave.")
 	}
-	return textResult(line, "Nothing for you to decide yet. Call wait_for_decision again.")
+	const nothing = "Nothing for you to decide yet. Call wait_for_decision again."
+	// The last view is stale while the socket is down.
+	if !s.isConnected || s.view.State != "active" {
+		return textResult(line, nothing)
+	}
+	return textResult(line, nothing, waitingLine(s.view, s.sess.PlayerID.String()))
 }
 
 // gameOverLocked is the game_over answer, with §9's report.

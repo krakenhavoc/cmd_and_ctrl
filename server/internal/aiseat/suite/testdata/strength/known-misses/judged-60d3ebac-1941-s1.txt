@@ -1,0 +1,1 @@
+judged (politics): Four damage to a player at 33 is almost meaningless. You are at 11 facing Elenda 31/31 and Rex, Forgotten Ancient and Grumgully next turn, and a tapped Ornithopter (your biggest flying blocker) can't block until your next untap. [#6608]; chose "Attack heuristic3 with Ornithopter"

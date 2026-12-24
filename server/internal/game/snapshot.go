@@ -2610,9 +2610,11 @@ type pendingChoiceSnapshot struct {
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920).
 	AcceptDraws int `json:"acceptDraws,omitempty"`
 	// AcceptMills is PendingChoice.AcceptMills (#7175).
-	AcceptMills  int    `json:"acceptMills,omitempty"`
-	DeclineLabel string `json:"declineLabel,omitempty"`
-
+	AcceptMills int `json:"acceptMills,omitempty"`
+	// AcceptTaps and DeclineTokens are PendingChoice's (#7617).
+	AcceptTaps    uuid.UUID `json:"acceptTaps,omitempty"`
+	DeclineTokens int       `json:"declineTokens,omitempty"`
+	DeclineLabel  string    `json:"declineLabel,omitempty"`
 	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530).
 	AcceptExilesHand bool `json:"acceptExilesHand,omitempty"`
 	// Private is PendingChoice.private (ADR 0133, #4298): the prompt names a
@@ -4398,6 +4400,8 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptTaps:            c.AcceptTaps,
+		DeclineTokens:         c.DeclineTokens,
 		AcceptExilesHand:      c.AcceptExilesHand,
 		Private:               c.private,
 		OwedInStep:            c.OwedInStep,
@@ -5720,6 +5724,8 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		AcceptKeepsCard:       c.AcceptKeepsCard,
 		AcceptDraws:           c.AcceptDraws,
 		AcceptMills:           c.AcceptMills,
+		AcceptTaps:            c.AcceptTaps,
+		DeclineTokens:         c.DeclineTokens,
 		AcceptExilesHand:      c.AcceptExilesHand,
 		private:               c.Private,
 		OwedInStep:            c.OwedInStep,

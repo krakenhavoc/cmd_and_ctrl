@@ -15,14 +15,20 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // With the switch on, a creature is not an idle rock when the bot's own
 // entering damage kills it (doomedCastBody, #7461), or when the static
 // shrinks on the battlefield leave it no toughness. Such a card declares its
-// shrink as a minus sweep (Elesh Norn, Night of Souls' Betrayal). The cast's
+// shrink as Purpose.OpponentsCreaturesShrink (#7150: Elesh Norn, Ethereal
+// Absolution) or as a minus sweep (Night of Souls' Betrayal). The cast's
 // ordinary price is unchanged.
 
-// enteringShrink is the toughness the standing minus sweeps on the
-// battlefield take off a creature entering under the bot's control.
+// enteringShrink is the toughness the static shrinks on the battlefield
+// take off a creature entering under the bot's control. A card that
+// declares both fields is counted once.
 func (st *state) enteringShrink() int {
 	n := 0
 	for _, c := range st.bf {
+		if c.Controller != st.me && c.Purpose != nil && c.Purpose.OpponentsCreaturesShrink > 0 {
+			n += c.Purpose.OpponentsCreaturesShrink
+			continue
+		}
 		if s := standingShrink(c); s != nil && !(s.OpponentsOnly && c.Controller == st.me) {
 			n += s.Amount
 		}

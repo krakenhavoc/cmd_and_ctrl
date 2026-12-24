@@ -1,0 +1,1 @@
+judged (target): Discard choice throws away a real threat instead of a card designed to be discarded. [#7242]; chose "Disinformation Campaign — discard a card: choose Coram, the Undertaker"

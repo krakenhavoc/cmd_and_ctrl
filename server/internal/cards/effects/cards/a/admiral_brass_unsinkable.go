@@ -29,10 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Admiral Brass — mill four cards", effects.Do(effects.MillCards{N: 4})),
-			effects.Optional(effects.Targeting(
+			effects.Optional(effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtBeginningOfYourCombat("Admiral Brass — return target Pirate creature card from your graveyard to the battlefield with a finality counter; it has base power and toughness 4/4 and gains haste until end of turn",
 					cmdr2B05AdmiralBrassReturn),
 				effects.TargetCardInGraveyard("target Pirate creature card from your graveyard", effects.YouOwn(), effects.Creature(), effects.IsPirateCard())),
+				effects.ForTargets(effects.Reanimates(0))), // #6699
 				"Admiral Brass — return a Pirate creature card from your graveyard?"),
 		},
 	})

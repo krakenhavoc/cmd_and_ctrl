@@ -198,14 +198,20 @@ func TestTriggerTraitsIgnoreQuotedAbilities(t *testing.T) {
 
 // #6751: so a Food maker is not put ahead of City of Brass's lethal ping
 // as "life gain before life loss": the Food gains nothing until it is
-// sacrificed, and the batch keeps the order it would take unasked.
+// sacrificed. (Since #7826 the Treasure option still goes first, by
+// "your lethal life loss last".)
 func TestSuggestTriggerOrderDoesNotReadAFoodAsLifeGain(t *testing.T) {
 	city := TriggerTraitsOf(&StackItemView{Label: "City of Brass — 1 damage to you",
 		AbilityText: "Whenever this land becomes tapped, it deals 1 damage to you."}, nil)
 	food := TriggerTraitsOf(&StackItemView{Label: "Tireless Provisioner — create a Treasure (landfall)",
 		AbilityText: `Landfall — Whenever a land you control enters, create a Food token or a Treasure token. (Food is an artifact with "{2}, {T}, Sacrifice this token: You gain 3 life." Treasure is an artifact with "{T}, Sacrifice this token: Add one mana of any color.")`}, nil)
-	if _, sorted := SuggestTriggerOrder([]TriggerTraits{city, food}, 1); sorted {
-		t.Error("the Food maker was moved ahead of the ping as if it gained life")
+	if food.GainsLife > 0 {
+		t.Errorf("the Food maker reads as gaining %d life", food.GainsLife)
+	}
+	// #7826 moves the Treasure ahead of a lethal ping ("your lethal life
+	// loss last"), but never as a life gain.
+	if why := TriggerOrderSuggestedWhy([]TriggerTraits{food, city}, 1); strings.Contains(why, "life gain") {
+		t.Errorf("the Food maker was moved ahead of the ping as if it gained life (why %q)", why)
 	}
 }
 

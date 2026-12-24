@@ -70,6 +70,17 @@ const (
 	// keeps its prompt. The same damage-source questions as
 	// FootprintDamageEachOpponent.
 	FootprintDamageAttackedPlayer FootprintKind = "damage_attacked_player"
+	// FootprintDamageDrawer: the item's source deals N damage to the
+	// player whose draw triggered it, the item's Trigger.Event.Actor on
+	// an EventDrawCard (Underworld Dreams' "1 damage to that player",
+	// #7824). One player fixed by the triggering event, as for
+	// FootprintDamageAttackedPlayer, read only while that player is in
+	// the game, with the same damage-source questions.
+	FootprintDamageDrawer FootprintKind = "damage_drawer"
+	// FootprintDrawerLosesLife: the player whose draw triggered the item
+	// loses N life (Sheoldred, the Apocalypse's 2, #7824). Life loss
+	// named to no damage source, like FootprintLoseLifeEachOpponent.
+	FootprintDrawerLosesLife FootprintKind = "drawer_loses_life"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -453,6 +464,11 @@ type triggerAccess struct {
 	// emits EventETB with none recorded is read as putting anything
 	// there.
 	entries []footprintEntry
+	// steps is the footprint the item was described by, and optional is
+	// set when it is the "yes" of a CR 603.5 "you may" decided as the
+	// item resolves (#7821): optionalOrderShowsLocked reads both.
+	steps    []FootprintStep
+	optional bool
 }
 
 // footprintEntry is one permanent a step puts onto the battlefield: the
@@ -725,6 +741,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 		a.source = t.SourceCardID
 		accs[i] = a
+	}
+	if i, shows := optionalOrderShows(accs); shows {
+		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
 	}
 	emits := map[EventKind]bool{}
 	written := map[uuid.UUID]bool{}
@@ -1212,8 +1231,10 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	// #2494: an optional trigger its chooser has a standing "No" for
 	// resolves doing nothing (CR 603.5), so it touches nothing whatever
-	// its place in the batch. Every other optional item is undescribed
-	// below: its "you may" is decided on the board it resolves on.
+	// its place in the batch. Every other optional item is decided on
+	// the board it resolves on: a plain one is described below by its
+	// "yes", and optionalOrderShows asks whenever another item could
+	// change what its controller knows when deciding (#7821).
 	if g.optionalStandingDeclineLocked(t) {
 		return newTriggerAccess(t.Controller), true
 	}
@@ -1246,11 +1267,16 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if outcome != abilityRefMatched || len(row.Footprint) == 0 {
 		return triggerAccess{}, false
 	}
-	// Unknown: a "you may", a mode clause or chosen modes, a clause
-	// built from the trigger, or anything recorded on the item for it
-	// alone.
-	if row.OptionalPrompt != nil || row.Modes != nil ||
-		row.TargetsFrom != nil || row.TargetsFromReadsBoard || len(t.Modes) > 0 {
+	// Unknown: a mode clause or chosen modes, a clause built from the
+	// trigger, anything recorded on the item for it alone, or a "you
+	// may" decided by another player, traded for, or asked before the
+	// stack. A plain "you may" is described by its "yes" (#7821), the
+	// most it can do; its "No" does nothing. Whether the decision can
+	// depend on the order is optionalOrderShowsLocked's question.
+	if p := row.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+		return triggerAccess{}, false
+	}
+	if row.Modes != nil || row.TargetsFrom != nil || row.TargetsFromReadsBoard || len(t.Modes) > 0 {
 		return triggerAccess{}, false
 	}
 	// A Build fill-in (owner answer to ADR 0018's #2884 question,
@@ -1299,7 +1325,96 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	g.markRulesLocked(&a)
+	a.steps = row.Footprint
+	a.optional = row.OptionalPrompt != nil
 	return a, true
+}
+
+// optionalOrderShows reports the first optional item of a batch whose
+// "you may" can be decided on different knowledge in different orders
+// (#7821, ADR 0018's amendment of 2026-12-24). CR 603.5 makes the choice
+// as the item resolves, so it is made after the items below it on the
+// stack. That shows when another item reveals what was hidden (a draw, a
+// mill, a scry or a surveil) and may resolve before it, or when the
+// optional item itself reveals and another item makes a choice as it
+// resolves. Public, fixed changes don't: the player can read the board
+// they would decide on before any item resolves, in every order, and a
+// "No" does nothing, so the outcomes the player can reach are those of
+// the footprints, which the rest of the check compares.
+//
+// The one exception is two optional items of one controller that each
+// only draw, the same number: "you may draw a card" twice is the same
+// two decisions in either order, the first blind and the second after
+// one card (Coastal Piracy beside Reconnaissance Mission).
+func optionalOrderShows(accs []triggerAccess) (int, bool) {
+	for i := range accs {
+		if !accs[i].optional {
+			continue
+		}
+		for j := range accs {
+			if i == j || sameOptionalDraw(&accs[i], &accs[j]) {
+				continue
+			}
+			if footprintReveals(accs[j].steps) || (footprintReveals(accs[i].steps) && (accs[j].optional || footprintDecides(accs[j].steps))) {
+				return i, true
+			}
+		}
+	}
+	return 0, false
+}
+
+// sameOptionalDraw reports two optional items of one controller whose
+// every step is the same draw.
+func sameOptionalDraw(a, b *triggerAccess) bool {
+	if !a.optional || !b.optional || a.controller != b.controller || len(a.steps) == 0 || !reflect.DeepEqual(a.steps, b.steps) {
+		return false
+	}
+	for _, s := range a.steps {
+		if s.Kind != FootprintDraw {
+			return false
+		}
+	}
+	return true
+}
+
+// footprintReveals reports a footprint with a step that shows a player
+// something hidden: a card drawn, milled, scried or surveilled. A step
+// kind this does not list counts as revealing, so a new kind keeps an
+// optional item's batch asking until it is classified here.
+func footprintReveals(steps []FootprintStep) bool {
+	for _, s := range steps {
+		switch s.Kind {
+		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
+			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
+			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
+			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
+			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
+			FootprintCondition:
+		default:
+			return true
+		}
+	}
+	return false
+}
+
+// footprintDecides reports a footprint with a step whose player makes a
+// choice as it resolves: which token (CR 608.2c), or where scried and
+// surveilled cards go. As in footprintReveals, a kind this does not list
+// counts.
+func footprintDecides(steps []FootprintStep) bool {
+	for _, s := range steps {
+		switch s.Kind {
+		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
+			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
+			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
+			FootprintPumpSource, FootprintCondition:
+		default:
+			return true
+		}
+	}
+	return false
 }
 
 // comparesItemAmount reports a footprint with a step that compares the
@@ -1347,6 +1462,7 @@ func (g *Game) keyedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (tr
 		}
 	}
 	g.markRulesLocked(&a)
+	a.steps = steps
 	return a, true
 }
 
@@ -1458,6 +1574,25 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[defender.ID] |= lifeDown
 		a.lifeLoss[defender.ID] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintDamageDrawer, FootprintDrawerLosesLife:
+		// The player who drew, from the triggering event. No draw event,
+		// or a player who has left the game: refused.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventDrawCard {
+			return false
+		}
+		drawer := g.playerByIDLocked(t.Trigger.Event.Actor)
+		if drawer == nil || drawer.Eliminated {
+			return false
+		}
+		if s.Kind == FootprintDamageDrawer {
+			if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+				return false
+			}
+			a.emit(EventDealDamage)
+		}
+		a.life[drawer.ID] |= lifeDown
+		a.lifeLoss[drawer.ID] += s.N
+		a.emit(EventChangeLife)
 	case FootprintTargetPlayerLosesLife:
 		// The first player target, the one the step acts on. An item
 		// with none declares nothing to lose, and is refused rather than

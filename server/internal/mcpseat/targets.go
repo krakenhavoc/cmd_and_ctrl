@@ -70,13 +70,9 @@ func playerRef(v *protocol.GameView, me, id string) (string, bool) {
 			continue
 		}
 		if id == me {
-			return fmt.Sprintf("you (seat %d)", s.Seat), true
+			return seatRef(s, me), true
 		}
-		name := s.DisplayName
-		if name == "" {
-			name = s.Name
-		}
-		return fmt.Sprintf("opponent %s (seat %d)", untrusted(name, maxNameLen), s.Seat), true
+		return "opponent " + seatRef(s, me), true
 	}
 	return "", false
 }
