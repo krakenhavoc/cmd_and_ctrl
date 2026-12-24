@@ -47,6 +47,9 @@ type conformanceCase struct {
 	// movedOn then exiles it from the graveyard, so no last-known record
 	// matches the card any more (a commander gone to the command zone).
 	movedOn bool
+	// drew gives the item a triggering draw event: an opponent drew a
+	// card (DamageThePlayerWhoDrew, ThePlayerWhoDrewLosesLife, #7824).
+	drew bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -105,11 +108,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
 	// #7754: Hellrider's ping, and "to defending player" as it resolves.
-	"DamageAttackedPlayer":           {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
-	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
-	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
-	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
-	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
+	"DamageAttackedPlayer": {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
+	// #7824: Underworld Dreams' and Sheoldred's opponent who drew.
+	"DamageThePlayerWhoDrew":          {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
+	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
+	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
+	"DamageAttackedPlayer:defending":  {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
+	"EachOpponentLosesLife":           {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":             {step: effects.Gap8DrainItemAmount{}, amount: 2},
+	"ExileChosenTarget":               {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -452,6 +459,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.attacked {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventAttack, CardID: src, Actor: me.ID, Target: opp.ID},
+				}
+			}
+			if c.drew {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventDrawCard, Actor: opp.ID},
 				}
 			}
 			steps, ok := effects.StepFootprints(c.step)

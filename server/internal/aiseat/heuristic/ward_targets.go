@@ -92,6 +92,13 @@ func (st *state) wardUnpayableAfter(c *protocol.CardView, faceDown bool, mana, c
 	if !ok && faceDown && faceDownWard(c) {
 		cost, ok = "{2}", true
 	}
+	// #7829: a ward an Equipment or Aura grants is that attachment's
+	// triggered row, not one of c's (Config.WardReadsAttached).
+	if (!ok || cost == "") && st.wardReadsAttached {
+		if ac, aok := st.attachedWardCost(c); aok {
+			cost, ok = ac, true
+		}
+	}
 	if !ok || cost == "" {
 		return false
 	}
@@ -108,6 +115,37 @@ func (st *state) wardUnpayableAfter(c *protocol.CardView, faceDown bool, mana, c
 		return mc.total() > have
 	}
 	return false
+}
+
+// attachedWardCost is the cost of a ward that a permanent attached to c
+// grants it, lower case, and whether one does (#7829,
+// Config.WardReadsAttached). The engine gives "Equipped creature has
+// flying and ward {4}" (Winged Boots, and every effects.WardAttached
+// card: Lavaspur Boots, Plate Armor, Sheltered by Ghosts, ...) to the
+// attachment as a triggered "Ward {4}" row, and the host's own view
+// shows no ward, so wardCost alone read Pteramander in Winged Boots as
+// unwarded (data68, seed 680100: three Walking Ballista pings countered).
+// The first attachment in battlefield order with a cost wins.
+func (st *state) attachedWardCost(c *protocol.CardView) (string, bool) {
+	if c == nil || st.view == nil {
+		return "", false
+	}
+	for i := range st.view.Battlefield.Cards {
+		a := &st.view.Battlefield.Cards[i]
+		if a.AttachedTo == nil || a.AttachedTo.Kind != "card" || a.AttachedTo.ID != c.InstanceID {
+			continue
+		}
+		for j := range a.AbilityRows {
+			l := strings.ToLower(strings.TrimSpace(a.AbilityRows[j].Label))
+			if a.AbilityRows[j].Kind != "triggered" || !strings.HasPrefix(l, "ward") {
+				continue
+			}
+			if cost := strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(l, "ward"), "—-: ")); cost != "" {
+				return cost, true
+			}
+		}
+	}
+	return "", false
 }
 
 // dropUnpaidWard drops the picks of opposing permanents whose ward the

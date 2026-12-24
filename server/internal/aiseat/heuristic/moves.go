@@ -625,6 +625,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// ADR 0126's amendment of 2026-10-08: a pick the row's purpose
 		// declares an entry for is priced by what the row does to it.
 		rowTargets := cp.Targets
+		// #7829: its pick's ward, unpaid after the ability's mana,
+		// counters it (ward_activate.go).
+		if !across && p.activateWardCountered(st, m, cp.Targets) {
+			return wardCountered, "activate declined: its target's ward would counter it"
+		}
 		// #6699: a row that only destroys does nothing to an
 		// indestructible permanent (destroy_targets.go).
 		if p.cfg.PriceDestroyIndestructible && !across && src != nil {
@@ -1617,7 +1622,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #7632 (searched_land_drop.go): the land it finds is this turn's drop.
 		v += p.searchedLandDropValue(st, card, ps)
-		if r := p.rampPremium(st, card); r > 0 {
+		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
+		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r
 			reason = "cast mana source"
 		}
@@ -1849,6 +1855,15 @@ func (p *Policy) rampPremium(st *state, card *protocol.CardView) float64 {
 		return 0
 	}
 	return p.rampFor(st, card, repeatableMana(card))
+}
+
+// rampPremiumCast is rampPremium for the permanent one cast makes: an
+// Everflowing Chalice's premium counts the kicks it pays (#7811).
+func (p *Policy) rampPremiumCast(st *state, card *protocol.CardView, cp castParams) float64 {
+	if card == nil || isLand(card) {
+		return 0
+	}
+	return p.rampFor(st, card, p.castMana(card, cp))
 }
 
 // rampFor is the ramp premium for `amount` more mana a turn, with the

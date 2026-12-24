@@ -1188,6 +1188,13 @@ type Purpose struct {
 	// would index a statement the cast announces without them). A
 	// pointer so Purpose stays comparable.
 	Kicked *Purpose
+	// KickedEach (#7823) says Kicked is what EACH kick does, on a card
+	// whose one optional cost is a multikicker: Wolfbriar Elemental's
+	// "create a 2/2 green Wolf creature token for each time it was
+	// kicked" declares one Wolf, and a cast kicked three times does it
+	// three times. Set only beside Kicked; effects.Register refuses it
+	// elsewhere.
+	KickedEach bool
 	// FaceUp is what turning the permanent face up does (CR 708.8): the
 	// triggered ability of a morph, megamorph or disguise creature
 	// ("When this creature is turned face up, ... You skip your next
@@ -2371,6 +2378,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if r.CountIsX {
 			counters = append(counters, EntryCounterAmount{Kind: r.Kind, AmountIsX: true})
 		}
+		// #7811: Everflowing Chalice's charge counter per kick.
+		if r.PerKick > 0 {
+			counters = append(counters, EntryCounterAmount{Kind: r.Kind, PerKick: r.PerKick})
+		}
 	}
 	if len(counters) > 0 {
 		p.EntryCounters = &counters
@@ -2476,6 +2487,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
 		StunsTarget:                 p.StunsTarget + o.StunsTarget,
 		Steals:                      p.Steals || o.Steals,
+		KickedEach:                  p.KickedEach || o.KickedEach,
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),

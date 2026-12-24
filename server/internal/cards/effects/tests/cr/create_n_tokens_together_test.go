@@ -102,7 +102,13 @@ func TestCleaverSkaabCreatesItsTwoCopiesAtTheSameTime(t *testing.T) {
 			life, hand := me.Life, me.Hand.Size()
 
 			effectstest.FillPoolColored(me, "C", 3)
-			effectstest.B16Activate(t, g, me.ID, skaab, 0, game.ActivateAbilityParams{SacrificeIDs: []uuid.UUID{warden}})
+			// Activated straight, then settled by TctSettle: since #7821
+			// Mister Fantastic's "you may draw" beside the Soul Warden gains
+			// asks for no order, so the doubled batch of gains goes on at
+			// once, past PassPriorityAroundTable's bound.
+			if err := g.ActivateCatalogAbility(me.ID, skaab, 0, game.ActivateAbilityParams{SacrificeIDs: []uuid.UUID{warden}}); err != nil {
+				t.Fatalf("ActivateCatalogAbility: %v", err)
+			}
 			effectstest.TctSettle(t, g, me.ID)
 
 			tokens := effectstest.TctTokens(g, me.ID)

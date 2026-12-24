@@ -214,6 +214,14 @@ type Config struct {
 	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
 	// before.
 	WaitPastTriggers bool
+	// PunisherPickAtBest moves #6626's upkeep removal of a draw punisher
+	// to the same card's best pick when that pick is priced more than
+	// HeldPickMargin above the punisher's plus the life the draw step
+	// would cost the bot (punisher_pick.go, #7828): Stroke of Midnight at
+	// Scrawling Crawler to save 1 life at 26, with Avenger of Zendikar on
+	// the table. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:PunisherPickAtBest`.
+	PunisherPickAtBest bool
 	// HoldInstantRemoval keeps an instant that removes an opposing
 	// creature for an opponent's turn when casting it now clears no
 	// blocker for this turn's attack (hold_removal.go, #6596): it waits
@@ -762,6 +770,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// walkerlandsflat`.
 	PriceLandingAbility bool
+	// PriceLandingSweep lets that ability be a sweep the walker survives
+	// (landing_sweep.go, #7633). Needs PriceLandingAbility. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLandingSweep`.
+	PriceLandingSweep bool
 	// ClampDropsTemporary prices the creature a clamp kills without the
 	// keywords an effect gave it until end of turn (clamp_loss.go, #7243). On
 	// in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -3257,6 +3270,15 @@ type Config struct {
 	// `heuristic-wardfloor`, the floor declines it and the bot dies. On
 	// in DefaultConfig; off in BaselineConfig.
 	WardPaysToSurvive bool
+	// WardPaysForRemoval prices paying a ward that guards the pick of the
+	// bot's own removal, already on the stack, as the removal resolving:
+	// the pick's value against the cost's (ward_own_removal.go, #7830,
+	// data68). Off, the arena's `heuristic-without:WardPaysForRemoval`,
+	// the cost is priced against nothing, so below about ten life the
+	// bot declined Valgavoth's 2 life and lost the Commit or Infernal
+	// Grasp it had just cast. Its last life is still refused. On in
+	// DefaultConfig; off in BaselineConfig.
+	WardPaysForRemoval bool
 	// FaceDownWard reads the ward {2} a face-down disguised or cloaked
 	// permanent has (CR 702.168a, CR 701.58a) in PriceUnpaidWard's
 	// test (ward_targets.go, #7099): its view shows no ward row, so a
@@ -3631,6 +3653,19 @@ type Config struct {
 	// only a trigger's pick reads ward (PriceUnpaidWard), and Pongify is
 	// cast at Hulking Raptor's ward {2} with one mana left.
 	CastReadsWard bool
+	// ActivateReadsWard declines an activated ability of the bot's whose
+	// pick is an opponent's permanent with a ward the bot cannot pay once
+	// the ability's own mana is paid, as CastReadsWard does a cast: the
+	// ward counters it (CR 702.21a) and its cost is gone (ward_activate.go,
+	// #7829, data68: Walking Ballista pinged Winged Boots' Pteramander
+	// three times with every land tapped). WardReadsAttached reads a ward
+	// an Equipment or Aura grants from the attachment's "Ward {N}" row,
+	// where the engine puts it (ward_targets.go). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:ActivateReadsWard` and
+	// `heuristic-without:WardReadsAttached`.
+	ActivateReadsWard bool
+	WardReadsAttached bool
 	// ReserveCountsBlockers counts the bot's untapped creatures that can
 	// block toward the attack reserve (AttackReserve below ReserveLife,
 	// attack_reserve.go, #3615 judged28), not only the creatures offered
@@ -4080,6 +4115,16 @@ type Config struct {
 	// already kills. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nospreadtriggers`.
 	SpreadTriggerPicks bool
+	// StackDestroyRows extends PriceStackDoom's read of the stack to two
+	// destroys it missed (stack_destroy_rows.go, #7831): an opponent's
+	// activated row that declares destroys_target (Ugin, the Ineffable's
+	// −3) and an enters trigger whose source declares
+	// enters_removes_creature or enters_destroys (Lamentation). Pongify
+	// went at a creature Lamentation's trigger was already destroying.
+	// Needs PriceStackRemoval and AbilitiesOnStack. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:StackDestroyRows`.
+	StackDestroyRows bool
 	// PriceUntapPicks prices a free untap pick ("untap up to five
 	// lands", Peregrine Drake) by the lands it untaps: the bot's own are
 	// worth taking, another seat's are not (untap_pick.go, #3615).
@@ -6375,6 +6420,20 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// RockCountsCastCounters (#7811, cast_counter_mana.go) prices the cast
+	// of a mana permanent whose computed row reads the charge counters its
+	// cast puts on it (Everflowing Chalice's per kick, Astral Cornucopia's
+	// X) at the mana those counters make. An unkicked Chalice makes none
+	// and is no mana source. Off (the baseline) the card in hand reads as
+	// one mana however it is cast, and the unkicked cast, the cheapest of
+	// equal prices, is the one taken.
+	RockCountsCastCounters bool
+	// PriceKickedEach (#7823, kicked_each.go) reads a multikicker card's
+	// kicked_each purpose: Wolfbriar Elemental's Wolf and Marshal's
+	// Anthem's graveyard return, once for each paid kick. Off (the
+	// baseline) the view loses it, and every kick count of the card is
+	// priced the same, so the unkicked cast is the one taken.
+	PriceKickedEach bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6925,6 +6984,8 @@ func DefaultConfig() Config {
 		// survive1: a ward's life paid when the removal it guards is
 		// what keeps the bot alive.
 		WardPaysToSurvive: true,
+		// #7830 (ward_own_removal.go).
+		WardPaysForRemoval: true,
 		// #7099: a face-down disguised or cloaked permanent has ward {2}.
 		FaceDownWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -7041,6 +7102,9 @@ func DefaultConfig() Config {
 		SpareRockFullWant:  true,
 		RemovalRowsHarmOwn: true,
 		CastReadsWard:      true,
+		// #7829 (ward_activate.go, ward_targets.go).
+		ActivateReadsWard: true,
+		WardReadsAttached: true,
 		// #7266: and reads a conditional land's entry off the board.
 		SearchEntryByBoard: true,
 		// #7224: a searched fetch or bounce land is one more landfall.
@@ -7145,6 +7209,8 @@ func DefaultConfig() Config {
 		GrantsOnStack:    true,
 		// #7025: a trigger does not repeat a pick its batch-mate takes.
 		SpreadTriggerPicks: true,
+		// #7831: a loyalty destroy and an enters destroy on the stack.
+		StackDestroyRows: true,
 		// #3615: undeclared removal on the stack counts.
 		PriceStackRemoval: true,
 		// #3615: Peregrine Drake untaps the bot's own lands.
@@ -7387,6 +7453,8 @@ func DefaultConfig() Config {
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
 		PriceLandingAbility: true,
+		// #7633: or the sweep.
+		PriceLandingSweep: true,
 		// #7243: a clamped creature is not charged for keywords that end this
 		// turn.
 		ClampDropsTemporary: true,
@@ -7462,6 +7530,8 @@ func DefaultConfig() Config {
 		WaitForMainFromHand: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
+		// #7828: the upkeep's punisher cast goes at a far better pick.
+		PunisherPickAtBest: true,
 		// #6615: a crew that can neither attack nor block is not taken.
 		PriceIdleCrew: true,
 		// #6642: the lookahead's shape, used only with Lookahead on.
@@ -8001,6 +8071,10 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7811: a Chalice makes the mana its kicks put on it.
+		RockCountsCastCounters: true,
+		// #7823: a multikicker's payoff once for each kick.
+		PriceKickedEach: true,
 	}
 }
 
@@ -8509,6 +8583,7 @@ func BaselineConfig() Config {
 	c.CommanderCapYield = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
+	c.WardPaysForRemoval = false
 	c.FaceDownWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
@@ -8576,6 +8651,8 @@ func BaselineConfig() Config {
 	c.SpareRockFullWant = false
 	c.RemovalRowsHarmOwn = false
 	c.CastReadsWard = false
+	c.ActivateReadsWard = false
+	c.WardReadsAttached = false
 	c.SearchEntryByBoard = false
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
@@ -8637,6 +8714,7 @@ func BaselineConfig() Config {
 	c.AbilitiesOnStack = false
 	c.GrantsOnStack = false
 	c.SpreadTriggerPicks = false
+	c.StackDestroyRows = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
 	c.SelfUntapReadsTapped = false
@@ -8757,6 +8835,7 @@ func BaselineConfig() Config {
 	c.BlockChumpNow = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
+	c.PriceLandingSweep = false
 	c.ClampDropsTemporary = false
 	c.ClampReplacementLoss = false
 	c.CreditClampDeaths = false
@@ -8791,6 +8870,7 @@ func BaselineConfig() Config {
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
 	c.WaitPastTriggers = false
+	c.PunisherPickAtBest = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
 	c.LoyaltyInEndStep = false
@@ -8939,6 +9019,8 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.RockCountsCastCounters = false
+	c.PriceKickedEach = false
 	return c
 }
 
@@ -9075,6 +9157,8 @@ type state struct {
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
+	// wardReadsAttached is Config.WardReadsAttached (#7829).
+	wardReadsAttached bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -9144,6 +9228,10 @@ type state struct {
 	// heldPickBest is, per removal card, its best-priced cast this window
 	// holds for an opponent's turn (held_pick.go).
 	heldPickBest map[string]heldPickAt
+	// punisherCardBest is, per removal card with an upkeep cast at a
+	// draw punisher this window, the best price of any of its casts
+	// (punisher_pick.go).
+	punisherCardBest map[string]heldPickAt
 	// drawAtEndStep prices a draw's cards as drawn in the end step
 	// before the bot's turn while a held draw is priced
 	// (Config.EndStepDrawRoom, draw_value.go).
@@ -9280,6 +9368,9 @@ type state struct {
 	// announced triggers waiting in pending_triggers count as the stack
 	// (spread_triggers.go, #7025).
 	pendingBatch bool
+	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
+	// (stack_destroy_rows.go, #7831).
+	stackDestroyRows bool
 }
 
 func (p *Policy) newState(in aiseat.Input) *state {
@@ -9289,6 +9380,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
+	}
+	if !p.cfg.PriceKickedEach {
+		// #7823: a multikicker's payoff reads as it did before.
+		in.View = withoutKickedEach(in.View)
 	}
 	v := &in.View
 	st := &state{
@@ -9342,8 +9437,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7550 (blocker_bars.go).
 		blockerBars: p.cfg.ReadBlockerBars,
 		// #7270 (opponent_cards.go).
-		castsTheirCards: p.cfg.CastSeesOpponentCards,
-		wardReadsRow:    p.cfg.WardCostReadsRow,
+		castsTheirCards:   p.cfg.CastSeesOpponentCards,
+		wardReadsRow:      p.cfg.WardCostReadsRow,
+		wardReadsAttached: p.cfg.WardReadsAttached,
 	}
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
@@ -9418,6 +9514,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.sorcerySpeed = st.myTurn && len(v.Stack.Cards) == 0 && len(v.StackItems) == 0 &&
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
+	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
@@ -9630,6 +9727,8 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
+	// #7828 (punisher_pick.go): nor at a draw punisher in the upkeep.
+	d, plan = p.atPunisherBest(st, in.Moves, d, plan)
 	if d2, ok := p.rampFirst(st, in.Moves, d); ok {
 		// The owner's decision of 2026-12-21 (ramp_first.go): a rock or
 		// a ramp spell before a small creature on turns 2 and 3.
@@ -9763,6 +9862,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	vals := make([]float64, len(moves))
 	st.generalVals = vals
 	pre := p.noteHeldPicks(st, moves)
+	p.notePunisherPicks(st, moves)
 	// #6642 (lookahead.go): the best modelled casts, re-ranked by what
 	// they leave a turn later.
 	ahead := p.lookaheadPrices(ctx, st, moves, threshold, pre)
