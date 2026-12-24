@@ -34,11 +34,6 @@ func colored(c game.Card, colors ...string) game.Card {
 	return c
 }
 
-func tapped(c game.Card) game.Card {
-	c.Tapped = true
-	return c
-}
-
 func times(n int, c game.Card) []game.Card {
 	out := make([]game.Card, n)
 	for i := range out {
