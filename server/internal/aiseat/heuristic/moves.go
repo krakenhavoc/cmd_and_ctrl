@@ -663,7 +663,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		var animV float64
 		if p.cfg.PriceManaValueAnimate && !across && src != nil {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && manaValueAnimateLabel(row.Label) {
-				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets)
+				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn)
 			}
 		}
 		// #7421 (mode_player_pick.go): an undeclared bullet's pick of
@@ -739,6 +739,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// combat (idle_keyword_grant.go).
 			if p.cfg.IdleKeywordGrants && len(cp.Targets) == 0 && st.idleKeywordGrant(src, row, p.cfg.RemovalConfidence) {
 				return valueInResponse, "combat keyword: no combat left this turn"
+			}
+			// #7573: a power pump or an evasion grant after the turn's
+			// combat, or a combat grant with no creature in combat
+			// (idle_combat_rows.go).
+			if p.cfg.IdleCombatRows && len(cp.Targets) == 0 {
+				if st.idleAfterCombatGrant(src, row) {
+					return valueInResponse, "combat grant: the turn's combat is over"
+				}
+				if st.idleNoCombatRow(src, row) {
+					return valueInResponse, "combat grant: no creature is in combat"
+				}
 			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
@@ -2078,7 +2089,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	// that puts a card back where we can use it.
 	if c := st.graveyard[id]; c != nil {
 		if c.Owner == st.me {
-			return st.cardValue(cfg, c)
+			// #7579 (castable_regrowth.go): a card it can already cast
+			// from there gains less.
+			return st.regrowthGain(cfg, c, st.cardValue(cfg, c))
 		}
 		return cfg.OwnPermanentTarget
 	}

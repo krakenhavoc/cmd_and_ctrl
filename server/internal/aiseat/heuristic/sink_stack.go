@@ -25,7 +25,9 @@ import (
 // empty, unless an opponent's item on the stack threatens one of the
 // bot's permanents: then the activation may be an answer (a toughness
 // pump against damage), and it is priced as before. A targeted sink (a
-// graveyard exile) is not held either, since it may answer the item.
+// graveyard exile) is not held either, since it may answer the item,
+// unless every item is the bot's own (Config.SinkWaitsOnOwnStack,
+// sink_own_stack.go, #7584).
 
 // sinkWaitsForStack reports whether the mana sink m waits for the stack to
 // resolve.
@@ -37,7 +39,7 @@ func (p *Policy) sinkWaitsForStack(st *state, m legal.Move) bool {
 		return false
 	}
 	ap := decode[activateParams](m.Params)
-	if len(ap.Targets) > 0 {
+	if len(ap.Targets) > 0 && !(p.cfg.SinkWaitsOnOwnStack && st.stackAllMine()) {
 		return false
 	}
 	for i := range st.view.Battlefield.Cards {

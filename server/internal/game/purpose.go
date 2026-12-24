@@ -192,6 +192,12 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// NeedsAttackers is set on an activated row whose effect reads only
+	// the creatures attacking as it resolves, and does nothing while none
+	// is (#7573): Tidal Flats' "For each attacking creature without
+	// flying, its controller may pay {1}". A reader holds it outside
+	// combat; the row's Answers say what it does under an attack.
+	NeedsAttackers bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -200,6 +206,13 @@ type Purpose struct {
 	// for a removal spell or damage that follows, so such a row declares
 	// `value` and a reader holds it until something follows it.
 	StripsProtection bool
+	// YesSpellTax is set on an optional triggered row whose "yes" makes
+	// every spell its chooser casts this turn cost this much more generic
+	// mana (#7574): Academy Loremaster's "that player may draw an
+	// additional card. If they do, spells they cast this turn cost {2}
+	// more to cast." A reader weighs the yes against what that costs the
+	// turn's casts.
+	YesSpellTax int
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it

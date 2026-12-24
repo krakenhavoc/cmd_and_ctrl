@@ -269,6 +269,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+	case choiceLegendRule:
+		// data55: the legend rule's keep (legend_keep.go).
+		if p.cfg.PriceLegendKeep {
+			if v, ok := st.legendKeepValue(p.cfg, ch, cp.Target); ok {
+				return v, "legend rule: keep the one worth the most"
+			}
+		}
 	case choiceRetarget:
 		// #6764: Deflecting Swat's new target (redirect_choices.go).
 		if v, why, ok := st.retargetValue(p.cfg, ch, cp.Targets); ok {
@@ -410,6 +417,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #7577: a trigger that exiles its own source before it returns
+		// the pick gets nothing back for the source (self_exile_pick.go).
+		if v, ok := p.selfExilePickValue(st, ch, targets); ok {
+			return v, "pick target: not the card the trigger exiles"
+		}
 		// #7099: a copy's new target, by what the copied spell does to
 		// it (copy_retarget.go).
 		if v, ok := p.copyRetargetValue(st, ch, targets); ok {
@@ -460,8 +472,16 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
 			targets = st.dropStunned(targets)
+			// data55: a stun on the bot's own creature is a loss.
+			var ownLoss float64
+			if p.cfg.StunSparesOwn {
+				targets, ownLoss = st.splitOwnStuns(targets)
+			}
 			if st.ownStunLock() {
-				return st.lockedStunValue(p.cfg, targets), "pick target: lock it under the stun lock"
+				return st.lockedStunValue(p.cfg, targets) - ownLoss, "pick target: lock it under the stun lock"
+			}
+			if ownLoss > 0 {
+				return st.targetsValue(p.cfg, targets) - ownLoss, "pick target: a stun on our own"
 			}
 		}
 		// #6968: a tap is worth what it stops (tap_targets.go).

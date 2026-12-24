@@ -122,3 +122,54 @@ func TestAStunSkipsACreatureAlreadyStunned(t *testing.T) {
 		t.Errorf("with StunSkipsStunned off the heuristic chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// data55, 7700200 T10: every opposing creature is already tapped and
+// stunned under the bot's own Fear, and "up to one target" offers no empty
+// answer. A second stun on Timothar does nothing; a stun on the bot's own
+// Aminatou taps it and costs it its next untap. Off, Aminatou took the
+// flat +0.40 an own creature gets as a plain target.
+func TestAStunUnderTheLockSparesTheBotsOwnCreature(t *testing.T) {
+	f := fear(cardID(1), true)
+	aminatou := creature(cardID(2), 0, "Aminatou, Veil Piercer", 2, 4, func(c *protocol.CardView) {
+		c.TypeLine = "Legendary Creature — Human Wizard"
+		c.IsCommander = true
+	})
+	loran := creature(cardID(3), 0, "Loran of the Third Path", 2, 1)
+	timothar := creature(cardID(4), 1, "Timothar, Baron of Bats", 4, 4, stunned)
+	clavileno := creature(cardID(5), 2, "Clavileño, First of the Blessed", 2, 2, stunned)
+	in := input(0, stunView(3, f, aminatou, loran, timothar, clavileno),
+		choiceMove(t, 0, "stun", "Aminatou", map[string]any{"target": cardTarget(aminatou.InstanceID)}),
+		choiceMove(t, 0, "stun", "Loran", map[string]any{"target": cardTarget(loran.InstanceID)}),
+		choiceMove(t, 0, "stun", "Timothar", map[string]any{"target": cardTarget(timothar.InstanceID)}),
+		choiceMove(t, 0, "stun", "Clavileño", map[string]any{"target": cardTarget(clavileno.InstanceID)}),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Timothar" && got != "Clavileño" {
+		t.Errorf("the heuristic chose %q, want an opposing creature already stunned", got)
+	}
+	off := picks1Config(func(c *heuristic.Config) { c.StunSparesOwn = false })
+	if got := chose(t, in, decide(t, off, in)); got != "Aminatou" && got != "Loran" {
+		t.Errorf("with StunSparesOwn off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}
+
+// Without the lock, an untapped opposing creature is still the pick over
+// the bot's own, and the bot's own small creature is less bad than its
+// big one when nothing else is offered.
+func TestAStunWithoutTheLockPrefersTheSmallerOwnCreature(t *testing.T) {
+	f := fear(cardID(1), false)
+	big := creature(cardID(2), 0, "Ulamog's Nullifier", 6, 6)
+	small := creature(cardID(3), 0, "Llanowar Elves", 1, 1)
+	in := input(0, stunView(2, f, big, small),
+		choiceMove(t, 0, "stun", "the own 6/6", map[string]any{"target": cardTarget(big.InstanceID)}),
+		choiceMove(t, 0, "stun", "the own 1/1", map[string]any{"target": cardTarget(small.InstanceID)}),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "the own 1/1" {
+		t.Errorf("the heuristic chose %q, want its own smallest creature", got)
+	}
+}
+
+func TestStunSparesOwnIsOnByDefault(t *testing.T) {
+	if !heuristic.DefaultConfig().StunSparesOwn || heuristic.BaselineConfig().StunSparesOwn {
+		t.Error("StunSparesOwn: want on in DefaultConfig and off in BaselineConfig")
+	}
+}

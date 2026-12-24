@@ -54,10 +54,16 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// NeedsAttackers: the row reads only the creatures attacking as it
+	// resolves, and does nothing while none is (#7573).
+	NeedsAttackers bool `json:"needs_attackers,omitempty"`
 	// CreatureAtDevotion: a God's "isn't a creature" below this devotion
 	// (#6659), its colour letters and threshold.
 	CreatureAtDevotion *DevotionGateView `json:"creature_at_devotion,omitempty"`
-	ReturnsLandOnEntry bool              `json:"returns_land_on_entry,omitempty"`
+	// YesSpellTax: an optional trigger's yes makes its chooser's spells
+	// cost this much more generic mana this turn (#7574).
+	YesSpellTax        int  `json:"yes_spell_tax,omitempty"`
+	ReturnsLandOnEntry bool `json:"returns_land_on_entry,omitempty"`
 
 	// Draws is the cards its controller draws (on an any-player row,
 	// the activator).
@@ -609,9 +615,13 @@ func (p *PurposeView) Priced() bool {
 	q.EnteringDamage = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
+	// Nor when the row does something (#7573, idle_combat_rows.go).
+	q.NeedsAttackers = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
+	// Nor what an optional trigger's yes costs (#7574, draw_tax.go).
+	q.YesSpellTax = 0
 	// So are counters on the team (team_counters.go, #6665).
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
@@ -1085,7 +1095,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
+		YesSpellTax:                 p.YesSpellTax,
 		Kicked:                      viewOfPurpose(derefPurpose(p.Kicked)),
 		TurnedFaceUp:                viewOfPurpose(derefPurpose(p.FaceUp)),
 		Draws:                       p.Draws,
