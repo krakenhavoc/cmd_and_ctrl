@@ -50,7 +50,7 @@ func (p *Policy) removalPastCounter(st *state, moves []legal.Move, d aiseat.Deci
 			best = i
 		}
 	}
-	if best < 0 || p.keepsAnswer(st, moves[best]) || p.keepsCounter(st, moves[best]) {
+	if best < 0 || p.keepsAnswer(st, moves[best], st.inCombatWithMe) || p.keepsCounter(st, moves[best]) {
 		return d, false
 	}
 	ts := decode[castParams](moves[best].Params).Targets
