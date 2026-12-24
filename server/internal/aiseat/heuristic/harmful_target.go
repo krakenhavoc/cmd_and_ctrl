@@ -74,7 +74,7 @@ func (p *Policy) pricedTargetsHarm(st *state, targets []targetRef, harmful func(
 	biter := p.biterOf(st, targets, entryOf) // #6700: the biter is not harmed
 	for _, t := range targets {
 		if t.Kind == "card" && harmful(t) && (biter == nil || t.ID != biter.InstanceID) {
-			if c := st.bf[t.ID]; c != nil && c.Controller == st.me && !st.passesAway(c) {
+			if c := st.bf[t.ID]; c != nil && st.countsAsMine(c) {
 				own = append(own, t)
 				continue
 			}

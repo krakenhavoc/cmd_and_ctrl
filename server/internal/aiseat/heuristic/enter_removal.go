@@ -34,7 +34,7 @@ func (p *Policy) enterRemovalValue(st *state, n int) float64 {
 	var vals []float64
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) {
+		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) || st.ownPasser(c) {
 			continue
 		}
 		if v := st.targetsValue(p.cfg, []targetRef{{Kind: "card", ID: c.InstanceID}}); v > 0 {

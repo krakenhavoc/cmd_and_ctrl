@@ -221,7 +221,7 @@ func (p *Policy) bestOpposingRemoval(st *state, dmg int) float64 {
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) {
+		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) || st.ownPasser(c) {
 			continue
 		}
 		if dmg > 0 && (hasKeyword(c, "indestructible") || c.Toughness-c.DamageMarked > dmg) {
