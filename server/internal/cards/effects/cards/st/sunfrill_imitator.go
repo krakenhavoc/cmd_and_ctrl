@@ -22,6 +22,9 @@ import (
 // trigger is a "may": asked as it resolves. The target is chosen as the
 // trigger goes on the stack and checked again as it resolves (CR 608.2b).
 //
+// The clause is Beneficial (#6572, #7822): the Imitator copies the
+// Dinosaur and takes nothing from it.
+//
 // No simplification.
 const sunfrillImitatorGrant = "sunfrill-imitator/this-ability"
 
@@ -44,7 +47,7 @@ var sunfrillImitatorTrigger = effects.Optional(effects.Targeting(
 				Label: "Sunfrill Imitator — becomes a copy",
 			}.Apply(ctx)
 		}),
-	effects.Another(effects.TargetCreature("another target Dinosaur you control", effects.YouControl(), effects.OfSubtype("Dinosaur")))),
+	effects.Beneficial(effects.Another(effects.TargetCreature("another target Dinosaur you control", effects.YouControl(), effects.OfSubtype("Dinosaur"))))),
 	"Sunfrill Imitator — have it become a copy of that Dinosaur?")
 
 func init() {
