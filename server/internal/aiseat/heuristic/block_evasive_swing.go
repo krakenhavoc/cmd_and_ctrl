@@ -34,7 +34,7 @@ func (p *Policy) evasiveSwingKills(st *state, atk *protocol.CardView, adding []*
 			swing = append(swing, c)
 		}
 	}
-	return unblockedPower(st, st.me, swing, st.creaturesOf(st.me)) >= life-through && !st.killNeeds(atk.Controller, adding)
+	return unblockedPower(st, st.me, swing, st.creaturesOf(st.me)) >= life-through && !st.swingNeeds(atk.Controller, adding)
 }
 
 // creaturesOf is every creature seat controls, tapped or not: what it can
@@ -47,23 +47,4 @@ func (st *state) creaturesOf(seat string) []*protocol.CardView {
 		}
 	}
 	return out
-}
-
-// killNeeds reports whether the bot's next attack kills seat, past the
-// blockers seat has untapped now, with the creatures in with and not
-// without them.
-func (st *state) killNeeds(seat string, with []*protocol.CardView) bool {
-	def := st.evals[seat]
-	if def == nil {
-		return false
-	}
-	all := st.creaturesOf(st.me)
-	var rest []*protocol.CardView
-	for _, c := range all {
-		if !containsCard(with, c) {
-			rest = append(rest, c)
-		}
-	}
-	blockers := defenderBlockers(st, seat)
-	return unblockedPower(st, seat, all, blockers) >= def.Life && unblockedPower(st, seat, rest, blockers) < def.Life
 }

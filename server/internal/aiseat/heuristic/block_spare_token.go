@@ -52,7 +52,7 @@ func (p *Policy) spareTokenBlock(st *state, atk *protocol.CardView, adding []*pr
 			spare++
 		}
 	}
-	return spare >= len(incoming) && !st.killNeeds(atk.Controller, adding)
+	return spare >= len(incoming) && !st.swingNeeds(atk.Controller, adding)
 }
 
 // spareTokenSaved is the price of the damage a spare token's block saves.
