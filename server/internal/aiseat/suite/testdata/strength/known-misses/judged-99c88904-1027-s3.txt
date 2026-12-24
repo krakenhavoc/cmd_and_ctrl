@@ -1,1 +1,0 @@
-judged (target): Duct Crawler's can't-block went on Custodi Soulbinders, which was already tapped, and heuristic1, the player it attacked, had no untapped creatures. The 2 mana gained nothing, and it broke up the GG the bot could have held for Lifeforce. [#7627]; chose "Duct Crawler: {1}{R}: Target creature can't block this creature this turn. targeting Custodi Soulbinders"

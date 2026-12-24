@@ -35,6 +35,9 @@ func emptyWhenCase(t *testing.T, v protocol.GameView, move legal.Move, refused b
 		// #7584's SinkWaitsOnOwnStack also holds an {X} sink behind the
 		// bot's own pending item (Lazav's earlier copy), for another reason.
 		c.SinkWaitsOnOwnStack = false
+		// #7632's AnimateNeedsUntapped also declines animating a tapped
+		// land that makes its own mana (Cactus Preserve), for another reason.
+		c.AnimateNeedsUntapped = false
 	})
 	if got := chose(t, in, decide(t, off, in)); got != move.Label {
 		t.Errorf("RefuseEmptyWhen off chose %q, want %q", got, move.Label)
