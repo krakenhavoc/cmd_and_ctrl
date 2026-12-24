@@ -35,7 +35,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Slipstream Serpent — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Slipstream Serpent — sacrifice it"),
 		},
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{5}{U}")},
 	})

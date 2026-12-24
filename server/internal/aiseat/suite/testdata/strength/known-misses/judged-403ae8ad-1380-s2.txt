@@ -1,0 +1,1 @@
+judged (choice): Seven mana sources already; spare lands are least useful and Deep Analysis keeps its flashback from the graveyard. [#6768: the frozen view predates flashback_cost and flashback_life; with them Deep Analysis goes, issue6768_flashback_test.go]; chose "Discard to hand size: Island Mountain Rapid Hybridization"

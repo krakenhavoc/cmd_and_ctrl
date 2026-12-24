@@ -23,7 +23,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouDraw("Horizon Chimera — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouDraw("Horizon Chimera — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+				game.Purpose{Fires: game.FiresYouDraw, LifeGain: 1}),
 		},
 	})
 }

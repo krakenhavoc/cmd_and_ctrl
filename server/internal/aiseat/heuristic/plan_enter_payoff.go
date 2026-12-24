@@ -51,13 +51,14 @@ func (p *Policy) orderEnterPayoffsFirst(cands []*planCandidate) {
 }
 
 // enterPayoff reports whether c casts a permanent with a triggered row
-// declared as a creature-enter payoff.
+// declared as a creature-enter payoff any creature fires. One that needs a
+// creature subtype waits for its own kind, not for every body in the plan.
 func enterPayoff(c *planCandidate) bool {
 	if c.card == nil || !isPermanentSpell(c.card) || isLand(c.card) {
 		return false
 	}
 	for _, r := range c.card.AbilityRows {
-		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureEnterPayoff != nil {
+		if r.Kind == "triggered" && untypedEnterPayoff(r.Purpose) != nil {
 			return true
 		}
 	}

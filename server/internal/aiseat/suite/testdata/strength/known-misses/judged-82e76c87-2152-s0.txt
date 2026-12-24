@@ -1,0 +1,1 @@
+judged (cast): At 2 life, any creature death triggers Seat1's Blood Artist and Cruel Celebrant and City of Brass pings me, so Village Rites or Feed the Swarm can kill me; pass and hope to stabilize next turn. [#3615: since #6947 no Feed the Swarm at 2 life; it now casts Commander's Sphere where the expert passed]; chose "Cast Commander's Sphere"

@@ -25,7 +25,7 @@ func init() {
 		OracleID:       "8df46910-ee13-416e-8282-dfe85a90e6d5",
 		Name:           "Renewal",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Lands: 1, LandsUntapped: 1, Draws: 1},
+		Purpose:        game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1, Draws: 1},
 		AdditionalCost: effects.SacrificeCost("a land", effects.Land()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.SearchLibrary{

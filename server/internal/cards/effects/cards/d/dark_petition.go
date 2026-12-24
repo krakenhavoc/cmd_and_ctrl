@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "79acdb37-8d52-4bc8-a7be-a7e92b6166e5",
 		Name:         "Dark Petition",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.SearchLibrary{

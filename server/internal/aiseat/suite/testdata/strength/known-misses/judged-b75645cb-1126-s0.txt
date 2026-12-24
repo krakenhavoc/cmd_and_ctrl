@@ -1,0 +1,1 @@
+judged (target): The bot copied Bello, whose legendary token copy dies to the legend rule for nothing; copying Alchemist's Talent makes two Treasures on entry, and Bello turns the MV-4 token into an attacker that draws a card if it connects. [#7085]; chose "target nontoken creature that's attacking that player targeting Bello, Bard of the Brambles"

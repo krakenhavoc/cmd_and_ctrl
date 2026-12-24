@@ -42,9 +42,9 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			WhenThisEnters("Undead Butler — mill three cards", Do(MillCards{N: 3})),
-			Optional(
+			DiesReturningACreature(Optional(
 				WhenThisDies("Undead Butler — exile it", ExileItThenRebuyACreatureCard("Undead Butler")),
-				"Undead Butler — exile it to return a creature card from your graveyard to your hand?"),
+				"Undead Butler — exile it to return a creature card from your graveyard to your hand?")),
 		},
 	})
 }

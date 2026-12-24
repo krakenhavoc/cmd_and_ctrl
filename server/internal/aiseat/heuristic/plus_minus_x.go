@@ -49,7 +49,7 @@ func (st *state) plusMinusXPicks(cfg Config, row *protocol.ActivatedAbilityView,
 		dies := x >= effectiveToughness(c)
 		switch {
 		case !dies:
-		case c.Controller == st.me && !st.passesAway(c):
+		case st.countsAsMine(c):
 			v -= st.hostWorth(cfg, c)
 		default:
 			v += st.cardTargetValue(cfg, c.InstanceID)

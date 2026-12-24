@@ -23,7 +23,9 @@ func init() {
 		Name:         "Verduran Enchantress",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Verduran Enchantress — draw a card", effects.Do(effects.DrawCards{N: 1})), "Verduran Enchantress — draw a card?", 1),
+			effects.TriggerWithPurpose(effects.OptionalDraw(effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Verduran Enchantress — draw a card", effects.Do(effects.DrawCards{N: 1})), "Verduran Enchantress — draw a card?", 1),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsEnchantment, Draws: 1}),
 		},
 	})
 }

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "782dcbc4-5a11-42f5-b8d9-4572e36d45b3",
 		Name:         "Summoner's Pact",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.ScheduleDelayedTrigger{
 				At:                 game.StepUpkeep,

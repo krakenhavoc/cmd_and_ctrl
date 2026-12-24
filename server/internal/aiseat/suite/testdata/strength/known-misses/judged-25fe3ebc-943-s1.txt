@@ -1,0 +1,1 @@
+judged (activate): The bot spent {3} and Tocasia's Dig Site on a single surveil 1 with no white source and no land in hand. Sacrificing Hedron Archive to draw two, or cycling Akroma's Vengeance and cracking Mind Stone, turned the same idle mana into real cards to dig for a white source. [#3615]; chose "Tocasia's Dig Site: {3}, {T}: Surveil 1."

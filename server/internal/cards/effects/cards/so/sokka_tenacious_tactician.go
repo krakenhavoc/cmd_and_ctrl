@@ -45,8 +45,10 @@ func init() {
 			effects.TribalKeywordGrant(allies, game.KeywordProwess),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Sokka, Tenacious Tactician — create a 1/1 Ally",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Sokka, Tenacious Tactician — create a 1/1 Ally",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Ally"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

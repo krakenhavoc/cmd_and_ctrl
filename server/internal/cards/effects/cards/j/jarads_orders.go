@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "93036f4e-f553-4cc7-a747-6cd087b0994c",
 		Name:         "Jarad's Orders",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player:   ctx.Controller(),

@@ -5581,3 +5581,150 @@ func (a row's Effect was a closure before and is one now).
 - `effects/tests/to/trigger_independence_7817_test.go`: the rows' footprints; a negative pump declares none; Steppe Lynx
   with Akoum Hellhound, and Tunneling Geopede with Rampaging Baloths, go on with no prompt and the right board (both fail
   on develop with the prompt).
+
+## Amendment 2026-12-24 (fifth) — a plain "you may" is described by its "yes" (#7821) · Accepted · S75
+
+### What was wrong
+
+Every row with an `OptionalPrompt` had no footprint, and `triggerAccessLocked` read every optional item as
+undescribed: a CR 603.5 "you may" is decided as the item resolves, on whatever board it resolves on. So Emeria Angel
+("you may create a 1/1 Bird") beside Rampaging Baloths asked at every land, and Coastal Piracy beside
+Reconnaissance Mission ("you may draw a card", twice) at every hit. About 875 catalog card files use
+`effects.Optional` or `effects.OptionalDraw`. In those batches the order can't change what the player can end up with,
+or what they know when they decide.
+
+### Decision
+
+1. **A plain "you may" declares the footprint of its "yes".** `effects.FootprintOfRow` derives the footprint of an
+   optional row's effect, as for any row. "Plain" means `Optional`'s shape: the controller is asked, and a "No" resolves
+   the item doing nothing. A "may" with another chooser (`Chooser`, Edric's "that player may draw"), a trade (`Trade`)
+   or one asked before the stack (`BeforeStack`, miracle) keeps no footprint. `triggerAccessLocked` reads an optional
+   item by that footprint and marks it optional. The "yes" is the most the item can do, and the "No" touches nothing,
+   so the pairwise comparison, the reactor rule and the elimination rule all read the larger of the two.
+2. **The decision is read too** (`optionalOrderShows`). The order changes what a player knows when they decide only
+   when something hidden comes to light between two items. So a batch with an optional item still asks, with the
+   `undescribed` reason as before, when:
+   - another item's footprint reveals something hidden: a draw, a mill, a scry or a surveil, any of which could resolve
+     before the "you may" is decided (Coastal Piracy beside Ohran Frostfang's draw); or
+   - the optional item reveals something itself, and another item makes a choice as it resolves: another "you may", a
+     "create one of these tokens" (CR 608.2c) pick, or a scry or surveil.
+
+   Public, fixed changes (life, counters, tokens, a pump) don't count. The player can read the board they will decide
+   on before anything resolves, whatever the order, so every set of answers reaches the same game in every order.
+   A step kind that `footprintReveals` and `footprintDecides` don't list counts as both, so a new kind keeps these
+   batches asking until it is classified.
+3. **Two identical optional draws.** Two optional items of one controller whose every step is the same draw ("you may
+   draw a card" twice) are exempt from each other. In either order they are the same two decisions: the first blind,
+   the second after one card.
+
+This reads the original #1968/#2884 exclusion of "you may" rows more narrowly. It leaves decision 3 of the #3013
+amendment ("watchers: no change for now") as it is: no watcher is set aside, and `TestTyLeeBesideSokkaStillAsks` and
+`TestTwoPingersStillAskBesideALifeWatcher` are unchanged.
+
+### What changes for players
+
+A batch of "you may" triggers that only make public changes, beside other described triggers, goes on with no prompt.
+Examples are Emeria Angel beside Rampaging Baloths, Steppe Lynx or Avenger of Zendikar's landfall, and two "you may draw
+a card" triggers off one hit. Each "you may" is still asked as its item resolves (CR 603.5), and the **Always ask**
+setting still gives the order back. A batch that skipped its prompt before is unchanged. Wire, snapshot and
+closure-field data are unchanged: `Footprint` is derived at boot and never written to a restore point.
+
+### Tests
+
+`effects/tests/to/trigger_independence_optional_test.go`:
+- Emeria Angel, Coastal Piracy and Reconnaissance Mission declare their "yes" footprints.
+- Emeria beside Baloths on one land gives no prompt, one "you may", a Bird and a Beast. Piracy beside Mission on one
+  hit gives no prompt, two "you may"s and two cards. Both fail on develop with the prompt.
+- Piracy beside Frostfang's draw still asks, and so does Emeria beside Tatyova's draw.
+
+Three older tests relied on every optional trigger asking. `TestStandingNoOptionalTriggerIsNotOrdered` now sets its
+optional draw beside a mandatory draw probe (beside a token it no longer asks). The Fable of Wolf and Owl test answers
+each "may" by its question. The Cleaver Skaab test settles its doubled batch with `TctSettle`, since Mister Fantastic's
+"you may draw" no longer stops the batch at an order prompt. `TestFootprintOfRowRefusesWhatItCannotRead` now lists the
+three "may" shapes that keep no footprint.
+
+**Back-outs.** Making `optionalOrderShows` return false fails `TestCoastalPiracyBesideFrostfangsDrawStillAsks` and
+`TestEmeriaBesideARevealStillAsks`.
+
+## Amendment 2026-12-24 (sixth) — the player who drew has a footprint (#7824) · Accepted · S75
+
+The trig35 audit found draw punishers asking for an order that can't matter: Sheoldred, the Apocalypse beside Underworld
+Dreams, and Fate Unraveler beside it, on every card an opponent drew. None of the catalog's seven "whenever an opponent
+draws a card" punishers had a footprint. Each was a closure reading the drawer off the triggering event, or a `Build`
+that copied it into `Params.Player`.
+
+1. **Two steps.** `FootprintDamageDrawer` (the item's source deals N damage to the player whose draw triggered it) and
+   `FootprintDrawerLosesLife` (that player loses N life), declared by `effects.DamageThePlayerWhoDrew{N}` and
+   `effects.ThePlayerWhoDrewLosesLife{N}`. The player is the item's `Trigger.Event.Actor` on an `EventDrawCard`.
+2. **The argument for adding them** (the #3013 amendment's test for a primitive, as the second 2026-12-24 amendment made
+   it for `FootprintDamageAttackedPlayer`): the steps touch the item's source (for the damage, through
+   `footprintDamageSourceLocked`) and one player fixed by the triggering event, not chosen as it resolves, and the amount
+   is a constant. The check reads them only while that player is in the game, and refuses an item with no draw event.
+   The loss joins the elimination rule like any other, and two losses on one player commute.
+3. **Rows:** Underworld Dreams, Fate Unraveler, Nekusar, the Mindrazer, Ob Nixilis, the Hate-Twisted and Razorkin
+   Needlehead deal 1; Sheoldred, the Apocalypse (2) and Scrawling Crawler (1) take life. The three `Build`s that copied
+   the drawer into `Params.Player` are gone. **Snapshot:** none needed. A restored item made before this still carries
+   `Params.Player`, and both primitives resolve on that player first, so it acts as it did; the check refuses it
+   (its `Params` are not plain), so it keeps its prompt. Row keys and labels are unchanged.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: both primitives resolve on a board with a triggering draw (the damage
+  one also with its source gone) and change nothing they don't declare.
+- `effects/tests/to/trigger_independence_7824_test.go`: the seven rows declare their step; Sheoldred with Underworld
+  Dreams, and Fate Unraveler with it, go on with no prompt at 20 life and at 2 and take the right life; a restored item
+  with `Params.Player` resolves on that player.
+## Amendment 2026-12-24 (sixth) — "double this creature's power" has a footprint, and "enters with counters" is entry-only (#7836) · Accepted · S75
+
+### What was wrong
+
+In the trig36 arena games, a creature entering under Devilish Valet and Boss's Chauffeur asked for an order between
+Valet doubling its own power and Chauffeur putting a +1/+1 counter on itself. Each touches only its own creature.
+There were two causes:
+
+1. `effects.Cmdr2B23DoubleThisPower` (Devilish Valet, War-Trained Slasher) was a hand-written closure, so the
+   trigger was undescribed.
+2. `effects.B10EntersWithCounters` (171 card files) and `B19EntersWithCountersCounted` (58) apply only to their own
+   object's entry, but didn't declare `EntryOnly`, as `docs/adding-cards.md` asks. On a creature in play, the
+   reactor rule counted the replacement for every batch with a zone move, which includes every token. And
+   `objectInertLocked` read the creature as rules-bearing, so a counter on Chauffeur conflicted with everything:
+   "Boss's Chauffeur's trigger changes the rules the other triggers resolve under."
+
+### Decision
+
+1. **`FootprintDoubleSourcePower`** ("double_source_power"): the item's source gets +X/+0 until end of turn, X its
+   power as the item resolves (CR 701.10b). It is read as `FootprintPumpSource` is: a read of the source, and a pump
+   of it while it is on the battlefield. Because X is read through the layers, it also sets `charReads`. Another
+   item that writes the source therefore conflicts with it, as does one that changes what a static reading it sees.
+   `effects.DoubleThisPower{Label}` declares it, and `Cmdr2B23DoubleThisPower` is now `Do(DoubleThisPower{…})`, the
+   same body.
+2. **The two "enters with counters" helpers declare `EntryOnly`.** `TestEntryOnlyReplacementsApplyOnlyToTheirOwnEntry`
+   already probes every declared row with another card entering, and they pass it.
+3. **`objectInertLocked` sets entry-only replacements aside on a permanent in play.** The argument is the one the
+   2026-10-14 second amendment makes for the reactor rule: the object has made its entry, and no described step puts
+   it onto the battlefield again. So a write to it (a counter, a zone move) changes no rules through that
+   replacement. Any other rules-bearing slot still counts.
+
+### What changes for players
+
+Valet beside Chauffeur goes on with no prompt. So does a token or zone-moving batch beside an "enters with N
+counters" creature in play (Kalonian Hydra, Boss's Chauffeur), and a counter on such a creature beside other described
+triggers. A creature that doubles its power and gets a counter off the same entry still asks. Display: an "enters with
+counters" ◆ chip on the art tile now drops once the creature is in play, as a tapland's does (#2410). No snapshot,
+wire or closure-field change: `EntryOnly` and `Footprint` live on catalog rows.
+
+### Tests
+
+`effects/tests/to/trigger_independence_double_power_test.go`:
+- The two rows declare the step.
+- Valet beside Chauffeur gives no prompt, Valet's power doubled and one counter on Chauffeur.
+- A probe that doubles its power and puts a counter on itself still asks.
+- Tatyova and Provisioner beside Kalonian Hydra give no prompt.
+- Hydra's and Chauffeur's replacements are `EntryOnly`.
+
+`effects/tests/ex/footprint_conformance_test.go` has a `DoubleThisPower` case. The step emits no event (a layer-7c
+record), so the case is marked `silent`: instead of an event, the probe requires the source's power to change and the
+source to be declared written.
+
+**Back-outs.** Without item 3, `TestValetBesideChauffeurDoesNotAsk` fails. Without item 2, it fails, and so do
+`TestAnEntersWithCountersCreatureInPlayIsNotAReactor` and `TestEntersWithCountersRowsAreEntryOnly`.

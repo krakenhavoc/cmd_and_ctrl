@@ -40,6 +40,7 @@ func init() {
 			AppliesTo: effects.B06SelfETB,
 			Targets:   effects.TargetCardInGraveyard("up to three target land cards from your graveyard", effects.Land(), effects.YouOwn()).WithCount(0, 3),
 			Key:       "Steward of the Harvest — exile up to three land cards from your graveyard",
+			Purpose:   effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "land", To: game.ExileLendsToCreatures})),
 			Effect:    effects.ExileLinkedTargetsEffect,
 		}},
 	})

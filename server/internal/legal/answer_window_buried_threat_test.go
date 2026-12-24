@@ -128,14 +128,16 @@ func TestAnswersNowThreatUnderHarmlessTrigger(t *testing.T) {
 			pushSpellAW(b.g, b.active, game.Card{Name: "Toy Exile", TypeLine: "Instant", ManaCost: "{W}", OracleID: oidTOP}, onBear(b))
 			return b
 		}, saving&^game.AnswerSurvive | onSpell},
-		// With #7229: before blocks the combat adds only its own kinds.
+		// With #7229: before blocks the combat adds only its own kinds,
+		// and with #7852 it waits under the harmless trigger too: the
+		// Murder and the combat both match once the trigger resolves.
 		{"an attack on you, with Murder on your creature under the attacker's trigger", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3)), b.seat.ID)
 			pushSpellAW(b.g, b.active, murder, onBear(b))
 			harmless(b, b.active)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker | onSpell},
+		}, onSpell},
 		// An item from a snapshot older than Seq keeps the old reading.
 		{"Murder with no Seq on your creature, under a trigger", func(t *testing.T) *kindBoard {
 			b := main(t)

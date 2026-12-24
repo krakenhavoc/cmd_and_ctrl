@@ -208,7 +208,7 @@ good in the window it was shown in.
 |---|---|---|
 | `join` | `invite_url` (required: the invite link, or an admin's seat-reclaim link), `display_name` (default: the MCP client's name, see below), `deck` (optional `{id}` for a pre-built deck or `{list}` for a decklist) | Takes a guest seat, or reattaches to the seat this binary already holds (`resumed`). One binary holds one seat: a second table needs `leave` first. Refused for an origin not on `--allow-origin`. A 429 is retried after 1, 2, 4 s. Before the game starts, the answer lists the server's pre-built decks (id, name, commander, colours, archetype) from `GET /decks`, the catalog `set_deck` validates against. |
 | `set_deck` | `deck`, as above | Installs a deck before the game starts. `{id}` takes one of the ids `join` lists. An unknown id answers with the ids the server has. |
-| `wait_for_decision` | `timeout_s` (1 to 50, default 25), `pass_until` (`none`, `my_turn_or_stack` or `smart`) | Waits for a real choice. Statuses: `decision` (with `window`, `kind`, the compact board, the numbered moves, and the log and chat since last time plus a count of what was answered automatically; see [The log](#the-log)), `waiting` (call again), `not_started`, `eliminated` (once, with what put the seat out and the log up to it; `waiting` after that until the game ends), `game_over` (with the outcome and the report below), `disconnected` (an error). |
+| `wait_for_decision` | `timeout_s` (1 to 50, default 25), `pass_until` (`none`, `my_turn_or_stack` or `smart`) | Waits for a real choice. Statuses: `decision` (with `window`, `kind`, the compact board, the numbered moves, and the log and chat since last time plus a count of what was answered automatically; see [The log](#the-log)), `waiting` (call again; in an active game it says [who the table is waiting on](#waiting)), `not_started`, `eliminated` (once, with what put the seat out and the log up to it; `waiting` after that until the game ends), `game_over` (with the outcome and the report below), `disconnected` (an error). |
 | `get_state` | `detail`: `compact` (default) or `full` | The board as the seat sees it. |
 | `legal_moves` | `card` (an instance id, as each group header prints it) or `choice` (a pending choice id, which `YOU OWE A CHOICE: <kind> [id <id>]` prints; the kind itself when the seat owes one choice of that kind; or `cleanup_discard`), `match` (text), `targets_for` (a move number), all optional | The open window's full numbered list, grouped by card. With `card` or `choice`, that card's or prompt's moves with the enumerator's caps lifted (up to 512). Two owed choices of one kind make the kind ambiguous; the answer lists their ids. A one-card request with no moves answers an empty list. `match` keeps only the moves whose label contains the text (case-insensitive), numbered as in the full list: `legal_moves(choice: "<id>", match: "Black Lotus")` finds one card in a search. `targets_for: N` lists move N's target clauses, see [Targets](#targets). |
 | `card` | exactly one of `ref` (an instance id or a card name), `refs` (up to 20 of them) or `zone` (`hand`, `stack`, `battlefield`, `command`, `graveyard` or `exile`) | Name, type, cost, power/toughness and oracle text, with a note when the engine does not run the card's text. On the battlefield it adds the current power/toughness, keywords and granted abilities. A name not on the table is looked up in the seat's own deck. `zone` reads every card there the seat can see, basic lands left out; past 20 cards or 10,000 bytes it names the cards it did not reach. Cached per id. |
@@ -250,15 +250,33 @@ What to know about how they behave:
   header names `legal_moves(targets_for: N)` and `act(targets: …)`
   instead, which reach every target (see [Targets](#targets)). The
   game-end report counts a window as truncated when either cap cut it.
+- **A block says who already blocks the attacker (#7599).** `Block
+  Hullbreaker Horror (already blocked by Pest) with Pest`. When several
+  attackers share a name, the line also ends with the one it means,
+  `(attacker [<id>])`, and an attack at one of several permanents of a name
+  ends with `(defender [<id>])`.
+- <a id="waiting"></a>**A wait that times out says who the table is
+  waiting on (#7582).** One line gives the turn, the step, how many items
+  are on the stack, the active player and who is holding the table up:
+  `Turn 18 (round 5), declare attackers, 1 item on the stack. Active
+  player: «Ann» (seat 2). Waiting on «Ann» (seat 2) to use or pass
+  priority.` A decision someone owes comes before priority: the opening
+  roll, a mulligan, a choice, the cleanup discard, blocks, or attackers
+  another player chooses. The line says only that a choice is owed, never
+  what it is about. A player who controls another is named as `«Ann» (seat
+  2), playing for «Bo» (seat 1),`. The lobby and reconnecting answers
+  have no such line, nor has a seat that is out of the game.
 - **Moves against identical permanents share a line.** One card's moves
   that differ only in which of several identical permanents they name
   are printed once, with how many more there are and their numbers:
   `13: Cast Void Rend targeting Treasure (…) [and 295 more like it, each
   naming another identical permanent: moves 14-308]`. Every number is a
-  move `act` takes. Permanents are identical when the board would print
-  them as one entry (`Treasure x296`): same name, state and counters,
-  same controller and owner, and both tokens or both cards. A face-down
-  permanent is never folded. `match` folds nothing, so
+  move `act` takes. Permanents are identical when nothing the seat sees
+  tells them apart: same name, state and counters, same controller and
+  owner, both tokens or both cards, and the same things pointing at them
+  (an aura, a creature blocking, a spell on the stack). That is stricter
+  than the board, which prints a blocked and an unblocked attacker as one
+  entry (#7599). A face-down permanent is never folded. `match` folds nothing, so
   `legal_moves(card: "<id>", match: "Treasure")` lists them one by one.
 - **An activated ability with more than six targets is one row** (#7571).
   A Strip Mine over a late board used to list every distinct land in every
@@ -274,6 +292,21 @@ What to know about how they behave:
   is never folded this way, and neither is a move that names no target or
   divides an amount among its targets. The limit is `foldTargetsOver` in
   `mcpseat/foldtargets.go`.
+- **Identical attackers share a line too (#7581).** Six identical untapped
+  Pests and three opponents are three lines, not 18: `1: Attack «Bob» with
+  Pest [and 5 more like it, each with another identical creature: moves 4,
+  7, 10, 13, 16]`. Each number is still one creature's attack, so sending
+  four of the six is four `act` calls. The test is stricter than the
+  board's: the creatures must be equal in everything the seat's view says
+  about them (tapped, counters, damage, summoning sickness, controller and
+  owner, a goad, a shield, what is attached to them, what on the stack
+  names them) and have the same legal moves, so the same defenders. A
+  face-down creature, or one whose moves the server cut, keeps its lines.
+  Single blocks fold the same way, for identical blockers of one attacker.
+  A grouped block (two creatures against menace) does not, and neither
+  does a row that already stands for several identical targets: whether two
+  creatures pick the same one matters there, and only the creature's own
+  header says whose number is whose.
 - **A capped search is fetched in full.** The enumerator's caps cut a
   prompt's answers too, such as a search or a discard. The frame's
   `legal_prompt_cuts` says so, whatever the length of the list (#4765),
@@ -375,7 +408,13 @@ What to know about how they behave:
     creature in the fight, not your own attacker, a player or a creature
     outside it (#7457). It keeps no `answers_now` at those last two while an
     opposing creature is in the fight, its own source has been blocked, or
-    an opponent's item is on the stack.
+    an opponent's item is on the stack;
+  - at the end step of the player whose turn comes just before yours, an
+    untargeted `{T}` ability with no other cost than mana fits, a value
+    ability included (Thermo-Alchemist's ping, Hangarback Walker's
+    counter), because the permanent untaps in your next untap step
+    (#7542). It fits no other end step, and an ability that sacrifices
+    its source (Mind Stone, a fetch) never does.
 
   A move with no `answers_now` is classed as before, and so is every move
   when the server predates the field: a card that declares nothing (most
@@ -384,7 +423,9 @@ What to know about how they behave:
   targets or interacts, or turning a face-down creature face up; in
   combat, crew or a manland too. A land, a mana ability, a pure value
   ability (a fetch, Mind Stone, cycling) and any other special action
-  (foretell, suspend, plot, unlock: #2861) are not, and nor is a value
+  (foretell, suspend, plot, unlock: #2861) are not, unless the server marks
+  it `answers_now: true`, as it does a foretell or suspend at your own empty
+  end step from a hand over its maximum size (#7547). Nor is a value
   instant (Opt) against an opponent's stack item. So a card that declares nothing still stops you
   where it did: that costs a click, never a window. A manland, a Crew row
   or a keyword grant carries no `answers_now` either at your own beginning
@@ -425,7 +466,9 @@ What to know about how they behave:
   until it is taken, and `get_state` carries it as the seat's
   `companion`. In your main phase with an empty stack and {3} to spend,
   the list offers `Pay {3}: put <name> into your hand (companion)`, once
-  per game. No new tool.
+  per game. Its heading reads like any card's, `Jegantha, the
+  Wellspring {4}{R/G} (companion, outside the game) [<id>]`, and `card`
+  reads the card (#7600). No new tool.
 - **A sideboard is on the board and answerable.** The cards your deck owns
   outside the game ([ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))
   show as `your sideboard (outside the game): <names>`, an opponent's as a

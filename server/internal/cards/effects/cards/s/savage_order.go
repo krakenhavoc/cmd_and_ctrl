@@ -26,7 +26,7 @@ func init() {
 		OracleID:       "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
 		Name:           "Savage Order",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Tutors: 1},
+		Purpose:        game.Purpose{SearchesLibrary: true, Tutors: 1},
 		AdditionalCost: effects.SacrificeCost("a creature with power 4 or greater", effects.Creature(), effects.PowerGE(4)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			dinosaur := ctx.TextSubtype("Dinosaur")

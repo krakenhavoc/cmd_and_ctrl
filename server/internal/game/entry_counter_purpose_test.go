@@ -30,3 +30,20 @@ func TestEntryCounterProjectionDoesNotExecuteCatalogFunctions(t *testing.T) {
 		t.Fatal("projection mutated catalog purpose")
 	}
 }
+
+// #7811: Everflowing Chalice's "a charge counter for each time it was
+// kicked" crosses as a per-kick amount, without running its Count.
+func TestEntryCounterProjectionCarriesPerKick(t *testing.T) {
+	previous := CatalogLookup
+	t.Cleanup(func() { CatalogLookup = previous })
+	def := &CardDef{
+		EntersWithCountersFromCast: []EntryCountersFromCast{
+			{Kind: CounterCharge, PerKick: 1, Count: func(CastCounts) int { panic("view evaluated per-kick function") }},
+		},
+	}
+	CatalogLookup = func(string) *CardDef { return def }
+	p := CardPurposeOf(Card{OracleID: "entry-counter-per-kick-test"})
+	if p.EntryCounters == nil || len(*p.EntryCounters) != 1 || (*p.EntryCounters)[0] != (EntryCounterAmount{Kind: CounterCharge, PerKick: 1}) {
+		t.Fatalf("purpose %+v", p)
+	}
+}

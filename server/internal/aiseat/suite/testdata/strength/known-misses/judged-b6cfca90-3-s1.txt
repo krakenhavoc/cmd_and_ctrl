@@ -1,0 +1,1 @@
+judged (mulligan): Two lands with no green source for Farseek and a hand of three-drops plus Blasphemous Act is a weak keep when the mulligan is free. [#6702, arguable: the hand casts a spell by turn 3, so KeepNeedsCast keeps it; the broad ship rule, KeepTwoLandsNeedRamp, measured as noise twice (#6806)]; chose "Keep hand"

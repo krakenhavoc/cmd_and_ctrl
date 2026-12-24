@@ -38,5 +38,6 @@ func (p *Policy) sacrificePickPayoffs(st *state, ids []string) float64 {
 	if creatures == 0 {
 		return 0
 	}
-	return p.cfg.DeathPayoff * float64(creatures*st.deathPayoffRows(ids))
+	// #7615: and a creature card fuels a kept dies return (dies_returns.go).
+	return p.cfg.DeathPayoff*float64(creatures*st.deathPayoffRows(ids)) + st.returnFuel(p.cfg, ids)
 }

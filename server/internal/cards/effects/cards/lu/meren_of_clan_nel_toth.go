@@ -36,7 +36,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.Targeting(
 				effects.AtYourEndStep("Meren of Clan Nel Toth — return the chosen creature card to the battlefield if its mana value is at most your experience counters, otherwise to your hand",
 					merenEndStep),
-				effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature())), game.Purpose{Targets: game.ForTargets(effects.ReturnsWithinExperienceTarget(0))}),
+				effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature())), game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReturnsWithinExperienceTarget(0))}),
 		},
 	})
 }

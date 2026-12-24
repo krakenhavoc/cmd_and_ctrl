@@ -1,0 +1,1 @@
+judged (attack): heuristic3 on 15 has one 2/2 blocker; Shaman and Phyrexian Souleater join the swing and Souleater's Phyrexian pumps paid in life reach 15; the bot added neither. [#6610]; chose "Pass priority"

@@ -137,7 +137,7 @@ func TestPromotionCloseoutDropsClaims(t *testing.T) {
 	reads := map[string]string{
 		api + "/pulls/50":         `{"commits":1,"merged_at":"x","base":{"ref":"main"},` + fmt.Sprintf(head, "develop") + `}`,
 		api + "/pulls/50/commits": `[{"sha":"abc"}]`,
-		api + "/commits/abc/pulls": `[{"number":40,"merged_at":"x","base":{"ref":"develop"},` + fmt.Sprintf(head, "f") +
+		api + "/commits/abc/pulls": `[{"number":40,"merged_at":"x","base":{"ref":"develop","repo":{"full_name":"o/r"}},` + fmt.Sprintf(head, "f") +
 			`,"body":"## Issues\n\nCloses #1\nCloses #2\nCloses #3\nCloses #4\n"}]`,
 		api + "/issues/1":          `{"state":"open","labels":[{"name":"bug"},{"name":"in-progress"}]}`,
 		api + "/issues/2":          `{"state":"open","labels":[{"name":"bug"}]}`,

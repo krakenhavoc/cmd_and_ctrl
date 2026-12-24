@@ -1,0 +1,1 @@
+judged (pass-hold): Nothing else in hand uses the three open mana before our next untap, and Faerie Mastermind flashed in now draws a card on each opponent's turn with Howling Mine and Rites of Flourishing out. [#3615]; chose "Pass priority"

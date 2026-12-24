@@ -1,0 +1,1 @@
+judged (target): Drain the lowest-life opponent, heuristic1 at 14. [#7148]

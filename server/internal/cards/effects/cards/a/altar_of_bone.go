@@ -20,7 +20,7 @@ func init() {
 		OracleID:       "607a3f5f-4a36-4077-b5cf-40ffd52fa580",
 		Name:           "Altar of Bone",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerSacOutlet},
+		Purpose:        game.Purpose{SearchesLibrary: true, Answers: game.AnswerSacOutlet},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

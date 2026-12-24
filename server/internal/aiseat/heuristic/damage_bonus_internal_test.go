@@ -58,3 +58,40 @@ func TestAmpAttackersCopies(t *testing.T) {
 		t.Errorf("with the config off the attackers are as they are")
 	}
 }
+
+// #7841: an own-turn life bonus is read only in its controller's turn,
+// never on an attacker's power, and on what connects with a player.
+func TestOwnTurnLifeBonus(t *testing.T) {
+	bl := protocol.CardView{InstanceID: "b", Controller: "me", Power: 2,
+		Purpose: &protocol.PurposeView{DamageBonus: &protocol.DamageBonusView{Times: 2, OpponentsLifeOnOwnTurn: true}}}
+	vamp := &protocol.CardView{InstanceID: "v", Controller: "me", Power: 3}
+	view := &protocol.GameView{Seats: []protocol.PlayerView{{ID: "me"}, {ID: "opp"}}}
+	view.Battlefield.Cards = []protocol.CardView{bl, *vamp}
+	st := &state{me: "me", view: view, damageAmps: true, lifeAmps: true}
+	if n := len(st.ampsOf("me")); n != 1 {
+		t.Fatalf("in its controller's turn %d bonuses, want Bloodletter's", n)
+	}
+	if got := ampAttackers(st, []*protocol.CardView{vamp}, nil); got[0].Power != 3 {
+		t.Errorf("the attacker's power is %d: a life bonus deals its blockers no more", got[0].Power)
+	}
+	if got := lifeLossTimes(st, "opp", []*protocol.CardView{vamp}, nil); got != 2 {
+		t.Errorf("an opponent loses ×%d, want ×2", got)
+	}
+	view.Turn.ActiveSeat = 1
+	if n := len(st.ampsOf("me")); n != 0 {
+		t.Errorf("in an opponent's turn %d bonuses, want none", n)
+	}
+	if got := lifeLossTimes(st, "opp", []*protocol.CardView{vamp}, nil); got != 1 {
+		t.Errorf("in an opponent's turn ×%d, want ×1", got)
+	}
+	view.Turn.ActiveSeat = 0
+	st.lifeAmps = false
+	if n := len(st.ampsOf("me")); n != 0 {
+		t.Errorf("with the switch off %d bonuses, want none", n)
+	}
+	torbran := &protocol.DamageBonusView{Plus: 2}
+	life := bl.Purpose.DamageBonus
+	if got := damageOnlyAmps([]*protocol.DamageBonusView{torbran, life}); len(got) != 1 || got[0] != torbran {
+		t.Errorf("damageOnlyAmps kept %v, want Torbran alone", got)
+	}
+}

@@ -1,0 +1,1 @@
+judged (activate): Clamping the 1/1 Cloud of Faeries kills it for two cards with the one available mana. [#7146, #7619: the frozen view predates ability_rows' spent; with it stamped the bot takes the two cards (TestClampPositions7619Stamped)]; chose "Pass priority"

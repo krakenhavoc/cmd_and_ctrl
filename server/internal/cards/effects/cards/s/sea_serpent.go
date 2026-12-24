@@ -30,7 +30,7 @@ func init() {
 			effects.CantAttackUnlessDefendingPlayerControls(q),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouControlNo(q, "Sea Serpent — sacrifice it", effects.SacrificeThisIfStillOnBattlefield),
+			effects.SacrificeWhenYouControlNo(q, "Sea Serpent — sacrifice it"),
 		},
 	})
 }

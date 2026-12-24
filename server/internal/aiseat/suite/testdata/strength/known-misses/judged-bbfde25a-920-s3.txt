@@ -1,0 +1,1 @@
+judged (activate): Play Island (3) to reach 6 mana for Kodama of the East Tree; Oversimplify would hand each opponent a 5 to 7 power Fractal while you get none. With no attackers, passing first (0) loses nothing. [#7682: the frozen view predates a sweep's returns; with them stamped it plays Island (TestOversimplify7682WithItsReturnsStamped)]; chose "Cast Oversimplify"

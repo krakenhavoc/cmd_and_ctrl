@@ -112,6 +112,14 @@ func (s DamageAttackedPlayer) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamageAttackedPlayer, N: s.N}, s.N > 0
 }
 
+func (s DamageThePlayerWhoDrew) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamageDrawer, N: s.N}, s.N > 0
+}
+
+func (s ThePlayerWhoDrewLosesLife) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDrawerLosesLife, N: s.N}, s.N > 0
+}
+
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, N: s.N}, s.N > 0
 }
@@ -122,8 +130,18 @@ func (ExileChosenTarget) Footprint() (game.FootprintStep, bool) {
 
 // footprintOfRow is a row's declared footprint, or nil when the row is
 // anything the check cannot describe.
+//
+// A plain CR 603.5 "you may" (Optional: the controller is asked as it
+// resolves, and a "No" does nothing) declares the footprint of its
+// "yes". The check reads it only when no other item in the batch could
+// change what its controller knows when deciding (ADR 0018's amendment
+// of 2026-12-24, #7821). A "may" with another chooser, a trade, or one
+// asked before the stack is still undescribed.
 func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
-	if t.OptionalPrompt != nil || t.Modes != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard {
+	if p := t.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+		return nil
+	}
+	if t.Modes != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard {
 		return nil
 	}
 	steps, ok := DoStepsOf(t.Effect)
@@ -322,6 +340,56 @@ func (s DamageAttackedPlayer) Apply(ctx *Context) error {
 		return nil
 	}
 	return DealDamage{Source: item.SourceCardID, Target: target, Amount: s.N}.Apply(ctx)
+}
+
+// thePlayerWhoDrew is the player whose draw triggered the item: the one
+// a Build copied into Params.Player on an item made before #7824 (a
+// restored item resolves on the player it named), else the triggering
+// draw event's Actor. uuid.Nil when neither names one.
+func thePlayerWhoDrew(item *game.StackItem) uuid.UUID {
+	if item == nil {
+		return uuid.Nil
+	}
+	if item.Params.Player != uuid.Nil {
+		return item.Params.Player
+	}
+	if item.Trigger == nil || item.Trigger.Event.Kind != game.EventDrawCard {
+		return uuid.Nil
+	}
+	return item.Trigger.Event.Actor
+}
+
+// DamageThePlayerWhoDrew is "<this> deals N damage to that player" on a
+// "whenever an opponent draws a card" row (Underworld Dreams, Fate
+// Unraveler, Nekusar, #7824): the item's source deals N damage to the
+// player who drew, if they are still in the game. A source that has left
+// deals it as it last existed (CR 608.2h), as every effect damage does.
+type DamageThePlayerWhoDrew struct {
+	N int
+}
+
+func (s DamageThePlayerWhoDrew) Apply(ctx *Context) error {
+	drawer := thePlayerWhoDrew(ctx.Item)
+	if s.N <= 0 || drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
+		return nil
+	}
+	return DealDamage{Source: ctx.Item.SourceCardID, Target: drawer, Amount: s.N}.Apply(ctx)
+}
+
+// ThePlayerWhoDrewLosesLife is "that player loses N life" on a "whenever
+// an opponent draws a card" row (Sheoldred, the Apocalypse, Scrawling
+// Crawler, #7824), as a life change that names the item's source and no
+// damage.
+type ThePlayerWhoDrewLosesLife struct {
+	N int
+}
+
+func (s ThePlayerWhoDrewLosesLife) Apply(ctx *Context) error {
+	drawer := thePlayerWhoDrew(ctx.Item)
+	if s.N <= 0 || drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
+		return nil
+	}
+	return ctx.Game.ChangePlayerLifeForEffect(ctx.Item.SourceCardID, drawer, -s.N)
 }
 
 // TargetPlayerLosesLife is "target player loses N life": the first player

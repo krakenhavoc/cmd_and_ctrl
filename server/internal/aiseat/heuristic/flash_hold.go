@@ -85,6 +85,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #6969 (cleanup_release.go): not held into a cleanup discard.
 		return false
 	}
+	if p.flashSearchValue(st, m) > 0 {
+		// #6696 (flash_before_search.go): it sees the search on the stack.
+		return false
+	}
 	if p.flashShieldSaves(st, m) {
 		// #7116 (commander_shield.go): it is what the hold was for.
 		return false
@@ -121,7 +125,7 @@ func (p *Policy) flashToEndStep(st *state, moves []legal.Move, d aiseat.Decision
 		}
 	}
 	m := moves[d.Index]
-	if !p.planHoldsFlash(st, m) {
+	if !p.planHoldsFlash(st, m) || p.castLosesMana(st, m) {
 		return d, false
 	}
 	pass := passOrDecline(moves)

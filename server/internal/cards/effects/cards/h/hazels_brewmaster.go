@@ -59,6 +59,8 @@ func init() {
 				},
 				Targets: effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1),
 				Key:     b21BrewmasterLabel,
+				// #7588: the Food this trigger makes gains them too.
+				Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "creature", To: game.ExileLendsToFoods, New: 1})),
 				Effect:  b21BrewmasterExileAndFood,
 			},
 			effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

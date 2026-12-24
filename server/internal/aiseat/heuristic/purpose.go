@@ -48,6 +48,10 @@ import (
 // apart, because two modes that each remove a class remove their union.
 type purposeSet struct {
 	draws, discards, lands, tutors, selfMill, tokens, energy int
+	// kickedReturns is the creature cards a multikicker's kicks return
+	// from the bot's graveyard to the battlefield (#7823, Marshal's
+	// Anthem), priced by kickedReturnValue.
+	kickedReturns int
 	// tutorsOntoBattlefield is how many of tutors enter the battlefield
 	// rather than the hand (#6665, Config.PriceBattlefieldTutors).
 	tutorsOntoBattlefield int
@@ -67,6 +71,10 @@ type purposeSet struct {
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
 	eachDrawsX bool
+	// eachReanimates is how many creature cards each player returns from
+	// their own graveyard, each of mana value at most eachReanimatesMaxMV
+	// when that is not 0 (#7579, each_reanimates.go).
+	eachReanimates, eachReanimatesMaxMV int
 	// eachDraws is a printed number each player draws (#7764, Temple
 	// Bell), priced as eachDrawsX's X.
 	eachDraws int
@@ -120,7 +128,9 @@ type purposeSet struct {
 	targetsPriced bool
 	// doomedBody is set by valueOfCast on a nontoken creature cast the
 	// bot's own entering damage kills as it enters (#7461,
-	// Config.DoomedCastBodies, doomed_cast_body.go): resolvedValueFor
+	// Config.DoomedCastBodies, doomed_cast_body.go), or that its own
+	// state trigger sacrifices as it lands (#7617, doomed_creatures.go):
+	// resolvedValueFor
 	// prices no lasting body. Never set on a card being spent.
 	doomedBody bool
 
@@ -146,6 +156,8 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.pileSplit += p.PileSplit
 	}
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
+	ps.eachReanimates += p.EachPlayerReanimates
+	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
 	ps.lands += p.Lands
@@ -210,7 +222,17 @@ func castPurpose(c *protocol.CardView, cp castParams) purposeSet {
 	// skips a turn. The card declares Kicked only with a single kicker
 	// (effects.Register), so any announced optional cost is it.
 	if c != nil && c.Purpose != nil && c.Purpose.Kicked != nil && len(cp.OptionalCosts) > 0 {
-		ps.add(c.Purpose.Kicked)
+		if !c.Purpose.KickedEach {
+			ps.add(c.Purpose.Kicked)
+			return ps
+		}
+		// #7823 (kicked_each.go): a multikicker's payoff, once per kick.
+		for range kickedTimes(cp) {
+			ps.add(c.Purpose.Kicked)
+			if r := c.Purpose.Kicked.GraveyardReturn; r != nil && r.Kind == "creature" && !r.ToHand {
+				ps.kickedReturns += r.Cards
+			}
+		}
 	}
 	return ps
 }
@@ -297,7 +319,9 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
-		(p.cfg.Weights.Turn != 0 && ps.turns != 0)
+		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
+		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
+		(p.cfg.PriceKickedEach && ps.kickedReturns > 0)
 }
 
 // purposeValue prices a declared purpose for the bot: the §6 amounts
@@ -343,6 +367,8 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		}
 		v += p.awakenValue(st, ps.awaken)
 	}
+	// #7823 (kicked_each.go): the creature cards the kicks return.
+	v += st.kickedReturnValue(ps)
 	// ADR 0188 Decision 10: an extra turn is a whole turn gained, a
 	// skipped one a whole turn lost.
 	v += st.w.Turn * float64(ps.turns)
@@ -353,6 +379,14 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	v += p.riderValue(st, ps.riders, self)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
 		v += st.impulseValue(p.cfg, ps.impulse)
+	}
+	// #7579: a creature card each player returns (each_reanimates.go).
+	if p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0 {
+		r := st.eachReanimatesValue(ps.eachReanimates, ps.eachReanimatesMaxMV, self)
+		if clampSweep {
+			r = max(r, 0)
+		}
+		v += r
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 		// #7777 (vote_sweep.go): a sweep the votes decide, by the votes.

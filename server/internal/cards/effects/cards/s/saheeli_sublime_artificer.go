@@ -35,8 +35,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 5,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Saheeli, Sublime Artificer — create a 1/1 Servo",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Saheeli, Sublime Artificer — create a 1/1 Servo",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Servo artifact"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label: "−2: Target artifact you control becomes a copy of another target artifact or creature you control until end of turn, except it's an artifact in addition to its other types.",

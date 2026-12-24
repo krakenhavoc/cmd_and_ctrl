@@ -123,6 +123,15 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 // sizeCount is the size of c, about to enter, by Purpose.SizeCounts' kind.
 func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 	n := 0
+	if kind == "hand" {
+		// #7617: the cards in my hand, without c, which has left it.
+		for i := range st.seatHand() {
+			if st.seatHand()[i].InstanceID != c.InstanceID {
+				n++
+			}
+		}
+		return n
+	}
 	if kind == "graveyard_creature" {
 		// #7730: the creature cards in my graveyard, without c, which
 		// has left it once it is on the battlefield.
@@ -185,7 +194,10 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 		v *= math.Pow(handTurnDiscount, float64(short))
 	}
 	// #7579 (castable_regrowth.go): less what it is worth where it is.
-	return st.regrowthGain(p.cfg, c, v)
+	v = st.regrowthGain(p.cfg, c, v)
+	// A return is never worth less than nothing for the reanimation target
+	// it takes (return_aftermath.go).
+	return max(v-p.reanimationTargetLoss(st, c), min(v, 0))
 }
 
 // castFromGraveyardValue is c cast as the ability resolves or this turn.
@@ -218,7 +230,7 @@ func (p *Policy) bestOpposingRemoval(st *state, dmg int) float64 {
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) {
+		if c.Controller == st.me || !isCreature(c) || st.passesAway(c) || st.ownPasser(c) {
 			continue
 		}
 		if dmg > 0 && (hasKeyword(c, "indestructible") || c.Toughness-c.DamageMarked > dmg) {

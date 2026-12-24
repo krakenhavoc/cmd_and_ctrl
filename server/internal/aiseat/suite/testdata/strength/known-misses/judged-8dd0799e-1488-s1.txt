@@ -1,0 +1,1 @@
+judged (activate): With only Treasure and Mind Stone open, the bot spent the Treasure's blue on Rapid Hybridization and ended up discarding 7 cards in cleanup. [#7628: the frozen view predates the purpose's refunds_lands; with it stamped the bot casts Frantic Search first (TestTreasureStartsFranticSearch7628WithItsRefundStamped)]

@@ -1,0 +1,1 @@
+judged (block): Blocking a 1/2 or 1/3 just loses a Bird that pumps Zinnia; one damage at 30 life is irrelevant. [#3615]; chose "Block Otepec Huntmaster with Bird"

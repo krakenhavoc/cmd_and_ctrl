@@ -1,0 +1,1 @@
+judged (activate): With an empty hand and one open mana, the bot equipped Skullclamp to Zimone (3/3 to 4/2, nothing gained). [#7364, #7619: the frozen view predates ability_rows' spent; with it stamped the bot takes the two cards (TestClampPositions7619Stamped)]

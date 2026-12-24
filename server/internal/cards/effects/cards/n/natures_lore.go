@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "78826359-fe63-44ad-adc4-a17ffcd710e4",
 		Name:         "Nature's Lore",
-		Purpose:      game.Purpose{Lands: 1, LandsUntapped: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1, Answers: game.AnswerValue},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

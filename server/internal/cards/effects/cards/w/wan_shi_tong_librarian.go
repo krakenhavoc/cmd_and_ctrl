@@ -83,7 +83,7 @@ func init() {
 					}),
 				),
 			},
-			effects.On(game.EventSearchLibrary, effects.AnOpponentSearchesTheirOwnLibrary,
+			effects.TriggerWithPurpose(effects.On(game.EventSearchLibrary, effects.AnOpponentSearchesTheirOwnLibrary,
 				"Wan Shi Tong, Librarian — opponent searches: counter and draw",
 				effects.Do(
 					// The draw waits for a prompt the counter asks (CR 608.2c, #4155).
@@ -92,6 +92,9 @@ func init() {
 					}),
 					effects.DrawCards{N: 1},
 				)),
+				// #6696: the card each search gives. No Purpose field says
+				// "a counter on this row's own source", so it is left out.
+				game.Purpose{Fires: game.FiresOpponentSearch, Draws: 1}),
 		},
 	})
 }

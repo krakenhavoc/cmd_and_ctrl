@@ -30,13 +30,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordEvolve},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Target == source.InstanceID && effects.B33CountersPlacedDelta(ev, game.CounterPlusOne, g) > 0
 			}, "Scurry Oak — you may create a 1/1 green Squirrel", effects.Do(effects.MayChoice{
 				Question: "Scurry Oak — create a 1/1 green Squirrel creature token?",
 				Then:     effects.MayCreateTokens,
 				Word:     effects.TokenWord(1, "1/1 green Squirrel"),
-			})),
+			})), game.Purpose{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

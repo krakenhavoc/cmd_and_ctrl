@@ -4784,10 +4784,16 @@
      One flat card per live prompt: mono label on the left, text in
      the middle, actions on the right. Same shell as StackOverlay (the
      stack card) so the column reads as one instrument. */
+  /* With three opponents the strip is about 170px wide at 1280px and 26px at
+     820px, so a message has a least width of its own. 144px is what lies
+     between two opponents' names at 820px: these messages stay up, so they
+     may not cover a name (#4537). Their text wraps below the label. */
   .att {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 4px 10px;
+    width: max(100%, 144px);
     padding: 9px 10px 9px 14px;
     background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(12px);
@@ -4831,8 +4837,9 @@
     color: var(--danger);
   }
   .att-text {
-    flex: 1;
+    flex: 1 1 140px;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .att-text strong {
     color: var(--fg);
@@ -4875,22 +4882,18 @@
     border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
-  /* With three opponents the strip is about 170px wide at 1280px and 58px at
-     820px, so the notice has a width of its own and may run past the strip's
-     right edge until it clears. The text takes a line of its own below the
-     label, rather than a column between it and the close button. */
-  .toast.error {
-    position: relative;
-    flex-wrap: wrap;
-    gap: 4px 10px;
+  /* A message you can dismiss clears by itself, so it may be wider and cover
+     a neighbour for a moment. Its text is on a line of its own, rather than in
+     a column between the label and the close button. */
+  .toast {
     width: max(100%, 280px);
+    position: relative;
     padding-right: 14px;
   }
-  .toast.error .att-text {
+  .toast .att-text {
     flex: 1 1 100%;
-    overflow-wrap: anywhere;
   }
-  .toast.error .att-close {
+  .toast .att-close {
     position: absolute;
     top: 5px;
     right: 8px;
@@ -4902,7 +4905,6 @@
 
   /* Opening-hand roll-call: one pill per seat. */
   .mulligan-banner {
-    flex-wrap: wrap;
     gap: 8px;
   }
   .opening-roll {

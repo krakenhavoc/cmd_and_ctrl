@@ -366,6 +366,40 @@ describe("hasResponse — #2861's special actions on an opponent's stack item", 
     expect(hasResponse(s, "p0", DEFAULT_RESPONSES)).toBe(true);
   });
 
+  // #7547: the server marks a foretell from a hand over its maximum at your
+  // own empty end step. The mark replaces #2861's category.
+  it("a special action the server marks answers_now: true is a response", () => {
+    const marked = (kind: string, answers_now?: boolean) => ({ ...sa(kind), answers_now });
+    const end = (m: LegalMoveView) => snap({ step: "end", moves: [pass, m] });
+    for (const kind of ["foretell", "suspend"]) {
+      const s = end(marked(kind, true));
+      expect(classifyMove(marked(kind, true), false), kind).toBe("matchedSpecial");
+      expect(hasResponse(s, "p0", DEFAULT_RESPONSES), kind).toBe(true);
+      expect(hasMatchedResponse(s, "p0", DEFAULT_RESPONSES), kind).toBe(true);
+      expect(hasPlay(s, "p0", DEFAULT_RESPONSES), kind).toBe(true);
+    }
+    // In the viewer's own sorcery window it is still a play.
+    expect(classifyMove(marked("foretell", true), true)).toBe("play");
+  });
+
+  it("a special action with no verdict, or a false one, keeps #2861's class", () => {
+    for (const verdict of [undefined, false]) {
+      const m = { ...sa("foretell"), answers_now: verdict };
+      const s = snap({ step: "end", moves: [pass, m] });
+      expect(classifyMove(m, false)).toBe("special");
+      expect(hasResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+      expect(hasMatchedResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+      expect(classifyMove({ ...sa("turn_face_up"), answers_now: verdict }, false)).toBe("faceUp");
+    }
+  });
+
+  it("a marked special action needs abilities or special actions switched on", () => {
+    const s = snap({ step: "end", moves: [pass, { ...sa("foretell"), answers_now: true }] });
+    const off = { ...DEFAULT_RESPONSES, ability: false };
+    expect(hasMatchedResponse(s, "p0", off)).toBe(false);
+    expect(hasMatchedResponse(s, "p0", { ...off, special: true })).toBe(true);
+  });
+
   it("a foretell on your own upkeep is nothing to do there by default", () => {
     const s = snap({ step: "upkeep", moves: [pass, sa("foretell")] });
     expect(hasPlay(s, "p0", DEFAULT_RESPONSES)).toBe(false);

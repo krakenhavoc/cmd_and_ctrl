@@ -1,0 +1,1 @@
+judged (block): Block Teysa with the earthbent Smoldering Marsh (0): at 12 life it saves 2 damage, and when the land dies earthbend returns it tapped, retriggering landfall (Bristly Bill, Druid Class, Earthbender Ascension). [#7724]; chose "No blocks"

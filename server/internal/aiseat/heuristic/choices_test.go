@@ -163,7 +163,10 @@ func TestChoicesReadTheKindNotThePayloadShape(t *testing.T) {
 	})
 
 	t.Run("put_in_library puts the bot's best card on top", func(t *testing.T) {
+		// Lands enough to cast it: short of them the land goes first
+		// (top_order_test.go).
 		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+			withBattlefield(manaLands(8, 0, 100)...),
 			withChoice(protocol.PendingChoiceView{
 				ID: choiceID, Kind: "put_in_library", Chooser: seatID(0).String(), Reason: "Brainstorm",
 				Placement: "top",

@@ -46,6 +46,11 @@ func (st *state) ownDiesCredit(cfg Config, c *protocol.CardView) float64 {
 		if !r.Dies {
 			continue
 		}
+		if gr := deathReturn(r); gr != nil && cfg.DeathsReadReturns && st.seat != nil {
+			// #7615: a card back, if there is one (dies_returns.go).
+			v += st.graveyardReturnValue(gr)
+			continue
+		}
 		if r.Purpose != nil && r.Purpose.Draws > 0 {
 			v += float64(r.Purpose.Draws) * st.w.Hand
 			continue

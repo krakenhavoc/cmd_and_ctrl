@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 const (
@@ -223,6 +224,13 @@ func TestConcoctSurveilsThenReanimatesACreature(t *testing.T) {
 	c := effectstest.SurveilChoiceFor(g, me.ID)
 	if c == nil {
 		t.Fatal("no surveil prompt")
+	}
+	// #7331: the prompt names the spell, and the half on the stack says
+	// that it then returns a creature, so a bot can bin one for it.
+	v := protocol.FilterViewFor(protocol.ViewOfGame(g), me.ID.String())
+	if n := len(v.Stack.Cards); n != 1 || len(v.PendingChoices) != 1 || v.PendingChoices[0].Source != v.Stack.Cards[0].InstanceID ||
+		v.Stack.Cards[0].Purpose == nil || !v.Stack.Cards[0].Purpose.SurveilsThenReturnsCreature {
+		t.Errorf("the surveil's view does not say Concoct returns a creature: stack %+v", v.Stack.Cards)
 	}
 	var keep []uuid.UUID
 	for _, id := range c.ScryCards {

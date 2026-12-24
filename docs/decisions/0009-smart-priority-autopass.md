@@ -3245,7 +3245,9 @@ not through one of #6999's clauses (`ownTriggerVerdict`), carries
 `answers_now: false` (`ownTopHold`). A trigger that targets a permanent
 the seat controls, or that targets no permanent and declares a sweep
 reaching the seat or an edict (`ownTriggerThreatens`), keeps every
-verdict, since a save from it is lost once it resolves. With an
+verdict, since a save from it is lost once it resolves (a target picked
+under a clause declared `Beneficial` is no threat: see the amendment of
+2026-12-24, #7822). With an
 opponent's item on the stack, or the viewer's own spell on top, nothing
 changes. Two `TestAnswersNowByKind` cases that #7166 wrote ("your attack,
 with your own attack trigger on the stack" and "an attack on you, with
@@ -3313,6 +3315,37 @@ trigger something ("whenever you cast an instant").
 **Tests.** `TestAnswersNowARitualWhereItsManaIsLost` (internal/legal)
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
+
+### Amendment of 2026-12-23 (#7547): your own end step over hand size holds foretell and suspend too
+
+**Problem.** Foretell is legal any time you have priority during your turn
+(CR 702.143a), so also at your own end step, where it keeps a card the
+cleanup discard (CR 514.1) could take. Smart auto-pass passed that step at
+the default settings: the server sent no verdict on a special action, and
+both readers classed it by #2861's category alone, which is off by default.
+
+**The rule.** In the #7048 window (the viewer's own end step, nothing on the
+stack, a hand over the maximum), a foretell or a suspend of a card in that
+hand carries `answers_now: true`
+(`answerWindow.handSizeSpecialActionVerdict`, internal/legal). Suspend is
+legal there only when the card could be cast then (CR 702.62a), such as an
+instant. Plot never is (CR 702.170a, main phase only). No other special
+action gets a verdict. Circling Vultures' discard (CR 116.2e) does not,
+because it loses the card as the cleanup step would.
+
+**What it changes in #2861.** `answers_now: true` replaces the category, as
+it replaces the flags on every other move (#4734): the browser and the MCP
+seat count a special action the server marks as a response. In the browser
+it needs "abilities" or "other special actions" switched on; the first is on
+by default. A special action without the mark keeps #2861's class, in every
+window.
+
+**Fixture and tests.** `smart_pass_agreement.json` gains
+`own_end_step_over_hand_size_foretell` ("stop") and
+`own_end_step_at_hand_size_foretell` ("pass"), appended.
+`TestAnswersNowForetellAtYourOwnEndStepOverYourHandSize` (internal/legal),
+`TestSmartPassReadsAnswersNowOnASpecialAction` (internal/mcpseat) and
+`responseWindow.test.ts` pin the three sides.
 
 ### Amendment of 2026-12-23 (#7467): a counter aimed only at your own spell answers no opponent
 
@@ -3501,6 +3534,37 @@ trigger, under the viewer's own trigger, under a threatening trigger, under a
 goad-ends trigger, a second threat on top, and an item with no `Seq`.
 Server-side only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
+
+### Amendment of 2026-12-24 (#7852): on an opponent's turn, the combat waits under their harmless item
+
+On an opponent's turn, while an opponent's item is on the stack and none
+of the opponents' items whose threat counts now (`readStack`'s
+`threats`, as #7173 above holds them back) matches a saving kind on its
+own, a combat that involves the seat matches nothing
+(`combatWaitsForStack`, `answer_window_combat_waits.go`). `readCombat`
+matched the combat kinds whatever was on the stack, so a move matched
+only by the combat stopped the seat under each of an opponent's attack
+triggers and again on the empty stack. pass37's audit (64 four-seat
+games on develop `f3af525c1`, seeds 3700000 + 1000·t + g) saw
+Trostani, Selesnya's Voice's populate hold 30 such stops under Sun
+Titan's and Beastmaster Ascension's triggers, and Filigree Racer,
+Yawgmoth, Vault of the Archangel and Wan Shi Tong more.
+
+The empty-stack window always follows: an item resolves only after
+every player passes in succession with it on top, the active player
+gets priority again in the same step (CR 117.3b, 117.4, 608.1), and the
+step ends only when everyone passes with the stack empty (CR 500.2). The
+same combat matches the same move there. This is #7434's reading of the
+seat's own trigger on top, applied to an opponent's item that threatens
+nothing of the seat's.
+
+Still matched under such an item: everything the stack itself matches
+(a counter, restrict, graveyard), an opponent's item that threatens the
+seat (a target on its creature, a sweep, an edict: the combat's matches
+stay too, since a save is lost once it resolves), and every move with
+no verdict, which the client counts as a response under any opponent's
+item (removal, Q1). The seat's own turn is unchanged. The change is
+server-side only, and the smart-pass agreement fixture is unchanged.
 
 ### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
 
@@ -3714,6 +3778,122 @@ went 469 → 460, and missed answers stayed at 17.
 `TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
 fail without the change. Server-side only.
 
+### Amendment of 2026-12-23 (#7540): a spell aimed at you matches only a protect row that covers you
+
+**Problem.** #7334 matches `protect` and `prevent` for an opponent's
+item that targets the seat itself and harms it (Lightning Bolt at the
+player). Every move that declares `protect` then answered now, including
+rows whose protection reaches only permanents: Heroic Intervention
+("Permanents you control gain hexproof and indestructible") and the
+"target creature you control gains hexproof" rows. None of them stops a
+spell aimed at the player; only protection, hexproof or shroud on the
+player does. Dawn's Truce ("You and permanents you control gain
+hexproof") and Teferi's Protection do, and keep their stop. pass27's 72
+audit games had no window where such a row alone held a stop, so this
+removes a wrong match rather than a measured cluster.
+
+**Decision (owner, 2026-12-23).** The narrowing is worth taking without a
+measured cluster, and it reads the answering card's Oracle text, as #7334
+reads the item's, rather than a new declared `Purpose` field. `readStack`
+keeps what the items aimed at the seat itself match apart from every other
+match. When that player target is the only thing `protect` matches
+(`protectOnlyYou`: no permanent or spell of the seat's targeted, no sweep or
+edict that reaches it, no combat that matches protect), a cast or activated
+row keeps `protect` only if its card's text has a clause that can stop the
+item (`savesPlayer`):
+
+- the player gains or has hexproof, shroud or protection: "You gain
+  hexproof", "You and permanents you control gain hexproof", "Players gain
+  hexproof", Faith's Shield's "instead you and each permanent you control
+  gain protection". "Permanents you control gain hexproof" is none;
+- "your life total can't change", "you can't lose life" (Flare of
+  Fortitude, Courageous Resolve);
+- damage to the player or to any target is prevented by a row that doesn't
+  declare `prevent` (Withstand);
+- the item's target is changed (Bolt Bend, Mizzium Meddler);
+- the hand is exiled out of a discard's reach (Ignorant Bliss).
+
+The clauses come from reading all 333 catalog cards that declare `protect`
+against the card database.
+
+**What keeps the match.** A row whose text can't be read: no card database,
+no oracle ID, a face-down card, or a row another object granted, whose text
+is on another card. An item whose text can't be read, or that says it reaches
+what a player "controls" (Flame Wave: "each creature that player controls"),
+since a row for permanents does answer that half. The whole card is read, not
+the one row or mode, and a color is not checked (Veil of Summer under a red
+spell), so a card can stop the player for a clause that doesn't apply, never
+the reverse. `prevent` and `sac_outlet` are unchanged: Riot Control still
+answers Grapeshot at you.
+
+**Tests.** `player_protect_test.go` (internal/legal): under a Bolt at the
+player, Heroic Intervention and Glaring Spotlight's row are false (they fail
+without the change), and the cards above, Dawn's Truce, Teferi's Protection,
+Blossoming Calm and The Stasis Coffin's row are true; under a Bolt at the
+seat's creature, with one beside the Bolt at the player, and under Flame
+Wave, Heroic Intervention is true; an unreadable row stays true.
+`player_protect_internal_test.go` pins the clause reading. Server-side only;
+the smart-pass agreement fixture is unchanged. Reading the text
+adds one pattern to `card_text_regexes.txt`, which #7519's ratchet says only
+falls: the owner's decision above is the exception.
+
+### Amendment of 2026-12-23 (#7542): the last tap before your turn
+
+**Problem.** At an opponent's empty end step smart auto-pass passed a player
+whose only play was an untargeted {T} ability: Thermo-Alchemist's ping,
+Hangarback Walker's counter, Sinister Starfish's surveil. The permanent
+untaps in the player's next untap step (CR 502.3), so a tap not made by the
+end step before it is lost. pass26 counted 134 such windows in 48 games; the
+heuristic used one in 15. The pass followed two recorded rules: a value
+ability is no response by default (#2853), and an activation doesn't match
+an opponent's end step, since a row used every turn would stop at every one
+(#6860, 2026-12-18).
+
+**Decision (owner, 2026-12-23).** Yes, stop, but only at the end step of the
+player whose turn comes just before yours, so at most one more end step a
+round, and only for an untargeted {T} ability that doesn't sacrifice its
+source. This narrows #2853 and #6860 at that one step; both stand at every
+other.
+
+**The rule** (`lastTapVerdict`, internal/legal/last_tap.go). `answers_now` is
+true for an activation when all of these hold:
+
+- the stack is empty, it is an opponent's end step, and the next turn is the
+  seat's (`NextTurnSeatForEffect`: turn order past players who have left,
+  queued extra turns and skipped turns);
+- the row is on a permanent the seat controls and names no target. A
+  targeted row keeps the class it had;
+- its whole cost is {T}, with or without mana. Any other cost (a sacrifice or
+  exile, life, Phyrexian mana paid with life, a discard, a counter, energy,
+  another permanent) spends something that doesn't come back, so the row
+  keeps its class. The lands that pay the mana untap too. A Treasure that
+  pays it doesn't, and is not told apart;
+- what it declares outlasts the turn: only `value`, `makes_blocker`, or a
+  pump not declared to end with the turn. Bident of Thassa (`combat_grant`)
+  and a prevention row keep their verdicts;
+- nothing already declared says it would do nothing: a row over cards exiled
+  with its source and none is (`NeedsExiledCard`), or one that puts a land
+  from a hand with no land in it (`LandsFromHand`);
+- the permanent will untap in the seat's next untap step. One that won't
+  (a hold, a static, a "doesn't untap" marker) keeps its class.
+
+**What it still stops on for nothing.** No declaration says that a `value`
+row matters only this turn (Winding Canyons), or that a `pump` with no
+amount ends with the turn or finds nothing to pump (Lord of the Accursed;
+Oran-Rief, the Vastwood). Those stop once a round until they declare it.
+
+**Readers.** The browser and the MCP seat already read `answers_now` first
+and needed no code. The row holds under "Targeted and protective abilities",
+on by default, whatever "Value abilities" says. The heuristic seats don't
+read `answers_now`, so no bot decision changes. The arena's count is in
+[7542-the-last-tap-before-your-turn.md](../bot-measurements/7542-the-last-tap-before-your-turn.md).
+
+**Tests.** `last_tap_test.go` (internal/legal) pins the windows, with a
+player who has left and extra turns, and the rows above, Thermo-Alchemist
+true and Mind Stone absent among them. The smart-pass agreement fixture
+gains `last_end_step_tap_ability`, `earlier_end_step_tap_ability` and
+`last_end_step_sacrifice_ability`.
+
 ### Amendment of 2026-12-24 (#7701): a removal ability that targets reaches only its target
 
 **The problem.** An opponent's activated or triggered ability whose
@@ -3785,3 +3965,42 @@ strength --seeds 4` against the pin is identical (19 / 24, suite
 fails without the change. `smart_pass_agreement.json` gains
 `opponent_exile_sweep_survive_row` (pass) and
 `opponent_destroy_sweep_survive_row` (stop). Server-side only.
+
+### Amendment of 2026-12-24 (#7822): your own trigger that helps your creature is no threat to it
+
+**Problem.** #7434's hold keeps every verdict under the seat's own
+trigger when the trigger targets a permanent the seat controls
+(`ownTriggerThreatens`), since a save from it is lost once it resolves.
+That read any target of the seat's own as a threat. Satya, Aetherflux
+Genius's attack trigger makes a token copy of "up to one other target
+nontoken creature you control", and Sunfrill Imitator's attack trigger
+has it become a copy of "another target Dinosaur you control". Neither
+takes anything from what it picks, so a combat move that matched only
+through the window (Aethersphere Harvester's activation, a pump) held the
+carve-out there. pass35's audit counted 4 such idle stops in 32 games
+(seeds 7995003 and 7998001).
+
+**Decision.** A target picked under a clause declared `Beneficial`
+(`TargetSpec.Beneficial`, #6572; read off the item by
+`StackItem.TargetClauseBeneficial`) is no threat in
+`ownTriggerThreatens`. Satya's and Sunfrill Imitator's clauses declare
+it. `Beneficial` was read by the wire only; this is its one reading
+outside the wire, and it is advisory (the `answers_now` verdict), never a
+game rule. A clause that picks without changing what it picks (a copy of
+it) may declare it. The bot's pick of a copy clause declared
+`Beneficial` keeps judged22's copy pricing (`tokenCopyPickValue`) ahead
+of the beneficial-pick pricing, so its choices are unchanged.
+
+**Measured.** `boteval arena --autopass`, 32 four-seat all-heuristic
+precon games on develop `4cb74a090` (roll-up 65), lockstep, rotation,
+`--block-grace 0`, `GOMAXPROCS=1`, seeds 7995000 + 1000·t + g on pass35's
+four precon tables, the `work/s82-cards` dump with its 35
+`reversible_card` printings flattened: all 32 games identical (windows
+62,184 both). Stops 7,362 → 7,360, false stops 1,462 → 1,460, own-stack
+false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
+7995003), missed answers 60 → 60.
+
+**Tests.** `TestAnswersNowOwnBeneficialTriggerAtYourCreatureHoldsNoCombatMatch`
+(internal/legal) fails without the change for Satya and Sunfrill
+Imitator; a trigger of the seat's own that destroys its creature keeps
+the save.

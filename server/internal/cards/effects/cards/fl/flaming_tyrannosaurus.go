@@ -44,7 +44,7 @@ func init() {
 						return effects.PlusOneCountersOnThis(1)(g, item)
 					}),
 				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 3))),
-			effects.WhenThisDies("When this creature dies, it deals damage equal to its power to each opponent",
+			effects.DiesDamageByPower(effects.WhenThisDies("When this creature dies, it deals damage equal to its power to each opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					info, ok := ctx.TriggeringPermanent()
@@ -60,7 +60,7 @@ func init() {
 						}
 						return nil
 					})
-				}),
+				})),
 		},
 	})
 }

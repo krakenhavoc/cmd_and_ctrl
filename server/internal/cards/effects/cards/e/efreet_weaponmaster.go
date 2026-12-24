@@ -20,8 +20,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{U}{R}{W}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Efreet Weaponmaster — another target creature you control gets +3/+0 until end of turn",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Efreet Weaponmaster — another target creature you control gets +3/+0 until end of turn",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
 						id, ok := effects.B16FirstLegalTargetCard(ctx)

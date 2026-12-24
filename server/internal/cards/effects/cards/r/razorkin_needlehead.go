@@ -39,18 +39,7 @@ func init() {
 			Key: "Razorkin Needlehead — 1 damage to the player who drew",
 			// ADR 0243: 1 to the opponent who drew, for each card.
 			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, "Razorkin Needlehead — 1 damage to the player who drew")
-				item.Params.Player = ev.Actor
-				return item
-			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				drawer := item.Params.Player
-				if g.PlayerByIDForEffect(drawer) == nil {
-					return nil
-				}
-				return effects.DealDamage{Source: item.SourceCardID, Target: drawer, Amount: 1}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 		}},
 	})
 }

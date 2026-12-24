@@ -26,6 +26,7 @@ func init() {
 		OracleID:       "19a32e29-45ec-433e-9cb4-b2c32cac8f80",
 		Name:           "Beastbond Outcaster",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{EntersDrawsWith: game.EntersDrawsWithPower4},
 		SpecialActions: []game.SpecialAction{effects.Plot("{1}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {

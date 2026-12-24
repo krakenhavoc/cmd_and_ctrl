@@ -63,7 +63,9 @@ import (
 // agreed to spend, which is the bar the life-cost and counter-adding
 // exclusions are held to. Inside that tier a CREATURE the cost eats
 // (an Eldrazi Spawn, a Scion) comes after one that is not (a Treasure,
-// a Gold) — see tapSource.SacrificesCreature (#1242).
+// a Gold) — see tapSource.SacrificesCreature (#1242). One exception,
+// made on the finished plan (#7562, autotap_spawn.go): an Eldrazi Spawn
+// or Scion pays a generic pip before a Treasure or a Gold does.
 //
 // …and behind THAT, since #1228, a source that is not on the
 // battlefield at all: a Spirit Guide's "Exile this card from your
@@ -507,7 +509,8 @@ func (g *Game) autoTapPreferringLocked(
 ) (tapPlan, bool) {
 	wish := &autoTapWish{kinds: prefer}
 	if plan, ok := g.autoTapWishedLocked(controller, cost, xValue, excluded, wish); ok {
-		return plan, true
+		// #7562: a Spawn is sacrificed before a Treasure on a generic pip.
+		return g.spawnForTreasureLocked(controller, plan, cost, xValue, excluded, wish), true
 	}
 	// #7326: with no plan otherwise, a Ramos artifact's tap and sacrifice.
 	short := cost
@@ -935,10 +938,10 @@ func (g *Game) solveTapPlanPassLocked(
 	// dearer one included (Ancient Tomb's {C}{C} beside its Urborg {B}),
 	// within the pain budget. A plan the first pass finds is unchanged.
 	usedBefore, planBefore, painBefore := append([]bool(nil), used...), len(plan), pain
-	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+	if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), wish.handNeeds(g, controller)) {
 		copy(used, usedBefore)
 		plan, pain = plan[:planBefore], painBefore
-		if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+		if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), wish.handNeeds(g, controller)) {
 			// #6833: the coloured pass may have booked a permanent's
 			// smaller candidate, which the recruit cannot swap (the
 			// permanent is in the plan, #779). Move each such booking
@@ -949,10 +952,10 @@ func (g *Game) solveTapPlanPassLocked(
 				return nil, false
 			}
 			usedSwapped, painSwapped := append([]bool(nil), used...), pain
-			if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+			if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, false, newColorSpread(wish, cost, sources, used), wish.handNeeds(g, controller)) {
 				copy(used, usedSwapped)
 				plan, pain = plan[:planBefore], painSwapped
-				if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), handNeedsFor(g, controller, wish.paidCard())) {
+				if !recruitGeneric(sources, used, consumed, &plan, need+deferred, &pain, true, newColorSpread(wish, cost, sources, used), wish.handNeeds(g, controller)) {
 					return nil, false
 				}
 			}
@@ -1191,6 +1194,12 @@ type tapSource struct {
 	// Treasure and Gold, still above a card out of hand — and a player
 	// who wants one kept locks it in the preview, which is what the
 	// lock exists for.
+	//
+	// #7562 (owner decision, 2026-12-23) narrows it: on a generic pip an
+	// Eldrazi Spawn or Scion token goes before a Treasure or a Gold,
+	// whose colour is worth more than the body. That is a step on the
+	// finished plan (spawnForTreasureLocked), so this key and the order
+	// of every other sacrifice are unchanged.
 	SacrificesCreature bool
 
 	// OneColor is set on a candidate that exists only because its
@@ -1502,7 +1511,7 @@ func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded 
 		return out
 	}
 	out := wish.dropTapped(gatherSourcesRaw(g, controller, excluded, wish, costed))
-	stampHandDemand(g, controller, wish.paidCard(), out)
+	stampHandDemand(g, controller, wish, out)
 	wish.stampReads(out)
 	stampActivating(out, wish)
 	stampDoomed(out, excluded)
@@ -3441,28 +3450,30 @@ func exactHeldRider(sources []tapSource, order []int, eligible func(int) bool, p
 
 // handNeed is one card in the controller's hand or command zone, as the
 // generic recruit's colour hold reads it (#3604, #6704, #6777): how many
-// symbols of each colour (WUBRG) its printed cost has, a hybrid symbol
+// symbols of each colour (WUBRG) its cost now has (#7677), a hybrid symbol
 // counting for each colour it prints, and the mana the board's untapped
-// sources must still make for it to be cast this turn: its printed mana
-// value (X as zero), less a land the controller can still play from hand
+// sources must still make for it to be cast this turn: the whole of that
+// cost (X as zero), less a land the controller can still play from hand
 // this turn.
 type handNeed struct {
+	card uuid.UUID
 	pips [5]int
 	mv   int
 }
 
 // handNeedsFor is the cards whose colours the generic recruit may hold
 // sources back for: every card in the controller's hand or command zone
-// with a printed mana cost that prints a colour. Printed cost only: it is
-// a hint for tie-breaking, not a price. Nil when no card prints a colour.
+// with a printed mana cost, whose cost now asks for a colour (#7677,
+// heldCostLocked). Nil when no card asks for one.
+// A card that can't be cast before the player's permanents untap wants
+// nothing of this payment (#7678, heldCastableLocked).
 //
-// The spell being cast (`paid`, uuid.Nil for a payment that is not a
-// cast) is still in the hand when the planner runs, and is left out
-// (#6704). Counted, its own colours always looked needed, so its generic
+// The spell being cast is still in the hand when the planner runs, and
+// the wish leaves it out (withoutPaid, #6704). Counted, its own colours always looked needed, so its generic
 // was paid by whatever did not make them: a Strip Mine or an Elf ahead of
 // the Swamp beside it, for a black spell that was already being paid
 // for. The coloured pass has already booked its coloured sources.
-func handNeedsFor(g *Game, controller, paid uuid.UUID) []handNeed {
+func handNeedsFor(g *Game, controller uuid.UUID) []handNeed {
 	p := g.playerByIDLocked(controller)
 	if p == nil {
 		return nil
@@ -3484,14 +3495,17 @@ func handNeedsFor(g *Game, controller, paid uuid.UUID) []handNeed {
 			return
 		}
 		for _, c := range z.Cards {
-			if c.ManaCost == "" || (paid != uuid.Nil && c.InstanceID == paid) {
+			if c.ManaCost == "" {
 				continue
 			}
-			parsed, err := ParseCost(c.ManaCost)
-			if err != nil {
+			if !g.heldCastableLocked(controller, &c, z.Kind) {
+				continue // #7678: held for a later turn
+			}
+			parsed, ok := g.heldCostLocked(controller, &c, z.Kind)
+			if !ok {
 				continue
 			}
-			var n handNeed
+			n := handNeed{card: c.InstanceID}
 			colored := false
 			for _, r := range parsed.Required {
 				for _, opt := range r.Options {
@@ -3513,14 +3527,6 @@ func handNeedsFor(g *Game, controller, paid uuid.UUID) []handNeed {
 	count(p.Hand)
 	count(p.Command)
 	return out
-}
-
-// handColorDemand is, per colour, the most symbols of it that any one
-// card handNeedsFor names prints (the most for one card since #6704, the
-// sum before). Nil when the hand wants no colour. The gather's coarse
-// stamp (stampHandDemand) reads it.
-func handColorDemand(g *Game, controller, paid uuid.UUID) map[string]int {
-	return demandOf(handNeedsFor(g, controller, paid), -1)
 }
 
 // demandOf is the most symbols of each colour any one of `needs` prints,
@@ -3545,13 +3551,12 @@ func demandOf(needs []handNeed, affordable int) map[string]int {
 }
 
 // stampHandDemand sets each candidate's HandDemand from the controller's
-// hand (#3604). Cheap: the hand is a handful of cards and the parse is
-// a string scan.
-func stampHandDemand(g *Game, controller, paid uuid.UUID, sources []tapSource) {
+// hand (#3604): any colour a card in it prints.
+func stampHandDemand(g *Game, controller uuid.UUID, wish *autoTapWish, sources []tapSource) {
 	if len(sources) == 0 {
 		return
 	}
-	demand := handColorDemand(g, controller, paid)
+	demand := demandOf(wish.handNeeds(g, controller), -1)
 	if demand == nil {
 		return
 	}
@@ -3678,7 +3683,8 @@ func sourceColorIdx(s tapSource) []int {
 // #1228: and a source that LEAVES THE HAND comes after even that.
 //
 // #1242: and inside the sacrifice tier, a creature body comes after a
-// Treasure or a Gold.
+// Treasure or a Gold. (#7562 then swaps an Eldrazi Spawn or Scion in for
+// the Treasure on the finished plan: spawnForTreasureLocked.)
 //
 // ADR 0093: a creature's GRANTED mana ability (Cryptolith Rite) sits in
 // the sacrifice tier too — see tapSource.GrantedCreature.

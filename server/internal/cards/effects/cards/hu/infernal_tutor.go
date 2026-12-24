@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "68a203a3-2283-4e29-b177-b3be43f76899",
 		Name:         "Infernal Tutor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			g := ctx.Game
 			p := g.PlayerByIDForEffect(item.Controller)

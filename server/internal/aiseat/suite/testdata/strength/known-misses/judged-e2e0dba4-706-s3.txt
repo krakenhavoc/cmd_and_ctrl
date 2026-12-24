@@ -1,0 +1,1 @@
+judged (target): The bot tapped Sword of the Squeak, which does nothing, instead of bouncing the attacking 9/9 Bello (6 +1/+1 counters) with Ephara's Dispersal for just {U} and growing Mirko with the surveil 2. [#3615]; chose "Laser Screwdriver: {1}, {T}: Tap target artifact. targeting Sword of the Squeak"

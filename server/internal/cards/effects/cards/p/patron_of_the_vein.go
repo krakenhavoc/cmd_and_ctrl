@@ -32,6 +32,7 @@ func init() {
 		OracleID:        "8dbc8fdb-36ce-4f30-b679-9c2029fcd9c6",
 		Name:            "Patron of the Vein",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			{

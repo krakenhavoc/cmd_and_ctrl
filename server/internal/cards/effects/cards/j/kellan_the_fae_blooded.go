@@ -56,6 +56,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     KellanTheFaeBloodedOracleID + "#1",
 		Name:         "Birthright Boon",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

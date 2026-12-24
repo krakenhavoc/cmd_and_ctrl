@@ -2134,6 +2134,8 @@ exile-a-card cost. Since #1242 a sacrifice cost with NO `{T}` (Gold,
 Eldrazi Spawn, Eldrazi Scion) is plannable too — the executor cracks it
 without tapping it, and a tapped one is still a source — and inside the
 sacrifice tier a CREATURE the cost eats comes after a Treasure or a Gold.
+(#7562: except that an Eldrazi Spawn or Scion token pays a generic pip
+before a Treasure or a Gold does, unless the body is needed as a blocker.)
 What the planner still demands is that the ability cost the source
 SOMETHING: a `{T}` or the source itself. The one exception (#1621) is an
 ability that costs NOTHING and declares `OncePerTurn: true`. That is
@@ -3106,6 +3108,15 @@ recipients are other permanents (Hazel's Brewmaster's Foods, Steward of
 the Harvest's creatures) is `GrantActivatedAbilitiesOf(appliesTo,
 borrow)`, and its not-automated lenders show on each recipient.
 
+A row that exiles its lenders from a graveyard says so for the bot
+([#7588](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7588)):
+`Purpose: ForTargets(ExilesAndLends(0, "", game.ExileLends{Cards:
+"creature", To: game.ExileLendsToFoods, New: 1}))` is Hazel's Brewmaster,
+whose trigger also makes one more Food. `Cards` is the type a pick must have
+to lend, or empty for any; `To` is which of your permanents gain the
+abilities. `TestExileLendsIsDeclaredByEveryCardThatLends`
+(`internal/cards/coverage`) fails on a card that leaves it out.
+
 A whole text box ("has the text box of each card exiled with this creature
 in addition to its own", Do-It-Yourself Seraph) is not a borrow row: it is
 a layer-6 grant of the card's merged part plus its keywords,
@@ -3535,6 +3546,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   "quest", Threshold: 7, Pump: game.Pump{Power: 5, Toughness: 5}}}`
   ([#6724](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6724),
   ADR 0241's amendment of 2026-12-21 on counter anthems).
+  A permanent whose static abilities pump its controller's team with no
+  condition declares `StandingGrant` on the card: Echoing Assault is
+  `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
+  []string{"menace"}}, TokensOnly: true}}`. One with a condition, a count or
+  another subset of creatures declares none.
   A "whenever this deals combat
   damage to a player, that player loses half their life" trigger declares
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
@@ -9215,7 +9231,10 @@ primitives that declare a step (`cards/effects/footprint.go`):
 `DamageEachOpponent`, `DamageController` ("~ deals N damage to
 you"), `DamageAttackedPlayer` (an attack trigger's "~ deals N damage to
 the player or planeswalker it's attacking", or with `ToDefendingPlayer`
-"to defending player", #7754), `EachOpponentLosesLife` (a drain is
+"to defending player", #7754), `DamageThePlayerWhoDrew` and
+`ThePlayerWhoDrewLosesLife` (a "whenever an opponent draws a card" row's
+"that player", read off the triggering draw, #7824),
+`EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
 `Do(TargetPlayerLosesLife{N: 1}, GainLife{Amount: 1})`),

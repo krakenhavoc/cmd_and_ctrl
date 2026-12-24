@@ -51,6 +51,12 @@ func main() {
 		usage()
 		os.Exit(2)
 	}
+	switch os.Args[1] {
+	case "probe", "arena", "suite":
+		if note := contextTokensNote(); note != "" {
+			fmt.Fprintln(os.Stderr, note)
+		}
+	}
 	switch cmd := os.Args[1]; cmd {
 	case "probe":
 		os.Exit(runProbe(os.Args[2:]))
@@ -82,11 +88,12 @@ subcommands:
           whether the reply parsed as an index, and wall time.
 
           boteval probe [--endpoint URL] [--model ID] [--max-tokens N] [--think]
-                        [--deck mono-red-aggro] [--dump path/to/default-cards.json]
+                        [--temperature T] [--deck mono-red-aggro]
+                        [--dump path/to/default-cards.json]
 
           Env fallbacks: CMDCTRL_OPENAI_ENDPOINT, CMDCTRL_OPENAI_API_KEY,
           CMDCTRL_BOT_MODEL, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS,
-          CMDCTRL_SCRYFALL_DUMP.
+          CMDCTRL_BOT_TEMPERATURE, CMDCTRL_SCRYFALL_DUMP.
 
   arena   play N bot-vs-bot games headlessly and report who won, how
           the funnel behaved and how long decisions took. Stalls are
@@ -97,6 +104,7 @@ subcommands:
                         [--games N] [--seed N] [--rotate] [--lockstep]
                         [--turn-budget N] [--wall 30m] [--stall 0]
                         [--max-think 20s] [--think] [--max-tokens N]
+                        [--temperature T]
                         [--model ID] [--frontier-model ID]
                         [--endpoint URL] [--out DIR] [--decision-log]
                         [--decision-log-mode escalated|all|model]
@@ -110,14 +118,15 @@ subcommands:
           Env fallbacks: CMDCTRL_OPENAI_ENDPOINT, CMDCTRL_OPENAI_API_KEY,
           CMDCTRL_BOT_MODEL, CMDCTRL_BOT_FRONTIER_MODEL,
           CMDCTRL_BOT_MAX_THINK, CMDCTRL_BOT_THINK, CMDCTRL_BOT_MAX_TOKENS,
-          CMDCTRL_SCRYFALL_DUMP.
+          CMDCTRL_BOT_TEMPERATURE, CMDCTRL_SCRYFALL_DUMP.
 
   suite   the labelled position suite: run a policy over it, harvest
           candidate windows out of decision logs, render one position as
           the prompt a model would see.
 
           boteval suite run     [--dir DIR] [--policy heuristic|heuristic-pinned|assisted|strong]
-                                [--think] [--max-tokens N] [--note text]
+                                [--think] [--max-tokens N] [--temperature T]
+                                [--note text]
           boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/
           boteval suite render  --pos path/to/position.json
 

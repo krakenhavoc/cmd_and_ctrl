@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "e87606d5-5a23-4507-aece-8fdd044e7185",
 		Name:         "Journey for the Elixir",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 				Player: ctx.Controller(),

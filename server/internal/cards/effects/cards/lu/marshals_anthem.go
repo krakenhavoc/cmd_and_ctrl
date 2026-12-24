@@ -42,6 +42,14 @@ func init() {
 		Name:          "Marshal's Anthem",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}{W}", 20)},
+		Purpose: game.Purpose{
+			// #6724: the kill search counts it.
+			StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: 1, Toughness: 1}},
+			// #7823: a creature card back from the graveyard for each kick.
+			KickedEach: true, Kicked: &game.Purpose{
+				GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1},
+			},
+		},
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,

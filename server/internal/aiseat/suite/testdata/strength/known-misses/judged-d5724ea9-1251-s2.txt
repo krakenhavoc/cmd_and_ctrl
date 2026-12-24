@@ -1,0 +1,1 @@
+judged (target): Land search ignores the Urza's Tron completion bonus. [#3615]; chose "Ulvenwald Hydra — a land card, onto the battlefield tapped: take Simic Growth Chamber"

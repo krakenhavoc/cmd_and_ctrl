@@ -34,9 +34,9 @@ func init() {
 						return effects.DestroyAllMatching{Match: effects.Creature()}.Apply(effects.NewContext(g, item))
 					}),
 				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}}),
-			effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "return target legendary creature card from your graveyard to the battlefield; put your choice of a first strike, vigilance, or lifelink counter on it"),
+			effects.TriggerWithPurpose(effects.ChapterTriggerTargeting(2, effects.SagaChapterLabel(name, 2, "return target legendary creature card from your graveyard to the battlefield; put your choice of a first strike, vigilance, or lifelink counter on it"),
 				effects.TargetCardInGraveyard("target legendary creature card in your graveyard", effects.Creature(), effects.Legendary(), effects.YouOwn()),
-				nightOfTheDoctorReturn),
+				nightOfTheDoctorReturn), effects.ForTargets(effects.Reanimates(0))), // #6699
 		},
 	})
 }
@@ -57,7 +57,9 @@ func nightOfTheDoctorReturn(g *game.Game, item *game.StackItem) error {
 		}
 		options := make([]game.ChoiceOption, len(nightOfTheDoctorCounterKinds))
 		for i, kind := range nightOfTheDoctorCounterKinds {
-			options[i] = game.ChoiceOption{Label: "A " + kind + " counter"}
+			// #7834: each option says its keyword stays on the returned
+			// creature.
+			options[i] = game.ChoiceOption{Label: "A " + kind + " counter", Grants: kind, GrantsTo: []uuid.UUID{t.ID}, GrantsStays: true}
 		}
 		return effects.PickOption{
 			Question: "The Night of the Doctor — put your choice of a counter on the returned creature",

@@ -30,6 +30,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "c235015e-a7a9-4f8d-bf4a-cf68b3847f83",
 		Name:         "Scapeshift",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *Context) error {
 			return ChoosePermanents{

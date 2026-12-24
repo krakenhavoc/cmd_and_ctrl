@@ -2189,14 +2189,16 @@
       min-width: min(88px, 44%);
     }
     /* #4087: up to five other zones sit beside the lands, so they ask
-       for no more than their label ("enchantments" ends in "…"). */
+       for no more than their label ("enchantments" ends in "…"). On a
+       tablet's panel they ask for less, so that three zones (two 12px
+       gaps, 12px of padding each) fit before the row has to scroll. */
     .panel.opponent.flipped .grid-middle > :global(.row:not(.strip)),
     .panel.opponent.flipped .back-part > :global(.row:not(.strip)) {
-      min-width: 72px;
+      min-width: min(72px, calc((100% - 24px) / 3 - 12px));
     }
     .panel.opponent.flipped .grid-middle > :global(.row.strip),
     .panel.opponent.flipped .back-part > :global(.row.strip) {
-      min-width: 64px;
+      min-width: min(64px, calc((100% - 24px) / 3 - 12px));
     }
     /* #4725: the strip's list is turned, so a pile's copies, stacked 3px
        up each (at most STRIP_DEPTH - 1 = 3 steps, lib/landStrip.ts), reach

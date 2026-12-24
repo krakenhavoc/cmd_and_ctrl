@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "541f13aa-a1ed-453a-b719-82daef1be607",
 		Name:         "Manipulate Fate",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Draws: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:   item.Controller,
