@@ -1522,11 +1522,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		return tapsNoneDeclined, "cast declined: its target can't be countered"
 	}
 	st.moveDraws = castPurpose(card, cp).draws // own_draw_triggers.go
+	// #7976 (alt_cost_sacrifice.go): a counter saves nothing its own cost
+	// sacrifices.
+	st.altPaid = p.altSacrificed(st, card, cp)
 	targetV, targetsPriced := p.pricedTargetsHarm(st, targets, func(t targetRef) bool {
 		// #6566: removal at its own permanent (own_removal.go).
 		return castHarmful(card, cp, t) || p.castRemovesOwn(st, card, cp, t)
 	}, castEntry, card, card)
-	st.moveDraws = 0
+	st.moveDraws, st.altPaid = 0, nil
 	// #7186 (duel_burn.go): burn at a duel opponent's face it does not
 	// bring into reach keeps none of its picks' price.
 	if targetV > 0 && p.faceBurnOutOfReach(st, card, targets, castEntry) {
@@ -1849,12 +1852,19 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// Elementals) spends none of them and taps none, so they cost nothing.
 	taps := altCostTaps(card, cp.AlternativeCost)
 	beholds := altCostBeholds(card, cp.AlternativeCost)
+	sacrificed := p.altSacrificed(st, card, cp)
 	for _, id := range cp.AltCostIDs {
 		if beholds {
 			break
 		}
 		if taps {
 			v -= p.tapFuelValue(st, id)
+			continue
+		}
+		if sacrificed[id] {
+			// #7976 (alt_cost_sacrifice.go): Flare of Denial's creature
+			// is sacrificed, not pitched.
+			v -= p.altSacrificeCost(st, id)
 			continue
 		}
 		v -= p.fuelValue(st, id)

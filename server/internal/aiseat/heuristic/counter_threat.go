@@ -102,6 +102,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					// #6717: other removal on the stack takes it anyway.
 					continue
 				}
+				if st.altPaid[bc.InstanceID] {
+					// #7976 (alt_cost_sacrifice.go): the counter's own
+					// cost sacrifices it.
+					continue
+				}
 				v += st.permanentValue(bc)
 				if cfg.CounterReadsYield {
 					// #7204: Doom Blade at the bot's Consecrated Sphinx
@@ -199,6 +204,12 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			}
 		}
 	}
+	// #7976 (alt_cost_sacrifice.go): Flare of Denial's sacrificed creature
+	// is a card spent too, and a save it pays for is no save.
+	paid := p.altSacrificed(st, card, cp)
+	cards += altSacrificedCards(st, paid)
+	st.altPaid = paid
+	defer func() { st.altPaid = nil }()
 	for _, t := range targets {
 		sc := st.stack[t.ID]
 		if t.Kind != "card" || sc == nil || sc.Controller == st.me {

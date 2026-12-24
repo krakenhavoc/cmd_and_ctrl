@@ -4935,6 +4935,17 @@ type Config struct {
 	// under a Chalice trigger dooms its target, and the bot sacrificed
 	// Drowner of Hope "dying anyway" to a Swords the Chalice countered.
 	DoomSkipsCounteredSpells bool
+	// AltCostSacrificeLoss prices a permanent an alternative cost
+	// sacrifices (Flare of Denial's nontoken blue creature) as the
+	// sacrifice it is (alt_cost_sacrifice.go, #7976): sacrificeLoss, not
+	// its board price, less the chance it dies anyway; a counter credits
+	// no save of a permanent its own cost sacrifices; and keepsCounter
+	// counts that permanent as a second card spent, as Force of
+	// Negation's pitched card. Off (the baseline and
+	// `heuristic-without:AltCostSacrificeLoss`) the bot sacrificed
+	// Faerie Mastermind to counter the Infernal Grasp aimed at it, and
+	// its tapped commander Dragonlord Ojutai to counter an Imperiosaur.
+	AltCostSacrificeLoss bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -8571,6 +8582,8 @@ func DefaultConfig() Config {
 		GoadEndsNoThreat: true,
 		// #7855: a spell a Chalice trigger counters dooms nothing.
 		DoomSkipsCounteredSpells: true,
+		// #7976: an alternative cost's sacrifice is a sacrifice.
+		AltCostSacrificeLoss: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -10347,6 +10360,7 @@ func BaselineConfig() Config {
 	c.BenefitsNoThreat = false
 	c.GoadEndsNoThreat = false
 	c.DoomSkipsCounteredSpells = false
+	c.AltCostSacrificeLoss = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -10931,6 +10945,10 @@ type state struct {
 	// moveDraws is the cards the cast or activation whose picks are being
 	// priced draws the bot (own_draw_triggers.go). Zero outside that pricing.
 	moveDraws int
+	// altPaid is the bot's permanents that the cast whose picks are being
+	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
+	// #7976). Nil outside that pricing.
+	altPaid map[string]bool
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
