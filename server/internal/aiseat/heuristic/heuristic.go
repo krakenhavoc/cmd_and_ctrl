@@ -1950,6 +1950,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-modepumpflat`.
 	PriceModeTeamPumps bool
+	// CombineModeTeamPumps lets PriceModeTeamPumps price a cast that
+	// announces several modes that each declare a team pump and nothing
+	// else priced (Akroma's Will's two bullets, chosen together while the
+	// bot controls a commander, #7786, mode_team_pump.go) as one team
+	// pump: the modes' power and toughness summed and their keywords
+	// joined. Off, such a cast kept the mana-value proxy, the same +1.20
+	// on every board and in every step. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CombineModeTeamPumps`.
+	CombineModeTeamPumps bool
 	// DevotionDrains counts a permanent's enters drain by devotion
 	// (Purpose.DevotionDrain, Gray Merchant of Asphodel)
 	// at the bot's devotion with the card on the battlefield, in the
@@ -6332,6 +6342,8 @@ func DefaultConfig() Config {
 		FinishersCountPayment: true,
 		// #7155: Return of the Wildspeaker's pump mode as a team pump.
 		PriceModeTeamPumps: true,
+		// #7786: and Akroma's Will's two pump modes together.
+		CombineModeTeamPumps: true,
 		// #6724: Gray Merchant's drain is a kill on board.
 		DevotionDrains: true,
 		// #6610: a kill this turn across several cards and combat.
@@ -7998,6 +8010,8 @@ func BaselineConfig() Config {
 	c.FinishersCountPayment = false
 	// #7155: a mode's team pump was the mana-value proxy.
 	c.PriceModeTeamPumps = false
+	// #7786: two pump modes announced together kept the proxy.
+	c.CombineModeTeamPumps = false
 	c.DevotionDrains = false
 	c.SearchLethal = false
 	c.KillPaysAttackTax = false
