@@ -1,0 +1,1 @@
+judged (target): Discarding only the uncastable 10-mana Ancient Stone Idol satisfies Tezzeret at a cost of one card instead of two. [#7242]; chose "Tezzeret, Betrayer of Flesh — discard two cards, unless you discard an artifact card: choose Mind Stone"

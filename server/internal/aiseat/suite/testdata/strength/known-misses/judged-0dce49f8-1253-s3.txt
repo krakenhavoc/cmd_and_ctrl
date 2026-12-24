@@ -1,0 +1,1 @@
+judged (target): Copy-target choice ignores the legend rule when the copy source is legendary. [#7422]; chose "another target creature you control targeting Satya, Aetherflux Genius"

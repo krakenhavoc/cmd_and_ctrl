@@ -1,0 +1,1 @@
+judged (cast): The bot played Stomping Ground tapped when Mountain or Cinder Glade would enter untapped, losing a mana; it then could only make Hydra Broodmaster monstrous for X=1 (one hydra token) instead of X=2 (two bigger tokens) while at 13 life facing a dragon board. [#6765]

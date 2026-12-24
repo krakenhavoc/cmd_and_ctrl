@@ -1,0 +1,1 @@
+judged (target): In round 4 the bot spent all 5 mana on Mass Mutiny to steal two small commanders for 8 damage and one card. Thran Dynamo plus Embrace the Unknown (the second spell, so it triggers Stella) builds lasting mana and card advantage. [#6655]; chose "Cast Mass Mutiny targeting Nelly Borca, Impulsive Accuser and Hakbal of the Surging Soul"

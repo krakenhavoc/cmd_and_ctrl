@@ -1,0 +1,1 @@
+judged (activate): With an empty hand and one open mana, the bot equipped Skullclamp to Zimone (3/3 to 4/2, nothing gained). [#7364]

@@ -1,0 +1,1 @@
+judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317: the frozen view predates Siege-Gang Commander's declared tokens; a live view takes it (TestSearchSeesEnterPayoffsOnItsWindow)]

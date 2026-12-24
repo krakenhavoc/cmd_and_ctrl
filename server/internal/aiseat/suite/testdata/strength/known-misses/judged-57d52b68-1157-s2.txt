@@ -1,0 +1,1 @@
+judged (targeting): With Ruby Medallion and the Treasure you have 5 mana: Torbran (3) then Fable (2) makes Purphoros deal 4 + 4 to each opponent and every Goblin swings for +2, while Hellrider first only makes 2 + 2 each.; chose "Cast Hellrider"

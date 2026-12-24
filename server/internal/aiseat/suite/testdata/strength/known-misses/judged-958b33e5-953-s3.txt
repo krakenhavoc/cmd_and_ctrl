@@ -1,0 +1,1 @@
+judged (block): At 33 life, taking 10 from Bayou Groff and Bristling Hydra is fine; any block loses Nelly Borca (2/4) or the face-down 2/2 to a 5-power attacker, and Soul Snare can't be paid (no untapped white source). [#3615]

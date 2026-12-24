@@ -1,0 +1,1 @@
+judged (attack): Tapping Kokusho leaves too few chump blockers against three 20+ power attackers at 18 life, and Kokusho's death trigger is worth more as a block than 5 damage to a 33-life player. [#7692]; chose "Attack heuristic1 with Kokusho, the Evening Star"

@@ -92,7 +92,7 @@ func TestStrengthSuiteReportsByArea(t *testing.T) {
 	}
 	for _, m := range rep.Misses {
 		if !m.Known {
-			t.Errorf("%s is missed but not in known-misses.txt", m.ID)
+			t.Errorf("%s is missed but not in known-misses/", m.ID)
 		}
 	}
 	if known != len(rep.Misses) {

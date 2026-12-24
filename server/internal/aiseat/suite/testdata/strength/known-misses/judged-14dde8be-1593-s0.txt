@@ -1,0 +1,1 @@
+judged (target): Sword on Sleuth or Germ: attackers 3,3,3,1,+goblin vs two blockers puts exactly 5 through, lethal on last opponent. [#7205]; chose "Sword of the Animist: Equip {2} targeting Ashcloud Phoenix"

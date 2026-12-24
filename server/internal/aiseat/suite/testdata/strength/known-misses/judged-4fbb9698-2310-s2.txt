@@ -1,0 +1,1 @@
+judged (target): Sphere of Safety taxes each attacker 3 and only 2 mana is open; casting a one-drop triggers Cathars' Crusade on every creature. [#7210]; chose "Swiftfoot Boots: Equip {1} targeting Adeline, Resplendent Cathar"
