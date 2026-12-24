@@ -35,6 +35,9 @@ func TestCompanionWaitsPositions(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.CompanionWaits = false
+	// #7719: casualty's copy prices the Go for the Throat over Jegantha
+	// on its own, so it is off here to see the companion switch alone.
+	cfg.PriceCasualtyCopy = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if !strings.Contains(r.Label, "(companion)") {
 			t.Errorf("%s: with CompanionWaits off chose %q; the switch is not what fixes it", r.ID, r.Label)
