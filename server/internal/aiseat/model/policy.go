@@ -735,7 +735,7 @@ func (p *Policy) decideTraced(ctx context.Context, in aiseat.Input) (aiseat.Deci
 	}
 
 	ans := ResolveAnswer(resp.Text, req.Choices, len(in.Moves))
-	if sign := truncationSign(req, resp, ans.Fallback == FallbackMalformed); sign != "" {
+	if sign := truncationSign(req, resp, ans.Fallback == FallbackMalformed); sign != "" && cutsPrompts(p.cfg.Client) {
 		rec.PromptTruncation, tr.PromptTruncation = sign, sign
 		p.warnTruncated(sign, req, resp)
 	}

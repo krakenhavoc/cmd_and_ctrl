@@ -11,7 +11,8 @@ import (
 // reports no error, so the rules primer and the answer format go first
 // and the seat plays on. The client cannot set the context or ask for
 // it on /v1/chat/completions, so it reads the two signs a cut prompt
-// leaves. It always runs, and it changes nothing about the decision.
+// leaves. It always runs on that transport, and it changes nothing about
+// the decision.
 
 // EstimateDivisor turns prompt bytes into a rough token count. Three
 // bytes per token is conservative for English prose with a lot of
@@ -61,6 +62,14 @@ func truncationSign(req Request, resp Response, malformed bool) string {
 		return TruncationFormat
 	}
 	return ""
+}
+
+// cutsPrompts reports a transport whose server may cut an overlong
+// prompt and answer anyway. Anthropic's refuses one with an error, so a
+// malformed reply there says nothing about the prompt.
+func cutsPrompts(c Client) bool {
+	_, anthropic := c.(*AnthropicClient)
+	return !anthropic
 }
 
 // stoppedAtBudget reports a reply cut off by its own token budget, in

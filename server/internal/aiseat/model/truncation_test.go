@@ -61,6 +61,14 @@ func TestAFailedCallIsNoSignOfTruncation(t *testing.T) {
 	}
 }
 
+// Anthropic's API refuses a prompt that does not fit, so its seats never
+// report a cut one.
+func TestOnlyALocalServerCutsAPrompt(t *testing.T) {
+	if cutsPrompts(&AnthropicClient{}) || !cutsPrompts(&OpenAIClient{}) {
+		t.Error("the detector should watch the OpenAI-compatible transport and not Anthropic's")
+	}
+}
+
 // Every window counts; the log gets one line, and the line carries the
 // counts and none of the prompt or the reply.
 func TestTheTruncationWarningIsRateLimited(t *testing.T) {

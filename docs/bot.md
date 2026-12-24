@@ -1650,7 +1650,8 @@ named in the trace as `prompt_truncation` (`count` or `format`), and logs
 minutes. The move is played as usual. `format` is the weaker sign: a
 model that read the instructions and ignored them looks the same, so
 confirm it with `boteval probe`. `boteval arena` prints the count under
-its funnel table when there is one.
+its funnel table when there is one. Seats on the Anthropic transport are not
+watched: that API refuses a prompt that does not fit.
 
 **The reply names its move twice, and on a local endpoint it cannot
 name one that is not listed (#2196).** The model answers `{"index": n,
