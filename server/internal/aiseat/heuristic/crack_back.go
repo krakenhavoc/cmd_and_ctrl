@@ -334,6 +334,11 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !p.cfg.AttackKeepsBlockers || hasKeyword(atk, "vigilance") || len(st.opps) == 0 {
 		return 0
 	}
+	// #8010 (Config.TapUntapsOnOthersTurns): it untaps in the next
+	// player's untap step, as good as vigilant (untap_others.go).
+	if p.untapsBeforeNextBlock(st, atk) {
+		return 0
+	}
 	if p.doomedAtHome(st) {
 		// #7640 (home_worth.go): nothing at home stops it.
 		return 0

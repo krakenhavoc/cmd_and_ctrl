@@ -103,6 +103,9 @@ var redactedCardKeys = map[string]bool{
 	"must_block":  true,
 	"attached_to": true,
 	"no_untap":    true,
+	// #8010: a face-down permanent has no abilities of its own, so only
+	// another permanent's public static (Seedborn Muse) stamps it.
+	"untaps_on_others_turns": true,
 	// ADR 0078: a token is publicly a token (CR 111.8), same as
 	// face_down_kind or phased_out above — the ART id behind it is
 	// what identifies the printing and IS redacted (scryfall_id is
@@ -334,6 +337,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		MinBlockers:            2,
 		AttachedTo:             &TargetRefView{Kind: "card", ID: "host"},
 		NoUntap:                &NoUntapView{Static: true, Next: []string{"next-player"}},
+		UntapsOnOthersTurns:    true,
 		Auto:                   true,
 		Unimplemented:          true,
 		MayMakeManaUnautomated: true,

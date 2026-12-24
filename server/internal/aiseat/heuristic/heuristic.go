@@ -6346,6 +6346,19 @@ type Config struct {
 	// arena's `heuristic-without:TapKeepCountsTokens`) a token maker's
 	// tap is charged as any other.
 	TapKeepCountsTokens bool
+	// TapUntapsOnOthersTurns charges no lost block for tapping, or
+	// attacking with, a creature the view stamps untaps_on_others_turns
+	// (Endbringer) on the bot's own turn or after an opponent's blocks
+	// (untap_others.go, #8010). Off (the baseline and
+	// `heuristic-without:TapUntapsOnOthersTurns`) Endbringer's ping was
+	// charged about -20 as a lost blocker and never used.
+	TapUntapsOnOthersTurns bool
+	// IdleRestrictRows prices a row whose whole purpose is "target
+	// creature can't attack or block this turn" below passing once this
+	// turn's blockers are declared (idle_restrict.go, #8010). Off (the
+	// baseline and `heuristic-without:IdleRestrictRows`) Endbringer's row
+	// was priced as removal at the bot's own end step.
+	IdleRestrictRows bool
 	// StationStopsWhenFull drops station's payoff on a permanent whose
 	// charge counters already reach its highest station number
 	// (station_full.go, #7819): Exploration Broodship at 11 charge
@@ -9305,6 +9318,10 @@ func DefaultConfig() Config {
 		GrantCombatSaves: true,
 		// #7819: no station past the highest station number.
 		StationStopsWhenFull: true,
+		// #8010: a creature that untaps on others' turns loses no block.
+		TapUntapsOnOthersTurns: true,
+		// #8010: a combat restriction after the turn's blocks does nothing.
+		IdleRestrictRows: true,
 		// #6791: a tap cost pays for the blockers it taps.
 		TapKeepsBlockers:    true,
 		TapKeepCountsTokens: true,
@@ -9951,6 +9968,8 @@ func BaselineConfig() Config {
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
 	c.TapKeepCountsTokens = false
+	c.TapUntapsOnOthersTurns = false
+	c.IdleRestrictRows = false
 	c.StationStopsWhenFull = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
@@ -11957,6 +11976,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// spends nothing it would keep, §5's premise, in any window.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", dying anyway"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.untappedTapMove(st, moves[i]) {
+			// #8010 (untap_others.go): a tap of a creature that untaps in
+			// the next player's untap step spends nothing it keeps.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", untaps before the next turn"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.doomedTapMove(st, moves[i]) {
 			// #7303 (doomed_tap.go): a tap of what the stack is about to
 			// destroy spends nothing the bot keeps.

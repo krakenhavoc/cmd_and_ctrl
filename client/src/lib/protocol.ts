@@ -6604,6 +6604,9 @@ export interface CardView extends CastSurfaceView {
   // Untap-step restriction / one-shot marker state. `static` is omitted
   // for face-down cards; `next` contains player IDs and is public state.
   no_untap?: NoUntapView;
+  // #8010: an untap-step permission untaps this permanent during every
+  // other player's untap step (Endbringer). Read by the bot seat.
+  untaps_on_others_turns?: boolean;
   counters?: Record<string, number>;
   is_commander?: boolean;
   // ADR 0172 §3: a deck's revealed companion, outside the game or after

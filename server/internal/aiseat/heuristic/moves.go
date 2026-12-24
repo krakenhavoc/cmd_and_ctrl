@@ -871,6 +871,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					return valueInResponse, "combat grant: no creature is in combat"
 				}
 			}
+			// #8010: "can't attack or block this turn" once the turn's
+			// blocks are declared (idle_restrict.go).
+			if p.cfg.IdleRestrictRows && st.idleRestrictRow(row) {
+				return valueInResponse, "restrict: this turn's blocks are declared"
+			}
 			// #3146: a fetch land keeps the flat ActivateBase, and the
 			// lands it puts down add what the bot's landfall payoffs pay
 			// (landfall.go). Its declared lands are read nowhere else.

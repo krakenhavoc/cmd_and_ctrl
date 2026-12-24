@@ -4166,6 +4166,14 @@ type CardView struct {
 	NoUntap     *NoUntapView   `json:"no_untap,omitempty"`
 	Counters    map[string]int `json:"counters,omitempty"`
 	IsCommander bool           `json:"is_commander,omitempty"`
+
+	// UntapsOnOthersTurns (#8010) is set on a battlefield permanent that
+	// an untap-step permission untaps during the untap step of every
+	// other live player (Endbringer's "during each other player's untap
+	// step", Seedborn Muse's permanents): tapping it costs no block on
+	// the next player's turn. Public, from the permanents' printed text.
+	UntapsOnOthersTurns bool `json:"untaps_on_others_turns,omitempty"`
+
 	// IsCompanion marks a deck's revealed companion (ADR 0172 §3),
 	// outside the game or after it has come into the game. Public: the
 	// card was revealed to the table. The client's "Companion" badge.
@@ -12378,11 +12386,16 @@ func stampNoUntap(g *game.Game, view *ZoneView) {
 	// battlefield, not once per permanent.
 	restricted := g.UntapStepRestrictedCheckerLocked()
 	cant := g.CantBecomeUntappedCheckerLocked()
+	others := g.OtherUntapStepCheckerLocked()
 	for i := range view.Cards {
 		if i >= len(g.Battlefield.Cards) {
 			break
 		}
 		card := &g.Battlefield.Cards[i]
+		// #8010: untapped on other players' turns too.
+		if others(card) {
+			view.Cards[i].UntapsOnOthersTurns = true
+		}
 		// A face-down permanent has no abilities, so its own static
 		// restriction reads false — but a hold (#1313) comes from
 		// ANOTHER object's resolved ability and applies face-down or
