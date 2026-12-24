@@ -5859,6 +5859,24 @@ that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
 
+**A flicker that returns later (#7877).** The Eternal Wanderer's +1
+("Exile up to one target artifact or creature. Return that card to the
+battlefield under its owner's control at the beginning of that player's
+next end step") declared no purpose, so an opposing pick was priced as
+removed for good: on seed 9112 turn 9 the +1 on Elesh Norn, Grand
+Cenobite was +45.69, above the Wanderer's own −4 against thirteen
+creatures, and Elesh Norn came back that player's end step. The row now
+declares `TargetPurpose.FlickersLater` (`flickers_later` on the wire,
+`effects.FlickersLaterTarget`), apart from `Flickers`, whose card comes
+back at once. With `Config.PriceDelayedFlickers` (`flicker_later.go`) an
+opposing token keeps the removal price, since it never comes back
+(CR 111.7), and any other opposing pick is priced as a phase-out:
+`phaseOutShare` of removal, plus `CombatGrant` while it is in combat. The
+bot's own pick keeps its ordinary price. Off in `BaselineConfig`;
+`heuristic-without:PriceDelayedFlickers` seats today's heuristic without
+it. Other delayed flickers (Flickerwisp, Glimmerpoint Stag, Galepowder
+Mage, Voidwalk and the rest listed on #7877) still declare nothing.
+
 ### A copy of a spell or an ability (#6758, #6667, S75)
 
 Rows that copy a spell or an ability on the stack were never used: Stella

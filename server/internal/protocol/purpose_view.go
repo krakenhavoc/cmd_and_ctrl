@@ -989,6 +989,10 @@ type TargetPurposeView struct {
 	// that is a plain copy of the picked permanent, legendary when it is
 	// (CR 707.2, CR 704.5j, #7575).
 	MakesTokenCopy bool `json:"makes_token_copy,omitempty"`
+	// FlickersLater: the clause exiles the picked permanent and returns
+	// it at a later step, such as its owner's next end step, so it is
+	// gone until then and a token is gone for good (CR 111.7, #7877).
+	FlickersLater bool `json:"flickers_later,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
@@ -1677,6 +1681,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
+				FlickersLater:           t.FlickersLater,                                                                   // #7877
 				Threatens:               t.Threatens,                                                                       // #7025
 				ToHand:                  t.ToHand,                                                                          // #7071
 				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699

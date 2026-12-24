@@ -3254,6 +3254,12 @@ type Config struct {
 	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noflickers`.
 	PriceFlickers bool
+	// PriceDelayedFlickers prices an opposing pick a clause exiles and
+	// returns at a later step (TargetPurpose.FlickersLater, The Eternal
+	// Wanderer's +1) as phaseOutShare of removal, and a token as removal
+	// (flicker_later.go, #7877). Off, the pick is priced as removed for
+	// good. On in DefaultConfig; off in BaselineConfig.
+	PriceDelayedFlickers bool
 	// PriceForeignPermanentPicks keeps an own_permanents pick of a
 	// permanent the bot does not control from PriceOwnPermanentPicks'
 	// give-up price, and prices a prompt that copies what it names by what
@@ -8882,6 +8888,8 @@ func DefaultConfig() Config {
 		StackExileIgnoresIndestructible: true,
 		// data70: a loop of its own casts stops at castLoopCap.
 		StopCastLoops: true,
+		// #7877: a flicker that returns later is not removal for good.
+		PriceDelayedFlickers: true,
 	}
 }
 
@@ -9933,6 +9941,7 @@ func BaselineConfig() Config {
 	c.OutletSacrificesLast = false
 	c.StackExileIgnoresIndestructible = false
 	c.StopCastLoops = false
+	c.PriceDelayedFlickers = false
 	return c
 }
 

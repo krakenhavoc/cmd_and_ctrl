@@ -1,0 +1,43 @@
+package heuristic
+
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
+// flicker_later.go is #7877's Config.PriceDelayedFlickers: a pick a clause
+// exiles and returns at a later step (TargetPurpose.FlickersLater, The
+// Eternal Wanderer's +1, back "at the beginning of that player's next end
+// step") is priced by the turns it is gone, not as removal for good.
+//
+// The +1 declared nothing, so cardTargetValue priced an opposing pick as
+// removed: on seed 9112 turn 9 the +1 on an opposing Elesh Norn, Grand
+// Cenobite was +45.69, above the Wanderer's own −4 at +41.07 against
+// thirteen opposing creatures, and Elesh Norn came back at her owner's end
+// step.
+//
+// With the switch an opposing token keeps the removal price, since it
+// never comes back (CR 111.7). Any other opposing pick is worth
+// phaseOutShare of that price, the part of a table round it is gone for
+// (it misses its owner's whole turn but the end step), plus CombatGrant
+// while it is in combat, which it leaves. The bot's own pick keeps its
+// ordinary price.
+
+// delayedFlickerValue prices one permanent pick whose entry declares a
+// delayed flicker. False when it declares none, the switch is off, the
+// pick is the bot's own, or it is not on the battlefield.
+func (p *Policy) delayedFlickerValue(st *state, t targetRef, e *protocol.TargetPurposeView) (float64, bool) {
+	if !p.cfg.PriceDelayedFlickers || e == nil || !e.FlickersLater || t.Kind == "player" {
+		return 0, false
+	}
+	c := st.bf[t.ID]
+	if c == nil || c.Controller == st.me {
+		return 0, false
+	}
+	removal := st.cardTargetValue(p.cfg, c.InstanceID)
+	if c.IsToken {
+		return removal, true
+	}
+	v := phaseOutShare * removal
+	if inCombatNow(st, c) {
+		v += p.cfg.CombatGrant
+	}
+	return v, true
+}

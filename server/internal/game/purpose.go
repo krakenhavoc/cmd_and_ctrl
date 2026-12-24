@@ -1811,6 +1811,17 @@ type TargetPurpose struct {
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
 	MakesTokenCopy bool
+	// FlickersLater is set when the clause exiles its picked permanent
+	// and returns it to the battlefield at a later step, not at once
+	// (#7877): The Eternal Wanderer's "+1: Exile up to one target
+	// artifact or creature. Return that card to the battlefield under its
+	// owner's control at the beginning of that player's next end step."
+	// Until it returns the permanent can't attack or block and its
+	// abilities are off; a token never comes back (CR 111.7). A reader
+	// prices the pick by the turns it is gone, and a token as removal.
+	// Declared only on a clause that can pick a permanent, and on no
+	// other change to the same pick (Flickers included).
+	FlickersLater bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -1975,7 +1986,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
