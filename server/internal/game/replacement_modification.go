@@ -57,8 +57,8 @@ const (
 // ReplacementModification is the ONE change a replacement effect makes to
 // its event, whatever the board and whatever its source. Two effects with
 // the same value are interchangeable on one event. The amount it reads and
-// writes is the event's own: the counters placed, the damage dealt, or
-// each kind of token created.
+// writes is the event's own: the counters placed, the damage dealt, the
+// life gained or lost, or each kind of token created.
 type ReplacementModification struct {
 	op ReplacementModificationOp
 	n  int
@@ -78,15 +78,16 @@ func ModifyExileInstead() ReplacementModification {
 	return ReplacementModification{op: modificationExileInstead}
 }
 
-// ModifyAdd declares "that many plus N" counters or "that much plus N"
-// damage (Hardened Scales, Torbran), for a printed N.
+// ModifyAdd declares "that many plus N" counters, "that much plus N"
+// damage or "that much life plus N" (Hardened Scales, Torbran, Leyline of
+// Hope), for a printed N.
 func ModifyAdd(n int) ReplacementModification {
 	return ReplacementModification{op: modificationAdd, n: n}
 }
 
 // ModifyMultiply declares "N times that many" counters or tokens, or "N
-// times that much" damage (Doubling Season, Furnace of Rath), for a
-// printed N.
+// times that much" damage or life (Doubling Season, Furnace of Rath, Rhox
+// Faithmender), for a printed N.
 func ModifyMultiply(n int) ReplacementModification {
 	return ReplacementModification{op: modificationMultiply, n: n}
 }
@@ -179,6 +180,14 @@ func (m ReplacementModification) applyAmount(ev *ReplacementEvent) bool {
 		ev.CounterDelta = m.amount(ev.CounterDelta)
 	case RepEventDamage:
 		ev.DamageAmount = m.amount(ev.DamageAmount)
+	case RepEventLife:
+		// "Gain that much life plus 1", "twice that much life" (#7930).
+		// The delta is signed: a doubler doubles a loss as it does a gain,
+		// and an adder's own AppliesTo says which of the two it watches.
+		if m.op != modificationMultiply && m.op != modificationAdd {
+			return false
+		}
+		ev.LifeDelta = m.amount(ev.LifeDelta)
 	case RepEventCreateTokens:
 		// "Those tokens plus one more" names a token of its own, so an
 		// adder is never a plain change to a creation.
@@ -271,7 +280,7 @@ func (g *Game) sameDeclaredModificationLocked(ev *ReplacementEvent, applicable [
 		if !want.Apply(probe) {
 			return false
 		}
-		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.Kind != RepEventCreateTokens {
+		if probe.CounterDelta == 0 && probe.DamageAmount == 0 && probe.LifeDelta == 0 && probe.Kind != RepEventCreateTokens {
 			return true // halved to nothing: what is left of the order changes nothing
 		}
 		for _, a := range applicable {

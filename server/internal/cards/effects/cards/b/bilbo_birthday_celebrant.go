@@ -31,9 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
 			effects.LifeGainBecomes{
-				Amount: func(n int) int { return n + 1 },
-				Scope:  effects.LifeGainByController,
-				Label:  "Bilbo, Birthday Celebrant: gain that much life plus 1",
+				Amount:       func(n int) int { return n + 1 },
+				Modification: game.ModifyAdd(1),
+				Scope:        effects.LifeGainByController,
+				Label:        "Bilbo, Birthday Celebrant: gain that much life plus 1",
 			}.Build(),
 		},
 		Activated: []effects.ActivatedAbility{{

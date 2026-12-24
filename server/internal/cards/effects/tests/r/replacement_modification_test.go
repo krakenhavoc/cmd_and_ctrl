@@ -51,6 +51,14 @@ func modificationEvents(watch game.EventKind) []*game.ReplacementEvent {
 				out = append(out, &ev, &onPlayer)
 			}
 		}
+	case game.EventChangeLife:
+		for _, n := range []int{1, 2, 3, 4, 5, 7, 10, 23} {
+			for _, sign := range []int{1, -1} {
+				ev := base(game.RepEventLife)
+				ev.LifePlayer, ev.LifeDelta = id(11), sign*n
+				out = append(out, &ev)
+			}
+		}
 	case game.EventTokenCreated:
 		for _, n := range []int{1, 2, 3, 7} {
 			ev := base(game.RepEventCreateTokens)
