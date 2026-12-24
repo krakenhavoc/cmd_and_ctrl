@@ -111,7 +111,7 @@ func TestLastInstantSpeedCardsDeclareE(t *testing.T) {
 		{"837182db-1bf3-4a2c-bd01-1af9d9873561", "Unsummon", game.AnswerRemove},
 		{"363f8c66-fe0c-44b9-987d-1d160e3f9c54", "Urza's Rage", game.AnswerRemove},
 		{"ff0ab867-b710-4b1a-baed-95fc3cf68f79", "Valakut Awakening", game.AnswerValue},
-		{"4879c8f0-8832-4290-bc71-9838940f75cd", "Valley Floodcaller", game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
+		{"4879c8f0-8832-4290-bc71-9838940f75cd", "Valley Floodcaller", game.AnswerMakesBlocker},
 		{"27c366cf-00d7-47d4-9577-736bfc4a3b81#1", "Vandal's Edit", game.AnswerValue},
 		{"5b8f0cdf-572d-4025-b930-79291f7c35be", "Vanishing Verse", game.AnswerRemove},
 		{"f0bbcabf-29e7-4c7e-893f-86b64d3620a9#1", "Vantress Visions", game.AnswerValue},

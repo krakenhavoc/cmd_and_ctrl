@@ -2237,6 +2237,10 @@ func (e *enumerator) castMoveEmitter(
 		label += targetLabel(g, targets, e.seat)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
+		// #7705: an extra-combat grant answers no combat of an opponent's.
+		if castExtraCombatGrant(ownPurpose, modeSpec, modes, offer) {
+			defer e.ownCombatGrantsOnly()()
+		}
 		// #6677, #6678: the sources the policy would rather keep, kept
 		// away from the auto-tapper while this payment stays affordable.
 		// The exclusions are CastSpell's own for these payments

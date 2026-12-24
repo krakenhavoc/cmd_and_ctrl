@@ -179,7 +179,8 @@ import (
 // phase", #7311) matches `combat_grant` only on the seat's own turn. Only
 // the active player's creatures attack (CR 506.2), so in an opponent's
 // combat it untaps that opponent's attackers and gives that opponent the
-// extra combat.
+// extra combat. A cast declaring both (Take the Bait, #7705) is read the
+// same way (ownCombatGrantsOnly).
 //
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
@@ -444,6 +445,22 @@ func (e *enumerator) answerWindow() *answerWindow {
 		e.window = &w
 	}
 	return e.window
+}
+
+// ownCombatGrantsOnly narrows the enumerator's window for one move whose
+// combat grant adds a combat phase, until the returned func puts it back:
+// on another player's turn the window no longer matches `combat_grant`,
+// #7311's rule for an activated row (activationVerdict), extended to a
+// cast by #7705.
+func (e *enumerator) ownCombatGrantsOnly() (restore func()) {
+	w := e.answerWindow()
+	if w.active {
+		return func() {}
+	}
+	narrowed := *w
+	narrowed.matched &^= game.AnswerCombatGrant
+	e.window = &narrowed
+	return func() { e.window = w }
 }
 
 // readAnswerWindow reads the window `seat` is in.
