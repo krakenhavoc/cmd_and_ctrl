@@ -38,16 +38,18 @@ func init() {
 			effects.YouOwn(), effects.Creature()).WithCount(0, n)
 	}
 	effects.Register(effects.Spec{
-		OracleID:     "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
-		Name:         "Marshal's Anthem",
-		Completeness: effects.CompletenessFull,
-		// #6724: the kill search counts it.
-		Purpose:       game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: 1, Toughness: 1}}},
+		OracleID:      "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a",
+		Name:          "Marshal's Anthem",
+		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}{W}", 20)},
-		// #7823: a creature card back from the graveyard for each kick.
-		Purpose: game.Purpose{KickedEach: true, Kicked: &game.Purpose{
-			GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1},
-		}},
+		Purpose: game.Purpose{
+			// #6724: the kill search counts it.
+			StandingGrant: &game.StandingGrant{Pump: game.Pump{Power: 1, Toughness: 1}},
+			// #7823: a creature card back from the graveyard for each kick.
+			KickedEach: true, Kicked: &game.Purpose{
+				GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1},
+			},
+		},
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
