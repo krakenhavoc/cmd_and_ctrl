@@ -83,8 +83,8 @@ NORACE=(
 )
 
 # package, then the shards that share it (one -part each). One process per core
-# took internal/game from about 35 minutes of tests to 9 on the 4-core runner,
-# and internal/lobby from 15 to 9 (#7927), so one runner each is enough. To put
+# took internal/game from about 35 minutes of tests to 12 on the 4-core runner,
+# and internal/lobby from 15 to 9 (#7927, #7956), so one runner each is enough. To put
 # a package on two runners, give its line a second shard name.
 PARALLEL=(
   "internal/game game"

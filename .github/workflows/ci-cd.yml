@@ -290,36 +290,27 @@ jobs:
             exit 1
           fi
 
-      # Before lint, in the same job: vet fills the Go build cache that lint
-      # reads. In a job of its own (#7927) lint took 15.5 minutes, not 9.
-      - name: Server — vet
-        working-directory: server
-        run: go vet ./...
-
       # golangci-lint's own analysis cache (#4855). Nothing else restores
       # ~/.cache/golangci-lint: setup-go caches only the module and build
       # caches. So every hosted run linted the whole tree from nothing:
       # PR #4849 (run 41624504245) ran past the 6m budget then in force
       # with 0 issues, and a rerun of the same commit passed. The key is
-      # day-stamped like the Scryfall cache: one entry a day per branch,
-      # and a PR reads its base branch's entry. Results for unchanged
+      # the commit, so each run saves its own entry (about 2 MB) and starts
+      # from the newest one on its branch, else on its base branch. It was
+      # one entry a day, which the first merge to internal/game made stale
+      # for almost every package. Results for unchanged
       # packages, the standard library and the modules come back; only
       # what changed, and what imports it, is analysed again. The
       # Makefile (the pinned version) and .golangci.yml
       # are in the prefix, so a version or config change starts clean.
       # Hosted only, like the Go cache above: a self-hosted runner keeps
       # ~/.cache between jobs.
-      - name: Compute lint cache key
-        id: lint-cache-stamp
-        if: runner.environment == 'github-hosted'
-        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-
       - name: Cache golangci-lint results
         if: runner.environment == 'github-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-${{ steps.lint-cache-stamp.outputs.date }}
+          key: golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-${{ github.sha }}
           restore-keys: |
             golangci-lint-${{ runner.os }}-${{ hashFiles('server/Makefile', 'server/.golangci.yml') }}-
 
@@ -379,6 +370,23 @@ jobs:
       - name: Server — govulncheck
         working-directory: server
         run: make vulncheck
+
+  # Its own job so it runs beside lint, not before it.
+  server-vet:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - *setup-go
+      - *go-mod-download
+      - *free-disk
+
+      - name: Server — vet
+        working-directory: server
+        run: go vet ./...
 
   # Sharded (#2766). One `go test ./...` lasted as long as its slowest
   # package (internal/game, ~8.5 min under -race on a 4-core runner),
@@ -911,7 +919,7 @@ jobs:
   # when every job above passed or was skipped as not needed for this
   # PR, and fails if `changes` did not run at all (a fork PR).
   cmdctrl-ci:
-    needs: [changes, server-check, server-test, client, build, monitoring-config]
+    needs: [changes, server-check, server-vet, server-test, client, build, monitoring-config]
     if: always()
     runs-on: ${{ github.event.repository.private && 'self-hosted' || vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
@@ -919,13 +927,14 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           SERVER_CHECK: ${{ needs.server-check.result }}
+          SERVER_VET: ${{ needs.server-vet.result }}
           SERVER_TEST: ${{ needs.server-test.result }}
           CLIENT: ${{ needs.client.result }}
           BUILD: ${{ needs.build.result }}
           MONITORING_CONFIG: ${{ needs.monitoring-config.result }}
         run: |
           failed=0
-          for pair in "changes=$CHANGES" "server-check=$SERVER_CHECK" \
+          for pair in "changes=$CHANGES" "server-check=$SERVER_CHECK" "server-vet=$SERVER_VET" \
               "server-test=$SERVER_TEST" "client=$CLIENT" "build=$BUILD" \
               "monitoring-config=$MONITORING_CONFIG"; do
             job="${pair%%=*}"
@@ -947,7 +956,7 @@ jobs:
   # permission in this workflow, and only for a push to develop
   # (#3335; it used to be develop or main) -- a same-repository
   # pull_request run of cmdctrl-ci never reaches it, because it `needs` that job to have already confirmed
-  # `server-test` passed (gofmt, vet, lint live in `server-check`;
+  # `server-test` passed (gofmt and lint live in `server-check`, vet in `server-vet`;
   # CENSUS_ENFORCE=1 lives in `server-test`) on this exact commit.
   #
   # It pushes with its own credential (a repository deploy key,
