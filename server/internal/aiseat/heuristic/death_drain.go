@@ -373,7 +373,7 @@ func (p *Policy) drainSacrifice(st *state, moves []legal.Move, b lethalBoard) (a
 	if p.cfg.SacrificeKills {
 		// #6610: only the seats the drains reach, and only when the
 		// deaths trigger and leave the bot alive (sac_kill.go).
-		line, ok := p.sacLineOf(st, moves, b, b.drainBodies, nil)
+		line, ok := p.sacLineOf(st, moves, b, b.drainBodies)
 		if !ok {
 			return aiseat.Decision{}, false
 		}

@@ -47,7 +47,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Party Dude — each player creates a Food token", effects.AvB30cEachPlayerCreatesAFood),
-			effects.AtLevel(2, effects.On(game.EventLTB, effects.S82MomB14OpponentArtifactPutIntoGraveyard, "Party Dude — draw a card", effects.Do(effects.DrawCards{N: 1}))),
+			// #7080: a card for each.
+			effects.TriggerWithPurpose(effects.AtLevel(2, effects.On(game.EventLTB, effects.S82MomB14OpponentArtifactPutIntoGraveyard, "Party Dude — draw a card", effects.Do(effects.DrawCards{N: 1}))), game.Purpose{Fires: game.FiresOpponentArtifactDies, Draws: 1}),
 			effects.AtLevel(3, effects.OncePerBatch(effects.Targeting(
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					p := effects.AttackedPlayer(g, ev)

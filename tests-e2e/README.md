@@ -178,3 +178,16 @@ host (#2661). `workers: 1` still holds inside each shard.
   the deck. Any assertion downstream of "search your library" or
   "draw N" must restock first (`returnToLibrary`) or it is really
   testing deck order.
+
+## The front page's screenshot
+
+`front-shot/` is not a test. It lays out a four-player table and photographs it
+for the site's front page. Run it again when the board's look changes:
+
+```
+npx playwright test -c front-shot.config.ts
+python3 ../client/tools/front-table.py
+```
+
+It needs a server with the Scryfall index and network access to
+`cards.scryfall.io`.

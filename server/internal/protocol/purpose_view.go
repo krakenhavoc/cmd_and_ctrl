@@ -266,9 +266,10 @@ type PurposeView struct {
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
-	// "becomes_level" (#7080, once) or "you_cast" (#7080, each spell of
-	// CastSpells' kind its controller casts), once per event. The row's other amounts are what one
-	// firing does. Not an amount: Priced ignores it.
+	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
+	// CastSpells' kind its controller casts), "you_draw" (#7080) or
+	// "opponent_artifact_dies" (#7080), once per event. The row's other
+	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
 	// attacks with at least this many creatures (#6922): Aurelia, the
@@ -308,9 +309,26 @@ type PurposeView struct {
 	// for a noncreature token (#7023).
 	SacrificedNoncreatureToken bool `json:"sacrificed_noncreature_token,omitempty"`
 	// CastSpells narrows a "you_cast" row to "instant_or_sorcery",
-	// "noncreature" or "legendary" spells; empty is any spell (#7080).
-	// Not an amount: Priced ignores it.
+	// "noncreature", "legendary" or "treasure_paid" spells; empty is any
+	// spell (#7080). Not an amount: Priced ignores it.
 	CastSpells string `json:"cast_spells,omitempty"`
+	// DamageEachOpponentCastMV: a you_cast row deals each opponent damage
+	// equal to the cast spell's mana value (#7080). This field and the
+	// four below are read by a Class level's price alone: Priced ignores
+	// them.
+	DamageEachOpponentCastMV bool `json:"damage_each_opponent_cast_mv,omitempty"`
+	// TargetCounters is the +1/+1 counters one firing puts on one target
+	// creature its controller controls (#7080).
+	TargetCounters int `json:"target_counters,omitempty"`
+	// GraveyardReturn is the cards a becomes_level row returns from its
+	// controller's graveyard (#7080).
+	GraveyardReturn *GraveyardReturnView `json:"graveyard_return,omitempty"`
+	// CopiesToken: a becomes_level row copies a token its controller
+	// controls (#7080).
+	CopiesToken bool `json:"copies_token,omitempty"`
+	// TreasureExtraMana is the additional mana each of its controller's
+	// Treasures makes, in a level's level_adds only (#7080).
+	TreasureExtraMana int `json:"treasure_extra_mana,omitempty"`
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
@@ -393,7 +411,8 @@ type PurposeView struct {
 	// controller's own puts on its own source, to stay (#5083):
 	// Hangarback Walker's {1}, {T} row 1. On a death_payoff row, the
 	// counters one death puts on the row's source (#7141): Elenda, the
-	// Dusk Rose's 1.
+	// Dusk Rose's 1. On an opponent_creature_dies row, the same for one
+	// such death (#7477): Yahenni, Undying Partisan's 1.
 	SourceCounters int `json:"source_counters,omitempty"`
 	// DoublesTeamCounters: an activated row of the controller's own
 	// doubles the +1/+1 counters on each creature its controller
@@ -575,6 +594,8 @@ func (p *PurposeView) Priced() bool {
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
 	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	// What only a Class level's price reads (#7080, class_level_board.go).
+	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
@@ -682,6 +703,15 @@ func (p *PurposeView) Declares(a string) bool {
 // False for a row that declares no answers at all. Nil-safe.
 func (p *PurposeView) AnswersNothing() bool {
 	return p != nil && p.Answers != nil && len(*p.Answers) == 1 && (*p.Answers)[0] == "value"
+}
+
+// GraveyardReturnView mirrors game.GraveyardReturn: up to Cards cards of
+// Kind ("creature", "artifact", "instant_or_sorcery" or
+// "noncreature_nonland_permanent"), to the battlefield or the hand.
+type GraveyardReturnView struct {
+	Kind   string `json:"kind"`
+	Cards  int    `json:"cards"`
+	ToHand bool   `json:"to_hand,omitempty"`
 }
 
 // TargetPurposeView is game.TargetPurpose on the wire: what the spell
@@ -1156,8 +1186,15 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SacrificerPoison:            p.SacrificerPoison,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
+		DamageEachOpponentCastMV:    p.DamageEachOpponentCastMV,
+		TargetCounters:              p.TargetCounters,
+		CopiesToken:                 p.CopiesToken,
+		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
+	}
+	if r := p.GraveyardReturn; r != nil {
+		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand}
 	}
 	if p.EntryCounters != nil {
 		entries := make([]EntryCounterView, 0, len(*p.EntryCounters))

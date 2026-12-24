@@ -163,8 +163,8 @@ func (p *Policy) commanderForLess(st *state, def *SeatEval, e raceEval, o outcom
 	return ""
 }
 
-// withoutCard is cs less the card id.
-func withoutCard(cs []*protocol.CardView, id string) []*protocol.CardView {
+// withoutID is cs less the card id.
+func withoutID(cs []*protocol.CardView, id string) []*protocol.CardView {
 	out := make([]*protocol.CardView, 0, len(cs))
 	for _, c := range cs {
 		if c.InstanceID != id {

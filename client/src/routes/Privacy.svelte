@@ -321,7 +321,6 @@
 </script>
 
 <Page
-  eyebrow="Privacy"
   title="What is stored about you, and how to delete it"
   lede="cmd_and_ctrl is a hobby Magic: The Gathering Commander table. This page says what it stores, why, for how long, who else sees it, and how to delete it. We do not sell data, show ads or run analytics. The only cookie is the session cookie. If this page and the code ever disagree, that is a bug."
   width="prose"

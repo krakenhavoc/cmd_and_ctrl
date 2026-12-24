@@ -466,7 +466,6 @@
 {/snippet}
 
 <Page
-  eyebrow="Cards"
   title="Decks"
   lede="Check how much of a deck plays as printed, request what's missing, and keep the decks you play."
   width="wide"
@@ -1091,7 +1090,7 @@
     flex-direction: column;
     gap: 14px;
     min-width: 0;
-    margin-top: 8px;
+    margin-top: 12px;
   }
   .yours-head {
     display: flex;

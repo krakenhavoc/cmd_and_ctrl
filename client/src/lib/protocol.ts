@@ -1793,10 +1793,21 @@ export interface LogEvent {
   // A coin call on a `flip`; on an `auto_answer` (ADR 0127), the answer,
   // "order" for a remembered trigger order (#3016, `label` the rows),
   // "cant_pay" for a payment declined because the player couldn't pay it
-  // (#6804, `label` the cost).
+  // (#6804, `label` the cost), "target" for a trigger's only legal target
+  // (#7492, `target` or `target_seat`).
   // On a `fizzle`, "condition": an optional trigger's intervening "if"
   // no longer held as it resolved (CR 603.4, #3907).
-  call?: "heads" | "tails" | "pay" | "dont_pay" | "cant_pay" | "yes" | "no" | "order" | "condition";
+  call?:
+    | "heads"
+    | "tails"
+    | "pay"
+    | "dont_pay"
+    | "cant_pay"
+    | "yes"
+    | "no"
+    | "order"
+    | "target"
+    | "condition";
   wins?: number;
   // ADR 0121 §3: the seats an `opening_roll` entry names — the seats
   // that tied, or the seats the host rolled for. On `votes_revealed`
@@ -6950,6 +6961,9 @@ export interface AbilityRowView {
   // #6611: true on a row that triggers when its own object dies
   // (Doomed Traveler). Bot data.
   dies?: true;
+  // #7099: true on a row that pays its controller whenever its own object
+  // is dealt damage (Boros Reckoner). Bot data.
+  damaged_payoff?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

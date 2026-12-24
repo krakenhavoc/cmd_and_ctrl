@@ -205,7 +205,7 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 	if best == nil && kept != "" && depth == attritionHorizon {
 		// #7544: every line gave the commander away. The rest may still
 		// have one with it home.
-		if rest := withoutCard(joinable, kept); len(rest) < len(joinable) && len(rest) > 0 {
+		if rest := withoutID(joinable, kept); len(rest) < len(joinable) && len(rest) > 0 {
 			return p.attritionLine(st, def, committed, rest, depth, s, soonest)
 		}
 	}

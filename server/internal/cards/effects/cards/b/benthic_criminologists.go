@@ -27,11 +27,11 @@ func init() {
 		Name:         "Benthic Criminologists",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEntersOrAttacks("Benthic Criminologists — you may sacrifice an artifact to draw a card",
+			effects.WithSacrificePayoff(effects.WhenThisEntersOrAttacks("Benthic Criminologists — you may sacrifice an artifact to draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Benthic Criminologists — sacrifice an artifact to draw a card?",
 						effects.Artifact(), false, benthicCriminologistsDraw)
-				}),
+				}), game.SacrificePayoff{Draws: 1}),
 		},
 	})
 }

@@ -1,0 +1,213 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// crack_answered.go is Config.CrackBackAnswered (#6791): one blocker
+// between the bot and a lethal swing is no defence when the swinging
+// opponent's own board can take that blocker away first.
+//
+// The crack-back matches each opponent's attackers against the creatures
+// the bot keeps home. In judged36's `judged-88a151a3-1431-s2` the bot was
+// at 16 commander damage from Atraxa, Praetors' Voice, an 8/8 flier: the
+// next hit kills it (CR 903.10a). CrackBackCommanderDamage counted that,
+// and still let Drana, Liberator of Malakir swing for 3, because
+// Marshland Bloodcaster stayed home and could block Atraxa. Atraxa's
+// controller also had Teferi, Master of Time on 2 loyalty, whose loyalty
+// abilities it may activate on any player's turn: two +1s before its own
+// turn, then "−3: Target creature you don't control phases out" on the
+// Bloodcaster.
+//
+// With the switch on, an opponent whose swing the home blockers stop is
+// asked again with any one of them gone, when it has an activated ability
+// on the battlefield it can pay for on its next turn that removes a
+// creature the bot controls or phases it out. If some single loss makes
+// the swing lethal, by life or by commander damage:
+//
+//   - keepValue and the wide swing count that opponent as one who could
+//     kill the bot (Config.CrackBackDeath), so an attacker that is the
+//     second blocker is charged for leaving;
+//   - the race and the attrition exchanges read their crack-back as
+//     lethal, but only when the swing is what opened it: a defence that
+//     is already that thin with everyone home vetoes nothing.
+//
+// Only what is on the battlefield counts. A removal spell in a hand is a
+// guess, and the bot does not price guesses as deaths.
+
+// answeredKillers is how many opponents could kill the bot through home
+// only by first answering one of its blockers.
+func (p *Policy) answeredKillers(st *state, home []*protocol.CardView) int {
+	if !p.cfg.CrackBackAnswered {
+		return 0
+	}
+	n := 0
+	for _, o := range st.opps {
+		theirs := st.crackAttackers(o.ID)
+		if !st.crackKills(theirs, home) && st.answeredCrackKills(o.ID, theirs, home) {
+			n++
+		}
+	}
+	return n
+}
+
+// swingOpensAnswer reports whether seat can answer a blocker out of home
+// and kill the bot with theirs, when it could not with every creature the
+// bot has untapped now still home.
+func (st *state) swingOpensAnswer(seat string, theirs, home []*protocol.CardView) bool {
+	if !st.crackAnswered || !st.answeredCrackKills(seat, theirs, home) {
+		return false
+	}
+	var all []*protocol.CardView
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == st.me && isCreature(c) && !c.Tapped && !st.leavesHome(c) {
+			all = append(all, c)
+		}
+	}
+	return !st.crackKills(theirs, all) && !st.answeredCrackKills(seat, theirs, all)
+}
+
+// crackAttackers is the creatures the crack-back has seat swing.
+func (st *state) crackAttackers(seat string) []*protocol.CardView {
+	var out []*protocol.CardView
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == seat && isCreature(c) && !hasKeyword(c, "defender") && combatPower(c) > 0 && !st.goadedAway(c) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// crackKills reports whether attackers kill the bot through home, by life
+// or by commander damage.
+func (st *state) crackKills(attackers, home []*protocol.CardView) bool {
+	if st.myEval == nil {
+		return false
+	}
+	return (!st.myEval.CantLoseLife && crackBackPower(st, attackers, home) >= st.myEval.Life) ||
+		(st.crackCmdr && st.cmdrCrackLethal(attackers, home))
+}
+
+// answeredCrackKills reports whether attackers kill the bot once an
+// activated ability on seat's battlefield, one it can pay for on its next
+// turn, takes one creature out of home. A source that taps or sacrifices
+// itself for the ability does not attack as well.
+func (st *state) answeredCrackKills(seat string, attackers, home []*protocol.CardView) bool {
+	if len(attackers) == 0 || len(home) == 0 {
+		return false
+	}
+	for i := range st.view.Battlefield.Cards {
+		src := &st.view.Battlefield.Cards[i]
+		if src.Controller != seat {
+			continue
+		}
+		for j := range src.ActivatedAbilities {
+			row := &src.ActivatedAbilities[j]
+			if row.Purpose == nil || row.LegalTargets == nil || !st.payableNextTurn(src, row) {
+				continue
+			}
+			swing := attackers
+			if row.TapCost || row.SacrificeSelf {
+				swing = withoutCard(attackers, src)
+			}
+			for _, b := range home {
+				if contains(row.LegalTargets.Cards, b.InstanceID) && takesBlocker(src, row, b) &&
+					st.crackKills(swing, withoutCard(home, b)) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// withoutCard is cards less c.
+func withoutCard(cards []*protocol.CardView, c *protocol.CardView) []*protocol.CardView {
+	out := make([]*protocol.CardView, 0, len(cards))
+	for _, x := range cards {
+		if x.InstanceID != c.InstanceID {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
+// takesBlocker reports whether row's pick of b, a creature it may target,
+// stops b from blocking this cycle: b phases out, takes enough damage, or
+// is removed by a row that declares a removal and no damage amount.
+func takesBlocker(src *protocol.CardView, row *protocol.ActivatedAbilityView, b *protocol.CardView) bool {
+	e := entryAt(row.Purpose, 0)
+	switch {
+	case e == nil:
+		return row.Purpose.Declares("remove") &&
+			(row.Purpose.RemovesByExile || !hasKeyword(b, "indestructible"))
+	case e.PhasesOut:
+		return true
+	case e.Damage > 0:
+		return damageKills(src, b, e.Damage)
+	}
+	return false
+}
+
+// payableNextTurn reports whether src's controller can activate row in
+// its next turn's main phase: the loyalty it will have by then, or mana
+// from the lands it controls. A cost it cannot read counts as unpayable.
+func (st *state) payableNextTurn(src *protocol.CardView, row *protocol.ActivatedAbilityView) bool {
+	if row.ConditionUnmet || row.Exhausted || row.PowerUpUsed || row.CantActivate != "" ||
+		row.LoyaltyCostX || row.EnergyCost > 0 || row.EnergyCostX {
+		return false
+	}
+	if row.LoyaltyCost != nil {
+		return src.Counters["loyalty"]+st.loyaltyBefore(src) >= -*row.LoyaltyCost
+	}
+	lands := 0
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller == src.Controller && typeLineWord(c.TypeLine, "land") {
+			lands++
+		}
+	}
+	return manaValue(row.ManaCost, 0) <= lands
+}
+
+// loyaltyBefore is the loyalty src can add before its controller's next
+// turn: its best plus ability once on each turn until then (CR 606.3),
+// for a planeswalker that may activate on any player's turn, and nothing
+// for any other.
+func (st *state) loyaltyBefore(src *protocol.CardView) int {
+	anyTurn := false
+	for i := range src.AbilityRows {
+		l := strings.ToLower(src.AbilityRows[i].Label)
+		if src.AbilityRows[i].Kind == "static" && strings.Contains(l, "activate loyalty abilities of") && strings.Contains(l, "any player's turn") {
+			anyTurn = true
+		}
+	}
+	if !anyTurn {
+		return 0
+	}
+	plus := 0
+	for i := range src.ActivatedAbilities {
+		if a := &src.ActivatedAbilities[i]; a.LoyaltyCost != nil && !a.LoyaltyCostX {
+			plus = max(plus, *a.LoyaltyCost)
+		}
+	}
+	turns := 0
+	if !src.LoyaltyActivated {
+		turns++ // the turn in progress
+	}
+	n := len(st.view.Seats)
+	for k := 1; k < n; k++ {
+		s := &st.view.Seats[(st.view.Turn.ActiveSeat+k)%n]
+		if s.ID == src.Controller {
+			return plus * turns
+		}
+		if !s.Eliminated {
+			turns++
+		}
+	}
+	return 0
+}

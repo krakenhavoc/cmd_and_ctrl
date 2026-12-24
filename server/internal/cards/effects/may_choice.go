@@ -106,6 +106,11 @@ type MayChoice struct {
 	// (Sylvan Library). A hint for a bot.
 	AcceptKeepsCard bool
 
+	// AcceptShufflesOrderedTop is PendingChoice.AcceptShufflesOrderedTop
+	// (#7410): saying yes shuffles away a library order the chooser has just
+	// set (Ponder, Portent). A hint for a bot.
+	AcceptShufflesOrderedTop bool
+
 	// Draws, when above zero, says the YES branch is a choice to draw
 	// that many cards, for Drawer. A player a draw limit stops drawing
 	// that many can't choose to (CR 121.2b, CR 121.3), and neither can
@@ -247,6 +252,8 @@ func (m MayChoice) Apply(ctx *Context) error {
 		Asked:           asked,
 		Word:            m.Word,
 		Objects:         m.Objects,
+
+		AcceptShufflesOrderedTop: m.AcceptShufflesOrderedTop,
 	}, m.Then, carry)
 	return err
 }

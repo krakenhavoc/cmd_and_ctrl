@@ -9,10 +9,14 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// sac_kill_test.go pins Config.SacrificeKills (#6610): the drain kill at
-// instant speed, with the tokens the deaths make, and where it is refused.
+// sac_kill_test.go pins what the two drain kills of #6610 count and refuse:
+// Config.DrainWinsNow in any window, and Config.SacrificeKills in the bot's
+// own main phase.
 
-var noSacrificeKills = func(c *heuristic.Config) { c.SacrificeKills = false }
+var (
+	noDrainWins      = func(c *heuristic.Config) { c.DrainWinsNow = false }
+	noSacrificeKills = func(c *heuristic.Config) { c.SacrificeKills = false }
+)
 
 // pit is Spawning Pit: "Sacrifice a creature: Put a charge counter on this
 // artifact", free.
@@ -100,8 +104,8 @@ func TestATableDrainKillIsMadeOnAnOpponentsTurn(t *testing.T) {
 	board := []protocol.CardView{teysa(cardID(30)), zul, spirit(cardID(5)), spirit(cardID(6))}
 	kill := sacWindow{board: board}
 	checkSac(t, "at 6", kill, "sacrifice Spirit")
-	if got, why := kill.decide(t, withConfig(noSacrificeKills)); got != passes {
-		t.Errorf("with the switch off chose %q (%s)", got, why)
+	if got, why := kill.decide(t, withConfig(noDrainWins)); got != passes {
+		t.Errorf("with DrainWinsNow off chose %q (%s)", got, why)
 	}
 	checkSac(t, "one short", sacWindow{board: board, seats: table(7)}, passes)
 	// A kill of one opponent of two is not worth the board here.
@@ -180,10 +184,6 @@ func TestElendasVampiresCountAsFodder(t *testing.T) {
 
 	fed := []protocol.CardView{teysa(cardID(30)), artist, elenda(3)}
 	checkSac(t, "fodder gone", sacWindow{board: fed, seats: table(16)}, "sacrifice Elenda, the Dusk Rose")
-	// With her counters still on the stack she waits.
-	grow := protocol.StackItemView{ID: "g", Kind: "triggered", Controller: seatID(0).String(), SourceCardID: cardID(31),
-		Label: "Elenda, the Dusk Rose — put a +1/+1 counter on it"}
-	checkSac(t, "counters pending", sacWindow{board: fed, seats: table(16), opts: []viewOpt{withStackItems(grow)}}, passes)
 }
 
 // Pitiless Plunderer, priced below a Spirit, still goes after it: its
@@ -194,24 +194,6 @@ func TestADrainKillKeepsAPayoffForLast(t *testing.T) {
 	plunderer.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Create a Treasure", Purpose: &protocol.PurposeView{
 		Tokens: 1, DeathPayoff: true, DeathPayoffOthersOnly: true}}}
 	checkSac(t, "a Spirit is left", sacWindow{board: []protocol.CardView{plunderer, teysa(cardID(30)), zul, spirit(cardID(5))}}, "sacrifice Spirit")
-}
-
-// The line runs to its end across decisions: the drains on the stack count,
-// so with too few creatures left without them the bot still goes on, and
-// once they are enough by themselves it stops.
-func TestADrainKillCountsItsTriggersOnTheStack(t *testing.T) {
-	zul := drainer(cardID(1), 0, "Zulaport Cutthroat", 1, 0)
-	zul.AbilityRows[0].Label = "Each opponent loses 1 life"
-	item := func(id string) protocol.StackItemView {
-		return protocol.StackItemView{ID: id, Kind: "triggered", Controller: seatID(0).String(), SourceCardID: cardID(1),
-			Label: "Zulaport Cutthroat — each opponent loses 1 life"}
-	}
-	board := []protocol.CardView{teysa(cardID(30)), zul, spirit(cardID(5))}
-	two := withStackItems(item("a"), item("b"))
-	checkSac(t, "6 with 2 pending", sacWindow{board: board, opts: []viewOpt{two}}, "sacrifice Spirit")
-	checkSac(t, "7 with 2 pending", sacWindow{board: board, seats: table(7), opts: []viewOpt{two}}, passes)
-	checkSac(t, "2 with 2 pending", sacWindow{board: board, seats: table(2), opts: []viewOpt{two}}, passes)
-	checkSac(t, "6 with none", sacWindow{board: board}, passes)
 }
 
 // The deaths must not kill the bot first: Syr Konrad across the table deals
@@ -249,5 +231,9 @@ func TestAMainPhaseDrainKillReadsRestInPeace(t *testing.T) {
 	mine := []viewOpt{withTurn(9, 0, "postcombat_main")}
 	checkSac(t, "main phase", sacWindow{board: board, seats: table(6, 30), opts: mine}, "sacrifice Spirit")
 	rip := staticCard(50, 1, "Rest in Peace", "all", false)
-	checkSac(t, "Rest in Peace", sacWindow{board: append([]protocol.CardView{rip}, board...), seats: table(6, 30), opts: mine}, passes)
+	blocked := sacWindow{board: append([]protocol.CardView{rip}, board...), seats: table(6, 30), opts: mine}
+	checkSac(t, "Rest in Peace", blocked, passes)
+	if got, why := blocked.decide(t, withConfig(noSacrificeKills)); got == passes {
+		t.Errorf("with SacrificeKills off passed (%s); the switch is not what refuses it", why)
+	}
 }

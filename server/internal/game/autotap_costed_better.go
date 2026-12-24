@@ -127,12 +127,25 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 			// chain Sulfurous Springs' {C} starts through Darkwater
 			// Catacombs was never reached (Archwing Dragon, seed 45011).
 			outs := [][]uuid.UUID{{e.CardID}}
+			bigAt := -1
 			if !e.Costed {
 				if spare := unplannedPlain(best, ordinary, excluded, left); len(spare) > 0 {
 					outs = append(outs, append([]uuid.UUID{e.CardID}, spare...))
 				}
+				// #7446: a big source that floats mana is also left out
+				// together with every untapped plain one that makes as
+				// much. Leaving out Thran Dynamo alone had the planner
+				// fund Izzet Signet from Gaea's Cradle, which floats
+				// more, so the Forest that funds it for one mana was
+				// never reached (Spitfire Handler's {R}, seed 113201 r11).
+				if s, ok := sourceFor(ordinary, e); ok && len(s.Slots) > 1 && costedOvershoots(best, all, cost, xValue) {
+					if big := unplannedAsBig(best, ordinary, excluded, left, len(s.Slots)); len(big) > 0 {
+						bigAt = len(outs)
+						outs = append(outs, append([]uuid.UUID{e.CardID}, big...))
+					}
+				}
 			}
-			for _, out := range outs {
+			for i, out := range outs {
 				if tries >= heldSearchCap {
 					break
 				}
@@ -153,6 +166,11 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 				}
 				sc, th := score(alt)
 				if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+					continue
+				}
+				// The big source's try never spends one more Keep source,
+				// not even for a held card (#7446).
+				if i == bigAt && sc.keep > bestScore.keep {
 					continue
 				}
 				if nextPlan == nil || sc.better(nextScore) {
@@ -195,6 +213,18 @@ func unplannedPlain(plan tapPlan, ordinary []tapSource, excluded, left map[uuid.
 		out = append(out, s.CardID)
 	}
 	return out
+}
+
+// unplannedAsBig is unplannedPlain's permanents that make `n` mana or
+// more from one ability (#7446).
+func unplannedAsBig(plan tapPlan, ordinary []tapSource, excluded, left map[uuid.UUID]bool, n int) []uuid.UUID {
+	var big []tapSource
+	for _, s := range ordinary {
+		if len(s.Slots) >= n {
+			big = append(big, s)
+		}
+	}
+	return unplannedPlain(plan, big, excluded, left)
 }
 
 // swapCostedLocked is swapHeldLocked's swap step (#6995) for a costed

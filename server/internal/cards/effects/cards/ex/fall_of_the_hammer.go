@@ -1,8 +1,6 @@
 package cardsex
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -22,7 +20,7 @@ func init() {
 		OracleID:     "7e3fe8e4-e56a-4109-a314-96c44bbe7d22",
 		Name:         "Fall of the Hammer",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.Distinct(effects.TargetCreature("another target creature")),

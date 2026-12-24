@@ -2804,9 +2804,9 @@ const VariantTutorWipeBlind = "tutorwipeblind"
 // TutorWipeBlindContestant is an arena name only.
 const TutorWipeBlindContestant = string(tiers.Heuristic) + "-" + VariantTutorWipeBlind
 
-// VariantNoSacrificeKills is today's heuristic making its drain kills only
-// in its own empty-stack main phase and without the tokens the deaths make,
-// as before #6610 (Config.SacrificeKills false), seated as
+// VariantNoSacrificeKills is today's heuristic making its main-phase drain
+// kills without the tokens the deaths make or the checks that the deaths
+// happen, as before #6610 (Config.SacrificeKills false), seated as
 // `heuristic-nosacrificekills`.
 const VariantNoSacrificeKills = "nosacrificekills"
 

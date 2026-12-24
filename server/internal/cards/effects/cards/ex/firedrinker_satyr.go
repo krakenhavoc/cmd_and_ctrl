@@ -25,7 +25,7 @@ func init() {
 		Name:         "Firedrinker Satyr",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B08EnrageTrigger("Firedrinker Satyr — it deals that much damage to you", effects.FiredrinkerSatyrReflect),
+			effects.NoPayoffWhenDamaged(effects.Cmdr2B08EnrageTrigger("Firedrinker Satyr — it deals that much damage to you", effects.FiredrinkerSatyrReflect)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}: This creature gets +1/+0 until end of turn and deals 1 damage to you.",

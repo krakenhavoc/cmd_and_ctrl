@@ -149,7 +149,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		"heuristic-copyasremoval (today's heuristic pricing a pick a token copies among other players' permanents as removal)",
 		"heuristic-commanderkillcap (today's heuristic pricing a commander its combat damage kills at a removal target's cap)",
 		"heuristic-tutorwipeblind (today's heuristic pricing a tutored wipe without the seats its deaths kill through the bot's death drains, as before #6610)",
-		"heuristic-nosacrificekills (today's heuristic making its drain kills only in its own main phase with an empty stack, without the tokens the deaths make, as before #6610)",
+		"heuristic-nosacrificekills (today's heuristic making its main-phase drain kills without the tokens the deaths make or the checks that the deaths happen, as before #6610)",
 		"heuristic-blockignoresselfsave (today's heuristic crediting a block the whole kill of an attacker that can save itself for free, Yahenni's sacrifice-a-creature indestructible, as before #7477)",
 		"heuristic-blockbarsblind (today's heuristic letting any untapped creature block an attacker that can't be blocked by creatures with power 2 or less, as before #7550)",
 	} {

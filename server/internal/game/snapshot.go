@@ -2604,6 +2604,9 @@ type pendingChoiceSnapshot struct {
 	DeclineEndsLoop bool `json:"declineEndsLoop,omitempty"`
 	// AcceptKeepsCard is PendingChoice.AcceptKeepsCard (#6713).
 	AcceptKeepsCard bool `json:"acceptKeepsCard,omitempty"`
+	// AcceptShufflesOrderedTop is PendingChoice.AcceptShufflesOrderedTop
+	// (#7410). Additive.
+	AcceptShufflesOrderedTop bool `json:"acceptShufflesOrderedTop,omitempty"`
 	// AcceptDraws is PendingChoice.AcceptDraws (#6920).
 	AcceptDraws int `json:"acceptDraws,omitempty"`
 	// AcceptMills is PendingChoice.AcceptMills (#7175).
@@ -4438,6 +4441,9 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		AskedByHand:           c.AskedByHand,
 		PromptRun:             c.promptRun,
 		Ordered:               cloneOrderedPicks(c.ordered),
+
+		// #7410.
+		AcceptShufflesOrderedTop: c.AcceptShufflesOrderedTop,
 	}
 	// #4361 S14a: a trigger paused in its announcement, written by its
 	// catalog row. nil for an ability that cannot be named (owner
@@ -5760,6 +5766,9 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		// Every resume frame stays nil. This is the phase-1 line in
 		// the sand, and the census is how it is enforced rather than
 		// hoped for.
+
+		// #7410.
+		AcceptShufflesOrderedTop: c.AcceptShufflesOrderedTop,
 	}
 	if c.DamageAssignment != nil {
 		da := *c.DamageAssignment

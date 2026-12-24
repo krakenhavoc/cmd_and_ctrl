@@ -74,6 +74,8 @@ var PortentAskShuffle = CardTail("portent/ask-shuffle", func(ctx *Context, o gam
 		NoLabel:  "Leave it",
 		Then:     PortentShuffle,
 		Carry:    o.Tail.Carry,
+
+		AcceptShufflesOrderedTop: true,
 	}.Apply(ctx)
 })
 

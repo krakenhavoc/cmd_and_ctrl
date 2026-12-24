@@ -146,7 +146,6 @@
 </script>
 
 <Page
-  eyebrow="Friends"
   title="Friends and blocks"
   lede="Your friends, the requests you sent, the people you blocked, and who can reach you."
 >
@@ -427,15 +426,19 @@
 {/snippet}
 
 <style>
+  /* Two columns that pack: a short card leaves no hole beside a long one,
+     and the reading order runs down the first, then the second. */
   .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-    align-items: start;
+    columns: 2;
+    column-gap: 18px;
+  }
+  .grid > :global(.card) {
+    break-inside: avoid;
+    margin-bottom: 18px;
   }
   @media (max-width: 819px) {
     .grid {
-      grid-template-columns: minmax(0, 1fr);
+      columns: 1;
     }
   }
   h2 {
@@ -443,16 +446,12 @@
     align-items: center;
     gap: 8px;
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
   }
   h3 {
     margin: 16px 0 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
     color: var(--fg-muted);
   }
   h2 + h3 {

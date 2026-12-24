@@ -233,6 +233,8 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)
+	killIn += p.answeredKillers(st, home) // #6791
+	killOut += p.answeredKillers(st, without)
 	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), 0)
 }
 

@@ -3400,6 +3400,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   is X or counted at resolution is not declared.
 - **`DeathPayoff`** goes on the triggered row that pays out when a
   creature its controller controls dies (Blood Artist, Grave Pact).
+- **`TriggeredAbility.DamagedPayoff`** (not a purpose field) marks a
+  "whenever this creature is dealt damage" row that pays its controller
+  (#7099). `Cmdr2B08EnrageTrigger` sets it; wrap a row that costs its
+  controller or hits everyone in `NoPayoffWhenDamaged`, and a payoff built
+  another way in `PaysWhenDamaged`. Leave it off a row that waits for combat
+  damage or a minimum.
+- **`BitePurpose()`** is the whole purpose of a one-sided bite ("target
+  creature you control deals damage equal to its power to …"), when nothing
+  grows the biter first (#6700).
 - **`LandfallPayoff`** goes on a landfall row: what it pays its
   controller for each land that enters under their control
   ([#3072](https://github.com/krakenhavoc/cmd_and_ctrl/issues/3072)).
@@ -13195,7 +13204,9 @@ puts the names exiled so far in `Word` (one per line) and the card just exiled i
 `Carry`; Sylvan Library carries the chosen cards still to settle; Tempt with
 Discovery carries the opponents still to ask. The answer reads them back and,
 for the next round, asks again with the shorter list. `MayChoice{DeclineEndsLoop}`
-is the bot's hint (Channel Harm). An engine confirm that is not a card's "you
+is the bot's hint (Channel Harm), and `MayChoice{AcceptShufflesOrderedTop}` is
+declared on a "may shuffle" right after the same player ordered that library's
+top (Ponder, Portent). An engine confirm that is not a card's "you
 may" uses the same door: `game.RegisterConfirmThen` and `QueueConfirmKeyedForEffect`
 (the opening-hand offer, explore's graveyard question, The Creation of Avacyn's
 third chapter). A prompt whose words name a card in a hidden zone sets

@@ -38,9 +38,12 @@ func init() {
 					Toughness: -2,
 					Label:     "Sephiroth, Planet's Heir — -2/-2 until end of turn",
 				})),
-			effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
+			// #7477: a counter for each opposing creature that dies, which a
+			// block reads before regular damage when first strike kills it.
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, effects.B33OpponentsCreatureDiedWhen,
 				"Sephiroth, Planet's Heir — put a +1/+1 counter on Sephiroth",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}),
 		},
 	})
 }
