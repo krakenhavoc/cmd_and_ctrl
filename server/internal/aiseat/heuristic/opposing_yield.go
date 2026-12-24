@@ -81,7 +81,7 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 			// #6719 (draw_engines.go): Elemental Bond's big-creature draw.
 			once += st.opposingDrawsAtPower(cfg, pp)
 		}
-		if once <= 0 {
+		if once <= 0 || pp.DrawerAnyPlayer { // #6610: its controller pays too
 			continue
 		}
 		switch pp.Fires {

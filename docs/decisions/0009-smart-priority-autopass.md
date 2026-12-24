@@ -2704,6 +2704,40 @@ The move otherwise keeps its own verdict: Deflecting Swat declares
 `TestAnswersNowRedirectAtOwnTargetedTriggerAnswersIt` and the #6523 and
 #6999 tests pass. Server-side only, no fixture change.
 
+#### Narrowed 2026-12-24 (#7812): only a target that is no longer legal
+
+**Problem.** The viewer chose the targets of their own trigger as it went
+on the stack (CR 603.3d), and with the trigger on top nothing has
+changed since. A redirect then only picks again what they just picked.
+In pass35's 64 four-player games (develop `e243a22fb`), Deflecting Swat
+was the only matched move in 8 of the 13 false stops on a stack of only
+the viewer's own items. Each one was under the viewer's own drain aimed
+at a live opponent (Falkenrath Noble, Vengeful Bloodwitch, Vito, Thorn
+of the Dusk Rose; seeds 7991000, 7991001 and 7997001), and the
+heuristic cast Swat in none of them.
+
+**The rule.** A target slot that only redirects matches the viewer's own
+top trigger only when one of the trigger's targets is no longer legal
+(`TargetStillLegalForEffect`, CR 608.2b). For example, the drained
+player has lost, or the targeted creature has left the battlefield while
+an opponent's response resolved. Then the trigger would do nothing for
+that target, and a new legal target saves it. A trigger with no target
+is the #7373 case and still keeps its own verdict. Copies, counters and
+the other clauses are unchanged.
+
+**Trade-off.** If an opponent pumps the trigger's target in response, the
+target stays legal but may now be the worse pick, and the window passes
+once their pump resolves. No such window came up in the 64 games, and
+the hold-priority toggle covers it.
+
+**Tests.** `TestAnswersNowRedirectAtOwnTriggerWithALegalTargetKeepsItsVerdict`
+and `TestAnswersNowRedirectAtOwnTriggerAimedAtALiveCreatureKeepsItsVerdict`
+(internal/legal) fail without the change. They replace #7373's
+`TestAnswersNowRedirectAtOwnTargetedTriggerAnswersIt`.
+`TestAnswersNowRedirectAtOwnTriggerWhosePlayerLostAnswersIt` and
+`TestAnswersNowRedirectAtOwnTriggerWhoseCreatureIsGoneAnswersIt` pin the
+case that still matches.
+
 ### Amendment of 2026-12-22 (#7279): a -1/-0 to every creature is a combat-only `prevent`
 
 **Problem.** Fyndhorn Pollen's and Bone Flute's "All creatures get -1/-0

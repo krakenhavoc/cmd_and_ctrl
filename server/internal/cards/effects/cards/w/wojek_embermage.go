@@ -27,6 +27,7 @@ func init() {
 			Label:   "{T}: This creature deals 1 damage to target creature and each other creature that shares a color with it.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCreature("target creature"),
+			Purpose: effects.ForTargets(effects.DamageToTarget(0, 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RadianceDamage(effects.NewContext(g, item), 1, game.KeyedTail{})
 			},

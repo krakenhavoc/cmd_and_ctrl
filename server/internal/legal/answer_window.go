@@ -296,10 +296,15 @@ type answerWindow struct {
 	// the seat or an edict (abilityReaches): a save is a play it would
 	// lose (#7434).
 	ownTopThreatens bool
-	// ownTopUntargeted is set when that trigger has no target
-	// (#7373): a redirect aimed at it has nothing to move (CR
-	// 115.7), so it changes nothing the trigger does.
-	ownTopUntargeted bool
+	// ownTopTargetsLegal is set when that trigger has no target
+	// (#7373: a redirect aimed at it has nothing to move, CR 115.7, so
+	// it changes nothing the trigger does) or, since #7812, when every
+	// target it has is still legal: the seat
+	// chose those targets itself as the trigger went on the stack (CR
+	// 603.3d), so choosing new ones only picks again. Only a target
+	// that is no longer legal (CR 608.2b) leaves a redirect a play the
+	// trigger would lose.
+	ownTopTargetsLegal bool
 	// ownBelow holds every other item on the stack the seat controls
 	// while its own trigger is on top (#6999): a move that copies one
 	// (Stella Lee) is lost once the trigger resolves and the own-stack
@@ -467,7 +472,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		return
 	}
 	top := g.StackMeta[w.ownTopTrigger]
-	w.ownTopUntargeted = len(top.Targets) == 0
+	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
 	w.ownTopOnly = !w.oppItem
 	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
@@ -486,6 +491,21 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 		}
 		w.ownBelow[id] = true
 	}
+}
+
+// ownTargetsAllLegal reports whether every target of the seat's own
+// trigger `top` is still legal (#7373 and #7812), true for a trigger
+// with none. Then a redirect aimed at it changes nothing the seat did
+// not just choose. A target that has left, or a player who has lost,
+// would leave the trigger doing nothing for it (CR 608.2b), and moving
+// it to a legal one saves that.
+func ownTargetsAllLegal(g *game.Game, top *game.StackItem) bool {
+	for _, r := range top.Targets {
+		if !g.TargetStillLegalForEffect(top, r) {
+			return false
+		}
+	}
+	return true
 }
 
 // sourceThreateningKeywords are the keyword upkeep triggers that
@@ -612,8 +632,9 @@ func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.Zo
 //     Lithoform Engine copying it, a Stifle of your own, #6523), unless
 //     that target slot only redirects (Deflecting Swat's "choose new
 //     targets") and the trigger has no target to move (CR 115.7,
-//     #7373): Reckless Fireweaver's damage to each opponent is the
-//     same after it;
+//     #7373: Reckless Fireweaver's damage to each opponent is the
+//     same after it) or every target it has is still legal (#7812:
+//     the seat chose Falkenrath Noble's drained player a moment ago);
 //   - one of its targets is the trigger's source, when the trigger
 //     sacrifices that source (Otawara's channel bouncing your own Mystic
 //     Remora in response to its cumulative upkeep; #7052 narrowed it to
@@ -640,7 +661,7 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 		if r.Kind != game.TargetCard {
 			continue
 		}
-		if r.ID == w.ownTopTrigger && !(w.ownTopUntargeted && slotOnlyRedirects(purposes, r.Slot)) {
+		if r.ID == w.ownTopTrigger && !(w.ownTopTargetsLegal && slotOnlyRedirects(purposes, r.Slot)) {
 			return &yes
 		}
 		if w.ownTopSource != uuid.Nil && r.ID == w.ownTopSource {

@@ -26,7 +26,8 @@ import (
 //     three damage. Dealt by the enchantment, so it is noncombat
 //     damage from a black-and-red source and a prevention shield
 //     sees it. The extra draw above is itself a draw and is taxed,
-//     as printed.
+//     as printed. It declares opponent_draw with DrawerAnyPlayer
+//     (#6610), so a bot counts it in a draw it forces.
 //
 // No simplification.
 func init() {
@@ -50,7 +51,8 @@ func init() {
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return ev.Actor != uuid.Nil
 				},
-				Key: "Spiteful Visions — 1 damage to the player who drew",
+				Key:     "Spiteful Visions — 1 damage to the player who drew",
+				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 1}.Apply(effects.NewContext(g, item))
 				},

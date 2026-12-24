@@ -54,7 +54,8 @@ func init() {
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.DiscardedByYou(ev, source)
 			},
-			Key: bagOfHoldingExileLabel,
+			Key:     bagOfHoldingExileLabel,
+			Purpose: game.Purpose{ExilesDiscard: game.ExilesDiscardAlways},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil {
 					return nil
