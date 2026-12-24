@@ -3316,6 +3316,37 @@ trigger something ("whenever you cast an instant").
 fails without the change and pins Opt beside it. No client change: the
 browser already reads `answers_now: false` as no response.
 
+### Amendment of 2026-12-23 (#7547): your own end step over hand size holds foretell and suspend too
+
+**Problem.** Foretell is legal any time you have priority during your turn
+(CR 702.143a), so also at your own end step, where it keeps a card the
+cleanup discard (CR 514.1) could take. Smart auto-pass passed that step at
+the default settings: the server sent no verdict on a special action, and
+both readers classed it by #2861's category alone, which is off by default.
+
+**The rule.** In the #7048 window (the viewer's own end step, nothing on the
+stack, a hand over the maximum), a foretell or a suspend of a card in that
+hand carries `answers_now: true`
+(`answerWindow.handSizeSpecialActionVerdict`, internal/legal). Suspend is
+legal there only when the card could be cast then (CR 702.62a), such as an
+instant. Plot never is (CR 702.170a, main phase only). No other special
+action gets a verdict. Circling Vultures' discard (CR 116.2e) does not,
+because it loses the card as the cleanup step would.
+
+**What it changes in #2861.** `answers_now: true` replaces the category, as
+it replaces the flags on every other move (#4734): the browser and the MCP
+seat count a special action the server marks as a response. In the browser
+it needs "abilities" or "other special actions" switched on; the first is on
+by default. A special action without the mark keeps #2861's class, in every
+window.
+
+**Fixture and tests.** `smart_pass_agreement.json` gains
+`own_end_step_over_hand_size_foretell` ("stop") and
+`own_end_step_at_hand_size_foretell` ("pass"), appended.
+`TestAnswersNowForetellAtYourOwnEndStepOverYourHandSize` (internal/legal),
+`TestSmartPassReadsAnswersNowOnASpecialAction` (internal/mcpseat) and
+`responseWindow.test.ts` pin the three sides.
+
 ### Amendment of 2026-12-23 (#7467): a counter aimed only at your own spell answers no opponent
 
 With an opponent's item on the stack, a cast or activation whose every

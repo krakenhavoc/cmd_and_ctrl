@@ -1,1 +1,0 @@
-judged (target): On Kynaios and Tiro's end-step trigger the bot put no land onto the battlefield and took the draw, though it held 14 cards (Thought Vessel, so no discard pressure) including six lands. [#6764]

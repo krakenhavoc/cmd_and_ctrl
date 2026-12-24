@@ -476,6 +476,12 @@ type Config struct {
 	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-sinkonstack`.
 	SinkWaitsForStack bool
+	// PriceCountedLifeLoss prices a target's life loss counted from the
+	// bot's board (TargetPurpose.LifeLossPerControlled, Ishkanah's 1 for
+	// each Spider) as that much life (counted_life_loss.go, #7584). Off, the pick
+	// keeps the generic target price. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceCountedLifeLoss bool
 	// SinkKeepsHeldMana leaves a mana sink unpaid when its mana is what a
 	// card held for a later window still needs: instant removal held for
 	// an opponent's turn, a draw held for the end step before the bot's
@@ -1465,6 +1471,14 @@ type Config struct {
 	// (opponent_cards.go, #7270). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blindtheircards`.
 	CastSeesOpponentCards bool
+	// CastPickNeedsMana holds a permanent whose triggered row lets the
+	// bot cast an opponent's instant or sorcery card this turn
+	// (TargetPurpose.CastsThisTurn: Dire Fleet Daredevil) while the best
+	// such spell would be stranded: payable on a turn the bot casts the
+	// permanent with its whole mana, not with what is left now
+	// (cast_pick.go, #7322). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-strandpick`.
+	CastPickNeedsMana bool
 	// PriceGraveyardExile prices a graveyard target a row or spell
 	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
 	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
@@ -3757,6 +3771,13 @@ type Config struct {
 	// `heuristic-copyasremoval`) the pick is priced as if it removed the
 	// permanent, and a Venser copying a Venser never stops.
 	PriceOpposingCopyPicks bool
+	// CastCopiesReadLegends prices a cast's pick that makes a token copy
+	// of a legend the bot already controls (Stolen Identity and its cipher
+	// copies) by what the legend rule leaves: a better body, and enters
+	// and dies effects, or nothing (copy_held_legend.go, #7575). Needs
+	// PriceTargetPurposes. Off (the baseline) the pick is priced as
+	// removal, and every other pick of the cast is the same either way.
+	CastCopiesReadLegends bool
 	// LookBeforeDraw takes a "{T}: Scry N." or "{T}: Surveil N." row of a
 	// noncreature permanent that makes no mana in the bot's upkeep, before
 	// its draw, at PassThreshold (look_before_draw.go, #7647: The Grim
@@ -6508,6 +6529,85 @@ type Config struct {
 	// `heuristic-lowlifepickblind`) the pick reads the target's body
 	// alone.
 	LowLifePicks bool
+	// PutSeesLandSubtype prices a land put from hand by the landfall rows
+	// that land triggers: a row that pays only for a land subtype pays in
+	// full for a land with it and nothing for one without (put_landfall.go,
+	// #6764). Off (the baseline and the arena's `heuristic-putlandshare`)
+	// every land offered earns the row's average over the bot's lands.
+	PutSeesLandSubtype bool
+	// LandOnTopOfUncastable puts a land over a card the bot's mana can't
+	// cast yet when it orders its own library's top and holds no other
+	// land (top_order.go, #6764). Off (the baseline and the arena's
+	// `heuristic-topuncastable`) the better card goes on top whether or
+	// not it can be cast.
+	LandOnTopOfUncastable bool
+	// IdleManaNow makes ADR 0126 §5's premise a test of the mana, not only
+	// of the window (idle_mana.go, #7150): mana no card in hand and no
+	// other ability of the bot's could spend before its untap step cracks a
+	// one-shot source (a Clue) in any opponent's end step, and a
+	// sorcery-speed one (a Map) in the first main phase; and mana floating
+	// in the pool is not a Treasure kept for later. Off (the baseline and
+	// the arena's `heuristic-idlecostskept`) they wait for the leftover
+	// windows.
+	IdleManaNow bool
+	// CopyIdleTriggers copies the bot's own trigger that makes a creature
+	// token or destroys an opponent's creature, when the mana is idle
+	// (idle_mana.go, #7150): a copy is made while the trigger is on the
+	// stack or not at all. Off (the baseline and the arena's
+	// `heuristic-idlecostskept`) a trigger that declares no purpose
+	// is copied only above the instant-speed bar, which its flat price
+	// never reaches.
+	CopyIdleTriggers bool
+	// IdleEnergyFree charges nothing for the energy a sorcery-speed row
+	// spends when nothing else of the bot's uses energy (idle_mana.go,
+	// #7150). Off (the baseline and the arena's `heuristic-idlecostskept`)
+	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
+	// stayed unmade.
+	IdleEnergyFree bool
+	// DiscardLandBeforeDrop makes a free loyalty ability that discards a
+	// card and draws before the land drop, when the land is the discard
+	// and the bot plays lands from its graveyard (discard_land_first.go,
+	// #6765: Lord Windgrace's +2 with Icetill Explorer). It also prices such a replayable land as the
+	// discard. Off in BaselineConfig and the arena's
+	// `heuristic-landbeforediscard`.
+	DiscardLandBeforeDrop bool
+	// LandDropXSinks counts one more mana for an X ability on offer as a
+	// play an untapped land buys (land_choice.go, #6765). This switch and
+	// the five after it are off in BaselineConfig and the arena's
+	// `heuristic-oldlandchoice`.
+	LandDropXSinks bool
+	// LandDropUnlockFirst plays an untapped land that buys a play before
+	// an untapped land that buys none (land_choice.go, #6765).
+	LandDropUnlockFirst bool
+	// LandDropSubtypePays adds to a land drop what a landfall row that
+	// asks for the land's subtype pays (land_choice.go, #6765).
+	LandDropSubtypePays bool
+	// IdleBounceLand plays a bounce land that can return a tapped land on
+	// a turn no other land buys a play (land_choice.go, #6765).
+	IdleBounceLand bool
+	// LandDropSpareAbility prefers a land with an activated ability once
+	// the bot has the mana it wants (land_choice.go, #6765).
+	LandDropSpareAbility bool
+	// LandTwoTurnsMore lets LandDropTwoTurns play the tapped land now when
+	// that order spends more over the two turns, not only as much, and
+	// casts the commander a turn earlier (land_two_turns.go, #6765).
+	LandTwoTurnsMore bool
+	// DrainGainsLife counts the life a devotion drain (Gray Merchant)
+	// gains the bot, over its own life curve, beside the life the
+	// opponents lose (return_aftermath.go, #6699). Off (the baseline and
+	// the arena's `heuristic-nodraingain`) only their loss is counted.
+	DrainGainsLife bool
+	// PriceReturnLifeLoss charges a trigger's graveyard pick the life the
+	// trigger takes for its mana value (Phyrexian Delver), and refuses one
+	// below LifeFloor (return_aftermath.go, #6699). Off (the baseline and
+	// the arena's `heuristic-freereturnlife`) the life is free.
+	PriceReturnLifeLoss bool
+	// KeepReanimationTarget charges a creature card returned to hand what
+	// it was worth as the target of a reanimation spell the bot already
+	// holds (return_aftermath.go, #6699). Off (the baseline and the
+	// arena's `heuristic-takesreanimationtarget`) the return ignores the
+	// spell.
+	KeepReanimationTarget bool
 	// DrainCountsOutletDeath lets a drain kill end with a creature
 	// outlet sacrificed to itself (outlet_last_death.go, #6724): Carrion
 	// Feeder, which can pay its own "sacrifice a creature", as the last
@@ -6635,6 +6735,12 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// PriceExileLends adds to a graveyard exile that declares ExileLends
+	// what the pick's activated abilities are worth on the bot's permanents
+	// that gain them (exile_lends.go, #7588: Hazel's Brewmaster's Foods).
+	// Off, the pick is graveyard hate alone. Needs PriceGraveyardExile. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceExileLends bool
 	// CreditLandLoot credits a land answer with the extra card when the
 	// discard prompt's source draws "an additional card" for a land (Lord
 	// Windgrace's +2; land_loot.go, #7652). Off (the baseline) the land
@@ -7476,6 +7582,8 @@ func DefaultConfig() Config {
 		PriceCastLockout: true,
 		// #7256: a token copy of another player's permanent.
 		PriceOpposingCopyPicks: true,
+		// #7575: nor a cast's copy of a legend it already has.
+		CastCopiesReadLegends: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
 		RampCreatureWaits:      true,
@@ -7704,6 +7812,8 @@ func DefaultConfig() Config {
 		PriceUpkeepDraws:       true,
 		TaxKeepsRemoval:        true,
 		PriceExileTokenCounter: true,
+		// #7588: what an exiled card lends the bot's permanents.
+		PriceExileLends: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
 		// #6700: a blocker sacrificed before damage pumps the attackers.
@@ -7788,6 +7898,8 @@ func DefaultConfig() Config {
 		FlashReleaseNeedsABlock: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
+		// #7584: a drain counted from the board is worth what it takes.
+		PriceCountedLifeLoss: true,
 		// #6770: a sink does not spend a held answer's mana.
 		SinkKeepsHeldMana: true,
 		// #7083: holdUp charges a row's cost; the sink keeps a shield's.
@@ -8356,6 +8468,8 @@ func DefaultConfig() Config {
 		ReanimateLeavesWithOwner: true,
 		// #7071: an opponent's graveyard card coming to the bot's hand.
 		PriceGraveyardToHand: true,
+		// #7322: Dire Fleet Daredevil waits for the mana for its spell.
+		CastPickNeedsMana: true,
 		// #7204: a held card's fuel price reads its alternative costs.
 		FuelReadsAltCosts: true,
 		// judged38: an opponent's library top is its weakest card.
@@ -8468,6 +8582,27 @@ func DefaultConfig() Config {
 		// #7500: at 2 life the stun goes to the flier attacking next, not
 		// to a ward that drains 2.
 		LowLifePicks: true,
+		// #6764: a put land by the subtype payoffs it triggers.
+		PutSeesLandSubtype: true,
+		// #6764: the next draw is a land drop over a card it can't cast.
+		LandOnTopOfUncastable: true,
+		// #7150: a cost nothing else can use is no cost.
+		IdleManaNow:      true,
+		CopyIdleTriggers: true,
+		IdleEnergyFree:   true,
+		// #6765: a spare land is discarded to Lord Windgrace, not played.
+		DiscardLandBeforeDrop: true,
+		// #6765: which land (land_choice.go).
+		LandDropXSinks:       true,
+		LandDropUnlockFirst:  true,
+		LandDropSubtypePays:  true,
+		IdleBounceLand:       true,
+		LandDropSpareAbility: true,
+		LandTwoTurnsMore:     true,
+		// #6699: what a graveyard return does besides the card.
+		DrainGainsLife:        true,
+		PriceReturnLifeLoss:   true,
+		KeepReanimationTarget: true,
 		// #6724: the outlet's own death ends a drain kill.
 		DrainCountsOutletDeath: true,
 		// #6724: an enchantment that gives the team menace makes the kill.
@@ -8653,6 +8788,7 @@ func BaselineConfig() Config {
 	c.ReanimateLeavesWithOwner = false
 	c.PriceGraveyardToHand = false
 	c.CastSeesOpponentCards = false
+	c.CastPickNeedsMana = false
 	c.DamageByLethality = false
 	c.DamageChip = 0
 	// #2679: removal net of what its target's controller gets back.
@@ -9138,6 +9274,7 @@ func BaselineConfig() Config {
 	c.PriceConvertPicks = false
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
+	c.CastCopiesReadLegends = false
 	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
 	c.RampCreatureWaits = false
@@ -9266,6 +9403,7 @@ func BaselineConfig() Config {
 	c.PriceUpkeepDraws = false
 	c.TaxKeepsRemoval = false
 	c.PriceExileTokenCounter = false
+	c.PriceExileLends = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false
@@ -9308,6 +9446,7 @@ func BaselineConfig() Config {
 	c.HoldModalInstants = false
 	c.FlashReleaseNeedsABlock = false
 	c.SinkWaitsForStack = false
+	c.PriceCountedLifeLoss = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.LaterActivationsKeepAnswer = false
@@ -9525,6 +9664,21 @@ func BaselineConfig() Config {
 	c.AttackPricesOwnPumps = false
 	c.SweepPicksSeat = false
 	c.LowLifePicks = false
+	c.PutSeesLandSubtype = false
+	c.LandOnTopOfUncastable = false
+	c.IdleManaNow = false
+	c.CopyIdleTriggers = false
+	c.IdleEnergyFree = false
+	c.DiscardLandBeforeDrop = false
+	c.LandDropXSinks = false
+	c.LandDropUnlockFirst = false
+	c.LandDropSubtypePays = false
+	c.IdleBounceLand = false
+	c.LandDropSpareAbility = false
+	c.LandTwoTurnsMore = false
+	c.DrainGainsLife = false
+	c.PriceReturnLifeLoss = false
+	c.KeepReanimationTarget = false
 	c.DrainCountsOutletDeath = false
 	c.KillCountsStandingGrants = false
 	c.MenaceNeedsTwo = false
@@ -10366,6 +10520,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.discardLandBeforeDrop(st, in.Moves, d); ok {
+		// #6765 (discard_land_first.go): the land is worth more discarded.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
 		// #7060 (free_before_hold.go): a loyalty ability spends none of
 		// the held mana, so it is made before the hold's pass.
@@ -10645,6 +10803,16 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// the stack or not at all.
 			bar = p.cfg.LeftoverThreshold
 			reason += ", a copy now or never"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.copiesIdleTrigger(st, moves[i]) {
+			// #7150 (idle_mana.go): the same for the bot's own trigger
+			// that declares nothing, with mana nothing else can use.
+			bar = p.cfg.LeftoverThreshold
+			reason += ", a copy now or never with idle mana"
+		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && !st.leftover && p.oneShotCrack(st, moves[i]) {
+			// #7150 (idle_mana.go): nothing else can use the mana. A
+			// leftover window keeps its own test (leftoverEligible).
+			bar = p.cfg.LeftoverThreshold
+			reason += ", idle mana"
 		} else if p.cfg.LeftoverThreshold < threshold && v <= threshold && p.spareCombatGrant(st, moves[i]) {
 			// #4302: a change until end of turn on a creature in combat,
 			// with mana the rest of the turn does not need.

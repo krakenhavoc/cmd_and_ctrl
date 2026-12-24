@@ -42,14 +42,14 @@ const indestructibleShare = 0.25
 
 // plainPick reports whether e declares nothing that prices its pick
 // apart from removal: no damage, gift, pump, reanimation, graveyard
-// exile or change until end of turn. A nil entry is plain.
+// exile, token copy or change until end of turn. A nil entry is plain.
 func plainPick(e *protocol.TargetPurposeView) bool {
 	if e == nil {
 		return true
 	}
 	return e.Damage == 0 && !e.DamageIsX && e.DamagePerTapped == 0 && !givesPlayer(e) &&
 		e.Pump == nil && !e.PumpPowerIsX && !e.PumpToughnessIsX && !e.Reanimates && !e.Exiles &&
-		e.UntilEndOfTurn == "" && !e.Flickers
+		e.UntilEndOfTurn == "" && !e.Flickers && !e.MakesTokenCopy
 }
 
 // wastedTargetsValue is how much of a cast's target price the picks

@@ -606,6 +606,20 @@ func (w *answerWindow) handSizeVerdict(card uuid.UUID, v *bool) *bool {
 	return &yes
 }
 
+// handSizeSpecialActionVerdict is handSizeVerdict for a special action
+// (#7547): foretelling or suspending a card exiles it from the hand to be
+// cast later, so the cleanup step can't make the seat discard it. Only
+// those two match. Plot is never legal at an end step (CR 702.170a), a
+// CR 116.2e discard loses the card anyway, and every other special action
+// leaves the hand as it is. Nil is "no verdict": the readers then class the
+// move by its kind (#2861).
+func (w *answerWindow) handSizeSpecialActionVerdict(kind game.SpecialActionKind, card uuid.UUID, zone game.ZoneKind) *bool {
+	if zone != game.ZoneHand || (kind != game.SpecialActionForetell && kind != game.SpecialActionSuspend) {
+		return nil
+	}
+	return w.handSizeVerdict(card, nil)
+}
+
 // handSizeActivationVerdict is handSizeVerdict for an activated ability
 // (#7543): at the seat's own end step with an empty stack, while its hand
 // holds more cards than its maximum hand size, an ability activated from

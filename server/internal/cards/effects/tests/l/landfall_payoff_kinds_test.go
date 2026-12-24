@@ -19,6 +19,7 @@ func TestLandfallPayoffKindsDeclarations(t *testing.T) {
 		{"84122d81-9634-4d3f-85a5-f6cf4303691a", "Mossborn Hydra", game.LandfallPayoff{DoublesCounters: true}},
 		{"9929d7ba-cdc5-4099-a0ee-3a15073336f3", "Seer's Sundial", game.LandfallPayoff{Draws: 1, Cost: 2}},
 		{"46c3a69a-4984-40b0-905f-4b0762c7ad72", "Titania, Nature's Force", game.LandfallPayoff{Tokens: 1, TokenPower: 5, TokenToughness: 3, LandSubtype: "Forest"}},
+		{"66b16cb3-c2b1-447c-a4b0-a67326c99f20", "Hazezon, Shaper of Sand", game.LandfallPayoff{Tokens: 2, LandSubtype: "Desert"}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)

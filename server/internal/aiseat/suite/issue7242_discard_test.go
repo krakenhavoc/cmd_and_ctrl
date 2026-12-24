@@ -155,6 +155,8 @@ func TestDiscardSeesGainsOnItsWindows(t *testing.T) {
 	on.DiscardKeepsScarceColor = false
 	off := on
 	off.DiscardSeesGains = false
+	// #6765 prices a land the bot can replay too (discard_land_first.go).
+	off.DiscardLandBeforeDrop = false
 	seen := 0
 	for _, p := range loadStrength(t) {
 		stamp, ok := stamps[p.ID]

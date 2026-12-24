@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "fb60739e-1dc3-481d-a056-ad72e665c680",
 		Name:         "Rite of Replication",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Targets:      effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{
 			effects.Kicker("{5}"),

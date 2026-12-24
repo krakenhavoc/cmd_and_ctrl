@@ -31,6 +31,7 @@ func init() {
 		OracleID:     "a43ecf8b-5dc9-4ac4-ae1f-b663aa8c9d7b#1",
 		Name:         "Replicate",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve:    effects.TokenCopyOfSingleTarget,
 	})

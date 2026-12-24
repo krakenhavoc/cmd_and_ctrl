@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"lifelink"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(coven, effects.Targeting(
+			effects.InterveningIf(coven, effects.TriggerWithPurpose(effects.Targeting(
 				effects.OnAny([]game.EventKind{game.EventETB, game.EventAttack},
 					func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 						return effects.Self(ev, source, ch, g) && effects.TrekB48Coven(g, source.Controller, source.InstanceID)
@@ -42,7 +42,8 @@ func init() {
 					"Redemption Choir — Coven: return target permanent card with mana value 3 or less from your graveyard to the battlefield",
 					effects.HobB8ReturnTargetGraveyardCardToBattlefield),
 				effects.TargetCardInGraveyard("target permanent card with mana value 3 or less from your graveyard",
-					effects.YouOwn(), effects.Permanent(), effects.ManaValueLE(3)))),
+					effects.YouOwn(), effects.Permanent(), effects.ManaValueLE(3))),
+				effects.ForTargets(effects.Reanimates(0)))), // #6699
 		},
 	})
 }

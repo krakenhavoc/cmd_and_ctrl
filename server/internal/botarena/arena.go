@@ -3620,6 +3620,91 @@ const VariantFightBulletFlat = "fightbulletflat"
 // FightBulletFlatContestant is an arena name only.
 const FightBulletFlatContestant = string(tiers.Heuristic) + "-" + VariantFightBulletFlat
 
+// VariantPutLandShare prices a land put from hand by the average its
+// landfall rows pay over the bot's lands, as before #6764's
+// Config.PutSeesLandSubtype. Seated as `heuristic-putlandshare`.
+const VariantPutLandShare = "putlandshare"
+
+// PutLandShareContestant is an arena name only.
+const PutLandShareContestant = string(tiers.Heuristic) + "-" + VariantPutLandShare
+
+// VariantTopUncastable orders the bot's own library top by the better card
+// alone, castable or not, as before #6764's Config.LandOnTopOfUncastable.
+// Seated as `heuristic-topuncastable`.
+const VariantTopUncastable = "topuncastable"
+
+// TopUncastableContestant is an arena name only.
+const TopUncastableContestant = string(tiers.Heuristic) + "-" + VariantTopUncastable
+
+// VariantStrandPick is today's heuristic casting Dire Fleet Daredevil
+// whether or not the spell it exiles can still be paid for this turn, as
+// before #7322 (Config.CastPickNeedsMana false), seated as
+// `heuristic-strandpick`.
+const VariantStrandPick = "strandpick"
+
+// StrandPickContestant is an arena name only.
+const StrandPickContestant = string(tiers.Heuristic) + "-" + VariantStrandPick
+
+// VariantIdleCostsKept is today's heuristic charging for what nothing else of
+// its own can use, as before #7150 (Config.IdleManaNow, CopyIdleTriggers and
+// IdleEnergyFree false), seated as `heuristic-idlecostskept`.
+const VariantIdleCostsKept = "idlecostskept"
+
+// IdleCostsKeptContestant is an arena name only.
+const IdleCostsKeptContestant = string(tiers.Heuristic) + "-" + VariantIdleCostsKept
+
+// VariantLandBeforeDiscard is today's heuristic playing the land drop
+// before a free ability that would discard the land for cards, as before
+// #6765 (Config.DiscardLandBeforeDrop false), seated as
+// `heuristic-landbeforediscard`.
+const VariantLandBeforeDiscard = "landbeforediscard"
+
+// LandBeforeDiscardContestant is an arena name only.
+const LandBeforeDiscardContestant = string(tiers.Heuristic) + "-" + VariantLandBeforeDiscard
+
+// VariantOldLandChoice is today's heuristic without #6765's which-land
+// rules (land_choice.go and LandTwoTurnsMore: Config.LandDropXSinks,
+// LandDropUnlockFirst, LandDropSubtypePays, IdleBounceLand,
+// LandDropSpareAbility and LandTwoTurnsMore false), seated as
+// `heuristic-oldlandchoice`.
+const VariantOldLandChoice = "oldlandchoice"
+
+// OldLandChoiceContestant is an arena name only.
+const OldLandChoiceContestant = string(tiers.Heuristic) + "-" + VariantOldLandChoice
+
+// VariantNoDrainGain is today's heuristic pricing a devotion drain without
+// the life it gains the bot, as before #6699's Config.DrainGainsLife.
+// Seated as `heuristic-nodraingain`.
+const VariantNoDrainGain = "nodraingain"
+
+// NoDrainGainContestant is an arena name only.
+const NoDrainGainContestant = string(tiers.Heuristic) + "-" + VariantNoDrainGain
+
+// VariantFreeReturnLife is today's heuristic with the life a trigger takes
+// for the card it returns free, as before #6699's
+// Config.PriceReturnLifeLoss. Seated as `heuristic-freereturnlife`.
+const VariantFreeReturnLife = "freereturnlife"
+
+// FreeReturnLifeContestant is an arena name only.
+const FreeReturnLifeContestant = string(tiers.Heuristic) + "-" + VariantFreeReturnLife
+
+// VariantTakesReanimationTarget is today's heuristic returning a creature
+// card to hand whatever reanimation spell it holds, as before #6699's
+// Config.KeepReanimationTarget. Seated as
+// `heuristic-takesreanimationtarget`.
+const VariantTakesReanimationTarget = "takesreanimationtarget"
+
+// TakesReanimationTargetContestant is an arena name only.
+const TakesReanimationTargetContestant = string(tiers.Heuristic) + "-" + VariantTakesReanimationTarget
+
+// VariantNoReturnAftermath is today's heuristic with all three of #6699's
+// return_aftermath.go switches off, for one head to head. Seated as
+// `heuristic-noreturnaftermath`.
+const VariantNoReturnAftermath = "noreturnaftermath"
+
+// NoReturnAftermathContestant is an arena name only.
+const NoReturnAftermathContestant = string(tiers.Heuristic) + "-" + VariantNoReturnAftermath
+
 // VariantSpecialOverRamp is today's heuristic pricing a suspend, foretell or plot at its flat value over a mana source cast the mana can't pay beside it, Watcher of Hours suspended over Arcane Signet, as before judged46
 // (Config.SpecialYieldsToRamp false), seated as `heuristic-specialoverramp`.
 const VariantSpecialOverRamp = "specialoverramp"
@@ -5922,6 +6007,26 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantHandSwapBlind}, nil
 	case FightBulletFlatContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFightBulletFlat}, nil
+	case PutLandShareContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantPutLandShare}, nil
+	case TopUncastableContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTopUncastable}, nil
+	case StrandPickContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantStrandPick}, nil
+	case IdleCostsKeptContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantIdleCostsKept}, nil
+	case LandBeforeDiscardContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLandBeforeDiscard}, nil
+	case OldLandChoiceContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOldLandChoice}, nil
+	case NoDrainGainContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoDrainGain}, nil
+	case FreeReturnLifeContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantFreeReturnLife}, nil
+	case TakesReanimationTargetContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantTakesReanimationTarget}, nil
+	case NoReturnAftermathContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoReturnAftermath}, nil
 	case SpecialOverRampContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantSpecialOverRamp}, nil
 	case ClashTopContestant:
@@ -6982,13 +7087,15 @@ func knownVariant(v string) bool {
 		return true
 	case VariantBlockBarsBlind:
 		return true
-	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantLookAtTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind:
+	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantLookAtTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept, VariantLandBeforeDiscard, VariantOldLandChoice, VariantNoDrainGain, VariantFreeReturnLife, VariantTakesReanimationTarget, VariantNoReturnAftermath:
 		return true
 	case VariantCounterSummaryBlind, VariantCounterEachBlind, VariantBecomeCopyFlat:
 		return true
 	case VariantPlayerBulletDamage:
 		return true
 	case VariantMVAnimateFlat, VariantPutZeroBody:
+		return true
+	case VariantPutLandShare, VariantTopUncastable:
 		return true
 	case VariantReplacementListed, VariantDoomedCastBody:
 		return true
@@ -9794,6 +9901,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 		h := heuristic.DefaultConfig()
 		h.IdleUntapPayments = false
 		opt.Heuristic = &h
+	case VariantStrandPick:
+		h := heuristic.DefaultConfig()
+		h.CastPickNeedsMana = false
+		opt.Heuristic = &h
 	case VariantHandSwapBlind:
 		h := heuristic.DefaultConfig()
 		h.PriceHandSwaps = false
@@ -9801,6 +9912,49 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantFightBulletFlat:
 		h := heuristic.DefaultConfig()
 		h.PriceFightBullets = false
+		opt.Heuristic = &h
+	case VariantPutLandShare:
+		h := heuristic.DefaultConfig()
+		h.PutSeesLandSubtype = false
+		opt.Heuristic = &h
+	case VariantTopUncastable:
+		h := heuristic.DefaultConfig()
+		h.LandOnTopOfUncastable = false
+		opt.Heuristic = &h
+	case VariantIdleCostsKept:
+		h := heuristic.DefaultConfig()
+		h.IdleManaNow = false
+		h.CopyIdleTriggers = false
+		h.IdleEnergyFree = false
+		opt.Heuristic = &h
+	case VariantLandBeforeDiscard:
+		h := heuristic.DefaultConfig()
+		h.DiscardLandBeforeDrop = false
+		opt.Heuristic = &h
+	case VariantOldLandChoice:
+		h := heuristic.DefaultConfig()
+		h.LandDropXSinks = false
+		h.LandDropUnlockFirst = false
+		h.LandDropSubtypePays = false
+		h.IdleBounceLand = false
+		h.LandDropSpareAbility = false
+		h.LandTwoTurnsMore = false
+		opt.Heuristic = &h
+	case VariantNoDrainGain:
+		h := heuristic.DefaultConfig()
+		h.DrainGainsLife = false
+		opt.Heuristic = &h
+	case VariantFreeReturnLife:
+		h := heuristic.DefaultConfig()
+		h.PriceReturnLifeLoss = false
+		opt.Heuristic = &h
+	case VariantTakesReanimationTarget:
+		h := heuristic.DefaultConfig()
+		h.KeepReanimationTarget = false
+		opt.Heuristic = &h
+	case VariantNoReturnAftermath:
+		h := heuristic.DefaultConfig()
+		h.DrainGainsLife, h.PriceReturnLifeLoss, h.KeepReanimationTarget = false, false, false
 		opt.Heuristic = &h
 	case VariantSpecialOverRamp:
 		h := heuristic.DefaultConfig()

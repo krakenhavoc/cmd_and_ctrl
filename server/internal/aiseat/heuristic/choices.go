@@ -718,7 +718,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			} else {
 				// The bot's own card: what keeping it is worth
 				// (card_choices.go, #2691).
-				v -= st.handKeepValue(p.cfg, c)
+				v -= st.keepFromDiscard(p.cfg, c)
 			}
 			if sign < 0 {
 				// A discard the bot's own payoffs pay for
@@ -780,8 +780,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			if c := lookup(cp.TopOrder[0]); c != nil && c.Owner == st.me {
 				if p.cfg.PriceFreeChoiceValue {
 					// #6764: priced as the next draw, as a scry's top
-					// card is (free_value.go).
-					v += 0.1 * st.drawValue(p.cfg, c)
+					// card is (free_value.go), and at nothing when the
+					// bot can't cast it and a land it needs is under it
+					// (top_order.go).
+					if !p.topStrandsLand(st, cp.TopOrder, lookup) {
+						v += 0.1 * st.drawValue(p.cfg, c)
+					}
 				} else {
 					v += 0.1 * st.cardValue(p.cfg, c)
 				}
@@ -1677,6 +1681,10 @@ func (st *state) valueKeptInHand(cfg Config, ch *protocol.PendingChoiceView, nam
 			// Named is discarded: what the bot's own discard payoffs
 			// pay for it (discard_payoff.go) is kept too.
 			kept += st.discardPayoff(cfg, c) + st.forcedDiscardCredit(cfg, c, forced) - st.answerDiscardCost(cfg, c) + st.returnCredit(cfg, c)
+			continue
+		}
+		if !manifest && strings.Contains(strings.ToLower(ch.Reason), "discard") {
+			kept += st.keepFromDiscard(cfg, c)
 			continue
 		}
 		kept += st.handKeepValue(cfg, c)

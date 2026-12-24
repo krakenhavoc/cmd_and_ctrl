@@ -1,1 +1,0 @@
-judged (activate): The land drop is used and only one Forest is open, so nothing in hand is castable; the Map would make Hakbal explore twice (Topography Tracker) for free, either drawing lands or growing the 11/11 attacker before combat. [#7150]; chose "Pass priority"

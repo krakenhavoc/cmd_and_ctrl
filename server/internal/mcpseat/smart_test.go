@@ -484,3 +484,50 @@ func TestSmartPassPassesIdleStepsOfTheSeatsOwnTurnAndKeepsThroughTheTurn(t *test
 		t.Errorf("smart passed the seat's own main phase (%d actions, want the upkeep pass alone)", n)
 	}
 }
+
+// TestSmartPassReadsAnswersNowOnASpecialAction is #7547: a special action
+// the server marks answers_now true (foretell from a hand over its maximum
+// at the seat's own end step) is a response and a matched answer, whatever
+// #2861 says of its kind. One with no verdict, or a false one, keeps
+// #2861's class.
+func TestSmartPassReadsAnswersNowOnASpecialAction(t *testing.T) {
+	me, opp := uuid.New(), uuid.New()
+	yes, no := true, false
+	pass := legal.Move{Type: legal.TypePassPriority, Kind: legal.KindPass, Label: "Pass"}
+	marked := func(kind string, v *bool) legal.Move {
+		m := specialMove(kind)
+		m.AnswersNow = v
+		return m
+	}
+	view := func(active int, step string, theirSpell bool) *protocol.GameView {
+		v := &protocol.GameView{State: "active",
+			Seats: []protocol.PlayerView{{ID: me.String(), Seat: 0}, {ID: opp.String(), Seat: 1}},
+			Turn:  protocol.TurnView{ActiveSeat: active, Step: step}}
+		if theirSpell {
+			v.StackItems = []protocol.StackItemView{{ID: "s", Kind: "spell", Controller: opp.String()}}
+		}
+		return v
+	}
+	for _, tc := range []struct {
+		name string
+		v    *protocol.GameView
+		move legal.Move
+		pass bool
+	}{
+		{"my end step, a matched foretell", view(0, "end", false), marked("foretell", &yes), false},
+		{"my end step, a matched suspend", view(0, "end", false), marked("suspend", &yes), false},
+		{"my end step, a foretell with no verdict", view(0, "end", false), marked("foretell", nil), true},
+		{"my end step, an unmatched foretell", view(0, "end", false), marked("foretell", &no), true},
+		{"their end step, a foretell with no verdict", view(1, "end", false), marked("foretell", nil), true},
+		{"their spell, a foretell with no verdict", view(1, "end", true), marked("foretell", nil), true},
+		{"their spell, an unmatched foretell", view(1, "end", true), marked("foretell", &no), true},
+		{"my end step, a creature to turn face up", view(0, "end", false), marked("turn_face_up", nil), true},
+		{"their spell, a creature to turn face up", view(1, "end", true), marked("turn_face_up", nil), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, ok := smartPassApplies(tc.v, me.String(), []legal.Move{pass, tc.move}); ok != tc.pass {
+				t.Errorf("passes = %v, want %v", ok, tc.pass)
+			}
+		})
+	}
+}

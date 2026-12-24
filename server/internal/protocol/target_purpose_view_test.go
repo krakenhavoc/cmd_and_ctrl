@@ -47,6 +47,11 @@ func TestViewOfPurposeProjectsTargetEntries(t *testing.T) {
 	if v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Damage: 3})}); v == nil {
 		t.Error("a purpose with only target entries projected to nil")
 	}
+	// #7584: a counted life loss sends its subtype and no amount.
+	raw, _ = json.Marshal(viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{LifeLossPerControlled: "spider"})}))
+	if want := `{"targets":[{"slot":0,"life_loss_per_controlled":"spider"}]}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
 	// And one without any sends no key.
 	raw, _ = json.Marshal(viewOfPurpose(game.Purpose{Draws: 2}))
 	if strings.Contains(string(raw), "targets") {
@@ -135,5 +140,43 @@ func TestExileCounterAtRidesTheView(t *testing.T) {
 	}
 	if (game.TargetPurpose{ExileCounterAt: 4}).IsZero() {
 		t.Error("an entry with only ExileCounterAt reads as zero")
+	}
+}
+
+// #7575: a target that is only copied to a token is on the wire, and is no
+// amount the cast is priced by.
+func TestATokenCopyTargetRidesTheViewUnpriced(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{MakesTokenCopy: true})})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"targets":[{"slot":0,"makes_token_copy":true}]}`; string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+	if v.Priced() {
+		t.Error("a token copy alone reads as a priced purpose")
+	}
+	v = viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{MakesTokenCopy: true}, game.TargetPurpose{Slot: 1, Damage: 2})})
+	if !v.Priced() {
+		t.Error("damage beside a token copy no longer reads as a priced purpose")
+	}
+}
+
+// TestExileLendsRidesTheView pins #7588: what Hazel's Brewmaster's exile
+// lends reaches the wire beside `exiles`.
+func TestExileLendsRidesTheView(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Exiles: true,
+		ExileLends: &game.ExileLends{Cards: "creature", To: game.ExileLendsToFoods, New: 1}})})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"targets":[{"slot":0,"exiles":true,"exile_lends":{"cards":"creature","to":"foods","new":1}}]}`
+	if string(raw) != want {
+		t.Errorf("wire = %s, want %s", raw, want)
+	}
+	if (game.TargetPurpose{ExileLends: &game.ExileLends{}}).IsZero() {
+		t.Error("an entry with only ExileLends reads as zero")
 	}
 }

@@ -1188,7 +1188,9 @@ export interface LegalMoveView {
   // viewer's spell below it, an activation it copies). #7542: and on an
   // untargeted {T} activation at the end step just before the viewer's
   // own turn, where it would be lost, one that declares only `value`
-  // included.
+  // included. #7547: and on a foretell or suspend of a card in the
+  // viewer's hand, at their own end step with an empty stack while that
+  // hand is over its maximum size; no other special action carries it.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing
@@ -5610,6 +5612,10 @@ export interface PurposeView {
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;
+  // #7150: while the permanent is on the battlefield, every creature its
+  // controller's opponents control has this much less toughness (Elesh
+  // Norn, Grand Cenobite: 2).
+  opponents_creatures_shrink?: number;
   // #6657: on a counterspell, its controller later adds mana equal to the
   // countered spell's mana value (Mana Drain).
   counter_refunds_mana?: boolean;
@@ -5643,6 +5649,15 @@ export interface PurposeView {
   targets?: TargetPurposeView[];
 }
 
+// ExileLendsView: an exiled card's activated abilities are lent to
+// permanents of the controller's (#7588): a pick of type `cards` (any when
+// absent) lends to `to`, and the same effect makes `new` more of them.
+export interface ExileLendsView {
+  cards?: "creature" | "land";
+  to: "source" | "foods" | "creatures" | "countered_creatures";
+  new?: number;
+}
+
 // TargetPurposeView is what a spell or an ability does to the target
 // picked for clause `slot` (ADR 0126, amendment of 2026-10-08). The
 // player amounts are that player's. Bot data; every amount is absent
@@ -5656,6 +5671,9 @@ export interface TargetPurposeView {
   tokens?: number;
   life_gain?: number;
   life_loss?: number;
+  // #7584: 1 life for each permanent of this lowercase subtype the row's
+  // controller controls (Ishkanah's "spider"); `life_loss` is then absent.
+  life_loss_per_controlled?: string;
   damage?: number;
   // #1944: the damage is the announced X; `damage` is then absent.
   damage_is_x?: boolean;
@@ -5680,6 +5698,8 @@ export interface TargetPurposeView {
   exiles?: boolean;
   // #4559: the card type an exiled pick must have to put a +1/+1 counter on the source.
   exile_grows?: "permanent" | "creature";
+  // #7588: what the exiled pick lends the controller's permanents.
+  exile_lends?: ExileLendsView;
   // #2679: what the target's controller is given when it is removed.
   returns?: TargetReturnView;
   // #4302: which way a change to the picked permanent that ends with the
@@ -5704,6 +5724,9 @@ export interface TargetPurposeView {
   // #6700: the picked creature deals damage equal to its power to the
   // move's picks in the other slots, as their source (Bite Down).
   bites?: boolean;
+  // #7575: the clause makes its caster a token that is a plain copy of the
+  // picked permanent, legendary when it is (Stolen Identity).
+  makes_token_copy?: boolean;
 }
 
 // TargetReturnView is what a removal spell hands the controller of the

@@ -310,7 +310,8 @@ type Purpose struct {
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
-	// from the target the move names.
+	// from the target the move names. A triggered row that returns its
+	// target declares it too (#6699): Phyrexian Delver.
 	LosesLifeTargetManaValue bool
 	// DamagesController is set on a spell that deals this much damage
 	// to its controller, or makes them lose this much life, on
@@ -890,7 +891,8 @@ type Purpose struct {
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the
-	// permanent itself on the battlefield (#6724): Gray Merchant of
+	// permanent itself on the battlefield (#6724), and gives its
+	// controller the life lost that way (#6699): Gray Merchant of
 	// Asphodel "B". The amount is no printed number, so it names what
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
@@ -903,6 +905,17 @@ type Purpose struct {
 	// price the amplifier by the sources it adds to. Refused off the
 	// card.
 	DamageBonus *DamageBonus
+	// OpponentsCreaturesShrink is the toughness a permanent's static
+	// ability takes from every creature its controller's opponents control
+	// while it is on the battlefield (#7150): Elesh Norn, Grand Cenobite's
+	// "Creatures your opponents control get -2/-2" is 2. A creature of that
+	// toughness or less dies as it enters. A Sweep that is a minus says the
+	// same of a one-shot shrink (Massacre Wurm's enters effect), so it can't
+	// be read for this. A static that reaches only some of those creatures
+	// (Smog Elemental's fliers) does not declare it. The engine's static
+	// does the shrinking; this only says so. Refused off the card and on a
+	// card with no Static.
+	OpponentsCreaturesShrink int
 	// OpponentsCantBlock is set on a spell after which no creature its
 	// controller's opponents control can block this turn (#6610): Taunt
 	// from the Rampart's "those creatures can't block". The engine's
@@ -1606,6 +1619,12 @@ type TargetPurpose struct {
 	// LifeLoss is the life the target player loses: Sign in Blood 2.
 	// Damage is not here; it is Damage.
 	LifeLoss int
+	// LifeLossPerControlled makes the life the target player loses an
+	// amount counted at resolution (#7584): 1 for each permanent of this
+	// lowercase subtype its controller controls ("spider" on Ishkanah,
+	// Grafwidow). LifeLoss is then zero, and a reader counts from the view,
+	// as it does for Purpose.TokensPerControlled.
+	LifeLossPerControlled string
 	// Damage is the damage dealt to the target: Lightning Bolt 3.
 	Damage int
 	// DamageIsX is set when the damage dealt to the target is the
@@ -1664,6 +1683,15 @@ type TargetPurpose struct {
 	// Summoner's Sending's Spirit, 4. Declared only beside Exiles; zero
 	// when the pick's mana value changes nothing.
 	ExileCounterAt int
+	// ExileLends is set when the exiled pick's activated abilities are lent
+	// to permanents of the controller's for as long as it stays exiled
+	// (ADR 0155, #7588): Hazel's Brewmaster's Foods, Myr Welder itself. It
+	// says which picks lend and which permanents gain, so a reader can see
+	// that an exiled Walking Ballista gives every Food its abilities. The
+	// engine's borrow does the lending; this only says so. Declared only
+	// beside Exiles, on a card with a borrowing Static. A pointer so
+	// TargetPurpose stays comparable.
+	ExileLends *ExileLends
 	// UntilEndOfTurn says which way a change the clause makes to the
 	// target PERMANENT cuts for that permanent's controller, when the
 	// whole change ends with the turn (#4302). "Another target creature
@@ -1738,6 +1766,16 @@ type TargetPurpose struct {
 	// Declared only on a clause that can pick a permanent, and on no
 	// other change to the same pick.
 	Flickers bool
+	// MakesTokenCopy is set when the clause creates a token for the row's
+	// controller that is a copy of its picked permanent and nothing else
+	// (CR 707.2, #7575): Stolen Identity. The copy is legendary when the
+	// permanent is, so a reader can see that the legend rule (CR 704.5j)
+	// takes it from a player who already has one. A copy with an exception
+	// ("except it isn't legendary", "except it's a 1/1 green Frog") or one
+	// that leaves at the end step does not declare it. Declared only on a
+	// clause that can pick a permanent, and on no other change to the same
+	// pick.
+	MakesTokenCopy bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -1833,6 +1871,33 @@ const (
 	ExileGrowsCreature = "creature"
 )
 
+// ExileLends is TargetPurpose.ExileLends (#7588): whose abilities an exile
+// from a graveyard lends, and to what.
+type ExileLends struct {
+	// Cards is the card type a pick must have to lend ("creature", "land"),
+	// or "" when every card the clause picks lends (Myr Welder).
+	Cards string
+	// To is which permanents gain the abilities, an ExileLendsTo value.
+	To string
+	// New is how many more such permanents the same effect makes: the Food
+	// Hazel's Brewmaster creates, the creature Agatha's Soul Cauldron puts
+	// its counter on.
+	New int
+}
+
+// The permanents ExileLends.To names, all of them the controller's.
+const (
+	// ExileLendsToSource: the exiling permanent itself. Myr Welder.
+	ExileLendsToSource = "source"
+	// ExileLendsToFoods: Hazel's Brewmaster.
+	ExileLendsToFoods = "foods"
+	// ExileLendsToCreatures: Steward of the Harvest.
+	ExileLendsToCreatures = "creatures"
+	// ExileLendsToCountered: creatures with a +1/+1 counter. Agatha's Soul
+	// Cauldron.
+	ExileLendsToCountered = "countered_creatures"
+)
+
 // TargetReturn is what a removal spell hands the controller of the
 // permanent it removes, as printed amounts (#2679). A removal that
 // gives back a creature token, life or a land is worth less than the
@@ -1872,14 +1937,14 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 // IsZero reports whether the entry says nothing about its target.
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && t.Returns.IsZero() && !t.Reanimates &&
-		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.ExtraTurns != 0
+	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.
@@ -2595,6 +2660,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	p := d.declaredPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
+	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {
+		// #7150: a permanent that lost its abilities (CR 613.1f) shrinks
+		// nothing, and lists no static row either.
+		p.OpponentsCreaturesShrink = 0
+	}
 	var counters EntryCounterAmounts
 	for _, r := range d.Replacements {
 		if r.SelfEntryCounters != nil && r.ActiveWhen == (Designation{}) && r.SelfEntryCounters.Amount > 0 {

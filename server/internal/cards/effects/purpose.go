@@ -139,7 +139,9 @@ import (
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
-//     (#6638), OpponentsCantBlock anywhere but the card (#6610),
+//     (#6638), OpponentsCreaturesShrink anywhere but the card, below
+//     zero or on a card with no Static (#7150), OpponentsCantBlock
+//     anywhere but the card (#6610),
 //     ForcesOpponentsAttack anywhere but an activated row (#7041),
 //     GoadsOpponents anywhere but the card (#7154), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
@@ -568,6 +570,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 		if strings.Trim(db.Colors, "WUBRG") != "" {
 			fail("names a DamageBonus colour outside WUBRG (#6638)")
+		}
+	}
+	if p.OpponentsCreaturesShrink != 0 {
+		if slot != PurposeOnCard {
+			fail("sets OpponentsCreaturesShrink off the card — it is a permanent's static ability (#7150)")
+		}
+		if p.OpponentsCreaturesShrink < 0 {
+			fail("declares a negative OpponentsCreaturesShrink — it is the toughness taken away (#7150)")
 		}
 	}
 	if p.OpponentsCantBlock && slot != PurposeOnCard {
@@ -1179,9 +1189,13 @@ func CheckSpecPurposes(spec Spec) {
 	if spec.Purpose.DoublesPlusOneCounters && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesPlusOneCounters but has no Replacement: the purpose says what the replacement does (#6595)", name))
 	}
+	if spec.Purpose.OpponentsCreaturesShrink != 0 && len(spec.Static) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares OpponentsCreaturesShrink but has no Static: the purpose says what the static does (#7150)", name))
+	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))
 	}
+	checkExileLendsBorrow(spec)
 	checkTargetPurposes(name, "card", spec.Purpose, spec.Targets, true)
 	CheckConditionalPurposes(spec)
 	checkModePurposes(name, "spell", PurposeOnSpellMode, spec.Modes)
@@ -1367,7 +1381,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 //     same side (checkPumpX);
 //   - an exile from a graveyard (#4559) on a clause that cannot target
 //     a graveyard card, beside a reanimation, or an ExileGrows that is
-//     not "permanent" or "creature" or has no Exiles beside it.
+//     not "permanent" or "creature" or has no Exiles beside it;
+//   - an ExileLends (#7588) with no Exiles beside it, or one that names no
+//     such cards or permanents.
 func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSpec, known bool) {
 	if p.Targets == nil {
 		return
@@ -1409,6 +1425,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		clause := stmt.Clause(e.Slot)
 		if e.HasPlayerAmount() && !clause.Players {
 			fail(fmt.Sprintf("gives a player amount to slot %d, whose clause %q cannot target a player", e.Slot, clause.Label))
+		}
+		if sub := e.LifeLossPerControlled; sub != "" {
+			if e.LifeLoss != 0 {
+				fail(fmt.Sprintf("sets both LifeLoss and LifeLossPerControlled on slot %d (#7584)", e.Slot))
+			}
+			if sub != strings.ToLower(sub) || strings.ContainsAny(sub, " \t—") {
+				fail(fmt.Sprintf("names a LifeLossPerControlled subtype on slot %d that is not one lowercase word (#7584)", e.Slot))
+			}
 		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
@@ -1452,6 +1476,7 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		default:
 			fail(fmt.Sprintf("sets ExileGrows %q on slot %d, which is neither %q nor %q (#4559)", e.ExileGrows, e.Slot, game.ExileGrowsPermanent, game.ExileGrowsCreature))
 		}
+		checkExileLends(e, fail)
 		checkUntilEndOfTurn(e, clause, fail)
 		checkLasting(e, clause, fail)
 		checkBites(e, clause, stmt.ClauseCount(), fail)
@@ -1466,6 +1491,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.Flickers && (e.HasPlayerAmount() || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
 			fail(fmt.Sprintf("flickers slot %d beside another change to the same pick (#7086)", e.Slot))
+		}
+		if e.MakesTokenCopy && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("makes a token copy of slot %d, whose clause %q cannot target a permanent (#7575)", e.Slot, clause.Label))
+		}
+		if e.MakesTokenCopy && e != (game.TargetPurpose{Slot: e.Slot, MakesTokenCopy: true}) {
+			fail(fmt.Sprintf("makes a token copy of slot %d beside another change to the same pick (#7575)", e.Slot))
 		}
 		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
 			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
@@ -1497,6 +1528,47 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 				fail(fmt.Sprintf("returns more untapped lands than lands on slot %d", e.Slot))
 			}
 		}
+	}
+}
+
+// checkExileLends is checkTargetPurposes' half for an exile whose pick
+// lends its activated abilities (#7588).
+func checkExileLends(e game.TargetPurpose, fail func(string)) {
+	l := e.ExileLends
+	if l == nil {
+		return
+	}
+	if !e.Exiles {
+		fail(fmt.Sprintf("sets ExileLends on slot %d without Exiles (#7588)", e.Slot))
+	}
+	switch l.Cards {
+	case "", "creature", "land":
+	default:
+		fail(fmt.Sprintf("lends from %q cards on slot %d, which is not \"creature\", \"land\" or \"\" (#7588)", l.Cards, e.Slot))
+	}
+	switch l.To {
+	case game.ExileLendsToSource, game.ExileLendsToFoods, game.ExileLendsToCreatures, game.ExileLendsToCountered:
+	default:
+		fail(fmt.Sprintf("lends to %q on slot %d, which no reader knows (#7588)", l.To, e.Slot))
+	}
+	if l.New < 0 || (l.New > 0 && l.To == game.ExileLendsToSource) {
+		fail(fmt.Sprintf("lends to %d new permanents on slot %d (#7588)", l.New, e.Slot))
+	}
+}
+
+// checkExileLendsBorrow refuses an ExileLends on a card with no borrowing
+// Static: the purpose says what the borrow does (#7588).
+func checkExileLendsBorrow(spec Spec) {
+	if slices.ContainsFunc(spec.Static, func(s game.StaticAbility) bool { return s.Borrows != nil }) {
+		return
+	}
+	lends := func(p game.Purpose) bool {
+		return slices.ContainsFunc(p.Targets.List(), func(t game.TargetPurpose) bool { return t.ExileLends != nil })
+	}
+	if lends(spec.Purpose) ||
+		slices.ContainsFunc(spec.Activated, func(a ActivatedAbility) bool { return lends(a.Purpose) }) ||
+		slices.ContainsFunc(spec.Triggered, func(t game.TriggeredAbility) bool { return lends(t.Purpose) }) {
+		panic(fmt.Sprintf("effects.Register: %q declares ExileLends but has no Static that borrows: the purpose says what the borrow does (#7588)", spec.Name))
 	}
 }
 
@@ -1700,6 +1772,15 @@ func FlickersTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Flickers: true}
 }
 
+// TokenCopyTarget is the target entry for a clause that creates a token
+// that's a plain copy of its pick (#7575): Stolen Identity's "Create a
+// token that's a copy of target artifact or creature" is
+// ForTargets(TokenCopyTarget(0)). The bot prices the pick by what the
+// legend rule leaves when it already has that legend.
+func TokenCopyTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
+}
+
 // PhasesOutTarget is the target entry for a clause that phases its pick
 // out (CR 702.26, #6788): Teferi, Master of Time's "−3: Target creature
 // you don't control phases out." is ForTargets(PhasesOutTarget(0)). The
@@ -1836,6 +1917,17 @@ func ThreatensTarget(slot int) game.TargetPurpose {
 // plus the counter, rather than as a card it could use.
 func ExilesFromGraveyard(slot int, grows string) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Exiles: true, ExileGrows: grows}
+}
+
+// ExilesAndLends is ExilesFromGraveyard for a card whose Static borrows the
+// activated abilities of what it exiled (#7588): Hazel's Brewmaster is
+// ForTargets(ExilesAndLends(0, "", game.ExileLends{Cards: "creature",
+// To: game.ExileLendsToFoods, New: 1})). The bot adds what the pick's
+// activated abilities are worth on the permanents that gain them.
+func ExilesAndLends(slot int, grows string, lends game.ExileLends) game.TargetPurpose {
+	e := ExilesFromGraveyard(slot, grows)
+	e.ExileLends = &lends
+	return e
 }
 
 // ModeWithPurpose is a mode bullet with its declared purpose: the

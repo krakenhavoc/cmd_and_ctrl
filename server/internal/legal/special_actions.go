@@ -310,6 +310,9 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 			Source: card.InstanceID,
 			Params: mustJSON(params),
 			Value:  xv,
+			// #7547: a foretell or a suspend from an over-size hand at
+			// the seat's own empty end step.
+			AnswersNow: e.answerWindow().handSizeSpecialActionVerdict(sa.Kind, card.InstanceID, zone),
 		})
 	}
 }

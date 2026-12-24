@@ -1,1 +1,0 @@
-judged (land): With only one basic, Prairie Stream enters tapped; a basic makes five untapped mana to cast Arthur, Marigold Knight or Soaring Lightbringer this turn. [#6765: the frozen view predates land_entry_basics_at_least; a live view plays a basic (TestBattleLandWithOneBasicIsATapland)]; chose "Play Prairie Stream"

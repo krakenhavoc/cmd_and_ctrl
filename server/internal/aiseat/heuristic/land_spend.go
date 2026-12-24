@@ -37,7 +37,7 @@ func (p *Policy) landBuysPlay(st *state, land *protocol.CardView) bool {
 	if p.landUnlocksSpell(st, land) || p.landUnlocksCommander(st, land) {
 		return true
 	}
-	return p.cfg.LandDropBySpend && p.landRaisesSpend(st, land)
+	return p.cfg.LandDropBySpend && p.landRaisesSpend(st, land) || p.landRaisesX(st, land)
 }
 
 // landRaisesSpend reports that more mana value is castable together

@@ -29,7 +29,7 @@ func init() {
 		Name:         "M.O.D.O.K.",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: a static -1/-1 removes the same creatures a sweep does.
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
+		Purpose:         game.Purpose{OpponentsCreaturesShrink: 1, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, OpponentsOnly: true}},
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Static: []game.StaticAbility{{
 			Layer:    game.Layer7PT,

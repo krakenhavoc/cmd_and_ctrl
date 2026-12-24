@@ -155,7 +155,8 @@ type PurposeView struct {
 	// of turn (#7112, Shadowspear).
 	StripsProtection bool `json:"strips_protection,omitempty"`
 	// LosesLifeTargetManaValue: its controller loses life equal to its
-	// target's mana value (#6713, Feed the Swarm).
+	// target's mana value (#6713, Feed the Swarm; on a triggered row,
+	// #6699, Phyrexian Delver).
 	LosesLifeTargetManaValue bool `json:"loses_life_target_mana_value,omitempty"`
 	// DamagesController: the damage it deals to its controller, or the
 	// life its controller loses, on resolution (#7056, Ashes to Ashes 5).
@@ -618,6 +619,10 @@ type PurposeView struct {
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
 	DamageBonus *DamageBonusView `json:"damage_bonus,omitempty"`
+	// OpponentsCreaturesShrink: while it is on the battlefield, every
+	// creature its controller's opponents control has this much less
+	// toughness (#7150): Elesh Norn, Grand Cenobite 2.
+	OpponentsCreaturesShrink int `json:"opponents_creatures_shrink,omitempty"`
 	// OpponentsCantBlock: on a spell, no creature its controller's
 	// opponents control can block this turn (#6610): Taunt from the
 	// Rampart.
@@ -733,6 +738,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
+	// Nor the toughness it takes from the opponents' creatures, which a
+	// creature about to enter under it reads (#7150, idle_mana.go).
+	q.OpponentsCreaturesShrink = 0
 	// Nor the power check after a counter (#7380, power_unlock.go).
 	q.UnlocksAtPower = 0
 	// Nor who a draw punisher fires on, nor the damage a team reflects,
@@ -856,7 +864,27 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// Nor a target that is only copied to a token: the cast keeps its
+	// proxy unless the legend rule takes the copy (#7575,
+	// copy_held_legend.go).
+	if onlyTokenCopies(q.Targets) {
+		q.Targets = nil
+	}
 	return q != PurposeView{}
+}
+
+// onlyTokenCopies reports whether every target entry says MakesTokenCopy
+// and nothing else.
+func onlyTokenCopies(targets *[]TargetPurposeView) bool {
+	if targets == nil {
+		return false
+	}
+	for _, t := range *targets {
+		if t != (TargetPurposeView{Slot: t.Slot, MakesTokenCopy: true}) {
+			return false
+		}
+	}
+	return true
 }
 
 // Declares reports whether the purpose declares answer a, a wire name
@@ -905,7 +933,11 @@ type TargetPurposeView struct {
 	Tokens     int `json:"tokens,omitempty"`
 	LifeGain   int `json:"life_gain,omitempty"`
 	LifeLoss   int `json:"life_loss,omitempty"`
-	Damage     int `json:"damage,omitempty"`
+	// LifeLossPerControlled: the player loses 1 life for each permanent of
+	// this lowercase subtype the row's controller controls (#7584,
+	// Ishkanah, Grafwidow's "spider"); LifeLoss is then absent.
+	LifeLossPerControlled string `json:"life_loss_per_controlled,omitempty"`
+	Damage                int    `json:"damage,omitempty"`
 	// DamageIsX: the damage is the spell's or ability's X (#1944);
 	// Damage is then absent.
 	DamageIsX bool `json:"damage_is_x,omitempty"`
@@ -939,6 +971,10 @@ type TargetPurposeView struct {
 	// the battlefield, so only a token is removed (CR 400.7, CR 111.7,
 	// #7086).
 	Flickers bool `json:"flickers,omitempty"`
+	// MakesTokenCopy: the clause creates a token for the row's controller
+	// that is a plain copy of the picked permanent, legendary when it is
+	// (CR 707.2, CR 704.5j, #7575).
+	MakesTokenCopy bool `json:"makes_token_copy,omitempty"`
 	// Copies: the clause copies the picked spell or ability on the stack
 	// for the row's controller (CR 707.10, #6758).
 	Copies bool `json:"copies,omitempty"`
@@ -974,6 +1010,11 @@ type TargetPurposeView struct {
 	// Summoner's Sending 4). Absent when the pick's mana value changes
 	// nothing.
 	ExileCounterAt int `json:"exile_counter_at,omitempty"`
+	// ExileLends: the exiled pick's activated abilities are lent to
+	// permanents of the controller's (#7588, Hazel's Brewmaster). Absent
+	// when the exile lends nothing. A pointer so TargetPurposeView stays
+	// comparable.
+	ExileLends *ExileLendsView `json:"exile_lends,omitempty"`
 	// UntilEndOfTurn is "benefit" or "harm": which way a change that ends
 	// with the turn cuts for the picked permanent's controller (#4302).
 	// Absent when the entry declares none.
@@ -997,6 +1038,18 @@ type TargetPurposeView struct {
 	// move's picks in the other slots, as their damage's source (#6700,
 	// Bite Down). Declared on the biter's slot.
 	Bites bool `json:"bites,omitempty"`
+}
+
+// ExileLendsView is game.ExileLends on the wire (#7588).
+type ExileLendsView struct {
+	// Cards is the card type a pick must have to lend ("creature" or
+	// "land"); absent when every pick lends.
+	Cards string `json:"cards,omitempty"`
+	// To is which of the controller's permanents gain the abilities:
+	// "source", "foods", "creatures" or "countered_creatures".
+	To string `json:"to"`
+	// New is how many more such permanents the same effect makes.
+	New int `json:"new,omitempty"`
 }
 
 // TargetReturnView is game.TargetReturn on the wire: what a removal
@@ -1442,6 +1495,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
 		DevotionDrain:               p.DevotionDrain,
+		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
 		GoadsOpponents:              p.GoadsOpponents,
@@ -1602,6 +1656,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
+				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
 				Threatens:               t.Threatens,                                                                       // #7025
 				ToHand:                  t.ToHand,                                                                          // #7071
 				ReturnsWithinExperience: t.ReturnsWithinExperience, CastsFree: t.CastsFree, CastsThisTurn: t.CastsThisTurn, // #6699
@@ -1610,12 +1665,18 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Redirects: t.Redirects, // #6764
 				// #7213
 				DamageIsCastMV: t.DamageIsCastMV,
-				DamageKicked:   t.DamageKicked, // #7780
+				// #7584
+				LifeLossPerControlled: t.LifeLossPerControlled,
+				DamageKicked:          t.DamageKicked, // #7780
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 				out[i].Pump.CantBlock = pm.CantBlock // #4977
 				out[i].Pump.OneOf = append([]string(nil), pm.OneOf...)
+			}
+			if l := t.ExileLends; l != nil { // #7588
+				lends := ExileLendsView(*l)
+				out[i].ExileLends = &lends
 			}
 			// #4976: a pump of the announced X.
 			out[i].PumpPowerIsX, out[i].PumpToughnessIsX = t.PumpPowerIsX, t.PumpToughnessIsX

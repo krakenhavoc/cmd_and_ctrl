@@ -1,1 +1,0 @@
-judged (cast): Swamp plus Command Tower pay BB, so Ob Nixilis can come down first; the Swamp then drains 3 and makes Ob a 6/6, and Dryad can still be cast with the remaining mana. The bot cast the same spells in the worse order. [#6765]; chose "Play Swamp"

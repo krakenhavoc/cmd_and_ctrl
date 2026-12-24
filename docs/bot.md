@@ -707,6 +707,27 @@ clause (#7420): before, its picks of the bot's own graveyard were read as
 recursion, and judged39 saw it cast for X=2 at the bot's own Cultivate
 and Sol Ring for a net-zero drain.
 
+**An exile that lends abilities is priced by what the bot gains** (#7588,
+`PriceExileLends`, `exile_lends.go`). Hazel's Brewmaster gives every Food the
+exiled creature card's activated abilities, but its pick was undeclared, so
+it was read as recursion and the bot exiled its own Kopala, Warden of Waves,
+over an opponent's Walking Ballista. Six cards now declare `exiles` and
+`exile_lends` (the Brewmaster, Agatha's Soul Cauldron, Myr Welder, Patchwork
+Crawler, Rex, Steward of the Harvest). On top of the graveyard price above,
+the pick's best activated ability is worth `Power + Toughness`, each other
+one a quarter of its share, and each permanent after the first that gains
+them, up to four, a quarter more. An ability that declares no effect counts
+half and mana 0.35. One that only changes its own body (a pump, a counter, a
+keyword, a shield) counts nothing when no creature gains it. Nothing is
+added when no permanent gains the abilities now or by the same effect, when
+the source has left, or when a card of that name already lends. The bot's
+best creature card is charged what a reanimation spell in its hand would
+return. A pick that only hurts scores below no pick, but the enumerator
+offers no empty answer to a trigger's one-target "up to one" prompt, so
+today the bot then takes the pick that hurts least. The view shows a
+graveyard card's rows without their costs, so an ability the bot can't pay
+for is priced like one it can.
+
 **A repeatable mana sink is spent last** (#4559, `SinkManaLast`,
 `mana_sink.go`). A sink is an activation of the bot's own permanent whose
 only cost is mana: no `{T}`, nothing sacrificed, discarded or exiled, no
@@ -1127,6 +1148,25 @@ price. The catalog declares the clause
 cannot declare it: its trigger builds its targets as it triggers
 (`TargetsFrom`), where no target purpose can be checked. `BaselineConfig()` turns it off.
 
+**A Dire Fleet Daredevil waits for the mana for its spell** (#7322,
+`CastPickNeedsMana`, `cast_pick.go`). The Daredevil exiles an instant or
+sorcery card from an opponent's graveyard and lets the bot cast it this turn
+only; a card not cast stays in exile. On OTC 390018's turn 12 the bot cast
+Cazur first and the Daredevil with its last two lands, so the spell it
+exiled was stranded and the Daredevil was a 2/1. The rule reads the clause
+#6699 declares (`casts_this_turn`). The cast is declined while the best
+instant or sorcery in an opponent's graveyard that a turn of the bot's whole
+mana could pay for after the Daredevil (untapped and tapped sources) is not
+payable with what is left after it now; mana of any type pays, so the count
+of units left, untapped Treasures included, is the test. Best is the price #6699 gives the trigger's pick
+(`castFromGraveyardValue`), so a counterspell holds nothing back, and
+neither does a spell out of reach on any such turn: the Daredevil is then
+cast as the body it is. This prices only the cast; the pick is still
+`PriceReturnedCards`'. A spell is read at its printed cost, since the view
+does not price a graveyard card's own modifier, so Blasphemous Act counts as
+nine mana whatever the board. `BaselineConfig()` turns it off;
+`heuristic-strandpick` seats today's heuristic without it.
+
 **So is a rider row's, and a Harmful row's** (#7187, `RiderRowsPayLife`,
 `declared_life.go`). Once the Staff's draw was charged its life, its two
 other rows still earned the proxy and outbid it: "{T}, Pay 3 life:
@@ -1347,6 +1387,42 @@ precombat main phase, is worth the attack that creature then makes
 (`attackGivenUp`): Greaves move from Ureni, which attacks without them, to
 Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
 both off; `heuristic-idlefreevalue` seats today's heuristic without them.
+
+**A cost nothing else can use is no cost** (#7150, `idle_mana.go`). ADR 0126
+§5 lowers the bar in the bot's last main phase and in the end step before its
+turn. Mana is idle earlier than that when, after the move is paid for, what is
+left still pays for every instant and flash card in hand together and for the
+dearest other activation on the bot's battlefield, and on the bot's own turn
+for its biggest castable card, with no land left to play. A card the open mana
+cannot reach is not counted, since the mana does not grow before the untap
+step.
+
+- `IdleManaNow`: with idle mana, a one-shot source that only draws, scries or
+  surveils (a Clue) is cracked in any opponent's end step, and a sorcery-speed
+  one (a Map) in the first main phase, so the creature it grows attacks with
+  it. Mana floating in the pool pays before a Treasure would, and the first
+  main phase's idle rock no longer keeps mana for an instant it cannot reach
+  (`Config.IdleRockKeepsPayable`, #7632). A mana dork the opponents' statics
+  would kill as it enters is not cast that way
+  (`Config.IdleRockSurvivesEntry`), which also reads
+  `Purpose.OpponentsCreaturesShrink` (Elesh Norn, Grand Cenobite 2).
+- `CopyIdleTriggers`: Strionic Resonator copies the bot's own trigger that
+  declares no purpose when its text creates a creature token, or destroys an
+  opponent's creature and another one is left. A text that also makes the bot
+  lose life, sacrifice, discard or pay is not copied.
+- `IdleEnergyFree`: the energy a sorcery-speed row spends costs nothing when no
+  other row of the bot's, on the battlefield or on a card in hand, spends any
+  (Stone Idol Generator).
+
+`BaselineConfig()` turns all three off; `heuristic-idlecostskept` seats today's
+heuristic without them.
+
+**A drain counted from the board is priced by the count** (#7584,
+`PriceCountedLifeLoss`). "Target opponent loses 1 life for each Spider you
+control" declared no amount, so 1 life was priced like a full drain. The clause
+now names the subtype (`life_loss_per_controlled`: Ishkanah `spider`, Bishop of
+the Bloodstained `vampire`) and the bot counts its permanents of it. Only the
+bot's own rows are counted. `BaselineConfig()` turns it off.
 
 **A sacrifice the end step brings back** (#7150, `SacrificesRecur`,
 `recurred_sacrifice.go`). A free outlet whose whole cost is one creature
@@ -3586,6 +3662,27 @@ shows no power or toughness off the battlefield, so the bot counts its own
 permanents, or the creature cards left in its graveyard. A row that declares no destination
 keeps the old price. `BaselineConfig()` turns it off;
 `heuristic-noreturnedcards` seats today's heuristic without it.
+
+What the return does besides the card is priced too
+(`return_aftermath.go`):
+
+- `Config.DrainGainsLife`: a devotion drain (`devotion_drain`, Gray
+  Merchant) gives the bot the life its opponents lose, priced over the
+  bot's own life, on a cast and on a return. At 3 life that is worth more
+  than a 5/3. `heuristic-nodraingain` counts only the opponents' loss.
+- `Config.PriceReturnLifeLoss`: a trigger that declares
+  `loses_life_target_mana_value` (Phyrexian Delver, Queen's Bay Paladin)
+  is charged the pick's mana value in life, and a pick that would take the
+  bot below `LifeFloor` is refused. `heuristic-freereturnlife` leaves the
+  life free.
+- `Config.KeepReanimationTarget`: a creature card returned to hand is
+  charged what it was worth to a reanimation spell the bot already holds,
+  if that spell can target it and the bot can pay for it after one more
+  land. With Zombify in hand the bot takes Titania and leaves Sheoldred.
+  `heuristic-takesreanimationtarget` ignores the spell.
+
+`BaselineConfig()` turns all three off, and `heuristic-noreturnaftermath`
+seats today's heuristic without any of them.
 
 ### A blocker that grows, and a blocker that keeps its counters (#7730, #7726, S75)
 
@@ -6644,6 +6741,22 @@ each time round has a new token as its source and two answered prompts in it
 (ADR 0055 §3). A modal trigger's wording comes from the prompt's
 `target_mode_label`, since its `reason` is only the target clause.
 `heuristic-copyasremoval` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.CastCopiesReadLegends` (`copy_held_legend.go`, #7575), a cast
+that makes a token copy of its target reads the legend rule the same way
+(`copiesKept`, CR 704.5j). Stolen Identity and the other spells that make a
+plain token copy of their target declare it (`makes_token_copy`), and a cipher
+copy is a cast, so it is priced alike. A pick that is a legend the bot already
+controls is worth only what is left when one of the two has gone: how much
+better the new copy is than the bot's own (shrunk, restricted or frozen), the
+copy's declared enters effect and the bot's creature-enter payoffs, and the
+death of the one that goes. That is usually nothing, and the cast then has no
+mana-value proxy either, so the card is kept when no other target is on offer.
+Before it Stolen Identity's cipher copied an opponent's Black Widow twice while
+the bot had a Black Widow token. Every other pick keeps its price, as do copies
+that aren't legendary, copies with another exception or that leave at the end
+step, a modal card's mode and a trigger's pick. `heuristic-without:CastCopiesReadLegends`
+turns it off; `BaselineConfig` leaves it off.
 
 With `Config.CommanderKillByRecast` (`commander_kill.go`, #7316), an
 opposing commander that a division of the bot's combat damage kills counts
@@ -12626,6 +12739,44 @@ commander the untapped land still goes first, so
 `judged-1109f082-418-s1`'s Mountain still casts Storm-Kiln Artist and
 Chain Lightning.
 
+With `Config.LandTwoTurnsMore` (#6765) the tapped land may also spend more
+over the two turns, when it still spends mana this turn: in
+`judged-8a4c6df8-560-s1` Temple of Enlightenment now leaves three open and
+casts Dragonlord Ojutai next turn.
+
+**Which land, continued** (#6765, `land_choice.go`; off in
+`BaselineConfig`, and with `LandTwoTurnsMore` in the arena's
+`heuristic-oldlandchoice`):
+
+- `LandDropXSinks`: a mana that raises the X of an X ability on offer,
+  priced above passing, is a play the untapped land buys. Hydra
+  Broodmaster's {X}{X}{G} at four mana is X=1, and at five X=2.
+- `LandDropUnlockFirst`: with only untapped lands from hand on offer, one
+  that buys a play goes before one that buys none. With a tapland, a
+  shockland or a land from another zone on offer, the tempo rules decide.
+- `LandDropSubtypePays`: a land with the subtype a landfall row on the
+  bot's battlefield asks for adds that row's payout and 0.25, so Titania,
+  Nature's Force's Forest goes before an idle tapland.
+- `IdleBounceLand`: a bounce land that can return a tapped land goes now
+  (+0.25) when no untapped land on offer buys a play.
+- `LandDropSpareAbility`: from `RampWantCap` sources, with nothing in hand
+  short of mana, a land with an activated ability gets 0.025. That beats
+  another basic of a covered colour, not a dual.
+
+**A land discarded instead of played** (#6765,
+`Config.DiscardLandBeforeDrop`, `discard_land_first.go`; off in
+`BaselineConfig` and `heuristic-landbeforediscard`). The land drop
+outranks every loyalty ability, so Lord Windgrace's +2 came after the last
+land had left the hand. When the decision is the land drop, a loyalty
+ability that adds loyalty, costs no mana, discards one card and draws goes
+first if the card the bot would discard is a land that a permanent of the bot's
+plays from the graveyard (Icetill Explorer; for Titania, a Forest), so the
+drop is kept. Such a land is also priced as the cheapest discard
+(`replayedLandKeep`), or the bot would throw a spell away. A land the bot
+does not need at all is `Config.LandLootBeforeDrop`'s (#7652). In every
+other hand the land is played first
+(`TestALandTheBotWantsIsPlayedNotDiscarded`).
+
 ### Removal kept for a real threat (#6626, S75)
 
 `Config.KeepAnswers` (`keep_answers.go`, on; off in `BaselineConfig`
@@ -14561,6 +14712,26 @@ nothing: a card each at `Weights.Hand`, less an opponent's draw punishers,
 refused when it would be the bot's life or its library can't cover it. A
 land that a card in hand still needs (`rampFor`) is put as before. `BaselineConfig()`
 turns it off; `heuristic-declinedrawsfree` seats today's heuristic without it.
+
+Which land it is counts too. With `Config.PutSeesLandSubtype`
+(`put_landfall.go`) a landfall row that pays only for a land subtype pays in
+full for a land with it and nothing for one without, where every land offered
+used to earn the row's average over the bot's lands. Hazezon, Shaper of Sand
+now declares its two Sand Warriors for a Desert, so beside it a Desert is put
+and a Mountain is kept for the card. `BaselineConfig()` turns it off;
+`heuristic-putlandshare` seats today's heuristic without it.
+
+## The next draw is a land drop, not a card the bot can't cast (#6764, S75)
+
+Ordering its own library's top (Brainstorm's put-back, Ponder), the bot put
+the better card first whether or not it could cast it. With
+`Config.LandOnTopOfUncastable` (`top_order.go`) a top card whose mana value is
+more than the bot's mana sources is worth nothing there when a land lies under
+it and the hand holds no other land, so the land is drawn first.
+`DrawFitsMana` (#7331) already prices a card three or more mana out of reach
+as a late land; this rule adds the cards one or two short.
+`BaselineConfig()` turns it off; `heuristic-topuncastable` seats today's
+heuristic without it.
 
 ## A planeswalker's cast counts the removal it lands with (#6715, S75)
 

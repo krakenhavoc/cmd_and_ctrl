@@ -23,6 +23,7 @@ func TestIshkanahWaitsForTheBotsOwnScry(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.SinkWaitsOnOwnStack = false
+	off.PriceCountedLifeLoss = false // prices the drain at one Spider's life
 	if got := pick(off); !strings.HasPrefix(got, "Ishkanah, Grafwidow: {6}{B}") {
 		t.Errorf("switch off: %s; want the old drain", got)
 	}

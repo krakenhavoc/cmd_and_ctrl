@@ -1,1 +1,0 @@
-judged (cast): With 3 mana and the land drop used, Farseek puts a land in now and triggers Ob Nixilis (3 life loss and +3 counters), Rampaging Baloths (a 4/4) and Courser, while Druid Class level 1 does nothing this turn beyond 1 life per later land. [#3615]; chose "Cast Druid Class"
