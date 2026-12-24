@@ -1924,7 +1924,9 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 // permanent whose text the engine leaves to the table, a state trigger
 // (CR 603.8: it reads the game state itself), a player static, or a
 // continuing effect that is more than a fixed change to the
-// characteristics of the objects it locked in (CR 611.2c).
+// characteristics of the objects it locked in (CR 611.2c). A scoped
+// record made only of attack and block rules is read
+// (combatDeclarationModKinds, #8000).
 //
 // Caller must hold g.mu.
 func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
@@ -1962,7 +1964,10 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 	for i := range g.ScopedEffects {
 		se := &g.ScopedEffects[i]
 		if se.Scope != ScopeNone {
-			return "", true
+			if !allCombatDeclarationMods(se.Mods) {
+				return "", true
+			}
+			continue
 		}
 		for _, m := range se.Mods {
 			if !characteristicModKinds[m.Kind] {
@@ -1971,6 +1976,40 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		}
 	}
 	return "", false
+}
+
+// combatDeclarationModKinds are the mods read only as attackers or
+// blockers are declared (CR 508.1, CR 509.1): who may or must attack or
+// block, whom, and by what. ADR 0018's amendment of 2026-12-24 (#8000)
+// lets a scoped record made only of these leave the board readable. A
+// scoped record reaches objects that enter mid-batch, which a locked
+// one doesn't, but nothing a batch resolves declares attackers or
+// blockers, so the record reads and changes nothing a step does in
+// either order. A kind that also changes damage, keywords or what can
+// be activated (ModAddRestrictions' "can't activate", the
+// as-though-unblocked assignments) is not one of them.
+var combatDeclarationModKinds = map[ModKind]bool{
+	ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
+	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
+	ModCantAttackUnlessDefenderControls: true, ModCantAttackPlayer: true, ModCantAttackOwner: true, ModWaiveDefender: true,
+	ModCantBeBlockedExceptBy: true, ModLimitBlockersPerDefender: true, ModCantBeBlockedByPlayer: true,
+	ModCantBlockPlayersCreatures: true, ModCantBeBlockedByPower: true, ModCantBeBlockedByPowerAtLeast: true,
+	ModCantBeBlockedByTokens: true, ModCantBeBlockedByColor: true, ModCantBeBlockedBySubtypes: true,
+	ModCantBlockSubtypes: true, ModCantBeBlockedByObject: true, ModCantBeBlockedByMoreThan: true,
+}
+
+// allCombatDeclarationMods reports a non-empty set of mods that are each
+// a combatDeclarationModKinds kind.
+func allCombatDeclarationMods(mods []Mod) bool {
+	if len(mods) == 0 {
+		return false
+	}
+	for _, m := range mods {
+		if !combatDeclarationModKinds[m.Kind] {
+			return false
+		}
+	}
+	return true
 }
 
 // characteristicModKinds are the continuing-effect mods that only change
@@ -1988,6 +2027,7 @@ var characteristicModKinds = map[ModKind]bool{
 	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 	ModGrantAbilities: true, ModBorrowAbilities: true, ModCantAttackUnlessDefenderControls: true, ModCantAttackPlayer: true, ModCantAttackOwner: true, ModWaiveDefender: true, ModDamageByToughness: true,
 	ModSetBasicLandTypes: true, ModLoseLandTypes: true, ModCantHaveKeywords: true,
+	ModSetTypes: true, ModAddSupertypes: true, ModRemoveSupertypes: true,
 	ModBecomeCopy: true, ModExchangeText: true, ModChangeText: true, ModCantBeBlockedExceptBy: true,
 	ModLimitBlockersPerDefender: true, ModCantBeBlockedByPlayer: true, ModCantBlockPlayersCreatures: true,
 	ModCantBeBlockedByPower: true, ModCantBeBlockedByColor: true, ModSetCreatureTypes: true, ModLoseSubtypes: true,
