@@ -5944,6 +5944,14 @@ type Config struct {
 	// #6640). Off (the zero value, the baseline and the arena's
 	// `heuristic-nowide`) prices attackers one at a time only.
 	AttackWide bool
+	// WideFindsGangKill lets AttackWide's model of the defender block an
+	// attacker it leaves unblocked with a gang of the blockers still free
+	// that kills it, as RaceFindsGangKill's does (attack_wide_gang.go):
+	// two first-strike Golems that kill Yuma, Proud Protector for nothing.
+	// On in DefaultConfig; off (the baseline and
+	// `heuristic-without:WideFindsGangKill`) one blocker answers one
+	// attacker.
+	WideFindsGangKill bool
 	// AttackOpenFree sends the best attack at a seat with nothing that
 	// can block it whenever its whole price, what the attacker is worth
 	// at home included, is above zero, though it is under
@@ -9154,6 +9162,8 @@ func DefaultConfig() Config {
 		AttackWalkerGangs: true,
 		// #6640: a swing wider than the defender's blockers.
 		AttackWide: true,
+		// attack_wide_gang.go: and the defender's gang blocks.
+		WideFindsGangKill: true,
 		// #6795: free damage at a seat that cannot block is not passed.
 		AttackOpenFree: true,
 		// #6795: a vigilant attack that bounces off a blocker, or one
@@ -9813,6 +9823,7 @@ func BaselineConfig() Config {
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
+	c.WideFindsGangKill = false
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false
 	c.AttackCountedTokens = false

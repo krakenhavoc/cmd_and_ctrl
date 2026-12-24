@@ -14625,6 +14625,22 @@ anything else is declared. `BaselineConfig()` turns it off;
 `heuristic-nowide` seats today's heuristic without it. The measurement
 is in [the measurement](bot-measurements/6640-a-swing-wider-than-the-defenders-blockers.md).
 
+With `Config.WideFindsGangKill` (on, `attack_wide_gang.go`, #7988) the
+defender in that model also gang-blocks. After the one-to-one blocks,
+each attacker left unblocked is tried from the one worth most down
+(`attackerWorth`, the commander's tax included), and `anchoredGang` (the
+race's gang, #7545 and #7845) finds the cheapest group of the blockers
+still free that kills it for less than it is worth. The defender makes
+that block when it gains by it on the one-to-one scale: the damage
+stopped, plus the attacker killed, less the blockers it loses. In data75's
+seed 7575205, round 14, the swing sent Yuma, Proud Protector (6/6, the
+commander) beside Rumbleweed at a seat whose two first-strike Phyrexian
+Golems killed it for nothing, read as "14 through". Gangs whose every
+blocker dies to the attacker alone are still not looked for, as in the
+race. `heuristic-without:WideFindsGangKill` turns it off; `BaselineConfig()`
+leaves it off. The measurement is in
+[the measurement](bot-measurements/7988-a-gang-in-the-wide-swing.md).
+
 ### Hellrider's pings in a swing that does not kill (#6868, S75)
 
 #6955 (`attack_pings.go`, `Config.AttackPings`) counts a "creature_attacks"
