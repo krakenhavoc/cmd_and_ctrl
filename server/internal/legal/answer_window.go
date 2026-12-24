@@ -403,6 +403,10 @@ type answerWindow struct {
 	// anything about them (playerProtectNarrow). unblockedAtPlayer and
 	// unblockedAtPermanent are which of the two is attacked.
 	protectUnblocked, unblockedAtPlayer, unblockedAtPermanent bool
+	// othersInCombat is set while a creature another player controls is
+	// attacking or blocking: what a Sweep.CombatOnly row could hit
+	// (playerTapVerdict).
+	othersInCombat bool
 	// manaIdle is set when mana the seat adds now is lost before its next
 	// main phase (#7417): nothing is on the stack, it isn't the seat's own
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
@@ -445,6 +449,13 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	fromStack := w.matched
 	w.matched = 0
 	w.readCombat(g, seat)
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != seat && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil) {
+			w.othersInCombat = true
+			break
+		}
+	}
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}

@@ -29,7 +29,7 @@ func init() {
 			Label:   "{T}: Brigid deals 2 damage to each attacking or blocking creature target player controls.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPlayer("target player"),
-			Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, CombatOnly: true}},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, t := range ctx.LegalTargets() {

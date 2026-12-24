@@ -2467,6 +2467,13 @@ type Sweep struct {
 	// and Partial, which a reader that does not know it still prices as
 	// an upper bound.
 	ByVote bool
+	// CombatOnly is set when the sweep hits only attacking or blocking
+	// creatures: Brigid, Hero of Kinsbaile's "each attacking or blocking
+	// creature target player controls". Declared with Partial. Smart
+	// auto-pass reads it on a {T} row whose every target is a player
+	// (#7758): the row answers only while another player's creature is in
+	// combat.
+	CombatOnly bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).

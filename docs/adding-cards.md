@@ -3697,7 +3697,8 @@ a granted Clue) declares `Draws: 1` beside its `Answers`;
   whose every announcement has a target (but a `{T}` row whose every target
   is a player may declare it, and is read as `value` undeclared: #7758. If
   such a row is an answer, exiling a graveyard say, declare that kind, or
-  smart auto-pass won't stop for it);
+  smart auto-pass won't stop for it. One that hits only creatures in combat
+  declares `AnswerRemove` with `Sweep.CombatOnly`);
 - a crew row without `AnswerAnimate`;
 - a row whose cost sacrifices, exiles or returns a creature without
   `AnswerSacOutlet`, `AnswerSurvive` or `AnswerProtect`;

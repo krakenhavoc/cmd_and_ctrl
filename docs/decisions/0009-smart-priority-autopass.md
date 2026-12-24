@@ -4122,13 +4122,21 @@ things keep their class:
 one that declares nothing is read the same way.
 
 **What #7758 gives up.** The verdict is the class's, not the board's, so a
-row that declares nothing is passed even where it is a real answer: Brigid,
-Hero of Kinsbaile's damage to attackers, a creature sacrificed in response to
-removal (Gríma Wormtongue, The Karst, Enchanted), a ping that would finish a
-player, or life gained under lethal damage. Declaring what such a row answers
-restores its stop. Tormod's Crypt, Nihil Spellbomb, Stone of Erech and
-Tormod's Cryptkeeper declare `graveyard` for that reason, as Relic of
-Progenitus does.
+row that declares nothing is passed even where it is a real answer. Declaring
+what it answers restores its stop, so the real answers in the class declare
+(the owner's decision of 2026-12-24, after a read of all 187 rows):
+
+- `graveyard`: Tormod's Crypt, Nihil Spellbomb, Stone of Erech, Tormod's
+  Cryptkeeper, Thran Foundry, Guiding Spirit, as Relic of Progenitus does;
+- `sac_outlet`: Gríma Wormtongue and The Karst, Enchanted;
+- `makes_blocker`: Keeper of the Beasts;
+- `remove`: Brigid, Hero of Kinsbaile. `remove` alone would stop you in every
+  window (Q1), so her sweep also says `CombatOnly`: she is `true` while
+  another player's creature is attacking or blocking, and `false` otherwise.
+
+Still given up: a ping that would finish a player, and life gained under
+lethal damage. Tariel, Reckoner of Souls, whose pick is random, declares
+nothing.
 It is also `false`, not absent, so it doesn't hold a step you ticked with
 "only when I can do something" on.
 
