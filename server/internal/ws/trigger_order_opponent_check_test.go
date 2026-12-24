@@ -21,10 +21,10 @@ const (
 	thalisseOracle          = "77cf4fb1-593f-4240-96d9-6ae9084baeac"
 )
 
-// usePrintedText answers oracletext with the two cards' printed text, as
+// useKeeperPrintedText answers oracletext with the two cards' printed text, as
 // the Scryfall index does in production: the pre-sort reads the
 // Keeper's "if" from it.
-func usePrintedText(t *testing.T) {
+func useKeeperPrintedText(t *testing.T) {
 	t.Helper()
 	texts := map[string]oracletext.Card{
 		keeperOfTheAccordOracle: {Name: "Keeper of the Accord", Faces: []oracletext.Face{{Name: "Keeper of the Accord",
@@ -41,7 +41,7 @@ func usePrintedText(t *testing.T) {
 }
 
 func TestNeverSeatGetsKeeperOfTheAccordBeforeItsOwnSpirits(t *testing.T) {
-	usePrintedText(t)
+	useKeeperPrintedText(t)
 	room, g := newAutoAnswerRoom(t)
 	opp := g.Seats[g.Turn.ActiveSeat]
 	var me *game.Player
