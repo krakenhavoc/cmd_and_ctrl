@@ -13245,6 +13245,20 @@ plan goes at no other seat, and of two two-turn races that end as soon
 the one at it is sent. A kill this turn or next keeps its priority.
 `heuristic-nopressleader` seats today's heuristic with it off.
 
+**The table leader past its chump blockers (#7943).** Below the runaway
+bar the open-seat rule still dropped every attack at the leader while
+another seat was open, even where none of the leader's untapped blockers
+could kill the attacker. In a 40-game four-seat audit (bot70), 14 windows
+priced the attack at the leader at +2–3 (a few 1/1 tokens, "blockers
+can't profit" at threat ×1.3–1.5), and the bot sent the attacker at an
+open trailing seat for +0.3–1.3. The leader won 9 of those games. With
+`Config.LeaderPastChumps` (on, `attack_leader_chumps.go`), an attack at
+the threat model's leader, whose threat scale is above 1, by an attacker
+that survives each of its untapped blockers, is priced even while another
+seat is open. Its reason carries `(table leader)`. The prices choose the
+seat. The attrition plan still picks its seat first (`openSeatsFirst`).
+`heuristic-without:LeaderPastChumps` turns it off.
+
 **Damage toward next turn's kill.** The attack price weighs a point of
 damage by the seat's threat, never by how close it puts the seat to
 dying. With three Goblins and Purphoros on board the bot sent a Goblin

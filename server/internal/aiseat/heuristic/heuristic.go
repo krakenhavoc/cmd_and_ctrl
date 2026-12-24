@@ -5569,6 +5569,12 @@ type Config struct {
 	PressRunawayLeader bool
 	// RunawayLeaderPower is the least board power a runaway leader has.
 	RunawayLeaderPower int
+	// LeaderPastChumps (attack_leader_chumps.go): an attack at the table
+	// leader, by an attacker that none of the leader's untapped blockers
+	// kills, is priced even while another seat is open to it, as
+	// PressRunawayLeader's is for a runaway leader. The prices then
+	// choose the seat. Off (the zero value) drops it as #6609 does.
+	LeaderPastChumps bool
 	// AttackTowardKill adds NextKillBonus, shared by the gap each
 	// attacker closes, to an attack nothing at its seat can block when
 	// the attacks on offer bring that seat within what the bot can deal
@@ -8340,6 +8346,7 @@ func DefaultConfig() Config {
 		// #6985: a runaway leader is attacked, not ignored.
 		PressRunawayLeader: true,
 		RunawayLeaderPower: 10,
+		LeaderPastChumps:   true,
 		// #6611: a token trades up, an engine is worth killing.
 		BlockTradesByCard: true,
 		TokenLossShare:    0.6,
@@ -8883,6 +8890,7 @@ func BaselineConfig() Config {
 	c.FocusByDamage = false
 	c.AttritionOpenSeats = false
 	c.PressRunawayLeader = false
+	c.LeaderPastChumps = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
 	c.CrackBackReadsGoad = false

@@ -41,7 +41,8 @@ func TestAttackPressesARunawayLeader(t *testing.T) {
 	if got := chose(t, in, d); !strings.Contains(got, "Seat1") {
 		t.Fatalf("decided %q (%s); want the attack at the runaway leader", got, d.Reason)
 	}
-	off := decideWith(t, in, func(c *heuristic.Config) { c.PressRunawayLeader = false })
+	// #7943's LeaderPastChumps would send it at the leader too.
+	off := decideWith(t, in, func(c *heuristic.Config) { c.PressRunawayLeader, c.LeaderPastChumps = false, false })
 	if got := chose(t, in, off); !strings.Contains(got, "Seat2") {
 		t.Fatalf("knob off: decided %q (%s); want the old attack at the open trailing seat", got, off.Reason)
 	}

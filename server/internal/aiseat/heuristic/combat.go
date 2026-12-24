@@ -485,13 +485,19 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			// from everything.
 			continue
 		}
-		// #6985: a runaway leader is priced even while a seat is open.
-		pressed := false
+		// #6985: a runaway leader is priced even while a seat is open,
+		// and so is the table leader where nothing kills the attacker
+		// (attack_leader_chumps.go).
+		pressed, chumps := false, false
 		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
-			if ap.Target != p.runawayLeader(st, moves) || !survivesEveryBlocker(st, ap.Target, atk) {
+			switch {
+			case ap.Target == p.runawayLeader(st, moves) && survivesEveryBlocker(st, ap.Target, atk):
+				pressed = true
+			case p.leaderPastChumps(st, ap.Target, atk):
+				chumps = true
+			default:
 				continue
 			}
-			pressed = true
 		}
 		if keepHome > 0 && bodies <= keepHome && !hasKeyword(atk, "vigilance") && !push[ap.Target] {
 			continue
@@ -503,6 +509,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		hit := p.hitTriggerValue(st, atk, reason)
 		if pressed {
 			reason += " (runaway leader)"
+		} else if chumps {
+			reason += " (table leader)"
 		}
 		// ADR 0080 / #1063: the CR 508.1h attack tax. The enumerator
 		// has already dropped every attack this seat cannot pay for,
