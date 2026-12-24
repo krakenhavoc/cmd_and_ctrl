@@ -116,6 +116,32 @@ func TestAnswersGuardOnTargetedRows(t *testing.T) {
 	}
 }
 
+// #7758: `value` says something on a {T} row whose every target is a
+// player, which smart auto-pass reads as an untargeted one.
+func TestAnswersGuardOnPlayerTapRows(t *testing.T) {
+	player := &game.TargetSpec{Label: "target player", Min: 1, Max: 1, Players: true}
+	anyTarget := &game.TargetSpec{Label: "any target", Min: 1, Max: 1, Players: true, Zones: []game.ZoneKind{game.ZoneBattlefield}}
+	both := &game.TargetSpec{Label: "target player", Min: 1, Max: 1, Players: true, Rest: []game.TargetClause{{Label: "target creature", Min: 1, Max: 1, Zones: []game.ZoneKind{game.ZoneBattlefield}}}}
+	for _, c := range []struct {
+		name    string
+		tap     bool
+		targets *game.TargetSpec
+		refused bool
+	}{
+		{"{T}, target player", true, player, false},
+		{"no {T}, target player", false, player, true},
+		{"{T}, any target", true, anyTarget, true},
+		{"{T}, target player and target creature", true, both, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			ab := game.ActivatedAbilityShape{Cost: game.AbilityCost{Tap: c.tap}, Targets: c.targets, Purpose: game.Purpose{Answers: game.AnswerValue}}
+			if msg := effectstest.Refusal(func() { effects.CheckActivatedAnswers("Test Card", "ability 0", ab, false) }); (msg != "") != c.refused {
+				t.Fatalf("refusal %q, want refused %v", msg, c.refused)
+			}
+		})
+	}
+}
+
 // The cost coupling (ADR 0142 §3): a declaration on a row whose cost is
 // a creature outlet keeps the outlet, and a crew row says it animates.
 func TestAnswersGuardKeepsTheCostRule(t *testing.T) {

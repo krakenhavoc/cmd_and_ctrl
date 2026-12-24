@@ -35,7 +35,9 @@ import (
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn
-//     (last_tap.go, #7542);
+//     (last_tap.go, #7542). A {T} row whose every target is a player is
+//     false instead, declared `value` or nothing, but at that same last
+//     end step (#7758);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none

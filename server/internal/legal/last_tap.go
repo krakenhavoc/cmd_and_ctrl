@@ -16,6 +16,11 @@ import (
 // It narrows #2853 (a value ability is no response) and #6860 (an
 // activation does not match an opponent's end step) at that one step and
 // nowhere else, so it holds at most one more end step a round.
+//
+// #7758 (the owner's decision of 2026-12-24): a {T} row whose every target
+// is a player follows the same rule, for the whole class (PlayerTapRow).
+// It used to stop the seat in every window, since a targeted move that
+// declares nothing does.
 
 // lastTapVerdict is v, or true for an activation that is a tap the seat
 // would otherwise lose: the window is lastEndStep, the row is one of the
@@ -23,16 +28,72 @@ import (
 // with mana (onlyTapsAndMana), what it does outlasts the turn
 // (outlastsTurn) and is not known to be nothing (doesNothingNow), and the
 // permanent will untap (untapsNext). life is whether the announcement pays
-// life for Phyrexian mana, and x the X it announces. Every other move keeps
-// v, a targeted row included.
+// life for Phyrexian mana, and x the X it announces. A row whose every
+// target is a player counts as one with none (playerTapMove, #7758). Every
+// other move keeps v, any other targeted row included.
 func (e *enumerator) lastTapVerdict(source *game.Card, zone game.ZoneKind, ab game.ActivatedAbilityShape, targets []game.TargetRef, life bool, x int, v *bool) *bool {
 	if !e.answerWindow().lastEndStep || zone != game.ZoneBattlefield || source.Controller != e.seat ||
-		ab.Targets != nil || hasTargets(targets) || life || !onlyTapsAndMana(ab.Cost, x) ||
-		!outlastsTurn(ab.Purpose) || e.doesNothingNow(source, ab.Purpose) || !e.untapsNext(source) {
+		((ab.Targets != nil || hasTargets(targets)) && !playerTapMove(ab, targets)) || life || !onlyTapsAndMana(ab.Cost, x) ||
+		!(outlastsTurn(ab.Purpose) || playerTapMove(ab, targets)) || e.doesNothingNow(source, ab.Purpose) || !e.untapsNext(source) {
 		return v
 	}
 	yes := true
 	return &yes
+}
+
+// PlayerTapRow reports whether a row is one #7758 reads: {T} is in its cost,
+// it has a target clause, every target clause it has (its modes' included)
+// takes only players, and it isn't a sorcery-speed or loyalty row. "Any
+// target" is not such a clause. The catalog's answers guard asks it too: a
+// `value` on such a row says something (effects.CheckActivatedAnswers).
+func PlayerTapRow(ab game.ActivatedAbilityShape) bool {
+	if !ab.Cost.Tap || ab.SorcerySpeed || ab.Cost.Loyalty != nil {
+		return false
+	}
+	specs := []*game.TargetSpec{ab.Targets}
+	if ab.Modes != nil {
+		for i := range ab.Modes.Options {
+			specs = append(specs, ab.Modes.Options[i].Targets)
+		}
+	}
+	any := false
+	for _, s := range specs {
+		if s == nil {
+			continue
+		}
+		any = true
+		if !s.Players || len(s.Zones) > 0 {
+			return false
+		}
+		for i := range s.Rest {
+			if !s.Rest[i].Players || len(s.Rest[i].Zones) > 0 {
+				return false
+			}
+		}
+	}
+	return any
+}
+
+// playerTapMove reports whether an activation names a target and is one of
+// PlayerTapRow's that declares no kind, or only `value`. A row that declares
+// what it answers (Relic of Progenitus's graveyard) is judged by that.
+func playerTapMove(ab game.ActivatedAbilityShape, targets []game.TargetRef) bool {
+	a := ab.Purpose.Answers
+	return hasTargets(targets) && (a == 0 || a == game.AnswerValue) && PlayerTapRow(ab)
+}
+
+// playerTapVerdict is #7758: a playerTapMove answers nothing, so it is false
+// where it would carry no verdict and stop the seat through has_targets.
+// lastTapVerdict, laid over it, makes it true where an untargeted {T} row
+// is. A row that sacrifices its own creature keeps v while that creature is
+// threatened (owner answer 4 of ADR 0142, which holds whatever a row
+// declares): self is selfSacrificed's.
+func (w *answerWindow) playerTapVerdict(ab game.ActivatedAbilityShape, targets []game.TargetRef, self *game.Card, v *bool) *bool {
+	if v != nil || !playerTapMove(ab, targets) || w.selfSacrificeMatches(self) {
+		return v
+	}
+	no := false
+	return &no
 }
 
 // onlyTapsAndMana reports whether a row's whole price is {T}, with or
