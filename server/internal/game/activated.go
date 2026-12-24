@@ -3912,7 +3912,7 @@ func (g *Game) payAbilityManaCostNoteLocked(p *Player, sourceID uuid.UUID, sourc
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost is refused before
 		// anything taps.
-		plan, short, ok := g.autoTapFundedLocked(p, cost, x, spendCtx, excluded, 0)
+		plan, short, ok := g.autoTapFundedLocked(p, cost, x, spendCtx.withTargets(params.Targets), excluded, 0)
 		if !ok {
 			return paid, note, &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, x, spendCtx)}
 		}

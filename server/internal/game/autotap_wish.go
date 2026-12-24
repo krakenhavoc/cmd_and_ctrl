@@ -433,6 +433,15 @@ func (w *autoTapWish) paidCard() uuid.UUID {
 	return w.spend.spellCard
 }
 
+// targets is the permanents the spell or ability being paid for targets
+// (#7562), nil for no wish.
+func (w *autoTapWish) targets() []uuid.UUID {
+	if w == nil {
+		return nil
+	}
+	return w.spend.targets
+}
+
 // withoutRestricted is the wish with restrictedSpend switched off, for
 // the costed planner.
 func (w *autoTapWish) withoutRestricted() *autoTapWish {

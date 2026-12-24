@@ -897,6 +897,26 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_7247_test.go`. Dropping the call fails `TestAutoTapLeavesTwoLandsForAHeldCardBesideTwoSignets`, `TestAutoTapSparesCommandTowerForAHeldCard` and `TestAutoTapSparesASwampSourceUnderAnyTypeMana`; `TestAutoTapPaysDrogskolWithNothingHeldAsBefore` and `TestAutoTapPaysDrogskolBesideAHeldCardItCannotPay` are the guards.
 
+### Amendment 2026-12-23: a Spawn is sacrificed before a Treasure on a generic pip ([#7562](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7562))
+
+**Why.** #1242 ([ADR 0011](0011-mana-pool-and-auto-tapper.md), amendment of 2026-09-23, decision 4) puts a sacrificed creature body behind every other sacrifice, so a Spawn kept to chump-block is not spent. tap23's audit (5,787 auto-tapped payments) found six payments where that cracked a Treasure or a Gold beside an untouched Eldrazi Spawn or Scion and left the player no source of any colour for the rest of the turn. Illusionary Informant {1}{U} (seed 7615304 r9) paid its {1} with the Treasure. The Spawn pays the same {1}, and the Treasure's mana of any colour stays.
+
+**Decision** (the owner's, 2026-12-23). When a generic pip has to be paid by sacrificing one of the two, the Spawn or Scion goes and the Treasure or Gold stays. A player who wants the body pays by hand or locks it in the preview.
+
+**What changes.** `spawnForTreasureLocked` (`autotap_spawn.go`) is one step on the finished plan, ordinary or costed. For each Treasure or Gold the plan cracks, it asks the planner whether the plan's other sources and an unspent Spawn pay the same cost, and takes that plan when they do. It is not a key in the generic comparator, because the rules have no common order: a Treasure can sort ahead of another noncreature sacrifice (one with a use besides its mana, or one that costs life), which #1242 in turn puts ahead of the Spawn. The held cards' judge would also undo a key, since it counts a Spawn as a mana creature (#6690).
+
+**How it narrows #1242.** Only an Eldrazi Spawn or Scion token whose one planned mana ability is its own sacrifice for {C} goes first, and only before a noncreature Treasure or Gold that makes one mana of any colour. #1242's order stands for the rest:
+
+- A creature that sacrifices itself for coloured mana stays behind the Treasure: it gives up a colour as well as the body.
+- A creature card that sacrifices itself for mana (Generator Servant, Blood Pet) stays behind it, whatever mana it makes: that spends a card, not a token body. So does any other token, a copy of such a card among them.
+- A Spawn with a counter, an Aura or Equipment on it stays: it is more than the 0/1 or 1/1 body the decision weighed. So does a Spawn that the spell or ability being paid for targets, which would lose its target (CR 601.2c, 601.2g).
+- A Lotus Petal, or any other noncreature sacrifice, keeps its place against both.
+- A Treasure the spell reads (the #1212 wish, the colours or riders of #3853) is still cracked, and the Spawn is kept when a held card needs its {C} (#6938).
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, one source for one source of the same amount, a caller's locks and exclusions kept, the affordability probe skips it, and the plan is carried out on a clone first (`planFundsLocked`). A pip that needs a colour, and a payment that needs no sacrifice, are unchanged. Manual tapping is untouched. The cast preview is not told a spell's targets, so for a spell that targets the player's own Spawn it can name the Spawn where the cast then cracks the Treasure.
+
+**Back-out** is in `autotap_spawn_test.go`. Dropping the step fails `TestAutoTapSacrificesASpawnBeforeATreasureForAGenericPip`, `TestAutoTapSwapsOneSpawnPerTreasure`, `TestAutoTapFundsASignetWithASpawnBeforeATreasure` and `TestAutoTapPreviewNamesTheSpawn`. The other tests there are the guards for the limits above. #1242's `TestAutoTapCracksAGoldBeforeASpawnForGeneric` pinned the order this decision reverses, and is now `TestAutoTapSacrificesASpawnBeforeAGoldForGeneric`.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
