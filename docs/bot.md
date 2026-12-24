@@ -12884,11 +12884,19 @@ whose whole loyalty the attacker's power covers, with nothing untapped
 there that could block it (an uncrewed Vehicle counts as a blocker), when
 no opponent could kill the bot alone without the attacker at home, even
 with half again the damage its board shows. The attack still pays its
-`keepValue`. `heuristic-reserveoverwalkerkill` turns it off. Whether the
-reserve should yield to the priced crack-back in general is still the
-owner's decision on #7284.
+`keepValue`. `heuristic-reserveoverwalkerkill` turns it off.
 
-`BaselineConfig()` turns both off.
+With `Config.ReserveYieldsToCrackBack` (on, `reserveYields`, #7284) the
+reserve lets that last body attack while the bot would live through every
+opponent swinging everything at it before it untaps, with nothing at home
+and half again the damage. `keepValue` then prices the attack as it does
+above `ReserveLife`. At 17 life, with 9 power on three boards, Shredder,
+Shadow Master attacks; at 8 life, with 10, Kynaios and Tiro stay. The margin
+(`reserveCrackBackMargin`) and the games are in
+[the measurement](bot-measurements/7284-the-reserve-yields-to-a-survivable-crack-back.md).
+`heuristic-without:ReserveYieldsToCrackBack` turns it off.
+
+`BaselineConfig()` turns all four off.
 
 **The crack-back reads goad (#7170).** With `Config.CrackBackReadsGoad`
 (on, `goad_crack.go`) the same crack-back reads the two halves of goad

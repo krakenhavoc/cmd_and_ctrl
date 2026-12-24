@@ -376,6 +376,12 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #7284: the reserve yields to the priced crack-back while the bot
+	// lives through the worst one the table shows (attack_reserve.go).
+	if keepHome > 0 && bodies <= keepHome && p.reserveYields(st) {
+		keepHome = 0
+	}
+
 	// #1409: no kill this turn, but maybe one next turn that nothing
 	// can stop in between. A committed race decides the whole attack —
 	// who swings, at whom, and that everyone else stays home — because

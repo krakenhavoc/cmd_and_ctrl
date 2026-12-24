@@ -3583,6 +3583,15 @@ type Config struct {
 	// included, as the rest of the attack price does (#7611). Off (the
 	// baseline) it weighs them against the attacker's body alone.
 	AttackGangFullWorth bool
+	// ReserveYieldsToCrackBack lets the attack reserve's last body attack
+	// while the bot would live through every opponent swinging everything
+	// at it before it untaps, with nothing at home and half again the
+	// damage (attack_reserve.go, #7284, #3615 judged28). What the attacker
+	// is worth at home is then the priced crack-back's to say, so it needs
+	// AttackKeepsBlockers. At 17 life Shredder, Shadow Master stayed home
+	// from 9 power on three boards. Off (the baseline) the reserve holds
+	// whatever the boards show.
+	ReserveYieldsToCrackBack bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -6923,20 +6932,22 @@ func DefaultConfig() Config {
 		WalkerKillBeforeAttrition: true,
 		WideKeepsOpenSeats:        true,
 		AttackGangFullWorth:       true,
-		FightRowsHarmOwn:          true,
-		FightRowsReadEnrage:       true,
-		FightRowsReadOutcome:      true,
-		OwnFlickersPriced:         true,
-		IdleKeywordGrants:         true,
-		IdleCombatRows:            true,
-		CombatGrantWindows:        true,
-		PriceKeywordChoices:       true,
-		SpareRockHandNeed:         true,
-		HandRockMatchesMana:       true,
-		HandRockNextTurn:          true,
-		ManaSourceWaitsForUse:     true,
-		SpareRockHoldsInstants:    true,
-		LandfallTeamCounters:      true,
+		// #7284: and yields while no crack-back comes near a kill.
+		ReserveYieldsToCrackBack: true,
+		FightRowsHarmOwn:         true,
+		FightRowsReadEnrage:      true,
+		FightRowsReadOutcome:     true,
+		OwnFlickersPriced:        true,
+		IdleKeywordGrants:        true,
+		IdleCombatRows:           true,
+		CombatGrantWindows:       true,
+		PriceKeywordChoices:      true,
+		SpareRockHandNeed:        true,
+		HandRockMatchesMana:      true,
+		HandRockNextTurn:         true,
+		ManaSourceWaitsForUse:    true,
+		SpareRockHoldsInstants:   true,
+		LandfallTeamCounters:     true,
 		// #6719: Seal of Cleansing waits for a threat.
 		OneShotAnswersWait: true,
 		// #6770: Arachnogenesis is a shield.
@@ -8432,6 +8443,7 @@ func BaselineConfig() Config {
 	c.WalkerKillBeforeAttrition = false
 	c.WideKeepsOpenSeats = false
 	c.AttackGangFullWorth = false
+	c.ReserveYieldsToCrackBack = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.FightRowsReadOutcome = false

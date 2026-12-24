@@ -40,3 +40,30 @@ func (p *Policy) reserveBodies(st *state, offered int) int {
 	}
 	return max(n, offered)
 }
+
+// reserveCrackBackMargin is how much bigger than the board shows the
+// worst crack-back may turn out for reserveYields: half again, the room
+// for a pump, a haste creature or an attack trigger the view hides.
+const reserveCrackBackMargin = 1.5
+
+// reserveYields is Config.ReserveYieldsToCrackBack (#7284, #3615
+// judged28): the reserve lets the bot's last body attack while the bot
+// would live through every opponent swinging everything it has at the bot
+// before the bot untaps, with nothing at home and half again the damage.
+//
+// The reserve answers one question, whether the bot dies for having
+// tapped its last blocker, and answers it by a life total. The board
+// answers it better. In `judged-d2b2ab61-871-s1` Shredder, Shadow Master
+// stayed home at 17 life with 9 power on the three boards together, so
+// no crack-back came near killing the bot. In `judged-61af93ae-1230-s3`
+// Kynaios and Tiro face 10 power at 8 life, and stay.
+//
+// Yielding is not attacking: the attack still pays its keepValue (#6608)
+// and has to beat passing, so the switch needs AttackKeepsBlockers.
+func (p *Policy) reserveYields(st *state) bool {
+	if !p.cfg.ReserveYieldsToCrackBack || !p.cfg.AttackKeepsBlockers || st.myEval == nil {
+		return false
+	}
+	share, _ := p.crackBackThreat(st, nil)
+	return share*float64(len(st.opps))*reserveCrackBackMargin < float64(st.myEval.Life)
+}
