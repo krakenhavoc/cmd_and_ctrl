@@ -3463,6 +3463,16 @@ type Config struct {
 	// turn (activation_wait.go, #7217). Off (the baseline and the arena's
 	// `heuristic-activatenow`) they are taken when they clear the bar.
 	ActivationsWaitOffTurn bool
+	// RampCreatureWaits extends ActivationsWaitOffTurn to a creature's
+	// free row that sacrifices it for lands entering tapped (Sakura-Tribe
+	// Elder, ramp_creature_wait.go, bot52): in the bot's own main phase it
+	// waits while the creature is untapped and no landfall payoff is out
+	// or on offer, since the land is tapped either way and the creature
+	// can block first. It is sacrificed in the end step before the bot's
+	// turn, or in a block or in response, as before. Off (BaselineConfig
+	// and the arena's `heuristic-without:RampCreatureWaits`) it is taken
+	// at once.
+	RampCreatureWaits bool
 	// ModeBulletsReadText prices a modal trigger's bullet that declares
 	// no purpose and no target by its printed text when every sentence is
 	// a plain one: a Treasure, a draw, a creature token of a printed
@@ -6801,6 +6811,7 @@ func DefaultConfig() Config {
 		PriceOpposingCopyPicks: true,
 		// #7217: free activations wait for a later window.
 		ActivationsWaitOffTurn: true,
+		RampCreatureWaits:      true,
 		// #7647: a free scry or surveil before the draw.
 		LookBeforeDraw: true,
 		// #7306: an undeclared mode bullet read from its text.
@@ -8311,6 +8322,7 @@ func BaselineConfig() Config {
 	c.PriceOpposingCopyPicks = false
 	c.TapStopsAttackers = false
 	c.ActivationsWaitOffTurn = false
+	c.RampCreatureWaits = false
 	c.LookBeforeDraw = false
 	c.ModeBulletsReadText = false
 	c.DestroyAnotherOnly = false
