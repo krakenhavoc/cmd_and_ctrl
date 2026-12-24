@@ -49,8 +49,7 @@ func init() {
 		Name:         "Jace's Bloomburrow",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.YourCreaturesWithPowerAtLeast(4), effects.Cmdr2B19LesserPowerThanAttacker(),
-				"Creatures you control with power 4 or greater can't be blocked by creatures with lesser power."),
+			effects.CantBeBlockedByLesserPower(effects.YourCreaturesWithPowerAtLeast(4), "Creatures you control with power 4 or greater can't be blocked by creatures with lesser power."),
 		},
 		GrantedOptionalCosts: []game.GrantedOptionalCost{
 			effects.SpellsYouCastHave("As an additional cost to cast creature spells, you may pay {3}. If you do, when that creature enters, it bites target creature an opponent controls.",

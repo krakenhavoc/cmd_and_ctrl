@@ -359,6 +359,11 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #4302: a change until end of turn, by whose permanent it
 			// is and what it does this turn (temporary_effect.go).
 			if v, ok := p.temporaryEffectValue(st, t, e); ok {
+				// #7698: an instant pump waits for the blocks
+				// (instant_pump_timing.go).
+				if hv, held := p.heldInstantPump(st, t, e, self, v); held {
+					v = hv
+				}
 				cards += v
 				priced = true
 				continue
@@ -449,7 +454,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		cp.Strength += x
 		after[seat] = &cp
 	}
-	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal
+	// #7681 (own_draw_triggers.go): and the bot's own triggers on the
+	// cards the opponents draw.
+	return st.w.ScoreEval(after, st.me) - st.w.ScoreEval(st.evals, st.me) + lethal + p.ownDrawTriggers(st, gifts)
 }
 
 // reanimationValue is a declared reanimation's price at the graveyard

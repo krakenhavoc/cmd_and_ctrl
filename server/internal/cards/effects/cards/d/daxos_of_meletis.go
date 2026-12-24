@@ -27,7 +27,7 @@ func init() {
 		Name:         "Daxos of Meletis",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(3), "creatures with power 3 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 3),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(

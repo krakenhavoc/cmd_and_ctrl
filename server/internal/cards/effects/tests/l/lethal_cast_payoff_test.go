@@ -34,6 +34,7 @@ func TestCastPayoffDeclarations(t *testing.T) {
 		{"6eb93545-a1a6-4447-82c5-421d8e9f023d", "Erebor Flamesmith", is(1)},
 		{"111889d4-bcca-4b1f-ad48-3077e2f5136f", "Fiery Inscription", is(2)},
 		{"3268251a-8292-44f9-9267-c961b182f739", "Y'shtola, Night's Blessed", game.CastPayoff{Spells: game.CastPayoffNoncreature, MinManaValue: 3, DamageEachOpponent: 2}},
+		{"10d482fd-e034-4187-b148-51fe15885360", "Sunbird's Invocation", game.CastPayoff{FreeCast: true, FromHand: true}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)

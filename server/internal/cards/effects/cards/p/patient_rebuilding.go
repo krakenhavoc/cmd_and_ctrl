@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "df9fe645-6f7b-44a0-ab69-b68cb7e525cd",
 		Name:         "Patient Rebuilding",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.AtYourUpkeep("Patient Rebuilding — target opponent mills three cards, then you draw a card for each land card put into their graveyard this way",

@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "3807e6fe-0555-4b09-aef2-efd58abaf669",
 		Name:         "Undead Alchemist",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Replacements: []game.ReplacementEffect{undeadAlchemistMillInstead()},
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, creatureCardMilledFromAnOpponent,

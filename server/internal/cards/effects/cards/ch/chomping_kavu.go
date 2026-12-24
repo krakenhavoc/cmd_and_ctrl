@@ -27,7 +27,7 @@ func init() {
 		Name:         "Chomping Kavu",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.BackupAlso("Chomping Kavu", 1, "", []game.Mod{effects.CantBeBlockedByPowerMod(2)}),

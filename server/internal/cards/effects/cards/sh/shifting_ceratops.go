@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}: This creature gains your choice of reach, trample, or haste until end of turn.",
 			Cost:    effects.ManaCost("{G}"),
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerPump}, 0, 0, shiftingCeratopsKeywords...),
 			Effect:  shiftingCeratopsChoose,
 		}},
 	})
@@ -49,6 +49,7 @@ func shiftingCeratopsChoose(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Shifting Ceratops — gains your choice of reach, trample, or haste until end of turn",
 		Options:  options,
+		Grants:   shiftingCeratopsKeywords,
 		ThenKey:  shiftingCeratopsKeyword,
 		Carry:    []uuid.UUID{item.SourceCardID},
 	}.Apply(ctx)

@@ -43,7 +43,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventCast},
 			AppliesTo: effects.YouCastASpellOfTheChosenType,
 			Key:       "Door of Destinies — put a charge counter",
-			Effect:    effects.PutChargeCounterOnThis,
+			Effect:    effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1}),
 		}},
 	})
 }

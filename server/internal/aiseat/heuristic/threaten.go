@@ -59,7 +59,7 @@ func (p *Policy) threatenValue(st *state, t targetRef, e *protocol.TargetPurpose
 	v := p.threatenSwing(st, body)
 	if !mine {
 		v += threatenTie * st.hostWorth(p.cfg, c)
-		if isCreature(body) && st.freeSacOutlet() {
+		if isCreature(body) && st.freeSacOutlet(p.cfg) {
 			v = max(v, st.cardTargetValue(p.cfg, c.InstanceID))
 		}
 	}
@@ -127,11 +127,24 @@ func (p *Policy) threatenSwing(st *state, body *protocol.CardView) float64 {
 	return best
 }
 
-// freeSacOutlet reports whether the bot controls an untapped permanent
-// with a sac_outlet row that costs no mana and no tap, so a creature it
-// holds for the turn need not go back.
-func (st *state) freeSacOutlet() bool {
-	for _, c := range st.mine {
+// freeSacOutlet reports whether the bot controls a permanent with a
+// sac_outlet row that costs no mana and no tap, so a creature it holds
+// for the turn need not go back.
+//
+// #7712: it read st.mine, the bot's hand and command zone, so an outlet
+// on the battlefield was never found and one still in hand counted. With
+// Config.ThreatenBoardOutlets it reads the permanents the bot controls.
+func (st *state) freeSacOutlet(cfg Config) bool {
+	from := st.mine
+	if cfg.ThreatenBoardOutlets {
+		from = map[string]*protocol.CardView{}
+		for id, c := range st.bf {
+			if c.Controller == st.me {
+				from[id] = c
+			}
+		}
+	}
+	for _, c := range from {
 		for i := range c.ActivatedAbilities {
 			r := &c.ActivatedAbilities[i]
 			if r.Purpose != nil && r.Purpose.Declares("sac_outlet") && r.ManaCost == "" && !r.TapCost {

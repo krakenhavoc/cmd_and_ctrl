@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "bb7c069b-8d3f-4ba2-874b-8ec575fd6dd4",
 		Name:         "Jace's Erasure",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered:    []game.TriggeredAbility{erasure},
 	})
 }

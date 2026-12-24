@@ -36,7 +36,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //     without regard to colour, so a colour counts only as many times as
 //     the worst choice of N leaves it, and a tapped land that makes no
 //     mana (a Maze of Ith), or mana only some costs may spend, is taken
-//     to be chosen first.
+//     to be chosen first. With Config.UntapForHand the pick reads the
+//     hand, and the plan counts the lands it will name (untap_for_hand.go).
 //
 // A rock that paid stays tapped, so which sources pay decides how much
 // returns. ManaKeep keeps every nonland source out of such a spell's
@@ -54,6 +55,9 @@ type landRefund struct {
 	// landsPay says the cast is paid with lands where they can pay it
 	// (Config.KeepManaSources).
 	landsPay bool
+	// picks says the bot untaps the lands its next casts need
+	// (Config.UntapForHand).
+	picks bool
 }
 
 // most is the most mana the refund can give back. Nil-safe.
@@ -70,7 +74,7 @@ func (r *landRefund) afterUntapStep() *landRefund {
 	if r == nil {
 		return nil
 	}
-	return &landRefund{n: r.n, landsPay: r.landsPay}
+	return &landRefund{n: r.n, landsPay: r.landsPay, picks: r.picks}
 }
 
 // landRefundOf is the refund a cast of purpose ps makes, nil when it
@@ -79,7 +83,7 @@ func (p *Policy) landRefundOf(st *state, ps purposeSet) *landRefund {
 	if !p.cfg.PlanLandRefunds || ps.refundsLands <= 0 {
 		return nil
 	}
-	r := &landRefund{n: ps.refundsLands, landsPay: p.cfg.KeepManaSources}
+	r := &landRefund{n: ps.refundsLands, landsPay: p.cfg.KeepManaSources, picks: p.cfg.UntapForHand}
 	mm := p.manaModel(st)
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -211,8 +215,9 @@ func (w *refundWalk) payNoting(units []manaUnit, cost manaCost, later []manaUnit
 	return left, true
 }
 
-// untap adds what c's refund gives back to units. Nil-safe.
-func (w *refundWalk) untap(units []manaUnit, c *planCandidate) []manaUnit {
+// untap adds what c's refund gives back to units, for the members after it
+// (their coloured symbols, later). Nil-safe.
+func (w *refundWalk) untap(units []manaUnit, c *planCandidate, later []manaUnit) []manaUnit {
 	if w == nil || c.refund == nil {
 		return units
 	}
@@ -228,6 +233,16 @@ func (w *refundWalk) untap(units []manaUnit, c *planCandidate) []manaUnit {
 		if u.class() == 0 {
 			plain = append(plain, u)
 		}
+	}
+	if c.refund.picks && w.sure == len(w.tapped) {
+		// #7634: the bot names the lands the members after it need.
+		back, _ := pickUntaps(units, plain, n, later)
+		w.blank += len(w.tapped) - len(back)
+		w.tapped, w.sure = nil, 0
+		for _, k := range back {
+			units = append(units, plain[k])
+		}
+		return units
 	}
 	idle := w.blank + len(w.tapped) - len(plain)
 	back := worstOf(plain, max(0, min(n, w.sure+w.blank)-idle))

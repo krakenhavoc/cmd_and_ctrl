@@ -41,7 +41,7 @@ func init() {
 			{
 				Label:   "Collect evidence 6: This Vehicle becomes an artifact creature until end of turn.",
 				Cost:    evidence,
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomeCreatureUntilEOT{Label: kyloxsVoltstriderName + " — becomes an artifact creature"}.Apply(effects.NewContext(g, item))
 				},

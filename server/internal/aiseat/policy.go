@@ -153,6 +153,18 @@ type DiscardPricer interface {
 	DiscardPrice(in Input) legal.DiscardOrder
 }
 
+// UntapPricer is an optional Policy extension (#7634). A policy that
+// implements it ranks the lands of an "untap up to N lands" prompt, and
+// the enumerator, which caps the sets it offers, offers the best N first;
+// one that does not gets the prompt's own order, exactly as before.
+//
+// `in` carries the View and the Seat and NOT the moves: it is called to
+// build the move list. The returned function is called once per land
+// during that one enumeration and must not retain anything.
+type UntapPricer interface {
+	UntapPrice(in Input) legal.UntapOrder
+}
+
 // ManaKeeper is an optional Policy extension (#6677, #6678). A policy
 // that implements it prices its own untapped mana sources by what
 // leaving each one untapped is worth, and the enumerator names the ones

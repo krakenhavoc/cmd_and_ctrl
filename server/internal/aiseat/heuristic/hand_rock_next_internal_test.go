@@ -1,6 +1,13 @@
 package heuristic
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+)
 
 // Tests for #7276's Config.HandRockNextTurn (hand_rock_next.go),
 // SpareRockHoldsInstants (spare_rock_instants.go) and
@@ -86,5 +93,25 @@ func TestLandfallTeamCountersCountTheTeam(t *testing.T) {
 	st = NewWithConfig(cfg).newState(in)
 	if got := st.landfallPayoff(cfg); got != 0 {
 		t.Errorf("no Plant: a land pays %.2f, want 0", got)
+	}
+}
+
+// TestFeedsTheTableReadsOnlyBattlefieldRows pins data58's crash (seed
+// 7810005, turn 19, the ta11c cube decks): rockLeavesInstants asks
+// feedsTheTable about every activation on offer, and an activation whose
+// source is not on the battlefield (a card cycled from hand, an
+// ability used from the graveyard) has no entry in st.bf, so reading its
+// row dereferenced a nil card and the seat panicked. Such a row is not
+// one that feeds the table: the answer is false.
+func TestFeedsTheTableReadsOnlyBattlefieldRows(t *testing.T) {
+	in := loadStrengthPosition(t, "judged-48e4bed4-1210-s3")
+	p := NewWithConfig(DefaultConfig())
+	st := p.newState(in)
+	m := legal.Move{
+		Kind:   legal.KindActivate,
+		Params: json.RawMessage(`{"source_card_id":"` + uuid.NewString() + `","ability_index":0}`),
+	}
+	if p.feedsTheTable(st, m, 0) {
+		t.Error("an activation from off the battlefield read as feeding the table")
 	}
 }

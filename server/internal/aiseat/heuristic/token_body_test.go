@@ -150,3 +150,34 @@ func TestMonstrosityPricedOnce(t *testing.T) {
 		}
 	}
 }
+
+// omnathRage is Omnath, Locus of Rage with its landfall row, as the
+// catalog declares it (#7684).
+func omnathRage(id string, power, toughness int) protocol.CardView {
+	c := creature(id, 0, "Omnath, Locus of Rage", 5, 5)
+	c.ManaCost = "{3}{R}{R}{G}{G}"
+	return withLandfallPayoff(c, protocol.LandfallPayoffView{Tokens: 1, TokenPower: power, TokenToughness: toughness})
+}
+
+// Omnath's landfall 5/5 is priced as a 5/5; one whose body is not
+// declared, or with the switch off, keeps the flat token weight.
+func TestLandfallTokenPricedByItsBody(t *testing.T) {
+	price := func(cfg heuristic.Config, c protocol.CardView) float64 {
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(c, land(cardID(6), 0))), newSeat(1, withLife(40))},
+			withBattlefield(forests(7, 40)...), withTurn(9, 0, "precombat_main"))
+		return valueOf(t, heuristic.NewWithConfig(cfg), v, 1, passMove(0), castMove(t, 0, cardID(5), "Cast Omnath, Locus of Rage"))
+	}
+	on := heuristic.DefaultConfig()
+	off := on
+	off.PriceLandfallTokenBodies = false
+	declared, bare := omnathRage(cardID(5), 5, 5), omnathRage(cardID(5), 0, 0)
+	if with, without := price(on, declared), price(off, declared); with <= without+3 {
+		t.Errorf("Omnath scored %.2f, %.2f at the flat token weight: want at least a 5/5's worth more", with, without)
+	}
+	if with, without := price(on, bare), price(off, bare); with != without {
+		t.Errorf("an undeclared body scored %.2f with the switch, %.2f without: want the same", with, without)
+	}
+	if small, big := price(on, omnathRage(cardID(5), 1, 1)), price(on, declared); small >= big {
+		t.Errorf("a 1/1 a land scored %.2f, a 5/5 %.2f: want the 5/5 worth more", small, big)
+	}
+}

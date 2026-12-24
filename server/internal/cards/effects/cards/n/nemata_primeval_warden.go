@@ -34,8 +34,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Replacements: []game.ReplacementEffect{{
-			Watches:   []game.EventKind{game.EventZoneMove},
-			AppliesTo: effects.RfOpponentCreatureWouldDie,
+			Watches:     []game.EventKind{game.EventZoneMove},
+			AppliesTo:   effects.RfOpponentCreatureWouldDie,
+			StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents},
 			Replace: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) error {
 				ev.NewZone = game.ZoneExile
 				ev.NewZoneOwner = uuid.Nil

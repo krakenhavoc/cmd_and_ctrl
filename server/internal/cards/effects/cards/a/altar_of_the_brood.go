@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "c3aafcdd-c890-4971-b8a9-5bfcad794c0b",
 		Name:         "Altar of the Brood",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.EnteredUnderYourControl(ev, source, g, true)

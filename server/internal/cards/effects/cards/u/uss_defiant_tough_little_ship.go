@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "87b8fef3-f40e-44a9-afd5-31d3917b1d59",
 		Name:         "U.S.S. Defiant, Tough Little Ship",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Activated:    []effects.ActivatedAbility{effects.Station()},
 		Static: append(
 			effects.SpacecraftAt(5, 7, 4),

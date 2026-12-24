@@ -1,99 +1,101 @@
-package heuristic_test
+package heuristic
 
 import (
+	"context"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// plan_cast_payoff_test.go is #7654 (Config.PlanCastPayoffsFirst): a
-// permanent that pays on each spell cast goes down before the plan's
-// spells it pays on.
+// plan_cast_payoff_test.go — #7622: the turn plan casts a permanent that
+// pays on each spell the bot casts before the spells it pays on.
 
-// payoffBoard has a 2/2 for {2}{R} that pays on the spells `pays` names
-// and a two-card draw sorcery for {R}, over the lands given.
-func payoffBoard(t *testing.T, pays string, lands ...protocol.CardView) aiseat.Input {
+func castPayoffPick(t *testing.T, in aiseat.Input, on bool) string {
 	t.Helper()
-	snipe := creature(cardID(11), 0, "Payoff", 2, 2, withCost("{2}{R}"))
-	snipe.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "2 damage to each opponent",
-		Purpose: &protocol.PurposeView{CastPayoff: &protocol.CastPayoffView{Spells: pays, DamageEachOpponent: 2}}}}
-	if pays == "none" {
-		snipe.AbilityRows = nil
+	cfg := DefaultConfig()
+	cfg.PlanCastPayoffsFirst = on
+	d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+	if err != nil {
+		t.Fatal(err)
 	}
-	v := newView(
-		[]protocol.PlayerView{newSeat(0, withHand(snipe, sorcery(cardID(10), 0, "Draw", "{R}", &protocol.PurposeView{Draws: 2, Discards: 1}))), newSeat(1)},
-		withTurn(8, 0, "precombat_main"),
-		withBattlefield(lands...),
-	)
-	return input(0, v,
-		passMove(0),
-		stampedCast(t, cardID(10), "Cast Draw", "{R}"),
-		stampedCast(t, cardID(11), "Cast Payoff", "{2}{R}"),
-	)
+	return in.Moves[d.Index].Label
 }
 
-func payoffMountain(i int) protocol.CardView {
-	return basicLand(cardID(i), "Mountain", "Mountain", "{R}")
+// withInvocationPayoff is judged-bd04429d-2070-s2 with the cast payoff
+// Sunbird's Invocation has declared since #7622, which the frozen view
+// predates.
+func withInvocationPayoff(t *testing.T, pay protocol.CastPayoffView) aiseat.Input {
+	t.Helper()
+	in := loadStrengthPosition(t, "judged-bd04429d-2070-s2")
+	for i := range in.View.Seats {
+		hand := in.View.Seats[i].Hand.Cards
+		for k := range hand {
+			if hand[k].Name == "Sunbird's Invocation" {
+				hand[k].AbilityRows[0].Purpose = &protocol.PurposeView{CastPayoff: &pay}
+				return in
+			}
+		}
+	}
+	t.Fatal("no Sunbird's Invocation in hand")
+	return in
 }
 
-func TestCastPayoffGoesBeforeTheSpellItPaysOn(t *testing.T) {
-	// The last board is the judged one's mana: the plan's worst case pays
-	// the payoff with both red sources, and only the bot's own payment
-	// (KeepManaSources) keeps one for the draw.
-	dual := basicLand(cardID(3), "Volcanic Island", "Island Mountain", "{U|R}")
-	tri := basicLand(cardID(4), "Tri-land", "Tri-land", "{W|U|B}")
-	for name, lands := range map[string][]protocol.CardView{
-		"four mountains": {payoffMountain(1), payoffMountain(2), payoffMountain(3), payoffMountain(4)},
-		"scarce red":     {payoffMountain(1), planIsland(cardID(2)), dual, tri},
+func TestInvocationBeforeTheSpellsItPaysOn(t *testing.T) {
+	in := withInvocationPayoff(t, protocol.CastPayoffView{FreeCast: true, FromHand: true})
+	if got := castPayoffPick(t, in, false); got != "Cast Karn, the Great Creator" {
+		t.Fatalf("switch off: %q; this board no longer shows the problem", got)
+	}
+	if got := castPayoffPick(t, in, true); got != "Cast Sunbird's Invocation" {
+		t.Errorf("chose %q, want Sunbird's Invocation first", got)
+	}
+}
+
+// A payoff that pays on neither Karn nor Jace keeps its place.
+func TestCastPayoffOnOtherSpellsKeepsItsPlace(t *testing.T) {
+	for _, pay := range []protocol.CastPayoffView{
+		{Spells: "instant_or_sorcery", DamageEachOpponent: 2},
+		{Spells: "noncreature", MinManaValue: 5, DamageEachOpponent: 2},
 	} {
-		in := payoffBoard(t, "instant_or_sorcery", lands...)
-		off := decideWith(t, in, func(c *heuristic.Config) { c.PlanCastPayoffsFirst = false })
-		if got := moveLabel(in, off); got != "Cast Draw" {
-			t.Fatalf("%s: with PlanCastPayoffsFirst off the bot makes %q (%s); this board no longer shows the problem", name, got, off.Reason)
-		}
-		on := decideWith(t, in, nil)
-		if got := moveLabel(in, on); got != "Cast Payoff" {
-			t.Errorf("%s: the bot makes %q (%s), want the payoff first", name, got, on.Reason)
+		if got := castPayoffPick(t, withInvocationPayoff(t, pay), true); got != "Cast Karn, the Great Creator" {
+			t.Errorf("%+v: chose %q, want Karn first", pay, got)
 		}
 	}
 }
 
-// TestCastPayoffKeepsThePlansOrder: the draw still goes first when no
-// row of the permanent pays on it.
-func TestCastPayoffKeepsThePlansOrder(t *testing.T) {
-	four := []protocol.CardView{payoffMountain(1), payoffMountain(2), payoffMountain(3), payoffMountain(4)}
-	costly := payoffBoard(t, "", four...)
-	costly.View.Seats[0].Hand.Cards[0].AbilityRows[0].Purpose.CastPayoff.MinManaValue = 5
-	for name, in := range map[string]aiseat.Input{
-		"no payoff row":      payoffBoard(t, "none", four...),
-		"pays on big spells": costly,
-	} {
-		if d := decideWith(t, in, nil); moveLabel(in, d) != "Cast Draw" {
-			t.Errorf("%s: the bot makes %q (%s), want the draw first", name, moveLabel(in, d), d.Reason)
+// The new place comes from what the payoff pays on: ahead of a draw it
+// pays on, only ahead of the rest otherwise, and never ahead of a sweep
+// that would remove it.
+func TestCastPayoffClass(t *testing.T) {
+	st := &state{me: "me"}
+	card := func(typ, cost string, pp *protocol.PurposeView) *planCandidate {
+		c := &protocol.CardView{InstanceID: typ + cost, TypeLine: typ, ManaCost: cost, Power: 2, Toughness: 2, Controller: "me"}
+		if pp != nil {
+			c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Purpose: pp}}
 		}
+		return &planCandidate{card: c, class: 2, baseClass: 2}
 	}
-}
+	p := NewWithConfig(DefaultConfig())
+	guttersnipe := &protocol.PurposeView{CastPayoff: &protocol.CastPayoffView{Spells: "instant_or_sorcery", DamageEachOpponent: 2}}
 
-// TestCastPayoffPaymentKeepsTheDrawsRed: the scarce-red order above rests
-// on the bot keeping a red source while it pays for the payoff, so with
-// KeepManaSources off the draw goes first.
-func TestCastPayoffPaymentKeepsTheDrawsRed(t *testing.T) {
-	in := payoffBoard(t, "instant_or_sorcery", payoffMountain(1), planIsland(cardID(2)),
-		basicLand(cardID(3), "Volcanic Island", "Island Mountain", "{U|R}"), basicLand(cardID(4), "Tri-land", "Tri-land", "{W|U|B}"))
-	keep := heuristic.New().ManaKeep(in)
-	price := func(id string) float64 {
-		return keep(legal.ManaKeepCast{Spell: uuid.MustParse(cardID(11)), Mana: "{2}{R}"}, legal.TargetCandidate{ID: uuid.MustParse(id)})
+	snipe, draw := card("Creature — Goblin Shaman", "{2}{R}", guttersnipe), card("Sorcery", "{R}", nil)
+	draw.class, draw.baseClass = 1, 1
+	p.orderCastPayoffsFirst(st, []*planCandidate{snipe, draw})
+	if snipe.class != 0 || snipe.baseClass != 2 {
+		t.Errorf("beside a draw: class %d/%d, want 0/2", snipe.class, snipe.baseClass)
 	}
-	if red, blue := price(cardID(1)), price(cardID(2)); red <= blue {
-		t.Errorf("keeping the Mountain is priced %.2f, the Island %.2f: the draw's red would be spent", red, blue)
+
+	snipe, bolt := card("Creature — Goblin Shaman", "{2}{R}", guttersnipe), card("Instant", "{R}", nil)
+	p.orderCastPayoffsFirst(st, []*planCandidate{snipe, bolt})
+	if snipe.class != 1 {
+		t.Errorf("beside a burn spell: class %d, want 1", snipe.class)
 	}
-	d := decideWith(t, in, func(c *heuristic.Config) { c.KeepManaSources = false })
-	if got := moveLabel(in, d); got != "Cast Draw" {
-		t.Errorf("with KeepManaSources off the bot makes %q (%s), want the draw first", got, d.Reason)
+
+	snipe, wipe := card("Creature — Goblin Shaman", "{2}{R}", guttersnipe), card("Sorcery", "{2}{W}{W}", nil)
+	wipe.card.Purpose = &protocol.PurposeView{Sweep: &protocol.SweepView{Matches: "creatures", How: "destroy"}}
+	wipe.sweep = true
+	p.orderCastPayoffsFirst(st, []*planCandidate{snipe, wipe})
+	if snipe.class != 2 {
+		t.Errorf("beside a wipe that kills it: class %d, want 2", snipe.class)
 	}
 }

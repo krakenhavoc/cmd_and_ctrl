@@ -28,12 +28,13 @@ func init() {
 		PrintedKeywords:     []string{game.KeywordSunburst, game.KeywordSunburst},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three +1/+1 counters from this creature: It gains your choice of deathtouch, lifelink, or menace until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, 0, 0, sawtoothAvengerKeywords...),
 			Cost:    effects.RemoveCountersFromThis(game.CounterPlusOne, 3),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PickOption{
 					Question: "Sawtooth Avenger gains which until end of turn?",
 					Options:  []game.ChoiceOption{{Label: "Deathtouch"}, {Label: "Lifelink"}, {Label: "Menace"}},
+					Grants:   sawtoothAvengerKeywords,
 					ThenKey:  sawtoothAvengerAnswer,
 				}.Apply(effects.NewContext(g, item))
 			},

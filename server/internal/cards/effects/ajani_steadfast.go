@@ -106,6 +106,7 @@ func PreventAllButOneOfTheDamage(label, rowLabel string, to func(target uuid.UUI
 	return game.ReplacementEffect{
 		Watches:    []game.EventKind{game.EventDealDamage},
 		Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
+		DamageLeft: damageLeft(1),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 1 {
 				return false

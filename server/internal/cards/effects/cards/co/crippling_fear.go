@@ -31,7 +31,7 @@ func init() {
 		Name:         "Crippling Fear",
 		Completeness: effects.CompletenessFull,
 		// Creatures of the chosen type stay out of it (Partial).
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, Partial: true, SparesChosenType: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Crippling Fear — choose a creature type",
 				ctx.ItemTail(cripplingFearTypeChosen))

@@ -20,6 +20,7 @@ func init() {
 		OracleID:        "48bda7dd-d023-41e8-8c28-e0cfda0d07ca",
 		Name:            "Aven Cloudchaser",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Aven Cloudchaser — destroy target enchantment", effects.DestroyFirstLegalCardTarget),

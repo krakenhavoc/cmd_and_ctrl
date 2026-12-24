@@ -31,6 +31,7 @@ func init() {
 		OracleID:        "379ed4ec-8f2e-448b-9ed2-a3181e2f877e",
 		Name:            "Nighthawk Scavenger",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{MillPlan: true},
 		PrintedKeywords: []string{"flying", "deathtouch", "lifelink"},
 		Static: []game.StaticAbility{{
 			Label:    "Power is equal to 1 plus the number of card types among cards in your opponents' graveyards.",

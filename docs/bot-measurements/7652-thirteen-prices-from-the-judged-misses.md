@@ -36,8 +36,8 @@ stalled.
 | mono-blue-artifacts, izzet-spellslinger, orzhov-aristocrats, gruul-counters | 48 | 26 / 22 |
 | **curated tables** | 144 | **79 / 65, 54.9% (46.7–62.8); pairs 9 / 2 / 61 split** |
 
-Strength suite on the final branch, with develop `49d9f4dbb` merged in and the
-twelve switches: 2254 of 2692 before, 2267 after, no new miss. Three of the
+Strength suite, develop `25f343ed5` against this branch merged with it: 2370 of
+2754 before, 2383 after, no new miss. Three of the
 thirteen are outside the five issues: `judged-63060be7-1513-s3`,
 `judged-17abae7f-2057-s0` and `judged-54012eb0-1554-s2`.
 
@@ -53,6 +53,8 @@ What the games cannot show:
   rarely changed who won there.
 - **`ExtraBodiesBlock`'s cap of 3.00**, and `DrawForLandFirst`'s assumed share
   of lands in the library. Both are judgment, not fitted values.
-- **The branch as merged.** The games ran with `CommanderLosesCounters` and
-  without the develop commits after `064990c03`, several of which change the bot.
-  Only the suite and the unit tests cover the final combination.
+- **The branch as merged.** The games ran with `CommanderLosesCounters`, with
+  this branch's own `PlanCastPayoffsFirst` (now #7622's, plus the payment
+  retry in `plan_payoff_payment.go`), and without the develop commits after
+  `064990c03`, several of which change the bot. Only the suite and the unit
+  tests cover the final combination.

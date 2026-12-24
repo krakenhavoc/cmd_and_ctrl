@@ -27,10 +27,11 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/users"
 )
 
-// gateCallTimeout bounds each Discord round trip the gate makes, so a
-// hung Discord holds a sign-in redirect or a renewal for seconds, not
-// for as long as the browser waits.
-const gateCallTimeout = 10 * time.Second
+// discordCallTimeout bounds each Discord round trip a sign-in or a
+// renewal makes, so a hung Discord holds it for seconds, not for as long
+// as the browser waits. The client those calls share has no timeout of
+// its own (discordClient). A var only for tests.
+var discordCallTimeout = 10 * time.Second
 
 // The gate page's routes (ADR 0156 §5). The client owns the page; these
 // are where the callback sends a person it turned away.
@@ -72,9 +73,9 @@ func (c Config) gateApplies(discordID string) bool {
 	return c.Discord.Gate.Enabled() && !gateExempt(c.Admins, discordID) && !c.Discord.Gate.Exempts(discordID)
 }
 
-// checkMember is one member check with the gate's timeout.
+// checkMember is one member check, bounded by discordCallTimeout.
 func (c Config) checkMember(ctx context.Context, accessToken string) (discord.Access, error) {
-	ctx, cancel := context.WithTimeout(ctx, gateCallTimeout)
+	ctx, cancel := context.WithTimeout(ctx, discordCallTimeout)
 	defer cancel()
 	return c.Discord.CheckMember(ctx, c.discordClient(), accessToken)
 }
@@ -219,7 +220,7 @@ func (c Config) renewalGate(ctx context.Context, p auth.Principal) renewalVerdic
 		return renewalHold
 	}
 
-	cctx, cancel := context.WithTimeout(ctx, gateCallTimeout)
+	cctx, cancel := context.WithTimeout(ctx, discordCallTimeout)
 	tr, err := c.Discord.ExchangeRefreshToken(cctx, c.discordClient(), rt)
 	cancel()
 	switch {

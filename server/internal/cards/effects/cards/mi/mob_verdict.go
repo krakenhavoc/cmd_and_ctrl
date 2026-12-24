@@ -26,12 +26,21 @@ import (
 // opponent wants the votes on another opponent rather than on the
 // caster, whom a vote only gives a card.
 //
+// Its purpose (#7777) is a damage sweep decided by the votes
+// (Sweep.ByVote): 2 damage to each creature an opponent controls for
+// each vote that opponent received, declared OpponentsOnly and Partial
+// so a reader that does not know ByVote prices an upper bound.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cb91e09e-f7fb-44bc-b78f-de29705bd2d6",
 		Name:         "Mob Verdict",
 		Completeness: effects.CompletenessFull,
+		Purpose: game.Purpose{Sweep: game.Sweep{
+			Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2,
+			OpponentsOnly: true, Partial: true, ByVote: true,
+		}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			opts := effects.VoteForPlayers(ctx.Game)
 			forController := make([]int, len(opts))

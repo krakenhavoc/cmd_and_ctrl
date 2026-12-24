@@ -4,123 +4,101 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// plan_cast_payoff.go is Config.PlanCastPayoffsFirst (#7654): in the turn
+// plan_cast_payoff.go is Config.PlanCastPayoffsFirst (#7622): in the turn
 // plan, a permanent that pays whenever its controller casts a spell goes
-// down before the spells it pays on.
+// before the spells it pays on.
 //
-// §4's order casts the draws before the rest, so a plan of Guttersnipe
-// ("whenever you cast an instant or sorcery spell, 2 damage to each
-// opponent") and Faithless Looting cast the Looting first, and the
-// Guttersnipe missed it (judged-0cb874c7-1535-s2: 4 damage to each
-// opponent, with Veyran doubling the trigger). Both orders cast the same
-// two cards for the same mana, so a player casts the payoff first.
+// §4's order casts the draws first and the rest by value, so a payoff
+// priced below the spells beside it went last and saw none of them:
+// Karn, Jace and then Sunbird's Invocation, whose trigger casts a free
+// spell for each of the other two (judged-bd04429d-2070-s2), and
+// Faithless Looting before Guttersnipe. A player casts the payoff first.
+// plan_enter_payoff.go's rule is the same for creatures that enter.
 //
-// The payoff is read from its triggered row's declared cast_payoff. The
-// set the search chose and its value do not change, only which member is
-// cast first. Members that make mana keep their place before the payoff,
-// and held members (§5) theirs after everything. A plan with a sweep
-// keeps §4's order, since the sweep may take the payoff with it, and so
-// does one with a spell that untaps lands, whose payment is its own
-// (plan_land_refunds.go).
-//
-// The new order must pay for every member. The plan's walk assumes the
-// worst where the auto-tapper's order ties, and here it paid Guttersnipe
-// with the Mountain and Volcanic Island and left Exotic Orchard, which
-// made no red. The bot shapes that payment (KeepManaSources locks the
-// next spell's colours, keep_mana.go), so an order the worst case refuses
-// is tried once more with the later members' coloured symbols set aside
-// first, as HoldKeepsColours does (hold_keeps_colours.go).
+// A payoff is a permanent with a triggered row that declares
+// `cast_payoff`, or `fires: you_cast`. When another member that makes no
+// mana is a spell it pays on, the payoff moves up to the class before
+// that member's: ahead of the draws when it pays on one of them, else
+// only ahead of the rest. The mana sources stay first or beside it, and
+// baseClass keeps §4's place, so a set the new order can't pay for is
+// tried in the old one (altOrder) and no set is lost. A payoff that one
+// of the window's sweeps would remove stays after the sweep
+// (plan_sweep.go).
 
-// castPayoffFirst is pl with its cast payoff moved before the members
-// that set it off, when that order can be paid for.
-func (p *Policy) castPayoffFirst(st *state, pl turnPlan) turnPlan {
+// orderCastPayoffsFirst moves each candidate that is a cast payoff ahead
+// of the candidates it pays on.
+func (p *Policy) orderCastPayoffsFirst(st *state, cands []*planCandidate) {
 	if !p.cfg.PlanCastPayoffsFirst {
-		return pl
+		return
 	}
-	var mana, rest, held []*planCandidate
-	for _, c := range pl.members {
-		switch {
-		case c.sweep || c.refund != nil:
-			return pl
-		case pl.isHeld(c):
-			held = append(held, c)
-		case len(c.adds) > 0:
-			mana = append(mana, c)
-		default:
-			rest = append(rest, c)
-		}
-	}
-	pay := -1
-	for i, c := range rest {
-		if i > 0 && !c.card.Unimplemented && isPermanentSpell(c.card) && paysOnAnyCast(c.card, rest[:i]) {
-			pay = i
-			break
-		}
-	}
-	if pay < 0 {
-		return pl
-	}
-	order := append(append([]*planCandidate{}, mana...), rest[pay])
-	order = append(order, rest[:pay]...)
-	order = append(order, rest[pay+1:]...)
-	order = append(order, held...)
-	if !payableInOrder(st.manaAvailable(p.manaModel(st)), order, len(mana), p.cfg.KeepManaSources) {
-		return pl
-	}
-	pl.members = order
-	return pl
-}
-
-// payableInOrder reports whether members can be paid in order from base,
-// either as planWalk pays them or, with keeps, with the coloured symbols of the ones
-// after members[first] set aside before members[first] is paid.
-func payableInOrder(base []manaUnit, members []*planCandidate, first int, keeps bool) bool {
-	if planFeasible(base, members, identityOrder(len(members)), 1<<len(members)-1, nil) {
-		return true
-	}
-	if !keeps {
-		return false
-	}
-	units := append([]manaUnit(nil), base...)
-	var ok bool
-	for i, c := range members {
-		cost := c.cost
-		if i == first {
-			for _, l := range members[i+1:] {
-				if units, ok = payMana(units, manaCost{colored: l.cost.colored, admits: l.cost.admits}, nil); !ok {
-					return false
-				}
-			}
-		} else if i > first {
-			cost = manaCost{generic: c.cost.generic, admits: c.cost.admits}
-		}
-		if units, ok = payMana(units, cost, nil); !ok {
-			return false
-		}
-		for _, a := range c.adds {
-			units = addSource(units, a, nil)
-		}
-	}
-	return true
-}
-
-// paysOnAnyCast reports whether casting one of spells sets off a declared
-// cast payoff of card c's.
-func paysOnAnyCast(c *protocol.CardView, spells []*planCandidate) bool {
-	for i := range c.AbilityRows {
-		r := &c.AbilityRows[i]
-		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.CastPayoff == nil {
+	for _, c := range cands {
+		if len(c.adds) > 0 || c.sweep || !isPermanentSpell(c.card) || isLand(c.card) || st.sweptByCandidate(c, cands) {
 			continue
 		}
-		for _, f := range spells {
-			if castPays(*r.Purpose.CastPayoff, &killPiece{
-				mv:       manaValue(f.card.ManaCost, decode[castParams](f.move.Params).XValue),
-				creature: isCreature(f.card),
-				instSorc: isType(f.card, "instant") || isType(f.card, "sorcery"),
-			}) {
+		for _, f := range cands {
+			if f == c || len(f.adds) > 0 || !paysOnCast(c.card, f) {
+				continue
+			}
+			c.class = min(c.class, max(f.class-1, 0))
+		}
+	}
+}
+
+// sweptByCandidate reports whether a sweep among cands would remove c's
+// permanent if it were already on the battlefield.
+func (st *state) sweptByCandidate(c *planCandidate, cands []*planCandidate) bool {
+	body := *c.card
+	body.Controller = st.me
+	for _, s := range cands {
+		if !s.sweep || s == c {
+			continue
+		}
+		cp := decode[castParams](s.move.Params)
+		sweeps := castPurpose(s.card, cp).sweeps
+		for i := range sweeps {
+			if st.sweepRemoves(&body, &sweeps[i], st.me, cp.XValue) > 0 {
 				return true
 			}
 		}
+	}
+	return false
+}
+
+// paysOnCast reports whether a triggered row of card pays when the bot
+// casts f.
+func paysOnCast(card *protocol.CardView, f *planCandidate) bool {
+	cp := decode[castParams](f.move.Params)
+	for i := range card.AbilityRows {
+		r := &card.AbilityRows[i]
+		if r.Kind != "triggered" || r.Purpose == nil {
+			continue
+		}
+		if r.Purpose.Fires == "you_cast" && castIsOfKind(f.card, r.Purpose.CastSpells) {
+			return true
+		}
+		pay := r.Purpose.CastPayoff
+		if pay == nil || !castIsOfKind(f.card, pay.Spells) || pay.FromHand && cp.FromZone != "hand" {
+			continue
+		}
+		if manaValue(f.card.ManaCost, cp.XValue) >= pay.MinManaValue {
+			return true
+		}
+	}
+	return false
+}
+
+// castIsOfKind reports whether casting c casts a spell of the kind a
+// cast payoff names: "" is any spell.
+func castIsOfKind(c *protocol.CardView, kind string) bool {
+	switch kind {
+	case "":
+		return true
+	case "noncreature":
+		return !isCreature(c)
+	case "instant_or_sorcery":
+		return isType(c, "instant") || isType(c, "sorcery")
+	case "legendary":
+		return isType(c, "legendary")
 	}
 	return false
 }

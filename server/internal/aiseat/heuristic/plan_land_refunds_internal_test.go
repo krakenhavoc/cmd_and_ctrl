@@ -46,6 +46,7 @@ func TestLandRefundCountsOnlyWhatIsSureToComeBack(t *testing.T) {
 			st.view, st.seat = &v, &v.Seats[0]
 			p := New()
 			p.cfg.KeepManaSources = !tc.rocksFirst
+			p.cfg.UntapForHand = false // the worst pick; untap_for_hand_internal_test.go has the bot's own
 			cands := []*planCandidate{
 				{cost: parseManaCost(tc.first, 0), refund: p.landRefundOf(st, purposeSet{refundsLands: tc.n})},
 				{cost: parseManaCost(tc.second, 0)},
@@ -81,11 +82,11 @@ func TestARestrictedLandIsNotGenericManaBack(t *testing.T) {
 	cavern := manaU<<manaRestrictedShift | 1<<manaClassShift | manaOfLand
 	c := &planCandidate{refund: &landRefund{n: 2}}
 	w := &refundWalk{tapped: []manaUnit{island, cavern}, sure: 2}
-	if got := w.untap(nil, c); len(got) != 2 || got[1] != cavern {
+	if got := w.untap(nil, c, nil); len(got) != 2 || got[1] != cavern {
 		t.Errorf("both lands back = %v, want the restricted one as itself", got)
 	}
 	w = &refundWalk{tapped: []manaUnit{island, island, cavern}, sure: 3}
-	if got := w.untap(nil, c); len(got) != 1 || got[0] != island {
+	if got := w.untap(nil, c, nil); len(got) != 1 || got[0] != island {
 		t.Errorf("two of three back = %v, want one blue only", got)
 	}
 }

@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "c73c1d91-0163-49c6-832a-b9327e7a2c9b",
 		Name:         "Mindcrank",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventChangeLife, game.EventDealDamage},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

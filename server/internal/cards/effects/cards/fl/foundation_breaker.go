@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "8b7a3613-f1bd-4262-9b11-b631167c2c2d",
 		Name:         "Foundation Breaker",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Evoke("{1}{G}"),
 		},

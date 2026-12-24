@@ -196,3 +196,17 @@ func TestTriggerOrderResolvesUlaleksCopyFirst(t *testing.T) {
 		t.Errorf("resolved %s, want Ulalek (1) before Vile Redeemer (0)", got)
 	}
 }
+
+// #7661: Flubs, the Fool draws only while the bot's hand is empty.
+func TestTriggerOrderReadsTheHandForFlubs(t *testing.T) {
+	flubs := pendingTrig{label: "Flubs, the Fool — draw a card if you have no cards in hand, otherwise discard a card",
+		text:   "Whenever you play a land or cast a spell, draw a card if you have no cards in hand. Otherwise, discard a card.",
+		source: creature(cardID(57), 0, "Flubs, the Fool", 0, 5)}
+	for held, want := range []string{"1,0", "0,1"} {
+		in := triggerOrderInput(t, 40, tatyovaDraw(), flubs)
+		in.View.Seats[0].Hand.Count = held
+		if got := orderChosen(t, nil, in); got != want {
+			t.Errorf("%d cards in hand: resolved %s, want %s", held, got, want)
+		}
+	}
+}

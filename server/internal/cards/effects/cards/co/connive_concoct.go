@@ -31,6 +31,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Connive",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Steals: true}, // #7782: its pick is taken for good, so a pick of its own does nothing
 		Targets:      effects.TargetCreature("target creature with power 2 or less", effects.PowerLE(2)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -23,6 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap an untapped Merfolk you control: Target player mills a card.",
+			Purpose: game.Purpose{TargetMills: 1},
 			Cost:    effects.TapAnUntapped("an untapped Merfolk you control", effects.HasSubtype("Merfolk")),
 			Targets: effects.TargetPlayer("target player"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

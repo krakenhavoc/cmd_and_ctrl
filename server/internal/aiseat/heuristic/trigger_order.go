@@ -89,6 +89,7 @@ func (st *state) pendingTriggerTraits(id string) (protocol.TriggerTraits, bool) 
 			t := protocol.TriggerTraitsOf(item, st.pendingTriggerPurpose(item))
 			if st.seat != nil {
 				t.Graveyard = protocol.ZoneSize(&st.seat.Graveyard)
+				t.HandEmpty = protocol.ZoneSize(&st.seat.Hand) == 0
 			}
 			return t, true
 		}
