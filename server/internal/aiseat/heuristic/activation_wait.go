@@ -100,6 +100,9 @@ func (p *Policy) waitsOffTurn(st *state, moves []legal.Move, m legal.Move) bool 
 		if st.fetchRow(src, row, ps) {
 			return !p.fetchNeededNow(st, moves, src, row, ps)
 		}
+		if p.cfg.RampCreatureWaits && st.rampCreatureRow(src, row, ps) {
+			return !src.Tapped && !p.fetchNeededNow(st, moves, src, row, ps)
+		}
 	}
 	if !cardFlowEffect(row) {
 		return false
@@ -301,5 +304,5 @@ func (p *Policy) crackBeforeMyTurn(st *state, m legal.Move) bool {
 	}
 	var ps purposeSet
 	ps.add(row.Purpose)
-	return st.fetchRow(src, row, ps)
+	return st.fetchRow(src, row, ps) || (p.cfg.RampCreatureWaits && st.rampCreatureRow(src, row, ps))
 }
