@@ -5323,6 +5323,10 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// ChargeWardCost charges a target for the life, the discard or the
+	// sacrifice its ward asks of the bot (ward_charge.go, #7627). Off (the
+	// baseline) a ward the bot can pay is free.
+	ChargeWardCost bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6667,6 +6671,9 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #7627: a stun, goad, suspect or bounce where it does
+		// something.
+		ChargeWardCost: true,
 	}
 }
 
@@ -7449,6 +7456,7 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.ChargeWardCost = false
 	return c
 }
 

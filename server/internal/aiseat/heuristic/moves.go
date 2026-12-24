@@ -74,6 +74,12 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		v -= bc
 		reason += " (its payment sacrifices a creature)"
 	}
+	// #7627 (ward_charge.go): a target's ward paid in life, a card or a
+	// permanent.
+	if wc := p.moveWardCharge(st, m); wc > 0 {
+		v -= wc
+		reason += " (less its ward)"
+	}
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.

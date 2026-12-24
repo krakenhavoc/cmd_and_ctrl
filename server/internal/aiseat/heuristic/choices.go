@@ -138,6 +138,8 @@ func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move
 // valueOfChoice prices one answer to a pending choice.
 func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 	v, reason := p.choiceValue(st, m)
+	// #7627 (pick_adjust.go): what the pick really does.
+	v, reason = p.adjustPick(st, m, v, reason)
 	// #7500 (low_life_picks.go): what the pick does to a low life.
 	if adj, why := p.lowLifePickValue(st, m); adj != 0 {
 		return v + adj, why
