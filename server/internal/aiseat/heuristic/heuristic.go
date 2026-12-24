@@ -770,6 +770,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
 	// walkerlandsflat`.
 	PriceLandingAbility bool
+	// PriceLandingSweep lets that ability be a sweep the walker survives
+	// (landing_sweep.go, #7633). Needs PriceLandingAbility. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLandingSweep`.
+	PriceLandingSweep bool
 	// ClampDropsTemporary prices the creature a clamp kills without the
 	// keywords an effect gave it until end of turn (clamp_loss.go, #7243). On
 	// in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -7380,6 +7385,8 @@ func DefaultConfig() Config {
 		PriceDeclineDraws: true,
 		// #6715: a walker's cast counts the removal it lands with.
 		PriceLandingAbility: true,
+		// #7633: or the sweep.
+		PriceLandingSweep: true,
 		// #7243: a clamped creature is not charged for keywords that end this
 		// turn.
 		ClampDropsTemporary: true,
@@ -8744,6 +8751,7 @@ func BaselineConfig() Config {
 	c.BlockChumpNow = false
 	c.PriceDeclineDraws = false
 	c.PriceLandingAbility = false
+	c.PriceLandingSweep = false
 	c.ClampDropsTemporary = false
 	c.ClampReplacementLoss = false
 	c.CreditClampDeaths = false

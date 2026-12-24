@@ -3249,6 +3249,8 @@ A loyalty ability is priced once its walker is on the battlefield, from its lega
 3. **The price is the best one, once.** The best opposing target's removal price less the loyalty spent is added to the body. It is not a sum over abilities, since one loyalty ability is activated a turn (CR 606.3).
 4. **Left out:** a bounce (the card is not lost), a steal, a sweep, and a -X ability, whose price depends on the X. Each keeps the body's price.
 
+*Amended 2026-12-24 (#7633): a sweep the walker survives is priced; see below.*
+
 ## Amendment 2026-12-23 (#7442): a spell that needs a land of a type says so
 
 **Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastNeedsLandTypes`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-landlesscasts` is `DefaultConfig()` with it off.
@@ -3271,3 +3273,21 @@ March from Velis Vel makes a copy of each land its caster controls of a chosen n
 - Mutilate, whose sweep already counts its Swamps (`amount_counted`).
 - An Arcane spell, onto which another card can be spliced (Horobi's Whisper, the sweep spells of Saviors of Kamigawa).
 - The domain spells, which need any basic land type. They fit the field and can be declared later.
+
+## Amendment 2026-12-24 (#7633): a planeswalker's cast is priced with the sweep it lands with
+
+**Status:** Accepted (owner decision, 2026-12-24). The code is in the PR that adds this section, behind one `Config` switch, `PriceLandingSweep`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceLandingSweep` is `DefaultConfig()` with it off.
+**Issue:** [#7633](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7633). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** Decision 4 of the 2026-12-22 amendment (#6715), which left a sweep out.
+
+### The problem
+
+Elspeth, Sun's Champion was worth her body alone (+4.60) facing two commanders her −3 destroys, and the bot cast two creatures instead (`judged-bd926ae1-1304-s2`). A sweep on a spell has a price (§4). The same sweep on a walker's row had one only once the walker was in play.
+
+### Decision
+
+1. **The sweep is worth what §4 says**, the bot's own losses included, less the loyalty spent and the life its deaths cost the bot.
+2. **It competes with the targeted removal** and is not added to it, since one loyalty ability is activated a turn (CR 606.3).
+3. **The walker must survive it.** A sweep that takes its last loyalty is left out, because the body in the price would be gone.
+4. **The loyalty cost is read off the row's label** ("−3:"). A hand card's rows carry a declared `sweep` and no cost, and `landing_abilities` lists only rows with a target. There is no wire change.
+5. **Still left out:** a bounce, a steal and a −X.

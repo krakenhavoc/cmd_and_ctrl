@@ -13916,9 +13916,14 @@ cast was its body, its kind and its starting loyalty, so at 9 life facing a
 creature. The server now lists `landing_abilities` on a castable walker, and
 `Config.PriceLandingAbility` (`landing_ability.go`) adds the best of them:
 the opposing target's removal price, as for a removal spell, less the
-loyalty spent. A bounce, a steal and a sweep are not counted.
+loyalty spent. A bounce and a steal are not counted.
 `BaselineConfig()` turns it off; `heuristic-walkerlandsflat` seats today's
 heuristic without it.
+
+Since 2026-12-24 (#7633) `Config.PriceLandingSweep` (`landing_sweep.go`) also
+counts a sweep the walker survives (Elspeth, Sun's Champion's −3), priced as on
+a spell. The better of the sweep and the targeted removal counts, not both.
+`heuristic-without:PriceLandingSweep` seats today's heuristic without it.
 
 ## Casualty's copy (#7719, S75)
 

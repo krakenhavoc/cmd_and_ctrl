@@ -22,7 +22,8 @@ func (p *Policy) landingAbilityValue(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.PriceLandingAbility || c == nil {
 		return 0
 	}
-	best := 0.0
+	// #7633 (landing_sweep.go): or the sweep it lands with.
+	best := p.landingSweepValue(st, c)
 	for i := range c.LandingAbilities {
 		a := &c.LandingAbilities[i]
 		spent := st.w.Loyalty * float64(max(-a.LoyaltyCost, 0))
