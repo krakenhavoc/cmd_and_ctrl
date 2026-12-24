@@ -124,7 +124,7 @@ cmd_and_ctrl/
 │   ├── tsconfig.json
 │   ├── eslint.config.js
 │   └── package.json
-├── scripts/             # go-docker.sh (Go without a local toolchain), scryfall-refresh.sh (weekly), backup-offsite.sh and restore-rehearsal.sh (backup timers), the CD and release helpers, nightly-tracker.sh (an issue per red nightly job), ci-test-shard.sh (which packages each `server-test` shard runs, #2766) + one-off tools; each is in docs/commands.md
+├── scripts/             # go-docker.sh (Go without a local toolchain), scryfall-refresh.sh (weekly), backup-offsite.sh and restore-rehearsal.sh (backup timers), the CD and release helpers, nightly-tracker.sh (an issue per red nightly job), ci-test-shard.sh (which packages each `server-test` shard runs, #2766), go-test-parallel.sh (one package on every core) + one-off tools; each is in docs/commands.md
 │   ├── cost/            # the project cost tracker behind `make cost-*` (Python)
 │   └── split-effects/   # the Go tool behind split-effects.sh that splits the card catalog and places new files (ADR 0225)
 ├── tests-e2e/           # Playwright end-to-end specs (see its README.md)

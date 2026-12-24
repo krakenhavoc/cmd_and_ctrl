@@ -168,6 +168,9 @@ func TestHoldBurnEscalates(t *testing.T) {
 		}},
 		{name: "the bot's creature passes to an opponent", change: func(v *protocol.GameView) {
 			v.Battlefield.Cards[0].Purpose = &protocol.PurposeView{ControlPassesEachUpkeep: true}
+			// An opponent's Alexios: one the bot owns can't attack it
+			// and waits like its own (#7840).
+			v.Battlefield.Cards[0].Owner = v.Seats[1].ID
 		}},
 		{name: "the burn also draws", change: func(v *protocol.GameView) {
 			v.Seats[0].Hand.Cards[0].Purpose.Draws = 1
@@ -302,5 +305,20 @@ func TestHoldBurnAgreesWithTheHeuristicOnRandomBoards(t *testing.T) {
 func TestHoldBurnOffUnderNoHoldBurn(t *testing.T) {
 	if v := rules.ResolveWith(burnInput(t, burnWindow(4)), rules.Options{NoHoldBurn: true}); v.Absorbed() {
 		t.Errorf("got %+v, want an escalation", v)
+	}
+}
+
+// #7840: an Alexios the bot owns can't attack it, so the burn waits for
+// it as for any creature of the bot's, and the heuristic agrees.
+func TestHoldBurnHoldsAtAnAlexiosTheBotOwns(t *testing.T) {
+	v := burnWindow(4)
+	v.Battlefield.Cards[0].Purpose = &protocol.PurposeView{ControlPassesEachUpkeep: true}
+	in := burnInput(t, v)
+	got := rules.Resolve(in)
+	if !got.Absorbed() || got.Rule != rules.RuleHoldBurn {
+		t.Fatalf("got %+v, want a hold-burn pass", got)
+	}
+	if d := heuristicPick(t, in); d.Index != got.Index {
+		t.Errorf("the heuristic chose %q (%s)", in.Moves[d.Index].Label, d.Reason)
 	}
 }

@@ -27,6 +27,7 @@ func init() {
 		OracleID:       "a1399cb8-f22a-487e-b539-2db47b09a790",
 		Name:           "Aeon Chronicler",
 		Completeness:   effects.CompletenessFull,
+		Purpose:        game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		SpecialActions: []game.SpecialAction{effects.SuspendX("{X}{3}{U}")},
 		Static: []game.StaticAbility{
 			effects.S82OldB021CardsInHandPT("Aeon Chronicler's power and toughness are each equal to the number of cards in your hand."),

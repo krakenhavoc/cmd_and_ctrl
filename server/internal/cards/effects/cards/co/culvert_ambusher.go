@@ -30,8 +30,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{4}{G}")},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Culvert Ambusher — target creature blocks this turn if able",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Culvert Ambusher — target creature blocks this turn if able",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
 						return effects.BlockRequirementUntilEOT{

@@ -210,6 +210,12 @@ type ChoiceOption struct {
 	// Morphling's "landwalk of your choice").
 	Grants   string      `json:",omitempty"`
 	GrantsTo []uuid.UUID `json:",omitempty"`
+	// GrantsStays marks a Grants branch whose keyword stays rather than
+	// ending with the turn: a keyword counter (CR 122.1b), as The Night
+	// of the Doctor's "put your choice of a first strike, vigilance, or
+	// lifelink counter on it" puts (#7834). A hint for a bot, as Grants
+	// is.
+	GrantsStays bool `json:",omitempty"`
 }
 
 // cloneChoiceOptions deep-copies an option list. Each option owns a

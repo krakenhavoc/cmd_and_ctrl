@@ -228,6 +228,18 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 3. **The heuristic** (`Config.PriceCounterHosts`, `aiseat/heuristic/counter_hosts.go`) adds one firing to the price of putting a counter there, and a counted upkeep token for each of the bot's next two turns. The card's own cast is priced as before.
 4. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-24: another player's upkeep, and what a permanent needs to stay
+
+**Context.** Three judged windows of #7617 turned on a row that said nothing. Ms. Bumbleflower's card went to the opponent with Psychosis Crawler, whose "whenever you draw a card, each opponent loses 1 life" hit the bot (`judged-5f1c08d8-1349-s3`). Scion of Calamity was cast alone into Sheoldred, Whispering One's upkeep edict (`judged-4b9dcb16-1764-s2`). Covetous Dragon was cast with no artifact out, and its own state trigger took it at once (`judged-2c89f2a3-927-s3`).
+
+**Decisions.**
+
+1. **`you_draw` rows.** Psychosis Crawler declares `{fires: you_draw, lose_life_each_opponent: 1}`, Horizon Chimera `life_gain: 1`, The Locust God its Insect with its body, and Niv-Mizzet, the Firemind and Niv-Mizzet, Parun their 1 damage to any target. A "whenever you draw" that puts counters on its source declares none, and neither does Sheoldred, the Apocalypse's "you gain 2 life" yet: the smart pass agreement fixture holds her view.
+2. **Two frequencies, `opponent_upkeep` and `each_upkeep`** (`game.FiresOpponentUpkeep`, `game.FiresEachUpkeep`), and **`PlayerSacrifices`** (`player_sacrifices`): one firing has the player whose upkeep it is sacrifice one permanent of that kind. Only `creature` is known. Sheoldred, Whispering One is `opponent_upkeep`; Woebringer Demon and Kuon's Essence are `each_upkeep` (`effects.TriggerUpkeepEdict`). An edict on a narrower class (Call to the Grave's "non-Zombie creature") declares none, since "a creature" would not be true. Refused without one of the two frequencies.
+3. **`SacrificedWithout`** (`sacrificed_without`) on a state trigger: the type-line words another permanent of its controller's must hold, or its source is sacrificed. It is no frequency and needs no `Fires`. `effects.SacrificeWhenYouControlNo` and its "no other" form set it from the query the trigger itself reads, so the 22 cards with that clause all declare it.
+4. **The heuristic** reads them in `gift_draw_payoffs.go` (`Config.GiftDrawPayoffs`) and `doomed_creatures.go` (`Config.PriceUpkeepEdicts`, `Config.UnsupportedCasts`). None adds an engine yield, and `Priced` ignores the two new fields.
+5. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-24: combat counters equal to the source's power
 
 **Context.** Ouroboroid's "at the beginning of combat on your turn, put X +1/+1 counters on each creature you control, where X is this creature's power" declared nothing, so the crack-back read its controller's team at the size it had before combat (#7692, `judged-1023ce24-1342-s0`).

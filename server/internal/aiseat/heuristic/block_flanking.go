@@ -92,7 +92,7 @@ func (st *state) flanked(atk *protocol.CardView, blockers []*protocol.CardView) 
 		c := *b
 		if base := st.baseCard(b); base.Power != b.Power && b.Controller == st.me {
 			// The bot's damage bonus applies to the shrunk power.
-			c.Power = ampDamage(max(base.Power-n, 0), b.Colors, st.ampsOf(st.me))
+			c.Power = ampDamage(max(base.Power-n, 0), b.Colors, damageOnlyAmps(st.ampsOf(st.me)))
 		} else {
 			c.Power -= n
 		}

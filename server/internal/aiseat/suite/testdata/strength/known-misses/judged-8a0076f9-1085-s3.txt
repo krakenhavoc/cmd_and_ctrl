@@ -1,1 +1,1 @@
-judged (cast): Skullclamp onto a 1-toughness creature draws two cards and grows Super Shredder, and still leaves U up for Rapid Hybridization; Cloud of Faeries is the better fodder. [#7146]; chose "Pass priority"
+judged (cast): Skullclamp onto a 1-toughness creature draws two cards and grows Super Shredder, and still leaves U up for Rapid Hybridization; Cloud of Faeries is the better fodder. [#7146, #7619: the frozen view predates ability_rows' spent; with it stamped the bot takes the two cards (TestClampPositions7619Stamped)]; chose "Pass priority"

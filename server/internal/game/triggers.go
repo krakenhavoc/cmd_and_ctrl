@@ -740,6 +740,13 @@ type TriggeredAbility struct {
 	// Watches (#7669, host_trigger.go). Set by effects.NotHostTrigger. The
 	// engine never reads it.
 	NotHostTrigger bool
+
+	// TurnedUp marks a row that triggers only as its own object is turned
+	// face up, or as it enters or is turned face up (Ainok Survivalist,
+	// Ponyback Brigade). Set by effects.WhenThisIsTurnedFaceUp and
+	// effects.WhenThisEntersOrIsTurnedFaceUp and nowhere else; read only
+	// by AbilityRow.Spent (#7619). The engine never reads it.
+	TurnedUp bool
 }
 
 // ExertRow is TriggeredAbility.Exert: which of exert's triggers a row

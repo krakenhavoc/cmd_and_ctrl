@@ -1303,6 +1303,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	if p.cfg.BlockSetSurvives && !fogCovers {
 		b := newBlockSet(st, moves)
+		b.fsTramples = p.cfg.BlockFirstStrikeTramples
 		if deaths != nil {
 			b.deaths = deaths
 			b.life -= sureDrain

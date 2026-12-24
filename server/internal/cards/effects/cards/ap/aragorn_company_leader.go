@@ -1,6 +1,8 @@
 package cardsap
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -60,7 +62,8 @@ func aragornPickACounter(g *game.Game, item *game.StackItem) error {
 	}
 	options := make([]game.ChoiceOption, len(aragornCounterKinds))
 	for i, kind := range aragornCounterKinds {
-		options[i] = game.ChoiceOption{Label: "A " + kind + " counter"}
+		// #7834: each option says its keyword stays on Aragorn.
+		options[i] = game.ChoiceOption{Label: "A " + kind + " counter", Grants: kind, GrantsTo: []uuid.UUID{item.SourceCardID}, GrantsStays: true}
 	}
 	return effects.PickOption{
 		Question: "Aragorn, Company Leader — put your choice of a counter on Aragorn",

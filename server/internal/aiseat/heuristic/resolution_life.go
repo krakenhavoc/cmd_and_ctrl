@@ -83,7 +83,7 @@ func (p *Policy) giftEnterDamageCost(st *state, targets []targetRef, entryOf fun
 			continue
 		}
 		c := st.bf[t.ID]
-		if c == nil || c.Controller == st.me || st.passesAway(c) {
+		if c == nil || c.Controller == st.me || st.passesAway(c) || st.ownPasser(c) {
 			continue
 		}
 		per := 0

@@ -58,3 +58,24 @@ func TestSufferThePastIsNotAimedAtItsOwnGraveyard(t *testing.T) {
 		t.Errorf("PriceGraveyardExile off, the bot chose %q; the switch no longer gates the fix", got)
 	}
 }
+
+// TestSufferThePastTakesTheOpponentsGraveyard is #3615's
+// judged-1d81f8a9-1496-s2 (#7617): X=5 at the bot's own graveyard for a
+// net 0 life, exiling the card types both Tarmogoyfs count. Declared, it
+// makes one of the plays the judge accepts, and with PriceGraveyardExile
+// off its own graveyard again.
+func TestSufferThePastTakesTheOpponentsGraveyard(t *testing.T) {
+	const id, self = "judged-1d81f8a9-1496-s2", "Suffer the Past for X=5 targeting heuristic2 "
+	pick := func(cfg Config, in aiseat.Input) string { return topLabel(t, cfg, in) }
+	if got := pick(DefaultConfig(), loadStrengthPosition(t, id)); !strings.Contains(got, self) {
+		t.Errorf("as frozen the bot chose %q; the test no longer shows the miss", got)
+	}
+	if got := pick(DefaultConfig(), withSufferDeclared(loadStrengthPosition(t, id))); !strings.Contains(got, "Suffer the Past for X=5 targeting heuristic1 ") {
+		t.Errorf("declared, the bot chose %q, want X=5 on heuristic1", got)
+	}
+	off := DefaultConfig()
+	off.PriceGraveyardExile = false
+	if got := pick(off, withSufferDeclared(loadStrengthPosition(t, id))); !strings.Contains(got, self) {
+		t.Errorf("PriceGraveyardExile off, the bot chose %q; the switch no longer gates the fix", got)
+	}
+}

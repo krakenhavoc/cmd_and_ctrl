@@ -84,6 +84,10 @@ func (p *Policy) keywordOptionValue(st *state, ch *protocol.PendingChoiceView, i
 		return 0, "", false
 	}
 	opt := ch.PickOptions[*index]
+	if opt.GrantsStays {
+		// #7834: a keyword counter (keyword_counter_pick.go).
+		return p.keywordCounterOptionValue(st, opt)
+	}
 	if opt.Grants == "" {
 		return 0, "keyword choice: not priced", true
 	}

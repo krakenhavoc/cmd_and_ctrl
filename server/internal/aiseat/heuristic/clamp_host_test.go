@@ -26,6 +26,8 @@ func clampSwitchOff(name string) *heuristic.Policy {
 			c.ClampFodderReturns = false
 		case "ClampKeepsUseful":
 			c.ClampKeepsUseful = false
+		case "ClampDropsSpentRows":
+			c.ClampDropsSpentRows = false
 		case "SacrificeReadsClamps":
 			c.SacrificeReadsClamps = false
 		}
@@ -70,10 +72,12 @@ func TestClampGoesOnTheHostThatAttacks(t *testing.T) {
 }
 
 // judged-bebcd802-2528-s2: an equip that draws nothing now does not spend
-// the mana a held instant needs. With that mana to spare it is still made.
+// the mana a held instant needs. With that mana to spare it is made onto a
+// host that attacks, and still not onto a summoning-sick 2/4 it adds nothing
+// to.
 func TestClampSurvivorWaitsForAHeldInstant(t *testing.T) {
-	board := func(lands int) protocol.GameView {
-		cards := []protocol.CardView{creature(cardID(1), 0, "Aminatou", 2, 4, commander(), clampSick), skullclamp(cardID(3), 0)}
+	board := func(lands int, sick ...cardOpt) protocol.GameView {
+		cards := []protocol.CardView{creature(cardID(1), 0, "Aminatou", 2, 4, append(sick, commander())...), skullclamp(cardID(3), 0)}
 		for i := 0; i < lands; i++ {
 			cards = append(cards, land(cardID(10+i), 0))
 		}
@@ -83,14 +87,17 @@ func TestClampSurvivorWaitsForAHeldInstant(t *testing.T) {
 	}
 	move := clampMove(t, cardID(3), cardID(1), "Aminatou")
 	move.Cost = &legal.MoveCost{Mana: "{1}"}
-	if got := clampPick(t, heuristic.New(), board(2), move); got == move.Label {
+	if got := clampPick(t, heuristic.New(), board(2, clampSick), move); got == move.Label {
 		t.Error("the bot spent the instant's mana on an equip that draws nothing")
 	}
-	if got := clampPick(t, clampSwitchOff("ClampHostByGain"), board(2), move); got != move.Label {
+	if got := clampPick(t, clampSwitchOff("ClampHostByGain"), board(2, clampSick), move); got != move.Label {
 		t.Errorf("with the switch off the bot chose %q, want the old equip", got)
 	}
 	if got := clampPick(t, heuristic.New(), board(3), move); got != move.Label {
-		t.Errorf("with a land to spare the bot chose %q, want the equip", got)
+		t.Errorf("with a land to spare the bot chose %q, want the equip on the attacker", got)
+	}
+	if got := clampPick(t, heuristic.New(), board(3, clampSick), move); got == move.Label {
+		t.Error("with a land to spare the bot paid for an equip that adds nothing")
 	}
 }
 
@@ -233,5 +240,98 @@ func TestClampKeepsItsHostOutOfAWalkersSweep(t *testing.T) {
 				t.Errorf("the bot chose %q, want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// Live games on develop f3af525c1 and 4cb74a090 (#7619's comments): equips
+// onto creatures the clamp does not kill, all at the flat +0.90. Each is
+// the clamp's one legal equip, with one land open and nothing in hand.
+func TestClampLeavesASurvivorItAddsNothingTo(t *testing.T) {
+	wall := creature(cardID(40), 1, "Wall", 4, 4)
+	clamp, land := skullclamp(cardID(3), 0), land(cardID(10), 0)
+	on := func(id string) protocol.CardView { return skullclamp(cardID(3), 0, attachedToCard(id)) }
+	other := func(p, tough int, opts ...cardOpt) protocol.CardView {
+		return creature(cardID(4), 0, "Other", p, tough, opts...)
+	}
+	outlet := permanent(cardID(5), "Altar", "Artifact")
+	outlet.Controller, outlet.Owner = seatID(0).String(), seatID(0).String()
+	outlet.AbilityRows = []protocol.AbilityRowView{{Kind: "activated", Label: "Sacrifice a creature: Scry 1.", SacrificeOutlet: true}}
+	for _, tc := range []struct {
+		name  string
+		host  protocol.CardView
+		rest  []protocol.CardView
+		equip bool
+	}{
+		// 7863006 turn 9.
+		{"summoning-sick Ancient Cellarspawn", creature(cardID(1), 0, "Ancient Cellarspawn", 3, 3, clampSick), []protocol.CardView{clamp}, false},
+		// 7862001 turns 6, 9 and 11.
+		{"Scion of Calamity with no good attack", creature(cardID(1), 0, "Scion of Calamity", 5, 5, tapped()), []protocol.CardView{clamp, wall}, false},
+		{"moved from one attacker to a bigger one", creature(cardID(1), 0, "Octavia", 8, 8), []protocol.CardView{on(cardID(4)), other(5, 3)}, false},
+		{"moved onto a bigger summoning-sick creature", creature(cardID(1), 0, "Octavia", 8, 8, clampSick), []protocol.CardView{on(cardID(4)), other(5, 3)}, false},
+		{"Aurelia's flying attack", creature(cardID(1), 0, "Aurelia", 4, 4, commander(), keywords("flying")), []protocol.CardView{clamp, wall}, true},
+		{"Scion of Calamity with an open attack", creature(cardID(1), 0, "Scion of Calamity", 5, 5), []protocol.CardView{clamp}, true},
+		{"a sick 2/2 the clamp leaves with one toughness", creature(cardID(1), 0, "Sram", 2, 2, clampSick), []protocol.CardView{clamp}, true},
+		{"a sick 3/3 beside a sacrifice outlet", creature(cardID(1), 0, "Cellarspawn", 3, 3, clampSick), []protocol.CardView{clamp, outlet}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			move := clampMove(t, cardID(3), cardID(1), tc.host.Name)
+			v := twoSeats(append([]protocol.CardView{tc.host, land}, tc.rest...)...)
+			want := move.Label
+			if !tc.equip {
+				want = passMove(0).Label
+				if got := clampPick(t, clampSwitchOff("ClampHostByGain"), v, move); got != move.Label {
+					t.Errorf("with the switch off the bot chose %q, want the old equip", got)
+				}
+			}
+			if got := clampPick(t, heuristic.New(), v, move); got != want {
+				t.Errorf("the bot chose %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+// judged-a484f6a6-791-s1: two mana cracks a Clue rather than putting the
+// clamp on Morska, which attacks for one more and lives.
+func TestAClueBeatsAClampOnASurvivor(t *testing.T) {
+	clue := asToken(permanent(cardID(20), "Clue", "Token Artifact — Clue"))
+	clue.Controller, clue.Owner = seatID(0).String(), seatID(0).String()
+	const crack = "{2}, Sacrifice this artifact: Draw a card."
+	clue.ActivatedAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: crack}}
+	v := twoSeats(creature(cardID(1), 0, "Morska", 4, 5, commander()), clue, skullclamp(cardID(3), 0), land(cardID(10), 0), land(cardID(11), 0))
+	equip, draw := clampMove(t, cardID(3), cardID(1), "Morska"), activateMove(t, 0, cardID(20), crack, nil)
+	if got := clampPick(t, heuristic.New(), v, equip, draw); got != draw.Label {
+		t.Errorf("the bot chose %q, want the Clue", got)
+	}
+	if got := clampPick(t, clampSwitchOff("ClampHostByGain"), v, equip, draw); got != equip.Label {
+		t.Errorf("with the switch off the bot chose %q, want the old equip", got)
+	}
+}
+
+// judged-7b5279b7-1257-s0: Cloud of Faeries' untap fired as it entered, so
+// the clamp gives up a 1/1 flier. A trigger that lasts is still charged, and
+// so is a spent one the bot can flicker for again.
+func TestClampDoesNotChargeASpentTrigger(t *testing.T) {
+	board := func(row protocol.AbilityRowView, hand ...protocol.CardView) protocol.GameView {
+		row.Kind, row.Label = "triggered", "Untap up to two lands"
+		cloud := creature(cardID(2), 0, "Cloud of Faeries", 1, 1, withCost("{1}{U}"), keywords("flying"))
+		cloud.AbilityRows = []protocol.AbilityRowView{row}
+		return newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)}, withBattlefield(cloud, skullclamp(cardID(3), 0), land(cardID(10), 0)), withTurn(6, 0, "precombat_main"))
+	}
+	kill := clampMove(t, cardID(3), cardID(2), "Cloud of Faeries")
+	spent := protocol.AbilityRowView{Spent: true}
+	if got := clampPick(t, heuristic.New(), board(spent), kill); got != kill.Label {
+		t.Errorf("the bot chose %q, want the clamp for two cards", got)
+	}
+	if got := clampPick(t, clampSwitchOff("ClampDropsSpentRows"), board(spent), kill); got == kill.Label {
+		t.Error("with the switch off the bot still clamped it: the test does not pin the spent row")
+	}
+	if got := clampPick(t, heuristic.New(), board(protocol.AbilityRowView{}), kill); got == kill.Label {
+		t.Error("a trigger that lasts was not charged")
+	}
+	blink := permanent(cardID(30), "Eldrazi Confluence", "Instant")
+	blink.ManaCost = "{9}"
+	blink.Purpose = &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Flickers: true}}}
+	if got := clampPick(t, heuristic.New(), board(spent, blink), kill); got == kill.Label {
+		t.Error("the bot holds a flicker, so the trigger can fire again")
 	}
 }

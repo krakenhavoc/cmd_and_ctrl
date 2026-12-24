@@ -63,11 +63,12 @@ func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
 
 // Before blocks the combat adds none of the kinds that wait for them
 // (#7229), so what an opponent's item does to your permanent decides
-// there too: a goad matches none, an exile all but survive (#7396).
+// there too: a goad matches none, an exile all but survive (#7396). A
+// goad threatens nothing, so the combat waits for it to resolve (#7852).
 func TestTargetOnYourPermanentReadsWhatTheItemDoesBeforeBlocks(t *testing.T) {
 	const combat = game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker
 	for text, want := range map[string]game.Answers{
-		"{T}: Goad target creature.":    combat,
+		"{T}: Goad target creature.":    0,
 		"{T}: Exile target creature.":   combat | saving&^game.AnswerSurvive,
 		"{T}: Destroy target creature.": combat | saving,
 	} {

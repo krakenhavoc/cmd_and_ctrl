@@ -34,6 +34,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Sage of Ancient Lore",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		Static: []game.StaticAbility{handSizeCDA(
 			"Power and toughness are each equal to the number of cards in your hand.",
 			func(g *game.Game, source *game.Card) int {

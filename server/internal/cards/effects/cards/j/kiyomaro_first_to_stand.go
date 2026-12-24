@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "340ec369-1761-4134-a96d-5537b4e08703",
 		Name:         "Kiyomaro, First to Stand",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsHand}, // #7617
 		Static: []game.StaticAbility{
 			effects.S82OldB021CardsInHandPT("Kiyomaro's power and toughness are each equal to the number of cards in your hand."),
 			effects.B583SelfKeywordWhileYou(effects.B583YouHaveCardsInHand(4), "vigilance", "As long as you have four or more cards in hand, Kiyomaro has vigilance."),
