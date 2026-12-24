@@ -3962,6 +3962,16 @@ type Config struct {
 	// before the bot's turn. Off (the baseline and the arena's
 	// `heuristic-leftovertreasures`) such a move is leftover too.
 	LeftoverKeepsTreasures bool
+	// EquipKeepsAttachedTreasure prices an equip as idle when its mana is
+	// more than the bot's untapped repeatable sources and unattached
+	// one-shot sources make, so paying it cracks a Treasure that is itself
+	// attached to one of the bot's creatures, or the equip's own source
+	// (equip_payment_attached.go, #7938, #3615 judged62). Gemcutter
+	// Buccaneer's equip Pirate {1} moved a tapped Treasure onto Admiral
+	// Brass by sacrificing the Treasure already on it. Off (the baseline
+	// and the arena's `heuristic-without:EquipKeepsAttachedTreasure`) such
+	// an equip keeps its price.
+	EquipKeepsAttachedTreasure bool
 	// PaymentKeepsTarget prices below the pass a cast or activation whose
 	// every target is the bot's own self-sacrificing mana source (an
 	// Eldrazi Spawn, a Treasure) when its mana can only be paid by
@@ -7891,6 +7901,8 @@ func DefaultConfig() Config {
 		SacrificePickPayoffs:     true,
 		LeftoverKeepsTreasures:   true,
 		LeftoverTreasureBuysMana: true,
+		// judged62: an equip paid with the Treasure it replaces.
+		EquipKeepsAttachedTreasure: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
 		// #7615: an edict's pick reads the battlefield.
@@ -9633,6 +9645,7 @@ func BaselineConfig() Config {
 	c.DeathsReadReturns = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
+	c.EquipKeepsAttachedTreasure = false
 	c.LeftoverRampSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false

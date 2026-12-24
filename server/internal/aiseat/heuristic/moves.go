@@ -520,6 +520,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned && !shieldMoved {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
 		}
+		// #7938: nor is one whose mana cracks the Treasure it would
+		// replace (equip_payment_attached.go).
+		if !across && p.equipCracksAttached(st, src, cp, m) {
+			return idleEquipMove, "equip: paying it sacrifices an attached Treasure"
+		}
 		// #7619: a clamp on a creature it does not kill (clamp_host.go).
 		if !across {
 			if cv, why, ok := p.clampHostValue(st, src, cp, m, v+p.cfg.OwnPermanentTarget); ok {
