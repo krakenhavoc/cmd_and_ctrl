@@ -962,6 +962,35 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare attackers step with nothing attacking answers nothing: its postcombat main phase comes next (#7991)"}},
 			false, "nothing the seat holds answers anything, so the ticked step has nothing to play (rule 8, #7991)"))
 	}
+	// #7906: an opponent's spell under that opponent's trigger that
+	// threatens nothing. Counterspell, which can target only the spell,
+	// waits until the spell is on top; with the spell on top it stops.
+	for _, buried := range []bool{true, false} {
+		s := newSmall("krakenhavoc")
+		cs := counterspellAndIslands(s.g, s.seat)
+		theirs := battlefieldCard(s.g, s.active, game.Card{Name: "Their Source", TypeLine: "Artifact"})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		name, note := "counterspell_under_harmless_trigger", "an opponent's Divination under that opponent's trigger that threatens nothing"
+		want := struct {
+			v   *bool
+			why string
+		}{verdict(false), "Counterspell's only target is under a harmless item of an opponent's: it waits until that spell is on top (#7906)"}
+		stop, why := false, "nothing the seat holds answers anything now: the spell gives another window once it is on top (CR 117.4, #7906)"
+		if !buried {
+			pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
+		}
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		if buried {
+			pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
+		} else {
+			name, note = "counterspell_over_harmless_trigger", "an opponent's Divination on top, over that opponent's trigger that threatens nothing"
+			want.v, want.why = nil, "Counterspell declares remove: classed as before"
+			stop, why = true, "the spell is on top, so the counter that can target it stops as before (rule 6)"
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name, note+"; the seat holds Counterspell and two Islands",
+			declared{cs: want}, stop, why))
+	}
 	return out
 }
 

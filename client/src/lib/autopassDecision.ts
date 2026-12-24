@@ -282,6 +282,9 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   if (g.owesMiracleCast) return "hold";
 
   if (!g.stackEmpty) {
+    // The hold toggle comes first (#7906, #7992, Ian 2026-12-24): while it
+    // is on, smart auto-pass never skips a stack window, under the viewer's
+    // own trigger or spell included, whatever answers_now says.
     if (g.holdPriority) return "hold";
     // #323: a stack that is entirely the viewer's own. Casting during
     // this step already answered the "give me the cursor here"

@@ -4475,6 +4475,58 @@ which the browser, the MCP seat and the arena harness all read.
 
 **Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. All 32 games are identical, and so is every count the harness keeps (63,537 windows, 8,581 stops, 2,596 false stops, 112 missed answers): it reads the MCP seat's port, which already passed this window. A probe of the browser's rule 8 (not committed) counted 597 windows in the seat's own declare attackers step with nothing attacking and the stack empty. On develop 127 of them held a cast or activation with no verdict, so the browser stopped (Lightning Bolt 238 of the moves, Deadly Rollick 25, Shock 16, Mystic Confluence 11); on the branch none did.
 
+### Amendment of 2026-12-24 (#7906): a counter waits under an opponent's harmless items
+
+**The problem.** An opponent's spell cast into a table of "whenever you
+cast" triggers puts them above it (CR 603.3), and they resolve one at a
+time. A counterspell whose only legal target is that spell (Swan Song can't
+target an ability) stopped you again after each trigger resolved: a counter
+with no verdict is a response to any opponent's item on the stack. The
+spell can't resolve until every player has passed with it on top (CR
+117.4, 608.1), so the counter is offered again then. pass38 found 44 such
+stops in one upkeep (seed 3805006, turn 9). #7173's amendment buries a
+threat under harmless items for the saving kinds, and kept the counter's
+"an opponent's item on the stack" unchanged.
+
+**Owner decision (Ian, 2026-12-24).** Yes, unless hold is on. A
+counterspell whose every legal target sits under an opponent's item that
+threatens nothing waits until that item is on top, or until a threatening
+item lands above it. A counter that can also target the item on top keeps
+its stop. When the player's hold-priority toggle is on, smart auto-pass
+never skips: they get every window, including under their own triggers.
+
+**The rule** (`buried_counter.go`, internal/legal). `readStack` records the
+opponents' items that wait: each has at least one item above it, and every
+item above it is an opponent's item that matches none of the saving kinds
+on its own (#7173's harmless reading, a goad-ends trigger included). A cast
+or activation whose every target is such an item carries
+`answers_now: false`. Each target choice is its own move, so a counter's
+move aimed at the item on top, or at an item with a threatening item or one
+of the viewer's own above it, keeps its verdict, and holds the stop. The
+browser and the MCP seat read a false verdict as no response, so neither
+reader's rule changes.
+
+**The hold toggle.** It is the browser's, and the server never sees it.
+`autopassDecision.ts` checks it first on any stack (rule 6), before every
+carve-out and before any verdict is read, so with it on every stack window
+holds. `autopassDecision.test.ts` pins that for each stack shape these
+amendments pass. The MCP seat and the arena read the default settings,
+where it is off.
+
+**Given up.** A counter "unless its controller pays" (Mana Leak, Arcane
+Denial) waits too, though a Treasure trigger above the spell can give the
+opponent the mana to pay by the time it is on top. A one-time stop, or the
+hold toggle, still gives that window.
+
+**Tests.** `buried_counter_test.go` (internal/legal) pins Counterspell false
+under two harmless triggers, unchanged with the spell on top, under a
+Murder aimed at the seat's creature and under the seat's own trigger, and
+Stifle's move at the trigger on top kept. `smart_pass_agreement.json` gains
+`counterspell_under_harmless_trigger` (pass) and
+`counterspell_over_harmless_trigger` (stop).
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. This branch is stacked on #7991's, so the comparison is against that branch (identical games and counts to develop's). All 32 games are identical (63,537 windows). Stops 8,581 → 8,541 and false stops 2,596 → 2,558, all under an opponent's ability on top: Swan Song 17 → 5, Flare of Denial 17 → 6, Reprieve 17 → 7, Arcane Denial 15 → 8, Negate 8 → 2. Missed answers 112 → 114: twice the bot cast Mana Drain or Unwind at a spell still under a harmless trigger, where the same counter is offered again once the spell is on top (CR 117.4). The bot's 381 responses are unchanged.
+
 ### Amendment of 2026-12-24 (#7705): an extra-combat cast is read like an extra-combat row
 
 **The problem.** #7311 keeps an extra-combat grant from matching an
