@@ -951,6 +951,14 @@ type Config struct {
 	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ReturnRowSkipsCastable`.
 	ReturnRowSkipsCastable bool
+	// PriceGraveyardCopyCasts adds to an instant or sorcery's cast the
+	// free copy its own GraveyardCopy cast payoff casts (Arcane
+	// Bombardment's first instant or sorcery each turn): the mean
+	// free-cast price of the graveyard's instants and sorceries
+	// (graveyard_copy_payoff.go, #7895, judged-de7e1a83-1994-s3). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:PriceGraveyardCopyCasts`.
+	PriceGraveyardCopyCasts bool
 	// SelfExilePickSkipsSource prices the source of the bot's own trigger
 	// at nothing as its pick when the trigger exiles that source from the
 	// graveyard before it returns the pick: Greenwarden of Murasa's dies
@@ -8282,6 +8290,8 @@ func DefaultConfig() Config {
 		// return a card castable from the graveyard.
 		PriceEachPlayerReanimation: true,
 		ReturnRowSkipsCastable:     true,
+		// #7895: Arcane Bombardment's free copy.
+		PriceGraveyardCopyCasts: true,
 		// #7577: a self-exiling trigger is not aimed at its own source.
 		SelfExilePickSkipsSource: true,
 		// #7579: a card castable from the graveyard gains less from a regrowth.
@@ -9788,6 +9798,7 @@ func BaselineConfig() Config {
 	c.PriceReturnedCards = false
 	c.PriceEachPlayerReanimation = false
 	c.ReturnRowSkipsCastable = false
+	c.PriceGraveyardCopyCasts = false
 	c.SelfExilePickSkipsSource = false
 	c.RegrowthSkipsCastable = false
 	c.PriceCommanderClock = false

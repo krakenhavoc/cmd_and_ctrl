@@ -2328,6 +2328,14 @@ type CastPayoff struct {
 	FreeCast bool
 	// FromHand: it pays only on a spell cast from its controller's hand.
 	FromHand bool
+	// FirstEachTurn: it pays only on the first such spell its controller
+	// casts each turn (#7895): Arcane Bombardment.
+	FirstEachTurn bool
+	// GraveyardCopy: each such cast exiles an instant or sorcery card at
+	// random from its controller's graveyard, and its controller may
+	// cast a copy of it without paying its mana cost (#7895): Arcane
+	// Bombardment, which copies each card exiled with it so far.
+	GraveyardCopy bool
 }
 
 // The kinds of spell a CastPayoff pays on.

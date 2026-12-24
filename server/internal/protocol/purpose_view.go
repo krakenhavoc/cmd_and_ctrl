@@ -1291,6 +1291,13 @@ type CastPayoffView struct {
 	FreeCast bool `json:"free_cast,omitempty"`
 	// FromHand: it pays only on a spell cast from hand.
 	FromHand bool `json:"from_hand,omitempty"`
+	// FirstEachTurn: it pays only on the first such spell each turn
+	// (Arcane Bombardment, #7895).
+	FirstEachTurn bool `json:"first_each_turn,omitempty"`
+	// GraveyardCopy: each such cast copies an instant or sorcery card
+	// exiled at random from the caster's graveyard, cast free (Arcane
+	// Bombardment, #7895).
+	GraveyardCopy bool `json:"graveyard_copy,omitempty"`
 }
 
 // LifeGainPayoffView is game.LifeGainPayoff on the wire: what a row pays
@@ -1656,7 +1663,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
 			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
-			FreeCast: c.FreeCast, FromHand: c.FromHand}
+			FreeCast: c.FreeCast, FromHand: c.FromHand,
+			FirstEachTurn: c.FirstEachTurn, GraveyardCopy: c.GraveyardCopy} // #7895
 	}
 	if r := p.SelfReturn; r != nil {
 		v.SelfReturn = &SelfReturnView{To: string(r.To), Mana: r.Mana, Life: r.Life}

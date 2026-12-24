@@ -1727,6 +1727,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		reason += finisherWhy
 	}
+	// #7895 (graveyard_copy_payoff.go): and the free copy its own
+	// Arcane Bombardment casts.
+	v += p.graveyardCopyPayoff(st, card)
 	// A card leaves HAND: one fewer resource. #673 — a cast out of the
 	// graveyard, exile or the top of the library costs no card in
 	// hand, and charging one there was what made every flashback,

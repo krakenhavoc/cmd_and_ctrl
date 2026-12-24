@@ -1057,7 +1057,7 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast {
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast && !c.GraveyardCopy {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }
