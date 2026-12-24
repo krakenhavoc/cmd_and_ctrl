@@ -805,6 +805,22 @@ func (g *Game) oneMoreTapLocked(j *heldJudge, controller uuid.UUID, short Parsed
 // Caller must hold g.mu.
 func (g *Game) trimOvershootLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
 	sources []tapSource, best tapPlan) tapPlan {
+	best = g.trimOwnLocked(j, controller, short, excluded, wish, sources, best)
+	if !overshoots(best, sources, short) {
+		return best
+	}
+	return g.swapInFitLocked(j, controller, short, excluded, wish, sources, best)
+}
+
+// trimOwnLocked is trimOvershootLocked's trim: while `best` overshoots,
+// the plans that tap only its own permanents with one of them left out,
+// moving to the one the held-cards judge ranks highest while it beats the
+// plan it trims and spends nothing that plan does not. It tries at most
+// heldSearchCap plans.
+//
+// Caller must hold g.mu.
+func (g *Game) trimOwnLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan) tapPlan {
 	bestScore, spent := j.judge(best, sources)
 	tries := 0
 	for improved := true; improved && overshoots(best, sources, short); {
@@ -851,6 +867,90 @@ func (g *Game) trimOvershootLocked(j *heldJudge, controller uuid.UUID, short Par
 		}
 	}
 	return best
+}
+
+// swapInFitLocked is trimOvershootLocked's last try (tap39, #8059): `best`
+// still overshoots after its own permanents are trimmed, and a source it
+// does not tap may pay with less. Under Heartbeat of Spring a basic makes
+// two mana and Simic Growth Chamber three, so the generic recruit paid a
+// {3} with an Island (two, no overshoot yet) and then a Forest for the
+// last one, floating a mana, where the Chamber alone pays exactly (seed
+// 3939004). The recruit's fit (#3604) swaps only within a size group, and
+// the trim and the climbs never offer the planner the Chamber without a
+// basic beside it.
+//
+// For each unplanned candidate (one per name) and each planned permanent
+// (one per name), it solves over `best`'s permanents with that one left
+// out and that candidate let in, trims the result to its own permanents,
+// and takes the plan the held-cards judge ranks highest that beats `best`
+// and spends nothing `best` does not. One pass, at most heldSearchCap
+// swaps, each trimmed by trimOwnLocked.
+//
+// Ordering only, as the trim: the same cost from the same candidates, a
+// caller's locks and exclusions kept, the plan carried out on a clone
+// first by the caller.
+//
+// Caller must hold g.mu.
+func (g *Game) swapInFitLocked(j *heldJudge, controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
+	sources []tapSource, best tapPlan) tapPlan {
+	bestScore, spent := j.judge(best, sources)
+	var ins []uuid.UUID
+	seenIn := map[string]bool{}
+	for _, s := range sources {
+		if _, named := excluded[s.CardID]; named || best.hasCard(s.CardID) {
+			continue
+		}
+		if name := g.sourceNameLocked(s.CardID); !seenIn[name] {
+			seenIn[name] = true
+			ins = append(ins, s.CardID)
+		}
+	}
+	if len(ins) == 0 {
+		return best
+	}
+	var outs []uuid.UUID
+	seenOut := map[string]bool{}
+	for _, e := range best {
+		// A permanent the cast sacrifices (ADR 0135 §4) leaves anyway.
+		if _, named := excluded[e.CardID]; named {
+			continue
+		}
+		if name := g.sourceNameLocked(e.CardID); !seenOut[name] {
+			seenOut[name] = true
+			outs = append(outs, e.CardID)
+		}
+	}
+	next, nextScore := best, bestScore
+	tries := 0
+	for _, in := range ins {
+		for _, out := range outs {
+			if tries >= heldSearchCap {
+				break
+			}
+			tries++
+			only := make(map[uuid.UUID]bool, len(excluded)+len(sources))
+			for id, full := range excluded {
+				only[id] = full
+			}
+			for _, s := range sources {
+				if _, named := only[s.CardID]; !named && s.CardID != in && !best.hasCard(s.CardID) {
+					only[s.CardID] = true
+				}
+			}
+			only[out] = true
+			alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, only, wish)
+			if !ok {
+				continue
+			}
+			alt = g.trimOwnLocked(j, controller, short, excluded, wish, sources, alt)
+			sc, th := j.judge(alt, sources)
+			if !th.noDearerThan(spent) || !sc.better(nextScore) {
+				continue
+			}
+			next, nextScore = alt, sc
+		}
+	}
+	return next
 }
 
 // heldSourceMemo is the memo a payment's held-card solves gather
@@ -1061,7 +1161,7 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 				// alternative that makes more than the cost is trimmed to
 				// its own permanents first, as the plan is at the end.
 				if overshoots(alt, sources, short) {
-					alt = g.trimOvershootLocked(j, controller, short, excluded, wish, sources, alt)
+					alt = g.trimOwnLocked(j, controller, short, excluded, wish, sources, alt)
 				}
 				sc, th := j.judge(alt, sources)
 				if !accept(sc, th) {

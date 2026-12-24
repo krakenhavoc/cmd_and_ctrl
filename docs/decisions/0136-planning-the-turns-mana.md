@@ -1052,6 +1052,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_tap39_test.go`. Dropping the trim fails `TestAutoTapSpendsTheBounceLandOnAGenericCostToKeepTwoIslands`. `TestAutoTapGenericCostBesideABounceLandNothingHeld` is the guard and passes both ways.
 
+### Amendment 2026-12-24: a source the plan does not tap is swapped in when it pays with less ([#8059](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8059))
+
+**Why.** Under Heartbeat of Spring a basic makes two mana and Simic Growth Chamber three. For a three-mana cost the generic recruit took an Island (two mana, no overshoot yet), then a Forest for the last one, and floated a mana, where the Chamber alone pays exactly. #3604's overshoot fit swaps a pick only within its size group. The trim at the end (`trimOvershootLocked`, #7320) only leaves out the plan's own permanents, and the climbs never offer the planner the Chamber without a basic beside it. tap39's audit found 15 such payments in 2 games, out of 3,175 (seeds 3939004 and 3939011). One of them also left a held Camouflage {G} and the commander {2}{G/U} payable only one at a time.
+
+**What changes.** When the plan still overshoots after the trim, `swapInFitLocked` tries each unplanned candidate (one per name) in place of each planned permanent (one per name). It solves over the plan's permanents with that swap, trims the result to its own permanents, and takes the plan the held-cards judge ranks highest that beats the plan and spends nothing it does not. It makes one pass of at most 24 swaps, each trimmed as the plan is. The climb's trim of an overshooting alternative (#8058) is the trim half alone (`trimOwnLocked`).
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, under the held-cards judge's thrift rule, carried out on a clone first (`planFundsLocked`). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged. It runs only for a plan that makes more mana than the cost, so a payment that floats nothing is unchanged.
+
+**Back-out** is in `autotap_tap39_heartbeat_test.go`. Dropping the swap fails `TestAutoTapHeartbeatPaysThreeWithTheBounceLandAlone` for `{3}`, `{1}{G/U}{G/U}` and `{2}{G/U}`. `TestAutoTapHeartbeatStillPaysFourWithTwoBasics` is the guard and passes both ways.
+
 ### Amendment 2026-12-24: a painful colour gives way to the same permanent's {C} ([#7919](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7919))
 
 **Why.** A painland, a Talisman, Grand Coliseum and Tarnished Citadel each have a painless {C} ability beside a coloured one that costs life, and each ability is a candidate of its own. The coloured pass books the first candidate that fits a pip. Beside a second source of the same cost (City of Brass, Mana Confluence), or a Treasure, which ranks below the pain tier, it booked the painful half for the colour and left the generic to the other source. tap35's audit of painful mana (40 four-seat games, about 7,300 payments) found 16 such payments. Talisman of Impulse and City of Brass paid {1}{G} for 2 life at 5 life (seed 3535105 r8), where the City's {G} and the Talisman's {C} pay for 1. Tarnished Citadel and two Treasures paid {2}{R} for 3 (seed 3536000 r5), where a Treasure's {R} and the Citadel's {C} pay for none.
