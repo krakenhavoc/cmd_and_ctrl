@@ -5438,6 +5438,14 @@ removal price is taken back. Dromoka's Command's counter on an opponent's
 Twinblade Assassins had priced as removing the Assassins (+9.35 with the
 sacrifice against +2.20 on the bot's own Undercover Crocodelf); it now
 goes on the Crocodelf. `heuristic-counterbulletflat` seats the switch off.
+`Config.CounterBulletReadsLandX` (#7788, judged55) reads the same way
+Will of the Sultai's "Put X +1/+1 counters on target creature, where X is
+the number of lands you control", with X the lands the bot controls; the
+fixed-count reader missed it, and both of its casts in judged55's games
+(seeds 7855301 and 7855302, round 4) put the counters on an opponent's
+creature, once a Mossborn Hydra already 24/24 (+45.63). The bullet's target
+is also declared `Beneficial` now. Off is
+`heuristic-without:CounterBulletReadsLandX`.
 
 With `Config.HelpfulCastSparesOpponents` (`helpful_cast_pick.go`, #7713,
 judged52) a spell's pick of another player's creature through a statement
