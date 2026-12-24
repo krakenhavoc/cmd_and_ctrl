@@ -1,0 +1,1 @@
+judged (cast): Casting Growth Spiral first puts the Island in for free, draws a card, and keeps the land drop for a drawn land, with mana left for Thought Vessel. The bot's line spent 3 of its 4 mana and left Spiral without its land. [#3615]; chose "Play Island"

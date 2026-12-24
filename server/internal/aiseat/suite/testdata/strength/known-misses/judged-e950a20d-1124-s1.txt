@@ -1,0 +1,1 @@
+judged (target): The bot put Agitator Ant's two free counters on a 1/1 Squirrel token. On Mycoloth they would make two more Saprolings (four with Chatterfang) every upkeep. [#3615]; chose "You may put two +1/+1 counters on a creature you control: choose Squirrel"

@@ -1,0 +1,1 @@
+judged (land): Play an artifact land (Seat of the Synod or Treasure Vault) so it grows the Construct token and counts as an artifact, rather than a plain Island. [#6765]; chose "Play Island"

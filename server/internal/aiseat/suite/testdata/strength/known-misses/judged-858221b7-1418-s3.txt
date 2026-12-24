@@ -1,0 +1,1 @@
+judged (attack): Indestructible Skitterspike pings on attack for free, and Florian only bounces off Y'shtola if blocked; attacking with both is safe pressure. [#3615]

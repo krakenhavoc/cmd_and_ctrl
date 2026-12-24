@@ -1,0 +1,1 @@
+judged (activate): With 3 untapped lands and 2 Treasures the bot could afford Resonator ({2}) and Crowded Crypt ({3}). The copied trigger would have killed a second creature and added more Vampire counters. The Temple Bell draw it chose instead was much weaker and also helped both opponents. [#7150]; chose "Pass priority"

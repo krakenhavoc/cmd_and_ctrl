@@ -1,0 +1,1 @@
+judged (target): Didn't see that its graveyard recursion makes a binned creature free, so it kept a low-value draw on top. [#7331]; chose "Surveil 1: keep all on top"

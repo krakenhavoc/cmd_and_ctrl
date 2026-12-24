@@ -1,0 +1,1 @@
+judged (tapping): Skullclamp plus Raise the Alarm plus an equip uses all four mana and kills a token with Teysa doubling the trigger for four cards, far more than spending Utter End on a Walking Ballista at sorcery speed. [#3615; since #6770 Utter End's mana is kept open and the bot passes]; chose "Pass priority"

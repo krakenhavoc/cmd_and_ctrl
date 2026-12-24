@@ -1,0 +1,1 @@
+judged (attack): Standing Troops has vigilance; attacking for 1 costs nothing and it still blocks. Only Kiln Fiend 1/2 could block it, harmlessly. A small but free gain. [#3615]; chose "Pass priority"

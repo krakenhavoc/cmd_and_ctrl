@@ -1,0 +1,1 @@
+judged (land): Playing Forest from graveyard triggers Titania for a 5/3 Elemental and keeps hand lands. [#6765]; chose "Play Darkmoss Bridge from graveyard"

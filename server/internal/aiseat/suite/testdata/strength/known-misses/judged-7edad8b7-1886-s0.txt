@@ -1,0 +1,1 @@
+judged (cast): Gemcutter Buccaneer is a Pirate, so it retriggers Coercive Recruiter to steal the 17-power Necrogoyf with haste (and makes a Treasure), a huge swing. [#7317]

@@ -1,0 +1,1 @@
+judged (target): The bot pointed Ms. Bumbleflower's draw at heuristic1, whose Psychosis Crawler made the bot lose 1 life and grew with the extra card. heuristic2 had no draw payoff and was the clean target. [#3615]; chose "target opponent targeting heuristic1"

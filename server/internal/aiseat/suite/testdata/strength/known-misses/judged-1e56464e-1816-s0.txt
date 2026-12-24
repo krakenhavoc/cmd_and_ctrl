@@ -1,0 +1,1 @@
+judged (block): Trostani (2/5) could block Aberrant (4/4 trample), survive, and take no trample damage; the bot instead traded its commander into Bane of Progress (9/9) to save 5 more life, losing its only blocker and paying commander tax to recast it. [#7141]; chose "Block Bane of Progress with Trostani, Selesnya's Voice"

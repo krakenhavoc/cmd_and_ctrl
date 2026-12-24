@@ -1,0 +1,1 @@
+judged (target): Golgari Rot Farm taps for two and its bounce can return an already-tapped land (Overgrown Tomb or a tapped Swamp) to replay next turn, netting more mana than a Swamp. The one extra untapped mana from the Swamp is not needed: nine sources are already untapped and the only card in hand is Zombify for 4. [#6699]
