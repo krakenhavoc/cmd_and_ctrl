@@ -1022,6 +1022,17 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**An escape keeps the creature cards it can bring back**
+(#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
+priced every graveyard card the bot can't cast from there at `FuelIdle`, so
+Woe Strider's escape offers tied, and the first listed exiled Butcher of
+Malakir beside a spent Altar's Reap. A creature card in the bot's own
+graveyard now costs a quarter of its `CreatureValue`, times the share
+`GraveyardPickByUse`'s plan (`graveyardPlanFor`) gives a return (ready,
+soon or later), on top of `FuelIdle`. The enumerator orders escape, delve and
+exile-N payments by the same price, so the sets it offers first spend the
+cards that do nothing there. `BaselineConfig()` turns it off.
+
 **A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
 `look_bin.go`). A look that puts the cards it names into the hand and the rest
 into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of

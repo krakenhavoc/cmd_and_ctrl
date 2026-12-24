@@ -918,6 +918,12 @@ type Config struct {
 	// into the graveyard (graveyard_pick.go, #7643's audit). On in
 	// DefaultConfig; off in BaselineConfig.
 	GraveyardLeaversWorthless bool
+	// FuelKeepsReanimationTargets prices a creature card in the bot's own
+	// graveyard, spent to escape, delve or another exile cost, by what its
+	// reanimation plans lose (reanimation_fuel.go, #7899), so Woe Strider
+	// exiles a spent sorcery before a reanimation target. On in
+	// DefaultConfig; off in BaselineConfig.
+	FuelKeepsReanimationTargets bool
 	// SearchBounceLand credits a searched land that returns a land with the
 	// land drop it gives back (library_pick.go, #7147). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-bouncelandflat`.
@@ -8280,6 +8286,8 @@ func DefaultConfig() Config {
 		LookBinsByUse: true,
 		// #7643's audit: Worldspine Wurm doesn't stay there.
 		GraveyardLeaversWorthless: true,
+		// #7899: and an escape keeps the creature cards it can bring back.
+		FuelKeepsReanimationTargets: true,
 		// #7147: a searched bounce land gives back a land drop.
 		SearchBounceLand: true,
 		// #7147: a manifested creature card can be turned face up.
@@ -9793,6 +9801,7 @@ func BaselineConfig() Config {
 	c.GraveyardPickByUse = false
 	c.LookBinsByUse = false
 	c.GraveyardLeaversWorthless = false
+	c.FuelKeepsReanimationTargets = false
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
