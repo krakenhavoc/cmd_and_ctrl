@@ -518,7 +518,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #2500: an untap of its own source that costs as much mana as
 		// the source makes nets nothing (untap_self.go).
-		if !across && src != nil && st.idleSelfUntap(src, cp) {
+		if !across && src != nil && p.selfUntapIdle(st, src, cp) {
 			return idleEquipMove, "untap for no net mana"
 		}
 		// #7183: X can only be 0, and the row gives up its source

@@ -29,9 +29,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "{1}: Untap this artifact.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
-				Cost:    effects.ManaCost("{1}"),
+				// #7772: the whole effect untaps the source (untap_self.go).
+				UntapSelf: true,
+				Label:     "{1}: Untap this artifact.",
+				Purpose:   game.Purpose{Answers: game.AnswerValue},
+				Cost:      effects.ManaCost("{1}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
 				},
