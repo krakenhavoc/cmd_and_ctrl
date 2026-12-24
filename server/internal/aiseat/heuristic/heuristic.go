@@ -5489,6 +5489,13 @@ type Config struct {
 	// is. Off (the baseline and the arena's `heuristic-preventshieldharm`)
 	// the undeclared pick is priced as harm, by the target's threat.
 	PreventShieldsHelpPick bool
+	// PriceCasualtyCopy prices a cast that pays casualty with the copy it
+	// makes, aimed at the best other pick the spell could take
+	// (casualty_copy.go, #7719). Off (the baseline and the arena's
+	// `heuristic-casualtynocopy`) the cast counts only the creature it
+	// sacrifices, and Go for the Throat was held with Questing Beast,
+	// Titania and Goreclaw in reach.
+	PriceCasualtyCopy bool
 	// ChargeExileSelf charges a row of the bot's own that exiles its
 	// source from the battlefield as a cost for that source, as a
 	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
@@ -7232,6 +7239,8 @@ func DefaultConfig() Config {
 		ChargeCreatureSelfSacrifice: true,
 		// #7448: a prevention shield helps what it picks.
 		PreventShieldsHelpPick: true,
+		// #7719: casualty's copy is priced.
+		PriceCasualtyCopy: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
 		// #7450: a lone attacker's exalted and double strike in the kill.
@@ -8150,6 +8159,7 @@ func BaselineConfig() Config {
 	c.DestroyLabelSkipsCost = false
 	c.ChargeCreatureSelfSacrifice = false
 	c.PreventShieldsHelpPick = false
+	c.PriceCasualtyCopy = false
 	c.ChargeExileSelf = false
 	c.LoneAttackGrants = false
 	c.AmassedArmyDamagePicks = false
