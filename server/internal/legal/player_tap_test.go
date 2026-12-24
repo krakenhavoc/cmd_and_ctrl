@@ -98,11 +98,14 @@ func TestAnswersNowPlayerTapKeeps(t *testing.T) {
 	}
 	sorcery := row("sorcery speed", game.AbilityCost{Tap: true}, game.Purpose{})
 	sorcery.ActivatedAbilities[0].SorcerySpeed = true
+	creature := row("sacrificed creature", game.AbilityCost{Tap: true, SacrificeSelf: true}, game.Purpose{})
+	creature.TypeLine, creature.Power, creature.Toughness = "Artifact Creature — Golem", 3, 2
 	b, ids := lastTapBoard(t, 1, relicPT, endbringerPT, cryptkeeperPT,
 		row("no tap", game.AbilityCost{}, game.Purpose{}),
 		row("prevent", game.AbilityCost{Tap: true}, game.Purpose{Answers: game.AnswerPrevent}),
 		row("remove", game.AbilityCost{Tap: true}, game.Purpose{Answers: game.AnswerRemove}),
-		row("sacrifice", game.AbilityCost{Tap: true, SacrificeSelf: true}, game.Purpose{}))
+		row("sacrifice", game.AbilityCost{Tap: true, SacrificeSelf: true}, game.Purpose{}),
+		creature)
 	advanceTo(t, b.g, game.StepPrecombatMain)
 	bolt := func(at game.TargetRef) {
 		pushSpellAW(b.g, b.active, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oidBoltPP}, at)
@@ -121,15 +124,16 @@ func TestAnswersNowPlayerTapKeeps(t *testing.T) {
 	check(map[int]string{
 		0: "true",   // Relic of Progenitus declares graveyard, under a spell
 		1: "absent", // Endbringer's "any target" isn't a player-only row
-		2: "false",  // Tormod's Cryptkeeper, nothing aimed at it
+		2: "true",   // Tormod's Cryptkeeper declares graveyard too
 		3: "absent", // no {T}
 		4: "true",   // declares prevent, and the Bolt is aimed at you
 		5: "absent", // declares remove (Q1)
 		6: "false",  // a sacrifice in the price: never the last tap
+		7: "false",  // a creature that sacrifices itself, nothing aimed at it
 	})
 	// Owner answer 4: the creature it sacrifices is about to die.
-	bolt(game.TargetRef{Kind: game.TargetCard, ID: ids[2]})
-	check(map[int]string{2: "absent"})
+	bolt(game.TargetRef{Kind: game.TargetCard, ID: ids[7]})
+	check(map[int]string{2: "true", 7: "absent"})
 
 	b, ids = lastTapBoard(t, 1, row("sacrifice", game.AbilityCost{Tap: true, SacrificeSelf: true}, game.Purpose{}))
 	if got := playerVerdicts(t, b.movesAt(t, game.StepEnd), ids[0], b.g.Seats...); got != "false" {
