@@ -280,6 +280,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		CantBeRegenerated:     true,
 		DetainedBy:            []string{"Lavinia of the Tenth"},
 		AssignsNoCombatDamage: true,
+		CombatDamageLimit:     new(int),
 		RiotHaste:             true,
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},
 		KeywordGrants:         []KeywordGrantView{{Keyword: "first strike", Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
