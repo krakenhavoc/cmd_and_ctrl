@@ -33,7 +33,7 @@ func init() {
 		OracleID:     "42fb1a1c-ab3d-4cdc-a6ff-a591f7481583",
 		Name:         "Warstorm Surge",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
+		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			Key:     "Warstorm Surge — the creature deals damage equal to its power to any target",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -41,8 +41,13 @@ func init() {
 				return ok && c.IsCreature()
 			},
 			Targets: effects.TargetAny(),
-			Effect:  b06WarstormSurgeDamage,
-		}, effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}))},
+			// #6719: the target's damage. #7381: and which entries deal it.
+			Purpose: game.Purpose{
+				Targets:          game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
+				EntryPowerDamage: &game.EntryPowerDamage{},
+			},
+			Effect: b06WarstormSurgeDamage,
+		}},
 	})
 }
 

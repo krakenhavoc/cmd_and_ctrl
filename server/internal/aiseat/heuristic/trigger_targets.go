@@ -47,6 +47,11 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	}
 	pu := triggerRowTargets(src, ch.SharedTargetKey)
 	if pu == nil {
+		// #7381: an entering creature's power in damage
+		// (entry_power_damage.go).
+		pu = p.entryPowerTargets(st, ch, src)
+	}
+	if pu == nil {
 		// #7025 (threaten.go): a steal until end of turn whose row
 		// declares nothing is read from its label.
 		if pu = p.threatenRow(st, ch); pu == nil {

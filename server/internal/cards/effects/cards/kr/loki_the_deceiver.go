@@ -30,11 +30,12 @@ func init() {
 		Name:         "Loki, the Deceiver",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.On(game.EventAttack, effects.Msc6ThisAttacks,
 					"Loki, the Deceiver — a tapped and attacking token copy of another target Villain you control; sacrifice it at the next end step",
 					lokiTheDeceiverCopy),
 				effects.Another(effects.TargetCreature("another target Villain you control", effects.YouControl(), effects.HasSubtype("Villain")))),
+				game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Subtype: "villain"}}),
 			effects.OncePerBatchPerPlayer(effects.On(game.EventDealDamage,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.B43CreatureOfSubtypeYouControlDealtCombatDamageToPlayer(ev, source, g, "Villain")

@@ -904,6 +904,11 @@ type Config struct {
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
 	// DefaultConfig; off in BaselineConfig.
 	LookPicksPriceAnswers bool
+	// LookWantsAnswer prices a removal spell taken from a library look into
+	// hand by the best permanent it could remove, while the hand holds no
+	// removal for it (look_answer.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig.
+	LookWantsAnswer bool
 	// TutorReadsBoard prices a card named out of a library look or search
 	// by what the board needs: removal with nothing to hit and spare ramp
 	// are discounted, a removal's returned body is charged, and an X drain
@@ -5638,6 +5643,17 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attacktokensflat`.
 	AttackCountedTokens bool
+	// AttackCopyKill sends a creature whose attack trigger makes a token
+	// copy (Satya, Aetherflux Genius) when the copy's entry deals its power
+	// to any target and that kills an opponent (Pyrogoyf's 6 at a seat on
+	// 3): attack_copy_kill.go, #7381. Off in BaselineConfig.
+	AttackCopyKill bool
+	// PriceEntryPowerDamage prices the target of the bot's own "whenever a
+	// creature you control enters, it deals damage equal to its power to
+	// any target" (Pyrogoyf, Terror of the Peaks, Warstorm Surge) by that
+	// damage, not as removal of whatever it is aimed at:
+	// entry_power_damage.go, #7381. Off in BaselineConfig.
+	PriceEntryPowerDamage bool
 	// AttackForCrown prices an attack at the opponent holding the
 	// monarch or the initiative that is expected to connect (no
 	// blocker can take it, or the attackers outnumber the blockers) by
@@ -6461,6 +6477,10 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// ClampBodyBySize charges a creature card a clamp kills for the mana its
+	// power is worth, not its mana value (clamp_loss.go, #7146). Off (the
+	// baseline) Cloud of Faeries costs two mana's worth.
+	ClampBodyBySize bool
 	// ClampHostByGain prices a clamp's equip onto a creature it does not kill
 	// by this turn's attack and the host's nearness to dying, always under a
 	// killing equip that clears the bar, and below passing when it spends a
@@ -6845,6 +6865,17 @@ type Config struct {
 	// Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. On in
 	// DefaultConfig; off in BaselineConfig.
 	PlanCostCuts bool
+	// PlanDiscountTwoTurns has the two-turn comparison weigh a permanent
+	// that makes a card the bot holds cheaper, next turn's casts charged
+	// less under it: Goreclaw, Terror of Qal Sisma now and Phyrexian Hydra
+	// for {2} less next turn (plan_early.go, #6659). Off in BaselineConfig.
+	PlanDiscountTwoTurns bool
+	// PlanLandfallTwoTurns weighs a permanent with a landfall payoff
+	// against the turn's line over two turns while a land drop is left,
+	// less this turn's trigger when it waits: Tatyova, Benthic Druid
+	// before Wurmcoil Engine (plan_early.go, #6659). Off in
+	// BaselineConfig.
+	PlanLandfallTwoTurns bool
 	// RaceSendsForcingExtras lets a committed race or attrition plan, once
 	// its swing is declared, also send an attacker at the plan's seat when
 	// the swing's damage plus that attacker's kills the seat unless it
@@ -8238,6 +8269,8 @@ func DefaultConfig() Config {
 		LibraryPicksByHand: true,
 		// #7623: removal picked into hand is worth what it removes.
 		LookPicksPriceAnswers: true,
+		// #7147: a looked-at removal is worth what it would remove.
+		LookWantsAnswer: true,
 		// #7411: a tutor's pick reads the board.
 		TutorReadsBoard: true,
 		// #6610: and a wipe that kills through the bot's death drains.
@@ -8524,6 +8557,10 @@ func DefaultConfig() Config {
 		AttackBounceOff: true,
 		// #7381: the tokens an attack trigger counts off its source.
 		AttackCountedTokens: true,
+		// #7381: an attack trigger's token copy whose entry kills a seat.
+		AttackCopyKill: true,
+		// #7381: an entering creature's power, as the damage it is.
+		PriceEntryPowerDamage: true,
 		// #7225: an attack that connects on the monarch takes the crown.
 		AttackForCrown: true,
 		CrownCards:     2,
@@ -8745,6 +8782,8 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7146: an X/1 a clamp kills costs its size, not its mana value.
+		ClampBodyBySize: true,
 		// #7619: which creature a clamp goes on, kills, or is given up for.
 		ClampHostByGain:      true,
 		ClampFodderReturns:   true,
@@ -8856,6 +8895,9 @@ func DefaultConfig() Config {
 		PlanRockFundsSet: true,
 		// #7614: the card that makes the next one cheaper goes first.
 		PlanCostCuts: true,
+		// #6659: casts that are worth more the earlier they go.
+		PlanDiscountTwoTurns: true,
+		PlanLandfallTwoTurns: true,
 		// judged47: a race sends an attacker that forces a block it survives.
 		RaceSendsForcingExtras: true,
 		// #7550: a 1/1 can't block Questing Beast.
@@ -9113,6 +9155,8 @@ func BaselineConfig() Config {
 	c.AttackOpenFree = false
 	c.AttackBounceOff = false
 	c.AttackCountedTokens = false
+	c.AttackCopyKill = false
+	c.PriceEntryPowerDamage = false
 	c.AttackForCrown = false
 	c.PriceSaddleAttacks = false
 	c.AttackFreeBlocks = false
@@ -9767,6 +9811,7 @@ func BaselineConfig() Config {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.LookPicksPriceAnswers = false
+	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
 	c.SacrificeKills = false
@@ -9892,6 +9937,7 @@ func BaselineConfig() Config {
 	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.ClampBodyBySize = false
 	c.ClampHostByGain = false
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false
@@ -9954,6 +10000,8 @@ func BaselineConfig() Config {
 	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false
 	c.PlanCostCuts = false
+	c.PlanDiscountTwoTurns = false
+	c.PlanLandfallTwoTurns = false
 	c.RaceSendsForcingExtras = false
 	c.ReadBlockerBars = false
 	c.CombatReadsPrevention = false

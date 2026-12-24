@@ -405,6 +405,14 @@ type PurposeView struct {
 	// EnteringDamage is the damage a creature_enters row's source deals
 	// to the creature that fired it (#7183): Marauding Raptor 2.
 	EnteringDamage int `json:"entering_damage,omitempty"`
+	// EntryPowerDamage: whenever a creature it names enters under its
+	// controller's control, that creature's power in damage to any target
+	// (#7381): Terror of the Peaks, Warstorm Surge, Pyrogoyf.
+	EntryPowerDamage *EntryPowerDamageView `json:"entry_power_damage,omitempty"`
+	// CopiesCreature: on a self_attacks row, one firing creates a token
+	// copy of another creature of its controller's that it names (#7381):
+	// Satya, Aetherflux Genius.
+	CopiesCreature *CopiesCreatureView `json:"copies_creature,omitempty"`
 	// DrawsAtPower: a creature_enters row draws its Draws for a creature
 	// with at least this power and puts its EnteringCounters on any
 	// other (#6595).
@@ -761,6 +769,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
 	q.EnteringDamage = 0
+	// Nor an entry's damage and an attack's token copy, which the attack
+	// that puts them together reads (#7381, attack_copy_kill.go).
+	q.EntryPowerDamage, q.CopiesCreature = nil, nil
 	// Nor the toughness it takes from the opponents' creatures, which a
 	// creature about to enter under it reads (#7150, idle_mana.go).
 	q.OpponentsCreaturesShrink = 0
@@ -1128,6 +1139,22 @@ type DamageBonusView struct {
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
+
+// EntryPowerDamageView is PurposeView.EntryPowerDamage (#7381): the row's
+// own source fires it unless Others, and any other creature entering under
+// its controller's control does if it has Subtype (empty is any).
+type EntryPowerDamageView struct {
+	Subtype string `json:"subtype,omitempty"`
+	Others  bool   `json:"others,omitempty"`
+}
+
+// CopiesCreatureView is PurposeView.CopiesCreature (#7381): which other
+// creatures of its controller's the row can copy.
+type CopiesCreatureView struct {
+	Nontoken bool   `json:"nontoken,omitempty"`
+	Subtype  string `json:"subtype,omitempty"`
+}
+
 // StandingGrantView is PurposeView.StandingGrant (#6724).
 type StandingGrantView struct {
 	Pump                PumpView `json:"pump"`
@@ -1616,6 +1643,12 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
 		v.Pump.CantBlock = pm.CantBlock // #4977
 		v.Pump.OneOf = append([]string(nil), pm.OneOf...)
+	}
+	if e := p.EntryPowerDamage; e != nil {
+		v.EntryPowerDamage = &EntryPowerDamageView{Subtype: e.Subtype, Others: e.Others}
+	}
+	if cc := p.CopiesCreature; cc != nil {
+		v.CopiesCreature = &CopiesCreatureView{Nontoken: cc.Nontoken, Subtype: cc.Subtype}
 	}
 	if ca := p.CounterAnthem; ca != nil {
 		v.CounterAnthem = &CounterAnthemView{Kind: ca.Kind, Threshold: ca.Threshold, Pump: PumpView{Power: ca.Pump.Power, Toughness: ca.Pump.Toughness, Keywords: append([]string(nil), ca.Pump.Keywords...)}}

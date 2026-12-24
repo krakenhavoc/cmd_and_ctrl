@@ -26,6 +26,10 @@ import (
 // life within commanderClockHits more hits is worth its hits' share of the
 // price without the cap, as clockedRemovalValue has it for commander damage.
 //
+// A look's options carry their legal targets (#7147), so a creature the
+// spell can't target is not counted. Nor is a trade that gives back as much
+// as it removes: Pongify's 3/3 for a 2/2.
+//
 // Left at the old price:
 //
 //   - a "permanent" target: the view does not say which permanents, and
@@ -64,7 +68,7 @@ func (st *state) answerPickValue(cfg Config, ch *protocol.PendingChoiceView, c *
 	}
 	var prices []float64
 	for i := range st.view.Battlefield.Cards {
-		if b := &st.view.Battlefield.Cards[i]; st.opposes(b) && removesCreature(c, b) {
+		if b := &st.view.Battlefield.Cards[i]; st.opposes(b) && removesCreature(c, b) && (c.LegalTargets == nil || slices.Contains(c.LegalTargets.Cards, b.InstanceID)) {
 			prices = append(prices, st.answerPrice(cfg, b))
 		}
 	}
@@ -72,7 +76,11 @@ func (st *state) answerPickValue(cfg Config, ch *protocol.PendingChoiceView, c *
 		return 0
 	}
 	slices.Sort(prices)
-	return prices[len(prices)-1-held]
+	best := prices[len(prices)-1-held]
+	if best <= st.removalReturnPrice(cfg, c) {
+		return 0
+	}
+	return best
 }
 
 // opposes reports whether a live opponent controls b.

@@ -4717,8 +4717,11 @@ The options of a prompt that looks at library cards (`choose_cards` and
 its sibling picks: Dragonlord Ojutai's "put one of them into your hand", a
 hideaway) carry `purpose` and `ability_rows`, as a hand card does
 ([#7411](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7411)); a
-library search's options have carried `purpose` since #6634. The library
-zone itself carries neither. The options are redacted as before: a viewer
+library search's options have carried `purpose` since #6634. A look's
+options also carry `legal_targets`, what the card could target now if the
+chooser cast it ([#7147](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7147));
+a search's do not. The library
+zone itself carries none of them. The options are redacted as before: a viewer
 who does not know a card is not sent it. A pick over any other zone is
 unchanged, because that zone's own card says it. Additive.
 
@@ -4830,6 +4833,8 @@ Every field is omitted when zero.
 | `once_per_turn` | on a row with `fires`: it fires at most once each turn, on the first event (#7080). Not an amount | Gourmand's Talent's level-2 Raccoon ("for the first time each turn") |
 | `entering_counters` | on a `creature_enters` row: the +1/+1 counters it puts on the entering creature (#6595) | Tribute to the World Tree |
 | `entering_damage` | on a `creature_enters` row: the damage its source deals to the entering creature (#7183) | Marauding Raptor |
+| `entry_power_damage` | on a triggered row: whenever a creature enters under its controller's control, that creature's power in damage to any target. `subtype` limits it to creatures of that type and the source itself; `others` leaves the source out (#7381). Not an amount | Warstorm Surge `{}`; Terror of the Peaks `{"others": true}`; Pyrogoyf `{"subtype": "lhurgoyf"}` |
+| `copies_creature` | on a `self_attacks` row: one firing creates a token copy of another creature its controller controls, `nontoken` or of a `subtype` (#7381). Not an amount | Satya, Aetherflux Genius `{"nontoken": true}` |
 | `draws_at_power` | on a `creature_enters` row: it draws its `draws` for a creature with at least this power and puts its `entering_counters` on any other (#6595) | Tribute to the World Tree |
 | `lose_life_that_much` | on a `life_gain` row: its target opponent loses as much life as its controller gained (#6595) | Sanguine Bond |
 | `drawer_loses_life` | on an `opponent_draw` row: the opponent whose draw fired it loses this much life (#6626) | Sheoldred, the Apocalypse |

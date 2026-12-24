@@ -934,12 +934,13 @@ and draws when the host dies. Four switches:
   the bot has a creature for it. Deadly Dispute no longer takes Skullclamp
   over the Delighted Halfling wearing it.
 
-Still missed: a 1/1 for two mana with a trigger of its own (Cloud of
-Faeries) is −0.40 to clamp. The trigger is spent once the creature is on the
-battlefield, but an ability row doesn't say that it fires on entering or on
-being turned face up, so it is charged like one that lasts.
+A fifth switch, `ClampBodyBySize` (#7146, `clamp_loss.go`): the mana part of
+`ClampReplacementLoss`'s cap is at most the creature's power, and at least 1.
+Cloud of Faeries' second mana bought a trigger that is spent, and a 1/1 is what
+one mana buys, so the clamp takes its two cards
+([measurement](bot-measurements/7146-a-clamp-charges-a-body-by-its-size.md)).
 
-`BaselineConfig()` turns all four off; `heuristic-without:<Switch>` seats
+`BaselineConfig()` turns all five off; `heuristic-without:<Switch>` seats
 today's heuristic without one.
 
 **Myr Battlesphere taps its Myr** (#7365 `PriceTapXHits`, `tap_x_hit.go`).
@@ -1061,6 +1062,19 @@ both fields on those options ([protocol.md](protocol.md)), and the bot reads
 them as it reads a hand card's. So Ojutai takes Swords to Plowshares, and
 Evercoat Ursine no longer hides a wipe that would exile the bot's own wide
 board. `heuristic-lookpurposeflat` seats today's heuristic without it.
+
+**A looked-at removal is worth what it would remove** (#7147,
+`LookWantsAnswer`, `look_answer.go`). A look into hand priced an instant or
+sorcery by its mana value and a creature by its body, so Dragonlord Ojutai
+took Welcoming Vampire over Stroke of Midnight with only counterspells in
+hand. The server now also stamps `legal_targets` on a look's options. A
+removal spell the bot can cast next turn is worth at least its best opposing
+target there (`cardTargetValue` times `RemovalConfidence`), less what it
+gives back, and an instant one card more (`Weights.Hand`). It is not raised
+for a permanent a removal spell in hand already answers, for damage short of
+its toughness, for an indestructible one it would destroy, or when the
+removal doesn't last (a flicker, a threaten). `BaselineConfig()` turns it
+off; `heuristic-without:LookWantsAnswer` seats today's heuristic without it.
 
 **Removal and life gain are credited with the lethal combat they stop**
 (#7089 `CreditAttackerRemoval`, #7087 `DrawSavesFromLethal`,
@@ -10068,6 +10082,8 @@ and off in `BaselineConfig()`:
 | `PlanRockFundsSet` | true | A late mana rock (priced below zero, no open deficit) in a pair with one other cast, not a sweep, that the bot can pay for only with the rock first counts at 0.10 instead of its own price (#7484, `plan_rock_funds.go`): Arcane Signet off two Swamps, then Vihaan, Goldwaker off the Mountain, Commander's Sphere and the Signet, beats Vihaan alone with the Signet stranded. A pair the bot can pay either way, and any set of three or more, keeps the rock's price. The arena's `heuristic-rockfundsnothing` turns it off. |
 | `PlanCastPayoffsFirst` | true | A turn-plan permanent with a triggered row that pays on each spell the bot casts (`cast_payoff`, or `fires: you_cast`) goes before the members it pays on, unless a sweep in the window would remove it (#7622, `plan_cast_payoff.go`): Guttersnipe before a burn spell, Sunbird's Invocation before Karn and Jace. A set that order can't pay for is tried in §4's order. |
 | `PlanCostCuts` | true | A turn-plan set the bot can't pay for at today's prices is tried again with its cost reducers first and the later members at the price they leave (#7614, `plan_cost_cuts.go`): Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. It reads the reducer's `ability_rows[i].discounts` and the spell's `purpose.affinity_for`. A set the bot can pay for today keeps its order, and a token the reducer makes is not counted. `heuristic-without:PlanCostCuts` turns it off. |
+| `PlanDiscountTwoTurns` | true | The two-turn comparison weighs a permanent that makes a card the bot holds cheaper, next turn's casts charged less under it (#6659, `plan_early.go`): Goreclaw, Terror of Qal Sisma now, and Phyrexian Hydra for {2} less next turn. It never puts off a spell that targets or removes something. |
+| `PlanLandfallTwoTurns` | true | While a land drop is left, the two-turn comparison weighs a permanent with a landfall payoff against the turn's line, less this turn's trigger when it waits (#6659, `plan_early.go`): Tatyova, Benthic Druid before Wurmcoil Engine and before the land. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `PlanHandDiscardsLast` | true | A turn-plan member that discards the bot's whole hand (`discards_hand`: Windfall, Wheel of Fortune) goes after every other member (#7634, `plan_hand_discard.go`): two mana rocks and Lightning Greaves, then Windfall. Only the order moves, not a price, and a spell that also sweeps the board (Apocalypse) keeps a sweep's place. `heuristic-without:PlanHandDiscardsLast` turns it off. |
 | `PlanEnterPayoffsFirst` | true | A turn-plan member whose triggered row is a declared creature-enter payoff (Impact Tremors, Purphoros) goes before the creature and creature-token members it pays on, and moves up to the earliest class of such a member that adds no mana (#7589, `plan_enter_payoff.go`): Impact Tremors, then Goblin Rabblemaster, so the Tremors deal 1 to each opponent for it (seed 7740606). A set the new order can't pay for keeps §4's order. `heuristic-without:PlanEnterPayoffsFirst` turns it off. |
@@ -13446,6 +13462,20 @@ blc-peace-offering's round 4 (`judged-20d9b08a-650-s0`, judged36's seed
 kill it, where the pin attacked. With the tokens priced it attacks one
 of them. Neither the attack reserve (#7284) nor the crack-back kept it
 home: the trigger was unpriced.
+
+An attack trigger that makes a token copy can kill a seat no combat damage
+reaches (`Config.AttackCopyKill`, #7381, on; off in `BaselineConfig`;
+`attack_copy_kill.go`). Satya, Aetherflux Genius declares `copies_creature`
+and Pyrogoyf `entry_power_damage`, so with a tapped Pyrogoyf 6/7 and an
+opponent on 3 life behind five blockers, Satya attacks that opponent and the
+copy's entry deals it 6 before blocks (`judged-64736e7c-1923-s1`). The kill is
+claimed only when one firing covers the opponent's life. The copy's power is
+read without counters, and a legendary creature is no candidate. The
+damage itself is priced as the entering creature's power
+(`Config.PriceEntryPowerDamage`, #7381, on; off in `BaselineConfig`;
+`entry_power_damage.go`): it was priced as removal of whatever it named, so
+with an opponent on 6 both 6s went at a 10/10 that neither kills. The games are in
+[the measurement](bot-measurements/7381-an-attack-triggers-copy-that-kills.md).
 
 The keep-home price is unchanged (#6652). `BaselineConfig()` turns it
 off; `heuristic-nobounceoff` seats today's heuristic with it off. The

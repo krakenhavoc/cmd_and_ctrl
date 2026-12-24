@@ -82,7 +82,14 @@ func (p *Policy) replacementLoss(st *state, c *protocol.CardView) float64 {
 	whole.Tapped, whole.SummoningSick = false, false
 	body := st.w.CombatValue(&whole)
 	if !c.IsToken {
-		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(manaValue(c.ManaCost, 0)))
+		mana := manaValue(c.ManaCost, 0)
+		if p.cfg.ClampBodyBySize {
+			// #7146: the body that is left, not what was paid for it. Cloud
+			// of Faeries' second mana bought an enters trigger that is spent
+			// (judged-7b5279b7-1257-s0, judged-8a0076f9-1085-s3).
+			mana = min(mana, max(c.Power, 1))
+		}
+		body = min(body, st.w.Hand+st.w.PermanentPerMana*float64(mana))
 	} else if p.cfg.ClampCapsTokens {
 		body = min(body, tokenReplacementCap(st))
 	}

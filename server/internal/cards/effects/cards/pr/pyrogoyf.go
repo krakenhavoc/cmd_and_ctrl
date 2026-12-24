@@ -49,10 +49,14 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
+			// #6719: the target's damage. #7381: and the damage a copy of it deals.
 			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
 				"Pyrogoyf — that creature deals damage equal to its power to any target",
 				pyrogoyfDamage), effects.TargetAny()),
-				effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true})),
+				game.Purpose{
+					Targets:          game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
+					EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"},
+				}),
 		},
 	})
 }

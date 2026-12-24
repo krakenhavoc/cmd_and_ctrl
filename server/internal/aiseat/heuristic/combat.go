@@ -376,6 +376,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 	}
 
+	// #7381: a token copy whose entry kills a seat (attack_copy_kill.go).
+	if d, ok := p.copyKillAttack(st, moves, push, secured); ok {
+		return d, true
+	}
+
 	// #7284: the reserve yields to the priced crack-back while the bot
 	// lives through the worst one the table shows (attack_reserve.go).
 	if keepHome > 0 && bodies <= keepHome && p.reserveYields(st) {
