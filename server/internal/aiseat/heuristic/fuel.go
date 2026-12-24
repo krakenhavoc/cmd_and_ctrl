@@ -200,11 +200,11 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// arrives summoning-sick and untapped; permanentValue reads
 		// SummoningSick off the hand card, which is false there, so
 		// discount a creature explicitly.
-		body := c
+		body := p.countedBody(st, c) // #7653 (cast_size.go)
 		if p.cfg.PriceEntryCounters && isCreature(c) && c.Purpose != nil && c.Purpose.EntryCounters != nil {
 			// Price a private copy: the view and on-board evaluation retain
 			// their actual P/T. Never execute catalog replacement functions.
-			projected := *c
+			projected := *body
 			for _, e := range *c.Purpose.EntryCounters {
 				n := e.Amount
 				if e.AmountIsX {
@@ -253,6 +253,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.unpricedRiderValue(st, ps, c)
 		// #7040 (enter_removal.go): an enters trigger's removal.
 		v += p.enterRemovalValue(st, entersRemoves(c))
+		// #7653 (enter_edict.go): and its edict.
+		v += p.enterEdictValue(st, c, pv)
 		// #7716 (enter_destroy.go): or its artifact or enchantment removal.
 		v += p.enterDestroyValue(st, c)
 	default:
