@@ -1811,6 +1811,12 @@ type SacrificePayoff struct {
 	// controller's graveyard, returns to the battlefield (Spirit-Sister's
 	// Call, data50).
 	ReturnsTarget bool
+	// DrawsAtPower: its controller draws cards equal to the sacrificed
+	// creature's power (#7804: Altar of the Wretched).
+	DrawsAtPower bool
+	// MillsAtPower: its controller mills cards equal to the sacrificed
+	// creature's power (#7804: Altar of the Wretched, after its draw).
+	MillsAtPower bool
 }
 
 // LandfallPayoff is what a landfall row pays its controller for each

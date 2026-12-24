@@ -122,6 +122,10 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 	}
 	v += p.cfg.TokenWeight * float64(sp.Tokens)
 	v += st.w.Hand * float64(sp.Draws)
+	if sp.DrawsAtPower && p.cfg.SacrificePickReadsPayoff {
+		// #7804: Altar of the Wretched (sacrifice_power_payoff.go).
+		v += p.powerDrawsValue(st, gone, sp.MillsAtPower)
+	}
 	if sp.Populate > 0 {
 		v += float64(sp.Populate) * st.bestPopulateCopy(gone)
 	}

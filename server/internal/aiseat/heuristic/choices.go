@@ -603,6 +603,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
+		// #7804: and what the asking trigger pays for this one
+		// (sacrifice_power_payoff.go).
+		v += p.sacrificeChoicePayoff(st, ch, cp.CardIDs)
 		return v, "sacrifice the least"
 
 	case choiceSearchLibrary:
