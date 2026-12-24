@@ -4709,6 +4709,12 @@ type Config struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-pumpsearly`.
 	HoldTeamPumps bool
+	// HoldInstantPumps keeps a cast of an instant that pumps one of the
+	// bot's own creatures until end of turn, granting no haste, evasion or
+	// protection, for after blockers are declared (instant_pump_timing.go,
+	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
+	HoldInstantPumps bool
 	// AttackOpenSeats sends an attacker that has a legal seat with
 	// nothing able to block it only at such a seat, unless the whole
 	// swing kills the other seat this turn, and points an attack a
@@ -7043,6 +7049,8 @@ func DefaultConfig() Config {
 		RaceFindsGangKill: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
+		// #7698: an instant pump of one creature waits for them too.
+		HoldInstantPumps: true,
 		// #6609: an attacker goes at a seat it connects with.
 		AttackOpenSeats: true,
 		OwedJoinsKill:   true,
@@ -7516,6 +7524,7 @@ func BaselineConfig() Config {
 	c.AttritionPricesCommander = false
 	c.RaceFindsGangKill = false
 	c.HoldTeamPumps = false
+	c.HoldInstantPumps = false
 	c.AttackOpenSeats = false
 	c.OwedJoinsKill = false
 	c.AttackKeepsBlockers = false
