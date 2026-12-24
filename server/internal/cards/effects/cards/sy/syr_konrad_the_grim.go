@@ -56,7 +56,9 @@ func init() {
 				}
 				return effects.B02CreatureCardEnteredGraveyardNotFromBattlefield(ev, g) ||
 					effects.CreatureCardLeftYourGraveyard(ev, source, g)
-			}, "Syr Konrad, the Grim — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, DeathPayoffAnyCreature: true, DeathPayoffCreatureCards: true, DamageEachOpponent: 1}),
+			}, "Syr Konrad, the Grim — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, DeathPayoffAnyCreature: true, DeathPayoffCreatureCards: true, DamageEachOpponent: 1,
+				// #6767: "or a creature card leaves your graveyard".
+				GraveyardLeavePayoff: &game.GraveyardLeavePayoff{CreatureCards: true, DamageEachOpponent: 1}}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Each player mills a card.",

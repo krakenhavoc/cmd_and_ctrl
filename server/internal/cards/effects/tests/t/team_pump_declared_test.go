@@ -36,6 +36,9 @@ func TestTeamPumpGuard(t *testing.T) {
 		{"per creature with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpPerCreature: true}}, "without a TeamPump"},
 		{"an X drain on the card", effects.Spec{Purpose: game.Purpose{LoseLifeEachOpponentX: true}}, ""},
 		{"an X drain on a row", effects.Spec{Activated: row(game.Purpose{LoseLifeEachOpponentX: true})}, "off the card"},
+		// #6699: Mortivore's size.
+		{"a size that counts graveyards", effects.Spec{Purpose: game.Purpose{SizeCounts: game.SizeCountsAllGraveyardCreatures}}, ""},
+		{"a size that counts nothing known", effects.Spec{Purpose: game.Purpose{SizeCounts: "instant"}}, "naming none of lands"},
 		// #6724: Gray Merchant's drain by devotion.
 		{"a devotion drain on the card", effects.Spec{Purpose: game.Purpose{DevotionDrain: "B"}}, ""},
 		{"a devotion drain on a row", effects.Spec{Activated: row(game.Purpose{DevotionDrain: "B"})}, "off the card"},

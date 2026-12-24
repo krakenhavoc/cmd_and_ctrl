@@ -53,7 +53,64 @@ func (p *Policy) shrinkPickValue(st *state, ch *protocol.PendingChoiceView, targ
 		}
 		v -= p.shrinkLoss(st, c, n)
 	}
-	return v, true
+	return v - p.fodderAfterShrink(st, targets, n), true
+}
+
+// fodderAfterShrink is Config.ShrinkTheFodder (#6699): what the creature
+// the bot sacrifices next costs it once the counters are on. With an
+// outlet on the battlefield, or a spell in hand it can pay for that
+// sacrifices a creature (Altar's Reap), its cheapest creature is about to
+// go, and counters on a creature that is leaving cost nothing. Two on the
+// Gray Merchant that has already drained and then the Merchant to Altar's
+// Reap costs one Merchant; two on Plague Belcher and then Blood Artist
+// costs both (judged-33345d1b-1516-s2). Zero with no sacrifice in reach.
+func (p *Policy) fodderAfterShrink(st *state, targets []targetRef, n int) float64 {
+	if !p.cfg.ShrinkTheFodder || !st.sacrificeInReach() {
+		return 0
+	}
+	picked := map[string]bool{}
+	for _, t := range targets {
+		picked[t.ID] = true
+	}
+	best, found := 0.0, false
+	for i := range st.view.Battlefield.Cards {
+		c := &st.view.Battlefield.Cards[i]
+		if c.Controller != st.me || !isCreature(c) {
+			continue
+		}
+		v := st.permanentValue(c) + p.engineYieldValue(st, c)
+		if picked[c.InstanceID] {
+			left := c.Toughness - n
+			if left <= 0 || (!hasKeyword(c, "indestructible") && c.DamageMarked >= left) {
+				continue // the counters already took it
+			}
+			v = max(v-p.shrinkLoss(st, c, n), 0)
+		}
+		if !found || v < best {
+			best, found = v, true
+		}
+	}
+	return best
+}
+
+// sacrificeInReach reports whether the bot can sacrifice a creature this
+// turn: an outlet on its battlefield, or a spell in hand whose additional
+// cost sacrifices one and whose mana is open.
+func (st *state) sacrificeInReach() bool {
+	for _, b := range st.bf {
+		if b.Controller == st.me && hasSacrificeOutlet(b) {
+			return true
+		}
+	}
+	hand := st.seatHand()
+	for i := range hand {
+		h := &hand[i]
+		if h.AdditionalCost != nil && h.AdditionalCost.SacrificeOptions != nil && h.Purpose.Declares("sac_outlet") &&
+			manaValue(h.ManaCost, 0) <= st.openManaOf(st.me) {
+			return true
+		}
+	}
+	return false
 }
 
 // shrinkLoss is what n -1/-1 counters cost the bot on its creature c: its

@@ -56,7 +56,7 @@ func (st *state) drawPunisherClock(cfg Config, c *protocol.CardView) int {
 // permanent c is worth: 1 for one that kills the bot by its next turn, 1/N
 // for a draw punisher N turns from it, 0 for neither.
 func (st *state) engineKillShare(cfg Config, c *protocol.CardView) float64 {
-	if st.tokenEngineLethal(cfg, c) {
+	if st.tokenEngineLethal(cfg, c) || st.graveyardKills(cfg, c) { // stack_graveyard_kill.go, #6767
 		return 1
 	}
 	if n := st.drawPunisherClock(cfg, c); n > 0 {

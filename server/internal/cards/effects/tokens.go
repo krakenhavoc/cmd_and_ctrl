@@ -210,7 +210,10 @@ func printedClueToken() TokenTemplate {
 				SacrificeSelf: true,
 				Mana:          "{2}",
 			},
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			// #7914: the card it draws is declared, as #7051 did for
+			// every catalog "Draw a card." row, so the bot prices a
+			// crack as a draw and not at the flat activation price.
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return DrawCards{Player: item.Controller, N: 1}.Apply(NewContext(g, item))
 			},
@@ -243,7 +246,8 @@ func printedShardToken() TokenTemplate {
 				SacrificeSelf: true,
 				Mana:          "{2}",
 			},
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			// #7914: the scry and the draw are declared, as on the Clue.
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, Scry: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				c := item.Controller
 				return Scry{Player: c, N: 1, ThenTail: game.KeyedTail{Ref: ThenDrawACard, Player: c}}.Apply(NewContext(g, item))
@@ -312,7 +316,9 @@ func printedBloodToken() TokenTemplate {
 				Mana:          "{1}",
 				DiscardCards:  &game.DiscardCost{N: 1, Label: "a card"},
 			},
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			// #7914: the draw is declared, as on the Clue; the discard
+			// is the cost's, priced where the cost is.
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return DrawCards{Player: item.Controller, N: 1}.Apply(NewContext(g, item))
 			},

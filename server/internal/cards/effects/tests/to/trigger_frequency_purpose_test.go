@@ -40,6 +40,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
 		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
 		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
+		// #7654: once each of its controller's first main phases.
+		{"d2664f28-49e1-46f8-a863-b217e961a57c", "Black Market Connections", []game.Purpose{{Fires: game.FiresYourFirstMain, Draws: 1, Tokens: 2, CreatureTokens: 1,
+			CreatureTokenPower: 3, CreatureTokenToughness: 2, ControllerLosesLife: 6}}},
+		{"64fe83b1-5aae-4433-82c3-a11c8c83137e", "Four Knocks", []game.Purpose{{Fires: game.FiresYourFirstMain, Draws: 1}}},
 		// #7692: life for each opposing creature that dies.
 		{"920445ab-0ac2-4de7-bc1c-f5e58eb4424c", "Sangromancer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 3}}},
 		{"0b620775-70a5-4423-8453-e403a5b79554", "Kamber, the Plunderer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}}},
@@ -162,7 +166,7 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		want         game.Purpose
 	}{
 		{"28fe909b-06e0-424c-9f75-c824a25f5865", "Branching Evolution", game.Purpose{DoublesPlusOneCounters: true}},
-		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true}},
+		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true, DoublesTokens: true}},
 		// #7692: the other doublers of its controller's creatures' counters.
 		{"ca0cc02b-b106-4eca-9388-d4b48dd3be49", "Corpsejack Menace", game.Purpose{DoublesPlusOneCounters: true}},
 		{"5e7ef7fe-968b-4ada-9fe4-6fda0541aafc", "The Earth Crystal", game.Purpose{DoublesPlusOneCounters: true}},
@@ -206,6 +210,13 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: 2}, ""},
 		{"entering damage on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, EnteringDamage: 2}, "does not fire on a creature entering"},
 		{"entering damage without fires", effects.PurposeOnTriggered, game.Purpose{EnteringDamage: 2}, "without Fires"},
+		{"entry power damage", effects.PurposeOnTriggered, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"}}, ""},
+		{"entry power damage off a trigger", effects.PurposeOnCard, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{}}, "sets EntryPowerDamage"},
+		{"entry power damage beside fires", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EntryPowerDamage: &game.EntryPowerDamage{}}, "sets EntryPowerDamage"},
+		{"entry power damage of a capitalised type", effects.PurposeOnTriggered, game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Subtype: "Lhurgoyf"}}, "sets EntryPowerDamage"},
+		{"copies a creature", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, CopiesCreature: &game.CopiesCreature{Nontoken: true}}, ""},
+		{"copies a creature without fires", effects.PurposeOnTriggered, game.Purpose{CopiesCreature: &game.CopiesCreature{}}, "sets CopiesCreature"},
+		{"copies a creature on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, CopiesCreature: &game.CopiesCreature{}}, "sets CopiesCreature"},
 		{"an end-step return", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Targets: game.ForTargets(effects.ReanimatesLesserPower(0))}, ""},
 		{"a surveil that returns off the card", effects.PurposeOnTriggered, game.Purpose{SurveilsThenReturnsCreature: true}, "off the card"},
 		{"negative entering damage", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringDamage: -1}, "negative"},
@@ -247,6 +258,13 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
+		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
+		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
+		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
+		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
+		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},
+		{"a steal on a row", effects.PurposeOnTriggered, game.Purpose{EntersSteals: "artifact"}, "off the card"},
+		{"an X limit without a steal", effects.PurposeOnCard, game.Purpose{EntersStealsUpToX: true}, "without it"},
 		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
 		{"counters equal to its power at combat", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}, ""},
 		{"counters equal to its power on another trigger", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, TeamCountersSourcePower: true}, "TeamCountersSourcePower"},

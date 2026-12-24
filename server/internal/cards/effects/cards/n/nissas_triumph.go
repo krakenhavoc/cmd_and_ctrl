@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8d4ef98d-228e-41ff-9133-53f0987e58d8",
 		Name:         "Nissa's Triumph",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 2, Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 2, TutorsLandToHand: 2, Lands: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			search := effects.SearchLibrary{
 				Player:    ctx.Controller(),

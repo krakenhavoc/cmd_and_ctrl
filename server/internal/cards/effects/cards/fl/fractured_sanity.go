@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "cf32524e-0df9-4af8-9371-84feeb0a86c6",
 		Name:         "Fractured Sanity",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{MillPlan: true},
+		Purpose:      game.Purpose{MillPlan: true, EachOpponentMills: 14},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B12EachOpponentMills(ctx.Game, item, 14)
 		},

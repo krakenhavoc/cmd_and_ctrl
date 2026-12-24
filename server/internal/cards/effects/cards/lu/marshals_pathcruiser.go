@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "60f20f32-b6db-4ee7-a0aa-535647e6fcd5",
 		Name:         "Marshals' Pathcruiser",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Marshals' Pathcruiser — search your library for a basic land card",
 				func(g *game.Game, item *game.StackItem) error {

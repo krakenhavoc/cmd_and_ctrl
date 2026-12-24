@@ -1,1 +1,0 @@
-judged (target): Benthic Anomaly's token gets the summed 14/15 stats whichever creature it copies; the bot copied Rampaging Baloths (no haste, empty hand for landfall) instead of Aurelia, whose flying, vigilance and haste would have let a 14-power flier attack this turn and still defend. [#7315]

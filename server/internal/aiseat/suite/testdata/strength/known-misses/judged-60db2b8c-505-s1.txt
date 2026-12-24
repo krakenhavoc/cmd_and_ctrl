@@ -1,1 +1,0 @@
-judged (attack): Kaust is not summoning sick, and its free tap ability turns the face-down attacker up so the Kaust trigger draws a card when it connects. The bot traded that card and a permanently flipped creature for 1 extra damage. [#3615]; chose "Attack heuristic2 with Kaust, Eyes of the Glade"

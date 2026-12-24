@@ -27,9 +27,10 @@ func init() {
 		Name:         "Ark of Hunger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents, effects.WhenCardsLeaveYourGraveyard,
 				"Ark of Hunger — 1 damage to each opponent and you gain 1 life",
 				effects.B34DamageEachOpponentAndGainLife(1, 1))),
+				game.Purpose{GraveyardLeavePayoff: &game.GraveyardLeavePayoff{OncePerBatch: true, DamageEachOpponent: 1}}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Mill a card. You may play that card this turn.",

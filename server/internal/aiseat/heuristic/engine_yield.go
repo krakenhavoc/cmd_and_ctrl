@@ -75,6 +75,8 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 	// #6610, #6595: a death drain's yield over the deaths expected
 	// (death_drain.go).
 	v += st.deathDrainYield(p.cfg, c)
+	// #6699: and an outlet's, by the payoffs it feeds (outlet_payoffs.go).
+	v += p.outletFeedsValue(st, c)
 	if c.Purpose != nil {
 		casts := st.expectedCreatureCasts(c)
 		counter := st.w.Power + st.w.Toughness
@@ -84,6 +86,8 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 		if c.Purpose.DoublesPlusOneCounters {
 			v += st.expectedPlusOneCounters(casts) * counter
 		}
+		// #7654 (token_doubling.go): Parallel Lives.
+		v += st.tokenDoublingYield(p.cfg, c)
 	}
 	return max(v, 0)
 }
@@ -102,6 +106,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 	switch pp.Fires {
 	case "your_upkeep":
 		return once * engineTurns
+	case "your_first_main":
+		// #7654 (first_main_rows.go): Black Market Connections.
+		return st.firstMainYield(cfg, pp, once, st.me)
 	case "opponent_draw":
 		return once * float64(len(st.opps)*engineTurns)
 	case "combat_damage_to_player":

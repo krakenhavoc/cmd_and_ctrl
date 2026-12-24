@@ -2347,10 +2347,16 @@ mechanics) share the same response shape. A response with fatals in
 Violation codes (stable strings, keyable by the client):
 
 - `wrong_card_count` — deck is not 100 cards
-- `missing_commander` / `too_many_commanders` / `not_a_legal_commander`
+- `missing_commander` / `too_many_commanders`
+- `not_a_legal_commander` — the commander is not one CR 903.3 allows, read
+  from its front face: a legendary creature, Vehicle, or Spacecraft with
+  power and toughness, a Background beside the commander that chose it, or
+  a card whose text says it can be your commander. The message says why it
+  is refused (carries `card`)
 - `color_identity_violation` — mainboard card outside commander's
   color identity (carries the offending `card` field)
-- `singleton_violation` — a non-basic-land card appears more than once,
+- `singleton_violation` — a non-basic-land card appears more than once
+  in the deck, the commander included (its second copy in the 99 counts),
   unless its own text allows it (CR 113.6n: "A deck can have any number
   of cards named ~" or "up to N cards named ~", read from the oracle
   text, so Nazgûl runs nine and Relentless Rats any number). Past a

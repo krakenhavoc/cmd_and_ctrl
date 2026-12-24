@@ -32,6 +32,10 @@ import "github.com/google/uuid"
 //     on and so removes nothing from the first object (CR 122.5), and
 //     the resume of a placement that paused on a CR 616 prompt asks
 //     again before it lands (applyResolvedCounterThenLocked).
+//   - ENTERING with counters (#7884). The permanent has no layer cache of
+//     its own while those land, so the entry's CR 614.12 look-ahead
+//     answers (entryRefusesCounterLocked), as it would exist on the
+//     battlefield. Riot then gives haste and tribute can't be paid.
 //   - The counter door itself, applyCounterByLocked, which refuses a
 //     placement that reached it any other way (a sandbox edit, a
 //     face-down turn's counter).
@@ -55,7 +59,17 @@ func (g *Game) cantHaveCountersLocked(c *Card) bool {
 	if c == nil || g.Battlefield == nil || !g.Battlefield.Contains(c.InstanceID) {
 		return false
 	}
-	e := c.Effective()
+	if g.landingEntryCounters == c.InstanceID {
+		// Its entry has answered already (entryRefusesCounterLocked), and
+		// a Solemnity that entered beside it does not count.
+		return false
+	}
+	return effectiveOf(c).refusesCounters()
+}
+
+// refusesCounters is the prohibition as the layer pass left it: a static's
+// flag or the restriction bit.
+func (e Characteristic) refusesCounters() bool {
 	return e.CantHaveCounters || e.ExtraRestrictions.Has(ObjectCantHaveCounters)
 }
 
@@ -67,7 +81,7 @@ func (g *Game) cantHaveCounterKindLocked(c *Card, kind string) bool {
 		return true
 	}
 	return kind == CounterPlusOne && c != nil && g.Battlefield != nil &&
-		g.Battlefield.Contains(c.InstanceID) && c.Effective().CantHavePlusOneCounters
+		g.landingEntryCounters != c.InstanceID && g.Battlefield.Contains(c.InstanceID) && c.Effective().CantHavePlusOneCounters
 }
 
 // counterPlacementRefusedLocked reports whether `ev` is a counter
@@ -87,6 +101,44 @@ func (g *Game) counterPlacementRefusedLocked(ev *ReplacementEvent) bool {
 		return g.playerCantGetCountersLocked(ev.CounterPlayer)
 	}
 	return g.cantHaveCounterKindLocked(findBattlefieldCard(g, ev.CounterTarget), ev.CounterName)
+}
+
+// entryRefusesCounterLocked reports whether the permanent `ev` puts onto the
+// battlefield enters without the `kind` counters it would enter with,
+// because counters can't be put on it (#7884). Solemnity's ruling
+// (2017-07-14): it "stops counters from being put on an artifact, creature,
+// enchantment, or land as it enters the battlefield". The answer is the
+// CR 614.12 look-ahead's, so a type, a controller or a prohibition the
+// permanent would only have on the battlefield counts, and a Solemnity
+// entering at the same time does not ("Solemnity doesn't stop it from
+// getting those counters").
+//
+// `entered` is the permanent once it has landed, uuid.Nil inside the entry
+// window. After the landing the answer the window recorded stands; an entry
+// with none (face down, or one an exchange rebuilt from its data) is judged
+// as it stands on the battlefield.
+//
+// Caller must hold g.mu (write).
+func (g *Game) entryRefusesCounterLocked(ev *ReplacementEvent, entered uuid.UUID, kind string) bool {
+	if ev == nil {
+		return false
+	}
+	var la entryLookAhead
+	switch {
+	case entered == uuid.Nil:
+		la = g.entryLookAheadLocked(ev)
+	case ev.lookAhead != nil:
+		la = ev.lookAhead.result
+	default:
+		return g.cantHaveCounterKindLocked(findBattlefieldCard(g, entered), kind)
+	}
+	return la.noCounters || (kind == CounterPlusOne && la.noPlusOne)
+}
+
+// EntryCantHaveCounterForEffect is entryRefusesCounterLocked for an entry
+// replacement's own condition (tribute). Caller must hold g.mu (write).
+func (g *Game) EntryCantHaveCounterForEffect(ev *ReplacementEvent, kind string) bool {
+	return g.entryRefusesCounterLocked(ev, uuid.Nil, kind)
 }
 
 // CantHaveCountersForEffect is cantHaveCountersLocked by instance ID, for

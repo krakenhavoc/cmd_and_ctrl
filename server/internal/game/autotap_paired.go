@@ -219,7 +219,7 @@ func (g *Game) autoTapPairedLocked(controller uuid.UUID, ask pairedAsk, excluded
 		if planCannotExist(all, whole, ask.xValue, false) {
 			return nil, ParsedCost{}, false
 		}
-		plan, ok, _ := g.searchCostedLocked(ask.p, ask.pool, costed, ord, whole, ask.xValue)
+		plan, ok, _ := g.searchCostedLocked(ask.p, ask.pool, costed, ord, whole, ask.xValue, wish)
 		return plan, whole, ok
 	}
 	plan, paid, ok := solve(nil)

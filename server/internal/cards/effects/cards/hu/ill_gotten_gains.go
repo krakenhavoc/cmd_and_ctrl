@@ -29,6 +29,7 @@ func init() {
 		OracleID:     "c88eff74-def5-42ea-873c-b3b479f6fe18",
 		Name:         "Ill-Gotten Gains",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		// The graveyard picks wait for the prompts the discards ask (a replacement offer such as Library of Leng's; CR
 		// 608.2c, #4155) and read the graveyards when they run.
 		OnResolve: effects.ResolveSteps(

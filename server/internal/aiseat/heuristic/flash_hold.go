@@ -58,7 +58,7 @@ func isFlashHold(st *state, m legal.Move) (*protocol.CardView, bool) {
 	if cp.FromZone != "" && cp.FromZone != "hand" {
 		return nil, false
 	}
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || len(spellTargets(card, cp)) > 0 || printsFlashSacrifice(card) {
 		return nil, false
 	}

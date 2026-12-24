@@ -227,6 +227,10 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
 	killed := p.killedPicks(st, targets, entryOf, source)
+	if p.cfg.ExilesSetOffNoDeaths {
+		// #6767: an exile is no death.
+		killed = notExiled(killed, entryOf, self)
+	}
 	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true
@@ -278,6 +282,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				}
 			}
 			if v, ok := p.ownRemovalReturnValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #7901: Whip of Erebos's return for the turn, as unearth
+			// is priced (reanimate_engine.go).
+			if v, ok := p.reanimateForTurnValue(st, t.ID, e); ok {
 				cards += v
 				priced = true
 				continue

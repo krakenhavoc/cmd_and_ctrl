@@ -114,23 +114,39 @@ func TestGreavesMovesByPlanOnceATurn(t *testing.T) {
 // Groff's lone attack into the Rats at nothing and the Boots stay. The
 // planner sends the two together, the Rats block one, and the other
 // connects, so with the switch the Boots move.
+//
+// Config.RaceDefenderTradesSpares (#7544) is off for that comparison. With
+// it on the planner expects the Rats to trade for whichever it blocks, and
+// at 40 life it sends neither, so the Boots stay. The race does not count
+// Goreclaw's attack pump (only lethalCombatWith does), so it sees a 4/3 and
+// a 5/4 here.
 func TestBootsMoveFromGoreclawToBayouGroff(t *testing.T) {
 	boots := staticGreaves(cardID(3), 0, attachedToCard(cardID(1)))
 	boots.Name = "Swiftfoot Boots"
 	boots.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Attached creature has hexproof and haste."}}
+	claw := goreclaw(cardID(1))
+	claw.Abilities = []string{"haste", "hexproof"}
 	v := newView([]protocol.PlayerView{newSeat(0, withLife(40)), newSeat(1, withLife(40))},
 		withBattlefield(
-			creature(cardID(1), 0, "Goreclaw, Terror of Qal Sisma", 4, 3, keywords("haste", "hexproof")),
+			claw,
 			creature(cardID(2), 0, "Bayou Groff", 5, 4, sick()),
 			boots,
 			creature(cardID(30), 1, "Typhoid Rats", 1, 1, keywords("deathtouch")),
 			land(cardID(10), 0),
 		), withTurn(4, 0, "precombat_main"))
 	in := input(0, v, passMove(0), equipMove(t, 0, cardID(3), cardID(2)))
-	if got := decide(t, hasteMovePolicy(true), in); got.Index != 1 {
-		t.Errorf("switch on: chose %d (%s); want the Boots on Bayou Groff", got.Index, got.Reason)
+	noSpares := func(byPlan bool) *heuristic.Policy {
+		return withConfig(func(c *heuristic.Config) {
+			c.MoveHasteByPlan, c.RaceDefenderTradesSpares = byPlan, false
+		})
 	}
-	if got := decide(t, hasteMovePolicy(false), in); got.Index != 0 {
+	if got := decide(t, hasteMovePolicy(true), in); got.Index != 0 {
+		t.Errorf("today: chose %d (%s); the planner expects the Rats to trade and keeps both home", got.Index, got.Reason)
+	}
+	if got := decide(t, noSpares(true), in); got.Index != 1 {
+		t.Errorf("switch on, no spare trades: chose %d (%s); want the Boots on Bayou Groff", got.Index, got.Reason)
+	}
+	if got := decide(t, noSpares(false), in); got.Index != 0 {
 		t.Errorf("switch off: chose %d (%s); the test no longer shows the difference", got.Index, got.Reason)
 	}
 }

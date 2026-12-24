@@ -34,6 +34,7 @@ type genericRecruitOrder struct {
 	perm      []int // per candidate: its permanent's dense index
 	permOf    map[uuid.UUID]int
 	colors    [][5]bool // per permanent: the colours any of its candidates makes
+	free      [][5]bool // per permanent: the colours a candidate makes for nothing (#7920)
 	ownSlots  []int     // per candidate
 	sorted    []int     // candidates by (above, below, index)
 	runStart  []bool    // per position in sorted: a new run of equal keys above the demand
@@ -56,10 +57,12 @@ func newGenericRecruitOrder(sources []tapSource) *genericRecruitOrder {
 			p = len(o.colors)
 			o.permOf[sources[i].CardID] = p
 			o.colors = append(o.colors, [5]bool{})
+			o.free = append(o.free, [5]bool{})
 		}
 		o.perm[i] = p
 		for _, k := range sourceColorIdx(sources[i]) {
 			o.colors[p][k] = true
+			o.free[p][k] = o.free[p][k] || makesColourFree(sources[i])
 		}
 		o.ownSlots[i] = sources[i].ownSlots()
 	}
@@ -113,7 +116,7 @@ func (o *genericRecruitOrder) stamp(sources []tapSource, used []bool, plan tapPl
 		o.present[p] = true
 		o.slots[p] = max(o.slots[p], o.ownSlots[i])
 	}
-	var left [5]int
+	var left, leftFree [5]int
 	mana := -deficit
 	for p, ok := range o.present {
 		if !ok {
@@ -124,6 +127,9 @@ func (o *genericRecruitOrder) stamp(sources []tapSource, used []bool, plan tapPl
 			if has {
 				left[k]++
 			}
+			if o.free[p][k] {
+				leftFree[k]++
+			}
 		}
 	}
 	demand := demandPips(needs, max(mana, 0))
@@ -133,7 +139,7 @@ func (o *genericRecruitOrder) stamp(sources []tapSource, used []bool, plan tapPl
 		}
 		n := 0
 		for k, has := range o.colors[o.perm[i]] {
-			if has && demand[k] > 0 && left[k] <= demand[k] {
+			if has && colourShort(demand[k], o.free[o.perm[i]][k], left[k], leftFree[k]) {
 				n++
 			}
 		}

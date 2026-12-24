@@ -30,6 +30,11 @@ const tokenEngineFloor = 1.5
 // freeTokensOf is the most creature tokens one free {T} activation of c
 // makes with the board as it is.
 func (st *state) freeTokensOf(c *protocol.CardView) int {
+	return st.freeTokensWithout(c, nil)
+}
+
+// freeTokensWithout is freeTokensOf with the permanents in gone not counted.
+func (st *state) freeTokensWithout(c *protocol.CardView, gone map[string]bool) int {
 	best := 0
 	for i := range c.ActivatedAbilities {
 		a := &c.ActivatedAbilities[i]
@@ -41,7 +46,7 @@ func (st *state) freeTokensOf(c *protocol.CardView) int {
 		if sub := a.Purpose.TokensPerControlled; sub != "" {
 			for j := range st.view.Battlefield.Cards {
 				x := &st.view.Battlefield.Cards[j]
-				if x.Controller == c.Controller && isCreature(x) && isType(x, sub) {
+				if x.Controller == c.Controller && !gone[x.InstanceID] && isCreature(x) && isType(x, sub) {
 					n++
 				}
 			}

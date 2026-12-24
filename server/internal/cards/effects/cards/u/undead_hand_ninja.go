@@ -25,12 +25,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.OnAny(effects.LeftGraveyardEvents,
 				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return effects.CreatureCardLeftYourGraveyard(ev, source, g)
 				},
 				"Undead Hand Ninja — each opponent loses 1 life and you gain 1 life",
 				effects.Do(effects.EachOpponentLosesLife{N: 1}, effects.GainLife{Amount: 1}))),
+				game.Purpose{GraveyardLeavePayoff: &game.GraveyardLeavePayoff{CreatureCards: true, OncePerBatch: true, LoseLifeEachOpponent: 1}}),
 		},
 	})
 }

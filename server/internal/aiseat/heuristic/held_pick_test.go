@@ -144,6 +144,51 @@ func TestRemovalAtALethalAttackerIsNotMoved(t *testing.T) {
 	}
 }
 
+// walkerAttackerTable is attackerTable with atk sent at the bot's
+// planeswalker, on loyalty, instead of the bot.
+func walkerAttackerTable(t *testing.T, atk protocol.CardView, loyalty int) aiseat.Input {
+	t.Helper()
+	in := attackerTable(t, atk)
+	jace := walkerCard(cardID(30), 0, "Jace", loyalty)
+	cards := in.View.Battlefield.Cards
+	for i := range cards {
+		if cards[i].InstanceID == atk.InstanceID {
+			cards[i].AttackingTarget, cards[i].AttackingTargetKind = jace.InstanceID, "card"
+		}
+	}
+	in.View.Battlefield.Cards = append(cards, jace)
+	return in
+}
+
+func noWalkerPick() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.BestPickAtWalkers = false
+	return heuristic.NewWithConfig(c)
+}
+
+// bot60 (#6767): Pongify at Yuma (+3.12), attacking the bot's Jace, with
+// Avenger of Zendikar held (+81.61). One loyalty of seven is worth less
+// than the card's best pick.
+func TestRemovalAtAPlaneswalkersAttackerGoesAtTheBestPick(t *testing.T) {
+	in := walkerAttackerTable(t, creature(cardID(3), 1, "Plant", 1, 1), 7)
+	if got := chose(t, in, decide(t, noWalkerPick(), in)); got != "Mortify the Plant" {
+		t.Fatalf("without BestPickAtWalkers the heuristic chose %q, want the Plant: the test shows nothing", got)
+	}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Mortify the Dragon" || !strings.Contains(d.Reason, "best pick") {
+		t.Errorf("chose %q (%q), want the Dragon at the card's best pick", got, d.Reason)
+	}
+}
+
+// An attacker that kills the planeswalker is worth the planeswalker too,
+// so it is still answered.
+func TestRemovalThatSavesAPlaneswalkerIsNotMoved(t *testing.T) {
+	in := walkerAttackerTable(t, creature(cardID(3), 1, "Bear", 4, 4), 4)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Mortify the Bear" {
+		t.Errorf("a 4/4 at a planeswalker on 4: chose %q, want the Bear", got)
+	}
+}
+
 func TestBaselineDoesNotKeepBestPick(t *testing.T) {
 	if heuristic.BaselineConfig().KeepBestPick {
 		t.Error("BaselineConfig keeps the best pick; it is the pre-S66 heuristic")
@@ -153,6 +198,9 @@ func TestBaselineDoesNotKeepBestPick(t *testing.T) {
 	}
 	if heuristic.BaselineConfig().BestPickBlockers || !heuristic.DefaultConfig().BestPickBlockers {
 		t.Error("BestPickBlockers is on in DefaultConfig and off in BaselineConfig (#6767)")
+	}
+	if heuristic.BaselineConfig().BestPickAtWalkers || !heuristic.DefaultConfig().BestPickAtWalkers {
+		t.Error("BestPickAtWalkers is on in DefaultConfig and off in BaselineConfig (#6767)")
 	}
 	if heuristic.BaselineConfig().BestPickInCombat || !heuristic.DefaultConfig().BestPickInCombat {
 		t.Error("BestPickInCombat is on in DefaultConfig and off in BaselineConfig (#6767)")

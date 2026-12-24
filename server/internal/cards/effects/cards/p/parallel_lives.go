@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "84dc94b2-95fb-4d53-aaa2-191cb645639f",
 		Name:         "Parallel Lives",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesTokens: true},
 		Replacements: []game.ReplacementEffect{
 			effects.TokensDoubled("Parallel Lives: double tokens"),
 		},

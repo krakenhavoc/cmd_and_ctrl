@@ -28,6 +28,16 @@ cd server && go build -o /tmp/boteval ./cmd/boteval
   --autopass --out ../data/arena-4734
 ```
 
+**Oracle text (#7942).** The live server answers `game.OracleRulesText`
+from its card database; the arena does not, unless `--oracle-text` is
+passed with `--dump`. Without it, every reading of a spell's Oracle text
+sees nothing and keeps its stop: the target on you (#7334), a harmless
+goad or "can't block" (#7357), a removal indestructible can't stop
+(#7396) and a protect row that covers only permanents (#7540). Pass it to
+measure those readings as a player meets them. The text also feeds the
+engine (`game.RulesTextOf`), so it can change games: compare only runs
+with the same setting, and say which in the report.
+
 A four-seat game on the synthetic decks takes about 11 s alone, or 20 s with
 three runs in parallel on four cores. With a Scryfall dump, the curated decks
 are the closer match to a real table (`--decks mono-white-weenie,...`). The

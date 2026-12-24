@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "a933f443-dd53-4805-8446-72693a27cb56",
 		Name:         "Path to the World Tree",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Path to the World Tree — search your library for a basic land card, reveal it, put it into your hand, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {

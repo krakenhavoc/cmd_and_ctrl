@@ -22,8 +22,8 @@ func init() {
 		Name:         "Agent of Erebos",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, effects.ConstellationTriggers, "Agent of Erebos — exile target player's graveyard (constellation)",
-				effects.ExileTargetPlayersGraveyard), effects.TargetPlayer("target player")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, effects.ConstellationTriggers, "Agent of Erebos — exile target player's graveyard (constellation)",
+				effects.ExileTargetPlayersGraveyard), effects.TargetPlayer("target player")), game.Purpose{ExilesTargetGraveyard: true}),
 		},
 	})
 }

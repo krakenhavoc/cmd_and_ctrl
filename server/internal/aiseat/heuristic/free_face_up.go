@@ -50,9 +50,13 @@ func (p *Policy) faceUpGiftValue(st *state, ch *protocol.PendingChoiceView, name
 		if c == nil || c.Controller != st.me {
 			continue
 		}
-		v += p.cfg.SpecialActionValue + p.cfg.SpellPerMana*float64(manaValue(c.ManaCost, 0))
-		up, _ := p.turnedFaceUpValue(st, c)
-		v += up
+		v += p.faceUpWorth(st, c)
 	}
 	return v, true
+}
+
+// faceUpWorth is what turning the bot's face-down c up for free is worth.
+func (p *Policy) faceUpWorth(st *state, c *protocol.CardView) float64 {
+	up, _ := p.turnedFaceUpValue(st, c)
+	return p.cfg.SpecialActionValue + p.cfg.SpellPerMana*float64(manaValue(c.ManaCost, 0)) + up
 }

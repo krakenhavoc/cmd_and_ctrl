@@ -50,7 +50,7 @@ func (st *state) canCounterItem(it *protocol.StackItemView) bool {
 		if cp.InstanceID == "" || st.mine[cp.InstanceID] == nil {
 			continue
 		}
-		targets := spellTargets(castFaceOf(st.castSource(cp.InstanceID), cp.Face), cp)
+		targets := spellTargets(st.castCard(cp), cp)
 		if len(targets) == 0 {
 			continue
 		}

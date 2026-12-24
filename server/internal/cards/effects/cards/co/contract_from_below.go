@@ -2,6 +2,7 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Contract from Below — Sorcery {B} (Limited Edition Alpha, S82 OLD batch 902,
@@ -25,6 +26,7 @@ func init() {
 		OracleID:     "9e0ed4b0-28b5-44be-ab83-f1e8eb07138d",
 		Name:         "Contract from Below",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				_, err := effects.DiscardWholeHand(ctx.Game, ctx.Controller())

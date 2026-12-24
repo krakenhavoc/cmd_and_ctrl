@@ -12,8 +12,10 @@ import (
 // removal spell on the stack that declares it exiles takes an
 // indestructible permanent too.
 
+// #7893's OwnSpellTakesPick reads the bot's own spell at the god by itself, so
+// both go off.
 func stackExileDestroys() *heuristic.Policy {
-	return withConfig(func(c *heuristic.Config) { c.StackExileIgnoresIndestructible = false })
+	return withConfig(func(c *heuristic.Config) { c.StackExileIgnoresIndestructible, c.OwnSpellTakesPick = false, false })
 }
 
 // seed 7007205's round 7 (data70) cut down: the bot's own Anguished

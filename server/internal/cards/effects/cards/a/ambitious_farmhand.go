@@ -30,7 +30,7 @@ func init() {
 		OracleID:     oracle,
 		Name:         "Ambitious Farmhand",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Ambitious Farmhand — search for a basic Plains card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

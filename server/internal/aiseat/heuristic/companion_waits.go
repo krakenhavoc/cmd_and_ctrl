@@ -76,7 +76,7 @@ func (p *Policy) companionWait(st *state, moves []legal.Move, i int, v, threshol
 			continue
 		}
 		cp := decode[castParams](moves[j].Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil {
 			continue
 		}

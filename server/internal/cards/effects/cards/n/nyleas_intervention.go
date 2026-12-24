@@ -40,7 +40,7 @@ func init() {
 						Shuffle:   true,
 						Reason:    "Nylea's Intervention — up to X land cards, revealed, to hand",
 					}.Apply(ctx)
-				}), game.Purpose{Tutors: 1}),
+				}), game.Purpose{Tutors: 1, TutorsLandToHand: 1}),
 			effects.ModeWithPurpose(effects.ModeDoing("Nylea's Intervention deals twice X damage to each creature with flying.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.HasKeyword("flying")), 2*ctx.X())

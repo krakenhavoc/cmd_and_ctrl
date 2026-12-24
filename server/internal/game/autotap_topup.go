@@ -503,6 +503,11 @@ func (g *Game) autoTapTopUpMemoLocked(
 	if alt := g.spawnForTreasureLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 		plan = alt
 	}
+	// #7919: a painland's, a Talisman's or Grand Coliseum's {C} pays where
+	// its painful colour was booked beside a source that makes the colour.
+	if alt := g.painlessHalfLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+		plan = alt
+	}
 	return plan, short, true
 }
 

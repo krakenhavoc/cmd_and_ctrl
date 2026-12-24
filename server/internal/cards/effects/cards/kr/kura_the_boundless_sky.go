@@ -37,7 +37,7 @@ func init() {
 					Shuffle:   true,
 					Reason:    "Kura, the Boundless Sky — up to three land cards, to your hand",
 				}.Apply(ctx)
-			}), game.Purpose{Tutors: 3}),
+			}), game.Purpose{Tutors: 3, TutorsLandToHand: 3}),
 		effects.ModeWithPurpose(effects.ModeDoing("Create an X/X green Spirit creature token, where X is the number of lands you control.", nil,
 			func(item *game.StackItem, ctx *effects.Context, _ int) error {
 				x := 0

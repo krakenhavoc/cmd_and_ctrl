@@ -60,8 +60,11 @@ func Tribute(name string, n int) []game.ReplacementEffect {
 			SelfReplacement: true,
 			EntryOnly:       true,
 			Optional:        true,
-			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
-				return ownEntry(ev, src) && ev.TributeOpponent != uuid.Nil
+			// Solemnity's ruling (2017-07-14): "the chosen opponent can't
+			// pay tribute even if they want to."
+			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
+				return ownEntry(ev, src) && ev.TributeOpponent != uuid.Nil &&
+					!g.EntryCantHaveCounterForEffect(ev, game.CounterPlusOne)
 			},
 			Controller: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) uuid.UUID {
 				return ev.TributeOpponent

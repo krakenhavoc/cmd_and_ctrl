@@ -1,1 +1,0 @@
-judged (target): Purphoros is indestructible, so Acidic Slime's destroy does nothing. An opponent's rock or dual land was available. [#6699: no longer Purphoros; the leader's Mountain over heuristic1's rock is which seat to hit]; chose "target artifact, enchantment, or land targeting Path of Ancestry"

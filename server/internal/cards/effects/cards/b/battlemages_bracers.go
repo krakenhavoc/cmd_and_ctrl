@@ -24,6 +24,9 @@ import (
 // the Bracers' controller with the new-targets offer (CR 707.10c). The
 // equipped creature has haste through the attached-grant static.
 //
+// As with Illusionist's Bracers, an ability whose cost took the creature or the
+// Bracers off the battlefield isn't copied (#7883).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -32,9 +35,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("haste")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventActivateAbility, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return source.IsAttachedTo(ev.CardID)
-			}, "Battlemage's Bracers — you may pay {1} to copy that ability", battlemagesBracersOffer),
+			effects.On(game.EventActivateAbility, effects.AnAbilityOfEquippedCreatureIsActivated,
+				"Battlemage's Bracers — you may pay {1} to copy that ability", battlemagesBracersOffer),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{2}"),

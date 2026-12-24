@@ -61,3 +61,27 @@ func TestKillIntoDeathDrainsIsRefusedAtTheBotsLife(t *testing.T) {
 		t.Errorf("at 30 life chose %q, want the Bolt", got)
 	}
 }
+
+// #6767: at 1 life a removal at Falkenrath Noble, which drains for its own
+// death, kills the bot when it destroys and does not when it exiles.
+func TestAnExileSetsOffNoDeathDrain(t *testing.T) {
+	table := func(kill protocol.CardView) aiseat.Input {
+		noble := falkenrathNoble(cardID(1))
+		noble.Power, noble.Toughness = 6, 6
+		v := newView([]protocol.PlayerView{newSeat(0, withLife(1), withHand(kill)), newSeat(1, withLife(30)), newSeat(2, withLife(30))},
+			withBattlefield(append([]protocol.CardView{noble}, manaLands(4, 0, 100)...)...), withTurn(9, 2, "end"))
+		return input(0, v, passMove(0), castMove(t, 0, kill.InstanceID, "at the Noble", cardTarget(noble.InstanceID)))
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.ExilesSetOffNoDeaths = false
+	exile, destroy := table(utterEnd()), table(myMortify(cardID(20)))
+	if got := chose(t, exile, decide(t, heuristic.New(), exile)); got != "at the Noble" {
+		t.Errorf("Utter End: chose %q; the exiled Noble drains nothing", got)
+	}
+	if got := chose(t, exile, decide(t, heuristic.NewWithConfig(cfg), exile)); got == "at the Noble" {
+		t.Errorf("with the switch off Utter End is already cast: the test shows nothing")
+	}
+	if got := chose(t, destroy, decide(t, heuristic.New(), destroy)); got == "at the Noble" {
+		t.Errorf("Mortify: cast at the Noble at 1 life, whose death drains the bot out")
+	}
+}

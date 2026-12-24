@@ -55,6 +55,9 @@ type purposeSet struct {
 	// tutorsOntoBattlefield is how many of tutors enter the battlefield
 	// rather than the hand (#6665, Config.PriceBattlefieldTutors).
 	tutorsOntoBattlefield int
+	// tutorsLandToHand is how many of tutors can only be a land put into
+	// the hand (#7632, searched_land_drop.go).
+	tutorsLandToHand int
 	// drawsX, drawsCounted and pileSplit are the draws whose amount is
 	// not a printed number (#6593, draw_value.go): the announced X, a
 	// count taken at resolution, and the cards of a pile split. counted
@@ -78,6 +81,9 @@ type purposeSet struct {
 	// eachDraws is a printed number each player draws (#7764, Temple
 	// Bell), priced as eachDrawsX's X.
 	eachDraws int
+	// discardsHand is a whole-hand discard as it resolves (#7634,
+	// plan_hand_discard.go). Not priced.
+	discardsHand bool
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -116,7 +122,11 @@ type purposeSet struct {
 	// token_body.go). Priced under Config.PriceTokenBodies.
 	tokenBody    *protocol.CardView
 	bodiedTokens int
-	sweeps       []protocol.SweepView
+	// faceDown is the face-down 2/2 creatures it puts onto the
+	// battlefield under the bot's control (#7916, face_down_body.go).
+	// Priced under Config.PriceFaceDownBodies.
+	faceDown int
+	sweeps   []protocol.SweepView
 	// sweepSpares are the permanents a counted sweep spares on this cast
 	// (#6703): Showstopping Surprise's target, which deals the damage to
 	// each other creature. Set by valueOfCast under Config.CountSweeps.
@@ -160,6 +170,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.eachDraws += p.EachPlayerDraws
 	ps.discards += p.Discards
+	ps.discardsHand = ps.discardsHand || p.DiscardsHand
 	ps.lands += p.Lands
 	if p.LandsFromHand {
 		ps.landsFromHand += p.Lands
@@ -169,6 +180,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.refundsLands += p.RefundsLands
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
+	ps.tutorsLandToHand += p.TutorsLandToHand
 	ps.selfMill += p.SelfMillTutor
 	ps.tokens += p.Tokens
 	ps.creatureTokens += p.CreatureTokens
@@ -179,6 +191,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
 	}
+	ps.faceDown += p.FaceDown
 	ps.energy += p.Energy
 	ps.awaken += p.AwakenLand
 	ps.extraLands += p.ExtraLandDrops
@@ -316,12 +329,17 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #7620: priced as it was before the draw was declared.
 		return false
 	}
+	if ps.faceDown != 0 && !p.cfg.PriceFaceDownBodies {
+		// #7916: priced as it was before the face-down 2/2 was declared.
+		return false
+	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
-		(p.cfg.PriceKickedEach && ps.kickedReturns > 0)
+		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
+		(p.cfg.PriceFaceDownBodies && ps.faceDown > 0)
 }
 
 // purposeValue prices a declared purpose for the bot: the §6 amounts
@@ -377,6 +395,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	v += p.tokenPayoffValue(st, ps)
 	// #4978: the riders beside its main effect (riders.go).
 	v += p.riderValue(st, ps.riders, self)
+	// #7916: the face-down 2/2s it puts onto the battlefield
+	// (face_down_body.go).
+	v += p.faceDownValue(st, ps)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
 		v += st.impulseValue(p.cfg, ps.impulse)
 	}
@@ -394,6 +415,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		var s float64
 		if len(rest) > 0 {
 			s = p.sweepValue(st, rest, x, ps.sweepSpares)
+			// #7655 (sweep_opponent_damage.go): and what it deals each
+			// opponent.
+			s += p.sweepOpponentDamageValue(st, rest, x)
 		}
 		for _, sw := range byVote {
 			s += p.voteSweepValue(st, sw, self)

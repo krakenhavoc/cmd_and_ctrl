@@ -63,8 +63,10 @@ func init() {
 			{
 				Label: "−7: Destroy all non-Zombie creatures.",
 				Cost:  effects.LoyaltyCost(-7),
+				// #7912: it spares the Zombies, Liliana's own +1 tokens
+				// among them, so the bot no longer prices them as lost.
 				Purpose: game.Purpose{Sweep: game.Sweep{
-					Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+					Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Zombie"}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyAllMatching{
 						Match: effects.And(effects.Creature(), effects.Not(effects.OfCreatureType("Zombie"))),

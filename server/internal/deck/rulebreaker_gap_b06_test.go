@@ -7,7 +7,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-const unluckiestText = "Rulebreaker — A deck with this commander can have Aura cards of any color identity and any basic land cards.\n+1: Add one mana of any color."
+const unluckiestText = "Rulebreaker — A deck with this commander can have Aura cards of any color identity and any basic land cards.\n+1: Add one mana of any color.\nThe Unluckiest Planeswalker can be your commander."
 
 func gapB06Deck(commander cards.Card, extra ...cards.Card) *List {
 	list := &List{Commanders: []cards.Card{commander}}

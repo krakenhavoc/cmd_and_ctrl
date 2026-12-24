@@ -29,8 +29,11 @@ Nine known misses pass: `judged-02de36a7-1645-s1`, `judged-ef9d7636-1151-s3`,
 `judged-7bd6bdf4-1205-s2` and `judged-42393ea4-1325-s2`. No position newly
 misses.
 
-The games show no strength gain. The interval is wide enough to hide a small
-gain or loss, and the switches were measured together, so the games can't say
+The games say very little. In 69 of the 72 deals the same chair won on the same
+turn in both seatings, so the switches changed the outcome of 3 deals at most
+that these figures can show. That is too few to call them a gain, a loss or
+neutral, and the interval above makes the result look firmer than it is. Also, the
+switches were measured together, so the games can't say
 what any one of them does. They are kept for the positions they fix.
 `BlockDropsSpentEnters` has no frozen position behind it, only unit and
 live-view tests. The suite is at 2195 of 2637 after develop was merged in (pin 787).

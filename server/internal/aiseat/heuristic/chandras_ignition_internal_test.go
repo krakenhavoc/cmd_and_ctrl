@@ -37,9 +37,9 @@ func TestChandrasIgnitionIsPricedAsASweep(t *testing.T) {
 	const want = "Cast Chandra's Ignition targeting Valgavoth, Harrower of Souls"
 	// ForcedDrawKills (#6610) is off here: it finds that Blood Pact and the
 	// attack kill heuristic3 under Fate Unraveler, and a kill line goes
-	// first. The Ignition opens the same kill and sweeps the other boards,
-	// but the kill search doesn't see it: the card declares no amount for
-	// the damage it deals each opponent.
+	// first. The sweep stamped here leaves out the damage to each opponent,
+	// with which the kill search finds the Ignition's own line
+	// (suite.TestChandrasIgnitionPosition7655WithTheSweepStamped).
 	on := DefaultConfig()
 	on.ForcedDrawKills = false
 	if got := pick(on); got != want {

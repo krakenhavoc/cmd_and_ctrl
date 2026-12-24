@@ -40,6 +40,7 @@ func init() {
 					return ok && c.IsCreature() && c.HasSubtypeWord("Demon")
 				},
 				Targets: effects.TargetAny(),
+				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsEnteredPower: true}),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 {
 						return nil

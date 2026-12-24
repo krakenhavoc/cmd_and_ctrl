@@ -37,7 +37,7 @@ func init() {
 					Optional:  true,
 					Reason:    "Ecologist's Terrarium — a basic land card",
 				}.Apply(effects.NewContext(g, item))
-			}), game.Purpose{Tutors: 1}),
+			}), game.Purpose{Tutors: 1, TutorsLandToHand: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{2}, {T}, Sacrifice this artifact: Put a +1/+1 counter on target creature. Activate only as a sorcery.",

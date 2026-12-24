@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1766f1f4-0924-4436-8379-94030adcccc5",
 		Name:         "Flare of Cultivation",
-		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, TutorsLandToHand: 1},
 		Completeness: effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{
 			effects.SacrificeInstead(1, "a nontoken green creature", 0, effects.Creature(), effects.OfColor("G"), effects.Not(effects.IsTokenPredicate())),

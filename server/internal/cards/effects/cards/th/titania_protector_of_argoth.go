@@ -34,6 +34,7 @@ func init() {
 				AppliesTo: effects.B06SelfETB,
 				Key:       "Titania — return a land card from your graveyard to the battlefield",
 				Targets:   effects.TargetCardInGraveyard("target land card in your graveyard", effects.YouOwn(), effects.Land()),
+				Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, Reanimates: true}), // #6699
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 						return nil

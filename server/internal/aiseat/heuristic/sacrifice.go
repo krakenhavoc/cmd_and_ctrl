@@ -239,7 +239,12 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	if s.OpponentsOnly && c.Controller == caster {
 		return 0
 	}
-	if !sweepClassHolds(c, s.Matches) {
+	if s.Matches == coloredXSweep {
+		// #6665 (colored_sweep.go): Ugin's −X, whoever activates it.
+		if !coloredUpToX(c, x) {
+			return 0
+		}
+	} else if !sweepClassHolds(c, s.Matches) {
 		return 0
 	}
 	share := 1.0

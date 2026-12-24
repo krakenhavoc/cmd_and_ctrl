@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "d2ef475d-6043-4da8-83f0-dffa76052707",
 		Name:         "Manic Scribe",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{MillPlan: true},
+		Purpose:      game.Purpose{MillPlan: true, EachOpponentMills: 3},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Manic Scribe — each opponent mills three cards", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
