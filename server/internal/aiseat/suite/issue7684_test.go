@@ -67,3 +67,21 @@ func TestOmnathBeforeTheLandForItsElemental(t *testing.T) {
 		t.Error("with PriceLandfallTokenBodies off Omnath is still cast; the switch is not what fixes it")
 	}
 }
+
+// The frozen view prices the wipe above Omnath. Its X of 5 spares Moraug,
+// a 6/6; the Forest's mana would make it 6, so the land is not played
+// before it.
+func TestLandDoesNotGrowAWipeIntoItsOwnCreature(t *testing.T) {
+	pos := omnathPosition(t)
+	run := func(cfg heuristic.Config) Result {
+		return Run(context.Background(), []Position{pos}, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]
+	}
+	if r := run(heuristic.DefaultConfig()); r.Label == "Play Forest" || r.Label == "Play Mountain" {
+		t.Errorf("today's heuristic chose %q (%s); X=6 kills its own Moraug", r.Label, r.Reason)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.LandBeforeXPricesX = false
+	if r := run(cfg); r.Label != "Play Forest" {
+		t.Errorf("with LandBeforeXPricesX off it chose %q (%s), want Play Forest; the switch is not what fixes it", r.Label, r.Reason)
+	}
+}

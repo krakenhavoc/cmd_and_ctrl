@@ -5583,6 +5583,11 @@ type Config struct {
 	// tokenBodyValue (token_body.go, #7684: Omnath, Locus of Rage's 5/5).
 	// Off (the baseline) every landfall token is worth TokenWeight.
 	PriceLandfallTokenBodies bool
+	// LandBeforeXPricesX keeps LandBeforeX from playing the land first when
+	// the X the land's mana pays for is priced lower than the X on offer
+	// (land_hold.go, #7684: a wipe that would then kill the bot's own
+	// creature). Off (the baseline) the bigger X is taken to be better.
+	LandBeforeXPricesX bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6996,6 +7001,8 @@ func DefaultConfig() Config {
 		PriceSweepReturns: true,
 		// #7684: Omnath, Locus of Rage's landfall makes a 5/5.
 		PriceLandfallTokenBodies: true,
+		// #7684: the land does not grow a wipe into the bot's own creature.
+		LandBeforeXPricesX: true,
 	}
 }
 
@@ -7812,6 +7819,7 @@ func BaselineConfig() Config {
 	c.CreditOwnDrawTriggers = false
 	c.PriceSweepReturns = false
 	c.PriceLandfallTokenBodies = false
+	c.LandBeforeXPricesX = false
 	return c
 }
 

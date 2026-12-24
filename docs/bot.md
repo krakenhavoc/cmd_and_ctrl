@@ -7651,6 +7651,17 @@ threshold; the hold is decided again with the land's mana.
 `BaselineConfig()` turns it off; `heuristic-holdland` seats today's
 heuristic without it.
 
+**An X spell waits for the land drop, unless its bigger X is worse** (#6902,
+`LandBeforeX`; #7684, `LandBeforeXPricesX`; both `land_hold.go`). A cast with
+X is offered at the most X the mana pays, so an untapped land drop priced
+above the pass threshold is played before it. With `LandBeforeXPricesX` the
+bot first prices the cast at the X the land's mana would pay for, and keeps
+the cast first when that is worth less: with the land down, the smaller X is
+no longer on offer. In `judged-94fcbfcd-892-s2` a Forest would have taken
+Cataclysmic Prospecting from X=5 (+8.26) to X=6 (−1.54), which kills the
+bot's own Moraug, Fury of Akoum. The bigger X counts the land's own mana,
+not the board's landfall mana. `BaselineConfig()` turns both off.
+
 **Landfall rows that pay by a count, a cost or a land type** (#7135,
 `LandfallPayoffKinds`, `landfall_kinds.go`). lands7's audit found the land
 played before Mossborn Hydra, Seer's Sundial and Titania, Nature's Force,
