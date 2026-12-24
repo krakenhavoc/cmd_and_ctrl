@@ -2996,6 +2996,12 @@ type Config struct {
 	// the loot can throw away the creature the bot could have cast first.
 	// On in DefaultConfig; off in BaselineConfig.
 	CastBeforeLoot bool
+	// PlanHandDiscardsLast puts a spell that discards the bot's whole hand
+	// (Purpose.DiscardsHand: Windfall) after the other casts of a turn
+	// plan (plan_hand_discard.go, #7634). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PlanHandDiscardsLast`.
+	PlanHandDiscardsLast bool
 	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
 	// an instant removal card the window holds for an opponent's turn
 	// what its best held cast is worth, not its flat card value
@@ -6988,6 +6994,8 @@ func DefaultConfig() Config {
 		HoldNinjas: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
+		// #7634: the rest of the hand before Windfall.
+		PlanHandDiscardsLast: true,
 		// #7177: a held removal card is no free discard.
 		DiscardKeepsHeldPick: true,
 		// #7182: Seal of Cleansing is not sacrificed at itself.
@@ -8642,6 +8650,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
 	c.CastBeforeLoot = false
+	c.PlanHandDiscardsLast = false
 	c.DiscardKeepsHeldPick = false
 	c.VoidSelfTargetSacrifice = false
 	c.PricePhaseOut = false

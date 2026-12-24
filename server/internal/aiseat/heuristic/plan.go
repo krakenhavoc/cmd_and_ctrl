@@ -587,6 +587,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	// #7589 (plan_enter_payoff.go): a creature-enter payoff before the
 	// creatures it pays on.
 	p.orderEnterPayoffsFirst(out)
+	// #7634 (plan_hand_discard.go): a whole-hand discard after the rest.
+	p.orderHandDiscardsLast(out)
 	// §4's order, so a set's members are always taken in it.
 	sort.SliceStable(out, func(i, j int) bool { return planBefore(out[i], out[j], false) })
 	return out

@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "b2402ac0-8ab8-413c-bac4-9f4ba2163c58",
 		Name:         "Behold the Beyond",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DiscardsHand: true},
 		// The search waits for a prompt a discard asks (a replacement offer such as Library of Leng's; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
