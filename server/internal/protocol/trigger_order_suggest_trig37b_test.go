@@ -9,7 +9,7 @@ import "testing"
 // Attendant keep their places. Labels are the engine's, ability texts the
 // printed lines.
 func TestSuggestTriggerOrderYourExileBeforeYourDestroyAll(t *testing.T) {
-	const rule = "your exile until it leaves before your destroy-all"
+	const rule = "your exile until it leaves before your sweep"
 	abdel := [2]string{"Abdel Adrian, Gorion's Ward — exile any number of other nonland permanents you control until Abdel Adrian leaves the battlefield; create a 1/1 Soldier for each",
 		"When Abdel Adrian enters, exile any number of other nonland permanents you control until Abdel Adrian leaves the battlefield. Create a 1/1 white Soldier creature token for each permanent exiled this way."}
 	day := [2]string{"Day of the Dragons — exile all creatures you control; create that many 5/5 Dragons",

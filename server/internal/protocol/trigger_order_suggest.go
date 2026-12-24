@@ -2990,7 +2990,9 @@ var triggerOrderRules = []triggerOrderRule{
 		// dealt it, so it is not destroyed by it (CR 704.5g); its
 		// enters triggers happen either way. Damage counted by the board (tokens before what
 		// counts them) keeps that rule's order.
-		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature)
+		// A maker that exiles or returns its controller's own
+		// permanents first keeps its place, as for a destroy (#7875).
+		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature && !b.MovesOwnPermanents)
 	}},
 	{"your destroy-all before your new creatures", func(a, b TriggerTraits, _ int) float64 {
 		// #7674, owner decision (2026-12-23), extending #7159's to its
@@ -3029,7 +3031,7 @@ var triggerOrderRules = []triggerOrderRule{
 		}), ";")
 		return b2f(needsDestroyedKind(b.DestroysEach, own) && !destroyMayHit(b.DestroysEach, a))
 	}},
-	{"your exile until it leaves before your destroy-all", func(a, b TriggerTraits, _ int) float64 {
+	{"your exile until it leaves before your sweep", func(a, b TriggerTraits, _ int) float64 {
 		// #7875, decided 2026-12-24 (stated on the issue): Abdel Adrian,
 		// Gorion's Ward's "exile any number of other nonland permanents
 		// you control until Abdel Adrian leaves the battlefield" before
@@ -3039,10 +3041,12 @@ var triggerOrderRules = []triggerOrderRule{
 		// the Dragons (all of them, until it leaves) and Indoctrination
 		// Attendant (one to hand, for a Mite the destroy then kills) are
 		// worth what the board makes them, so they keep their places.
-		if !a.ExilesOwnUntil || a.DestroysEach != "" || b.DestroysEach == "" || b.CountsBoard {
+		// Damage dealt to each creature (Kozilek's Return) is the same
+		// sweep, and kills what it would have exiled.
+		if !a.ExilesOwnUntil || a.DestroysEach != "" || a.DamagesEachCreature || b.CountsBoard {
 			return 0
 		}
-		return b2f(destroyMayHit(b.DestroysEach, TriggerTraits{}))
+		return b2f(b.DamagesEachCreature || b.DestroysEach != "" && destroyMayHit(b.DestroysEach, TriggerTraits{}))
 	}},
 	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
 		// #7268: Graveblade Marauder's "loses life equal to the number
