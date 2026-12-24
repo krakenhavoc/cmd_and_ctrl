@@ -68,6 +68,12 @@ func (p *Policy) attachPickValue(st *state, ch *protocol.PendingChoiceView, targ
 		}
 	}
 	short := p.attachHostShortfall(st, g, target, hosts)
+	// #7864: outside combat, on a host the move rule leaves it on.
+	if row := equipRowOf(src); p.cfg.FirstEquipAtRest && row != nil && !st.attackersDeclared() {
+		if s, ok := p.attachRestShortfall(st, src, row, g, target, hosts); ok {
+			short = s
+		}
+	}
 	return p.cfg.OwnPermanentTarget + ownPickTie(p.cfg, max(attachPickTie-short, 0)), true
 }
 
@@ -75,4 +81,14 @@ func (p *Policy) attachPickValue(st *state, ch *protocol.PendingChoiceView, targ
 // the damage: its attackers are chosen and nothing more can join them.
 func (st *state) attackersDeclared() bool {
 	return st.myTurn && (st.step == "declare_attackers" || st.step == "declare_blockers" || st.step == "first_strike_damage")
+}
+
+// equipRowOf is src's equip row, nil when it has none.
+func equipRowOf(src *protocol.CardView) *protocol.ActivatedAbilityView {
+	for i := range src.ActivatedAbilities {
+		if src.ActivatedAbilities[i].Equip {
+			return &src.ActivatedAbilities[i]
+		}
+	}
+	return nil
 }

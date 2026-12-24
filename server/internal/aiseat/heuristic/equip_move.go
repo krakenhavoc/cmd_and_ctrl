@@ -115,3 +115,30 @@ func (st *state) hostNeedsHaste(src, host, target *protocol.CardView) bool {
 	}
 	return couldAttack(host)
 }
+
+// equipRestsOn reports whether idleEquip would leave src on h once a first
+// equip put it there with grant g (#7864, Config.FirstEquipAtRest): no
+// other of hosts is a move it would take. h with the grant is g.with(h),
+// the body the move rule would compare. The haste hold (hostNeedsHaste)
+// is read as idleEquip reads it, with a summoning-sick host taken as one
+// that entered this turn.
+func (st *state) equipRestsOn(cfg Config, src *protocol.CardView, g attachGrant, h *protocol.CardView, hosts []*protocol.CardView) bool {
+	up := g.with(h)
+	if grantsHaste(src) {
+		up.SummoningSick = false
+	}
+	if cfg.EquipKeepsFreshHaste && st.myTurn && (st.step == "precombat_main" || st.step == "begin_combat") &&
+		grantsHaste(src) && (st.enteredThisTurn(h.InstanceID) || h.SummoningSick) && couldAttack(up) {
+		return true
+	}
+	v := st.w.CreatureValue(up)
+	for _, y := range hosts {
+		if y.InstanceID == h.InstanceID {
+			continue
+		}
+		if st.w.CreatureValue(y) > v {
+			return false
+		}
+	}
+	return true
+}

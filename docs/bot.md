@@ -13536,6 +13536,24 @@ an Equipment onto a creature that already has everything it gives
 (`attachAddsNothing`: Greaves onto a commander in Swiftfoot Boots) is
 priced below passing, like the idle moves above.
 
+**A first equip goes on a host the move rule leaves it on**
+([#7864](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7864),
+`Config.FirstEquipAtRest`, `attach_host.go`). The first equip ranks hosts by
+what the grant adds to each, and the #2449 move rule moves an Equipment to a
+creature whose body is worth more than its host's with the Equipment. When the
+two disagreed the bot paid the equip twice in one main phase: Sword of Fire and
+Ice onto a 2/1 Inspiring Overseer, then onto Aurelia (who already had
+protection, so the shield went uncounted), and Sword of Feast and Famine onto a
+4/4 Monk, then onto an 8/6 Loyal Warhound. A host the move rule would take the
+Equipment off again (`equipRestsOn`: another legal host's `CreatureValue` beats
+this one with the grant; a fresh creature that needs a haste Equipment to
+attack stays put, as `hostNeedsHaste` says) now has the second equip taken off
+its gain, 0.1 plus 0.2 per mana of the equip cost, and the shortfall is
+measured against the best host so priced. A kill this turn's attack makes still
+wins (Sword of the Animist on the 2-power attacker that puts 5 through). The
+best host it stays on keeps the flat price. `BaselineConfig()` turns it off;
+`heuristic-without:FirstEquipAtRest` in the arena.
+
 **An attacker's own tokens count in the kill check** (#7205,
 `Config.SelfAttackTokensInKill`, `self_attack_tokens.go`). A triggered row
 declared `fires: self_attacks` with `creature_tokens` and `per_opponent`

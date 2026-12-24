@@ -1320,6 +1320,13 @@ type Config struct {
 	// only what it has already is not made. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-flatattachhosts`.
 	PriceAttachHosts bool
+	// FirstEquipAtRest ranks, under PriceAttachHosts, the first equip of an
+	// Equipment against the best host the #2449 move rule would leave it
+	// on (attach_host.go's attachRestShortfall, #7864), and charges a host
+	// the move rule would take it off again a little more. Off, the first
+	// equip and the move rule could pick different hosts, and the bot paid
+	// the equip twice in one main phase.
+	FirstEquipAtRest bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -6549,6 +6556,8 @@ func DefaultConfig() Config {
 		PriceReconfigure:      true,
 		// #7205: an attachment's host by what its grant adds there.
 		PriceAttachHosts: true,
+		// #7864: a first equip onto a host the move rule leaves it on.
+		FirstEquipAtRest: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -8198,6 +8207,7 @@ func BaselineConfig() Config {
 	c.PriceReconfigure = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
+	c.FirstEquipAtRest = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
