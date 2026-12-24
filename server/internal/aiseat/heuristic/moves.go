@@ -1285,7 +1285,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			for _, c := range taps {
 				charged += p.tapCreatureCost(st, c)
 			}
-			if extra := p.tapKeepExtra(st, taps, charged, p.tapStopsSkip(st, src, cp)); extra > 0 {
+			if extra := p.tapKeepExtra(st, taps, charged, p.tapStopsSkip(st, src, cp), p.tapKeepTokens(st, src, cp.AbilityIndex)); extra > 0 {
 				v -= extra
 				reason += " (taps blockers it needs at home)"
 			}

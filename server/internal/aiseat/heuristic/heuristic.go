@@ -6036,6 +6036,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-notapkeep`.
 	TapKeepsBlockers bool
+	// TapKeepCountsTokens leaves the creature tokens an activation makes
+	// at home beside the blockers TapKeepsBlockers takes away
+	// (tap_keep_tokens.go, #7935): Krenko, Mob Boss tapped for three
+	// Goblins at 7 life was priced −25 as a lost blocker, though it left
+	// three blockers for the one it tapped. Off (BaselineConfig and the
+	// arena's `heuristic-without:TapKeepCountsTokens`) a token maker's
+	// tap is charged as any other.
+	TapKeepCountsTokens bool
 	// StationStopsWhenFull drops station's payoff on a permanent whose
 	// charge counters already reach its highest station number
 	// (station_full.go, #7819): Exploration Broodship at 11 charge
@@ -8727,9 +8735,10 @@ func DefaultConfig() Config {
 		// #7819: no station past the highest station number.
 		StationStopsWhenFull: true,
 		// #6791: a tap cost pays for the blockers it taps.
-		TapKeepsBlockers: true,
-		LethalBonus:      25.00,
-		FinishLife:       3,
+		TapKeepsBlockers:    true,
+		TapKeepCountsTokens: true,
+		LethalBonus:         25.00,
+		FinishLife:          3,
 		// #6899: a block that keeps the bot's planeswalker, and a
 		// double block led by its better half.
 		BlockSavesWalkers:  true,
@@ -9309,6 +9318,7 @@ func BaselineConfig() Config {
 	c.ScaleLifeToStart = false
 	c.ScaleReserveLife = false
 	c.TapKeepsBlockers = false
+	c.TapKeepCountsTokens = false
 	c.StationStopsWhenFull = false
 	// #2677 and #2691: land searches by colour, discards by distance.
 	c.LandColorNeed = 0
