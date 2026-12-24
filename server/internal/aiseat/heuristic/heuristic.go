@@ -5268,6 +5268,12 @@ type Config struct {
 	// so Vihaan, Goldwaker alone (+4.15) beat Arcane Signet then Vihaan
 	// (+3.95) and the Signet was stranded with one Swamp left.
 	PlanRockFundsSet bool
+	// PlanCostCuts lets the turn plan pay for a set with its cost
+	// reducers first and the later members at the price they leave, when
+	// the set can't be paid at today's prices (plan_cost_cuts.go, #7614):
+	// Goreclaw, Terror of Qal Sisma, then Polukranos for {G}{G}. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCostCuts bool
 	// RaceSendsForcingExtras lets a committed race or attrition plan, once
 	// its swing is declared, also send an attacker at the plan's seat when
 	// the swing's damage plus that attacker's kills the seat unless it
@@ -6632,6 +6638,8 @@ func DefaultConfig() Config {
 		DestroyRestKeepsBest: true,
 		// #7484: a late rock whose mana pays this turn's other cast.
 		PlanRockFundsSet: true,
+		// #7614: the card that makes the next one cheaper goes first.
+		PlanCostCuts: true,
 		// judged47: a race sends an attacker that forces a block it survives.
 		RaceSendsForcingExtras: true,
 		// #7550: a 1/1 can't block Questing Beast.
@@ -7415,6 +7423,7 @@ func BaselineConfig() Config {
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
 	c.PlanRockFundsSet = false
+	c.PlanCostCuts = false
 	c.RaceSendsForcingExtras = false
 	c.ReadBlockerBars = false
 	c.DoomedCastBodies = false

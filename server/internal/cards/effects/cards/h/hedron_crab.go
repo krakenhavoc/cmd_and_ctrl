@@ -30,6 +30,8 @@ func init() {
 				return effects.B13LandYouControlEntered(ev, source, g)
 			},
 			Targets: effects.TargetPlayer("target player"),
+			// #7614: declared, so a bot plays the Crab before its land.
+			Purpose: game.Purpose{LandfallPayoff: &game.LandfallPayoff{MillsOthers: 3}},
 			Key:     "Hedron Crab — target player mills three cards",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {

@@ -47,6 +47,31 @@ type AbilityRowView struct {
 	// (game.AbilityRow.StopsDeaths, ADR 0241's amendment of 2026-12-23):
 	// Rest in Peace, Kalitas, Hushbringer. Absent on every other row.
 	StopsDeaths *DeathStopView `json:"stops_deaths,omitempty"`
+	// Discounts is on a static row that makes its controller's matching
+	// spells cheaper (game.AbilityRow.Discounts, #7614): Goreclaw,
+	// Goblin Electromancer. Absent on every other row, and on a discount
+	// too narrow for its fields.
+	Discounts *SpellDiscountView `json:"discounts,omitempty"`
+}
+
+// SpellDiscountView is game.SpellDiscount on the wire: the generic mana
+// off each spell the row's controller casts that has every part set here.
+type SpellDiscountView struct {
+	Amount int `json:"amount"`
+	// TypeWords are type-line words, any one of which matches.
+	TypeWords string `json:"type_words,omitempty"`
+	// Color is the colour letter the spell must have.
+	Color string `json:"color,omitempty"`
+	// MinPower is the least printed power the spell must have.
+	MinPower int `json:"min_power,omitempty"`
+}
+
+func viewOfSpellDiscount(d game.SpellDiscount) *SpellDiscountView {
+	if d.Amount <= 0 {
+		return nil
+	}
+	v := SpellDiscountView(d)
+	return &v
 }
 
 // DeathStopView is game.DeathStop on the wire: whose creatures the row
@@ -91,7 +116,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths)}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts)}
 	}
 	return out
 }
