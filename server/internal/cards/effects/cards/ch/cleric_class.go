@@ -52,11 +52,13 @@ func init() {
 			effects.LevelUp(3, effects.ManaCost("{4}{W}")),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.AtLevel(2, effects.Targeting(
+			// #7080: a counter for each life gain.
+			effects.TriggerWithPurpose(effects.AtLevel(2, effects.Targeting(
 				effects.WheneverYouGainLife("Cleric Class — put a +1/+1 counter on target creature you control",
 					effects.PutPlusOneCounterOnEachLegalTarget),
-				effects.TargetCreature("target creature you control", effects.YouControl()))),
-			effects.Targeting(
+				effects.TargetCreature("target creature you control", effects.YouControl()))), game.Purpose{LifeGainPayoff: &game.LifeGainPayoff{Counters: 1}}),
+			// #7080: one creature back from the graveyard.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.BecomesLevel(3, "Cleric Class — level 3: return target creature card from your graveyard to the battlefield, then gain life equal to its toughness",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -67,7 +69,7 @@ func init() {
 						return g.ReturnFromGraveyardToBattlefieldKeyedForEffect(ids[0], ctx.Controller(), false,
 							ctx.ItemTail(clericClassGainToughness))
 					}),
-				effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn())),
+				effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn())), game.Purpose{Fires: game.FiresBecomesLevel, GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsCreature, Cards: 1}}),
 		},
 	})
 }

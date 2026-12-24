@@ -608,7 +608,10 @@ func (g *Game) autoTapTopUpMemoLocked(
 		}
 		return plan, cost, true
 	}
-	return nil, ParsedCost{}, false
+	// #7326: the last resort, a permanent tapped for mana and then
+	// sacrificed for more (a Ramos artifact): autotap_paired.go.
+	return g.autoTapPairedLocked(controller, pairedAsk{shorts: poolShortfalls(p.ManaPool, cost, xValue, ctx),
+		p: p, pool: p.ManaPool, cost: cost, xValue: xValue, probe: probe}, excluded, wish)
 }
 
 // AutoTapTopUpForEffectExcluding reports whether `controller` can pay

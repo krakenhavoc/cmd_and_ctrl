@@ -31,7 +31,8 @@ func init() {
 		Name:         "Heart-Piercer Manticore",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Heart-Piercer Manticore — you may sacrifice another creature; when you do, it deals damage equal to that creature's power to any target", heartPiercerManticoreSacrifice),
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Heart-Piercer Manticore — you may sacrifice another creature; when you do, it deals damage equal to that creature's power to any target", heartPiercerManticoreSacrifice),
+				game.SacrificePayoff{DamageAtPower: true}),
 		},
 		Activated: []effects.ActivatedAbility{effects.Embalm("{5}{R}")},
 	})
