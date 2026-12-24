@@ -517,6 +517,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.clampOntoFodder(st, src, cp) {
 			return clampFodderValue, "equip onto the creature a sacrifice takes next"
 		}
+		// #7150: before combat, when the attack kills a seat, a move is
+		// judged by the attack it leaves the bot (equip_split.go).
+		if !across && !hastePlanned {
+			if sv, ruled := p.equipSplitValue(st, src, cp, st.manaSpentBy(m)); ruled {
+				if sv < 0 {
+					return sv, "equip: the attack is better with it where it is"
+				}
+				return sv, "equip splits the attack for a kill"
+			}
+		}
 		// #7626: after combat a shield Equipment is judged by the shield it
 		// gives the commander (shield_commander.go).
 		shieldMoved := false

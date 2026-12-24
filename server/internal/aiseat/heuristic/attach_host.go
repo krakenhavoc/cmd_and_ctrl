@@ -98,8 +98,19 @@ type attachGrant struct {
 	triggers []hostTrigger
 }
 
-// readAttachGrant reads c's static rows. False when no row reads.
+// readAttachGrant is readAttachRows for a buff: false also for a grant that
+// lowers toughness (Skullclamp's +1/-1), whose equip is priced by its draws
+// (#7146).
 func readAttachGrant(c *protocol.CardView) (attachGrant, bool) {
+	g, ok := readAttachRows(c)
+	if g.pump.Toughness < 0 {
+		return attachGrant{}, false
+	}
+	return g, ok
+}
+
+// readAttachRows reads c's static rows. False when no row reads.
+func readAttachRows(c *protocol.CardView) (attachGrant, bool) {
 	var g attachGrant
 	found := false
 	for i := range c.AbilityRows {
@@ -136,11 +147,6 @@ func readAttachGrant(c *protocol.CardView) (attachGrant, bool) {
 				g.pump.Keywords = append(g.pump.Keywords, kw)
 			}
 		}
-	}
-	// A grant that lowers toughness (Skullclamp's +1/-1) is not a buff
-	// read here: the clamp's equip is priced by its draws (#7146).
-	if g.pump.Toughness < 0 {
-		return attachGrant{}, false
 	}
 	return g, found
 }

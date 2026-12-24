@@ -597,6 +597,24 @@ type Config struct {
 	// (shield_commander.go, #7626). Off, it moves only to a better body. On
 	// in DefaultConfig; off in BaselineConfig.
 	ShieldCommanderAfterCombat bool
+	// EquipSplitsKill judges a precombat move of an Equipment between two
+	// of the bot's creatures by the seats its planned attack kills and the
+	// damage it lands, when it kills one (equip_split.go, #7150). Off, it
+	// moves only to a better body. On in DefaultConfig; off in
+	// BaselineConfig.
+	EquipSplitsKill bool
+	// TrimCountsLethalCombat counts the damage the declared attackers
+	// already deal a seat as the kill check does (lethalCombat: double
+	// strike twice, protection, attack triggers), so TrimLethalPush stops
+	// once they kill it (lethal_push.go, #7150). Needs SearchLethal. Off, a
+	// double striker counted once and the rest of the team piled on. On in
+	// DefaultConfig; off in BaselineConfig.
+	TrimCountsLethalCombat bool
+	// MarginReadsAnswerMana leaves out of MarginAtAnswerableKill a defender
+	// whose untapped permanents make a single colourless mana at most
+	// (answerMana, lethal_push.go, #7150). On in DefaultConfig; off in
+	// BaselineConfig.
+	MarginReadsAnswerMana bool
 	// PriceThreatens prices a clause that gains control of its pick until end
 	// of turn, untaps it and gives it haste by the swing the pick adds to the
 	// bot this turn, not as removal (#7118) (threaten.go, #7025). On in
@@ -8816,6 +8834,12 @@ func DefaultConfig() Config {
 		// the commander after combat.
 		ReadLifeGainLock:           true,
 		ShieldCommanderAfterCombat: true,
+		// #7150: an equip that frees an attacker from a kill.
+		EquipSplitsKill: true,
+		// #7150: a double striker's kill is counted when the push is trimmed.
+		TrimCountsLethalCombat: true,
+		// #7150: one colourless mana answers no kill.
+		MarginReadsAnswerMana: true,
 		// #7025: a threatened creature is worth its attack this turn, not its
 		// removal.
 		PriceThreatens: true,
@@ -10542,6 +10566,9 @@ func BaselineConfig() Config {
 	c.RiderRowsPayLife = false
 	c.ReadLifeGainLock = false
 	c.ShieldCommanderAfterCombat = false
+	c.EquipSplitsKill = false
+	c.TrimCountsLethalCombat = false
+	c.MarginReadsAnswerMana = false
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
 	c.PriceReplacedValue = false
@@ -10917,7 +10944,9 @@ type Policy struct {
 	grantsThisTurn *turnFreeActivations
 	// hasteMoves is the haste Equipment equipped in the bot's own
 	// precombat main phase this turn (#7207, haste_equip_move.go).
-	hasteMoves *turnHasteMoves
+	hasteMoves *turnEquipMoves
+	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
+	splitMoves *turnEquipMoves
 	// benefitsThisTurn is how often each trigger source gave its
 	// beneficial pick to each target this turn (#6572,
 	// beneficial_pick.go).
@@ -11008,6 +11037,9 @@ type state struct {
 	menaceBlocks bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
+	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
+	// for committedPower.
+	trimLethal bool
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -11118,6 +11150,9 @@ type state struct {
 	// stands, computed once a decision (#7207, haste_equip_move.go).
 	hasteBase     map[string]string
 	hasteBaseDone bool
+	// equipSplits is judgeEquipSplit's answer by Equipment and new host
+	// (equip_split.go).
+	equipSplits map[string]equipSplit
 	// beforeMyMain is the bot's own upkeep or draw step with an empty
 	// stack and a main phase still to come this turn: a window before
 	// its main phase, where the mana it
@@ -11289,6 +11324,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		landChoices:  in.Moves,
 		menaceBlocks: p.cfg.MenaceBlocks,
 		menaceTwo:    p.cfg.MenaceNeedsTwo,
+		// #7150
+		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
 		w:            p.cfg.Weights,
 		me:           in.Seat.String(),
@@ -11749,6 +11786,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	p.noteFreeActivation(st, in.Moves, d)
 	p.noteTemporaryGrant(st, in.Moves, d)
 	p.noteHasteMove(st, in.Moves, d)
+	p.noteSplitMove(st, in.Moves, d)
 	return d, plan, nil
 }
 

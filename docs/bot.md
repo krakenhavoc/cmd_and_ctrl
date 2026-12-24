@@ -9766,6 +9766,9 @@ answer`. The reserve kept home at low life still stays home. Before, two
 Human tokens went at another seat for chip damage, and a flashed-in
 Shimmer Myr left the target on exactly 2. `heuristic-nokillmargin` turns
 it off; `BaselineConfig` leaves it off.
+With `Config.MarginReadsAnswerMana` (#7150) a defender whose untapped
+permanents make one colourless mana at most can't answer: nearly no answer is
+cast for {C}. Off in `BaselineConfig`.
 
 ### A creature that changes hands each upkeep (#6924, S75)
 
@@ -14424,6 +14427,13 @@ two-turn race and the attrition horizon stay out of it, as they do
 while a push is on. `heuristic-nolethaltrim` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+With `Config.TrimCountsLethalCombat` (#7150) and `SearchLethal`, the damage
+already declared is counted as the kill check counts it (`lethalCombat`): a
+double striker twice, protection from a blocker's colour, and the attack's own
+triggers. Before, a 3/2 double striker at a seat on 6 counted 3, so the seat
+was never secured and the rest of the team followed it. Off in
+`BaselineConfig`.
+
 ### No attack at a player whose damage is prevented (#6762, S75)
 
 Teferi's Protection gives its caster, until their next turn, a life
@@ -15198,6 +15208,25 @@ the shield it gives through the opponents' turns: 0.20 of the commander's
 worth against 0.15 of the other's, less the equip's mana at
 `AttackTaxPenalty`. Each worth leaves out what the Equipment grants, so at
 most one direction pays and it can't loop.
+
+**Before combat an equip can free an attacker from a kill**
+([#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150),
+`Config.EquipSplitsKill`, `equip_split.go`). In the bot's first main phase
+with an empty stack, a move of an Equipment between two of its creatures is
+judged by the attack its planner makes with the Equipment on each
+(`plannedAttack`), when one of the two attacks kills a seat: first by the
+seats killed, then by the damage landed, at most each seat's life. A better
+attack is worth `LethalBonus` a kill and `DamageToOpponent` a point, less the
+equip's mana at `AttackTaxPenalty` and the shield moved. A worse one is
+refused, so the better body does not take the Equipment back, and an
+Equipment this rule moved stays put until combat. Damage alone gives way to a
+Skullclamp's cards: while an equip would kill another host for its draws, a
+move that adds no kill is priced under that one (`ClampKillsFirst`, #7146). In
+`judged-8f93164a-1548-s1` Aurelia's Skullclamp goes to Puresteel Paladin for
+{0}: the Paladin kills the seat on 6 alone and Aurelia hits another for 18.
+A first equip, a haste Equipment onto a creature that needs the haste, and an
+Equipment that grants protection, "can't be blocked" or anything the grant
+reader does not know keep their rules.
 
 **A bot does not untap a Monolith for no net mana.** Basalt Monolith
 taps for {C}{C}{C} and untaps for {3}, and priced like any activation of
