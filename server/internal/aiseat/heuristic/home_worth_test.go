@@ -31,8 +31,8 @@ const (
 	forGood  = "Agent of Treachery — gain control of target permanent"
 )
 
-// chosen decides in with the config changed by mut and names the move.
-func chosen(t *testing.T, seats []protocol.PlayerView, cards []protocol.CardView, moves []legal.Move, mut func(*heuristic.Config), opts ...viewOpt) (string, string) {
+// homeChoice decides in with the config changed by mut and names the move.
+func homeChoice(t *testing.T, seats []protocol.PlayerView, cards []protocol.CardView, moves []legal.Move, mut func(*heuristic.Config), opts ...viewOpt) (string, string) {
 	t.Helper()
 	opts = append([]viewOpt{withBattlefield(cards...), withTurn(21, 0, "declare_attackers")}, opts...)
 	in := input(0, newView(seats, opts...), append([]legal.Move{passMove(0)}, moves...)...)
@@ -56,11 +56,11 @@ func TestBorrowedCreatureAttacks(t *testing.T) {
 	seats, cards := borrowedBoard()
 	moves := []legal.Move{attackMove(t, 0, cardID(1), 1), attackMove(t, 0, cardID(1), 2)}
 	log := stolen(21, cardID(1), cardID(50), untilEOT)
-	if got, why := chosen(t, seats, cards, moves, nil, log); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, seats, cards, moves, nil, log); !strings.Contains(got, "Attack") {
 		t.Errorf("decided %q (%s); the Ogre is the bot's this turn only, so it attacks", got, why)
 	}
 	off := func(c *heuristic.Config) { c.BorrowedCreaturesAttack = false }
-	if got, why := chosen(t, seats, cards, moves, off, log); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, seats, cards, moves, off, log); !strings.Contains(got, "Pass") {
 		t.Errorf("switch off: decided %q (%s); want the old pass", got, why)
 	}
 }
@@ -72,7 +72,7 @@ func TestBorrowedBySpellAttacks(t *testing.T) {
 		Purpose: &protocol.PurposeView{Targets: &[]protocol.TargetPurposeView{{Threatens: true}}}}
 	seats[0].Graveyard.Cards = append(seats[0].Graveyard.Cards, treason)
 	moves := []legal.Move{attackMove(t, 0, cardID(1), 1)}
-	if got, why := chosen(t, seats, cards, moves, nil, stolen(21, cardID(1), cardID(50), "")); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, seats, cards, moves, nil, stolen(21, cardID(1), cardID(50), "")); !strings.Contains(got, "Attack") {
 		t.Errorf("decided %q (%s); Act of Treason's creature goes back at end of turn", got, why)
 	}
 }
@@ -87,7 +87,7 @@ func TestKeptCreatureStaysHome(t *testing.T) {
 		"an earlier turn": stolen(17, cardID(1), cardID(50), untilEOT),
 		"no log":          withLog(),
 	} {
-		if got, why := chosen(t, seats, cards, moves, nil, log); !strings.Contains(got, "Pass") {
+		if got, why := homeChoice(t, seats, cards, moves, nil, log); !strings.Contains(got, "Pass") {
 			t.Errorf("%s: decided %q (%s); the Ogre is the blocker that holds the 4/4", name, got, why)
 		}
 	}
@@ -111,11 +111,11 @@ func doomedBoard(giant int) []protocol.CardView {
 // 3 of 40: it saves nothing, so it takes its free 3 damage in the air.
 func TestDoomedKeepsNothingHome(t *testing.T) {
 	seats := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
-	if got, why := chosen(t, seats, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, seats, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Attack") {
 		t.Errorf("decided %q (%s); nothing at home stops 40 trample damage, so the Drake attacks", got, why)
 	}
 	off := func(c *heuristic.Config) { c.DoomedKeepsNothing = false }
-	if got, why := chosen(t, seats, doomedBoard(40), doomedMoves(t), off); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, seats, doomedBoard(40), doomedMoves(t), off); !strings.Contains(got, "Pass") {
 		t.Errorf("switch off: decided %q (%s); want the old pass", got, why)
 	}
 }
@@ -126,7 +126,7 @@ func TestNotDoomedKeepsBlockers(t *testing.T) {
 	one := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
 	// 24 trample less the 5 the two absorb is 19 without the Squire, which
 	// may stay home: they live at 20.
-	if got, why := chosen(t, one, doomedBoard(24), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, one, doomedBoard(24), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("24/24: decided %q (%s); the two blockers keep the bot at 1 life", got, why)
 	}
 	// A 6/6 in hand the open mana casts absorbs the rest of a 30/30.
@@ -134,16 +134,16 @@ func TestNotDoomedKeepsBlockers(t *testing.T) {
 	wurm.ManaCost = "{1}"
 	hand := []protocol.PlayerView{newSeat(0, withLife(20), withHand(wurm)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
 	board := append(doomedBoard(30), land(cardID(70), 0))
-	if got, why := chosen(t, hand, board, doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, hand, board, doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("30/30 with a Wurm to cast: decided %q (%s); with the Wurm the blockers hold it to 19", got, why)
 	}
-	if got, why := chosen(t, one, doomedBoard(30), doomedMoves(t), nil); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, one, doomedBoard(30), doomedMoves(t), nil); !strings.Contains(got, "Attack") {
 		t.Errorf("30/30 without the Wurm: decided %q (%s); 25 gets through at 20 life", got, why)
 	}
 	// 5 power is no two-turn kill at 11 life: the opponent may hold back,
 	// and the attack isn't worth finding out.
 	healthy := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(11)), newSeat(2, withEliminated())}
-	if got, why := chosen(t, healthy, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, healthy, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("at 11 life: decided %q (%s); 5 power twice is no kill", got, why)
 	}
 	// Four 6/6s at two blockers get 12 through at 12 life, but only if all
@@ -153,16 +153,16 @@ func TestNotDoomedKeepsBlockers(t *testing.T) {
 		ogres = append(ogres, creature(cardID(910+i), 1, "Ogre", 6, 6))
 	}
 	level := []protocol.PlayerView{newSeat(0, withLife(12)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
-	if got, why := chosen(t, level, ogres, doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, level, ogres, doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("four Ogres at 12 life: decided %q (%s); the kill needs every one of them", got, why)
 	}
 	low := []protocol.PlayerView{newSeat(0, withLife(6)), newSeat(1, withLife(10)), newSeat(2, withEliminated())}
-	if got, why := chosen(t, low, ogres, doomedMoves(t), nil); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, low, ogres, doomedMoves(t), nil); !strings.Contains(got, "Attack") {
 		t.Errorf("four Ogres at 6 life: decided %q (%s); three of them still kill", got, why)
 	}
 	// Another opponent is left: the Hydra may go there.
 	two := []protocol.PlayerView{newSeat(0, withLife(20)), newSeat(1, withLife(10)), newSeat(2)}
-	if got, why := chosen(t, two, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, two, doomedBoard(40), doomedMoves(t), nil); !strings.Contains(got, "Pass") {
 		t.Errorf("two opponents: decided %q (%s); want today's pass", got, why)
 	}
 }
@@ -175,16 +175,16 @@ func TestReserveReadsGoad(t *testing.T) {
 	board := func(opts ...cardOpt) []protocol.CardView {
 		return []protocol.CardView{creature(cardID(1), 0, "Bear", 2, 2), creature(cardID(900), 2, "Ogre", 4, 4, opts...)}
 	}
-	if got, why := chosen(t, seats, board(goadedBy(0)), moves, nil); !strings.Contains(got, "Attack") {
+	if got, why := homeChoice(t, seats, board(goadedBy(0)), moves, nil); !strings.Contains(got, "Attack") {
 		t.Errorf("decided %q (%s); the goaded Ogre can't attack the bot, so the Bear attacks", got, why)
 	}
 	off := func(c *heuristic.Config) { c.ReserveReadsGoad = false }
-	if got, why := chosen(t, seats, board(goadedBy(0)), moves, off); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, seats, board(goadedBy(0)), moves, off); !strings.Contains(got, "Pass") {
 		t.Errorf("switch off: decided %q (%s); want the old pass", got, why)
 	}
 	// One creature the bot did not goad brings the reserve back.
 	both := append(board(goadedBy(0)), creature(cardID(901), 2, "Orc", 3, 3))
-	if got, why := chosen(t, seats, both, moves, nil); !strings.Contains(got, "Pass") {
+	if got, why := homeChoice(t, seats, both, moves, nil); !strings.Contains(got, "Pass") {
 		t.Errorf("an ungoaded Orc beside it: decided %q (%s); want the reserve", got, why)
 	}
 }
