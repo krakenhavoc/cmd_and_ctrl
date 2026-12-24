@@ -397,6 +397,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if cp.Target != nil {
 			targets = append(append([]targetRef(nil), targets...), *cp.Target)
 		}
+		// #7651: "up to one target" answered with none (decline_up_to.go).
+		if v, why, ok := p.noTargetValue(ch, targets); ok {
+			return v, why
+		}
 		// A target the bot already picked for this prompt optionalLoopCap
 		// times this turn is a loop it has to stop itself (target_loop.go).
 		if p.targetLoopSpent(st, ch, targets) {

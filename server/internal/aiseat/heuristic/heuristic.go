@@ -5651,6 +5651,13 @@ type Config struct {
 	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
 	// (the baseline) the row is the flat ActivateBase.
 	PriceExiledCardTokens bool
+	// DeclineUpToPicks prices the no-target answer to a trigger's "up to
+	// one target" at nothing, so the bot takes it when every candidate is
+	// priced below nothing (decline_up_to.go, #7651). Off (the baseline
+	// and the arena's `heuristic-without:DeclineUpToPicks`) the answer is
+	// never taken and the bot picks the least bad candidate, as when the
+	// move list did not offer it.
+	DeclineUpToPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7087,6 +7094,8 @@ func DefaultConfig() Config {
 		LandBeforeXPricesX: true,
 		// #6665: a card exiled with its source, traded for a token.
 		PriceExiledCardTokens: true,
+		// #7651: "up to one target" is declined when every pick hurts.
+		DeclineUpToPicks: true,
 	}
 }
 
@@ -7916,6 +7925,7 @@ func BaselineConfig() Config {
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
 	c.PriceExiledCardTokens = false
+	c.DeclineUpToPicks = false
 	return c
 }
 

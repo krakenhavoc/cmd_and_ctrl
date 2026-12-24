@@ -5353,6 +5353,20 @@ picks of each target this turn by the prompt's words and the target's ID.
 After 25 picks, that target is priced below every other target the prompt
 offers. `heuristic-targetloops` turns it off; `BaselineConfig` leaves it off.
 
+A trigger's "up to one target" prompt lists each candidate and, last, an
+answer with no target (#7651). It is marked always legal, so it is also what a
+seat falls back on after three refusals. Until then the list held only the
+candidates, and the bot had to pick one even when each pick hurt it. With
+`Config.DeclineUpToPicks` (`decline_up_to.go`), the no-target answer is worth
+nothing, so it is taken only when every candidate is priced below nothing: its
+own creature under a clause declared Harmful, an opponent's under one declared
+Beneficial, a fight it loses, a target past the loop cap above. A clause that
+no reader knows prices the bot's own permanent at `OwnPermanentTarget`, above
+nothing, so that pick is still made, a harmful one included (Werefox
+Bodyguard's exile when only the bot's own creature is legal). A pick priced at
+exactly nothing is made too. `heuristic-without:DeclineUpToPicks` never takes
+the no-target answer; `BaselineConfig` leaves it off.
+
 With `Config.PriceDestroyIndestructible` (`destroy_targets.go`, #6699), a
 `pick_target` of the bot's own trigger, or an activated row's target,
 whose label only destroys (`destroy target …`, with no exile, return,
