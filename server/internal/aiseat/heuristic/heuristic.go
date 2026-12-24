@@ -2965,6 +2965,12 @@ type Config struct {
 	// creature and the bot itself. Off (the baseline and the arena's
 	// `heuristic-ownseatfirst`) the bot's seat is ranked by its threat.
 	OwnSeatLast bool
+	// RemovalOrdersOwnLast ranks the bot's own permanents after every
+	// opponent's in the target order of a cast that declares removal, so
+	// the enumerator's cap keeps opponents' picks (target_order.go,
+	// #7781: Decimate's land was always its own). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:RemovalOrdersOwnLast`.
+	RemovalOrdersOwnLast bool
 	// BareModesRemove reads a chosen mode that declares no purpose of its
 	// own with the card's purpose when PriceOwnRemoval asks whether a pick
 	// of the bot's own permanent removes it (own_removal.go, #6849):
@@ -6624,6 +6630,8 @@ func DefaultConfig() Config {
 		PriceOwnRemoval: true,
 		// #6848: the bot's own seat is no later pick's first choice.
 		OwnSeatLast: true,
+		// #7781: a removal cast's own picks come after opponents'.
+		RemovalOrdersOwnLast: true,
 		// #6849: and a bare modal mode reads the card's "remove".
 		BareModesRemove: true,
 		// #6568: one-for-one removal at a token keeps half its price.
@@ -8177,6 +8185,7 @@ func BaselineConfig() Config {
 	c.PriceSweepAftermath = false
 	c.PriceOwnRemoval = false
 	c.OwnSeatLast = false
+	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
