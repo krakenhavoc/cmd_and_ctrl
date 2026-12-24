@@ -37,7 +37,7 @@ func TestTokenActivatedAbilitiesReachTheClient(t *testing.T) {
 	}{
 		{"Food", effects.FoodToken(), "{2}, {T}, Sacrifice this artifact: You gain 3 life"},
 		{"Clue", effects.ClueToken(), "{2}, Sacrifice this artifact: Draw a card"},
-		{"Blood", effects.BloodToken(), "{1}, {T}, Sacrifice this artifact: Draw a card (discard cost not yet modelled)"},
+		{"Blood", effects.BloodToken(), "{1}, {T}, Discard a card, Sacrifice this artifact: Draw a card"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

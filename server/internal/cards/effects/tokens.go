@@ -286,11 +286,9 @@ func printedJunkToken() TokenTemplate {
 // BloodToken — "{1}, {T}, Discard a card, Sacrifice this artifact:
 // Draw a card."
 //
-// Sandbox gap: the discard component of the cost isn't modelled —
-// AbilityCost has no "discard a card" field, and adding one wants
-// the same card-choice plumbing a sacrifice cost has. Until then
-// the Blood token loots for free, which is strictly better than
-// printed. Noted rather than silently wrong.
+// The discard is AbilityCost.DiscardCards, paid from hand at announce
+// as Cryptbreaker's is (CR 602.2b). Before #7799 it was left out and
+// the token drew for free, even from an empty hand.
 func BloodToken() game.Card { return TokenFromCatalog(printedBloodToken) }
 
 // printedBloodToken is the Blood as PRINTED — the abilities
@@ -307,11 +305,12 @@ func printedBloodToken() TokenTemplate {
 		},
 		Text: "{1}, {T}, Discard a card, Sacrifice this token: Draw a card.",
 		Activated: []game.ActivatedAbilityShape{{
-			Label: "{1}, {T}, Sacrifice this artifact: Draw a card (discard cost not yet modelled)",
+			Label: "{1}, {T}, Discard a card, Sacrifice this artifact: Draw a card",
 			Cost: game.AbilityCost{
 				Tap:           true,
 				SacrificeSelf: true,
 				Mana:          "{1}",
+				DiscardCards:  &game.DiscardCost{N: 1, Label: "a card"},
 			},
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
