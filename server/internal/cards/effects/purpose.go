@@ -49,7 +49,8 @@ import (
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
-//   - NeedsExiledCard off an activated row (#7459);
+//   - NeedsExiledCard off an activated row (#7459), or ExiledCardForToken
+//     without it (#6665);
 //   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
@@ -421,6 +422,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
+	}
+	if p.ExiledCardForToken && !p.NeedsExiledCard {
+		fail("sets ExiledCardForToken without NeedsExiledCard — the card it trades for a token is one exiled with its source (#6665)")
 	}
 	if p.NeedsAttackers && slot != PurposeOnActivated {
 		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")

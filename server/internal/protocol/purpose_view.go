@@ -54,6 +54,10 @@ type PurposeView struct {
 	// NeedsExiledCard: the row only moves cards exiled with its source,
 	// and does nothing while none is (#7459).
 	NeedsExiledCard bool `json:"needs_exiled_card,omitempty"`
+	// ExiledCardForToken: that row puts one such card into its owner's
+	// graveyard for a token, a Treasure for a land card and a 2/2 creature
+	// for any other (#6665).
+	ExiledCardForToken bool `json:"exiled_card_for_token,omitempty"`
 	// NeedsAttackers: the row reads only the creatures attacking as it
 	// resolves, and does nothing while none is (#7573).
 	NeedsAttackers bool `json:"needs_attackers,omitempty"`
@@ -1128,6 +1132,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
+		ExiledCardForToken:          p.ExiledCardForToken,
 		NeedsAttackers:              p.NeedsAttackers,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		YesSpellTax:                 p.YesSpellTax,

@@ -190,6 +190,12 @@ type Purpose struct {
 	// down hides from a seat that may not look at it, so a row over those
 	// does not declare it.
 	NeedsExiledCard bool
+	// ExiledCardForToken is set beside NeedsExiledCard on a row that puts
+	// one such card into its owner's graveyard and makes a token for it: a
+	// Treasure for a land card, a 2/2 creature for any other (#6665:
+	// Currency Converter). It is what the row pays, as the
+	// ChooseGraveyardForToken prompt it asks says of each card.
+	ExiledCardForToken bool
 	// PreventsOnlyDamageToYou is set on a row or spell whose every
 	// prevention is of damage that would be dealt to its controller
 	// (#7313): Thought Lash's "Prevent the next 1 damage that would be

@@ -928,6 +928,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 				v, reason, purposed = sv, why, true
 			}
+			// #6665: a card exiled with its source, traded for a token
+			// (exiled_card_tokens.go).
+			if tv, ok := p.exiledCardTokenValue(st, src, row); ok {
+				v, reason, purposed = tv, "activate (a token for an exiled card)", true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {

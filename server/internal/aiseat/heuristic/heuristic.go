@@ -5588,6 +5588,11 @@ type Config struct {
 	// (land_hold.go, #7684: a wipe that would then kill the bot's own
 	// creature). Off (the baseline) the bigger X is taken to be better.
 	LandBeforeXPricesX bool
+	// PriceExiledCardTokens prices a row that trades a card exiled with its
+	// source for a token by the best token on offer (Currency Converter,
+	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
+	// (the baseline) the row is the flat ActivateBase.
+	PriceExiledCardTokens bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7003,6 +7008,8 @@ func DefaultConfig() Config {
 		PriceLandfallTokenBodies: true,
 		// #7684: the land does not grow a wipe into the bot's own creature.
 		LandBeforeXPricesX: true,
+		// #6665: a card exiled with its source, traded for a token.
+		PriceExiledCardTokens: true,
 	}
 }
 
@@ -7820,6 +7827,7 @@ func BaselineConfig() Config {
 	c.PriceSweepReturns = false
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
+	c.PriceExiledCardTokens = false
 	return c
 }
 
