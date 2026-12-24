@@ -7043,6 +7043,11 @@ type Config struct {
 	// (the baseline) the land is played first and the loot then has no
 	// land to throw.
 	LandLootBeforeDrop bool
+	// LandLootAwaitsFetch casts a spell that searches a land into the
+	// hand (Cultivate) before such a loot when the hand holds no land
+	// the loot would throw (land_fetch_loot.go, #7888). Off (the
+	// baseline) the loot goes first and throws a spell.
+	LandLootAwaitsFetch bool
 	// PriceLandingSacrifice adds to a planeswalker's cast the "you may
 	// sacrifice a creature. When you do, …" ability it can use the turn it
 	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
@@ -9040,6 +9045,8 @@ func DefaultConfig() Config {
 		// #7652: a spare land goes to the loot that draws two for it.
 		CreditLandLoot:     true,
 		LandLootBeforeDrop: true,
+		// #7888: Cultivate before Windgrace's +2.
+		LandLootAwaitsFetch: true,
 		// #7652: a walker's removal behind a sacrifice counts at its cast.
 		PriceLandingSacrifice: true,
 		// #7656: draw, then play the land as the turn's drop.
@@ -10145,6 +10152,7 @@ func BaselineConfig() Config {
 	c.PriceDefensePicks = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
+	c.LandLootAwaitsFetch = false
 	c.PriceLandingSacrifice = false
 	c.DeclinePutForSpareDrop = false
 	c.TokenRowsPayLife = false
@@ -10993,6 +11001,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
 		// #7652 (land_loot.go): a spare land is thrown for two cards.
+		d, plan = d2, nil
+	} else if d2, ok := p.landFetchBeforeLoot(st, in.Moves, d); ok {
+		// #7888 (land_fetch_loot.go): and Cultivate gives it one.
 		d, plan = d2, nil
 	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.

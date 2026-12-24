@@ -50,6 +50,11 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 		if vals[i] <= p.cfg.PassThreshold || m.Cost == nil || m.Cost.Loyalty <= 0 || !st.loyaltyNoMana(m) {
 			continue
 		}
+		if p.lootWaitsForCast(st, m, card) {
+			// #7888 (land_fetch_loot.go): Cultivate's land is the
+			// loot's discard.
+			continue
+		}
 		if best < 0 || vals[i] > vals[best] {
 			best = i
 		}
