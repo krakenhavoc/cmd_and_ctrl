@@ -3584,6 +3584,17 @@ gains `own_upkeep_removal_at_draw_punisher` ("stop"), appended after the
 existing frames. No client change: the browser already reads
 `answers_now: true` as a matched answer.
 
+**Narrowed 2026-12-24 (#7747, pass31).** A row that fires on every card
+an opponent draws *except the first one in each of their draw steps*
+(Orcish Bowmasters) is no draw punisher here: the draw the upkeep guards
+is that first card, which never fires it. Such a row declares
+`Purpose.SparesDrawStepDraw` (refused unless `Fires` is
+`opponent_draw`), and `drawPunisherVerdict` leaves it out, so removal at
+an opponent's Bowmasters keeps no verdict in the seat's own upkeep and
+the upkeep passes. ADR 0243 decision 6 reads Bowmasters the same way for
+the bot. `TestAnswersNowBowmastersIsNoDrawPunisherInYourOwnUpkeep`
+(internal/legal) fails without the change.
+
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
 **Problem.** A row or spell whose only prevention is of damage that would
