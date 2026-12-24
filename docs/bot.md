@@ -5058,6 +5058,19 @@ Twinblade Assassins had priced as removing the Assassins (+9.35 with the
 sacrifice against +2.20 on the bot's own Undercover Crocodelf); it now
 goes on the Crocodelf. `heuristic-counterbulletflat` seats the switch off.
 
+With `Config.HelpfulCastSparesOpponents` (`helpful_cast_pick.go`, #7713,
+judged52) a spell's pick of another player's creature through a statement
+whose answers only help it (`pump` or `survive`, with `protect`, `prevent`,
+`combat_grant` or `animate` beside them, and no `remove`) is priced as a
+gift, below passing, the way a Beneficial trigger's pick is, and its removal
+price is taken back. A cast whose every pick is another player's permanent,
+that way or through a buff Aura (`Purpose.Aura` `benefit`), is credited none
+of the card's own value. Presumed Dead had gone at an opponent's creature in
+24 of its 24 casts in judged52's games (Radiant Essence at +5.87, the bot's
+own Savanti at +0.40), and Gigantiform went on an opponent's Delighted
+Halfling when the bot had no creature (+1.11 over Mind Stone).
+`heuristic-without:HelpfulCastSparesOpponents` seats the switch off.
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an
