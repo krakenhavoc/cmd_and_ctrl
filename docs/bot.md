@@ -3684,6 +3684,56 @@ What the return does besides the card is priced too
 `BaselineConfig()` turns all three off, and `heuristic-noreturnaftermath`
 seats today's heuristic without any of them.
 
+More switches read what is around the card. Each is off in `BaselineConfig()`,
+and `heuristic-without:<Switch>` seats today's heuristic without it:
+
+- `Config.LeaveForRecursion`: a creature card picked from the graveyard to
+  hand is charged what leaving it is worth when a permanent of the bot's
+  can return it within its experience (Meren). Deadly Dispute goes to hand
+  and Carrion Feeder stays for her.
+- `Config.ReturnBounceLand`: a bounce land put back beside a tapped land is
+  worth the land it returns to hand too, unless one more untapped land
+  would pay for a card in hand now.
+- `Config.OutletFeedsPayoffs` (`outlet_payoffs.go`): the bot's first free
+  sacrifice outlet (`sacrifice_outlet`) is worth the death payoffs it
+  feeds: for each of its three cheapest creatures, the drains and edicts
+  its death makes, less the creature. Carrion Feeder beside Dictate of
+  Erebos and Syr Konrad.
+- `Config.ReturnRemovalToHand`: a removal spell returned to hand is worth
+  the best opposing creature it kills, less what it gives back (Pongify's
+  3/3), instead of a flat price.
+- `Config.PriceCastTriggerPicks`: a cast trigger's source is still on the
+  stack (Artisan of Kozilek), so its declared row is read there.
+- `size_counts: "all_graveyards_creature"` (Lhurgoyf, Mortivore) needs no
+  switch: the body is the creature cards in all graveyards, where
+  `"graveyard_creature"` (Old Stickfingers) reads its controller's alone.
+
+### The bot's own death drains (#6699, S75)
+
+- `Config.OwnSweepDrains` (`own_sweep_drains.go`): a sweep is also worth
+  what the bot's own death drains make of the creatures it kills:
+  `DamageToOpponent` a point, `LethalBonus` for a kill, and the life gained.
+  With Syr Konrad out the bot casts Damnation before Gray Merchant, whose
+  body the Damnation would kill next turn. When the mana pays for both,
+  `PlanKeepsSweeps` already casts the sweep first.
+- `Config.HeldSweepFeedsDrains` (same file): a death drain put down while
+  the bot holds a sweep it wants and can pay for next turn is priced on
+  that sweep's deaths, a saga's first chapter included (The Night of the
+  Doctor).
+- `Config.ShrinkTheFodder` (`shrink_picks.go`): with a sacrifice in reach,
+  -1/-1 counters go on the creature the bot is about to sacrifice.
+
+### Whose permanent to remove (#6699, S75)
+
+- `Config.OpposingEntryCounters` (`opposing_yield.go`): an opposing
+  permanent that puts a +1/+1 counter on each creature its controller
+  casts (`creature_entry_counters`, Grumgully) is priced with those
+  counters.
+- `Config.ManaDenialByHand` (`mana_denial.go`): an opposing land or mana
+  rock with no other ability counts half when its controller has more than
+  `LandsWanted` mana sources and at most one card in hand. The leader's
+  ninth land is worth less than a rock of a seat with cards to cast.
+
 ### A blocker that grows, and a blocker that keeps its counters (#7730, #7726, S75)
 
 `Config.BlockPricesSizeGrowth` (`size_growth.go`, #7730). `blockerLoss`
