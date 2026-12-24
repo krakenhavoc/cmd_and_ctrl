@@ -3415,6 +3415,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `nonland_permanents`, partial; In Garruk's Wake is `creatures`; a
   bullet that destroys only planeswalkers declares nothing. A new
   `SweepMatch` is added only for a curated deck's card.
+  A damage sweep that deals the same X or counted amount to each opponent
+  too sets `DamagesOpponents` (Chandra's Ignition, #7655); a printed amount
+  is `DamageEachOpponent`, and "each player" is neither.
+- **"Each opponent mills N"** is `EachOpponentMills: N` on the card (its
+  spell or enters effect: Fractured Sanity 14) or an activated row, or
+  `EachOpponentMillsCounted` for the cards in their hand (Folio of Fancies)
+  or in your hand (The Water Crystal) (#7655). Any other count, a condition,
+  a triggered row and "each player mills" declare neither.
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.
@@ -3526,6 +3534,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
+  "At the beginning of your first main phase" fires
+  `game.FiresYourFirstMain`, and such a row may say what it costs with
+  `ControllerLosesLife`: Black Market Connections declares all three of its
+  bullets and their 6 life, Four Knocks `Draws: 1`
+  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)). A row
+  that makes mana, or whose amount the board decides, declares none.
   A trigger on "whenever you attack" (any attacker, not only the source)
   fires `game.FiresYouAttack`, and `PerOpponent` says one firing repeats
   for each opponent: Adeline, Resplendent Cathar's "for each opponent,
@@ -3557,6 +3571,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   (Shredder, Shadow Master;
   [#6791](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6791), ADR
   0241's amendment of 2026-12-21 on halving hits).
+- **`EntersSteals`** goes on a permanent card whose enters trigger takes
+  control of one target for good or for as long as you control the card, and
+  names the types it can take: Master Thief `"artifact"`. Put it in `Kicked`
+  when the trigger needs the kicker, with `EntersStealsUpToX` when X bounds
+  the target's mana value (Thieving Skydiver). **`DoublesTokens`** goes on a
+  card that doubles every token created under your control (Parallel Lives).
+  `TestEntersStealsMatchesThePrintedCard` and
+  `TestDoublesTokensMatchesThePrintedCard` hold both to the printed text
+  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

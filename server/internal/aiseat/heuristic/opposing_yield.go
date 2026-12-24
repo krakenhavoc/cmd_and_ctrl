@@ -87,6 +87,9 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 		switch pp.Fires {
 		case "your_upkeep":
 			v += once * engineTurns
+		case "your_first_main":
+			// #7654 (first_main_rows.go).
+			v += st.firstMainYield(cfg, pp, once, seat)
 		case "opponent_draw":
 			v += once * float64(st.liveOpponentsOf(seat)*engineTurns)
 		case "creature_enters":

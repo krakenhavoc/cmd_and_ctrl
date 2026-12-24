@@ -44,6 +44,7 @@ func init() {
 		OracleID:        "f78af825-023a-42e9-8374-5c52303a1417",
 		Name:            "Elspeth, Storm Slayer",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{DoublesTokens: true},
 		StartingLoyalty: 5,
 		Replacements:    []game.ReplacementEffect{effects.TokensDoubled("Elspeth, Storm Slayer: double tokens")},
 		Activated: []effects.ActivatedAbility{

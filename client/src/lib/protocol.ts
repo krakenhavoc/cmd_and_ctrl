@@ -5394,6 +5394,9 @@ export interface PurposeView {
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
   target_mills?: number;
+  // #7655: each opponent mills this many cards, or a count.
+  each_opponent_mills?: number;
+  each_opponent_mills_counted?: "cards_in_their_hand" | "cards_in_your_hand";
   mill_plan?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
@@ -5643,6 +5646,12 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7654: the card types its enters trigger takes control of one of (at
+  // mana value X or less with the flag), and a card that doubles its
+  // controller's tokens. Bot data.
+  enters_steals?: string;
+  enters_steals_up_to_x?: boolean;
+  doubles_tokens?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -5784,6 +5793,9 @@ export interface SweepView {
   count_subtype?: string;
   spares_subtype?: string;
   spares_target?: boolean;
+  // #7655: a damage sweep that deals its X or counted amount to each
+  // opponent too.
+  damages_opponents?: boolean;
   defending_player?: boolean;
   spares_keyword?: string;
   opponents_only?: boolean;

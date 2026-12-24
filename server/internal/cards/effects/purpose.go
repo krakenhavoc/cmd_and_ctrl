@@ -60,6 +60,9 @@ import (
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
 //     MillPlan anywhere but the card (#7613);
+//   - EachOpponentMills or EachOpponentMillsCounted anywhere but the card
+//     or an activated row, or both at once, or Sweep.DamagesOpponents on
+//     a sweep that deals no damage or a printed amount (#7655);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
@@ -170,7 +173,7 @@ import (
 //     nothing one firing does; EnteringCounters, EnteringDamage or
 //     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
-//     DoublesPlusOneCounters or ExtraPlusOneCounters off the card or on
+//     DoublesPlusOneCounters, DoublesTokens or ExtraPlusOneCounters off the card or on
 //     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
 //     Replacement.
@@ -298,8 +301,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
 	}
-	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated {
-		fail("names ControllerLosesLife off an any-player activated row — the activator and the controller are one player there")
+	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresYourFirstMain) {
+		fail("names ControllerLosesLife off an any-player activated row or a your_first_main trigger — elsewhere the activator and the controller are one player")
 	}
 	if (p.ExtraTurns != 0 || p.SkipsTurns != 0) && slot == PurposeOnAnyPlayerActivated {
 		fail("sets ExtraTurns or SkipsTurns on an any-player activated row — the activator is not the controller, so the caster's own turns would be the wrong player's, and a bot must never activate another player's copy (ADR 0106 decision 2, ADR 0188 Decision 10)")
@@ -514,6 +517,21 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
 		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
 	}
+	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
+		fail("sets EachOpponentMills off the card or an activated row — nothing reads it there (#7655)")
+	}
+	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
+		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
+	}
+	if c := p.EachOpponentMillsCounted; c != "" && c != game.MillCountTheirHand && c != game.MillCountYourHand {
+		fail("names an EachOpponentMillsCounted other than cards_in_their_hand or cards_in_your_hand (#7655)")
+	}
+	if p.Sweep.DamagesOpponents && p.Sweep.How != game.SweepDamage {
+		fail("sets Sweep.DamagesOpponents on a sweep that deals no damage (#7655)")
+	}
+	if p.Sweep.DamagesOpponents && p.Sweep.Amount != 0 {
+		fail("sets Sweep.DamagesOpponents beside a printed amount — that is DamageEachOpponent (#7655)")
+	}
 	if p.MillPlan && slot != PurposeOnCard {
 		fail("sets MillPlan off the card — it says what the card wants, not what a row does (#7613)")
 	}
@@ -624,6 +642,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TreasureExtraMana != 0 {
 		fail("sets TreasureExtraMana on a purpose — it is what a Class's level turns on, declared by LevelUpWithStatic (#7080)")
 	}
+	if (p.EntersSteals != "" && slot != PurposeOnCard) || (p.EntersStealsUpToX && p.EntersSteals == "") {
+		fail("sets EntersSteals off the card, or EntersStealsUpToX without it (#7654)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
@@ -671,6 +692,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.ReflectsDamageOf != "" && (slot != PurposeOnTriggered || p.ReflectsDamageOf != strings.ToLower(p.ReflectsDamageOf)) {
 		fail("sets ReflectsDamageOf off a triggered row or not in lowercase — it is the subtype whose damage the trigger deals on (#6610)")
+	}
+	if p.DoublesTokens && slot != PurposeOnCard {
+		fail("sets DoublesTokens off the card — it is the card's own static (#7654)")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
 		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
@@ -1191,6 +1215,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.OpponentsCreaturesShrink != 0 && len(spec.Static) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares OpponentsCreaturesShrink but has no Static: the purpose says what the static does (#7150)", name))
+	}
+	if spec.Purpose.DoublesTokens && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares DoublesTokens but has no Replacement: the purpose says what the replacement does (#7654)", name))
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))

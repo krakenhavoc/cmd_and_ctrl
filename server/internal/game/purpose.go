@@ -286,6 +286,15 @@ type Purpose struct {
 	// Drownyard's 3. A counted or X mill, and a row that does more, declare
 	// nothing here. A mill of its own controller is SelfMills.
 	TargetMills int
+	// EachOpponentMills is the cards each opponent of its controller mills,
+	// a printed number (#7655), on a card (what the spell or its enters
+	// trigger does: Fractured Sanity 14, Sphinx Mindbreaker 10) or an
+	// activated row. An "each player mills" is not this.
+	EachOpponentMills int
+	// EachOpponentMillsCounted is set when that number is a count taken as
+	// it resolves, and names what is counted (#7655). EachOpponentMills is
+	// then zero.
+	EachOpponentMillsCounted MillCount
 	// MillPlan is set on a card that wants cards put into an opponent's
 	// graveyard from their library (#7613): it mills an opponent in bulk
 	// or turn after turn (Bruvac, Sphinx's Tutelage), or it is paid or
@@ -336,6 +345,18 @@ type Purpose struct {
 	// not the cast's own effect, so a reader prices it by the best
 	// opposing permanent it could destroy.
 	EntersDestroys string
+	// EntersSteals is set on a permanent card whose "When this enters"
+	// trigger gives its controller control of one target permanent, for
+	// good or for as long as they control this one (#7654): the card types
+	// the target may be, as EntersDestroys lists them (Master Thief
+	// "artifact", Dragonlord Silumgar "creature,planeswalker"). A trigger
+	// that hangs on a kicker declares it on Kicked. A steal until end of
+	// turn, or of a target narrower than its types, declares nothing.
+	EntersSteals string
+	// EntersStealsUpToX narrows EntersSteals to a target with mana value X
+	// or less, X the cast's announced X (#7654): Thieving Skydiver's
+	// Kicked. Refused without EntersSteals.
+	EntersStealsUpToX bool
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -1018,6 +1039,13 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// DoublesTokens: whenever one or more tokens would be created under
+	// its controller's control, twice that many are created instead
+	// (#7654): Parallel Lives, Anointed Procession, Doubling Season.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement. A card that doubles every player's tokens (Primal
+	// Vigor) declares none.
+	DoublesTokens bool
 	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
 	// put on a permanent its controller controls, that many plus this
 	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
@@ -1384,6 +1412,11 @@ const (
 	// FiresYourUpkeep: once at the beginning of each of its
 	// controller's upkeeps (Thopter Spy Network's Thopter).
 	FiresYourUpkeep TriggerFrequency = "your_upkeep"
+	// FiresYourFirstMain: once at the beginning of each of its
+	// controller's first main phases (#7654; Black Market Connections).
+	// A permanent cast in that phase first fires on the next turn. Such a
+	// row may declare ControllerLosesLife, what one firing costs.
+	FiresYourFirstMain TriggerFrequency = "your_first_main"
 	// FiresOpponentDraw: once for each card an opponent of its
 	// controller draws (Smothering Tithe).
 	FiresOpponentDraw TriggerFrequency = "opponent_draw"
@@ -1498,7 +1531,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
 		return true
 	}
 	return false
@@ -1560,6 +1593,19 @@ const (
 	// DrawCountOpponentsLostLife counts its controller's opponents who
 	// lost life this turn (#7620: Kaito, Bane of Nightmares' 0).
 	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
+)
+
+// MillCount is Purpose.EachOpponentMillsCounted: what a counted mill of
+// each opponent counts (#7655).
+type MillCount string
+
+const (
+	// MillCountTheirHand counts the cards in the milled opponent's own
+	// hand: Folio of Fancies.
+	MillCountTheirHand MillCount = "cards_in_their_hand"
+	// MillCountYourHand counts the cards in its controller's hand: The
+	// Water Crystal.
+	MillCountYourHand MillCount = "cards_in_your_hand"
 )
 
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
@@ -2419,6 +2465,12 @@ type Sweep struct {
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
 	SparesTarget bool
+	// DamagesOpponents is set on a damage sweep that deals the same amount
+	// to each opponent of its controller too (#7655): Chandra's Ignition's
+	// "to each other creature and each opponent". Only for an amount that
+	// is X or counted: a printed one is Purpose.DamageEachOpponent. A sweep
+	// that hits each player, its controller included, doesn't set it.
+	DamagesOpponents bool
 	// DefendingPlayer is set on a self_attacks row's sweep that reaches
 	// only what the defending player of that attack controls (Swathcutter
 	// Giant, #7499). OpponentsOnly is set beside it. With it, the class
@@ -2776,6 +2828,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
+		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
+		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
@@ -2786,6 +2840,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
+		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
+		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
@@ -2871,6 +2927,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.DoublesTokens = p.DoublesTokens || o.DoublesTokens
 	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {

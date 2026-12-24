@@ -34,6 +34,7 @@ func init() {
 		OracleID:     "fe83087d-c6c1-40be-9295-baaa1c6b2db1",
 		Name:         "Mondrak, Glory Dominus",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DoublesTokens: true},
 		Replacements: []game.ReplacementEffect{
 			effects.TokensDoubled("Mondrak, Glory Dominus: double tokens"),
 		},

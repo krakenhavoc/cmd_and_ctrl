@@ -42,6 +42,8 @@ func init() {
 				Label:    "Felidar Retreat — vigilance",
 			}),
 	)
+	// #7654: its first bullet, which its controller may choose each time.
+	landfall.Purpose = game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2}}
 	effects.Register(effects.Spec{
 		OracleID:     "16629f59-bae8-4c19-bf50-443eb0ed6856",
 		Name:         "Felidar Retreat",

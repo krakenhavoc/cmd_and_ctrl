@@ -76,6 +76,12 @@ type PurposeView struct {
 	// TargetMills: the row's whole effect is that its target player mills
 	// that many cards (#7613): Nephalia Drownyard's 3.
 	TargetMills int `json:"target_mills,omitempty"`
+	// EachOpponentMills: each opponent of its controller mills that many
+	// cards (#7655, Fractured Sanity 14). EachOpponentMillsCounted: they
+	// mill a count taken as it resolves, "cards_in_their_hand" (Folio of
+	// Fancies) or "cards_in_your_hand" (The Water Crystal).
+	EachOpponentMills        int    `json:"each_opponent_mills,omitempty"`
+	EachOpponentMillsCounted string `json:"each_opponent_mills_counted,omitempty"`
 	// MillPlan: the card wants cards milled from an opponent (#7613):
 	// Bruvac the Grandiloquent, Consuming Aberration.
 	MillPlan bool `json:"mill_plan,omitempty"`
@@ -169,6 +175,13 @@ type PurposeView struct {
 	// destroys, comma-separated (#7716, Loran of the Third Path
 	// "artifact,enchantment").
 	EntersDestroys string `json:"enters_destroys,omitempty"`
+	// EntersSteals: the card types of the one target its enters trigger
+	// takes control of for good, or for as long as its controller controls
+	// it, comma-separated (#7654, Master Thief "artifact").
+	EntersSteals string `json:"enters_steals,omitempty"`
+	// EntersStealsUpToX: that target's mana value is at most the cast's X
+	// (#7654, Thieving Skydiver kicked).
+	EntersStealsUpToX bool `json:"enters_steals_up_to_x,omitempty"`
 	// EntersReturnsToHand: the card types its enters trigger returns from
 	// its controller's graveyard to their hand, comma-separated,
 	// "permanent" or "card" (#6655, Eternal Witness "card").
@@ -356,7 +369,7 @@ type PurposeView struct {
 	// (#6610).
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
-	// "opponent_draw", "combat_damage_to_player", "creature_enters",
+	// "your_first_main" (#7654), "opponent_draw", "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809),
@@ -437,6 +450,9 @@ type PurposeView struct {
 	// DoublesPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's creatures are doubled (#6595).
 	DoublesPlusOneCounters bool `json:"doubles_plus_one_counters,omitempty"`
+	// DoublesTokens: on a card, tokens created under its controller's
+	// control are doubled (#7654, Parallel Lives).
+	DoublesTokens bool `json:"doubles_tokens,omitempty"`
 	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's permanents are that many plus this many (#7736):
 	// Kami of Whispered Hopes' 1.
@@ -801,6 +817,9 @@ func (p *PurposeView) Priced() bool {
 	q.SelfMills = 0
 	// Nor is an opponent's, or when a row does nothing (#7613).
 	q.EmptyWhen, q.TargetMills, q.MillPlan = "", 0, false
+	// Nor is a mill of each opponent: its kill is added to the move's own
+	// price (#7655, decking_mill.go).
+	q.EachOpponentMills, q.EachOpponentMillsCounted = 0, ""
 	// A strip of the opponents' protection only opens the way (#7112).
 	q.StripsProtection = false
 	// Nor does a shield on a creature price its body (#7116).
@@ -811,6 +830,9 @@ func (p *PurposeView) Priced() bool {
 	q.EntersRemovesCreature = 0
 	// And an enters trigger's artifact or enchantment removal (#7716).
 	q.EntersDestroys = ""
+	// Or its steal, or a token doubling (#7654, enter_steal.go,
+	// token_doubling.go).
+	q.EntersSteals, q.EntersStealsUpToX, q.DoublesTokens = "", false, false
 	// And an enters trigger's return to hand (#6655, idle_return.go).
 	q.EntersReturnsToHand = ""
 	// And one that draws or makes Treasures by the board (#6655,
@@ -1349,6 +1371,10 @@ type SweepView struct {
 	ByVote bool `json:"by_vote,omitempty"`
 	// SparesTarget: the creature it targets is spared.
 	SparesTarget bool `json:"spares_target,omitempty"`
+	// DamagesOpponents: a damage sweep deals its amount to each opponent
+	// of its controller too, an X or a counted one (#7655, Chandra's
+	// Ignition). A printed amount is damage_each_opponent.
+	DamagesOpponents bool `json:"damages_opponents,omitempty"`
 	// DefendingPlayer: on a self_attacks row, only what that attack's
 	// defending player controls is removed, and SparesKeyword is all of
 	// the class it spares (#7499).
@@ -1417,6 +1443,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		NeedsAttackers:              p.NeedsAttackers,
 		EmptyWhen:                   string(p.EmptyWhen),
 		TargetMills:                 p.TargetMills,
+		EachOpponentMills:           p.EachOpponentMills,
+		EachOpponentMillsCounted:    string(p.EachOpponentMillsCounted),
 		MillPlan:                    p.MillPlan,
 		ReturnsLandOnEntry:          p.ReturnsLandOnEntry,
 		YesSpellTax:                 p.YesSpellTax,
@@ -1446,6 +1474,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
 		EntersDestroys:              p.EntersDestroys,
+		EntersSteals:                p.EntersSteals,
+		EntersStealsUpToX:           p.EntersStealsUpToX,
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures,
 		SizeCounts:                  p.SizeCounts,
@@ -1557,6 +1587,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		CopiesToken:                 p.CopiesToken,
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
+		DoublesTokens:               p.DoublesTokens,
 		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
@@ -1742,6 +1773,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
 			SparesChosenType:   s.SparesChosenType,
 			ByVote:             s.ByVote,
+			DamagesOpponents:   s.DamagesOpponents,
 		}
 		if r := s.Returns; !r.IsZero() {
 			v.Sweep.Returns = &SweepReturnView{

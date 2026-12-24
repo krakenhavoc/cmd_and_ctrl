@@ -3015,6 +3015,23 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceEnterDestroys`.
 	PriceEnterDestroys bool
+	// PriceEnterSteals prices a permanent whose enters trigger takes control
+	// of a target permanent (Purpose.EntersSteals; Thieving Skydiver when
+	// kicked) with the best opposing pick, as removed and as the bot's own
+	// (enter_steal.go, #7654). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceEnterSteals`.
+	PriceEnterSteals bool
+	// PriceFirstMainRows reads a row that fires at the beginning of its
+	// controller's first main phase (Black Market Connections) as an engine
+	// row, less the life it costs (first_main_rows.go, #7654). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceFirstMainRows`.
+	PriceFirstMainRows bool
+	// PriceTokenDoublers prices a card that doubles its controller's tokens
+	// (Parallel Lives) by the tokens the bot expects to make
+	// (token_doubling.go, #7654). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceTokenDoublers`.
+	PriceTokenDoublers bool
 	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
 	// Fancies) the life the bot's own per-draw punishers take from each
 	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
@@ -3770,6 +3787,20 @@ type Config struct {
 	// library is far from empty. Off (the baseline) it is priced as harm
 	// to the target.
 	MillNeedsPlan bool
+	// PriceDeckingMills prices a mill of each opponent that takes an
+	// opponent's last card as the kill it is at that player's next draw
+	// (decking_mill.go, #7655). A mill that leaves a library a card adds
+	// nothing. Off in BaselineConfig.
+	PriceDeckingMills bool
+	// DeckingMillBeforeMain lets such an activation go in the bot's own
+	// upkeep or draw step, past ActivationsWaitForMain (decking_mill.go,
+	// #7655). Needs PriceDeckingMills. Off in BaselineConfig.
+	DeckingMillBeforeMain bool
+	// PriceSweepOpponentDamage prices the damage a sweep declares it deals
+	// each opponent too (Chandra's Ignition) as declared damage to them,
+	// and counts it in the kill search (sweep_opponent_damage.go, #7655).
+	// Off in BaselineConfig.
+	PriceSweepOpponentDamage bool
 	// PriceExilePuts prices a pick that puts one of the bot's own exiled
 	// cards onto the battlefield (Winter, Cynical Opportunist) by the
 	// card's cardValue, and a 0/0 with an {X} cost, which enters dead, at
@@ -7501,6 +7532,10 @@ func DefaultConfig() Config {
 		PriceAttackDoubling: true,
 		// #7716: and Loran's artifact or enchantment.
 		PriceEnterDestroys: true,
+		// #7654: enters steals, first-main rows and token doublers.
+		PriceEnterSteals:   true,
+		PriceFirstMainRows: true,
+		PriceTokenDoublers: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -7707,7 +7742,13 @@ func DefaultConfig() Config {
 		// mana for a mill without a plan.
 		RefuseEmptyWhen: true,
 		MillNeedsPlan:   true,
-		PriceExilePuts:  true,
+		// #7655: a mill that takes an opponent's last card is a kill, in any
+		// window, and a sweep's damage to each opponent is damage.
+		PriceDeckingMills:        true,
+		DeckingMillBeforeMain:    true,
+		PriceSweepOpponentDamage: true,
+
+		PriceExilePuts: true,
 		// #7643: an exiled card put in is the permanent it becomes.
 		ExilePutsByBoard: true,
 		// #7643: a cast that is the turn's last costs the best it bars.
@@ -9335,6 +9376,9 @@ func BaselineConfig() Config {
 	c.ExtraBodiesBlock = false
 	c.PriceAttackDoubling = false
 	c.PriceEnterDestroys = false
+	c.PriceEnterSteals = false
+	c.PriceFirstMainRows = false
+	c.PriceTokenDoublers = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false
@@ -9441,6 +9485,9 @@ func BaselineConfig() Config {
 	c.RefuseEmptyCopyRows = false
 	c.RefuseEmptyWhen = false
 	c.MillNeedsPlan = false
+	c.PriceDeckingMills = false
+	c.DeckingMillBeforeMain = false
+	c.PriceSweepOpponentDamage = false
 	c.PriceExilePuts = false
 	c.ExileKeepsNextPut = false
 	c.GraveyardLandsByHand = false

@@ -25,6 +25,7 @@ func init() {
 		OracleID:         "43febbcd-ecbe-4edb-ad90-7fc6dc381d05",
 		Name:             "Exalted Sunborn",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{DoublesTokens: true},
 		PrintedKeywords:  []string{"flying", "lifelink"},
 		AlternativeCosts: []game.AlternativeCost{effects.Warp("{1}{W}")},
 		Replacements: []game.ReplacementEffect{

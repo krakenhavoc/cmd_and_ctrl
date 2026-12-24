@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "8dd473c7-afd9-40f1-bb8e-0a00f4687318",
 		Name:         "Mind Flayer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersSteals: "creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Mind Flayer — Dominate Monster: gain control of target creature for as long as you control this creature", mindFlayerDominate),

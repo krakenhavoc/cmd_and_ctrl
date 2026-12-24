@@ -1068,6 +1068,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				}
 			}
 			v += rider
+			// #7655: a mill that takes an opponent's last card
+			// (decking_mill.go).
+			if dv, why := p.deckingMillValue(st, rowPurpose(src, cp.AbilityIndex)); dv > 0 {
+				v += dv
+				reason += why
+			}
 			// #7080 (food_life.go): what eating a Food pays the bot's
 			// life-gain payoffs, or the wait for the next once-a-turn one.
 			if fv, waits := p.foodPayoff(st, src, row); waits {
@@ -1599,6 +1605,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV
 		finisherWhy += drainWhy
+		// #7655: a mill that takes an opponent's last card (decking_mill.go).
+		deckV, deckWhy := p.castDecks(st, card, cp)
+		v += deckV
+		finisherWhy += deckWhy
 		// #6921: an untargeted pick is removal at the pick the bot
 		// votes for (picked_removal.go).
 		if pv, pick := p.pickedRemovalValue(st, card); pick != nil {
@@ -1643,6 +1653,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += p.offspringValue(st, card, cp)
 		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
 		v += p.extraBlockersValue(st, card, cp, ps)
+		// #7654: an enters trigger that takes control (enter_steal.go).
+		v += p.entersStealsValue(st, card, cp)
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)
