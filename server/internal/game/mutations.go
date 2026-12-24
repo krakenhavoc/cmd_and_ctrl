@@ -3602,7 +3602,7 @@ func (g *Game) applyAutoTapLocked(p *Player, card Card, params CastSpellParams) 
 	if !ok {
 		return &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, params.XValue, spendCtx)}
 	}
-	auditPaymentHook(g, p, len(params.LockedSources) > 0, "cast", card.InstanceID, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
+	auditPaymentHook(g, p, len(params.LockedSources) > 0, tap29Kind(card, params), card.InstanceID, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
 	xmaxHook(g, p, len(params.LockedSources) > 0, "cast", card.InstanceID, cost, params.XValue, spendCtx, excluded, WantedManaSourcesFor(card))
 	g.materializePlanInLocked(p, plan, short, spendCtx)
 	return nil
