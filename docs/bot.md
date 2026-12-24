@@ -8905,6 +8905,17 @@ ns), and Wurmcoil Engine was the top pick of one-for-one destroy removal
 in six games of six (#3615 round 12). Reveillark's returns are not
 declared, so they are not counted.
 
+`Config.PriceVictimSteals` (on, `victim_steals.go`, #7810) takes off the
+same kills what a `self_dies` row that declares `steals` takes for the
+victim's controller: the best creature on the battlefield that seat
+doesn't control, at its board value, on the removal's scale. Keiga, the
+Tide Star ("When Keiga dies, gain control of target creature") declares
+it. Before this, bot58's games (#7810) killed Keiga twice with destroy
+removal and its controller took a creature both times. In seed 580013
+that was the bot's own Demolisher Spawn, and Keiga's seat won. An exile
+keeps its full price. `heuristic-without:PriceVictimSteals` seats today's
+heuristic without it.
+
 `Config.PriceCountedTokens` (on) prices an activated row of the bot's own
 whose tokens its source counts by the same token value: Twitching Doll's
 "{T}, Sacrifice: a 2/2 Spider for each counter" was priced at a flat token

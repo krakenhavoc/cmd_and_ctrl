@@ -3325,6 +3325,13 @@ type Config struct {
 	// `heuristic-novictimdies`, a kill is priced as the body gone. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceVictimDies bool
+	// PriceVictimSteals prices a kill of one opposing creature less the
+	// creature its own declared self_dies steal takes for its controller
+	// (victim_steals.go, #7810): Keiga, the Tide Star's "when Keiga
+	// dies, gain control of target creature", at the best creature that
+	// seat doesn't control. Off, `heuristic-without:PriceVictimSteals`,
+	// the steal costs nothing. On in DefaultConfig; off in BaselineConfig.
+	PriceVictimSteals bool
 	// PriceCountedTokens prices an activated row of the bot's own whose
 	// creature tokens its source's state counts (Twitching Doll's Spider
 	// per counter, #6665) by each token's declared size
@@ -6792,6 +6799,8 @@ func DefaultConfig() Config {
 		PriceKillDrains: true,
 		// #6917: and less what its own death makes.
 		PriceVictimDies: true,
+		// #7810: and less the creature its death steals.
+		PriceVictimSteals: true,
 		// #6665: Twitching Doll's Spiders by their size.
 		PriceCountedTokens: true,
 		// #6764: counters, explore and Brainstorm's top card.
@@ -8317,6 +8326,7 @@ func BaselineConfig() Config {
 	c.PriceDestroyIndestructible = false
 	c.PriceKillDrains = false
 	c.PriceVictimDies = false
+	c.PriceVictimSteals = false
 	c.PriceCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.CounterOfferBarsAttacks = false

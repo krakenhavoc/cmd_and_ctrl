@@ -181,7 +181,7 @@ type PurposeView struct {
 	// (#6715, Ob Nixilis Reignited).
 	DestroysTarget bool `json:"destroys_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
-	// good (#7022).
+	// good (#7022); on a self_dies row, its death does (#7810, Keiga).
 	Steals bool `json:"steals,omitempty"`
 	// ExilesHost: an Aura's activated row that exiles the creature it
 	// enchants (#7081).
