@@ -19,8 +19,9 @@ func TestBlocks7141Positions(t *testing.T) {
 	all := loadStrength(t)
 	off := map[string]func(*heuristic.Config){
 		"blocks3-gisela-broodmaster-s0": func(c *heuristic.Config) { c.BlockOwnDamageBonus = false },
-		"blocks3-dictate-gang-s0":       func(c *heuristic.Config) { c.BlockFreeGangKills = false },
-		"blocks3-elenda-growth-s0":      func(c *heuristic.Config) { c.BlockSourceGrowth = false },
+		// #7723's BlockDeathSurplus fixes it too: both go off.
+		"blocks3-dictate-gang-s0":  func(c *heuristic.Config) { c.BlockFreeGangKills, c.BlockDeathSurplus = false, false },
+		"blocks3-elenda-growth-s0": func(c *heuristic.Config) { c.BlockSourceGrowth = false },
 	}
 	var positions []Position
 	for _, p := range all {
