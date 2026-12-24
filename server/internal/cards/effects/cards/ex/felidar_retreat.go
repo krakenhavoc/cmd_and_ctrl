@@ -23,8 +23,8 @@ import (
 // No simplification.
 func init() {
 	// The declared payoff is the first bullet's token, which is always there
-	// to choose; the counters depend on the board (#6765).
-	landfall := effects.LandfallPaying("Felidar Retreat — choose one", game.LandfallPayoff{Tokens: 1},
+	// to choose; the counters depend on the board (#6765, #7654).
+	landfall := effects.LandfallPaying("Felidar Retreat — choose one", game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2},
 		func(*game.Game, *game.StackItem) error { return nil })
 	landfall.Modes = effects.ChooseOne(
 		effects.ModeDoing("Create a 2/2 white Cat Beast creature token.", nil,
@@ -42,8 +42,6 @@ func init() {
 				Label:    "Felidar Retreat — vigilance",
 			}),
 	)
-	// #7654: its first bullet, which its controller may choose each time.
-	landfall.Purpose = game.Purpose{LandfallPayoff: &game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2}}
 	effects.Register(effects.Spec{
 		OracleID:     "16629f59-bae8-4c19-bf50-443eb0ed6856",
 		Name:         "Felidar Retreat",

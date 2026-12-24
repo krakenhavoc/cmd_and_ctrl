@@ -96,7 +96,8 @@ func playAttack(t *testing.T, g *game.Game, pol aiseat.Policy, me uuid.UUID) []s
 // The whole line, not only the attack: the bot attacks the low seat, copies
 // Pyrogoyf rather than the bigger Beast and aims the damage at the player.
 // Without AttackCopyKill Satya stays home; without PriceEntryPowerDamage
-// both 6s go at a 10/10 and the seat on 6 lives.
+// both 6s go at a 10/10 and the seat on 6 lives. #6719's PickByOutcome
+// prices the same damage from the row's target entry, so it goes off too.
 func TestSatyaCopiesPyrogoyfForTheKill(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -107,7 +108,7 @@ func TestSatyaCopiesPyrogoyfForTheKill(t *testing.T) {
 		{"3 life", 3, func(*heuristic.Config) {}, true},
 		{"6 life", 6, func(*heuristic.Config) {}, true},
 		{"3 life without the attack", 3, func(c *heuristic.Config) { c.AttackCopyKill = false }, false},
-		{"6 life without the damage's price", 6, func(c *heuristic.Config) { c.PriceEntryPowerDamage = false }, false},
+		{"6 life without the damage's price", 6, func(c *heuristic.Config) { c.PriceEntryPowerDamage, c.PickByOutcome = false, false }, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, me, prey := satyaTable(t, tc.life)
