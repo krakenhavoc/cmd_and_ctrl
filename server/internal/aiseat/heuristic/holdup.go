@@ -87,6 +87,7 @@ const (
 	holdSure    holdKind = iota // cast for sure: a draw, held removal
 	holdCounter                 // a counterspell
 	holdShield                  // a shield over the bot's side
+	holdForced                  // a forced attack on an opponent's turn (forced_attack_hold.go)
 )
 
 // holdCard is an instant in hand the bot may keep mana open for.
@@ -364,7 +365,7 @@ func holdAnchors(holds []holdCard) []holdAnchor {
 	if sure == nil {
 		return out
 	}
-	for _, kind := range []holdKind{holdCounter, holdShield} {
+	for _, kind := range chanceKinds {
 		var best *holdCard
 		for i := range holds {
 			if h := &holds[i]; h.kind == kind && (best == nil || h.chance*h.value > best.chance*best.value) {
@@ -401,7 +402,7 @@ func holdValue(anchor holdAnchor, holds []holdCard) float64 {
 		v = sure.value
 	}
 	chance := 0.0
-	for _, kind := range []holdKind{holdCounter, holdShield} {
+	for _, kind := range chanceKinds {
 		var best *holdCard
 		var bestGain float64
 		for i := range holds {
@@ -563,6 +564,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			cost.admits = st.castAdmits(c, "hand", 0, 0)
 			add(holdCard{card: c, cost: cost, kind: holdCounter, value: v, chance: chance})
 		}
+	}
+	// #7164: a forced attack kept for an opponent's turn.
+	for _, h := range p.forcedAttackHolds(st) {
+		add(h)
 	}
 	return out
 }

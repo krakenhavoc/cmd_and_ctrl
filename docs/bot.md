@@ -715,6 +715,20 @@ threatens one of the bot's permanents (`threatsTo`), when it may be an
 answer. A targeted sink (a graveyard exile) is unchanged. `BaselineConfig()`
 turns it off; `heuristic-sinkonstack` seats today's heuristic without it.
 
+**An activation waits for the same ability on the bot's own stack** (#7587,
+`AnswerWaitsForOwnCopy`, `answer_own_stack.go`). With its own Wickerbough
+Elder on the stack, the bot paid Steelbane Hydra's {2}{G} and a +1/+1
+counter to destroy Garruk's Uprising, which the Elder does for {G} once it
+resolves. A targeted activation now waits, with the reason above, while
+every stack item is the bot's own and one is a permanent spell with an
+activated row whose text after the cost is the same. The costs are not
+compared here: the next window has both rows on offer and prices them, the
+first one included if the spell was countered. An activation's price reads
+what its cost takes (the Hydra's counter) but not its mana, so two rows that
+differ only in mana still tie, and the one listed first is taken.
+`BaselineConfig()` turns it off, `heuristic-without:AnswerWaitsForOwnCopy`
+in the arena. [Measurement](bot-measurements/7587-an-answer-waits-for-its-cheaper-copy.md).
+
 **A mana sink leaves a held card's mana** (#6770, `SinkKeepsHeldMana`,
 `sink_hold.go`). A card held for a later window (instant removal held for
 an opponent's turn, a draw held for the end step before the bot's turn, a
@@ -760,6 +774,26 @@ the draw's price falls by more than the spend is worth. Both X values
 come from the bot's own mana model. A counterspell at a wipe still goes.
 `judged-2375e93c-1835-s0` is the window. `BaselineConfig()` turns it off;
 `heuristic-instantshrinksx` seats today's heuristic without it.
+
+**An activation leaves a held answer's mana** (#6770
+`ActivationsKeepAnswer`, `activation_answer.go`). Outside the bot's own
+main phase a counterspell's or shield's mana was kept from a mana sink and
+held removal's from every move, so an activation above `InstantThreshold`
+was never weighed against a counterspell: Phyrexian Reclamation at +4.61,
+twice in one opponent's main phase, left Counterpoint dead for the next
+opponent's turn. An activation whose mana leaves a counterspell or shield
+uncastable that is payable now waits when the hold (holdUp's value times
+its chance) is worth more than it (a mana sink stays with the guard
+above). It also waits, whatever its price, when
+the end step before the bot's turn makes the same activation: an
+instant-speed row that only scries, surveils or draws, or returns a card
+from the bot's own graveyard to its hand, for mana, taps and life. The mana
+does not come back before the bot's untap step, so that wait costs
+nothing. In the bot's own main phase holdUp still does the weighing, and
+only the second kind waits, when it would spend the last of the mana with
+no land drop left. Nothing waits in the end step before the bot's turn, or
+for an answer that stays payable. `BaselineConfig()` turns it off;
+`heuristic-without:ActivationsKeepAnswer` seats today's heuristic without it.
 
 **A clamped creature is not charged for what it doesn't lose** (#7243
 `ClampKeepsEquipment`, `clamp_equipment.go`, and `ClampDropsTemporary`,
@@ -1828,6 +1862,18 @@ for X=3 (six mana and the land for three Treasures) and Academy Ruins
 putting an Ornithopter on top in place of the draw, both in the bot's own
 upkeep. An activation that costs no mana is not held.
 `heuristic-upkeepactivations` seats today's heuristic without it.
+
+The gate read instant speed off the card, and an activation off the
+battlefield, so two plays from hand slipped past it (#6700). With
+`Config.WaitForMainFromHand` (`waitmain_hand.go`) a cast from hand that
+costs mana waits whatever gives it instant speed (Kianne, Corrupted Memory
+gave Thelonite Hermit flash, and four of six mana went in the upkeep), and
+so does an ability that discards its own card, cycling and channel (Shark
+Typhoon for X=3 in the draw step). Three plays the main phase offers too
+late, or not at all, are not held: a miracle cast (CR 702.94a), an
+activation labelled "only during your upkeep", and in the upkeep a channel
+at a permanent that punishes the bot's draw. `heuristic-without:WaitForMainFromHand`
+seats today's heuristic without it.
 
 A stack that holds only triggered abilities that target nothing is held
 the same way (`Config.WaitPastTriggers`, #6719). In round 11's
@@ -5353,6 +5399,28 @@ turn, where it cannot block. Where each attacker goes is not modelled.
 Before, the row kept the flat `ActivateBase` and was taken whenever mana
 was spare, the bot's own turn included. `heuristic-noforcedattacks`
 turns it off; `BaselineConfig` leaves it off.
+
+With `Config.HoldForcedAttackMana` (`forced_attack_hold.go`, #7164), an
+untapped permanent with such a row is one of `HoldUpMana`'s hold cards,
+read from the declared purpose. Before, `holdCards` read the hand alone,
+so the bot spent the row's mana on its own turn and never had it on an
+opponent's. The hold is worth `forcedAttackChance` (0.75) of the first
+opponent's forced attack, in turn order before the bot untaps, that
+clears `InstantThreshold`, the bar of the window that takes it. That
+attack is the tap share above of each creature that stayed home (one
+tapped on the bot's turn attacked without being made to, and earns
+nothing), plus the attackers the bot's untapped creatures kill without
+dying, less the life the unblocked ones take. A net loss there counts at
+the chance the attack comes at the bot: certain heads-up or when every
+other player it could go at has more untapped creatures than the bot,
+else an even share. A net gain counts only heads-up, since with another
+player to attack the attackers would not pick the bot's blockers. An opponent with nothing that can attack, or whose attackers
+could kill the bot, is no hold. `holdUp` weighs it against the turn's
+casts as it does any hold, so a cast worth more still taps the mana, and
+one that leaves the mana is made. The same exchange is added to the row's
+price in the opponent's window, and the row's colours are reserved when
+another cast is paid (`keep_mana.go`). `heuristic-without:HoldForcedAttackMana` turns it
+off; `BaselineConfig` leaves it off.
 
 With `Config.PriceMassGoad` (`mass_goad.go`, #7154), a spell that
 declares `goads_opponents` (Disrupt Decorum, Fast Forward, Taunt from the
@@ -9840,7 +9908,21 @@ the engine's own answer. The heuristic prices it as a known card drawn
 (`valueOfCompanion`): `Weights.Hand`, plus a tenth of that per point of
 the card's mana value. That is above the flat special-action price, so
 the seat takes it with mana it would otherwise not use, and below a real
-spell of the same size, so it does not skip a cast for it. The model
+spell of the same size, so it does not skip a cast for it.
+
+The companion stays available all game, so `Config.CompanionWaits`
+(`companion_waits.go`, #6768) makes it wait when taking it now costs
+something. Its {3} counts against a held answer's mana (`holdUp` looked for
+the card in every zone but outside the game, and read the cost as unknown).
+It is priced just below a cast that clears the window's bar and that the
+open mana can't pay for beside it, so a Signet goes first on two or three
+lands. It is worth nothing while the hand has no room: one more card would
+be past the maximum hand size after the turn's land drop and a cast the
+leftover mana pays for, and no surplus land is in hand to discard. Before
+it, the bot took Jegantha into a hand of seven on turn 3 and discarded Path
+to Exile, Swords to Plowshares or Lightning Greaves at that turn's cleanup.
+`BaselineConfig()` turns it off; `heuristic-without:CompanionWaits` seats today's
+heuristic without it. The model
 tiers see every seat's companion in the board text, one
 `companion (outside the game): <name>` line per seat that has one.
 
@@ -12678,3 +12760,20 @@ seats today's heuristic without one.
 Yuma, Proud Protector's land sacrifice (`judged-d5120688-2031-s0`) is still a
 miss: the view gives its token trigger's effect but not that a Desert sets it
 off, and no purpose field says so.
+
+## A face-down cast keeps the turned-face-up trigger (#7585, S75)
+
+A card cast face up never triggers its own "when this is turned face up"
+(CR 708.8), but the face-up and the morph cast had one price, so the
+cheaper, listed first, won: with three lands open, Ainok Survivalist went
+face up for {1}{G} with Mind Stone and Wizard Class there for its trigger to
+destroy. The server now lists on a face-down offer what that trigger could
+target now (`turned_up_targets`, [protocol.md](protocol.md)). With
+`Config.FaceDownKeepsFlip` (`face_down_flip.go`), a face-down cast whose list
+names only opponents' permanents is worth 0.3 more. That beats the face-up
+cast of the same card and little else, so the turn plan still spends the
+mana on something better. A list that names one of the bot's own permanents
+earns nothing, because the trigger may be a pump, so Skinthinner beside the
+bot's own nonblack creature prices as before. `BaselineConfig()` turns it
+off, `heuristic-without:FaceDownKeepsFlip` in the arena.
+[Measurement](bot-measurements/7585-a-face-down-cast-keeps-its-flip.md).

@@ -26,6 +26,9 @@ func (st *state) specialActionCost(m legal.Move) (manaCost, bool) {
 	if card == nil {
 		card = st.castSource(sp.CardID)
 	}
+	if card == nil {
+		card = st.companionCard(sp.CardID)
+	}
 	row := specialActionRow(card, sp)
 	if row == nil {
 		return manaCost{}, false
@@ -59,6 +62,10 @@ func specialActionRow(c *protocol.CardView, sp specialActionParams) *protocol.Sp
 // that costs mana.
 func (p *Policy) chargedSpecial(st *state, m legal.Move) (manaCost, bool) {
 	if !p.cfg.HoldUpChargesSpecials || m.Kind != legal.KindSpecialAction {
+		return manaCost{}, false
+	}
+	if !p.cfg.CompanionWaits && decode[specialActionParams](m.Params).Kind == "companion" {
+		// #6768 (companion_waits.go): the {3} read as unknown.
 		return manaCost{}, false
 	}
 	c, ok := st.specialActionCost(m)
