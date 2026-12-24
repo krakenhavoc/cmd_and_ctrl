@@ -3447,6 +3447,12 @@ type Config struct {
 	// `heuristic-holdthroughcleanup`, it is held and discarded. On in
 	// DefaultConfig; off in BaselineConfig.
 	ReleaseBeforeCleanup bool
+	// CleanupKeepsAnswer holds instant removal ReleaseBeforeCleanup would
+	// cast when the hand is one card over its maximum and another card's
+	// keep price is under InstantThreshold: the cleanup discards that card
+	// (cleanup_keeps_answer.go, #7608). Off, the removal is cast. On in
+	// DefaultConfig; off in BaselineConfig.
+	CleanupKeepsAnswer bool
 	// MarginAtAnswerableKill sends the spare attackers of a swing at the
 	// seat it already kills, for margin, when that seat has open mana and
 	// a card in hand and less damage to spare than one attacker carries
@@ -6030,6 +6036,8 @@ func DefaultConfig() Config {
 		PriceMassGoad: true,
 		// #6969: no instant held into the cleanup's discard.
 		ReleaseBeforeCleanup: true,
+		// #7608: a spare card is discarded before held removal.
+		CleanupKeepsAnswer: true,
 		// #6970: an answerable kill keeps its spare attackers.
 		MarginAtAnswerableKill: true,
 		// #6715: and an activation's, and Liliana's sign.
@@ -7295,6 +7303,7 @@ func BaselineConfig() Config {
 	c.HoldForcedAttackMana = false
 	c.PriceMassGoad = false
 	c.ReleaseBeforeCleanup = false
+	c.CleanupKeepsAnswer = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
 	c.PriceRummageDraws = false
@@ -7580,6 +7589,10 @@ type Policy struct {
 	// the end step before the bot's next one (Config.PlanHoldInstants,
 	// holdinstants.go).
 	heldThisTurn *turnHolds
+	// cleanupKept is the removal held in this turn's end step that the
+	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
+	// cleanup_keeps_answer.go).
+	cleanupKept *keptAnswer
 	// freeThisTurn is the free activations the policy chose this turn
 	// (#2777, free_repeat.go).
 	freeThisTurn *turnFreeActivations
@@ -7651,6 +7664,7 @@ func (p *Policy) Reset() {
 	p.hopelessTurns, p.hopelessTurn = 0, 0
 	p.tail = nil
 	p.heldThisTurn = nil
+	p.cleanupKept = nil
 	p.freeThisTurn = nil
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
@@ -7677,6 +7691,9 @@ type state struct {
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
+	// cleanupKept is the card this turn's cleanup discard keeps, or ""
+	// (cleanup_keeps_answer.go, #7608).
+	cleanupKept string
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
 	landUnlocks map[string]bool
@@ -7911,6 +7928,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		castsTheirCards: p.cfg.CastSeesOpponentCards,
 		wardReadsRow:    p.cfg.WardCostReadsRow,
 	}
+	st.cleanupKept = p.keptAtCleanup(st)
 	p.scaleLifeToStart(st)
 	st.evals = st.w.Evaluate(*v)
 	p.markLockedSeats(st)
@@ -8222,6 +8240,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	d, plan = p.delveSaves(st, in.Moves, d, plan)
 	p.notePlan(st, in.Moves, plan)
 	p.noteHolds(st, in.Moves, plan)
+	p.noteCleanupKeep(st, in.Moves, d)
 	p.noteFreeActivation(st, in.Moves, d)
 	p.noteTemporaryGrant(st, in.Moves, d)
 	p.noteHasteMove(st, in.Moves, d)

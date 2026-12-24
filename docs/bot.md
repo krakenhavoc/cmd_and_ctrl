@@ -6782,6 +6782,17 @@ cards back. Before, Infernal Grasp was held at Goldspan Dragon (+9.08)
 through the end step and then discarded. `heuristic-holdthroughcleanup`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.CleanupKeepsAnswer` (`cleanup_keeps_answer.go`, #7608), when
+the hand is exactly one card over and the next cheapest card is no instant
+answer and keeps for less than `InstantThreshold`, instant removal of an opposing permanent is held after
+all and the cleanup discards that other card. The mana stays open through
+the opponents' turns, so waiting costs that card and nothing else. The bot
+remembers the held card for this turn's discard, which prices it at
+`InstantThreshold` or more. Before, Swords to Plowshares went at a
+summoning-sick Noxious Gearhulk to save a Fumigate the bot did not want to
+cast. `heuristic-without:CleanupKeepsAnswer` turns it off; so does
+`BaselineConfig`.
+
 With `Config.HoldKeepsColours` (`hold_keeps_colours.go`, #7061), the
 check that this turn's line leaves a held card payable is read the way
 the cast is paid: when the worst-case walk refuses it, the held card's

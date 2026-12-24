@@ -81,24 +81,29 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 func (st *state) instantAnswers() int {
 	n := 0
 	for i := range st.seat.Hand.Cards {
-		c := &st.seat.Hand.Cards[i]
-		if !isType(c, "instant") || c.Purpose == nil {
-			continue
-		}
-		if c.Purpose.Declares("remove") {
+		if instantAnswer(&st.seat.Hand.Cards[i]) {
 			n++
-			continue
-		}
-		if c.Purpose.Targets != nil {
-			for _, e := range *c.Purpose.Targets {
-				if e.Damage > 0 || e.DamageIsX || e.Exiles {
-					n++
-					break
-				}
-			}
 		}
 	}
 	return n
+}
+
+// instantAnswer reports whether hand card c is one instantAnswers counts.
+func instantAnswer(c *protocol.CardView) bool {
+	if !isType(c, "instant") || c.Purpose == nil {
+		return false
+	}
+	if c.Purpose.Declares("remove") {
+		return true
+	}
+	if c.Purpose.Targets != nil {
+		for _, e := range *c.Purpose.Targets {
+			if e.Damage > 0 || e.DamageIsX || e.Exiles {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // opponentsHoldCards reports whether a live opponent has a card in hand:

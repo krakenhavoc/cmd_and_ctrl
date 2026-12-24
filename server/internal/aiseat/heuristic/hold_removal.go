@@ -59,7 +59,7 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
-	if p.discardedAtCleanup(st, m) {
+	if p.discardedAtCleanup(st, m) && !p.cleanupSparesAnswer(st, m) {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
 	}

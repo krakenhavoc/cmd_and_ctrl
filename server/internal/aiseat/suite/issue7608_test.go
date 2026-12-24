@@ -9,10 +9,13 @@ import (
 )
 
 // TestInstantRemovalIsHeld pins #7608's windows to the switch that fixes
-// each: Infernal Grasp and Cyclonic Rift not spent on a 1/1's and a
-// 2/1's attack at 40 life (Config.HoldThroughChip).
+// each: Swords to Plowshares kept over a dead Fumigate at the cleanup's
+// discard (Config.CleanupKeepsAnswer), and Infernal Grasp and Cyclonic
+// Rift not spent on a 1/1's and a 2/1's attack at 40 life
+// (Config.HoldThroughChip).
 func TestInstantRemovalIsHeld(t *testing.T) {
 	for id, off := range map[string]func(*heuristic.Config){
+		"judged-0ee102d6-911-s2": func(c *heuristic.Config) { c.CleanupKeepsAnswer = false },
 		"judged-199558c5-208-s2": func(c *heuristic.Config) { c.HoldThroughChip = false },
 		"judged-c8e108c7-284-s1": func(c *heuristic.Config) { c.HoldThroughChip = false },
 	} {
