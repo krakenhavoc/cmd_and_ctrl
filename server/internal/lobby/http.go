@@ -2836,6 +2836,17 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		phyrexian = v
 	}
+	// #7578: ?x_best=1 asks for the largest X the auto-tapper can pay
+	// for, the X picker's opening number. Asked for once per picker, not
+	// on every X change, since it plans the payment once per X.
+	wantXBest := false
+	if xb := r.URL.Query().Get("x_best"); xb != "" {
+		v, err := strconv.ParseBool(xb)
+		if err != nil {
+			return httpError(http.StatusBadRequest, "x_best must be a boolean")
+		}
+		wantXBest = v
+	}
 	locked, err := uuidListParam(r.URL.Query().Get("exclude"), "exclude")
 	if err != nil {
 		return err
@@ -2947,7 +2958,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, wantXBest, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3014,7 +3025,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		xMax = &ceiling
 	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, w)
+		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, wantXBest, w)
 }
 
 // castParamsFromPreviewQuery reads the announce-time half of the cast
@@ -3277,6 +3288,7 @@ func writeAutoTapPreview(
 	delveBudget int,
 	loyaltyBudget int,
 	xMax *int,
+	wantXBest bool,
 	w http.ResponseWriter,
 ) error {
 	// ADR 0118 §1: the plan for what the floating pool is missing, the
@@ -3330,8 +3342,23 @@ func writeAutoTapPreview(
 		// the cast may announce. Absent for a card with no ceiling and
 		// on the ability branch; present-and-0 means only X = 0.
 		XMax *int `json:"x_max,omitempty"`
+		// XBest is the largest X the auto-tapper can pay for from the
+		// pool and the untapped sources, under XMax (#7578): the X
+		// picker's opening number. Only when the request asks
+		// (?x_best=1) and the cost has {X}; absent when even X = 0
+		// cannot be paid.
+		XBest *int `json:"x_best,omitempty"`
 	}
 	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax}
+	if wantXBest {
+		ceiling := -1
+		if xMax != nil {
+			ceiling = *xMax
+		}
+		if best, found := g.AutoTapLargestX(playerID, cost, spend, excluded, prefer, ceiling); found {
+			body.XBest = &best
+		}
+	}
 	if ok {
 		body.Plan = make([]string, len(plan))
 		body.Sources = make([]source, len(plan))

@@ -20,13 +20,14 @@ import (
 // artifact an opponent controls. The trigger is Harsh Mentor's watch on
 // somebody else's activation (mana abilities included, since the card
 // says "an ability"), narrowed to an artifact the activator controls as
-// well as the source being a battlefield artifact. It fires once per
+// well as the source being a battlefield artifact, a Treasure cracked for
+// its own mana included (#7665). It fires once per
 // activation, and the damage goes to the activating player.
 //
 // No simplification.
 func init() {
 	const label = "Avalanche of Sector 7 — 1 damage to that player"
-	trigger := effects.WheneverAnOpponentActivates(label, effects.Artifact(), true,
+	trigger := effects.WheneverAnOpponentActivates(label, effects.SourceOfType("Artifact"), true,
 		func(activator uuid.UUID) effects.Effect {
 			return func(g *game.Game, item *game.StackItem) error {
 				return effects.DealDamage{Source: item.SourceCardID, Target: activator, Amount: 1}.Apply(effects.NewContext(g, item))
@@ -37,8 +38,8 @@ func init() {
 		if !base(ev, source, lki, g) {
 			return false
 		}
-		return effects.ActivationSourceMatches(g, ev, func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-			return c.Controller == ev.Actor
+		return effects.ActivationSourceMatches(g, ev, func(src effects.ActivationSource) bool {
+			return src.Controller == ev.Actor
 		})
 	}
 	effects.Register(effects.Spec{

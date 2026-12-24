@@ -1212,7 +1212,7 @@ func (g *Game) fireEffectResolverLocked(item *StackItem, oracleID string, cardID
 // skipped for any card the catalog didn't know, and the CR 704.5i
 // SBA then swept the 0-loyalty planeswalker into the graveyard on
 // the next priority-grant boundary.
-func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string) {
+func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string, ev *ReplacementEvent) {
 	g.stampStartingLoyaltyLocked(cardID, oracleID)
 	// S27: a Saga enters with a lore counter (CR 714.3). Same
 	// reasoning as the loyalty stamp above, and the same placement:
@@ -1238,6 +1238,12 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string) {
 	// enters" ability does not have it.
 	if i := findCardOnBattlefield(g, cardID); i >= 0 &&
 		slices.Contains(g.Battlefield.Cards[i].CopyLostAbilities, OwnAbilityRemoval{Slot: AbilitySlotAsEnters}) {
+		return
+	}
+	// #7650, CR 614.12: nor does a permanent that entered with no
+	// abilities. Only the card's own clause: the stamps above are not
+	// abilities, or are another permanent's.
+	if g.entryLostOwnAbilitiesLocked(ev, cardID) {
 		return
 	}
 	if err := ETBEffectHook(g, cardID, oracleID); err != nil {

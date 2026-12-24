@@ -3542,6 +3542,53 @@ response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
 
+### Amendment of 2026-12-23 (#7590): removal of a draw punisher matches your own upkeep
+
+**Context.** pass28's audit of the upkeep and draw step played 32
+four-seat games with draw punishers on one side and removal on the other.
+In the seat's own upkeep, with an empty stack, smart auto-pass passed 16
+windows where the bot cast removal at an opponent's Sheoldred, the
+Apocalypse, Smothering Tithe or Consecrated Sphinx. Each of those has a
+row declared `Fires: opponent_draw` (#6626). The upkeep is the last
+priority before the seat's draw. The draw is a turn-based action taken
+before anyone gets priority in the draw step (CR 504.1, 504.2), and once
+the row has triggered, removing its source doesn't stop it (CR 603.2,
+603.3, 113.7a). The heuristic seat already makes this play
+(`removesDrawPunisher`). Removal declares `remove` or nothing, so it
+carried no verdict, and rule 7 holds an empty window outside the key
+windows only for a matched answer.
+
+**Decision.** In the seat's own upkeep, a cast or activation with no
+verdict of its own (undeclared, or `remove`) gets `answers_now: true`
+when it targets a permanent an opponent controls with a triggered row
+declared `Fires: opponent_draw` (`drawPunisherVerdict`,
+`answer_window_draw_punisher.go`). Everything else keeps its verdict:
+
+- a move that carries a verdict of its own (Q2);
+- the seat's own draw step, where the draw has happened;
+- an opponent's upkeep, where the draw is that player's;
+- a permanent of the seat's own.
+
+With the seat's own trigger on top of the stack, #7434's hold still
+applies over this: once the trigger resolves, the seat gets priority in
+the upkeep again (CR 117.3b).
+
+**Consequence.** A player who holds removal stops in their own upkeep
+while an opponent has a draw punisher, once each upkeep. Under an
+opponent's item they already stopped for that removal (Q1). On the
+audit's 32 games, replayed with the change, stops in the seat's own empty
+upkeep went from 0 to 24. The bot cast that removal in 16 of them and held
+it in 8. Missed windows there went from 19 to 3, and the 3 left are casts
+of a creature or a card from exile.
+
+**Tests.** `TestAnswersNowRemovalAtADrawPunisherInYourOwnUpkeep`,
+`TestAnswersNowDisenchantAtSmotheringTitheInYourOwnUpkeep` and
+`TestAnswersNowDrawPunisherMatchesOnlyBeforeYourOwnDraw`
+(internal/legal) fail without the change. `smart_pass_agreement.json`
+gains `own_upkeep_removal_at_draw_punisher` ("stop"), appended after the
+existing frames. No client change: the browser already reads
+`answers_now: true` as a matched answer.
+
 ### Amendment of 2026-12-23 (#7313): a prevention of damage to you matches only a threat to you
 
 **Problem.** A row or spell whose only prevention is of damage that would

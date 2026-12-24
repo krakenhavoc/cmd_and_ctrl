@@ -89,7 +89,12 @@ func (s *Store) GetSeries(ctx context.Context, id string) (Series, error) {
 }
 
 // NextStart is the series' first start after prev, every EveryWeeks
-// weeks at its local time in its zone, and at least MinAhead after now.
+// weeks on its weekday at its local time in its zone, and at least
+// MinAhead after now. prev may have been moved off the series' weekday
+// (Update leaves the series alone), so the weeks count from the series'
+// weekday nearest prev, at most three days either way: always later than
+// prev. A moved plan's own slot is not stored, so a move of four days or
+// more counts from the neighbouring week.
 func (sr Series) NextStart(prev, now time.Time) time.Time {
 	loc, err := time.LoadLocation(sr.Zone)
 	if err != nil {
@@ -99,11 +104,14 @@ func (sr Series) NextStart(prev, now time.Time) time.Time {
 	if t, perr := time.Parse("15:04", sr.LocalTime); perr == nil {
 		hh, mm = t.Hour(), t.Minute()
 	}
-	day := prev.In(loc)
+	// Calendar dates in the zone, so a clock change can't shift the day.
+	local := prev.In(loc)
+	year, month, day := local.Date()
+	day += (int(sr.Weekday)-int(local.Weekday())+10)%7 - 3
 	step := 7 * max(1, sr.EveryWeeks)
 	for {
-		day = day.AddDate(0, 0, step)
-		next := time.Date(day.Year(), day.Month(), day.Day(), hh, mm, 0, 0, loc).UTC()
+		day += step
+		next := time.Date(year, month, day, hh, mm, 0, 0, loc).UTC()
 		if !next.Before(now.Add(MinAhead)) {
 			return next.Truncate(time.Millisecond)
 		}

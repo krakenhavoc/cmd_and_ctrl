@@ -120,10 +120,11 @@ func TestEveryPrintedKeywordAbilityIsATokenOrAMarkedRow(t *testing.T) {
 	unclassified := map[string][]string{}
 	idx.EachOracle(func(c cards.Card, _ int) {
 		id := c.OracleID.String()
-		spec, ok := effects.Registry[id]
+		packed, ok := effects.Registry[id]
 		if !ok {
 			return
 		}
+		spec := packed.Spec()
 		if reason := keywordRowExceptions[id]; reason != "" {
 			return
 		}

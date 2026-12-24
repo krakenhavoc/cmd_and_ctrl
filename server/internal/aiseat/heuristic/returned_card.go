@@ -168,6 +168,8 @@ func (p *Policy) returnedToHandValue(st *state, c *protocol.CardView) float64 {
 	if short := manaValue(c.ManaCost, 0) - (st.manaSources() + 1); short > 0 {
 		v *= math.Pow(handTurnDiscount, float64(short))
 	}
+	// #7579 (castable_regrowth.go): less what it is worth where it is.
+	v = st.regrowthGain(p.cfg, c, v)
 	// A return is never worth less than nothing for the reanimation target
 	// it takes (return_aftermath.go).
 	return max(v-p.reanimationTargetLoss(st, c), min(v, 0))

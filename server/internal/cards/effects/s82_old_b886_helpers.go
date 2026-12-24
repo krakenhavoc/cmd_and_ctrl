@@ -16,8 +16,8 @@ import (
 // OldB886PowerleechWhen is Powerleech's trigger condition: an artifact an opponent
 // controls became tapped, or an opponent activated an artifact's ability (a mana
 // ability too, CR 605.3) whose cost has no {T} (CR 107.5). The artifact of an
-// activation is read as it was on the battlefield, so a cost that sacrificed it
-// still counts (CR 603.10).
+// activation is read as it last existed on the battlefield when it paid for its
+// own ability (ActivationSourceMatches, #7665).
 func OldB886PowerleechWhen(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	switch ev.Kind {
 	case game.EventTapCard:
@@ -25,19 +25,8 @@ func OldB886PowerleechWhen(ev game.Event, source *game.Card, _ game.Characterist
 		return ok && g.Battlefield.Contains(ev.CardID) && c.HasCardType("artifact") &&
 			c.Controller != source.Controller
 	case game.EventActivateAbility, game.EventManaAbilityActivated:
-		if ev.TapSymbol || ev.Actor == source.Controller {
-			return false
-		}
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && g.Battlefield.Contains(ev.CardID) {
-			return c.HasCardType("artifact")
-		}
-		if info, ok := g.LastKnownPermanentForEffect(ev.CardID); ok {
-			for _, t := range info.Characteristic.Types {
-				if t == "artifact" {
-					return true
-				}
-			}
-		}
+		return !ev.TapSymbol && ev.Actor != source.Controller &&
+			ActivationSourceMatches(g, ev, SourceOfType("Artifact"))
 	}
 	return false
 }

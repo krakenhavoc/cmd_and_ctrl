@@ -37,6 +37,8 @@ func init() {
 				return ev.Kind == game.EventBeginDrawStep && ev.Actor != uuid.Nil
 			},
 			Key: label,
+			// #7574: the yes's {2} on every spell this turn, for a reader.
+			Purpose: game.Purpose{YesSpellTax: 2},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				if ev.Actor == uuid.Nil {
 					return nil

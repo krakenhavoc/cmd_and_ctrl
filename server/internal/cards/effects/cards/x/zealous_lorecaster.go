@@ -23,6 +23,8 @@ func init() {
 		OracleID:     "f82265fd-e772-4347-a27f-37b00ccd416b",
 		Name:         "Zealous Lorecaster",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "instant,sorcery"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Zealous Lorecaster — return target instant or sorcery card from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {
