@@ -1389,6 +1389,16 @@ type Config struct {
 	// top of its cardValue while the bot is short of LandsWanted: the
 	// land drop it may miss (discardCost).
 	LastLandDiscard float64
+	// DiscardCountsAllSources prices a discarded card against the mana
+	// sources the bot controls, tapped or not (manaSources), rather than
+	// the mana it has untapped right now (discard_cost_sources.go, #7814). A
+	// bot that tapped out in its main phase keeps its lands tapped
+	// through every opponent's turn, so read off the untapped count a
+	// ninth land is "wanted" and the last land in hand pays
+	// LastLandDiscard: Thrill of Possibility pitching a spare Swamp with
+	// eight lands out was priced −1.30. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:DiscardCountsAllSources`.
+	DiscardCountsAllSources bool
 	// PriceDiscardPayoffs turns on ADR 0126's amendment of 2026-10-06:
 	// discarding a card that one of the bot's own triggered rows
 	// declares a discard_payoff for (Mary Read's Treasure for an
@@ -6302,6 +6312,8 @@ func DefaultConfig() Config {
 		PriceSweeps:         true,
 		DiscardCostByCard:   true,
 		LastLandDiscard:     1.00,
+		// #7814: a discard is priced against every source, tapped or not.
+		DiscardCountsAllSources: true,
 
 		// #3802, #3776: a body that leaves this turn, and a flip that wins.
 		PriceTemporaryBodies: true,
@@ -7929,6 +7941,7 @@ func BaselineConfig() Config {
 	c.PriceSweeps = false
 	c.DiscardCostByCard = false
 	c.LastLandDiscard = 0
+	c.DiscardCountsAllSources = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DoomedLifeOutlets = false

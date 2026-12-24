@@ -650,13 +650,18 @@ func (p *Policy) discardCost(st *state, id string, castID string, discards []str
 		return st.w.Hand
 	}
 	// #2457: a card that can turn itself into a card (cycling) is a
-	// cheaper discard (self_replacing.go).
+	// cheaper discard (self_replacing.go). #7814: priced against every
+	// source the bot has, tapped or not (discard_cost_sources.go).
+	mana := p.discardMana(st)
+	saved := st.myMana
+	st.myMana = mana
 	v := st.selfReplacingDiscard(p.cfg, c, st.cardValue(p.cfg, c))
+	st.myMana = saved
 	if p.cfg.DiscardKeepsHeldPick {
 		// discard_held.go: a removal card held for a pick costs that pick.
 		v = max(v, st.heldPickValue(id))
 	}
-	if isLand(c) && p.cfg.LastLandDiscard != 0 && st.myMana < p.cfg.LandsWanted && st.seat != nil {
+	if isLand(c) && p.cfg.LastLandDiscard != 0 && mana < p.cfg.LandsWanted && st.seat != nil {
 		kept := 0
 		for i := range st.seat.Hand.Cards {
 			h := &st.seat.Hand.Cards[i]

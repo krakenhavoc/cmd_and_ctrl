@@ -2573,6 +2573,16 @@ more. The enumerator offers one payment per combination of cards, so
 the bot pays with the cheapest. Unexpected Windfall discarding a spare
 land is cast. Discarding the only land in hand early, it is not.
 
+With `DiscardCountsAllSources` (on, #7814, `discard_cost_sources.go`), both
+"sources" above are the mana sources the bot controls, tapped or not
+(`manaSources`), not the mana it has untapped right now. A bot that
+tapped out in its main phase keeps its lands tapped through every
+opponent's turn. Read off the untapped count, eight lands with two open
+made a ninth land in hand a "wanted" one, and the last-land penalty
+applied too. Thrill of Possibility pitching that Swamp was priced
+−1.30, and it was cast once in 607 offers over data67's 32 precon games.
+`heuristic-without:DiscardCountsAllSources` seats the old count.
+
 With `DiscardKeepsHeldPick` (on, #7177), a removal card the window holds
 for an opponent's turn (`hold_removal.go`) costs at least its best held
 cast (`held_pick.go`'s `heldPickBest`) when a cost would discard it. A
