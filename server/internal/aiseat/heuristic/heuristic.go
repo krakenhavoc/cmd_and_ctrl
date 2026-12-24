@@ -6324,11 +6324,19 @@ type Config struct {
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
 	// ClampHostByGain prices a clamp's equip onto a creature it does not kill
-	// by this turn's attack and the host's nearness to dying, always under a
-	// killing equip that clears the bar, and below passing when it spends a
-	// held instant's mana for no lethal attack (clamp_host.go, #7619). Off
+	// by what it adds, this turn's attack and the host's nearness to dying,
+	// less what the host it leaves had; always under a killing equip that
+	// clears the bar, and below passing when that adds nothing or when it
+	// spends a held instant's mana for no lethal attack (clamp_host.go,
+	// #7619). Off
 	// (the baseline) every such host is the flat price.
 	ClampHostByGain bool
+	// ClampDropsSpentRows charges a clamp nothing for a trigger the creature
+	// it kills has used (AbilityRowView.Spent: cast, enters, turned face up),
+	// and caps the body of such a creature as a token's (clamp_loss.go,
+	// #7619: Cloud of Faeries). Off (the baseline) the row is charged like
+	// one that lasts.
+	ClampDropsSpentRows bool
 	// ClampFodderReturns charges a clamp half the body, and no ability row,
 	// of an X/1 that returns itself from the graveyard to the battlefield
 	// (clamp_host.go, #7619: Bloodghast). Off (the baseline) it is charged
@@ -8542,6 +8550,7 @@ func DefaultConfig() Config {
 		ClampCapsTokens: true,
 		// #7619: which creature a clamp goes on, kills, or is given up for.
 		ClampHostByGain:      true,
+		ClampDropsSpentRows:  true,
 		ClampFodderReturns:   true,
 		ClampKeepsUseful:     true,
 		SacrificeReadsClamps: true,
@@ -9656,6 +9665,7 @@ func BaselineConfig() Config {
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.ClampHostByGain = false
+	c.ClampDropsSpentRows = false
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false
 	c.SacrificeReadsClamps = false

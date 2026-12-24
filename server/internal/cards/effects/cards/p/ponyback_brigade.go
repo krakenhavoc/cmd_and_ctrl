@@ -18,8 +18,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{2}{R}{W}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-				"Ponyback Brigade — create three 1/1 red Goblin creature tokens",
+			effects.WhenThisEntersOrIsTurnedFaceUp("Ponyback Brigade — create three 1/1 red Goblin creature tokens",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red Goblin"), N: 3})),
 		},
 	})

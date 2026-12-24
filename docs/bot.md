@@ -911,17 +911,29 @@ now charged no more than a one-mana creature card: `Weights.Hand` plus one
 
 **Which creature a clamp goes on, kills, or is given up for** (#7619,
 `clamp_host.go`). A clamp is an Equipment that lowers its host's toughness
-and draws when the host dies. Four switches:
+and draws when the host dies. Five switches:
 
 - `ClampHostByGain`: an equip onto a creature the clamp doesn't kill. It
   always ranks under a killing equip that clears the bar; the old cap was
   compared with `ActivateBase` alone, so Trostani at +0.90 beat a Human token
-  at +0.70. Otherwise the host is ranked by this turn's attack with the grant
-  and by how little toughness it has left, less half its worth when the point
-  of power puts it in range of a sweep an opposing planeswalker can pay for
-  (Satya under Elspeth, Sun's Champion). With no attack to add to, the equip
-  is +0.35, under the casts. It is priced below passing when it spends the
-  mana that pays for an instant in hand, unless the pump is lethal.
+  at +0.70. Otherwise the equip is worth what it adds: this turn's attack
+  with the grant (a quarter more for a commander, whose damage counts twice),
+  and a chance of the draw by how little toughness the host has left, less
+  half the host's worth when the point of power puts it in range of a sweep an
+  opposing planeswalker can pay for (Satya under Elspeth, Sun's Champion). A
+  move between two of the bot's creatures is worth only the new host's gain
+  over the old one's. One unblocked damage is +0.30, under a Clue's card. With
+  no attack to add to, only a host left with one toughness, or any host while
+  the bot has a sacrifice outlet, is worth the mana, at +0.35; for the rest
+  the equip is below passing. So is one that spends the mana that pays for an
+  instant in hand, unless the pump is lethal.
+- `ClampDropsSpentRows` (`clamp_loss.go`): a trigger the creature has used
+  isn't charged. The row carries `spent` (`ability_rows[i].spent`) when it
+  triggers only as its object is cast, enters or is turned face up and that
+  object is on the battlefield. Part of the card's mana paid for that trigger,
+  so the body is capped as a token's is (1.70). Cloud of Faeries went from
+  −0.40 to +0.70 for the clamp. Nothing changes while the bot holds or
+  controls a card that declares it flickers its own permanents.
 - `ClampFodderReturns`: an X/1 that returns itself to the battlefield
   (undying, persist, or a triggered row that declares `returns_source`, as
   Bloodghast's does) costs half its body, and its rows cost nothing.
@@ -934,12 +946,11 @@ and draws when the host dies. Four switches:
   the bot has a creature for it. Deadly Dispute no longer takes Skullclamp
   over the Delighted Halfling wearing it.
 
-Still missed: a 1/1 for two mana with a trigger of its own (Cloud of
-Faeries) is −0.40 to clamp. The trigger is spent once the creature is on the
-battlefield, but an ability row doesn't say that it fires on entering or on
-being turned face up, so it is charged like one that lasts.
+Four of the suite's windows were frozen before the rows said `spent` or
+`returns_source`, so they stay known misses; `TestClampPositions7619Stamped`
+answers them with the rows a live view carries.
 
-`BaselineConfig()` turns all four off; `heuristic-without:<Switch>` seats
+`BaselineConfig()` turns all five off; `heuristic-without:<Switch>` seats
 today's heuristic without one.
 
 **Myr Battlesphere taps its Myr** (#7365 `PriceTapXHits`, `tap_x_hit.go`).
@@ -14876,7 +14887,8 @@ seats today's heuristic without one.
   `block_spent_enters.go`). "When this creature enters" has fired by the time
   the creature is in combat, but Gray Merchant's drain still added a row's worth
   to what losing or killing it was worth. The row now carries `enters`
-  (`ability_rows[i].enters`), and both sides of a block leave it out.
+  (`ability_rows[i].enters`), and both sides of a block leave it out, with
+  any other row marked `spent` (#7619).
 - **Next turn's token burn** (`Config.BlockCountsEnterBurn`,
   `block_enter_burn.go`). Life the opponents' free token makers burn away next
   turn through creature-enter damage (Krenko, Mob Boss beside Purphoros) is

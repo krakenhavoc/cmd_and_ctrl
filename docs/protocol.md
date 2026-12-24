@@ -5160,6 +5160,13 @@ only what the trigger does. The server reads it off the events the row
 watches; it is absent on every other row, additive, and bot data a client
 may ignore.
 
+**`ability_rows[i].spent`** (#7619) is `true` on a triggered row of a
+permanent on the battlefield that has had its one chance to trigger: it
+triggers only as its object is cast, enters or is turned face up (Cloud of
+Faeries, Ainok Survivalist). It is absent off the battlefield, and a face-down
+permanent lists no rows, so it says nothing about one. Additive, `v` unmoved,
+no snapshot change; it is bot data a client may ignore.
+
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.
 

@@ -20,14 +20,20 @@ import (
 //     (judged-ac3bec77-613-s1). The cap now meets the whole price.
 //   - Every surviving host was the same flat price, so the first one listed
 //     won: a summoning-sick Gonti over a Silent-Blade Oni that could attack
-//     (judged-7a8f723e-1465-s2). A host is now ranked by this turn's attack
-//     with the grant and by how near the clamp brings it to dying, as
-//     attach_host.go ranks a first equip whose grant is a buff, less the
+//     (judged-7a8f723e-1465-s2). A host is now priced by this turn's attack
+//     with the grant and by how near the clamp brings it to dying, less the
 //     host's worth when the point of power puts it in range of an opposing
 //     planeswalker's sweep (Satya under Elspeth, Sun's Champion:
 //     judged-387f4bf0-1478-s3).
-//   - An equip that adds nothing to an attack this turn is priced at
-//     clampFodderValue, under the casts.
+//   - A move between two of the bot's creatures is worth only what the new
+//     host gains over the one it leaves.
+//   - An equip that adds no attack this turn is at most clampFodderValue,
+//     under the casts, and only a host it leaves with one toughness, or a
+//     bot with a sacrifice outlet, is worth that: a summoning-sick 3/3, or
+//     a 5/5 that has no good attack, is left alone and the price is below
+//     passing (Scion of Calamity three times in one game, seed 7862001). A
+//     point of damage is worth less than a Clue's card
+//     (judged-a484f6a6-791-s1).
 //   - An equip that would spend the mana that pays for an instant in hand
 //     is priced below passing, unless its point of power makes the attack
 //     lethal (judged-bebcd802-2528-s2, judged-afd3cf5e-843-s2).
@@ -139,34 +145,32 @@ func (p *Policy) clampHostValue(st *state, src *protocol.CardView, cp activatePa
 	pump := &protocol.PumpView{Power: grant.power, Toughness: grant.toughness}
 	attack := func(c *protocol.CardView) (float64, bool) {
 		g, lethal := p.pumpAttackGain(st, c, pump)
-		return max(g, 0), lethal
+		g = max(g, 0)
+		if c.IsCommander {
+			// Commander damage counts it too, as attach_host.go has it.
+			g *= 1 + attachCommanderShare
+		}
+		return g, lethal
 	}
-	v, why := flat, "equip onto a host it does not kill"
 	mine, lethal := attack(target)
 	if !lethal && st.strandsHeldInstant(st.moveManaCost(m)) {
 		return clampStrandsAnswer, "equip declined: it draws nothing now and spends a held instant's mana", true
 	}
-	if mine <= 0 {
-		v, why = min(v, clampFodderValue), "equip onto a host with no attack to add to"
+	gain := mine + p.clampDeathDraws(st, target, drop, draws) - st.grantSweepRisk(target, pump)
+	if h := st.attach.hostOf(src); h != nil && h.Controller == st.me && isCreature(h) {
+		// A move: the host it leaves has the same things from the clamp.
+		bare := *h
+		bare.Power -= grant.power
+		bare.Toughness -= grant.toughness
+		had, _ := attack(&bare)
+		gain -= had + p.clampDeathDraws(st, &bare, drop, draws)
 	}
-	if h := st.attach.hostOf(src); h == nil || h.Controller != st.me || !isCreature(h) {
-		gain := func(c *protocol.CardView, attack float64) float64 {
-			return attack + p.clampDeathDraws(st, c, drop, draws) - st.grantSweepRisk(c, pump)
-		}
-		own, best := gain(target, mine), 0.0
-		var ids []string
-		if row.LegalTargets != nil {
-			ids = row.LegalTargets.Cards
-		}
-		for _, c := range st.ownHosts(ids, src.InstanceID) {
-			if c.Toughness-c.DamageMarked > drop {
-				a, _ := attack(c)
-				best = max(best, gain(c, a))
-			}
-		}
-		if best > own {
-			v, why = v-(best-own), "equip onto a host it does not kill (a better one for it)"
-		}
+	v, why := min(gain, flat), "equip onto a host it does not kill"
+	if mine <= 0 {
+		v = min(v, clampFodderValue)
+	}
+	if v <= p.cfg.PassThreshold {
+		return min(v, clampStrandsAnswer), "equip declined: it adds nothing to an attack and its host is not near dying", true
 	}
 	if cv, ok := p.clampSurvivorValue(st, src, cp, p.cfg.PassThreshold); ok && cv < v {
 		v, why = cv, "equip onto a host it does not kill while another draws"
@@ -196,15 +200,31 @@ func (st *state) grantSweepRisk(c *protocol.CardView, pump *protocol.PumpView) f
 	return clampSweepShare * most * st.permanentValue(c)
 }
 
-// clampDeathDraws is the clamp's draw on a host it leaves alive: likelier
-// the less toughness the host has left. A commander is not put in the way
-// of dying for it.
+// clampDeathDraws is the clamp's draw on a host it leaves alive: the less
+// toughness the host has left the likelier, by its square, so a host left
+// with one is worth the mana and a 3/3 is not. A sacrifice outlet of the
+// bot's makes any host as likely to die as that one. A commander is not put
+// in the way of dying for it.
 func (p *Policy) clampDeathDraws(st *state, c *protocol.CardView, drop, draws int) float64 {
 	left := c.Toughness - c.DamageMarked - drop
 	if c.IsCommander || left <= 0 {
 		return 0
 	}
-	return clampDeathShare * max(p.drawsValue(st, float64(draws), nil), 0) / float64(left)
+	if st.ownsSacrificeOutlet() {
+		left = 1
+	}
+	return clampDeathShare * max(p.drawsValue(st, float64(draws), nil), 0) / float64(left*left)
+}
+
+// ownsSacrificeOutlet reports whether the bot controls a permanent that
+// sacrifices a creature for no mana.
+func (st *state) ownsSacrificeOutlet() bool {
+	for _, c := range st.bf {
+		if c.Controller == st.me && hasSacrificeOutlet(c) {
+			return true
+		}
+	}
+	return false
 }
 
 // strandsHeldInstant reports whether spending `spent` of the bot's open

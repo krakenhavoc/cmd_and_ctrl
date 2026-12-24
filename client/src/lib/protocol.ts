@@ -7168,6 +7168,10 @@ export interface AbilityRowView {
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
+  // #7619: true on a triggered row of a permanent on the battlefield that
+  // has had its one chance to trigger: it triggers only as its object is
+  // cast, enters or is turned face up (Ainok Survivalist). Bot data.
+  spent?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;

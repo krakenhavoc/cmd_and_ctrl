@@ -28,8 +28,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Disguise("{U/R}{U/R}")},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(
-				effects.OnAny([]game.EventKind{game.EventETB, game.EventTurnedFaceUp}, effects.Self,
-					"Gadget Technician — create a 1/1 colorless Thopter artifact creature token with flying",
+				effects.WhenThisEntersOrIsTurnedFaceUp("Gadget Technician — create a 1/1 colorless Thopter artifact creature token with flying",
 					effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1})),
 				game.Purpose{Tokens: 1}),
 		},
