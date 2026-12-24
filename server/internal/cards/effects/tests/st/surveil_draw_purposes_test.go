@@ -1,4 +1,4 @@
-package testsp
+package testsst
 
 import (
 	"testing"
