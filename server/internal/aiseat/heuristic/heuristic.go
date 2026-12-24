@@ -4300,6 +4300,14 @@ type Config struct {
 	// (attack_walker_sure.go, #7611). The plan prices only seats. Off (the
 	// baseline) the plan comes first.
 	WalkerKillBeforeAttrition bool
+	// RaceSpareKillsWalker lets a committed race or attrition plan, once
+	// its swing is declared, send an attacker outside it that certainly
+	// kills an opponent's planeswalker (sureWalkerKill), while no
+	// crack-back kills the bot with nothing home (race_walker_extra.go,
+	// #8017, judged67: Marauding Raptor kept home beside Ugin on 1
+	// loyalty). Off (the baseline) every creature outside the swing stays
+	// home unless raceFreeExtra sends it.
+	RaceSpareKillsWalker bool
 	// WideKeepsOpenSeats holds the swing of several attackers
 	// (attack_wide.go) to AttackOpenSeats' rule: an attacker with a seat
 	// where nothing can block it does not join a swing at a seat that can
@@ -8533,8 +8541,10 @@ func DefaultConfig() Config {
 		ReserveYieldsToWalkerKill: true,
 		// #7611: attacks that can't go wrong, at the right target.
 		WalkerKillBeforeAttrition: true,
-		WideKeepsOpenSeats:        true,
-		AttackGangFullWorth:       true,
+		// #8017: a race's leftover attacker kills a planeswalker.
+		RaceSpareKillsWalker: true,
+		WideKeepsOpenSeats:   true,
+		AttackGangFullWorth:  true,
 		// #7284: and yields while no crack-back comes near a kill.
 		ReserveYieldsToCrackBack: true,
 		FightRowsHarmOwn:         true,
@@ -10414,6 +10424,7 @@ func BaselineConfig() Config {
 	c.ReserveCountsBlockers = false
 	c.ReserveYieldsToWalkerKill = false
 	c.WalkerKillBeforeAttrition = false
+	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false

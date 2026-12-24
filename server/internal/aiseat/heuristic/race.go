@@ -1226,6 +1226,11 @@ func (p *Policy) raceAttack(st *state, moves []legal.Move, plan *racePlan) (aise
 		}
 	}
 	if best < 0 {
+		// #8017: a leftover attacker that certainly kills a
+		// planeswalker, while the reserve is spare (race_walker_extra.go).
+		if d, ok := p.raceWalkerExtra(st, moves); ok {
+			return d, true
+		}
 		// #3615 judged40: an attacker outside the swing that is no
 		// reserve and that nothing blocks (race_free_extra.go).
 		if d, ok := p.raceFreeExtra(st, moves, plan); ok {
