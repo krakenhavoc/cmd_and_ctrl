@@ -1580,6 +1580,18 @@ func needsDestroyed(sets string, maker TriggerTraits) bool {
 	if (creatures || slices.Contains(words, "creatures") || slices.Contains(words, "creature")) && !surelyDestroyed(sets, maker) {
 		return true
 	}
+	return needsDestroyedKind(sets, maker)
+}
+
+// needsDestroyedKind reports whether a "destroy all" of sets takes the
+// lands, artifacts or enchantments maker's condition or count needs
+// (#7674, #7876): Impending Disaster's lands and Dragonmaster Outcast's
+// "if you control six or more lands".
+func needsDestroyedKind(sets string, maker TriggerTraits) bool {
+	if maker.NeedsPermanents == "" {
+		return false
+	}
+	words := strings.FieldsFunc(maker.NeedsPermanents, func(r rune) bool { return r == ' ' || r == ';' || r == '/' })
 	return slices.ContainsFunc(words, func(w string) bool {
 		kind := kindOfPermanent(w)
 		return kind != "" && slices.ContainsFunc(strings.Split(sets, ";"), func(set string) bool {
@@ -2939,6 +2951,28 @@ var triggerOrderRules = []triggerOrderRule{
 			return 0
 		}
 		return b2f(destroyMayHit(a.DestroysEach, b))
+	}},
+	{"what your destroy-all takes before the destroy", func(a, b TriggerTraits, _ int) float64 {
+		// #7876, the counterpart of #7674's exception: Dragonmaster
+		// Outcast's "if you control six or more lands" is checked again
+		// as it resolves (CR 603.4), so after Impending Disaster's
+		// "destroy all lands" it makes no Dragon. The lands are destroyed
+		// either way, and the destroy can't hit the Dragon, so the maker
+		// goes first. A maker whose creature the destroy may also hit
+		// (Hulk's artifacts and Thopter Spy Network's Thopter) gains
+		// nothing that lasts and keeps its place. So does a need of
+		// another player's permanents, which a destroy of its
+		// controller's own lands only helps (Priest of the Blessed
+		// Graf's "opponents who control more lands than you"), and a
+		// count taken later (Hazezon Tamar's "at that time").
+		if !a.MakesOwnCreature || a.DestroysEach != "" || b.DestroysEach == "" || b.CountsBoard {
+			return 0
+		}
+		own := a
+		own.NeedsPermanents = strings.Join(slices.DeleteFunc(strings.Split(a.NeedsPermanents, ";"), func(need string) bool {
+			return strings.Contains(need, "opponent") || strings.Contains(need, "that time")
+		}), ";")
+		return b2f(needsDestroyedKind(b.DestroysEach, own) && !destroyMayHit(b.DestroysEach, a))
 	}},
 	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
 		// #7268: Graveblade Marauder's "loses life equal to the number
