@@ -4442,7 +4442,7 @@ should say it.
   | Reason | Sentence |
   |---|---|
   | `always` | You've set your triggers to ask every time. |
-  | `undescribed` | *Wolverine Riders'* trigger is handled by the players, so the game can't tell whether the order matters. |
+  | `undescribed` | The game can't yet compare *Wolverine Riders'* trigger with the others, so it can't tell whether the order matters. |
   | `board_opaque` | *Humility* could change how these triggers resolve. |
   | `reactor` | *Ajani's Pridemate* watches life totals. Named by the family of event the card declares it watches (life totals, damage, cards being drawn, permanents entering, and so on), never by a direction. A token the items create is "A token these triggers create watches …". |
   | `ripple` | Something else in play is keeping track of *Oblivion Ring*. |
@@ -5454,3 +5454,13 @@ back. No snapshot, wire or closure-field change.
 - `effects/tests/cm/condition_player_reads_test.go`: scans the source of every condition's test and fails on a life or
   hand read it doesn't declare. `condition_player_reads_direction_test.go` moves each player's life and hand and holds
   every declared condition to whose it says and which way.
+
+## Amendment 2026-12-24 (second) — the `undescribed` sentence no longer says the players handle the trigger (#7775) · Accepted · S75
+
+The 2026-10-13 amendment's sentence for `undescribed` read "*X*'s trigger is handled by the players, so the game
+can't tell whether the order matters." That reason covers any item the check can't describe (a row with no footprint,
+a hand-written closure, a "you may", a mode clause), and nearly all of those resolve automatically: Rhystic Study,
+Mystic Remora, Esper Sentinel (#7755), Hellrider (#7754), Druids' Repository (#7765). A card the table really handles
+makes the board opaque and gets `board_opaque`'s sentence. The sentence is now "The game can't yet compare *X*'s
+trigger with the others, so it can't tell whether the order matters." Display text only: no decision, reason label or
+payload changes, and a prompt restored from a snapshot keeps the sentence it was stored with.
