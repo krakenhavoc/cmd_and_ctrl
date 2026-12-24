@@ -121,6 +121,11 @@ type AbilityRow struct {
 	// (spell_discount.go): which of its controller's spells it makes
 	// cheaper.
 	Discounts SpellDiscount
+	// GrantsKeywords is a static row's StaticAbility.GrantsKeywords
+	// (#7498, ADR 0242): the keywords it gives other creatures, read off
+	// the card wherever it is (#7901: Whip of Erebos's team lifelink, on
+	// the card in hand). Nil for every other row.
+	GrantsKeywords []string
 	// Generic is true when the catalog gave the row no wording and Label
 	// is only what kind of effect it is ("Replacement effect"). Never on
 	// the wire: it is how a test counts the rows still waiting for a
@@ -442,6 +447,8 @@ var deathStopType = reflect.TypeOf(DeathStop{})
 
 var spellDiscountType = reflect.TypeOf(SpellDiscount{})
 
+var stringsType = reflect.TypeOf([]string(nil))
+
 // appendRows adds one slot's rows.
 func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, names []string, onBattlefield bool) []AbilityRow {
 	if !v.IsValid() || v.IsZero() {
@@ -463,7 +470,11 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 		var stops DeathStop
 		var discounts SpellDiscount
 		var taps ArtifactTapWhose
+		var grants []string
 		if e.Kind() == reflect.Struct {
+			if f := e.FieldByName("GrantsKeywords"); f.IsValid() && f.Type() == stringsType {
+				grants = f.Interface().([]string)
+			}
 			if f := e.FieldByName("StopsDeaths"); f.IsValid() && f.Type() == deathStopType {
 				stops = f.Interface().(DeathStop)
 			}
@@ -508,7 +519,7 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 			}
 		}
 		text, generic := abilityRowText(label, names, s.fallback)
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops, TapsArtifacts: taps, Discounts: discounts, LocksOpponentsOnYourTurn: locks})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops, TapsArtifacts: taps, Discounts: discounts, GrantsKeywords: grants, LocksOpponentsOnYourTurn: locks})
 	}
 	return out
 }

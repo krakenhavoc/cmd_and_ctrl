@@ -82,6 +82,12 @@ type AbilityRowView struct {
 	// Goblin Electromancer. Absent on every other row, and on a discount
 	// too narrow for its fields.
 	Discounts *SpellDiscountView `json:"discounts,omitempty"`
+	// GrantsKeywords is on a static row that gives other creatures
+	// keywords (game.AbilityRow.GrantsKeywords, #7901): ["lifelink"] on
+	// Whip of Erebos's "Creatures you control have lifelink.", in hand as
+	// on the battlefield. Absent on every other row. A pointer so
+	// AbilityRowView stays comparable.
+	GrantsKeywords *[]string `json:"grants_keywords,omitempty"`
 }
 
 // SpellDiscountView is game.SpellDiscount on the wire: the generic mana
@@ -146,7 +152,16 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
+}
+
+// viewOfGrants is a static row's keyword grants on the wire, nil for none.
+func viewOfGrants(ks []string) *[]string {
+	if len(ks) == 0 {
+		return nil
+	}
+	out := append([]string(nil), ks...)
+	return &out
 }

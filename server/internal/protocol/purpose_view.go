@@ -990,6 +990,10 @@ type TargetPurposeView struct {
 	// LesserPower: the picked creature card's power must be less than the
 	// row's source's (#7331, Mirko). Only beside Reanimates.
 	LesserPower bool `json:"lesser_power,omitempty"`
+	// ReanimatesForTurn: beside reanimates, the returned card gains haste
+	// and is exiled at the beginning of the next end step (#7901, Whip of
+	// Erebos).
+	ReanimatesForTurn bool `json:"reanimates_for_turn,omitempty"`
 	// Exiles: the effect exiles the picked graveyard card (#4559).
 	Exiles bool `json:"exiles,omitempty"`
 	// PhasesOut: the clause phases the picked permanent out until its
@@ -1701,8 +1705,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
 				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower,
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
-				ExileCounterAt: t.ExileCounterAt, // #6763
-				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
+				ReanimatesForTurn: t.ReanimatesForTurn, // #7901
+				ExileCounterAt:    t.ExileCounterAt,    // #6763
+				UntilEndOfTurn:    string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575

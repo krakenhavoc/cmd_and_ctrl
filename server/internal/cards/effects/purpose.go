@@ -1491,6 +1491,9 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.MovesGraveyardCard() && !slices.Contains(clause.Zones, game.ZoneGraveyard) {
 			fail(fmt.Sprintf("returns or casts slot %d from a graveyard, whose clause %q cannot target a card in a graveyard (#6699)", e.Slot, clause.Label))
 		}
+		if e.ReanimatesForTurn && !e.Reanimates {
+			fail(fmt.Sprintf("reanimates slot %d for the turn without reanimating it (#7901)", e.Slot))
+		}
 		if e.Exiles && e.Reanimates {
 			fail(fmt.Sprintf("both exiles and reanimates slot %d (#4559)", e.Slot))
 		}
@@ -1910,6 +1913,14 @@ func Reanimates(slot int) game.TargetPurpose {
 // less power than the row's source (#7331): Mirko, Obsessive Theorist.
 func ReanimatesLesserPower(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, Reanimates: true, LesserPower: true}
+}
+
+// ReanimatesForTurn is Reanimates for a return that gains haste and is
+// exiled at the beginning of the next end step (#7901): Whip of Erebos's
+// activation is ForTargets(ReanimatesForTurn(0)). The bot prices the pick
+// as the creature it is for one turn, as unearth is priced.
+func ReanimatesForTurn(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Reanimates: true, ReanimatesForTurn: true}
 }
 
 // ToHandTarget is the target entry for an effect that puts the graveyard

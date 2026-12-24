@@ -5157,6 +5157,14 @@ opponent mills per land (Hedron Crab, Ruin Crab). What a cast costs now is
 still the move's own cost. Additive, `v` unmoved, no snapshot change; a
 client may ignore all three.
 
+**`ability_rows[i].grants_keywords`** ([#7901](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7901))
+is on a static row that gives other creatures keywords
+(`StaticAbility.GrantsKeywords`, ADR 0242): `["lifelink"]` on Whip of
+Erebos's "Creatures you control have lifelink.", on the card in hand as on
+the battlefield. `keyword_grants` still says which creatures it reaches now.
+Additive, `v` unmoved, no snapshot change; it is bot data a client may
+ignore.
+
 **`ability_rows[i].enters`** (#7637) is `true` on a triggered row that
 triggers only as its own object enters ("When this creature enters", Gray
 Merchant of Asphodel), so on a permanent already on the battlefield it is
@@ -5220,6 +5228,7 @@ opponent.
 | `damage_kicked` | the damage dealt to the target instead of `damage` on a cast that pays the card's one optional cost, its kicker (#7780); absent when the kicker adds no damage | Burst Lightning 2, kicked 4 |
 | `reanimates` | the spell puts the picked graveyard card onto the battlefield under its caster's control (#3161); the bot prices the pick as the permanent it becomes, whoever owns the graveyard | Reanimate, Animate Dead |
 | `lesser_power` | beside `reanimates`: the picked creature card's power must be less than the row's source's ([#7331](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7331)) | Mirko, Obsessive Theorist |
+| `reanimates_for_turn` | beside `reanimates`: the returned card gains haste and is exiled at the beginning of the next end step ([#7901](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7901)). A bot prices the pick as the creature it is for one turn, as unearth is priced | Whip of Erebos |
 | `exiles` | the effect exiles the picked graveyard card (#4559); the bot prices the pick by what the exile takes away, its own card as one its graveyard loses and an opponent's as one their recursion loses | Lion Sash, Scavenging Ooze |
 | `exile_grows` | beside `exiles`: `"permanent"` or `"creature"`, the card type an exiled pick must have for the effect to put a +1/+1 counter on its source (#4559); absent when the exile grows nothing | Lion Sash `"permanent"`, Scavenging Ooze `"creature"` |
 | `exile_counter_at` | beside `exiles`: the mana value an exiled pick must reach for the effect to put a +1/+1 counter on the token it makes ([#6763](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6763)); absent when the pick's mana value changes nothing | Summoner's Sending 4 |
