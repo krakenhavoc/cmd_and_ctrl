@@ -1213,6 +1213,14 @@ func (g *Game) fireEffectResolverLocked(item *StackItem, oracleID string, cardID
 // SBA then swept the 0-loyalty planeswalker into the graveyard on
 // the next priority-grant boundary.
 func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string, ev *ReplacementEvent) {
+	// #7884: the starting loyalty, lore and defense below are counters it
+	// enters with too, so an entry its window found free to have counters
+	// gets them, whatever entered at the same time.
+	if ev != nil && ev.lookAhead != nil && !g.entryRefusesCounterLocked(ev, cardID, CounterPlusOne) {
+		prev := g.landingEntryCounters
+		g.landingEntryCounters = cardID
+		defer func() { g.landingEntryCounters = prev }()
+	}
 	g.stampStartingLoyaltyLocked(cardID, oracleID)
 	// S27: a Saga enters with a lore counter (CR 714.3). Same
 	// reasoning as the loyalty stamp above, and the same placement:

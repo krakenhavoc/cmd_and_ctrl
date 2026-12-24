@@ -8354,6 +8354,14 @@ zero, so a "move a counter" onto it removes nothing (CR 122.5). Removing
 counters is unaffected. A +N loyalty cost can't be paid either. The view
 ships `cant_have_counters` and the card shows a NO COUNTERS chip.
 
+A permanent it covers **enters without** the counters it would enter with
+(#7884), wherever they come from: its own text, the cast, persist, a
+putting effect. The entry look-ahead (CR 614.12) answers, by the types and
+controller it would have on the battlefield, and a Solemnity entering in the
+same batch does not count. Riot gives haste without asking, unleash isn't
+offered and tribute can't be paid. An entry replacement whose choice depends
+on the counters asks `g.EntryCantHaveCounterForEffect(ev, kind)`.
+
 **An Aura that returns as a non-Aura enchantment (#6235).** Takklemaggot's
 dies trigger is `AuraReturnsOnHostDeath(name, grantKey)`, with
 `Grants: []AbilityGrant{ChosenPlayerUpkeepDamageGrant(grantKey, 1, name)}`
