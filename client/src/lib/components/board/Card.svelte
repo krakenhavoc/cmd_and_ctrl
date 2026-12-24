@@ -674,7 +674,7 @@
     showPT && isCreature
       ? `${card.power ?? 0}/${card.toughness ?? 0}`.length
       : showPT && isPlaneswalker
-        ? 5
+        ? 2
         : 0,
   );
   const showNoUntap = $derived(noUntapAppliesToController(card));
@@ -1042,6 +1042,7 @@
   class="card"
   class:face-down={showBack}
   class:art-tile={artTile}
+  class:corner-badge={badgeCornerChars > 0}
   class:has-credit={artTile && !!artist.value}
   class:tapped={card.tapped}
   class:selected
@@ -2691,6 +2692,14 @@
     align-items: flex-start;
     gap: 3px;
     pointer-events: none;
+  }
+  /* A short creature tile's chips can take two lines (38px) at the foot of
+     this edge: the first pip sits above them, under the name strip. */
+  .card.art-tile.corner-badge .ready-pips {
+    top: min(
+      calc(max(38px, 30%) + var(--face-top, 0px)),
+      max(calc(var(--face-top, 0px) + 3px), calc(100% - 40px - var(--pip)))
+    );
   }
   .ready-pip {
     display: inline-flex;

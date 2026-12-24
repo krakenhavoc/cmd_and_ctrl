@@ -1533,6 +1533,55 @@
        one (layout containment); this says so where it is relied on. */
     isolation: isolate;
   }
+  /* The open table (#7648): on the table a seat is a patch of one shared
+     surface, not a box. A wash of its colour rises from the edge its hand
+     is on, a faint hairline parts it from its neighbour, and only the seat
+     whose turn it is has an edge, in gold, on that same side. The summary
+     cards and the expanded board float over the table, so they keep
+     .seat-panel's surface. High contrast keeps every seat's edge. */
+  .panel.seat-panel:not(.expanded) {
+    --hand-edge: 100%;
+    --edge-line: transparent;
+    --wash: color-mix(in srgb, var(--seat-color, var(--fg-dim)) 13%, transparent);
+    --hairline: color-mix(in srgb, var(--fg-dim) 26%, transparent);
+    border-color: transparent;
+    box-shadow: none;
+    background:
+      linear-gradient(90deg, transparent, var(--edge-line) 12% 88%, transparent) 0
+        var(--hand-edge) / 100% 3px no-repeat,
+      linear-gradient(180deg, transparent, var(--hairline) 20% 80%, transparent) 0 0 / 1px 100%
+        no-repeat,
+      radial-gradient(75% 60% at 50% var(--hand-edge), var(--wash), transparent 74%);
+  }
+  .panel.seat-panel.flipped {
+    --hand-edge: 0%;
+  }
+  /* Your board is under the others, so its hairline runs along its top. */
+  .panel.seat-panel.self:not(.expanded) {
+    background:
+      linear-gradient(90deg, transparent, var(--edge-line) 12% 88%, transparent) 0
+        var(--hand-edge) / 100% 3px no-repeat,
+      linear-gradient(90deg, transparent, var(--hairline) 12% 88%, transparent) 0 0 / 100% 1px
+        no-repeat,
+      radial-gradient(70% 55% at 50% var(--hand-edge), var(--wash), transparent 74%);
+  }
+  .panel.seat-panel.seat-turn:not(.expanded) {
+    --edge-line: var(--priority);
+    --wash: color-mix(in srgb, var(--priority) 17%, transparent);
+  }
+  :global(:root[data-theme="high-contrast"]) .panel.seat-panel:not(.expanded) {
+    border-color: var(--seat-color, var(--fg-dim));
+  }
+  :global(:root[data-theme="high-contrast"]) .panel.seat-panel.seat-turn:not(.expanded) {
+    border-color: var(--priority);
+    box-shadow: inset 0 0 0 2px var(--priority);
+  }
+  /* An opponent's face-down fan sits behind their avatar and says only
+     "a hand", which the count beside it already does. A card in it you
+     can see is not a back and keeps its colours. */
+  .panel.opponent .hand-zone :global(.back-img) {
+    filter: saturate(0.4) brightness(0.5);
+  }
   /* ADR 0128: the seat owner's playmat, a background layer and nothing
      else. It takes no space in the grid (absolute), takes no pointer
      events, and paints under every zone. `contain` and centred over a blurred copy of itself (#3934), so
@@ -1773,6 +1822,19 @@
     flex: 0 1 auto;
     min-width: 112px;
     max-width: 100%;
+  }
+  /* The land strip's cards sit 26px down, for its pile badges; the zones
+     beside it sit at 18px. On your board they match it, so the cards line
+     up. A top-row opponent's rows line up at their foot, and a crowded
+     panel has no height to spare (type-groups-4087.spec.ts), so there the
+     strip's label comes down instead: turned, its badges are at the foot.
+     "Facing me" turns the badges back up to the label, which stays put. */
+  .panel.self .grid-middle > :global(.row:not(.strip)),
+  .panel.self .back-part > :global(.row:not(.strip)) {
+    padding-top: 26px;
+  }
+  .panel.opponent.flipped:not(.faces-viewer) .grid-middle :global(.row.strip > .row-label) {
+    top: 9px;
   }
   /* #4087: with a zone per permanent type the back row can hold up to
      six, so a zone other than the lands asks for just enough to show

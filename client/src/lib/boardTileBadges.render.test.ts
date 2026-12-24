@@ -61,7 +61,7 @@ describe("battlefield tile badges", () => {
     expect(row(dragon(), false).querySelector(".badge.auto")).not.toBeNull();
   });
 
-  it("stops the chips short of the power/toughness badge, by its length", () => {
+  it("leaves room on the chips' last line for the power/toughness badge, by its length", () => {
     const chips = (c: HTMLElement) => c.querySelector<HTMLElement>(".keyword-row")!;
     expect(chips(row(dragon(), true)).style.getPropertyValue("--corner-chars")).toBe("3");
     cleanup();

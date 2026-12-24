@@ -77,7 +77,7 @@
     // ⚡ / ◆ / ↻ chips. Absent everywhere else.
     abilityRows?: AbilityRowView[] | null;
     // The characters printed in the card's bottom-right badge (its P/T):
-    // the row stops short of it and wraps upward. 0: no badge there.
+    // the row's last line leaves room for it. 0: no badge there.
     cornerChars?: number;
   }
 
@@ -266,9 +266,13 @@
     z-index: 3;
   }
   /* The corner badge is 11px monospace (0.61em a character) in 12px of
-     padding and border, 3px from the edge; the last 2px are the gap. */
-  .keyword-row.beside-corner {
-    right: calc(var(--corner-chars) * 6.7px + 17px);
+     padding and border, 3px from the edge. A spacer its size ends the row,
+     so only the chips on the bottom line make room for it. */
+  .keyword-row.beside-corner::after {
+    content: "";
+    flex: none;
+    height: 16px;
+    width: calc(var(--corner-chars) * 6.7px + 15px);
   }
   .kw-badge {
     display: inline-flex;
