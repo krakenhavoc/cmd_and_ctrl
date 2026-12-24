@@ -812,7 +812,8 @@ the permission.
 
 `"copy"` (2026-12-23, #6764) is on a `their_permanents` or
 `own_permanents` pick whose effect copies one of the permanents it names,
-and does nothing else to them (Benthic Anomaly).
+and does nothing else to them (Benthic Anomaly), and on a populate's
+`choose_cards` pick (#7150).
 
 A pick over the cards the chooser owns outside the game (a wish, Extrapolate
 the Impossible; [ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))

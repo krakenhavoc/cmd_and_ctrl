@@ -113,17 +113,19 @@ func (p Populate) Apply(ctx *Context) error {
 	// submit, since a token can leave between the question and the
 	// answer.
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:   player,
-		Source:    ctx.Source(),
-		Question:  "Populate — choose a creature token you control to copy",
-		Cards:     candidates,
-		Min:       1,
-		Max:       1,
-		LiveZone:  game.ZoneBattlefield,
-		ThenKey:   populatePicked,
-		Asked:     game.NewAskedItem(ctx.Item),
-		Tail:      p.ThenTail,
-		CarryWord: p.word(),
+		Chooser:  player,
+		Source:   ctx.Source(),
+		Question: "Populate — choose a creature token you control to copy",
+		Cards:    candidates,
+		Min:      1,
+		Max:      1,
+		LiveZone: game.ZoneBattlefield,
+		// #7150: the bot names the token whose copy is worth the most.
+		Destination: game.ChooseToCopy,
+		ThenKey:     populatePicked,
+		Asked:       game.NewAskedItem(ctx.Item),
+		Tail:        p.ThenTail,
+		CarryWord:   p.word(),
 	})
 	return nil
 }

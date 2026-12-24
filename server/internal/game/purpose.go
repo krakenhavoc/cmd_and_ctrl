@@ -1433,7 +1433,7 @@ type Purpose struct {
 	RingTempts int
 	// Populate is how many times it populates (CR 701.36a): a copy of a
 	// creature token its controller controls. Cayth, Famed Mechanist's
-	// populate bullet 1 (#7041).
+	// populate bullet 1 (#7041), Trostani, Selesnya's Voice's row 1 (#7150).
 	Populate int
 	// Proliferate is how many times it proliferates (CR 701.34a): one
 	// more counter of each kind on any of the permanents and players

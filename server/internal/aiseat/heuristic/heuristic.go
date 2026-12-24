@@ -5662,6 +5662,14 @@ type Config struct {
 	// Needs PriceRiders. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-nopopulate`.
 	PricePopulateProliferate bool
+	// PopulateMakesNewToken prices a populate by the token it makes
+	// (populate_new_token.go, #7150): without the original's counters,
+	// nothing for a legendary one, summoning-sick before the bot's attack.
+	// It names that token when asked, prices a row that only populates
+	// below passing with none worth copying, and charges the counter such a
+	// row removes to pay. Off (the baseline) the copy is the best token as
+	// it stands and the first one listed is named.
+	PopulateMakesNewToken bool
 	// ScryWeight is one card scried, in cards in hand (Weights.Hand),
 	// up to ScryCap cards: a look that fixes the next draws.
 	ScryWeight float64
@@ -9101,6 +9109,7 @@ func DefaultConfig() Config {
 		RingTempt:       0.80,
 		// #7041: populate and proliferate.
 		PricePopulateProliferate: true,
+		PopulateMakesNewToken:    true,
 
 		DredgePlaySoon:     0.50,
 		DredgeLibraryFloor: 10,
@@ -10644,6 +10653,7 @@ func BaselineConfig() Config {
 	// #4978: riders priced at nothing.
 	c.PriceRiders = false
 	c.PricePopulateProliferate = false
+	c.PopulateMakesNewToken = false
 	// #2693: the mulligan counted lands only.
 	c.KeepNeedsCast = false
 	c.KeepCastReach = 0

@@ -2340,8 +2340,8 @@ rider to it, so Claim the Precious is Murder plus a tempting.
 **Populate and proliferate are riders too**
 ([#7041](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7041),
 `PricePopulateProliferate`, `populate_proliferate.go`). A purpose's
-`populate` is priced at the best creature token the bot controls (the
-copy untapped, as `bestPopulateCopy` prices a sacrifice payoff's), and
+`populate` is priced at the best creature token the bot controls (as
+`bestPopulateCopy` prices a sacrifice payoff's), and
 nothing with none. Its `proliferate` is priced at what the engine's
 suggested pick adds: a +1/+1 counter on each of the bot's creatures that
 has one, a loyalty counter for each of its planeswalkers, `Weights.Energy`
@@ -2352,6 +2352,19 @@ best bullet's riders to `ActivateBase`, and the `mode_pick` that follows
 takes that bullet: Cayth, Famed Mechanist's "{2}, {T}: Choose one —
 populate; or proliferate" declares one on each bullet. Needs
 `PriceRiders`. `heuristic-nopopulate` turns it off.
+
+With `Config.PopulateMakesNewToken` (`populate_new_token.go`,
+[#7150](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7150)) the copy
+is priced as the token it is: without the original's counters, nothing for
+one that has no toughness without them (CR 704.5f) or is legendary (CR
+704.5j), and summoning-sick on the bot's own turn before its attack.
+Trostani, Selesnya's Voice, Vitu-Ghazi Guildmage and Xavier Sal, Infested
+Captain declare their populate. A row that only populates is priced below
+passing when no token gives a copy worth having, and the counter Xavier Sal
+removes to pay is charged. Asked which token to copy
+(`choose_destination: "copy"`), the bot names the best copy, not the first
+listed. `heuristic-without:PopulateMakesNewToken` turns it off;
+`BaselineConfig` leaves it off.
 
 **An impulse is a card the bot can use this turn**
 ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480),

@@ -583,6 +583,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if why, empty := st.emptyRow(p.cfg, src, row, cp); empty {
 				return emptyActivation, why
 			}
+			// #7150 (populate_new_token.go).
+			if p.emptyPopulate(st, row, len(cp.Targets)) {
+				return emptyActivation, "activate: no token worth populating"
+			}
 			if p.idleMill(st, m, row, cp.Targets) {
 				return emptyActivation, "activate: milling an opponent leads nowhere"
 			}
@@ -1105,7 +1109,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					reason = "activate (its best mode)"
 				}
 			}
-			v += rider
+			v += rider - p.populateCounterCost(st, row, cp)
 			// #7655: a mill that takes an opponent's last card
 			// (decking_mill.go).
 			if dv, why := p.deckingMillValue(st, rowPurpose(src, cp.AbilityIndex)); dv > 0 {
