@@ -423,6 +423,11 @@ type answerWindow struct {
 	// stack and a main phase still to come (#7816, own_combat_value.go): a
 	// value cast can wait for it.
 	ownCombatIdle bool
+	// ownDeclareIdle is set in the seat's own declare attackers step with
+	// nothing attacking, nothing on the stack and a main phase still to
+	// come (#7991, own_declare_idle.go): no move with no verdict answers
+	// anything there.
+	ownDeclareIdle bool
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
@@ -506,6 +511,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
 	w.ownCombatIdle = ownCombatIdle(g, seat)
+	w.ownDeclareIdle = ownDeclareIdle(g, seat)
 	if active && g.Turn.Step == game.StepUpkeep {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}

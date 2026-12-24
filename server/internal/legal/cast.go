@@ -2303,14 +2303,16 @@ func (e *enumerator) castMoveEmitter(
 			// spell or ability, under an opponent's item.
 			// #7816: and a value cast answers nothing in the seat's own
 			// combat, with its postcombat main phase to come.
-			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
+			// #7991: nor does any cast with no verdict in the seat's own
+			// declare attackers step with nothing attacking.
+			AnswersNow: e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
 						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
 									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
-										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))),
+										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid))))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{

@@ -4427,6 +4427,54 @@ cards. `smart_pass_agreement.json` gains `own_attack_value_instant` (pass)
 and `opponent_attack_value_instant` (stop). #7417's test now expects `false`
 for Opt at the player's own beginning of combat.
 
+### Amendment of 2026-12-24 (#7991): your own declare attackers step with nothing attacking
+
+**The problem.** In your own declare attackers step with no creature
+attacking (none untapped, all summoning sick, or none declared), you still
+get priority. The default grid ticks that step, and with "only when I can
+do something" on the browser counted any held instant or targeted ability
+with no verdict as something to play (rule 8), so Lightning Bolt in hand
+stopped you. The MCP seat's port (`mcpseat.smartPassApplies`) passed: its
+combat window needs an attacker. pass41 counted 95 such windows in 32
+games where the browser would have stopped, and the bot cast nothing in
+any of them. With no attackers, the declare blockers and combat damage
+steps are skipped (CR 508.8), and your postcombat main phase comes next.
+
+**Owner decision (Ian, 2026-12-24), option 1.** In your own declare
+attackers step with nothing attacking and the stack empty, smart auto-pass
+passes unless a move is a matched answer.
+
+**The rule** (`own_declare_idle.go`, internal/legal). A cast or activation
+with no verdict of its own carries `answers_now: false` when all of these
+hold, which is #7816's window narrowed to one step and widened to every
+class:
+
+- it is the seat's own turn and its declare attackers step. A turn another
+  player controls (CR 723.1) is still the active player's;
+- no creature is attacking, and the stack is empty;
+- a main phase is still to come this turn (Fatespinner can skip it);
+- the seat has no floating mana, which the step's end would empty first
+  (CR 106.4).
+
+A move with a verdict keeps it, so a matched answer still stops you. The
+browser's rule 8 then reads nothing to play at the ticked step, and the
+port's conclusion is unchanged, so the two agree. Neither reader changes.
+
+**Consequence.** An instant you wanted to cast in that step, rather than in
+your postcombat main phase, no longer stops you there; a one-time stop on
+the step still does. With an attack move on offer the step still stops
+(#599's review window, through `hasPlay`).
+
+**Tests.** `own_declare_idle_test.go` (internal/legal) pins Lightning Bolt
+and an activated draw row false in the window, and keeps them unchanged
+with an attacker declared, under an opponent's spell, at the seat's own
+beginning of combat, in an opponent's declare attackers step, with no main
+phase left and with mana floating. `smart_pass_agreement.json` gains
+`own_declare_attackers_nothing_attacking` (Lightning Bolt held, pass),
+which the browser, the MCP seat and the arena harness all read.
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. All 32 games are identical, and so is every count the harness keeps (63,537 windows, 8,581 stops, 2,596 false stops, 112 missed answers): it reads the MCP seat's port, which already passed this window. A probe of the browser's rule 8 (not committed) counted 597 windows in the seat's own declare attackers step with nothing attacking and the stack empty. On develop 127 of them held a cast or activation with no verdict, so the browser stopped (Lightning Bolt 238 of the moves, Deadly Rollick 25, Shock 16, Mystic Confluence 11); on the branch none did.
+
 ### Amendment of 2026-12-24 (#7705): an extra-combat cast is read like an extra-combat row
 
 **The problem.** #7311 keeps an extra-combat grant from matching an

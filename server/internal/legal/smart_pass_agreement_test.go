@@ -938,6 +938,30 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			whose+" declare blockers step with an unblocked attacker, the stack empty; the seat holds Brainstorm and an Island",
 			declared{brainstorm: want}, !own, why))
 	}
+	// #7991: the seat's own declare attackers step with nothing attacking
+	// (its creature is tapped, so no attack is offered) and the stack
+	// empty. Lightning Bolt's cast has no verdict of its own, so it carries
+	// false: the postcombat main phase comes next (CR 508.8), and the
+	// ticked step reads nothing to play.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		bolt := handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				if s.g.Battlefield.Cards[i].InstanceID == s.bear {
+					s.g.Battlefield.Cards[i].Tapped = true
+				}
+			}
+		})
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_attackers_nothing_attacking",
+			"the seat's own declare attackers step with no creature attacking (its only one tapped) and the stack empty; the seat holds Lightning Bolt and a Mountain",
+			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare attackers step with nothing attacking answers nothing: its postcombat main phase comes next (#7991)"}},
+			false, "nothing the seat holds answers anything, so the ticked step has nothing to play (rule 8, #7991)"))
+	}
 	return out
 }
 
