@@ -5034,6 +5034,12 @@ type Config struct {
 	// Off (the baseline) it is as fit to attack as the original, and a
 	// second copy of a legend is worth its whole body.
 	ChosenCopyIsNewToken bool
+	// CopyPickSeesEnterTrigger adds to a token copy's price what its
+	// original did as it entered, read from the game log: a team pump by
+	// the attack it adds now, a declared purpose by that, anything else as
+	// two cards (copy_enter_trigger.go, #7621). Off (the baseline) a copy
+	// is priced by its body and rows alone.
+	CopyPickSeesEnterTrigger bool
 	// PriceManaValueAnimate prices the pick of the bot's own ability that
 	// makes a noncreature artifact a creature with power and toughness
 	// equal to its mana value (Karn, the Great Creator's +1) by what that
@@ -6641,6 +6647,8 @@ func DefaultConfig() Config {
 		CopyPickReadsSetSize: true,
 		// #7621: and a chosen copy is a new token, legend rule and all.
 		ChosenCopyIsNewToken: true,
+		// #7621: a token copy enters, and does what its original did then.
+		CopyPickSeesEnterTrigger: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
 		PriceManaValueAnimate: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
@@ -7481,6 +7489,7 @@ func BaselineConfig() Config {
 	c.PriceBecomeCopyPicks = false
 	c.CopyPickReadsSetSize = false
 	c.ChosenCopyIsNewToken = false
+	c.CopyPickSeesEnterTrigger = false
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false

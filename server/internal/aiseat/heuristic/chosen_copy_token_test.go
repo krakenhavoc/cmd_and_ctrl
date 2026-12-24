@@ -83,3 +83,34 @@ func TestChosenCopyIsAsFreshAsAToken(t *testing.T) {
 		t.Errorf("with ChosenCopyIsNewToken off the bot chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// CopyPickSeesEnterTrigger (copy_enter_trigger.go): a copy that pumps the
+// team as it enters is worth the attack it adds, so before combat it beats a
+// slightly bigger body and after combat it does not.
+func TestChosenCopyPumpsTheTeamItEnters(t *testing.T) {
+	banner := creature(cardID(2), 1, "Banner", 2, 2, func(c *protocol.CardView) {
+		c.AbilityRows = []protocol.AbilityRowView{{
+			Kind: "triggered", Label: "Creatures you control get +2/+2 and gain trample until end of turn",
+			Purpose: &protocol.PurposeView{TeamPump: &protocol.PumpView{Power: 2, Toughness: 2, Keywords: []string{"trample"}}},
+		}}
+	})
+	body := creature(cardID(3), 2, "Body", 3, 3)
+	a1, a2 := creature(cardID(4), 0, "Attacker", 3, 3), creature(cardID(5), 0, "Attacker", 3, 3)
+	in := chosenCopyInput(t, banner, body, a1, a2)
+	in.View.Log = []protocol.LogEvent{
+		{Kind: protocol.LogZone, CardID: banner.InstanceID, NewZone: "battlefield", Batch: 7},
+		{Kind: protocol.LogTrigger, CardID: banner.InstanceID, Batch: 7, Label: "Banner — creatures you control get +2/+2 and gain trample until end of turn"},
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "copy Banner" {
+		t.Errorf("before combat the bot chose %q, want the copy that pumps its attackers", got)
+	}
+	off := heuristic.DefaultConfig()
+	off.CopyPickSeesEnterTrigger = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "copy Body" {
+		t.Errorf("with CopyPickSeesEnterTrigger off the bot chose %q; the test no longer shows the difference", got)
+	}
+	in.View.Turn.Phase, in.View.Turn.Step = "postcombat_main", "postcombat_main"
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "copy Body" {
+		t.Errorf("after combat the bot chose %q, want the bigger body: the pump adds no attack", got)
+	}
+}

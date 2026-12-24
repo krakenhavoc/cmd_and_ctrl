@@ -68,7 +68,9 @@ func (p *Policy) chosenCopyValue(st *state, ch *protocol.PendingChoiceView, name
 		if p.cfg.ChosenCopyIsNewToken {
 			worth = st.legendRuleGain(c, worth)
 		}
-		v += worth
+		// #7621: and the copy enters, whichever of a legend's two bodies
+		// stays (copy_enter_trigger.go).
+		v += worth + p.copyEnterValue(st, c)
 	}
 	return v, true
 }
