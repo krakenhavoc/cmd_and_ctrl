@@ -3493,6 +3493,9 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 		if c.AnyPlayerOffer != nil && c.AnyPlayerOffer.EachLife > 0 {
 			return e.offerLegPool(c)
 		}
+		if c.ChooseDestination == game.ChooseUntap {
+			return e.bestUntapFirst(c.ChooseCards)
+		}
 	case game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
 		// #2525: permanents AND seats, the engine's suggestion first so
 		// its members survive MaxExpansionPerSource (and withSuggestedFirst

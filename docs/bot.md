@@ -5938,7 +5938,9 @@ together.
   every tapped land at the table, "choose nothing" first. It now
   declares the `untap` destination (`game.ChooseUntap`), and the bot
   names its own lands and none of an opponent's. Before, it untapped
-  nothing. `heuristic-nountappicks`.
+  nothing. `heuristic-nountappicks`. With `UntapForHand`
+  (`untap_for_hand.go`, #7634) it names the lands whose colours its hand
+  needs, and `aiseat.UntapPricer` puts those first in the enumerator's pool.
 - **Piles** (`PricePiles`, `piles.go`). Fact or Fiction's split is a
   reveal_pick with no floor and a ceiling of every card, and the pick
   of a pile is an option_pick whose two options carry the piles. Both
