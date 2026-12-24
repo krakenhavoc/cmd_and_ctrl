@@ -3135,6 +3135,24 @@ var triggerOrderRules = []triggerOrderRule{
 		back := a.ReturnsExiled && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(back && b.SacrificesChosen)
 	}},
+	{"your exiled creatures back before what counts or grows your creatures", func(a, b TriggerTraits, _ int) float64 {
+		// #8040: Flickerwisp's end-step return of your creature before
+		// Brokers Ascendancy's "put a +1/+1 counter on each creature you
+		// control", Dawnstrike Vanguard's counters on each other creature
+		// or Alert Heedbonder's "1 life for each creature you control
+		// with vigilance". The set and the count are read as the trigger
+		// resolves (CR 608.2h), so the creature back first is one more
+		// for them to reach; "tokens before what counts them" for a
+		// creature that returns rather than one that is made. A return
+		// that counts deaths or the graveyard keeps its place, and so
+		// does one beside a trigger that destroys, damages or moves your
+		// creatures, which the creature back first would only feed.
+		back := a.ReturnsExiled && !a.SacrificesChosen && !a.SacrificesOwn && !a.CountsDeaths && !a.CountsGraveyard
+		grows := b.CountsCreatures && b.CountsBoard && !b.ReturnsExiled && !b.CountsDeaths && !b.CountsGraveyard &&
+			b.DestroysEach == "" && !b.DamagesEachCreature && !b.MovesOwnPermanents && !b.ExilesOwnUntil &&
+			!b.SacrificesOwn && !b.SacrificesChosen
+		return b2f(back && grows)
+	}},
 	{"a count of your creatures before your own sacrifice", func(a, b TriggerTraits, _ int) float64 {
 		// #7404: Throne of the God-Pharaoh's "the number of tapped
 		// creatures you control" before Stenchskipper's "sacrifice this

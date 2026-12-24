@@ -3304,7 +3304,12 @@ goes before Muster the Departed's populate (#7402). A return of your exiled
 cards to the battlefield (Ghostway's "return the exiled creatures", Gisa,
 Glorious Resurrector's put) resolves before a sacrifice of your choice
 (Birthing Ritual, Demonic Taskmaster), which can then choose among them; a
-return to a hand or under an owner's control keeps its place (#7403). "The
+return to a hand or under an owner's control keeps its place (#7403). The
+same return resolves before your trigger that puts a counter on, or
+counts, each creature you control (Brokers Ascendancy, Dawnstrike
+Vanguard, Alert Heedbonder), so a flickered creature back at the end step
+gets the counter; beside a destroy, damage or exile of your creatures it
+keeps its place (#8040). "The
 number of tapped creatures you control" (Throne of the God-Pharaoh) is a
 count of creatures that an untapped token does not raise, and a count of
 its controller's creatures goes before a forced sacrifice of their own
