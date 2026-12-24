@@ -3545,6 +3545,14 @@ type Config struct {
 	// the flat ActivateBase there: Immolating Souleater paid 26 life after
 	// combat.
 	IdleCombatRows bool
+	// CombatGrantWindows prices a change until end of turn on the bot's
+	// own creature in combat below passing when all it grants is past its
+	// window: haste or vigilance on a creature already attacking, reach in
+	// combat, evasion on a blocker or once blockers are declared
+	// (combat_grant_window.go, #7761). Off (the baseline and
+	// `heuristic-without:CombatGrantWindows`) it is worth CombatGrant:
+	// Otepec Huntmaster tapped to give an attacker haste.
+	CombatGrantWindows bool
 	// PriceKeywordChoices prices "gains your choice of reach, trample, or
 	// haste until end of turn" (Shifting Ceratops) by what the best of the
 	// keywords does now, nothing when none does anything, and answers the
@@ -6678,6 +6686,7 @@ func DefaultConfig() Config {
 		OwnFlickersPriced:         true,
 		IdleKeywordGrants:         true,
 		IdleCombatRows:            true,
+		CombatGrantWindows:        true,
 		PriceKeywordChoices:       true,
 		SpareRockHandNeed:         true,
 		HandRockMatchesMana:       true,
@@ -8127,6 +8136,7 @@ func BaselineConfig() Config {
 	c.OwnFlickersPriced = false
 	c.IdleKeywordGrants = false
 	c.IdleCombatRows = false
+	c.CombatGrantWindows = false
 	c.PriceKeywordChoices = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
