@@ -260,6 +260,20 @@ What to know about how they behave:
   same controller and owner, and both tokens or both cards. A face-down
   permanent is never folded. `match` folds nothing, so
   `legal_moves(card: "<id>", match: "Treasure")` lists them one by one.
+- **An activated ability with more than six targets is one row** (#7571).
+  A Strip Mine over a late board used to list every distinct land in every
+  window. It now prints `14: Strip Mine: {T}, Sacrifice this land: Destroy
+  target land. [20 targets, you choose: legal_moves(targets_for: 14) lists
+  them, act(move: 14, targets: …) picks]`. The row names no target, so
+  `act` on it without `targets` sends nothing and says how to choose one.
+  `legal_moves` with `card` or `match` lists the moves one by one, and
+  their numbers then work as usual. Each mode of a modal ability, each
+  other choice the move carries (the creature a sacrifice outlet eats, an
+  X) and each different note has a row of its own, and an ability with
+  several target clauses counts them all in one row. A spell or a prompt
+  is never folded this way, and neither is a move that names no target or
+  divides an amount among its targets. The limit is `foldTargetsOver` in
+  `mcpseat/foldtargets.go`.
 - **A capped search is fetched in full.** The enumerator's caps cut a
   prompt's answers too, such as a search or a discard. The frame's
   `legal_prompt_cuts` says so, whatever the length of the list (#4765),
@@ -694,13 +708,21 @@ derivation.
 
 | Quantity | Value |
 |---|---|
-| Windows per seat per game | ~650 (measured, four heuristic bots) |
-| Absorbed by Layer A | ~90% (measured) |
-| Reaching the model | ~60 to 70 per game (estimate) |
+| Windows per seat per game | ~475 (measured 2026-12-23, four heuristic bots, ten games) |
+| Absorbed by Layer A | ~75% (same games, the seat's default rules) |
+| Reaching the model | ~120 per game (same games, without `pass_until`) |
 | Tool calls per decision | 2 to 4 (estimate); about 1 when `act` carries `wait_s` |
 | Context added per decision | ~2,000 to 2,500 tokens (estimate) |
 | Context added per game | ~150k tokens (estimate) |
 | Table waiting on the agent | 15 to 45 minutes per game, at 15 to 40 s a decision (estimate) |
+
+The first three rows are from the funnel test
+(`AISEAT_FUNNEL_GAMES=10`, 19,008 windows): `forced` 38.6% and `mana-only`
+36.2%. The bots absorb 81.6%, because they also use `hold-burn` and
+`same-land`, which the seat leaves to the agent. They replace ~650, ~90%
+and 60 to 70, measured before the bots held instant removal (#7533). The
+per-game context and waiting rows were worked out from 60 to 70 decisions
+and have not been redone, so read them as low.
 
 A long tool loop resends its whole context each step, so input tokens
 run in the millions per game (mostly cache reads) and the context
@@ -773,8 +795,8 @@ Code, and the cost from Claude Code's `/cost` for the session.
 | Time per decision (opened to `act`) | median 2.5 s, mean 3.0 s, max 5.3 s |
 | Client-reported tokens and cost | $0.72: Opus 5.5 60 input, 5.6k output, 1.5M cache read, 39.4k cache write over 30 requests (97% of input from cache); Claude Code attributed 87% of the session's usage to the seat's tool results |
 
-The absorption rate matches the bot-table measurement in the estimates
-above. A five-turn game is the cheap end: the turn-16 game above
+The absorption rate matched the bot-table measurement of the time (~90%;
+it is ~75% now, above). A five-turn game is the cheap end: the turn-16 game above
 reached the model more than ten times as often, and its session cost
 up to 22 times as much.
 

@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}, Sacrifice this creature: Destroy target creature with defender. This creature deals 2 damage to that creature's controller.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, DamagesUntargetedPlayer: true},
 			Cost:    effects.Plus(effects.ManaCost("{R}"), effects.SacrificeThis()),
 			Targets: effects.TargetCreature("target creature with defender", effects.HasKeyword("defender")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

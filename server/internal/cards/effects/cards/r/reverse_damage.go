@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eaaf7c30-f463-4115-a40e-7dc717063413",
 		Name:         "Reverse Damage",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.NextDamageShieldSpell(effects.PreventNextDamageFromChosenSource(effects.ShieldYou).WithThen(effects.PreventedGainLifeBody)),
 	})

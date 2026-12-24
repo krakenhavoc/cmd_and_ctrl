@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"indestructible"},
 		Static:          []game.StaticAbility{effects.GodUnlessDevotionToColors(7, "R", "G")},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(
 				effects.AtYourPrecombatMain("Klothys, God of Destiny — exile target card from a graveyard; a land makes {R} or {G}, anything else gains 2 life and deals 2 damage to each opponent",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -37,7 +37,7 @@ func init() {
 						return effects.ExileTarget{Target: id, ThenTail: ctx.ItemTail(klothysExiled)}.Apply(ctx)
 					}),
 				effects.TargetCardInGraveyard("target card from a graveyard"),
-			),
+			)),
 		},
 	})
 }

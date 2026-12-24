@@ -44,6 +44,7 @@ func init() {
 				},
 				TargetsFrom: effects.MshB2TargetCreatureTheAttackerDefends,
 				Key:         "Mjölnir — tap target creature defending player controls and put a stun counter on it; damage to each opponent",
+				Purpose:     game.Purpose{DamagesUntargetedPlayer: true},
 				Effect:      mjolnirAttack,
 			},
 		},

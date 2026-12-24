@@ -68,7 +68,7 @@ func TestNightlyTrackerScript(t *testing.T) {
 		{"name":"nightly-tracker","conclusion":null,"html_url":"https://x/8","steps":[]}]}`
 	const issues = `[
 		{"number":11,"title":"Nightly job is red: old-red"},
-		{"number":12,"title":"Nightly job is red: fixed"},
+		{"number":12,"title":"Nightly job is red: fixed","labels":[{"name":"ci"},{"name":"in-progress"}]},
 		{"number":13,"title":"Nightly job is red: skipped"},
 		{"number":14,"title":"Nightly job is red: new-red, says a pull request","pull_request":{}}]`
 
@@ -86,7 +86,7 @@ func TestNightlyTrackerScript(t *testing.T) {
 			key := r.Method + " " + r.URL.Path
 			raw, _ := io.ReadAll(r.Body)
 			var p struct{ Title, Body, State string }
-			if e := json.Unmarshal(raw, &p); e != nil {
+			if e := json.Unmarshal(raw, &p); e != nil && r.Method != http.MethodDelete {
 				t.Errorf("%s: body is not JSON: %v", key, e)
 			}
 			writes = append(writes, key)
@@ -105,7 +105,7 @@ func TestNightlyTrackerScript(t *testing.T) {
 	}
 
 	want := []string{ // jq's group_by sorts by job name
-		"POST /issues/12/comments", "PATCH /issues/12",
+		"POST /issues/12/comments", "PATCH /issues/12", "DELETE /issues/12/labels/in-progress",
 		"POST /issues",
 		"POST /issues/11/comments",
 	}
@@ -139,5 +139,14 @@ func TestNightlyTrackerScript(t *testing.T) {
 	}
 	if !slices.Equal(writes, want) {
 		t.Errorf("after a refused write: %v, want %v", writes, want)
+	}
+
+	// An issue that could not be closed keeps its claim.
+	writes, _, err = run(t, "PATCH /issues/12")
+	if err == nil {
+		t.Error("a refused close did not fail the script")
+	}
+	if slices.Contains(writes, "DELETE /issues/12/labels/in-progress") {
+		t.Error("the claim was dropped from an issue that is still open")
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Illuminate — Sorcery {X}{R}:
@@ -28,6 +29,7 @@ func init() {
 		OracleID:      "f944c245-08ff-41a8-bdfc-7d21a6a63eae",
 		Name:          "Illuminate",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{DamagesUntargetedPlayer: true},
 		XMatters:      true,
 		OptionalCosts: effects.Kickers("{2}{R}", "{3}{U}"),
 		Targets:       effects.TargetCreature("target creature"),

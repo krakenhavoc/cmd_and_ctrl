@@ -16,7 +16,7 @@ func init() {
 		OracleID:      "41681a1f-0777-4b96-8c7e-d6a5d1b1c8fc",
 		Name:          "Agonizing Demise",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{1}{R}")},
 		Targets:       effects.TargetCreature("target nonblack creature", effects.NonBlack()),
 		OnResolve:     effects.S82OldB648AgonizingDemiseResolve,

@@ -100,7 +100,11 @@ func (f *folder) lines(moves []legal.Move) int {
 		idx[i] = i
 	}
 	shown, _ := f.fold(moves, idx)
-	return len(shown)
+	n := len(shown)
+	for _, r := range f.targetRows(moves, shown) {
+		n -= len(r.moves) - 1
+	}
+	return n
 }
 
 // foldNote is the tail of a line that stands for more moves than its own.

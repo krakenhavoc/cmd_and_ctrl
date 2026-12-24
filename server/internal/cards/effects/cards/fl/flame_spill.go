@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "de6ebf55-f1df-4c3c-bba5-8655b7daf488",
 		Name:         "Flame Spill",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.S82OldB116DamageToTargetCreatureExcessToItsController(item, ctx, 4)

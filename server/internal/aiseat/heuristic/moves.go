@@ -1410,6 +1410,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this turn, and the kill (finisher.go).
 		finisherV, finisherWhy := p.finisherCastValue(st, card)
 		v += finisherV
+		// #7585: a face-down cast keeps the turned-face-up trigger
+		// (face_down_flip.go).
+		flipV, flipWhy := p.faceDownFlipValue(st, card, cp)
+		v += flipV
+		finisherWhy += flipWhy
 		// #6594: and an X drain the X it drains, and each kill.
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV
@@ -1443,6 +1448,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6638: an amplifier is worth the damage it adds to the bot's
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)
+		}
+		// #7317: a creature spell fires the bot's own enter triggers
+		// (cast_enter_payoff.go); a bestowed one enters as an Aura. They
+		// fire for a body that dies as it enters too (CR 603.6a).
+		if !p.isBestowCast(cp) {
+			v += p.castEnterPayoffs(st, card, cp)
 		}
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).

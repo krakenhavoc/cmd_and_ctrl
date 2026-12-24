@@ -234,6 +234,15 @@ import (
 // arena's `heuristic-blockexactkills` seats, which still play the
 // 370-move game line for line once the seat names are read the same.
 //
+// #7533 (rules.RuleHoldBurn): Layer A passes a quiet window that offers
+// only burn, where the heuristic used to be asked and passed. All three
+// seeds play the same moves; only the reason logged with those passes
+// changes ("hold the burn: nothing to answer, ..." where it was "nothing
+// worth doing" or "hold for an opponent's turn: ..."), and the digests
+// read it. Checked by diffing the move logs with the rule off, which
+// still gives the digests above it: with the reasons stripped the logs
+// are identical, seed 107's to its last move.
+//
 // It is also a function of the policies, so a change to how the
 // heuristic attacks or blocks changes a long game after its opening.
 // The four-heuristic case is therefore pinned only up to its first
@@ -267,7 +276,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				},
 				Games: 1, Seed: 1503, TurnBudget: 2, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 288, turns: 3, winner: -1, digest: "285afd6bd3a7eb9e9776862a39fc8db7a6062276235db0116b6ddd1f20c0130f",
+			moves: 288, turns: 3, winner: -1, digest: "c8db994e5cceca2b92581b68f664c3492542a6f0e925d5c4899ff92b9b439d9e",
 		},
 		{
 			name: "two seats, eight rounds",
@@ -275,7 +284,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 				Seats: []botarena.SeatSpec{{Tier: tiers.Heuristic}, {Tier: tiers.Heuristic}},
 				Games: 1, Seed: 31, TurnBudget: 8, Wall: 2 * time.Minute, Lockstep: true,
 			},
-			moves: 372, turns: 9, winner: -1, digest: "44b6cdb8131b294c47fcb9bdea80f9251a584df39074c70b42116d90f5476be0",
+			moves: 372, turns: 9, winner: -1, digest: "34ca8a78340652fac2a8ab46f23948268e0d487f526f551403c30cbdc65b8f46",
 		},
 		{
 			name: "four heuristic seats to a winner",
@@ -288,7 +297,7 @@ func TestArenaSeededGameIsTheSameGameAfterTheOpeningRollWindow(t *testing.T) {
 			},
 			// The whole pre-ADR-0121 game was 1971 moves, turn 15,
 			// winner 3, digest 45805e9a5f0e48125e8c6330c38df972d884df355fef683eac69c852b57acf08.
-			opening: true, moves: 626, digest: "a4a5a3124ebaf0a9c3c3cd9ebc8ebd8025395dfa93a479004fd59a95a8c6c1d7",
+			opening: true, moves: 626, digest: "187f4657e8a2c87b81ef91cd8156141c81bcc3228f2ebcd77eb19d91184847eb",
 		},
 	}
 	for _, c := range cases {

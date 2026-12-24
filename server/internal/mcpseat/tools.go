@@ -578,7 +578,7 @@ func (s *Seat) decisionTextLocked(w *window) Result {
 		head = append(head, sum)
 	}
 	board := compactBoard(v, me, s.commanders, since, s.chatSince)
-	moves := renderMoves(v, w, "")
+	moves := renderMoves(v, w)
 	s.stats.noteMovesShown(len(w.moves), len(moves))
 
 	s.autoSince = map[string]int{}
@@ -891,9 +891,13 @@ func (s *Seat) act(ctx context.Context, in ActInput) (r Result, accepted bool) {
 		s.mu.Unlock()
 		return errorResult("three moves were refused in this window; only an always-legal move is accepted now: %s", strings.Join(safe, ", ")), false
 	}
+	aimless := w.aimless(in.Move, in.Targets)
 	s.mu.Unlock()
 
 	params, err := applyValue(m, in.Value)
+	if err == nil {
+		err = aimless
+	}
 	if err != nil {
 		return errorResult("%v", err), false
 	}

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "01da67a5-e3dc-44f4-8a93-513bfa4d8fbc",
 		Name:         "Ionize",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

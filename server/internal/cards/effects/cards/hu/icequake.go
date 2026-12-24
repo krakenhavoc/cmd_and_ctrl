@@ -2,6 +2,7 @@ package cardshu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Icequake — Sorcery {1}{B}{B} (Ice Age, S82 OLD, #5636):
@@ -17,6 +18,7 @@ func init() {
 		OracleID:     "8c0a6ac1-b1cc-405a-95fb-f06b7fecbb54",
 		Name:         "Icequake",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve:    effects.S82OldB842Icequake,
 	})
