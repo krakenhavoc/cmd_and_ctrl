@@ -1436,6 +1436,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// adventurer on an adventure). Home it is cast for its tax;
 		// where it is, it may be cast without one.
 		yes := cp.Apply != nil && *cp.Apply
+		// #7784: a delayed or a waiting trigger returns it for nothing.
+		if p.cfg.CommanderAwaitsReturn && ch != nil && st.commanderReturnOwed(ch.Source, st.commanderReturnName(ch.Source)) {
+			if yes {
+				return 0.5, "commander: a return is owed, so leave it there"
+			}
+			return 1, "commander: leave it for the return it is owed"
+		}
 		if ch != nil && ch.PlayableFromZone {
 			if yes {
 				return 0.5, "commander: castable where it is, so leave it there"

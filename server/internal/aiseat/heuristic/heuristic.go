@@ -6040,6 +6040,13 @@ type Config struct {
 	// a blocker that survives costs nothing, and Valgavoth (8/6) blocks a
 	// 5/5 wither attacker and is a 3/1 for good.
 	BlockChargesWither bool
+	// CommanderAwaitsReturn answers CR 903.9a's "put it into the command
+	// zone?" no when the commander is owed a return to the battlefield: a
+	// delayed end-step return (Disorder in the Court) or a waiting dies
+	// trigger that returns it (Supernatural Stamina, undying), read from
+	// delayed_triggers and pending_triggers (commander_return_owed.go,
+	// #7784). Off (the baseline) it goes home and the return is lost.
+	CommanderAwaitsReturn bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7579,6 +7586,8 @@ func DefaultConfig() Config {
 		BlockPricesSizeGrowth: true,
 		// #7726: and a surviving blocker its wither and infect counters.
 		BlockChargesWither: true,
+		// #7784: a commander owed a return to the battlefield waits for it.
+		CommanderAwaitsReturn: true,
 	}
 }
 
@@ -8466,6 +8475,7 @@ func BaselineConfig() Config {
 	c.PriceExiledCardTokens = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
+	c.CommanderAwaitsReturn = false
 	return c
 }
 

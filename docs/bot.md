@@ -523,7 +523,16 @@ there (owner decision 2). The model prompt names the card and says when
 it is castable where it is. Since ADR 0115 PR 3 this is how a destroyed,
 sacrificed, countered, discarded, milled or exiled commander is asked;
 the `optional_replacement` above is left for a commander headed for a
-hand or a library (CR 903.9b).
+hand or a library (CR 903.9b). It also says no while the commander is owed
+a return to the battlefield (`CommanderAwaitsReturn`, #7784): a delayed
+trigger in `delayed_triggers` whose label is a return and whose `cards`
+names it (Disorder in the Court, Otherworldly Journey, Flickerwisp), unless
+an opponent's return puts it "under your control", or a waiting trigger in
+`pending_triggers` from the commander itself labelled "… — return it" or
+"… — return <its name>" (Supernatural Stamina, undying). Sent home, it would
+be a new object (CR 400.7), the return would find nothing, and the next cast
+from the command zone would cost {2} more (CR 903.8). Off with
+`heuristic-without:CommanderAwaitsReturn`.
 
 **The other "may" replacements (`optional_replacement`, `entry_pay_life`,
 `copy_target`, #2390).** Until #2390 the heuristic said yes to every
