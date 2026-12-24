@@ -1022,6 +1022,27 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**Whip of Erebos (#7901, `PriceReanimatingEngines`, `reanimate_engine.go`).**
+Its "{2}{B}{B}, {T}: Return target creature card from your graveyard to the
+battlefield. It gains haste. Exile it at the beginning of the next end step…"
+declared no purpose, and a cast reads none of a permanent's activated rows, so
+Whip was a four-mana enchantment that does nothing: +1.70 on all 13 offers in
+bot66's games, never cast. The row now declares
+`TargetPurpose.ReanimatesForTurn` (`reanimates_for_turn` beside `reanimates`,
+`effects.ReanimatesForTurn`), so `rowsReanimate` above counts a Whip on the
+battlefield, and a static row's keyword grants ride the wire on the card in
+hand (`ability_rows[i].grants_keywords`, `AbilityRow.GrantsKeywords`). With
+the switch, the activation's pick is priced as unearth is
+(`graveyard_return.go`): the attack its haste makes this turn, its enters
+effect and enters removal, not the permanent it keeps. The cast of a
+permanent with a declared reanimating activated row adds
+`reanimateEngineShare` (half) of the best creature card in the bot's
+graveyard, and a static keyword grant adds each keyword's table value for
+each of the bot's creatures without it. `BaselineConfig()` turns it off;
+`heuristic-without:PriceReanimatingEngines` seats today's heuristic without
+it. Measured in
+[7901-whip-of-erebos.md](bot-measurements/7901-whip-of-erebos.md).
+
 **A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
 `look_bin.go`). A look that puts the cards it names into the hand and the rest
 into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
