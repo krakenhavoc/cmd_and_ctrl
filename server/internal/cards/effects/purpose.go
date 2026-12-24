@@ -154,7 +154,8 @@ import (
 //     nothing one firing does; EnteringCounters, EnteringDamage or
 //     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
-//     DoublesPlusOneCounters off the card or on one with no Replacement,
+//     DoublesPlusOneCounters or ExtraPlusOneCounters off the card or on
+//     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
 //     Replacement.
 
@@ -563,8 +564,14 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.UnlocksAtPower < 0 || (p.UnlocksAtPower > 0 && slot != PurposeOnTriggered) {
 		fail("sets UnlocksAtPower below 0 or off a triggered row — it is the power checked after the row's +1/+1 counter (#7380)")
 	}
-	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0) && slot != PurposeOnCard {
-		fail("sets DoublesPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595)")
+	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
+		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
+	}
+	if p.ExtraPlusOneCounters < 0 {
+		fail("has a negative ExtraPlusOneCounters")
+	}
+	if p.EquipCost != "" {
+		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
 	if p.Fires == "" {
 		if p.PerOpponent {
@@ -1051,6 +1058,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.LandfallExtraTriggers != 0 && len(spec.TriggerDoublers) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares LandfallExtraTriggers but has no TriggerDoubler: the purpose says what the static does (#3146)", name))
+	}
+	if spec.Purpose.ExtraPlusOneCounters != 0 && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares ExtraPlusOneCounters but has no Replacement: the purpose says what the replacement does (#7736)", name))
 	}
 	if spec.Purpose.DoublesPlusOneCounters && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesPlusOneCounters but has no Replacement: the purpose says what the replacement does (#6595)", name))

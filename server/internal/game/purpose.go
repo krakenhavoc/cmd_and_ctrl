@@ -101,6 +101,11 @@ type Purpose struct {
 	// #7614): the type word of the permanents that make this spell {1}
 	// cheaper each ("Artifact"). Empty for every other card.
 	AffinityFor string
+	// EquipCost is projected from the card's own equip ability (CR 702.6a,
+	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
+	// price casting and equipping an Equipment still in hand. Empty for
+	// every other card, and never declared.
+	EquipCost string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -904,6 +909,12 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
+	// put on a permanent its controller controls, that many plus this
+	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement, as DoublesPlusOneCounters is.
+	ExtraPlusOneCounters int
 	// DoublesTeamCounters: the row doubles the +1/+1 counters on each
 	// creature its controller controls, once, as it resolves (#6595):
 	// Bristly Bill, Spine Sower's "{3}{G}{G}: Double the number of
@@ -2356,6 +2367,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	for i := range d.Activated {
+		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
+			p.EquipCost = a.Cost.Mana
+		}
+	}
 	for i := range d.SelfCostModifiers {
 		if a := d.SelfCostModifiers[i].AffinityFor; a != "" {
 			p.AffinityFor = a
@@ -2518,6 +2534,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {
 		out.PickedRemoval = o.PickedRemoval

@@ -2090,6 +2090,14 @@ type Config struct {
 	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
 	// BaselineConfig.
 	KillCountsRemovalLife bool
+	// KillEquipsHaste lets the kill search give haste from an Equipment
+	// (Swiftfoot Boots, Lightning Greaves): cast from hand and equipped,
+	// or equipped from the battlefield, onto a creature that cannot
+	// attack yet, which then joins the line's attack at the size its
+	// entry counters make it (lethal_equip_haste.go, #7736,
+	// judged-bbcc57bb-1742-s3). On in DefaultConfig; off in
+	// BaselineConfig.
+	KillEquipsHaste bool
 	// KillCountsFaceDown keeps a blocker in the kill search's count when
 	// its removal hands its controller a face-down 2/2 (Returns.FaceDown:
 	// Reality Shift's manifest, Unwanted Remake's manifest dread), as
@@ -6477,6 +6485,8 @@ func DefaultConfig() Config {
 		// #6699: removing a blocker opens a kill.
 		KillRemovesBlockers:   true,
 		KillCountsRemovalLife: true,
+		// #7736: Swiftfoot Boots hastes the Kami that makes the kill.
+		KillEquipsHaste: true,
 		// #6724: Reality Shift's manifest blocks in its place.
 		KillCountsFaceDown: true,
 		// #6724: the swing that kills goes before a sweep.
@@ -8157,6 +8167,7 @@ func BaselineConfig() Config {
 	c.CantBlockSpells = false
 	c.KillRemovesBlockers = false
 	c.KillCountsRemovalLife = false
+	c.KillEquipsHaste = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
 	c.SweepAfterKillTokens = false
