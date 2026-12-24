@@ -5079,8 +5079,12 @@ your `Replace` does nothing but one fixed, printed change, say so with
 `Modification`, and the engine skips the prompt when everything applicable
 declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
 `game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
-`game.ModifyAdd(n)` (counters, damage) or `game.ModifyMultiply(n)`
-(counters, damage, tokens). `game.ModifyHalve()` ("prevent half, rounded
+`game.ModifyAdd(n)` (counters, damage), `game.ModifyMultiply(n)`
+(counters, damage, tokens) or `game.ModifyEntersWithCounters(kind, n)`
+("enters with N additional counters of that kind", for another creature's
+entry). "Enters tapped" and extra entry counters also skip the prompt beside
+each other, since either order gives the same entry
+([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
 an order (#7556). Leave it off a "may", an effect a card has on

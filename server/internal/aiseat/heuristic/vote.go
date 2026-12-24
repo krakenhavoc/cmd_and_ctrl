@@ -67,9 +67,19 @@ func (st *state) voteValue(cfg Config, ch *protocol.PendingChoiceView, index *in
 			lo, hi = min(lo, h), max(hi, h)
 		}
 		if hi == lo {
+			// #7774 (vote_players.go): a player ballot whose hints
+			// tie goes to the opponent closest to winning.
+			if lean := st.votePlayerLean(cfg, ch, i, 1); lean > 0 {
+				return 1 + lean, "vote for the opponent closest to winning: " + v.Options[opt], true
+			}
 			return 1, "vote: " + v.Options[opt], true
 		}
-		return float64(hints[opt]-lo) / float64(hi-lo), "vote for what our side wants: " + v.Options[opt], true
+		gap := 1 / float64(hi-lo)
+		val := float64(hints[opt]-lo) / float64(hi-lo)
+		if lean := st.votePlayerLean(cfg, ch, i, gap); lean > 0 {
+			return val + lean, "vote for what our side wants, the opponent closest to winning: " + v.Options[opt], true
+		}
+		return val, "vote for what our side wants: " + v.Options[opt], true
 	}
 	cards := ch.PickOptions[i].Cards
 	if len(cards) == 0 {

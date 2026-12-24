@@ -28,7 +28,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.DiscardInstead("a Swamp card", effects.HasSubtype("Swamp"))},
 		// ADR 0126 owner decision 2: a -1/-1 sweep of one chosen type,
 		// so partial.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true, OfChosenType: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Outbreak — choose a creature type",
 				ctx.ItemTail(outbreakTypeChosen))

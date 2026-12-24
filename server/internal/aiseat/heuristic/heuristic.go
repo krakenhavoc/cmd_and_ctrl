@@ -2554,6 +2554,11 @@ type Config struct {
 	// option with the most votes or tied for most, the bot's own counted
 	// against it (vote_result.go, #7026). On in DefaultConfig.
 	VoteByResult bool
+	// VotePlayersByThreat breaks a tie between the options of a ballot
+	// over players (Mob Verdict) towards the opponent the threat model
+	// reads as closest to winning, below any difference the card's hints
+	// make (vote_players.go, #7774). On in DefaultConfig.
+	VotePlayersByThreat bool
 	// CounterBarAtMe lets a counter whose every target is an opponent's
 	// spell aimed at the bot (a sweep that costs it, a spell at it or its
 	// permanents or spells) clear PassThreshold instead of
@@ -3861,6 +3866,15 @@ type Config struct {
 	// flat activation price and its prompt is declined. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceRowSacrificePayoffs bool
+	// SacrificePayoffReadsLeftSource answers a "you may sacrifice …
+	// When you do, …" prompt whose source has left the battlefield
+	// before its own ability resolved from that source's last known
+	// information: the bot's graveyard or exile view of it, while its
+	// ability from it is on the stack (left_source_payoff.go, #7771).
+	// Grist, the Hunger Tide's −2 from 2 loyalty. Off, every answer is
+	// "unrecognised choice" and "choose nothing" wins. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificePayoffReadsLeftSource bool
 	// OneShotCountersNotSinks keeps a monstrosity or adapt row from being
 	// taken last, after every cast, as SinkManaLast takes a mana sink
 	// (mana_sink.go, oneShotCounters): it puts its counters once, so it
@@ -3999,6 +4013,13 @@ type Config struct {
 	// Off (the baseline and the arena's `heuristic-freedraws`) the row
 	// keeps the flat activation price, as before.
 	PriceSymmetricDraws bool
+	// PriceFixedSymmetricDraws prices a printed number of cards each
+	// player draws (Purpose.EachPlayerDraws: Temple Bell, Vision Skeins)
+	// as PriceSymmetricDraws prices Folio's X (symmetric_draw.go, #7764).
+	// Off (the baseline and `heuristic-without:PriceFixedSymmetricDraws`)
+	// it keeps the flat activation or spell price: Temple Bell tapped at
+	// 3 life with three opponents.
+	PriceFixedSymmetricDraws bool
 	// PriceHalfXDraws prices the draw Hydroid Krasis's cast trigger
 	// declares, half the announced X rounded down (Purpose.HalvesX,
 	// draw_value.go, #7138), so its cards meet the hand room and the
@@ -5626,6 +5647,13 @@ type Config struct {
 	// is. Off (the baseline and the arena's `heuristic-preventshieldharm`)
 	// the undeclared pick is priced as harm, by the target's threat.
 	PreventShieldsHelpPick bool
+	// PriceCasualtyCopy prices a cast that pays casualty with the copy it
+	// makes, aimed at the best other pick the spell could take
+	// (casualty_copy.go, #7719). Off (the baseline and the arena's
+	// `heuristic-casualtynocopy`) the cast counts only the creature it
+	// sacrifices, and Go for the Throat was held with Questing Beast,
+	// Titania and Goreclaw in reach.
+	PriceCasualtyCopy bool
 	// ChargeExileSelf charges a row of the bot's own that exiles its
 	// source from the battlefield as a cost for that source, as a
 	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
@@ -6008,6 +6036,13 @@ type Config struct {
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
 	// Off (the baseline) the card is only a loss.
 	CreditOwnDrawTriggers bool
+	// PriceKeepLegs prices each leg of The Eternal Wanderer's "choose
+	// the creature that player keeps" by what is kept: an opponent's at
+	// minus its value, the bot's own at what losing it would cost
+	// (keep_leg.go, #7768, judged54: Mondrak and Purphoros kept over 1/1
+	// tokens). Off (the baseline and the arena's
+	// `heuristic-without:PriceKeepLegs`) the first listed is named.
+	PriceKeepLegs bool
 	// PriceSweepReturns counts what a sweep gives the players whose
 	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
 	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
@@ -6411,6 +6446,8 @@ func DefaultConfig() Config {
 		PriceUncounterable: true,
 		// #7026: the last vote by the permanents its result removes.
 		VoteByResult: true,
+		// #7774: a tied player ballot at the opponent closest to winning.
+		VotePlayersByThreat: true,
 		// #6657: a counter at a spell aimed at the bot takes the pass bar.
 		CounterBarAtMe: true,
 		// #6676: producers before what reads them.
@@ -6762,6 +6799,8 @@ func DefaultConfig() Config {
 		ChargeGrantedSacrifice: true,
 		// #7081: Grist's −2 by what it destroys less what it sacrifices.
 		PriceRowSacrificePayoffs: true,
+		// #7771: its prompt after Grist has left the battlefield.
+		SacrificePayoffReadsLeftSource: true,
 		// #3615: monstrosity and adapt are not repeatable sinks.
 		OneShotCountersNotSinks: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -6802,7 +6841,8 @@ func DefaultConfig() Config {
 		PriceCountedDraws: true,
 		PriceDrawRoom:     true,
 		// #6714: a symmetric draw gives the opponents their cards too.
-		PriceSymmetricDraws: true,
+		PriceSymmetricDraws:      true,
+		PriceFixedSymmetricDraws: true,
 		// #7138: Hydroid Krasis's half-X draw.
 		PriceHalfXDraws: true,
 		// #6703: a counted sweep is priced by its count.
@@ -7456,6 +7496,8 @@ func DefaultConfig() Config {
 		ChargeCreatureSelfSacrifice: true,
 		// #7448: a prevention shield helps what it picks.
 		PreventShieldsHelpPick: true,
+		// #7719: casualty's copy is priced.
+		PriceCasualtyCopy: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
 		// #7450: a lone attacker's exalted and double strike in the kill.
@@ -7567,6 +7609,8 @@ func DefaultConfig() Config {
 		ChosenTypeKeepsMost: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
+		// judged54: The Eternal Wanderer's keep legs keep the opponents' least.
+		PriceKeepLegs: true,
 		// #7682: a sweep is priced net of what it gives back.
 		PriceSweepReturns: true,
 		// #7684: Omnath, Locus of Rage's landfall makes a 5/5.
@@ -7983,6 +8027,7 @@ func BaselineConfig() Config {
 	c.PriceCounterSaves = false
 	c.PriceUncounterable = false
 	c.VoteByResult = false
+	c.VotePlayersByThreat = false
 	c.CounterBarAtMe = false
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
@@ -8176,6 +8221,7 @@ func BaselineConfig() Config {
 	c.PriceEdictRows = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceRowSacrificePayoffs = false
+	c.SacrificePayoffReadsLeftSource = false
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
@@ -8195,6 +8241,7 @@ func BaselineConfig() Config {
 	c.PricePlayerChoices = false
 	c.PriceCountedDraws = false
 	c.PriceSymmetricDraws = false
+	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
 	c.PriceDrawRoom = false
 	c.CountSweeps = false
@@ -8405,6 +8452,7 @@ func BaselineConfig() Config {
 	c.DestroyLabelSkipsCost = false
 	c.ChargeCreatureSelfSacrifice = false
 	c.PreventShieldsHelpPick = false
+	c.PriceCasualtyCopy = false
 	c.ChargeExileSelf = false
 	c.LoneAttackGrants = false
 	c.AmassedArmyDamagePicks = false
@@ -8460,6 +8508,7 @@ func BaselineConfig() Config {
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
 	c.CreditOwnDrawTriggers = false
+	c.PriceKeepLegs = false
 	c.PriceSweepReturns = false
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false

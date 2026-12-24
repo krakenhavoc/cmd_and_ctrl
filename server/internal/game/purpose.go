@@ -131,6 +131,12 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerDraws is how many cards each player, its controller among
+	// them, draws when the number is printed (#7764): Temple Bell's "{T}:
+	// Each player draws a card" 1, Vision Skeins 2. Draws is then zero,
+	// and a reader prices it as it prices EachPlayerDrawsX's X. Declared
+	// where EachPlayerDrawsX may be.
+	EachPlayerDraws int
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -2079,6 +2085,14 @@ type Sweep struct {
 	// control (CR 110.4: artifact, battle, creature, enchantment, land,
 	// planeswalker).
 	KeepsOneOfEachType bool
+	// OfChosenType is set when the sweep removes only the creatures of a
+	// creature type its controller chooses as it resolves (#7757):
+	// Extinction, Witch's Vengeance. Declared with Partial. legal offers
+	// such a prompt the types on the opponents' battlefields, ranked by
+	// what naming each removes from them less what it removes from the
+	// chooser, where a prompt from any other source offers the chooser's
+	// own tribe.
+	OfChosenType bool
 	// Returns is what the sweep gives the players whose permanents it
 	// takes, its controller among them (#7682): Oversimplify's Fractals,
 	// Rampage of the Clans' Centaurs. The zero value is "nothing comes
@@ -2359,6 +2373,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsCounted:        p.DrawsCounted,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,

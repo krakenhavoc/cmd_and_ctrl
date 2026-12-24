@@ -274,6 +274,54 @@ func (g *Game) grantedMiracleCardLocked(source *Card, ev Event, cost string) *Ca
 	return nil
 }
 
+// grantedMiracleQuestionLocked is a granted miracle's reveal question for
+// the card `ev` drew, under the grant of `source` (the permanent whose
+// trigger this is): "Reveal <card> for its miracle cost <price>?". The
+// price is the one the cast is offered at, so a grant priced at the
+// card's own mana cost less a reduction (Aminatou, Veil Piercer) shows
+// that card's price rather than nothing. "" when no grant of source's
+// reaches the card. The words name a card in a hidden hand, so the
+// prompt is private (queueTriggerPromptLocked). Caller must hold g.mu.
+func (g *Game) grantedMiracleQuestionLocked(source *Card, ev Event) string {
+	if source == nil || CatalogGrantedAlternativeCosts == nil {
+		return ""
+	}
+	p := g.playerByIDLocked(ev.Actor)
+	if p == nil || p.Hand == nil {
+		return ""
+	}
+	var card *Card
+	for i := range p.Hand.Cards {
+		if p.Hand.Cards[i].InstanceID == ev.CardID {
+			card = &p.Hand.Cards[i]
+		}
+	}
+	if card == nil {
+		return ""
+	}
+	for _, gr := range CatalogGrantedAlternativeCosts(catalogAbilityKeyOf(source)) {
+		if gr.Offer.Key != AltCostKeyGrantedMiracle {
+			continue
+		}
+		gr.Spells = gr.Spells.ThroughTextOf(source)
+		if !gr.reaches(ZoneHand) || !gr.covers(g, ev.Actor, *card) {
+			continue
+		}
+		cost := gr.Offer.ManaCost
+		if gr.PricedAtManaCost {
+			cost = card.ManaCost
+			if pc, err := ParseCost(card.ManaCost); err == nil && gr.ManaCostReducedBy > 0 {
+				cost = reduceGeneric(pc, gr.ManaCostReducedBy).String()
+			}
+		}
+		if cost == "" {
+			cost = "{0}"
+		}
+		return "Reveal " + card.Name + " for its miracle cost " + cost + "?"
+	}
+	return ""
+}
+
 // firstGrantedMiracleSourceLocked is the first permanent `playerID`
 // controls, in battlefield order (then the face-up planes they control),
 // whose static grants the cards in their

@@ -3100,6 +3100,18 @@ the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
 seats today's heuristic without it. Folio's mill row is still priced
 flat (`judged-51f47ea7-3285-s1` stays a known miss).
 
+A printed number each player draws is priced the same way with
+`Config.PriceFixedSymmetricDraws` (on, #7764, #3615 data62). The purpose
+declares it as `each_player_draws`: Temple Bell's "{T}: Each player draws a
+card" 1, Vision Skeins 2. Before, the Bell got the flat activation price
+and was tapped at 7 and 3 life with three opponents (seed 7930800), and in
+a duel on five turns running (seed 7930705). It now prices below passing in
+both. With the bot's own draw punisher out (`ownPunisherDrain`), it is
+tapped when the drain pays. Faerie Mastermind's `{3}{U}` row declares
+nothing: its own trigger pays the bot for the opponent's second card, which
+this price can't see. `heuristic-without:PriceFixedSymmetricDraws` turns it
+off; `BaselineConfig` leaves it off.
+
 **The bot's own triggers on a card it hands an opponent** (#7681,
 `Config.CreditOwnDrawTriggers`, on, `own_draw_triggers.go`). Loran of the
 Third Path's "You and target opponent each draw a card" was the bot's card
@@ -6546,6 +6558,17 @@ together.
   that spares part of it. A creature of the bot's own is now priced at its
   `sacrificeLoss`, an opponent's below nothing, an indestructible one at
   nothing. `heuristic-destroyrestnone`.
+- **Each player's keep** (`PriceKeepLegs`, `keep_leg.go`, #7768,
+  judged54). The Eternal Wanderer's −4 asks its controller, one player at
+  a time, "choose the creature that player keeps": a their_permanents leg
+  per opponent and an own_permanents leg for the bot. No reader priced it,
+  so the first listed was kept, and seed 7854301 left one opponent Mondrak,
+  Glory Dominus and another Purphoros where a 1/1 token was on offer in
+  each leg. An opponent's kept creature now costs its board value, and the
+  bot's own is worth its `sacrificeLoss`. Benthic Anomaly's copy legs
+  (#7700) carry a copy destination and are unchanged.
+  `heuristic-without:PriceKeepLegs`
+  ([measurement](bot-measurements/7768-the-eternal-wanderers-keep-legs.md)).
 - **The legend rule's keep** (`PriceLegendKeep`, `legend_keep.go`,
   #7594). The "keep one" prompt (CR 704.5j) had no reader, so the first
   listed stayed: an Azlask token over Azlask the card, a tapped Omo over
@@ -6673,6 +6696,17 @@ with no purpose (an opponent who separates piles), a ballot (`vote.go`)
 and a choice made for another player's effect keep their old answers.
 `heuristic-noplayerchoices` turns it off in the arena; `BaselineConfig`
 leaves it off.
+
+A ballot over players gets the same read with `Config.VotePlayersByThreat`
+(`vote_players.go`, #7774). Mob Verdict's hints rate every opponent of
+the caster alike, and an opponent's every option except the caster, so
+the vote went to the first seat offered. Every bot at the table piled
+onto the lowest seat it could, whoever led (seed 7951204 round 11: the
+caster voted its damage onto a 32-power board beside a 52-power one).
+Now a tie between options leans towards the opponent the threat model
+reads as closest to winning. The lean is ranked and stays under half a
+hint step, so an opponent still never votes for the caster.
+`heuristic-without:VotePlayersByThreat`; `BaselineConfig` leaves it off.
 
 The as-enters form (CR 614.12, `effects.ChoosePlayerAsEnters`) asked
 with no purpose until #7471, and its seat list is in life order with the
@@ -6915,6 +6949,19 @@ loyalty (−0.30, 0 of 251 windows in the precons4 sweep), and the prompt
 scored "unrecognised choice", so "choose nothing" won. Off
 (`BaselineConfig` and the arena's `heuristic-norowsacpayoffs`) both are as
 before.
+
+**The prompt after its source has gone (#7771, `left_source_payoff.go`).**
+Grist's −2 from 2 loyalty takes Grist to 0 and puts it into the graveyard
+(CR 704.5i) before the ability resolves, and the ability resolves anyway
+(CR 113.7a). Both sacrifice-payoff readers looked the prompt's source up on
+the battlefield, so in data63's seed 7950500 the bot paid the −2 to destroy
+Gisela, Blade of Goldnight and then answered "choose nothing". With
+`SacrificePayoffReadsLeftSource` on, a prompt whose source has left the
+battlefield is read from its last known information (CR 608.2h): the bot's
+own graveyard or exile view of the card, whose ability rows keep their
+declarations, while an ability the bot controls from that card is on the
+stack. Off (`BaselineConfig`, `heuristic-without:SacrificePayoffReadsLeftSource`)
+every answer is "unrecognised choice", as before.
 
 **A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
 `HoldNinjas` on, the bot does not cast a Ninja in its first main phase
@@ -13612,6 +13659,27 @@ the opposing target's removal price, as for a removal spell, less the
 loyalty spent. A bounce, a steal and a sweep are not counted.
 `BaselineConfig()` turns it off; `heuristic-walkerlandsflat` seats today's
 heuristic without it.
+
+## Casualty's copy (#7719, S75)
+
+Casualty copies the spell when it is cast, and the copy may take new
+targets (CR 702.153a). The cast price counted the creature the cost
+sacrifices and nothing the copy does, so a casualty Go for the Throat
+(granted by Silverquill, the Disputant) priced as one removal spell less
+the Elves, and the hold kept it with Questing Beast, Titania and Goreclaw
+at the last opponent (`judged-15cb6502-1068-s3`).
+
+With `Config.PriceCasualtyCopy` (on; `casualty_copy.go`; off is the arena's
+`heuristic-casualtynocopy`), a targeted instant or sorcery with one pick
+that pays a cost keyed `casualty` adds the price of the same spell at the
+best other of its legal targets: not the cast's own pick and not a
+creature the cost sacrifices, priced by the harm function the cast's pick
+reads. A copy with no pick worth anything adds nothing, since it may keep
+the old target. On that board the casualty cast at the Beast prices
++23.99 against the plain cast's +15.60. The position stays a known miss:
+#6903's fetch before the casts cracks Verdant Catacombs first, because its
+Swamp makes Mortify castable, and the casualty cast follows a window
+later.
 
 ## A commander's clock, short of lethal (#6719, S75)
 

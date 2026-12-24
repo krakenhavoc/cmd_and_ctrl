@@ -53,6 +53,11 @@ func (p *Policy) sacrificePayoffValue(st *state, ch *protocol.PendingChoiceView,
 		sp, src = p.activatedSacrificePayoff(st, ch)
 	}
 	if sp == nil {
+		// #7771: a source gone before its ability resolved
+		// (left_source_payoff.go).
+		sp, src = p.leftSourcePayoff(st, ch)
+	}
+	if sp == nil {
 		return 0, false
 	}
 	if len(named) != 1 {
