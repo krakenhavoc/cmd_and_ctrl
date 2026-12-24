@@ -5732,6 +5732,14 @@ type Config struct {
 	// action keeps its flat SpecialActionValue, and Watcher of Hours was
 	// suspended on turn 2 over Arcane Signet with two lands.
 	SpecialYieldsToRamp bool
+	// PriceColorKeep prices a benefit colour prompt from a resolving
+	// partial exile or destroy sweep of all permanents (Selective
+	// Obliteration) by the board value of the bot's own permanents that
+	// are only that colour (color_keep.go, data57, #7696). Off
+	// (`heuristic-without:PriceColorKeep`), the benefit arm's hand need
+	// leads and a mono-coloured board is exiled for the hand's colour.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceColorKeep bool
 	// PriceClashKeep prices the bot's own clash question, "where do you
 	// put it?", as a scry of the revealed card (clash_value.go, data51):
 	// the bottom is ScryKeep less the card's drawValue. Off, the arena's
@@ -7311,6 +7319,8 @@ func DefaultConfig() Config {
 		DrainCountsOutletDeath: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
+		// data57: Selective Obliteration names the colour that keeps the most.
+		PriceColorKeep: true,
 		// data51: a clash's "where do you put it?" is priced as a scry.
 		PriceClashKeep: true,
 		// data51: Duneblast keeps the bot's best creature.
@@ -8194,6 +8204,7 @@ func BaselineConfig() Config {
 	c.LowLifePicks = false
 	c.DrainCountsOutletDeath = false
 	c.SpecialYieldsToRamp = false
+	c.PriceColorKeep = false
 	c.PriceClashKeep = false
 	c.DestroyRestKeepsBest = false
 	c.PriceLegendKeep = false

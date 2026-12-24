@@ -1672,10 +1672,22 @@ per-card branches anywhere in it.
 | Purpose | Cards | What the bot names |
 |---|---|---|
 | `mana` | Coldsteel Heart, the Thriving lands, the Gates, and the one-colour lands (Uncharted Haven, Crossroads Village, Mirage Mesa, Valgavoth's Lair) | the colour its **hand** asks for most — the pre-#780 rule, unchanged |
-| `benefit` | Heraldic Banner, Selective Obliteration | the same, with the colour it has most of on its **own board** breaking ties. Selective Obliteration's chosen colour is the one that *survives*, so "name what you want to keep" is the same question the anthem asks |
+| `benefit` | Heraldic Banner, Selective Obliteration | the same, with the colour it has most of on its **own board** breaking ties. Selective Obliteration's prompt is the exception below |
 | `harm` | Wash Out | the colour that costs the **opposition** most net of what it costs the bot, priced with the same `permanentValue` the board evaluation uses |
 | `filter` | Oona, Queen of the Fae | the colour most common among the opponents' **known** cards — their battlefield, their graveyards and the stack. Libraries and hands are counts on the wire and stay that way ([ADR 0033 §3](decisions/0033-ai-bot-seat.md)), so this is a proxy, and on a board that has shown nothing every colour ties and the enumerator's order decides |
 | `protect` | Mother of Runes (Story Circle and the Circles of Protection are unwritten) | the colour of an opponent's spell or ability on the stack that targets one of the bot's permanents, first (#4312: what the grant is answering); then the **biggest threat** pointed this way: a declared attacker first (doubled, because protection is bought a beat before it is needed), then any creature, then any other permanent, then a spell on the stack. A creature in combat reads the opponent it is fighting instead (#7641, [below](#protection-is-evasion-6723-s75)) |
+
+**A colour that keeps only itself (`PriceColorKeep`, `color_keep.go`,
+#7696).** Selective Obliteration exiles every permanent unless it is
+colourless or *only* its controller's chosen colour, so a multicoloured
+permanent goes whatever its controller names. Under the benefit arm the
+hand led: in data57's seed 7800205 a seat holding a mono-black 9/10
+Fandaniel and a black-green Hazel named green for the green cards in its
+hand and lost both. A benefit prompt whose source on the stack is a
+partial exile or destroy sweep of all permanents (the card's declared
+`Sweep{all_permanents, exile, Partial}`) is now priced by the
+`permanentValue` of the bot's own permanents of exactly that one colour,
+the hand's need only breaking ties. `heuristic-without:PriceColorKeep`.
 
 **An undeclared prompt keeps the old rule.** The purpose is a string,
 its zero value is "nothing was said", and the default arm is the
