@@ -288,8 +288,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
-		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures)) {
+		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts and graveyard creature cards (#6699, #7730)", p.SizeCounts))
 	}
 	if p.NeedsLandTypes != "" && slot != PurposeOnCard {
 		fail("sets NeedsLandTypes off the card — it says when the whole spell does nothing (#7442)")

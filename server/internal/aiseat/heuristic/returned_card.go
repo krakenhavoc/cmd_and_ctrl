@@ -100,7 +100,17 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 		return c
 	}
 	body := *c
-	if kind := c.Purpose.SizeCounts; kind != "" {
+	if kind := c.Purpose.SizeCounts; kind == "graveyard_creature" {
+		// #7730: the creature cards left in my graveyard, it not among
+		// them once it is back.
+		n := 0
+		for _, g := range st.myGraveyardCards() {
+			if g.InstanceID != c.InstanceID && isCreature(g) {
+				n++
+			}
+		}
+		body.Power, body.Toughness = n, n
+	} else if kind != "" {
 		n := 0
 		for _, b := range st.bf {
 			if b.Controller == st.me && isType(b, kind) {
