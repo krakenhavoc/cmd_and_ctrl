@@ -12,7 +12,8 @@ import (
 // each: Swords to Plowshares kept over a dead Fumigate at the cleanup's
 // discard (Config.CleanupKeepsAnswer), and Infernal Grasp and Cyclonic
 // Rift not spent on a 1/1's and a 2/1's attack at 40 life
-// (Config.HoldThroughChip).
+// (Config.HoldThroughChip). DiscardKeepsAnswers (#7242) also fixes the
+// first, so both arms are read without it.
 func TestInstantRemovalIsHeld(t *testing.T) {
 	for id, off := range map[string]func(*heuristic.Config){
 		"judged-0ee102d6-911-s2": func(c *heuristic.Config) { c.CleanupKeepsAnswer = false },
@@ -37,6 +38,10 @@ func TestInstantRemovalIsHeld(t *testing.T) {
 			t.Errorf("%s: today's heuristic chose %q", id, r.Label)
 		}
 		cfg := heuristic.DefaultConfig()
+		cfg.DiscardKeepsAnswers = false
+		if r := Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+			t.Errorf("%s: without DiscardKeepsAnswers the heuristic chose %q; the switch does not fix it alone", id, r.Label)
+		}
 		off(&cfg)
 		if r := Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
 			t.Errorf("%s: the switch is off and it still agrees; the switch is not what fixes it", id)
