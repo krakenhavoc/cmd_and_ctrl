@@ -831,6 +831,11 @@ type Purpose struct {
 	// Lands with none entering untapped. Refused off an activated row of
 	// its controller's own.
 	LandsFromGraveyard bool
+	// ReturnsLandsToHand is set on a spell that returns up to this many
+	// land cards from its controller's graveyard to their hand (#6764):
+	// Life from the Loam 3. How many it finds is the graveyard's, so a
+	// reader counts them from the view. Declared on the card only.
+	ReturnsLandsToHand int
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
@@ -2133,6 +2138,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
+		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.

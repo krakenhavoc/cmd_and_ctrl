@@ -226,7 +226,7 @@ func TestStampHostOnLogLeavesASharedLogAlone(t *testing.T) {
 // sameLogResolution). A new field must be put in one list; a resolver
 // field must be compared, or a reused log keeps its old value.
 func TestLogResolutionFieldsAreAllCompared(t *testing.T) {
-	fold := []string{"revealSeq", "revealIDs", "revealTo", "batchSeq", "ability", "cardHint", "targetHint"}
+	fold := []string{"revealSeq", "revealIDs", "revealTo", "batchSeq", "ability", "cardHint", "targetHint", "cardThen", "targetThen"}
 	resolved := map[string]func(*LogEvent){
 		"cardName":       func(e *LogEvent) { e.cardName = "x" },
 		"cardKnowers":    func(e *LogEvent) { e.cardKnowers = map[string]bool{"x": true} },

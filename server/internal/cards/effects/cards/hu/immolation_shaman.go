@@ -25,7 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverAnOpponentActivates(
 				"Immolation Shaman — 1 damage to that player",
-				effects.Or(effects.Artifact(), effects.Creature(), effects.Land()),
+				effects.SourceOfType("Artifact", "Creature", "Land"),
 				false,
 				func(activator uuid.UUID) effects.Effect {
 					return func(g *game.Game, item *game.StackItem) error {

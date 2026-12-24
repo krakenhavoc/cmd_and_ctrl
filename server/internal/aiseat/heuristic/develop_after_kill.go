@@ -87,6 +87,10 @@ func (p *Policy) developAfterKill(st *state, moves []legal.Move, d aiseat.Decisi
 	if !ok || p.killPieceOf(st, d.Index, m, card, cp, cost, b) != nil {
 		return d, false
 	}
+	if d2, ok := p.killPieceFirst(st, moves, d, b, card, cost); ok {
+		// #7576 (kill_piece_first.go): a piece of the kill goes first.
+		return d2, true
+	}
 	return p.swingFirst(st, moves, d, dead, card)
 }
 

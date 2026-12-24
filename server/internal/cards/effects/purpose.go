@@ -95,6 +95,7 @@ import (
 //     which only a Class's LevelStatic says (#7080);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
+//   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
 //   - NextSpellForLife anywhere but an activated row of the
@@ -328,6 +329,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
+	}
+	if p.ReturnsLandsToHand < 0 || (p.ReturnsLandsToHand != 0 && slot != PurposeOnCard) {
+		fail("sets ReturnsLandsToHand below zero or off the card — it is how many land cards the spell takes back (#6764)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")

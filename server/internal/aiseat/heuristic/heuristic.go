@@ -1950,6 +1950,21 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokillorder`.
 	DevelopAfterKill bool
+	// DeferCastsKillPiece makes, when DevelopAfterKill defers the
+	// window's cast, the best other cast on offer that is a piece of a
+	// kill line (killPieceOf: a haste body, burn, a pump) instead of the
+	// land or the pass, when the deferred card can still be paid for
+	// after it (kill_piece_first.go, #7576: Thundermaw Hellkite waited
+	// behind Disrupt Decorum). On in DefaultConfig; off in BaselineConfig
+	// (`heuristic-without:DeferCastsKillPiece`).
+	DeferCastsKillPiece bool
+	// KillCountsEnterTokens counts a cast's creature tokens against the
+	// bot's own creature-enter damage payoffs (Purphoros, Impact
+	// Tremors) in the kill search, each token as a creature cast's body
+	// is counted, and makes such a cast a kill piece (lethal_search.go,
+	// #7576: Krenko's Command under Purphoros). On in DefaultConfig; off
+	// in BaselineConfig (`heuristic-without:KillCountsEnterTokens`).
+	KillCountsEnterTokens bool
 	// HoldTaxedKillMana keeps, in the bot's precombat main phase, a cast
 	// or activation whose mana would leave too little to pay the attack
 	// tax of a swing that kills the taxed seat this turn
@@ -2526,6 +2541,12 @@ type Config struct {
 	// to it. Off (the baseline and the arena's
 	// `heuristic-nolibraryclock`) the draws are priced as before.
 	PriceLibraryClock bool
+	// AttackDrawsCheckLibrary keeps home an attacker whose own
+	// mandatory attack trigger (a declared self_attacks row's Draws)
+	// draws the bot more cards than its library holds
+	// (attack_deck_out.go, #7563; CR 704.5b): Ambling Stormshell from a
+	// library of two. On in DefaultConfig; off in BaselineConfig.
+	AttackDrawsCheckLibrary bool
 	// DrawsKeepNextTurn refuses a draw the bot chooses that leaves its
 	// library fewer cards than the next turn of the library clock
 	// (library_next_turn.go, #7174), as a draw past the last
@@ -3703,6 +3724,13 @@ type Config struct {
 	// had Mortivore regenerate in answer. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-benefitthreats`.
 	BenefitsNoThreat bool
+	// GoadEndsNoThreat stops an opponent's legacy "goad — the goad ends"
+	// delayed trigger from reading as removal aimed at the creatures it
+	// lists (goad_ends.go, #7535): it ends nothing, and its payload is no
+	// target (CR 115.1), yet Walking Ballista fired its last counter at a
+	// player as "counters dying anyway". On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:GoadEndsNoThreat`.
+	GoadEndsNoThreat bool
 	// PriceBites prices a cast whose target entry declares a biter
 	// (bites.go, #6700): the other pick takes damage equal to the
 	// biter's power from the biter, so a recipient with protection from
@@ -5197,6 +5225,21 @@ type Config struct {
 	// source free, and Enhanced Surveillance was exiled to shuffle three
 	// cards back into a 72-card library.
 	ChargeExileSelf bool
+	// LoneAttackGrants counts what attacking alone adds to one attacker
+	// (lone_attack.go, #7450): each exalted permanent's +1/+1 and a
+	// triggered row's "the lone attacker gains double strike" (Squall,
+	// SeeD Mercenary). A creature that kills a seat alone, past its
+	// blockers, is declared, and nothing joins it. Off (the baseline and
+	// `heuristic-without:LoneAttackGrants`) every attacker is priced at
+	// its printed power.
+	LoneAttackGrants bool
+	// AmassedArmyDamagePicks reads a pick of the bot's own amass spell's
+	// reflexive "damage equal to the amassed Army's power" (Foray of
+	// Orcs) as that much damage (army_damage_pick.go, #7449): a creature
+	// it can't kill is a chip, not removal. Off (the baseline and
+	// `heuristic-without:AmassedArmyDamagePicks`) the pick is priced by
+	// the target's value, as if it killed.
+	AmassedArmyDamagePicks bool
 	// CounterBulletIsGift prices a chosen mode's "put a +1/+1 counter
 	// (or N +1/+1 counters) on target creature" bullet by whose creature
 	// it picks (counter_bullets.go, #7347): at an opponent's creature it
@@ -5447,6 +5490,22 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// DredgeCountsReturnedLands adds the land cards a dredged spell takes
+	// back to hand to its price (Purpose.ReturnsLandsToHand, Life from the
+	// Loam, dredge.go, #6764). Off (the baseline) it is a sorcery of its
+	// mana value.
+	DredgeCountsReturnedLands bool
+	// CastPickCountsLandDrop counts the land the bot can still play this
+	// turn in the mana for a graveyard card a trigger lets it cast this
+	// turn (Dire Fleet Daredevil, returned_card.go, #6764). Off (the
+	// baseline) only the open mana counts, and with every source tapped the
+	// pick is the first card listed.
+	CastPickCountsLandDrop bool
+	// PriceCopyPicks prices each player's leg of a pick that copies one of
+	// the permanents it names (choose_destination "copy", Benthic Anomaly,
+	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
+	// first creature listed is named.
+	PriceCopyPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -5691,6 +5750,10 @@ func DefaultConfig() Config {
 		KillWipeLast: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
+		// #7576: but a kill piece on offer is cast before combat.
+		DeferCastsKillPiece: true,
+		// #7576: tokens entering under Purphoros count toward the kill.
+		KillCountsEnterTokens: true,
 		// #7210: and so does a spend that leaves the attack tax unpaid.
 		HoldTaxedKillMana: true,
 		// #7210: heads-up, though the swing does not kill, when it is
@@ -5834,6 +5897,8 @@ func DefaultConfig() Config {
 		// #6790: the library is a clock.
 		PriceLibraryClock: true,
 		DrawsKeepNextTurn: true,
+		// #7563: no attack whose own trigger decks the bot.
+		AttackDrawsCheckLibrary: true,
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
@@ -6153,6 +6218,8 @@ func DefaultConfig() Config {
 		ShieldsStand: true,
 		// #6757: a benefit aimed at the bot's creature is no threat.
 		BenefitsNoThreat: true,
+		// #7535: "the goad ends" is no threat.
+		GoadEndsNoThreat: true,
 		// #6700: a bite's damage comes from the biter.
 		PriceBites: true,
 		// #6696: a land drop that decks the bot.
@@ -6746,6 +6813,10 @@ func DefaultConfig() Config {
 		PreventShieldsHelpPick: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
+		// #7450: a lone attacker's exalted and double strike in the kill.
+		LoneAttackGrants: true,
+		// #7449: Foray of Orcs' reflexive damage is the Army's power.
+		AmassedArmyDamagePicks: true,
 		// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
@@ -6818,6 +6889,12 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #6764: a dredged Life from the Loam brings lands back.
+		DredgeCountsReturnedLands: true,
+		// #6764: the land drop still to come pays for a card cast this turn.
+		CastPickCountsLandDrop: true,
+		// #6764: each player's leg of a copy pick names its best.
+		PriceCopyPicks: true,
 	}
 }
 
@@ -7149,6 +7226,8 @@ func BaselineConfig() Config {
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
 	c.DevelopAfterKill = false
+	c.DeferCastsKillPiece = false
+	c.KillCountsEnterTokens = false
 	c.HoldTaxedKillMana = false
 	c.HoldTaxedSwingMana = false
 	c.LandBeforeKill = false
@@ -7225,6 +7304,7 @@ func BaselineConfig() Config {
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false
 	c.PriceLibraryClock = false
+	c.AttackDrawsCheckLibrary = false
 	c.DrawsKeepNextTurn = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
@@ -7398,6 +7478,7 @@ func BaselineConfig() Config {
 	c.LeftoverDiscardCasts = false
 	c.ShieldsStand = false
 	c.BenefitsNoThreat = false
+	c.GoadEndsNoThreat = false
 	c.PriceBites = false
 	c.LandfallKeepsLibrary = false
 	c.DrawsKeepHorizon = false
@@ -7579,6 +7660,8 @@ func BaselineConfig() Config {
 	c.ChargeCreatureSelfSacrifice = false
 	c.PreventShieldsHelpPick = false
 	c.ChargeExileSelf = false
+	c.LoneAttackGrants = false
+	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
 	c.PlayerBulletHelpsPick = false
@@ -7614,6 +7697,9 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.DredgeCountsReturnedLands = false
+	c.CastPickCountsLandDrop = false
+	c.PriceCopyPicks = false
 	return c
 }
 
@@ -7884,6 +7970,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
+	// (goad_ends.go, #7535).
+	goadEndsNoThreat bool
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
@@ -7962,6 +8051,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
 		// #7058 (activated_pumps_kill.go).
@@ -8210,6 +8300,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 			// #6922: not the attacker that sets off an opponent's
 			// attack-count trigger for nothing (attack_punisher.go).
 			if d2, stop := p.attackPunisherGate(st, am, d); stop {
+				return back(d2), nil, nil
+			}
+			// #7563: not an attacker whose own attack trigger draws the
+			// bot out (attack_deck_out.go).
+			if d2, ok := p.attackDeckOutGate(st, am, d); ok {
 				return back(d2), nil, nil
 			}
 			return back(d), nil, nil

@@ -489,6 +489,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.opponentGiftValue(st, ch, targets); ok {
 			return v, "pick target: the gift where it helps the bot most"
 		}
+		// #7449: Foray of Orcs' reflexive damage is the amassed Army's
+		// power (army_damage_pick.go).
+		if v, ok := p.armyDamagePickValue(st, ch, targets); ok {
+			return v, "pick target: what the Army's power kills"
+		}
 		// #6763: a fight, an undeclared ping, Terastodon, Druid Class
 		// and Bojuka Bog, by what the label says happens to the pick
 		// (target_outcomes.go).
@@ -1387,6 +1392,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return 1, "commander: send it to the command zone"
 		}
 		return 0.5, "commander: leave it"
+
+	case choiceTheirPermanents:
+		// #6764: a pick that copies one of what it names (Benthic
+		// Anomaly, foreign_picks.go).
+		if v, ok := p.theirCopyPickValue(st, ch, cp.CardIDs); ok {
+			return v, "name the best to copy"
+		}
+		return 0, "unrecognised choice"
 
 	case choiceOwnPermanents:
 		// #6764: "you may turn a permanent you control face up", free

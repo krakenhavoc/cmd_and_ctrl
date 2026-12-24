@@ -13,7 +13,8 @@ import (
 //
 // A mana ability never reaches the stack and carries its own event kind
 // (CR 605.1a), so watching only EventActivateAbility is "isn't a mana
-// ability". The source is read as it is on the battlefield; a loyalty
+// ability". The source is read as it is on the battlefield, or as it
+// last existed there if its own cost took it away (#7665); a loyalty
 // ability of a planeswalker that is not also an artifact or creature does
 // not count. Crackdown Construct's own abilities count (it is an artifact
 // and a creature).
@@ -28,7 +29,7 @@ func init() {
 			effects.On(game.EventActivateAbility,
 				func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 					return effects.ByYou(ev, source, lki, g) &&
-						effects.ActivationSourceMatches(g, ev, effects.Or(effects.Artifact(), effects.Creature()))
+						effects.ActivationSourceMatches(g, ev, effects.SourceOfType("Artifact", "Creature"))
 				},
 				"Crackdown Construct — gets +1/+1 until end of turn",
 				func(g *game.Game, item *game.StackItem) error {

@@ -21,6 +21,13 @@ import "github.com/google/uuid"
 // Only a token that is face up and known to every seat is captured. A
 // hidden-zone or face-down card is never named here, which is what keeps
 // the fallback fail-closed.
+//
+// A card can also outlive its name (#7646): a double-faced card turns
+// over, an Adventure is its creature again once it resolves, and a copy
+// that dies is itself again. The view then has the card under another
+// name, so Event.NamesThen keeps the one it had. It is a field of its own
+// because it is no fallback: the log reads it only for a card the view
+// still has, and prints it only to a viewer who may identify that card.
 
 // publicNameOfLocked is the name a card may be printed under in the log
 // after it has gone, or "" when it may not be. Caller must hold g.mu.
@@ -36,8 +43,29 @@ func (g *Game) publicNameOfLocked(c *Card) string {
 	return EffectiveOf(c).Name
 }
 
-// stampPublicNamesLocked records, on ev, the public name of every card
-// it references that is still findable. A name already on the event
+// nameThenOfLocked is the name to keep for c, a nontoken card in zone, or
+// "" when it may not be named or is not worth keeping. An ordinary card's
+// name never changes, so only a card with more than one face, a copy, or a
+// spell (a permanent spell can enter as a copy) is kept, and only face up,
+// in a public zone and known to every seat. Caller must hold g.mu.
+func (g *Game) nameThenOfLocked(c *Card, zone ZoneKind) string {
+	if len(c.Faces) <= 1 && c.PrintedSelf == nil && zone != ZoneStack {
+		return ""
+	}
+	if IsTokenPtr(c) || c.FaceDown || zone == ZoneHand || zone == ZoneLibrary {
+		return ""
+	}
+	for _, s := range g.Seats {
+		if !c.IsKnownTo(s.ID) {
+			return ""
+		}
+	}
+	return EffectiveOf(c).Name
+}
+
+// stampPublicNamesLocked records, on ev, the public name of every token
+// it references that is still findable, and the name then of every card
+// whose name can change (NamesThen). A name already on the event
 // (a caller that captured it before removing the object) is kept.
 func (g *Game) stampPublicNamesLocked(ev *Event) {
 	for _, id := range [...]uuid.UUID{ev.CardID, ev.Target, ev.Source} {
@@ -53,6 +81,12 @@ func (g *Game) stampPublicNamesLocked(ev *Event) {
 		}
 		name := g.publicNameOfLocked(&z.Cards[pos])
 		if name == "" {
+			if then := g.nameThenOfLocked(&z.Cards[pos], z.Kind); then != "" {
+				if ev.NamesThen == nil {
+					ev.NamesThen = make(map[uuid.UUID]string, 2)
+				}
+				ev.NamesThen[id] = then
+			}
 			continue
 		}
 		if ev.PublicNames == nil {
