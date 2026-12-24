@@ -352,8 +352,11 @@ type Purpose struct {
 	EntersRemovesCreature int
 	// EntersDestroys is set on a permanent card whose "When this enters"
 	// trigger does nothing but destroy one target artifact or enchantment
-	// (#7716): the card types the target may be, comma-separated and lower
-	// case ("artifact", "enchantment", "artifact,enchantment"). A clause
+	// (#7716), or one target permanent or nonland permanent (#8050, Spine
+	// of Ish Sah): the card types the target may be, comma-separated and
+	// lower case ("artifact", "enchantment", "artifact,enchantment", a
+	// permanent "artifact,battle,creature,enchantment,land,planeswalker",
+	// a nonland permanent the same without "land"). A clause
 	// with a condition (kicked, tribute, a count of Mountains) or more
 	// effects declares nothing. Like EntersRemovesCreature the trigger is
 	// not the cast's own effect, so a reader prices it by the best
