@@ -364,7 +364,8 @@ type Purpose struct {
 	// Blatant Thievery. The permanent leaves the game with its owner
 	// (CR 800.4a). Register sets it on an Aura that takes control of what
 	// it enchants. A steal until end of turn declares TargetPurpose.Threatens
-	// instead. Declared on the card only.
+	// instead. Declared on the card, or on a self_dies triggered row whose
+	// death takes a creature for good (#7810, Keiga, the Tide Star).
 	Steals bool
 	// ExilesHost is set on an activated row of an Aura that exiles the
 	// creature it enchants without targeting it (#7081): Redemption Arc's
