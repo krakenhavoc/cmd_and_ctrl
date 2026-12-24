@@ -2547,6 +2547,18 @@ bot's own winning board is worth less than nothing.
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.
+- A triggered sweep on the stack (#7803, judged56) is read where a spell's
+  is, with `Config.StackTriggerSweeps` (`trigger_sweep.go`): the "dying
+  anyway" share of a sacrifice and the doom a permanent is first seen
+  under. `aiseat.TriggeredItemSweep` reads the item's row's own `sweep`
+  (a saga chapter), or else its source's card-level sweep when that
+  source has one bare triggered row and the item names it (Bane of
+  Progress, Whiptongue Hydra). Layer A's value-only rule escalates under
+  such an item. Before, Bane of Progress's enters trigger doomed nothing,
+  and the bot passed a free sacrifice outlet with its artifacts about to
+  die. `BaselineConfig()` turns it off;
+  `heuristic-without:StackTriggerSweeps` seats today's heuristic without
+  it. [Measurement](bot-measurements/7803-a-triggered-sweep-dooms-what-it-takes.md).
 
 A wipe gets no `SpellFloor`.
 

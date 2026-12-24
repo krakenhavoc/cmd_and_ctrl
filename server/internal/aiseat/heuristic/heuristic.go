@@ -6167,6 +6167,15 @@ type Config struct {
 	// delayed_triggers and pending_triggers (commander_return_owed.go,
 	// #7784). Off (the baseline) it goes home and the return is lost.
 	CommanderAwaitsReturn bool
+	// StackTriggerSweeps reads a triggered stack item's declared sweep
+	// (aiseat.TriggeredItemSweep: its row's, or its source's card-level
+	// sweep when that is its only triggered row) wherever a spell's is
+	// read: the "dying anyway" share of a sacrifice (stackSweepShare)
+	// and the doom a permanent is first seen under (itemDooms). Off (the
+	// baseline) only a spell's sweep counts, and the bot let Bane of
+	// Progress's trigger take the Forger's Foundry it could have
+	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
+	StackTriggerSweeps bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7737,6 +7746,8 @@ func DefaultConfig() Config {
 		BlockChargesWither: true,
 		// #7784: a commander owed a return to the battlefield waits for it.
 		CommanderAwaitsReturn: true,
+		// #7803: a triggered sweep dooms what it takes.
+		StackTriggerSweeps: true,
 	}
 }
 
@@ -8642,6 +8653,7 @@ func BaselineConfig() Config {
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
+	c.StackTriggerSweeps = false
 	return c
 }
 
@@ -8930,6 +8942,9 @@ type state struct {
 	// benefitsNoThreat is Config.BenefitsNoThreat for threatsTo
 	// (answers.go, #6757).
 	benefitsNoThreat bool
+	// triggerSweeps is Config.StackTriggerSweeps for stackSweepShare
+	// and itemDooms (trigger_sweep.go, #7803).
+	triggerSweeps bool
 	// goadEndsNoThreat is Config.GoadEndsNoThreat for opposingThreat
 	// (goad_ends.go, #7535).
 	goadEndsNoThreat bool
@@ -9015,6 +9030,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6729 (trample.go).
 		firstStrikeTeam:  p.cfg.FirstStrikeTeam,
 		benefitsNoThreat: p.cfg.BenefitsNoThreat,
+		triggerSweeps:    p.cfg.StackTriggerSweeps,
 		goadEndsNoThreat: p.cfg.GoadEndsNoThreat,
 		// #6724 (own_attack_pumps.go).
 		ownAttackPumps: p.cfg.OwnAttackPumps,
