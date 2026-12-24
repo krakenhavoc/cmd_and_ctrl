@@ -88,7 +88,7 @@ func (p *Policy) moveManaSpend(st *state, m legal.Move) (int, *protocol.CardView
 	switch m.Kind {
 	case legal.KindCast:
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || isLand(card) {
 			return 0, nil, false
 		}

@@ -37,7 +37,7 @@ func (p *Policy) oneShotYields(st *state, moves []legal.Move, d aiseat.Decision,
 	}
 	m := moves[d.Index]
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if !fromHand(cp) || !oneShotCard(card) || oneShotRamp(card) {
 		return d, false
 	}
@@ -48,7 +48,7 @@ func (p *Policy) oneShotYields(st *state, moves []legal.Move, d aiseat.Decision,
 			continue
 		}
 		op := decode[castParams](moves[i].Params)
-		c := castFaceOf(st.castSource(op.InstanceID), op.Face)
+		c := st.castCard(op)
 		if c == nil || !fromHand(op) || !(isCreature(c) || isPermanentSpell(c)) || oneShotCard(c) ||
 			p.castHeld(st, moves[i]) {
 			continue

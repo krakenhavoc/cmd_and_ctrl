@@ -209,7 +209,7 @@ func (p *Policy) helpsSwing(st *state, index int, m legal.Move, b lethalBoard) b
 	switch m.Kind {
 	case legal.KindCast:
 		cp := decode[castParams](m.Params)
-		card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+		card := st.castCard(cp)
 		if card == nil || isType(card, "aura") || p.picksOpposing(st, cp.Targets) {
 			return true
 		}

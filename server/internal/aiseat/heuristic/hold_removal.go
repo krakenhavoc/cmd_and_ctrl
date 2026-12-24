@@ -83,7 +83,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 	if !p.cfg.HoldRemovalThroughStack && st.opponentOnStack() {
 		return false
 	}
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
 		return false
 	}

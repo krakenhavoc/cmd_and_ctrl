@@ -1386,10 +1386,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 
 func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	cp := decode[castParams](m.Params)
-	card := st.castSource(cp.InstanceID)
 	// ADR 0152 §6: a cast of another face is priced as that face, so
-	// the cheaper converted price is not taken for the same card.
-	card = castFaceOf(card, cp.Face)
+	// the cheaper converted price is not taken for the same card, and a
+	// split card's front half as that half (split_half.go).
+	card := st.castCard(cp)
 	// #6659: a God below its devotion enters as an enchantment
 	// (god_devotion.go).
 	card = p.castAsGod(st, card)

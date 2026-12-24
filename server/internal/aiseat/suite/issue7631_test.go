@@ -32,17 +32,19 @@ func TestInstantsSpentForNothing(t *testing.T) {
 	}
 }
 
-// Commit is no longer cast at sorcery speed. The bot holds its mana where
-// the judge cast Cultivate, so the position is still a miss.
+// Commit is no longer cast at sorcery speed. The bot casts Merrow Reejerey
+// where the judge cast Cultivate first, so the position is still a miss.
 func TestCommitIsNotCastThroughItsOwnSignet(t *testing.T) {
 	ps := loadIDs(t, "judged-854d4654-624-s1")
-	if r := Run(context.Background(), ps, heuristic.New(), RunOptions{}).Results[0]; r.Label != "Pass priority" {
-		t.Errorf("chose %q, want Commit held", r.Label)
+	if r := Run(context.Background(), ps, heuristic.New(), RunOptions{}).Results[0]; r.Label != "Cast Merrow Reejerey" {
+		t.Errorf("chose %q, want Merrow Reejerey, not Commit", r.Label)
 	}
-	// PriceCombatCounterCasts (#7671) also holds Commit here, so it is off
-	// while this reads the one switch.
+	// PriceCombatCounterCasts (#7671) and SplitHalfCasts (#7879, Commit
+	// priced and held as four mana, not ten) also keep Commit from being cast
+	// here, so they are off while this reads the one switch.
 	cfg := heuristic.DefaultConfig()
 	cfg.PriceCombatCounterCasts = false
+	cfg.SplitHalfCasts = false
 	if r := Run(context.Background(), ps, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Label != "Pass priority" {
 		t.Errorf("with OwnRemovalKeepsNoProxy alone it chose %q, want Commit held", r.Label)
 	}
