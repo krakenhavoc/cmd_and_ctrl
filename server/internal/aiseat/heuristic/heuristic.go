@@ -5658,6 +5658,19 @@ type Config struct {
 	// never taken and the bot picks the least bad candidate, as when the
 	// move list did not offer it.
 	DeclineUpToPicks bool
+	// ActivationWaitsForOwnStack holds, on the bot's own turn with only
+	// its own items on the stack, an activation costing mana that targets
+	// cards in its own graveyard, or makes creature tokens while an
+	// item adds mana or cards (activation_own_stack.go, #7671).
+	ActivationWaitsForOwnStack bool
+	// PriceCombatCounterCasts adds to a creature cast before combat the
+	// +1/+1 counters the bot's own declared your_combat rows put on it
+	// this turn (combat_counters_cast.go, #7671).
+	PriceCombatCounterCasts bool
+	// LastManaTapKept charges a row that sacrifices its own source the
+	// mana ability of the bot's it leaves with nothing to tap
+	// (last_mana_tap.go, #7671).
+	LastManaTapKept bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7096,6 +7109,10 @@ func DefaultConfig() Config {
 		PriceExiledCardTokens: true,
 		// #7651: "up to one target" is declined when every pick hurts.
 		DeclineUpToPicks: true,
+		// #7671: weak activations made too early or at too high a price.
+		ActivationWaitsForOwnStack: true,
+		PriceCombatCounterCasts:    true,
+		LastManaTapKept:            true,
 	}
 }
 
@@ -7926,6 +7943,9 @@ func BaselineConfig() Config {
 	c.LandBeforeXPricesX = false
 	c.PriceExiledCardTokens = false
 	c.DeclineUpToPicks = false
+	c.ActivationWaitsForOwnStack = false
+	c.PriceCombatCounterCasts = false
+	c.LastManaTapKept = false
 	return c
 }
 
@@ -8755,9 +8775,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsOffTurn(st, moves, moves[i]) {
+		if p.waitsOffTurn(st, moves, moves[i]) || p.activationWaitsForOwnStack(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
-			// that gives nothing usable this turn waits.
+			// that gives nothing usable this turn waits. #7671
+			// (activation_own_stack.go): so does one the bot's own items
+			// on the stack can only make better.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}

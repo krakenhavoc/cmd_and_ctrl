@@ -983,6 +983,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.modeSacrificesSource(row, cp.Modes) {
 				v -= p.selfSacrificeCost(st, src)
 			}
+			// #7671 (last_mana_tap.go): and for the mana ability it leaves
+			// with nothing to tap.
+			v -= p.lastManaTapCost(st, src, row)
 			// ADR 0142 decision 6 (answers.go): a row declared `value`
 			// waits for the stack, and a protect, pump or prevent row on
 			// a creature the stack would remove is priced by what it
@@ -1466,6 +1469,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6595: an engine is also worth what its declared rows and
 			// counter statics yield over the next turns (engine_yield.go).
 			v += p.engineYieldValue(st, card)
+			// #7671: and a creature by the counters the bot's own combat
+			// trigger puts on it this turn (combat_counters_cast.go).
+			v += p.combatCountersCastValue(st, card)
 			// #6638: an amplifier is worth the damage it adds to the bot's
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)

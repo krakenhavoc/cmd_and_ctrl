@@ -1312,6 +1312,26 @@ puts a creature onto the battlefield (Birthing Pod) holds nothing.
 `BaselineConfig()` turns it off; `heuristic-castonownfetch` seats today's
 heuristic without it.
 
+**So does an activation the bot's own items can only help** (#7671,
+`ActivationWaitsForOwnStack`, `activation_own_stack.go`). On the bot's own
+turn, with only its own items on the stack, an activation that costs mana
+waits when its targets are all cards in the bot's own graveyard, or when it
+makes creature tokens while an item adds mana or draws cards (a declared
+spell or Class level counts). Not held: a row that sacrifices or exiles
+another permanent, a source the stack is about to remove, and a card put on
+top of the library under the bot's own draw. The rule moves the activation
+later; what it is worth then is its own price.
+
+**Two more prices for a weak activation** (#7671). `PriceCombatCounterCasts`
+(`combat_counters_cast.go`): a creature cast before combat is also worth the
++1/+1 counters the bot's own `your_combat` rows put on it this turn (Hakbal's
+explore on a Merfolk). `LastManaTapKept` (`last_mana_tap.go`): a permanent
+that sacrifices itself costs a mana source more while it is the only card one
+of the bot's other permanents can tap for mana (`tap_others_options`: the
+Food under Hazel of the Rootbloom), unless the bot is in the danger zone or
+the permanent is dying anyway. All three are on, and
+`heuristic-without:<Switch>` seats each off.
+
 **An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
 `own_stack.go`). A targeted sink still goes with the stack busy, and
 priority comes back after each activation with the same pick at the same
