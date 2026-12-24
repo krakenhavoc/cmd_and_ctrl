@@ -465,6 +465,18 @@ type TriggerTraits struct {
 	PowerFloorAny   bool
 	PowerFloorTotal bool
 	TokenPower      int
+	// ChecksOpponentMore is the count an "if" compares with an
+	// opponent's, checked again as it resolves (CR 603.4): "creatures"
+	// for Keeper of the Accord's "if that player controls more creatures
+	// than you", "lands" for Knight of the White Orchid's "if an opponent
+	// controls more lands than you", "cards" for Joined Researchers' "if
+	// an opponent has more cards in hand than you". Empty when it makes
+	// none. PutsOwnLand is a land card its controller puts onto the
+	// battlefield ("search your library for a basic land card, put that
+	// card onto the battlefield"). What raises its controller's side of
+	// the count goes after the check (#7707).
+	ChecksOpponentMore string
+	PutsOwnLand        bool
 }
 
 // TriggerTraitsOf reads a pending trigger from its declared row purpose
@@ -921,7 +933,86 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if has("remove a counter from a creature") {
 		t.ReadsCounters = true
 	}
+	t.ChecksOpponentMore = opponentMoreCheck(text)
+	t.PutsOwnLand = putsOwnLand(text)
 	return t
+}
+
+// opponentMoreChecks are the starts of an "if" that compares another
+// player's count with its controller's, and opponentMoreKinds the counts
+// they compare, by the words the check names (#7707). Life is not one
+// here: a life comparison is read with the other life checks.
+var (
+	opponentMoreChecks = []string{"if that player controls more ", "if an opponent controls more ", "if defending player controls more ",
+		"if that player has more ", "if an opponent has more ", "if defending player has more "}
+	opponentMoreKinds = [][2]string{{"creatures than you", "creatures"}, {"lands than you", "lands"}, {"cards in hand than you", "cards"}}
+)
+
+// opponentMoreCheck is the count an "if … more … than you" in text
+// compares, or "" when it has none (#7707).
+func opponentMoreCheck(text string) string {
+	for _, start := range opponentMoreChecks {
+		i := strings.Index(text, start)
+		if i < 0 {
+			continue
+		}
+		rest := text[i+len(start):]
+		for _, k := range opponentMoreKinds {
+			if strings.HasPrefix(rest, k[0]) {
+				return k[1]
+			}
+		}
+	}
+	return ""
+}
+
+// ownLandCards are the land cards a put onto the battlefield names.
+var ownLandCards = []string{"land card", "plains card", "island card", "swamp card", "mountain card", "forest card"}
+
+// othersLandPut are the words of a put another player makes, or every
+// player does (Collective Voyage).
+var othersLandPut = []string{"each player", "that player", "opponent", "target player"}
+
+// putsOwnLand reports whether text puts a land card onto the battlefield
+// under its controller's control: a land search (Solemn Simulacrum,
+// Keeper of the Accord's Plains) or "put a land card from your hand onto
+// the battlefield" (#7707). Only the effect after an opponent check's
+// "than you" is read. A put another player or every player makes is not
+// one.
+func putsOwnLand(text string) bool {
+	if i := strings.LastIndex(text, " than you"); i >= 0 {
+		text = text[i:]
+	}
+	if !strings.Contains(text, "onto the battlefield") {
+		return false
+	}
+	for _, w := range othersLandPut {
+		if strings.Contains(text, w) {
+			return false
+		}
+	}
+	for _, c := range ownLandCards {
+		if strings.Contains(text, c) {
+			return true
+		}
+	}
+	return false
+}
+
+// raisesOwnCount reports whether t raises its controller's side of an
+// opponent comparison of this kind (#7707): a creature of their own made
+// or returned for "creatures", a land card put for "lands", a draw for
+// "cards".
+func raisesOwnCount(t TriggerTraits, kind string) bool {
+	switch kind {
+	case "creatures":
+		return t.MakesOwnCreature || t.ReturnsExiled
+	case "lands":
+		return t.PutsOwnLand
+	case "cards":
+		return t.Draws
+	}
+	return false
 }
 
 // keywordPumps are the keyword triggers whose stack label is all the
@@ -2425,6 +2516,17 @@ var triggerOrderRules = []triggerOrderRule{
 		// or the graveyard the sacrifice feeds keeps its place.
 		counts := a.CountsOwnCreatures && !a.SacrificesOwn && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(counts && b.SacrificesOwn && !b.CountsOwnCreatures)
+	}},
+	{"a check against an opponent before what grows your own", func(a, b TriggerTraits, _ int) float64 {
+		// #7707: Keeper of the Accord's "if that player controls more
+		// creatures than you, create a 1/1 white Soldier" is checked
+		// again as it resolves (CR 603.4), so Thalisse's Spirits or a
+		// return of your exiled creatures first can leave it with
+		// nothing. Knight of the White Orchid's "more lands than you"
+		// waits on Solemn Simulacrum's land, and Joined Researchers'
+		// "more cards in hand than you" on a draw. Two checks that each
+		// raise the count tie, and keep their place.
+		return b2f(a.ChecksOpponentMore != "" && raisesOwnCount(b, a.ChecksOpponentMore))
 	}},
 }
 
