@@ -346,7 +346,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 
 	case choiceProliferate:
 		// #2525: the engine's suggested pick (proliferate.go).
-		return proliferateValue(ch, cp.CardIDs), "proliferate what helps us and hurts them"
+		return p.proliferatePickValue(st, ch, cp.CardIDs), "proliferate what helps us and hurts them"
 
 	case choiceEntryChoose:
 		// ADR 0170: "as this enters, put a phylactery counter on an

@@ -560,6 +560,11 @@ type Config struct {
 	// (sacrifice_mana.go, #7629). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:SacrificeKeepsMana`.
 	SacrificeKeepsMana bool
+	// ProliferateAgesTheirs has a proliferate name an opponent's permanent
+	// whose only counters are age counters (proliferate_age.go, #7629). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ProliferateAgesTheirs`.
+	ProliferateAgesTheirs bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -6125,6 +6130,8 @@ func DefaultConfig() Config {
 		PriceEdictPicks: true,
 		// #7629: a mana creature is not the first body given up.
 		SacrificeKeepsMana: true,
+		// #7629: a proliferate ages an opponent's cumulative upkeep.
+		ProliferateAgesTheirs: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -7275,6 +7282,7 @@ func BaselineConfig() Config {
 	c.PriceDepartedSources = false
 	c.PriceEdictPicks = false
 	c.SacrificeKeepsMana = false
+	c.ProliferateAgesTheirs = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
