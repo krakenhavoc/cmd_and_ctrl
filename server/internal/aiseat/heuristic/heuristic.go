@@ -236,6 +236,17 @@ type Config struct {
 	// baseline and the arena's `heuristic-chipopenings`) uses
 	// PassThreshold, as #6596 did.
 	HoldOpensAttackMin float64
+	// OpensAttackBarExact keeps a rounding error from carrying an opened
+	// attack worth exactly HoldOpensAttackMin past it (hold_removal.go,
+	// #7631). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OpensAttackBarExact`.
+	OpensAttackBarExact bool
+	// OwnRemovalKeepsNoProxy prices a spell whose every pick is removal at
+	// the bot's own permanent without the mana-value proxy (own_removal.go,
+	// #7631: Commit at its own Arcane Signet, +3.80). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:OwnRemovalKeepsNoProxy`.
+	OwnRemovalKeepsNoProxy bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -1949,6 +1960,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-killwipefirst`.
 	KillWipeLast bool
+	// KillKeepsSpareInstants leaves an instant the kill does not need out
+	// of a kill line (lethal_spare.go, #7631: Boros Charm at the face of a
+	// seat Akroma's Will already kills). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:KillKeepsSpareInstants`.
+	KillKeepsSpareInstants bool
 	// DevelopAfterKill keeps a cast that is no piece of any kill line
 	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
 	// for the second main phase when the bot's all-in swing already
@@ -5734,6 +5751,8 @@ func DefaultConfig() Config {
 		SweepSeesFreeSaves: true,
 		// #6610: a kill line's own wipe goes last.
 		KillWipeLast: true,
+		// #7631: an instant past the kill stays in hand.
+		KillKeepsSpareInstants: true,
 		// #6724: so does a cast that adds nothing to it.
 		DevelopAfterKill: true,
 		// #7576: but a kill piece on offer is cast before combat.
@@ -6237,6 +6256,10 @@ func DefaultConfig() Config {
 		OnceOfferedCastsSkipHolds: true,
 		// #6719: a chip attack does not spend held removal.
 		HoldOpensAttackMin: 1.50,
+		// #7631: nor does one worth exactly the bar, and removal at the
+		// bot's own permanent buys nothing.
+		OpensAttackBarExact:    true,
+		OwnRemovalKeepsNoProxy: true,
 		// #6696: leftover mana does not spend a removal card.
 		LeftoverKeepsAnswers: true,
 		// #6691: an opponent's stack item releases it only when the item
@@ -7204,6 +7227,7 @@ func BaselineConfig() Config {
 	c.SweepAfterKill = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
+	c.KillKeepsSpareInstants = false
 	c.DevelopAfterKill = false
 	c.DeferCastsKillPiece = false
 	c.KillCountsEnterTokens = false
@@ -7475,6 +7499,8 @@ func BaselineConfig() Config {
 	c.HoldInstantRemoval = false
 	c.OnceOfferedCastsSkipHolds = false
 	c.HoldOpensAttackMin = 0
+	c.OpensAttackBarExact = false
+	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
 	c.OpensAttackOnEmptyStack = false

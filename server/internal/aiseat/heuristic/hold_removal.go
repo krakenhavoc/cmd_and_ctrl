@@ -157,8 +157,19 @@ func removalPick(c *protocol.CardView, cp castParams, t targetRef) bool {
 // Dawnbringer, and a 2/2 commander into a seat on 41 released it at a
 // Benevolent Hydra in answer to the bot's own Vandalblast; the blind
 // judge kept the Rift both times.
+//
+// The gain is one swing's total less another's, so a gain of exactly the
+// bar can come out a rounding error above it: 1.2 + 1.5 - 1.2 is
+// 1.5000000000000002, and five damage released Beast Within where the
+// same five damage into an emptier board did not
+// (judged-94db6771-1170-s0). With Config.OpensAttackBarExact (#7631) the
+// bar is raised by planEpsilon, so equal is equal whatever the order of
+// the sums.
 func (p *Policy) opensAttackBar() float64 {
 	if p.cfg.HoldOpensAttackMin > 0 {
+		if p.cfg.OpensAttackBarExact {
+			return p.cfg.HoldOpensAttackMin + planEpsilon
+		}
 		return p.cfg.HoldOpensAttackMin
 	}
 	return p.cfg.PassThreshold
