@@ -989,11 +989,16 @@ type LandfallPayoffView struct {
 	// LandSubtype is the land subtype a land must have to trigger the
 	// row ("Forest"); absent for any land (#7135).
 	LandSubtype string `json:"land_subtype,omitempty"`
+	// CreatureSubtype is the creature subtype an entering creature must
+	// have to trigger the row ("Pirate"); absent for any creature. On a
+	// creature-enter payoff only (#7317).
+	CreatureSubtype string `json:"creature_subtype,omitempty"`
 }
 
 // CreatureEnterPayoffView is game.CreatureEnterPayoff on the wire: what a
 // row pays its controller for each creature that enters under their
-// control (#3165), in LandfallPayoffView's fields.
+// control (#3165), in LandfallPayoffView's fields. One with no amount pays
+// what the row's `targets` declare (#7317).
 type CreatureEnterPayoffView LandfallPayoffView
 
 // CastPayoffView is game.CastPayoff on the wire: what a row pays its
@@ -1295,6 +1300,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Counters: l.Counters, Energy: l.Energy, DamageEachOpponent: l.DamageEachOpponent, Mills: l.Mills, MillsPlayable: l.MillsPlayable,
 			TeamCounters: l.TeamCounters, TeamSubtype: l.TeamSubtype,
 			DoublesCounters: l.DoublesCounters, Cost: l.Cost, LandSubtype: l.LandSubtype,
+			CreatureSubtype: l.CreatureSubtype,
 		}
 	}
 	if c := p.CreatureEnterPayoff; c != nil {

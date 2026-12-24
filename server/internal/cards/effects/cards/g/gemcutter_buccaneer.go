@@ -55,13 +55,13 @@ func init() {
 			effects.Labelled(effects.GrantAbilities(effects.TreasuresYouControl, gemcutterPumpGrant, gemcutterEquipPirateGrant, gemcutterEquipGrant), "Treasures you control have \"Equipped creature gets +2/+0\", \"Equip Pirate {1}\" and \"Equip {3}\"."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && (c.InstanceID == source.InstanceID || effects.IsPirate(game.ThroughTextOf(source, c)))
 			}, "Gemcutter Buccaneer — create a tapped Treasure", effects.Do(effects.CreateToken{
 				Template: effects.TappedTreasureToken(),
 				N:        1,
-			})),
+			})), game.CreatureEnterPayoff{Tokens: 1, CreatureSubtype: "Pirate"}),
 		},
 	})
 }

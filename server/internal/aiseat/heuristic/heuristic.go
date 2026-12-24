@@ -5597,6 +5597,14 @@ type Config struct {
 	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
 	// first creature listed is named.
 	PriceCopyPicks bool
+	// PriceTypedEnterTriggers adds, to a creature cast, the bot's own
+	// creature-enter rows that need a creature subtype the card has: their
+	// printed amounts, and the best steal of one that threatens its target
+	// (typed_enter_triggers.go, #7317). PriceCastEnterPayoffs prices the
+	// rows any creature fires. Off (the baseline and
+	// `heuristic-without:PriceTypedEnterTriggers`) Gemcutter Buccaneer
+	// beside Coercive Recruiter is a 1/3.
+	PriceTypedEnterTriggers bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7012,6 +7020,8 @@ func DefaultConfig() Config {
 		CastPickCountsLandDrop: true,
 		// #6764: each player's leg of a copy pick names its best.
 		PriceCopyPicks: true,
+		// #7317: a Pirate cast fires the bot's own "another Pirate" rows.
+		PriceTypedEnterTriggers: true,
 	}
 }
 
@@ -7829,6 +7839,7 @@ func BaselineConfig() Config {
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
+	c.PriceTypedEnterTriggers = false
 	return c
 }
 

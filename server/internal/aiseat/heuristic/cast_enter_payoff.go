@@ -1,6 +1,9 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // cast_enter_payoff.go is Config.PriceCastEnterPayoffs, the first step of
 // #7317: a creature cast is also worth the enter triggers of the bot's own
@@ -15,23 +18,25 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // fires them, so a creature beside Guardian Project was priced as if it
 // drew nothing.
 //
-// Only rows that declare one of the two are read, and both fire for any
-// creature. A trigger limited to a type (Coercive Recruiter's "another
-// Pirate you control") declares neither, so it is not priced here: the
-// view does not say which creatures fire it.
+// Only rows that declare one of the two are read. A payoff limited to a
+// type (Coercive Recruiter's "another Pirate you control") names it in
+// `creature_subtype`: Config.PriceTypedEnterTriggers prices it in the same
+// loop, so each row counts once, by the rules in typed_enter_triggers.go.
 //
 // The view does not say whether a once_per_turn row has fired this turn
 // either, so one adds nothing. No creature-enter row is one today.
 
 // castEnterPayoffs is what the bot's battlefield pays for creature card
-// entering from the cast cp. The cards the rows draw are priced together,
+// entering from the cast m, cp. The cards the rows draw are priced together,
 // so the hand's room, the library's last card and an opponent's Sheoldred
 // see them all.
-func (p *Policy) castEnterPayoffs(st *state, card *protocol.CardView, cp castParams) float64 {
-	if !p.cfg.PriceCastEnterPayoffs || st.view == nil || card == nil || !isCreature(card) {
+func (p *Policy) castEnterPayoffs(st *state, m legal.Move, card *protocol.CardView, cp castParams) float64 {
+	untyped, typed := p.cfg.PriceCastEnterPayoffs, p.cfg.PriceTypedEnterTriggers
+	if !untyped && !typed || st.view == nil || card == nil || !isCreature(card) {
 		return 0
 	}
 	var v, counters float64
+	steals := false
 	draws, power := 0, st.enteringPower(card, cp)
 	cards := st.view.Battlefield.Cards
 	for i := range cards {
@@ -43,12 +48,16 @@ func (p *Policy) castEnterPayoffs(st *state, card *protocol.CardView, cp castPar
 				continue
 			}
 			if l := r.Purpose.CreatureEnterPayoff; l != nil {
+				if l.CreatureSubtype == "" && !untyped || l.CreatureSubtype != "" && (!typed || !firesTyped(l, card, cp)) {
+					continue
+				}
+				steals = steals || l.CreatureSubtype != "" && threatensPick(r.Purpose)
 				pays := protocol.LandfallPayoffView(*l)
 				draws += pays.Draws
 				pays.Draws = 0
 				v += st.landfallRowValue(p.cfg, &pays)
 			}
-			if r.Purpose.Fires != "creature_enters" || r.Purpose.OncePerTurn {
+			if !untyped || r.Purpose.Fires != "creature_enters" || r.Purpose.OncePerTurn {
 				continue
 			}
 			pp := *r.Purpose
@@ -64,6 +73,9 @@ func (p *Policy) castEnterPayoffs(st *state, card *protocol.CardView, cp castPar
 		}
 	}
 	v += counters * float64(st.counterMultiplier()) * (st.w.Power + st.w.Toughness)
+	if steals {
+		v += p.enterStealValue(st, m, cp)
+	}
 	return v + p.drawsValue(st, float64(draws), card)
 }
 
@@ -71,8 +83,7 @@ func (p *Policy) castEnterPayoffs(st *state, card *protocol.CardView, cp castPar
 // what its `*` counts and its declared entry counters, an X among them at
 // the X announced. A card cast face down enters as a 2/2 (CR 708.2a).
 func (st *state) enteringPower(c *protocol.CardView, cp castParams) int {
-	switch cp.AlternativeCost {
-	case "morph", "megamorph", "disguise":
+	if castFaceDown(cp) {
 		return 2
 	}
 	power := st.returnedBody(c).Power

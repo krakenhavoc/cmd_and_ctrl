@@ -286,3 +286,19 @@ func TestCastPayoffOnTheWire(t *testing.T) {
 		t.Errorf("wire = %s", raw)
 	}
 }
+
+// #7317: a creature-enter payoff's creature subtype rides the wire beside
+// the row's own target entries, which can be all it pays.
+func TestTypedCreatureEnterPayoffOnTheWire(t *testing.T) {
+	v := viewOfPurpose(game.Purpose{
+		CreatureEnterPayoff: &game.CreatureEnterPayoff{CreatureSubtype: "Pirate"},
+		Targets:             game.ForTargets(game.TargetPurpose{Slot: 0, Threatens: true}),
+	})
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"creature_enter_payoff":{"creature_subtype":"Pirate"},"targets":[{"slot":0,"threatens":true}]}`; string(raw) != want {
+		t.Errorf("got %s, want %s", raw, want)
+	}
+}

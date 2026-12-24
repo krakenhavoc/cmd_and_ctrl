@@ -38,7 +38,9 @@ import (
 //     amendment of 2026-10-06);
 //   - a LandfallPayoff anywhere but a triggered row, or one that pays
 //     nothing (a Cost or LandSubtype alone) or a negative amount
-//     (#3072, #7135); a LandSubtype on any other payoff;
+//     (#3072, #7135); a LandSubtype on any other payoff; a
+//     CreatureSubtype off a CreatureEnterPayoff, or alone on one whose
+//     row declares no Targets (#7317);
 //   - a LifeGainPayoff anywhere but a triggered row, one that pays
 //     nothing or a negative amount, or one that gains life (#4979);
 //   - a Pump or PreventCombatDamageToSelf anywhere but a triggered or
@@ -516,9 +518,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
 	checkLandfallPayoff(p.LandfallPayoff, fail)
+	if l := p.LandfallPayoff; l != nil && l.CreatureSubtype != "" {
+		fail("is a landfall payoff with a creature subtype — CreatureSubtype is a creature-enter row's (#7317)")
+	}
 	if c := p.CreatureEnterPayoff; c != nil {
 		l := game.LandfallPayoff(*c)
-		checkLandfallPayoff(&l, fail)
+		// #7317: a typed row's own target entries can be all it pays
+		// (Coercive Recruiter's steal).
+		if l.CreatureSubtype == "" || l != (game.LandfallPayoff{CreatureSubtype: l.CreatureSubtype}) || p.Targets == nil {
+			checkLandfallPayoff(&l, fail)
+		}
 		if l.LandSubtype != "" {
 			fail("is a creature-enter payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
 		}
@@ -850,9 +859,9 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.Cost < 0 {
 		fail("has a negative landfall amount")
 	}
-	// #7135: a cost and a land subtype say when it pays, not what.
+	// #7135, #7317: a cost and a subtype say when it pays, not what.
 	pays := *l
-	pays.Cost, pays.LandSubtype = 0, ""
+	pays.Cost, pays.LandSubtype, pays.CreatureSubtype = 0, "", ""
 	if pays == (game.LandfallPayoff{}) {
 		fail("is a landfall payoff that pays nothing — leave it nil, or set what each land pays")
 	}
@@ -889,6 +898,9 @@ func checkLifeGainPayoff(g *game.LifeGainPayoff, fail func(string)) {
 	checkLandfallPayoff(&l, fail)
 	if l.LandSubtype != "" {
 		fail("is a lifegain payoff with a land subtype — LandSubtype is a landfall row's (#7135)")
+	}
+	if l.CreatureSubtype != "" {
+		fail("is a lifegain payoff with a creature subtype — CreatureSubtype is a creature-enter row's (#7317)")
 	}
 	if g.LifeGain != 0 {
 		fail("is a lifegain payoff that gains life — it would trigger itself; leave LifeGain out (#4979)")
@@ -1704,8 +1716,12 @@ func LandfallPaying(label string, pays game.LandfallPayoff, effect Effect) game.
 //
 //	CreatureEnterPaying(WheneverAnotherCreatureEntersUnderYourControl(...),
 //		game.CreatureEnterPayoff{DamageEachOpponent: 2})
+//
+// Target entries the row already declares are kept, so Coercive Recruiter
+// is a ForTargets(ThreatensTarget(0)) row wrapped with {CreatureSubtype:
+// "Pirate"} (#7317).
 func CreatureEnterPaying(t game.TriggeredAbility, pays game.CreatureEnterPayoff) game.TriggeredAbility {
-	return TriggerWithPurpose(t, game.Purpose{CreatureEnterPayoff: &pays})
+	return TriggerWithPurpose(t, game.Purpose{CreatureEnterPayoff: &pays, Targets: t.Purpose.Targets})
 }
 
 // CastPaying is a "whenever you cast" row with what it pays for each

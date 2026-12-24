@@ -3954,13 +3954,25 @@ row's one firing (Guardian Project's card, The Great Henge's counter and
 card, Tribute to the World Tree's card at power 3 or two counters below
 it). The cards are priced together by `drawsValue`, and `draws_at_power`
 reads the power the creature enters with, its declared entry counters and
-an announced X included. A trigger limited to a creature type (Coercive
-Recruiter's "another Pirate you control") declares neither form, so it is
-still not priced, nor is a creature's own enter effect firing them again
-(Siege-Gang Commander's Goblins under Purphoros), nor Marauding Raptor's
-damage to the creature cast. Off, as the arena's
-`heuristic-castenterflat`, a creature spell is priced by its own body and
-rows alone.
+an announced X included. A creature's own enter effect firing them again
+(Siege-Gang Commander's Goblins under Purphoros) is not priced, nor is
+Marauding Raptor's damage to the creature cast. Off, as the arena's
+`heuristic-castenterflat`, a creature spell fires none of these rows.
+
+A payoff limited to a creature type names it (`creature_subtype`), and
+`PriceTypedEnterTriggers` (`typed_enter_triggers.go`, #7317) prices it in
+the same loop when the card's type line has the type, and never for a
+face-down cast. When the row's target entry `threatens` (Coercive
+Recruiter's "another Pirate you control enters: gain control of target
+creature"), it is worth the best `threatenValue` among the four most
+powerful opposing creatures it can take, leaving out hexproof, shroud, any
+protection and a ward the bot could not pay after the cast; a second such
+row adds no second steal. Every other reader of `creature_enter_payoff`
+(tokens, the kill search, amplifiers, opposing payoffs) skips a typed one,
+since it does not know the entering creature's types. In #3615 judged31
+(`judged-7edad8b7-1886-s0`) the bot cast Deeproot Historian beside its own
+Recruiter, where Gemcutter Buccaneer, a Pirate, takes a 17-power Necrogoyf
+for the turn. `heuristic-without:PriceTypedEnterTriggers` seats it off.
 
 ### Landfall payoffs (#3072)
 

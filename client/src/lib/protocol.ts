@@ -5622,6 +5622,9 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7317: on a creature_enter_payoff, the creature subtype an entering
+  // creature must have to trigger the row (Coercive Recruiter "Pirate").
+  creature_subtype?: string;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.

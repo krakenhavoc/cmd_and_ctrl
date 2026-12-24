@@ -1767,12 +1767,19 @@ type LandfallPayoff struct {
 	// row, "whenever a Forest you control enters" (#7135): Titania,
 	// Nature's Force "Forest". Empty for any land. Landfall rows only.
 	LandSubtype string
+	// CreatureSubtype is the creature subtype an entering creature must
+	// have to trigger the row, "whenever another Pirate you control
+	// enters" (#7317): Coercive Recruiter "Pirate". Empty for any
+	// creature. Creature-enter rows only.
+	CreatureSubtype string
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
 // creature that enters under their control, in LandfallPayoff's units
 // and with the same rules (#3165): printed amounts only, none counted at
-// resolution.
+// resolution. One that says no amount beside the row's own Targets pays
+// what those entries declare: Coercive Recruiter's is {CreatureSubtype:
+// "Pirate"} beside a target it Threatens (#7317).
 type CreatureEnterPayoff LandfallPayoff
 
 // CounterAnthem is Purpose.CounterAnthem (#6724): the counter kind one

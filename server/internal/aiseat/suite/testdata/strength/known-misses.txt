@@ -281,7 +281,6 @@ judged-da80e21d-2070-s3 judged (target): At 2 life with Kaervek out, casting Tho
 judged-344461ff-435-s3 judged (cast): There is no blue source; cracking the Bauble for an Island sets up Satya next turn, while the Harvester has no crew. [#6655]
 judged-54012eb0-1554-s2 judged (land): With 10 lands, Windgrace +2 discarding the City of Brass draws two cards, worth far more than an 11th land; play a land afterwards if one is drawn. [#6765]
 judged-79e6a8b4-1785-s2 judged (target): Cinder Glade is the only red source; a Mountain enables Thrill of Possibility and Disa (the Swamp is already in hand). [#7147]
-judged-7edad8b7-1886-s0 judged (cast): Gemcutter Buccaneer is a Pirate, so it retriggers Coercive Recruiter to steal the 17-power Necrogoyf with haste (and makes a Treasure), a huge swing. [#7317]
 judged-858221b7-1418-s3 judged (attack): Indestructible Skitterspike pings on attack for free, and Florian only bounces off Y'shtola if blocked; attacking with both is safe pressure. [#3615]
 judged-bd926ae1-1304-s2 judged (cast): Elspeth's -3 now, while Adeline's power is 2, destroys Valgavoth and Dragonlord Ojutai (two commanders) and keeps my board. [#3615]
 judged-db6f0673-1842-s0 judged (activate): Oran-Rief does nothing now that Kami is exiled; move Greaves onto the commander Grumgully to protect it. [#7207]
