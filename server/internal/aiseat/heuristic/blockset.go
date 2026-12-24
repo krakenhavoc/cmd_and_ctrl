@@ -57,6 +57,10 @@ type blockSet struct {
 	cmdrTaken  map[string]int
 	cmdrLethal int
 
+	// deaths is the opposing death triggers this combat's deaths fire
+	// (Config.BlockDeathTriggers, #6791), nil when none is read.
+	deaths *deathTriggers
+
 	nodes     int
 	exhausted bool
 }
@@ -157,8 +161,28 @@ func (b *blockSet) dies() bool {
 			return true
 		}
 	}
-	return (!b.cantLoseLife && b.life-lost <= 0) || poison >= poisonLethal
+	if (!b.cantLoseLife && b.life-lost <= 0) || poison >= poisonLethal {
+		return true
+	}
+	if b.deaths == nil || b.cantLoseLife {
+		return false
+	}
+	// Dearer than the damage count, so read last and charged to the
+	// search's budget.
+	b.nodes += deathTriggerNodes
+	sure, picked := b.deaths.loss(func(a *protocol.CardView) []*protocol.CardView {
+		i := slices.IndexFunc(b.atks, func(c *protocol.CardView) bool { return c.InstanceID == a.InstanceID })
+		if i < 0 {
+			return nil
+		}
+		return b.on[i]
+	})
+	return b.life-lost-sure-picked <= 0
 }
+
+// deathTriggerNodes is what one read of the death triggers takes off
+// blockSearchBudget.
+const deathTriggerNodes = 10
 
 // toxic is the total of a creature's toxic instances (CR 702.164c:
 // each one triggers separately).

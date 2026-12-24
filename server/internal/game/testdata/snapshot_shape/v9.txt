@@ -70362,6 +70362,7 @@ pausedStepWalk.then	string
 pendingChoices	array
 pendingChoices[]	object
 pendingChoices[].acceptDraws	number:int
+pendingChoices[].acceptExilesHand	bool
 pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int

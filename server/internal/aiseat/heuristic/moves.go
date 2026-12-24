@@ -653,7 +653,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				bsrc = st.graveyard[cp.SourceCardID]
 			}
 			var opposing []targetRef
-			rowTargets, opposing = st.splitBeneficialOpposing(bsrc, cp.AbilityIndex, rowTargets)
+			rowTargets, opposing = st.splitBeneficialOpposing(p.cfg, bsrc, cp.AbilityIndex, rowTargets)
 			benefitV = st.beneficialPickValue(p.cfg, opposing, nil)
 		}
 		// #7448: a prevention shield's pick of an opponent's permanent, or

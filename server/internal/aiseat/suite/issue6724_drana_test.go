@@ -16,7 +16,10 @@ import (
 // everything, as the judge did. The frozen view's Drana row carries its
 // `attacker_counters` declaration, as a live view does. Without the
 // switch the all-in reads 4 short and the bot sends Olivia at heuristic1
-// as a two-turn race.
+// as a two-turn race. #7413's Config.RaceSpendsSpareReserve is off in
+// that check too: with it on, the race goes at heuristic0 instead ("13
+// now + 9 next turn"), whose next-turn kill one removal can't stop, so
+// the window agrees without Drana's counters.
 func TestDranasHitMakesTheAllInLethal(t *testing.T) {
 	all := loadStrength(t)
 	var positions []Position
@@ -40,6 +43,7 @@ func TestDranasHitMakesTheAllInLethal(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.FirstStrikeHitCounters = false
+	cfg.RaceSpendsSpareReserve = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
 			t.Errorf("%s: with the switch off it still agrees; it is not what fixes it", r.ID)

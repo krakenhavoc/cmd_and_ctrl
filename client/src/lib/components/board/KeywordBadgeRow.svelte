@@ -76,6 +76,9 @@
     // #2219: the server's non-keyword ability rows, for an art tile's
     // ⚡ / ◆ / ↻ chips. Absent everywhere else.
     abilityRows?: AbilityRowView[] | null;
+    // The characters printed in the card's bottom-right badge (its P/T):
+    // the row's last line leaves room for it. 0: no badge there.
+    cornerChars?: number;
   }
 
   const {
@@ -92,6 +95,7 @@
     protection = [],
     riotHaste = false,
     abilityRows = null,
+    cornerChars = 0,
   }: Props = $props();
 
   const chosen = $derived(
@@ -207,7 +211,12 @@
 </script>
 
 {#if anyBadges}
-  <div class="keyword-row" aria-label="keywords">
+  <div
+    class="keyword-row"
+    class:beside-corner={cornerChars > 0}
+    style:--corner-chars={cornerChars || null}
+    aria-label="keywords"
+  >
     {#each chosen as chip (chip.kind)}
       <span
         class="kw-badge kw-text kw-chosen kw-chosen-{chip.kind}"
@@ -255,6 +264,15 @@
     justify-content: flex-start;
     pointer-events: none;
     z-index: 3;
+  }
+  /* The corner badge is 11px monospace (0.61em a character) in 12px of
+     padding and border, 3px from the edge. A spacer its size ends the row,
+     so only the chips on the bottom line make room for it. */
+  .keyword-row.beside-corner::after {
+    content: "";
+    flex: none;
+    height: 16px;
+    width: calc(var(--corner-chars) * 6.7px + 15px);
   }
   .kw-badge {
     display: inline-flex;

@@ -598,6 +598,12 @@ Tampering's "mill three cards?", Barrowgoyf's hit, Shard of Broken Glass. A bot
 declines one that would leave its library too short. The field is omitted when
 the prompt declares no mill.
 
+**Hand-exile hint (#7530):** a `confirm` pending choice may carry
+`accept_exiles_hand: true` when its "yes" exiles the chooser's whole hand and
+then draws `accept_draws` cards: Wheel of Potential's "exile your hand and draw
+N cards?", Herigast, Erupting Nullkite's cast trigger. A bot keeps a hand worth
+more than the draw. The field is omitted when the prompt declares no exile.
+
 **Decline-draws hint (#6764):** a `choose_cards` pending choice may carry
 `decline_draws: N` when choosing nothing draws N cards for the chooser: Hakbal
 of the Surging Soul's "you may put a land card from your hand onto the
@@ -795,6 +801,10 @@ set. The client starts its cast chain from the library pile. The
 holder's next `pass_priority` ends the permission and sends the card to
 the bottom with the rest. No other seat sees the prompt, the cards or
 the permission.
+
+`"copy"` (2026-12-23, #6764) is on a `their_permanents` or
+`own_permanents` pick whose effect copies one of the permanents it names,
+and does nothing else to them (Benthic Anomaly).
 
 A pick over the cards the chooser owns outside the game (a wish, Extrapolate
 the Impossible; [ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))
@@ -3674,6 +3684,23 @@ as it did.
   graveyard (`Config.PriceGraveyardSearch`, docs/bot.md). Computed on every
   view, never stored, so no snapshot change.
 
+## What a searched card does in the graveyard (#7566)
+
+Two additive fields. A client that ignores them behaves exactly as it did.
+
+- **`CardView.graveyard_uses`** (int, omitted when zero) counts what a
+  `search_library` option does while in a graveyard beside a cast: each
+  activated or triggered ability that functions there (Hellspark Elemental's
+  unearth, Bloodghast's landfall return) and dredge. Set beside
+  `casts_from_graveyard`, on the options only the searcher is sent.
+- **`PurposeView.death_payoff_creature_cards`** (bool, omitted when false)
+  marks a `death_payoff` row that also fires when a creature card is put
+  into a graveyard from anywhere but the battlefield: Syr Konrad, the Grim.
+
+The heuristic bot reads both when a search puts the card into its graveyard
+(`Config.GraveyardPickByUse`, docs/bot.md). Computed on every view, never
+stored, so no snapshot change.
+
 ## A hand card's flashback cost (#6639)
 
 One additive field on `CardView`. A client that ignores it behaves exactly
@@ -4756,6 +4783,7 @@ Every field is omitted when zero.
 | `impulse` | cards it exiles from the top of its controller's library that its controller may play this turn ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480)). Not a draw: the card is lost unless it is played that turn | Professional Face-Breaker 1 |
 | `doubles_team_counters` | on an activated row of the controller's own, or a triggered row that `fires` on `self_attacks` ([#6921](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6921)): it doubles the +1/+1 counters on each creature its controller controls, once, the amount counted from the board (#6595) | Bristly Bill, Spine Sower's {3}{G}{G} row; Kalonian Hydra's attack trigger |
 | `team_counters` | on an activated row of the controller's own, a `death_payoff` trigger or a trigger that `fires` on `your_combat` ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) or `life_gain` ([#7080](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7080)): the +1/+1 counters it puts on each creature its controller controls (of `team_subtype` when set), to stay, the creatures counted from the board ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)) | Leyline of Abundance's {6}{G}{G} row 1; Hakbal of the Surging Soul's combat trigger 1 on each `Merfolk` |
+| `returns_lands_to_hand` | on a card only: the spell returns up to this many land cards from its controller's graveyard to their hand; how many it finds is the graveyard's (2026-12-23, [#6764](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6764)) | Life from the Loam 3 |
 | `lands_from_graveyard` | on an activated row of the controller's own only: it puts every land card in its controller's graveyard onto the battlefield, the amount counted from the graveyard ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) | Aftermath Analyst's {3}{G} row |
 | `returns_source` | on an activated row of a card in its controller's graveyard: the row puts that card, or token copies of it, onto the battlefield ([#7009](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7009)): `battlefield` (for good), `unearth` (with haste, exiled at the next end step) or `encore` (a hasty token copy per opponent, sacrificed at the next end step) | Skeleton Crew `battlefield`; every unearth card `unearth`; every encore card `encore` |
 | `team_base_x` | on an activated row of the controller's own only: it sets each creature its controller controls to base power and toughness X/X until end of turn, X the activation's announced X ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)) | Mirror Entity's {X} row |

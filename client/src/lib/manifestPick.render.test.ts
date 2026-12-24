@@ -110,7 +110,8 @@ describe("ChoicePromptModal — the manifest pick (ADR 0189)", () => {
     });
     const primary = barPrimary(container)!;
     expect(primary.textContent).toContain("Sacrifice");
-    expect(container.textContent).toContain("sacrificed once every player has chosen");
+    expect(container.textContent).toContain("The permanents you pick are sacrificed.");
+    expect(container.textContent).toContain("once every player has chosen");
 
     click(cardButtons(container)[1]);
     click(primary);

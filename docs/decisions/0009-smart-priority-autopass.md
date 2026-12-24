@@ -3329,6 +3329,34 @@ Divination alone on the stack (no verdict), and a copy row at your
 Divination (true). The change is server-side only, and the smart-pass
 agreement fixture is unchanged.
 
+### Amendment of 2026-12-23 (#7543): your own end step over hand size holds cycling and channel too
+
+**Problem.** The #7048 amendment matched a cast from a hand over its
+maximum at the viewer's own empty end step, and left every activation
+unchanged. Cycling, typecycling and channel are abilities activated from
+that same hand whose cost discards the card itself. The cleanup step's
+discard (CR 514.1) can take that card, and cycling it first turns it into
+a new card with mana that would otherwise go unused. Smart auto-pass
+passed the step at the default settings, because cycling declares `value`
+and carries no verdict.
+
+**The rule.** In the #7048 window (the viewer's own end step, nothing on
+the stack, a hand over the maximum as `EffectiveMaxHandSizeLocked` folds
+it), an ability activated from that hand whose cost discards or exiles
+its own card carries `answers_now: true`
+(`answerWindow.handSizeActivationVerdict`, internal/legal). These are
+unchanged: an ability activated from the hand that keeps its card there,
+every activation from another zone, every mana ability, and every window
+#7048 leaves alone. Foretell, a special action from the same hand, is not
+covered here (#7547).
+
+**Fixture and tests.** `smart_pass_agreement.json` gains
+`own_end_step_over_hand_size_cycling` ("stop"), appended so the earlier
+frames are byte-identical. `TestAnswersNowCyclingAtYourOwnEndStepOverYourHandSize`
+and `TestAnswersNowOverHandSizeLeavesOtherActivationsAlone` (internal/legal)
+pin the window and what it leaves out. The client and the MCP seat need
+no change: an activation with `answers_now: true` is a response.
+
 ### Amendment of 2026-12-23 (#7229): saving rows also wait for blocks under an opponent's harmless item
 
 **Problem.** After #7111 and #7166, any opponent's item on the stack in

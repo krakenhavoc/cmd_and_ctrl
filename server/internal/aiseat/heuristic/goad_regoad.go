@@ -61,3 +61,10 @@ func (st *state) dropRegoads(targets []targetRef) []targetRef {
 func goadOnlyPick(text string) bool {
 	return strings.Contains(text, "goad") && !strings.Contains(text, "suspect")
 }
+
+// suspectsPick reports a trigger pick's wording that suspects its pick
+// (Nelly Borca's "suspect target creature, then goad all suspected
+// creatures"; Config.SuspectSkipsSuspected, #7534).
+func suspectsPick(text string) bool {
+	return strings.Contains(text, "suspect target")
+}
