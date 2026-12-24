@@ -35,8 +35,9 @@
 //  6. A non-empty stack: hold-priority armed → hold; entirely the
 //     viewer's own → the #323 carve-out, which passes unless the top
 //     item is the viewer's own trigger and a matched answer holds
-//     (#6523); passMode "careful" → hold;
-//     a response → hold; a bluff if armed (Smart only); else pass
+//     (#6523), and which Smart also applies with the viewer's own
+//     trigger on top of an opponent's item (#7859); passMode "careful"
+//     → hold; a response → hold; a bluff if armed (Smart only); else pass
 //     (#1307).
 //  7. Empty stack, a combat or opponent's-end-step key window: a
 //     response → hold; an instant bluff (Smart only) → bluff; else
@@ -153,7 +154,8 @@ export interface AutopassGates {
   // #6523: the top item of the stack is a triggered ability the viewer
   // controls (holdPriority.ts topIsOwnTrigger). With matchedResponse it
   // holds the #323 carve-out: Strionic Resonator can copy the trigger.
-  // Absent is false.
+  // #7859: in Smart it is also what puts a stack with an opponent's item
+  // below under that carve-out. Absent is false.
   topIsOwnTrigger?: boolean;
   // The active player's column at this step (stepStopFor): stepStops
   // on the viewer's own turn, stepStopsOpponents on anyone else's.
@@ -292,7 +294,14 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
     // Resonator or Lithoform Engine copying it, a Stifle of their own),
     // the carve-out holds instead of passing. The viewer's own spell on
     // top still passes, Resonator or not.
-    if (g.ownsEveryStackItem) {
+    //
+    // #7859 (owner decision, 2026-12-24): Smart reads the viewer's own
+    // trigger on top of an opponent's item the same way. The trigger
+    // resolves first (CR 608.1), and the opponent's item can't resolve
+    // until every player has passed with it on top (CR 117.4), so the
+    // stop for it comes then. The viewer's own spell or activated ability
+    // on top of an opponent's item is unchanged, and Careful still stops.
+    if (g.ownsEveryStackItem || (smart && g.topIsOwnTrigger)) {
       if (!g.autoPassOwnStack) return "hold";
       return g.topIsOwnTrigger && g.matchedResponse ? "hold" : "pass";
     }

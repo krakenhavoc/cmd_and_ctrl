@@ -742,6 +742,82 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note, declared{row: {want, tc.why}}, tc.stop, tc.stopWhy))
 	}
+	// #7859 (the owner's decision of 2026-12-24): the seat's own trigger
+	// on top of an opponent's item is read like an all-own stack. An
+	// opponent casts Divination, and the seat's Rhystic Study triggers
+	// above it: Counterspell waits, because Divination can't resolve until
+	// everyone has passed with it on top. The second frame is the same game
+	// after the table passed and the trigger resolved.
+	{
+		s := newSmall("krakenhavoc")
+		cs := counterspellAndIslands(s.g, s.seat)
+		battlefieldCard(s.g, s.seat, rhysticStudyCard)
+		castDivination(t, s.g, s.active)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_over_opponent_spell",
+			"an opponent's Divination under the seat's own Rhystic Study trigger; the seat holds Counterspell and two Islands",
+			declared{cs: {nil, "Counterspell declares remove: classed as before, and it answers Divination, not the trigger"}},
+			false, "the seat's own trigger on top passes, as an all-own stack does: Divination stops the seat once it is on top (#7859)"))
+		resolveRhystic(t, s.g, s.active, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_resolved_opponent_spell_on_top",
+			"the same game once the Rhystic Study trigger has resolved: the opponent's Divination is on top",
+			declared{cs: {nil, "Counterspell declares remove: classed as before"}},
+			true, "an opponent's spell on top and a counterspell held: a response (rule 6)"))
+	}
+	for _, tc := range []struct {
+		name, note string
+		push       func(s *small, src uuid.UUID)
+		stop       bool
+		why        string
+	}{
+		{"two_own_triggers_over_opponent_spell", "two of the seat's own triggers above an opponent's spell",
+			func(s *small, src uuid.UUID) {
+				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
+				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
+			}, false, "each of the seat's own triggers resolves before the opponent's spell is on top (#7859)"},
+		{"opponent_trigger_over_own_trigger", "an opponent's trigger above the seat's own trigger above an opponent's spell",
+			func(s *small, src uuid.UUID) {
+				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
+				theirs := battlefieldCard(s.g, s.active, game.Card{Name: "Their Source", TypeLine: "Artifact"})
+				pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
+			}, true, "the top item is an opponent's, so a held response stops as before (rule 6)"},
+		{"own_activation_over_opponent_spell", "the seat's own activated ability above an opponent's spell",
+			func(s *small, src uuid.UUID) {
+				pushAbilityAW(s.g, s.seat, src, game.StackItemActivated, "your ability", nil)
+			}, true, "#7859 covers the seat's own trigger on top, not its own activated ability (or spell): a held response stops as before (rule 6)"},
+	} {
+		s := newSmall("krakenhavoc")
+		cs := counterspellAndIslands(s.g, s.seat)
+		src := battlefieldCard(s.g, s.seat, game.Card{Name: "Your Source", TypeLine: "Artifact"})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		tc.push(s, src)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note+"; the seat holds Counterspell and two Islands",
+			declared{cs: {nil, "Counterspell declares remove: classed as before"}}, tc.stop, tc.why))
+	}
+	// A move that answers the trigger itself still stops (#6523).
+	{
+		s := newSmall("krakenhavoc")
+		res := battlefieldCard(s.g, s.seat, game.Card{Name: "Strionic Resonator", TypeLine: "Artifact", OracleID: oracleStrionicResonatorOT})
+		lands(s.g, s.seat, "Island", "Island", 2)
+		src := battlefieldCard(s.g, s.seat, game.Card{Name: "Your Source", TypeLine: "Artifact"})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		trig := pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
+		// A fixed ID, as for #6523's frames above.
+		s.g.WithWriteLock(func() {
+			item := s.g.StackMeta[trig]
+			delete(s.g.StackMeta, trig)
+			item.ID = uuid.MustParse("00000000-0000-4000-8000-000000007859")
+			s.g.StackMeta[item.ID] = item
+		})
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_over_opponent_spell_strionic_resonator",
+			"an opponent's spell under the seat's own trigger; the seat holds Strionic Resonator and {2}",
+			declared{res: {verdict(true), "the Resonator targets the seat's own trigger on top of the stack, which it answers (#6523)"}},
+			true, "a matched answer to the seat's own trigger holds with an opponent's item below too (rule 6, #6523, #7859)"))
+	}
 	return out
 }
 

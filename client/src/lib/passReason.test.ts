@@ -7,6 +7,7 @@ import { autopassDecision, type AutopassGates } from "./autopassDecision";
 import {
   BLUFF_PASS_REASON,
   HOLD_PASS_REASON,
+  OWN_TRIGGER_FIRST_PASS_REASON,
   UNMATCHED_ANSWER_PASS_REASON,
   VALUE_INSTANT_PASS_REASON,
   autopassReason,
@@ -133,6 +134,15 @@ describe("autopassReason — worded from the branch that passed", () => {
 
   it("names a stack that is all the viewer's own", () => {
     expect(autopassReason(gates({ stackEmpty: false, ownsEveryStackItem: true }))).toBe(
+      "everything on the stack is yours",
+    );
+  });
+
+  it("#7859: names your own trigger on top of an opponent's item, whatever you hold", () => {
+    const g = gates({ stackEmpty: false, topIsOwnTrigger: true, hasResponse: true });
+    expect(autopassDecision(g)).toBe("pass");
+    expect(autopassReason(g)).toBe(OWN_TRIGGER_FIRST_PASS_REASON);
+    expect(autopassReason({ ...g, ownsEveryStackItem: true })).toBe(
       "everything on the stack is yours",
     );
   });

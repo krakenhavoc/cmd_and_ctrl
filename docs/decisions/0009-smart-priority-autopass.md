@@ -4004,3 +4004,97 @@ false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
 (internal/legal) fails without the change for Satya and Sunfrill
 Imitator; a trigger of the seat's own that destroys its creature keeps
 the save.
+
+### Amendment of 2026-12-24 (#7859): your own trigger on top of an opponent's item is read like a stack that is all yours
+
+**The problem.** An opponent casts a spell and your own trigger goes on
+the stack above it: Rhystic Study, Mystic Remora, Pitiless Plunderer. The
+own-stack carve-out (#323) covered only a stack that is entirely yours, so
+any response you held stopped you twice, once under your own trigger and
+again when the opponent's spell was on top.
+
+**Owner decision (2026-12-24, on #7859, option 1).** With your own trigger
+on top of an opponent's item, Smart passes unless a move answers the
+trigger itself, as it already does when the whole stack is yours. The
+opponent's item stops you once it is on top.
+
+**Why no response is lost.** An item resolves only after every player
+passes in succession with it on top (CR 117.4, 608.1), and priority is
+given out again after each resolution (CR 117.3b). So the opponent's item
+can't resolve until you have had priority with it on top. Anything your
+trigger puts on the stack is an item with its own window. If the trigger
+ends the game, or the opponent's item leaves the stack, there is nothing
+left to answer. Under a split-second spell you can cast nothing in either
+window, and a mana ability never uses the stack.
+
+**The rule.**
+
+- Client (`autopassDecision.ts` rule 6) and MCP seat
+  (`mcpseat.smartPassApplies`): the own-stack branch also covers a stack
+  whose top item is a triggered ability you control. The arena reads the
+  seat's rule.
+- Server: `ownTopHold` (#7434) no longer asks for a stack with nothing of
+  an opponent's on it. Under your own trigger, a move that matches only
+  through the window (the combat, or an opponent's threat below) carries
+  `answers_now: false` until the trigger has resolved. This is where your
+  own items bury a threat: it amends #7173's "the viewer's own items bury
+  nothing" for your own trigger on top, and `readStack` itself is
+  unchanged.
+- Still a stop: everything #6523, #6999 and #7052 match (a copy of the
+  trigger, a move aimed at the source it sacrifices, a copy of your spell
+  below it, an activation it copies), and every match under a trigger of
+  yours that threatens your own permanents (`ownTriggerThreatens`).
+
+**Unchanged.** Your own spell or activated ability on top of an opponent's
+item: a response still stops you, though the same spell on a stack that is
+all yours passes. An opponent's item on top. A pinned step, `hold`, Manual,
+and Careful, which stops at every stack with an opponent's item on it. With
+"Pass my own spells and triggers straight away" off, your own trigger on
+top always stops you, as it does on a stack that is all yours. A trigger
+still waiting to go on the stack holds the pass, since it may be anyone's.
+
+**Bluffing.** No bluff is held under your own trigger. It is held once the
+opponent's item is on top.
+
+**Given up.** Responding before your own trigger resolves, when the trigger
+takes away something the response needs in a way its catalog row doesn't
+say: a trigger that discards your hand (Carnage Interpreter) while you hold
+a counterspell, or a delayed trigger that sacrifices the creature you would
+have sacrificed. A trigger that has you draw and then discard a card you
+choose (Ledger Shredder's connive) can take the response too, by your own
+choice. The stack that is all yours already had this gap. `hold` or a
+pinned step keeps the window.
+
+**Measured.** `boteval arena --autopass`, #7852's 64 four-player
+all-heuristic games (seeds 3700000 + 1000·t + g), before and after: the
+priority windows and the bot's responses were the same. Of 1,023 windows with the
+seat's own trigger on top of an opponent's item, stops went 214 → 2, both
+for Reverberate copying the seat's own spell below the trigger. No other
+window changed. False stops outside the seat's own main phases went
+5,825 → 5,641.
+
+- The bot did nothing in 184 of the 212 removed stops. In 181 of them the
+  seat's next window without its own trigger on top was a stop. In the
+  other three there was none: twice the seat's own ward trigger was on top
+  and the opponent's item left the stack, and once the game ended.
+- The bot acted in the other 28, so its missed answers went 130 → 158. To
+  see whether those plays were lost, a second run passed for the bot
+  wherever the new rule passes, and read its next window. It passed 31
+  plays: 28 were offered again at a stop. Two were Viscera Seer activations,
+  offered again in a window that passes, as the first one did before this
+  change. One was not offered: a Mana Drain that was gone from the bot's
+  moves after its own Ledger Shredder connived, in a window that stopped
+  for the Counterspell it still held.
+
+**Tests.** `smart_pass_agreement.json` gains `own_trigger_over_opponent_spell`
+(pass) and `own_trigger_resolved_opponent_spell_on_top` (stop), a Rhystic
+Study trigger over a cast Divination played through the engine, and
+`two_own_triggers_over_opponent_spell` (pass),
+`opponent_trigger_over_own_trigger`, `own_activation_over_opponent_spell`
+and `own_trigger_over_opponent_spell_strionic_resonator` (stop).
+`answer_window_own_trigger_over_opponent_test.go` (internal/legal) passes
+the table round from each seat and finds the counterspell offered again.
+Three cases that pinned the old reading now expect no match: "your attack,
+with your own trigger over an opponent's", "Murder on your creature, under
+your own trigger", and #7434's first strike under your own trigger over an
+opponent's.
