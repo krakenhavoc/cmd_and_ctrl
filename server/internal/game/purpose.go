@@ -2047,6 +2047,14 @@ type Sweep struct {
 	// control (CR 110.4: artifact, battle, creature, enchantment, land,
 	// planeswalker).
 	KeepsOneOfEachType bool
+	// OfChosenType is set when the sweep removes only the creatures of a
+	// creature type its controller chooses as it resolves (#7757):
+	// Extinction, Witch's Vengeance. Declared with Partial. legal offers
+	// such a prompt the types on the opponents' battlefields, ranked by
+	// what naming each removes from them less what it removes from the
+	// chooser, where a prompt from any other source offers the chooser's
+	// own tribe.
+	OfChosenType bool
 	// Returns is what the sweep gives the players whose permanents it
 	// takes, its controller among them (#7682): Oversimplify's Fractals,
 	// Rampage of the Clans' Centaurs. The zero value is "nothing comes
