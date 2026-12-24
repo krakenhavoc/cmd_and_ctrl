@@ -27,6 +27,15 @@ func (g *Game) heldCastableLocked(controller uuid.UUID, c *Card, zone ZoneKind) 
 	if g.activePlayerIDLocked() == controller && g.mainPhaseAheadLocked() {
 		return true
 	}
+	return g.heldInstantSpeedLocked(controller, c, zone)
+}
+
+// heldInstantSpeedLocked is heldCastableLocked's answer outside its
+// player's main phases: whether `c` could be cast at instant speed, by
+// its own timing or a permission, or used from the hand.
+//
+// Caller must hold g.mu.
+func (g *Game) heldInstantSpeedLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool {
 	var perm *CastPermission
 	if g.AnyCastPermissionsForEffect() {
 		perm = g.CastPermissionForLocked(controller, *c, zone)

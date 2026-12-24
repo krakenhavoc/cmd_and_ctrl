@@ -46,7 +46,8 @@ import (
 //
 // "Payable" is the planner's own answer for what the held card would cost
 // now (#7677, heldCostLocked) from the sources this payment leaves, a Signet funded from the others
-// among them (#6858), the floating pool aside, with one
+// among them (#6858), the floating pool aside (but see heldScore's
+// floatPayable, #7905), with one
 // land from hand played first while the player has a land drop left. A
 // held card is a card in hand or in the command zone whose cost prints a
 // colour or a {C} (#6938), other than the spell being paid for.
@@ -75,6 +76,11 @@ type heldCard struct {
 	// must stay untapped, and it can't pay toward its own cost. Nil for a
 	// card in hand or the command zone, and for an ability with no {T}.
 	tapSelf uuid.UUID
+	// now reports whether the card could be cast (or the ability
+	// activated) in the current step, before the mana pool empties (CR
+	// 500.4): the mana a payment leaves floating counts toward it
+	// (#7905, heldNowLocked).
+	now bool
 }
 
 // heldCardsFor is the cards whose castability a payment by `controller`
@@ -104,7 +110,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if !ok {
 				continue
 			}
-			h := heldCard{card: c.InstanceID, zone: z.Kind, cost: parsed.unfolded()}
+			h := heldCard{card: c.InstanceID, zone: z.Kind, cost: parsed.unfolded(), now: g.heldNowLocked(controller, &c, z.Kind)}
 			h.cost.XSlots = 0
 			for _, r := range h.cost.Required {
 				for _, opt := range r.Options {
@@ -239,6 +245,17 @@ type heldJudge struct {
 	// tapless rows are sources after it (a Ramos artifact's sacrifice,
 	// #7326).
 	tapped map[uuid.UUID]bool
+	// paid is the cost the payment being judged pays, when its caller
+	// names it: judge then reads what each plan leaves floating (#7905).
+	// Nil counts no floating mana, as before.
+	paid *ParsedCost
+	// float is the mana the plan being judged leaves floating
+	// (floatAfter), one entry of options per mana. A held card the player
+	// could cast in this step (heldCard.now) may spend it.
+	float [][]string
+	// useFloat is set while judge counts the held cards a second time,
+	// with float spent (heldScore.floatPayable).
+	useFloat bool
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
@@ -285,8 +302,10 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		}
 		// #6858: a Signet or another source whose ability costs mana is
 		// a source left too, funded from the others, as the payment
-		// itself would fund it (autotap_costed.go). The floating pool is
-		// the payment's, so it pays nothing here.
+		// itself would fund it (autotap_costed.go). The pool floating
+		// before the payment is the payment's, so it pays nothing here;
+		// what the payment leaves floating is struck from the cost
+		// before the solve (lessFloat, #7905).
 		p := j.g.playerByIDLocked(j.controller)
 		if p == nil {
 			return false
@@ -315,16 +334,28 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		_, _, ok := j.g.autoTapPairedLocked(j.controller, pairedAsk{shorts: []ParsedCost{c}, p: p, cost: c, probe: true}, out, wish)
 		return ok
 	}
-	if solve(h.cost) {
-		return true
+	costs := []ParsedCost{h.cost}
+	if h.now && j.useFloat && len(j.float) > 0 {
+		// #7905 (owner decision, 2026-12-24): the mana this payment
+		// leaves floating pays toward a held card the player could cast
+		// before the step ends (CR 500.4).
+		costs = append(costs, lessFloat(h.cost, j.float)...)
 	}
-	for _, made := range j.lands {
-		if c, ok := lessOneSymbol(h.cost, made); ok && solve(c) {
+	for _, cost := range costs {
+		if cost.Generic == 0 && len(cost.Required) == 0 {
 			return true
 		}
-		for _, c := range lessEachColoredSymbol(h.cost, made) {
-			if solve(c) {
+		if solve(cost) {
+			return true
+		}
+		for _, made := range j.lands {
+			if c, ok := lessOneSymbol(cost, made); ok && solve(c) {
 				return true
+			}
+			for _, c := range lessEachColoredSymbol(cost, made) {
+				if solve(c) {
+					return true
+				}
 			}
 		}
 	}
@@ -365,6 +396,7 @@ func (j *heldJudge) together(alone []heldCard, out map[uuid.UUID]bool) int {
 			break
 		}
 		next := sum
+		next.now = sum.now && h.now
 		next.cost.Generic += h.cost.Generic
 		next.cost.Required = append(append([]ColorRequirement(nil), sum.cost.Required...), h.cost.Required...)
 		for k, ok := range h.colors {
@@ -440,8 +472,17 @@ type heldScore struct {
 	// Bolt and Shock are each payable from a lone Mountain, but only
 	// one of them is.
 	together int
-	keep     int // Keep sources tapped (fewer is better)
-	left     int // mana the untapped sources can still make (#6933)
+	// floatPayable and floatTogether are payable and together counted
+	// again with the mana the plan leaves floating spent on the held
+	// cards the player could cast before the step ends (#7905, owner
+	// decision of 2026-12-24). They come after the counts from untapped
+	// sources: a plan that keeps a card payable from its lands, which
+	// stay for a later step, is never traded for one that keeps it
+	// payable only from mana that empties with this step.
+	floatPayable  int
+	floatTogether int
+	keep          int // Keep sources tapped (fewer is better)
+	left          int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -455,6 +496,12 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.together != b.together {
 		return a.together > b.together
+	}
+	if a.floatPayable != b.floatPayable {
+		return a.floatPayable > b.floatPayable
+	}
+	if a.floatTogether != b.floatTogether {
+		return a.floatTogether > b.floatTogether
 	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
@@ -550,6 +597,10 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		delete(out, id)
 	}
 	t.reads = j.wish.readsUsed(j.g, j.controller, read)
+	j.float = nil
+	if j.paid != nil {
+		j.float = floatAfter(plan, sources, *j.paid)
+	}
 	// #6933: mana left counts only for a plan that spends nothing dear.
 	// A dear source (a Treasure, a costless once-each-turn ability) is a
 	// last resort by owner decision (#1621), so a plan is never preferred
@@ -574,6 +625,21 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		}
 	}
 	sc.together = j.together(alone, out)
+	// #7905: and counted again with the mana the plan floats spent on the
+	// held cards the player could cast in this step.
+	sc.floatPayable, sc.floatTogether = sc.payable, sc.together
+	if len(j.float) > 0 {
+		j.useFloat = true
+		var withFloat []heldCard
+		for _, h := range j.held {
+			if j.payable(h, out) {
+				withFloat = append(withFloat, h)
+			}
+		}
+		sc.floatPayable = len(withFloat)
+		sc.floatTogether = j.together(withFloat, out)
+		j.useFloat = false
+	}
 	counted := map[uuid.UUID]bool{}
 	for _, s := range sources {
 		if out[s.CardID] || counted[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
@@ -613,7 +679,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		return plan
 	}
 	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
-		sources: heldSourceMemo(g, wish)}
+		sources: heldSourceMemo(g, wish), paid: &short}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
 	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.keep == 0 && !over {
@@ -814,7 +880,7 @@ func heldSourceMemo(g *Game, wish *autoTapWish) *ManaSourceMemo {
 // Caller must hold g.mu.
 func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded map[uuid.UUID]bool, wish *autoTapWish,
 	held []heldCard, sources []tapSource, best tapPlan, first heldThrift) tapPlan {
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: held, lands: landDropColors(g, controller), base: excluded, paid: &short,
 		sources: heldSourceMemo(g, wish)}
 	bestScore, _ := j.judge(best, sources)
 	// A held card the whole board could not pay for, nothing tapped, no
