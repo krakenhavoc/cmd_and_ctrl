@@ -3566,6 +3566,47 @@ no verdict, which the client counts as a response under any opponent's
 item (removal, Q1). The seat's own turn is unchanged. The change is
 server-side only, and the smart-pass agreement fixture is unchanged.
 
+### Amendment of 2026-12-24 (#7924): on your own turn, the combat waits under an opponent's harmless item on top
+
+#7852's reading above now holds on the seat's own turn too, when the top
+of the stack is an opponent's item. In the seat's own declare attackers or
+declare blockers step, while an opponent's item that threatens nothing of
+the seat's is on top, the combat matches nothing, and a ninjutsu
+activation waits with it (`ninjutsuVerdict` reads `combatWaits`). The CR
+gives the same guarantee on this turn. Once the item resolves, the seat,
+as the active player, gets priority first in the same step (CR 117.3b),
+and the step ends only when everyone passes with the stack empty. pass39's
+audit (96 four-seat games, seeds 3900000 + 1000·t + g, listed on #7917)
+saw 10 such matched stops in the seat's own combat under Woe Strider's scry,
+Spawning Pit's charge, Sakura-Tribe Elder's sacrifice and Laurine's goad.
+They were held by ninjutsu, Ink-Eyes' regeneration and Pongify at a
+blocker, and the bot took none of them.
+
+Unchanged: the seat's own trigger above an opponent's item, which is
+#7859's case; an opponent's item that threatens the seat, such as Murder
+at its attacker; the empty stack; and every move with no verdict. #7391's
+targeted-evasion case "your attack, before blocks, an opponent's ability
+on the stack" now expects false, and the empty-stack case still expects
+true.
+
+**Measured.** pass39's 96 games, before and after on develop `5bcac2861`
+with the then-queued smart-pass branches merged (`feat/pass37-2` among
+them). All 96 games are identical. Stops went 29,048 → 29,028 and false
+stops 7,503 → 7,483 (matched 1,151 → 1,124), out of 220,281 windows.
+Missed answers stayed 292 → 292 and bot responses 1,343 → 1,343.
+- Under an opponent's activated ability, 6 stops are gone. Spawning Pit's
+  4 still stop for Pongify, as removal with no verdict (Q1).
+- The other 14 are under an opponent's trigger or spell on top in the
+  seat's own combat (Carrion Feeder, Ink-Eyes, Mistblade Shinobi, Teferi's
+  Protection).
+
+**Tests.** `TestCombatOnYourOwnTurnWaitsUnderAnOpponentsHarmlessItem`
+replaces `TestCombatOnYourOwnTurnUnchangedUnderAnOpponentsItem`.
+`TestCombatOnYourOwnTurnMatchesAgainOnceTheStackIsEmpty`,
+`TestCombatOnYourOwnTurnStillMatchesUnderAThreat` and
+`TestAnswersNowNinjutsuWaitsUnderAnOpponentsHarmlessItem` are new. The
+waiting cases fail without the change. Server-side only.
+
 ### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
 
 **Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any

@@ -379,6 +379,10 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// combatWaits is set when the combat waits for the stack (#7852,
+	// #7924, combatWaitsForStack): readCombat matched nothing, and a
+	// ninjutsu waits with it.
+	combatWaits bool
 	// surviveTargets holds the seat's permanents that an opponent's item
 	// on the stack targets with something indestructible or regeneration
 	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
@@ -560,7 +564,7 @@ func ownTopTrigger(g *game.Game, seat uuid.UUID) uuid.UUID {
 // for, and smart auto-pass passed the step and the ninjutsu with it. Any
 // other move keeps `v`.
 func (w *answerWindow) ninjutsuVerdict(ninjutsu bool, v *bool) *bool {
-	if !ninjutsu || !w.ownUnblocked {
+	if !ninjutsu || !w.ownUnblocked || w.combatWaits {
 		return v
 	}
 	yes := true
@@ -1093,7 +1097,11 @@ const ownSideAnswers = game.AnswerProtect | game.AnswerSurvive |
 // yet, and animate and combat_grant no longer match it on the seat's own
 // turn (the owner's decision of 2026-10-31, #4734).
 func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
-	if g.Battlefield == nil || w.combatWaitsForStack(g, seat) {
+	if g.Battlefield == nil {
+		return
+	}
+	if w.combatWaitsForStack(g, seat) {
+		w.combatWaits = true
 		return
 	}
 	switch g.Turn.Step {
