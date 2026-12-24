@@ -68,7 +68,7 @@ func init() {
 		OracleID:     "10d482fd-e034-4187-b148-51fe15885360",
 		Name:         "Sunbird's Invocation",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{t},
+		Triggered:    []game.TriggeredAbility{effects.CastPaying(t, game.CastPayoff{FreeCast: true, FromHand: true})},
 	})
 }
 

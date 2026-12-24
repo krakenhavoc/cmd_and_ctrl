@@ -13,6 +13,7 @@ package replayfile
 
 import (
 	"bufio"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -231,6 +232,64 @@ func Expand(plain string) error {
 		return err
 	}
 	return os.Remove(Compressed(plain))
+}
+
+// Append adds one line to the replay, putting a compressed one back as a
+// plain file first. An earlier append cut short, by a full disk or a dying
+// process, leaves a last line with no newline; it is cut off before
+// writing, because a reader stops at the first line it cannot decode and
+// would lose everything after it. The caller holds the lock its writers use.
+func Append(plain string, line []byte) error {
+	const flags = os.O_APPEND | os.O_RDWR
+	f, err := os.OpenFile(plain, flags, 0o644) //nolint:gosec // built from a uuid and a fixed layout
+	if errors.Is(err, fs.ErrNotExist) {
+		if err := Expand(plain); err != nil {
+			return fmt.Errorf("expand replay: %w", err)
+		}
+		f, err = os.OpenFile(plain, flags|os.O_CREATE, 0o644) //nolint:gosec // as above
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	end, err := cutTornLine(f)
+	if err != nil {
+		return fmt.Errorf("repair replay: %w", err)
+	}
+	if _, err := f.Write(append(line, '\n')); err != nil {
+		// The next append would do this too, but there may not be one.
+		_ = f.Truncate(end)
+		return fmt.Errorf("append replay line: %w", err)
+	}
+	return nil
+}
+
+// cutTornLine truncates f after its last newline and returns its length. A
+// file that ends in one, as nearly all do, costs a one-byte read.
+func cutTornLine(f *os.File) (int64, error) {
+	info, err := f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	size := info.Size()
+	buf := make([]byte, 1)
+	for end := size; end > 0; {
+		n := min(end, int64(len(buf)))
+		if _, err := f.ReadAt(buf[:n], end-n); err != nil {
+			return 0, err
+		}
+		if i := bytes.LastIndexByte(buf[:n], '\n'); i >= 0 {
+			if keep := end - n + int64(i) + 1; keep < size {
+				return keep, f.Truncate(keep)
+			}
+			return size, nil
+		}
+		end -= n
+		if len(buf) == 1 {
+			buf = make([]byte, 64<<10)
+		}
+	}
+	return 0, f.Truncate(0)
 }
 
 // Rewrite passes the replay, as plain JSONL, through edit and publishes the

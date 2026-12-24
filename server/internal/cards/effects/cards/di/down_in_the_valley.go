@@ -37,7 +37,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: downInTheValleyGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.LandfallPaying("Down in the Valley — create a 1/1 green Elf (landfall)", game.LandfallPayoff{Tokens: 1},
+				effects.LandfallPaying("Down in the Valley — create a 1/1 green Elf (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1},
 					effects.B34CreateTokens(effects.ThranduilElfToken, 1)),
 			},
 			Text: "Landfall — Whenever a land you control enters, create a 1/1 green Elf creature token.",

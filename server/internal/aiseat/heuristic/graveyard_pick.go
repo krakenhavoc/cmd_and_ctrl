@@ -112,9 +112,18 @@ func (st *state) graveyardPickValue(cfg Config, pl graveyardPlan, c *protocol.Ca
 	}
 	var back, use, paid float64
 	if isCreature(c) {
+		paid = pl.payoff
+	}
+	if cfg.GraveyardLeaversWorthless && c.LeavesGraveyard {
+		// #7643's audit: Worldspine Wurm shuffles itself away and
+		// Kozilek the whole graveyard, so neither is a reanimation
+		// target or a graveyard use; only what the arrival pays (Syr
+		// Konrad) is left.
+		return paid
+	}
+	if isCreature(c) {
 		cv := st.w.CreatureValue(c)
 		back = pl.share * (max(cv-pl.best, 0) + graveyardPickBackup*min(cv, pl.best))
-		paid = pl.payoff
 	}
 	switch {
 	case c.CastsFromGraveyard && returnsCreatures(c):

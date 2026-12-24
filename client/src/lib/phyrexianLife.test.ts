@@ -10,6 +10,7 @@ import {
   phyrexianSymbolsForAbility,
   phyrexianSymbolsForCast,
   shouldAskPhyrexianLife,
+  suggestPhyrexianLife,
 } from "./phyrexianLife";
 import { PAY_LIFE_LABEL, grantedLifeOffered } from "./payLifeForMana";
 import { applyCastChoices, castChoicesBase } from "./targeting";
@@ -243,5 +244,15 @@ describe("the card menu's pay-life row (ADR 0131 §4)", () => {
 
   it("uses the registered label", () => {
     expect(PAY_LIFE_LABEL).toBe("Pay life for {B}…");
+  });
+});
+
+describe("suggestPhyrexianLife (#7796)", () => {
+  it("starts a printed symbol's stepper at the smallest count that pays under strict payment", () => {
+    expect(suggestPhyrexianLife(true)).toBe(true);
+  });
+  it("starts at 0 with strict payment off or a confirmed Cast anyway: mana is never short", () => {
+    expect(suggestPhyrexianLife(false)).toBe(false);
+    expect(suggestPhyrexianLife(true, true)).toBe(false);
   });
 });

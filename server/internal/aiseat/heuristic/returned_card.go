@@ -100,7 +100,17 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 		return c
 	}
 	body := *c
-	if kind := c.Purpose.SizeCounts; kind != "" {
+	if kind := c.Purpose.SizeCounts; kind == "graveyard_creature" {
+		// #7730: the creature cards left in my graveyard, it not among
+		// them once it is back.
+		n := 0
+		for _, g := range st.myGraveyardCards() {
+			if g.InstanceID != c.InstanceID && isCreature(g) {
+				n++
+			}
+		}
+		body.Power, body.Toughness = n, n
+	} else if kind != "" {
 		n := 0
 		for _, b := range st.bf {
 			if b.Controller == st.me && isType(b, kind) {
@@ -137,7 +147,7 @@ func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64
 	}
 	body := p.planeswalkerBody(st.returnedBody(c))
 	ps := cardPurpose(c)
-	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c))
+	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c)) + p.enterDestroyValue(st, c)
 	drain, _ := p.xDrainCastValue(st, c, 0)
 	v += drain
 	if isCreature(c) && body.Toughness <= 0 && c.Purpose != nil && (c.Purpose.EntryCounters != nil || c.Purpose.SizeCounts != "") {

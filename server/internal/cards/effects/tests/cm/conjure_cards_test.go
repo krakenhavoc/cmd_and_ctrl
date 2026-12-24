@@ -474,10 +474,11 @@ func TestSanguineBrushstrokeConjuresAWorkingBloodArtist(t *testing.T) {
 	if blood == uuid.Nil {
 		t.Fatal("no Blood token")
 	}
-	effectstest.PushHandCardOfType(me, "Spare", "Sorcery")
+	spare := effectstest.PushHandCardOfType(me, "Spare", "Sorcery")
 	me.ManaPool.AddMana(game.ManaToken{Color: "C"})
 	mine, theirs := me.Life, opp.Life
-	if err := g.ActivateCatalogAbility(me.ID, blood, 0, game.ActivateAbilityParams{}); err != nil {
+	// #7799: the Blood's cost discards a card.
+	if err := g.ActivateCatalogAbility(me.ID, blood, 0, game.ActivateAbilityParams{DiscardIDs: []uuid.UUID{spare}}); err != nil {
 		t.Fatalf("crack the Blood token: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, g)

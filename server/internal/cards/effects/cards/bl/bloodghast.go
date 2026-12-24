@@ -38,6 +38,12 @@ import (
 // "late off" is a creature attacking after the opponent it was keyed
 // on went back above 10.
 func init() {
+	// #7637: the trigger brings the card back for no cost, so the bot does
+	// not price its death as a card gone for good.
+	back := effects.Optional(effects.InGraveyard(effects.Landfall(
+		"Bloodghast — return it from your graveyard to the battlefield",
+		effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?")
+	back.Purpose.ReturnsSource = game.ReturnsSourceBattlefield
 	effects.Register(effects.Spec{
 		OracleID:     "e97f9c2b-b41e-4f36-9245-77c0ac125647",
 		Name:         "Bloodghast",
@@ -46,10 +52,6 @@ func init() {
 			effects.RestrictSelf(game.CantBlock),
 			effects.LifeGatedKeyword(effects.SelfWhileAnOpponentsLifeAtMost(10), "haste"),
 		},
-		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.InGraveyard(effects.Landfall(
-				"Bloodghast — return it from your graveyard to the battlefield",
-				effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?"),
-		},
+		Triggered: []game.TriggeredAbility{back},
 	})
 }

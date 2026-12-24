@@ -2800,6 +2800,17 @@ export interface PendingChoiceView {
 // combat ("last_combat"), for one object's ability.
 export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
+/**
+ * One "can't be blocked by" rule (#7550): `power_at_most`, `power_at_least`,
+ * `power_greater_than_own` or `power_less_than_own`. A reader ignores a kind
+ * it doesn't know.
+ */
+export interface BlockerBarView {
+  kind: string;
+  /** The bound, with the first two kinds only; 0 is sent. */
+  amount?: number;
+}
+
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
 // a decimal-string ReplacementEffectID; label is the prompt copy
@@ -2856,6 +2867,13 @@ export interface PickOptionView {
    */
   dungeon?: string;
   room?: string;
+  /**
+   * #7554: the keyword this option gives until end of turn, and the
+   * permanents that gain it, on a "gains your choice of …" prompt. For a
+   * bot's pricing; the client shows the label.
+   */
+  grants?: string;
+  grants_to?: string[];
 }
 
 export interface ReplacementOptionView {
@@ -2964,7 +2982,9 @@ export interface DamageSplitView {
 // are the instance IDs the effect acts on. `on` (#663) is the event
 // condition of a "when you next cast …" trigger, which is owed on the
 // next matching event rather than at a step — such a trigger carries
-// `on` and an empty `at`. Added in S22.
+// `on` and an empty `at`. Added in S22. `returns` (#7724) is
+// "battlefield_tapped" on an earthbend's return: a card in `cards` that
+// dies or is exiled comes back tapped.
 export interface DelayedTriggerView {
   id: string;
   controller: string;
@@ -2974,6 +2994,7 @@ export interface DelayedTriggerView {
   created_seq?: number;
   cards?: string[];
   on?: string[];
+  returns?: string;
 }
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
@@ -5325,6 +5346,10 @@ export interface PurposeView {
   // #6654: a fastland's "enters tapped unless you control N or fewer other
   // lands": N, with land_entry absent (the board decides).
   land_entry_other_lands_at_most?: number;
+  // #7612: a reveal land's "you may reveal a Swamp or Mountain card from
+  // your hand; if you don't, it enters tapped": the land types it names,
+  // space-separated, with land_entry absent (the hand decides).
+  land_entry_reveals_land_types?: string;
   // A fetch land's own row sacrifices it to put N lands onto the
   // battlefield: N, and the life the row costs (#7224).
   fetches_lands?: number;
@@ -5332,11 +5357,22 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // That row trades one such card for a token: a Treasure for a land
+  // card, a 2/2 creature for any other (#6665).
+  exiled_card_for_token?: boolean;
   // An activated row that reads only the creatures attacking as it
   // resolves, and does nothing while none is (#7573).
   needs_attackers?: boolean;
+  // #7613: the board on which an activated row does nothing, the cards its
+  // target player mills, and a card that wants opponents milled.
+  empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
+  target_mills?: number;
+  mill_plan?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
+  // #7614: affinity (CR 702.41a): {1} cheaper for each permanent its
+  // controller has with this type word.
+  affinity_for?: string;
   returns_land_on_entry?: boolean;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
@@ -5360,6 +5396,9 @@ export interface PurposeView {
   mana_counted?: string;
   mana_count_subtype?: string;
   pile_split?: number;
+  // #7620: the stun counters an activated row that only taps its target
+  // puts on it. Bot data.
+  stuns_target?: number;
   controller_loses_life?: number;
   discards?: number;
   lands?: number;
@@ -5403,9 +5442,13 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #7709: the spell returns every card of this sweep class from its
+  // controller's graveyard to the battlefield (Redress Fate:
+  // "artifacts_and_enchantments").
+  returns_own_graveyard?: string;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact";
+  size_counts?: "land" | "artifact" | "graveyard_creature";
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
@@ -5415,7 +5458,15 @@ export interface PurposeView {
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
   // ADR 0130 (amendment of 2026-10-07): what an exert row does.
-  pump?: { power?: number; toughness?: number; keywords?: string[]; cant_be_blocked?: boolean };
+  // one_of (#7554): it also gains one of these keywords, its controller's
+  // choice as the ability resolves.
+  pump?: {
+    power?: number;
+    toughness?: number;
+    keywords?: string[];
+    cant_be_blocked?: boolean;
+    one_of?: string[];
+  };
   extra_combat?: number;
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip
@@ -5535,7 +5586,13 @@ export interface PurposeView {
     min_mana_value?: number;
     damage_each_opponent?: number;
     lose_life_each_opponent?: number;
+    // #7622: Sunbird's Invocation.
+    free_cast?: boolean;
+    from_hand?: boolean;
   };
+  // #7716: the card types of the one target its enters trigger
+  // destroys, comma-separated ("artifact,enchantment"). Bot data.
+  enters_destroys?: string;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -5561,6 +5618,9 @@ export interface TargetPurposeView {
   // #3961: the damage is this many times the number of creatures the
   // cast's "tap any number" cost taps; `damage` is then absent.
   damage_per_tapped?: number;
+  // #7780: the damage instead of `damage` on a cast that pays the card's
+  // kicker (Burst Lightning 4).
+  damage_kicked?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #6699: the picked graveyard card returns to the battlefield if its mana
@@ -5626,6 +5686,14 @@ export interface LandfallPayoffView {
   damage_each_opponent?: number;
   // #6696: the cards its controller mills per land.
   mills?: number;
+  // #7614: the cards a target player or each opponent mills per land.
+  mills_others?: number;
+  // #7684: each token's printed body, when every token is a creature
+  // with that one body (Omnath, Locus of Rage 5/5).
+  token_power?: number;
+  token_toughness?: number;
+  // Its keyword abilities, comma separated and lowercase ("flying").
+  token_keywords?: string;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.
@@ -5645,6 +5713,22 @@ export interface SweepView {
   spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
+  // #7682: what the sweep gives the players whose permanents it takes.
+  returns?: SweepReturnView;
+}
+
+// SweepReturnView is what a sweep hands the controller of each permanent
+// it removes, or with per_player each player who controls one, once
+// (#7682).
+export interface SweepReturnView {
+  creature_tokens?: number;
+  token_power?: number;
+  token_toughness?: number;
+  token_keywords?: string;
+  draws?: number;
+  lands?: number;
+  per_player?: boolean;
+  total_power_counters?: boolean;
 }
 
 // CounterCostOptionView is one permanent that could pay a "remove N
@@ -6371,6 +6455,11 @@ export interface CardView extends CastSurfaceView {
   // ADR 0187 §4 (CR 510.1a): this creature assigns no combat damage this
   // turn (Carrion Rats, Carrion Wurm). Public; battlefield only.
   assigns_no_combat_damage?: boolean;
+  // #7610 (CR 615.1a): the most combat damage one source can deal this
+  // creature while a standing prevention covers it: 0 for "prevent all
+  // damage" (Cho-Manno), 1 for "prevent all but 1" (another Dinosaur
+  // beside Temple Altisaur). Public; battlefield only.
+  combat_damage_limit?: number;
   // ADR 0109 §10 (CR 702.136a): this permanent's haste came from its
   // own riot, so its haste chip is labelled "Riot". Public;
   // battlefield only.
@@ -6380,6 +6469,10 @@ export interface CardView extends CastSurfaceView {
   // of turn", Navigator's Compass's "in addition to its other types".
   // The type line already shows the result. Public; battlefield only.
   land_type_effects?: LandTypeEffect[];
+  // #7550: the "can't be blocked by creatures with power 2 or less" rules
+  // that bind this creature now. Comparisons of power only; for a bot's
+  // attack pricing. Public; battlefield only.
+  cant_be_blocked_by?: BlockerBarView[];
   // S13.5 visual face-down flag (CR 708 — morph / manifest /
   // mutate-bottom, Necropotence's exile). Distinct from known_by_you:
   // a viewer who doesn't know a face-down card gets it redacted to
@@ -6835,6 +6928,10 @@ export interface CardView extends CastSurfaceView {
   // #7566 (bot data) — what that option does in the graveyard besides a
   // cast: abilities that function there (unearth, a self-return) and dredge.
   graveyard_uses?: number;
+  // #7643's audit (bot data) — the option's own text takes it out of a
+  // graveyard as soon as it is put there (Worldspine Wurm, Kozilek). Also set,
+  // with the two fields above, on a library look's options.
+  leaves_graveyard?: boolean;
   // ADR 0155 owner decision 2: the objects this permanent "has all activated
   // abilities of" that the catalog does not automate. They lend nothing; the
   // menu names each in a disabled "<lender>: not automated" line.
@@ -6986,12 +7083,43 @@ export interface AbilityRowView {
   // #7099: true on a row that pays its controller whenever its own object
   // is dealt damage (Boros Reckoner). Bot data.
   damaged_payoff?: true;
+  // #7637: true on a row that triggers only as its own object enters (Gray
+  // Merchant of Asphodel). Bot data.
+  enters?: true;
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
   // #6696: true on the static row "your opponents can't cast spells
   // during your turn" (Dragonlord Dromoka). Bot data.
   locks_opponents_on_your_turn?: true;
+  // ADR 0241 (amendment of 2026-12-23): on a static row that exiles
+  // creatures instead of letting them die, or keeps their deaths from
+  // triggering anything (Rest in Peace, Hushbringer). Bot data.
+  stops_deaths?: DeathStopView;
+  // #7614: on a static row that makes its controller's matching spells
+  // cheaper (Goreclaw, Goblin Electromancer). Bot data.
+  discounts?: SpellDiscountView;
+}
+
+// The generic mana an AbilityRowView.discounts row takes off each spell
+// its controller casts that has every part set here.
+export interface SpellDiscountView {
+  amount: number;
+  // Type-line words, space-separated; any one of them matches.
+  type_words?: string;
+  // The colour letter the spell must have.
+  color?: string;
+  // The least printed power the spell must have.
+  min_power?: number;
+}
+
+// Whose creatures an AbilityRowView.stops_deaths row reaches, relative to
+// the row's controller. An upper bound: a narrower clause is only in the
+// label.
+export interface DeathStopView {
+  whose: "all" | "opponents" | "yours";
+  // Tokens still die as usual ("a card", "a nontoken creature").
+  nontoken_only?: true;
 }
 
 // #3898: one entry of CardView.block_refusals, an attacker this creature

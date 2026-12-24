@@ -28,7 +28,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.InterveningIfYou("you have more cards in hand than each opponent", effects.MoreCardsInHandThanEachOpponent,
+			effects.InGraveyard(effects.InterveningIfPlayers("you have more cards in hand than each opponent",
+				effects.PlayerReads{effects.HandAtLeast(game.FootprintYou), effects.HandAtMost(game.FootprintOpponents)}, effects.MoreCardsInHandThanEachOpponent,
 				effects.AtYourUpkeep(label, effects.OldB587AkutaSacrificeASwamp))),
 		},
 	})

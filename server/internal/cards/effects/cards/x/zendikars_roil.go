@@ -24,7 +24,7 @@ func init() {
 		Name:         "Zendikar's Roil",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Zendikar's Roil — create a 2/2 Elemental (landfall)", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Elemental"), N: 1})),
+			effects.LandfallPaying("Zendikar's Roil — create a 2/2 Elemental (landfall)", game.LandfallPayoff{Tokens: 1, TokenPower: 2, TokenToughness: 2}, effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 green Elemental"), N: 1})),
 		},
 	})
 }

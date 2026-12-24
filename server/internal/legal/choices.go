@@ -3197,7 +3197,12 @@ func (e *enumerator) creatureTypeAnswers() []string {
 // empty: with every board answer refused it offers the first canonical
 // type the prompt allows, so the seat always has a move.
 func (e *enumerator) creatureTypeAnswersFor(c *game.PendingChoice) []string {
-	types := e.creatureTypeAnswers()
+	var types []string
+	if harmed, ok := e.chosenTypeHarms(c); ok {
+		types = e.harmedCreatureTypeAnswers(harmed)
+	} else {
+		types = e.creatureTypeAnswers()
+	}
 	if len(c.ExcludedTypes) == 0 {
 		return types
 	}
@@ -3216,6 +3221,137 @@ func (e *enumerator) creatureTypeAnswersFor(c *game.PendingChoice) []string {
 		}
 	}
 	return out
+}
+
+// chosenTypeHarms reports whether the prompt's source removes the
+// creatures of the type named (#7757, game.Sweep.OfChosenType:
+// Extinction, Witch's Vengeance, Outbreak, Tsabo's Decree), and whose
+// creatures it reaches: the players the asking item targets (Tsabo's
+// Decree), or else every player. False for every other source: Door of
+// Destinies, Cavern of Souls and Kindred Dominance want the chooser's
+// own tribe.
+func (e *enumerator) chosenTypeHarms(c *game.PendingChoice) (reached []uuid.UUID, ok bool) {
+	if c.Source == uuid.Nil {
+		return nil, false
+	}
+	src := findCardAnywhere(e.g, c.Source)
+	if src == nil || !game.CardPurposeOfPtr(src).Sweep.OfChosenType {
+		return nil, false
+	}
+	return c.AskedPlayerTargets(), true
+}
+
+// harmedTypeWeight is what one creature counts for when a type is ranked
+// by what naming it removes: one for the body and one per mana value, so
+// a commander outweighs a token.
+func harmedTypeWeight(c *game.Card) int {
+	return 1 + c.ManaValue()
+}
+
+// harmedCreatureTypeAnswers ranks the answers to a prompt whose source
+// removes the chosen type's creatures (#7757). The candidates are the
+// types among the opponents' creatures that the effect reaches (reached
+// names the players it reaches; nil is every player), each scored by
+// the weight of the opponents' creatures of it it removes less the
+// weight of the chooser's own, best first and then alphabetically.
+// A type that hits nothing of the chooser's own and none of theirs is
+// offered after the types that gain, so a seat with no good answer can
+// name one that costs it nothing; types that cost more than they take
+// come last. Changelings are of every type (CR 702.73a), so each one is
+// counted against every candidate.
+func (e *enumerator) harmedCreatureTypeAnswers(reached []uuid.UUID) []string {
+	reaches := func(p uuid.UUID) bool { return len(reached) == 0 || slices.Contains(reached, p) }
+	score := map[string]int{}
+	onBoard := map[string]bool{}
+	changelings := 0
+	for i := range e.g.Battlefield.Cards {
+		c := &e.g.Battlefield.Cards[i]
+		if !c.IsCreature() || !reaches(c.Controller) {
+			continue
+		}
+		w := harmedTypeWeight(c)
+		if c.Controller == e.seat {
+			w = -w
+		}
+		if game.HasAllCreatureTypes(c) {
+			changelings += w
+			continue
+		}
+		for _, t := range game.CreatureTypesOf(c) {
+			canon, ok := game.CanonicalCreatureType(t)
+			if !ok {
+				continue
+			}
+			onBoard[canon] = true
+			if c.Controller != e.seat {
+				if _, seen := score[canon]; !seen {
+					score[canon] = 0
+				}
+			}
+		}
+	}
+	// Score only the opponents' types, but count every creature of each.
+	for t := range score {
+		score[t] = changelings
+	}
+	for i := range e.g.Battlefield.Cards {
+		c := &e.g.Battlefield.Cards[i]
+		if !c.IsCreature() || !reaches(c.Controller) || game.HasAllCreatureTypes(c) {
+			continue
+		}
+		w := harmedTypeWeight(c)
+		if c.Controller == e.seat {
+			w = -w
+		}
+		seen := map[string]bool{}
+		for _, t := range game.CreatureTypesOf(c) {
+			if canon, ok := game.CanonicalCreatureType(t); ok && !seen[canon] {
+				seen[canon] = true
+				if _, cand := score[canon]; cand {
+					score[canon] += w
+				}
+			}
+		}
+	}
+	types := make([]string, 0, len(score)+1)
+	for t := range score {
+		types = append(types, t)
+	}
+	sort.Slice(types, func(i, j int) bool {
+		if score[types[i]] != score[types[j]] {
+			return score[types[i]] > score[types[j]]
+		}
+		return types[i] < types[j]
+	})
+	// The harmless answer: the first canonical type no reached creature
+	// has, worth the changelings alone (nothing at all without them),
+	// placed after every type worth more.
+	for _, t := range game.AllCreatureTypes {
+		if onBoard[t] {
+			continue
+		}
+		at := sort.Search(len(types), func(i int) bool { return score[types[i]] < changelings })
+		types = slices.Insert(types, at, t)
+		break
+	}
+	if e.opts.expanding() {
+		seen := make(map[string]bool, len(types))
+		for _, t := range types {
+			seen[t] = true
+		}
+		for _, t := range game.AllCreatureTypes {
+			if !seen[t] {
+				types = append(types, t)
+			}
+		}
+	}
+	if limit := e.capOr(creatureTypeAnswersCap); len(types) > limit {
+		types = types[:limit]
+	}
+	if left := len(game.AllCreatureTypes) - creatureTypesOffered(types); left > 0 {
+		e.noteCut(CapCreatureTypes, left, false)
+	}
+	return types
 }
 
 // creatureTypesOffered counts the canonical types among the answers.
@@ -3493,6 +3629,9 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 	case game.PendingChoiceChooseCards:
 		if c.AnyPlayerOffer != nil && c.AnyPlayerOffer.EachLife > 0 {
 			return e.offerLegPool(c)
+		}
+		if c.ChooseDestination == game.ChooseUntap {
+			return e.bestUntapFirst(c.ChooseCards)
 		}
 	case game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
 		// #2525: permanents AND seats, the engine's suggestion first so

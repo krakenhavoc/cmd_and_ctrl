@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords:     []string{game.KeywordSunburst},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a +1/+1 counter from this creature: This creature gains your choice of flying, first strike, or haste until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, 0, 0, lunarAvengerKeywords...),
 			Cost:    effects.RemoveCountersFromThis(game.CounterPlusOne, 1),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.PickOption{
@@ -33,6 +33,7 @@ func init() {
 					Options: []game.ChoiceOption{
 						{Label: "Flying"}, {Label: "First strike"}, {Label: "Haste"},
 					},
+					Grants:  lunarAvengerKeywords,
 					ThenKey: lunarAvengerAnswer,
 				}.Apply(effects.NewContext(g, item))
 			},

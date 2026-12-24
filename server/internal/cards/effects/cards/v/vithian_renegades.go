@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "78fa248d-7f45-4d43-b3e3-c726db938b0f",
 		Name:         "Vithian Renegades",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact"}, // #7716
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Vithian Renegades — destroy target artifact", effects.DestroyChosenPermanent),
 				effects.TargetPermanent("target artifact", effects.Artifact())),

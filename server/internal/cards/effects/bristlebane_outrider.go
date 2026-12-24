@@ -24,7 +24,7 @@ func init() {
 		Name:         "Bristlebane Outrider",
 		Completeness: CompletenessFull,
 		BlockRules: []game.BlockRule{
-			CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"),
+			CantBeBlockedByPowerAtMost(OnSelf(), 2),
 		},
 		Static: []game.StaticAbility{{
 			Label:    "As long as another creature entered the battlefield under your control this turn, this creature gets +2/+0.",

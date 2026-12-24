@@ -139,3 +139,15 @@ export function shouldAskPhyrexianLife(
 export function onlyGrantedSymbols(symbols: number, granted: number): boolean {
   return symbols > 0 && granted >= symbols;
 }
+
+// suggestPhyrexianLife is whether the stepper opens by stepping up from 0
+// to the smallest count whose mana half the auto-tap preview says pays
+// (the modal's `suggest`, ADR 0131 §4). A printed symbol always opens the
+// stepper (shouldAskPhyrexianLife); #7796: it now starts at that count
+// too, so a Gitaxian Probe with no blue source opens on 1 rather than on
+// a red 0. When 0 pays the preview says so first and the stepper stays at
+// 0, so no life is ever put forward unasked. With strict payment off, or a
+// confirmed "Cast anyway", mana is never short, so it starts at 0.
+export function suggestPhyrexianLife(strictMana: boolean, forceCast = false): boolean {
+  return strictMana && !forceCast;
+}

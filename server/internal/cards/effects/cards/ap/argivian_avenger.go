@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Until end of turn, this creature gets -1/-1 and gains your choice of flying, vigilance, deathtouch, or haste.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, -1, -1, argivianAvengerKeywords...),
 			Cost:    effects.ManaCost("{1}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {
@@ -38,6 +38,7 @@ func init() {
 					Options: []game.ChoiceOption{
 						{Label: "Flying"}, {Label: "Vigilance"}, {Label: "Deathtouch"}, {Label: "Haste"},
 					},
+					Grants:  argivianAvengerKeywords,
 					ThenKey: argivianAvengerAnswer,
 				}.Apply(effects.NewContext(g, item))
 			},

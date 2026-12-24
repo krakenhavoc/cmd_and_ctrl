@@ -1,0 +1,1 @@
+judged (target): On turn 1, with no creature on any board and no lethal anywhere, the bot spent Seal of Fire for 2 damage to a 40-life player. Holding it as removal was clearly better. [#7629]; chose "Seal of Fire: Sacrifice this enchantment: It deals 2 damage to any target. targeting heuristic2"

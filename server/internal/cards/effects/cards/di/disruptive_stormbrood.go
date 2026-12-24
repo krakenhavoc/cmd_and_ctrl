@@ -31,6 +31,7 @@ func init() {
 		OracleID:        DisruptiveStormbroodOracleID,
 		Name:            "Disruptive Stormbrood",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Disruptive Stormbrood — destroy up to one target artifact or enchantment", func(g *game.Game, item *game.StackItem) error {

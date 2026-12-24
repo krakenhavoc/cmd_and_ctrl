@@ -36,7 +36,8 @@ import (
 func init() {
 	wipe := effects.ChapterTrigger(3, effects.SagaChapterLabel("The Phasing of Zhalfir", 3, "destroy all creatures; a 2/2 Phyrexian for each"),
 		phasingOfZhalfirWipe)
-	wipe.Purpose = game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}}
+	wipe.Purpose = game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy,
+		Returns: game.SweepReturn{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2}}}
 	target := func() *game.TargetSpec {
 		return effects.Another(effects.TargetPermanent("another target nonland permanent", effects.Nonland()))
 	}

@@ -398,27 +398,9 @@ func blockRuleFromScopedMod(e ScopedEffect, m Mod) BlockRule {
 			},
 		}
 	case ModCantBeBlockedByPower:
-		affected := affectedPredicate(e.Affected)
-		n := m.Amount
-		return BlockRule{
-			Reason: BlockReasonCantBeBlockedBy,
-			Label:  m.Text,
-			Pair: func(g *Game, attacker, blocker, _ *Card) bool {
-				// The power the comparison rules use (CR 208.1,
-				// negative power included), read live.
-				return blocker != nil && blocker.PowerForComparison() <= n && affected(attacker, g, nil)
-			},
-		}
+		return BlockRuleBarring(scopedRuleBinds(e), BlockerBar{Kind: BlockerPowerAtMost, Amount: m.Amount}, m.Text)
 	case ModCantBeBlockedByPowerAtLeast:
-		affected := affectedPredicate(e.Affected)
-		n := m.Amount
-		return BlockRule{
-			Reason: BlockReasonCantBeBlockedBy,
-			Label:  m.Text,
-			Pair: func(g *Game, attacker, blocker, _ *Card) bool {
-				return blocker != nil && blocker.PowerForComparison() >= n && affected(attacker, g, nil)
-			},
-		}
+		return BlockRuleBarring(scopedRuleBinds(e), BlockerBar{Kind: BlockerPowerAtLeast, Amount: m.Amount}, m.Text)
 	case ModCantBeBlockedByTokens:
 		affected := affectedPredicate(e.Affected)
 		return BlockRule{
@@ -495,6 +477,13 @@ func blockRuleFromScopedMod(e ScopedEffect, m Mod) BlockRule {
 		}
 	}
 	return BlockRule{}
+}
+
+// scopedRuleBinds is BlockRule.Binds for a record: the creatures it is
+// pinned to.
+func scopedRuleBinds(e ScopedEffect) func(g *Game, attacker, source *Card) bool {
+	affected := affectedPredicate(e.Affected)
+	return func(g *Game, attacker, _ *Card) bool { return attacker != nil && affected(attacker, g, nil) }
 }
 
 // blockRuleAllowedPredicate is ModCantBeBlockedExceptBy's "allowed"

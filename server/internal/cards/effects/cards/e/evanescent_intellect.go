@@ -22,7 +22,7 @@ func init() {
 			Key: evanescentIntellectGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{1}{U}, {T}: Target player mills three cards.",
-				Purpose: game.Purpose{},
+				Purpose: game.Purpose{TargetMills: 3},
 				Cost:    effects.Plus(effects.ManaCost("{1}{U}"), effects.TapCost()),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.TargetPlayerMillsEffect(3),

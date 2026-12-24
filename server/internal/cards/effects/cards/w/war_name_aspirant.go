@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.AvB16SelfEntersWithCountersIfRaid(game.CounterPlusOne, 1)},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(1), "creatures with power 1 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 1),
 		},
 	})
 }

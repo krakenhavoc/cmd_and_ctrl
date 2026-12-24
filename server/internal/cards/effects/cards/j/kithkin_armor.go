@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantCreature(),
 		Purpose:      game.Purpose{Aura: game.AuraBenefit},
-		BlockRules:   []game.BlockRule{effects.CantBeBlockedBy(effects.OnAttached(), effects.PowerGE(3), "creatures with power 3 or greater")},
+		BlockRules:   []game.BlockRule{effects.CantBeBlockedByPowerAtLeast(effects.OnAttached(), 3)},
 		Activated: []effects.ActivatedAbility{effects.NextDamageShieldRow(
 			"Sacrifice this Aura: The next time a source of your choice would deal damage to enchanted creature this turn, prevent that damage.",
 			effects.SacrificeThis(), nil, effects.PreventNextDamageFromChosenSource(effects.ShieldEnchantedCreature))},

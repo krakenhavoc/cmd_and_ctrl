@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{game.KeywordExalted},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}, {T}: Draw a card, then discard a card.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, Discards: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Draws: 1, Discards: 1, EmptyWhen: game.EmptyWithoutHand},
 			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.LootOne(g, item, 1)

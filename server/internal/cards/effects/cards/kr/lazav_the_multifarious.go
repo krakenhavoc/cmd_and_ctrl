@@ -49,8 +49,9 @@ import (
 const lazavTheMultifariousGrant = "lazav-the-multifarious/this-ability"
 
 var lazavTheMultifariousAbility = effects.ActivatedAbility{
-	Label: "{X}: Lazav becomes a copy of target creature card in your graveyard with mana value X, except its name is Lazav, the Multifarious, it's legendary in addition to its other types, and it has this ability.",
-	Cost:  effects.ManaCost("{X}"),
+	Label:   "{X}: Lazav becomes a copy of target creature card in your graveyard with mana value X, except its name is Lazav, the Multifarious, it's legendary in addition to its other types, and it has this ability.",
+	Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
+	Cost:    effects.ManaCost("{X}"),
 	Targets: effects.TargetCardInGraveyard("target creature card in your graveyard with mana value X",
 		effects.Creature(), effects.YouOwn()).WithManaValueEqualsX(),
 	Effect: func(g *game.Game, item *game.StackItem) error {

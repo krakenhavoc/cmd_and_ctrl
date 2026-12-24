@@ -26,7 +26,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("your life total is less than your starting life total", effects.S82OldB358LifeBelowStarting,
+			effects.InterveningIfPlayers("your life total is less than your starting life total",
+				effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)}, effects.S82OldB358LifeBelowStarting,
 				effects.WhenThisEnters("Resolute Archangel — your life total becomes equal to your starting life total",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)

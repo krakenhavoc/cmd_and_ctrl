@@ -98,7 +98,17 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 	if grantsNothingNew(c, pump) {
 		return redundantGrant
 	}
+	// #7761 (combat_grant_window.go): haste on an attacker, evasion on a
+	// blocker or after blocks, change nothing.
+	if p.grantPastWindow(st, c, pump) {
+		return redundantGrant
+	}
 	gain, _ := p.pumpAttackGain(st, c, pump)
+	if p.cfg.PriceKeywordChoices && pump != nil && len(pump.OneOf) > 0 {
+		// #7554: the best keyword of the bot's choice, which does nothing
+		// when none of them helps now, in combat or not.
+		return max(gain, p.bestKeywordGain(st, c, pump))
+	}
 	if inCombatNow(st, c) {
 		gain += p.cfg.CombatGrant
 	}
@@ -222,6 +232,11 @@ func (st *state) temporaryPicks(m legal.Move, pumpX bool) ([]targetRef, []*proto
 // creature it helps in combat is one too (#4320, team_pump.go).
 func (p *Policy) spareCombatGrant(st *state, m legal.Move) bool {
 	if p.spareTeamPump(st, m) {
+		return true
+	}
+	// #7797 (unblocked_pump.go): a self power pump on an unblocked
+	// attacker, and with no mana held back when the pumps make lethal.
+	if ok, lethal := p.unblockedSelfPump(st, m); ok && (lethal || st.manaToSpare(m)) {
 		return true
 	}
 	return p.spareTemporaryMove(st, m, func(c *protocol.CardView, _ *protocol.TargetPurposeView) bool {

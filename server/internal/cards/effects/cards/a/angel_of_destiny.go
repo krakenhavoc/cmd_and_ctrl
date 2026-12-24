@@ -38,7 +38,8 @@ func init() {
 					}
 					return effects.GainLife{Player: ev.Target, Amount: ev.Amount}.Apply(ctx)
 				}),
-			effects.InterveningIfYou("you have at least 15 life more than your starting life total",
+			effects.InterveningIfPlayers("you have at least 15 life more than your starting life total",
+				effects.PlayerReads{effects.LifeAtLeast(game.FootprintYou)},
 				effects.S82OldB091FifteenAboveStartingLife,
 				effects.AtYourEndStep("Angel of Destiny — each player this creature attacked this turn loses the game",
 					func(g *game.Game, item *game.StackItem) error {

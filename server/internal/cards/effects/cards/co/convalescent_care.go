@@ -22,7 +22,8 @@ func init() {
 		Name:         "Convalescent Care",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you have 5 or less life", effects.OldD040LifeAtMostFive,
+			effects.InterveningIfPlayers("you have 5 or less life",
+				effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)}, effects.OldD040LifeAtMostFive,
 				effects.AtYourUpkeep("Convalescent Care — you gain 3 life and draw a card",
 					effects.Do(effects.GainLife{Amount: 3}, effects.DrawCards{N: 1}))),
 		},

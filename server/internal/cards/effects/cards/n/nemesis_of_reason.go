@@ -32,6 +32,7 @@ func init() {
 		OracleID:     "b1d70845-869b-45f7-b4bf-1549bac51d58",
 		Name:         "Nemesis of Reason",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventAttack},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

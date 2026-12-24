@@ -51,15 +51,18 @@ func init() {
 			{
 				Label:   "{2}: This creature gains your choice of banding, bushido 1, double strike, fear, flying, first strike, haste, landwalk of your choice, protection from a color of your choice, provoke, rampage 1, shadow, or trample until end of turn.",
 				Cost:    effects.ManaCost("{2}"),
-				Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+				Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, 0, 0, game.KeywordBanding, "double strike", "fear", "flying", "first strike", "haste", "shadow", "trample"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					options := make([]game.ChoiceOption, len(greaterMorphlingGains))
+					keywords := make([]string, len(greaterMorphlingGains))
 					for i, gain := range greaterMorphlingGains {
 						options[i] = game.ChoiceOption{Label: gain.label}
+						keywords[i] = gain.keyword
 					}
 					return effects.PickOption{
 						Question: "Greater Morphling gains which until end of turn?",
 						Options:  options,
+						Grants:   keywords,
 						ThenKey:  greaterMorphlingGainChosen,
 					}.Apply(effects.NewContext(g, item))
 				},

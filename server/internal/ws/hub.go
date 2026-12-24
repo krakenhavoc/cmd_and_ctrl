@@ -331,7 +331,7 @@ func (h *Hub) unregister(c *Client) {
 	if ok {
 		delete(h.clients, c)
 		close(c.send)
-		c.feedGone = true
+		c.gone = true
 		if c.feed == nil {
 			if !c.hidden {
 				h.markLeftLocked(c)
@@ -1025,11 +1025,13 @@ type Client struct {
 
 	// feed is set on a socket bound to a feed instead of a game (the
 	// draft, feed.go); feedDetach is what tells the feed it has gone.
-	// feedGone is set under hub.mu when the send channel closes, so a
-	// feed's own goroutine never sends on a closed channel.
 	feed       Feed
 	feedDetach func()
-	feedGone   bool
+
+	// gone is set under hub.mu when unregister closes the send channel.
+	// A goroutine that is not iterating hub.clients (the read pump, a
+	// feed's own) checks it under the hub's read lock before it sends.
+	gone bool
 
 	// feedNext is the newest feed frame the writer has not taken, and
 	// feedReady tells the writer there is one (#5698). A feed's frames
@@ -2051,12 +2053,23 @@ func (c *Client) sendFrame(f protocol.Frame) {
 // the snapshot for an action, be quietly dropped would mask real bugs.
 // kind is what cmdctrl_ws_frames_total counts a queued frame under,
 // and cmdctrl_ws_sent_bytes_total its length (ADR 0205).
+//
+// A frame for a client the hub has dropped is discarded. EvictSpectator
+// unregisters from the lobby's goroutine, so the send channel can close
+// while the read pump is answering a frame, and a send then would panic.
+// The read lock is held across the send. Caller must NOT hold hub.mu.
 func (c *Client) sendRaw(kind protocol.Kind, raw []byte) {
+	c.hub.mu.RLock()
+	defer c.hub.mu.RUnlock()
+	if c.gone {
+		return
+	}
 	c.sendOut(kind, outFrame{raw: raw})
 }
 
 // sendOut is sendRaw for a frame that may be shared with other
-// connections (Hub.sharedFrame).
+// connections (Hub.sharedFrame). Caller MUST hold hub.mu and know that c
+// is not gone, as a broadcast over hub.clients does.
 func (c *Client) sendOut(kind protocol.Kind, f outFrame) {
 	select {
 	case c.send <- f:

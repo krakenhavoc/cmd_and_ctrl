@@ -33,7 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: This artifact becomes a Shapeshifter artifact creature with base power and toughness 3/3 until end of turn.",
 			Cost:    effects.ManaCost("{2}"),
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if effects.SourceIsNewObject(g, item) {
 					return nil

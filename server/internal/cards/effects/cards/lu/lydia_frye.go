@@ -26,7 +26,7 @@ func init() {
 		Name:         "Lydia Frye",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(3), "creatures with power 3 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 3),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Lydia Frye — surveil X, where X is the number of tapped Assassins you control",

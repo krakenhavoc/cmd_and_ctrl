@@ -1155,6 +1155,20 @@ func TestB39NestedShamblerMakesTappedSquirrelsForItsLastKnownPower(t *testing.T)
 	}
 }
 
+// #7636: the row tells the bot that its own death makes 1/1 tokens, one
+// per point of its power.
+func TestB39NestedShamblerDeclaresItsDeathTokens(t *testing.T) {
+	spec, ok := effects.Lookup(effectstest.B39NestedShamblerOracle)
+	if !ok || len(spec.Triggered) != 1 {
+		t.Fatalf("Nested Shambler: registered %v, want one triggered row", ok)
+	}
+	r := spec.Triggered[0]
+	if !r.Dies || r.Purpose.Fires != game.FiresSelfDies || r.Purpose.TokensCounted != game.TokenCountSourcePower ||
+		r.Purpose.CreatureTokenPower != 1 || r.Purpose.CreatureTokenToughness != 1 {
+		t.Errorf("Dies %v, Purpose %+v", r.Dies, r.Purpose)
+	}
+}
+
 // --- Erebos, Bleak-Hearted ---------------------------------------------
 
 func TestB39ErebosIsNotACreatureBelowFiveDevotion(t *testing.T) {

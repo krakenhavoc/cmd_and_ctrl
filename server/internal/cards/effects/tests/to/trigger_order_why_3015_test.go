@@ -73,7 +73,7 @@ func TestTheOrderPromptSaysWhyOnARealBoard(t *testing.T) {
 		effectstest.PushCatalogPermanent(g, me.ID, "Independence Counting Probe", "Creature — Construct", effectstest.IndependenceCountingProbe, false)
 		effectstest.CastCatalogSpell(t, g, "Sandbox Instant", "Instant", "", nil)
 		wantWhy(t, effectstest.SettleUntilOrderPrompt(t, g),
-			"Independence Counting Probe's trigger is handled by the players, so the game can't tell whether the order matters.")
+			"The game can't yet compare Independence Counting Probe's trigger with the others, so it can't tell whether the order matters.")
 	})
 	t.Run("object tie: Riders reads the Elf Marwyn puts a counter on", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)

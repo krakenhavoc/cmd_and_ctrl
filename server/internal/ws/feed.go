@@ -169,12 +169,12 @@ type feedFrame struct {
 // taken yet (#5698). It does not go through send, so a burst of feed
 // frames never fills the send buffer. A feed sends from its own
 // goroutines, which can race the socket's teardown; once the socket is
-// gone (feedGone, set by unregister under the hub's lock) the frame is
+// gone (c.gone, set by unregister under the hub's lock) the frame is
 // dropped. Before the client is admitted (the first frame, staged by
 // Attach) the writer has not started, and the frame waits for it.
 func (c *Client) sendFeed(kind protocol.Kind, raw []byte) {
 	c.hub.mu.RLock()
-	gone := c.feedGone
+	gone := c.gone
 	c.hub.mu.RUnlock()
 	if gone {
 		return

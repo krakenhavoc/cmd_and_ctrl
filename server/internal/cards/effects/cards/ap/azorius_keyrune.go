@@ -29,7 +29,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{U}: This artifact becomes a 2/2 white and blue Bird artifact creature with flying until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{W}{U}"),
 			Effect: effects.GtcKeyruneAnimate("Azorius Keyrune — a 2/2 white and blue Bird artifact creature with flying until end of turn",
 				2, 2, "Bird", []string{"W", "U"}, "flying"),

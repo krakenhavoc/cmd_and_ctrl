@@ -83,7 +83,7 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 			continue
 		}
 		sweep = true
-		v += st.sweepCostBy(p.Sweep, item.Controller, item.XValue)
+		v += st.sweepCostBy(cfg, p.Sweep, item.Controller, item.XValue)
 	}
 	aimed := false
 	for _, ref := range item.Targets {
@@ -235,7 +235,7 @@ const threatHand = 4.0
 // sweepCostBy is what sweep s, cast by `caster`, costs the bot: ScoreEval
 // as it stands less ScoreEval with what it removes taken off each seat's
 // board. Negative when the wipe helps the bot.
-func (st *state) sweepCostBy(s *protocol.SweepView, caster string, x int) float64 {
+func (st *state) sweepCostBy(cfg Config, s *protocol.SweepView, caster string, x int) float64 {
 	if st.evals[st.me] == nil {
 		return 0
 	}
@@ -270,6 +270,12 @@ func (st *state) sweepCostBy(s *protocol.SweepView, caster string, x int) float6
 				loss[c.Controller] += t * 2 * st.w.CommanderTax
 			}
 		}
+	}
+	// #7682 (sweep_returns.go): what it gives each of them for that.
+	for id, g := range st.sweepReturns(cfg, []protocol.SweepView{*s}, func(c *protocol.CardView, s *protocol.SweepView) float64 {
+		return st.sweepRemoves(c, s, caster, x)
+	}) {
+		loss[id] -= g.value
 	}
 	after := make(map[string]*SeatEval, len(st.evals))
 	for id, e := range st.evals {
