@@ -320,6 +320,12 @@ type Config struct {
 	// the Bait was held through the attack that killed the bot. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldsWithExtras bool
+	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
+	// and costs the bot half its life, and keeps its mana for one, also when
+	// the card can't be cast in the bot's own main phase (half_life_fog.go,
+	// #6770, the owner's decision of 2026-12-24). On in DefaultConfig; off in
+	// BaselineConfig.
+	FogSavesHalfLife bool
 	// HoldUpMana keeps mana open in the bot's own main phase for an
 	// instant in hand when what that instant is expected to be worth on
 	// the opponents' turns beats what the mana would develop now
@@ -8470,7 +8476,9 @@ func DefaultConfig() Config {
 		PriceShieldSaves: true,
 		// #7169: a fog that does something else too.
 		ShieldsWithExtras: true,
-		HoldUpMana:        true,
+		// #6770: and against half the bot's life, not only all of it.
+		FogSavesHalfLife: true,
+		HoldUpMana:       true,
 		// #6593: a draw instant is cast in the end step before the bot's
 		// turn.
 		HoldDrawsForEndStep: true,
@@ -10188,6 +10196,7 @@ func BaselineConfig() Config {
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
+	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
 	c.DrawFindsLandDrop = false
