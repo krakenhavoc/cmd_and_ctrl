@@ -511,6 +511,19 @@ func (g *Game) autoTapTopUpMemoLocked(
 				if better, ok := g.fullerPlanLocked(controller, plan, short, excluded, wish); ok && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
 				}
+				// #7675: a dear source is unavoidable, and a {2/R} pip paid
+				// with two plain mana may still spare a second
+				// (autotap_twobrid.go). Asked last, so the plan it has to
+				// match is the one weighed for the held cards.
+				if spends.dear {
+					if cheap, cok := g.lessDearTwobridLocked(controller, plan, short, excluded, wish); cok && g.planFundsLocked(p, cheap, short, cost, xValue, ctx) {
+						plan = cheap
+						if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+							plan = better
+						}
+						spends = spendsOf(plan, gatherWishedSources(g, controller, excluded, wish))
+					}
+				}
 			}
 			// #6834: the plan taps a utility land, a rock or a mana
 			// creature (#6690's Keep), and a Signet the plain lands fund

@@ -638,6 +638,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-24: a {2/R} pip paid with two plain mana before a second dear source ([#7675](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7675))
+
+**Why.** The coloured pass gives a two-mana hybrid (CR 107.4e) every source of its colour, a point of life and a Treasure included, before it pays the pip as two generic. #6779's plain retry asks only for a plan with no dear source at all. So Flame Javelin {2/R}{2/R}{2/R} from a Forest, an Island and three Treasures cracked all three, though the two lands pay one pip.
+
+**What changes.** `lessDearTwobridLocked` (`autotap_twobrid.go`) runs when the plan still spends a dear source after the held cards' climb. It solves each choice of those pips as two generic apiece, as it is and with one of the plan's dear permanents left out. It keeps the plan with the fewest dear sources, then the least life, then the least energy. More permanents may be tapped, the trade #6779 made. Every other rule is the judge's: no fewer held cards payable, no dear permanent the first plan did not book, no more frozen sources, and no wanted source, reading or rider given up. The result is weighed for the held cards once more. At most 24 solves are asked, and none for a cost without such a pip.
+
+**Never weaker or stronger.** Ordering only. A plan that finds nothing better pays as before, and `planFundsLocked` carries the new plan out on a clone first.
+
+**Back-outs** are in `autotap_twobrid_test.go`. Without the retry the Sol Ring row and both "lands for a Treasure" rows of `TestAutoTapPaysATwobridPipWithTwoPlainMana` fail. The rows with only Treasures, with red lands, with a plain {R}{R} and with a held card that needs the two lands are the guards.
+
+---
+
 ### Amendment 2026-12-22: a plan whose every entry is dear ([#7246](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7246))
 
 **Why.** Beside Goldspan Dragon the auto-tapper paid City of Brass's point of life where a land that costs nothing, or a Treasure's second mana, pays the same. Obelisk Spider {1}{B}{G} (seed 45103 r7) was paid with City of Brass, Sulfurous Springs' {B} and a Treasure's one mana, two life, where the Treasure's two and one of the lands pay for one. Every entry of that plan is dear, and `fewerBesideDearLocked` returned early on such a plan, so the change above (#7145), which lets it leave a painful entry out, never ran. Deathbloom Ritualist {3}{B}{G} (seed 49904 r8, and Rendmaw 49908 r6) paid City of Brass beside two Treasures and an untapped Overgrown Tomb; #7145's change already pays those with the Tomb.
