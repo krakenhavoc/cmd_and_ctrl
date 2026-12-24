@@ -1119,6 +1119,9 @@ type SweepView struct {
 	CountSubtype string `json:"count_subtype,omitempty"`
 	// SparesSubtype: permanents with this subtype are spared.
 	SparesSubtype string `json:"spares_subtype,omitempty"`
+	// SparesChosenType: creatures of the type chosen as it resolves are
+	// spared (Kindred Dominance, #7756).
+	SparesChosenType bool `json:"spares_chosen_type,omitempty"`
 	// SparesTarget: the creature it targets is spared.
 	SparesTarget bool `json:"spares_target,omitempty"`
 	// DefendingPlayer: on a self_attacks row, only what that attack's
@@ -1461,6 +1464,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			Partial:         s.Partial,
 
 			KeepsOneOfEachType: s.KeepsOneOfEachType,
+			SparesChosenType:   s.SparesChosenType,
 		}
 		if r := s.Returns; !r.IsZero() {
 			v.Sweep.Returns = &SweepReturnView{

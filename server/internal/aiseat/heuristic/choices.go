@@ -273,6 +273,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+	case choiceCreatureType:
+		// #7756: Kindred Dominance's type keeps the most
+		// (chosen_type_keep.go).
+		if v, why, ok := p.chosenTypeKeepValue(st, ch, cp.CreatureType); ok {
+			return v, why
+		}
 	case choiceLegendRule:
 		// data55: the legend rule's keep (legend_keep.go).
 		if p.cfg.PriceLegendKeep {

@@ -2045,6 +2045,13 @@ type Sweep struct {
 	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
 	// spares nothing else then needs no Partial.
 	SparesSubtype string
+	// SparesChosenType is set when the sweep spares the creatures of the
+	// creature type its controller chooses as it resolves: Kindred
+	// Dominance's "destroy all creatures that aren't of the chosen type"
+	// (#7756). Declared with Partial, which a reader that does not know
+	// it still prices as an upper bound; one that does answers the
+	// choose_creature_type prompt by what the type keeps.
+	SparesChosenType bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
