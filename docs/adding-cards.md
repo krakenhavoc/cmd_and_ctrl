@@ -9191,7 +9191,8 @@ Primordial's one clause per opponent needs no flag.
 skips the CR 603.3b ordering prompt only for triggers whose row has a
 footprint, and the registry derives one only from an `effects.Do` of
 primitives that declare a step (`cards/effects/footprint.go`):
-`CounterOnThis`, `GainLife`, `DrawCards`, `MillCards`, `Scry`,
+`CounterOnThis`, `GainLife` (a negative `Amount` is "you lose N life",
+#7779), `DrawCards`, `MillCards`, `Scry`,
 `Surveil`, `GetEnergy`, `CreateToken`, `BecomeTheMonarch`,
 `DamageEachOpponent`, `DamageController` ("~ deals N damage to
 you"), `DamageAttackedPlayer` (an attack trigger's "~ deals N damage to

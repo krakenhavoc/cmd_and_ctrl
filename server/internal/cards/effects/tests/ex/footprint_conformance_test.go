@@ -70,13 +70,15 @@ func ifCase(cond effects.Condition, then effects.Applier, setup func(t *testing.
 // footprinter, keyed by the type's name.
 // TestEveryFootprinterHasAConformanceCase keeps the two lists equal.
 var footprintConformanceCases = map[string]conformanceCase{
-	"GainLife":    {step: effects.GainLife{Amount: 3}},
-	"DrawCards":   {step: effects.DrawCards{N: 2}},
-	"MillCards":   {step: effects.MillCards{N: 2}},
-	"Scry":        {step: effects.Scry{N: 2}},
-	"Surveil":     {step: effects.Surveil{N: 2}},
-	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
-	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	"GainLife": {step: effects.GainLife{Amount: 3}},
+	// "You lose N life" (Bitterblossom, Phyrexian Arena, #7779).
+	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
+	"DrawCards":     {step: effects.DrawCards{N: 2}},
+	"MillCards":     {step: effects.MillCards{N: 2}},
+	"Scry":          {step: effects.Scry{N: 2}},
+	"Surveil":       {step: effects.Surveil{N: 2}},
+	"GetEnergy":     {step: effects.GetEnergy{N: 2}},
+	"CreateToken":   {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
 	// Treasure answer, the first option, which the probe's prompt
 	// answerer picks.

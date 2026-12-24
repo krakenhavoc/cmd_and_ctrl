@@ -5496,3 +5496,30 @@ snapshot, wire or closure-field change: the rows keep their keys and labels.
 - `effects/tests/to/trigger_independence_7754_test.go`: Hellrider with Sanctum Seeker, and with Scorch Spitter, go on
   with no prompt and the right life totals (both fail on develop with the prompt). Hellrider attacking a planeswalker
   beside Sanctum Seeker still asks.
+
+## Amendment 2026-12-24 (third) — "you lose N life" is a footprint step (#7779) · Accepted · S75
+
+### What was wrong
+
+The vocabulary had loss steps for other players (`lose_life_each_opponent`, `target_player_loses_life`) and a damage
+step for you (`damage_controller`), but none for the controller's own life loss. `GainLife{Amount: -N}` declared
+nothing, and Phyrexian Arena's body was hand-written, so Arena beside Bitterblossom asked for an order at every upkeep.
+
+### Decision
+
+`FootprintLoseLife` ("lose_life"): the item's controller loses N life, read like the other loss steps (`lifeDown` and
+`lifeLoss` on the controller), so the elimination rule (CR 704.5a) still asks when a gain or anything else the player
+touches could come after a loss that takes them to 0. `GainLife` with a negative `Amount` and no player declares it.
+Phyrexian Arena's row is `Do(DrawCards{N: 1}, GainLife{Amount: -1})`, the same body in the printed order.
+
+### What changes for players
+
+A row that is a `Do` of declared steps and a `GainLife{Amount: -N}` now has a footprint: Bitterblossom, Phyrexian Arena
+and the other upkeep costs written that way. Their batches with other described triggers stop asking, except at a life
+total the loss could end. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_7779_test.go`: Arena beside Bitterblossom (no prompt, the right life and hand),
+  Bitterblossom beside Fountain of Renewal at 1 life (asks) and at 20 (doesn't), Arena beside Dark Confidant (asks).
+- `effects/tests/ex/footprint_conformance_test.go`: `GainLife:loss`.
