@@ -2305,6 +2305,13 @@ type Config struct {
 	// tapped, and below passing with none. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noengines7`.
 	PriceGraveyardLands bool
+	// LandReturnPayoffs adds to that price the landfall rows the returned
+	// lands are known to trigger and the death payoffs of the creature
+	// sacrificed, charges its source without the rows it has used, and
+	// makes the return before the turn's land drop (land_return.go, #7150:
+	// Aftermath Analyst beside Titania, Nature's Force). Needs
+	// PriceGraveyardLands. On in DefaultConfig; off in BaselineConfig.
+	LandReturnPayoffs bool
 	// PriceOpponentDiscards prices a row whose opponents each discard
 	// (Purpose.EachOpponentDiscards) by what the discards take from each
 	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
@@ -7954,6 +7961,7 @@ func DefaultConfig() Config {
 		PriceSorcerySourceCounters: true,
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
+		LandReturnPayoffs:   true,
 		// #6665: Tinybones' discard.
 		PriceOpponentDiscards: true,
 		PriceNextSpellLife:    true,
@@ -10063,6 +10071,7 @@ func BaselineConfig() Config {
 	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false
 	c.PriceGraveyardLands = false
+	c.LandReturnPayoffs = false
 	c.PriceOpponentDiscards = false
 	c.PriceNextSpellLife = false
 	c.PriceNextSpellReductions = false
@@ -11688,6 +11697,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): so does a land spell's land.
+		d, plan = d2, nil
+	} else if d2, ok := p.landReturnFirst(st, in.Moves, d); ok {
+		// #7150 (land_return.go): the graveyard's lands come back first.
 		d, plan = d2, nil
 	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
 		// #7652 (land_loot.go): a spare land is thrown for two cards.

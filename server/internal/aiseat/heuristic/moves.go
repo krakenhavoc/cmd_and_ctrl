@@ -893,6 +893,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				if ps.tutorsLandToHand > 0 {
 					v += p.searchedLandDropValue(st, src, ps)
 				}
+				// #7150 (land_return.go): what a return of the graveyard's
+				// lands pays besides the lands.
+				v += p.landReturnPayoffs(st, src, row)
 				// #7090 (sweep_drains.go): an activated sweep, a
 				// planeswalker's minus, pays the death drains it sets
 				// off, as a cast one does.

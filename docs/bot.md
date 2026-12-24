@@ -5119,6 +5119,18 @@ Storyteller's draw (`draws: 1`) are declared amounts the existing
 purpose price reads. `heuristic-noengines7` seats today's heuristic
 with the outlast and graveyard-land switches off.
 
+With `LandReturnPayoffs` (#7150, `land_return.go`) the Analyst's return also
+counts what it pays besides the lands. The lands are known, so a landfall row
+that pays only for a land subtype (Titania, Nature's Force's Forest) pays in
+full for each returned land that has it and nothing for the others; the bot's
+death payoffs (Pitiless Plunderer) pay once for the Analyst; and the Analyst
+is charged without its triggered and activated rows, which it has used. The
+return also goes before the turn's land drop, since a land played from the
+graveyard is one fewer to return and one in hand is still there afterwards.
+It must be the best other move on offer, and the mana left, an untapped land
+drop's among it, must still pay for the best cast. `BaselineConfig()` turns it
+off; `heuristic-without:LandReturnPayoffs` seats today's heuristic without it.
+
 Tinybones, Bauble Burglar's "{3}{B}, {T}: Each opponent discards a card"
 declares `each_opponent_discards: 1` (#6665), and under
 `PriceOpponentDiscards` (`opponent_discard.go`) is priced as a targeted
