@@ -136,7 +136,7 @@ func (p *Policy) castLosesMana(st *state, m legal.Move) bool {
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil {
 		return false
 	}
@@ -193,7 +193,7 @@ func (p *Policy) isFreePermanent(st *state, m legal.Move) bool {
 		return false
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || !isPermanentSpell(card) || slices.Contains(manaSymbols(card.ManaCost), "X") {
 		return false
 	}

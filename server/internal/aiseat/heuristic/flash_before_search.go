@@ -32,7 +32,7 @@ func (p *Policy) flashSearchValue(st *state, m legal.Move) float64 {
 		return 0
 	}
 	cp := decode[castParams](m.Params)
-	card := castFaceOf(st.castSource(cp.InstanceID), cp.Face)
+	card := st.castCard(cp)
 	if card == nil || card.Unimplemented || !(isCreature(card) || isPermanentSpell(card)) {
 		return 0
 	}

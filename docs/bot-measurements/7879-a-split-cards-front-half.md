@@ -58,7 +58,7 @@ On develop `1fa492f90` with the change: 2398 / 2751 with the switch on,
 | `judged-854d4654-624-s1` | Pass, holding Commit (+5.59) | Cast Merrow Reejerey (+3.85), still a miss |
 
 Secret Arcade is the left door of a Room and was priced with Dusty Parlor's
-mana too. The position leaves `known-misses.txt`. There are no new misses.
+mana too. The position leaves `known-misses/`. There are no new misses.
 
 In the second (#7631), the value of holding Commit was inflated the same way
 as its cast. The judge casts Cultivate, then Merrow Reejerey, so the bot now
