@@ -7204,6 +7204,12 @@ export interface AbilityRowView {
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
+  // #7871: the untapped Treasures such a row is sure to make for its
+  // controller (Prosperous Innkeeper). Bot data.
+  enters_treasures?: number;
+  // #7871: on a static row that makes artifacts enter tapped: everyone's
+  // (Root Maze) or its controller's opponents' (Kismet). Bot data.
+  taps_artifacts?: "all" | "opponents";
   // #7619: true on a triggered row of a permanent on the battlefield that
   // has had its one chance to trigger: it triggers only as its object is
   // cast, enters or is turned face up (Ainok Survivalist). Bot data.

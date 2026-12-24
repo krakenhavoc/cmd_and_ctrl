@@ -4,6 +4,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Tormod's Cryptkeeper — Artifact Creature — Golem {3}, 3/2 (Modern
@@ -25,6 +26,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Exile target player's graveyard.",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerSacOutlet},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Purpose: game.Purpose{ExilesTargetGraveyard: true},

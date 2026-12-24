@@ -90,6 +90,13 @@ type AbilityRow struct {
 	// triggered row waits for, read off what the row watches (#7669,
 	// host_trigger.go). Empty on every other row.
 	HostTrigger HostTrigger
+	// EntersTreasures is the triggered row's
+	// TriggeredAbility.EntersTreasures (#7871): the untapped Treasures it
+	// is sure to make as its own object enters.
+	EntersTreasures int
+	// TapsArtifacts is a static row's ReplacementEffect.TapsArtifacts
+	// (#7871): whose artifacts, Treasures included, it makes enter tapped.
+	TapsArtifacts ArtifactTapWhose
 	// Spent is true on a triggered row of a permanent on the battlefield
 	// that has had its one chance to trigger (#7619): it triggers only as
 	// its object is cast, enters or is turned face up. A face-down
@@ -160,7 +167,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t)})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {
@@ -455,6 +462,7 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 		locks := false
 		var stops DeathStop
 		var discounts SpellDiscount
+		var taps ArtifactTapWhose
 		if e.Kind() == reflect.Struct {
 			if f := e.FieldByName("StopsDeaths"); f.IsValid() && f.Type() == deathStopType {
 				stops = f.Interface().(DeathStop)
@@ -495,9 +503,12 @@ func (s staticRowSlot) appendRows(out []AbilityRow, c *Card, v reflect.Value, na
 			if r, ok := e.Interface().(CastRestriction); ok {
 				locks = r.LocksOpponentsOnYourTurn
 			}
+			if r, ok := e.Interface().(ReplacementEffect); ok {
+				taps = r.TapsArtifacts
+			}
 		}
 		text, generic := abilityRowText(label, names, s.fallback)
-		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops, Discounts: discounts, LocksOpponentsOnYourTurn: locks})
+		out = append(out, AbilityRow{Kind: AbilityRowStatic, Label: text, Generic: generic, StopsDeaths: stops, TapsArtifacts: taps, Discounts: discounts, LocksOpponentsOnYourTurn: locks})
 	}
 	return out
 }

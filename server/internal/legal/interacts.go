@@ -360,6 +360,13 @@ func untargetedFlags(g *game.Game, seat uuid.UUID, source *game.Card, zone game.
 	}
 	answers := ab.Purpose.Answers
 	if answers == 0 {
+		// #7759: a loyalty row can't declare unless its own card opens it
+		// at instant speed, so one a grant opens is a value ability, as
+		// Teferi, Master of Time's declared +1 is. loyaltyEndStepVerdict
+		// holds it at an opponent's end step.
+		if untargetedLoyalty(ab, targets) {
+			return false, combatFlags{}
+		}
 		// Undeclared (ADR 0142 owner answer 3): a stop over a missed
 		// window. Every catalog row in the ratchet's scope declares, so
 		// this is a row carried on a card instance, or a catalog row the

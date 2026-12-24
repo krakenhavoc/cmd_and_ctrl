@@ -35,8 +35,12 @@ import (
 //   - a move whose only answer is `value`: #2877's value_only covers a
 //     cast, and a value activation was never a response, but for an
 //     untargeted {T} row at the end step just before the seat's turn
-//     (last_tap.go, #7542), and a cast in the seat's own combat with an
-//     empty stack is false (own_combat_value.go, #7816);
+//     (last_tap.go, #7542), and an untargeted loyalty ability at any
+//     opponent's empty end step (loyalty_window.go, #7751). A {T} row
+//     whose every target is a player is false instead, declared `value`
+//     or nothing, but at that same last end step (#7758), and a value
+//     cast in the seat's own combat with an empty stack is false
+//     (own_combat_value.go, #7816);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
@@ -114,7 +118,8 @@ import (
 //   - declare blockers (CR 509.2) and the first-strike damage step
 //     (CR 510.4): a creature you control blocking or blocked (CR 509.1h)
 //     for protect, survive and sac_outlet, and for protect also an
-//     unblocked creature attacking you or yours; a creature you control
+//     unblocked creature attacking you or yours, when the row could stop
+//     its damage (#7702, playerProtectNarrow); a creature you control
 //     blocking or attacking, blocked or not, for pump and combat_grant;
 //     a creature you control blocking or blocked, or an unblocked
 //     creature attacking you or yours, for prevent (#7261: your
@@ -257,7 +262,8 @@ type answerWindow struct {
 	// oppEndEmpty is set at an opponent's end step with nothing on the
 	// stack: where a cast that declares makes_blocker (a flash creature,
 	// an instant-speed token maker) matches (#6860, ADR 0009's amendment
-	// of 2026-12-18). An activation does not, but for lastEndStep's.
+	// of 2026-12-18). An activation does not, but for lastEndStep's and an
+	// unused loyalty ability (loyaltyEndStepVerdict, #7751).
 	oppEndEmpty bool
 	// lastEndStep is oppEndEmpty when the next turn is the seat's, by turn
 	// order, players who have left and queued extra turns
@@ -391,6 +397,12 @@ type answerWindow struct {
 	// matches it (#7540). A row that protects only permanents (Heroic
 	// Intervention) does nothing for it (playerProtectNarrow).
 	protectOnlyYou bool
+	// protectUnblocked is set when the combat matches `protect` only
+	// because of unblocked attackers at the seat, or at a permanent it
+	// defends (#7702): only a row that could stop their damage does
+	// anything about them (playerProtectNarrow). unblockedAtPlayer and
+	// unblockedAtPermanent are which of the two is attacked.
+	protectUnblocked, unblockedAtPlayer, unblockedAtPermanent bool
 	// manaIdle is set when mana the seat adds now is lost before its next
 	// main phase (#7417): nothing is on the stack, it isn't the seat's own
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
@@ -436,7 +448,10 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}
-	if w.matched.Has(game.AnswerProtect) {
+	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou {
+		w.protectUnblocked = false
+	}
+	if w.matched.Has(game.AnswerProtect) && !w.protectUnblocked {
 		w.protectOnlyYou = false
 	}
 	w.matched |= fromStack
@@ -1146,7 +1161,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 	case game.StepDeclareBlockers, game.StepFirstStrikeDamage:
 		w.combatStep = true
-		var blocking, blocked, attacking, unblockedAtYou bool
+		var blocking, blocked, attacking, unblockedAtYou, atCreature bool
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			if c.Controller == seat && c.BlockingTarget != uuid.Nil {
@@ -1173,6 +1188,15 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
 				unblockedAtYou = true
+				if c.AttackingTarget == seat {
+					w.unblockedAtPlayer = true
+				} else if at := battlefieldCardByID(g, c.AttackingTarget); at == nil || at.IsCreature() {
+					// A planeswalker that is a creature too is saved by
+					// whatever saves a creature.
+					atCreature = true
+				} else {
+					w.unblockedAtPermanent = true
+				}
 			}
 		}
 		// #7261: an unblocked attacker is dealt no combat damage (CR
@@ -1188,6 +1212,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 		if unblockedAtYou {
 			w.matched |= game.AnswerProtect | game.AnswerPrevent
+			w.protectUnblocked = !blocking && !blocked && !atCreature
 		}
 		// fog1-1 (#7251) and pass13-1 (#7261): a combat fog follows the
 		// prevent match above, so it waits on your own unblocked attack too.

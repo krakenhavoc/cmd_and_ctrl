@@ -32,7 +32,8 @@ func init() {
 				ev.EntersTapped = true
 				return nil
 			},
-			Modification: game.ModifyEntersTapped(),
+			TapsArtifacts: game.ArtifactTapAll,
+			Modification:  game.ModifyEntersTapped(),
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},

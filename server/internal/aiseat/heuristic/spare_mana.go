@@ -39,11 +39,14 @@ import (
 // up (`paid`, which may leave c out when c is the row's own source), is
 // a spare mana rock.
 func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string) bool {
-	if !p.cfg.PriceSpareManaSources || c == nil || c.Controller != st.me || c.IsCommander ||
-		isLand(c) || isCreature(c) || repeatableMana(c) <= 0 {
-		return false
-	}
-	return p.manaIsSpare(st, c, paid)
+	return p.manaRock(st, c) && p.manaIsSpare(st, c, paid)
+}
+
+// manaRock reports whether c is a mana rock of the bot's, as this file
+// means it, with PriceSpareManaSources on.
+func (p *Policy) manaRock(st *state, c *protocol.CardView) bool {
+	return p.cfg.PriceSpareManaSources && c != nil && c.Controller == st.me && !c.IsCommander &&
+		!isLand(c) && !isCreature(c) && repeatableMana(c) > 0
 }
 
 // manaIsSpare reports whether the mana the bot's other sources make,
@@ -51,6 +54,16 @@ func (p *Policy) spareManaSource(st *state, c *protocol.CardView, paid []string)
 // and commander want and Config.SpareManaKeep: spareManaSource's test,
 // for any source of the bot's (#7732 asks it of a mana creature).
 func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) bool {
+	others := st.otherMana(c, paid)
+	if p.cfg.SpareRockHandNeed && p.manaRockInHandFirst(st, c, others) {
+		return false
+	}
+	return others >= p.spareManaBar(st) && !p.rockHoldsInstants(st, c, paid)
+}
+
+// otherMana is the mana a turn the bot's sources make, leaving out c and
+// every permanent in paid.
+func (st *state) otherMana(c *protocol.CardView, paid []string) int {
 	others := 0
 	for _, o := range st.bf {
 		if o.Controller != st.me || o.InstanceID == c.InstanceID || slices.Contains(paid, o.InstanceID) {
@@ -58,28 +71,33 @@ func (p *Policy) manaIsSpare(st *state, c *protocol.CardView, paid []string) boo
 		}
 		others += repeatableMana(o)
 	}
+	return others
+}
+
+// spareManaBar is the mana a turn the bot's other sources must make for a
+// source to be spare: what its hand and commander want, and at least
+// Config.SpareManaKeep.
+func (p *Policy) spareManaBar(st *state) int {
 	want := p.manaWant(st, nil)
 	// #3615 judged26: a card in hand that costs more than RampWantCap
 	// still wants the rock (spare_rock_want.go).
 	if p.cfg.SpareRockFullWant {
 		want = p.manaWantFull(st, nil)
 	}
-	// #7276: the hand's two dearest cards, and a mana rock still to
-	// cast, want the rock too (spare_rock_hand.go, hand_rock_next.go).
+	// #7276: the hand's two dearest cards want the rock too
+	// (spare_rock_hand.go).
 	if p.cfg.SpareRockHandNeed {
-		if p.manaRockInHandFirst(st, c, others) {
-			return false
-		}
 		want = max(want, p.spareRockHandWant(st))
 	}
-	return others >= max(want, p.cfg.SpareManaKeep) && !p.rockHoldsInstants(st, c, paid)
+	return max(want, p.cfg.SpareManaKeep)
 }
 
 // spareManaCost is what a mana rock given up to a cost costs: its whole
-// value, or SpareManaSourceCost when it is spare and that is less.
+// value, or SpareManaSourceCost when it is spare and that is less. A rock
+// the bot still wants costs more (wanted_rock.go).
 func (p *Policy) spareManaCost(st *state, c *protocol.CardView, paid []string, full float64) float64 {
 	if p.spareManaSource(st, c, paid) {
 		return min(full, p.cfg.SpareManaSourceCost)
 	}
-	return full
+	return p.wantedRockCost(st, c, paid, full)
 }

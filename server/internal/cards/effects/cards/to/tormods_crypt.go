@@ -24,6 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice Tormod's Crypt: Exile target player's graveyard",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Purpose: game.Purpose{ExilesTargetGraveyard: true},

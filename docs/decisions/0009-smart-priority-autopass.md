@@ -4056,6 +4056,91 @@ false stops 54 → 52 (both Aethersphere Harvester under Satya, seed
 Imitator; a trigger of the seat's own that destroys its creature keeps
 the save.
 
+### Amendment of 2026-12-24 (#7702, #7751, #7758, #7759): four stops that follow what is lost
+
+Four owner decisions of 2026-12-24, all read in `internal/legal` and carried
+by `answers_now` (and, for one, `interacts`). No reader changed.
+
+**#7702: an unblocked attacker matches only a protect row that could stop its
+damage.** In an opponent's declare blockers and first-strike damage steps,
+`protect` matched for any unblocked attacker at the seat, so Heroic
+Intervention stopped you though the damage goes to you. *Decision:* no stop
+for a permanent-only row; the stop stays for a row that could prevent the
+damage. Where unblocked attackers are the only thing `protect` matches
+(`protectUnblocked`: nothing of yours blocks or is blocked, and no item on
+the stack matches it), a row keeps `protect` only if its card's text can stop
+the damage (`stopsUnblockedDamage`):
+
+- at you: you gain protection (CR 702.16e), can't lose life or the game, or
+  have a life total that can't change, or the damage is prevented. Hexproof
+  and shroud on you don't count: combat damage targets nothing;
+- at a planeswalker or battle: a permanent gains protection, phases out, is
+  exiled or is returned. If the planeswalker is also a creature, every row
+  keeps its match.
+
+This is #7540's reading with a stricter test, on the same card text and the
+same pattern. A row whose text can't be read keeps the match. `prevent` is
+unchanged, so fogs and Teferi's Protection still stop you. With a Bolt at you
+beside the attacker, Dawn's Truce still answers the Bolt.
+
+**#7751: an opponent's empty end step holds an unused instant-speed loyalty
+ability.** Teferi, Master of Time's +1 can be activated once on every
+opponent's turn (CR 606.3) and was passed on all of them. *Decision:* yes, at
+any opponent's empty end step, while that planeswalker has activated nothing
+this turn. An untargeted loyalty ability is `true` there
+(`loyaltyEndStepVerdict`) and keeps its class everywhere else. It is read
+from the move being legal, so it also holds The Wandering Emperor's
+untargeted −1 on the turn she entered. A second activation in one turn (The
+Chain Veil) doesn't hold.
+
+**#7759: a loyalty row a grant opens follows #7751.** A row that is
+sorcery-speed on its own card can't declare what it answers, and an
+undeclared row interacts, so under Teferi, Temporal Archmage's emblem every
+walker's +1 stopped you in every window. *Decision:* an untargeted loyalty
+row that declares nothing no longer sets `interacts`, and #7751 holds it at
+the end step. Targeted rows stay exactly as they were: equip under Leonin
+Shikari, a −3, and an "up to one target" row, even announced with no target.
+So do the other sorcery-speed rows Terry Pin, Turboturtle opens.
+
+**#7758: a {T} row whose every target is a player follows #7542.** Loran of
+the Third Path's draw targets a player and declares nothing, so it stopped
+you in every window. *Decision:* for the whole class (about 166 rows, mill
+and pings included), stop only where #7542 stops an untargeted {T} row. A row
+is in the class (`PlayerTapRow`) when {T} is in its cost, every target clause
+it has, its modes' included, takes only players, and it isn't sorcery-speed
+or loyalty. "Any target" (Endbringer) is outside it. Such a move is `false`,
+and `true` at the end step just before your turn under #7542's conditions: a
+row that also costs a sacrifice, a card or life never matches there. Two
+things keep their class:
+
+- a row that declares a kind other than `value` (Relic of Progenitus's
+  graveyard, Blighted Fen's edict);
+- a row that sacrifices its own creature, while an opponent's item targets
+  that creature or it is in a fight (ADR 0142 owner answer 4).
+
+`CheckActivatedAnswers` accepts `value` on a row of the class. None needs it:
+one that declares nothing is read the same way.
+
+**What #7758 gives up.** The verdict is the class's, not the board's, so a
+row that declares nothing is passed even where it is a real answer: Brigid,
+Hero of Kinsbaile's damage to attackers, a creature sacrificed in response to
+removal (Gríma Wormtongue, The Karst, Enchanted), a ping that would finish a
+player, or life gained under lethal damage. Declaring what such a row answers
+restores its stop. Tormod's Crypt, Nihil Spellbomb, Stone of Erech and
+Tormod's Cryptkeeper declare `graveyard` for that reason, as Relic of
+Progenitus does.
+It is also `false`, not absent, so it doesn't hold a step you ticked with
+"only when I can do something" on.
+
+**Measured.** [7702-7758-four-auto-pass-stops.md](../bot-measurements/7702-7758-four-auto-pass-stops.md).
+The heuristic seats don't read `answers_now`, so no bot decision changes.
+
+**Tests.** `unblocked_protect_test.go`, `loyalty_window_test.go` and
+`player_tap_test.go` (internal/legal) pin the stop that goes and the stop
+that stays for each rule; `TestStopsUnblockedDamage` pins the clause reading
+and `TestAnswersGuardOnPlayerTapRows` the guard. `smart_pass_agreement.json`
+gains ten frames, which the browser and the MCP seat also read.
+
 ### Amendment of 2026-12-24 (#7859): your own trigger on top of an opponent's item is read like a stack that is all yours
 
 **The problem.** An opponent casts a spell and your own trigger goes on

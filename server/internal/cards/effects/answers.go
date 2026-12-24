@@ -35,7 +35,8 @@ import (
 //     for Move.AnswersNow. But a `value` verdict is never sent on a row (#2877's
 //     value_only is a cast's), so its move would still stop smart
 //     autopass through has_targets: a `value` there would say something
-//     no reader acts on;
+//     no reader acts on. A {T} row whose every target is a player is the
+//     exception (legal.PlayerTapRow, #7758): it is read as `value`;
 //   - Answers on a sorcery-speed row, which is never offered while an
 //     item waits on the stack. A loyalty row is one, unless its card
 //     opens its own loyalty abilities at instant speed (Teferi, Master
@@ -78,7 +79,7 @@ func CheckActivatedAnswers(name, where string, ab game.ActivatedAbilityShape, in
 	if sorcerySpeedRow(ab, instantLoyalty) {
 		fail("are on a sorcery-speed or loyalty row, which is never offered while an item waits on the stack")
 	}
-	if a == game.AnswerValue && !HasUntargetedAnnouncement(ab) {
+	if a == game.AnswerValue && !HasUntargetedAnnouncement(ab) && !legal.PlayerTapRow(ab) {
 		fail("say value on a row whose every announcement has a target — its move carries has_targets, which stops smart autopass whatever value says; declare what it answers, or nothing")
 	}
 	if ab.Cost.Crew > 0 && !a.Has(game.AnswerAnimate) {
