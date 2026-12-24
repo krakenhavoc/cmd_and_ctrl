@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Draw a card, then discard a card.",
-			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue, EmptyWhen: game.EmptyWithoutHand},
+			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.LootOne(g, item, 1)
