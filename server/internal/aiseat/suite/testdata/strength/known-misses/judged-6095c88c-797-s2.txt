@@ -1,0 +1,1 @@
+judged (block): At 29 life take 6; Nullifier would just die to the 6/6 Veyran. [#3615]; chose "Block Veyran, Voice of Duality with Ulamog's Nullifier"

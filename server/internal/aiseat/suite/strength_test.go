@@ -30,7 +30,7 @@ import (
 //     pinned at pinned.Commit. A change may trade one position for
 //     another, but the suite as a whole must not go backwards against
 //     the pin;
-//   - a miss that known-misses.txt and known-misses/ do not list, or
+//   - a miss that known-misses/ does not list, or
 //     a listed position that now passes (#6572). The ledger is the
 //     to-do list the area routines pick off; it hides nothing from the
 //     pass rate.
@@ -128,7 +128,7 @@ func TestStrengthSuite(t *testing.T) {
 		case missed && !listed:
 			t.Errorf("today's heuristic misses %s (chose %q), which is not a known miss: add %s/%s.txt saying why, or fix the miss", r.ID, r.Label, KnownMissesDir, r.ID)
 		case !missed && listed:
-			t.Errorf("today's heuristic passes %s, a known miss: delete its file in %s or its line in %s", r.ID, KnownMissesDir, KnownMissesFile)
+			t.Errorf("today's heuristic passes %s, a known miss: delete its file in %s", r.ID, KnownMissesDir)
 		}
 	}
 	if now.Agree < pin.Agree {

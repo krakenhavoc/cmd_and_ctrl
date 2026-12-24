@@ -1,0 +1,1 @@
+judged (target): The bot put Plague Belcher's two -1/-1 counters on Morbid Opportunist, leaving it a useless -1/1; on Bloodghast they kill a recursive body that returns on landfall, and the death draws off Opportunist and pings each opponent via Syr Konrad. [#3615]; chose "target creature you control targeting Morbid Opportunist"

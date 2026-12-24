@@ -1,0 +1,1 @@
+judged (activate): Sequencing: the bot played its land before a discard-a-land draw effect, though a permission to play lands from the graveyard meant it could discard the land and still play it. [#6765]; chose "Play Rootbound Crag"

@@ -1,0 +1,1 @@
+judged (block): Aurelia 7/7 lifelink (Lyra) blocks an attacking 1/1 Human token with no risk, killing it and gaining 7; the bot did not block. [#7235]; chose "Done blocking"

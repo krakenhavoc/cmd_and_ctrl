@@ -1,0 +1,1 @@
+judged (pass_hold): Two mana, 2 life and a premium removal spell for a 1/1 Hydra that hands its owner a Treasure on death. The attack is 1 damage at 40 life. [#7608]; chose "Cast Infernal Grasp targeting Goldvein Hydra"

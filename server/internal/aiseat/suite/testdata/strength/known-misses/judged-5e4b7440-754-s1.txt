@@ -1,0 +1,1 @@
+judged (activate): Let Wizard Class resolve and keep Counterspell mana; sacrificing Sol Ring or Wolfwillow Haven is poor value. [#3615]; chose "Wolfwillow Haven: {4}{G}, Sacrifice this Aura: Create a 2/2 green Wolf creature token. Activate only during your turn."

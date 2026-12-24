@@ -1,0 +1,1 @@
+judged (activate): With 12 lands and no landfall payoff on the board, Lord Windgrace +2 discarding the Swamp draws two (and Exploration leaves drops for any lands drawn). Playing the Swamp first leaves an empty hand, so +2 draws only one. [#3615]; chose "Play Swamp"

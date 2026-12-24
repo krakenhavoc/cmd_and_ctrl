@@ -1,0 +1,1 @@
+judged (cast): Cast Tatyova (6 mana available) before the land drop so the land triggers her draw + life. [#6659: Tatyova before the land drop]; chose "Cast Wurmcoil Engine"

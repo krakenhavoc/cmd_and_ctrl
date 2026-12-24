@@ -1,0 +1,1 @@
+judged (mulligan): Two Mountains, no white source for the white spells and no ramp, so the free mulligan is correct [#6653: Wild Slash is castable; the broader two-land rule was measured and dropped in #3615's mana pass]; chose "Keep hand"

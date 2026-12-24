@@ -1,0 +1,1 @@
+judged (activate): Passed with {R} open instead of unearthing Molten Gatekeeper, whose entry sets off Purphoros and Impact Tremors for 3. [#7150]

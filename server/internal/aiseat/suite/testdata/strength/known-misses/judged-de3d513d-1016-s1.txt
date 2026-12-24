@@ -1,0 +1,1 @@
+judged (land): With only lands in hand and seven untapped lands, the bot played the Plains; playing Silent Clearing instead lets it sacrifice the land for a card this turn, while the Plains adds nothing to the board. [#6765]; chose "Play Plains"

@@ -1,0 +1,1 @@
+judged (attack): Yuma 6/6 into heuristic0 (15 life) is safe: the only blocker, the 3/5 Consecrated Sphinx, dies to it, and the attack trigger draws a card off a spare land; holding Yuma back only guards against ground creatures while the real threats (Valgavoth, Skycat Sovereign) fly over it anyway. [#3615]; chose "Pass priority"

@@ -1,0 +1,1 @@
+judged (target): Skullclamp on Human token kills it, drawing two; Birds is a mana source, Trostani pointless. [#7146]; chose "Skullclamp: Equip {1} targeting Trostani, Selesnya's Voice"

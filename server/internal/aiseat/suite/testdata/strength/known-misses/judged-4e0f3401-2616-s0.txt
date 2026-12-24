@@ -1,0 +1,1 @@
+judged (activate): Graveyard-recursion activation in response to a mass-reanimation spell pulls its own target out of the graveyard. [#3615]; chose "Hall of Heliod's Generosity: {1}{W}, {T}: Put target enchantment card from your graveyard on top of your library. targeting The Eldest Reborn"

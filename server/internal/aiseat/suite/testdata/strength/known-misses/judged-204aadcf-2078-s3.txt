@@ -1,0 +1,1 @@
+judged (block): At 8 life, killing the trampling Flaming Tyrannosaurus (4 damage already marked) with Ant Queen, Bello and Thopter Engineer let its 7-damage death trigger drop the bot to 1 and lose Ant Queen; Engineer plus Thopter would have kept the bot at 5 or more. [#7141]; chose "Block Flaming Tyrannosaurus with Bello, Bard of the Brambles and Thopter Engineer"

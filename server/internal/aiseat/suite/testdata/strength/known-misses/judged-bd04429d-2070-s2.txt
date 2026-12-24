@@ -1,0 +1,1 @@
+judged (activate): Facing lethal board, cast Sunbird's Invocation first so Karn and Jace (exactly 14 mana) each reveal free spells; Elspeth +1 after. [#7622: the frozen view predates Sunbird's Invocation's cast_payoff; with it declared the bot casts the Invocation first]

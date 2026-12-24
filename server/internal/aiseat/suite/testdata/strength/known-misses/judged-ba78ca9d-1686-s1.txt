@@ -1,0 +1,1 @@
+judged (attack): The bot sent Captivating Crew 3/2 and Veyran 3/3 into heuristic3's six untapped blockers, and Veyran died to a double block. It never attacked with the stolen Horror, which goes back at end of turn and could attack for free. [#3615]; chose "Attack heuristic3 with Captivating Crew"

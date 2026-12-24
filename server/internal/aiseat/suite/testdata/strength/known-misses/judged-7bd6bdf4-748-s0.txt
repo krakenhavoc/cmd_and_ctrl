@@ -1,0 +1,1 @@
+judged (activate): Repeat goad activation sacrifices a key mana rock and taps lands in upkeep. [#7253]; chose "Laurine, the Diversion: {2}, Sacrifice an artifact or creature: Goad target creature. (sacrificing Sol Ring) targeting Zinnia, Valley's Voice"
