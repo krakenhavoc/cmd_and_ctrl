@@ -584,7 +584,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.ownPickValue(st, ch, targets); ok {
 			return v, "pick target: where it adds the most"
 		}
-		return st.targetsValue(p.cfg, targets), "pick target"
+		// #6719 (pick_by_outcome.go): and the attack it opens.
+		return st.targetsValue(p.cfg, targets) + p.pickOpensKill(st, ch, targets), "pick target"
 
 	case choiceSacrifice:
 		var v float64

@@ -7712,8 +7712,9 @@ search, Swords to Plowshares at Mulldrifter in response to its own draw
 trigger, Chaos Warp at Emeria Angel in response to Dragonlord Atarka's cast,
 which left nothing for the Atarka. With `Config.HoldRemovalThroughStack`
 (on, `stack_hold.go`) an opponent's item releases it only when the item
-targets one of the removal's picks (an Aura, an equip, a pump or a
-protection spell on it, a fight), since removing the pick then leaves the
+targets one of the removal's picks (an Aura, a pump or a protection spell
+on it, a fight, or an equip that `Config.HoldThroughEquip`, #6719, does not
+leave out), since removing the pick then leaves the
 item without its target. Every other release is #6596's. An opponent's
 creature spell is a reason to wait: it may be the better target once it
 resolves. `BaselineConfig()` turns it off; `heuristic-removalonstack` seats
@@ -14222,6 +14223,27 @@ under way leaves it for a seat where its own trigger kills something, when that
 one attack beats the whole swing. `BaselineConfig()` turns both off;
 `heuristic-without:AttackPricesOwnPumps+SweepPicksSeat` seats today's heuristic
 without them.
+
+## A trigger's pick by what the trigger does (#6719, S75)
+
+`Config.PickByOutcome` (on, `pick_by_outcome.go`) prices a target prompt of the
+bot's own trigger by its effect where the creature's size alone was read. A pick at
+the generic target price, which reads it as removed, is also worth
+`LethalBonus` when this turn's all-in swing (`lethalPushAs`) kills its
+controller only without it. "Deals damage equal to its power" (Pyrogoyf,
+Warstorm Surge) is declared as `TargetPurpose.DamageIsEnteredPower` (wire
+`damage_is_entered_power`) and priced as that much damage, read as the least
+power among the creatures that entered this turn; a commander it kills counts
+at its recast cost, as in a combat damage division. A -1/-1 counter on a
+creature the bot goaded takes only toughness, since that creature attacks
+somebody else (CR 701.15b). `Config.PriceLandAuras` (on) prices an Aura on its
+controller's own land (Tarmogoyf Nest) as an enchantment when it is a removal
+target, not at `AttachedAura`: the land's own price does not show what the Aura
+adds. `Config.HoldThroughEquip` (on) keeps held removal held through an
+opponent's Equip at its pick, unless the Equipment shields the creature or has
+a triggered ability and the removal does not exile (Skullclamp).
+`heuristic-without:<Switch>` turns each off. Measured in
+[the measurement](bot-measurements/6719-picks-by-outcome.md).
 
 ## A trigger's target at low life (#7500, S75)
 

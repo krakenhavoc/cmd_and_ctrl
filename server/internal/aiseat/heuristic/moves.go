@@ -2176,7 +2176,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if left <= 0 {
 			return 0
 		}
-		base := st.permanentValue(c)
+		// #6719 (pick_by_outcome.go): an Aura on a land.
+		base := st.landAuraValue(cfg, c, st.permanentValue(c))
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
 			if cfg.RemovalSeesAttackGrowth {

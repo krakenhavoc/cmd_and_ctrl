@@ -273,6 +273,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// HoldThroughEquip keeps it held through an opponent's Equip at its
+	// pick as well, unless the Equipment shields the pick or has a
+	// triggered ability a death could set off (pick_by_outcome.go, #6719).
+	// Off (the zero value) every Equip at the pick releases it.
+	HoldThroughEquip bool
 	// OpensAttackOnEmptyStack lets held instant removal go for the attack
 	// its pick opens only with the stack empty (hold_removal.go, #6767):
 	// with anything on the stack, priority comes back in the same main
@@ -661,6 +666,17 @@ type Config struct {
 	// (combat_picks.go, #7099). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-blindpicks`.
 	DamagePicksReadCombat bool
+	// PickByOutcome prices a target prompt of the bot's own trigger by
+	// what it does to the pick in three more cases (pick_by_outcome.go,
+	// #6719): a removal that opens this turn's killing attack, damage
+	// equal to the entering creature's power, and a -1/-1 counter on a
+	// creature the bot has goaded. Off (the zero value) prices each by the
+	// creature's size alone.
+	PickByOutcome bool
+	// PriceLandAuras prices an Aura on its controller's own land as the
+	// enchantment it is when it is a removal target (pick_by_outcome.go,
+	// #6719). Off (the zero value) it is worth Weights.AttachedAura.
+	PriceLandAuras bool
 	// BounceIgnoresIndestructible reads a spell that returns its target to its
 	// owner's hand (RemovesByBounce) as one indestructible does not answer: no
 	// discount on the target it picks, and no indestructible save against one
@@ -7342,6 +7358,8 @@ func DefaultConfig() Config {
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
+		// #6719: nor does an Equip that does not shield it.
+		HoldThroughEquip: true,
 		// #6767: an opened attack releases removal at sorcery speed only.
 		OpensAttackOnEmptyStack: true,
 		KeepAnswers:             true,
@@ -7462,6 +7480,9 @@ func DefaultConfig() Config {
 		PricePreconRows: true,
 		// #7099: a pick in combat reads the damage already coming.
 		DamagePicksReadCombat: true,
+		// #6719: a pick by what the trigger does, and an Aura on a land.
+		PickByOutcome:  true,
+		PriceLandAuras: true,
 		// #6665: a row that cheats a card out is worth the card.
 		PriceUnusedRows: true,
 		// #7150: Steel Overseer's free tap and a haste equip.
@@ -8811,6 +8832,7 @@ func BaselineConfig() Config {
 	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
+	c.HoldThroughEquip = false
 	c.OpensAttackOnEmptyStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
@@ -8869,6 +8891,8 @@ func BaselineConfig() Config {
 	c.ChargeOwnCastLife = false
 	c.PricePreconRows = false
 	c.DamagePicksReadCombat = false
+	c.PickByOutcome = false
+	c.PriceLandAuras = false
 	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false

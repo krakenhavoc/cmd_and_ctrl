@@ -110,7 +110,7 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false
 		}
-		if p.cfg.HoldRemovalThroughStack && st.opponentTargetsOnStack(bc.InstanceID) {
+		if p.cfg.HoldRemovalThroughStack && st.stackReleasesRemoval(p.cfg, card, bc.InstanceID) {
 			// The stack item would do something to or with the pick:
 			// remove it now, before it resolves (stack_hold.go).
 			return false
