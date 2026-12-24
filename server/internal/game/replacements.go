@@ -2575,6 +2575,14 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 				g.applyFirstGatheredLocked(ev, applicable)
 				continue
 			}
+			// #7929: every applicable effect is a declared multiplier, or
+			// every one a declared flat adder, of the event's amount —
+			// Twinflame Tyrant's double and Fiery Emancipation's triple.
+			// Multiplying (or adding) commutes, so one answer again.
+			if g.commutingAmountModificationsLocked(ev, applicable) {
+				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
 			// Nobody is left to answer the prompt: the gathered
 			// order stands (an eliminated player's prompt would
 			// block the table forever; S31 fuzzer finding).

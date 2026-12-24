@@ -500,6 +500,11 @@ type Purpose struct {
 	// is "Bobblehead" and 3.
 	FreeCastTop          string
 	FreeCastMaxManaValue int
+	// FreeCastTopCount is set instead of FreeCastTop on a row that looks at
+	// a fixed number of the library's top cards and lets its controller
+	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
+	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
+	FreeCastTopCount int
 	// FreePlayExiled is set on an activated row (or its mode) that lets
 	// its controller play one exiled card free (#6665). It says which:
 	// FreePlayFromSource for the cards exiled with the row's own source
@@ -1053,6 +1058,13 @@ type Purpose struct {
 	// does it; this only says so, so a reader can price the attacks it
 	// turns away. Refused off the card.
 	GoadsOpponents bool
+	// ReturnsGoadedToOpponent is set on a spell that returns a creature
+	// card from an opponent's graveyard to the battlefield under that
+	// opponent's control, goaded and unable to attack its caster
+	// (#7939): Immortal Obligation. Its creature attacks another player
+	// or nobody, so a reader prices it by who is left. The engine does
+	// it; this only says so. Refused off the card.
+	ReturnsGoadedToOpponent bool
 	// CounterRefundsMana is set on a counterspell whose controller later
 	// adds mana equal to the countered spell's mana value (#6657): Mana
 	// Drain's "At the beginning of your next main phase, add an amount
@@ -1228,6 +1240,19 @@ type Purpose struct {
 	// turn, you may pay life equal to that spell's mana value." Refused
 	// off an activated row of its controller's own.
 	NextSpellForLife bool
+	// NextSpellReduces is the generic mana the row takes off the next
+	// spell its controller casts this turn (#7896), and
+	// NextSpellReducesPer a subtype: one more for each permanent of that
+	// subtype its controller controls as the row resolves.
+	// NextSpellReducesInstantSorcery: only an instant or sorcery spell.
+	// Kaza, Roil Chaser's "{T}: The next instant or sorcery spell you
+	// cast this turn costs {X} less to cast, where X is the number of
+	// Wizards you control" is Per "Wizard" with InstantSorcery. Refused
+	// off an activated row of its controller's own, and Per or
+	// InstantSorcery without a reduction.
+	NextSpellReduces               int
+	NextSpellReducesPer            string
+	NextSpellReducesInstantSorcery bool
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
 	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,
@@ -3054,6 +3079,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExilesHost:                  p.ExilesHost || o.ExilesHost,
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
+		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,

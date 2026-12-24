@@ -140,6 +140,9 @@ import (
 //   - SearchesLibrary anywhere but the card (#6696);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
+//   - NextSpellReduces or NextSpellReducesPer anywhere but an activated
+//     row of the controller's own, NextSpellReduces below zero, and
+//     NextSpellReducesInstantSorcery without either (#7896);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693), and TeamBaseXHand without it
 //     (#6665);
@@ -161,7 +164,8 @@ import (
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
 //     anywhere but the card (#6610),
 //     ForcesOpponentsAttack anywhere but an activated row (#7041),
-//     GoadsOpponents anywhere but the card (#7154), and
+//     GoadsOpponents anywhere but the card (#7154),
+//     ReturnsGoadedToOpponent anywhere but the card (#7939), and
 //     CounterRefundsMana or CounterUnlessPays anywhere but the card
 //     (#6657, #6717), and a CounterUnlessPays below zero;
 //   - ResolutionMana anywhere but an activated row of the controller's
@@ -280,10 +284,13 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExilesHost && slot != PurposeOnActivated {
 		fail("exiles its host (ExilesHost) off an activated row (#7081)")
 	}
-	if (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
+	if p.FreeCastTopCount < 0 || (p.FreeCastTopCount > 0 && p.FreeCastTop != "") {
+		fail("sets FreeCastTopCount below zero or beside FreeCastTop (#7941)")
+	}
+	if p.FreeCastTopCount == 0 && (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
 		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
 	}
-	if slot == PurposeOnCard && (p.FreeCastTop != "" || p.FreePlayExiled != "" || p.PutsCreatureFromHandOrTop) {
+	if slot == PurposeOnCard && (p.FreeCastTop != "" || p.FreeCastTopCount > 0 || p.FreePlayExiled != "" || p.PutsCreatureFromHandOrTop) {
 		fail("declares on the card a free cast off the library, a free play from exile or a creature put onto the battlefield, which only an activated row's reader prices (#7041, #6665)")
 	}
 	if p.LandsUntapped > p.Lands {
@@ -405,6 +412,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
+	}
+	if reduces := p.NextSpellReduces != 0 || p.NextSpellReducesPer != ""; p.NextSpellReduces < 0 || (reduces && slot != PurposeOnActivated) || (p.NextSpellReducesInstantSorcery && !reduces) {
+		fail("sets NextSpellReduces off an activated row of its controller's own, below zero, or NextSpellReducesInstantSorcery without a reduction — it is what the activator's next spell costs less (#7896)")
 	}
 	switch p.ReturnsSource {
 	case "":
@@ -653,6 +663,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.GoadsOpponents && slot != PurposeOnCard {
 		fail("sets GoadsOpponents off the card — it is a spell's goad of the opponents' creatures (#7154)")
+	}
+	if p.ReturnsGoadedToOpponent && slot != PurposeOnCard {
+		fail("sets ReturnsGoadedToOpponent off the card — it is a spell's return of an opponent's creature to them, goaded (#7939)")
 	}
 	if p.ForcesOpponentsAttack && slot != PurposeOnActivated {
 		fail("sets ForcesOpponentsAttack off an activated row — it is Bident of Thassa's row's requirement on the opponents' creatures (#7041)")

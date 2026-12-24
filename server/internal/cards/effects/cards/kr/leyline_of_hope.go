@@ -31,9 +31,10 @@ func init() {
 		OpeningHand:  effects.BeginTheGameOnTheBattlefield(),
 		Replacements: []game.ReplacementEffect{
 			effects.LifeGainBecomes{
-				Amount: func(n int) int { return n + 1 },
-				Scope:  effects.LifeGainByController,
-				Label:  "Leyline of Hope: gain that much life plus 1",
+				Amount:       func(n int) int { return n + 1 },
+				Modification: game.ModifyAdd(1),
+				Scope:        effects.LifeGainByController,
+				Label:        "Leyline of Hope: gain that much life plus 1",
 			}.Build(),
 		},
 		Static: []game.StaticAbility{

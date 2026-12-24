@@ -1028,6 +1028,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if nv, ok := p.nextSpellLifeValue(st, m, row); ok {
 				v, reason, purposed = nv, "activate (next spell paid in life)", true
 			}
+			// #7896: the next spell made cheaper, by the card it lets
+			// the bot cast (next_spell_cheaper.go).
+			if nv, ok := p.nextSpellCheaperValue(st, m, row); ok {
+				v, reason, purposed = nv, "activate (the next spell costs less)", true
+			}
 			// #6665: a +1/+1 counter on each of the bot's creatures.
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true
@@ -1317,7 +1322,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			for _, c := range taps {
 				charged += p.tapCreatureCost(st, c)
 			}
-			if extra := p.tapKeepExtra(st, taps, charged, p.tapStopsSkip(st, src, cp)); extra > 0 {
+			if extra := p.tapKeepExtra(st, taps, charged, p.tapStopsSkip(st, src, cp), p.tapKeepTokens(st, src, cp.AbilityIndex)); extra > 0 {
 				v -= extra
 				reason += " (taps blockers it needs at home)"
 			}
@@ -1584,6 +1589,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// lands (doomed_creatures.go).
 		unsupported := p.unsupportedCast(st, card)
 		ps.doomedBody = unsupported || p.doomedCastBody(st, card, cp)
+		// #7936: the legend rule takes one of two legends of a name
+		// (legend_duplicate_cast.go).
+		dupLegend := p.duplicateLegendCast(st, card)
+		ps.doomedBody = ps.doomedBody || dupLegend
 		for _, t := range targets {
 			// #7575: a token the card declares (Echo Storm) is the copy
 			// the pick priced.
@@ -1741,6 +1750,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
 		}
+		// #7939 (goaded_return.go): a goaded return to the last opponent.
+		if st.goadedReturnGift(p.cfg, card) {
+			return goadedReturnDeclined, "cast declined: the creature it returns has no one to attack but me, and can't"
+		}
 		// #7154 (mass_goad.go): a mass goad, by the attacks it turns away.
 		if gv, why, ok := p.massGoadValue(st, card); ok {
 			v += gv
@@ -1771,6 +1784,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		if unsupported {
 			reason += " (sacrificed as it lands: nothing it needs to stay)"
+		} else if dupLegend {
+			reason += " (a second copy of a legend it controls)"
 		} else if ps.doomedBody {
 			reason += " (dies to its own entering damage)"
 		}

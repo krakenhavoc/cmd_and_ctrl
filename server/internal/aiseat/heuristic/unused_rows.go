@@ -24,6 +24,13 @@ import (
 //   - A free cast off the top of the library (FreeCastTop, Perception
 //     Bobblehead) is worth the chance of a hit in the cards it looks at, at
 //     a discover's price (riders.go).
+//   - So is a look at a fixed number of cards (FreeCastTopCount, #7941,
+//     Aetherworks Marvel's six), with Config.PriceFreeCastTopCount. With
+//     no mana-value cap a card is a hit at the library's nonland share
+//     (uncappedSpellShare), and the hit is priced at uncappedFreeCastMana.
+//     Marvel was offered 34 times in #3615 judged62's games and taken 0
+//     times: its six energy (Weights.Energy) and its tap left it at −1.30
+//     against the flat ActivateBase.
 
 const (
 	// cheapSpellShare is the share of a library that is a spell of mana
@@ -32,6 +39,12 @@ const (
 	cheapSpellShare = 0.4
 	// freeCastBaseMana is the mana value cheapSpellShare was counted at.
 	freeCastBaseMana = 3
+	// uncappedSpellShare is the share of a library that is a spell at
+	// all: the cap freeCastTopValue already puts on a share.
+	uncappedSpellShare = 0.6
+	// uncappedFreeCastMana is what an uncapped free cast's hit is priced
+	// at: the dearest spell of several looked at, five mana.
+	uncappedFreeCastMana = 5
 )
 
 // unusedRowsValue prices row when it, or a mode it is activated with,
@@ -67,6 +80,8 @@ func (p *Policy) unusedRowValue(st *state, src *protocol.CardView, d *protocol.P
 		return p.cheatedCreatureValue(st, rest), "activate (a creature onto the battlefield)", true
 	case d.FreeCastTop != "":
 		return p.freeCastTopValue(st, d.FreeCastTop, d.FreeCastMaxManaValue), "activate (a free cast off the library)", true
+	case d.FreeCastTopCount > 0 && p.cfg.PriceFreeCastTopCount:
+		return p.freeCastCountValue(st, d.FreeCastTopCount, d.FreeCastMaxManaValue), "activate (a free cast off the library)", true
 	case mode && d.LoseLifeEachOpponent > 0:
 		gifts := map[string]*giftAmounts{st.me: {lifeGain: d.LifeGain}}
 		for i := range st.view.Seats {
@@ -153,4 +168,20 @@ func (p *Policy) freeCastTopValue(st *state, subtype string, maxMana int) float6
 	share := min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, 0.6)
 	hit := 1 - math.Pow(1-share, float64(n))
 	return hit * (st.w.Hand + p.cfg.DiscoverPerMana*float64(maxMana))
+}
+
+// freeCastCountValue is a look at the top n cards with one of them
+// castable free, at maxMana or less, or at any mana value when maxMana is
+// 0 (#7941).
+func (p *Policy) freeCastCountValue(st *state, n, maxMana int) float64 {
+	if st.seat != nil && st.seat.Library.Kind == "library" {
+		n = min(n, st.seat.Library.Count)
+	}
+	share, mana := uncappedSpellShare, uncappedFreeCastMana
+	if maxMana > 0 {
+		share = min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, uncappedSpellShare)
+		mana = maxMana
+	}
+	hit := 1 - math.Pow(1-share, float64(n))
+	return hit * (st.w.Hand + p.cfg.DiscoverPerMana*float64(mana))
 }

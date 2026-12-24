@@ -34,6 +34,10 @@ func TestTargetOnYourPermanentReadsWhatTheItemDoes(t *testing.T) {
 		{"out of combat", "{4}, {T}: Remove target attacking or blocking creature from combat.", "remove", harmless},
 		{"a flood counter", "Whenever Xolatoyac enters or attacks, put a flood counter on target land. That land is an Island in addition to its other types for as long as it has a flood counter on it.", "flood", harmless},
 		{"a comma in the source's name", "Whenever Puppet Master, String Puller attacks, goad target creature. It can't block this turn.", "goad", harmless},
+		{"phase out", "−3: Target creature you don't control phases out.", "−3: Target creature you don't control phases out.", harmless},
+		{"two phase out", "{2}{U}: Up to two target creatures phase out.", "phase out", harmless},
+		{"phase out, then damage", "{T}: Target creature phases out. Then it deals 2 damage to itself.", "phase", saving},
+		{"phase out, then an unknown clause", "{T}: Target creature phases out. Its controller juggles.", "phase", noSurvive},
 		{"a reminder text that talks of damage", "{T}: Goad target creature. (It attacks and deals damage.)", "goad", harmless},
 
 		{"destroy", "{T}: Destroy target creature.", "destroy target creature", saving},
@@ -144,5 +148,58 @@ func TestSpellskiteStillRedirectsAGoadOffYourCreature(t *testing.T) {
 	goad := pushAbilityAW(g, opp, id, game.StackItemActivated, "goad target creature", nil, targetCard(bear))
 	if got := skiteVerdict(t, g, me, skite, goad); got != "true" {
 		t.Errorf("Spellskite at an opponent's goad on your creature: answers_now %s, want true", got)
+	}
+}
+
+// TestTargetOnYourPermanentReadsTheChosenMode is #7918: an opponent's
+// ability with one chosen mode is read by that mode's bullet, not by its
+// whole "choose one —" line. Lost Jitte's "can't block" and "untap" modes
+// aimed at your permanent match no saving kind; a harmful mode, or two
+// modes at once, keeps the match.
+func TestTargetOnYourPermanentReadsTheChosenMode(t *testing.T) {
+	const jitte = "Whenever equipped creature deals combat damage, put a charge counter on Lost Jitte.\n" +
+		"Remove a charge counter from Lost Jitte: Choose one —\n• Untap target land.\n• Target creature can't block this turn.\n• Put a +1/+1 counter on equipped creature.\n" +
+		"Equip {2}"
+	jitteModes := &game.ModeSpec{Prompt: "Choose one", Min: 1, Max: 1, Options: []game.ModeOption{
+		{Label: "Untap target land."},
+		{Label: "Target creature can't block this turn."},
+		{Label: "Put a +1/+1 counter on equipped creature."},
+	}}
+	const harm = "{2}: Choose one —\n• Destroy target creature.\n• Tap target creature."
+	harmModes := &game.ModeSpec{Prompt: "Choose one", Min: 1, Max: 2, Options: []game.ModeOption{
+		{Label: "Destroy target creature."},
+		{Label: "Tap target creature."},
+	}}
+	for _, c := range []struct {
+		name, text string
+		spec       *game.ModeSpec
+		modes      []int
+		want       game.Answers
+	}{
+		{"can't block", jitte, jitteModes, []int{1}, 0},
+		{"untap", jitte, jitteModes, []int{0}, 0},
+		{"tap", harm, harmModes, []int{1}, 0},
+		{"destroy", harm, harmModes, []int{0}, saving},
+		{"two modes", harm, harmModes, []int{0, 1}, saving},
+		{"no mode spec", jitte, nil, []int{1}, saving &^ game.AnswerSurvive},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			withOracleTexts(t, map[string]string{oidTOP: c.text})
+			b := newKindBoard(t, 1, false)
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			src := creature("Source", "{2}", 2, 2)
+			src.OracleID = oidTOP
+			id := battlefieldCard(b.g, b.active, src)
+			item := pushAbilityAW(b.g, b.active, id, game.StackItemActivated, "Remove a charge counter: Choose one", nil, targetCard(b.bear))
+			b.g.WithWriteLock(func() {
+				it := b.g.StackMeta[item]
+				it.Modes = c.modes
+				if c.spec != nil {
+					it.SetModeSpecForTest(c.spec)
+				}
+			})
+			givePriority(b.g, b.seat)
+			b.check(t, c.want)
+		})
 	}
 }

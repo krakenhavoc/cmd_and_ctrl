@@ -24,8 +24,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}: The next instant or sorcery spell you cast this turn costs {X} less to cast, where X is the number of Wizards you control as this ability resolves.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Label: "{T}: The next instant or sorcery spell you cast this turn costs {X} less to cast, where X is the number of Wizards you control as this ability resolves.",
+			// #7896: the bot prices the cast it unlocks.
+			Purpose: game.Purpose{Answers: game.AnswerValue, NextSpellReducesPer: "Wizard", NextSpellReducesInstantSorcery: true},
 			Cost:    effects.TapCost(),
 			Effect:  kazaRoilChaserPromise,
 		}},

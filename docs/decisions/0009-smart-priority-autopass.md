@@ -3501,6 +3501,51 @@ it, an untargeted instant and an edict trigger. `smart_pass_agreement.json`
 was regenerated for the Smaug frame, which now passes. Server-side only:
 the browser and the MCP seat read `answers_now`.
 
+### Amendment of 2026-12-24 (#7917, #7918): a phase-out, an untap and an ability's chosen mode do your permanent no harm
+
+**The problem.** #7357's reading (`harmlessToItsTarget`) knew a goad, a
+tap, a stun counter, "can't attack or block", removal from combat and a
+flood counter. It read an opponent's ability by its whole printed line. So
+Teferi, Master of Time's −3 ("Target creature you don't control phases
+out.") aimed at the viewer's creature matched every saving kind, and a
+sacrifice outlet held the stop (#7917). Lost Jitte's activation read as all
+three of its modes behind a "choose one —" no clause knows, whichever mode
+was chosen (#7918).
+
+**The rule.** This applies the owner's #7357 decision of 2026-12-23 ("no
+harm you can save it from"):
+- A phase-out of the target is harmless. A phased-out permanent is treated
+  as though it doesn't exist until it phases back in, unchanged (CR 702.26),
+  as a tapped one is still there.
+- An untap of the target is harmless too.
+- An activated or triggered ability with exactly one chosen mode is read by
+  that mode's oracle bullet (`StackItem.ModeLabels`), not by its whole line.
+  A spell keeps its whole text, which can hold lines beside its modes, and
+  an item with several chosen modes, a copy, a granted ability or a hidden
+  source keeps the match as before.
+
+A phase-out or an untap followed by a clause that harms, or by one the
+reader doesn't know, keeps the match.
+
+**Measured.** pass39's audit, 96 four-seat all-heuristic games with `boteval arena
+--autopass` (seeds 3900000 + 1000·t + g, t = 0–11, g = 0–7; twelve tables
+listed on #7917), lockstep, rotation, `--block-grace 0`, turn budget 60.
+The build was develop `5bcac2861` with the then-queued smart-pass branches
+merged, compared before and after the change. All 96 games are identical.
+Stops went 29,048 → 29,039 and false stops 7,503 → 7,494 (matched
+1,151 → 1,142), out of 220,281 windows. Missed answers stayed 292 → 292
+and bot responses 1,343 → 1,343. The 9 are #7917's seven Teferi −3 stops
+and #7918's two Lost Jitte stops.
+
+**Tests.** `TestTargetOnYourPermanentReadsWhatTheItemDoes` gains a
+phase-out, "up to two" phase-out, and two controls (a phase-out then damage,
+a phase-out then an unknown clause). The new
+`TestTargetOnYourPermanentReadsTheChosenMode` covers Lost Jitte's
+can't-block and untap modes, a tap mode, a destroy mode, two modes and an
+item with no mode spec. The harmless cases fail without the change.
+`game.StackItem.SetModeSpecForTest` lets the test build the item.
+Server-side only: the browser and the MCP seat read `answers_now`.
+
 ### Amendment of 2026-12-23 (#7173): a threat waits until no harmless opponent's item sits above it
 
 **Problem.** The stack reading reads every opponent's item, not only the

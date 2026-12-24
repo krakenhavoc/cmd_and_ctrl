@@ -12,7 +12,7 @@ import (
 //
 // The player asked is the one the event affects, and wants the best result
 // for themselves: the least damage, the most of a counter that helps them,
-// the fewest of one that hurts. Every order of the prompt's effects is
+// the fewest of one that hurts, the most life (#7930). Every order of the prompt's effects is
 // played on a copy of the event, by the modification each declares
 // (replacement_modification.go), and the best is suggested with one line
 // that says what it gets: "least damage: 4 instead of 5".
@@ -44,7 +44,7 @@ func (g *Game) suggestReplacementOrderLocked(ev *ReplacementEvent, applicable []
 	if ev == nil || len(applicable) < 2 || len(applicable) > maxSuggestedReplacements {
 		return nil, ""
 	}
-	if ev.Kind != RepEventDamage && ev.Kind != RepEventCounter {
+	if ev.Kind != RepEventDamage && ev.Kind != RepEventCounter && ev.Kind != RepEventLife {
 		return nil, ""
 	}
 	effects := make([]activeReplacement, 0, len(applicable))
@@ -114,6 +114,10 @@ func (g *Game) suggestReplacementOrderLocked(ev *ReplacementEvent, applicable []
 		return nil, "" // redirected to something its controller may want hit
 	case ev.Kind == RepEventDamage:
 		return ids, fmt.Sprintf("least damage: %d instead of %d", best.amount, worst.amount)
+	case ev.Kind == RepEventLife && ev.LifeDelta > 0:
+		return ids, fmt.Sprintf("most life: %d instead of %d", best.amount, worst.amount)
+	case ev.Kind == RepEventLife:
+		return ids, fmt.Sprintf("least life lost: %d instead of %d", -best.amount, -worst.amount)
 	case better(1, 0):
 		return ids, fmt.Sprintf("most counters: %d instead of %d", best.amount, worst.amount)
 	}
@@ -152,6 +156,9 @@ func (g *Game) playReplacementOrderLocked(ev *ReplacementEvent, effects []active
 	if ev.Kind == RepEventCounter {
 		return replacementOutcome{amount: probe.CounterDelta}
 	}
+	if ev.Kind == RepEventLife {
+		return replacementOutcome{amount: probe.LifeDelta}
+	}
 	if probe.DamageAmount <= 0 {
 		return replacementOutcome{}
 	}
@@ -168,6 +175,14 @@ func (g *Game) betterReplacementAmountLocked(ev *ReplacementEvent, chooser uuid.
 			return less
 		}
 		return nil
+	}
+	if ev.Kind == RepEventLife {
+		// #7930: the player whose life changes chooses (CR 616.1), and for
+		// them more life gained, or less lost, is better.
+		if ev.LifePlayer != chooser || ev.LifeDelta == 0 {
+			return nil
+		}
+		return more
 	}
 	if ev.CounterDelta <= 0 {
 		return nil

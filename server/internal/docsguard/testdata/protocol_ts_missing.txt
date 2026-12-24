@@ -105,6 +105,7 @@ PurposeView.extra_land_drops
 PurposeView.fires
 PurposeView.free_cast_max_mana_value
 PurposeView.free_cast_top
+PurposeView.free_cast_top_count
 PurposeView.free_play_exiled
 PurposeView.gain_life_x
 PurposeView.goads_opponents
@@ -118,6 +119,9 @@ PurposeView.land_entry_unless_land_types
 PurposeView.lands_from_hand
 PurposeView.lose_life_that_much
 PurposeView.loses_life_target_mana_value
+PurposeView.next_spell_reduces
+PurposeView.next_spell_reduces_instant_sorcery
+PurposeView.next_spell_reduces_per
 PurposeView.on_opponent_discard
 PurposeView.once_per_turn
 PurposeView.opponents_cant_block
@@ -128,6 +132,7 @@ PurposeView.puts_creature_from_hand_or_top
 PurposeView.reflects_damage_of
 PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
+PurposeView.returns_goaded_to_opponent
 PurposeView.returns_target pending
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token
