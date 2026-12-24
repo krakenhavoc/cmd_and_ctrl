@@ -28,9 +28,9 @@ export interface DevFeatures {
   seat_swap: boolean;
   frame_inspector: boolean;
   replay_scrubber: boolean;
-  // ADR 0216 owner answer 3: the Planechase table option, cmd-dev only
-  // until the plane card batches land. The server refuses it elsewhere.
-  planechase: boolean;
+  // Planechase is not here: ADR 0216 owner answer 3, amended 2026-12-24
+  // (#8042), offers it on every deployment. The server still sends
+  // "planechase": true in /config for older clients; this one ignores it.
 }
 
 export interface AppConfig {
@@ -49,7 +49,6 @@ export const NO_FEATURES: DevFeatures = {
   seat_swap: false,
   frame_inspector: false,
   replay_scrubber: false,
-  planechase: false,
 };
 
 // PROD_CONFIG is both the initial value and the value every failure
@@ -114,7 +113,6 @@ export function parseConfig(body: unknown): AppConfig {
       seat_swap: raw.seat_swap === true,
       frame_inspector: raw.frame_inspector === true,
       replay_scrubber: raw.replay_scrubber === true,
-      planechase: raw.planechase === true,
     },
     shops,
     support,

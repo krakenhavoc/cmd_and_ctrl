@@ -286,7 +286,7 @@ Each slice is one mergeable PR with its own tests, in this order.
 
 1. **The pinned CR text.** Checked before merge against `MagicCompRules 20260925.txt` on the owner's machine. All 33 rule numbers this ADR cites exist in the pinned text, and the ones it paraphrases (901.9, 901.11, 901.15a, 311.7, 800.4p, 116) match the rules' wording.
 2. **The closure-census ceiling.** Approved: `census:IntrinsicAbilityCards` may go from 74 to 76 for `PlanechaseState.Deck` and `PlanechaseState.FaceUp` (slice 1).
-3. **When prod shows the toggle.** Prod waits until Planechase is implemented: the toggle ships to cmd-dev with slice 3, and prod offers it only once slice 4's plane batches have landed, so a prod table never meets a mostly manual planar deck.
+3. **When prod shows the toggle.** Prod waits until Planechase is implemented: the toggle ships to cmd-dev with slice 3, and prod offers it only once slice 4's plane batches have landed, so a prod table never meets a mostly manual planar deck. *Amended 2026-12-24 (Ian, #8042): prod offers it now; see [the amendment](#amendment-2026-12-24-8042-planechase-on-every-deployment-owner-answer-3).*
 
 ## Amendment 2026-11-04 (#4870, slice 1): the planar containers live on `Game`, and what CR 901 settles
 
@@ -379,3 +379,12 @@ Slice 5 ships §7. CR 312.2, 312.5–312.7, 701.31d and 704.6f are quoted in `ga
 5. **Revealing from the planar deck** (Interplanar Tunnel, Spatial Merging) is `RevealPlanarCardsUntilPlanesForEffect`: the cards stay where they are, become known to every player, and each is announced by name (`EventPlanarReveal`), because the planar deck is on nobody's wire. `PlaneswalkToRevealedForEffect` is Spatial Merging's "simultaneously planeswalk to both of them": away from every face-up card, then to each named card, all face up together; the next planeswalk leaves them all (CR 901.11c).
 6. **The wire** gains two log kinds, `encounter` and `planar_reveal` (docs/protocol.md). Nothing else changes: the face-up phenomenon is an ordinary `face_up` card view with its `type_line`.
 7. **The closure census** is unchanged: no new route from `Game` to a func.
+
+## Amendment 2026-12-24 (#8042): Planechase on every deployment (owner answer 3)
+
+**Decided by the owner (Ian, 2026-12-24):** turn Planechase on in production now. Owner answer 3 kept the option on cmd-dev until slice 4's plane card batches landed; those batches are closed (#5584 HOP, #5569 PC2, epic #4870), and Ian chose to flip it rather than audit the planar deck first.
+
+1. **The switch is gone.** `appenv.Features.Planechase`, `CMDCTRL_DEV_PLANECHASE`, `ws.RoomManager.SetPlanechaseOffered` / `PlanechaseOffered`, `Lobby.PlanechaseOffered`, the hub's `refusesPlanechase`, `game.SettingsPatch.TurnsOnPlanechase` and `game.ErrPlanechaseNotOffered` are removed. `POST /games`, `PATCH /games/{id}/settings`, `POST` / `PATCH /scheduled` and `set_table_settings` accept Planechase on any deployment. Locking at Start, and the refused Start with no card database or a deck that breaks CR 901.15a, are unchanged.
+2. **`GET /config` stays additive.** `features.planechase` is still served, always `true` (`clientFeatures` in `lobby/devconfig.go`), so a client built before this change draws the option. The current client no longer reads it: the lobby's Planechase box (at a Commander table), the Schedule form's box and the Settings row are always drawn.
+3. Item 1 of the 2026-11-09 slice 3 amendment, the dev-only switch, is superseded by this amendment; the rest of that amendment stands.
+
