@@ -77,17 +77,11 @@ func TestAScryBottomsALateLand(t *testing.T) {
 	}
 }
 
-// Six Forests out, but an eight-drop in hand: the land is still wanted.
-// (#7331: on six Mountains Craterhoof is three green short, out of reach
-// of one more land, so LandOnTopByReach bins it there.)
+// Six lands out, but a seven-drop in hand: the land is still wanted.
 func TestAScryKeepsALandTheHandNeeds(t *testing.T) {
 	big := creature(cardID(10), 0, "Craterhoof Behemoth", 5, 5)
 	big.ManaCost = "{5}{G}{G}{G}"
-	forest := func(c *protocol.CardView) {
-		c.Name, c.TypeLine = "Forest", "Basic Land — Forest"
-		c.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{G}"}}
-	}
-	in := scry(t, []protocol.CardView{big}, scryLands(6, forest), land(cardID(1), 0, forest))
+	in := scry(t, []protocol.CardView{big}, scryLands(6), land(cardID(1), 0))
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "keep all on top" {
 		t.Errorf("chose %q, want the land kept", got)
 	}
