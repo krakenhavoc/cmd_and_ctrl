@@ -63,6 +63,11 @@ const heldSearchCap = 24
 
 // heldCard is one card the player holds, as the check reads it.
 type heldCard struct {
+	// card and zone say which card this is, for the restricted mana that
+	// may pay for it (#7676, restrictedWish).
+	card uuid.UUID
+	zone ZoneKind
+
 	cost   ParsedCost
 	colors [5]bool
 	// tapSelf is the permanent a held ability's cost taps (tap24): it
@@ -98,7 +103,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if !ok {
 				continue
 			}
-			h := heldCard{cost: parsed.unfolded()}
+			h := heldCard{card: c.InstanceID, zone: z.Kind, cost: parsed.unfolded()}
 			h.cost.XSlots = 0
 			for _, r := range h.cost.Required {
 				for _, opt := range r.Options {
@@ -268,6 +273,14 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		wish := j.solveWish()
 		if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, wish); ok {
 			return true
+		}
+		// #7676: and a source of mana that only some spells may spend, when
+		// this card is one of them.
+		if cast := j.restrictedWish(h); cast != nil {
+			j.solves++
+			if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, cast); ok {
+				return true
+			}
 		}
 		// #6858: a Signet or another source whose ability costs mana is
 		// a source left too, funded from the others, as the payment

@@ -69,6 +69,12 @@ type heldCardMemo struct {
 	g          *Game
 	controller uuid.UUID
 	cards      []heldCard
+
+	// looked, restricted and casts are restrictedWish's answers (#7676):
+	// whether the payer controls a source of restricted mana, and each
+	// held card's own cast.
+	looked, restricted bool
+	casts              map[uuid.UUID]*autoTapWish
 }
 
 // heldCards is heldCardsFor for the payment this wish belongs to, priced

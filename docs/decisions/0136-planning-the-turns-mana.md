@@ -722,6 +722,20 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-24: restricted mana is left for a held card it can pay for ([#7676](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7676))
+
+**Why.** The held cards' judge plans a held card as a cost with no spell behind it, and for such a cost the planner refuses every restricted source. So Ancient Ziggurat was worth nothing to a held creature. Delver of Secrets {U} tapped it beside two Islands, and a held Goblin Guide was stranded.
+
+**What changes.** When no other payment of a held card is found and the payer controls an untapped source of restricted mana, `heldJudge.payable` solves once more as that card's own cast (`restrictedWish`, `autotap_held_restricted.go`). A source then counts exactly when its restriction admits that card in that zone: a creature for the Ziggurat, a creature of the chosen type for Cavern of Souls. The solve carries none of the cast's preferences, and it is asked for the printed cost and for each land drop's cost alike. The costed planner still takes no restricted mana, here as in a payment. A board with no restricted source is judged as before, with one look at the battlefield per payment.
+
+**#7325 stands.** Of two plans that leave the same held cards payable, the one that spends restricted mana first still wins.
+
+**Never weaker or stronger.** Ordering only. A plan is still built and checked by the same planner, and the judge only ranks it.
+
+**Back-outs** are in `autotap_held_restricted_test.go`. Without the retry `TestAutoTapLeavesZigguratForAHeldCreature`, `TestAutoTapCountsZigguratForTheHeldCreaturesBesideABolt` and the Goblin row of `TestAutoTapLeavesCavernForAHeldCreatureOfItsType` fail. `TestAutoTapStillSpendsZigguratFirstWithNothingItCouldCast` is the guard.
+
+---
+
 ### Amendment 2026-12-22: #7030's plan weighed for the held cards and the overshoot ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
 
 **Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp beside Karplusan Forest. The Swamp funded the Signet and the Rot Farm's spare {G} floated, where the Rot Farm's {B} funds the Signet and three permanents pay with one point of life. One dear source is unavoidable there, so #6779's cheap costed retry finds nothing and [#7030's](#amendment-2026-12-19-a-neighbour-left-out-for-a-fuller-ability-a-signet-spares-a-second-dear-source-7029-7030) `lessDearCostedLocked` finds the plan. That plan was carried out as the costed planner first built it: the cheap costed plan just above it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and this one never did.
