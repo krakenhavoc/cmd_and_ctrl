@@ -9138,6 +9138,23 @@ would take the land. The land drop stays, for a land the loot draws.
 `CreditLandLoot` prices the extra card in the discard prompt itself, at
 `Weights.Unknown`. `BaselineConfig()` turns both off.
 
+**Cultivate goes before the land loot** (#7888, `LandLootAwaitsFetch`,
+`land_fetch_loot.go`). With no land in hand, the bot used Windgrace's +2
+first and threw Commander's Sphere for one card, then cast Cultivate, whose
+Mountain would have been the discard for two (`judged-c4cb93d7-1218-s0`,
+judged54). The two rules above read only a land already in hand. Now, in
+the bot's own main phase, when the decision is such a loot that costs no
+mana and the hand holds no land it would throw, a cast that searches a land
+into the hand (`tutors` beside `lands` in its purpose, more tutors than
+`tutors_onto_battlefield`: Cultivate, Kodama's Reach) and clears
+`PassThreshold` goes first, and `loyaltyBeforeCast` (#7088) no longer puts
+the loot back in front of it. Once the land is in hand, the two rules above
+decide. A landfall payoff changes nothing here: the spell's land enters in
+either order. `BaselineConfig()` turns it off;
+`heuristic-without:LandLootAwaitsFetch` seats today's heuristic without it.
+Measured in
+[7888-cultivate-before-the-land-loot.md](bot-measurements/7888-cultivate-before-the-land-loot.md).
+
 **A fetch is cracked before the casts** (#6903, `FetchBeforeCasts`,
 `fetch_first.go`). The turn plan counts the mana the untapped sources
 make now and the casts on offer now. A fetch land makes no mana itself,
