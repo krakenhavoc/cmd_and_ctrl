@@ -6,8 +6,8 @@ package discord
 // Same rules as lfg.go, whose helpers it reuses: the SERVER calls
 // Discord with the bot token, the token appears in the Authorization
 // header and nowhere else, and Discord's own `message` text is never
-// forwarded. Unlike an #lfg post a results post is made once and never
-// edited or deleted, and it mentions nobody: every name in it is plain
+// forwarded. Unlike an #lfg post a results post is made once and
+// edited only when its ending is undone, and it mentions nobody: every name in it is plain
 // text and allowed_mentions parses nothing.
 //
 // Nothing here decides WHETHER a game is posted. That is the lobby
@@ -123,18 +123,35 @@ type ResultsPost struct {
 	Duration time.Duration
 	// EndedAt is the embed's timestamp.
 	EndedAt time.Time
+	// Corrected says this result replaces one whose ending was undone.
+	Corrected bool
+	// Withdrawn is a post whose ending was undone, with no other yet:
+	// only Table is shown.
+	Withdrawn bool
 }
 
 // Render builds the message body for a post. It carries no content line
 // and no mention, and allowed_mentions parses nothing, so a seat named
 // "@everyone" is only text.
 func (p ResultsPost) Render() lfgMessage {
+	if p.Withdrawn {
+		return lfgMessage{Embeds: []lfgEmbed{{
+			Title:       PostTitle(p.Table),
+			Color:       resultsColor,
+			Description: "**Result withdrawn.** An admin undid the end of this game.",
+			Fields:      []lfgEmbedField{},
+			Footer:      lfgEmbedFooter{Text: "Result withdrawn"},
+		}}, AllowedMentions: allowedMentions{Parse: []string{}}}
+	}
 	embed := lfgEmbed{
 		Title:       PostTitle(p.Table),
 		Color:       resultsColor,
 		Description: p.verdict(),
 		Fields:      []lfgEmbedField{},
 		Footer:      lfgEmbedFooter{Text: "Game ended"},
+	}
+	if p.Corrected {
+		embed.Footer.Text = "Game ended · corrected result"
 	}
 	for _, s := range p.Seats {
 		name := plainText(s.Name)
@@ -256,13 +273,30 @@ func escapeText(s string, keepNewlines bool) string {
 	return b.String()
 }
 
-// Post sends a finished game's message to #game-results.
-func (r Results) Post(ctx context.Context, client *http.Client, p ResultsPost) error {
+// Post sends a finished game's message to #game-results and returns its
+// id, which Edit takes.
+func (r Results) Post(ctx context.Context, client *http.Client, p ResultsPost) (string, error) {
+	var out struct {
+		ID string `json:"id"`
+	}
+	if err := r.call(ctx, client, http.MethodPost, "/channels/"+r.ChannelID+"/messages", p, &out, nil); err != nil {
+		return "", err
+	}
+	return out.ID, nil
+}
+
+// Edit replaces a message Post sent. One a moderator has deleted is
+// success: there is nothing left to correct.
+func (r Results) Edit(ctx context.Context, client *http.Client, messageID string, p ResultsPost) error {
+	return r.call(ctx, client, http.MethodPatch, "/channels/"+r.ChannelID+"/messages/"+messageID, p, nil,
+		[]int{codeUnknownMessage})
+}
+
+func (r Results) call(ctx context.Context, client *http.Client, method, path string, p ResultsPost, out any, goneOK []int) error {
 	if !r.Enabled() {
 		return ErrResultsNotConfigured
 	}
-	err := botREST(ctx, client, r.Token, resultsAuditReason, http.MethodPost,
-		"/channels/"+r.ChannelID+"/messages", p.Render(), nil, nil)
+	err := botREST(ctx, client, r.Token, resultsAuditReason, method, path, p.Render(), out, goneOK)
 	var nf *notFoundError
 	switch {
 	case err == nil:
