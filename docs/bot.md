@@ -15199,3 +15199,18 @@ the bot or its permanents as dealing double. The window passes either way.
 `BaselineConfig()` turns both off; `heuristic-without:BlockGangPairKills` and
 `heuristic-without:CounterDamageDoublers` in the arena.
 [Measurement](bot-measurements/7729-gang-pair-kills.md).
+
+Bloodletter of Aclazotz ("if an opponent would lose life during your turn,
+they lose twice that much life instead") is a replacement on life loss, not
+on damage, so it declared nothing (#7841, data69: a seat at 30 took 26 from
+13 unblocked, and the attacker read 16 power at 27 life as a two-turn race).
+It now declares a `damage_bonus` of `times` 2 with the new
+`opponents_life_on_own_turn` (additive). With `Config.OwnTurnLifeDoublers`
+(`life_amps.go`), `ampsOf` hands such a bonus out only in its controller's
+turn: the kill search's burn and each-opponent damage, the attack's pings
+and the cast price count it then. It never makes damage to a permanent
+bigger. The attackers' power, an attack trigger's sweep and the bot's
+blockers skip it, and `lethalCombatWith` doubles what connects with the
+defending player after blocks and trample are read. The defending seat's
+own block still reads no opponent's amplifier but Uncivil Unrest's (see
+above). `heuristic-without:OwnTurnLifeDoublers` in the arena.

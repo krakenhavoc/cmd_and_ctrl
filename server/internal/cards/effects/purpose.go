@@ -570,6 +570,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if strings.Trim(db.Colors, "WUBRG") != "" {
 			fail("names a DamageBonus colour outside WUBRG (#6638)")
 		}
+		if db.OpponentsLifeOnOwnTurn && (db.HalvesTaken || db.PlusOneCounterSources) {
+			fail("sets OpponentsLifeOnOwnTurn beside HalvesTaken or PlusOneCounterSources: a life-loss bonus changes no damage (#7841)")
+		}
 	}
 	if p.OpponentsCreaturesShrink != 0 {
 		if slot != PurposeOnCard {

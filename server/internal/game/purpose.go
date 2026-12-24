@@ -2972,6 +2972,14 @@ type DamageBonus struct {
 	// Uncivil Unrest's double. A reader that cannot see the source
 	// counts none of it.
 	PlusOneCounterSources bool
+	// OpponentsLifeOnOwnTurn: the bonus is to the life an opponent loses,
+	// and only during its controller's turn (#7841): Bloodletter of
+	// Aclazotz's "If an opponent would lose life during your turn, they
+	// lose twice that much life instead". Damage to an opponent loses
+	// them that much life (CR 120.3a), so a reader counts it on that
+	// damage while its controller is the active player, and never on
+	// damage to a permanent.
+	OpponentsLifeOnOwnTurn bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

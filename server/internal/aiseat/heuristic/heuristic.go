@@ -5752,6 +5752,15 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CounterDamageDoublers`.
 	CounterDamageDoublers bool
+	// OwnTurnLifeDoublers reads a DamageBonus on the life opponents lose
+	// during its controller's turn (OpponentsLifeOnOwnTurn, Bloodletter
+	// of Aclazotz, #7841): in that player's turn its attackers' damage to
+	// a player, their pings and the kill search's burn count it, and
+	// damage to a permanent never does (life_amps.go). Off, every reader
+	// skips such a bonus, as before it was declared. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:OwnTurnLifeDoublers`.
+	OwnTurnLifeDoublers bool
 	// BlockDeathPunish charges a block that kills the attacker for the
 	// attacking player's death triggers: its edicts (Grave Pact) and
 	// drains, doubled by Teysa Karlov (block_punish.go, #6701). On in
@@ -8407,6 +8416,8 @@ func DefaultConfig() Config {
 		BlockGangPairKills: true,
 		// #7729: Uncivil Unrest doubles a countered creature's damage.
 		CounterDamageDoublers: true,
+		// #7841: Bloodletter doubles the life opponents lose in its turn.
+		OwnTurnLifeDoublers: true,
 		// #6701: a kill that sets off the attacker's Grave Pact.
 		BlockDeathPunish: true,
 		BlockDeathGrowth: true,
@@ -8960,6 +8971,7 @@ func BaselineConfig() Config {
 	c.BlockPairKills = false
 	c.BlockGangPairKills = false
 	c.CounterDamageDoublers = false
+	c.OwnTurnLifeDoublers = false
 	c.BlockDeathPunish = false
 	c.BlockDeathGrowth = false
 	c.BlockLifeGainDrains = false
@@ -10073,6 +10085,9 @@ type state struct {
 	// counterAmps is Config.CounterDamageDoublers for the same
 	// (ampDamageOf, #7729).
 	counterAmps bool
+	// lifeAmps is Config.OwnTurnLifeDoublers for the same (life_amps.go,
+	// #7841).
+	lifeAmps bool
 	// exileRemovalKnown is Config.SurviveSavesByThreat for threatsTo: a
 	// targeted spell that declares RemovesByExile is no destroy (#6789).
 	exileRemovalKnown bool
@@ -10183,6 +10198,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6638 (damage_bonus.go).
 		damageAmps:  p.cfg.DamageAmplifiers,
 		counterAmps: p.cfg.CounterDamageDoublers,
+		// #7841 (life_amps.go).
+		lifeAmps: p.cfg.OwnTurnLifeDoublers,
 		// #6770 (shield_save.go).
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,

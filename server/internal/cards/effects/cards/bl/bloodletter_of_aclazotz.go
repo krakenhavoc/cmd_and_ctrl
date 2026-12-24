@@ -24,12 +24,17 @@ import (
 // locked life total loses nothing.
 //
 // No simplification.
+//
+// #7841: the doubling is declared for the bot as a ×2 damage bonus to
+// opponents' life during its controller's turn (OpponentsLifeOnOwnTurn),
+// so a swing under it is read at the life it costs.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "469956a2-7cd4-4695-b8f4-c841526f160d",
 		Name:            "Bloodletter of Aclazotz",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
+		Purpose:         game.Purpose{DamageBonus: &game.DamageBonus{Times: 2, OpponentsLifeOnOwnTurn: true}},
 		Replacements: []game.ReplacementEffect{
 			effects.OpponentsLoseTwiceThatMuchLifeDuringYourTurn("Bloodletter of Aclazotz: lose twice that much life"),
 		},

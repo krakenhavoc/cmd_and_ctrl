@@ -44,7 +44,8 @@ func (p *Policy) blockAmpState(st *state) *state {
 	}
 	var amps []*protocol.DamageBonusView
 	if p.cfg.BlockOwnDamageBonus {
-		amps = st.ampsOf(st.me)
+		// #7841: a bonus to opponents' life deals a creature no more.
+		amps = damageOnlyAmps(st.ampsOf(st.me))
 	}
 	foeAmps := map[string][]*protocol.DamageBonusView{}
 	if p.cfg.CounterDamageDoublers {
