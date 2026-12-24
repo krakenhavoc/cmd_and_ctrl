@@ -3854,6 +3854,13 @@ type PlayerView struct {
 	// its controller's), as pay_to_cancel is. Empty for almost every seat.
 	Ransoms []RansomView `json:"ransoms,omitempty"`
 
+	// HandFromGraveyard are the cards in this player's hand that would
+	// still be of use in their graveyard (#7242): a land they could play
+	// from there, a card one of their reanimations could return. The
+	// seat's own: every other viewer's frame drops it. Empty for almost
+	// every seat.
+	HandFromGraveyard []HandFromGraveyardView `json:"hand_from_graveyard,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -13900,6 +13907,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
 		Ransoms:              viewOfRansoms(g, p.ID),
+		HandFromGraveyard:    viewOfHandFromGraveyard(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -14387,6 +14395,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		}
 		// #1530, #1968: the trigger-ordering preference is the seat's own.
 		if p.ID != viewerID {
+			// #7242: it names hand cards by what they are.
+			out.HandFromGraveyard = nil
 			out.TriggerOrder = ""
 			out.TriggerOrderAlwaysAsk = false
 			// ADR 0127 §8: and so are its standing answers.

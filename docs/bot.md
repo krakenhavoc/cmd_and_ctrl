@@ -797,6 +797,15 @@ held, 55302 A). `BaselineConfig()` turns both off;
 `heuristic-freerowsinks` and `heuristic-instantspendsheld` seat today's
 heuristic without one.
 
+**What can be activated later leaves a held answer's mana** (#6770
+`LaterActivationsKeepAnswer`, `later_answer.go`). In the bot's own main
+phase the turn plan's hold must win by `PassThreshold`, so a counterspell's
+never outbid even a flat +0.50 activation. An instant-speed mana sink (on offer
+again in the end step before the bot's turn) now waits when its mana leaves
+a payable counterspell or shield uncastable and the hold is worth more. An
+equip after combat (on offer again next turn) waits when the hold is worth
+more than half the equip. `BaselineConfig()` turns it off.
+
 **A held X draw keeps its X** (#6770 `InstantKeepsHeldX`,
 `held_xdraw.go`). `InstantKeepsHeldMana` leaves a held draw out, because
 the end step still casts it. An X draw is different: mana spent before
@@ -2763,6 +2772,45 @@ half its crewed body while the bot controls a creature, so Ugin's Mastery
 goes before Skysovereign. `DiscardKeepsScarceColor` breaks a tie between two
 lands of one price: the land of the colour with fewer sources is kept.
 
+`Config.DiscardSeesDeadCards` (on, #7242, `discard_dead_cards.go`) reads four
+more cards the bot has no use for:
+
+- A spell whose mana value in damage from an opponent's cast punisher
+  (`damage_is_cast_mv`: Kaervek the Merciless) is at least the bot's life
+  keeps nothing: at 2 life Thought Vessel goes before a Swamp
+  (`judged-da80e21d-2070-s3`).
+- A spell that only adds mana for each of something (`mana_counted`) keeps
+  nothing while there is none on the board and none in the bot's hand or
+  command zone: Brightstone Ritual with no Goblin (`judged-3f43e1c9-1821-s0`).
+- An instant or sorcery that only puts lands onto the battlefield is spare
+  once the bot has `RampWantCap` sources, can cast all it holds and has no
+  landfall payoff. It goes after a surplus land and before a live spell:
+  Farseek at 11 lands goes before Ghostly Prison (`judged-d32a21ac-1795-s0`).
+- A land loses `DiscardLandFloor` when the bot can play better lands from the
+  same hand through the end of its next turn, and those give it `LandsWanted`
+  sources and cast everything it holds. More mana, then untapped, then the
+  colours the hand needs say which land is better: a tapped dual goes before
+  the Mountain and before Abrade (`judged-7833f2c6-658-s2`).
+
+It changes every price that reads a hand card's keep value: a discard, the
+cleanup, a rummage's or loot's cost, a put from hand and Sylvan Library's
+pick. `heuristic-without:DiscardSeesDeadCards` turns it off.
+
+`Config.DiscardSeesGains` (on, #7242, `discard_gains.go`) prices what a
+discard gets the bot. The row asking for it may draw more for some cards:
+Lord Windgrace's +2 draws one more for a land (`discard_payoff.draws`), worth
+`Weights.Unknown` a card. The seat's `hand_from_graveyard` says which hand
+cards are still of use in the graveyard. A land the bot could play from there
+(Titania, Nature's Force), or that a permanent it can activate returns
+(Windgrace's −3), keeps `FuelRecast` of its worth. The best creature a
+reanimation it can pay for would return (Persist in hand) is worth its body,
+less the best body that reanimation could already return; Currency
+Converter's "you may exile that card" is then declined. A permanent that
+exiles every discard (Bag of Holding, `exiles_discard`) takes the land's and
+the creature's credit away, and one that may takes the land's. Bloodghast's
+landfall return is still not read. `heuristic-without:DiscardSeesGains` turns it
+off.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to
@@ -4250,11 +4298,23 @@ it). The cards are priced together by `drawsValue`, and `draws_at_power`
 reads the power the creature enters with, its declared entry counters and
 an announced X included. A trigger limited to a creature type (Coercive
 Recruiter's "another Pirate you control") declares neither form, so it is
-still not priced, nor is a creature's own enter effect firing them again
-(Siege-Gang Commander's Goblins under Purphoros), nor Marauding Raptor's
-damage to the creature cast. Off, as the arena's
-`heuristic-castenterflat`, a creature spell is priced by its own body and
-rows alone.
+still not priced, nor is Marauding Raptor's damage to the creature cast.
+A creature whose enter trigger makes creature tokens declares them on the
+card (Siege-Gang Commander's three Goblins), so each fires
+`creature_enter_payoff` through `PriceTokenPayoffs` as well. Off, as the
+arena's `heuristic-castenterflat`, a creature spell is priced by its own
+body and rows alone.
+
+A search reads the same rows. With `SearchEnterPayoffs` on
+(`search_enter_payoff.go`, #7317), a card searched for is also worth what
+its entry and its declared creature tokens fire, when it comes soon: the
+search puts it onto the battlefield, or the bot can pay its printed cost
+at its next main phase with everything untapped and a land from hand
+(sacrificed Treasures not counted). So with Purphoros out and the mana for
+it, Goblin Matron takes Siege-Gang Commander over Krenko, Mob Boss. The
+tokens' own bodies are not added, so a search with no such row on the
+board picks as before. A look that puts a card into the hand is not
+repriced. Off: `heuristic-without:SearchEnterPayoffs`.
 
 ### Landfall payoffs (#3072)
 
@@ -9371,6 +9431,30 @@ costs it one creature. The count is one pass of at most 200
 deaths, not a search. `BaselineConfig()` turns it off;
 `heuristic-without:DrainWinsNow` seats today's heuristic without it. It is
 measured in [6610-drain-that-wins.md](bot-measurements/6610-drain-that-wins.md).
+
+### Kills that need another card's trigger (#6610, S75)
+
+Three kills the bot missed because the damage came from a trigger. Each
+switch is on in `DefaultConfig()` and off in `BaselineConfig()`; the
+measurement is in
+[the measurement](bot-measurements/6610-kills-through-another-cards-trigger.md).
+
+- `Config.ForcedDrawKills` (`forced_draw_kill.go`): a cast that makes an
+  opponent draw counts, in the kill search, what the draw punishers on the
+  battlefield take from it (Blood Pact at a Spiteful Visions player). It
+  counts no draw past the seat's library or draw limit, and does not see a
+  draw the opponent replaces. `Config.SpellKillFirst` ranks a line whose
+  cards kill without the attack above one that needs it.
+- `Config.ReflectedDamageKills` (`reflected_damage.go`): with Wrathful
+  Raptors or Wrathful Red Dragon out, the swing's damage is at least its
+  Dinosaurs' or Dragons' power less the most each blocker can save, its
+  toughness less the power it hands back. It is not counted against a
+  blocker with first strike or a player with hexproof, shroud or
+  protection. The triggers then aim at the attacked seat they can finish.
+- `Config.PunisherKillsSeat` (`attack_punisher_seat.go`): a seat that an
+  opponent's attack-count trigger kills (Aurelia, the Law Above's 3 at the
+  fifth attacker) is sent no attacker when the attack reaches the count
+  without it. Never when the damage would kill the bot too.
 
 ### Every creature's death, and a counter doubling (#6595, S75)
 

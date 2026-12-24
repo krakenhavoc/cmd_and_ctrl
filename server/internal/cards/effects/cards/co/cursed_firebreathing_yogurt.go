@@ -33,6 +33,7 @@ func init() {
 					Label:   "{2}, {T}: This permanent deals 2 damage to any target.",
 					Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 					Targets: effects.TargetAny(),
+					Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 					Effect:  effects.ThisDealsTwoToItsTarget,
 				}},
 				Text: "{2}, {T}: This permanent deals 2 damage to any target.",

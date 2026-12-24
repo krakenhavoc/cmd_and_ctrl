@@ -33,6 +33,7 @@ func init() {
 				Label:   "+2: Arzakon deals 3 damage to any other target.",
 				Cost:    effects.LoyaltyCost(2),
 				Targets: effects.Another(effects.TargetAny()),
+				Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					t, ok := effects.FirstLegalTarget(ctx)
