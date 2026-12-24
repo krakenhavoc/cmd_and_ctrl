@@ -2662,6 +2662,19 @@ var triggerOrderRules = []triggerOrderRule{
 		}
 		return 0.5
 	}},
+	{"your lethal life loss last", func(a, b TriggerTraits, life int) float64 {
+		// #7826: at 1 life, Midnight Reaper's "1 damage to you, draw a
+		// card" is lethal wherever it goes (CR 704.5a), so the order
+		// decides only what its controller has first. Last, Pitiless
+		// Plunderer's Treasure and Grim Haruspex's card come before it,
+		// with priority after each, to answer it with. A trigger that
+		// loses life too keeps its place, and a gain goes first by "life
+		// gain before life loss".
+		if life <= 0 || b.LosesLife < life || b.GainsLife > 0 {
+			return 0
+		}
+		return 1.5 * b2f(a.LosesLife == 0 && a.LosesLifeShare == 0)
+	}},
 	{"a loss of a share of life before life gain", func(a, b TriggerTraits, life int) float64 {
 		// #7197: Dire Fleet Ravager's "a third of their life, rounded
 		// up" before Lamentation's 3 life (seed 172000, turn 8, at 6
