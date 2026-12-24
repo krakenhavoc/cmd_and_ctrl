@@ -1,5 +1,7 @@
 package heuristic
 
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+
 // stack_hold.go is #6691's Config.HoldRemovalThroughStack: held instant
 // removal is released by an opponent's stack item only when the item
 // picks the removal's own target.
@@ -25,9 +27,22 @@ package heuristic
 // opponentTargetsOnStack reports whether an opponent's spell or ability
 // on the stack targets the permanent id.
 func (st *state) opponentTargetsOnStack(id string) bool {
+	return st.opponentItemTargets(id, func(*protocol.StackItemView) bool { return false })
+}
+
+// stackReleasesRemoval is opponentTargetsOnStack for held removal `card`
+// at its pick: an Equip that gives it no reason to go now is left out
+// (equipIsNoReason, #6719).
+func (st *state) stackReleasesRemoval(cfg Config, card *protocol.CardView, id string) bool {
+	return st.opponentItemTargets(id, func(it *protocol.StackItemView) bool { return st.equipIsNoReason(cfg, card, it) })
+}
+
+// opponentItemTargets reports whether an opponent's stack item that skip
+// does not leave out targets id.
+func (st *state) opponentItemTargets(id string, skip func(*protocol.StackItemView) bool) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == st.me {
+		if it.Controller == st.me || skip(it) {
 			continue
 		}
 		for _, t := range it.Targets {

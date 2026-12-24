@@ -56,7 +56,12 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	// #7213: Kaervek's damage is the cast spell's mana value
 	// (cast_mv_damage.go).
 	for i := range *pu.Targets {
-		if _, ok := p.castMVEntry(st, &(*pu.Targets)[i]); !ok || p.countedLossEntry(st, &(*pu.Targets)[i]) == nil {
+		e, ok := p.castMVEntry(st, &(*pu.Targets)[i])
+		if ok {
+			// #6719: Pyrogoyf's is a power (pick_by_outcome.go).
+			_, ok = p.enteredPowerEntry(st, e)
+		}
+		if !ok || p.countedLossEntry(st, &(*pu.Targets)[i]) == nil {
 			return 0, false
 		}
 	}
@@ -67,12 +72,13 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 			e = &(*pu.Targets)[0]
 		}
 		e, _ = p.castMVEntry(st, e)
+		e, _ = p.enteredPowerEntry(st, e)
 		return p.countedLossEntry(st, e)
 	}
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
 	// #6699: the life the trigger takes for the card it returns
 	// (return_aftermath.go).
-	return v - p.returnLifeLoss(st, pu, targets), priced
+	return v + p.recastKill(st, src, pu, targets) - p.returnLifeLoss(st, pu, targets), priced
 }
 
 // triggerRowTargets is the purpose of src's triggered row with declared

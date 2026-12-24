@@ -5683,6 +5683,9 @@ export interface TargetPurposeView {
   // #7780: the damage instead of `damage` on a cast that pays the card's
   // kicker (Burst Lightning 4).
   damage_kicked?: number;
+  /** The damage is the power of the creature whose entering triggered the
+   *  ability (#6719); `damage` is then absent. */
+  damage_is_entered_power?: boolean;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
   // #7331: that card's power must be less than the row's source's (Mirko).

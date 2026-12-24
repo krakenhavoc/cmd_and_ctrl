@@ -953,6 +953,10 @@ type TargetPurposeView struct {
 	// card's kicker (#7780, Burst Lightning's 4). Absent when the kicker
 	// adds no damage.
 	DamageKicked int `json:"damage_kicked,omitempty"`
+	// DamageIsEnteredPower: the damage is the power of the creature whose
+	// entering triggered the ability (#6719, Pyrogoyf); Damage is then
+	// absent.
+	DamageIsEnteredPower bool `json:"damage_is_entered_power,omitempty"`
 	// Returns is what the target's controller is given when the target
 	// is removed (#2679). Absent when nothing comes back.
 	Returns *TargetReturnView `json:"returns,omitempty"`
@@ -1668,6 +1672,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				// #7584
 				LifeLossPerControlled: t.LifeLossPerControlled,
 				DamageKicked:          t.DamageKicked, // #7780
+				// #6719
+				DamageIsEnteredPower: t.DamageIsEnteredPower,
 			}
 			if pm := t.Pump; pm != nil {
 				out[i].Pump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}
