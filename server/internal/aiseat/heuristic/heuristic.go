@@ -6034,6 +6034,19 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// PriceClampHosts prices a clamp's first equip onto a creature it does
+	// not kill by the attack it adds this turn and the draws of a likely
+	// death, and keeps it under an equip that draws now (clamp_hosts.go,
+	// #7146). Off (the baseline) every such host ties at the flat price.
+	PriceClampHosts bool
+	// ClampBodyBySize charges a creature card a clamp kills for the mana its
+	// power is worth, not its mana value, and a spare mana creature
+	// a little more while the hand needs mana (clamp_hosts.go, #7146). Off in the baseline.
+	ClampBodyBySize bool
+	// ClampReturningHost charges a creature that the bot's next land puts
+	// back (Bloodghast) part of its body when a clamp kills it and the hand
+	// holds a land (clamp_returns.go, #7146). Off in the baseline.
+	ClampReturningHost bool
 	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
 	// bullet helps (declared Beneficial, or "target player gains N life")
 	// by the help (player_bullets.go, #7451): at the bot, the life it
@@ -7992,6 +8005,11 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7146: a clamp goes on the host it helps, and an X/1 costs its size.
+		PriceClampHosts: true,
+		ClampBodyBySize: true,
+		// #7146: a clamped Bloodghast comes back with the next land.
+		ClampReturningHost: true,
 		// #7451: a modal bullet's helping player pick is priced as help.
 		PlayerBulletHelpsPick: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
@@ -9010,6 +9028,9 @@ func BaselineConfig() Config {
 	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.PriceClampHosts = false
+	c.ClampBodyBySize = false
+	c.ClampReturningHost = false
 	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false

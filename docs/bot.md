@@ -886,6 +886,25 @@ now charged no more than a one-mana creature card: `Weights.Hand` plus one
 `PermanentPerMana` (1.70). `BaselineConfig()` turns it off;
 `heuristic-clamptokenbody` seats today's heuristic without it.
 
+**A clamp goes on the creature it helps** (#7146, `clamp_hosts.go` and
+`clamp_returns.go`). Three more rules, all off in `BaselineConfig()`:
+
+- `PriceClampHosts`: the first equip onto a creature the clamp does not kill
+  is ranked by this turn's attack with the extra power and the draws of a
+  likely death (fewer the more toughness is left). A commander gets no draws
+  and is charged the toughness it loses. The best host keeps the flat price,
+  one that gains nothing is not equipped, and every one of them stays under
+  an equip that draws now. Against an instant's open mana (`holdup.go`) only
+  this turn's attack counts, since the equip is there next turn.
+- `ClampBodyBySize`: the mana part of `ClampReplacementLoss`'s cap is at most
+  the creature's power, and at least 1. Cloud of Faeries' second mana bought a
+  trigger that is spent. Past four mana sources, a mana creature costs 0.20
+  more while the hand needs mana, so a plain token goes first.
+- `ClampReturningHost`: a creature whose trigger declares `returns_source`
+  (Bloodghast, whose trigger is landfall) costs half its body while the hand holds a land.
+
+The games are in [the measurement](bot-measurements/7146-which-creature-a-clamp-goes-on.md).
+
 **Myr Battlesphere taps its Myr** (#7365 `PriceTapXHits`, `tap_x_hit.go`).
 Its attack trigger asks "tap X untapped Myr you control" as a `choose_cards`
 whose rows declare nothing, so every answer was the flat 0.50 and the first,
