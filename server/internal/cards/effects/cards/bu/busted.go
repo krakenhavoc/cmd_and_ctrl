@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "69671d09-fbb6-4b85-a3d1-e9e52253ef6a",
 		Name:         "Busted!",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

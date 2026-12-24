@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "ee3d1f44-e0ca-4ce9-be76-4b675a115156",
 		Name:         "Desertion",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

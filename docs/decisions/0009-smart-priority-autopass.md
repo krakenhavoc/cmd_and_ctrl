@@ -3349,7 +3349,11 @@ text (#7519). It is declared on the counterspells the arena decks hold:
 An Offer You Can't Refuse, Arcane Denial, Counterspell, Dispel, Dovin's
 Veto, Fierce Guardianship, Flare of Denial, Force of
 Negation, Mana Drain, Muddle the Mixture, Negate, Plasm Capture,
-Rewind, Spell Pierce and Unwind. These keep the verdict they had:
+Rewind, Spell Pierce and Unwind, and since #7806 on 200 more of the
+catalog's plain counterspells (single-faced, non-modal, no copy or storm,
+declaring only `remove`, and no rider that does something to the
+opponent whether or not the spell is countered, such as Quash's search
+or Ionize's damage). These keep the verdict they had:
 
 - a clause that declares no `Counters`: Unsubstantiate returns its pick and
   Mindbreak Trap exiles it, which still does something to a spell that

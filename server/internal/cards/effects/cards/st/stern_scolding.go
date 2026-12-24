@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3bc8a406-3ae7-4f56-a33c-b4a2c115b917",
 		Name:         "Stern Scolding",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpell("target creature spell with power or toughness 2 or less",
 			effects.Creature(), effects.HobB3PowerOrToughnessAtMost(2)),

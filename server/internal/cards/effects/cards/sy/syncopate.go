@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "318f7f70-e374-40ef-8afb-3389c10461d8",
 		Name:         "Syncopate",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),

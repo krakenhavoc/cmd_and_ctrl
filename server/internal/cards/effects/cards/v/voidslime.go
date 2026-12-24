@@ -28,7 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c4851768-e210-4aaf-935e-715942e198f9",
 		Name:         "Voidslime",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpellOrAbility("target spell, activated ability, or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

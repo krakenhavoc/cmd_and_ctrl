@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "983a2a50-3634-4783-8576-30916c3d0818",
 		Name:         "Oppressive Will",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

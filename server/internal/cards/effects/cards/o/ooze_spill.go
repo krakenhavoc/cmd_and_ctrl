@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "c1c5f9da-1396-4406-b803-b64f66b8e49d",
 		Name:         "Ooze Spill",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(effects.CounterTheFirstLegalStackTarget),

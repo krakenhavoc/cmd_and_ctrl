@@ -23,7 +23,7 @@ func init() {
 		Name:         "Broken Concentration",
 		Completeness: effects.CompletenessFull,
 		Madness:      "{3}{U}",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

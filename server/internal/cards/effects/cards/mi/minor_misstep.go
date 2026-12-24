@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "d91b3c6f-f8a1-4859-90ca-22cd79517552",
 		Name:         "Minor Misstep",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell with mana value 1 or less", effects.ManaValueLE(1)),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4ca3306b-06f7-4a09-b904-f5540d11ddf1",
 		Name:         "Disruption Protocol",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		AdditionalCost: effects.EitherCost(
 			effects.TapUntappedCost(1, "an untapped artifact you control", effects.Artifact()).Keyed("tap"),

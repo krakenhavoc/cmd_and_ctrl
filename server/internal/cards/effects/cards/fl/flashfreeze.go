@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "eaf98e03-729b-4145-b2af-c910c415c15d",
 		Name:         "Flashfreeze",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target red or green spell", effects.Or(effects.OfColor("R"), effects.OfColor("G"))),
 		OnResolve:    effects.CounterTheTargetSpell,

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "f28a373b-4a8d-40a5-ace1-3bbd8489ad36",
 		Name:         "Don't Make a Sound",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

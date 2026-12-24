@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "bbfb3e4a-b389-4391-8141-13b68c0ef2e0",
 		Name:         "Memory Lapse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

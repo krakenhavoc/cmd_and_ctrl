@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "0146de73-29bf-415a-b450-11074553f715",
 		Name:         "Deny the Divine",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature or enchantment spell", effects.Or(effects.Creature(), effects.Enchantment())),
 		OnResolve:    effects.CounterTargetSpellAndExileIt,
 	})

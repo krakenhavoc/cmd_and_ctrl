@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f31bb2b4-061c-4ba6-9f91-374f40fe6b05",
 		Name:         "Thoughtbind",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell with mana value 4 or less", effects.ManaValueLE(4)),
 		OnResolve:    effects.CounterTheTargetSpell,

@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f8536726-993b-4100-918c-e3c7177d4c65",
 		Name:         "Spectral Denial",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		SelfCostModifiers: []game.CostModifier{

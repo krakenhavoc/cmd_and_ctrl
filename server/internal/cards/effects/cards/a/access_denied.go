@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "353dd446-2ea6-41c9-a10f-5a03e4de19b4",
 		Name:         "Access Denied",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "b2c9f074-57ca-4709-976d-f432f632483f",
 		Name:         "Extinguish",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // a counterspell, as Negate declares
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // a counterspell, as Negate declares
 		Targets:      effects.TargetSpell("target sorcery spell", effects.Sorcery()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

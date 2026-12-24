@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2d4aedc5-31c5-4281-98e1-b0c2233c3c8a",
 		Name:         "Artifact Blast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // a counterspell
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // a counterspell
 		Targets:      effects.TargetSpell("target artifact spell", effects.Artifact()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

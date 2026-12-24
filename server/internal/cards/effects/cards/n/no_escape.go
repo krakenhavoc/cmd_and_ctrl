@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "7c6e0198-edd8-42b8-ba1b-549e1713d188",
 		Name:         "No Escape",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature or planeswalker spell", effects.Or(effects.Creature(), effects.Planeswalker())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.CounterTargetSpellAndExileIt(item, ctx); err != nil {

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "d8e63065-9ebc-419d-b7af-5867fd81edff",
 		Name:         "Calculated Dismissal",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

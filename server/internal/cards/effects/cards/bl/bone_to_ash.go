@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "31be5bf4-9950-456c-8365-74b48e132ef5",
 		Name:         "Bone to Ash",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.CounterTheTargetSpell(ctx.Item, ctx) }),

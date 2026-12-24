@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "d08e9784-75f7-4164-ac48-d06160f8c56b",
 		Name:         "Annul",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // a counterspell (#4734)
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // a counterspell (#4734)
 		Targets:      effects.TargetSpell("target artifact or enchantment spell", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

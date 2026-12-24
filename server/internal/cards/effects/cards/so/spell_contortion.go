@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "01003192-8927-4e55-8dd9-e9e088a3fbe4",
 		Name:          "Spell Contortion",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Draws: 1, Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Draws: 1, Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		OptionalCosts: []game.AdditionalCost{effects.Multikicker("{1}{U}", 20)},
 		Targets:       effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(

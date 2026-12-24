@@ -18,7 +18,7 @@ func init() {
 		Name:         "Syphon Essence",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target creature or planeswalker spell", effects.Or(effects.Creature(), effects.Planeswalker())),
-		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Tokens: 1, Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {
 				return nil

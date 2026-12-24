@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "1a61929e-14bd-4f21-b173-00818d49743d",
 		Name:         "Memory Drain",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Scry: 2, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.CounterTheTargetSpell(ctx.Item, ctx) }),

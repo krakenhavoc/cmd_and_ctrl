@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "085bc7be-bd44-40af-8e8f-a1a8006fe22c",
 		Name:         "Assert Authority",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for artifacts", effects.Artifact()),
 		},

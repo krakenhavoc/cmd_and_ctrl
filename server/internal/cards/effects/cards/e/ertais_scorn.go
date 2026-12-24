@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "76e6c0e7-593a-4b4a-9eb6-a912f9c3f26f",
 		Name:         "Ertai's Scorn",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: a counterspell
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // #4734: a counterspell
 		Targets:      effects.TargetSpell("target spell"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.DmuB02CostsLessMana("{U}", "This spell costs {U} less to cast if an opponent cast two or more spells this turn.",

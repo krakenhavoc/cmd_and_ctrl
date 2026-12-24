@@ -24,7 +24,7 @@ func init() {
 		OracleID: "fa43d688-99de-4774-ac2d-2d01866eef58",
 		Name:     "Overrule",
 		// #7087: the life is the announced X.
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, GainLifeX: true},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, GainLifeX: true, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetSpell("target spell"),

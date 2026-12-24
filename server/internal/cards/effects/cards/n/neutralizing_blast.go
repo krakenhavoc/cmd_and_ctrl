@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "e42ca67d-c9c3-499a-a7b7-63dc2dafdeab",
 		Name:         "Neutralizing Blast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target multicolored spell", effects.Multicolored()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "ea8a552d-c325-46ed-ae9b-f7f58a39e56a",
 		Name:         "Kindred Denial",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Tutors: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Tutors: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			targets := ctx.LegalTargets()

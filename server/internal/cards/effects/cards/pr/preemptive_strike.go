@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "250f8642-9754-48fd-8f09-70ed13d7a42c",
 		Name:         "Preemptive Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

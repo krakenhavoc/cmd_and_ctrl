@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "2912d93d-ed51-41ef-b64f-3cb6581c09e5",
 		Name:             "Disrupting Shoal",
-		Purpose:          game.Purpose{Answers: game.AnswerRemove},
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		XMatters:         true,
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetSpell("target spell"),

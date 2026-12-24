@@ -32,7 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "956381ba-6d37-4a8a-846c-bad79222dbee",
 		Name:         "Force of Will",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		AlternativeCosts: []game.AlternativeCost{

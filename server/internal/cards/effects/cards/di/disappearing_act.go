@@ -22,7 +22,7 @@ func init() {
 		OracleID:       "20393369-fdee-45ea-8584-451f38b1c002",
 		Name:           "Disappearing Act",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		AdditionalCost: effects.ReturnPermanentToHandCost("a permanent you control"),
 		Targets:        effects.TargetSpell("target spell"),
 		OnResolve:      effects.CounterTheTargetSpell,

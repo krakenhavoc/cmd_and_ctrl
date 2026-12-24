@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b3b00911-ece7-4484-bc36-f211ce72b6cc",
 		Name:         "Stifle",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.AbilityOnStack("target activated or triggered ability"),
 		OnResolve:    effects.CounterTheTargetSpell,

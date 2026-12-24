@@ -52,7 +52,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f9bf996e-ae14-40a3-a8d8-f5725ddaa270",
 		Name:         "Spell Stutter",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

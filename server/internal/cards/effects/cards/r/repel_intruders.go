@@ -25,7 +25,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsOwnPayment,
 		WantsColors:    []string{"W", "U"},
-		Purpose:        game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Tokens: 2, CreatureTokens: 2, Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:        effects.TargetSpell("up to one target creature spell", effects.Creature()).WithCount(0, 1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if ctx.ManaSpentOfColor("W") > 0 {

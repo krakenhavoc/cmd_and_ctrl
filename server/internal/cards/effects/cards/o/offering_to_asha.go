@@ -23,7 +23,7 @@ func init() {
 		Name:         "Offering to Asha",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

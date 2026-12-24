@@ -24,7 +24,7 @@ func init() {
 		OracleID:          "2f2a6a57-6919-405b-93df-a1d4c077da0f",
 		Name:              "Machinist's Dismissal",
 		Completeness:      effects.CompletenessFull,
-		Purpose:           game.Purpose{Answers: game.AnswerRemove},
+		Purpose:           game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		SelfCostModifiers: []game.CostModifier{effects.OldF095MachinistsDismissalDiscount()},
 		Targets:           effects.TargetSpell("target noncreature spell", effects.Noncreature()),
 		OnResolve:         effects.CounterTheTargetSpell,

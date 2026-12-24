@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "cd1a6508-aaba-4515-9496-057915d02040",
 		Name:         "Illumination",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target artifact or enchantment spell", effects.Or(effects.Artifact(), effects.Enchantment())),
 		OnResolve:    effects.S82OldB812CounterThenItsControllerGainsLifeEqualToItsManaValue,
 	})

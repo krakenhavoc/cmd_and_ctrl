@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c61fe162-2202-4e56-9ba0-393547f9875f",
 		Name:         "Mana Leak",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, CounterUnlessPays: 3, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

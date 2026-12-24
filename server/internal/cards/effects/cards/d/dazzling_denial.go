@@ -42,7 +42,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6d56bd32-f47a-4e54-a88e-b69d16283ea4",
 		Name:         "Dazzling Denial",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

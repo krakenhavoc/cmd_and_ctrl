@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "dd1a4219-437b-494f-ae0e-1d3181ffcd63",
 		Name:         "Wild Unraveling",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		AdditionalCost: effects.EitherCost(
 			effects.BlightCost(2).Keyed("blight"),

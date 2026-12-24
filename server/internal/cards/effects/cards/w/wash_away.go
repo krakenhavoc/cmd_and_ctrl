@@ -36,7 +36,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a4630da0-fe9b-4ead-9621-eac4b7825c35",
 		Name:         "Wash Away",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Completeness: effects.CompletenessFull,
 		Targets: effects.TargetSpell("target spell that wasn't cast from its owner's hand",
 			effects.Not(effects.CastFromOwnersHand())),

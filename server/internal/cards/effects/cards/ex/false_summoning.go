@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4f891c68-c959-4210-94e5-94a8e487d5ef",
 		Name:         "False Summoning",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // a counterspell, as Negate declares
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))}, // a counterspell, as Negate declares
 		Targets:      effects.TargetSpell("target creature spell", effects.Creature()),
 		OnResolve:    effects.CounterTheTargetSpell,
 	})

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "fcea912b-58b1-4068-ac4d-1bc89aa7f33c",
 		Name:         "Out of Air",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessIfItTargets(2, "This spell costs {2} less to cast if it targets a creature spell.", effects.Creature()),

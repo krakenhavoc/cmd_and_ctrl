@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "5ad33099-0392-4f68-a4c5-7fa3ef2d473e",
 		Name:         "Fall of the Gavel",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, LifeGain: 5},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, LifeGain: 5, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.B35CounterChosenSpellThenGainLife(item, ctx, 5)

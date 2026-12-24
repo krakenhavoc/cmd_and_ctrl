@@ -20,7 +20,7 @@ func init() {
 		OracleID:       "dd97e457-07eb-4918-b780-ae7ff42a37e7",
 		Name:           "Abjure",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Answers: game.AnswerRemove},
+		Purpose:        game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		AdditionalCost: effects.SacrificeCost("a blue permanent", effects.OfColor("U")),
 		Targets:        effects.TargetSpell("target spell"),
 		OnResolve:      effects.CounterTheTargetSpell,

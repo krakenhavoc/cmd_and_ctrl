@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "1fb3b5a3-ca4b-4cbf-ab58-71c960f3efd0",
 		Name:          "Silumgar's Scorn",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.CountersTarget(0))},
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBehold("a", "Dragon")},
 		CastTimeValues: []game.CastTimeValue{{
 			Key:   dragonKey,

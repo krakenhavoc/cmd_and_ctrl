@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "22000392-99e9-4927-a488-1bcb576f6275",
 		Name:         "Runeboggle",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.CountersTarget(0))},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			return effects.CounterTheTargetSpellUnlessPaid("Runeboggle", "{1}")(ctx.Game, ctx.Item)
