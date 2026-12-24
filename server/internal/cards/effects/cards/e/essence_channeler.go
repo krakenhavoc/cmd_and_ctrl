@@ -43,6 +43,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:   []game.EventKind{game.EventChangeLife},
+				LifeWatch: game.LifeWatch{YouGain: true},
 				AppliesTo: effects.YouGainedLife,
 				Key:       "Essence Channeler — put a +1/+1 counter on this creature",
 				Effect:    effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),

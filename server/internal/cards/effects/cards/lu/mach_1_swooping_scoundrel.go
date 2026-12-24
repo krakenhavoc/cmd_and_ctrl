@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventChangeLife},
+			effects.WhenYouGainLifeOnly(effects.OnAny([]game.EventKind{game.EventETB, game.EventChangeLife},
 				func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 					if effects.B11TriggeredThisTurn(g, source.InstanceID, label) {
 						return false
@@ -37,7 +37,7 @@ func init() {
 						return effects.Self(ev, source, ch, g)
 					}
 					return effects.YouGainedLife(ev, source, ch, g)
-				}, label, effects.Do(effects.Surveil{N: 1})),
+				}, label, effects.Do(effects.Surveil{N: 1}))),
 		},
 	})
 }

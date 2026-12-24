@@ -24,12 +24,12 @@ import (
 //
 // No simplification.
 func init() {
-	gain := effects.On(game.EventChangeLife,
+	gain := effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife,
 		func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 			return effects.IsYourTurn(g, source.Controller) && effects.YouGainedLife(ev, source, lki, g)
 		},
 		"Vampire Scrivener — you gained life during your turn: put a +1/+1 counter on it",
-		effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))
+		effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})))
 	lose := effects.OnAny([]game.EventKind{game.EventChangeLife, game.EventDealDamage},
 		effects.YouLostLifeOnYourTurn,
 		"Vampire Scrivener — you lost life during your turn: put a +1/+1 counter on it",

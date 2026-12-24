@@ -38,7 +38,8 @@ func init() {
 	const gainLabel = "Marina Vendrell's Grimoire — draw that many cards"
 	const loseLabel = "Marina Vendrell's Grimoire — discard that many cards, then if you have no cards in hand, you lose the game"
 	gain := game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventChangeLife},
+		Watches:   []game.EventKind{game.EventChangeLife},
+		LifeWatch: game.LifeWatch{YouGain: true},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Target == source.Controller && ev.Amount > 0
 		},

@@ -854,7 +854,17 @@ func AtEndOfYourCombat(label string, effect Effect) game.TriggeredAbility {
 
 // WheneverYouGainLife — "Whenever you gain life".
 func WheneverYouGainLife(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventChangeLife, YouGainedLife, label, effect)
+	return WhenYouGainLifeOnly(On(game.EventChangeLife, YouGainedLife, label, effect))
+}
+
+// WhenYouGainLifeOnly declares, as data the trigger-order check reads
+// (game.LifeWatch, #7820), that the row matches no change of a life total
+// but its controller gaining life. For a row whose AppliesTo asks
+// YouGainedLife of every EventChangeLife, with or without more; never one
+// that also fires on losing life.
+func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.LifeWatch.YouGain = true
+	return t
 }
 
 // AnExhaustAbility — the activation event is of an ability that

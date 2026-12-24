@@ -5771,3 +5771,51 @@ before can start asking.
   the test is unchanged.
 
 **Back-out.** Making `ownEntrySetAside` return false fails the Solemn, Mulldrifter, Bastion and Ty Lee tests above.
+
+## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
+
+### What was wrong
+
+With Ajani's Pridemate in play, a draw under Psychosis Crawler and Chasm Skulker asked for an order, because "Ajani's
+Pridemate watches life totals." The Crawler only makes opponents lose life. Pridemate watches the event kind
+`EventChangeLife`, and the reactor rule read no further, so every loss, damage or gain by anyone kept the prompt.
+
+### Owner decision (2026-12-24, on #7820)
+
+Yes: the reactor rule reads a "whenever you gain life" watcher's filter, and sets the watcher aside when nothing in the
+batch raises its controller's life. **This replaces decision 3 of the #3013 amendment ("watchers: no change for now")
+for this case only.** A watcher of life lost (Exquisite Blood) is still counted by event kind.
+
+### Decision
+
+1. **`TriggeredAbility.LifeWatch{YouGain}`** declares the filter as data, as `EntryWatch` does for landfall (#3556).
+   `WheneverYouGainLife` and `WhenYouGainLifeOnly` set it, and so does every catalog row that asks the same question in
+   its own words. A row that also fires on a loss declares nothing.
+2. **`batchLives`** collects whose life totals the batch raises, from the same footprints the pairwise check reads. An
+   item that changes a life total without saying whose makes it unknown, and nothing is set aside.
+3. **`lifeWatchSetAside`** sets a declared row aside when a life total changing is the only kind it watches that the
+   batch causes and no item raises its controller's. Whose gain it is decides: my gains keep the prompt beside my own
+   Pridemate and not beside an opponent's.
+4. Replacement effects are still found by event kind in either direction, so one that turns a loss, damage or a draw
+   into a gain, or a gain into a loss (Tainted Remedy), keeps the prompt.
+
+No snapshot, wire or closure-field change. The change only removes reactor matches, so no batch that skipped its prompt
+before can start asking.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_7820_test.go`: Crawler and Skulker beside Pridemate on one draw and on three;
+  Marauding Blight-Priest beside Pridemate on a gain; the same gains beside my Pridemate (asks) and an opponent's (does
+  not); Exquisite Blood and Tainted Remedy still ask. `TestLifeWatchRowsMatchOnlyTheirFilter` probes every declared row
+  with its controller losing life and an opponent gaining and losing it, and logs any row that could declare the filter
+  and doesn't.
+- `game/trigger_life_watch_7820_test.go`: `TestLifeWatchSetAside`.
+- Three tests used an opponent's Pridemate beside damage as their example of a reactor, which this decision covers.
+  `TestTwoPingersDoNotAskBesideALifeGainWatcher` pins the new answer. `TestTwoPingersStillAskBesideALifeWatcher`,
+  `TestDamageTriggersAskWhenTheBoardReactsToLifeChanges` and the reactor case of
+  `TestTriggerOrderPromptsAreCountedByTheirReason` now use Exquisite Blood, which does react to the loss.
+
+The fifth amendment's note that the old two-pingers test is unchanged is overtaken by this one.
+
+**Back-out.** Making `lifeWatchSetAside` return false fails the Crawler, Blight-Priest, opponent's Pridemate and
+two-pingers tests.

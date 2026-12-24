@@ -24,9 +24,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Target == source.Controller && ev.Amount > 0
-			}, "Cliffhaven Vampire — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1})),
+			}, "Cliffhaven Vampire — each opponent loses 1 life", effects.Do(effects.EachOpponentLosesLife{N: 1}))),
 		},
 	})
 }

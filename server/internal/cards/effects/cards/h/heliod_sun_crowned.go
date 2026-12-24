@@ -53,6 +53,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventChangeLife},
+			LifeWatch: game.LifeWatch{YouGain: true},
 			AppliesTo: effects.YouGainedLife,
 			Targets:   effects.TargetPermanent("target creature or enchantment you control", effects.Or(effects.Creature(), effects.Enchantment()), effects.YouControl()),
 			Key:       "Heliod, Sun-Crowned — a +1/+1 counter on target creature or enchantment",

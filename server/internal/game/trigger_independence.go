@@ -771,13 +771,15 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 	}
 	var entries batchEntries
+	var lives batchLives
 	for _, a := range accs {
+		lives.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -2007,10 +2009,13 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     batch's footprints say no land can enter under the filter's player;
 //   - "When this enters" (TriggeredAbility.Enters, #7813): such a row on
 //     a permanent in play does not react to another object entering
-//     (ownEntrySetAside).
+//     (ownEntrySetAside);
+//   - a life filter (TriggeredAbility.LifeWatch, #7820): a "whenever you
+//     gain life" row does not react to a batch that raises no life total
+//     of its controller's (lifeWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -2043,6 +2048,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 					// play (#7813): it has made its entry, and no described
 					// step puts that object onto the battlefield again.
 					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
+						continue
+					}
+					if lifeWatchSetAside(t, c.Controller, emits, lives) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2177,6 +2185,51 @@ func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batc
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventETB {
+			return false
+		}
+	}
+	return true
+}
+
+// batchLives is whose life totals a batch raises, as its footprints
+// describe it.
+type batchLives struct {
+	// unknown is set when an item emits EventChangeLife without saying
+	// whose life changes.
+	unknown bool
+	raised  map[uuid.UUID]bool
+}
+
+// add records what one item does to life totals.
+func (b *batchLives) add(a *triggerAccess) {
+	if a.emits[EventChangeLife] && len(a.life) == 0 {
+		b.unknown = true
+	}
+	for p, dir := range a.life {
+		if dir&lifeUp != 0 {
+			if b.raised == nil {
+				b.raised = map[uuid.UUID]bool{}
+			}
+			b.raised[p] = true
+		}
+	}
+}
+
+// lifeWatchSetAside reports whether the trigger row t of an object
+// controlled by controller, which watches an event kind the batch causes,
+// can be set aside because its life filter excludes everything the batch
+// does (TriggeredAbility.LifeWatch, #7820; owner decision of 2026-12-24):
+// a life total changing is the only kind it watches that the batch
+// causes, every item says whose life it changes, and none raises
+// controller's. A replacement effect that would turn a loss, damage or a
+// draw into a gain watches an event the batch causes itself, so
+// reactorLocked finds it.
+func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[EventKind]bool, lives batchLives) bool {
+	if !t.LifeWatch.YouGain || lives.unknown || lives.raised[controller] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventChangeLife {
 			return false
 		}
 	}
