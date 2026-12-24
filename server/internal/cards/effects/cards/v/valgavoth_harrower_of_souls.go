@@ -29,6 +29,9 @@ import (
 // Life lost to a prevented or zero-point event never emits an event,
 // so it can't start the turn's count.
 //
+// The trigger declares SourceCounters 1 (judged58): what a sweep below
+// it on the stack leaves of Valgavoth counts the counter first.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -38,7 +41,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardLife(2), "Valgavoth, Harrower of Souls — ward, pay 2 life"),
-			{
+			effects.TriggerWithPurpose(game.TriggeredAbility{
 				Watches: []game.EventKind{game.EventChangeLife, game.EventDealDamage},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					lost, ok := effects.B04OpponentLostLife(ev, source.Controller, g)
@@ -59,7 +62,7 @@ func init() {
 					}),
 					effects.DrawCards{N: 1},
 				),
-			},
+			}, game.Purpose{SourceCounters: 1}),
 		},
 	})
 }
