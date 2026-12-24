@@ -31,7 +31,9 @@ flat row, not worth more for the Sun Titan it would guard.
 
 The frozen views were refreshed additively, with what a live view sends: the
 four cards wherever they appear, and every card in these ten positions. The
-suite is 2152 of 2555, from 2143 of 2554, with no position newly missed.
+suite is 2152 of 2555, from 2143 of 2554, with no position newly missed. The
+same nine pass on the later base with 2751 labelled positions, after the
+review fixes below.
 
 `drains_and_returns_test.go` pins each switch and its nearest unchanged
 case. With `OpposingEntryCounters` on, `free-before-hold-da8ca022-794-s1`
@@ -46,3 +48,9 @@ That is noise: no stalls, and one of the 16 deals won by the same side both
 ways round. Both sides read the new declarations, so the run does not measure
 those, and 32 games would not show a small loss either. The switches are kept
 for the decisions they correct.
+
+The review after the run corrected four prices, and the games were not rerun
+with them. `OwnSweepDrains` and `HeldSweepFeedsDrains` count deaths as
+`sweep_drains.go` does, `LeaveForRecursion` lets Meren take one card a turn,
+`OutletFeedsPayoffs` does not pay a mana outlet twice, and
+`ReturnRemovalToHand` skips creatures with hexproof or shroud.

@@ -3689,8 +3689,9 @@ and `heuristic-without:<Switch>` seats today's heuristic without it:
 
 - `Config.LeaveForRecursion`: a creature card picked from the graveyard to
   hand is charged what leaving it is worth when a permanent of the bot's
-  can return it within its experience (Meren). Deadly Dispute goes to hand
-  and Carrion Feeder stays for her.
+  can return it within its experience (Meren). She takes one a turn, so it
+  costs little beside a better creature. Deadly Dispute goes to hand and
+  Carrion Feeder stays for her.
 - `Config.ReturnBounceLand`: a bounce land put back beside a tapped land is
   worth the land it returns to hand too, unless one more untapped land
   would pay for a card in hand now.
@@ -3698,10 +3699,11 @@ and `heuristic-without:<Switch>` seats today's heuristic without it:
   sacrifice outlet (`sacrifice_outlet`) is worth the death payoffs it
   feeds: for each of its three cheapest creatures, the drains and edicts
   its death makes, less the creature. Carrion Feeder beside Dictate of
-  Erebos and Syr Konrad.
+  Erebos and Syr Konrad. An outlet that makes mana (Ashnod's Altar) adds
+  only what `PriceSacOutlets` has not paid it already.
 - `Config.ReturnRemovalToHand`: a removal spell returned to hand is worth
-  the best opposing creature it kills, less what it gives back (Pongify's
-  3/3), instead of a flat price.
+  the best opposing creature it can target and kill, less what it gives
+  back (Pongify's 3/3), instead of a flat price.
 - `Config.PriceCastTriggerPicks`: a cast trigger's source is still on the
   stack (Artisan of Kozilek), so its declared row is read there.
 - `size_counts: "all_graveyards_creature"` (Lhurgoyf, Mortivore) needs no
@@ -3713,6 +3715,8 @@ and `heuristic-without:<Switch>` seats today's heuristic without it:
 - `Config.OwnSweepDrains` (`own_sweep_drains.go`): a sweep is also worth
   what the bot's own death drains make of the creatures it kills:
   `DamageToOpponent` a point, `LethalBonus` for a kill, and the life gained.
+  Creatures an opponent saves for free do not count, and an opponent whose
+  own drains gain it life is not called dead.
   With Syr Konrad out the bot casts Damnation before Gray Merchant, whose
   body the Damnation would kill next turn. When the mana pays for both,
   `PlanKeepsSweeps` already casts the sweep first.

@@ -4,9 +4,11 @@
 declared no purpose and kept a flat price below passing. All twelve now
 declare what they do. This run asks whether each is used in a real game.
 
-**Changed with it:** Ugin, the Spirit Dragon's −X declares its sweep
-(`colored_permanents`, `mana_value_at_most_x`), and Chivalric Alliance's
-Knight its 2/2 body. Both are declarations, so there is no config switch.
+**Changed with it:** Ugin, the Spirit Dragon's −X declares its sweep, and
+Chivalric Alliance's Knight its 2/2 body. The games were played on a branch
+with its own name for Ugin's sweep. #7789 landed the same sweep first, as
+`colored_mana_value_x_or_less` behind `PriceColoredSweeps`, and that is the
+one in the code. The games were not rerun on it.
 
 **Games:** 32 four-seat games, 2026-12-24 UTC, `heuristic` in every seat, seeds
 66650–66681, rotation on, lockstep. No arena deck holds most of these cards,
