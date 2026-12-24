@@ -38,6 +38,7 @@ func init() {
 					Match: func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
 						return c.Controller == caster && c.IsCreature()
 					},
+					Linked:   true,
 					ThenTail: ctx.ItemTail(dayOfTheDragonsMakeDragons),
 				}.Apply(ctx)
 			}))),

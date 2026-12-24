@@ -53,7 +53,7 @@ func (p *Policy) attachPickValue(st *state, ch *protocol.PendingChoiceView, targ
 		return 0, false
 	}
 	target := st.bf[targets[0].ID]
-	g, ok := readAttachGrant(src)
+	g, ok := p.hostGrant(st, src)
 	if !ok || target == nil || targets[0].Kind != "card" {
 		return 0, false
 	}

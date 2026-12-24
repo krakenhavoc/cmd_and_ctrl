@@ -34,7 +34,7 @@ func init() {
 		if !effects.OnBattlefield(g, id) || !effects.OldB751TwoOrMoreOtherCreatures(g, id) {
 			return nil
 		}
-		return effects.ExileTarget{Target: id}.Apply(effects.NewContext(g, item))
+		return effects.ExileTarget{Target: id, Linked: true}.Apply(effects.NewContext(g, item))
 	})
 	effects.Register(effects.Spec{
 		OracleID:     "6230c179-0263-4fa4-b0ff-f2cb621de147",

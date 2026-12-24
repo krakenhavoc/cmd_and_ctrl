@@ -404,7 +404,9 @@ type legacyImporter interface {
 // process died before the table's first restore point was written, or
 // the file was unusable, or it would not pair with its row. The one
 // exception is a restore point left on disk for a roll-forward
-// (schema_too_new, unknown_effect_key), whose row is left alone.
+// (schema_too_new, unknown_effect_key), whose row is left alone. And no
+// row is closed on a boot that could not read a restore point, or could
+// not list the directory: any row may be the one it missed.
 //
 // A store that is not durable has no metadata to pair with, so the
 // restore is skipped and the restore points are left untouched on
@@ -446,8 +448,9 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 
 	restored := 0
 	// Games whose restore point stays on disk for a roll-forward keep
-	// their rows as they are; so does every row if a file could not be
-	// read at all (it names no game, so no row can be ruled out).
+	// their rows as they are; so does every row if a file, or the whole
+	// directory, could not be read at all (it names no game, so no row
+	// can be ruled out).
 	keep := map[uuid.UUID]bool{}
 	unattributable := false
 	for _, o := range outcomes {
@@ -460,7 +463,7 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 			// it back.
 			keep[o.GameID] = true
 		}
-		if o.Reason == ws.ReasonReadError || (o.Reason == ws.ReasonPanic && o.GameID == uuid.Nil) {
+		if o.Reason == ws.ReasonReadError || o.Reason == ws.ReasonListError || (o.Reason == ws.ReasonPanic && o.GameID == uuid.Nil) {
 			unattributable = true
 		}
 		if !o.Restored() {
@@ -478,7 +481,7 @@ func (l *Lobby) RestoreFromDisk(log *slog.Logger) int {
 	// Whatever the database calls unfinished and the lobby does not
 	// hold now is unreachable: retire the row (#2987).
 	if unattributable {
-		log.Warn("a restore point could not be read; leaving unrestored game rows as they are this boot")
+		log.Warn("restore points could not be read; leaving unrestored game rows as they are this boot")
 	} else if n := l.closeUnresidentRows(log, keep); n > 0 {
 		log.Warn("closed game rows the restore pass did not bring back", "games", n)
 	}

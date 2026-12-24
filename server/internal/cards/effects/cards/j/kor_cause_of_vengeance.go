@@ -30,11 +30,11 @@ func init() {
 		Name:         "Kor, Cause of Vengeance",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TrekB40YouAttacked("Kor, Cause of Vengeance — you may sacrifice another creature; if you do, draw a card, then Klingons and Warriors you control get +2/+2",
+			effects.WithSacrificePayoff(effects.TrekB40YouAttacked("Kor, Cause of Vengeance — you may sacrifice another creature; if you do, draw a card, then Klingons and Warriors you control get +2/+2",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Kor, Cause of Vengeance — sacrifice another creature to draw a card and give Klingons and Warriors you control +2/+2?",
 						effects.Creature(), true, korCauseOfVengeanceSacrificed)
-				}),
+				}), game.SacrificePayoff{Draws: 1}),
 		},
 	})
 }
