@@ -785,7 +785,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		var animV float64
 		if p.cfg.PriceManaValueAnimate && !across && src != nil {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && manaValueAnimateLabel(row.Label) {
-				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn)
+				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
 		// #7694: an activated fight at an opponent's creature is worth

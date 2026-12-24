@@ -6989,6 +6989,13 @@ type Config struct {
 	// `heuristic-without:ManaValueAnimateSparesOwn`) an own pick keeps the
 	// ordinary price.
 	ManaValueAnimateSparesOwn bool
+	// ManaValueAnimateTappedOwn extends it to the bot's own tapped pick
+	// (mv_animate_tapped.go, #8037, data78): a tapped Sol Ring made a 1/1
+	// can't attack this turn or block until it untaps, so the pick only
+	// exposes it to removal and wipes, priced below no pick. Off (the
+	// baseline and `heuristic-without:ManaValueAnimateTappedOwn`) it keeps
+	// the ordinary price.
+	ManaValueAnimateTappedOwn bool
 	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
 	// sink while every item on the stack is the bot's own: nothing there
 	// for it to answer, and priority comes back with the same sink once
@@ -9707,6 +9714,7 @@ func DefaultConfig() Config {
 		PriceManaValueAnimate: true,
 		// #7583: Karn's +1 spares the bot's own mana value 0 artifact.
 		ManaValueAnimateSparesOwn: true,
+		ManaValueAnimateTappedOwn: true,
 		// #7584: a targeted mana sink waits for the bot's own stack too.
 		SinkWaitsOnOwnStack: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
@@ -11014,6 +11022,7 @@ func BaselineConfig() Config {
 	c.CopyPickSeesEnterTrigger = false
 	c.PriceManaValueAnimate = false
 	c.ManaValueAnimateSparesOwn = false
+	c.ManaValueAnimateTappedOwn = false
 	c.SinkWaitsOnOwnStack = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
