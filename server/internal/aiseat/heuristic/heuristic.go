@@ -3155,6 +3155,22 @@ type Config struct {
 	// tapped board. Off (the baseline and the arena's
 	// `heuristic-reserveoverwalkerkill`) the reserve comes first.
 	ReserveYieldsToWalkerKill bool
+	// WalkerKillBeforeAttrition sends an attacker that certainly kills an
+	// opponent's planeswalker (its power is the loyalty left, and nothing
+	// untapped there can block it) before an attrition plan is made
+	// (attack_walker_sure.go, #7611). The plan prices only seats. Off (the
+	// baseline) the plan comes first.
+	WalkerKillBeforeAttrition bool
+	// WideKeepsOpenSeats holds the swing of several attackers
+	// (attack_wide.go) to AttackOpenSeats' rule: an attacker with a seat
+	// where nothing can block it does not join a swing at a seat that can
+	// (#7611). Off (the baseline) the swing reads only its own price.
+	WideKeepsOpenSeats bool
+	// AttackGangFullWorth has the defender's gang block weigh its losses
+	// against all the attacker is worth, its engine and its commander tax
+	// included, as the rest of the attack price does (#7611). Off (the
+	// baseline) it weighs them against the attacker's body alone.
+	AttackGangFullWorth bool
 	// FightRowsHarmOwn prices an activated fight row whose fight is
 	// between two of the bot's own creatures (Wayta, Trainer Prodigy,
 	// Ulvenwald Tracker) by what it does to them, below passing, unless
@@ -5904,6 +5920,10 @@ func DefaultConfig() Config {
 		ReserveCountsBlockers: true,
 		// #7284: but not over a certain planeswalker kill.
 		ReserveYieldsToWalkerKill: true,
+		// #7611: attacks that can't go wrong, at the right target.
+		WalkerKillBeforeAttrition: true,
+		WideKeepsOpenSeats:        true,
+		AttackGangFullWorth:       true,
 		FightRowsHarmOwn:          true,
 		FightRowsReadEnrage:       true,
 		OwnFlickersPriced:         true,
@@ -7184,6 +7204,9 @@ func BaselineConfig() Config {
 	c.SearchLaterLandfall = false
 	c.ReserveCountsBlockers = false
 	c.ReserveYieldsToWalkerKill = false
+	c.WalkerKillBeforeAttrition = false
+	c.WideKeepsOpenSeats = false
+	c.AttackGangFullWorth = false
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.OwnFlickersPriced = false
