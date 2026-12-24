@@ -490,6 +490,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		// #7351: the attacker's own hit triggers, where it connects
 		// (attack_hit_triggers.go).
 		hit := p.hitTriggerValue(st, atk, reason)
+		// #7644: a creature at home turns it face up (face_up_tapper.go).
+		faceUp := p.faceUpAttackGain(st, atk, reason)
 		if pressed {
 			reason += " (runaway leader)"
 		}
@@ -530,6 +532,10 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			if hit > 0 {
 				v += hit
 				reason += fmt.Sprintf(" (hit triggers %+.2f)", hit)
+			}
+			if faceUp > 0 {
+				v += faceUp
+				reason += fmt.Sprintf(" (turned face up %+.2f)", faceUp)
 			}
 		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&

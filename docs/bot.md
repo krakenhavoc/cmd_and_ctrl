@@ -13064,6 +13064,16 @@ Vigilant attackers pay nothing, and the all-in kill, the race and the
 attrition plan don't read it. `heuristic-without:AttackKeepsHomeJobs` seats
 today's heuristic with it off.
 
+Kaust's "{T}: Turn target face-down attacking creature you control face up."
+is priced from its words (#7644, `Config.PriceFaceUpTapper`,
+`face_up_tapper.go`): what a free turn-face-up prompt is worth, half of it
+when the target is blocked. It waits for the declare blockers step, where
+`PassThreshold` is its bar. While a creature that can use it is untapped, a
+face-down creature's attack that connects is worth that much more, and the
+creature pays for it when it attacks instead. Rows with other words (Skirk
+Alarmist's sacrifice, Ixidor's mana) keep their price.
+`heuristic-without:PriceFaceUpTapper` seats today's heuristic with it off.
+
 Two switches make that crack-back see what the board does not show
 (`crack_back.go`, #6608's second slice). At 8 poison, Neriv swung while
 the Phyrexian Hydra waited: unpumped, a Goblin chumps the 7/7, but
