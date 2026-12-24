@@ -43,7 +43,10 @@ func TestBeastWithinKeepsTheBotsOwnTappedLand(t *testing.T) {
 	rock := protocol.CardView{InstanceID: cardID(11), Name: "Talisman", Owner: seatID(0).String(), Controller: seatID(0).String(),
 		TypeLine: "Artifact", ManaCost: "{2}", KnownByYou: true}
 	in := beastWithinTable(t, rock)
-	if got := chose(t, in, decide(t, ownLossTapped(), in)); got != "Beast Within the tapped Forest" {
+	// #7631's OwnRemovalKeepsNoProxy also keeps Beast Within off the bot's
+	// own Forest, for its own reason, so the old play needs both off.
+	old := withConfig(func(c *heuristic.Config) { c.OwnLossUntapped, c.OwnRemovalKeepsNoProxy = false, false })
+	if got := chose(t, in, decide(t, old, in)); got != "Beast Within the tapped Forest" {
 		t.Fatalf("with OwnLossUntapped off it chose %q, want the cast at the tapped Forest that was the miss: the test shows nothing", got)
 	}
 	d := decide(t, heuristic.New(), in)
