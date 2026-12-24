@@ -172,7 +172,7 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 		// #7206: the stack takes it anyway.
 		return st.returnValue(c, e.Returns), true
 	}
-	loss := st.permanentValue(c)
+	loss := st.permanentValue(untappedLoss(p.cfg, c))
 	if c.IsCommander && c.Owner == st.me {
 		loss = min(loss, 2*st.w.CommanderTax+p.cfg.DamageToOpponent*float64(max(c.Power, 0)))
 	}
@@ -181,4 +181,20 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 		r.CreatureTokens = 0
 	}
 	return st.returnValue(c, &r) - loss, true
+}
+
+// untappedLoss is c as an own pick's loss is priced (#7749,
+// Config.OwnLossUntapped): a tapped land or mana rock that untaps in its
+// controller's next untap step is read untapped. TappedManaSource is the
+// mana it can't make this turn, and removal takes every turn after that
+// too. A source that won't untap keeps its frozen price, and a creature
+// is left as it is. Read by ownRemovalReturnValue and, for a harmful
+// pick of the bot's own permanent, opponentsChoiceValue.
+func untappedLoss(cfg Config, c *protocol.CardView) *protocol.CardView {
+	if !cfg.OwnLossUntapped || c == nil || !c.Tapped || WontUntap(c) || isCreature(c) {
+		return c
+	}
+	u := *c
+	u.Tapped = false
+	return &u
 }

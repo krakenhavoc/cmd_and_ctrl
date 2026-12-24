@@ -2017,7 +2017,8 @@ func (st *state) opponentsChoiceValue(cfg Config, controller string, targets []t
 	for _, t := range targets {
 		if t.Kind == "card" {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
-				v -= st.permanentValue(c)
+				// #7749: a tapped land it loses for good untaps next turn.
+				v -= st.permanentValue(untappedLoss(cfg, c))
 				continue
 			}
 			if c := st.graveyard[t.ID]; c != nil && c.Owner == controller {
