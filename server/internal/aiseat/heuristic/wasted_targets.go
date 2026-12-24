@@ -95,7 +95,8 @@ func (p *Policy) wastedTargetsValue(st *state, card *protocol.CardView, cp castP
 			continue
 		}
 		v := st.cardTargetValue(p.cfg, t.ID)
-		if seen[t.ID] {
+		// #7629 (own_spell_pick.go): or a spell of its own already takes it.
+		if seen[t.ID] || st.ownSpellTakes(p.cfg, t.ID) {
 			waste += v
 			repeats++
 			continue

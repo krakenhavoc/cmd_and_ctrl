@@ -565,6 +565,11 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ProliferateAgesTheirs`.
 	ProliferateAgesTheirs bool
+	// OwnSpellTakesPick prices a removal spell's pick of an opposing
+	// permanent at nothing while the bot's own spell on the stack already
+	// targets it (own_spell_pick.go, #7629). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:OwnSpellTakesPick`.
+	OwnSpellTakesPick bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -6132,6 +6137,8 @@ func DefaultConfig() Config {
 		SacrificeKeepsMana: true,
 		// #7629: a proliferate ages an opponent's cumulative upkeep.
 		ProliferateAgesTheirs: true,
+		// #7629: no removal at what the bot's own spell already takes.
+		OwnSpellTakesPick: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -7283,6 +7290,7 @@ func BaselineConfig() Config {
 	c.PriceEdictPicks = false
 	c.SacrificeKeepsMana = false
 	c.ProliferateAgesTheirs = false
+	c.OwnSpellTakesPick = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false
