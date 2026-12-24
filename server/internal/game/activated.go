@@ -2933,7 +2933,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// owed and a tap pays part of what is owed — CR 601.2f
 		// before 601.2h, the order the cast path already follows.
 		manaCost = WaterbendReduced(manaCost, params.XValue, len(params.WaterbendIDs))
-		spent, note, err := g.payAbilityManaCostNoteLocked(p, cardID, source.Name, manaCost, params, riderCtx, excluded)
+		// #7937: the life this activation pays after its mana comes off
+		// the auto-tapper's pain budget.
+		spent, note, err := g.payAbilityManaCostNoteLocked(p, cardID, source.Name, manaCost, params, riderCtx.WithLifeOwed(lifeCost), excluded)
 		if err != nil {
 			return err
 		}
@@ -3912,7 +3914,8 @@ func (g *Game) payAbilityManaCostNoteLocked(p *Player, sourceID uuid.UUID, sourc
 		// ADR 0118 §1: plan only what the floating pool is missing.
 		// #2461: a plan that would not fund the cost is refused before
 		// anything taps.
-		plan, short, ok := g.autoTapFundedLocked(p, cost, x, spendCtx.withTargets(params.Targets), excluded, 0)
+		// #7937: and so does the Phyrexian life announced above.
+		plan, short, ok := g.autoTapFundedLocked(p, cost, x, spendCtx.withTargets(params.Targets).WithLifeOwed(phyrexianLife), excluded, 0)
 		if !ok {
 			return paid, note, &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, x, spendCtx)}
 		}

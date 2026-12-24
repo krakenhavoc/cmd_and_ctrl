@@ -926,7 +926,7 @@ func (g *Game) solveTapPlanPassLocked(
 	deferred := 0
 	// #2392: the life a plan may spend on pain-tier sources, shared by
 	// both passes — see painBudgetFor.
-	pain := autoTapSpendBudget(g, controller)
+	pain := autoTapSpendBudget(g, controller, wish)
 	if !solveColored(sources, used, consumed, booked, &plan, widenedLast(cost.Required), 0, &budget, &deferred, &pain, cheapWidened) {
 		return nil, false
 	}

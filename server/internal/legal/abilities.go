@@ -2192,7 +2192,9 @@ func (e *enumerator) affordablePayment(
 	reservedLife int,
 	excluded map[uuid.UUID]bool,
 ) (int, int, bool) {
-	if x, ok := e.affordableXExcluding(cost, spend, floor, excluded); ok {
+	// #7937: the life the activation pays beside its mana comes off the
+	// auto-tapper's pain budget, as payAbilityManaCostNoteLocked plans it.
+	if x, ok := e.affordableXExcluding(cost, spend.WithLifeOwed(reservedLife), floor, excluded); ok {
 		return x, 0, true
 	}
 	// ADR 0131: count the symbols a life-for-mana grant (K'rrik) makes
@@ -2210,7 +2212,7 @@ func (e *enumerator) affordablePayment(
 		if !e.g.CanPayLifeToCastOrActivateWith(e.p, reservedLife+life, e.worldBars()) {
 			break
 		}
-		if x, ok := e.affordableXExcluding(reduced, spend, floor, excluded); ok {
+		if x, ok := e.affordableXExcluding(reduced, spend.WithLifeOwed(reservedLife+life), floor, excluded); ok {
 			return x, n, true
 		}
 	}
