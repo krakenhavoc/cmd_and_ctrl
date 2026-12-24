@@ -425,7 +425,8 @@ type PurposeView struct {
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
-	// +1/+1 counters put on its source), "opponent_upkeep" or
+	// +1/+1 counters put on its source), "you_surveil" (#7150),
+	// "opponent_upkeep" or
 	// "each_upkeep" (#7617), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
@@ -775,6 +776,9 @@ type PurposeView struct {
 	// Cayth, Famed Mechanist's two bullets).
 	Populate    int `json:"populate,omitempty"`
 	Proliferate int `json:"proliferate,omitempty"`
+	// Surveil is the cards an untargeted instant surveils (CR 701.25a):
+	// Mission Briefing 2 (#7150). Not an amount: Priced ignores it.
+	Surveil int `json:"surveil,omitempty"`
 	// Targets is what happens to each target the statement names, one
 	// entry per target clause, keyed by the clause's slot: the slot a
 	// move's `targets[].slot` names, within the statement this purpose
@@ -928,6 +932,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does what a spell returns after its surveil (#7331,
 	// binned_returns.go): the cast keeps its proxy.
 	q.SurveilsThenReturnsCreature = false
+	// Nor what it surveils (#7150, surveil_growth.go).
+	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
 	q.SelfMills = 0
 	// Nor is an opponent's, or when a row does nothing (#7613).
@@ -1766,6 +1772,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamBaseXHand:               p.TeamBaseXHand,
 		Scry:                        p.Scry,
 		Learn:                       p.Learn,
+		Surveil:                     p.Surveil,
 		Discover:                    p.Discover,
 		Amass:                       p.Amass,
 		RingTempts:                  p.RingTempts,

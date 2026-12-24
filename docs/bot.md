@@ -1499,6 +1499,13 @@ step.
 `BaselineConfig()` turns all three off; `heuristic-idlecostskept` seats today's
 heuristic without them.
 
+**What a surveil grows** (#7150, `SurveilGrowsBoard`, `surveil_growth.go`). An
+instant that surveils (`surveil`) is worth the +1/+1 counters the bot's own
+`you_surveil` rows put down, so Mission Briefing is cast after combat beside
+Mirko and Dimir Spybug instead of held. Only in the bot's own main phase, with
+its land drop made or no land to play, and only with idle mana, read as above
+with the card itself left out of the hand.
+
 **A drain counted from the board is priced by the count** (#7584,
 `PriceCountedLifeLoss`). "Target opponent loses 1 life for each Spider you
 control" declared no amount, so 1 life was priced like a full drain. The clause

@@ -976,6 +976,9 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
 	}
+	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard) {
+		fail("sets Surveil below 0 or off the card — it is what a spell surveils as it resolves (#7150)")
+	}
 	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || p.Discover != 0 || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {
 		fail("declares a rider (scry, learn, discover, amass, the Ring tempting, populate, proliferate) on a triggered row, which nothing reads — an enters trigger's rider is the card's own purpose (#4978)")
 	}

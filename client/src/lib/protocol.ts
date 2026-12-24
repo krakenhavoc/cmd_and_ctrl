@@ -5597,6 +5597,8 @@ export interface PurposeView {
   discover?: number;
   amass?: number;
   ring_tempts?: number;
+  // #7150: cards an untargeted instant surveils (CR 701.25a). Bot data.
+  surveil?: number;
   // #7041: times it populates (CR 701.36a) and proliferates (CR
   // 701.34a), riders too. Bot data.
   populate?: number;

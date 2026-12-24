@@ -72,6 +72,15 @@ func Cmdr2B27WheneverYouSurveil(label string, effect Effect) game.TriggeredAbili
 	return On(game.EventSurveil, ByYou, label, effect)
 }
 
+// GrowsWheneverYouSurveil is "Whenever you surveil, put a +1/+1 counter on
+// this creature", declared for the bot (FiresYouSurveil, #7150): Mirko,
+// Obsessive Theorist, Dimir Spybug, Thoughtbound Phantasm.
+func GrowsWheneverYouSurveil(label string) game.TriggeredAbility {
+	return TriggerWithPurpose(
+		Cmdr2B27WheneverYouSurveil(label, Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+		game.Purpose{Fires: game.FiresYouSurveil, SourceCounters: 1})
+}
+
 // cmdr2B27IsYourFirstSurveilThisTurn is "whenever you surveil for the first
 // time each turn": the event is the controller's, and no earlier surveil of
 // theirs is in the turn's log. The tally is the player's, so a permanent that

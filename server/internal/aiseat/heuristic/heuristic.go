@@ -7236,6 +7236,11 @@ type Config struct {
 	// each counter costs Weights.Energy, and Stone Idol Generator's 6/12
 	// stayed unmade.
 	IdleEnergyFree bool
+	// SurveilGrowsBoard adds to an instant that surveils the counters the
+	// bot's own "whenever you surveil" rows put down, in its main phase with
+	// mana nothing else can use (surveil_growth.go, #7150). Off (the
+	// baseline) Mission Briefing is held with Mirko and Dimir Spybug out.
+	SurveilGrowsBoard bool
 	// DiscardLandBeforeDrop makes a free loyalty ability that discards a
 	// card and draws before the land drop, when the land is the discard
 	// and the bot plays lands from its graveyard (discard_land_first.go,
@@ -9594,6 +9599,8 @@ func DefaultConfig() Config {
 		IdleManaNow:      true,
 		CopyIdleTriggers: true,
 		IdleEnergyFree:   true,
+		// #7150: what a surveil grows.
+		SurveilGrowsBoard: true,
 		// #6765: a spare land is discarded to Lord Windgrace, not played.
 		DiscardLandBeforeDrop: true,
 		// #6765: which land (land_choice.go).
@@ -10817,6 +10824,7 @@ func BaselineConfig() Config {
 	c.IdleManaNow = false
 	c.CopyIdleTriggers = false
 	c.IdleEnergyFree = false
+	c.SurveilGrowsBoard = false
 	c.DiscardLandBeforeDrop = false
 	c.LandDropXSinks = false
 	c.LandDropUnlockFirst = false

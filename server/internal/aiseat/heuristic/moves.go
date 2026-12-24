@@ -1738,6 +1738,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
+		// #7150: and what its surveil grows (surveil_growth.go).
+		v += p.surveilGrowth(st, m, card)
 		// #7617: and less what the next upkeep edict takes with it out
 		// (doomed_creatures.go).
 		fed := p.upkeepEdictCost(st, card, cp, ps)

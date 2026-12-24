@@ -32,8 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B27WheneverYouSurveil("Mirko, Obsessive Theorist — put a +1/+1 counter on Mirko",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.GrowsWheneverYouSurveil("Mirko, Obsessive Theorist — put a +1/+1 counter on Mirko"),
 			effects.TriggerWithPurpose(effects.Optional(effects.Targeting(
 				effects.AtYourEndStep("Mirko, Obsessive Theorist — you may return target creature card with power less than Mirko's from your graveyard to the battlefield with a finality counter on it",
 					cmdr2B27MirkoReturn),
