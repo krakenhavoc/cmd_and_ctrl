@@ -1,6 +1,7 @@
 package docsguard_test
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"regexp"
@@ -19,12 +20,11 @@ var matrixLine = regexp.MustCompile(`(?m)^\s*shard:\s*\[([^\]]*)\]\s*$`)
 
 // TestCITestShardsCoverEveryPackageOnce is #2766's guard on the sharded
 // `server-test` job: no test is lost and none runs twice. The shards come
-// from scripts/ci-test-shard.sh, which pins the heavy packages, splits
-// the heaviest by test name, and puts everything else in `rest`. This
+// from scripts/ci-test-shard.sh, which pins the heavy packages, gives
+// a package of many serial tests to one or more -part=I/N shards, and puts everything else in `rest`. This
 // test checks that every package in `go list ./...` is run by exactly
-// one shard, or by exactly the two halves of one split (`-skip=RE` and
-// `-run=RE` with the same RE, each running that package alone, so the
-// halves are complements); that no shard runs anything else; and that
+// one shard, or by exactly the parts 1/N to N/N of it, each running that
+// package alone; that no shard runs anything else; and that
 // the workflow's matrix runs exactly the script's shards, in its order.
 func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 	names := lines(t, runShardScript(t, "--names"))
@@ -40,9 +40,9 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 	}
 	want := lines(t, string(out))
 
-	// halves[pkg] collects the name filter of each split shard of pkg.
+	// parts[pkg] collects the -part flag of each shard of pkg.
 	seen := map[string]string{}
-	halves := map[string][]string{}
+	parts := map[string][]string{}
 	for _, name := range names {
 		var flags, pkgs []string
 		for _, arg := range lines(t, runShardScript(t, name)) {
@@ -60,14 +60,13 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 			continue
 		}
 		if len(flags) > 0 {
-			if len(flags) != 1 || len(pkgs) != 1 ||
-				!(strings.HasPrefix(flags[0], "-run=") || strings.HasPrefix(flags[0], "-skip=")) {
-				t.Errorf("shard %q is %v %v; a split shard is one -run= or -skip= flag and one package", name, flags, pkgs)
+			if len(flags) != 1 || len(pkgs) != 1 || !strings.HasPrefix(flags[0], "-part=") {
+				t.Errorf("shard %q is %v %v; a parallel shard is one -part= flag and one package", name, flags, pkgs)
 				continue
 			}
-			halves[pkgs[0]] = append(halves[pkgs[0]], flags[0])
-			if other, dup := seen[pkgs[0]]; dup && len(halves[pkgs[0]]) == 1 {
-				t.Errorf("%s is in both shard %q and split shard %q", pkgs[0], other, name)
+			parts[pkgs[0]] = append(parts[pkgs[0]], flags[0])
+			if other, dup := seen[pkgs[0]]; dup && len(parts[pkgs[0]]) == 1 {
+				t.Errorf("%s is in both shard %q and parallel shard %q", pkgs[0], other, name)
 			}
 			seen[pkgs[0]] = name
 			continue
@@ -79,19 +78,11 @@ func TestCITestShardsCoverEveryPackageOnce(t *testing.T) {
 			seen[pkg] = name
 		}
 	}
-	for pkg, fs := range halves {
-		if len(fs) != 2 {
-			t.Errorf("%s is split across %d shards %v; a split is exactly two", pkg, len(fs), fs)
-			continue
-		}
-		run, skip := fs[0], fs[1]
-		if strings.HasPrefix(run, "-skip=") {
-			run, skip = skip, run
-		}
-		if !strings.HasPrefix(run, "-run=") || !strings.HasPrefix(skip, "-skip=") ||
-			strings.TrimPrefix(run, "-run=") != strings.TrimPrefix(skip, "-skip=") {
-			t.Errorf("%s is split by %v; the two halves must be -skip=RE and -run=RE with the same RE, "+
-				"or a test can fall between them", pkg, fs)
+	for pkg, fs := range parts {
+		for i, f := range fs {
+			if want := fmt.Sprintf("-part=%d/%d", i+1, len(fs)); f != want {
+				t.Errorf("%s runs as %v; part %d should be %s, or a test can fall between shards", pkg, fs, i+1, want)
+			}
 		}
 	}
 	for _, pkg := range want {
@@ -166,6 +157,9 @@ func TestOnlyCardPackagesSkipTheRaceDetector(t *testing.T) {
 	ci, err := os.ReadFile(ciWorkflow)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !strings.Contains(string(ci), "../scripts/go-test-parallel.sh $SHARD_ARGS; exit ;;") {
+		t.Errorf("%s no longer hands a -part shard to go-test-parallel.sh with all its arguments", ciWorkflow)
 	}
 	if !strings.Contains(string(ci), "\n          go test -cover -timeout 30m $SHARD_ARGS\n") {
 		t.Errorf("%s no longer runs a shard as `go test -cover -timeout 30m $SHARD_ARGS`; "+

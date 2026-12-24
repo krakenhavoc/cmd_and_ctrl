@@ -3535,6 +3535,37 @@ goad-ends trigger, a second threat on top, and an item with no `Seq`.
 Server-side only; the smart-pass agreement fixture holds no such frame and is
 unchanged.
 
+### Amendment of 2026-12-24 (#7852): on an opponent's turn, the combat waits under their harmless item
+
+On an opponent's turn, while an opponent's item is on the stack and none
+of the opponents' items whose threat counts now (`readStack`'s
+`threats`, as #7173 above holds them back) matches a saving kind on its
+own, a combat that involves the seat matches nothing
+(`combatWaitsForStack`, `answer_window_combat_waits.go`). `readCombat`
+matched the combat kinds whatever was on the stack, so a move matched
+only by the combat stopped the seat under each of an opponent's attack
+triggers and again on the empty stack. pass37's audit (64 four-seat
+games on develop `f3af525c1`, seeds 3700000 + 1000·t + g) saw
+Trostani, Selesnya's Voice's populate hold 30 such stops under Sun
+Titan's and Beastmaster Ascension's triggers, and Filigree Racer,
+Yawgmoth, Vault of the Archangel and Wan Shi Tong more.
+
+The empty-stack window always follows: an item resolves only after
+every player passes in succession with it on top, the active player
+gets priority again in the same step (CR 117.3b, 117.4, 608.1), and the
+step ends only when everyone passes with the stack empty (CR 500.2). The
+same combat matches the same move there. This is #7434's reading of the
+seat's own trigger on top, applied to an opponent's item that threatens
+nothing of the seat's.
+
+Still matched under such an item: everything the stack itself matches
+(a counter, restrict, graveyard), an opponent's item that threatens the
+seat (a target on its creature, a sweep, an edict: the combat's matches
+stay too, since a save is lost once it resolves), and every move with
+no verdict, which the client counts as a response under any opponent's
+item (removal, Q1). The seat's own turn is unchanged. The change is
+server-side only, and the smart-pass agreement fixture is unchanged.
+
 ### Amendment of 2026-12-23 (#7457): a ping outside the fight doesn't hold your own combat
 
 **Problem.** Walking Ballista's "Remove a +1/+1 counter: 1 damage to any

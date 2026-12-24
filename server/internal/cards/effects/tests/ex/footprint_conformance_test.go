@@ -65,6 +65,11 @@ type conformanceCase struct {
 	// emits no event (ThisGetsUntilEOT, #7817): the probe proves it did
 	// something by the source's power instead, and it must emit nothing.
 	pumps bool
+	// silent is a step that registers a layer-7c record on its source and
+	// emits no event (DoubleThisPower, #7836). The probe proves it did
+	// something by the source's power instead, and holds it to declaring
+	// the source written.
+	silent bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -92,9 +97,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CreateFoodOrTreasureStep": {step: effects.CreateFoodOrTreasureStep{Question: "Food or Treasure?"}},
 	"BecomeTheMonarch":         {step: effects.BecomeTheMonarch{}},
 	// S9-06: the head chef and a player counter with no rule of its own.
-	"BecomeHeadChef":     {step: effects.BecomeHeadChef{}},
-	"GetPlayerCounters":  {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
-	"CounterOnThis":      {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
+	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
+	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// "Double this creature's power" (Devilish Valet, #7836).
+	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
 	// #7817: Steppe Lynx's and Brazen Wolves' pump of their own source.
 	"ThisGetsUntilEOT": {step: effects.ThisGetsUntilEOT{Power: 2, Toughness: 2, Label: "probe pump"}, pumps: true},
@@ -471,14 +478,23 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatalf("the case's %s declares no footprint: give it fields that do", name)
 			}
 
-			var power int
+			var pumpPower int
 			if c.pumps {
-				power = effectstest.EffectivePower(t, g, src)
+				pumpPower = effectstest.EffectivePower(t, g, src)
 			}
 			var decl game.FootprintDeclaration
 			var before confState
 			var events int
 			var applyErr error
+			power := func() int {
+				for _, card := range g.Battlefield.Cards {
+					if card.InstanceID == src {
+						return card.Effective().Power
+					}
+				}
+				return 0
+			}
+			var powerBefore, powerAfter int
 			g.WithWriteLock(func() {
 				if c.setup != nil {
 					c.setup(t, g, me, src)
@@ -486,8 +502,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				decl, ok = footprintDeclarationOfSteps(g, item, steps)
 				before = captureConformance(g)
 				events = len(g.Events)
+				powerBefore = power()
 				applyErr = c.step.Apply(effects.NewContext(g, item))
 			})
+			// A snapshot read runs the layer pass the record joins.
+			g.ReadSnapshot(func() { powerAfter = power() })
 			if !ok {
 				t.Fatalf("the check refuses %s on this board", name)
 			}
@@ -515,8 +534,15 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if len(emitted) > 0 {
 					t.Errorf("a pump emitted %v", emitted)
 				}
-				if got := effectstest.EffectivePower(t, g, src); got <= power {
-					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", power, got)
+				if got := effectstest.EffectivePower(t, g, src); got <= pumpPower {
+					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", pumpPower, got)
+				}
+			case c.silent:
+				if powerAfter == powerBefore {
+					t.Errorf("the source's power stayed %d: the probe did nothing, so it proves nothing", powerBefore)
+				}
+				if !decl.Writes[src] {
+					t.Error("the step changes its source and does not declare it written")
 				}
 			case len(emitted) == 0:
 				t.Errorf("emitted no event: the probe did nothing, so it proves nothing")

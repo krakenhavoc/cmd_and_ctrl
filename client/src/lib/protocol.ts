@@ -2883,6 +2883,8 @@ export interface PickOptionView {
    */
   grants?: string;
   grants_to?: string[];
+  /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
+  grants_stays?: boolean;
 }
 
 export interface ReplacementOptionView {

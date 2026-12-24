@@ -102,6 +102,19 @@ func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, bl
 			best, bestCost = gang, cost
 		}
 	}
+	// RaceFirstStrikeGang (race_first_strike_gang.go): first strikers
+	// that kill a before it deals damage, though none lives alone.
+	if p.cfg.RaceFirstStrikeGang {
+		if gang := p.firstStrikeGang(st, a, blockers, could, menace); gang != nil {
+			have := make([]*protocol.CardView, len(gang))
+			for i, bi := range gang {
+				have[i] = blockers[bi]
+			}
+			if cost := st.lossValue(a, have); best == nil || cost < bestCost {
+				best = gang
+			}
+		}
+	}
 	return best
 }
 

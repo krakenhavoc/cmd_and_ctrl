@@ -1015,6 +1015,16 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measured in [6659-casts-worth-more-early.md](../bot-measurements/6659-casts-worth-more-early.md).
 
+### Amendment 2026-12-24: the one-mana sources left out beside an idle mana creature or utility rock ([#7846](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7846))
+
+**Why.** tap33's audit found Hedron Archive {4} paid with one Kozilek's Channeler ({C}{C}), a Mountain and a Forest, where both Channelers pay and leave the lands for a held Grizzly Bears {1}{G}. Two Hedron Archives, a Channeler and an Archive, and a Channeler and Sol Ring did the same. The 2026-12-22 amendment's one-mana try (#7162) leaves every one-mana candidate out at once, but only when the idle candidate that makes more is a plain one. Leaving out one land has the planner tap the other, so the held cards' climb never moves. Reality Smasher {4}{C} beside Battlefield Forge, a Snow-Covered Forest, both Channelers and Shrine of the Forsaken Gods (fewer than seven lands) took the Forge, the Forest, the Shrine and one Channeler, stranding two held Bears. With every one-mana source out, the two Channelers are one mana short.
+
+**What changes.** In `fullerPlanLocked` the one-mana try also fires beside an idle mana creature or utility rock that makes more than one mana. After it, every one-mana candidate except those of one name is left out too, once per name in candidate order.
+
+**Never weaker or stronger.** Ordering only, under the other tries' bounds: the same cost from the same candidates, nothing dearer by `heldThrift` and no more permanents tapped. A plan that taps one more Keep source scores worse (`heldScore.keep`) unless it leaves more held cards payable, so with nothing held the lands still pay beside one Channeler. A caller's locks and exclusions stay excluded, the affordability probe skips it, and a changed plan is carried out on a clone first (`planFundsLocked`). Manual tapping is untouched.
+
+**Back-outs** are in `server/internal/cards/effects/tests/a/autotap_tap33_big_keep_test.go`. Putting back the plain-only condition fails `TestAutoTapPaysWithTwoBigKeepSourcesToKeepAHeldCard`. Dropping the once-per-name tries fails `TestAutoTapPaysWithTwoChannelersAndOneSmallSourceToKeepAHeldCard`. `TestAutoTapBigKeepSourcesNothingHeldStillTapsTheLands` is the guard and passes both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.

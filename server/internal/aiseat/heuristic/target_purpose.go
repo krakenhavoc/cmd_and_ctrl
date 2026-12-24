@@ -503,8 +503,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	if c == nil {
 		return 0, false
 	}
-	mine := c.Controller == st.me && !st.passesAway(c) // #6924
-	dealt := dmg                                       // before what the stack adds
+	mine := st.countsAsMine(c) // #6924, #7840
+	dealt := dmg               // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
@@ -521,6 +521,16 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			}
 			if h, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
 				dmg += h.damage
+			}
+		}
+		if p.cfg.SweepFinishesDamage && !mine {
+			// judged58 (sweep_finish.go): a sweep on the stack.
+			after, sweepDmg, ok := st.stackSweepLeaves(c)
+			if ok && after == nil {
+				return 0, true
+			}
+			if ok {
+				c, dmg = after, dmg+sweepDmg
 			}
 		}
 		if damageKills(source, c, dmg) {

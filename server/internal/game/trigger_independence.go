@@ -119,6 +119,13 @@ const (
 	// "this creature gets +N/+M until end of turn" with neither value
 	// negative (#7817). N is the power bonus; the check reads neither.
 	FootprintPumpSource FootprintKind = "pump_source"
+	// FootprintDoubleSourcePower: the item's source gets +X/+0 until end
+	// of turn, X its power as the item resolves ("double this creature's
+	// power", CR 701.10b; Devilish Valet, #7836), if it is still the
+	// object that triggered and still on the battlefield. A pump of the
+	// source, as FootprintPumpSource is, that also reads the source's
+	// power through the layers.
+	FootprintDoubleSourcePower FootprintKind = "double_source_power"
 	// FootprintCondition: an intervening "if" re-checked as the item
 	// resolves (CR 603.4). It changes nothing and emits nothing; it
 	// declares the state its condition (Cond) reads, and the other steps
@@ -1708,13 +1715,20 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// interchangeableItems compares; any other may read the event.
 		a.ownReads = a.ownReads || s.Cond != FootprintCondSourceSize
 		return g.addConditionReadLocked(a, t, s)
-	case FootprintPumpSource:
+	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
 		// record pinned to it. Registering a record emits no event.
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.pumped[t.SourceCardID] = true
+			if s.Kind == FootprintDoubleSourcePower {
+				// The amount is the source's power through the layers
+				// as the item resolves: another item that writes the
+				// source, or changes what a static reading it sees,
+				// changes it (#7836).
+				a.charReads = true
+			}
 		}
 	default:
 		return false
@@ -1836,7 +1850,11 @@ func tokenTemplateInert(key string, manual bool) bool {
 // objectInertLocked reports whether changing the object (its zone or
 // its counters) changes nothing but the object itself: its text is the
 // engine's, it has no static, replacement or rules-bearing slot, it is
-// attached to nothing and nothing is attached to it.
+// attached to nothing and nothing is attached to it. A replacement that
+// applies only to its own object's entry (EntryOnly, "enters with N
+// +1/+1 counters") doesn't count on a permanent in play, for the reason
+// reactorLocked sets it aside: the object has made that entry, and no
+// described step puts it onto the battlefield again (#7836).
 func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	c, ok := g.LookupCardForEffect(id)
 	if !ok || Unimplemented(c) || c.AttachedTo.ID != uuid.Nil {
@@ -1853,8 +1871,24 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 	if d == nil {
 		return true
 	}
+	if g.Battlefield != nil && g.Battlefield.Contains(id) && len(d.Replacements) > 0 && allEntryOnly(d.Replacements) {
+		rest := *d
+		rest.Replacements = nil
+		d = &rest
+	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// allEntryOnly reports replacements that each apply only to their own
+// object's entry (ReplacementEffect.EntryOnly).
+func allEntryOnly(rs []ReplacementEffect) bool {
+	for i := range rs {
+		if !rs[i].EntryOnly {
+			return false
+		}
+	}
+	return true
 }
 
 // triggerOrderBoardOpaqueLocked reports a board the check cannot read

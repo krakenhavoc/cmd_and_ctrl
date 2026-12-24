@@ -26,7 +26,7 @@ func (p *Policy) hostExileValue(st *state, src *protocol.CardView, row *protocol
 	if host == nil {
 		return 0, "exile enchanted creature: it is not there", true
 	}
-	if host.Controller == st.me && !st.passesAway(host) {
+	if st.countsAsMine(host) {
 		return 0, "exile enchanted creature: it is the bot's own", true
 	}
 	if goadedBy(host, st.me) && len(st.opps) > 1 {

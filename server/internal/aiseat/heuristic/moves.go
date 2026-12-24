@@ -924,6 +924,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				if !purposed {
 					v, reason, purposed = 0, "activate (counter on its source)", true
 				}
+				// #7837: the counter goes nowhere when the move
+				// sacrifices its source (sacrificed_source_counter.go).
+				if p.cfg.SourceCounterSkipsSacrificedSource && sacrificesSource(src.InstanceID, cp.SacrificeIDs) {
+					cv = 0
+					reason += ", which it sacrifices"
+				}
 				v += cv
 			}
 			// #4320: a pump of every creature the bot controls until end
@@ -2262,7 +2268,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		}
 		// #6924: a permanent whose control passes on is priced as the
 		// opponent's it becomes (passing_control.go).
-		if c.Controller == st.me && !st.passesAway(c) {
+		if st.countsAsMine(c) {
 			return cfg.OwnPermanentTarget
 		}
 		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {

@@ -1136,6 +1136,10 @@ type DamageBonusView struct {
 	// is a matching source, and its damage to any permanent or player
 	// is changed (#7729): Uncivil Unrest.
 	PlusOneCounterSources bool `json:"plus_one_counter_sources,omitempty"`
+	// OpponentsLifeOnOwnTurn: the bonus is to the life an opponent
+	// loses, and only while its controller is the active player; damage
+	// to a permanent is unchanged (#7841): Bloodletter of Aclazotz.
+	OpponentsLifeOnOwnTurn bool `json:"opponents_life_on_own_turn,omitempty"`
 }
 
 // PumpView is game.Pump on the wire: a self pump until end of turn.
@@ -1660,7 +1664,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		}
 	}
 	if db := p.DamageBonus; db != nil {
-		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources}
+		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn}
 	}
 	if pm := p.TeamPump; pm != nil {
 		v.TeamPump = &PumpView{Power: pm.Power, Toughness: pm.Toughness, Keywords: append([]string(nil), pm.Keywords...), CantBeBlocked: pm.CantBeBlocked}

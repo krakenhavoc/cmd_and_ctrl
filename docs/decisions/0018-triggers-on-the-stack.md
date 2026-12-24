@@ -5674,3 +5674,57 @@ that copied it into `Params.Player`.
 - `effects/tests/to/trigger_independence_7824_test.go`: the seven rows declare their step; Sheoldred with Underworld
   Dreams, and Fate Unraveler with it, go on with no prompt at 20 life and at 2 and take the right life; a restored item
   with `Params.Player` resolves on that player.
+## Amendment 2026-12-24 (sixth) — "double this creature's power" has a footprint, and "enters with counters" is entry-only (#7836) · Accepted · S75
+
+### What was wrong
+
+In the trig36 arena games, a creature entering under Devilish Valet and Boss's Chauffeur asked for an order between
+Valet doubling its own power and Chauffeur putting a +1/+1 counter on itself. Each touches only its own creature.
+There were two causes:
+
+1. `effects.Cmdr2B23DoubleThisPower` (Devilish Valet, War-Trained Slasher) was a hand-written closure, so the
+   trigger was undescribed.
+2. `effects.B10EntersWithCounters` (171 card files) and `B19EntersWithCountersCounted` (58) apply only to their own
+   object's entry, but didn't declare `EntryOnly`, as `docs/adding-cards.md` asks. On a creature in play, the
+   reactor rule counted the replacement for every batch with a zone move, which includes every token. And
+   `objectInertLocked` read the creature as rules-bearing, so a counter on Chauffeur conflicted with everything:
+   "Boss's Chauffeur's trigger changes the rules the other triggers resolve under."
+
+### Decision
+
+1. **`FootprintDoubleSourcePower`** ("double_source_power"): the item's source gets +X/+0 until end of turn, X its
+   power as the item resolves (CR 701.10b). It is read as `FootprintPumpSource` is: a read of the source, and a pump
+   of it while it is on the battlefield. Because X is read through the layers, it also sets `charReads`. Another
+   item that writes the source therefore conflicts with it, as does one that changes what a static reading it sees.
+   `effects.DoubleThisPower{Label}` declares it, and `Cmdr2B23DoubleThisPower` is now `Do(DoubleThisPower{…})`, the
+   same body.
+2. **The two "enters with counters" helpers declare `EntryOnly`.** `TestEntryOnlyReplacementsApplyOnlyToTheirOwnEntry`
+   already probes every declared row with another card entering, and they pass it.
+3. **`objectInertLocked` sets entry-only replacements aside on a permanent in play.** The argument is the one the
+   2026-10-14 second amendment makes for the reactor rule: the object has made its entry, and no described step puts
+   it onto the battlefield again. So a write to it (a counter, a zone move) changes no rules through that
+   replacement. Any other rules-bearing slot still counts.
+
+### What changes for players
+
+Valet beside Chauffeur goes on with no prompt. So does a token or zone-moving batch beside an "enters with N
+counters" creature in play (Kalonian Hydra, Boss's Chauffeur), and a counter on such a creature beside other described
+triggers. A creature that doubles its power and gets a counter off the same entry still asks. Display: an "enters with
+counters" ◆ chip on the art tile now drops once the creature is in play, as a tapland's does (#2410). No snapshot,
+wire or closure-field change: `EntryOnly` and `Footprint` live on catalog rows.
+
+### Tests
+
+`effects/tests/to/trigger_independence_double_power_test.go`:
+- The two rows declare the step.
+- Valet beside Chauffeur gives no prompt, Valet's power doubled and one counter on Chauffeur.
+- A probe that doubles its power and puts a counter on itself still asks.
+- Tatyova and Provisioner beside Kalonian Hydra give no prompt.
+- Hydra's and Chauffeur's replacements are `EntryOnly`.
+
+`effects/tests/ex/footprint_conformance_test.go` has a `DoubleThisPower` case. The step emits no event (a layer-7c
+record), so the case is marked `silent`: instead of an event, the probe requires the source's power to change and the
+source to be declared written.
+
+**Back-outs.** Without item 3, `TestValetBesideChauffeurDoesNotAsk` fails. Without item 2, it fails, and so do
+`TestAnEntersWithCountersCreatureInPlayIsNotAReactor` and `TestEntersWithCountersRowsAreEntryOnly`.

@@ -1204,9 +1204,11 @@ type Purpose struct {
 	// row's own source (#7141): Elenda, the Dusk Rose's "Whenever another
 	// creature dies, put a +1/+1 counter on Elenda." 1. On a
 	// FiresOpponentCreatureDies trigger it is what one such death puts
-	// there (#7477): Yahenni, Undying Partisan 1. Refused off an
-	// activated row of its controller's own or one of those triggers: an
-	// any-player row grows whoever controls the source, not the
+	// there (#7477): Yahenni, Undying Partisan 1. On any other trigger it
+	// is what one resolution puts there (judged58): Valgavoth, Harrower
+	// of Souls 1, read on the stack by what a sweep below it leaves.
+	// Refused off an activated row of its controller's own or a triggered
+	// row: an any-player row grows whoever controls the source, not the
 	// activator.
 	SourceCounters int
 
@@ -3083,6 +3085,14 @@ type DamageBonus struct {
 	// Uncivil Unrest's double. A reader that cannot see the source
 	// counts none of it.
 	PlusOneCounterSources bool
+	// OpponentsLifeOnOwnTurn: the bonus is to the life an opponent loses,
+	// and only during its controller's turn (#7841): Bloodletter of
+	// Aclazotz's "If an opponent would lose life during your turn, they
+	// lose twice that much life instead". Damage to an opponent loses
+	// them that much life (CR 120.3a), so a reader counts it on that
+	// damage while its controller is the active player, and never on
+	// damage to a permanent.
+	OpponentsLifeOnOwnTurn bool
 }
 
 // The ways an activated graveyard row returns its card (#7009,

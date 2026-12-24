@@ -150,6 +150,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332", "Grumgully, the Generous", game.Purpose{CreatureEntryCounters: 1}},
 		// #6655: the enters trigger's draw, counted at resolution.
 		{"d7f49243-a96e-499f-b2d7-8e9842432420", "Armorcraft Judge", game.Purpose{DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}},
+		// #7839: Inspiring Call's draw counts the same creatures.
+		{"9b9a10ff-5a5d-4df8-88aa-18d84ff9117c", "Inspiring Call", game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump, DrawsCounted: game.DrawCountCreaturesWithPlusOneCounter}},
 	} {
 		spec, ok := effects.Lookup(c.oracle)
 		if !ok {

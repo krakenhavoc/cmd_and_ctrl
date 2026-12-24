@@ -57,7 +57,9 @@ func nightOfTheDoctorReturn(g *game.Game, item *game.StackItem) error {
 		}
 		options := make([]game.ChoiceOption, len(nightOfTheDoctorCounterKinds))
 		for i, kind := range nightOfTheDoctorCounterKinds {
-			options[i] = game.ChoiceOption{Label: "A " + kind + " counter"}
+			// #7834: each option says its keyword stays on the returned
+			// creature.
+			options[i] = game.ChoiceOption{Label: "A " + kind + " counter", Grants: kind, GrantsTo: []uuid.UUID{t.ID}, GrantsStays: true}
 		}
 		return effects.PickOption{
 			Question: "The Night of the Doctor — put your choice of a counter on the returned creature",

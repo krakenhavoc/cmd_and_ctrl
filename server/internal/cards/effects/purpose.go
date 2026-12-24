@@ -80,8 +80,7 @@ import (
 //   - ExtraLoyaltyActivations anywhere but the card or an activated
 //     row of the controller's own (#4191);
 //   - SourceCounters anywhere but an activated row of the controller's
-//     own, a DeathPayoff trigger or an opponent_creature_dies trigger
-//     (#5083, #7141, #7477);
+//     own or a triggered row (#5083, #7141, #7477, judged58);
 //   - a CastPayoff anywhere but a triggered row, one that pays nothing,
 //     or one that names an unknown kind of spell (#6610);
 //   - InstantSorceryExtraTriggers anywhere but the card, or on a card
@@ -303,8 +302,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLoyaltyActivations != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
 		fail("sets ExtraLoyaltyActivations off the card or an activated row of its controller's own — it grants the planeswalkers of whoever resolves it (#4191)")
 	}
-	if p.SourceCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresOpponentCreatureDies)) {
-		fail("sets SourceCounters off an activated row of its controller's own, a death_payoff trigger or an opponent_creature_dies trigger — it is the +1/+1 counters a row puts on its own source, and an any-player row grows another player's permanent (#5083, #7141, #7477)")
+	if p.SourceCounters != 0 && slot != PurposeOnActivated && slot != PurposeOnTriggered {
+		fail("sets SourceCounters off an activated row of its controller's own or a triggered row — it is the +1/+1 counters a row puts on its own source, and an any-player row grows another player's permanent (#5083, #7141, #7477, judged58)")
 	}
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
@@ -605,6 +604,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		}
 		if strings.Trim(db.Colors, "WUBRG") != "" {
 			fail("names a DamageBonus colour outside WUBRG (#6638)")
+		}
+		if db.OpponentsLifeOnOwnTurn && (db.HalvesTaken || db.PlusOneCounterSources) {
+			fail("sets OpponentsLifeOnOwnTurn beside HalvesTaken or PlusOneCounterSources: a life-loss bonus changes no damage (#7841)")
 		}
 	}
 	if p.OpponentsCreaturesShrink != 0 {

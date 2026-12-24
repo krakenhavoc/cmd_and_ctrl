@@ -5250,6 +5250,16 @@ stops. The sacrifice keeps its price; only the bar is withheld.
 `BaselineConfig()` turns it off; `heuristic-doomedreborn` seats today's
 heuristic without it.
 
+With `OutletSacrificesLast` on (#7853, `outlet_last.go`, judged59), an
+outlet whose cost is "Sacrifice a creature" sacrifices itself last. In a
+dying-anyway window where the same row offers other doomed sacrifices,
+the outlet's pick of itself is priced just under the cheapest of them. That
+pick ends the window, and the other creatures die for nothing. With equal
+prices the enumerator's order broke the tie: under its own The Night of the
+Doctor, Viscera Seer scried off itself while Skeleton Pirate and Cordial
+Vampire were still on offer. `BaselineConfig()` turns it off;
+`heuristic-without:OutletSacrificesLast` seats today's heuristic without it.
+
 With `DoomedCounters` on (#6682, `doomed_counters.go`), counters a cost
 removes from such a permanent cost their price times the same chance of
 keeping it, and a move whose only non-mana costs are such counters (and
@@ -9194,6 +9204,18 @@ Alexios as a dead card: Lord Windgrace's +2 had discarded Kindred
 Dominance while the bot held a 12/10 Alexios (lost game E 13026 ns).
 `heuristic-nosweeppassing` seats today's heuristic without it.
 
+With `Config.PassingControlSparesOwner` (on, #7840), an Alexios the bot
+owns is the bot's own creature to all three. Alexios can't attack its
+owner, so one of the bot's own goes round the table attacking the
+opponents and comes back to the bot at its upkeep. While the bot holds
+it, `passesAway` is false. While an opponent holds it, `ownPasser` and
+`countsAsMine` price removal at it as removal at the bot's own. In data69
+(seed 9969407) group-hug cast its own Alexios and then Path to Exile at
+it. A turn later it answered an opponent's Path at its Alexios with its
+own. The Layer A burn hold (`rules/hold_burn.go`) waits at an owned
+Alexios as at any creature of the bot's. `heuristic-without:PassingControlSparesOwner`
+seats today's heuristic without it.
+
 ### A drain by devotion (#6724, S75)
 
 Gray Merchant of Asphodel's enters drain ("each opponent loses X life,
@@ -12006,6 +12028,26 @@ player whole. A blocked one without trample still connects
 for nothing. `BaselineConfig()` turns it off; `heuristic-blockonehit`
 seats today's heuristic without it.
 
+### A first-strike chump on a trampler it can't kill (#7838, #3615 bot62, S75)
+
+`connects` (`gang.go`) credits a first-strike blocker, in front of a
+trampler without first strike, with the trampler's whole power. That is
+the attacker's optimistic half (`trample.go`; #6729 fixed its bound with
+`FirstStrikeTeam`), but the block scorer read it too, where it errs toward
+safety the bot doesn't have. In seed 6262101, turn 22, boros-voltron was
+on 26 facing 24, nearly all of it from tramplers. It read Thalia (2/1,
+first strike) on Rampaging Baloths (7/7) as holding 7, chumped it, and
+held 1. Thalia on Courser of Kruphix (2/4) holds 2.
+
+`Config.BlockFirstStrikeTramples` (on, `block_first_strike_trample.go`):
+in `blockConnects` (the desperate test, the life a block saves) and in
+`BlockSetSurvives`' search, a blocked trampler without first strike is
+held in full only when its first-strike blockers destroy it first
+(`diesFirst`). Otherwise each blocker absorbs its toughness, or 1 from a
+deathtouch trampler (CR 702.19b, 510.1c-d).
+`heuristic-without:BlockFirstStrikeTramples` turns it off;
+`BaselineConfig()` leaves it off.
+
 ### Toxic poison, and a kill with damage to spare (#7142, blocks2, S75)
 
 A block priced what it stopped in life only. Toxic N gives a player the
@@ -13249,7 +13291,19 @@ line that read "0 of mine for 0 of theirs". Four switches, all on:
   others join to kill it (`gangJoin`). The answer is kept when the defender
   comes out ahead (`defenceValue`: kills, less losses, less the life the
   damage costs) and still lives. At most one gang is found this way, and
-  two blockers that would each die to the attacker are not looked for.
+  two blockers that would each die to the attacker are not looked for,
+  except as below.
+- **`Config.RaceFirstStrikeGang`** (`race_first_strike_gang.go`, #7845,
+  #3615 bot62). First strikers are the exception: each dies to the
+  attacker alone, but together their first-strike damage destroys it
+  before it deals any (CR 510.4), so none dies. In seed 6262400, turn 21,
+  the race read "28 now" with Annoyed Altisaur (6/5, trample) unblocked;
+  Knight of the White Orchid and Thalia, Heretic Cathar double-blocked it
+  and killed it for nothing. Now `anchoredGang` also tries the cheapest
+  first strikers able to block the attacker until together they destroy
+  it first (`diesFirst`), priced on `lossValue` like the anchored gangs.
+  `heuristic-without:RaceFirstStrikeGang` turns it off; `BaselineConfig()`
+  leaves it off.
 
 The defender may also decline a trade or a gang, so the race has to beat
 that answer too (`plainAnswer`): its two numbers, its crack-back, its sure
@@ -15322,3 +15376,18 @@ switch that prices it. `BaselineConfig()` turns all three off, and
 The enumerator offers the Skydiver's kicker at one X, the most the mana pays
 for, so the bot can't take a Sol Ring for less.
 [Measurement](bot-measurements/7654-three-declarations.md).
+
+Bloodletter of Aclazotz ("if an opponent would lose life during your turn,
+they lose twice that much life instead") is a replacement on life loss, not
+on damage, so it declared nothing (#7841, data69: a seat at 30 took 26 from
+13 unblocked, and the attacker read 16 power at 27 life as a two-turn race).
+It now declares a `damage_bonus` of `times` 2 with the new
+`opponents_life_on_own_turn` (additive). With `Config.OwnTurnLifeDoublers`
+(`life_amps.go`), `ampsOf` hands such a bonus out only in its controller's
+turn: the kill search's burn and each-opponent damage, the attack's pings
+and the cast price count it then. It never makes damage to a permanent
+bigger. The attackers' power, an attack trigger's sweep and the bot's
+blockers skip it, and `lethalCombatWith` doubles what connects with the
+defending player after blocks and trample are read. The defending seat's
+own block still reads no opponent's amplifier but Uncivil Unrest's (see
+above). `heuristic-without:OwnTurnLifeDoublers` in the arena.
