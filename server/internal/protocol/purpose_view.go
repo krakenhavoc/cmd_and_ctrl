@@ -433,7 +433,8 @@ type PurposeView struct {
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
 	// +1/+1 counters put on its source), "opponent_upkeep" or
-	// "each_upkeep" (#7617), once per event. The row's other
+	// "each_upkeep" (#7617), "opponent_loses_life" (#8011, each life
+	// loss of an opponent of its controller's), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -477,6 +478,9 @@ type PurposeView struct {
 	// LoseLifeThatMuch: a life_gain row's target opponent loses as much
 	// life as its controller gained (#6595).
 	LoseLifeThatMuch bool `json:"lose_life_that_much,omitempty"`
+	// GainLifeThatMuch: an opponent_loses_life row's controller gains as
+	// much life as the opponent lost (#8011): Exquisite Blood.
+	GainLifeThatMuch bool `json:"gain_life_that_much,omitempty"`
 	// DrawerLosesLife: an opponent_draw row makes the opponent who drew
 	// lose this much life (#6626).
 	DrawerLosesLife int `json:"drawer_loses_life,omitempty"`
@@ -1795,6 +1799,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawerAnyPlayer:             p.DrawerAnyPlayer,
 		ReflectsDamageOf:            p.ReflectsDamageOf,
 		LoseLifeThatMuch:            p.LoseLifeThatMuch,
+		GainLifeThatMuch:            p.GainLifeThatMuch,
 		DrawerLosesLife:             p.DrawerLosesLife,
 		PlayerSacrifices:            p.PlayerSacrifices,
 		SacrificedWithout:           p.SacrificedWithout,

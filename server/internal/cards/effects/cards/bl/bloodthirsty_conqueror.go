@@ -38,6 +38,8 @@ func init() {
 				return ok
 			},
 			Key: "Bloodthirsty Conqueror — you gain that much life",
+			// #8011: once per life-loss event of an opponent, the amount lost.
+			Purpose: game.Purpose{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				amount, _ := effects.B04OpponentLostLife(ev, source.Controller, g)
 				item := game.NewTriggeredItem(source, "Bloodthirsty Conqueror — you gain that much life")

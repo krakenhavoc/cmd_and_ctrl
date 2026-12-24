@@ -3109,6 +3109,13 @@ type Config struct {
 	// #6712). Off (the baseline and the arena's
 	// `heuristic-nosweepdrains`) a sweep is priced without them.
 	PriceSweepDrains bool
+	// DrainLoopLethal reads an opponent holding both halves of a life
+	// drain loop (Sanguine Bond and Exquisite Blood, drain_loop.go,
+	// #8011): a sweep whose deaths make anyone but that seat lose life
+	// is refused, and removal at a half, or a counter at the second, is
+	// priced at least LethalClockFloor. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
+	DrainLoopLethal bool
 	// PlanKeepsSweeps keeps a declared sweep whole in the turn plan
 	// (plan_sweep.go, #6710): a creature the sweep would remove is cast
 	// after it, not before (Mulldrifter, then Damnation, killed the bot's
@@ -8190,6 +8197,8 @@ func DefaultConfig() Config {
 		PriceTriggerTargets: true,
 		// #6712: a wipe into Syr Konrad or Cruel Celebrant pays the drains.
 		PriceSweepDrains: true,
+		// #8011: an assembled Sanguine Bond loop is the game.
+		DrainLoopLethal: true,
 		// #6710: a wipe before the bot's own bodies, and never deferred.
 		PlanKeepsSweeps: true,
 		// #6722: and before a ramp body it would kill, when it is paid without it.
@@ -10222,6 +10231,7 @@ func BaselineConfig() Config {
 	c.OrderTriggers = false
 	c.PriceTriggerTargets = false
 	c.PriceSweepDrains = false
+	c.DrainLoopLethal = false
 	c.PlanKeepsSweeps = false
 	c.PlanSweepsPaidFirst = false
 	c.FullestTargetSets = false

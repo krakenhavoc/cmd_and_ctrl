@@ -867,6 +867,13 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// GainLifeThatMuch: on an opponent_loses_life row, its controller
+	// gains as much life as the opponent lost (#8011): Exquisite Blood,
+	// Bloodthirsty Conqueror. Beside a life_gain row's LoseLifeThatMuch
+	// on the same seat it is the two-card loop that drains every
+	// opponent. No printed number would be true. Refused unless Fires is
+	// opponent_loses_life.
+	GainLifeThatMuch bool
 	// DrawerAnyPlayer: an opponent_draw row that fires on every player's
 	// draw, its controller's too, and takes the DrawerLosesLife from
 	// whoever drew (#6610): Spiteful Visions. Refused without
@@ -1736,12 +1743,18 @@ const (
 	// counters are put on this creature"). The row's amounts are what one
 	// firing does; the bot adds them to a counter it places there.
 	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
+	// FiresOpponentLosesLife: once for each life-loss event of an
+	// opponent of its controller, damage included (#8011; Exquisite
+	// Blood's "whenever an opponent loses life, you gain that much
+	// life"). The row's GainLifeThatMuch says its controller gains the
+	// amount lost.
+	FiresOpponentLosesLife TriggerFrequency = "opponent_loses_life"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife:
 		return true
 	}
 	return false
@@ -3266,6 +3279,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
@@ -3275,6 +3289,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
+		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

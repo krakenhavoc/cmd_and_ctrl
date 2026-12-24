@@ -67,6 +67,9 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 			{Fires: game.FiresCreatureEnters, EnteringDamage: 2},
 		}},
 		{"73089a39-a2f6-4aa2-a058-e6551475153d", "Sanguine Bond", []game.Purpose{{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}}},
+		// #8011: Sanguine Bond's other half.
+		{"8f933fae-6c0c-42d7-a817-14760d8285cd", "Exquisite Blood", []game.Purpose{{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true}}},
+		{"fd505c02-c59e-476d-8e88-35da862ddc23", "Bloodthirsty Conqueror", []game.Purpose{{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true}}},
 		{"34f34409-326d-4994-a0ea-1a69aa278f03", "Sheoldred, the Apocalypse", []game.Purpose{{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}}},
 		// #7617: what its controller's own draws pay.
 		{"2876e74f-a242-4995-9702-0b737a1ab67a", "Psychosis Crawler", []game.Purpose{{Fires: game.FiresYouDraw, LoseLifeEachOpponent: 1}}},
@@ -234,6 +237,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"power split without draws", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCreatureEnters, EnteringCounters: 2, DrawsAtPower: 3}, "DrawsAtPower without Draws"},
 		{"that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, LoseLifeThatMuch: true}, ""},
 		{"that much on a draw", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, LoseLifeThatMuch: true}, "does not fire on its controller gaining life"},
+		{"gains that much", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentLosesLife, GainLifeThatMuch: true}, ""},
+		{"gains that much on a life gain", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresLifeGain, GainLifeThatMuch: true}, "does not fire on an opponent losing life"},
+		{"gains that much without fires", effects.PurposeOnTriggered, game.Purpose{GainLifeThatMuch: true}, "without Fires"},
 		{"the drawer loses", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2}, ""},
 		{"the drawer loses on upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, DrawerLosesLife: 2}, "does not fire on an opponent drawing"},
 		{"the drawer loses without fires", effects.PurposeOnTriggered, game.Purpose{DrawerLosesLife: 2}, "without Fires"},

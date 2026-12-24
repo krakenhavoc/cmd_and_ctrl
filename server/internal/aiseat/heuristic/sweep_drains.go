@@ -137,6 +137,10 @@ func (st *state) closestToDeadFor(id, loser string) bool {
 // sweepDrainCost is what the drains cost the bot at its life, and
 // whether the sweep must be refused because they would kill it.
 func (p *Policy) sweepDrainCost(st *state, sweeps []protocol.SweepView, x int) (float64, bool) {
+	if st.sweepStartsDrainLoop(p.cfg, sweeps, x) {
+		// #8011 (drain_loop.go): the deaths start an opponent's loop.
+		return 0, true
+	}
 	if !p.cfg.PriceSweepDrains {
 		return 0, false
 	}

@@ -159,6 +159,10 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 				v += s
 			}
 		}
+		if st.drainLoopCompletes(cfg, c, item.Controller) {
+			// #8011 (drain_loop.go): the half that completes a loop.
+			v = max(v, cfg.LethalClockFloor)
+		}
 	}
 	return v, war, true
 }
