@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6c022656-2b97-46c5-8f7b-72a71996457a",
 		Name:         "Growth Spasm",
-		Purpose:      game.Purpose{Lands: 1, Tokens: 1, CreatureTokens: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tokens: 1, CreatureTokens: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

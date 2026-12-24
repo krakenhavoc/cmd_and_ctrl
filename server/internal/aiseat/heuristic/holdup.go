@@ -165,7 +165,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	devs := p.eligibleCasts(st, moves, vals)
 	best := holdChoice{}
 	for _, anchor := range holdAnchors(holds) {
-		if !canPay(base, anchor.cost) {
+		if !canPay(base, anchor.cost) || p.holdLosesMana(st, anchor.cost) {
 			continue
 		}
 		h := holdValue(anchor, holds)
@@ -185,8 +185,6 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	if best.cands == nil {
 		return d, false
 	}
-	// #7146 (clamp_hosts.go): a clamp's equip is there next turn too.
-	lineVal -= p.clampEquipKeeps(st, moves, vals, line)
 	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
 	if best.value <= full+p.cfg.PassThreshold {
 		return d, false

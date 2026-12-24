@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "29423b70-7cb7-4617-898c-78a38eb233ad",
 		Name:         "Field Trip",
-		Purpose:      game.Purpose{Lands: 1, Learn: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Learn: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

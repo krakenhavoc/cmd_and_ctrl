@@ -29,6 +29,7 @@ func init() {
 		OracleID:        "c1f085ce-5b52-45b3-aef0-f77f36b3da36",
 		Name:            "Overseer of the Damned",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			{

@@ -151,7 +151,7 @@ It is `Config.IdleLateRocks`, on in `DefaultConfig()` and off in `BaselineConfig
 
 The owner's decision (Ian, 2026-12-21, on both issues): **ramp first on turns 2 and 3.** The bot prefers a mana rock or a ramp spell over a small creature, or over removal aimed at a small creature, and still answers a real threat. This settles this section's question for those turns.
 
-As built (`ramp_first.go`, `Config.RampFirstEarly`): in the bot's own main phase with an empty stack on rounds 2 and 3, when the decision casts a creature that is not a commander and makes no mana with power (plus an X creature's X) of 2 or less, or a noncreature spell aimed at opponents' creatures and no other permanent, each with power (counters included) of 2 or less and none a commander, and a ramp cast priced above the pass bar is on offer, the ramp cast goes first. A ramp cast is a noncreature, noncommander card that is a repeatable mana source or whose purpose puts lands onto the battlefield, with this section's premium open. The one that makes the most mana is taken, then the dearer. A land drop, a mana creature, the commander, a bigger creature and removal at a creature with 3 or more power or at a commander are left alone; the next window decides again with the rock on the battlefield. `heuristic-norampfirst` seats the old rule.
+As built (`ramp_first.go`, `Config.RampFirstEarly`): in the bot's own main phase with an empty stack on rounds 2 and 3, when the decision casts a creature that is not a commander and makes no mana with power (plus an X creature's X) of 2 or less, or a noncreature spell aimed at opponents' creatures and no other permanent, each with power (counters included) of 2 or less and none a commander, and a ramp cast priced above the pass bar is on offer, the ramp cast goes first. A ramp cast is a noncreature, noncommander card that is a repeatable mana source or whose purpose puts lands onto the battlefield, with this section's premium open. The one that makes the most mana is taken, then the dearer. A land drop, a mana creature, the commander, a bigger creature and removal at a creature with 3 or more power or at a commander are left alone; the next window decides again with the rock on the battlefield. `heuristic-norampfirst` seats the old rule. `Config.RampFirstMinor` (`ramp_first_minor.go`, #6655, 2026-12-23) applies the same rule to a Vehicle the bot has no creature to crew and to removal at a noncreature permanent whose every ability is an activated or mana ability that sacrifices it (a static or triggered ability makes it an engine, and the removal still goes first), and counts cracking a noncreature permanent that sacrifices itself for a land as a ramp cast.
 
 Measured on develop `47423f476`, 2026-12-21 UTC, on the mixed tables M1–M8 of #6850 (decks from the `work/s82-cards` dump with its 35 `reversible_card` printings flattened, lockstep, rotation, both seatings of every deal, Wilson 95%): head to head against `heuristic-norampfirst`, seeds 96000–96012, 208 games, 109 / 99, 52.4% (45.6–59.1), Elo +17; deal pairs won both ways 5 / 0, 99 split. Against the pin, seeds 96100–96103, 64 games: 36 / 28 (56.2%) with the switch on and 34 / 30 (53.1%) with it off on the same deals. On the curated tables A–C (`--seeds 24`, seeds 96200–96223, 144 games, develop `7e6c6e377`): 87 / 57 (60.4%, 52.3–68.0) on and 85 / 59 (59.0%) off. The strength suite, rebased on develop `7e6c6e377`, passes 573 of 685 judged positions (571 with it off), `judged-a7a7de1a-261-s1` and `judged-ad718dd3-369-s2` among them, and loses none. It does not lose games, so it is on in `DefaultConfig()` and off in `BaselineConfig()`. Details in [the measurement](../bot-measurements/6655-ramp-first-on-turns-2-and-3.md).
 
@@ -3249,6 +3249,8 @@ A loyalty ability is priced once its walker is on the battlefield, from its lega
 3. **The price is the best one, once.** The best opposing target's removal price less the loyalty spent is added to the body. It is not a sum over abilities, since one loyalty ability is activated a turn (CR 606.3).
 4. **Left out:** a bounce (the card is not lost), a steal, a sweep, and a -X ability, whose price depends on the X. Each keeps the body's price.
 
+*Amended 2026-12-24 (#7633): a sweep the walker survives is priced; see below.*
+
 ## Amendment 2026-12-23 (#7442): a spell that needs a land of a type says so
 
 **Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastNeedsLandTypes`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-landlesscasts` is `DefaultConfig()` with it off.
@@ -3271,3 +3273,44 @@ March from Velis Vel makes a copy of each land its caster controls of a chosen n
 - Mutilate, whose sweep already counts its Swamps (`amount_counted`).
 - An Arcane spell, onto which another card can be spliced (Horobi's Whisper, the sweep spells of Saviors of Kamigawa).
 - The domain spells, which need any basic land type. They fit the field and can be declared later.
+
+## Amendment 2026-12-24 (#7633): a planeswalker's cast is priced with the sweep it lands with
+
+**Status:** Accepted (owner decision, 2026-12-24). The code is in the PR that adds this section, behind one `Config` switch, `PriceLandingSweep`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceLandingSweep` is `DefaultConfig()` with it off.
+**Issue:** [#7633](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7633). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** Decision 4 of the 2026-12-22 amendment (#6715), which left a sweep out.
+
+### The problem
+
+Elspeth, Sun's Champion was worth her body alone (+4.60) facing two commanders her −3 destroys, and the bot cast two creatures instead (`judged-bd926ae1-1304-s2`). A sweep on a spell has a price (§4). The same sweep on a walker's row had one only once the walker was in play.
+
+### Decision
+
+1. **The sweep is worth what §4 says**, the bot's own losses included, less the loyalty spent and the life its deaths cost the bot.
+2. **It competes with the targeted removal** and is not added to it, since one loyalty ability is activated a turn (CR 606.3).
+3. **The walker must survive it.** A sweep that takes its last loyalty is left out, because the body in the price would be gone.
+4. **The loyalty cost is read off the row's label** ("−3:"). A hand card's rows carry a declared `sweep` and no cost, and `landing_abilities` lists only rows with a target. There is no wire change.
+5. **Still left out:** a bounce, a steal and a −X.
+
+## Amendment 2026-12-23 (#7317): an enter payoff for one creature type, and the cast that fires it
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `PriceTypedEnterTriggers`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceTypedEnterTriggers` is `DefaultConfig()` with it off.
+**Issue:** [#7317](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7317). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** the [amendment of 2026-10-14](#amendment-2026-10-14-token-makers-priced-by-what-the-tokens-trigger), whose `creature_enter_payoff` paid for every creature. `PriceCastEnterPayoffs`, the first step of #7317, already prices a cast by the rows any creature fires.
+
+### The problem
+
+Coercive Recruiter steals a creature for the turn whenever a Pirate enters. No declaration said "a Pirate", so no reader could price a cast by that trigger, and the bot cast a Merfolk over the Pirate that would have taken a 17-power attacker.
+
+### Decision
+
+1. **A payoff may name a creature subtype.** `CreatureEnterPayoff.CreatureSubtype` (`creature_subtype` on the wire), as a landfall payoff names a `land_subtype`. `effects.Register` refuses it on any other payoff.
+2. **A steal is not declared twice.** The row's target entry already says it (`TargetPurpose.Threatens`). A payoff with a subtype and no amount is accepted only beside declared `Targets`, and pays what they say.
+3. **A creature cast with the subtype adds the row** (`aiseat/heuristic/typed_enter_triggers.go`): its printed amounts and the best steal, in the loop that prices the untyped rows, so each row counts once.
+4. **A typed payoff is read there alone.** Every other reader of `creature_enter_payoff` does not know the entering creature's types, so it skips one.
+
+### Not declared
+
+- Swooping Pteranodon: it needs a Dinosaur with flying, which a subtype alone would overstate.
+- A nontoken-only trigger (Baboon Spirit) and one whose amount is counted. They can be declared when a reader needs them.
+- The first entry of a "this creature or another" card: its own cast is not priced by its own payoff.

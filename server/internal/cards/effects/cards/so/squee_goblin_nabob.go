@@ -24,8 +24,8 @@ func init() {
 		Name:         "Squee, Goblin Nabob",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.Optional(effects.AtYourUpkeep("Squee, Goblin Nabob — return this card from your graveyard to your hand",
-				effects.ReturnThisCardFromYourGraveyardToHand), "Squee, Goblin Nabob — return this card from your graveyard to your hand?")),
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.Optional(effects.AtYourUpkeep("Squee, Goblin Nabob — return this card from your graveyard to your hand",
+				effects.ReturnThisCardFromYourGraveyardToHand), "Squee, Goblin Nabob — return this card from your graveyard to your hand?")), effects.ReturnsSelfToHand("", 0)),
 		},
 	})
 }

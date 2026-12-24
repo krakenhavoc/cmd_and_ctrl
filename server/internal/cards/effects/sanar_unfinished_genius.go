@@ -50,6 +50,7 @@ func init() {
 	Register(Spec{
 		OracleID:     SanarUnfinishedGeniusOracleID + "#1",
 		Name:         "Wild Idea",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: CompletenessFull,
 		OnResolve:    B06TutorToHand("Wild Idea — an instant or sorcery card, revealed, to your hand", B08IsInstantOrSorceryCard),
 	})

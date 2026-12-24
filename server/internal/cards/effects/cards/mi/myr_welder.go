@@ -34,6 +34,7 @@ func init() {
 			Label:   "Imprint — {T}: Exile target artifact card from a graveyard.",
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCardInGraveyard("target artifact card from a graveyard", effects.Artifact()),
+			Purpose: effects.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{To: game.ExileLendsToSource})),
 			Effect:  effects.ExileLinkedTargetsEffect,
 		}},
 	})

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "f02682f0-26c0-4032-9df3-273b6a45d0a8",
 		Name:         "Solve the Equation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve:    effects.B06TutorToHand("Solve the Equation — an instant or sorcery card, revealed, to your hand", effects.B08IsInstantOrSorceryCard),
 	})
 }

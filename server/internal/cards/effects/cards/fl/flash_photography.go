@@ -36,6 +36,7 @@ func init() {
 		OracleID:         "a92ae7b0-cbbb-44a8-bfd8-2a68f4c1ce1a",
 		Name:             "Flash Photography",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{U}{U}")},
 		Targets:          effects.TargetPermanent("target permanent"),

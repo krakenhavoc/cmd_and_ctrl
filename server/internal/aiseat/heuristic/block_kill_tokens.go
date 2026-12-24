@@ -25,8 +25,14 @@ func (p *Policy) deathPayback(st *state, atk *protocol.CardView) float64 {
 		return 0
 	}
 	v := st.w.Hand
+	pays := 0.0
 	if p.cfg.BlockPricesDeathTokens {
-		v = max(v, st.selfDiesTokens(atk))
+		pays = st.selfDiesTokens(atk)
 	}
+	if p.cfg.BlockKillPaysBack {
+		// #7141: and the cards it draws, on top (block_dies_rows.go).
+		pays += st.selfDiesDraws(atk)
+	}
+	v = max(v, pays)
 	return v * float64(1+st.deathExtraOf(atk.Controller))
 }

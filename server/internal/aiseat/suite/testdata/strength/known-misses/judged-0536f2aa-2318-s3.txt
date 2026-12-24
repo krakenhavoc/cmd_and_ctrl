@@ -1,0 +1,1 @@
+judged (attack): Attack evaluation omits a free attack trigger when no blockers threaten and defense is ample. [#7381: not planned, by the owner's decision on #7586: no safe attacker for a trigger worth very little]; chose "Pass priority"

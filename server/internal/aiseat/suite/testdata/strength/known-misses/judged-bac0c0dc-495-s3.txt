@@ -1,0 +1,1 @@
+judged (choice): The bot sacrificed Undead Butler to its own Plaguecrafter edict, wasting Butler's death trigger with no creature card in the graveyard; sacrificing the spent Plaguecrafter keeps Butler (later sacrificed to Warren Soultrader) to bring Plaguecrafter back for another edict. [#3615]; chose "Sacrifice a creature or planeswalker: choose Undead Butler"

@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5d9c7ca4-f735-4bee-b03f-4c0c76ee48ed",
 		Name:         "Coming Attraction",
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

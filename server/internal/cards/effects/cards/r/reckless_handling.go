@@ -30,7 +30,7 @@ func init() {
 		OracleID:     "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
 		Name:         "Reckless Handling",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, Discards: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, Discards: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller := item.Controller
 			return effects.SearchLibrary{

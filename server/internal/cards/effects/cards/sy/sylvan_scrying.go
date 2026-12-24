@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ee24bf27-484d-4e1c-998e-6a74e3d3f6c4",
 		Name:         "Sylvan Scrying",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve:    effects.B06TutorToHand("Sylvan Scrying — a land card", func(c game.Card) bool { return c.IsLand() }),
 	})
 }

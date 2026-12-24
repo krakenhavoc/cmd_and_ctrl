@@ -34,8 +34,10 @@ func init() {
 				game.SpellDiscount{Amount: 1, TypeWords: "Creature", Color: "W"}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.YouCast(effects.Creature()), "Oketra's Monument — create a 1/1 white Warrior with vigilance",
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.YouCast(effects.Creature()), "Oketra's Monument — create a 1/1 white Warrior with vigilance",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Warrior with vigilance"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "vigilance"}),
 		},
 	})
 }

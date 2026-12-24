@@ -1,0 +1,1 @@
+judged (target): The bot discarded Ulvenwald Hydra, a 9/9-plus body. Anger in the graveyard gives every creature haste while the bot controls a Mountain, which it does, so Anger was the free discard. [#7242]; chose "Discard to hand size: Ulvenwald Hydra"

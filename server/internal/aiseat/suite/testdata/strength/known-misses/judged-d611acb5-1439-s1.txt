@@ -1,0 +1,1 @@
+judged (target): Didn't value an edict against a player whose only creature is their commander. [#7148]; chose "target opponent targeting heuristic3"

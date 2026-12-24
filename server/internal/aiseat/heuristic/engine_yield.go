@@ -302,7 +302,7 @@ func (st *state) expectedLifeGain(c *protocol.CardView) (events, life float64) {
 				add(casts, float64(pp.LifeGain))
 			case pp.LandfallPayoff != nil:
 				add(lands, float64(pp.LandfallPayoff.LifeGain))
-			case pp.CreatureEnterPayoff != nil:
+			case untypedEnterPayoff(pp) != nil:
 				add(casts, float64(pp.CreatureEnterPayoff.LifeGain))
 			}
 		}

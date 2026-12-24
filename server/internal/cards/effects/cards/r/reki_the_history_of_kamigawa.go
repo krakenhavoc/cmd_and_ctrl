@@ -37,8 +37,10 @@ func init() {
 		Name:         "Reki, the History of Kamigawa",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Legendary(), "Reki, the History of Kamigawa — draw a card",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Legendary(), "Reki, the History of Kamigawa — draw a card",
 				effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsLegendary, Draws: 1}),
 		},
 	})
 }

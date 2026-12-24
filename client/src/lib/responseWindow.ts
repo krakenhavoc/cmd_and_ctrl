@@ -84,6 +84,12 @@ import { hasPriority, isActivePlayer, isMainPhase, stackEmpty } from "./timing";
 //                 2026-10-30): taking one answers nothing. In the
 //                 viewer's own sorcery window every special action is
 //                 a `play`, like a cast there.
+//   matchedSpecial — #7547: a special action the server marks
+//                 `answers_now: true` outside the sorcery window (a
+//                 foretell or suspend from a hand over its maximum at
+//                 the viewer's own empty end step). The mark replaces
+//                 `special`: it counts with abilities on, or with the
+//                 other special actions on.
 //   declaration — an attack or a block.
 //   other       — a choice answer, a mulligan, a kind this client
 //                 does not know. Counts as a play, never a response.
@@ -97,6 +103,7 @@ export type MoveClass =
   | "untargeted"
   | "faceUp"
   | "special"
+  | "matchedSpecial"
   | "declaration"
   | "other";
 
@@ -257,6 +264,8 @@ function classifyWith(
       // play they came to make (foretell, plot, a companion, the planar
       // die), as a cast is there, whatever the categories say.
       if (sorceryWindow) return "play";
+      // #7547: the server's match replaces the category, as #4734's does.
+      if (verdict === true) return "matchedSpecial";
       return m.params?.kind === TURN_FACE_UP ? "faceUp" : "special";
     // #1501: finishing a block declaration is part of the declaration.
     case "attack":
@@ -347,6 +356,8 @@ function isEnabledResponse(c: MoveClass, cats: ResponseCategories): boolean {
       return cats.faceUp;
     case "special":
       return cats.special;
+    case "matchedSpecial":
+      return cats.ability || cats.special;
     default:
       return false;
   }

@@ -24,6 +24,15 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // trackKill reports whether attackers, swung at def this turn, kill it
 // by commander damage or poison.
 func (p *Policy) trackKill(st *state, def *SeatEval, attackers []*protocol.CardView) bool {
+	if def == nil {
+		return false
+	}
+	return p.trackKillPast(st, def, attackers, defenderBlockers(st, def.ID))
+}
+
+// trackKillPast is trackKill against these blockers: a kill line may have
+// removed some (kill_line_tracks.go).
+func (p *Policy) trackKillPast(st *state, def *SeatEval, attackers, blockers []*protocol.CardView) bool {
 	if !p.cfg.KillTracksNow || def == nil || def.Life <= 0 || def.Eliminated || len(attackers) == 0 {
 		return false
 	}
@@ -31,7 +40,6 @@ func (p *Policy) trackKill(st *state, def *SeatEval, attackers []*protocol.CardV
 	if seat == nil {
 		return false
 	}
-	blockers := defenderBlockers(st, def.ID)
 	cmdrLethal := 21
 	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
 		cmdrLethal = s.CommanderDamage

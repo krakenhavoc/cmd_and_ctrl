@@ -26,7 +26,9 @@ func init() {
 		Name:         "Third Path Iconoclast",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Noncreature(), "Third Path Iconoclast — a 1/1 Soldier artifact creature", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Soldier artifact"), N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Noncreature(), "Third Path Iconoclast — a 1/1 Soldier artifact creature", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Soldier artifact"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffNoncreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "8910f79a-66c9-41b3-b55a-e3e651ae6f26",
 		Name:         "Amphin Mutineer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Amphin Mutineer — exile up to one target non-Salamander creature; its controller creates a 4/3 blue Salamander Warrior creature token",
 				func(g *game.Game, item *game.StackItem) error {

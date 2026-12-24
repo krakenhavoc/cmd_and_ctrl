@@ -229,7 +229,7 @@ func (p *Policy) afterCast(st *state, m legal.Move) (outlook, bool) {
 	}
 	ps := castPurpose(card, cp)
 	if isPermanentSpell(card) && !isLand(card) {
-		o.mana += repeatableMana(card)
+		o.mana += p.castMana(card, cp) // #7811
 	}
 	o.mana += ps.lands
 	// Net of what it discards: a loot is card quality, not cards.

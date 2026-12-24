@@ -376,6 +376,9 @@ func (p *Policy) Improvise(ctx context.Context, in aiseat.Input) (aiseat.Improvi
 		MaxTokens: profile.MaxTokens,
 		Effort:    profile.Effort,
 		Thinking:  profile.Thinking,
+
+		Temperature: profile.Temperature,
+		Seed:        profile.Seed,
 	}
 
 	callCtx, cancel := context.WithTimeout(ctx, budget)

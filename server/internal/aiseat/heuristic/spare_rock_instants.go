@@ -29,7 +29,7 @@ func (p *Policy) rockHoldsInstants(st *state, c *protocol.CardView, paid []strin
 	if !p.cfg.SpareRockHoldsInstants || c.Tapped || st.beforeMyUntap {
 		return false
 	}
-	need := st.heldInstantMana()
+	need := st.heldInstantMana(-1)
 	if need == 0 {
 		return false
 	}

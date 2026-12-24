@@ -1,0 +1,1 @@
+judged (target): With 7 lands the bot cast Secret Arcade and Talisman, which do almost nothing on an empty board. Loran of the Third Path (3 mana, plus Talisman) would have destroyed heuristic2's Arcane Bombardment engine. [#6719]; chose "Cast Secret Arcade"

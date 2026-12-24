@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "ec7d550b-9e13-4249-89c7-6ad43f71ea11",
 		Name:          "Analyze the Pollen",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1, Answers: game.AnswerValue},
 		OptionalCosts: []game.AdditionalCost{effects.OptionalCollectEvidence(8)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			search := effects.SearchLibrary{

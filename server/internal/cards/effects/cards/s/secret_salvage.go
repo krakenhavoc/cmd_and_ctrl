@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "f42fa525-dd17-448a-b0c3-29b90db2e30e",
 		Name:         "Secret Salvage",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Targets:      effects.TargetCardInGraveyard("target nonland card from your graveyard", effects.YouOwn(), effects.Nonland()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			target, ok := effects.B16FirstLegalTargetCard(ctx)

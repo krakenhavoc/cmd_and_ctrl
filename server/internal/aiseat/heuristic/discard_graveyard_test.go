@@ -3,8 +3,11 @@ package heuristic_test
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -96,5 +99,54 @@ func TestDiscardKeepsTheLifeLossSpellAtAHealthyTotal(t *testing.T) {
 	in := ownDiscard(t, 20, 8, land(cardID(1), 0), anguishedUnmaking(cardID(2)))
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "discard Anguished Unmaking" {
 		t.Errorf("chose %q at 20 life, want the answer kept", got)
+	}
+}
+
+// flashbackFlatPrice is today's heuristic with every flashback credited
+// the same share of its card (Config.DiscardSeesCheapFlashback off, #6768).
+func flashbackFlatPrice() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.DiscardSeesCheapFlashback = false
+	return heuristic.NewWithConfig(c)
+}
+
+// #6768 (judged-403ae8ad-1380-s2): Deep Analysis's flashback draws the
+// same two cards for two mana less than the hand cast, so it goes before
+// a one-mana answer.
+func TestDiscardPitchesTheCheaperFlashbackBeforeRemoval(t *testing.T) {
+	in := ownDiscard(t, 35, 7, hybridization(cardID(1)), deepAnalysis(cardID(2)))
+	if got := chose(t, in, decide(t, flashbackFlatPrice(), in)); got != "discard Rapid Hybridization" {
+		t.Fatalf("DiscardSeesCheapFlashback off chose %q, want the old answer: the test shows nothing", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "discard Deep Analysis" {
+		t.Errorf("chose %q, want Deep Analysis, whose flashback is cheaper than its cast", got)
+	}
+}
+
+// At 4 life the flashback's 3 life is dear: the answer goes, as before.
+func TestDiscardKeepsAFlashbackWhoseLifeIsDear(t *testing.T) {
+	in := ownDiscard(t, 4, 7, hybridization(cardID(1)), deepAnalysis(cardID(2)))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "discard Rapid Hybridization" {
+		t.Errorf("chose %q at 4 life, want Deep Analysis kept", got)
+	}
+}
+
+// A flashback dearer than the hand cast saves nothing: Faithless Looting
+// ({R}, flashback {2}{R}) keeps what it kept.
+func TestDiscardPricesADearerFlashbackAsBefore(t *testing.T) {
+	looting := spell(cardID(1), 0, "Faithless Looting", "{R}")
+	looting.FlashbackCost = "{2}{R}"
+	in := ownDiscard(t, 30, 7, looting, hybridization(cardID(2)))
+	price := func(p *heuristic.Policy) float64 {
+		return p.DiscardPrice(in)(legal.TargetCandidate{ID: uuid.MustParse(looting.InstanceID)})
+	}
+	if off, on := price(flashbackFlatPrice()), price(heuristic.New()); off != on {
+		t.Errorf("Faithless Looting keeps %.2f, %.2f with the switch off; want no change", on, off)
+	}
+}
+
+func TestDiscardSeesCheapFlashbackIsOffInBaselineConfig(t *testing.T) {
+	if heuristic.BaselineConfig().DiscardSeesCheapFlashback || !heuristic.DefaultConfig().DiscardSeesCheapFlashback {
+		t.Error("DiscardSeesCheapFlashback: want on in DefaultConfig and off in BaselineConfig")
 	}
 }

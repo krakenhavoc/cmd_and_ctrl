@@ -13,28 +13,28 @@ import (
 // plan_early_test.go covers Config.PlanDiscountTwoTurns and
 // Config.PlanLandfallTwoTurns (#6659) through the decision.
 
-type handSpell struct {
+type earlySpell struct {
 	card protocol.CardView
 	cost string
 }
 
-func discounter() handSpell {
+func discounter() earlySpell {
 	c := creature(cardID(30), 0, "Goreclaw", 4, 3)
 	c.TypeLine = "Legendary Creature — Bear"
 	c.AbilityRows = []protocol.AbilityRowView{{Kind: "static", Label: "Creature spells you cast with power 4 or greater cost {2} less to cast.",
 		Discounts: &protocol.SpellDiscountView{Amount: 2, TypeWords: "Creature", MinPower: 4}}}
-	return handSpell{c, "{3}{G}"}
+	return earlySpell{c, "{3}{G}"}
 }
 
-func body(n int, name string, power int, cost string) handSpell {
+func body(n int, name string, power int, cost string) earlySpell {
 	c := creature(cardID(n), 0, name, power, power)
 	c.TypeLine = "Creature — Beast"
-	return handSpell{c, cost}
+	return earlySpell{c, cost}
 }
 
 // discountBoard is the given spells in hand over so many Forests, each on
 // offer when the Forests pay for it.
-func discountBoard(t *testing.T, forests int, hand ...handSpell) aiseat.Input {
+func discountBoard(t *testing.T, forests int, hand ...earlySpell) aiseat.Input {
 	t.Helper()
 	var cards, bf []protocol.CardView
 	moves := []legal.Move{passMove(0)}
@@ -84,7 +84,7 @@ func TestDiscountGoesNowForNextTurnsCasts(t *testing.T) {
 // Creatures the discount does not reach give no reason to go first: power 3
 // is too small, and {G}{G}{G}{G}{G} has no generic mana (CR 118.7a).
 func TestDiscountThatReachesNothingDoesNotGoFirst(t *testing.T) {
-	for _, h := range [][2]handSpell{
+	for _, h := range [][2]earlySpell{
 		{body(31, "Green A", 5, "{G}{G}{G}{G}{G}"), body(32, "Green B", 5, "{G}{G}{G}{G}")},
 		{body(31, "Small A", 3, "{3}{G}{G}"), body(32, "Small B", 3, "{2}{G}{G}")},
 	} {
@@ -103,7 +103,7 @@ func landfallBoard(t *testing.T, landsPlayed int) aiseat.Input {
 	druid.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Landfall",
 		Purpose: &protocol.PurposeView{LandfallPayoff: &protocol.LandfallPayoffView{Draws: 1, LifeGain: 1}}}}
 	forest := planForest(cardID(33))
-	in := discountBoard(t, 6, handSpell{druid, "{3}{G}{G}"}, body(31, "Wurm", 6, "{4}{G}{G}"), handSpell{card: forest})
+	in := discountBoard(t, 6, earlySpell{druid, "{3}{G}{G}"}, body(31, "Wurm", 6, "{4}{G}{G}"), earlySpell{card: forest})
 	in.View.Seats[0].LandDropsPerTurn, in.View.Seats[0].LandsPlayedThisTurn = 1, landsPlayed
 	return in
 }

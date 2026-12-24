@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2ef797ef-c05f-4309-85c7-1bd151dac3fa",
 		Name:         "Far Wanderings",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			limit, upTo := 1, false
 			if p := ctx.Game.PlayerByIDForEffect(ctx.Controller()); p != nil && p.Graveyard.Size() >= 7 {

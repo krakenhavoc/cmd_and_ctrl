@@ -14,6 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7f682ce-3d1f-425c-b65a-11a15791aa9e",
 		Name:         "Rites of Spring",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.OldD020DiscardAnyNumber(ctx, "Rites of Spring — discard any number of cards", ritesOfSpringSearch)

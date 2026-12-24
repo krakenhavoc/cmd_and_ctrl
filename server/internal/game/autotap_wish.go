@@ -390,6 +390,11 @@ type autoTapWish struct {
 	// only through memoFor, which answers from it for a neutral wish.
 	sources *ManaSourceMemo
 
+	// needs and held are what the payer holds, priced once for this
+	// payment (#7677, handNeeds and heldCards).
+	needs *handNeedMemo
+	held  *heldCardMemo
+
 	// tapped is the permanents a plan being judged only taps: a gather
 	// under this wish offers their other rows (dropTapped, #7326). pairs is
 	// set by a gather that met a tap-then-sacrifice pair (notePairs).

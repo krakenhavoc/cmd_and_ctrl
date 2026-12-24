@@ -44,6 +44,7 @@ func init() {
 			Cost:         PayEnergy(2),
 			SorcerySpeed: true,
 			Targets:      TargetCardInGraveyard("target creature card in a graveyard", Creature()),
+			Purpose:      ForTargets(ExilesAndLends(0, "", game.ExileLends{Cards: "creature", To: game.ExileLendsToSource})),
 			Effect:       exileTargetWithCounter(RexBrainCounter),
 		}},
 	})

@@ -43,10 +43,12 @@ import (
 // WhenThisDiesReturnItAsAnEnchantment is the whole printed trigger for
 // the card named `name`.
 func WhenThisDiesReturnItAsAnEnchantment(name string) game.TriggeredAbility {
-	return On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, _ *game.Game) bool {
+	t := On(game.EventLTB, func(ev game.Event, source *game.Card, lki game.Characteristic, _ *game.Game) bool {
 		return CardDied(ev, source) && KeywordSliceContains(lki.Types, "Creature")
 	}, name+" — return it to the battlefield; it's an enchantment, not a creature",
 		returnItAsAnEnchantment(name))
+	t.Dies = true
+	return TriggerWithPurpose(t, game.Purpose{Fires: game.FiresSelfDies, ReturnsSource: game.ReturnsSourceNoncreature})
 }
 
 // returnItAsAnEnchantment is the trigger's Effect. It captures only

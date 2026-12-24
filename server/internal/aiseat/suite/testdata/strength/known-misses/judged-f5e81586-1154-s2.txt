@@ -1,0 +1,1 @@
+judged (target): On Retreat to Coralhelm's landfall trigger the bot chose tap or untap target creature when it controlled no creatures and could not attack, so the mode did nothing. Scry 1 was better, especially in a miracle deck. [#3615]; chose "Choose one: You may tap or untap target creature."

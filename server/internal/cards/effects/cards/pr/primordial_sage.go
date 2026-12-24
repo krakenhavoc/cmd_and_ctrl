@@ -34,12 +34,14 @@ func init() {
 		Name:         "Primordial Sage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(
+			effects.TriggerWithPurpose(effects.OptionalDraw(
 				effects.WheneverYouCast(effects.Creature(), "Primordial Sage — draw a card",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
 					}),
 				"Primordial Sage — draw a card?", 1),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Draws: 1}),
 		},
 	})
 }

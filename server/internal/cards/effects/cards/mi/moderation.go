@@ -28,7 +28,9 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(nil, "Moderation — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(nil, "Moderation — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, Draws: 1}),
 		},
 	})
 }

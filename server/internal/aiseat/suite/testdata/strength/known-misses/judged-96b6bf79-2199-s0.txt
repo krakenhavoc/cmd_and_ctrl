@@ -1,0 +1,1 @@
+judged (activate): Unused end-step mana: sac the 0/1 Goat for drain and a counter, then make 2/2 Spawns; either starts the line. [#7150]

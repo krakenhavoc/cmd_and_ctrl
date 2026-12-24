@@ -1,0 +1,1 @@
+judged (politics): Dryad stays tapped through heuristic0's turn, leaving you at 8 against 8 power with no blocker, all for 2 damage that leaves heuristic1 alive at 2. [#6608]; chose "Attack heuristic1 with Dryad of the Ilysian Grove"

@@ -1278,7 +1278,9 @@ type PendingChoice struct {
 	// "you may draw" confirm (MayChoice.Draws: Rhystic Study's offer) or
 	// an optional trigger whose row declares its yes a draw
 	// (CatalogOptionalDraws: Solemn Simulacrum's death). Zero when the
-	// prompt declares none. A hint on the wire, like AcceptKeepsCard
+	// prompt declares none. A "you may pay" whose paid branch is only the
+	// draw says so too (effects.MayPay with MayPayDrawACard, #7617). A hint
+	// on the wire, like AcceptKeepsCard
 	// (#6920): a policy charges the draw what an opponent's per-draw
 	// punisher takes, and refuses one its library can't cover.
 	AcceptDraws int
@@ -1290,6 +1292,13 @@ type PendingChoice struct {
 	// library can't spare.
 	AcceptMills int
 
+	// AcceptTaps is the chooser's own permanent a "yes" taps, on another
+	// player's "they may tap it" confirm (Charismatic Conqueror), and
+	// DeclineTokens how many creature tokens a "no" gives the player who
+	// asks. uuid.Nil and zero when the prompt declares none. Hints on the
+	// wire, like AcceptMills (#7617): a policy weighs one against the other.
+	AcceptTaps    uuid.UUID
+	DeclineTokens int
 	// AcceptExilesHand says a "yes" exiles the chooser's whole hand before
 	// it draws AcceptDraws cards (Wheel of Potential, Herigast, Erupting
 	// Nullkite). A hint on the wire, like AcceptMills (#7530): a policy

@@ -1,0 +1,1 @@
+judged (pass-hold): Delving six makes Dig Through Time cost UU, mana that untaps next turn anyway, and nothing in hand needs it held up. [#3615]; chose "Pass priority"

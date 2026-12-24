@@ -49,11 +49,11 @@ func init() {
 			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Target == source.Controller && ev.Amount > 0
 			}, "Exemplar of Light — put a +1/+1 counter on it", effects.PutCounterOnSelf),
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B11CountersWerePlaced(ev, source.InstanceID, "+1/+1", g) &&
 					effects.B11CounterPlacerOf(ev, g) == source.Controller &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, b11ExemplarDrawLabel)
-			}, b11ExemplarDrawLabel, effects.Do(effects.DrawCards{N: 1})),
+			}, b11ExemplarDrawLabel, effects.Do(effects.DrawCards{N: 1})), game.Purpose{Fires: game.FiresCountersOnSelf, Draws: 1, OncePerTurn: true}),
 		},
 	})
 }

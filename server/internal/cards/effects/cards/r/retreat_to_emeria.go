@@ -18,7 +18,8 @@ import (
 //
 // No simplification.
 func init() {
-	landfall := effects.Landfall("Retreat to Emeria — choose one", func(*game.Game, *game.StackItem) error { return nil })
+	// Declared as the first bullet's token, as Felidar Retreat's is (#6765).
+	landfall := effects.LandfallPaying("Retreat to Emeria — choose one", game.LandfallPayoff{Tokens: 1}, func(*game.Game, *game.StackItem) error { return nil })
 	landfall.Modes = effects.ChooseOne(
 		effects.ModeDoing("Create a 1/1 white Kor Ally creature token.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error {

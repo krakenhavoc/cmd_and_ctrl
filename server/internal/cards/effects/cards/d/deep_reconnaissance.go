@@ -21,7 +21,7 @@ func init() {
 		OracleID:         "a823e880-3d5f-4186-a7da-e710a7db583c",
 		Name:             "Deep Reconnaissance",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Lands: 1, Answers: game.AnswerValue},
+		Purpose:          game.Purpose{SearchesLibrary: true, Lands: 1, Answers: game.AnswerValue},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -1,0 +1,1 @@
+judged (pass): The bot passed at begin combat instead of tapping Mikaeus to put +1/+1 on each other creature; with ~16 attackers that makes about 34 power against heuristic1 at 22 with only three small blockers and no untapped mana, a game-winning swing, whereas the unpumped attack dealt only 16. [#7150]

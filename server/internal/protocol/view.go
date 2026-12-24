@@ -986,7 +986,8 @@ type PendingChoiceView struct {
 	AcceptShufflesOrderedTop bool `json:"accept_shuffles_ordered_top,omitempty"`
 	// AcceptDraws is how many cards a "yes" draws for the chooser, on a
 	// "you may draw" confirm or trigger_prompt (#6920: Rhystic Study's
-	// offer, Solemn Simulacrum's death). A hint: a bot charges the draw
+	// offer, Solemn Simulacrum's death), or a pay_unless whose payment
+	// only draws (#7617: Ghostly Pilferer). A hint: a bot charges the draw
 	// an opponent's per-draw punisher. Absent when none is declared.
 	AcceptDraws int `json:"accept_draws,omitempty"`
 	// AcceptMills is how many cards a "yes" mills from the chooser's own
@@ -994,6 +995,13 @@ type PendingChoiceView struct {
 	// upkeep). A hint: a bot refuses a mill its library can't spare.
 	// Absent when none is declared.
 	AcceptMills int `json:"accept_mills,omitempty"`
+	// AcceptTaps is the chooser's own permanent a "yes" taps, on another
+	// player's "they may tap it" confirm, and DeclineTokens how many
+	// creature tokens a "no" gives the player who asks (#7617: Charismatic
+	// Conqueror). Hints: a bot weighs the tap against the token. Absent
+	// when none is declared.
+	AcceptTaps    string `json:"accept_taps,omitempty"`
+	DeclineTokens int    `json:"decline_tokens,omitempty"`
 	// AcceptExilesHand says a "yes" exiles the chooser's whole hand
 	// before it draws AcceptDraws cards (#7530: Wheel of Potential,
 	// Herigast, Erupting Nullkite). A hint: a bot weighs the hand it
@@ -12922,7 +12930,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.AcceptKeepsCard = c.AcceptKeepsCard
 		}
 		// #6920: a "you may draw" says how many it draws.
-		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt {
+		if c.Kind == game.PendingChoiceConfirm || c.Kind == game.PendingChoiceTriggerPrompt || c.Kind == game.PendingChoicePayUnless {
 			v.AcceptDraws = c.AcceptDraws
 		}
 		// #7175: a "you may mill" says how many it mills.
@@ -12932,6 +12940,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.AcceptExilesHand = c.AcceptExilesHand
 			// #7410: a "may shuffle" says it undoes the order just set.
 			v.AcceptShufflesOrderedTop = c.AcceptShufflesOrderedTop
+			// #7617: and a "they may tap it" what each answer does.
+			if c.AcceptTaps != uuid.Nil {
+				v.AcceptTaps = c.AcceptTaps.String()
+			}
+			v.DeclineTokens = c.DeclineTokens
 		}
 		// ADR 0115 decision 2: the one computed fact a CR 903.9a
 		// question carries. We are inside ViewOfGame's ReadSnapshot,

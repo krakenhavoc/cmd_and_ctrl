@@ -168,8 +168,8 @@ func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 				left = append(left, c)
 			}
 		}
-		if crackBackPower(st, all, blockers) >= life {
-			return len(left) < len(all) && crackBackPower(st, left, blockers) < life
+		if crackBackPower(st, st.grownTeam(s.ID, all), blockers) >= life {
+			return len(left) < len(all) && crackBackPower(st, st.grownTeam(s.ID, left, gone), blockers) < life
 		}
 	}
 	return false

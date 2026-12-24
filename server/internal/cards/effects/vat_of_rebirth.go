@@ -44,6 +44,7 @@ func init() {
 			Cost: Plus(ManaCost("{2}{B}"), TapCost(),
 				RemoveCountersFromThis(vatOfRebirthCounter, 4)),
 			Targets:      TargetCardInGraveyard("target creature card from your graveyard", Creature(), YouOwn()),
+			Purpose:      ForTargets(Reanimates(0)), // #6699
 			SorcerySpeed: true,
 			Effect:       ReturnFirstLegalGraveyardTargetToBattlefield,
 		}},

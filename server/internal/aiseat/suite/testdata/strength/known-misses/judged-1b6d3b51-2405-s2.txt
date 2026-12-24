@@ -1,0 +1,1 @@
+judged (attack): Everything has trample and Wrathful Raptors sends any damage dealt to our blocked Dinosaurs back at a player, so an all-in attack on heuristic0 at 11 life is lethal however they block; passing throws away the kill. [#6610]; chose "Pass priority"

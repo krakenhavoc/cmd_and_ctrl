@@ -26,7 +26,9 @@ func init() {
 		Name:         "Sigil of the Empty Throne",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Sigil of the Empty Throne — a 4/4 Angel with flying", effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 white Angel with flying"), N: 1})),
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Sigil of the Empty Throne — a 4/4 Angel with flying", effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 white Angel with flying"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsEnchantment, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

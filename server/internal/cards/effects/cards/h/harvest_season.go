@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ec6d52f9-1c8f-48da-951c-be8d7813c7be",
 		Name:         "Harvest Season",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := len(effects.PermanentsControlledByMatching(ctx.Game, ctx.Controller(), effects.And(effects.Creature(), effects.TappedPermanent())))

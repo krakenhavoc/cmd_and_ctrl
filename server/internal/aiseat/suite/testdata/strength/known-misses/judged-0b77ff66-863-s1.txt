@@ -1,0 +1,1 @@
+judged (instant): Copy Pantlaza's discover X with Strionic Resonator for the two spare mana, a second free spell [#6809, the label is wrong: Pantlaza's "Do this only once each turn" limits the copy too (the engine keeps one tally per source), so the copy and the original discover once between them and the pass is right]; chose "Pass priority"

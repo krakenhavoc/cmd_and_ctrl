@@ -36,6 +36,7 @@ func (p *Policy) idleRockFirstMain(st *state) bool {
 // flash cards cost together, plus the dearest instant-speed activation
 // on offer that costs only mana and taps: what combat could still want.
 func (p *Policy) rockLeavesInstants(st *state, moves []legal.Move, m legal.Move) bool {
+	open := len(st.manaAvailable(p.manaModel(st)))
 	keep := p.payableInstantMana(st, moves)
 	row := 0
 	for i, mv := range moves {
@@ -56,12 +57,12 @@ func (p *Policy) rockLeavesInstants(st *state, moves []legal.Move, m legal.Move)
 		return true
 	}
 	c := st.castSource(decode[castParams](m.Params).InstanceID)
-	return len(st.manaAvailable(p.manaModel(st)))-st.moveManaCost(m)+repeatableMana(c) >= keep
+	return open-st.moveManaCost(m)+repeatableMana(c) >= keep
 }
 
 // heldInstantMana is the summed mana value of the instant and flash
-// cards in the bot's hand.
-func (st *state) heldInstantMana() int {
+// cards in the bot's hand, each at most `within` (-1 for any).
+func (st *state) heldInstantMana(within int) int {
 	if st.seat == nil {
 		return 0
 	}
@@ -71,7 +72,9 @@ func (st *state) heldInstantMana() int {
 		if isLand(c) || !(isType(c, "instant") || hasKeyword(c, "flash")) {
 			continue
 		}
-		n += manaValue(c.ManaCost, 0)
+		if mv := manaValue(c.ManaCost, 0); within < 0 || mv <= within {
+			n += mv
+		}
 	}
 	return n
 }

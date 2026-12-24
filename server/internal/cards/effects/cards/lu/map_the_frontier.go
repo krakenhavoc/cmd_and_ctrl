@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "11a46cb6-ab01-4630-9541-782db2ef3b91",
 		Name:         "Map the Frontier",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.B34SearchUpToTwoBasicsOrDesertsTapped(ctx)

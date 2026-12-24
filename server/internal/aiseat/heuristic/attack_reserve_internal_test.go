@@ -42,3 +42,69 @@ func TestTheAttackReserveCountsSummoningSickBlockers(t *testing.T) {
 		t.Errorf("Kamber and Laurine tapped: chose %q, want Olivia kept home as the reserve", got)
 	}
 }
+
+// TestTheAttackReserveYieldsWhileNoCrackBackKills pins #7284's
+// judged-d2b2ab61-871-s1: at 17 life Shredder, Shadow Master, the bot's
+// only creature, faces 9 power on the three boards together, so the bot
+// lives through all of it and half again, and Shredder attacks. With the
+// switch off, or on a life total that swing would take, the reserve
+// keeps him home.
+func TestTheAttackReserveYieldsWhileNoCrackBackKills(t *testing.T) {
+	choseAt := func(cfg Config, life int) string {
+		t.Helper()
+		in := loadStrengthPosition(t, "judged-d2b2ab61-871-s1")
+		for i := range in.View.Seats {
+			if s := &in.View.Seats[i]; s.ID == in.Seat.String() {
+				s.Life = life
+			}
+		}
+		d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return in.Moves[d.Index].Label
+	}
+	// 9 power and half again is 13.5.
+	for _, life := range []int{17, 14} {
+		if got := choseAt(DefaultConfig(), life); !strings.HasPrefix(got, "Attack ") {
+			t.Errorf("at %d life: chose %q, want Shredder to attack", life, got)
+		}
+	}
+	if got := choseAt(DefaultConfig(), 13); got != "Pass priority" {
+		t.Errorf("at 13 life: chose %q, want Shredder kept home as the reserve", got)
+	}
+	off := DefaultConfig()
+	off.ReserveYieldsToCrackBack = false
+	if got := choseAt(off, 17); got != "Pass priority" {
+		t.Errorf("switch off: chose %q, want the old pass", got)
+	}
+	unpriced := DefaultConfig()
+	unpriced.AttackKeepsBlockers = false
+	if got := choseAt(unpriced, 17); got != "Pass priority" {
+		t.Errorf("crack-back unpriced: chose %q, want the reserve to hold", got)
+	}
+}
+
+// TestTheAttackReserveKeepsTheOnlyBlockerFromAKill pins the other half,
+// judged18's judged-61af93ae-1230-s3: at 8 life Kynaios and Tiro, the
+// only blocker, face 10 power across the table (tapped creatures untap
+// before they swing). The priced crack-back alone would send them at
+// Lord Windgrace; the reserve holds, because that swing kills the bot.
+func TestTheAttackReserveKeepsTheOnlyBlockerFromAKill(t *testing.T) {
+	in := loadStrengthPosition(t, "judged-61af93ae-1230-s3")
+	d, err := NewWithConfig(DefaultConfig()).Decide(context.Background(), in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := in.Moves[d.Index].Label; got != "Pass priority" {
+		t.Errorf("chose %q, want Kynaios and Tiro kept home", got)
+	}
+	unreserved := DefaultConfig()
+	unreserved.AttackReserve = 0
+	if d, err = NewWithConfig(unreserved).Decide(context.Background(), in); err != nil {
+		t.Fatal(err)
+	}
+	if got := in.Moves[d.Index].Label; !strings.HasPrefix(got, "Attack ") {
+		t.Errorf("no reserve: chose %q; the test needs the reserve to be what keeps them home", got)
+	}
+}

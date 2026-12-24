@@ -1,0 +1,1 @@
+judged (activate): The bot tapped Currency Converter to return an exiled card when nothing was exiled with it, which did nothing and tapped the Converter so it could not loot later. Passing and keeping Tocasia's Dig Site plus Millikin for Converter's {2} loot was better. [#7459]; chose "Millikin: {T}, Mill a card: Add {C}"

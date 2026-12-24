@@ -1,0 +1,1 @@
+judged (activate): Populate with spare mana makes another token and gains life via Trostani; passing wastes the untapped Trostani and mana. [#7150]; chose "Pass priority"
