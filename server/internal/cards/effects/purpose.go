@@ -49,6 +49,9 @@ import (
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - NeedsExiledCard off an activated row (#7459);
+//   - EmptyWhen or TargetMills off an activated row of the controller's
+//     own, an EmptyWhen that is no known case, a negative TargetMills, or
+//     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -401,6 +404,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
+	}
+	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
+		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")
+	}
+	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
+		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
+	}
+	if p.MillPlan && slot != PurposeOnCard {
+		fail("sets MillPlan off the card — it says what the card wants, not what a row does (#7613)")
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")

@@ -42,6 +42,7 @@ func init() {
 		OracleID:     "ea5e3401-bd6c-47bb-a52a-8eec5f09455d",
 		Name:         "Lord of Extinction",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of cards in all graveyards.",
 			Layer:    game.Layer7PT,

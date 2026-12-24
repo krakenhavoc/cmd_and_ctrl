@@ -5329,6 +5329,11 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // #7613: the board on which an activated row does nothing, the cards its
+  // target player mills, and a card that wants opponents milled.
+  empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
+  target_mills?: number;
+  mill_plan?: boolean;
   // #6659: a God's "isn't a creature" below this devotion to `colors`.
   creature_at_devotion?: { colors: string; threshold: number };
   // #7614: affinity (CR 702.41a): {1} cheaper for each permanent its

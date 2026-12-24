@@ -48,6 +48,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.TargetPlayerMills(3),

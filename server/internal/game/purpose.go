@@ -202,6 +202,20 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// EmptyWhen names a board on which an activated row does nothing for
+	// its controller, so its cost buys nothing (#7613).
+	EmptyWhen EmptyCase
+	// TargetMills is set on an activated row whose whole effect is that
+	// its target player mills that many cards (#7613): Nephalia
+	// Drownyard's 3. A counted or X mill, and a row that does more, declare
+	// nothing here. A mill of its own controller is SelfMills.
+	TargetMills int
+	// MillPlan is set on a card that wants cards put into an opponent's
+	// graveyard from their library (#7613): it mills an opponent in bulk
+	// or turn after turn (Bruvac, Sphinx's Tutelage), or it is paid or
+	// sized by the cards there (Consuming Aberration). A bot that holds one
+	// mills opponents on purpose. Declared on the card only.
+	MillPlan bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -1088,6 +1102,40 @@ func (p Purpose) DeclaresSweep() bool {
 		return true
 	}
 	return (p.Kicked != nil && p.Kicked.DeclaresSweep()) || (p.FaceUp != nil && p.FaceUp.DeclaresSweep())
+}
+
+// EmptyCase is Purpose.EmptyWhen: the board on which an activated row
+// does nothing (#7613).
+type EmptyCase string
+
+const (
+	// EmptyWithoutCombat: the row only makes its own source a creature
+	// until end of turn (Cactus Preserve, Mutavault), so it does nothing
+	// when that creature can neither attack nor block this turn, or is a
+	// creature already.
+	EmptyWithoutCombat EmptyCase = "without_combat"
+	// EmptyUnderOwnCopy: the row makes its own source a copy of something
+	// (Lazav, the Multifarious), so it does nothing while an earlier
+	// activation of such a row of the same source waits on the stack: that
+	// one resolves later and its copy takes over (CR 613.7).
+	EmptyUnderOwnCopy EmptyCase = "under_own_copy"
+	// EmptyOnNoncreature: the row only puts +1/+1 counters on its target,
+	// which may be a noncreature permanent (Ozolith, the Shattered Spire),
+	// where they do nothing.
+	EmptyOnNoncreature EmptyCase = "on_noncreature"
+	// EmptyWithoutHand: the row only draws cards, then discards as many
+	// (Geier Reach Sanitarium), so with no other card in hand its
+	// controller keeps nothing.
+	EmptyWithoutHand EmptyCase = "without_hand"
+)
+
+// Known reports whether e is one of the declared cases.
+func (e EmptyCase) Known() bool {
+	switch e {
+	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand:
+		return true
+	}
+	return false
 }
 
 // DrawCount is Purpose.DrawsCounted: what a counted draw counts
@@ -2156,6 +2204,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		SelfMills:           p.SelfMills + o.SelfMills,
+		MillPlan:            p.MillPlan || o.MillPlan,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&

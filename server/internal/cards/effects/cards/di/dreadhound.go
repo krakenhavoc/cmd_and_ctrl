@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "5ed533a7-82b0-4a71-a9e9-4dffe9d18851",
 		Name:         "Dreadhound",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Dreadhound — mill three cards", effects.Do(effects.MillCards{N: 3})),
 			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventMill, game.EventZoneMove},

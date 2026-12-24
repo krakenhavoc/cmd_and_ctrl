@@ -18,6 +18,7 @@ func init() {
 		OracleID:     "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62",
 		Name:         "Mind Sculpt",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Targets:      effects.TargetPlayer("target opponent", effects.Opponent()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.TargetPlayerMills(7)(ctx.Game, item)

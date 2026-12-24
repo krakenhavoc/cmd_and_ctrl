@@ -2,6 +2,7 @@ package cardsto
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Tower of Murmurs — Artifact {4} (Mirrodin, S82 OLD, #5606):
@@ -21,6 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{8}, {T}: Target player mills eight cards.",
+			Purpose: game.Purpose{TargetMills: 8},
 			Cost:    effects.Plus(effects.ManaCost("{8}"), effects.TapCost()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.B31MillChosenPlayer(8),
