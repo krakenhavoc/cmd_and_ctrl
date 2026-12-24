@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{U}{U}: For each attacking creature without flying, its controller may pay {1}. If that player doesn't, creatures you control blocking that creature gain first strike until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant, NeedsAttackers: true},
 			Cost:    effects.ManaCost("{U}{U}"),
 			Effect:  tidalFlatsStart,
 		}},

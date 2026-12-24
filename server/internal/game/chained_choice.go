@@ -218,6 +218,9 @@ type ConfirmPrompt struct {
 	// AcceptMills is PendingChoice.AcceptMills (#7175): accepting mills
 	// that many cards from the chooser's library.
 	AcceptMills int
+	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530):
+	// accepting exiles the chooser's hand before the draw.
+	AcceptExilesHand bool
 	// GuessShown is PendingChoice.GuessShown: a guess's answer, shown to
 	// a chooser who chooses the outcome (S82 S11-15).
 	GuessShown string
@@ -791,4 +794,8 @@ const (
 	// #6764). The bot prices the pick as the token it makes, so a pick
 	// that has already cost the activation is not declined.
 	ChooseGraveyardForToken ChooseDestination = "graveyard_for_token"
+	// ChooseToCopy: nothing happens to the named permanents; the effect
+	// makes a copy of one of them (Benthic Anomaly, #6764). The bot names
+	// the best of each player's.
+	ChooseToCopy ChooseDestination = "copy"
 )

@@ -26,8 +26,8 @@ import (
 // none.
 func init() {
 	const name = "Gluttonous Hellkite"
-	cast := effects.WhenYouCastThisSpell(name+" — each player sacrifices X creatures; this creature enters with two +1/+1 counters on it for each creature sacrificed this way",
-		gluttonousHellkiteCast)
+	cast := effects.TriggerEdict(effects.WhenYouCastThisSpell(name+" — each player sacrifices X creatures; this creature enters with two +1/+1 counters on it for each creature sacrificed this way",
+		gluttonousHellkiteCast))
 	effects.Register(effects.Spec{
 		OracleID:        "3093796d-c429-4c79-a33a-31226e00b12c",
 		Name:            name,

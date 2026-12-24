@@ -128,6 +128,11 @@ func (g *Game) finishResolutionTailLocked() bool {
 	if t == nil || g.pausedModeWalk != nil || g.pausedStepWalk != nil {
 		return false
 	}
+	finished := resolutionFinishedEvent(t)
+	if t.isSpell() && t.item.IsCopy {
+		// #7596: named while the tail still says it is a copy.
+		finished.PublicNames = g.spellCopyNamesLocked(t.item.ID)
+	}
 	g.pausedResolutionTail = nil
 	if g.State != StateActive {
 		return true
@@ -136,7 +141,7 @@ func (g *Game) finishResolutionTailLocked() bool {
 	defer g.endResolutionLocked()
 	defer g.recomputeSplitSecondLocked()
 	if !t.cipherAsked {
-		g.EmitEvent(resolutionFinishedEvent(t))
+		g.EmitEvent(finished)
 	}
 	if !t.isSpell() {
 		return true

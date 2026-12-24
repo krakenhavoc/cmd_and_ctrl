@@ -73,6 +73,9 @@ func wheelOfPotentialAsk(ctx *effects.Context, order []uuid.UUID, n int) error {
 			Then:     wheelOfPotentialAnswer,
 			Carry:    rest,
 			Word:     strconv.Itoa(n),
+			// #7530: a yes trades the whole hand for n cards.
+			ExilesHand: true,
+			HandDraws:  n,
 		}.Apply(ctx)
 	}
 	return nil

@@ -48,7 +48,7 @@ func init() {
 			effects.KeywordGrant(noOpponentCreatures, "haste"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(name+" — you may pay 1 life; when you do, each player discards a card and sacrifices a creature",
+			effects.TriggerEdict(effects.WhenThisEnters(name+" — you may pay 1 life; when you do, each player discards a card and sacrifices a creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
 						Chooser:  item.Controller,
@@ -56,7 +56,7 @@ func init() {
 						Question: name + " — pay 1 life? When you do, each player discards a card and sacrifices a creature.",
 						Then:     ranklePaid,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 			effects.On(game.EventDiscardCard, func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return true },
 				name+" — perpetually gets +1/+0", effects.Do(effects.PerpetuallyModifySelf{Mods: []game.Mod{game.ModifyPTMod(1, 0)}})),
 		},

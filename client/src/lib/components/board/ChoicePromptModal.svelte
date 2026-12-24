@@ -87,6 +87,7 @@
     anyPlayerWhose,
     isAnyPlayerEachLeg,
     ballotNote,
+    optionOwnerNote,
     choiceRequest,
     inlineRefusal,
     isInlineChoice,
@@ -3619,9 +3620,12 @@
       </p>
       <ul class="pick-options">
         {#each pickOptions as opt, i (i)}
+          {@const whose = active
+            ? optionOwnerNote(active, i, viewerID, snap.seats, snap.battlefield?.cards)
+            : undefined}
           <li>
             <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
-              <span class="pick-label">{opt.label}</span>
+              <span class="pick-label">{opt.label}{whose ? ` (${whose})` : ""}</span>
               {#if active && ballotNote(active, i) !== undefined}
                 <!-- ADR 0146: a ballot shows each option's votes so far. -->
                 <span class="pick-votes">{ballotNote(active, i)} votes</span>
@@ -4314,8 +4318,10 @@
               ? ", and you choose their order next"
               : ""}. The rest are your opening hand.
           {:else if active.choose_destination === "sacrifice"}
-            <!-- #3664: an "each player sacrifices" edict (CR 101.4). -->
-            The permanents you pick are sacrificed once every player has chosen, all at the same time.
+            <!-- #3664: an "each player sacrifices" edict (CR 101.4); #7551: also one
+                 player's "sacrifices a … of their choice". -->
+            The permanents you pick are sacrificed. If other players are choosing too, everyone's go at
+            the same time, once every player has chosen.
           {:else if active.choose_destination === "cast_free_outside"}
             <!-- #3955: Spawnsire of Ulamog's {20}. -->
             These are the cards you own outside the game: your sideboard. Each one you pick can be cast

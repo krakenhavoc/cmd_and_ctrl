@@ -490,8 +490,11 @@ func (g *Game) applyCastEntryCountersLocked(ev *ReplacementEvent, card Card, ite
 	// would be, so a granted instance counts like a printed one, each
 	// separately (CR 702.44d), and an ability-removing effect leaves none.
 	g.applySunburstLocked(ev, card, item)
+	// #7650, CR 614.12: the card's own clause is not there to apply when
+	// the permanent would have no abilities. The seeds above are other
+	// objects' effects, and stay.
 	clauses := EntersWithCountersFromCastFor(CatalogKey(card))
-	if len(clauses) == 0 {
+	if len(clauses) == 0 || g.entryLookAheadLocked(ev).ownRemoved {
 		return
 	}
 	cast := g.castCountsLocked(card, item)

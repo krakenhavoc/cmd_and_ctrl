@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "30b24e8e-3b0e-4d8e-90f3-f66eb7c1858c",
 		Name:         "Eternal Witness",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "card"},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {

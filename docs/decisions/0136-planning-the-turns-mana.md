@@ -867,6 +867,36 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-out** is in `autotap_tap20_dynamo_test.go`. Dropping the allowance fails `TestAutoTapFundsASignetFromAnIslandBesideThranDynamo`. The guards are `TestAutoTapStillPaysWithThranDynamoAloneBesideAnUnfundedSignet`, `TestAutoTapPaysWithTwoIslandsBesideThranDynamoAndASignet` (#6933's exact plain plan stands) and `TestAutoTapFundsASignetFromAForestForARedPipBesideThranDynamo`. The same game's Spitfire Handler {R} board (113201 r11, Thran Dynamo funding Izzet Signet) comes from another path and is not changed here.
 
+### Amendment 2026-12-23: the payer's own board abilities count as held ([#7557](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7557))
+
+**Why.** tap24's whole-turn audit (128 games on manland and utility-land decks) flagged 26 payments in 5,701, and 15 of them had one cause. The held cards' judge asked only about the cards in hand and the command zone, never about the activated abilities already on the payer's board. Knight of Dawn's Light {1}{W} (seed 7620203 r10) was paid with Mana Prism's {C} and a Plains beside six Swamps, which leaves Icatian Priest's {1}{W}{W} one {W} short. A Swamp in the Prism's place pays the same. Nephalia Drownyard's {1}{U}{B} (7620002 r14) tapped both Islands and a Swamp, so Knight of Dusk's {B}{B} was lost, where an Island funding Dimir Signet pays the same.
+
+**What changes.** `heldCardsFor` also lists the payer's own non-mana activated abilities on the battlefield (`heldAbilitiesFor`, `autotap_held_abilities.go`). It takes those that work there and whose mana cost prints a pip only some sources pay, as for a card, at most eight, with an identical cost and source counted once. An ability whose cost includes {T} counts only while its source is untapped and able to activate. The judge counts it unpayable when the plan taps that source, and the source never pays toward its own ability. Loyalty abilities cost no mana and are left out. Nothing else changes: an ability is one more held item in every climb that already weighs held cards.
+
+**Never weaker or stronger.** Ordering only, under the same thrift rule (`heldThrift.noDearerThan`): no Treasure, life, card or extra tap is spent to keep an ability payable. Nothing is activated, the same cost is paid from the same candidates, a caller's locks and exclusions stay excluded, and manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap24_abilities_test.go`. Making `heldAbilitiesFor` return nothing fails `TestAutoTapLeavesManaPrismForIcatianPriestsSecondWhite` and `TestAutoTapLeavesBothSwampsForKnightOfDusk`. `TestAutoTapPaysAWhiteTwoBesideManaPrismWithNoAbilityAsBefore` is the guard, and `TestHeldAbilitiesSkipATappedSourceAndExcludeItsOwnTap` pins the {T} rule.
+
+### Amendment 2026-12-23: an activation's own permanent pays last ([#7559](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7559))
+
+**Why.** tap24's whole-turn audit found Restless Vinestalk's {3}{G}{U} (seed 7621705 r16) paid partly with Vinestalk's own mana. The 5/5 it became was then tapped, so it could neither attack nor block. Lumbering Falls, another manland and so the same `Keep` tier, paid the same. Between two equal `Keep` sources, the planner took the one it met first.
+
+**What changes.** When the payment is an activation's (the wish's spend context is `SpendPurposeActivate`, and its `Object` is the source, as `ManaSpendForAbility` sets it), `stampActivating` (`autotap_keep.go`) gives that permanent a `Keep` rank above every other, `keepActivating`. It runs in both gather paths, before `stampDoomed`. The auto-tap preview's `?ability=` branch builds its spend context with the same function, so it shows the same plan.
+
+**Never weaker or stronger.** Ordering only, as #6690's `Keep` is: the source is still a candidate, and a cost nothing else pays still taps it (`withoutKeep`'s fallback is unchanged). A source whose cost taps or sacrifices it was already excluded. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_tap24_manland_test.go`. Dropping the stamp fails `TestAutoTapPaysAManlandsAnimationWithTheOtherManland` with Vinestalk listed first. `TestAutoTapStillTapsTheManlandWhenNothingElsePays` is the guard.
+
+### Amendment 2026-12-23: the smaller mana creature taps first ([#7558](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7558))
+
+**Why.** tap23's audit of creature and artifact mana found Myriad Landscape's {2} (seed 7615204 r9) paid with Chameleon Colossus (4/4) and a Forest, with Gemhide Sliver (1/1) untapped beside it: both make any colour through the Sliver's grant. #6690's Keep rank puts every mana creature in one rank, and no key below it tells two creatures apart, so the stable sort fell back to battlefield order. A Werebear that entered before a Llanowar Elves paid the {G}.
+
+**What changes.** `tapSource.Fight` (`autoTapFightRank`) is a creature's body as it is now: its power, then its toughness, and zero on a source that is not a creature. It is the last key of both comparators, `sortTapSources` and `cmpGenericBelow`, so between two candidates equal on every other key the smaller creature taps first.
+
+**Never weaker or stronger.** Ordering only: no candidate is added or dropped, and every key above it still decides first. Birds of Paradise (any colour) is still kept over a 4/4 that makes only {G}, and Llanowar Tribe still pays {G}{G}{G} alone over three Elves. Manual tapping and locks are untouched.
+
+**Back-outs** are in `autotap_tap23_fight_test.go`. Dropping the key fails `TestAutoTapTapsTheElvesNotTheWerebearForAGreen` and `TestAutoTapPaysAGenericWithTheSmallerManaCreature`. `TestAutoTapBodyIsBelowColoursAndSlotCount` is the guard and passes both ways.
+
 ### Amendment 2026-12-23: the costed retry sets a held card's own payment aside ([#7247](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7247))
 
 **Why.** Drogskol Reaver {5}{W}{U} (seed 7522502 r12) was paid with the Mountain and the Plains beside an untapped Desolate Mire and Rakdos Signet, so a held Faeburrow Elder {1}{G}{W} couldn't be cast from Fellwar Stone's {G}. The Mire and the Signet pay in the two lands' place with the same seven taps. `heldThrift` doesn't refuse that plan (neither plan taps a Talisman for its coloured mana, so neither pays life). It was never tried. Every alternative `unstrandCostedLocked` weighs changes the costed plan in one place, and here two lands have to stay at once: with either one left out, the planner booked Fellwar Stone for the gap. Eon Hub {5} (70609 r5), Azlask (70703 r7) and Gruul Signet {2} (71302 r9) from tapaudit13's rows, and Ultimo, Civilization's End (7523400 r8), which spent Command Tower where Overflowing Basin and Sunken Hollow pay, have the same cause.

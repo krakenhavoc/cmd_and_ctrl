@@ -24,6 +24,19 @@ import "cmp"
 // effects/purpose.go), so a declaration that nothing would read fails
 // at boot rather than being silently ignored.
 
+// EdictPlayer names the one player a triggered edict takes from, by where
+// the triggering event carries them (#7595). It is catalog data, never
+// written to a snapshot.
+type EdictPlayer string
+
+const (
+	// EdictEventActor is the event's Actor: the player whose step began,
+	// who cast the spell, or who searched their library.
+	EdictEventActor EdictPlayer = "event_actor"
+	// EdictEventTarget is the event's Target: the player dealt the damage.
+	EdictEventTarget EdictPlayer = "event_target"
+)
+
 // Purpose is what a spell, a mode, an alternative cost or an ability
 // does, as printed amounts. The zero value is "no declared purpose".
 //
@@ -140,6 +153,14 @@ type Purpose struct {
 	// Deliverance (`makes_blocker`), Comeuppance (`remove`), Peel Out (a
 	// token).
 	ShieldsController bool
+	// EdictPlayer says whose permanents a triggered edict (AnswerRemove on
+	// a triggered row) takes when it is one player the triggering event
+	// names (#7595): Braids, Cabal Minion's "at the beginning of each
+	// player's upkeep, that player sacrifices ..." reaches only the player
+	// whose upkeep it is. The zero value names nobody, and the edict is read
+	// as reaching every player. Only beside AnswerRemove on a triggered row;
+	// internal/legal reads it (abilityReaches).
+	EdictPlayer EdictPlayer
 	// PreventsCombatDamageOnly is set when every prevention it declares
 	// (its `prevent` answer) is of combat damage alone (#7251): Fog's
 	// "prevent all combat damage that would be dealt this turn", Spore
@@ -192,6 +213,12 @@ type Purpose struct {
 	// (internal/cards/coverage) finds a card that prints it and declares
 	// nothing.
 	DamagesUntargetedPlayer bool
+	// NeedsAttackers is set on an activated row whose effect reads only
+	// the creatures attacking as it resolves, and does nothing while none
+	// is (#7573): Tidal Flats' "For each attacking creature without
+	// flying, its controller may pay {1}". A reader holds it outside
+	// combat; the row's Answers say what it does under an attack.
+	NeedsAttackers bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -200,6 +227,13 @@ type Purpose struct {
 	// for a removal spell or damage that follows, so such a row declares
 	// `value` and a reader holds it until something follows it.
 	StripsProtection bool
+	// YesSpellTax is set on an optional triggered row whose "yes" makes
+	// every spell its chooser casts this turn cost this much more generic
+	// mana (#7574): Academy Loremaster's "that player may draw an
+	// additional card. If they do, spells they cast this turn cost {2}
+	// more to cast." A reader weighs the yes against what that costs the
+	// turn's casts.
+	YesSpellTax int
 	// LosesLifeTargetManaValue is set on a spell whose controller loses
 	// life equal to its target's mana value on resolution (#6713): Feed
 	// the Swarm. The life is not a cost (CR 118.1), so a reader takes it
@@ -219,6 +253,15 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best opposing creatures it would remove.
 	EntersRemovesCreature int
+	// EntersReturnsToHand is set on a permanent card whose "When this
+	// enters" trigger does nothing but return target cards from its
+	// controller's graveyard to their hand (#6655): the card types it can
+	// return, comma-separated and lower case ("creature",
+	// "instant,sorcery"), "permanent" for any permanent card or "card"
+	// for any card. A clause narrower than its types (a mana value, a
+	// subtype, a kicker) declares nothing. The trigger is not the cast's
+	// own effect, and is removed with no target (CR 603.3d).
+	EntersReturnsToHand string
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -425,6 +468,12 @@ type Purpose struct {
 	// Syr Konrad, the Grim, Pitiless Plunderer. Refused without
 	// DeathPayoff.
 	DeathPayoffOthersOnly bool
+	// DeathPayoffCreatureCards: a DeathPayoff row that also fires when a
+	// creature card is put into a graveyard from anywhere other than the
+	// battlefield (#7566): Syr Konrad, the Grim. A search that puts a
+	// creature card into its controller's graveyard (Entomb) pays it.
+	// Refused without DeathPayoff.
+	DeathPayoffCreatureCards bool
 	// ReturnsGraveyardCreatures: the spell then puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control (#6923: Living Death). It sits beside a Sweep
@@ -830,6 +879,11 @@ type Purpose struct {
 	// Lands with none entering untapped. Refused off an activated row of
 	// its controller's own.
 	LandsFromGraveyard bool
+	// ReturnsLandsToHand is set on a spell that returns up to this many
+	// land cards from its controller's graveyard to their hand (#6764):
+	// Life from the Loam 3. How many it finds is the graveyard's, so a
+	// reader counts them from the view. Declared on the card only.
+	ReturnsLandsToHand int
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
@@ -2047,6 +2101,15 @@ func picksOnlyTheStack(ts *TargetSpec) bool {
 	return ts.ClauseCount() > 0
 }
 
+// declaredPurpose is the definition's own Purpose, zero when it declares
+// none.
+func (d *CardDef) declaredPurpose() Purpose {
+	if d.Purpose == nil {
+		return Purpose{}
+	}
+	return *d.Purpose
+}
+
 // CardPurposeOfPtr is CardPurposeOf without the receiver copy (#2113).
 func CardPurposeOfPtr(c *Card) Purpose {
 	d := catalogDef(catalogKeyOf(c))
@@ -2057,13 +2120,13 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		// look at it is sent (redactCardForViewer clears Purpose
 		// otherwise). Nothing else of the card's purpose crosses.
 		if c.faceDownPermanent() {
-			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.Purpose.FaceUp != nil {
+			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.declaredPurpose().FaceUp != nil {
 				return Purpose{FaceUp: fd.Purpose.FaceUp}
 			}
 		}
 		return Purpose{}
 	}
-	p := d.Purpose
+	p := d.declaredPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
 	var counters EntryCounterAmounts
@@ -2140,6 +2203,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
+		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
@@ -2156,6 +2220,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,
 		EntersRemovesCreature:       p.EntersRemovesCreature + o.EntersRemovesCreature,
+		EntersReturnsToHand:         cmp.Or(p.EntersReturnsToHand, o.EntersReturnsToHand),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
@@ -2188,6 +2253,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoff:                 p.DeathPayoff || o.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
+		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,

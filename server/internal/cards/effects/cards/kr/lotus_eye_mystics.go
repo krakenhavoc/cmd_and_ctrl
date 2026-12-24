@@ -22,9 +22,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "efb11270-4b5a-4c52-862f-1d24c6b95d73",
-		Name:            "Lotus-Eye Mystics",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "efb11270-4b5a-4c52-862f-1d24c6b95d73",
+		Name:         "Lotus-Eye Mystics",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "enchantment"},
 		PrintedKeywords: []string{"prowess"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

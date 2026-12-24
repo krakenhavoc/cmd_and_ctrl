@@ -99,7 +99,7 @@ func fandanielOpponentsStep(ctx *Context, controller uuid.UUID, remaining []uuid
 			Question: "Fandaniel, Telophoroi Ascian — sacrifice a nontoken creature, or lose 2 life for each instant and sorcery card in its controller's graveyard?",
 			Options: []game.ChoiceOption{
 				{Label: "Don't sacrifice — lose life", LifeCost: 2 * FandanielInstantsAndSorceries(ctx.Game, controller)},
-				{Label: "Sacrifice a nontoken creature"},
+				{Label: "Sacrifice a nontoken creature", Harm: SacrificeHarm(ctx.Game, candidates, 1)},
 			},
 			ThenKey: fandanielChosen,
 			Carry:   rest,

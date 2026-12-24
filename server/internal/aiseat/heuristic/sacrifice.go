@@ -147,7 +147,7 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 func (st *state) targetedByAnOpponent(id string) bool {
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == st.me {
+		if !st.opposingThreat(it) {
 			continue
 		}
 		for _, t := range it.Targets {

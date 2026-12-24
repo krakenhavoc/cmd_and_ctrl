@@ -57,6 +57,11 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
 	}
+	if p.savesFromLockedTurn(st, m) {
+		// #6696 (locked_turn.go): it can't be cast in the turn it is
+		// held for, and that turn's swing kills the bot.
+		return false
+	}
 	if p.keepsAnswer(st, m) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true

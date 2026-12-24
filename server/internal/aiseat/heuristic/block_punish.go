@@ -29,8 +29,10 @@ import (
 // cheapest first, as an edict's victim is its controller's choice.
 
 // attackerDeathCost is what the attacker's death costs the bot through
-// its controller's death_payoff rows.
-func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView) float64 {
+// its controller's death_payoff rows. drains counts their each-opponent
+// drains too: decideBlock leaves them out when Config.BlockDeathTriggers
+// counts them with the combat's damage (block_death_triggers.go).
+func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView, drains bool) float64 {
 	if !p.cfg.BlockDeathPunish || atk == nil || atk.Controller == st.me {
 		return 0
 	}
@@ -53,7 +55,9 @@ func (p *Policy) attackerDeathCost(st *state, atk *protocol.CardView) float64 {
 				edicts++
 				continue
 			}
-			drain += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+			if drains {
+				drain += pp.LoseLifeEachOpponent + pp.DamageEachOpponent
+			}
 		}
 	}
 	if edicts == 0 && drain == 0 {

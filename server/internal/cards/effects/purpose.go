@@ -48,10 +48,13 @@ import (
 //     PreventsOnlyDamageToYou without it (#7313);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
+//   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
 //   - NeedsExiledCard off an activated row (#7459);
+//   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
+//   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
@@ -72,7 +75,8 @@ import (
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
-//     DeathPayoffOthersOnly without it (#6918);
+//     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
+//     (#6918, #7566);
 //   - SizeCounts off the card or naming neither lands nor artifacts, and
 //     TargetsSpell at all, which is derived (#6699);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
@@ -94,6 +98,7 @@ import (
 //     which only a Class's LevelStatic says (#7080);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
+//   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
 //   - NextSpellForLife anywhere but an activated row of the
@@ -282,6 +287,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffOthersOnly && !p.DeathPayoff {
 		fail("sets DeathPayoffOthersOnly without DeathPayoff — it says a death payoff does not see its own death (#6918)")
 	}
+	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
+		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
+	}
 	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming neither lands nor artifacts (#6699)", p.SizeCounts))
 	}
@@ -327,6 +335,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
+	}
+	if p.ReturnsLandsToHand < 0 || (p.ReturnsLandsToHand != 0 && slot != PurposeOnCard) {
+		fail("sets ReturnsLandsToHand below zero or off the card — it is how many land cards the spell takes back (#6764)")
 	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
@@ -392,6 +403,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.Answers != 0 && !answersSlot(slot) && !(slot == PurposeOnTriggered && p.Answers == game.AnswerRemove) {
 		fail("declares Answers off an activated row, the card, a spell's mode or an alternative cost, other than AnswerRemove (an edict) on a triggered one — nothing reads it there (ADR 0142 §2 and its amendment of 2026-10-30, ADR 0009 #3882)")
 	}
+	switch p.EdictPlayer {
+	case "":
+	case game.EdictEventActor, game.EdictEventTarget:
+		if slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove) {
+			fail("sets EdictPlayer off a triggered row or without AnswerRemove — it says whose permanents a triggered edict takes (#7595)")
+		}
+	default:
+		fail("names an EdictPlayer this build does not know (#7595)")
+	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
 	}
@@ -405,8 +425,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
+	if p.NeedsAttackers && slot != PurposeOnActivated {
+		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
+		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)
@@ -1634,6 +1660,18 @@ func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbil
 //	TriggerEdict(WhenThisEnters("Fleshbag Marauder — each player sacrifices a creature", ...))
 func TriggerEdict(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose.Answers |= game.AnswerRemove
+	return t
+}
+
+// TriggerEdictOf is TriggerEdict for an edict on one player the
+// triggering event names ("at the beginning of each player's upkeep, that
+// player sacrifices a creature"), so that smart autopass reads it as a
+// threat to that player alone (#7595).
+//
+//	TriggerEdictOf(game.EdictEventActor, AtEachUpkeep("Molder Slug — that player sacrifices an artifact", ...))
+func TriggerEdictOf(who game.EdictPlayer, t game.TriggeredAbility) game.TriggeredAbility {
+	t = TriggerEdict(t)
+	t.Purpose.EdictPlayer = who
 	return t
 }
 

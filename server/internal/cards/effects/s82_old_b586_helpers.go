@@ -197,7 +197,7 @@ func OldB586BloodClock(g *game.Game, item *game.StackItem) error {
 		Player:   player,
 		Question: "Blood Clock — return a permanent you control to its owner's hand unless you pay 2 life",
 		Options: []game.ChoiceOption{
-			{Label: oldB586ClockReturn},
+			{Label: oldB586ClockReturn, Harm: HarmCard},
 			{Label: oldB586ClockPay, LifeCost: 2},
 		},
 		ThenKey: oldB586ClockAnswer,

@@ -666,9 +666,9 @@
 
   // S20 sub-PR 3: a starting suggestion for the X prompt — floating
   // mana plus untapped permanents the viewer controls that produce
-  // mana (basic lands + anything with a mana ability), minus the
-  // coloured part of the cost the prompt itself shows. Rough by
-  // design; the modal's live preview is the real check.
+  // mana (basic lands + anything with a mana ability), minus one. Rough
+  // by design, and shown only until the preview answers: #7578, the
+  // picker then opens at the server's `x_best`, which reads the cost.
   const suggestedX = $derived.by(() => {
     if (!viewerID) return 0;
     const me = view.seats.find((s) => s.id === viewerID);

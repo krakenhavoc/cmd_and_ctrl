@@ -21,6 +21,8 @@ func init() {
 		OracleID:     "55a0a40c-cb40-469d-9bf3-9c33b378f4f7",
 		Name:         "Baloth Null",
 		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose: game.Purpose{EntersReturnsToHand: "creature"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisEnters("Baloth Null — return up to two target creature cards from your graveyard to your hand",

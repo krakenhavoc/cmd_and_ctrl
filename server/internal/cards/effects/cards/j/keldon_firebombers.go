@@ -28,7 +28,7 @@ func init() {
 		Name:         "Keldon Firebombers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Keldon Firebombers — each player sacrifices all lands they control except for three",
+			effects.TriggerEdict(effects.WhenThisEnters("Keldon Firebombers — each player sacrifices all lands they control except for three",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					var asks []uuid.UUID
@@ -46,7 +46,7 @@ func init() {
 					g.PlayersSacrificeForEffect(ctx.Source(), asks, effects.SacrificeSpec("a land", effects.Land()),
 						"Keldon Firebombers — sacrifice all lands except for three")
 					return nil
-				}),
+				})),
 		},
 	})
 }
