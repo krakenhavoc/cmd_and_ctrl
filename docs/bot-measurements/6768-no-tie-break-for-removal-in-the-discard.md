@@ -1,4 +1,4 @@
-# No tie-break for removal in the discard (#6768, S75)
+# No tie-break for removal in the discard, and no steeper distance (#6768, S75)
 
 Nothing changed in the bot. Two keep floors for removal were dropped before
 (45.8% and 48.6% head to head). What was left to try was smaller: when a
@@ -44,5 +44,38 @@ games it could not show anything.
 What is left is a price gap, not a tie. A 11013, A 11037 and B 11023 would need
 removal priced above its mana value, which is the floor that measured worse
 twice, or a steeper discount for a card several mana away with no land in
-hand, which nobody has measured. Seed 123160 needs the catalog to declare what
+hand, which would reach A 11037 alone and is dropped below. Seed 123160 needs the catalog to declare what
 Amulet of Vigor's trigger wants, since its row says only "Untap it".
+
+## A steeper distance with no land in hand (dropped)
+
+Today a card in hand keeps 0.6 of its price for each mana it is short: the
+larger of its mana value less the bot's sources and every land in hand, and its
+missing colours. It does not see ramp in hand, that only one land is played a
+turn, delve, or how many turns a land that isn't drawn yet takes.
+
+The rule tried once: with no land in hand and no ramp it can cast, each mana a
+card is short past the next land counts as the turns a land takes to draw (2.5,
+about forty lands in ninety-nine cards), not as one. It priced the hand-size
+discard only. In A 11037 that puts Rampaging Baloths near 0.13, under Pongify's
+1.00 (worked out from the price, not replayed).
+
+| run | hand-size discards | a price moved | the discard changed |
+|---|---:|---:|---:|
+| the 24 games above | 46 | 1 | 0 |
+| the strength suite | 24 | 1 | 1 |
+
+The one price that moved in the games was Kaldra Compleat, two mana short and
+already the card to go. The two suite answers that changed, one of them a cast:
+
+- `judged-42eb26f1-395-s0` discards Dragonlord Dromoka, three short, instead of
+  Path to Exile. That is better. It stays a known miss, since the judge
+  discards Jegantha.
+- `cleanup-discard-d0c7034b-1118-s0` passes instead of casting Path to Exile in
+  the end step: a new miss. Dig Through Time, two short on six sources, becomes
+  the card to go, so Path is held. Two open lands go unused with Uro and
+  Goldspan Dragon on the table, and the price does not see that delve makes Dig
+  cheaper than it reads.
+
+The suite goes from 2405 to 2404 of 2751. With no discard changed in 24 games
+and a new miss, the rule was not kept and no head to head was played.
