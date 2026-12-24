@@ -85,6 +85,10 @@ type PurposeView struct {
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
 	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
+	// EachPlayerDraws: each player, its controller among them, draws this
+	// many cards, the row's whole effect (#7617, Temple Bell). Draws is
+	// then zero.
+	EachPlayerDraws int `json:"each_player_draws,omitempty"`
 	// PileSplit is how many cards it reveals for an opponent to split
 	// into two piles, one of which goes to its controller's hand: Fact
 	// or Fiction 5 (#6593).
@@ -281,8 +285,9 @@ type PurposeView struct {
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
 	// (#6851), "player_attacks" (#6922), "your_combat" (#6809) or
 	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
-	// CastSpells' kind its controller casts), "you_draw" (#7080) or
-	// "opponent_artifact_dies" (#7080), once per event. The row's other
+	// CastSpells' kind its controller casts), "you_draw" (#7080),
+	// "opponent_artifact_dies" (#7080) or "counters_on_self" (#7618,
+	// +1/+1 counters put on its source), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
@@ -451,7 +456,8 @@ type PurposeView struct {
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
 	// haste until the next end step) or "encore" (a hasty token copy
-	// per opponent until the next end step).
+	// per opponent until the next end step). On a triggered row (#7619,
+	// Bloodghast) it is always "battlefield".
 	ReturnsSource string `json:"returns_source,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
@@ -1111,6 +1117,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsCounted:                string(p.DrawsCounted),
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
+		EachPlayerDraws:             p.EachPlayerDraws,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
 		SelfMills:                   p.SelfMills,

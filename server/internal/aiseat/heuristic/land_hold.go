@@ -30,7 +30,7 @@ import (
 
 // landBeforeHold returns the land drop to play in place of the pass d.
 func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
-	if !p.cfg.LandBeforeHold || !st.leftover || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
+	if !p.cfg.LandBeforeHold || !(st.leftover || p.landWhileFloating(st, moves, d)) || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
 		moves[d.Index].Kind != legal.KindPass || len(st.generalVals) != len(moves) {
 		return d, false
 	}

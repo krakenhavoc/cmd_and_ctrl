@@ -1,0 +1,1 @@
+judged (target): the frozen view predates the Beneficial declaration on Love Song of Night and Day's chapter III, so the pick reads as removal. Fixed for a live view (#7431): beneficial-pick-7ad67a21-1842-s0 is the same window with the declaration, and passes.

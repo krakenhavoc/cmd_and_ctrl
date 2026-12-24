@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Each player draws a card",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, EachPlayerDraws: 1},
 			Cost:    effects.TapCost(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.B05EachPlayerDraws(g, item, 1)

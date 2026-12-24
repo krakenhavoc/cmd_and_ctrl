@@ -468,7 +468,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			// #7146: not onto a creature it does not kill while a killing
 			// equip clears the bar (clamp_draws.go).
-			if cv, ok := p.clampSurvivorValue(st, src, cp, p.cfg.PassThreshold); ok {
+			if cv, ok := p.clampSurvivorValue(st, src, cp, p.cfg.PassThreshold); ok && !p.cfg.ClampHostByGain {
 				if cv < v {
 					return cv, "equip onto a host it does not kill while another draws"
 				}
@@ -492,6 +492,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		if !across && src != nil && st.idleEquip(p.cfg, src, cp) && !hastePlanned {
 			return idleEquipMove, "equip or reconfigure for no proven gain"
+		}
+		// #7619: a clamp on a creature it does not kill (clamp_host.go).
+		if !across {
+			if cv, why, ok := p.clampHostValue(st, src, cp, m, v+p.cfg.OwnPermanentTarget); ok {
+				return cv, why
+			}
 		}
 		// #7205: nor is a move that gives the new host only what it has
 		// already (attach_host.go).
@@ -870,6 +876,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if ev, ok := p.edictRowValue(st, src, row, len(cp.Targets)); ok {
 				v, reason, purposed = ev, "activate (each opponent sacrifices a creature)", true
 			}
+			// #7617: each player draws a printed number of cards
+			// (symmetric_draw_row.go), in place of ActivateBase.
+			if dv, ok := p.eachPlayerDrawsRow(st, src, row); ok {
+				v, reason, purposed = dv, "activate (each player draws)", true
+			}
 			// #7081: "you may sacrifice a creature. When you do, …"
 			// (row_sacrifice_payoff.go), in place of ActivateBase.
 			if sv, ok := p.rowSacrificePayoffValue(st, src, row); ok {
@@ -1020,6 +1031,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
 		v -= p.sacrificeCost(st, cp.SacrificeIDs)
+		v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
 		// the share a bounced permanent costs.
@@ -1618,6 +1630,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += st.discardPayoff(p.cfg, st.mine[id])
 	}
 	v -= p.sacrificeCost(st, cp.SacrificeIDs)
+	v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 	// #3402: and the permanent an exile-a-permanent additional cost
 	// gives up leaves the board as surely.
 	v -= p.sacrificeCost(st, cp.ExilePermanentIDs)

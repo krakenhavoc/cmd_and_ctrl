@@ -205,7 +205,7 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// lands in hand already reach it (surplus_land.go).
 		v = max(v, cfg.DiscardLandFloor)
 	}
-	return v
+	return v + st.scarceColorValue(cfg, c) // #7615 (discard_board.go)
 }
 
 // nonlandKeepValue is handKeepValue for a nonland card before
@@ -224,7 +224,7 @@ func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, w
 	var v float64
 	switch {
 	case isCreature(c) || isPermanentSpell(c):
-		v = st.w.permanentValue(c)
+		v = st.keptPermanentValue(cfg, c) // #7615 (discard_board.go)
 	default:
 		v = cfg.DiscardSpellPerMana * float64(manaValue(c.ManaCost, 0))
 	}

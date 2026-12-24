@@ -121,6 +121,11 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerDraws is how many cards each player, its controller among
+	// them, draws when that is the whole effect and the number is printed
+	// (#7617): Temple Bell's "Each player draws a card". Draws is then
+	// zero, as for EachPlayerDrawsX. Declared on an activated row.
+	EachPlayerDraws int
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -432,8 +437,9 @@ type Purpose struct {
 	// her power). Each token is CreatureTokenPower/CreatureTokenToughness,
 	// which it requires; Tokens and CreatureTokens stay 0, since no
 	// printed number would be true. Allowed on a triggered row that fires
-	// on its source's death (self_dies) and on an activated row of its
-	// controller's own.
+	// on its source's death (self_dies), its attack (self_attacks) or its
+	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
+	// activated row of its controller's own.
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
@@ -884,7 +890,10 @@ type Purpose struct {
 	// battlefield (#7009). One of ReturnsSourceBattlefield (Skeleton
 	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
-	// opponent, sacrificed at the next end step). Not an amount.
+	// opponent, sacrificed at the next end step). Not an amount. A
+	// triggered graveyard row declares ReturnsSourceBattlefield when the
+	// return is free and its event comes most turns (Bloodghast's landfall,
+	// #7619), not when it waits on a payment, a roll or a rare condition.
 	ReturnsSource string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
@@ -1233,12 +1242,17 @@ const (
 	// one death puts on its source; the bot counts an attacker's from
 	// the first-strike damage step before regular damage.
 	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
+	// FiresCountersOnSelf: once each time one or more +1/+1 counters are
+	// put on its source (#7618; Herd Baloth's "whenever one or more +1/+1
+	// counters are put on this creature"). The row's amounts are what one
+	// firing does; the bot adds them to a counter it places there.
+	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresCountersOnSelf:
 		return true
 	}
 	return false
@@ -2187,6 +2201,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsCounted:        p.DrawsCounted,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,

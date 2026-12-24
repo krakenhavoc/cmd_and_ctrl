@@ -1184,6 +1184,14 @@ type Config struct {
 	// only what it has already is not made. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-flatattachhosts`.
 	PriceAttachHosts bool
+	// PriceCounterHosts puts a free +1/+1 counter on the bot's creature
+	// it does the most on (counter_hosts.go, #7618): the growth, counted
+	// less on a creature blockers stop and more on a lifelinker, and what
+	// the creature's own triggers do with counters. It reads a trigger's
+	// target pick and an own_permanents gift, whose price it leaves as it
+	// was. Off, a gift goes on the first creature listed and a pick on the
+	// biggest body. On in DefaultConfig; off in BaselineConfig.
+	PriceCounterHosts bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -1664,6 +1672,17 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
+	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
+	// value (discard_board.go, #7615): a creature card adds the
+	// creature-enter payoffs the bot controls (Purphoros), a Vehicle is
+	// worth at least half its crewed body while the bot has a creature,
+	// and between two lands of one price the colour with fewer sources is
+	// kept. Off (the baseline) a card is kept at its body or mana value,
+	// and equal lands in hand order.
+	DiscardKeepsEntryPayoffs bool
+	DiscardKeepsVehicles     bool
+	DiscardKeepsScarceColor  bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -3225,6 +3244,13 @@ type Config struct {
 	// arena's `heuristic-sacengineflat`) a keep pick is priced as a
 	// give-up and a sacrifice by sacrificeLoss alone.
 	SacrificeKeepsEngines bool
+	// SacrificePicksReadBoard prices an edict's pick (a choose_cards
+	// prompt that sacrifices) from the battlefield's copy of each
+	// permanent, its landfall payoffs and yield included, as a
+	// sacrifice_choice is priced (sacrifice_board.go, #7615). Off (the baseline), the prompt's own
+	// copy is priced, which carries no ability rows, anthems or grants, so
+	// an engine costs its body alone.
+	SacrificePicksReadBoard bool
 	// LeftoverKeepsTreasures keeps a move out of the leftover window when
 	// its mana is more than the bot's untapped repeatable sources make,
 	// so paying it cracks a Treasure, a Gold or a Lotus Petal that would
@@ -3478,6 +3504,11 @@ type Config struct {
 	// `heuristic-noshrinkpicks`, the cheapest creature is given up. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceShrinkPicks bool
+	// ShrinkPicksCreditDeaths credits a creature PriceShrinkPicks' counters
+	// kill with its own "when this dies" row and the death payoffs the bot
+	// keeps, as a sacrifice of it is credited (shrink_credit.go, #7615).
+	// Off (the baseline), the kill costs the creature's whole worth.
+	ShrinkPicksCreditDeaths bool
 	// PriceTapPicks prices the pick of an ability of the bot's own whose
 	// text only taps its target (Drowner of Hope's "Sacrifice an Eldrazi
 	// Scion: Tap target creature.") by what the tap stops: a blocker
@@ -3837,6 +3868,26 @@ type Config struct {
 	// prompt is taken as free value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-freefights`.
 	PriceFightPrompts bool
+	// DeclineOwnLoss declines a "you may destroy target …" of the bot's own
+	// aimed at its own permanent when the loss is more than the life it
+	// gains (own_loss_prompt.go, #7617).
+	DeclineOwnLoss bool
+	// PriceTapOffers answers an opponent's "tap it, or I create a token"
+	// by what the tap costs against the token (tap_offer.go, #7617).
+	PriceTapOffers bool
+	// PriceUpkeepDraws weighs the bot's own "pay {2} to draw a card?"
+	// before its main phase against the casts the mana makes, the commander
+	// included (may_pay_draw.go, #7617). Off, it is read as an upkeep cost.
+	PriceUpkeepDraws bool
+	// TaxKeepsRemoval declines an opponent's card tax on the bot's own turn
+	// that would leave its instant removal uncastable
+	// (tax_held_removal.go, #7617).
+	TaxKeepsRemoval bool
+	// LeaderSkipsSharedDraws prices an activated "each player draws a card"
+	// for every player it feeds when the bot is far ahead
+	// (symmetric_draw_row.go, #7617). All five are on in DefaultConfig and
+	// off in BaselineConfig.
+	LeaderSkipsSharedDraws bool
 	// PriceExileTokenCounter adds the +1/+1 counter a graveyard exile
 	// puts on its token for a pick of at least TargetPurpose.ExileCounterAt
 	// mana value (mana_sink.go, #6763: Summoner's Sending's Spirit). Needs
@@ -3948,6 +3999,26 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdland`.
 	LandBeforeHold bool
+	// The five switches of #7616 (main_phase_casts.go), each a cast the
+	// bot's holds put off for nothing. On in DefaultConfig; off in
+	// BaselineConfig.
+	//
+	// BodyBeforeFlash casts a creature without flash worth about as much
+	// as the flash creature a main phase would hold.
+	BodyBeforeFlash bool
+	// HoldOnLastingMana holds a card only on mana that outlasts the step:
+	// the mana pool pays for nothing on an opponent's turn, and a hold's
+	// pass that would empty it plays the land drop first.
+	HoldOnLastingMana bool
+	// RemovalPastCounter casts held removal while its pick's controller
+	// can't pay for a counter ability it has on the battlefield.
+	RemovalPastCounter bool
+	// FreeCastFirst casts a permanent spell that costs no mana before an
+	// activation or a pass, above LeftoverThreshold.
+	FreeCastFirst bool
+	// DelveIsLeftover gives a cast whose only cost besides mana is delve
+	// the leftover window's bar (windows.go).
+	DelveIsLeftover bool
 	// FetchBeforeCasts cracks a fetch land whose land enters untapped
 	// before a cast in the bot's own main phase (fetch_first.go, #6903),
 	// so the next window counts its mana and offers what it unlocks. On
@@ -5319,6 +5390,27 @@ type Config struct {
 	// a token's whole body is charged: a 1/1 flying Thopter at 2.95 against
 	// Skullclamp's two cards at 2.40.
 	ClampCapsTokens bool
+	// ClampHostByGain prices a clamp's equip onto a creature it does not kill
+	// by this turn's attack and the host's nearness to dying, always under a
+	// killing equip that clears the bar, and below passing when it spends a
+	// held instant's mana for no lethal attack (clamp_host.go, #7619). Off
+	// (the baseline) every such host is the flat price.
+	ClampHostByGain bool
+	// ClampFodderReturns charges a clamp half the body, and no ability row,
+	// of an X/1 that returns itself from the graveyard to the battlefield
+	// (clamp_host.go, #7619: Bloodghast). Off (the baseline) it is charged
+	// as a creature gone for good.
+	ClampFodderReturns bool
+	// ClampKeepsUseful charges a clamp for an X/1 whose block keeps an opponent's
+	// next swing from killing the bot, and a little more for one that makes
+	// mana (clamp_host.go, #7619). Off (the baseline) only its body and rows
+	// count.
+	ClampKeepsUseful bool
+	// SacrificeReadsClamps credits a sacrifice paid as a cost with the cards
+	// a clamped creature draws, and charges a clamp given up the cards its
+	// next kill would draw while the bot has a creature for it
+	// (clamp_host.go, #7619). Off (the baseline) both are board value.
+	SacrificeReadsClamps bool
 	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
 	// bullet helps (declared Beneficial, or "target player gains N life")
 	// by the help (player_bullets.go, #7451): at the bot, the life it
@@ -5643,6 +5735,8 @@ func DefaultConfig() Config {
 		PriceReconfigure:      true,
 		// #7205: an attachment's host by what its grant adds there.
 		PriceAttachHosts: true,
+		// #7618: a free +1/+1 counter where it does the most.
+		PriceCounterHosts: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -5745,6 +5839,10 @@ func DefaultConfig() Config {
 		DiscardSeesUncastable: true,
 		PriceSelfEvasion:      true,
 		PriceAnimateAttacks:   true,
+		// #7615: and what the bot's own board makes of the card.
+		DiscardKeepsEntryPayoffs: true,
+		DiscardKeepsVehicles:     true,
+		DiscardKeepsScarceColor:  true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -6147,6 +6245,8 @@ func DefaultConfig() Config {
 		LeftoverTreasureBuysMana: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
+		// #7615: an edict's pick reads the battlefield.
+		SacrificePicksReadBoard: true,
 		// #7443: not by sacrificing an Eldrazi Scion.
 		LeftoverRampSparesCreatures: true,
 		// #7184: and reads where the search puts the land.
@@ -6207,6 +6307,8 @@ func DefaultConfig() Config {
 		PriceEnteredCounters: true,
 		// #6699: -1/-1 counters on the creature they cost least.
 		PriceShrinkPicks: true,
+		// #7615: and a creature they kill pays its death rows.
+		ShrinkPicksCreditDeaths: true,
 		// #6968: a tap is worth what it stops.
 		PriceTapPicks: true,
 		// #7319: a tapper stops the attacker it taps.
@@ -6305,7 +6407,13 @@ func DefaultConfig() Config {
 		// #7367: Valakut Exploration's card is kept under the horizon.
 		HorizonKeepsPlayableExile: true,
 		// #6763: a fight prompt and Summoner's Sending's counter.
-		PriceFightPrompts:      true,
+		PriceFightPrompts: true,
+		// #7617: a yes is priced by what it costs the bot.
+		DeclineOwnLoss:         true,
+		PriceTapOffers:         true,
+		PriceUpkeepDraws:       true,
+		TaxKeepsRemoval:        true,
+		LeaderSkipsSharedDraws: true,
 		PriceExileTokenCounter: true,
 		// #6696: a search for lands that decks the bot.
 		SearchKeepsLibrary: true,
@@ -6561,6 +6669,12 @@ func DefaultConfig() Config {
 		ShareAuraBenefit: true,
 		// #6787: the land drop before a hold.
 		LandBeforeHold: true,
+		// #7616: casts the holds above put off for nothing.
+		BodyBeforeFlash:    true,
+		HoldOnLastingMana:  true,
+		RemovalPastCounter: true,
+		FreeCastFirst:      true,
+		DelveIsLeftover:    true,
 		// #6903: the fetch before the casts.
 		FetchBeforeCasts: true,
 		// #6902: the land drop before an X spell.
@@ -6900,6 +7014,11 @@ func DefaultConfig() Config {
 		CounterBulletIsGift: true,
 		// #7364: a token a clamp kills costs at most a one-mana card.
 		ClampCapsTokens: true,
+		// #7619: which creature a clamp goes on, kills, or is given up for.
+		ClampHostByGain:      true,
+		ClampFodderReturns:   true,
+		ClampKeepsUseful:     true,
+		SacrificeReadsClamps: true,
 		// #7451: a modal bullet's helping player pick is priced as help.
 		PlayerBulletHelpsPick: true,
 		// #7365: Myr Battlesphere taps its Myr for the damage.
@@ -7050,6 +7169,8 @@ func BaselineConfig() Config {
 	c.PriceReconfigure = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
+	// #7618: a gift of counters goes on the first creature listed.
+	c.PriceCounterHosts = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
@@ -7260,6 +7381,9 @@ func BaselineConfig() Config {
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardKeepsEntryPayoffs = false
+	c.DiscardKeepsVehicles = false
+	c.DiscardKeepsScarceColor = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false
@@ -7479,6 +7603,7 @@ func BaselineConfig() Config {
 	c.PriceControlTax = false
 	c.SacrificePickPayoffs = false
 	c.SacrificeKeepsEngines = false
+	c.SacrificePicksReadBoard = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.LeftoverRampSparesCreatures = false
@@ -7519,6 +7644,7 @@ func BaselineConfig() Config {
 	c.IdleEquipmentKeep = 0
 	c.PriceEnteredCounters = false
 	c.PriceShrinkPicks = false
+	c.ShrinkPicksCreditDeaths = false
 	c.PriceTapPicks = false
 	c.WholeLandAuraBenefit = false
 	c.PriceForcedAttacks = false
@@ -7567,6 +7693,11 @@ func BaselineConfig() Config {
 	c.DrawsKeepHorizon = false
 	c.HorizonKeepsPlayableExile = false
 	c.PriceFightPrompts = false
+	c.DeclineOwnLoss = false
+	c.PriceTapOffers = false
+	c.PriceUpkeepDraws = false
+	c.TaxKeepsRemoval = false
+	c.LeaderSkipsSharedDraws = false
 	c.PriceExileTokenCounter = false
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
@@ -7688,6 +7819,11 @@ func BaselineConfig() Config {
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
 	c.LandBeforeHold = false
+	c.BodyBeforeFlash = false
+	c.HoldOnLastingMana = false
+	c.RemovalPastCounter = false
+	c.FreeCastFirst = false
+	c.DelveIsLeftover = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
 	c.RampFirstEarly = false
@@ -7753,6 +7889,10 @@ func BaselineConfig() Config {
 	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
 	c.ClampCapsTokens = false
+	c.ClampHostByGain = false
+	c.ClampFodderReturns = false
+	c.ClampKeepsUseful = false
+	c.SacrificeReadsClamps = false
 	c.PlayerBulletHelpsPick = false
 	c.PriceTapXHits = false
 	c.ShockPayNeedsTarget = false
@@ -8408,6 +8548,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 
 	d, plan := p.decideGeneral(ctx, st, in.Moves)
+	if d2, ok := p.mainPhaseCast(st, in.Moves, d, plan); ok {
+		// #7616 (main_phase_casts.go): waiting gains nothing here.
+		d, plan = d2, nil
+	}
 	if p.cfg.HoldRemovalMana {
 		// #6770: the hold below weighs held removal's mana against the
 		// line the decision starts, so that line casts a removal card at
@@ -8479,6 +8623,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
 		// #7088 (loyalty_before_cast.go): a free plus ability before a
 		// cast, which the next window offers again.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.freeCastFirst(st, in.Moves, d); ok {
+		// #7616 (main_phase_casts.go): it spends no mana.
 		d, plan = d2, nil
 	}
 	// #7318 (delve_saves.go): paid with graveyard cards nothing uses.

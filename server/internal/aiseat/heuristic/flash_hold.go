@@ -121,7 +121,7 @@ func (p *Policy) flashToEndStep(st *state, moves []legal.Move, d aiseat.Decision
 		}
 	}
 	m := moves[d.Index]
-	if !p.planHoldsFlash(st, m) {
+	if !p.planHoldsFlash(st, m) || p.castLosesMana(st, m) {
 		return d, false
 	}
 	pass := passOrDecline(moves)

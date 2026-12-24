@@ -54,8 +54,8 @@ func init() {
 				effects.AtYourEndStep("Betor, Ancestor's Voice — +1/+1 counters equal to the life you gained, then return a creature card within the life you lost",
 					betorEndStep),
 				effects.Clauses(
-					effects.Another(effects.TargetCreature("up to one other target creature you control",
-						effects.YouControl())).WithCount(0, 1),
+					effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target creature you control",
+						effects.YouControl())).WithCount(0, 1)),
 					effects.TargetCardInGraveyard("up to one target creature card in your graveyard with mana value at most the life you lost this turn",
 						effects.YouOwn(), effects.Creature(), effects.ManaValueAtMostLifeLostThisTurn()).WithCount(0, 1),
 				),

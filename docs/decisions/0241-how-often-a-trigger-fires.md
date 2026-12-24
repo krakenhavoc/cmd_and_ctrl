@@ -181,3 +181,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 1. **A new frequency, `opponent_creature_dies`** (`game.FiresOpponentCreatureDies`): once for each creature an opponent of its controller controls that dies. **`SourceCounters`** is allowed on such a row, as on a `death_payoff` trigger (#7141). Yahenni, Malakir Cullblade, Slaughter Specialist, Legolas, Counter of Kills and Sephiroth, Planet's Heir declare `{fires: opponent_creature_dies, source_counters: 1}`, Istvan, Butcher of Eln `source_counters: 2`, and Grandmother Ravi Sengir also `life_gain: 1`. The Underworld Fantasy Queen's row, which fires in summer only, declares none.
 2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-without:BlockEarlyGrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: +1/+1 counters put on its source
+
+**Context.** Exemplar of Light draws a card the first time each turn its controller puts +1/+1 counters on it. The row declared nothing, so with that draw unused the bot put Ms. Bumbleflower's free counter on a 7/7 instead (`judged-5faebc87-1510-s3`, #7618).
+
+**Decisions.**
+
+1. **A new frequency, `counters_on_self`** (`game.FiresCountersOnSelf`): once each time one or more +1/+1 counters are put on its source. The row's amounts are what one firing does, and `once_per_turn` caps it as it does any row. Exemplar of Light and Dusk Legion Duelist are `{fires: counters_on_self, draws: 1, once_per_turn: true}`, Pensive Professor the same without the cap. Herd Baloth, Scurry Oak and Basking Broodscale declare their one creature token and its size.
+2. **`TokensCounted` on a `your_upkeep` row.** Mycoloth's "create a Saproling for each +1/+1 counter on it" is `{fires: your_upkeep, tokens_counted: source_plus_one_counters}` with its 1/1 body.
+3. **The heuristic** (`Config.PriceCounterHosts`, `aiseat/heuristic/counter_hosts.go`) adds one firing to the price of putting a counter there, and a counted upkeep token for each of the bot's next two turns. The card's own cast is priced as before.
+4. As decision 7: nothing here is game state.

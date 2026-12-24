@@ -2644,6 +2644,10 @@ export interface PendingChoiceView {
 
   accept_label?: string;
   decline_label?: string;
+  // #7617: the chooser's own permanent a "yes" taps, and the creature
+  // tokens a "no" gives the player who asks (Charismatic Conqueror).
+  accept_taps?: string;
+  decline_tokens?: number;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
   // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
   // #6091, or absent for an offer that is only its card's text; every
@@ -5305,6 +5309,8 @@ export interface ActivatedAbilityView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /** #7617: each player draws this many cards, an activated row's whole effect. */
+  each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
   entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean }[];
   // #4317: own catalog entry only; conditional entries remain absent.
@@ -5464,7 +5470,8 @@ export interface PurposeView {
   returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
-  // "encore".
+  // "encore". #7619: or a triggered graveyard row that returns it for good
+  // (Bloodghast), always "battlefield".
   returns_source?: string;
   // #6665: an activated row whose controller's opponents each discard
   // this many cards (Tinybones, Bauble Burglar 1).

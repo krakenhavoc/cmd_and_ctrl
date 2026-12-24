@@ -41,13 +41,13 @@ func init() {
 		Name:         "Herd Baloth",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B11CountersWerePlaced(ev, source.InstanceID, game.CounterPlusOne, g)
 			}, "Herd Baloth — you may create a 4/4 green Beast", effects.Do(effects.MayChoice{
 				Question: "Herd Baloth — create a 4/4 green Beast creature token?",
 				Then:     effects.MayCreateTokens,
 				Word:     effects.TokenWord(1, "4/4 green Beast"),
-			})),
+			})), game.Purpose{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4}),
 		},
 	})
 }

@@ -55,6 +55,7 @@ func (p *Policy) counterGiftValue(st *state, ch *protocol.PendingChoiceView, nam
 			continue
 		}
 		v += float64(n) * (st.w.Power + st.w.Toughness) * float64(st.counterMultiplier())
+		v -= p.counterGiftShortfall(st, ch, c, n)
 	}
 	return v, true
 }
