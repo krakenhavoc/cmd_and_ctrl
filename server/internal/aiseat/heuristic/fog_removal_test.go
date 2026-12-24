@@ -45,7 +45,8 @@ func frogTable(t *testing.T, life, p1, p2 int, step string, mods ...func(*protoc
 	il2 := creature(cardID(4), 1, "Erdwal Illuminator", p2, p2+2, keywords("flying"))
 	bounce, item := removal(1, cardID(9), cardID(1))
 	bounce.Name = "Ephara's Dispersal"
-	bounce.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}}
+	// As the catalog declares it (#8054 reads the bounce).
+	bounce.Purpose = &protocol.PurposeView{Answers: &[]string{"remove"}, RemovesByBounce: true}
 	v := newView([]protocol.PlayerView{
 		newSeat(0, withLife(life), withHandCount(2)),
 		newSeat(1, withHandCount(3)),

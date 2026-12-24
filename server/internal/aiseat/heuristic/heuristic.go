@@ -1309,6 +1309,15 @@ type Config struct {
 	// spends nothing the bot would otherwise keep. Off (the zero value)
 	// charges the whole board value, the pre-S66 price.
 	SacrificeDyingAnyway bool
+	// DeclaredRemovalDooms reads a creature that an opponent's spell
+	// declaring `remove` targets (no modes, no bounce, no benefit for that
+	// target) as lost for certain in dyingAnyway, not at
+	// RemovalConfidence (declared_removal_dooms.go, #8054). Off, the
+	// arena's `heuristic-without:DeclaredRemovalDooms`, a sacrifice of
+	// the target still paid a fifth of its price, and Village Rites
+	// passed under Go for the Throat at the creature. On in
+	// DefaultConfig; off in BaselineConfig.
+	DeclaredRemovalDooms bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -9450,6 +9459,8 @@ func DefaultConfig() Config {
 		DevourPermanent:    0.25,
 
 		SacrificeDyingAnyway: true,
+		// #8054: a declared removal spell's target is lost for certain.
+		DeclaredRemovalDooms: true,
 		// The mixed-table study (#3615): Warren Soultrader's 1 life.
 		DoomedLifeOutlets: true,
 		// #7372: no dying-anyway bar for a token made in response.
@@ -10147,6 +10158,7 @@ func BaselineConfig() Config {
 	c.DiscardCountsAllSources = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
+	c.DeclaredRemovalDooms = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
