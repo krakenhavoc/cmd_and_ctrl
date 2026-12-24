@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "5ed445c1-8a04-4fab-91ef-4d52db95c3b5",
 		Name:            "Soaring Thought-Thief",
-		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker, MillPlan: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Static: []game.StaticAbility{{

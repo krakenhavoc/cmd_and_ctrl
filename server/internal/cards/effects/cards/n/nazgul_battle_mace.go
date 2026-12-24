@@ -70,10 +70,12 @@ func nazgulBattleMaceTakeIt(g *game.Game, item *game.StackItem) error {
 	if p == nil || p.Eliminated || p.Life < 3 {
 		return putSacrificedCardOntoBattlefield(ctx, card, controller)
 	}
+	// Not paying hands the opponent the chooser's own card for good, and
+	// at 3 life paying is death: a card's worth of harm says both (#7593).
 	return effects.PickOption{
 		Player:   victim,
 		Question: "Nazgûl Battle-Mace — pay 3 life, or they put the card you sacrificed onto the battlefield?",
-		Options:  []game.ChoiceOption{{Label: "Pay 3 life", LifeCost: 3}, {Label: "Don't pay"}},
+		Options:  []game.ChoiceOption{{Label: "Pay 3 life", LifeCost: 3}, {Label: "Don't pay", Harm: effects.HarmCard}},
 		ThenKey:  nazgulBattleMaceAnswer,
 		Carry:    []uuid.UUID{card},
 	}.Apply(ctx)

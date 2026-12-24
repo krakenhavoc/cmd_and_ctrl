@@ -276,7 +276,7 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 		if row != nil && (p.crackedFree(st, src) || p.cashesDrawLand(st, src)) {
 			// #6759 (one_shot.go): the sacrifice of a one-shot source
 			// spends nothing the bot would keep, and a spare land's
-			// draw charges for the land (land_draw.go, #6765).
+			// draw charges for the land (cash_draw_land.go, #6765).
 			r := *row
 			r.SacrificeSelf = false
 			return rowCostsOnlyManaAndTaps(&r)

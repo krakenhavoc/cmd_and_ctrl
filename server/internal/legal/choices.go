@@ -1001,6 +1001,7 @@ func (e *enumerator) choiceMoves() bool {
 				if label == "" {
 					label = "option " + strconv.Itoa(i+1)
 				}
+				label += sameNameOptionNote(g, c.PickOptions, i, e.seat)
 				if i == 0 {
 					e.addAlwaysLegalChoice(c, reason+": "+label, p)
 					continue
@@ -3492,6 +3493,9 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 	case game.PendingChoiceChooseCards:
 		if c.AnyPlayerOffer != nil && c.AnyPlayerOffer.EachLife > 0 {
 			return e.offerLegPool(c)
+		}
+		if c.ChooseDestination == game.ChooseUntap {
+			return e.bestUntapFirst(c.ChooseCards)
 		}
 	case game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
 		// #2525: permanents AND seats, the engine's suggestion first so

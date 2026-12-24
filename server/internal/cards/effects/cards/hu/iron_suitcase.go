@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}: This artifact becomes a 3/3 Construct artifact creature with flying until end of turn.",
 			Cost:    effects.ManaCost("{3}"),
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if effects.SourceIsNewObject(g, item) {

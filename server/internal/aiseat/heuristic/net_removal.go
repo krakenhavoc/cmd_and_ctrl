@@ -65,7 +65,8 @@ func (st *state) commanderRemovalValue(cfg Config, c *protocol.CardView, full fl
 	back := 2*st.w.CommanderTax + cfg.DamageToOpponent*float64(max(c.Power, 0))
 	// #7212 (commander_engine.go): and one turn of what its engine yields.
 	back += st.commanderEngineTurn(cfg, c)
-	return min(full, back)
+	// #6719 (commander_pick.go): in a target prompt, what the recast costs.
+	return st.pickedCommanderValue(cfg, c, min(full, back), full)
 }
 
 // removalReturnsValue is what the move's declared returns give the

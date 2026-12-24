@@ -9,8 +9,8 @@ package lobby
 // restore point reached disk (so RestoreRooms, which walks restore
 // FILES, never visits it and the boot census never counts it); the
 // file was unusable (the census counts it as abandoned); or the file
-// came back but its row did not pair (loadEntry fails and the room is
-// dropped). In every case the row kept saying `active`, GET
+// came back but the table could not be paired with its row. In every
+// case the row kept saying `active`, GET
 // /admin/games listed a table nobody could reach, and DELETE and
 // archive answered 404 because both looked only at l.games.
 //
@@ -36,9 +36,10 @@ import (
 // table an admin closed is recorded too (GameRecord.Outcome).
 //
 // keep names the games whose restore point was deliberately left on
-// disk for a roll-forward (schema_too_new, unknown_effect_key). Their
-// rows stay as they are, so the binary that can read the file brings
-// the table back with its lifecycle intact.
+// disk: for a roll-forward (schema_too_new, unknown_effect_key), or for
+// a later pass (RestoreFromDisk lists the cases). Their rows stay as
+// they are, so whatever can restore the file brings the table back with
+// its lifecycle intact.
 //
 // Returns how many rows it closed. A store error is logged and skips
 // that row: a boot must not stop because one row is unreadable.

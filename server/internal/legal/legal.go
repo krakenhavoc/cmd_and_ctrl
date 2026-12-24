@@ -784,6 +784,11 @@ type Options struct {
 	// earlier, like OrderCostFuel.
 	OrderDiscard DiscardOrder
 
+	// OrderUntap ranks the lands of an "untap up to N lands" prompt
+	// (UntapOrder, untap_order.go, #7634). Nil, the default, keeps the
+	// prompt's own order.
+	OrderUntap UntapOrder
+
 	// KeepManaSources prices the seat's own untapped mana sources by
 	// what leaving each one untapped is worth while a cast is paid
 	// (#6677, #6678): a land of the colour a held instant needs, a
@@ -1551,6 +1556,44 @@ func targetLabel(g *game.Game, refs []game.TargetRef, seat uuid.UUID) string {
 		}
 	}
 	return s
+}
+
+// sameNameOptionNote tells apart option-pick branches that read the
+// same (#7591): on a vote over two Sol Rings, whose this one is and its
+// instance ID, " (controlled by Alice (seat 2), [id])". Empty unless
+// option i shares its label with another option and names exactly one
+// card in a public zone. A graveyard card has no controller, so it gets
+// the ID alone. Everything here is public for a face-down permanent
+// too: its controller and its ID are on every seat's board, and the
+// label itself is never looked behind.
+func sameNameOptionNote(g *game.Game, opts []game.ChoiceOption, i int, seat uuid.UUID) string {
+	if len(opts[i].Cards) != 1 {
+		return ""
+	}
+	shared := false
+	for j := range opts {
+		if j != i && opts[j].Label == opts[i].Label {
+			shared = true
+			break
+		}
+	}
+	if !shared {
+		return ""
+	}
+	id := opts[i].Cards[0]
+	if c := findBattlefield(g, id); c != nil {
+		if c.Controller == seat {
+			return " (yours, [" + id.String() + "])"
+		}
+		if p := playerByID(g, c.Controller); p != nil {
+			return " (controlled by " + p.Name + " (seat " + strconv.Itoa(p.Seat) + "), [" + id.String() + "])"
+		}
+		return " ([" + id.String() + "])"
+	}
+	if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneGraveyard {
+		return " ([" + id.String() + "])"
+	}
+	return ""
 }
 
 func idStrings(ids []uuid.UUID) []string {

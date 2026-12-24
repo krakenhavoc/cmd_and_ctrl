@@ -20,7 +20,8 @@ func init() {
 		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
 		OnResolve:    effects.DamageToFirstTargetStep(4),
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.InGraveyard(effects.InterveningIfYou("an opponent has no cards in hand", effects.S82OldB524NoOpponentHasCardsInHand,
+			effects.Optional(effects.InGraveyard(effects.InterveningIfPlayers("an opponent has no cards in hand",
+				effects.PlayerReads{effects.HandAtMost(game.FootprintOpponents)}, effects.S82OldB524NoOpponentHasCardsInHand,
 				effects.AtYourUpkeep("Rekindled Flame — return it from your graveyard to your hand", func(g *game.Game, item *game.StackItem) error {
 					return effects.ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneHand}.Apply(effects.NewContext(g, item))
 				}))), "Rekindled Flame — return it to your hand?"),

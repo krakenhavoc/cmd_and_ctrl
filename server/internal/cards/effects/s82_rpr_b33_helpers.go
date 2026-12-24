@@ -30,15 +30,16 @@ func DemandingDragonAsk(g *game.Game, item *game.StackItem) error {
 	if p == nil || p.Eliminated {
 		return nil
 	}
-	if len(CreaturesControlledByPlayer(g, victim)) == 0 {
+	creatures := CreaturesControlledByPlayer(g, victim)
+	if len(creatures) == 0 {
 		return demandingDragonDamage(ctx, victim)
 	}
 	return PickOption{
 		Player:   victim,
 		Question: demandingDragonName + " — take 5 damage, or sacrifice a creature?",
 		Options: []game.ChoiceOption{
-			{Label: demandingDragonTakeLabel},
-			{Label: demandingDragonSacLabel},
+			{Label: demandingDragonTakeLabel, LifeCost: 5},
+			{Label: demandingDragonSacLabel, Harm: SacrificeHarm(g, creatures, 1)},
 		},
 		ThenKey: demandingDragonAnswer,
 	}.Apply(ctx)

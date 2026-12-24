@@ -36,7 +36,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}: This land becomes a 3/3 Citizen creature with vigilance until end of turn. It's still a land. This ability costs {1} less to activate for each legendary creature and planeswalker you control.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{4}"),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.PermanentsYouControl(effects.And(effects.Legendary(), effects.Or(effects.Creature(), effects.Planeswalker()))),

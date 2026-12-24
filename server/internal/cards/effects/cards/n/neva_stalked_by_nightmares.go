@@ -26,9 +26,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "ba5895e1-f12b-43c7-b47c-376588d9d2d2",
-		Name:            "Neva, Stalked by Nightmares",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "ba5895e1-f12b-43c7-b47c-376588d9d2d2",
+		Name:         "Neva, Stalked by Nightmares",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "creature,enchantment"},
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(

@@ -29,6 +29,7 @@ const volrathGrant = "volrath-the-shapestealer/this-ability"
 
 var volrathCopyAbility = effects.ActivatedAbility{
 	Label:   "{1}: Until your next turn, Volrath becomes a copy of target creature with a counter on it, except it's 7/5 and it has this ability.",
+	Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 	Cost:    effects.ManaCost("{1}"),
 	Targets: effects.TargetCreature("target creature with a counter on it", func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return effects.HasCounterOfKind(c, "") }),
 	Effect: func(g *game.Game, item *game.StackItem) error {

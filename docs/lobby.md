@@ -7031,8 +7031,10 @@ calls at once run one after the other.
 - `quarantined`: tables left alone because they were busy in recent
   crashes ([below](#post-admingamesidrelease-quarantine-admin-only)).
 - `failed`: restore points that could not be rebuilt (a newer schema, an
-  unreadable file, a table with no usable rows). They are logged as at
-  boot and are not counted as deferred.
+  unreadable file, a table with no rows, or one whose rows the database
+  could not read just then). They are logged as at boot and are not counted
+  as deferred. In the last case the restore point stays on disk, so calling
+  this again brings the table back.
 - `load`, `load_limit`: the table load after the call, against the cap
   (`0` is no cap, and then every deferred table comes back).
 
@@ -7217,6 +7219,8 @@ an in-memory state store with a **5-minute TTL**. `callback` consumes the
 state once, exchanges the code, reads `/users/@me` and either claims the
 seat bound to the invite or mints the identity session, then redirects the
 browser to the SPA's `#/oauth-complete?…` fragment.
+Each of the two Discord calls gets 10 seconds; one that fails or does not
+answer in time is a **424**, and nothing is claimed or recorded.
 
 **`prompt`** ([ADR 0110](decisions/0110-remember-me.md) §2, S55). Both
 flows send Discord `prompt=none`, so a repeat sign-in with the same

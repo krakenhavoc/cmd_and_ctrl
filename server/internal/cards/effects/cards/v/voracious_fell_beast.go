@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Voracious Fell Beast — each opponent sacrifices a creature; create a Food token for each creature sacrificed this way",
+			effects.TriggerEdict(effects.WhenThisEnters("Voracious Fell Beast — each opponent sacrifices a creature; create a Food token for each creature sacrificed this way",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,
@@ -38,7 +38,7 @@ func init() {
 						Label:            "a creature",
 						Keyed:            voraciousFellBeastEdicted,
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

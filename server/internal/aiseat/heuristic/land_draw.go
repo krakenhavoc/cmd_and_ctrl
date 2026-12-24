@@ -1,109 +1,107 @@
 package heuristic
 
 import (
-	"strings"
+	"fmt"
+	"slices"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// land_draw.go is Config.CashSpareDrawLands (#6765): a land that
-// sacrifices itself to draw a card (Silent Clearing's "{1}, {T}, Sacrifice
-// this land: Draw a card") is cashed in once the bot has the mana it wants.
+// land_draw.go is #7598's Config.DrawFindsLandDrop: a draw instant worth
+// casting now is not held for the end step while a card it draws could be
+// this turn's land.
 //
-// Such a row paid for the land in full (selfSacrificeCost: 1.00 for an
-// untapped land), so a card (Weights.Hand, 1.20) for it netted 0.20, under
-// PassThreshold, whatever the bot's mana: lands7's 176 audit games offered
-// the horizon lands' draw 262 times and never made it. spare_mana.go
-// (#5085) settled the same trade for a mana rock and left lands out.
+// endStepDraw (eot_draws.go) already casts such a draw when it is the
+// line's own cast. HoldUpMana (holdup.go) did not read the land drop: on
+// bot39's seed 7740007 the bot had nine mana, its drop unused, no land in
+// hand, and Storm of Souls and Intellectual Offering to cast at +2.40
+// each. EndStepDrawEdge doubled the held Offering to +4.80, the bot
+// passed, and the land it drew at the end step came a turn late.
 //
-// A land is spare when the bot's other mana sources reach RampWantCap, one
-// land in hand counted as the next drop, and those on the battlefield
-// alone reach what its hand and commander want (spareRockHandWant, the two
-// dearest cards); it holds no spell with {X}, and no card in hand lacks a
-// colour. A spare land costs a surplus land's keep value (landWantedValue)
-// plus what its colours are worth (landGiveUpColors).
+// So in the bot's own first main phase, with landDropFindable:
 //
-// Like a one-shot source (one_shot.go) it is cashed in only in ADR 0126
-// §5's leftover windows, and after every other move that clears its bar,
-// so it spends no mana a spell or a held answer wants.
+//   - a draw instant priced no lower than the decision's one cast takes
+//     its place. Undeclared spells share one floor price, so such ties
+//     are common, and only the draw can find the land.
+//   - when the line casts a draw instant, no draw instant is a hold card
+//     for holdUp: the draw is cast, not held. Any other hold (a
+//     counterspell, a shield, removal) is weighed against it as before.
 //
-// The land drop reads the same fact. Of two land drops otherwise alike,
-// the one that will be a card goes first: judged-de3d513d-1016-s1 held
-// Silent Clearing and a Plains with six lands out and no spell, and
-// played the Plains. The bonus is a tie-break under land_order.go's
-// sequencing prices.
+// A line worth more than the draw is still weighed against the held draw.
+// The open drop is a reason to cast the draw now, not to spend its mana on
+// something else, which would put the land off further: in
+// judged-fcde5115-634-s3 the bot would tap out for Chief of the Foundry
+// under Fact or Fiction.
+//
+// A card that is an answer too (a modal counterspell, a draw that removes
+// or shields) is left out of both, and held as before.
 
-// landDropSpareDraw is what a land that would be spare once played, and
-// sacrifices itself to draw, adds to its land drop: over the colour fit of
-// a colour the bot already makes, under each sequencing price (0.25).
-const landDropSpareDraw = 0.1
+// landDrawWindow reports whether the switch applies in this window.
+func (p *Policy) landDrawWindow(st *state, moves []legal.Move) bool {
+	return p.cfg.DrawFindsLandDrop && st.sorcerySpeed && st.step == "precombat_main" && st.landDropFindable(moves)
+}
 
-// sacrificesToDraw reports whether land c's only use besides its mana is a
-// row that sacrifices it to draw: no triggered row, no static row but its
-// tapped entry (Racers' Ring), no other activated row, not a creature and
-// one mana a turn at most.
-func sacrificesToDraw(c *protocol.CardView) bool {
-	if c == nil || !isLand(c) || isCreature(c) || c.IsCommander || repeatableMana(c) > 1 {
+// isLandDraw reports whether m casts a draw instant that is no answer.
+func (p *Policy) isLandDraw(st *state, m legal.Move) bool {
+	card, cp, ok := isEndStepDraw(p.cfg, st, m)
+	return ok && castPurpose(card, cp).drawsAny() && !drawAnswers(card)
+}
+
+// withoutLandDraws is holds less the draw instants, when the line (indices
+// into moves) casts one for the land drop.
+func (p *Policy) withoutLandDraws(st *state, moves []legal.Move, line []int, holds []holdCard) []holdCard {
+	if !p.landDrawWindow(st, moves) ||
+		!slices.ContainsFunc(line, func(i int) bool { return p.isLandDraw(st, moves[i]) }) {
+		return holds
+	}
+	return slices.DeleteFunc(holds, func(h holdCard) bool {
+		return h.kind == holdSure && h.pick == "" && !drawAnswers(h.card)
+	})
+}
+
+// drawForLand puts a draw instant in the place of the decision d, a single
+// other cast worth no more than the draw.
+func (p *Policy) drawForLand(st *state, moves []legal.Move, d aiseat.Decision, plan []aiseat.PlanMember) (aiseat.Decision, bool) {
+	vals := st.generalVals
+	if !p.landDrawWindow(st, moves) || len(plan) > 1 || len(vals) != len(moves) ||
+		d.Index < 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindCast || p.isLandDraw(st, moves[d.Index]) {
+		return d, false
+	}
+	best := -1
+	for i, m := range moves {
+		if vals[i] >= vals[d.Index] && (best < 0 || vals[i] > vals[best]) && p.isLandDraw(st, m) {
+			best = i
+		}
+	}
+	if best < 0 {
+		return d, false
+	}
+	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("draw first, it may find this turn's land (%+.2f): before %s (%s)",
+		vals[best], moves[d.Index].Label, d.Reason)}, true
+}
+
+// drawAnswers reports whether a card that draws is also an answer worth
+// keeping for the opponents' turns, in any of its modes: it targets the
+// stack, or declares that it removes, protects, saves, prevents or
+// restricts.
+func drawAnswers(c *protocol.CardView) bool {
+	if answersStack(c.TargetMode) || declaresAnswer(c.Purpose) {
+		return true
+	}
+	if c.Modes == nil {
 		return false
 	}
-	found := false
-	for i := range c.AbilityRows {
-		r := &c.AbilityRows[i]
-		switch r.Kind {
-		case "triggered":
-			return false
-		case "static":
-			// How it entered says nothing about what it does since.
-			if !strings.HasPrefix(r.Label, "Enters tapped") {
-				return false
-			}
-		case "activated":
-			if r.Purpose == nil || r.Purpose.Draws < 1 || r.Purpose.Discards > 0 || !sacrificesItself(c, r.Label) {
-				return false
-			}
-			found = true
-		}
-	}
-	return found
+	return slices.ContainsFunc(c.Modes.Options, func(o protocol.ModeOptionView) bool {
+		return answersStack(o.TargetMode) || declaresAnswer(o.Purpose)
+	})
 }
 
-// manaToSpare reports that the bot needs no more than `sources` mana
-// sources and one land drop from its hand, land c left out (see the file
-// comment).
-func (p *Policy) manaToSpare(st *state, sources int, c *protocol.CardView) bool {
-	if st.seat == nil || sources < p.spareRockHandWant(st) || st.handShortOfMana(sources) {
-		return false
-	}
-	drop := 0
-	for i := range st.seat.Hand.Cards {
-		h := &st.seat.Hand.Cards[i]
-		if costHasX(h.ManaCost) {
-			return false
-		}
-		if isLand(h) && h.InstanceID != c.InstanceID {
-			drop = 1
-		}
-	}
-	return sources+drop >= p.cfg.RampWantCap
+func answersStack(targetMode string) bool {
+	return targetMode == "stack_spell" || targetMode == "stack_ability" || targetMode == "stack_item"
 }
 
-// cashesDrawLand reports whether giving up src to its own draw row costs
-// only a surplus land here: the bot's own spare land in a leftover window.
-func (p *Policy) cashesDrawLand(st *state, src *protocol.CardView) bool {
-	return p.cfg.CashSpareDrawLands && st.leftover && src != nil && src.Controller == st.me &&
-		sacrificesToDraw(src) && p.manaToSpare(st, st.manaSources()-repeatableMana(src), src)
-}
-
-// spareDrawLandCost is what cashesDrawLand's land costs.
-func (p *Policy) spareDrawLandCost(st *state, src *protocol.CardView) float64 {
-	return st.landWantedValue(p.cfg, st.manaSources()-repeatableMana(src)) + p.landGiveUpColors(st, src)
-}
-
-// landDropDrawBonus is landDropSpareDraw for a land in hand that would be
-// spare once played.
-func (p *Policy) landDropDrawBonus(st *state, c *protocol.CardView) float64 {
-	if p.cfg.CashSpareDrawLands && sacrificesToDraw(c) && p.manaToSpare(st, st.manaSources(), c) {
-		return landDropSpareDraw
-	}
-	return 0
+func declaresAnswer(ps *protocol.PurposeView) bool {
+	return slices.ContainsFunc([]string{"remove", "protect", "survive", "prevent", "restrict"}, ps.Declares)
 }

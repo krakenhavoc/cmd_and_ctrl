@@ -586,7 +586,7 @@ func (p *Policy) selfSacrificeCost(st *state, src *protocol.CardView) float64 {
 	if p.crackedFree(st, src) {
 		return 0
 	}
-	// #6765 (land_draw.go): a land the bot no longer needs, for a card.
+	// #6765 (cash_draw_land.go): a land the bot no longer needs, for a card.
 	if p.cashesDrawLand(st, src) {
 		return p.spareDrawLandCost(st, src)
 	}

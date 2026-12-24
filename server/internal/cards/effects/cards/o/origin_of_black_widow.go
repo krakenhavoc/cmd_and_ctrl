@@ -27,7 +27,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a creature"), effects.EachOpponentSacrificesACreature),
+			effects.TriggerEdict(effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a creature"), effects.EachOpponentSacrificesACreature)),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "creatures you control gain deathtouch until end of turn"), originOfBlackWidowDeathtouch),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "each opponent loses 1 life for each creature card in their graveyard"), effects.OneRingDrain),
 		},

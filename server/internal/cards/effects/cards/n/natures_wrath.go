@@ -32,10 +32,10 @@ func init() {
 						Else:     effects.UpkeepSacrificeSource,
 					}.Apply(effects.NewContext(g, item))
 				}),
-			effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices an Island or blue permanent of their choice",
-				"an Island or blue permanent", effects.OldB820IslandOrBlue),
-			effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices a Swamp or black permanent of their choice",
-				"a Swamp or black permanent", effects.OldB820SwampOrBlack),
+			effects.TriggerEdict(effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices an Island or blue permanent of their choice",
+				"an Island or blue permanent", effects.OldB820IslandOrBlue)),
+			effects.TriggerEdict(effects.OldB820PermanentEntersMatching("Nature's Wrath — that player sacrifices a Swamp or black permanent of their choice",
+				"a Swamp or black permanent", effects.OldB820SwampOrBlack)),
 		},
 	})
 }

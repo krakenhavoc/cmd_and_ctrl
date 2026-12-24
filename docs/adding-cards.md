@@ -3007,8 +3007,7 @@ The block check reads it off the recipient's composite key, so the rule's
 source is the recipient: scope it `effects.OnSelf()`, and it ends with the
 grant or when the recipient loses its abilities. Hish of the Snake Cult's
 "Snakes you control have daunt" is
-`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
-in a bundle given by `TribalAbilityGrant`.
+`CantBeBlockedByPowerAtMost(OnSelf(), 2)` in a bundle given by `TribalAbilityGrant`.
 
 ### S9-20 continuous-effect one-offs (S82 #6479)
 
@@ -3351,6 +3350,15 @@ TriggerWithPurpose(WheneverACreatureYouControlDies(...), game.Purpose{DeathPayof
 and on an activated row as `Purpose:` beside its `Label` (a loot is
 `{Draws: 1, Discards: 1}`).
 
+- **A sweep that gives its victims' controllers something** declares it in
+  `Sweep.Returns` (#7682): the tokens, cards or basic lands for each
+  permanent removed (Rampage of the Clans' `{CreatureTokens: 1,
+  TokenPower: 3, TokenToughness: 3}`), or `PerPlayer` for once to each
+  player who controls a permanent of the class (Fade from History). A gift
+  counted any other way stays undeclared: Shatter the Sky's card goes to
+  whoever controls a creature with power 4 or greater, Wave of Vitriol's
+  basics count only the lands it took, and Seeds of Innocence's life is
+  each artifact's mana value.
 - **A bounce land** declares `Purpose: game.Purpose{ReturnsLandOnEntry: true}`
   on the Spec for its mandatory return of a land you control (#4317).
   `LandEntry` is projected from the registered replacement shape, rather
@@ -3419,11 +3427,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   LandfallPaying("Tatyova — gain 1 life and draw a card (landfall)",
   	game.LandfallPayoff{Draws: 1, LifeGain: 1}, effect)
   Optional(LandfallPaying("Emeria Angel — create a Bird",
-  	game.LandfallPayoff{Tokens: 1}, effect), "…")
+  	game.LandfallPayoff{Tokens: 1, TokenPower: 1, TokenToughness: 1,
+  		TokenKeywords: "flying"}, effect), "…")
   ```
 
   The amounts are `Draws`, `LifeGain`, `Tokens`, `Mana` (Lotus Cobra),
-  `Counters` (on its source), `Energy` and `DamageEachOpponent`. A
+  `Counters` (on its source), `Energy` and `DamageEachOpponent`. When
+  every token is a creature with one printed body, declare it in
+  `TokenPower`, `TokenToughness` and `TokenKeywords` (#7684); leave them out
+  for a Clue, or when the board decides which token is made (Scute Swarm). A
   payoff counted at resolution (Avenger of Zendikar's counter on each
   Plant) or conditioned on the lands (Field of the Dead, a Mountain's
   extra mana on Koth, the Geomancer) leaves that part out; a row with
@@ -3531,7 +3543,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares
-  `AnswerRemove`; a sweep on a triggered row (a saga chapter that
+  `AnswerRemove`. When it takes from one player the triggering event names
+  ("at the beginning of each player's upkeep, that player sacrifices ...",
+  "deals combat damage to a player, that player sacrifices ..."), wrap it in
+  `TriggerEdictOf(game.EdictEventActor, ...)` or
+  `TriggerEdictOf(game.EdictEventTarget, ...)`, so nobody else stops for it
+  (#7595). A sweep on a triggered row (a saga chapter that
   destroys all creatures) declares its `Sweep` as above. Smart autopass
   stops a player holding a free answer for an opponent's trigger that
   declares either and reaches something they control (ADR 0009, #3882).
@@ -8775,7 +8792,8 @@ plus a **rule**.
 ```go
 BlockRules: []game.BlockRule{
     CantBeBlockedExceptBy(OnAttached(), OfCreatureType("Wall"), "Walls"),     // Prowler's Helm
-    CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less"),   // Legolas Greenleaf
+    CantBeBlockedByPowerAtMost(OnSelf(), 2),                                  // Legolas Greenleaf
+    CantBeBlockedBy(OnSelf(), Artifact(), "artifact creatures"),              // any other barred set
     CantBlockAttackers(PowerLessThanSource(), ControlledBySourceController(),
         "creatures with power less than Champion of Lambholt's can't block creatures its controller controls"),
     CantBeBlockedWhile(OnAttached(), PowerLE(3)),                             // Thieves' Tools
@@ -8787,6 +8805,13 @@ BlockRules: []game.BlockRule{
 - **The scope is never optional.** A rule is read off every permanent
   for every pair the engine checks, so a hand-written `Pair` that
   forgets "is this attacker mine?" binds the whole table.
+- **A comparison of power has its own constructor**, which also puts the
+  rule on the wire for the bots (`cant_be_blocked_by`, #7550):
+  `CantBeBlockedByPowerAtMost`, `CantBeBlockedByPowerAtLeast`,
+  `CantBeBlockedByGreaterPower` and `CantBeBlockedByLesserPower`.
+  `TestPowerBlockRulesDeclareTheirBar` fails on "power N or less" built
+  from `CantBeBlockedBy`. A rule with a further condition (Arctic Foxes)
+  stays on `CantBeBlockedBy` with a label that says so.
 - **The label is the printed parameter.** The player reads it in the
   refusal sentence ("can't be blocked except by Walls, and Llanowar
   Elves is not one").
@@ -9180,6 +9205,20 @@ ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);
 keep the trigger-time check in the row's condition as before (#3033).
+An "if" about the permanents on the battlefield is `CondBoard`, or
+`InterveningIfYou(name, test, row)` for both checks at once. Its test must
+not read a life total or a hand: the check takes a gain or a draw to change
+no board condition, so the order prompt is skipped and the trigger can be
+lost (#7660). "If you have 5 or less life" and "if you have no cards in
+hand" are `CondPlayers`, or `InterveningIfPlayers(name, reads, test, row)`,
+where `reads` says whose life or hand it is and which way it moves to break
+the condition: `PlayerReads{LifeAtMost(game.FootprintYou)}`, and likewise
+`LifeAtLeast`, `LifeAny`, `HandAtMost`, `HandAtLeast` and `HandAny`. Set
+`Board: true` on a `CondPlayers` that reads the battlefield as well, and
+`Reads` on a `CreateTokensForEach` or `InvestigateForEach` that counts by
+hands or life. `TestBoardConditionsReadNoLifeTotalOrHand` fails on a read
+that isn't declared, and `TestPlayerConditionsBreakOnlyTheWayTheyDeclare`
+on a direction that is wrong.
 "Create an X/X token" with X from the cast is `CreateXByXToken` on a
 row with `XFromCast: true`; "a token for each …" on the battlefield is
 `CreateTokensForEach`; and a subject that is the event's source ("that
@@ -13632,6 +13671,16 @@ list out of what the chooser can actually DO (CR 608.2) and put a
 branch that always works FIRST — the enumerator marks that one
 always-legal, and a prompt whose every branch can fail is a seat that
 can be stuck (#544).
+
+**Two bad branches (#7593).** "Loses 3 life unless they sacrifice a
+creature or discard a card", "exile this creature unless you pay 2 life":
+price every branch, or a bot takes the first one listed whatever its life
+total. Put the life (or damage) in `game.ChoiceOption.LifeCost` and the rest
+in `Harm`: `SacrificeHarm(g, candidates, n)` for a sacrifice, `HarmCard` per
+card discarded, `TapHarm(g, id)` for a tap
+([option_harm.go](../server/internal/cards/effects/option_harm.go)). A branch
+that costs the chooser nothing gets no `Harm`. They are hints on the prompt;
+the branch still does the losing. See `punisher_repeat.go`.
 
 **A choice among payments (#2854).** "May pay {1} or {2}", "unless
 they pay {B} or {3}": give each paid option its price in
@@ -18492,6 +18541,15 @@ ctx.SourcePermanent()                                                           
   one discard prompt for X cards, then a +1/+1 counter per nonland card discarded.
   `ConniveEach` is the one-at-a-time form for several creatures. Raffine counts the
   attacking creatures when the ability resolves.
+- **A replacement that stops creatures dying** says whose with `StopsDeaths` (ADR 0241's
+  amendment of 2026-12-23). `GraveyardBecomesExile` and `SuppressesDying` set it. A card that
+  builds its own ("if a creature an opponent controls would die, exile it instead") adds
+  `StopsDeaths: game.DeathStop{Whose: game.DeathStopOpponents}`, with `NontokenOnly` for a
+  nontoken creature.
+- **"<Matching> spells you cast cost {N} less"** is declared for the bot with
+  `DeclaresDiscount(CostsLess(...), game.SpellDiscount{Amount: 1, TypeWords: "Instant Sorcery"})`
+  (#7614), when the fields say the clause exactly. Leave out "the first spell each turn", a chosen
+  type and an Eminence row. `AffinityFor` declares its own.
 - **"Instead exile it with a <kind> counter on it"** is `GraveyardBecomesExile{ExileCounter: "void"}`;
   the counter lands with the card (`ReplacementEvent.ExileCounter`, ADR 0013 amendment
   2026-10-13). Read it back with `c.Counters["void"]` on a card in `g.Exile`. Dauthi

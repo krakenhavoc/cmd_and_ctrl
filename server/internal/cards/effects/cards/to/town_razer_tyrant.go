@@ -1,6 +1,8 @@
 package cardsto
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -80,7 +82,7 @@ func townRazerTyrantUpkeep(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.PickOption{
 		Question: "Town-Razer Tyrant — sacrifice this permanent, or it deals 2 damage to you",
-		Options:  []game.ChoiceOption{{Label: townRazerSacrifice}, {Label: townRazerDamage}},
+		Options:  []game.ChoiceOption{{Label: townRazerSacrifice, Harm: effects.SacrificeHarm(g, []uuid.UUID{item.SourceCardID}, 1)}, {Label: townRazerDamage, LifeCost: 2}},
 		ThenKey:  townRazerTyrantChose,
 		WithItem: true,
 	}.Apply(ctx)

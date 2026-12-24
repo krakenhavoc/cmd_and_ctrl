@@ -24,13 +24,13 @@ func init() {
 		Name:         "Silverclad Ferocidons",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B08EnrageTrigger("Silverclad Ferocidons — Enrage: each opponent sacrifices a permanent of their choice",
+			effects.TriggerEdict(effects.Cmdr2B08EnrageTrigger("Silverclad Ferocidons — Enrage: each opponent sacrifices a permanent of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,
 						Label:            "a permanent",
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

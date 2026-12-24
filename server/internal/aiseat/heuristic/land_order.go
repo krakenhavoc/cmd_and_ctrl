@@ -26,7 +26,7 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			if b := p.landDropColourFit(st, c); b != 0 {
 				v += b
 			}
-			// #6765 (land_draw.go): a land the bot will cash in for a card.
+			// #6765 (cash_draw_land.go): a land the bot will cash in for a card.
 			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
@@ -130,6 +130,11 @@ func (p *Policy) landUnlocksSpell(st *state, land *protocol.CardView) (unlocks b
 			continue
 		}
 		if p.cfg.LandSpellNeedsTarget && handCardHasNoTarget(card) {
+			continue
+		}
+		if p.cfg.PriceLandWorth && !st.myTurn && !castableOffTurn(card) {
+			// #7612: a Path to Exile's basic casts no creature on the
+			// opponent's turn.
 			continue
 		}
 		cost := parseManaCost(card.ManaCost, 0)
@@ -283,6 +288,9 @@ func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
 	}
 	if c.Purpose.LandEntry != "" || !p.cfg.LandDropColours {
 		return c.Purpose.LandEntry
+	}
+	if e, ok := p.revealLandEntry(st, c); ok {
+		return e
 	}
 	if types := c.Purpose.LandEntryUnlessLandTypes; types != "" && p.cfg.CheckLandEntry {
 		// A checkland (#6775): untapped while the bot controls a land of

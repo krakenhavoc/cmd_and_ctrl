@@ -57,7 +57,7 @@ func indulgentTormentorAsk(g *game.Game, item *game.StackItem) error {
 	options := []game.ChoiceOption{{Label: "Let them draw a card"}}
 	creatures := effects.CreaturesControlledByPlayer(g, victim)
 	if len(creatures) > 0 {
-		options = append(options, game.ChoiceOption{Label: tormentorSacrificeLabel})
+		options = append(options, game.ChoiceOption{Label: tormentorSacrificeLabel, Harm: effects.SacrificeHarm(g, creatures, 1)})
 	}
 	if p.Life >= 3 {
 		options = append(options, game.ChoiceOption{Label: tormentorLifeLabel, LifeCost: 3})

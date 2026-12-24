@@ -1,118 +1,129 @@
 package heuristic_test
 
 import (
+	"strings"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
-// land_draw_test.go pins #6765's Config.CashSpareDrawLands: Silent
-// Clearing's "{1}, {T}, Sacrifice this land: Draw a card".
+// land_draw_test.go is #7598's Config.DrawFindsLandDrop (land_draw.go).
 
-func silentClearing(id string) protocol.CardView {
-	const label = "{1}, {T}, Sacrifice this land: Draw a card."
-	draw := &protocol.PurposeView{Draws: 1, Answers: &[]string{"value"}}
-	c := land(id, 0)
-	c.Name, c.TypeLine = "Silent Clearing", "Land"
-	c.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, LifeCost: 1, Produced: "{W|B}"}}
-	c.AbilityRows = []protocol.AbilityRowView{{Kind: "activated", Label: label, Purpose: draw}}
-	c.ActivatedAbilities = []protocol.ActivatedAbilityView{{Index: 0, Label: label, ManaCost: "{1}", TapCost: true, SacrificeSelf: true, Purpose: draw}}
-	c.Purpose = &protocol.PurposeView{LandEntry: "untapped"}
-	return c
+func noLandDraw() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.DrawFindsLandDrop = false
+	return heuristic.NewWithConfig(c)
 }
 
-func basicPlains(id string) protocol.CardView {
-	p := land(id, 0)
-	p.Name, p.TypeLine = "Plains", "Basic Land — Plains"
-	p.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{W}"}}
-	return p
+// offeringTable is seed 7740007's window: seat 0's first main phase with
+// nine mana, `played` lands played, Storm of Souls (which declares
+// nothing) and Intellectual Offering (draw three, and an untap declared
+// as a combat grant) in hand, and one opponent left with four cards.
+func offeringTable(t *testing.T, played int) aiseat.Input {
+	t.Helper()
+	storm := sorcery(cardID(20), 0, "Storm of Souls", "{4}{R}{R}", nil)
+	offering := spell(cardID(21), 0, "Intellectual Offering", "{4}{R}")
+	offering.Purpose = &protocol.PurposeView{Draws: 3, Answers: &[]string{"combat_grant"}}
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withHand(storm, offering), withLife(33), landPlayed(played)), newSeat(1, withHandCount(4), withLife(22))},
+		withBattlefield(manaLands(9, 0, 100)...),
+		withTurn(12, 0, "precombat_main"),
+	)
+	return input(0, v, passMove(0), castMove(t, 0, storm.InstanceID, "Cast Storm of Souls"),
+		castMove(t, 0, offering.InstanceID, "Cast Intellectual Offering"))
 }
 
-func noSpareDrawLands() *heuristic.Policy {
-	cfg := heuristic.DefaultConfig()
-	cfg.CashSpareDrawLands = false
-	return heuristic.NewWithConfig(cfg)
-}
-
-func plainsRow(n int) []protocol.CardView {
-	var out []protocol.CardView
-	for i := range n {
-		out = append(out, basicPlains(cardID(100+i)))
+func TestDrawInstantThatMayFindTheLandDropIsNotHeldUp(t *testing.T) {
+	in := offeringTable(t, 0)
+	d := decide(t, noLandDraw(), in)
+	if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold up: 5 mana for Intellectual Offering") {
+		t.Fatalf("switch off: chose %q (%q), want the hold: the test shows nothing", got, d.Reason)
 	}
-	return out
+	d = decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Cast Intellectual Offering" {
+		t.Errorf("chose %q (%q), want the draw, which may find this turn's land", got, d.Reason)
+	}
 }
 
-func TestSpareSilentClearingIsCashedIn(t *testing.T) {
-	clearing := silentClearing(cardID(20))
-	for _, c := range []struct {
-		name   string
-		others int
-		step   string
-		hand   []protocol.CardView
-		want   bool
-	}{
-		{"seven other sources, last main phase", 7, "postcombat_main", nil, true},
-		{"six, with the seventh land in hand", 6, "postcombat_main", []protocol.CardView{basicPlains(cardID(30))}, true},
-		{"six, no land in hand", 6, "postcombat_main", nil, false},
-		{"five, lands in hand", 5, "postcombat_main", []protocol.CardView{basicPlains(cardID(30)), basicPlains(cardID(31))}, false},
-		{"first main phase: combat and the casts after it come first", 8, "precombat_main", nil, false},
-		{"a nine-drop in hand still wants the land", 8, "postcombat_main", []protocol.CardView{spell(cardID(32), 0, "Nine", "{7}{W}{W}")}, false},
-		{"an X spell in hand uses every mana", 8, "postcombat_main", []protocol.CardView{spell(cardID(33), 0, "X", "{X}{W}")}, false},
-		{"its black is the only source of a colour in hand", 8, "postcombat_main", []protocol.CardView{spell(cardID(34), 0, "Black", "{1}{B}{B}")}, false},
+// With the land drop made, or a land in hand for it, or in the second
+// main phase, the hold stands.
+func TestDrawInstantIsStillHeldUpWithNoLandToFind(t *testing.T) {
+	made := offeringTable(t, 1)
+	inHand := offeringTable(t, 0)
+	mtn := land(cardID(30), 0)
+	inHand.View.Seats[0].Hand.Cards = append(inHand.View.Seats[0].Hand.Cards, mtn)
+	inHand.View.Seats[0].Hand.Count++
+	inHand.Moves = append(inHand.Moves, landMove(t, 0, mtn.InstanceID))
+	second := offeringTable(t, 0)
+	second.View.Turn.Step = "postcombat_main"
+	for name, in := range map[string]aiseat.Input{"drop made": made, "land in hand": inHand, "second main": second} {
+		on, off := decide(t, heuristic.New(), in), decide(t, noLandDraw(), in)
+		if on.Index != off.Index || strings.HasPrefix(chose(t, in, on), "Cast") {
+			t.Errorf("%s: chose %q (%q), want what the switch off chose, %q", name, chose(t, in, on), on.Reason, chose(t, in, off))
+		}
+	}
+}
+
+// A 3/3 (+2.71) is worth more than Fact or Fiction cast now (+1.80) and
+// less than Fact or Fiction held: the hold stands. Dropping it would tap
+// the bot out for the 3/3 and find no land at all.
+func TestHeldDrawIsNotSpentOnABetterCastForTheLandDrop(t *testing.T) {
+	in := eotEdgeTable(t, 3)
+	in.View.Seats[0].LandsPlayedThisTurn = 0
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold up: 4 mana for Fact or Fiction") {
+		t.Errorf("chose %q (%q), want the hold", got, d.Reason)
+	}
+}
+
+// A draw that is also an answer keeps its mana open: a modal counterspell
+// offered for its draws, and an instant that draws and shields.
+func TestDrawThatIsAnAnswerIsStillHeldUp(t *testing.T) {
+	for name, set := range map[string]func(*protocol.CardView){
+		"counterspell mode": func(c *protocol.CardView) {
+			c.Modes = &protocol.ModeSpecView{Min: 1, Max: 2, Options: []protocol.ModeOptionView{
+				{Label: "Counter target spell.", TargetMode: "stack_spell"},
+				{Label: "Draw three cards.", Purpose: &protocol.PurposeView{Draws: 3, Answers: &[]string{"value"}}},
+			}}
+		},
+		"removal": func(c *protocol.CardView) { c.Purpose.Answers = &[]string{"remove"} },
+		"shield":  func(c *protocol.CardView) { c.Purpose.Answers = &[]string{"combat_grant", "protect"} },
 	} {
-		v := newView([]protocol.PlayerView{newSeat(0, withHand(c.hand...)), newSeat(1)}, withTurn(9, 0, c.step),
-			withBattlefield(append(plainsRow(c.others), clearing)...))
-		moves := []legal.Move{passMove(0), activateMove(t, 0, clearing.InstanceID, clearing.ActivatedAbilities[0].Label, &legal.MoveCost{Mana: "{1}"})}
-		in := input(0, v, moves...)
-		if got := decide(t, heuristic.New(), in).Index == 1; got != c.want {
-			t.Errorf("%s: cashed in = %v, want %v", c.name, got, c.want)
-		}
-		if decide(t, noSpareDrawLands(), in).Index == 1 {
-			t.Errorf("%s: cashed in with the switch off", c.name)
-		}
+		t.Run(name, func(t *testing.T) {
+			in := offeringTable(t, 0)
+			set(&in.View.Seats[0].Hand.Cards[1])
+			d := decide(t, heuristic.New(), in)
+			if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold up: 5 mana for Intellectual Offering") {
+				t.Errorf("chose %q (%q), want the answer held", got, d.Reason)
+			}
+		})
 	}
 }
 
-// A cast that wants the mana goes first: the draw is taken last.
-func TestSpareSilentClearingWaitsForTheCast(t *testing.T) {
-	clearing := silentClearing(cardID(20))
-	bear := creature(cardID(40), 0, "Bear", 2, 2, withCost("{1}{W}"))
-	v := newView([]protocol.PlayerView{newSeat(0, withHand(bear)), newSeat(1)}, withTurn(9, 0, "postcombat_main"),
-		withBattlefield(append(plainsRow(8), clearing)...))
-	in := input(0, v, passMove(0), activateMove(t, 0, clearing.InstanceID, clearing.ActivatedAbilities[0].Label, &legal.MoveCost{Mana: "{1}"}),
-		castMove(t, 0, bear.InstanceID, "Cast Bear"))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast Bear" {
-		t.Errorf("chose %q, want the cast first", got)
+// A counterspell that draws (Dismiss) guards the bot's life against
+// Impact Tremors: its mana is held over a Fact or Fiction that would tap
+// the bot out to look for the land drop.
+func TestCounterspellThatDrawsIsHeldOverADrawForTheLandDrop(t *testing.T) {
+	in := lifeGuardTable(t, 1, 3)
+	seat := &in.View.Seats[0]
+	seat.LandDropsPerTurn, seat.LandsPlayedThisTurn = 1, 0
+	dismiss := counterspell(cardID(1))
+	dismiss.Name, dismiss.ManaCost = "Dismiss", "{2}{R}{R}"
+	dismiss.Purpose = &protocol.PurposeView{Draws: 1, Answers: &[]string{"remove"}}
+	fof := redFactOrFiction(cardID(20))
+	seat.Hand.Cards = []protocol.CardView{dismiss, fof}
+	in.Moves = []legal.Move{passMove(0), castMove(t, 0, fof.InstanceID, "Cast Fact or Fiction")}
+	d := decide(t, heuristic.New(), in)
+	if got := chose(t, in, d); got != "Pass priority" || !strings.HasPrefix(d.Reason, "hold up: 4 mana for Dismiss") {
+		t.Errorf("chose %q (%q), want Dismiss's mana held", got, d.Reason)
 	}
 }
 
-// Racers' Ring enters tapped, which leaves its draw its only other use; a
-// land with a static ability that works on the battlefield is kept.
-func TestOnlyALandWithNoOtherUseIsCashedIn(t *testing.T) {
-	for label, want := range map[string]bool{"Enters tapped.": true, "Creatures you control have trample.": false} {
-		ring := silentClearing(cardID(20))
-		ring.AbilityRows = append(ring.AbilityRows, protocol.AbilityRowView{Kind: "static", Label: label})
-		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)}, withTurn(9, 0, "postcombat_main"),
-			withBattlefield(append(plainsRow(8), ring)...))
-		in := input(0, v, passMove(0), activateMove(t, 0, ring.InstanceID, ring.ActivatedAbilities[0].Label, &legal.MoveCost{Mana: "{1}"}))
-		if got := decide(t, heuristic.New(), in).Index == 1; got != want {
-			t.Errorf("a land with %q: cashed in = %v, want %v", label, got, want)
-		}
+func TestBaselineDoesNotDrawForTheLandDrop(t *testing.T) {
+	if heuristic.BaselineConfig().DrawFindsLandDrop || !heuristic.DefaultConfig().DrawFindsLandDrop {
+		t.Error("DrawFindsLandDrop is off in BaselineConfig and on in DefaultConfig (#7598)")
 	}
-}
-
-// Of two land drops that buy nothing, the land that will be a card goes
-// first once its mana is spare, and the Plains before that.
-func TestSpareSilentClearingIsTheLandDrop(t *testing.T) {
-	clearing, plains := silentClearing(cardID(20)), basicPlains(cardID(21))
-	moves := []legal.Move{passMove(0), landMove(t, 0, plains.InstanceID), landMove(t, 0, clearing.InstanceID)}
-	view := func(lands int) protocol.GameView {
-		return newView([]protocol.PlayerView{newSeat(0, withHand(plains, clearing)), newSeat(1)},
-			withTurn(9, 0, "precombat_main"), withBattlefield(plainsRow(lands)...))
-	}
-	chooses(t, heuristic.New(), moves, view(6), clearing.InstanceID)
-	chooses(t, heuristic.New(), moves, view(5), plains.InstanceID)
-	chooses(t, noSpareDrawLands(), moves, view(6), plains.InstanceID)
 }

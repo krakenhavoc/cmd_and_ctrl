@@ -55,15 +55,16 @@ func mogisUpkeepPunisher(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)
-	if len(effects.CreaturesControlledByPlayer(g, victim)) == 0 {
+	creatures := effects.CreaturesControlledByPlayer(g, victim)
+	if len(creatures) == 0 {
 		return mogisDamage(ctx, victim)
 	}
 	return effects.PickOption{
 		Player:   victim,
 		Question: "Mogis, God of Slaughter — take 2 damage, or sacrifice a creature?",
 		Options: []game.ChoiceOption{
-			{Label: "Take 2 damage"},
-			{Label: "Sacrifice a creature"},
+			{Label: "Take 2 damage", LifeCost: 2},
+			{Label: "Sacrifice a creature", Harm: effects.SacrificeHarm(g, creatures, 1)},
 		},
 		ThenKey:  mogisAnswered,
 		Carry:    []uuid.UUID{victim},

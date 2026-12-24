@@ -264,10 +264,21 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.pumpSignValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7554: "gains your choice of" keywords (keyword_choice.go).
+		if v, why, ok := p.keywordOptionValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6764: "tap or untap that permanent" by whose it is
 		// (redirect_choices.go).
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
+		}
+	case choiceLegendRule:
+		// data55: the legend rule's keep (legend_keep.go).
+		if p.cfg.PriceLegendKeep {
+			if v, ok := st.legendKeepValue(p.cfg, ch, cp.Target); ok {
+				return v, "legend rule: keep the one worth the most"
+			}
 		}
 	case choiceRetarget:
 		// #6764: Deflecting Swat's new target (redirect_choices.go).
@@ -324,6 +335,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// (protection_evasion.go).
 			if v := p.protectionKillColor(st, cp.Color); v > 0 {
 				return v, "protect from " + cp.Color + " for the kill"
+			}
+		}
+		if purpose == colorForProtection {
+			// #7641: the opponent the protected creature is fighting
+			// (protection_combat_color.go).
+			if v, ok := st.protectionCombatColor(p.cfg, ch, cp.Color); ok {
+				return v, "protect from " + cp.Color + " in combat"
 			}
 		}
 		return st.colorChoiceValue(p.cfg, purpose, cp.Color)
@@ -410,6 +428,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #7577: a trigger that exiles its own source before it returns
+		// the pick gets nothing back for the source (self_exile_pick.go).
+		if v, ok := p.selfExilePickValue(st, ch, targets); ok {
+			return v, "pick target: not the card the trigger exiles"
+		}
 		// #7099: a copy's new target, by what the copied spell does to
 		// it (copy_retarget.go).
 		if v, ok := p.copyRetargetValue(st, ch, targets); ok {
@@ -460,8 +483,16 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// nothing (stun_picks.go).
 		if st.pickStunsOnly(p.cfg, ch) {
 			targets = st.dropStunned(targets)
+			// data55: a stun on the bot's own creature is a loss.
+			var ownLoss float64
+			if p.cfg.StunSparesOwn {
+				targets, ownLoss = st.splitOwnStuns(targets)
+			}
 			if st.ownStunLock() {
-				return st.lockedStunValue(p.cfg, targets), "pick target: lock it under the stun lock"
+				return st.lockedStunValue(p.cfg, targets) - ownLoss, "pick target: lock it under the stun lock"
+			}
+			if ownLoss > 0 {
+				return st.targetsValue(p.cfg, targets) - ownLoss, "pick target: a stun on our own"
 			}
 		}
 		// #6968: a tap is worth what it stops (tap_targets.go).
@@ -602,10 +633,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				continue
 			}
 			// #6634: and how a land enters (search_entry.go).
-			// #7249: and the mana a computed row adds (a Tron piece).
+			// #7249: and the mana a computed row adds (a Tron piece),
+			// #7612: with what it adds to the others (land_worth.go).
 			// #7411: and what the board needs (tutor_board.go).
 			// #7224: and the landfall it sets off after it enters (search_landfall.go).
-			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.searchComputedMana(st, c)
+			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -799,7 +831,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a free untap ("untap up to five lands") names the
 		// bot's own lands (untap_pick.go).
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
-			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
+			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).
@@ -854,7 +886,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "hide the best free play"
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
-			return v, "take the best from the library"
+			// #7612: a Tron piece by what it taps for (land_worth.go).
+			return v + p.takenLandsMana(st, ch, cp.CardIDs), "take the best from the library"
 		}
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).

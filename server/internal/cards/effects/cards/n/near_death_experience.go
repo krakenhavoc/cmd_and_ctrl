@@ -28,7 +28,8 @@ func init() {
 		Name:         "Near-Death Experience",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you have exactly 1 life", nearDeathExperienceExactlyOne, t),
+			effects.InterveningIfPlayers("you have exactly 1 life",
+				effects.PlayerReads{effects.LifeAny(game.FootprintYou)}, nearDeathExperienceExactlyOne, t),
 		},
 	})
 }

@@ -39,7 +39,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{effects.AttackDrainNTriggerWhen("Restless Fortress", 2, effects.ThisAttacked)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}{B}: This land becomes a 1/4 white and black Nightmare creature until end of turn. It's still a land.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{2}{W}{B}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

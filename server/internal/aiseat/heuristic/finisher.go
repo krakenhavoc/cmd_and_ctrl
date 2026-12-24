@@ -71,6 +71,11 @@ func (p *Policy) finisherCastValue(st *state, card *protocol.CardView) (float64,
 	if self != nil {
 		self = pumped(self, []*protocol.PurposeView{{Pump: &pump}})
 	}
+	// #7697: the mana creatures the payment taps don't swing
+	// (finisher_payment.go). The check without the pump reads the board
+	// as it is.
+	board := st
+	st = st.withTapped(p.finisherPayers(st, card, &pump))
 	v := 0.0
 	for _, c := range st.teamPumped(&pump) {
 		gain, kills := p.pumpAttackGain(st, c, &pump)
@@ -81,7 +86,7 @@ func (p *Policy) finisherCastValue(st *state, card *protocol.CardView) (float64,
 	}
 	lethal := false
 	for _, o := range st.opps {
-		if !p.teamLethal(st, o, nil, nil) && p.teamLethal(st, o, &pump, self) {
+		if !p.teamLethal(board, o, nil, nil) && p.teamLethal(st, o, &pump, self) {
 			lethal = true
 			break
 		}

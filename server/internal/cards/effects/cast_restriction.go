@@ -206,6 +206,8 @@ func OpponentsCantCastDuringYourTurn(label string, match CardPredicate) game.Cas
 			}
 			return MatchCastCard(q.Game, match, q.Controller, q.Card)
 		},
+		// #6696: said as data for the bots, for the whole lock only.
+		LocksOpponentsOnYourTurn: match == nil,
 	}
 }
 

@@ -124,7 +124,8 @@ type ChoiceOption struct {
 	// wire payload otherwise prices "lose 3 life" exactly like
 	// "discard a card", and a bot at 3 life picks the life and dies.
 	//
-	// The engine does NOT deduct it. The branch does.
+	// The engine does NOT deduct it. The branch does. "Take 2 damage"
+	// declares 2 as well (#7593).
 	LifeCost int
 
 	// Player is the SEAT this option is about, for an option list
@@ -173,8 +174,9 @@ type ChoiceOption struct {
 	// mana, as the card's own estimate in cards (1 is about one card
 	// from hand, 2 about a creature), or 0 for a branch that costs
 	// nothing a policy could price (#3140). It exists for the prompts
-	// whose branches are both bad — a villainous choice (CR 701.55) —
-	// so a bot can take the lesser. It is a hint on the wire and
+	// whose branches are both bad — a villainous choice (CR 701.55), or
+	// "lose 3 life unless you sacrifice a creature" (#7593) — so a bot
+	// can take the lesser. It is a hint on the wire and
 	// nothing more: the engine never reads it, the branch does the
 	// harm.
 	Harm int `json:",omitempty"`
@@ -198,6 +200,16 @@ type ChoiceOption struct {
 	// room by its key. Empty on every other option.
 	Dungeon string `json:",omitempty"`
 	Room    string `json:",omitempty"`
+
+	// Grants is the keyword this branch gives until end of turn, and
+	// GrantsTo the permanents it gives it to, on a "gains your choice
+	// of …" prompt (#7554). The keyword is spelled as Pump.Keywords
+	// spells one. A hint on the wire for a bot, as Harm is: the engine
+	// never reads it, the branch does the granting. Empty on every other
+	// option, and on a branch that gives no single keyword (Greater
+	// Morphling's "landwalk of your choice").
+	Grants   string      `json:",omitempty"`
+	GrantsTo []uuid.UUID `json:",omitempty"`
 }
 
 // cloneChoiceOptions deep-copies an option list. Each option owns a
@@ -212,6 +224,7 @@ func cloneChoiceOptions(in []ChoiceOption) []ChoiceOption {
 	for i, opt := range in {
 		out[i] = opt
 		out[i].Cards = copyUUIDs(opt.Cards)
+		out[i].GrantsTo = copyUUIDs(opt.GrantsTo)
 	}
 	return out
 }

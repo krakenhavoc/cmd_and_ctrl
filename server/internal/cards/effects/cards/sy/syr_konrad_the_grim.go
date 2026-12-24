@@ -44,6 +44,7 @@ func init() {
 		OracleID:     "14c3ff84-1e82-4606-a433-869fc52cc382",
 		Name:         "Syr Konrad, the Grim",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventDiscardCard, game.EventMill, game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind == game.EventLTB {

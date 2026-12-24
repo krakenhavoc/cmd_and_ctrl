@@ -6,7 +6,7 @@ Two judged land drops the bot missed, and what caused each:
   lands out and no spell in hand. The land choice was the symptom: the bot
   never made a horizon land's "{1}, {T}, Sacrifice this land: Draw a card",
   priced at a card (1.20) less a whole land (1.00) in every window.
-  `Config.CashSpareDrawLands` (`land_draw.go`) charges a surplus land's keep
+  `Config.CashSpareDrawLands` (`cash_draw_land.go`) charges a surplus land's keep
   value once the mana is spare, and plays such a land first.
 - `judged-f2bf9f24-564-s2` played Overgrown Tomb over a Forest when either
   made the seventh mana for Omnath, Locus of Rage. The two tied and the Tomb's
@@ -15,7 +15,7 @@ Two judged land drops the bot missed, and what caused each:
   (`land_two_turns.go`) stops the two-turn rule taking the Tomb back to cast
   Lord Windgrace a turn earlier at the price of two of this turn's mana.
 
-`land_draw_test.go`, `land_shock_life_test.go` and
+`cash_draw_land_test.go`, `land_shock_life_test.go` and
 `suite/issue6765_spare_test.go` hold each switch on and off, and the hands
 that must keep the land.
 

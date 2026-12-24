@@ -28,12 +28,14 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, {T}: Target player mills a card.",
+				Purpose: game.Purpose{TargetMills: 1},
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.B31MillChosenPlayer(1),
 			},
 			{
-				Label: "Tap four untapped Advisors you control: Target player mills twelve cards.",
+				Label:   "Tap four untapped Advisors you control: Target player mills twelve cards.",
+				Purpose: game.Purpose{TargetMills: 12},
 				Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 					Count:  4,
 					Filter: effects.TargetPermanent("four untapped Advisors you control", effects.Creature(), effects.HasSubtype("Advisor")),

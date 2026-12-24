@@ -402,13 +402,15 @@ func tombUnlessStep(ctx *Context, kind tombUnless, remaining []uuid.UUID) error 
 		}
 		var can bool
 		var alt string
+		var harm int
 		switch kind {
 		case tombVeils:
 			can = p.Hand != nil && p.Hand.Size() > 0
-			alt = "Discard a card"
+			alt, harm = "Discard a card", HarmCard
 		default:
-			can = len(ctx.Game.EffectSacrificeCandidatesForEffect(victim, tombSandfallSpec())) > 0
-			alt = "Sacrifice a creature, artifact, or land"
+			candidates := ctx.Game.EffectSacrificeCandidatesForEffect(victim, tombSandfallSpec())
+			can = len(candidates) > 0
+			alt, harm = "Sacrifice a creature, artifact, or land", SacrificeHarm(ctx.Game, candidates, 1)
 		}
 		if !can {
 			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), victim, -tombUnlessLife); err != nil {
@@ -428,7 +430,7 @@ func tombUnlessStep(ctx *Context, kind tombUnless, remaining []uuid.UUID) error 
 			Question: "Tomb of Annihilation — " + room + ": " + lose + ", or " + alt + "?",
 			Options: []game.ChoiceOption{
 				{Label: lose, LifeCost: tombUnlessLife},
-				{Label: alt},
+				{Label: alt, Harm: harm},
 			},
 			ThenKey: ref,
 			Carry:   rest,

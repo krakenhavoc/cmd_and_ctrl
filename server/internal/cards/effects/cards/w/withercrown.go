@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -52,7 +54,7 @@ func withercrownUpkeep(g *game.Game, item *game.StackItem) error {
 	}
 	return effects.PickOption{
 		Question: "Withercrown — sacrifice this creature, or lose 1 life",
-		Options:  []game.ChoiceOption{{Label: "Sacrifice this creature"}, {Label: "Lose 1 life"}},
+		Options:  []game.ChoiceOption{{Label: "Sacrifice this creature", Harm: effects.SacrificeHarm(g, []uuid.UUID{item.SourceCardID}, 1)}, {Label: "Lose 1 life", LifeCost: 1}},
 		ThenKey:  withercrownChose,
 		WithItem: true,
 	}.Apply(ctx)

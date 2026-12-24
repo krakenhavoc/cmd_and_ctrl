@@ -76,7 +76,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{2}, {T}: Draw a card, then discard a card.",
-				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.B16DrawThenDiscard(g, item, 1)
@@ -84,7 +84,7 @@ func init() {
 			},
 			{
 				Label:   "{T}: Put a card exiled with this artifact into its owner's graveyard. If it's a land card, create a Treasure token. If it's a nonland card, create a 2/2 black Rogue creature token.",
-				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, NeedsExiledCard: true},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, NeedsExiledCard: true, ExiledCardForToken: true},
 				Cost:    effects.TapCost(),
 				Effect:  currencyConverterPutAwayAnExiledCard,
 			},

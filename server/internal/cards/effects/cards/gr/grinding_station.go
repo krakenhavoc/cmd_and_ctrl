@@ -27,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice an artifact: Target player mills three cards",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.TapCost(), effects.B10SacrificeAnArtifact()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

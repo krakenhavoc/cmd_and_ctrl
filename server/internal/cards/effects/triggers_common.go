@@ -649,7 +649,9 @@ func EnteredFromYourGraveyard(ev game.Event, source *game.Card, lki game.Charact
 
 // WhenThisEnters — "When ~ enters".
 func WhenThisEnters(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventETB, Self, label, effect)
+	t := On(game.EventETB, Self, label, effect)
+	t.Enters = true
+	return t
 }
 
 // WhenThisDies — "When ~ dies" (graveyard only).
