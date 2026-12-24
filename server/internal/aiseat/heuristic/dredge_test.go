@@ -206,3 +206,26 @@ func BenchmarkDredgeDecision(b *testing.B) {
 		}
 	}
 }
+
+// #6764, judged-d7c8e7e3-2001-s0: a dredged Life from the Loam is worth the
+// land cards it takes back too: those in the graveyard and those the dredge
+// mills, up to its three.
+func TestDredgeCountsTheLandsItsCardReturns(t *testing.T) {
+	loam := graveyardCardView(cardID(9), 0, "Life from the Loam", "Sorcery", "{1}{G}")
+	loam.Purpose = &protocol.PurposeView{ReturnsLandsToHand: 3}
+	wurm := func(n int) protocol.CardView {
+		return creature(cardID(n), 0, "Wurm", 5, 5, func(c *protocol.CardView) { c.ManaCost = "{3}{G}{G}" })
+	}
+	hand := withHand(wurm(21), wurm(22), wurm(23))
+	v := newView([]protocol.PlayerView{newSeat(0, hand, withGraveyard(loam, land(cardID(30), 0), land(cardID(31), 0))), newSeat(1)},
+		withTurn(9, 0, "draw"), withBattlefield(lands(8)...), withDredgeOffer(3, loam.InstanceID))
+	in := input(0, v, yesNoMoves(t, dredgeChoiceID)...)
+	off := heuristic.DefaultConfig()
+	off.DredgeCountsReturnedLands = false
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "yes" {
+		t.Errorf("Life from the Loam with two lands to take back: chose %q, want yes", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "no" {
+		t.Errorf("with DredgeCountsReturnedLands off: chose %q; the test no longer shows the difference", got)
+	}
+}

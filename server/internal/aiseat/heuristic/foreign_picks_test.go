@@ -66,3 +66,30 @@ func TestOwnPermanentPickStillGivesUpTheLeast(t *testing.T) {
 		t.Errorf("the heuristic chose %q, want to give up the Small one", got)
 	}
 }
+
+// #6764, data53: Benthic Anomaly's first leg, one prompt an opponent, took
+// the first creature listed 24 times of 24.
+func TestBenthicAnomalyNamesEachPlayersBest(t *testing.T) {
+	benthic := creature(cardID(1), 0, "Benthic Anomaly", 7, 8)
+	scout := creature(cardID(2), 1, "Sand Scout", 2, 2)
+	wurm := creature(cardID(3), 1, "Wurm", 6, 6)
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2)},
+		withBattlefield(benthic, scout, wurm), withTurn(5, 0, "precombat_main"),
+		withChoice(protocol.PendingChoiceView{
+			ID: "leg", Kind: "their_permanents", Chooser: seatID(0).String(), FromPlayer: seatID(1).String(),
+			Source: benthic.InstanceID, Reason: "Benthic Anomaly — choose a creature that player controls",
+			Options: []protocol.CardView{scout, wurm}, ChooseMin: 1, ChooseMax: 1, ChooseDestination: "copy",
+		}))
+	in := input(0, v,
+		choiceMove(t, 0, "leg", "Sand Scout", map[string]any{"card_ids": []string{scout.InstanceID}}),
+		choiceMove(t, 0, "leg", "Wurm", map[string]any{"card_ids": []string{wurm.InstanceID}}),
+	)
+	off := heuristic.DefaultConfig()
+	off.PriceCopyPicks = false
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Wurm" {
+		t.Errorf("the heuristic named %q, want the 6/6", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Sand Scout" {
+		t.Errorf("with PriceCopyPicks off it named %q; the test no longer shows the difference", got)
+	}
+}

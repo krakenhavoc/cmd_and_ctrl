@@ -521,7 +521,11 @@ answer of its own (`aiseat/heuristic/replacement.go`, `dredge.go`):
   `source`). The yes is worth the card in hand, plus `DredgePlaySoon` if
   the bot could play it this turn or next, plus N milled cards at the mean
   fuel value of the bot's graveyard (so a graveyard it casts from makes
-  milling worth more), less what the card was worth in the graveyard. The
+  milling worth more), less what the card was worth in the graveyard. A
+  spell that declares it takes land cards back to hand
+  (`returns_lands_to_hand`, Life from the Loam 3) also adds a land in hand
+  for each land card in the graveyard and each the mill is expected to
+  find, up to that number (`Config.DredgeCountsReturnedLands`, #6764). The
   no is the draw, priced at the mean value of the cards the bot has already
   seen from its library, so a bot short of lands values its draw higher. A
   dredge that would leave fewer than `DredgeLibraryFloor` (10) cards in the
@@ -5520,6 +5524,19 @@ price), not as a counter of the item: an item with no targets, the bot's
 own, or one aimed only at opponents gives nothing to move. Before, a free
 Swat was cast at an opponent's Damnation (+29.26).
 `heuristic-flatredirects` turns it off; `BaselineConfig` leaves it off.
+
+With `Config.CastPickCountsLandDrop` (`returned_card.go`, #6764), the card
+a trigger lets the bot cast this turn (`casts_this_turn`: Dire Fleet
+Daredevil) may be paid for with the land the bot still has to play: one
+mana, unless that land is known to enter tapped. With every source tapped
+all nine cards were uncastable before, and the first listed was exiled
+(`judged-7a537e1e-1454-s2`).
+
+With `Config.PriceCopyPicks` (`foreign_picks.go`, #6764), each player's leg
+of a pick that copies one of what it names (`choose_destination: "copy"`:
+Benthic Anomaly) names that player's best creature. Nothing priced a
+`their_permanents` prompt before, so the first creature listed was named.
+`BaselineConfig()` turns both off, and `DredgeCountsReturnedLands`.
 
 With `Config.PricePlayFreePicks` (`free_play_pick.go`, #6764), a
 choose_cards pick that declares `choose_destination: "play_free_exile"`

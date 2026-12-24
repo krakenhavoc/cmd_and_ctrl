@@ -5291,6 +5291,22 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// DredgeCountsReturnedLands adds the land cards a dredged spell takes
+	// back to hand to its price (Purpose.ReturnsLandsToHand, Life from the
+	// Loam, dredge.go, #6764). Off (the baseline) it is a sorcery of its
+	// mana value.
+	DredgeCountsReturnedLands bool
+	// CastPickCountsLandDrop counts the land the bot can still play this
+	// turn in the mana for a graveyard card a trigger lets it cast this
+	// turn (Dire Fleet Daredevil, returned_card.go, #6764). Off (the
+	// baseline) only the open mana counts, and with every source tapped the
+	// pick is the first card listed.
+	CastPickCountsLandDrop bool
+	// PriceCopyPicks prices each player's leg of a pick that copies one of
+	// the permanents it names (choose_destination "copy", Benthic Anomaly,
+	// foreign_picks.go, #6764) by what is named. Off (the baseline) the
+	// first creature listed is named.
+	PriceCopyPicks bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6623,6 +6639,12 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #6764: a dredged Life from the Loam brings lands back.
+		DredgeCountsReturnedLands: true,
+		// #6764: the land drop still to come pays for a card cast this turn.
+		CastPickCountsLandDrop: true,
+		// #6764: each player's leg of a copy pick names its best.
+		PriceCopyPicks: true,
 	}
 }
 
@@ -7399,6 +7421,9 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.DredgeCountsReturnedLands = false
+	c.CastPickCountsLandDrop = false
+	c.PriceCopyPicks = false
 	return c
 }
 

@@ -26,6 +26,7 @@ func init() {
 		OracleID:     "ac8fba34-512c-4f24-999a-ab72f1ce4acb",
 		Name:         "Life from the Loam",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{ReturnsLandsToHand: 3}, // #6764
 		Replacements: []game.ReplacementEffect{effects.Dredge(3)},
 		Targets:      effects.TargetCardInGraveyard("up to three target land cards from your graveyard", effects.YouOwn(), effects.Land()).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

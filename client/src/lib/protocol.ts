@@ -5450,6 +5450,9 @@ export interface PurposeView {
   // #6809: an activated row that returns every land card in its
   // controller's graveyard to the battlefield (Aftermath Analyst).
   lands_from_graveyard?: boolean;
+  // #6764: a spell that returns up to this many land cards from its
+  // controller's graveyard to their hand (Life from the Loam 3).
+  returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
   // "encore".

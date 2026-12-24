@@ -1364,6 +1364,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		return 0.5, "commander: leave it"
 
+	case choiceTheirPermanents:
+		// #6764: a pick that copies one of what it names (Benthic
+		// Anomaly, foreign_picks.go).
+		if v, ok := p.theirCopyPickValue(st, ch, cp.CardIDs); ok {
+			return v, "name the best to copy"
+		}
+		return 0, "unrecognised choice"
+
 	case choiceOwnPermanents:
 		// #6764: "you may turn a permanent you control face up", free
 		// (free_face_up.go).

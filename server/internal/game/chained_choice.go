@@ -791,4 +791,8 @@ const (
 	// #6764). The bot prices the pick as the token it makes, so a pick
 	// that has already cost the activation is not declined.
 	ChooseGraveyardForToken ChooseDestination = "graveyard_for_token"
+	// ChooseToCopy: nothing happens to the named permanents; the effect
+	// makes a copy of one of them (Benthic Anomaly, #6764). The bot names
+	// the best of each player's.
+	ChooseToCopy ChooseDestination = "copy"
 )

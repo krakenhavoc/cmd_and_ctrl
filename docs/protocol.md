@@ -796,6 +796,10 @@ holder's next `pass_priority` ends the permission and sends the card to
 the bottom with the rest. No other seat sees the prompt, the cards or
 the permission.
 
+`"copy"` (2026-12-23, #6764) is on a `their_permanents` or
+`own_permanents` pick whose effect copies one of the permanents it names,
+and does nothing else to them (Benthic Anomaly).
+
 A pick over the cards the chooser owns outside the game (a wish, Extrapolate
 the Impossible; [ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))
 declares `choose_destination: "outside"`: the named cards come in from the
@@ -4755,6 +4759,7 @@ Every field is omitted when zero.
 | `impulse` | cards it exiles from the top of its controller's library that its controller may play this turn ([#2480](https://github.com/krakenhavoc/cmd_and_ctrl/issues/2480)). Not a draw: the card is lost unless it is played that turn | Professional Face-Breaker 1 |
 | `doubles_team_counters` | on an activated row of the controller's own, or a triggered row that `fires` on `self_attacks` ([#6921](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6921)): it doubles the +1/+1 counters on each creature its controller controls, once, the amount counted from the board (#6595) | Bristly Bill, Spine Sower's {3}{G}{G} row; Kalonian Hydra's attack trigger |
 | `team_counters` | on an activated row of the controller's own, a `death_payoff` trigger or a trigger that `fires` on `your_combat` ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) or `life_gain` ([#7080](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7080)): the +1/+1 counters it puts on each creature its controller controls (of `team_subtype` when set), to stay, the creatures counted from the board ([#6665](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6665)) | Leyline of Abundance's {6}{G}{G} row 1; Hakbal of the Surging Soul's combat trigger 1 on each `Merfolk` |
+| `returns_lands_to_hand` | on a card only: the spell returns up to this many land cards from its controller's graveyard to their hand; how many it finds is the graveyard's (2026-12-23, [#6764](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6764)) | Life from the Loam 3 |
 | `lands_from_graveyard` | on an activated row of the controller's own only: it puts every land card in its controller's graveyard onto the battlefield, the amount counted from the graveyard ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) | Aftermath Analyst's {3}{G} row |
 | `returns_source` | on an activated row of a card in its controller's graveyard: the row puts that card, or token copies of it, onto the battlefield ([#7009](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7009)): `battlefield` (for good), `unearth` (with haste, exiled at the next end step) or `encore` (a hasty token copy per opponent, sacrificed at the next end step) | Skeleton Crew `battlefield`; every unearth card `unearth`; every encore card `encore` |
 | `team_base_x` | on an activated row of the controller's own only: it sets each creature its controller controls to base power and toughness X/X until end of turn, X the activation's announced X ([#6693](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6693)) | Mirror Entity's {X} row |

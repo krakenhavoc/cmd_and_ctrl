@@ -429,6 +429,10 @@ type PurposeView struct {
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
 	LandsFromGraveyard bool `json:"lands_from_graveyard,omitempty"`
+	// ReturnsLandsToHand: the spell returns up to this many land cards
+	// from its controller's graveyard to their hand (#6764): Life from the
+	// Loam 3.
+	ReturnsLandsToHand int `json:"returns_lands_to_hand,omitempty"`
 	// ReturnsSource: an activated row of a card in its controller's
 	// graveyard puts that card, or token copies of it, onto the
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
@@ -608,6 +612,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamCounters, q.TeamSubtype = 0, ""
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the lands a spell takes back to hand, which a dredge offer's
+	// price reads (dredge.go, #6764).
+	q.ReturnsLandsToHand = 0
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
@@ -1158,6 +1165,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
+		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
