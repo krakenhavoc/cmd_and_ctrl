@@ -3259,6 +3259,14 @@ The other levels keep the flat price;
 `TestEveryClassLevelSaysWhatItAddsOrWhyNot` lists each with its reason. Off
 in `heuristic-without:PriceClassLevelBoard`.
 
+**A lock on the bot's life gain** (#7708, `LifeGainReadsLock`,
+`life_gain_lock.go`): while the bot's seat can't gain life
+(`PlayerView.CantGainLife`: The Lord of Pain, Erebos, Skullcrack), a
+`Fires life_gain` row fires never, and a level whose every addition fires
+on life gain is priced at half `ActivateBase`: under The Lord of Pain,
+Gourmand's Talent's level 2 falls below a Clue's draw. Measurement:
+[7708](bot-measurements/7708-life-gain-lock.md).
+
 ### A symmetric damage engine is a race (#6793, S75)
 
 `Config.PriceSymmetricDamage` (`symmetric_damage.go`). Descent into
