@@ -631,3 +631,31 @@ func (g *Game) anyClauseUnfillableLocked(src TargetSource, steps []AnnouncedClau
 	}
 	return false
 }
+
+// TargetClauseBeneficial reports whether the target `ref` of this item
+// was picked under a clause declared Beneficial (TargetSpec.Beneficial,
+// #6572): its effect helps what it picks, or leaves it as it was (Satya,
+// Aetherflux Genius's token copy of target creature you control). The
+// clause is the one the item was announced under; an item that carries
+// none (a hand-built one) reads its triggered row's. #7822: smart
+// auto-pass reads it so a trigger of the seat's own aimed at the seat's
+// creature to help it is no threat to that creature.
+//
+// Pure: takes no lock.
+func (s *StackItem) TargetClauseBeneficial(ref TargetRef) bool {
+	if s == nil {
+		return false
+	}
+	spec, ms := s.targetSpec, s.modeSpec
+	if spec == nil && ms == nil && s.Kind == StackItemTriggered && s.Params.Ability != nil {
+		if row, _, outcome := resolveTriggeredAbilityRef(*s.Params.Ability); outcome != abilityRefLost && row.TargetsFrom == nil {
+			spec, ms = row.Targets, row.Modes
+		}
+	}
+	for _, step := range AnnouncedClauses(spec, ms, s.Modes) {
+		if step.Mode == ref.Mode && step.Slot == ref.Slot {
+			return step.Clause.Beneficial
+		}
+	}
+	return false
+}

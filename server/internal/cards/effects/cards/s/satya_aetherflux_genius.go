@@ -27,6 +27,9 @@ import (
 // is paid (CR 118.12); a copy of a creature with mana value 0 costs
 // nothing.
 //
+// The clause is Beneficial (#6572, #7822): the copy takes nothing from
+// the creature it copies.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -39,8 +42,8 @@ func init() {
 			Watches:   []game.EventKind{game.EventAttack},
 			AppliesTo: effects.ThisAttacked,
 			Key:       "Satya, Aetherflux Genius — create a tapped and attacking token copy; you get {E}{E}",
-			Targets: effects.Another(effects.TargetCreature("up to one other target nontoken creature you control",
-				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1)),
+			Targets: effects.Beneficial(effects.Another(effects.TargetCreature("up to one other target nontoken creature you control",
+				effects.YouControl(), effects.Not(effects.IsTokenPredicate())).WithCount(0, 1))),
 			Effect: satyaAttackEffect,
 		}},
 	})
