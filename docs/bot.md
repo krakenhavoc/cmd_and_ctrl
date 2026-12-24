@@ -5458,9 +5458,10 @@ commander stays on the battlefield instead of going home.
 `heuristic-restun` turns it off; `BaselineConfig` leaves it off.
 With `Config.StunSparesOwn` (#7592), a stun on the bot's own creature
 is a loss of half its value: it is tapped and misses its next untap, and
-the lock never keeps it there. "Up to one target" offers the bot no empty
-answer, so with every opposing creature already stunned the pick is one
-of those, where the stun does nothing; before, the own creature took
+the lock never keeps it there. With every opposing creature already
+stunned the pick is one of those, where the stun does nothing, and with
+only its own creatures to pick the bot names no target
+(`Config.DeclineUpToPicks`, #7651); before, the own creature took
 the plain target price, +0.40, and data55's 7700200 stunned its own
 commander. `heuristic-without:StunSparesOwn` turns it off;
 `BaselineConfig` leaves it off.
