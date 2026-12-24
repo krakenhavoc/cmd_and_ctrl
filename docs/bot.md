@@ -8593,6 +8593,19 @@ Pongify at Yuma (+3.12), attacking a Jace on 2, with Avenger of Zendikar held
 `held-pick-7902cea1-883-s0`. The measurement is in
 [the measurement](bot-measurements/3615-lost-games-on-the-standard-tables.md).
 
+The ratio is slack for two board prices, and it doubled the combat saving as
+well: Infernal Grasp stayed on a 4/4 flier (+5.37, saving 5.28) attacking the
+bot at 9 life with a 10/10 at home (+17.39). With `Config.BestPickSavingOnce`
+(on, `held_pick_saving.go`, #7808) the best held pick must be worth
+`InCombatPickRatio` times the pick's price, plus the saving once. The old bar
+stays for an attacker whose hit is half or more of the bot's life or of what is
+left on its commander-damage track, that the bot blocks, that attacks a
+planeswalker, or that declares a combat damage trigger, and whenever an attacker at the bot has infect, toxic or
+double strike or is about to deal lethal commander damage.
+`heuristic-without:BestPickSavingOnce` turns it off. It acts about once in 50
+four-bot games and shows no gain or loss:
+[the measurement](bot-measurements/7808-a-combat-saving-counts-once.md).
+
 A blocker was still answered whatever it cost: judged16's `99f7bbe5-587`
 (table T3, seed 81307) cast Mortify at a 0/2 Ornithopter blocking the bot's
 Dragon (+2.52) in its own declare blockers step, with Lyra Dawnbringer held
