@@ -520,7 +520,9 @@ func TestAnswersNowByKind(t *testing.T) {
 		// nothing of yours, such as the attacker's own attack trigger.
 		// What an item threatens still matches them through the stack
 		// reading: a trigger aimed at your creature, a Murder, a wipe, an
-		// edict.
+		// edict. #7852: on an opponent's turn the combat's own kinds wait
+		// under such an item as well, since the same step's empty-stack
+		// window, where they match, always follows it.
 		{"an attack on you, with the attacker's trigger on the stack", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := attacker(b)
@@ -529,7 +531,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.active, src, game.StackItemTriggered, "Attack Trigger Source — whenever a creature attacks", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant | game.AnswerAnimate | game.AnswerMakesBlocker},
+		}, 0},
 		{"an attack on you, with the attacker's trigger aimed at your creature", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			b.attack(t, attacker(b), b.seat.ID)

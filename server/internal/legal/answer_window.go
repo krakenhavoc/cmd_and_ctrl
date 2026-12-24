@@ -1019,7 +1019,7 @@ const ownSideAnswers = game.AnswerProtect | game.AnswerSurvive |
 // yet, and animate and combat_grant no longer match it on the seat's own
 // turn (the owner's decision of 2026-10-31, #4734).
 func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
-	if g.Battlefield == nil {
+	if g.Battlefield == nil || w.combatWaitsForStack(g, seat) {
 		return
 	}
 	switch g.Turn.Step {
