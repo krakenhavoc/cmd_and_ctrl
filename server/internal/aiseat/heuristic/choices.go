@@ -319,6 +319,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil {
 			purpose = ch.ColorPurpose
 		}
+		// #7696: Selective Obliteration keeps only the chosen colour
+		// (color_keep.go).
+		if v, ok := p.colorKeepValue(st, ch, purpose, cp.Color); ok {
+			return v, "keep " + cp.Color
+		}
 		if purpose == colorForProtection {
 			// #6723: the colour that makes the attack lethal
 			// (protection_evasion.go).
