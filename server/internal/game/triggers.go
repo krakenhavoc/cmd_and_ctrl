@@ -764,7 +764,8 @@ type TriggeredAbility struct {
 
 	// Enters marks a row that triggers only as its own object enters
 	// ("When this creature enters, …": Gray Merchant of Asphodel). Set by
-	// effects.WhenThisEnters and nowhere else; projected onto the row's
+	// effects.WhenThisEnters, and by the registry for a row that spells the
+	// same trigger out (effects.IsWhenThisEntersRow, #8019); projected onto the row's
 	// `ability_rows` entry for the bot, which does not price a permanent
 	// on the battlefield for a trigger it has used (#7637). It is also a
 	// promise the trigger-order check relies on (reactorLocked, #7813):

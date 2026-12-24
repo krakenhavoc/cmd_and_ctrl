@@ -43,11 +43,9 @@ func init() {
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy}},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Key: "Bane of Progress — destroy all artifacts and enchantments",
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Key:       "Bane of Progress — destroy all artifacts and enchantments",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.DestroyAllMatching{

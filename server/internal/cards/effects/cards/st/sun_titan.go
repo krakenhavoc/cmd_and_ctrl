@@ -34,10 +34,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventETB, game.EventAttack},
+			AppliesTo: effects.Self,
 			Targets: effects.TargetCardInGraveyard(
 				"target permanent card with mana value 3 or less in your graveyard",
 				effects.YouOwn(), effects.Permanent(), effects.ManaValueLE(3),

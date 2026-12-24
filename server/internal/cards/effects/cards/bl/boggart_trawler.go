@@ -27,14 +27,12 @@ func init() {
 		Name:         "Boggart Trawler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPlayer("target player"),
-			Purpose: game.Purpose{ExilesTargetGraveyard: true},
-			Key:     "Boggart Trawler — exile target player's graveyard",
-			Effect:  effects.ExileTargetPlayersGraveyard,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPlayer("target player"),
+			Purpose:   game.Purpose{ExilesTargetGraveyard: true},
+			Key:       "Boggart Trawler — exile target player's graveyard",
+			Effect:    effects.ExileTargetPlayersGraveyard,
 		}},
 	})
 }

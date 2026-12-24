@@ -31,13 +31,11 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Wizard"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
-			Key:     "Naru Meha, Master Wizard — copy target instant or sorcery spell you control",
-			Effect:  effects.CopyTargetedSpellWithNewTargets,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetInstantOrSorcerySpell("target instant or sorcery spell you control", effects.YouControl()),
+			Key:       "Naru Meha, Master Wizard — copy target instant or sorcery spell you control",
+			Effect:    effects.CopyTargetedSpellWithNewTargets,
 		}},
 	})
 }

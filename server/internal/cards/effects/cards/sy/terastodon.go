@@ -34,12 +34,10 @@ func init() {
 		Name:         "Terastodon",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPermanent("up to three target noncreature permanents", effects.Noncreature()).WithCount(0, 3),
-			Key:     "Terastodon — destroy up to three noncreature permanents, Elephants for their controllers",
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPermanent("up to three target noncreature permanents", effects.Noncreature()).WithCount(0, 3),
+			Key:       "Terastodon — destroy up to three noncreature permanents, Elephants for their controllers",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				var victims []effects.B12Victim

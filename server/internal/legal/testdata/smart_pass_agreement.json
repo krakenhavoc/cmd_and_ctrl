@@ -40471,7 +40471,9 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Destroy target artifact or enchantment"
+                "label": "Destroy target artifact or enchantment",
+                "enters": true,
+                "spent": true
               },
               {
                 "kind": "activated",
@@ -41109,7 +41111,9 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Destroy target artifact or enchantment"
+                "label": "Destroy target artifact or enchantment",
+                "enters": true,
+                "spent": true
               },
               {
                 "kind": "activated",
@@ -41746,7 +41750,9 @@
             "ability_rows": [
               {
                 "kind": "triggered",
-                "label": "Destroy target artifact or enchantment"
+                "label": "Destroy target artifact or enchantment",
+                "enters": true,
+                "spent": true
               },
               {
                 "kind": "activated",

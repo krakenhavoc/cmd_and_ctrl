@@ -56,12 +56,10 @@ func init() {
 				return effects.B31YouSacrificedAFood(ev, source, g)
 			}, "Rapacious Guest — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			{
-				Watches: []game.EventKind{game.EventLTB},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-				Key:     "Rapacious Guest — target opponent loses life equal to its power",
+				Watches:   []game.EventKind{game.EventLTB},
+				AppliesTo: effects.Self,
+				Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+				Key:       "Rapacious Guest — target opponent loses life equal to its power",
 				Build: func(_ game.Event, source *game.Card, lki game.Characteristic, g *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "Rapacious Guest — target opponent loses life equal to its power")
 					item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)

@@ -98,10 +98,8 @@ var specializeIntoChosenColor = CardTail("then/specialize-into-chosen-color", fu
 func WhenThisSpecializes(label string, effect func(*game.Game, *game.StackItem) error) game.TriggeredAbility {
 	return game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventSpecialize}, Key: label,
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
-		Effect: effect,
+		AppliesTo: Self,
+		Effect:    effect,
 	}
 }
 

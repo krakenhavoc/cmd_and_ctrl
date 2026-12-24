@@ -28,9 +28,7 @@ func Coststorm() game.TriggeredAbility {
 		FromStack: true,
 		Key:       coststormKey,
 		Watches:   []game.EventKind{game.EventCast},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		AppliesTo: Self,
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			item := stormItem(source.Name, ev.Actor, source.InstanceID)
 			item.Label = source.Name + " — coststorm"

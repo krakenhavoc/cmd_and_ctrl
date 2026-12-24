@@ -42,12 +42,10 @@ func init() {
 		Name:         "Thassa's Oracle",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Key:    "Thassa's Oracle — look at the top X cards, then win if X is at least your library",
-			Effect: thassasOracleResolve,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Key:       "Thassa's Oracle — look at the top X cards, then win if X is at least your library",
+			Effect:    thassasOracleResolve,
 		}},
 	})
 }

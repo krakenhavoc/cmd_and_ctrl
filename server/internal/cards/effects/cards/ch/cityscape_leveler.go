@@ -43,10 +43,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			FromStack: true,
 			Watches:   []game.EventKind{game.EventCast, game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1),
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1),
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 				controller := source.Controller
 				if ev.Kind == game.EventCast {

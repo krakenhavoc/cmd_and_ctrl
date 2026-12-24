@@ -23,13 +23,11 @@ func init() {
 		Purpose:         game.Purpose{EntersDestroys: "artifact,enchantment,land"}, // #7716
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPermanent("target artifact, enchantment, or land", effects.Or(effects.Artifact(), effects.Enchantment(), effects.Land())),
-			Key:     "Acidic Slime — destroy target permanent",
-			Effect:  effects.DestroyChosenPermanent,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPermanent("target artifact, enchantment, or land", effects.Or(effects.Artifact(), effects.Enchantment(), effects.Land())),
+			Key:       "Acidic Slime — destroy target permanent",
+			Effect:    effects.DestroyChosenPermanent,
 		}},
 	})
 }

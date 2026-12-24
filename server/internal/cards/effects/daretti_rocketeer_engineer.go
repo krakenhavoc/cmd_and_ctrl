@@ -42,13 +42,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: TargetCardInGraveyard("target artifact card in your graveyard", Artifact(), YouOwn()),
-			Key:     "Daretti — sacrifice an artifact to return the chosen artifact card",
-			Effect:  darettiSacrificeToReturn,
+			Watches:   []game.EventKind{game.EventETB, game.EventAttack},
+			AppliesTo: Self,
+			Targets:   TargetCardInGraveyard("target artifact card in your graveyard", Artifact(), YouOwn()),
+			Key:       "Daretti — sacrifice an artifact to return the chosen artifact card",
+			Effect:    darettiSacrificeToReturn,
 		}},
 	})
 }

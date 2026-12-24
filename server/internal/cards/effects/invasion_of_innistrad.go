@@ -46,12 +46,10 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventETB},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Targets: TargetCreature("target creature an opponent controls", OpponentControls()),
-				Key:     "Invasion of Innistrad — -13/-13",
+				Watches:   []game.EventKind{game.EventETB},
+				AppliesTo: Self,
+				Targets:   TargetCreature("target creature an opponent controls", OpponentControls()),
+				Key:       "Invasion of Innistrad — -13/-13",
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 						return nil

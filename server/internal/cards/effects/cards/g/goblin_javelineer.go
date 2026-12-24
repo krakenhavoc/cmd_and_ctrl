@@ -21,13 +21,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventBecomesBlocked},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.BlockingSource(effects.TargetCreature("target creature blocking it")),
-			Key:     "Goblin Javelineer — 1 damage to target creature blocking it",
-			Effect:  effects.ArcSpitterPing,
+			Watches:   []game.EventKind{game.EventBecomesBlocked},
+			AppliesTo: effects.Self,
+			Targets:   effects.BlockingSource(effects.TargetCreature("target creature blocking it")),
+			Key:       "Goblin Javelineer — 1 damage to target creature blocking it",
+			Effect:    effects.ArcSpitterPing,
 		}},
 	})
 }

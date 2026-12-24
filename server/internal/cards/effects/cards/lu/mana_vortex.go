@@ -39,10 +39,8 @@ func init() {
 			{
 				FromStack: true,
 				Watches:   []game.EventKind{game.EventCast},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Key: manaVortexCastLabel,
+				AppliesTo: effects.Self,
+				Key:       manaVortexCastLabel,
 				// A fill-in Build (ADR 0041 P9): the caster controls the
 				// trigger (CR 603.3a).
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {

@@ -112,7 +112,7 @@ var exitPayoutAllowlist = map[string]string{
 		"not gated on the creature dying, and the early return only avoids a life change of nothing. " +
 		"The name is read before the destroy because that is the last moment the card is guaranteed " +
 		"findable (CR 608.2h).",
-	"solitude.go:83": "Solitude's `if power <= 0` is a guard against gaining zero life, not a gate " +
+	"solitude.go:81": "Solitude's `if power <= 0` is a guard against gaining zero life, not a gate " +
 		"on the exile: \"its controller gains life equal to its power\" is an unconditional clause " +
 		"about a player, which ADR 0013 §5m item 5 declared ungated and §5t left ungated.",
 	"dark_confidant.go:91": "Dark Confidant's `if life == 0` is Solitude's guard with a different " +

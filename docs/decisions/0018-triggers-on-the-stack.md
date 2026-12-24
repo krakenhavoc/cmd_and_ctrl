@@ -5772,6 +5772,16 @@ before can start asking.
 
 **Back-out.** Making `ownEntrySetAside` return false fails the Solemn, Mulldrifter, Bastion and Ty Lee tests above.
 
+### Note 2026-12-24 (#8019): the registry sets `Enters` on a literal "When this enters" row
+
+Decision 1 left `Enters` to `effects.WhenThisEnters`, but about 200 rows spell the same trigger out: `Watches`
+`EventETB` alone with `AppliesTo` `effects.Self` or `effects.B06SelfETB` (every gain land through `RegisterGainLand`,
+Bojuka Bog), or an inline closure with the same body. The trig42 audit counted 27 of 180 prompts in 40 games from them.
+`FileDef` now sets `Enters` on such a row (`effects.IsWhenThisEntersRow`, by the condition's code pointer, as
+`EntersTreasuresOf` reads `Self`), and the 57 inline closures became `effects.Self`. The promise and its probe,
+`TestEntersRowsMatchOnlyTheirOwnEntry`, are unchanged; the probe now covers these rows too. The bot's readers of the
+row's `enters` flag (#7637) see it on these rows as well. Tests: `effects/tests/to/trigger_independence_enters_rows_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
