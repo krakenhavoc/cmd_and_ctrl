@@ -5346,11 +5346,17 @@ type Config struct {
 	// of the defender (blockToSurvive) trade a cheaper spare blocker for
 	// a commander of the bot's it kills alone, as decideBlock does
 	// (race_trade.go, #7544: Tower Winder, 1/1 deathtouch, for Olivia).
-	// Another attacker's trade is still not counted. Off, it only
+	// Another attacker's trade is RaceDefenderTradesSpares's. Off, it only
 	// blocks to live, chumps to survive and joins a block to kill. On in
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-racenotrades`.
 	RaceDefenderTrades bool
+	// RaceDefenderTradesSpares has that model trade a cheaper spare blocker
+	// for any other attacker too, where decideBlock would
+	// (race_trade_spare.go, #7544: a 2/2 token for Captivating Crew). Off,
+	// only the commander is traded for. On in DefaultConfig; off in
+	// BaselineConfig.
+	RaceDefenderTradesSpares bool
 	// AttritionPricesCommander refuses an attrition exchange that loses
 	// the bot's commander to blockers worth less than it with its tax
 	// (race_trade.go, #7544); commander for commander (#2474) stands.
@@ -8266,6 +8272,7 @@ func DefaultConfig() Config {
 		// #7544: the race's defender trades with the bot's commander, and an
 		// exchange counts its death.
 		RaceDefenderTrades:       true,
+		RaceDefenderTradesSpares: true,
 		AttritionPricesCommander: true,
 		// #7545: and gangs up on the attacker worth the most.
 		RaceFindsGangKill: true,
@@ -8853,6 +8860,7 @@ func BaselineConfig() Config {
 	c.RaceSparesFreeKills = false
 	c.RaceSpendsSpareReserve = false
 	c.RaceDefenderTrades = false
+	c.RaceDefenderTradesSpares = false
 	c.AttritionPricesCommander = false
 	c.RaceFindsGangKill = false
 	c.HoldTeamPumps = false
@@ -9984,6 +9992,10 @@ type state struct {
 	// noTrades has the race's defender make no trade and look for no gang
 	// (#7544), for plainAnswer.
 	noTrades bool
+	// noSpareTrades has it make no trade for an ordinary attacker.
+	noSpareTrades bool
+	// noGang has it look for no gang (race_trade_spare.go).
+	noGang bool
 	// restrictClasses numbers the restricted mana rows the turn plan
 	// counts in this decision (manaClasses), made on first use.
 	restrictClasses *manaClasses

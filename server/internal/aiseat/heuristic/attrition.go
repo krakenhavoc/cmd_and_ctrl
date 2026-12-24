@@ -179,7 +179,7 @@ func (p *Policy) attritionLine(st *state, def *SeatEval, committed, joinable []*
 		e := p.raceNumbers(st, def, swing, blockers)
 		o := p.outcomeOf(st, def, e, s.recast)
 		x := st.exchangeOf(def, e, o)
-		if !x.acceptable(st) {
+		if !x.acceptable(st) || !p.acceptableUntraded(st, def, swing, blockers, e, s.recast) {
 			continue
 		}
 		if id := p.commanderForLess(st, def, e, o); id != "" {
