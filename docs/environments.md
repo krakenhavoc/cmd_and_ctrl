@@ -903,7 +903,9 @@ table's held restore point (restore points are written at most once per
 again once the hub and the bots have stopped, so nothing that landed in
 between is lost. A graceful restart therefore rewinds a table no
 further than its last clean state, as before the rate limit; only a
-crash or `SIGKILL` can cost up to one interval more. Then, before the
+crash or `SIGKILL` can cost up to one interval more. A write that fails
+(`restore point write failed`) is tried again once per interval, and by
+the second of those two passes. Then, before the
 hub drops any connection, one line per live game:
 
 ```
@@ -933,6 +935,11 @@ level=INFO msg="game restored" game_id=b151d7c9-… seq=1 state=active turn=1 se
 level=INFO msg="restore pass complete" restored=1 ended=0 abandoned=1 abandoned_reasons=map[schema_too_new:1]
 level=INFO msg="restore from disk complete" duration=118ms resumed=1
 ```
+
+`abandoned_reasons=map[list_error:1]` is not one table: the `restore/`
+directory itself could not be listed, so no table came back. Every file and
+every row is kept. Fix the directory, then restart or
+`POST /admin/capacity/restore-deferred`.
 
 `restore_point_age` is how stale that table's restore point was — how
 long it had been since a clean boundary, at the moment the PREVIOUS

@@ -123,11 +123,9 @@ func init() {
 // controller's own top card and let them play it for as long as it
 // remains exiled — no turn limit, unlike ordinary impulse draw.
 func valakutExplorationLandfall(g *game.Game, item *game.StackItem) error {
-	controller := item.Controller
-	_, err := g.ExileTopWithPermissionForEffect(controller, controller, 1, game.CastPermission{
+	return effects.ExileTopLinked(effects.NewContext(g, item), item.Controller, 1, &game.CastPermission{
 		Duration: game.WhileInZoneDuration(),
-	})
-	return err
+	}, game.KeyedTail{})
 }
 
 // valakutExplorationRecordExiled is the end-step ability's fill-in

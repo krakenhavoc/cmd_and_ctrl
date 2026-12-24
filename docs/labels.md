@@ -380,6 +380,7 @@ registered, or when this file is stale.
 | `effectsSetting` | `Table effects` | combobox | text | `lib/components/Settings.svelte` | Settings → Animations: Full, Short or Off for the generic table effects, animations.effects (ADR 0209 §1, #4396) |
 | `effectBadgeDestroyed` | `Destroyed` | status | text | `lib/components/board/TableEffects.svelte` | the still badge a destroyed permanent leaves where it was, when effect motion is off or reduced (ADR 0209 §1) |
 | `effectBadgeDied` | `Died` | status | text | `lib/components/board/TableEffects.svelte` | the still badge for a permanent that died to a state-based action (lethal damage, zero toughness) |
+| `exiledWith` | `Exiled with <permanent>` (starts with `Exiled with `) | paragraph | text | `lib/components/board/ZoneBrowserModal.svelte` | #7670: the line under a card in the exile browser naming the permanent it is exiled with (CR 607.2a), for a viewer who may look at the card |
 | `effectBadgeExiled` | `Exiled` | status | text | `lib/components/board/TableEffects.svelte` | the still badge for a permanent that was exiled, so an exile is never read as a death |
 | `effectBadgeSacrificed` | `Sacrificed` | status | text | `lib/components/board/TableEffects.svelte` | the still badge for a sacrificed permanent |
 | `effectBadgeBounced` | `Returned to hand` | status | text | `lib/components/board/TableEffects.svelte` | the still badge for a permanent that went back to a hand |

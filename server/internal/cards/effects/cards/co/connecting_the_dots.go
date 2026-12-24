@@ -17,7 +17,7 @@ import (
 // Bag of Holding's machine with a different feed. The attack trigger
 // fires once per attacking creature and exiles the top card face down
 // so that nobody, its owner included, may look at it
-// (ExileTopFaceDownForEffect, CR 406.3). The record of what was exiled
+// (ExileTopFaceDownLinkedForEffect, CR 406.3). The record of what was exiled
 // with this enchantment is b27ExiledWith over the trigger's label, so
 // the trigger and the sacrifice ability agree by construction, and a
 // card that has since left exile some other way is not pulled back.
@@ -36,8 +36,8 @@ func init() {
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
 			}, connectingTheDotsExileLabel, func(g *game.Game, item *game.StackItem) error {
-				_, err := g.ExileTopFaceDownForEffect(item.Controller, 1)
-				return err
+				link, _ := g.SourceObjectForEffect(item)
+				return g.ExileTopFaceDownLinkedForEffect(link, item.Controller, 1)
 			}),
 		},
 		Activated: []effects.ActivatedAbility{{

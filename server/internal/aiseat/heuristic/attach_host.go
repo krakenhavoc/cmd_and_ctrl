@@ -93,6 +93,9 @@ var (
 type attachGrant struct {
 	pump       protocol.PumpView
 	protection []string
+	// triggers are the rows that fire on the host's combat (#7669,
+	// attach_host_triggers.go); set by hostGrant only.
+	triggers []hostTrigger
 }
 
 // readAttachGrant reads c's static rows. False when no row reads.
@@ -232,7 +235,7 @@ func (p *Policy) attachHostGain(st *state, g attachGrant, host *protocol.CardVie
 		}
 		lasting += share * st.permanentValue(host)
 	}
-	return max(now, 0) + lasting
+	return max(now, 0) + lasting + p.hostTriggerGain(st, g, host)
 }
 
 // attachHostShortfall is how much less grant g adds to host than to the
@@ -293,7 +296,7 @@ func (p *Policy) firstEquipShortfall(st *state, src *protocol.CardView, cp activ
 	if target == nil || target.Controller != st.me {
 		return 0, false
 	}
-	g, ok := readAttachGrant(src)
+	g, ok := p.hostGrant(st, src)
 	if !ok {
 		return 0, false
 	}

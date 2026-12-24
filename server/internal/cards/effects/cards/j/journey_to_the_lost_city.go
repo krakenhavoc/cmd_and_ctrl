@@ -42,7 +42,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep(journeyLabel, func(g *game.Game, item *game.StackItem) error {
-				return g.ExileTopKeyedForEffect(item.Controller, item.Controller, 4, effects.NewContext(g, item).ItemTail(journeyExiled))
+				ctx := effects.NewContext(g, item)
+				return effects.ExileTopLinked(ctx, item.Controller, 4, nil, ctx.ItemTail(journeyExiled))
 			}),
 		},
 	})

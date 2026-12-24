@@ -31,7 +31,7 @@ func init() {
 		Name:         "Faceless Butcher",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(facelessButcherExileLabel, effects.ExileFirstLegalCardTarget),
+			effects.Targeting(effects.WhenThisEnters(facelessButcherExileLabel, effects.ExileLinkedTargetsEffect),
 				effects.Another(effects.TargetCreature("another target creature"))),
 			effects.On(game.EventLTB, effects.Self, "Faceless Butcher — return the exiled card to the battlefield under its owner's control",
 				effects.B41ReturnCardsExiledWithToTheBattlefield(facelessButcherExileLabel)),
