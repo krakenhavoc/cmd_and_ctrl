@@ -2759,6 +2759,12 @@ type Config struct {
 	// so the bot spent the −3 on a board with nothing in range. On in
 	// DefaultConfig; off in BaselineConfig.
 	PricePowerSweeps bool
+	// PriceColoredSweeps prices a sweep of the colored permanents with
+	// mana value X or less (Ugin, the Spirit Dragon's −X, #7789) by what
+	// each X takes from each seat (colored_sweep.go). Off (the baseline
+	// and `heuristic-without:PriceColoredSweeps`) the class is read as no
+	// sweep, and the −X keeps the flat activate price that grows with X.
+	PriceColoredSweeps bool
 	// CastBeforeLoot charges an activation that discards on resolution
 	// (Lord Windgrace's +2) what each card it must discard is worth to
 	// keep, when the window also offers that card's cast
@@ -6466,6 +6472,7 @@ func DefaultConfig() Config {
 		// #3615: Aetherize answers an attack, not a board.
 		PriceAttackerSweeps:  true,
 		PricePowerSweeps:     true,
+		PriceColoredSweeps:   true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
 		// #7009: encore, unearth and Skeleton Crew by what they return.
@@ -8012,6 +8019,7 @@ func BaselineConfig() Config {
 	c.DrawsKeepNextTurn = false
 	c.PriceAttackerSweeps = false
 	c.PricePowerSweeps = false
+	c.PriceColoredSweeps = false
 	c.CastBeforeLoot = false
 	c.DiscardKeepsHeldPick = false
 	c.VoidSelfTargetSacrifice = false

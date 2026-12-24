@@ -5254,6 +5254,19 @@ nothing and the +1 is taken. `Config.PricePowerSweeps` is the switch: off,
 `heuristic-nopowersweeps` seats in the arena and `BaselineConfig` keeps.
 The pinned heuristic does not know the class and reads it as no sweep.
 
+Ugin, the Spirit Dragon's −X ("Exile each permanent with mana value X or
+less that's one or more colors") declared nothing, so every X kept the
+flat activate price, which grows with X, and the bot took the largest
+(#7789, judged55, seed 7855502, round 13): X=9 at +2.30 exiled its own
+Atraxa, both Lilianas and Tyvar for a smaller opposing board. It now
+declares an exile sweep of `colored_mana_value_x_or_less`
+(`game.SweepColoredManaValueXOrLess`), which `sweepShare` reads with the
+X the move names (`colored_sweep.go`): one or more colors and mana value
+X or less, a token's being 0. `legal.sweepReaches` has no X and takes
+every colored permanent. `Config.PriceColoredSweeps` is the switch; off
+(`heuristic-without:PriceColoredSweeps`, and `BaselineConfig`) the class
+is read as no sweep.
+
 ### A loot after the cast, and a phase-out is not removal (#6788, S75)
 
 Two more planeswalker misuses from the same lost games.

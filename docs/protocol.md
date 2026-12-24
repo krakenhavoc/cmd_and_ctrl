@@ -4893,7 +4893,9 @@ into another card from its owner's hand.
   `creatures_mana_value_3_or_less`, `creatures_mana_value_4_or_greater`,
   `attacking_creatures` (the creatures attacking as it resolves, every
   seat's: none outside combat), `creatures_power_4_or_greater` (power
-  as it resolves).
+  as it resolves), `colored_mana_value_x_or_less` (each permanent that's
+  one or more colors with mana value at most the activation's X: Ugin,
+  the Spirit Dragon's −X, #7789).
 - `how`: `destroy`, `exile`, `bounce` (to the owners' hands), `damage`,
   `minus` (−N/−N) or `sacrifice`.
 - `amount`: the damage or the N, for `damage` and `minus`. Absent with
