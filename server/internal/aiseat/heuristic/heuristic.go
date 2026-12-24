@@ -1654,6 +1654,11 @@ type Config struct {
 	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
 	// value) prices {C} as generic mana and never counts the library.
 	DiscardSeesUncastable bool
+	// DiscardKeepsAnswers charges answerInHandKeep more for discarding a
+	// card that declares it removes something or counters a spell (#7242,
+	// discard_answers.go), discounted for the mana the bot is short of it.
+	// Off (the zero value) prices it by mana value or body alone.
+	DiscardKeepsAnswers bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -5583,8 +5588,10 @@ func DefaultConfig() Config {
 		DiscardSeesGraveyard: true,
 		// #7242: and a {C} cost, and a draw that would deck the bot.
 		DiscardSeesUncastable: true,
-		PriceSelfEvasion:      true,
-		PriceAnimateAttacks:   true,
+		// #7242: and removal or a counter is worth more than its size.
+		DiscardKeepsAnswers: true,
+		PriceSelfEvasion:    true,
+		PriceAnimateAttacks: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
 		DelveSavesMana:  true,
 		PricePlusMinusX: true,
@@ -7060,6 +7067,7 @@ func BaselineConfig() Config {
 	c.SacrificeReturnsTarget = false
 	c.DiscardSeesGraveyard = false
 	c.DiscardSeesUncastable = false
+	c.DiscardKeepsAnswers = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
 	c.DelveSavesMana = false

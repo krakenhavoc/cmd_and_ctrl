@@ -2600,6 +2600,13 @@ nothing: Shamanic Revelation goes before Counterspell
 library and the opening hand's bottom. `heuristic-without:DiscardSeesUncastable`
 turns it off.
 
+`Config.DiscardKeepsAnswers` (on, #7242, `discard_answers.go`) charges 0.5
+more for discarding a card that declares the `remove` answer (removal or a
+counterspell), discounted for the mana the bot is short of casting it. By
+body alone, High Priest of Penance (1/1) went to Mindlash Sliver before
+Elvish Healer (1/2) (`judged-d085e272-341-s2`).
+`heuristic-without:DiscardKeepsAnswers` turns it off.
+
 ### The order of its own triggers (#6676, S75)
 
 When several of the bot's triggers wait at once, the engine asks it to
