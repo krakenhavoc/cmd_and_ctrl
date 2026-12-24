@@ -555,6 +555,13 @@ type Purpose struct {
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
 	Discards int
+	// DrawsIfDiscards is set when Draws happen only if its controller
+	// discards the Discards, which it may decline (#8026): Thrilling
+	// Discovery's "you may discard two cards. If you do, draw three
+	// cards" is Draws 3, Discards 2 and DrawsIfDiscards. With fewer
+	// cards than that in hand nothing is discarded and nothing is drawn.
+	// Declared on the card only.
+	DrawsIfDiscards bool
 	// DiscardsHand is set on a spell whose controller always discards
 	// their whole hand as it resolves (#7634): Windfall, Wheel of
 	// Fortune, Dangerous Wager. Discards is then zero, since no printed
@@ -3246,6 +3253,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
+		DrawsIfDiscards:             p.DrawsIfDiscards || o.DrawsIfDiscards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,

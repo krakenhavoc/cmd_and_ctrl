@@ -5560,6 +5560,9 @@ export interface PurposeView {
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
+  // #8026: `draws` happen only if its controller discards `discards`,
+  // which it may decline (Thrilling Discovery).
+  draws_if_discards?: boolean;
   // #7381: on a triggered row, whenever a creature it names enters under
   // its controller's control, that creature's power in damage to any target
   // (Terror of the Peaks).

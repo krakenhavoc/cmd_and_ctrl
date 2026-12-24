@@ -289,6 +289,9 @@ type PurposeView struct {
 	// DiscardsHand: its controller always discards their whole hand as
 	// the spell resolves, so discards stays absent (#7634: Windfall).
 	DiscardsHand bool `json:"discards_hand,omitempty"`
+	// DrawsIfDiscards: Draws happen only if its controller discards the
+	// Discards, which it may decline (#8026: Thrilling Discovery).
+	DrawsIfDiscards bool `json:"draws_if_discards,omitempty"`
 	// Lands is the land cards it puts onto the battlefield.
 	Lands int `json:"lands,omitempty"`
 	// LandsUntapped is how many of those lands enter untapped, so their
@@ -993,6 +996,8 @@ func (p *PurposeView) Priced() bool {
 	q.NeedsLandTypes = ""
 	// Nor does a whole-hand discard, which only orders casts (#7634).
 	q.DiscardsHand = false
+	// Nor does the condition on a rummage's draws (#8026).
+	q.DrawsIfDiscards = false
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
@@ -1722,6 +1727,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
+		DrawsIfDiscards:             p.DrawsIfDiscards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,
 		RefundsLands:                p.RefundsLands,

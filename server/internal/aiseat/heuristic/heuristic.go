@@ -3457,6 +3457,13 @@ type Config struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:PlanHandDiscardsLast`.
 	PlanHandDiscardsLast bool
+	// PriceMayRummage prices a "you may discard N. If you do, draw M"
+	// (Purpose.DrawsIfDiscards, #8026, data78, may_rummage.go) as the
+	// draws less the discards when the hand left after the cast holds N
+	// cards, and as nothing drawn when it doesn't: Thrilling Discovery.
+	// Off (the baseline and `heuristic-without:PriceMayRummage`) such a
+	// purpose is not priced, as before it was declared.
+	PriceMayRummage bool
 	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
 	// an instant removal card the window holds for an opponent's turn
 	// what its best held cast is worth, not its flat card value
@@ -8432,6 +8439,7 @@ func DefaultConfig() Config {
 		CastBeforeLoot: true,
 		// #7634: the rest of the hand before Windfall.
 		PlanHandDiscardsLast: true,
+		PriceMayRummage:      true,
 		// #7177: a held removal card is no free discard.
 		DiscardKeepsHeldPick: true,
 		// #7182: Seal of Cleansing is not sacrificed at itself.
@@ -10468,6 +10476,7 @@ func BaselineConfig() Config {
 	c.SweepXFloor = false
 	c.CastBeforeLoot = false
 	c.PlanHandDiscardsLast = false
+	c.PriceMayRummage = false
 	c.DiscardKeepsHeldPick = false
 	c.VoidSelfTargetSacrifice = false
 	c.PricePhaseOut = false
