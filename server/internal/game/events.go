@@ -2376,6 +2376,12 @@ type Event struct {
 	// every seat could see; never a hidden or face-down card.
 	PublicNames map[uuid.UUID]string `json:"public_names,omitempty"`
 
+	// NamesThen maps a referenced card's ID to the name it had when the
+	// event was emitted, for a card whose name can change afterwards
+	// (#7646, public_names.go), so its log lines keep it. Never a hidden
+	// or face-down card. Additive within the snapshot version.
+	NamesThen map[uuid.UUID]string `json:"names_then,omitempty"`
+
 	// ErrorMsg carries the failure reason on EventEffectError.
 	ErrorMsg string `json:"error_msg,omitempty"`
 
