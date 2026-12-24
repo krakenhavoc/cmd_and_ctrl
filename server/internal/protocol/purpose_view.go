@@ -1674,11 +1674,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		for i, t := range ts {
 			out[i] = TargetPurposeView{
 				Slot: t.Slot, Draws: t.Draws, Discards: t.Discards, ExtraTurns: t.ExtraTurns, Tokens: t.Tokens,
-				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower,
+				LifeGain: t.LifeGain, LifeLoss: t.LifeLoss, Damage: t.Damage, DamageIsX: t.DamageIsX, DamagePerTapped: t.DamagePerTapped, Reanimates: t.Reanimates, LesserPower: t.LesserPower, ReanimatesForTurn: t.ReanimatesForTurn, // #7901
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
-				ReanimatesForTurn: t.ReanimatesForTurn, // #7901
-				ExileCounterAt:    t.ExileCounterAt,    // #6763
-				UntilEndOfTurn:    string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
+				ExileCounterAt: t.ExileCounterAt, // #6763
+				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
