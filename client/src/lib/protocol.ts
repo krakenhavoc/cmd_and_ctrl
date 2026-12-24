@@ -5457,6 +5457,13 @@ export interface PurposeView {
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;
+  // #7381: on a triggered row, whenever a creature it names enters under
+  // its controller's control, that creature's power in damage to any target
+  // (Terror of the Peaks).
+  entry_power_damage?: EntryPowerDamageView;
+  // #7381: on a self_attacks row, one firing makes a token copy of another
+  // creature its controller controls (Satya, Aetherflux Genius).
+  copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
   // #6610: the life each opponent loses on one firing of a triggered
@@ -5676,6 +5683,23 @@ export interface TargetReturnView {
   lands?: number;
   lands_untapped?: number;
   face_down?: number;
+}
+
+// EntryPowerDamageView says which entering creatures fire the row (#7381).
+// Bot data.
+export interface EntryPowerDamageView {
+  /** The creature type it needs, lowercase; absent for any. The row's source needs none. */
+  subtype?: string;
+  /** Only a creature other than the row's source fires it. */
+  others?: boolean;
+}
+
+// CopiesCreatureView says which creatures the row can copy (#7381). Bot data.
+export interface CopiesCreatureView {
+  /** A nontoken creature only. */
+  nontoken?: boolean;
+  /** The creature type it needs, lowercase; absent for any. */
+  subtype?: string;
 }
 
 // LandfallPayoffView is what a landfall row pays its controller for each

@@ -645,6 +645,17 @@ type Purpose struct {
 	// 2. A creature token of that toughness or less dies on entry.
 	// Refused unless Fires is creature_enters.
 	EnteringDamage int
+	// EntryPowerDamage is a trigger on a creature its controller controls
+	// entering that deals that creature's power in damage to any target
+	// (#7381): Terror of the Peaks, Warstorm Surge, Pyrogoyf. It names
+	// which creatures fire it. Refused off a triggered row.
+	EntryPowerDamage *EntryPowerDamage
+	// CopiesCreature is a self_attacks trigger that creates a token copy of
+	// another creature its controller controls (#7381): Satya, Aetherflux
+	// Genius. It names which creatures it can copy. A trigger that copies
+	// only an attacking creature (Flamerush Rider) does not declare it.
+	// Refused unless Fires is self_attacks.
+	CopiesCreature *CopiesCreature
 	// DrawsAtPower splits a creature_enters row into two branches by the
 	// entering creature's power (#6595): its Draws are drawn for a
 	// creature with at least this power, and its EnteringCounters are
@@ -2079,6 +2090,27 @@ const (
 	ReturnsInstantOrSorcery     = "instant_or_sorcery"
 	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
 )
+
+// EntryPowerDamage is Purpose.EntryPowerDamage (#7381): the entering
+// creatures that fire the row. The row's own source counts, unless Others.
+type EntryPowerDamage struct {
+	// Subtype is the creature type an entering creature needs, one
+	// lowercase word ("lhurgoyf"); empty is any. The source itself fires
+	// the row whatever its type ("this creature or another Lhurgoyf").
+	Subtype string
+	// Others: only another creature fires it (Terror of the Peaks).
+	Others bool
+}
+
+// CopiesCreature is Purpose.CopiesCreature (#7381): the other creatures of
+// its controller's the row can copy.
+type CopiesCreature struct {
+	// Nontoken: a nontoken creature only (Satya).
+	Nontoken bool
+	// Subtype is the creature type it needs, one lowercase word
+	// ("villain", Loki, the Deceiver); empty is any.
+	Subtype string
+}
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
 // event of theirs, in LandfallPayoff's units and with the same rules

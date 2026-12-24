@@ -41,6 +41,7 @@ func init() {
 				return ok && c.IsCreature()
 			},
 			Targets: effects.TargetAny(),
+			Purpose: game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{}},
 			Effect:  b06WarstormSurgeDamage,
 		}},
 	})

@@ -78,6 +78,9 @@ import (
 //     with no TriggerDoubler (#6610);
 //   - ControlPassesEachUpkeep anywhere but the card (#6924);
 //   - CopiesOwnAbilities anywhere but a triggered row (#6999);
+//   - EntryPowerDamage anywhere but a triggered row without Fires, and
+//     CopiesCreature anywhere but a self_attacks trigger, or a Subtype of
+//     either that is not one lowercase word (#7381);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
@@ -396,6 +399,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		fail("sets CastPayoff off a triggered row — it is a \"whenever you cast\" trigger (#6610)")
 	}
 	checkCastPayoff(p.CastPayoff, fail)
+	if e := p.EntryPowerDamage; e != nil && (slot != PurposeOnTriggered || p.Fires != "" || !oneLowerWord(e.Subtype)) {
+		fail("sets EntryPowerDamage off a triggered row, beside Fires, or with a Subtype that is not one lowercase word — it is itself a \"whenever a creature you control enters\" trigger (#7381)")
+	}
+	if cc := p.CopiesCreature; cc != nil && (slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks || !oneLowerWord(cc.Subtype)) {
+		fail("sets CopiesCreature off a self_attacks trigger, or with a Subtype that is not one lowercase word (#7381)")
+	}
 	if p.CreatureTokens > p.Tokens {
 		fail("declares more CreatureTokens than Tokens (#3165)")
 	}
@@ -1871,4 +1880,10 @@ func CastPaying(t game.TriggeredAbility, pays game.CastPayoff) game.TriggeredAbi
 //	LifeGainPaying(WheneverYouGainLife(...), game.LifeGainPayoff{Counters: 1})
 func LifeGainPaying(t game.TriggeredAbility, pays game.LifeGainPayoff) game.TriggeredAbility {
 	return TriggerWithPurpose(t, game.Purpose{LifeGainPayoff: &pays})
+}
+
+// oneLowerWord reports whether s is empty or a single lowercase word, the
+// form a declared creature type takes.
+func oneLowerWord(s string) bool {
+	return s == strings.ToLower(s) && !strings.ContainsAny(s, " \t—")
 }

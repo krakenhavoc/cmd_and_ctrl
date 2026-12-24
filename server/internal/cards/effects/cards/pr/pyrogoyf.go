@@ -49,9 +49,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
+			// #7381: declared, so the bot sees the damage a copy of it deals.
+			effects.TriggerWithPurpose(effects.Targeting(effects.On(game.EventETB, pyrogoyfLhurgoyfEntered,
 				"Pyrogoyf — that creature deals damage equal to its power to any target",
 				pyrogoyfDamage), effects.TargetAny()),
+				game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Subtype: "lhurgoyf"}}),
 		},
 	})
 }
