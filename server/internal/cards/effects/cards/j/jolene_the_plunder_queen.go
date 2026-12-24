@@ -59,7 +59,9 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			Label: "Jolene, the Plunder Queen: an additional Treasure",
+			// #7946: the suggestion plays it beside a doubler.
+			Modification: game.ModifyAddTokens(effects.RuleDefinedToken(effects.TreasureToken()), 1),
+			Label:        "Jolene, the Plunder Queen: an additional Treasure",
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice five Treasures: Put five +1/+1 counters on Jolene.",

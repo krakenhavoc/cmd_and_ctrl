@@ -5192,6 +5192,13 @@ choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
 every declaration against its `Replace`. See
 [ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
 
+**"Those tokens plus an additional <token>" declares `game.ModifyAddTokens(token, n)`**
+([#7946](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7946)): Xorn, Jolene and
+`effects.PlusAnAdditionalTokenReplacement` do. It never skips the prompt, but beside a
+declared doubler the prompt suggests the adder first, for the most tokens. Declare it only
+for a token its controller is plainly better off having more of; "that many" more (Chatterfang)
+is not a fixed adder and stays undeclared.
+
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
 controller before `Replace` runs, and that is now true on the
