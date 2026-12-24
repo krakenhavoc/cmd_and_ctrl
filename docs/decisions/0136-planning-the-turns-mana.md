@@ -1165,7 +1165,7 @@ On `develop` at `987d545b1`, which has PRs 4, 4b, 4c, 4d and 5. This PR changes 
 ## Out of scope
 
 - **Counterspell risk** (seq 180): one big spell into open blue mana against two smaller ones. The plan makes it possible to weigh later; this ADR does not.
-- **Rituals and one-shot mana** (Dark Ritual, Lotus Petal, Treasures). They are not repeatable sources, so the mana model leaves them out, as ADR 0126 §2 does. One exception (2026-12-24, #7628): a one-shot source may help pay for a spell that untaps lands, cast first, when the lands sure to come back cover its whole cost.
+- **Rituals and one-shot mana** (Dark Ritual, Lotus Petal, Treasures). They are not repeatable sources, so the mana model leaves them out, as ADR 0126 §2 does. One exception (2026-12-24, #7628): a one-shot source may help pay for a spell that untaps lands, cast first, when the lands sure to come back cover its whole cost. A second (2026-12-24, #7871): the Treasures a member of the plan is sure to make untapped as it enters may pay for the members after it, in a set nothing else pays for. Treasures already on the battlefield stay out.
 - **Activated abilities as plan members** (Konrad's mill, equip, a loot). They keep their single-move prices ([Q3](#questions-for-the-owner-answered)).
 - **Casting a draw spell before the land drop** when a land is in hand. The land is still played first.
 - **Recasting a commander that keeps dying.** A threat question, not a mana one.

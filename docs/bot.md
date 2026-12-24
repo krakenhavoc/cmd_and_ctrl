@@ -7384,9 +7384,21 @@ The bot counts its own mana from the view (§2, `plan.go`):
   With `PlanOneShotRefunds` (`plan_oneshot_refunds.go`, #7628), when no
   other mana pays for the set, a Treasure or other one-shot source may
   pay for such a spell, cast first, if the lands sure to come back are at
-  least its whole cost. One-shot mana still counts for nothing else in
-  the plan
+  least its whole cost
   ([the measurement](bot-measurements/7628-a-treasure-starts-a-land-refund.md)).
+- **Treasures a permanent makes as it enters** (`PlanEnterTreasures`,
+  `plan_treasures.go`, #7871): Prosperous Innkeeper's Treasure
+  (`ability_rows[i].enters_treasures`) is one mana of any colour for the
+  casts after it. With six lands the bot casts the Innkeeper, then
+  Twinblade Assassins for {3}{B}{G}. It is counted only for a set nothing
+  else pays for. In such a set the Innkeeper goes as late as the set can
+  still be paid, and never ahead of a sweep. The server declares only
+  Treasures the row is sure to make untapped, and none is counted while a
+  permanent makes the bot's artifacts enter tapped (`taps_artifacts`:
+  Kismet, Root Maze). Torpor Orb and Null Rod are not read. A Treasure
+  already on the battlefield still counts for nothing in the plan, beyond
+  `PlanOneShotRefunds`
+  ([the measurement](bot-measurements/7871-a-treasure-made-on-entry-pays-for-the-next-cast.md)).
 - **Filter lands:** a filter land such as Flooded Grove counts as a
   filter, paid with one of the colours its cost names. When nothing can
   pay that cost, it counts as its plain {C} ability.
@@ -9566,6 +9578,7 @@ and off in `BaselineConfig()`:
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
+| `PlanEnterTreasures` | on | The Treasures a permanent makes as it enters may pay for the casts after it, in a set nothing else pays for (#7871). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |

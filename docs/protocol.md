@@ -5136,6 +5136,15 @@ the Animist) or `"combat_damage"` (Sword of Fire and Ice). The label says
 only what the trigger does. The server reads it off the events the row
 watches; it is absent on every other row, additive, and bot data a client
 may ignore.
+**`ability_rows[i].enters_treasures`** (#7871) is on an `enters` row: how
+many untapped Treasures it is sure to make for its controller (Prosperous
+Innkeeper `1`). A row that makes them tapped, that asks, targets or has a
+condition, or that makes a number the board decides (Dockside
+Extortionist) leaves it out. **`ability_rows[i].taps_artifacts`** is on a
+static row that makes artifacts enter tapped, Treasures included: `"all"`
+(Root Maze) or `"opponents"`, relative to the row's controller (Kismet,
+Blind Obedience). Additive, `v` unmoved, no snapshot change; both are bot
+data a client may ignore.
 
 The modes and the offers are public with their labels, which say the
 same thing in words, and hidden exactly when those are.

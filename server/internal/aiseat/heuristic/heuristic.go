@@ -6519,6 +6519,13 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// PlanEnterTreasures lets the Treasures a permanent makes as it enters
+	// (the row's enters_treasures) pay for the turn plan's later casts,
+	// when nothing else pays for the set (plan_treasures.go, #7871):
+	// Prosperous Innkeeper, then Twinblade Assassins off four lands and
+	// the Treasure. Off (the baseline) the plan counts no such mana, and
+	// the bot cast the dearer creature and stranded the Innkeeper.
+	PlanEnterTreasures bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8186,6 +8193,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7871: Prosperous Innkeeper's Treasure pays for the next cast.
+		PlanEnterTreasures: true,
 	}
 }
 
@@ -9147,6 +9156,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.PlanEnterTreasures = false
 	return c
 }
 
