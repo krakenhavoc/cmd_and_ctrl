@@ -435,6 +435,15 @@ type Config struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// FlashReleaseNeedsABlock lets an opponent's attack release a flash
+	// creature HoldFlashCreatures holds only when the creature can block
+	// an attacker at the bot and kill it or survive it, or when the
+	// attack would kill the bot (flash_block_release.go, #7791). Off,
+	// any attack at the bot released it, and a Faerie Mastermind that
+	// could only chump a 4/4 flier came down a postcombat main phase
+	// early and blocked nothing. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:FlashReleaseNeedsABlock`.
+	FlashReleaseNeedsABlock bool
 	// SinkWaitsForStack holds an untargeted mana sink while anything is
 	// on the stack and nothing there threatens the bot's permanents
 	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
@@ -6820,6 +6829,8 @@ func DefaultConfig() Config {
 		HoldFlashCreatures: true,
 		// #7733: and its pass keeps the sorcery-speed casts.
 		FlashHoldCastsTheRest: true,
+		// #7791: an attack releases it only for a block worth making.
+		FlashReleaseNeedsABlock: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
@@ -8146,6 +8157,7 @@ func BaselineConfig() Config {
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.FlashReleaseNeedsABlock = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
