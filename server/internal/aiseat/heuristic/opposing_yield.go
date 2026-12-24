@@ -28,6 +28,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //   - combat_damage_to_player and you_attack: on engineCombatShare of
 //     the turns, when its controller has a creature to attack with.
 //
+// Config.OpposingEntryCounters (#6699) counts beside them the +1/+1
+// counters a permanent gives each creature its controller casts
+// (creature_entry_counters), one creature a turn. Without it Grumgully,
+// the Generous was a 3/3 and a free Incinerate went at a 2/1
+// (judged-a227a22f-655-s1).
+//
 // The rows that fire in combat on a creature's own attack (self_attacks,
 // creature_attacks, player_attacks, saddled_attacks, your_combat) are
 // read into the attack the bot expects (crack_back.go, attack_pings.go,
@@ -102,6 +108,11 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 				v += once * engineTurns * engineCombatShare
 			}
 		}
+	}
+	if cfg.OpposingEntryCounters && c.Purpose != nil && c.Purpose.CreatureEntryCounters > 0 {
+		// #6699: Grumgully's counter on each creature its controller casts,
+		// as the bot's own is priced (engineYieldValue).
+		v += float64(c.Purpose.CreatureEntryCounters*engineCreatureCastsPerTurn*engineTurns) * (st.w.Power + st.w.Toughness)
 	}
 	return v * opposingYieldShare
 }

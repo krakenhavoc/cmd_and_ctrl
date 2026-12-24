@@ -413,7 +413,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// worth having, so the score is a small negative rather than
 		// a refusal, and a bot takes it only when there is nothing
 		// better on the list.
-		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) {
+		// #6665: a sweep of "mana value X or less" is not nothing at X=0,
+		// since it takes the tokens, so it is priced by what it takes.
+		if cp.XValue == 0 && st.abilityDemandsX(cp.SourceCardID, cp.AbilityIndex) &&
+			!(p.cfg.PriceColoredSweeps && sweepsAtZeroX(rowPurpose(st.bf[cp.SourceCardID], cp.AbilityIndex))) {
 			return zeroXActivation, "activate for X=0"
 		}
 		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).
@@ -760,7 +763,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// what the fight does (own_fight_row.go).
 		var fightV float64
 		if !across {
-			rowTargets, fightV, _ = p.opposingFightPicks(st, cp, rowTargets)
+			// #7892: a fighter that pays back the damage it is dealt
+			// (fight_reflect.go).
+			var reflected bool
+			if rowTargets, fightV, reflected = p.reflectFightPicks(st, cp, rowTargets); !reflected {
+				rowTargets, fightV, _ = p.opposingFightPicks(st, cp, rowTargets)
+			}
 		}
 		// #7421 (mode_player_pick.go): an undeclared bullet's pick of
 		// another player on a row declared `value` is no damage.
@@ -788,6 +796,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
+			// #7898 (beneficial_pick.go): Fertilid's land goes to the
+			// player it picks.
+			st.landsToPick(p.cfg, src, cp, &ps)
 			// #7081: a land put from the hand needs one there.
 			st.handLands(p.cfg, &ps, nil)
 			ps.targetsPriced = targetsPriced
@@ -1707,6 +1718,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #6699 (own_sweep_drains.go): and what they drain for the bot.
+		if len(ps.sweeps) > 0 {
+			dv, why := p.ownSweepDrainValue(st, ps.sweeps, cp.XValue, ps.sweepSpares)
+			v += dv
+			finisherWhy += why
+		}
 		// #6923 (mass_return.go): Living Death's returns, by whose
 		// creatures come back and what their entries deal the bot.
 		if mv, refuse := p.massReturnValue(st, card); refuse {
@@ -1754,6 +1771,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 		reason += finisherWhy
 	}
+	// #7895 (graveyard_copy_payoff.go): and the free copy its own
+	// Arcane Bombardment casts.
+	v += p.graveyardCopyPayoff(st, card)
 	// A card leaves HAND: one fewer resource. #673 — a cast out of the
 	// graveyard, exile or the top of the library costs no card in
 	// hand, and charging one there was what made every flashback,
@@ -2317,6 +2337,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #6699 (mana_denial.go): mana its controller has nothing to
+		// spend on.
+		base *= st.manaDenialShare(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Hesitation",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			effects.CountersThatSpell(effects.On(game.EventCast, func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventCast && ev.Actor != uuid.Nil
 			}, "Hesitation — sacrifice this enchantment and counter that spell",
 				func(g *game.Game, item *game.StackItem) error {
@@ -33,7 +33,7 @@ func init() {
 						return err
 					}
 					return effects.CounterTarget{StackID: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 }

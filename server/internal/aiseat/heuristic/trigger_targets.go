@@ -37,6 +37,11 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 	if src == nil {
 		src = st.departedSource(p.cfg, ch.Source)
 	}
+	if src == nil && p.cfg.PriceCastTriggerPicks {
+		// #6699: a cast trigger's source is still on the stack (Artisan of
+		// Kozilek).
+		src = st.stack[ch.Source]
+	}
 	if src == nil || (src.Controller != "" && src.Controller != st.me) {
 		return 0, false
 	}

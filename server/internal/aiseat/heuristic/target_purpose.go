@@ -227,6 +227,10 @@ func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
 	// bot.
 	killed := p.killedPicks(st, targets, entryOf, source)
+	if p.cfg.ExilesSetOffNoDeaths {
+		// #6767: an exile is no death.
+		killed = notExiled(killed, entryOf, self)
+	}
 	dv, refuse := p.killDrainCost(st, killed)
 	if refuse {
 		return v + suicideValue, true
@@ -345,6 +349,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #7086: a flicker, removal only of a token
 			// (flicker_picks.go).
 			if v, ok := p.flickerValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #7877: a flicker that returns later, by the turns its
+			// pick is gone (flicker_later.go).
+			if v, ok := p.delayedFlickerValue(st, t, e); ok {
 				cards += v
 				priced = true
 				continue

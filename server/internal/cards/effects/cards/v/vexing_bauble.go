@@ -59,6 +59,8 @@ func init() {
 				return game.NewTriggeredItem(source, "Vexing Bauble — counter that spell")
 			},
 			Effect: effects.CounterTheSpellIfNoManaWasSpent,
+			// #7855: the stack view names the spell it counters.
+			CountersEventSpell: true,
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Sacrifice this artifact: Draw a card.",

@@ -39,10 +39,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Angel of Finality — exile target player's graveyard",
 					effects.ExileTargetPlayersGraveyard),
-				effects.TargetPlayer("target player")),
+				effects.TargetPlayer("target player")), game.Purpose{ExilesTargetGraveyard: true}),
 		},
 	})
 }

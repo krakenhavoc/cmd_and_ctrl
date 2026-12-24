@@ -3066,6 +3066,10 @@ export interface StackItemView {
   // (Spider-Punk). Read from the engine's one counter gate; absent when
   // false.
   cant_be_countered?: boolean;
+  // #7855: on a triggered item whose row counters the spell whose cast
+  // triggered it ("counter that spell": Chalice of the Void), that
+  // spell's stack id. Absent on every other item.
+  counters_spell?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -5354,6 +5358,15 @@ export interface SelfReturnView {
   life?: number;
 }
 
+// GraveyardLeavePayoffView is what a purpose's graveyard_leave_payoff does
+// each time it triggers (#6767).
+export interface GraveyardLeavePayoffView {
+  creature_cards?: boolean;
+  once_per_batch?: boolean;
+  damage_each_opponent?: number;
+  lose_life_each_opponent?: number;
+}
+
 // PurposeView is what a card, a mode, an alternative cost or an
 // ability does, as printed amounts the catalog declares (ADR 0126 §6;
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
@@ -5498,9 +5511,11 @@ export interface PurposeView {
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
-  // permanents its controller controls (Lumra, Master of Etherium).
+  // permanents its controller controls (Lumra, Master of Etherium), the
+  // creature cards in its controller's graveyard (Old Stickfingers), or
+  // those in all graveyards (Lhurgoyf, Mortivore).
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
-  size_counts?: "land" | "artifact" | "graveyard_creature" | "hand";
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
@@ -5679,6 +5694,18 @@ export interface PurposeView {
   enters_steals?: string;
   enters_steals_up_to_x?: boolean;
   doubles_tokens?: boolean;
+  // #6767: on a row that hurts each opponent whenever cards leave its
+  // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
+  graveyard_leave_payoff?: GraveyardLeavePayoffView;
+  // #6767: the row exiles the whole graveyard of the player it targets
+  // (Bojuka Bog).
+  exiles_target_graveyard?: boolean;
+  // #7900: the card types its enters trigger returns from its
+  // controller's graveyard to the battlefield ("creature"), and whether
+  // its controller then loses life equal to the returned card's mana
+  // value (Phyrexian Delver). Bot data.
+  enters_reanimates?: string;
+  enters_reanimates_loses_life?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.

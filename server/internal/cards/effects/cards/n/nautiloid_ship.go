@@ -46,8 +46,8 @@ func init() {
 			Effect:  effects.CrewEffect("Nautiloid Ship"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisEnters(nautiloidShipExileLabel, effects.ExileTargetPlayersGraveyardLinked),
-				effects.TargetPlayer("target player")),
+			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters(nautiloidShipExileLabel, effects.ExileTargetPlayersGraveyardLinked),
+				effects.TargetPlayer("target player")), game.Purpose{ExilesTargetGraveyard: true}),
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Nautiloid Ship — you may put a creature card exiled with it onto the battlefield under your control",
 				nautiloidShipReturnACreature),

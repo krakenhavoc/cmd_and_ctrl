@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Exile target player's graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard | game.AnswerSacOutlet, ExilesTargetGraveyard: true},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.ExileTargetPlayersGraveyard,

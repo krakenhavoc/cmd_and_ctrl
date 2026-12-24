@@ -1,1 +1,0 @@
-judged (cast): Damnation first: it kills three opposing commanders and Hellrider, and Syr Konrad drains for the deaths; chose "Cast Gray Merchant of Asphodel" [#6699: passed only while the frozen Gray Merchant lacked devotion_drain, which a live view sends; the same with DrainGainsLife off]

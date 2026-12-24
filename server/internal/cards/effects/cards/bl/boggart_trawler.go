@@ -32,6 +32,7 @@ func init() {
 				return ev.CardID == source.InstanceID
 			},
 			Targets: effects.TargetPlayer("target player"),
+			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Key:     "Boggart Trawler — exile target player's graveyard",
 			Effect:  effects.ExileTargetPlayersGraveyard,
 		}},

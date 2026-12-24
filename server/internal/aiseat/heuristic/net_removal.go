@@ -90,13 +90,15 @@ func (p *Policy) removalReturnsValue(st *state, targets []targetRef, entryOf fun
 		c := st.bf[t.ID]
 		if c != nil && st.passesAway(c) {
 			// #6924: the return is the bot's own (passing_control.go).
-			v -= st.returnValue(c, e.Returns)
+			v -= st.returnValue(c, e.Returns) + p.faceDownReturnValue(st, c, e.Returns)
 			continue
 		}
 		if c == nil || c.Controller == st.me {
 			continue
 		}
-		v += st.returnValue(c, e.Returns) * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
+		// #7894 (face_down_return.go): and the face-down 2/2 it hands over.
+		back := st.returnValue(c, e.Returns) + p.faceDownReturnValue(st, c, e.Returns)
+		v += back * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, c)
 	}
 	return v
 }

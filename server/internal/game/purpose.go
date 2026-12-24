@@ -406,6 +406,20 @@ type Purpose struct {
 	// off a spell on the stack, for its own "whenever an opponent searches
 	// their library" triggers. Not an amount.
 	SearchesLibrary bool
+	// EntersReanimates is set on a creature card whose "When this
+	// enters" trigger returns one target card from its controller's
+	// graveyard to the battlefield (#7900): the card types it can return,
+	// as EntersReturnsToHand names them ("creature"). A clause narrower
+	// than its types (a mana value, a subtype, an opponent's graveyard)
+	// declares nothing. The trigger is not the cast's own effect, so a
+	// reader prices it by the best card of those types in the bot's own
+	// graveyard.
+	EntersReanimates string
+	// EntersReanimatesLosesLife is set beside EntersReanimates when the
+	// trigger's controller then loses life equal to the returned card's
+	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
+	// reader charges it to the return it prices.
+	EntersReanimatesLosesLife bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -423,7 +437,9 @@ type Purpose struct {
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
 	// SizeCountsArtifacts (Master of Etherium), or the creature cards in
 	// its controller's graveyard (SizeCountsGraveyardCreatures, #7730:
-	// Old Stickfingers), or the cards in its controller's hand
+	// Old Stickfingers) or in all graveyards
+	// (SizeCountsAllGraveyardCreatures: Mortivore, and Lhurgoyf, whose
+	// toughness is one more), or the cards in its controller's hand
 	// (SizeCountsHand, #7617: Psychosis Crawler). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
@@ -641,6 +657,18 @@ type Purpose struct {
 	// creature card into its controller's graveyard (Entomb) pays it.
 	// Refused without DeathPayoff.
 	DeathPayoffCreatureCards bool
+	// GraveyardLeavePayoff is set on a TRIGGERED row that hurts each
+	// opponent whenever cards leave its controller's graveyard (#6767):
+	// Syr Konrad, the Grim's "or a creature card leaves your graveyard",
+	// Soul Enervation. A Syr Konrad row declares it beside DeathPayoff,
+	// each naming what its own event does. A row that works only at some
+	// level or on some turn doesn't declare it. Refused off a triggered row.
+	GraveyardLeavePayoff *GraveyardLeavePayoff
+	// ExilesTargetGraveyard is set on a triggered row or an activated row
+	// of its controller's own that exiles the whole graveyard of the
+	// player it targets (#6767): Bojuka Bog, Tormod's Crypt. Refused
+	// elsewhere, and on a row with no target.
+	ExilesTargetGraveyard bool
 	// ReturnsGraveyardCreatures: the spell then puts every creature card
 	// each player exiled from their graveyard onto the battlefield under
 	// its owner's control (#6923: Living Death). It sits beside a Sweep
@@ -1909,6 +1937,17 @@ type TargetPurpose struct {
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
 	MakesTokenCopy bool
+	// FlickersLater is set when the clause exiles its picked permanent
+	// and returns it to the battlefield at a later step, not at once
+	// (#7877): The Eternal Wanderer's "+1: Exile up to one target
+	// artifact or creature. Return that card to the battlefield under its
+	// owner's control at the beginning of that player's next end step."
+	// Until it returns the permanent can't attack or block and its
+	// abilities are off; a token never comes back (CR 111.7). A reader
+	// prices the pick by the turns it is gone, and a token as removal.
+	// Declared only on a clause that can pick a permanent, and on no
+	// other change to the same pick (Flickers included).
+	FlickersLater bool
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -1964,11 +2003,12 @@ type TargetPurpose struct {
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its
 // controller controls, or the creature cards in its controller's
-// graveyard (#7730).
+// graveyard (#7730) or in every player's.
 const (
-	SizeCountsLands              = "land"
-	SizeCountsArtifacts          = "artifact"
-	SizeCountsGraveyardCreatures = "graveyard_creature"
+	SizeCountsLands                 = "land"
+	SizeCountsArtifacts             = "artifact"
+	SizeCountsGraveyardCreatures    = "graveyard_creature"
+	SizeCountsAllGraveyardCreatures = "all_graveyards_creature"
 	// SizeCountsHand is the cards in its controller's hand (#7617).
 	SizeCountsHand = "hand"
 )
@@ -2073,7 +2113,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -2415,6 +2455,14 @@ type CastPayoff struct {
 	FreeCast bool
 	// FromHand: it pays only on a spell cast from its controller's hand.
 	FromHand bool
+	// FirstEachTurn: it pays only on the first such spell its controller
+	// casts each turn (#7895): Arcane Bombardment.
+	FirstEachTurn bool
+	// GraveyardCopy: each such cast exiles an instant or sorcery card at
+	// random from its controller's graveyard, and its controller may
+	// cast a copy of it without paying its mana cost (#7895): Arcane
+	// Bombardment, which copies each card exiled with it so far.
+	GraveyardCopy bool
 }
 
 // The kinds of spell a CastPayoff pays on.
@@ -2476,6 +2524,21 @@ type CopiesCreature struct {
 	// Subtype is the creature type it needs, one lowercase word
 	// ("villain", Loki, the Deceiver); empty is any.
 	Subtype string
+}
+
+// GraveyardLeavePayoff is what a row does to each opponent when cards
+// leave its controller's graveyard (#6767), as printed amounts.
+type GraveyardLeavePayoff struct {
+	// CreatureCards: only creature cards count, "a creature card leaves
+	// your graveyard". Off, any card does.
+	CreatureCards bool
+	// OncePerBatch: "one or more cards leave", so cards leaving together
+	// are one trigger (CR 603.2c). Off, each card is its own.
+	OncePerBatch bool
+	// DamageEachOpponent is the damage its source deals to each opponent
+	// per trigger, LoseLifeEachOpponent the life each opponent loses.
+	DamageEachOpponent   int
+	LoseLifeEachOpponent int
 }
 
 // LifeGainPayoff is what a row pays its controller for each life-gain
@@ -2946,6 +3009,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
+		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
+		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
 		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
 		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
@@ -2985,6 +3050,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature || o.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly || o.DeathPayoffOthersOnly,
 		DeathPayoffCreatureCards:    p.DeathPayoffCreatureCards || o.DeathPayoffCreatureCards,
+		GraveyardLeavePayoff:        cmp.Or(p.GraveyardLeavePayoff, o.GraveyardLeavePayoff),
+		ExilesTargetGraveyard:       p.ExilesTargetGraveyard || o.ExilesTargetGraveyard,
 		ReturnsGraveyardCreatures:   p.ReturnsGraveyardCreatures || o.ReturnsGraveyardCreatures,
 		ReturnsOwnGraveyard:         cmp.Or(p.ReturnsOwnGraveyard, o.ReturnsOwnGraveyard),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,

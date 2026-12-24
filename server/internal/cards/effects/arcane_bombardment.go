@@ -49,10 +49,13 @@ func init() {
 		Name:         "Arcane Bombardment",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventCast,
+			// #7895: a payoff on the first instant or sorcery each turn,
+			// a free copy of a random one from the graveyard.
+			CastPaying(On(game.EventCast,
 				AllOf(YouCast(Or(Instant(), Sorcery())), YouCastYourFirstInstantOrSorceryEachTurn),
 				arcaneBombardmentLabel,
 				arcaneBombardmentResolve),
+				game.CastPayoff{Spells: game.CastPayoffInstantOrSorcery, FirstEachTurn: true, GraveyardCopy: true}),
 		},
 	})
 }

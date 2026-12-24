@@ -94,10 +94,14 @@ import (
 //     either that is not one lowercase word (#7381);
 //   - DeathExtraTriggers anywhere but the card, or on a card with no
 //     TriggerDoubler (#6610);
+//   - a GraveyardLeavePayoff anywhere but a triggered row, or one that
+//     does nothing, and ExilesTargetGraveyard anywhere but a triggered
+//     row or an activated row of the controller's own (#6767), or on a
+//     row with no target;
 //   - DeathPayoffAnyCreature without DeathPayoff (#6595), or
 //     DeathPayoffOthersOnly or DeathPayoffCreatureCards without it
 //     (#6918, #7566);
-//   - SizeCounts off the card or naming no known count, and
+//   - SizeCounts off the card or naming none of game.SizeCounts*, and
 //     TargetsSpell at all, which is derived (#6699);
 //   - EntersDrawsWith or EntersTreasuresPer off the card, or naming a
 //     condition or kind that is not declared (#6655);
@@ -327,6 +331,17 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.CopiesOwnAbilities && slot != PurposeOnTriggered {
 		fail("sets CopiesOwnAbilities off a triggered row — it says what the trigger copies when it resolves (#6999)")
 	}
+	if gl := p.GraveyardLeavePayoff; gl != nil {
+		if slot != PurposeOnTriggered {
+			fail("sets GraveyardLeavePayoff off a triggered row — it is a \"whenever cards leave your graveyard\" trigger (#6767)")
+		}
+		if gl.DamageEachOpponent < 0 || gl.LoseLifeEachOpponent < 0 || gl.DamageEachOpponent+gl.LoseLifeEachOpponent == 0 {
+			fail("declares a GraveyardLeavePayoff that does nothing to an opponent, or gives life back (#6767)")
+		}
+	}
+	if p.ExilesTargetGraveyard && slot != PurposeOnTriggered && slot != PurposeOnActivated {
+		fail("sets ExilesTargetGraveyard off a triggered row or an activated row of the controller's own (#6767)")
+	}
 	if p.DeathPayoffAnyCreature && !p.DeathPayoff {
 		fail("sets DeathPayoffAnyCreature without DeathPayoff — it widens a death payoff to every creature's death (#6595)")
 	}
@@ -336,7 +351,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsHand)) {
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts, graveyard creature cards and the hand (#6699, #7730, #7617)", p.SizeCounts))
 	}
 	if w := p.EntersDrawsWith; w != "" && (slot != PurposeOnCard || (w != game.EntersDrawsWithPower4 && w != game.EntersDrawsWithArtifact)) {
@@ -1108,7 +1123,7 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast {
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast && !c.GraveyardCopy {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }
@@ -1412,6 +1427,10 @@ func checkActivatedPurpose(name, where string, a ActivatedAbility, instantLoyalt
 	}
 	checkTargetPurposes(name, where, a.Purpose, a.Targets, true)
 	checkModePurposes(name, where, PurposeOnMode, a.Modes)
+	// #6665: "mana value X or less" needs an X its cost announces.
+	if a.Purpose.Sweep.Matches == game.SweepColoredManaValueXOrLess && !a.Cost.LoyaltyX && a.Cost.XSlots() == 0 {
+		panic(fmt.Sprintf("effects.Register: %q %s declares a sweep of mana value X or less but its cost announces no X (#6665)", name, where))
+	}
 }
 
 // checkTriggeredPurpose checks one triggered row's purpose and its
@@ -1456,6 +1475,9 @@ func checkTriggeredPurpose(name, where string, t game.TriggeredAbility) {
 //   - an ExileLends (#7588) with no Exiles beside it, or one that names no
 //     such cards or permanents.
 func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSpec, known bool) {
+	if p.ExilesTargetGraveyard && known && (stmt.ClauseCount() == 0 || !stmt.Clause(0).Players) {
+		panic(fmt.Sprintf("effects.Register: %q %s declares ExilesTargetGraveyard but its first target clause cannot target a player (#6767)", name, where))
+	}
 	if p.Targets == nil {
 		return
 	}
@@ -1568,6 +1590,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.MakesTokenCopy && e != (game.TargetPurpose{Slot: e.Slot, MakesTokenCopy: true}) {
 			fail(fmt.Sprintf("makes a token copy of slot %d beside another change to the same pick (#7575)", e.Slot))
+		}
+		if e.FlickersLater && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("flickers later slot %d, whose clause %q cannot target a permanent (#7877)", e.Slot, clause.Label))
+		}
+		if e.FlickersLater && (e.HasPlayerAmount() || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Flickers || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("flickers later slot %d beside another change to the same pick (#7877)", e.Slot))
 		}
 		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
 			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
@@ -1850,6 +1878,17 @@ func FlickersTarget(slot int) game.TargetPurpose {
 // legend rule leaves when it already has that legend.
 func TokenCopyTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
+}
+
+// FlickersLaterTarget is the target entry for a clause that exiles its
+// pick and returns it at a later step (#7877): The Eternal Wanderer's +1,
+// "Return that card to the battlefield under its owner's control at the
+// beginning of that player's next end step", is
+// ForTargets(FlickersLaterTarget(0)). The bot prices the pick by the
+// turns it is gone, and a token, which never comes back (CR 111.7), as
+// removal.
+func FlickersLaterTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, FlickersLater: true}
 }
 
 // PhasesOutTarget is the target entry for a clause that phases its pick

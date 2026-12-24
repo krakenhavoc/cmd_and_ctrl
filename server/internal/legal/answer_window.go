@@ -298,6 +298,12 @@ type answerWindow struct {
 	// the seat or an edict (abilityReaches): a save is a play it would
 	// lose (#7434).
 	ownTopThreatens bool
+	// ownTopInert is set when that trigger is the seat's own legacy "goad
+	// — the goad ends" delayed trigger (game.StackItem.EndsOnlyExpiredGoads,
+	// #7891): it ends nothing in this binary and its payload is no target
+	// (CR 115.1), so no move aimed at it changes or loses anything, and it
+	// threatens nothing (#7228 read an opponent's one the same way).
+	ownTopInert bool
 	// ownTopTargetsLegal is set when that trigger has no target
 	// (#7373: a redirect aimed at it has nothing to move, CR 115.7, so
 	// it changes nothing the trigger does) or, since #7812, when every
@@ -489,7 +495,8 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	}
 	top := g.StackMeta[w.ownTopTrigger]
 	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
-	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
+	w.ownTopInert = top.EndsOnlyExpiredGoads()
+	w.ownTopThreatens = !w.ownTopInert && ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -675,12 +682,22 @@ func (w *answerWindow) handSizeActivationVerdict(source *game.Card, zone game.Zo
 //     CopiesOwnAbilities (Deepfathom Skulker under Ulalek, Fused
 //     Atrocity's trigger).
 //
+// None of them holds when the trigger is the seat's own legacy goad-ends
+// delayed trigger (ownTopInert, #7891), which does nothing to counter or
+// copy.
+//
 // Nobody chose to put a trigger on the stack, so unlike the seat's own
 // spell it is a window the seat may want: the client's own-stack
 // auto-pass holds for it. Any other move keeps `v`.
 func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *game.TargetPurposes, activation bool, v *bool) *bool {
 	if w.ownTopTrigger == uuid.Nil {
 		return v
+	}
+	if w.ownTopInert {
+		// #7891: countering or copying the seat's own goad-ends trigger
+		// changes nothing, so only the window's own match is left, and
+		// ownTopHold reads that as for any trigger that threatens nothing.
+		return w.ownTopHold(v)
 	}
 	yes := true
 	if activation && w.ownTopCopiesAbilities {

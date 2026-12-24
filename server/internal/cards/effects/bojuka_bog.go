@@ -46,6 +46,7 @@ func init() {
 				return ev.CardID == source.InstanceID
 			},
 			Targets: TargetPlayer("target player"),
+			Purpose: game.Purpose{ExilesTargetGraveyard: true},
 			Key:     "Bojuka Bog — exile target player's graveyard",
 			Effect:  ExileTargetPlayersGraveyard,
 		}},

@@ -966,8 +966,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v + p.keptForNextPut(st, ch, cp.CardIDs), "exile the least that holds the best permanent"
 		}
 		if v, ok := st.valueTakenFromGraveyard(p.cfg, ch, cp.CardIDs); ok {
-			// #7625: a land by the hand it joins (graveyard_land_take.go).
-			return v + p.graveyardLandTake(st, ch, cp.CardIDs), "take the best from the graveyard"
+			// #7625: a land by the hand it joins (graveyard_land_take.go), less
+			// what the card gives by staying (#7947).
+			return v + p.graveyardLandTake(st, ch, cp.CardIDs) - p.recursionLeavesValue(st, cp.CardIDs), "take the best from the graveyard"
 		}
 		return 0.5, "choose cards"
 

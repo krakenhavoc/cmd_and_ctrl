@@ -1029,6 +1029,17 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**An escape keeps the creature cards it can bring back**
+(#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
+priced every graveyard card the bot can't cast from there at `FuelIdle`, so
+Woe Strider's escape offers tied, and the first listed exiled Butcher of
+Malakir beside a spent Altar's Reap. A creature card in the bot's own
+graveyard now costs a quarter of its `CreatureValue`, times the share
+`GraveyardPickByUse`'s plan (`graveyardPlanFor`) gives a return (ready,
+soon or later), on top of `FuelIdle`. The enumerator orders escape, delve and
+exile-N payments by the same price, so the sets it offers first spend the
+cards that do nothing there. `BaselineConfig()` turns it off.
+
 **A look that bins the rest prices the bin** (#7643's audit, `LookBinsByUse`,
 `look_bin.go`). A look that puts the cards it names into the hand and the rest
 into the graveyard (Forbidden Alchemy, Professor Onyx's +1, Taigam, Waker of
@@ -2427,6 +2438,17 @@ that:
 Only a target an opponent controls is netted, and a return does not make
 the move purpose-priced.
 
+**A face-down return is netted too** (#7894, `RemovalNetsFaceDown`,
+`face_down_return.go`, judged60). Reality Shift and Unwanted Remake
+declare their manifest as `returns.face_down` (#6724), which the kill
+search already read (`KillCountsFaceDown`) and the removal price did not.
+So Reality Shift was clean removal: in `judged-9255e5cd-239-s2` it was cast
+at a 1/1 Pteramander on turn 2 for +3.42, handing heuristic0 a 2/2. Each
+face-down return is now valued as a vanilla 2/2 of its controller's and
+taken off on the removal's scale, as a token is above.
+`heuristic-without:RemovalNetsFaceDown` turns it off; `BaselineConfig`
+leaves it off.
+
 **A change until end of turn is priced by whose permanent it is and what
 it does this turn**
 ([#4302](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4302),
@@ -3760,6 +3782,60 @@ What the return does besides the card is priced too
 `BaselineConfig()` turns all three off, and `heuristic-noreturnaftermath`
 seats today's heuristic without any of them.
 
+More switches read what is around the card. Each is off in `BaselineConfig()`,
+and `heuristic-without:<Switch>` seats today's heuristic without it:
+
+- `Config.LeaveForRecursion`: a creature card picked from the graveyard to
+  hand is charged what leaving it is worth when a permanent of the bot's
+  can return it within its experience (Meren). She takes one a turn, so it
+  costs little beside a better creature. Deadly Dispute goes to hand and
+  Carrion Feeder stays for her.
+- `Config.ReturnBounceLand`: a bounce land put back beside a tapped land is
+  worth the land it returns to hand too, unless one more untapped land
+  would pay for a card in hand now.
+- `Config.OutletFeedsPayoffs` (`outlet_payoffs.go`): the bot's first free
+  sacrifice outlet (`sacrifice_outlet`) is worth the death payoffs it
+  feeds: for each of its three cheapest creatures, the drains and edicts
+  its death makes, less the creature. Carrion Feeder beside Dictate of
+  Erebos and Syr Konrad. An outlet that makes mana (Ashnod's Altar) adds
+  only what `PriceSacOutlets` has not paid it already.
+- `Config.ReturnRemovalToHand`: a removal spell returned to hand is worth
+  the best opposing creature it can target and kill, less what it gives
+  back (Pongify's 3/3), instead of a flat price.
+- `Config.PriceCastTriggerPicks`: a cast trigger's source is still on the
+  stack (Artisan of Kozilek), so its declared row is read there.
+- `size_counts: "all_graveyards_creature"` (Lhurgoyf, Mortivore) needs no
+  switch: the body is the creature cards in all graveyards, where
+  `"graveyard_creature"` (Old Stickfingers) reads its controller's alone.
+
+### The bot's own death drains (#6699, S75)
+
+- `Config.OwnSweepDrains` (`own_sweep_drains.go`): a sweep is also worth
+  what the bot's own death drains make of the creatures it kills:
+  `DamageToOpponent` a point, `LethalBonus` for a kill, and the life gained.
+  Creatures an opponent saves for free do not count, and an opponent whose
+  own drains gain it life is not called dead.
+  With Syr Konrad out the bot casts Damnation before Gray Merchant, whose
+  body the Damnation would kill next turn. When the mana pays for both,
+  `PlanKeepsSweeps` already casts the sweep first.
+- `Config.HeldSweepFeedsDrains` (same file): a death drain put down while
+  the bot holds a sweep it wants and can pay for next turn is priced on
+  that sweep's deaths, a saga's first chapter included (The Night of the
+  Doctor).
+- `Config.ShrinkTheFodder` (`shrink_picks.go`): with a sacrifice in reach,
+  -1/-1 counters go on the creature the bot is about to sacrifice.
+
+### Whose permanent to remove (#6699, S75)
+
+- `Config.OpposingEntryCounters` (`opposing_yield.go`): an opposing
+  permanent that puts a +1/+1 counter on each creature its controller
+  casts (`creature_entry_counters`, Grumgully) is priced with those
+  counters.
+- `Config.ManaDenialByHand` (`mana_denial.go`): an opposing land or mana
+  rock with no other ability counts half when its controller has more than
+  `LandsWanted` mana sources and at most one card in hand. The leader's
+  ninth land is worth less than a rock of a seat with cards to cast.
+
 ### A blocker that grows, and a blocker that keeps its counters (#7730, #7726, S75)
 
 `Config.BlockPricesSizeGrowth` (`size_growth.go`, #7730). `blockerLoss`
@@ -3824,6 +3900,18 @@ or another effect declares nothing;
 `TestEntersDestroysMatchesThePrintedCard` holds every declaration to the
 printed text both ways. `BaselineConfig()` turns it off. Measured in
 [7716-7718-enters-destroy-and-modal-holds.md](bot-measurements/7716-7718-enters-destroy-and-modal-holds.md).
+
+`Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
+enters trigger that returns a creature card from the bot's own graveyard
+to the battlefield (Phyrexian Delver, Metamorphosis Fanatic, Karmic Guide,
+Sister Hospitaller). The card declares `enters_reanimates` with the types
+it returns, and the trigger is priced as a declared reanimation prices its
+pick (`reanimationValue`): the best such card in the bot's graveyard.
+Phyrexian Delver also declares `enters_reanimates_loses_life`, so the
+return is charged its mana value in life (`LifeCostValue`), and a card
+whose mana value would put the bot below `LifeFloor` is no pick.
+`TestEntersReanimatesMatchesThePrintedCard` holds every declaration to the
+printed text both ways. `BaselineConfig()` turns it off.
 
 ### A regrowth of a card castable from the graveyard (#7579, S75)
 
@@ -4448,6 +4536,16 @@ nothing does. The last red source goes after a fifth Forest. In a land
 audit game Yuma sacrificed Rootbound Crag with four Forests out and
 Cataclysmic Prospecting {X}{R}{R} in hand (otc, seed 250104, seat 1, turn
 11). `heuristic-landgiveupflat` seats today's heuristic without it.
+
+`Config.LandGiveUpKeepsEntry` (on, `land_give_up_entry.go`, #7911) adds
+the entry a land given up gives a land in hand. For each land in hand
+that would enter untapped now (`landEntry`: a battle land's basics, a
+checkland's land types, a slowland's land count) and tapped once the land
+is gone, it costs `landGiveUpEntryPrice` (0.45, the gap between an
+untapped and a tapped source). judged61's Yuma sacrificed a Forest, one
+of the two basics the Canopy Vista in hand needed, over Sunpetal Grove,
+Spectator Seating and Command Tower (`judged-22173c63-1664-s3`).
+`heuristic-without:LandGiveUpKeepsEntry` turns it off.
 
 Both prices read a searched land's own `land_entry`. A battle land, check
 land, slow land or fast land has an empty one and a condition, so Three
@@ -5888,7 +5986,10 @@ declares an exile sweep of `colored_mana_value_x_or_less`
 (`game.SweepColoredManaValueXOrLess`), which `sweepShare` reads with the
 X the move names (`colored_sweep.go`): one or more colors and mana value
 X or less, a token's being 0. `legal.sweepReaches` has no X and takes
-every colored permanent. `Config.PriceColoredSweeps` is the switch; off
+every colored permanent. X=0 is priced the same way, since it takes the
+colored tokens, where every other `{X}` row announced at 0 stays below
+passing, and an opponent's −X on the stack is read as taking the bot's own
+colored permanents (#6665). `Config.PriceColoredSweeps` is the switch; off
 (`heuristic-without:PriceColoredSweeps`, and `BaselineConfig`) the class
 is read as no sweep.
 
@@ -5923,6 +6024,24 @@ its removal price, the turns of one round it is gone for, plus
 that phases out leaves combat (CR 702.26b). The bot's own pick keeps its
 ordinary price. Both switches are off in `BaselineConfig` and in the
 arena's `heuristic-walkermisuse`.
+
+**A flicker that returns later (#7877).** The Eternal Wanderer's +1
+("Exile up to one target artifact or creature. Return that card to the
+battlefield under its owner's control at the beginning of that player's
+next end step") declared no purpose, so an opposing pick was priced as
+removed for good: on seed 9112 turn 9 the +1 on Elesh Norn, Grand
+Cenobite was +45.69, above the Wanderer's own −4 against thirteen
+creatures, and Elesh Norn came back that player's end step. The row now
+declares `TargetPurpose.FlickersLater` (`flickers_later` on the wire,
+`effects.FlickersLaterTarget`), apart from `Flickers`, whose card comes
+back at once. With `Config.PriceDelayedFlickers` (`flicker_later.go`) an
+opposing token keeps the removal price, since it never comes back
+(CR 111.7), and any other opposing pick is priced as a phase-out:
+`phaseOutShare` of removal, plus `CombatGrant` while it is in combat. The
+bot's own pick keeps its ordinary price. Off in `BaselineConfig`;
+`heuristic-without:PriceDelayedFlickers` seats today's heuristic without
+it. Other delayed flickers (Flickerwisp, Glimmerpoint Stag, Galepowder
+Mage, Voidwalk and the rest listed on #7877) still declare nothing.
 
 ### A copy of a spell or an ability (#6758, #6667, S75)
 
@@ -8031,6 +8150,21 @@ the later spells' colours set aside first, as `KeepManaSources` keeps them.
 The set and its value stay the same. That second try is skipped for a plan
 with a sweep, or with a spell that untaps lands.
 
+**Arcane Bombardment's free copy is priced into the cast that sets it
+off** (#7895, `Config.PriceGraveyardCopyCasts`, on,
+`graveyard_copy_payoff.go`, judged60). Its trigger declares
+`cast_payoff: {spells: instant_or_sorcery, first_each_turn, graveyard_copy}`.
+The turn's first instant or sorcery adds the mean free-cast price
+(`castFromGraveyardValue`) of the instant and sorcery cards in the bot's
+graveyard, since the pick is random. The cards exiled with Bombardment on
+earlier turns are copied as well but left out, so that is a floor. A payoff
+whose source the log shows triggering this turn, or with an instant or
+sorcery of the bot's already cast this turn, adds nothing. In
+`judged-de7e1a83-1994-s3` the bot was at 9 life with Bombardment out and
+six instants and sorceries in its graveyard, Chain Reaction among them, and
+it never cast the Ponder in its hand. `heuristic-without:PriceGraveyardCopyCasts`
+turns it off; `BaselineConfig` leaves it off.
+
 **A draw for the land drop goes before a cast it can pay for** (#7654,
 `Config.DrawForLandFirst`, on, `draw_for_land.go`). With a land drop left
 and no land in hand, the bot may have a draw spell and another cast that
@@ -8360,9 +8494,13 @@ attacking the bot is weighed too: its price plus what its combat damage
 costs the bot (the life curve at everything attacking the bot, or its
 commander-damage track when that costs more). The card moves to its best
 held pick only when that pick is worth more than `HeldPickMargin` above
-that sum and at least `InCombatPickRatio` (2) times it. A lethal attack, a
-blocker and an attacker at one of the bot's permanents are answered as
-before. `heuristic-attackerpick` turns it off. Position:
+that sum and at least `InCombatPickRatio` (2) times it. A lethal attack and
+a blocker are answered as before. An attacker at the bot's planeswalker is
+weighed the same way with `Config.BestPickAtWalkers` (on,
+`walkerAttackerSaved`), its price plus the planeswalker it would kill or the
+share of loyalty it would take, unless it is already blocked: bot60 cast
+Pongify at Yuma (+3.12), attacking a Jace on 2, with Avenger of Zendikar held
+(+81.61). `heuristic-attackerpick` turns it off. Position:
 `held-pick-7902cea1-883-s0`. The measurement is in
 [the measurement](bot-measurements/3615-lost-games-on-the-standard-tables.md).
 
@@ -10208,6 +10346,7 @@ and off in `BaselineConfig()`:
 | `PlanRestrictedMana` | on | Restricted mana counted for the casts it admits (§2, 2026-10-16). |
 | `PlanLandRefunds` | on | Lands a spell untaps counted as mana back, and such a spell paid with lands (#6767). |
 | `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
+| `PlanSweepBeforeLoot` | on | In a set the mana pays for either way, a declared sweep goes before the draw whose discard may take it (#6767, `plan_sweep.go`): Damnation, then Faithless Looting. |
 | `PlanEnterTreasures` | on | The Treasures a permanent makes as it enters may pay for the casts after it, in a set nothing else pays for (#7871). |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
@@ -12379,6 +12518,22 @@ the block keeps. Two gaps left walkers to die beside a cheap chump.
 
 `BaselineConfig()` turns it off; `heuristic-walkershareonly` seats today's
 heuristic without it.
+
+`Config.BlockKeepsWalkerAtCost` (#7913, `block_walker_cost.go`, on) prices
+the walker a block keeps at no less than what it cost. The board gives
+every planeswalker the same flat part, `Permanent` (1.20), under its
+loyalty. An eight-mana Ugin was worth what a three-mana Oko was worth at
+the same loyalty, while a utility permanent has ADR 0126 §3's mana-value
+floor. In bot68's seed 6820002, Wildsear attacked Ugin, the Spirit Dragon
+on 6 loyalty (6.60), and the bot kept home the animated Forest that could
+have chumped it (6.45 to lose). Now the block's price puts the floor under
+the walker's flat part: the larger of `Permanent` and `PermanentPerMana`
+(0.50) per point of its mana value. Ugin on 6 is 9.40 there, and the
+Forest blocks. A walker of two mana or less is priced as before. Only the
+block reads the floor. Pricing every walker this way everywhere (the board
+evaluation, attacks, removal, loyalty costs) changed six strength-suite
+positions, four of them for the worse. `BaselineConfig()` and
+`heuristic-without:BlockKeepsWalkerAtCost` turn it off.
 
 ### What a blocker and a kill are worth (#7140, S75)
 
@@ -15130,6 +15285,26 @@ removal at it is not held. At two or three turns the floor counts in the share
 1/N. `BaselineConfig()` turns it off;
 `heuristic-without:PriceLethalDrawPunisher` seats today's heuristic without
 it.
+
+## What kills the bot as the stack resolves (#6767, S75)
+
+At 1 life, with its own Bojuka Bog trigger on the stack at a graveyard that
+held a Bloodghast, the bot cast Utter End at a Sol Ring, and Syr Konrad's
+"a creature card leaves your graveyard" was about to kill it. With
+`Config.AnswerGraveyardKill` (`stack_graveyard_kill.go`) an opposing
+permanent whose declared `graveyard_leave_payoff` reaches the bot's life when
+a row on the stack (`exiles_target_graveyard`) empties its controller's
+graveyard is priced as a lethal token maker is, and no hold sets aside an
+answer to it. A graveyard exiled by a spell, one card picked out of a
+graveyard, and deaths on the stack are not read. A kill of a payoff that
+fires on "another creature" is no longer charged that payoff's own drain
+(`DrainOthersOnly`, #6918), which refused Mortify at Konrad at 1 life.
+With `Config.ExilesSetOffNoDeaths` (`kill_drains.go`) nor is a spell declared
+`removes_by_exile`: an exiled creature does not die. That refusal is what
+misplayed the frozen position; the first switch matters when a bigger
+creature elsewhere outbids Konrad, or a hold would wait. A modal spell's exile
+bullet and an ability's exile are still charged. `BaselineConfig()` turns
+both off.
 
 ## Which land Copy Land copies (#7260, S75)
 
