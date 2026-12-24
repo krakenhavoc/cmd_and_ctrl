@@ -97,6 +97,10 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 			// and a hold loses its mana to whatever develops more.
 			return false
 		}
+		if st.drawPunisherClock(p.cfg, bc) == 1 {
+			// draw_punisher_lethal.go (#7633): nor this, for the same reason.
+			return false
+		}
 		if p.cfg.ReleaseMarkedKills && killsOnlyWithMarked(card, cp, t, bc) {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false

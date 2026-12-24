@@ -766,6 +766,12 @@ type Config struct {
 	// (token_engine_lethal.go, #6719). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-tokenengineflat`.
 	PriceLethalTokenEngine bool
+	// PriceLethalDrawPunisher prices an opposing permanent that makes the
+	// bot lose life for each card it draws by how soon the draws it can't
+	// decline kill it (draw_punisher_lethal.go, #7633). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLethalDrawPunisher`.
+	PriceLethalDrawPunisher bool
 	// PriceCopiedLand prices a "enter as a copy of" pick among lands as the
 	// bot's own land: the mana it would make (a Tron piece beside the bot's
 	// own), the colours the hand and commander need, and its useful ability
@@ -6379,6 +6385,8 @@ func DefaultConfig() Config {
 		// #6719: Krenko beside Purphoros at 6 life is priced at LethalClockFloor
 		// or more.
 		PriceLethalTokenEngine: true,
+		// #7633: so is Scrawling Crawler when the next draws kill the bot.
+		PriceLethalDrawPunisher: true,
 		// #7260: Copy Land takes the blue source, not a fifth Forest.
 		PriceCopiedLand: true,
 		// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
@@ -7519,6 +7527,7 @@ func BaselineConfig() Config {
 	c.PriceReturnedCards = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
+	c.PriceLethalDrawPunisher = false
 	c.PriceCopiedLand = false
 	c.PriceOpponentGifts = false
 	c.PriceSylvanPick = false
@@ -7770,6 +7779,9 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
+	// (#7633, draw_punisher_lethal.go).
+	drawsPerTurn float64
 	// castsTheirCards is Config.CastSeesOpponentCards (#7270).
 	castsTheirCards bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
@@ -8095,6 +8107,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step)
 	p.noteLibrary(st)
+	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	return st
 }
