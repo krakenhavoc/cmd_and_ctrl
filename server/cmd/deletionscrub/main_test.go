@@ -23,10 +23,9 @@ import (
 )
 
 type fixture struct {
-	t    *testing.T
-	dir  string
-	db   *db.DB
-	seat int // seats rows made
+	t   *testing.T
+	dir string
+	db  *db.DB
 }
 
 func newFixture(t *testing.T) *fixture {
