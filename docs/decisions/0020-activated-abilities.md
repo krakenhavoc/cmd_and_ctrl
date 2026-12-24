@@ -3812,7 +3812,9 @@ preview). The tag matches only an activation with that bit; a cast, an unlock, a
 payment that names no purpose all refuse it, so a context that forgot to say what it pays for makes the mana weaker
 than printed, never stronger. The #2059 purpose guard (`TestRestrictedManaNamingAnObjectPropertyAlsoNamesAPurpose`)
 accepts it as a purpose tag. The auto-tapper plans restricted mana for casts only (the existing rule for every
-activation-only restriction, Gwenna and Boommobile among them), so the player taps the {R}{R} row first. The wire
+activation-only restriction, Gwenna and Boommobile among them), so the player taps the {R}{R} row first *(superseded
+2026-12-24 by [ADR 0040's amendment](0040-mana-pipeline.md#amendment-2026-12-24--restricted-mana-is-planned-for-an-activated-ability-it-admits-7847):
+auto-pay plans it for the abilities it admits)*. The wire
 carries the tag in `mana_abilities[].restrictions` as it does the others; the client does not parse tags, so no
 label changed.
 
@@ -3873,8 +3875,9 @@ The "Equipment spell" half is not new: it is `ManaRestrictCast` with `ManaRestri
 is the two halves joined by `ManaRestrictAnyOf`, the shape Creeping Peeper uses for its three-way restriction. The
 #2059 guard accepts it (the tag is a `purpose:` one and the `anyof:` wrapper counts as naming a purpose).
 
-Two consequences are existing rules rather than choices. The auto-tapper plans restricted mana for casts only, so it
-does not plan the activation half; and it never plans a mana ability whose cost is life with no {T} (the only
+Two consequences are existing rules rather than choices. The auto-tapper plans restricted mana for casts only
+*(superseded 2026-12-24 by [ADR 0040's amendment](0040-mana-pipeline.md#amendment-2026-12-24--restricted-mana-is-planned-for-an-activated-ability-it-admits-7847))*,
+so it does not plan the activation half; and it never plans a mana ability whose cost is life with no {T} (the only
 costless shape it takes is the bounded, wholly costless `OncePerTurn`, `autoTapFreeOncePerTurn`), so the player fires
 Ronin's ability first and the mana floats, exactly as with every other "Pay N life" mana ability that does not tap.
 The auto-tap top-up and the pool solver then read the floating mana through the same `ManaSpendContext.allows`, so

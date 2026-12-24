@@ -25,9 +25,8 @@ import (
 //
 // Two abilities, not one with a mode, for Cavern's reason: the
 // colourless half is unrestricted, so the auto-tapper can plan around
-// it, and the coloured half carries the restriction and is therefore
-// invisible to the planner — which spell restricted mana is for is a
-// decision the planner cannot make.
+// it, and the coloured half carries the restriction, so auto-pay plans it
+// only for the spells and the abilities it admits (ADR 0040, #3874, #7847).
 //
 // "Any color" flatly: the printed text does not mention the
 // commander's identity, so the pipe keeps all five and

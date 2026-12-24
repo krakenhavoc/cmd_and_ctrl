@@ -10,8 +10,9 @@ import (
 
 // autotap_restricted_test.go — #3874, ADR 0040 amendment 2026-10-16:
 // auto-pay plans a mana ability whose output is restricted when the
-// spell being cast is one the restriction admits, and for no other
-// payment. The engine half: the candidate rule, its ranking and the
+// spell being cast is one the restriction admits, and, since #7847
+// (amendment 2026-12-24), when the ability being activated is.
+// Nothing else plans it. The engine half: the candidate rule, its ranking and the
 // payability bound. The printed cards (Cavern of Souls, Delighted
 // Halfling) are pinned in cards/effects/autotap_restricted_test.go and
 // the enumerator's half in legal/restricted_autopay_test.go.
@@ -58,9 +59,8 @@ func jeganthaShape() []ManaAbilityShape {
 		Restrictions: []string{ManaRestrictNoGeneric}}}
 }
 
-// activateOnlyShape is mana for activations only (a Signet-fed Eldrazi
-// Temple half in the abstract): an activation admits it, and the planner
-// still never takes it, because it plans restricted mana for casts only.
+// activateOnlyShape is mana for activations only (Pit Automaton's in the
+// abstract): an activation is planned from it, and a cast never is.
 func activateOnlyShape() []ManaAbilityShape {
 	return []ManaAbilityShape{{TapCost: true, Produced: "{G}", Restrictions: []string{ManaRestrictActivate}}}
 }
@@ -220,14 +220,15 @@ func TestAutoPaySpendsAdmittedRestrictedManaBeforeOrdinaryMana(t *testing.T) {
 	}
 }
 
-// No cast, no restricted plan: a payment with no stated object, an
-// activation (even one the restriction admits), and the planner's own
-// context-free entry points all leave restricted output to the click.
-// So does a symbol-level clause, for a cast too.
-func TestRestrictedManaIsPlannedForACastAndNothingElse(t *testing.T) {
+// A cast or an activation, each from the row that admits it and not from
+// the other's. A payment with no stated object, an activation whose
+// context names no source, and the planner's own context-free entry points
+// all leave restricted output to the click. So does a symbol-level clause,
+// for a cast and an activation alike.
+func TestRestrictedManaIsPlannedForACastOrAnActivationAndNothingElse(t *testing.T) {
 	g, me := restrictedBoard(t)
 	pushIntrinsicPermanent(g, me, "Halfling", "Creature — Halfling", halflingShape()[1:], nil)
-	pushIntrinsicPermanent(g, me, "Activator", "Land", activateOnlyShape(), nil)
+	activator := pushIntrinsicPermanent(g, me, "Activator", "Land", activateOnlyShape(), nil)
 	legendary := NewCard("Legend", me.ID)
 	legendary.TypeLine, legendary.ManaCost = "Legendary Creature — Elf", "{G}"
 	source := NewCard("Relic", me.ID)
@@ -240,8 +241,20 @@ func TestRestrictedManaIsPlannedForACastAndNothingElse(t *testing.T) {
 		if _, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendContext{}, nil, 0); ok {
 			t.Error("a payment with no object planned restricted mana")
 		}
-		if _, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendForAbility(source), nil, 0); ok {
-			t.Error("an activation planned restricted mana (the activate-only land admits it, the planner must not take it)")
+		plan, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendForAbility(source), nil, 0)
+		if !ok || len(plan) != 1 || plan[0].CardID != activator {
+			t.Errorf("an activation's plan is %v %v, want the activate-only land", plan, ok)
+		}
+		if _, _, ok := g.autoTapTopUpLocked(me.ID, costFor(t, "{G}{G}"), 0, ManaSpendForAbility(source), nil, 0); ok {
+			t.Error("an activation planned the legendary-only Halfling")
+		}
+		if _, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendContext{Purpose: SpendPurposeActivate}, nil, 0); ok {
+			t.Error("an activation that names no source planned restricted mana")
+		}
+		for _, purpose := range []ManaSpendPurpose{SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep} {
+			if (&autoTapWish{spend: ManaSpendContext{Purpose: purpose, Object: source.InstanceID}}).restrictedSpend() != nil {
+				t.Errorf("a %s payment asks for restricted mana", purpose)
+			}
 		}
 	})
 	if _, ok := g.AutoTapForCost(me.ID, green, 0); ok {
@@ -253,6 +266,11 @@ func TestRestrictedManaIsPlannedForACastAndNothingElse(t *testing.T) {
 	if _, err := tryAutoCast(g2, me2, "Bear", "Creature — Bear", "{G}"); err == nil {
 		t.Error("a can't-pay-generic source was planned: the planner cannot tell which symbol it pays")
 	}
+	g2.WithWriteLock(func() {
+		if _, _, ok := g2.autoTapTopUpLocked(me2.ID, green, 0, ManaSpendForAbility(source), nil, 0); ok {
+			t.Error("a can't-pay-generic source was planned for an activation")
+		}
+	})
 }
 
 // The costed planner (#2455) never books restricted mana, not even for a
@@ -361,6 +379,44 @@ func TestRestrictedCandidatesKeepThePayabilityBound(t *testing.T) {
 					t.Errorf("%s: no restricted row admits this spell, yet payable %v (context-free %v)", name, probe, bare)
 				}
 			}
+		}
+	}
+}
+
+// Mana that pays for a creature spell or a creature's ability goes to the
+// ability first, unless a held creature needs it and an Island pays (#7676).
+func TestActivationLeavesRestrictedManaForAHeldCreature(t *testing.T) {
+	courtyard := []ManaAbilityShape{{TapCost: true, Produced: "{W|U|B|R|G}", Restrictions: []string{ManaRestrictType("Creature")}}}
+	for _, first := range []bool{false, true} {
+		for _, held := range []bool{false, true} {
+			g, p := heldTimingBoard(t, true)
+			land := func() { pushIntrinsicPermanent(g, p, "Courtyard", "Land", courtyard, nil) }
+			if first {
+				land()
+			}
+			pushLands(t, g, p, "Island")
+			if !first {
+				land()
+			}
+			if held {
+				pushHandSpell(p, "Llanowar Elves", "Creature — Elf Druid", "{G}")
+			}
+			src := NewCard("Elf", p.ID)
+			src.TypeLine = "Creature — Elf"
+			g.WithWriteLock(func() {
+				plan, _, ok := g.autoTapTopUpLocked(p.ID, costFor(t, "{1}"), 0, ManaSpendForAbility(src), nil, 0)
+				if !ok || len(plan) != 1 {
+					t.Fatalf("plan %v %v", plan, ok)
+				}
+				c, _ := g.LookupCardForEffect(plan[0].CardID)
+				want := "Courtyard"
+				if held {
+					want = "Island"
+				}
+				if c.Name != want {
+					t.Errorf("first %v held %v: tapped %s, want %s", first, held, c.Name, want)
+				}
+			})
 		}
 	}
 }

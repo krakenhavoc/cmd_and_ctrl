@@ -2956,14 +2956,14 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// strike, the activation's own order, by the activation's own
 		// function.
 		total := game.WaterbendReduced(price.Total, xValue, len(params.WaterbendIDs))
-		spend := game.ManaSpendForAbility(price.Source)
+		// #7847: the row's own context, as the activation pays under it.
+		// ManaSpendForAbilityRow also answers S11-08's "activate abilities
+		// that have reminder text" for the row being previewed.
+		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
+		spend := game.ManaSpendForAbilityRow(price.Source, rowOrigins.At(idx))
 		spend.PowerUp = price.Ability.PowerUp
 		spend.Equip = price.Ability.Equip
 		spend.ClassLevel = price.Ability.ClassLevel
-		// S11-08: "activate abilities that have reminder text", asked of
-		// the row being previewed.
-		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
-		spend.ReminderTextAbility = game.AbilityRowHasReminderText(price.Source, rowOrigins.At(idx), false)
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)

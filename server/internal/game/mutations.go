@@ -3662,7 +3662,7 @@ func (g *Game) materializePlanLocked(p *Player, plan tapPlan, cost ParsedCost) {
 
 // materializePlanInLocked is materializePlanLocked under the spend
 // context the plan was made in (#3874). The planner admits a restricted
-// mana ability only for a cast its restrictions allow
+// mana ability only for a payment its restrictions allow
 // (autoTapAdmitsRestricted), and the executor re-finds every planned
 // ability through the same picker, so it has to ask in the same context
 // or it would drop the Cavern of Souls the plan booked for the Elf.
@@ -9402,6 +9402,9 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		manaCost  ParsedCost
 		manaPlan  tapPlan
 		manaShort ParsedCost
+		// manaSpend is the one context the mana is planned, tapped and
+		// spent under (#7847).
+		manaSpend ManaSpendContext
 		// manaLife is the life the announced PhyrexianLife claim costs
 		// (ADR 0131 §2); paid below, after the fallible mana half is
 		// known payable.
@@ -9432,6 +9435,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// #6125: a mana ability's own {X} (Wizard's Rockets) is a cost
 		// that contains {X} (ManaRestrictXCost).
 		spendCtx.CostHasX = spendCtx.CostHasX || priced.XSlots > 0
+		manaSpend = spendCtx
 		// #1600: an Orrery's controller may pay a filter land's {W/U}
 		// with colourless — the same widening the pay step below
 		// spends under, because it spends this manaCost.
@@ -9573,7 +9577,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// one's mana component (CR 605.3a); whatever they trigger or
 	// sacrifice is drained by the state checks on the way out.
 	if len(manaPlan) > 0 {
-		g.materializePlanLocked(p, manaPlan, manaShort)
+		g.materializePlanInLocked(p, manaPlan, manaShort, manaSpend)
 		needStateChecks = true
 	}
 
@@ -9591,10 +9595,9 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	if chargesMana {
 		// Same context the validation above used. Spending under a
 		// different context than the check would let a restricted
-		// token pay for something it was never cleared for.
-		spendRow := ManaSpendForManaAbilityRow(*card, origins.At(abilityIdx))
-		spendRow.CostHasX = spendRow.CostHasX || manaCost.XSlots > 0
-		spent, ok := p.ManaPool.SpendManaFor(manaCost, params.XValue, spendRow)
+		// token pay for something it was never cleared for, or refuse
+		// one the plan has just tapped a source for.
+		spent, ok := p.ManaPool.SpendManaFor(manaCost, params.XValue, manaSpend)
 		if !ok {
 			return &InsufficientManaError{Missing: []string{manaCost.String()}}
 		}

@@ -9843,8 +9843,8 @@ PowerUpAbilitiesCantBeActivatedDuringThatTurn()}` (Kang the Conqueror),
 which the activation gate, the bot and the view's `cant_activate` all
 read. "Spend this mana only to activate power-up abilities" is the mana
 ability's `Restrictions: []string{game.ManaRestrictPowerUp}` (Quinjet
-Technician); tap the restricted row before the power-up, because the
-auto-tapper plans restricted mana for casts only. A power-up row that
+Technician), which auto-pay plans for a power-up (ADR 0040, #7847).
+A power-up row that
 only counters itself is `powerUpAnswering(text, cost, effect)`, which
 declares the pump; any other row builds `PowerUp` and sets its own
 `Purpose`.
