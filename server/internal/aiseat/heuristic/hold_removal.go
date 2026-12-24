@@ -116,6 +116,12 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// and a hold loses its mana to whatever develops more.
 			return false
 		}
+		if st.duelOpeningDorkTempo(p.cfg, bc) > 0 {
+			// duel_dork_kill.go (#8055): the mana it adds is spent in its
+			// controller's next main phase, before the end step the hold
+			// waits for.
+			return false
+		}
 		if st.drawPunisherClock(p.cfg, bc) == 1 {
 			// draw_punisher_lethal.go (#7633): nor this, for the same reason.
 			return false

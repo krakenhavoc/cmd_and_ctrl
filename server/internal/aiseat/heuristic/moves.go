@@ -2429,6 +2429,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 				base = max(base, st.w.CreatureValue(attackGrown(c)))
 			}
 		}
+		// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
+		base += st.duelOpeningDorkTempo(cfg, c)
 		// #6658, #6719 (engine_growth.go): the board an engine grows.
 		base += st.engineGrowth(cfg, c)
 		// #6719 (opposing_yield.go): what its declared firing rows yield.

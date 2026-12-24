@@ -598,6 +598,13 @@ type Config struct {
 	// #7186). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-earlyfaceburn`.
 	DuelFaceBurnReach bool
+	// DuelOpeningDorkKill prices removal at the one live opponent's mana
+	// creature, while that opponent has at most duelOpeningSources mana
+	// sources, with the land drop's worth of tempo the creature adds on
+	// top of its body (duel_dork_kill.go, #8055). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:DuelOpeningDorkKill`.
+	DuelOpeningDorkKill bool
 	// DeclaredRowsPayLife charges the life an activated row costs when the
 	// row's purpose already prices what it does, at the life the opposing
 	// board leaves. Off, the LifePayoff proxy is added on top of a declared
@@ -9093,6 +9100,8 @@ func DefaultConfig() Config {
 		MillsKeepLibrary: true,
 		// #7186: a duel's face burn waits for reach.
 		DuelFaceBurnReach: true,
+		// #8055: and its opening removal takes the mana creature.
+		DuelOpeningDorkKill: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
 		// #7187: so is a rider row's.
@@ -10883,6 +10892,7 @@ func BaselineConfig() Config {
 	c.HoldCommanderShields = false
 	c.MillsKeepLibrary = false
 	c.DuelFaceBurnReach = false
+	c.DuelOpeningDorkKill = false
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
 	c.ReadLifeGainLock = false

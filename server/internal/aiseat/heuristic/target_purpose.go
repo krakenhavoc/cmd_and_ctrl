@@ -572,7 +572,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// its next hit kills the bot (removal_threat.go, #6660).
 			// #6658, #6719: the board an engine grows (engine_growth.go).
 			// #7214 (lord_anthem.go): what a lord's anthem gives.
-			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)), true
+			// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
+			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c)), true
 		}
 		if mine {
 			return 0, true
