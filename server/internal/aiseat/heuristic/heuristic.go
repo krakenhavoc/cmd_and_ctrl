@@ -412,6 +412,13 @@ type Config struct {
 	// not half a land (net_removal.go, #7749). On in DefaultConfig; off in BaselineConfig
 	// and `heuristic-without:OwnLossUntapped`.
 	OwnLossUntapped bool
+	// OpposingLossUntapped prices removal at an opponent's tapped land or
+	// mana rock at what it is worth untapped (opposing_loss_untapped.go,
+	// data70): it untaps in its controller's next untap step and the
+	// removal takes it for good, so a tapped Sol Ring is not worth less
+	// than a Wayfarer's Bauble. On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:OpposingLossUntapped`.
+	OpposingLossUntapped bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -7383,6 +7390,8 @@ func DefaultConfig() Config {
 		SalvageYieldsToOwnAnswer: true,
 		// #7749: a tapped land it destroys is lost untapped.
 		OwnLossUntapped: true,
+		// data70: an opponent's tapped rock is removed untapped too.
+		OpposingLossUntapped: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -8830,6 +8839,7 @@ func BaselineConfig() Config {
 	c.SalvageDoomedOwn = false
 	c.SalvageYieldsToOwnAnswer = false
 	c.OwnLossUntapped = false
+	c.OpposingLossUntapped = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
