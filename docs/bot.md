@@ -13127,6 +13127,18 @@ nets 0 and Grim Monolith (`{4}`) nets -1, so neither is taken. This is
 does not model an untap that enables a spell this window, because the
 mana that spell would spend is the mana the untap costs.
 
+**A self-untap reads whether its source is tapped (#7772,
+`untap_untapped.go`).** #2500's rule never asked. Sage of the Maze makes
+two mana and its untap taps a Gate, so it untapped an untapped Sage, and
+Staff of Compleation's `{5}: Untap this artifact.` declared nothing and
+was taken as a mana sink: seven times in one main phase at an untapped
+Staff in data63's seed 7950101. The Staff, Staff of Domination and
+Retrofitter Foundry now declare `untap_self`, so #2500's rule reads their
+untaps. With `SelfUntapReadsTapped` on, an `untap_self` row at an
+untapped source is priced below passing whatever it nets. At a tapped
+source #2500's rule decides, as before. Off (`BaselineConfig`,
+`heuristic-without:SelfUntapReadsTapped`), only #2500's rule applies.
+
 **A bot makes a free activation once a turn.** Shaman en-Kor's "{0}: The
 next 1 damage that would be dealt to this creature this turn is dealt to
 target creature you control instead" costs nothing, so priced like any

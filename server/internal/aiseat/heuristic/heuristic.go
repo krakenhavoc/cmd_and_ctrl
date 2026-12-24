@@ -3870,6 +3870,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landuntapsasremoval`.
 	PriceLandUntaps bool
+	// SelfUntapReadsTapped refuses a self-untap row (`untap_self`,
+	// #2500) at a source that is already untapped, which does nothing
+	// whatever the row nets (untap_untapped.go, #7772): Sage of the Maze
+	// tapped a Gate to untap an untapped Sage. Off, only #2500's net-mana
+	// rule applies. On in DefaultConfig; off in BaselineConfig.
+	SelfUntapReadsTapped bool
 	// PricePiles prices a pile split and the pick of a pile (Fact or
 	// Fiction) by what the piles' cards are worth to who gets them
 	// (piles.go, #3615). Before, both prompts kept the enumerator's first
@@ -6694,6 +6700,8 @@ func DefaultConfig() Config {
 		PriceUntapPicks: true,
 		// #7134: Magus of the Candelabra untaps for the mana it nets.
 		PriceLandUntaps: true,
+		// #7772: no untap of an untapped source.
+		SelfUntapReadsTapped: true,
 		// #3615: Fact or Fiction's piles, split and picked.
 		PricePiles: true,
 		// #3615: a surveil bins what a scry would bottom.
@@ -8083,6 +8091,7 @@ func BaselineConfig() Config {
 	c.SpreadTriggerPicks = false
 	c.PriceUntapPicks = false
 	c.PriceLandUntaps = false
+	c.SelfUntapReadsTapped = false
 	c.PricePiles = false
 	c.PriceSurveil = false
 	c.PriceSacrificeLoss = false
