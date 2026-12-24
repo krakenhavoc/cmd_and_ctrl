@@ -3627,3 +3627,41 @@ went 469 → 460, and missed answers stayed at 17.
 `TestAnswersNowRiotControlAndThoughtLashOnlyForYou` and
 `TestAnswersNowCombatFogForYouOnlyNeedsACombatAtYou` (internal/legal)
 fail without the change. Server-side only.
+
+### Amendment of 2026-12-24 (#7701): a removal ability that targets reaches only its target
+
+**The problem.** An opponent's activated or triggered ability whose
+catalog row declares `remove` and no `Sweep` was read as an edict that
+reaches every seat (`abilityReaches`, #3825), even when it has a target
+that belongs to someone else. So every saving kind matched for every
+other player, and `survive` matched wide, past #7396's reading of what
+the item does to a target of yours. Yawgmoth, Thran Physician's -1/-1
+counter on its controller's own Uro stopped a seat holding Jolrael's
+pump; Oblivion Ring's enters trigger aimed at the seat's creature
+stopped it for Selfless Spirit, though indestructible can't stop an
+exile.
+
+**The rule.** Such an ability that targets a permanent or a player
+reaches the seat only through those targets (CR 115.1): a target of the
+seat's is judged as any target is, a permanent by what the item does to
+it and the seat by `targetOnYouKinds` (#7334). An ability that chose no
+target for an "up to one" slot is still read as an edict, as is one with
+no target at all, a declared `Sweep`, and annihilator.
+`ownTriggerThreatens` already read the seat's own triggers this way. The
+old `interacts` flag reads the same function, so it changes with it.
+
+**Given up.** A row that declares a targeted removal beside an untargeted
+edict and no `Sweep` would lose the edict's match. The edict rows a
+search of the catalog found target a player or nothing.
+
+**Measured.** pass29's audit, 32 four-player all-heuristic games on
+develop `ff31426c5` (seeds 7850000 + 100·t + g, lockstep, rotation, four
+tables listed on #7701), the same games before and after: stops
+7,981 → 7,976, matched false stops 262 → 252, missed answers 59 → 59,
+and the bot's 350 responses unchanged. `boteval strength --seeds 4`
+against the pin is identical (19 / 24, suite 2188 / 2639).
+
+**Tests.** `TestAnswersNowTargetedRemoveAbilityReachesOnlyItsTarget`
+(internal/legal) fails without the change. `smart_pass_agreement.json`
+gains `opponent_removal_ability_on_your_creature` (stop) and
+`opponent_removal_ability_on_other_creature` (pass). Server-side only.
