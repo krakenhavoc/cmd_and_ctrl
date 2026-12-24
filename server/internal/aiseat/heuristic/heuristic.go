@@ -2010,6 +2010,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// OpensCommanderTrack has a removal or can't-block pick that leaves
+	// the bot's commander with no blocker at a seat open the hit a chump
+	// would have stopped, priced on the commander-damage track
+	// (cmdr_track_opened.go, #7715). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:OpensCommanderTrack`.
+	OpensCommanderTrack bool
 	// SweepSeesFreeSaves prices a destroy or damage sweep the bot casts
 	// without the opponents' permanents their controller saves for free:
 	// Selfless Spirit's indestructible, a declared `survive` row with a
@@ -6101,6 +6108,8 @@ func DefaultConfig() Config {
 		KillCountsFaceDown: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #7715: removing Aurelia opens Valgavoth's commander hit.
+		OpensCommanderTrack: true,
 		// #7123: Selfless Spirit keeps its controller's board through
 		// the bot's wipe.
 		SweepSeesFreeSaves: true,
@@ -7676,6 +7685,7 @@ func BaselineConfig() Config {
 	c.KillCountsRemovalLife = false
 	c.KillCountsFaceDown = false
 	c.SweepAfterKill = false
+	c.OpensCommanderTrack = false
 	c.SweepSeesFreeSaves = false
 	c.KillWipeLast = false
 	c.KillKeepsSpareInstants = false
