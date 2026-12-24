@@ -36,7 +36,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
 		AlternativeCosts: []game.AlternativeCost{
-			effects.Overload("{4}{W}{W}"),
+			effects.CostWithPurpose(effects.Overload("{4}{W}{W}"), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, OpponentsOnly: true,
+				Returns: game.SweepReturn{Lands: 1}}}),
 		},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			const reason = "Winds of Abandon — a basic land for each creature you lost, onto the battlefield tapped"

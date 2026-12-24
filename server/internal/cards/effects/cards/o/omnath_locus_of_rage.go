@@ -34,7 +34,7 @@ func init() {
 		Name:         "Omnath, Locus of Rage",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Omnath, Locus of Rage — create a 5/5 Elemental", game.LandfallPayoff{Tokens: 1}, effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 red and green Elemental"), N: 1})),
+			effects.LandfallPaying("Omnath, Locus of Rage — create a 5/5 Elemental", game.LandfallPayoff{Tokens: 1, TokenPower: 5, TokenToughness: 5}, effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 red and green Elemental"), N: 1})),
 			{
 				Watches: []game.EventKind{game.EventLTB},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

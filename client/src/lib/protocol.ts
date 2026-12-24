@@ -5341,6 +5341,9 @@ export interface PurposeView {
   // An activated row that only moves cards exiled with its source, and
   // does nothing while none is (#7459).
   needs_exiled_card?: boolean;
+  // That row trades one such card for a token: a Treasure for a land
+  // card, a 2/2 creature for any other (#6665).
+  exiled_card_for_token?: boolean;
   // An activated row that reads only the creatures attacking as it
   // resolves, and does nothing while none is (#7573).
   needs_attackers?: boolean;
@@ -5646,6 +5649,12 @@ export interface LandfallPayoffView {
   mills?: number;
   // #7614: the cards a target player or each opponent mills per land.
   mills_others?: number;
+  // #7684: each token's printed body, when every token is a creature
+  // with that one body (Omnath, Locus of Rage 5/5).
+  token_power?: number;
+  token_toughness?: number;
+  // Its keyword abilities, comma separated and lowercase ("flying").
+  token_keywords?: string;
 }
 
 // ActivationPurposeView is ADR 0106's name for PurposeView.
@@ -5665,6 +5674,22 @@ export interface SweepView {
   spares_keyword?: string;
   opponents_only?: boolean;
   partial?: boolean;
+  // #7682: what the sweep gives the players whose permanents it takes.
+  returns?: SweepReturnView;
+}
+
+// SweepReturnView is what a sweep hands the controller of each permanent
+// it removes, or with per_player each player who controls one, once
+// (#7682).
+export interface SweepReturnView {
+  creature_tokens?: number;
+  token_power?: number;
+  token_toughness?: number;
+  token_keywords?: string;
+  draws?: number;
+  lands?: number;
+  per_player?: boolean;
+  total_power_counters?: boolean;
 }
 
 // CounterCostOptionView is one permanent that could pay a "remove N
