@@ -3404,6 +3404,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `nonland_permanents`, partial; In Garruk's Wake is `creatures`; a
   bullet that destroys only planeswalkers declares nothing. A new
   `SweepMatch` is added only for a curated deck's card.
+  A damage sweep that deals the same X or counted amount to each opponent
+  too sets `DamagesOpponents` (Chandra's Ignition, #7655); a printed amount
+  is `DamageEachOpponent`, and "each player" is neither.
+- **"Each opponent mills N"** is `EachOpponentMills: N` on the card (its
+  spell or enters effect: Fractured Sanity 14) or an activated row, or
+  `EachOpponentMillsCounted` for the cards in their hand (Folio of Fancies)
+  or in your hand (The Water Crystal) (#7655). Any other count, a condition,
+  a triggered row and "each player mills" declare neither.
 - **Draws, lands, tutors and tokens** are declared for the curated decks'
   cards (`TestCuratedDeckPurposes` in `internal/decks`). An amount that
   is X or counted at resolution is not declared.

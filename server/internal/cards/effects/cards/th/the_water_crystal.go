@@ -55,7 +55,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{U}{U}, {T}: Each opponent mills cards equal to the number of cards in your hand.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, EachOpponentMillsCounted: game.MillCountYourHand},
 			Cost:    effects.Plus(effects.ManaCost("{4}{U}{U}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				p := g.PlayerByIDForEffect(item.Controller)

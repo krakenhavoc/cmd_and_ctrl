@@ -2573,13 +2573,22 @@ bot's own winning board is worth less than nothing.
   `count_subtype` (Olivia's Wrath's Vampires, Mutilate's Swamps), its
   artifact creatures (Battle of Wolf 359), its domain (Planar Despair,
   Drag to the Bottom's 1 plus), the power of the creature the move
-  targets (Showstopping Surprise, Chandra's Ignition, whose damage to
-  each opponent is not priced, #7655), or its own graveyard: the card types
+  targets (Showstopping Surprise, Chandra's Ignition), or its own
+  graveyard: the card types
   among its cards (Deluge of Doom) or its permanent cards (Terror Tide),
   round 11 (#6755). The sweep then spares what it names:
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.
+- `damages_opponents` (Chandra's Ignition, Soul Immolation, #7655): with
+  `Config.PriceSweepOpponentDamage` on (`sweep_opponent_damage.go`), the
+  sweep's X or counted damage to each opponent is priced by `giftsValue`,
+  as every declared damage is: the points, the premium for a seat in danger,
+  `LethalBonus` for a seat it kills. The kill search counts it as damage to
+  each opponent, and lets the creature that `spares_target` spares attack
+  after the sweep. Off in `BaselineConfig()`;
+  `heuristic-without:PriceSweepOpponentDamage` seats today's heuristic
+  without it. [Measurement](bot-measurements/7655-a-decking-mill-and-a-sweeps-damage.md).
 - A triggered sweep on the stack (#7803, judged56) is read where a spell's
   is, with `Config.StackTriggerSweeps` (`trigger_sweep.go`): the "dying
   anyway" share of a sacrifice and the doom a permanent is first seen
@@ -3200,9 +3209,22 @@ hand), and each live opponent's X is a gift priced by `giftsValue` at
 the opposition weights, as a draw given to a targeted opponent is. At a
 four-seat table that is never worth it, and the bot holds its mana for
 the main phase. `BaselineConfig()` turns it off; `heuristic-freedraws`
-seats today's heuristic without it. Folio's mill row is still priced
-flat (`judged-51f47ea7-3285-s1` stays a known miss): no purpose declares
-what a mill takes from an opponent (#7655).
+seats today's heuristic without it.
+
+Folio's other row mills each opponent for the cards in their hand. A card or
+an activated row declares that as `each_opponent_mills` (Fractured Sanity 14)
+or `each_opponent_mills_counted` (#7655). With `Config.PriceDeckingMills`
+(on, `decking_mill.go`) each live opponent whose whole library it takes adds
+`LethalBonus`, since they lose at their next draw (CR 704.5b). Any other
+mill adds nothing and the move keeps its flat price. With
+`Config.DeckingMillBeforeMain` (on) an activation that decks an opponent
+also goes in the bot's own upkeep or draw step, past
+`ActivationsWaitForMain`: only another kill is a better use of the mana, and
+waiting lets the opponents spend the hand it counts or remove its source.
+A replacement of the mill and a graveyard that shuffles back are not read.
+Both are off in `BaselineConfig()`, and `heuristic-without:<switch>` seats
+today's heuristic without one.
+[Measurement](bot-measurements/7655-a-decking-mill-and-a-sweeps-damage.md).
 
 A printed number each player draws is priced the same way with
 `Config.PriceFixedSymmetricDraws` (on, #7764, #3615 data62). The purpose

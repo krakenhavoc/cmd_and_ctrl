@@ -101,6 +101,9 @@ type killPiece struct {
 	// wipesOwn is a sweep that removes the bot's creatures too: a line
 	// with it attacks with nothing.
 	wipesOwn bool
+	// spares is the bot's creature that sweep spares and that can still
+	// attack after it (sweep_opponent_damage.go, #7655).
+	spares string
 	// value is the move's own price (valueOf), read only once the search
 	// runs.
 	value float64
@@ -478,6 +481,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		if sw := pv.Sweep; sw != nil && !sw.OpponentsOnly {
 			k.wipesOwn = true
 		}
+		p.sweepHitsOpponents(st, k, pv, cp) // #7655 (sweep_opponent_damage.go)
 		if pv.OpponentsCantBlock && p.cfg.CantBlockSpells {
 			k.noBlocks = true
 		}
@@ -492,6 +496,10 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	// #6724: Gray Merchant's drain counts the bot's devotion with it.
 	k.eachOpp += p.devotionDrain(st, card)
 	for _, t := range cp.Targets {
+		if k.spares != "" && t.ID == k.spares {
+			// #7655: the bot's creature that deals the sweep's damage.
+			continue
+		}
 		e := entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, false)
 		if e == nil && t.Kind != "player" {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
@@ -786,7 +794,7 @@ func (p *Policy) searchKill(st *state, b lethalBoard, cards [][]*killPiece) (let
 			}
 		}
 	}
-	if !p.anyKill(st, b, noWipe, true) && (len(noWipe) == len(all) || !p.anyKill(st, b, all, true)) {
+	if !p.anyKill(st, b, noWipe, true) && (len(noWipe) == len(all) || !p.anyKill(st, b, all, true)) && !p.anySparingKill(st, b, noWipe, all) {
 		return lethalPlan{}, false
 	}
 	// Only now, with a kill in reach, is each move priced: a move the
@@ -1055,6 +1063,10 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 	wiped := false
 	for _, k := range line {
 		wiped = wiped || k.wipesOwn
+	}
+	if id := sparedByAll(line); wiped && id != "" {
+		// #7655: the creature the sweep spares still attacks.
+		wiped, tapped = false, st.othersTapped(id, bodies, tapped)
 	}
 	combatChanged := pump != nil || targetPump != nil || bodies != nil || tapped != nil || lineAmps != nil || noBlocks || removed != nil
 	var plan lethalPlan

@@ -217,3 +217,14 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 2. **The heuristic** (`Config.PriceFirstMainRows`, `aiseat/heuristic/first_main_rows.go`; arena `heuristic-without:PriceFirstMainRows`) prices two firings less their life, and never below nothing.
 3. **Two card statements.** `DoublesTokens`, on a card with a Replacement, as decision 4's doubler is, for one that doubles only its controller's tokens. `EntersSteals`, the types an enters trigger takes for good or while its controller controls it, on the card or in `Kicked`, with `EntersStealsUpToX` when X bounds the mana value. `CheckPurpose` refuses them elsewhere and `Priced` ignores them. `Config.PriceTokenDoublers` (`token_doubling.go`) and `Config.PriceEnterSteals` (`enter_steal.go`) read them.
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: a mill of each opponent, and a sweep's damage to each
+
+**Context.** Two judged windows of #7655 turned on an effect that no field could say. Folio of Fancies' "each opponent mills cards equal to the number of cards in their hand" decked an opponent with 21 cards in hand and 18 in library. Chandra's Ignition deals its counted damage to each opponent as well as each other creature. `target_mills` is one target player's mill, `self_mills` its controller's and `mill_plan` says only that a card wants opponents milled; `damage_each_opponent` is a printed number, and `damages_untargeted_player` has no amount and is not on the wire.
+
+**Decisions.**
+
+1. **`EachOpponentMills`** (`each_opponent_mills`, a printed number) and **`EachOpponentMillsCounted`** (`each_opponent_mills_counted`: `cards_in_their_hand` or `cards_in_your_hand`), on the card or an activated row. Refused elsewhere, together, below zero, or with any other count. `Priced` ignores both.
+2. **`Sweep.DamagesOpponents`** (`damages_opponents`): the sweep deals its amount to each opponent too. Refused unless the sweep deals damage, and refused beside a printed amount, which `DamageEachOpponent` already says.
+3. **The heuristic** reads them in `decking_mill.go` (`Config.PriceDeckingMills`, `Config.DeckingMillBeforeMain`) and `sweep_opponent_damage.go` (`Config.PriceSweepOpponentDamage`).
+4. As decision 7: nothing here is game state.

@@ -4778,6 +4778,8 @@ Every field is omitted when zero.
 | `needs_exiled_card` | an activated row only moves cards exiled with its source, and does nothing while none is (Currency Converter, Synod Sanctum; #7459): no card in exile whose `exiled_with` is the source |
 | `empty_when` | the board on which an activated row does nothing ([#7613](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7613)). `without_combat`: it only makes its own source a creature until end of turn, and that creature can neither attack nor block this turn, or it is one already. `under_own_copy`: it makes its source a copy, and an earlier such activation of the same source is still on the stack. `on_noncreature`: it only puts +1/+1 counters on a target that is no creature. `without_hand`: it only draws, then discards as many, with no other card in hand | Cactus Preserve; Lazav, the Multifarious; Ozolith, the Shattered Spire; Geier Reach Sanitarium |
 | `target_mills` | an activated row's whole effect is that its target player mills that many cards (#7613) | Nephalia Drownyard 3 |
+| `each_opponent_mills` | on a card (its spell or enters effect) or an activated row: each opponent of its controller mills this many cards, a printed number ([#7655](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7655)) | Fractured Sanity 14 |
+| `each_opponent_mills_counted` | the same mill at a count taken as it resolves, so `each_opponent_mills` stays absent: `cards_in_their_hand` (the milled opponent's own hand) or `cards_in_your_hand` (its controller's) (#7655) | Folio of Fancies; The Water Crystal |
 | `mill_plan` | the card wants cards milled from an opponent: it mills in bulk or turn after turn, or is paid or sized by the cards there (#7613) | Bruvac the Grandiloquent, Consuming Aberration |
 
 | `exiled_card_for_token` | beside `needs_exiled_card`: the row puts one such card into its owner's graveyard and makes a token for it, a Treasure for a land card and a 2/2 creature for any other (2026-12-23, #6665) | Currency Converter |
@@ -4926,6 +4928,11 @@ into another card from its owner's hand.
   Wrath's "each non-Vampire creature", #6703).
 - `spares_target`: the creature it targets is spared ("each other
   creature", Showstopping Surprise, #6703).
+- `damages_opponents`: with `how` `damage`, the sweep deals the same amount
+  to each opponent of its controller too (Chandra's Ignition, #7655). Only
+  for an amount that is X or counted; a printed one is
+  `damage_each_opponent`. A sweep that also hits its controller ("each
+  player") doesn't carry it.
 - `defending_player`: on a `self_attacks` row, only what the defending
   player of that attack controls is removed (Swathcutter Giant, #7499).
   `opponents_only` comes with it. The class and `spares_keyword` are then

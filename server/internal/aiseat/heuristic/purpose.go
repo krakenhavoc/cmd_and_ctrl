@@ -360,6 +360,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		var s float64
 		if len(rest) > 0 {
 			s = p.sweepValue(st, rest, x, ps.sweepSpares)
+			// #7655 (sweep_opponent_damage.go): and what it deals each
+			// opponent.
+			s += p.sweepOpponentDamageValue(st, rest, x)
 		}
 		for _, sw := range byVote {
 			s += p.voteSweepValue(st, sw, self)

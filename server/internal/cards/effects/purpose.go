@@ -55,6 +55,9 @@ import (
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
 //     MillPlan anywhere but the card (#7613);
+//   - EachOpponentMills or EachOpponentMillsCounted anywhere but the card
+//     or an activated row, or both at once, or Sweep.DamagesOpponents on
+//     a sweep that deals no damage or a printed amount (#7655);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
@@ -465,6 +468,21 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
 		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
+	}
+	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
+		fail("sets EachOpponentMills off the card or an activated row — nothing reads it there (#7655)")
+	}
+	if p.EachOpponentMills < 0 || (p.EachOpponentMills != 0 && p.EachOpponentMillsCounted != "") {
+		fail("sets EachOpponentMills below zero, or beside EachOpponentMillsCounted: a counted mill has no printed number (#7655)")
+	}
+	if c := p.EachOpponentMillsCounted; c != "" && c != game.MillCountTheirHand && c != game.MillCountYourHand {
+		fail("names an EachOpponentMillsCounted other than cards_in_their_hand or cards_in_your_hand (#7655)")
+	}
+	if p.Sweep.DamagesOpponents && p.Sweep.How != game.SweepDamage {
+		fail("sets Sweep.DamagesOpponents on a sweep that deals no damage (#7655)")
+	}
+	if p.Sweep.DamagesOpponents && p.Sweep.Amount != 0 {
+		fail("sets Sweep.DamagesOpponents beside a printed amount — that is DamageEachOpponent (#7655)")
 	}
 	if p.MillPlan && slot != PurposeOnCard {
 		fail("sets MillPlan off the card — it says what the card wants, not what a row does (#7613)")

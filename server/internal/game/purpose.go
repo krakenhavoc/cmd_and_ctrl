@@ -263,6 +263,15 @@ type Purpose struct {
 	// Drownyard's 3. A counted or X mill, and a row that does more, declare
 	// nothing here. A mill of its own controller is SelfMills.
 	TargetMills int
+	// EachOpponentMills is the cards each opponent of its controller mills,
+	// a printed number (#7655), on a card (what the spell or its enters
+	// trigger does: Fractured Sanity 14, Sphinx Mindbreaker 10) or an
+	// activated row. An "each player mills" is not this.
+	EachOpponentMills int
+	// EachOpponentMillsCounted is set when that number is a count taken as
+	// it resolves, and names what is counted (#7655). EachOpponentMills is
+	// then zero.
+	EachOpponentMillsCounted MillCount
 	// MillPlan is set on a card that wants cards put into an opponent's
 	// graveyard from their library (#7613): it mills an opponent in bulk
 	// or turn after turn (Bruvac, Sphinx's Tutelage), or it is paid or
@@ -1463,6 +1472,19 @@ const (
 	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
 )
 
+// MillCount is Purpose.EachOpponentMillsCounted: what a counted mill of
+// each opponent counts (#7655).
+type MillCount string
+
+const (
+	// MillCountTheirHand counts the cards in the milled opponent's own
+	// hand: Folio of Fancies.
+	MillCountTheirHand MillCount = "cards_in_their_hand"
+	// MillCountYourHand counts the cards in its controller's hand: The
+	// Water Crystal.
+	MillCountYourHand MillCount = "cards_in_your_hand"
+)
+
 // ManaCount is Purpose.ManaCounted: what a counted ritual counts (#7242).
 type ManaCount string
 
@@ -2197,6 +2219,12 @@ type Sweep struct {
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
 	SparesTarget bool
+	// DamagesOpponents is set on a damage sweep that deals the same amount
+	// to each opponent of its controller too (#7655): Chandra's Ignition's
+	// "to each other creature and each opponent". Only for an amount that
+	// is X or counted: a printed one is Purpose.DamageEachOpponent. A sweep
+	// that hits each player, its controller included, doesn't set it.
+	DamagesOpponents bool
 	// DefendingPlayer is set on a self_attacks row's sweep that reaches
 	// only what the defending player of that attack controls (Swathcutter
 	// Giant, #7499). OpponentsOnly is set beside it. With it, the class
@@ -2542,6 +2570,8 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
+		EachOpponentMills:           p.EachOpponentMills + o.EachOpponentMills,
+		EachOpponentMillsCounted:    cmp.Or(p.EachOpponentMillsCounted, o.EachOpponentMillsCounted),
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
