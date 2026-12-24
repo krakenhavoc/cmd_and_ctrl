@@ -30,13 +30,13 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		HandSize:     []game.HandSizeStatic{effects.PlayersHaveNoMaxHandSize()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBeginDrawStep, effects.AnyPlayer, "Anvil of Bogardan — draw an additional card, then discard a card", func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithPurpose(effects.On(game.EventBeginDrawStep, effects.AnyPlayer, "Anvil of Bogardan — draw an additional card, then discard a card", func(g *game.Game, item *game.StackItem) error {
 				player := effects.TriggeringActor(item)
 				if player == uuid.Nil {
 					return nil
 				}
 				return effects.DrawThenDiscard(g, player, item.SourceCardID, 1, 1, "Anvil of Bogardan — discard a card")
-			}),
+			}), game.Purpose{DrawStepDraws: 1}), // #7974
 		},
 	})
 }

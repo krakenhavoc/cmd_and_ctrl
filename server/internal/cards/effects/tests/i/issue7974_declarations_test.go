@@ -35,3 +35,30 @@ func TestIssue7974SpareSubtypes(t *testing.T) {
 		}
 	}
 }
+
+func TestIssue7974TriggerDeclarations(t *testing.T) {
+	all := specs7974(t)
+	row := func(name string, ok func(game.Purpose) bool) {
+		t.Helper()
+		for _, tr := range all[name].Triggered {
+			if ok(tr.Purpose) {
+				return
+			}
+		}
+		t.Errorf("%s declares no such trigger", name)
+	}
+	for name, n := range map[string]int{
+		"Howling Mine": 1, "Rites of Flourishing": 1, "Kami of the Crescent Moon": 1, "Dictate of Kruphix": 1,
+		"Font of Mythos": 2, "Anvil of Bogardan": 1, "Nekusar, the Mindrazer": 1, "Spiteful Visions": 1,
+	} {
+		row(name, func(p game.Purpose) bool { return p.DrawStepDraws == n })
+	}
+	for name, want := range map[string]game.Purpose{
+		"Faerie Mastermind": {Draws: 1}, "The Unagi of Kyoshi Island": {Draws: 2}, "Trouble in Pairs": {Draws: 1},
+		"Black Widow, Agile Avenger": {Draws: 1, SourceCounters: 1}, "Gleaming Splendor": {Tokens: 1},
+	} {
+		row(name, func(p game.Purpose) bool {
+			return p.Fires == game.FiresOpponentSecondDraw && p.Draws == want.Draws && p.Tokens == want.Tokens && p.SourceCounters == want.SourceCounters
+		})
+	}
+}

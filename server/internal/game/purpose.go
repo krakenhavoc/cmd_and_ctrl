@@ -505,6 +505,12 @@ type Purpose struct {
 	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
 	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
 	FreeCastTopCount int
+	// DrawStepDraws is how many additional cards a triggered row has each
+	// player draw at the beginning of their own draw step (#7974):
+	// Howling Mine 1, Font of Mythos 2. Not declared for a draw the
+	// player may decline or one only some players get. Refused off a
+	// triggered row.
+	DrawStepDraws int
 	// FreePlayExiled is set on an activated row (or its mode) that lets
 	// its controller play one exiled card free (#6665). It says which:
 	// FreePlayFromSource for the cards exiled with the row's own source
@@ -1574,6 +1580,10 @@ const (
 	// FiresOpponentDraw: once for each card an opponent of its
 	// controller draws (Smothering Tithe).
 	FiresOpponentDraw TriggerFrequency = "opponent_draw"
+	// FiresOpponentSecondDraw: once each turn for each opponent of its
+	// controller who draws their second card of that turn (#7974; Faerie
+	// Mastermind).
+	FiresOpponentSecondDraw TriggerFrequency = "opponent_second_draw"
 	// FiresCombatDamageToPlayer: once for each player its controller's
 	// creatures deal combat damage to (Thopter Spy Network's card).
 	FiresCombatDamageToPlayer TriggerFrequency = "combat_damage_to_player"
@@ -1695,7 +1705,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -3096,6 +3106,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
 		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
+		DrawStepDraws:               p.DrawStepDraws + o.DrawStepDraws,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,

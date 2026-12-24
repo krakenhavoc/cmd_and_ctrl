@@ -49,7 +49,8 @@ func init() {
 				// Mine never puts the trigger on the stack at all.
 				return !source.Tapped
 			},
-			Key: "Howling Mine — draw an additional card",
+			Key:     "Howling Mine — draw an additional card",
+			Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				// Intervening-if, second check (CR 603.4):
 				// tapping the Mine in response is the play,

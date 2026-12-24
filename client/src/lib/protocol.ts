@@ -5460,6 +5460,9 @@ export interface PurposeView {
   mana_counted?: string;
   mana_count_subtype?: string;
   pile_split?: number;
+  // #7974: the additional cards a row has each player draw in their draw
+  // step. Bot data.
+  draw_step_draws?: number;
   // #7620: the stun counters an activated row that only taps its target
   // puts on it. Bot data.
   stuns_target?: number;

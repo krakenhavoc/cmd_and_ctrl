@@ -52,6 +52,11 @@ func TestDeclaredCastsAreMade(t *testing.T) {
 		// whole fix.
 		off func(*heuristic.Config)
 	}{
+		{"judged-4790f403-1731-s2", func(t *testing.T, p *Position) {
+			stamp7974(t, p, "Faerie Mastermind", nil, &protocol.PurposeView{Fires: "opponent_second_draw", Draws: 1})
+			stamp7974(t, p, "Howling Mine", nil, &protocol.PurposeView{DrawStepDraws: 1})
+			stamp7974(t, p, "Rites of Flourishing", nil, &protocol.PurposeView{DrawStepDraws: 1})
+		}, func(c *heuristic.Config) { c.FlashForSecondDraws = false }},
 		{"judged-eef18a84-1481-s2", func(t *testing.T, p *Position) {
 			const kin = "Insect,Rat,Spider,Squirrel"
 			stamp7974(t, p, "Swarmyard Massacre", &protocol.PurposeView{Tokens: 2, CreatureTokens: 2, Sweep: &protocol.SweepView{

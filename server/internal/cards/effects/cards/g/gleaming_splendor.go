@@ -27,9 +27,9 @@ func init() {
 		Name:         "Gleaming Splendor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentDrewTheirSecondCardThisTurn(ev, source, g)
-			}, "Gleaming Splendor — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+			}, "Gleaming Splendor — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})), game.Purpose{Fires: game.FiresOpponentSecondDraw, Tokens: 1}), // #7974
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}: Two target players each draw a card.",

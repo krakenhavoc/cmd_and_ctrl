@@ -5091,6 +5091,12 @@ type Config struct {
 	// DelveIsLeftover gives a cast whose only cost besides mana is delve
 	// the leftover window's bar (windows.go).
 	DelveIsLeftover bool
+	// FlashForSecondDraws casts a flash creature that pays out on an
+	// opponent's second card in a turn before the opponents' draw steps,
+	// when the board has each player draw an additional card there
+	// (flash_second_draw.go, #7974). On in DefaultConfig; off in
+	// BaselineConfig.
+	FlashForSecondDraws bool
 	// FetchBeforeCasts cracks a fetch land whose land enters untapped
 	// before a cast in the bot's own main phase (fetch_first.go, #6903),
 	// so the next window counts its mana and offers what it unlocks. On
@@ -8834,6 +8840,8 @@ func DefaultConfig() Config {
 		RemovalPastCounter: true,
 		FreeCastFirst:      true,
 		DelveIsLeftover:    true,
+		// #7974.
+		FlashForSecondDraws: true,
 		// #6903: the fetch before the casts.
 		FetchBeforeCasts: true,
 		// #6902: the land drop before an X spell.
@@ -10399,6 +10407,7 @@ func BaselineConfig() Config {
 	c.HoldOnLastingMana = false
 	c.RemovalPastCounter = false
 	c.FreeCastFirst = false
+	c.FlashForSecondDraws = false
 	c.DelveIsLeftover = false
 	c.FetchBeforeCasts = false
 	c.LandBeforeX = false
