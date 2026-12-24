@@ -12789,6 +12789,17 @@ needs for the kill stays home. It does nothing with `BlockDeadEitherWay`
 off. `BaselineConfig()` turns it off;
 `heuristic-without:BlockEvasiveSwing` seats today's heuristic without it.
 
+**A spare token chumps a three-hit clock (#6791).** Above `BlockChumpLife`
+and outside the next attack, saved damage is priced at `Weights.Life`, 0.12
+a point, so nine damage was worth less than a 1/2 Plant. With
+`Config.BlockSpareToken` (`block_spare_token.go`) a block by creature tokens
+prices the damage it saves at half `DesperateDamage` a point when that
+attacker's hit alone kills in three, by life or by commander damage, the bot
+keeps another free token able to block it for each attacker, and the bot's
+next attack does not need the token for the kill. `BaselineConfig()` turns
+it off; `heuristic-without:BlockSpareToken` seats today's heuristic without
+it.
+
 ## A block counts what the combat's deaths cost (#6791, S75)
 
 `Config.BlockDeathTriggers` (`block_death_triggers.go`) reads the opposing
