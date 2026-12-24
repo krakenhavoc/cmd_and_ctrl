@@ -1335,7 +1335,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"
-				case p.burnNeedsLife(st, atk, adding, burn, life, through, saved):
+				case p.burnNeedsLife(st, atk, burn, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next turn's burn"
 				default:

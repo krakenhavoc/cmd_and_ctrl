@@ -53,10 +53,10 @@ func (st *state) enterBurnNextTurn() int {
 	return n
 }
 
-// burnNeedsLife reports whether the `saved` damage a block by adding keeps
+// burnNeedsLife reports whether the `saved` damage a block keeps
 // off the bot is life it needs against next turn's burn. through is what
 // this combat deals without the block.
-func (p *Policy) burnNeedsLife(st *state, atk *protocol.CardView, adding []*protocol.CardView, burn, life, through, saved int) bool {
+func (p *Policy) burnNeedsLife(st *state, atk *protocol.CardView, burn, life, through, saved int) bool {
 	if !p.cfg.BlockCountsEnterBurn || burn <= 0 || saved <= 0 {
 		return false
 	}

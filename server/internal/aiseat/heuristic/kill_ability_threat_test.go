@@ -42,7 +42,7 @@ func TestKillReadsAbilityThreat(t *testing.T) {
 	}
 
 	type edit = func(blk, rock *protocol.CardView, row *protocol.ActivatedAbilityView)
-	threat := edit(func(_, _ *protocol.CardView, _ *protocol.ActivatedAbilityView) {})
+	threat := func(_, _ *protocol.CardView, _ *protocol.ActivatedAbilityView) {}
 	if on, off := price(true, threat), price(false, threat); on <= off {
 		t.Errorf("a threatened artifact: %.2f with the switch, %.2f without; want more", on, off)
 	}
