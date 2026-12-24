@@ -5214,6 +5214,16 @@ stops. The sacrifice keeps its price; only the bar is withheld.
 `BaselineConfig()` turns it off; `heuristic-doomedreborn` seats today's
 heuristic without it.
 
+With `OutletSacrificesLast` on (#7853, `outlet_last.go`, judged59), an
+outlet whose cost is "Sacrifice a creature" sacrifices itself last. In a
+dying-anyway window where the same row offers other doomed sacrifices,
+the outlet's pick of itself is priced just under the cheapest of them. That
+pick ends the window, and the other creatures die for nothing. With equal
+prices the enumerator's order broke the tie: under its own The Night of the
+Doctor, Viscera Seer scried off itself while Skeleton Pirate and Cordial
+Vampire were still on offer. `BaselineConfig()` turns it off;
+`heuristic-without:OutletSacrificesLast` seats today's heuristic without it.
+
 With `DoomedCounters` on (#6682, `doomed_counters.go`), counters a cost
 removes from such a permanent cost their price times the same chance of
 keeping it, and a move whose only non-mana costs are such counters (and
