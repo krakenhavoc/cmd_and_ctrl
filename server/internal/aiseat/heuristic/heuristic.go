@@ -7507,6 +7507,12 @@ type Config struct {
 	// Trading Post's Goat was worth more for costing 1 life. On in
 	// DefaultConfig; off in BaselineConfig.
 	TokenRowsPayLife bool
+	// StoredCountersMakeTokens lets a row that makes a token for its own
+	// source's counters go at PassThreshold in the bot's own end step and
+	// the one before its turn, the counters free, when nothing else uses
+	// them or the mana (spent_counters.go, #7150: Spawning Pit). On in
+	// DefaultConfig; off in BaselineConfig.
+	StoredCountersMakeTokens bool
 	// DredgeCountsReturnedLands adds the land cards a dredged spell takes
 	// back to hand to its price (Purpose.ReturnsLandsToHand, Life from the
 	// Loam, dredge.go, #6764). Off (the baseline) it is a sorcery of its
@@ -9645,7 +9651,8 @@ func DefaultConfig() Config {
 		// #7656: draw, then play the land as the turn's drop.
 		DeclinePutForSpareDrop: true,
 		// #7656: the life a token-making row costs is only a cost.
-		TokenRowsPayLife: true,
+		TokenRowsPayLife:         true,
+		StoredCountersMakeTokens: true,
 		// #6764: a dredged Life from the Loam brings lands back.
 		DredgeCountsReturnedLands: true,
 		// #6764: the land drop still to come pays for a card cast this turn.
@@ -10829,6 +10836,7 @@ func BaselineConfig() Config {
 	c.PriceLandingSacrifice = false
 	c.DeclinePutForSpareDrop = false
 	c.TokenRowsPayLife = false
+	c.StoredCountersMakeTokens = false
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
@@ -12036,6 +12044,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			// before the bot's turn.
 			bar = p.cfg.PassThreshold
 			reason += ", fetch before my turn"
+		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.storedCountersNow(st, moves, moves[i]) {
+			// #7150 (spent_counters.go): a token for counters and mana
+			// nothing else uses.
+			bar = p.cfg.PassThreshold
+			reason += ", stored counters"
 		} else if p.cfg.PassThreshold < threshold && v <= threshold && p.looksBeforeDraw(st, moves[i]) {
 			// #7647 (look_before_draw.go): the draw step is next, and the
 			// look can no longer choose that card once it is drawn.

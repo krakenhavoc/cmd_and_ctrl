@@ -1512,6 +1512,23 @@ sacrifice the same turn pays full price, and one made while a creature it
 could take may still die attacking waits until after combat. `BaselineConfig()` turns it off;
 `heuristic-without:SacrificesRecur` seats today's heuristic without it.
 
+**Stored counters make a token at the end step** (#7150,
+`StoredCountersMakeTokens`, `spent_counters.go`). Spawning Pit's "{1}, Remove
+two charge counters from this artifact: Create a 2/2 colorless Spawn artifact
+creature token" was the flat activation price less 0.25 a counter, 0.00, under
+every bar, so the bot never made a Spawn. In the bot's own end step and in the
+end step before its turn, a row that declares a token and costs only its
+source's own counters, mana and the tap of a noncreature permanent gets the
+counters back in its price and needs `PassThreshold` in place of
+`InstantThreshold`. Nothing else on the card may spend or count those
+counters: a +1/+1, loyalty, shield, time or fade counter never qualifies, and
+neither does a kind another row's label uses other than to put more there. The
+mana left must cover the instants in hand and the dearest other instant-speed
+activation on offer. No creature is given up or tapped, so the bot keeps every
+blocker it had. `BaselineConfig()` turns it off;
+`heuristic-without:StoredCountersMakeTokens` seats today's heuristic without
+it.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any

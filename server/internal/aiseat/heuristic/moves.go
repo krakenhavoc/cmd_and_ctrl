@@ -108,6 +108,8 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		}
 		c -= poisonCostValue(st, n)
 	}
+	// #7150 (spent_counters.go): counters nothing else uses.
+	c += p.storedCountersBack(st, m)
 	// #6713 (life_buys.go): an untap of the bot's lands is worth what
 	// the mana casts this turn, in place of the payoff and life proxy.
 	if uv, why, ok := p.lifeBuysUntap(st, m, c); ok {
