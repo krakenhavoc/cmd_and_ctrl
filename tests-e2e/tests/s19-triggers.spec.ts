@@ -178,12 +178,16 @@ test.describe("S19 ETB triggers", () => {
     // default) and says it has a triggered ability: the server lists the
     // ETB draw in `ability_rows` (its flying is a keyword chip, and its
     // evoke is a cost, not an ability row), and the tile draws a chip
-    // named for the count, whose list holds the label.
+    // named for the count, whose list holds the label. The row is matched
+    // on kind and label only: the view adds fields to a row within a
+    // version (`enters`, `spent`, #7968), and those are not what this pins.
     const onBoard = findCardOnBattlefield(after, CARDS.Mulldrifter);
-    expect(onBoard?.ability_rows ?? []).toContainEqual({
-      kind: "triggered",
-      label: "Draw two cards",
-    });
+    expect(onBoard?.ability_rows ?? []).toContainEqual(
+      expect.objectContaining({
+        kind: "triggered",
+        label: "Draw two cards",
+      }),
+    );
     const triggered = (onBoard?.ability_rows ?? []).filter((r) => r.kind === "triggered").length;
     const tile = caster.page.locator(`.card[data-instance-id="${onBoard?.instance_id}"]`).first();
     const chip = tile.getByRole("button", { name: L.abilityChip(triggered, "triggered") });
