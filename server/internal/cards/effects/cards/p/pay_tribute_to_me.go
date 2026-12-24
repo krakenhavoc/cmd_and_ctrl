@@ -24,7 +24,7 @@ func init() {
 		Name:         "Pay Tribute to Me",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenYouSetThisSchemeInMotion("Pay Tribute to Me — each opponent sacrifices a creature; if you control six or more lands, each sacrifices another",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenYouSetThisSchemeInMotion("Pay Tribute to Me — each opponent sacrifices a creature; if you control six or more lands, each sacrifices another",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,

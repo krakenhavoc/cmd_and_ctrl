@@ -3353,10 +3353,23 @@ the new creature (the opponents' creatures only, a type or colour it
 isn't, an indestructible token), one that counts or replaces what it
 destroys, and a sweep that exiles, returns, shrinks or makes players
 sacrifice keep their places. So does a maker whose condition or count
-needs lands, artifacts or enchantments the destroy takes (Dragonmaster
-Outcast's six lands and Impending Disaster), or creatures where its own
-might outlive the destroy (Endless Ranks of the Dead and Rakdos, but not
-Novablast Wurm, which would kill the new Zombies too).
+needs creatures where its own might outlive the destroy (Endless Ranks
+of the Dead and Rakdos, but not Novablast Wurm, which would kill the new
+Zombies too). A maker whose condition or count needs lands, artifacts or
+enchantments its controller's destroy takes goes before the destroy when
+the destroy can't hit its new creature (#7876): Dragonmaster Outcast's
+"six or more lands" before Impending Disaster, Honden of Life's Web's
+Shrines before Serenity. A need of another player's permanents (Priest of
+the Blessed Graf) and a maker whose creature the destroy would also hit
+(Thopter Spy Network's Thopter and Hulk) keep their places. A maker that
+exiles or returns its controller's own permanents is not put behind
+their destroy (#7875, decided 2026-12-24): Abdel Adrian, Gorion's Ward's
+"exile any number of … until Abdel Adrian leaves the battlefield" goes
+before a destroy that may hit creatures (so do Glorious Protector and
+Lumbering Battlement), since what he exiles comes back when the destroy
+takes him; Day of the Dragons and Indoctrination Attendant keep their
+places. The same holds for #7159's damage dealt to each creature
+(Kozilek's Return beside Abdel Adrian).
 The
 expert check behind these is
 in [Trigger prompts a player
@@ -14414,6 +14427,24 @@ attacker, since it cannot use the grant this turn. And an equip that moves
 an Equipment onto a creature that already has everything it gives
 (`attachAddsNothing`: Greaves onto a commander in Swiftfoot Boots) is
 priced below passing, like the idle moves above.
+
+**A host that is a creature only this turn keeps the attachment only this
+turn** ([#7833](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7833),
+`Config.AttachHostsLastTheTurn`, `attach_host.go`). Bello, Bard of the
+Brambles makes its controller's big artifacts and enchantments 4/4
+creatures during that player's turn only, and a manland is a creature
+until end of turn. When the turn ends the permanent stops being a
+creature, an Equipment on it becomes unattached (CR 301.5c) and an Aura
+on it goes to the graveyard (CR 704.5m). The engine names such a
+permanent in `CardView.creature_this_turn_only`
+(`game.CreatureOnlyThisTurnForEffect`: a resolved effect that adds the
+Creature type until end of turn, or a layer-4 static that declares
+`StaticAbility.OnlyDuringControllersTurn`). Under `PriceAttachHosts` such a
+host is priced by this turn's attack alone, with no lasting body and no
+shield, so Lightning Greaves go on Bello and not on the Ghirapur Orrery it
+animates (judged58's `judged-33aa5414-1133-s3`), and a move of an Equipment
+off a creature that keeps it onto such a host is idle (`equip_move.go`). `BaselineConfig()` turns
+it off; `heuristic-without:AttachHostsLastTheTurn` in the arena.
 
 **An attacker's own tokens count in the kill check** (#7205,
 `Config.SelfAttackTokensInKill`, `self_attack_tokens.go`). A triggered row

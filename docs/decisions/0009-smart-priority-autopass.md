@@ -850,6 +850,30 @@ untargeted row whose label reads as an edict to a declaration or a named
 exception (Pharika's Spawn, above; The Five Stages of Grief, whose undeclared
 targeted chapters the bot would then read as the removal).
 
+### Amendment of 2026-12-24: an edict on each opponent never reaches its controller (#7858)
+
+**Status:** Accepted · 2026-12-24 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
+
+The amendment above left "each opponent sacrifices" naming nobody, so it
+reached everyone, the seat's own Dictate of Erebos included. #7434's
+own-stack hold then kept the seat's sacrifice outlets stopped under its own
+trigger, the one thing that trigger can never take. `EdictPlayer` gains
+`opponents`: the row takes only from its controller's opponents, and
+`edictReaches` reads it as reaching every seat but the item's controller,
+with or without a triggering event. The untargeted triggered rows whose label
+says each opponent, each other player or defending player sacrifices declare
+it (Grave Pact, Butcher of Malakir, Dictate of Erebos, Thraximundar, the saga
+chapters), and `TestOpponentEdictRowsDeclareTheirOpponents` (internal/decks)
+holds them to it. Gisa's Favorite Shovel is the named exception: an
+Equipment's controller need not be the attacking player. "Each player
+sacrifices" rows (Fleshbag Marauder) are unchanged, and an opponent's Dictate
+still reaches you.
+
+**Measured.** pass37's table T0 (seeds 3700000–007, `--autopass`, lockstep):
+the same 8 games, stops 2,247 → 2,245, own-stack false stops 2 → 0, missed
+answers 18 → 18. `boteval strength --seeds 4` against the pin is identical
+(19 / 24, suite 2383 / 2754).
+
 ### Amendment of 2026-11-02: an ability is read where the engine keeps it (#4779)
 
 **Status:** Accepted · 2026-11-02 · Sprint S75 — Agents at the table: a current seat, quieter turns, sharper bots
@@ -3634,6 +3658,33 @@ window as the MCP seat does: it passes with Ballista the only possible
 response, and stops when Ballista is blocked. Server-side only: the browser
 and the MCP seat read `answers_now` first and hold no copy of this rule. The
 smart-pass agreement fixture holds no such frame and is unchanged.
+
+### Amendment of 2026-12-24 (#7842): a sweep of a class nothing is in answers nothing
+
+A cast whose card declares only `remove` and `value`, no modes and no
+targets, and a `Sweep` with a named class that no permanent on the
+battlefield matches, anyone's, now carries `answers_now: false`
+(`emptySweepVerdict`, `answer_window_empty_sweep.go`). Aetherize
+("Return all attacking creatures to their owner's hand") declares
+`remove` with `Sweep{attacking_creatures, bounce}`, and `remove` keeps no
+verdict (Q1), so the client counted it as a response wherever it was
+castable. pass37's audit (64 four-seat games on develop `f3af525c1`,
+seeds 3700000 + 1000·t + g) saw it hold 221 false stops on opponents'
+turns with no creature attacking: under their token, scry and upkeep
+triggers, and at their end step. With no attacker it resolves and does
+nothing (CR 506.4). `Sweep.Matches` is an upper bound (`Sweep.Partial`),
+so an empty class is certain, and an unnamed or unknown class matches
+everything (`sweepMatchesCard`). Once a creature attacks, anyone's,
+Aetherize has no verdict again, as before. This is the shape of #7787
+(a counter at a spell that can't be countered) and #7251 (a combat fog
+outside combat).
+
+Only a cast with no verdict is read: one another rule already gave a
+verdict (#7048's over-size hand at your own end step, #6523's
+own-trigger clauses) keeps it. A card that declares any other answer, a
+modal card, a cast with a target, an activation, and a sweep whose class
+holds a permanent keep the verdict they had. The change is server-side only, and the smart-pass
+agreement fixture is unchanged.
 
 ### Amendment of 2026-12-23 (#7590): removal of a draw punisher matches your own upkeep
 

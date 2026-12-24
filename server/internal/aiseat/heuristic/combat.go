@@ -988,6 +988,10 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			if bk, ak := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk && !ak {
 				exposed = true
 				break
+			} else if bk && p.tradeExposes(st, atk, b) {
+				// #7851 (attack_outnumber_trade.go): a trade it takes.
+				exposed = true
+				break
 			}
 		}
 	}
@@ -1020,7 +1024,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			gain += killed
 		}
 		if attackerKills {
-			gain -= p.defenderBlockerLoss(st, b)
+			gain -= p.tradedBlockerLoss(st, b, p.defenderBlockerLoss(st, b))
 		}
 		// …and the damage the block saves them: all of it, with
 		// Config.AttackFreeBlocks, when the blocker lives

@@ -32,7 +32,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WheneverThisAttacks("Thraximundar — defending player sacrifices a creature of their choice",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WheneverThisAttacks("Thraximundar — defending player sacrifices a creature of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					victim := effects.DefendingPlayerOfAttack(g, item.Trigger.Event)
 					if victim == uuid.Nil || g.PlayerByIDForEffect(victim) == nil {

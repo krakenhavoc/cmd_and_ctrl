@@ -425,6 +425,13 @@ type Config struct {
 	// not half a land (net_removal.go, #7749). On in DefaultConfig; off in BaselineConfig
 	// and `heuristic-without:OwnLossUntapped`.
 	OwnLossUntapped bool
+	// OpposingLossUntapped prices removal at an opponent's tapped land or
+	// mana rock at what it is worth untapped (opposing_loss_untapped.go,
+	// data70): it untaps in its controller's next untap step and the
+	// removal takes it for good, so a tapped Sol Ring is not worth less
+	// than a Wayfarer's Bauble. On in DefaultConfig; off in BaselineConfig
+	// and `heuristic-without:OpposingLossUntapped`.
+	OpposingLossUntapped bool
 	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
 	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
 	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
@@ -1449,6 +1456,17 @@ type Config struct {
 	// Nothing without PriceAttachHosts. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceHostTriggers`.
 	PriceHostTriggers bool
+	// AttachHostsLastTheTurn prices, under PriceAttachHosts, a host that
+	// is a creature only until this turn ends (CardView's
+	// creature_this_turn_only, #7833: Bello, Bard of the Brambles'
+	// "during your turn" 4/4s, a manland animated until end of turn) as
+	// one that keeps the attachment for this turn's attack only: the
+	// Equipment falls off at the end of the turn (CR 301.5c) and the
+	// Aura is put into the graveyard (CR 704.5m), so neither the lasting
+	// body nor a shield is credited. A move of an Equipment off a creature
+	// that keeps it onto such a host is idle (equip_move.go). Off prices
+	// such a host as any other.
+	AttachHostsLastTheTurn bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -5483,6 +5501,15 @@ type Config struct {
 	// when earlier declarations outnumber blockers. The exact lethal
 	// push still overrides that price. Off restores the free-damage price.
 	PriceOutnumberLoss bool
+	// AttackOutnumberTrades extends PriceOutnumberLoss to a blocker that
+	// kills the attacker and dies, when the trade costs the bot more than
+	// the blocker costs its controller, and takes off a blocker's loss,
+	// in the single-attacker and the wide-swing prices, what its own
+	// death pays its controller back (deathPayback: Wurmcoil Engine's
+	// Wurms) (attack_outnumber_trade.go, #7851). Off (the baseline and
+	// `heuristic-without:AttackOutnumberTrades`) only a free kill exposes
+	// an outnumbering attacker, and a blocker is lost at its body.
+	AttackOutnumberTrades bool
 	// RaceEndsSoonest changes which swing the two-turn race and the
 	// attrition horizon send among the ones that qualify (#2400). Off
 	// (the zero value) sends the smallest: the shortest prefix of the
@@ -6740,6 +6767,13 @@ type Config struct {
 	// death_extra_triggers (block_own_death.go, #7636). On in
 	// DefaultConfig; off in BaselineConfig.
 	BlockOwnDeathTokens bool
+	// BlockOwnDeathTokensFull counts those tokens at their full worth,
+	// as deathPayback already counts the tokens an attacker's death
+	// leaves its controller, instead of at TokenLossShare
+	// (block_own_death.go, #7850). Off (the baseline and
+	// `heuristic-without:BlockOwnDeathTokensFull`) the bot's own are
+	// counted at the share.
+	BlockOwnDeathTokensFull bool
 	// BlockCashesCards lets a creature card chump before a lethal next
 	// attack as a spare token does (BlockNextAttack), when its own death
 	// pays back enough that losing it costs no more than a token of its
@@ -7225,6 +7259,22 @@ type Config struct {
 	// own wipe while Skeleton Pirate and Cordial Vampire died for nothing
 	// (outlet_last.go, #7853, judged59).
 	OutletSacrificesLast bool
+	// StackExileIgnoresIndestructible reads a removal spell on the stack
+	// that declares RemovesByExile as taking an indestructible permanent
+	// too (stack_doom.go, data70): Anguished Unmaking exiles Thassa, God
+	// of the Sea, so the bot does not spend Endbringer's "can't attack or
+	// block" on the god its own spell is already exiling. A destroy still
+	// leaves an indestructible permanent where it is. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:StackExileIgnoresIndestructible`.
+	StackExileIgnoresIndestructible bool
+	// StopCastLoops stops a loop of the bot's own casts: past
+	// castLoopCap casts of the same move in one turn it no longer offers
+	// itself that cast (cast_loop.go, data70: Oathsworn Vampire into
+	// Marauding Raptor and Pitiless Plunderer ran out the arena's wall).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:StopCastLoops`.
+	StopCastLoops bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -7310,6 +7360,8 @@ func DefaultConfig() Config {
 		PriceCounterHosts: true,
 		// #7669: and by the triggers its host's combat fires.
 		PriceHostTriggers: true,
+		// #7833: a host that is a creature this turn only keeps it this turn.
+		AttachHostsLastTheTurn: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -8226,6 +8278,8 @@ func DefaultConfig() Config {
 		SalvageYieldsToOwnAnswer: true,
 		// #7749: a tapped land it destroys is lost untapped.
 		OwnLossUntapped: true,
+		// data70: an opponent's tapped rock is removed untapped too.
+		OpposingLossUntapped: true,
 		// #6593 round 13: card selection waits for the end step too, and
 		// Fact or Fiction's kept pile is half of what it reveals.
 		HoldSelectionForEndStep: true,
@@ -8617,7 +8671,9 @@ func DefaultConfig() Config {
 		RaceNeedsPower:     true,
 		GangAwareAttacks:   true,
 		PriceOutnumberLoss: true,
-		RaceEndsSoonest:    true,
+		// #7851: and a trade the defender takes.
+		AttackOutnumberTrades: true,
+		RaceEndsSoonest:       true,
 		// #6569: no race swing hands the defender a free kill.
 		RaceRefusesFreeKills: true,
 		// #6597: of the swings that end the game as soon, the one that
@@ -8953,7 +9009,9 @@ func DefaultConfig() Config {
 		BlockCalmTrade: true,
 		// #7636: Wurmcoil Engine's own Wurms, and Common Crook's Treasure.
 		BlockOwnDeathTokens: true,
-		BlockCashesCards:    true,
+		// #7850: at full worth, as an attacker's are.
+		BlockOwnDeathTokensFull: true,
+		BlockCashesCards:        true,
 		// #7637: a spent enters trigger, next turn's token burn, and a
 		// kill that comes back.
 		BlockDropsSpentEnters: true,
@@ -9097,6 +9155,10 @@ func DefaultConfig() Config {
 		PriceKickedEach: true,
 		// #7853: under a wipe, an outlet sacrifices itself last.
 		OutletSacrificesLast: true,
+		// data70: an exile on the stack takes an indestructible pick.
+		StackExileIgnoresIndestructible: true,
+		// data70: a loop of its own casts stops at castLoopCap.
+		StopCastLoops: true,
 	}
 }
 
@@ -9176,6 +9238,7 @@ func BaselineConfig() Config {
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
 	c.PriceHostTriggers = false
+	c.AttachHostsLastTheTurn = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
@@ -9246,6 +9309,7 @@ func BaselineConfig() Config {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.AttackOutnumberTrades = false
 	c.Weights.BlockOnlyBody = 0
 	// #6665: every loyalty counter was worth the same.
 	c.Weights.SpareLoyalty = 0
@@ -9869,6 +9933,7 @@ func BaselineConfig() Config {
 	c.SalvageDoomedOwn = false
 	c.SalvageYieldsToOwnAnswer = false
 	c.OwnLossUntapped = false
+	c.OpposingLossUntapped = false
 	c.HoldSelectionForEndStep = false
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
@@ -10101,6 +10166,7 @@ func BaselineConfig() Config {
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
 	c.BlockOwnDeathTokens = false
+	c.BlockOwnDeathTokensFull = false
 	c.BlockCashesCards = false
 	c.BlockDropsSpentEnters = false
 	c.BlockCountsEnterBurn = false
@@ -10180,6 +10246,8 @@ func BaselineConfig() Config {
 	c.RockCountsCastCounters = false
 	c.PriceKickedEach = false
 	c.OutletSacrificesLast = false
+	c.StackExileIgnoresIndestructible = false
+	c.StopCastLoops = false
 	return c
 }
 
@@ -10241,6 +10309,9 @@ type Policy struct {
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
 	loopPicksThisTurn *turnPickCounts
+	// castsThisTurn is how often the policy cast each move this turn, by
+	// its label, for Config.StopCastLoops (cast_loop.go).
+	castsThisTurn *turnPickCounts
 	// orderedTop is the card the policy last left on top of a library it
 	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
 	orderedTop *orderedTopMemo
@@ -10296,6 +10367,7 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.castsThisTurn = nil
 	p.drainWinLast = nil
 	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
@@ -10487,6 +10559,9 @@ type state struct {
 	// bounceRemovalKnown is Config.BounceIgnoresIndestructible for
 	// threatsTo: nor is one that declares RemovesByBounce (#7088).
 	bounceRemovalKnown bool
+	// stackExileKnown is Config.StackExileIgnoresIndestructible for
+	// stackHarmToBesides (stack_doom.go, data70).
+	stackExileKnown bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -10597,6 +10672,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
 		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
+		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
+		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).
@@ -10789,7 +10866,7 @@ func (st *state) permanentValue(c *protocol.CardView) float64 {
 
 // Decide is the aiseat.Policy entry point.
 func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
-	d, _, err := p.decide(ctx, in)
+	d, _, err := p.decideCapped(ctx, in)
 	return d, err
 }
 

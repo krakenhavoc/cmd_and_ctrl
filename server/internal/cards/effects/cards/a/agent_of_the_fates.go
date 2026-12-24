@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.Heroic("Agent of the Fates — each opponent sacrifices a creature of their choice (heroic)",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.Heroic("Agent of the Fates — each opponent sacrifices a creature of their choice (heroic)",
 				effects.EachOpponentSacrificesACreature)),
 		},
 	})

@@ -53,6 +53,8 @@ func init() {
 				Label:     "During your turn, as long as this has one or more loyalty counters on him, he's a Ninja creature.",
 				Layer:     game.Layer4Type,
 				AppliesTo: kaitoIsACreature,
+				// #7833.
+				OnlyDuringControllersTurn: true,
 				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
 					c.Types = []string{"Creature"}
 					c.Subtypes = source.TextSubtypes("Ninja")

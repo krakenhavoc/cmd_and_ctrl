@@ -114,6 +114,8 @@ func Cmdr2S18BelloStatics(grantKey string) []game.StaticAbility {
 			Label:     "Bello — each such artifact and enchantment is a creature in addition to its other types",
 			Layer:     game.Layer4Type,
 			AppliesTo: cmdr2S18BelloAppliesTo,
+			// #7833: "During your turn".
+			OnlyDuringControllersTurn: true,
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
 				if !EotHasType(c.Types, "Creature") {
 					c.Types = append(append([]string(nil), c.Types...), "Creature")

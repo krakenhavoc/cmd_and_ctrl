@@ -26,7 +26,7 @@ func init() {
 		Name:         "The Eldest Reborn",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			TriggerEdict(ChapterTrigger(1, "The Eldest Reborn — I: each opponent sacrifices a creature or planeswalker",
+			TriggerEdictOf(game.EdictOpponents, ChapterTrigger(1, "The Eldest Reborn — I: each opponent sacrifices a creature or planeswalker",
 				EachOpponentSacrificesACreatureOrPlaneswalker)),
 			ChapterTrigger(2, "The Eldest Reborn — II: each opponent discards a card",
 				EachOpponentDiscardsOne),

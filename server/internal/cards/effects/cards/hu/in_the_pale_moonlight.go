@@ -33,7 +33,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a nontoken creature"),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "each opponent sacrifices a nontoken creature"),
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.B04NontokenCreature, Label: "a nontoken creature"}.Apply(effects.NewContext(g, item))
 				})),

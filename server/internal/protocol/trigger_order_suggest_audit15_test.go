@@ -339,11 +339,13 @@ func TestSuggestTriggerOrderYourDestroyAllBeforeYourNewCreature(t *testing.T) {
 	worldslayer := [2]string{"Worldslayer — destroy all permanents other than this Equipment",
 		"Whenever equipped creature deals combat damage to a player, destroy all permanents other than this Equipment."}
 	for _, p := range [][2][2]string{
-		{disaster, outcast}, {worldslayer, outcast}, {hulk, spies}, {child, spies}, {child, honden},
+		{worldslayer, outcast}, {hulk, spies}, {child, spies}, {child, honden},
 		{audit15Rakdos, apprentice}, {audit15Rakdos, zombies}, {office, zombies}, {novablast, murf},
 	} {
 		wantUnsorted(t, 30, p[0], p[1])
 	}
+	// #7876: the Dragon made first outlives the destroy of the lands.
+	wantFirst(t, 30, outcast, disaster, "what your destroy-all takes before the destroy")
 	// The Zombies made first would die with the ones they are counted from.
 	wantFirst(t, 30, novablast, zombies, rule)
 	wantFirst(t, 30, child, outcast, rule)

@@ -274,6 +274,16 @@ type StaticAbility struct {
 	// ability declares it.
 	OutlivesSourceUntilEndOfTurn bool
 
+	// OnlyDuringControllersTurn declares a layer-4 row whose AppliesTo
+	// holds only during its source's controller's turn: Bello, Bard of
+	// the Brambles' "During your turn, each … is a 4/4 Elemental
+	// creature", Gideon Blackblade's "During your turn, this is a Human
+	// Soldier creature". Data only: the layer pass reads AppliesTo as
+	// ever. CreatureOnlyThisTurnForEffect reads it, so a permanent such
+	// a row makes a creature is known to stop being one when the turn
+	// ends (#7833, turn_creature.go).
+	OnlyDuringControllersTurn bool
+
 	// ReadsAbilities declares a layer-6 static whose AppliesTo (or
 	// Apply) reads the abilities of the objects it looks at — Sephara,
 	// Sky's Blade's "Other creatures you control with flying have
