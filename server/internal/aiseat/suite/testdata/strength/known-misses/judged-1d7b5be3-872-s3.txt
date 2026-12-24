@@ -1,0 +1,1 @@
+judged (choice): After This Is How It Ends shuffled away its only creature, the bot owned no other creature on the battlefield, so the shuffle branch did nothing. It chose to lose 5 life instead, which was a pure loss. [#7593]; chose "This Is How It Ends — lose 5 life, or shuffle another creature you own into your library?: Lose 5 life"
