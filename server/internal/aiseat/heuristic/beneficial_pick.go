@@ -190,12 +190,18 @@ func rowBeneficial(src *protocol.CardView, index int, t targetRef) bool {
 
 // splitBeneficialOpposing splits a row's picks into those it prices as
 // before and the picks of a Beneficial clause that help an opponent: an
-// opponent's permanent, or an opponent.
+// opponent's permanent, or an opponent. With Config.BeneficialSelfPick
+// (#7898) the clause's pick of the bot itself as a player goes with them,
+// since beneficialPickValue prices it as the help it is
+// (+OwnPermanentTarget). Left in the ordinary picks, targetsValue charged
+// it SelfTargetPenalty, below the same help to an opponent: Fertilid's
+// basic land for itself at -2.75, for an opponent at -1.65 (data71 seed
+// 7102005, round 10).
 func (st *state) splitBeneficialOpposing(cfg Config, src *protocol.CardView, index int, targets []targetRef) (rest, opposing []targetRef) {
 	for _, t := range targets {
 		// judged49 (row_counter_pick.go): an undeclared +1/+1 counter row.
 		beneficial := rowBeneficial(src, index, t) || (cfg.RowCounterPicksBeneficial && rowUndeclaredCounter(src, index, t))
-		if beneficial && st.helpsAnOpponent(t) {
+		if beneficial && (st.helpsAnOpponent(t) || (cfg.BeneficialSelfPick && t.Kind == "player" && t.ID == st.me)) {
 			opposing = append(opposing, t)
 			continue
 		}
@@ -224,4 +230,19 @@ func landOnlyPick(cfg Config, ch *protocol.PendingChoiceView) bool {
 	}
 	r := strings.ToLower(ch.Reason)
 	return strings.Contains(r, "target land") && !strings.Contains(r, "creature")
+}
+
+// landsToPick is Config.BeneficialSelfPick's other half (#7898): a row
+// whose Beneficial player clause is its only pick puts its declared lands
+// under the player it picks (Fertilid's "target player searches their
+// library for a basic land card, puts it onto the battlefield"), so a
+// pick of anyone but the bot gains the bot no land.
+func (st *state) landsToPick(cfg Config, src *protocol.CardView, cp activateParams, ps *purposeSet) {
+	if !cfg.BeneficialSelfPick || ps.lands == 0 || len(cp.Targets) != 1 || cp.Targets[0].Kind != "player" {
+		return
+	}
+	if !rowBeneficial(src, cp.AbilityIndex, cp.Targets[0]) || cp.Targets[0].ID == st.me {
+		return
+	}
+	ps.lands, ps.landsUntapped = 0, 0
 }

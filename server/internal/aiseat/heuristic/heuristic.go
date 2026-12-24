@@ -4320,6 +4320,14 @@ type Config struct {
 	// `heuristic-nobeneficialrows`, both are priced as before. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceBeneficialRows bool
+	// BeneficialSelfPick prices an activated row's Beneficial player pick
+	// of the bot itself as beneficialPickValue does, +OwnPermanentTarget,
+	// rather than with targetsValue's SelfTargetPenalty (#7898, #3615
+	// data71, beneficial_pick.go): Fertilid's land search at itself was
+	// priced 1.10 below the same search for an opponent, and never made.
+	// Off (the baseline and `heuristic-without:BeneficialSelfPick`) the
+	// pick pays the penalty.
+	BeneficialSelfPick bool
 	// PriceRummageDraws credits a discard prompt that pays for draws
 	// ("you may discard two cards. If you do, draw three cards",
 	// "discard up to two cards, then draw that many") with the cards it
@@ -7914,6 +7922,7 @@ func DefaultConfig() Config {
 		MarginAtAnswerableKill: true,
 		// #6715: and an activation's, and Liliana's sign.
 		PriceBeneficialRows: true,
+		BeneficialSelfPick:  true,
 		// #7074: a rummage's discard buys its draws.
 		PriceRummageDraws: true,
 		// #6924: Alexios is the opponents' even while the bot holds it.
@@ -9592,6 +9601,7 @@ func BaselineConfig() Config {
 	c.CleanupKeepsAnswer = false
 	c.MarginAtAnswerableKill = false
 	c.PriceBeneficialRows = false
+	c.BeneficialSelfPick = false
 	c.PriceRummageDraws = false
 	c.PricePassingControl = false
 	c.SweepPassingControl = false

@@ -779,6 +779,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across {
 			var ps purposeSet
 			ps.add(rowPurpose(src, cp.AbilityIndex))
+			// #7898 (beneficial_pick.go): Fertilid's land goes to the
+			// player it picks.
+			st.landsToPick(p.cfg, src, cp, &ps)
 			// #7081: a land put from the hand needs one there.
 			st.handLands(p.cfg, &ps, nil)
 			ps.targetsPriced = targetsPriced
