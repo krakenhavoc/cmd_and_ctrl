@@ -3815,6 +3815,15 @@ type Config struct {
 	// flat activation price and its prompt is declined. On in
 	// DefaultConfig; off in BaselineConfig.
 	PriceRowSacrificePayoffs bool
+	// SacrificePayoffReadsLeftSource answers a "you may sacrifice …
+	// When you do, …" prompt whose source has left the battlefield
+	// before its own ability resolved from that source's last known
+	// information: the bot's graveyard or exile view of it, while its
+	// ability from it is on the stack (left_source_payoff.go, #7771).
+	// Grist, the Hunger Tide's −2 from 2 loyalty. Off, every answer is
+	// "unrecognised choice" and "choose nothing" wins. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificePayoffReadsLeftSource bool
 	// OneShotCountersNotSinks keeps a monstrosity or adapt row from being
 	// taken last, after every cast, as SinkManaLast takes a mana sink
 	// (mana_sink.go, oneShotCounters): it puts its counters once, so it
@@ -6680,6 +6689,8 @@ func DefaultConfig() Config {
 		ChargeGrantedSacrifice: true,
 		// #7081: Grist's −2 by what it destroys less what it sacrifices.
 		PriceRowSacrificePayoffs: true,
+		// #7771: its prompt after Grist has left the battlefield.
+		SacrificePayoffReadsLeftSource: true,
 		// #3615: monstrosity and adapt are not repeatable sinks.
 		OneShotCountersNotSinks: true,
 		// #6750: an activation is not stacked on one that already takes
@@ -8076,6 +8087,7 @@ func BaselineConfig() Config {
 	c.PriceEdictRows = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceRowSacrificePayoffs = false
+	c.SacrificePayoffReadsLeftSource = false
 	c.OneShotCountersNotSinks = false
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false

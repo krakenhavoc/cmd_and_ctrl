@@ -6827,6 +6827,19 @@ scored "unrecognised choice", so "choose nothing" won. Off
 (`BaselineConfig` and the arena's `heuristic-norowsacpayoffs`) both are as
 before.
 
+**The prompt after its source has gone (#7771, `left_source_payoff.go`).**
+Grist's −2 from 2 loyalty takes Grist to 0 and puts it into the graveyard
+(CR 704.5i) before the ability resolves, and the ability resolves anyway
+(CR 113.7a). Both sacrifice-payoff readers looked the prompt's source up on
+the battlefield, so in data63's seed 7950500 the bot paid the −2 to destroy
+Gisela, Blade of Goldnight and then answered "choose nothing". With
+`SacrificePayoffReadsLeftSource` on, a prompt whose source has left the
+battlefield is read from its last known information (CR 608.2h): the bot's
+own graveyard or exile view of the card, whose ability rows keep their
+declarations, while an ability the bot controls from that card is on the
+stack. Off (`BaselineConfig`, `heuristic-without:SacrificePayoffReadsLeftSource`)
+every answer is "unrecognised choice", as before.
+
 **A Ninja waits in hand for ninjutsu (#6879, `ninja_hold.go`).** With
 `HoldNinjas` on, the bot does not cast a Ninja in its first main phase
 (or beginning of combat) when this turn's attack can bring it in by
