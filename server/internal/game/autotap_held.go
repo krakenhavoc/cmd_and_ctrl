@@ -91,6 +91,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if c.ManaCost == "" || c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
 				continue
 			}
+			if !g.heldCastableLocked(controller, &c, z.Kind) {
+				continue // #7678: not before the player's permanents untap
+			}
 			parsed, err := ParseCost(c.ManaCost)
 			if err != nil {
 				continue

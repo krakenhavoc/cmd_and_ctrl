@@ -591,6 +591,16 @@ func (g *Game) castTimingOpenLocked(playerID uuid.UUID, card Card, zone ZoneKind
 	if g.SplitSecondActive {
 		return false
 	}
+	return g.castTimingAfterSplitSecondLocked(playerID, card, zone, perm, offerFlash, ownFlash)
+}
+
+// castTimingAfterSplitSecondLocked is castTimingOpenLocked's steps 0 to 4,
+// without the split second check ahead of them: what the auto-tapper asks
+// of a held card (#7678), which can be cast once the spell with split
+// second has left the stack.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) castTimingAfterSplitSecondLocked(playerID uuid.UUID, card Card, zone ZoneKind, perm *CastPermission, offerFlash, ownFlash bool) bool {
 	// ADR 0166, CR 608.2g: a card Word of Command makes a player play
 	// is cast during that resolution, so its type's timing does not
 	// apply.

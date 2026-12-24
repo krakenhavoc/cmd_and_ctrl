@@ -696,6 +696,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-24: only a held card that can be cast before the lands untap keeps mana ([#7678](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7678))
+
+**Why.** A re-run of the auto-tapper audit, on hand-built boards, found Think Twice {1}{U} paid on an opponent's turn with an Island and a Mountain, which kept the Forest for a held Llanowar Elves and Elvish Mystic and stranded a held Lightning Bolt. The lands untap before either creature can be cast. Neither the held cards' judge (`heldCardsFor`) nor the generic recruit's colour hold (`handNeedsFor`) asked whose turn it was.
+
+**What changes.** Both now count a card only when it could still be cast before its player's permanents untap (`heldCastableLocked`, `autotap_held_timing.go`). On the player's own turn, every card counts until the last main phase of the turn is over, with a spell on the stack or without, so those payments are planned as before. From their end step, and on an opponent's turn, a card counts when it could be cast at instant speed: an instant, a card with flash, or one that a permission lets them cast as though it had flash, less what an effect such as Dosan the Falling Leaf forbids. Split second is not such an effect, since the card can be cast once that spell is gone. A card with an ability that works from the hand (cycling) still counts, as before.
+
+**Never weaker or stronger.** Ordering only: it changes which cards two plans of the same cost are compared on. No candidate source is added or dropped. Manual tapping is untouched.
+
+**Back-outs** are in `autotap_held_timing_test.go`. Dropping the check fails `TestAutoTapKeepsAHeldInstantOverCreaturesOnAnOpponentsTurn` in every land order with two creatures held. `TestAutoTapStillKeepsManaForCreaturesWithFlashOnAnOpponentsTurn`, `TestHeldCardWithAHandAbilityCountsOnAnOpponentsTurn` and `TestAutoTapKeepsManaForCreaturesUntilTheOwnMainPhasesAreOver` (all but its end step) are the guards.
+
+---
+
 ### Amendment 2026-12-22: #7030's plan weighed for the held cards and the overshoot ([#7293](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7293))
 
 **Why.** tapaudit13 found Unexpected Windfall {2}{R}{R} (seed 72206 r7) paid with City of Brass, Golgari Rot Farm, Rakdos Signet and a Swamp beside Karplusan Forest. The Swamp funded the Signet and the Rot Farm's spare {G} floated, where the Rot Farm's {B} funds the Signet and three permanents pay with one point of life. One dear source is unavoidable there, so #6779's cheap costed retry finds nothing and [#7030's](#amendment-2026-12-19-a-neighbour-left-out-for-a-fuller-ability-a-signet-spares-a-second-dear-source-7029-7030) `lessDearCostedLocked` finds the plan. That plan was carried out as the costed planner first built it: the cheap costed plan just above it gets `betterCostedLocked` ([#7163](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7163)), and this one never did.

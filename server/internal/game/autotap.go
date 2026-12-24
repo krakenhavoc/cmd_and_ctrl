@@ -3455,6 +3455,8 @@ type handNeed struct {
 // sources back for: every card in the controller's hand or command zone
 // with a printed mana cost that prints a colour. Printed cost only: it is
 // a hint for tie-breaking, not a price. Nil when no card prints a colour.
+// A card that can't be cast before the player's permanents untap wants
+// nothing of this payment (#7678, heldCastableLocked).
 //
 // The spell being cast (`paid`, uuid.Nil for a payment that is not a
 // cast) is still in the hand when the planner runs, and is left out
@@ -3486,6 +3488,9 @@ func handNeedsFor(g *Game, controller, paid uuid.UUID) []handNeed {
 		for _, c := range z.Cards {
 			if c.ManaCost == "" || (paid != uuid.Nil && c.InstanceID == paid) {
 				continue
+			}
+			if !g.heldCastableLocked(controller, &c, z.Kind) {
+				continue // #7678: held for a later turn
 			}
 			parsed, err := ParseCost(c.ManaCost)
 			if err != nil {
