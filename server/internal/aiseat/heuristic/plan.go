@@ -183,6 +183,12 @@ type planCandidate struct {
 	refund *landRefund
 	// discards is set when its purpose discards from the bot's hand.
 	discards bool
+	// discardN is how many cards it discards, with
+	// Config.PlanSweepBeforeLoot, and 0 otherwise.
+	discardN int
+	// cheaper is, on a sweep cast from hand, the other hand cards a discard
+	// takes before it (Config.PlanSweepBeforeLoot). Nil on any other cast.
+	cheaper map[string]bool
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
 	// is a permanent that grants extra land drops), 1 draws or tutors,
 	// 2 the rest.
@@ -391,7 +397,17 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				held, _ = holdsFor(s.base, plain, order, mask, units)
 			}
 		} else {
-			h, ok := s.feasible(plain, order, mask, units)
+			var h uint
+			ok := false
+			if first := s.sweepsBeforeLoots(cands, order, mask); first != nil {
+				// #6767: the loot may discard the sweep, so the sweep first.
+				if h, ok = s.feasible(plain, first, mask, units); ok {
+					used = first
+				}
+			}
+			if !ok {
+				h, ok = s.feasible(plain, order, mask, units)
+			}
 			if !ok && mask&amended != 0 {
 				h, ok = s.feasible(plain, alt, mask, units)
 				used = alt
@@ -601,6 +617,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 	}
 	// #7614 (plan_cost_cuts.go): what each makes the others cost.
 	p.markCostCuts(out)
+	// #6767 (plan_sweep.go): what a loot may discard.
+	p.noteLootFodder(st, out)
 	// #6710 (plan_sweep.go): the bot's own bodies after its sweep.
 	p.orderBodiesAfterSweeps(st, out)
 	// #6655 (plan_counted_draw.go): a counted draw after what it counts.

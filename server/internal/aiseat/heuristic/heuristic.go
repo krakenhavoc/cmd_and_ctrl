@@ -984,6 +984,11 @@ type Config struct {
 	// exile as no death: it is charged no death drain and no "when this dies"
 	// (kill_drains.go, #6767). On in DefaultConfig; off in BaselineConfig.
 	ExilesSetOffNoDeaths bool
+	// PlanSweepBeforeLoot orders a plan's draw that also discards after a
+	// declared sweep the same mana pays for, when the discard may take the
+	// sweep (plan_sweep.go, #6767). On in DefaultConfig; off in
+	// BaselineConfig.
+	PlanSweepBeforeLoot bool
 	// PriceCopiedLand prices a "enter as a copy of" pick among lands as the
 	// bot's own land: the mana it would make (a Tron piece beside the bot's
 	// own), the colours the hand and commander need, and its useful ability
@@ -8152,6 +8157,8 @@ func DefaultConfig() Config {
 		AnswerGraveyardKill: true,
 		// #6767: Utter End at a Blood Artist sets off no death drain.
 		ExilesSetOffNoDeaths: true,
+		// #6767: Damnation before the Faithless Looting that may discard it.
+		PlanSweepBeforeLoot: true,
 		// #7260: Copy Land takes the blue source, not a fifth Forest.
 		PriceCopiedLand: true,
 		// #7148: a gift to a chosen opponent goes where it helps the bot's rivals
@@ -9629,6 +9636,7 @@ func BaselineConfig() Config {
 	c.PriceLethalDrawPunisher = false
 	c.AnswerGraveyardKill = false
 	c.ExilesSetOffNoDeaths = false
+	c.PlanSweepBeforeLoot = false
 	c.PriceCopiedLand = false
 	c.PriceOpponentGifts = false
 	c.PriceSylvanPick = false
