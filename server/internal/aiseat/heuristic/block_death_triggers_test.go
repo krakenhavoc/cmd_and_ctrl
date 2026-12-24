@@ -13,7 +13,12 @@ import (
 // creature chumping him, and Cordial Vampire's counters land on the
 // unblocked Vampires before they deal damage.
 
-func deathTriggersBlind(c *heuristic.Config) { c.BlockDeathTriggers = false }
+// deathTriggersBlind also turns off #7601's BlockEarlyGrowth (#7477), which
+// reads the same first-strike growth, so "off" is the bot before either.
+func deathTriggersBlind(c *heuristic.Config) {
+	c.BlockDeathTriggers = false
+	c.BlockEarlyGrowth = false
+}
 
 func edgarVampire(id, name string, power, toughness int, opts ...cardOpt) protocol.CardView {
 	c := creature(id, 1, name, power, toughness, opts...)

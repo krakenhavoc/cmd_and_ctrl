@@ -21,6 +21,7 @@ func TestDn9027SeesTheDeathTriggers(t *testing.T) {
 		t.Errorf("counting the death triggers it chose %q", r.Label)
 	}
 	cfg.BlockDeathTriggers = false
+	cfg.BlockEarlyGrowth = false // #7601 (#7477) reads the same first-strike growth
 	if r := Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
 		t.Error("with both switches off it still chumps; the trigger count is not what fixes it")
 	}
