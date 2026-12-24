@@ -398,6 +398,14 @@ export interface SnapshotPayload {
 // table's match and, between two of its games, the sideboarding window.
 // A best-of-one table has one too, with best_of 1; a score is shown
 // only for a longer match.
+// #7728: one whole damage shield on a player (GameView.player_shields).
+export interface PlayerShieldView {
+  // The protected player's id; absent for every player.
+  player?: string;
+  // "All combat damage".
+  combat_only?: boolean;
+}
+
 export interface MatchView {
   best_of: number;
   // The number of the game in play, or of the last game played while
@@ -709,6 +717,10 @@ export interface GameView {
   // "<card> (<source>)" with "— N left" on a charged one, oldest first.
   // Absent on nearly every turn.
   damage_shields?: string[];
+  // #7728: the whole shields on players ("prevent all [combat] damage
+  // that would be dealt to <player> this turn" from any source): the
+  // protected player's id, absent for every player (a cast Fog).
+  player_shields?: PlayerShieldView[];
   // ADR 0108 §3: one line per live "it deals double (triple) that damage
   // instead" effect a resolved spell or ability made (Insult, Isengard
   // Unleashed, Lightning's Stagger), oldest first, already worded for the
