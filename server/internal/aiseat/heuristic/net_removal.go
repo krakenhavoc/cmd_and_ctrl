@@ -65,6 +65,8 @@ func (st *state) commanderRemovalValue(cfg Config, c *protocol.CardView, full fl
 	back := 2*st.w.CommanderTax + cfg.DamageToOpponent*float64(max(c.Power, 0))
 	// #7212 (commander_engine.go): and one turn of what its engine yields.
 	back += st.commanderEngineTurn(cfg, c)
+	// #7656 (commander_counters.go): and the counters it loses for good.
+	back += st.commanderCounterValue(cfg, c)
 	return min(full, back)
 }
 

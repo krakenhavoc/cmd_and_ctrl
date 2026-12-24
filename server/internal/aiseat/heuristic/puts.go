@@ -70,6 +70,8 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 	for i := range hand {
 		held[hand[i].InstanceID] = &hand[i]
 	}
+	// #7656 (put_spare_drop.go): the turn's own drop plays its lands.
+	dropPlays := p.dropPlaysPut(st, ch)
 	var v float64
 	for i := range ch.Options {
 		c := held[ch.Options[i].InstanceID]
@@ -77,7 +79,7 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 			return 0, false
 		}
 		v += st.handKeepValue(p.cfg, c)
-		if slices.Contains(named, c.InstanceID) {
+		if slices.Contains(named, c.InstanceID) && !(dropPlays && isLand(c)) {
 			v += p.putGain(st, c, tapped)
 		}
 	}

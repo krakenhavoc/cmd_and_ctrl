@@ -5278,6 +5278,26 @@ type Config struct {
 	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
 	// Off (the baseline) such a walker is cast at its body alone.
 	PriceLandingSacrifice bool
+	// CommanderLosesCounters adds what an opposing commander's +1/+1
+	// counters are worth to its price as a pick of the bot's own trigger
+	// that destroys or exiles, over #2679's cap at its tax and one turn of
+	// its body: it is cast again without them (commander_counters.go,
+	// #7656). Off, a destroy took a 3/2 over a commander four counters had
+	// made a 7/7 flying lifelinker. On in DefaultConfig; off in
+	// BaselineConfig.
+	CommanderLosesCounters bool
+	// DeclinePutForSpareDrop gives a land put from the hand no gain when
+	// declining the put draws a card and this turn's land drops still play
+	// every land in hand (put_spare_drop.go, #7656). Off, Hakbal's attack
+	// put the bot's only land with its drop unused. Needs
+	// PriceDeclineDraws. On in DefaultConfig; off in BaselineConfig.
+	DeclinePutForSpareDrop bool
+	// TokenRowsPayLife counts an activated row that declares makes_blocker
+	// as declared for DeclaredRowsPayLife: the life buys that body, so it
+	// is a cost, not the LifePayoff proxy (token_row_life.go, #7656). Off,
+	// Trading Post's Goat was worth more for costing 1 life. On in
+	// DefaultConfig; off in BaselineConfig.
+	TokenRowsPayLife bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6609,6 +6629,12 @@ func DefaultConfig() Config {
 		LandLootBeforeDrop: true,
 		// #7652: a walker's removal behind a sacrifice counts at its cast.
 		PriceLandingSacrifice: true,
+		// #7656: a commander's +1/+1 counters are lost with it.
+		CommanderLosesCounters: true,
+		// #7656: draw, then play the land as the turn's drop.
+		DeclinePutForSpareDrop: true,
+		// #7656: the life a token-making row costs is only a cost.
+		TokenRowsPayLife: true,
 	}
 }
 
@@ -7385,6 +7411,9 @@ func BaselineConfig() Config {
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false
 	c.PriceLandingSacrifice = false
+	c.CommanderLosesCounters = false
+	c.DeclinePutForSpareDrop = false
+	c.TokenRowsPayLife = false
 	return c
 }
 

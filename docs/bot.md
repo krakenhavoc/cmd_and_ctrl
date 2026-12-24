@@ -12596,3 +12596,27 @@ what five judged positions missed. `BaselineConfig()` turns each off, and
 - `Config.PriceAttackDoubling` (`attack_doubling.go`): Kalonian Hydra's attack
   trigger is worth half of one doubling of the counters it enters with and
   those on the bot's creatures.
+
+## What the bot's own triggers and repeatable rows are worth (#7656, S75)
+
+Three switches, all off in `BaselineConfig()`; `heuristic-without:<Switch>`
+seats today's heuristic without one.
+
+- `Config.CommanderLosesCounters` (`commander_counters.go`). Removal of an
+  opposing commander is capped at its tax and one turn of its body, since it
+  is cast again (#2679). Its +1/+1 counters are not: as a pick of the bot's
+  own trigger that destroys or exiles, it is now worth them too. A destroy
+  trigger had taken a 3/2 over a 7/7 flying lifelinker with four counters. A
+  removal spell keeps the cap: counting them there too made Reality Shift at a
+  commander outbid the kill turn of `judged-554ab998-1244-s0`.
+- `Config.DeclinePutForSpareDrop` (`put_spare_drop.go`). "You may put a land.
+  If you don't, draw a card" (Hakbal) is declined for the card while this
+  turn's land drops still play every land in hand.
+- `Config.TokenRowsPayLife` (`token_row_life.go`). A row that declares
+  `makes_blocker` says what its life buys, so the life is a cost and not the
+  `LifePayoff` proxy, as #7117 has it for a declared draw. Trading Post's Goat
+  had outbid cracking a Blood by the 0.35 its 1 life was credited.
+
+Yuma, Proud Protector's land sacrifice (`judged-d5120688-2031-s0`) is still a
+miss: the view gives its token trigger's effect but not that a Desert sets it
+off, and no purpose field says so.
