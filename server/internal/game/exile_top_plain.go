@@ -13,17 +13,5 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu (write).
 func (g *Game) ExileTopKeyedForEffect(fromPlayer, actor uuid.UUID, n int, then KeyedTail) error {
-	grant := KeyedTail{Ref: impulseExileGranted, Player: actor}
-	if !then.IsZero() {
-		next := copyKeyedTail(then)
-		grant.Next = &next
-	}
-	plan, err := g.impulseExilePlanLocked(fromPlayer, actor, n)
-	if err != nil {
-		return err
-	}
-	if len(plan) == 0 {
-		return grant.Run(g, nil)
-	}
-	return g.routeAllKeyedLocked(zoneRoute{Dst: ZoneExile, Actor: actor}, plan, grant)
+	return g.ExileTopLinkedKeyedForEffect(ObjectRef{}, fromPlayer, actor, n, nil, then)
 }

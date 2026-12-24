@@ -30,6 +30,7 @@ import (
 	"net/http"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/metrics"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
 
 // RestoreDeferredResult is what a hot restore did.
@@ -43,6 +44,7 @@ type RestoreDeferredResult struct {
 	// schema, an unreadable file, a table with no rows, or one whose
 	// rows the database could not read, which the next pass tries
 	// again). They are not deferred: the pass logs each, exactly as the boot does.
+	// A restore directory that could not be listed is one failure.
 	Failed int `json:"failed"`
 	// Quarantined is the tables left on disk because they were busy in
 	// recent crashes (ADR 0244). This pass does not bring them back;
@@ -74,8 +76,12 @@ func (l *Lobby) RestoreDeferred(log *slog.Logger) RestoreDeferredResult {
 
 	held := 0
 	outcomes := l.mgr.RestoreRoomsAdmitting(l.admission(log, &held))
+	listed := true
 	for _, o := range outcomes {
 		switch {
+		case o.Reason == ws.ReasonListError:
+			listed = false
+			res.Failed++
 		case o.Restored():
 			if ok, _ := l.adoptContained(log, o); ok {
 				res.Restored++
@@ -92,8 +98,12 @@ func (l *Lobby) RestoreDeferred(log *slog.Logger) RestoreDeferredResult {
 			res.Failed++
 		}
 	}
-	metrics.SetBootRestoreDeferred(res.StillDeferred)
-	metrics.SetBootRestoreQuarantined(res.Quarantined)
+	// A pass that could not list the restore points counted no table, so
+	// the last counts stand.
+	if listed {
+		metrics.SetBootRestoreDeferred(res.StillDeferred)
+		metrics.SetBootRestoreQuarantined(res.Quarantined)
+	}
 	if res.Restored > 0 || res.StillDeferred > 0 {
 		log.Info("hot restore of deferred tables",
 			"restored", res.Restored, "still_deferred", res.StillDeferred, "failed", res.Failed)

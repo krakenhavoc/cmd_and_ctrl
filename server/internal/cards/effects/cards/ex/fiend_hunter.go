@@ -41,7 +41,7 @@ func init() {
 				OptionalPrompt: &game.TriggerOptionalPrompt{Question: "Fiend Hunter — exile another target creature?"},
 				Targets:        effects.Another(effects.TargetCreature("another target creature")),
 				Key:            fiendHunterExileLabel,
-				Effect:         effects.ExileFirstLegalCardTarget,
+				Effect:         effects.ExileLinkedTargetsEffect,
 			},
 			effects.On(game.EventLTB, effects.Self, "Fiend Hunter — return the exiled card to the battlefield under its owner's control",
 				effects.B41ReturnCardsExiledWithToTheBattlefield(fiendHunterExileLabel)),

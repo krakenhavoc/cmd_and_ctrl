@@ -1331,6 +1331,14 @@ type Config struct {
 	// only what it has already is not made. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-flatattachhosts`.
 	PriceAttachHosts bool
+	// PriceHostTriggers adds an Equipment's "whenever equipped creature
+	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
+	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
+	// attack this turn, or that gets past the blockers, is worth more. The
+	// best host keeps the old price, so whether to equip is unchanged.
+	// Nothing without PriceAttachHosts. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceHostTriggers`.
+	PriceHostTriggers bool
 	// PriceTemporaryEffects prices a pick whose declared target entry
 	// says the change ends with the turn (TargetPurpose.UntilEndOfTurn,
 	// #4302, temporary_effect.go): a benefit aimed at an opponent's
@@ -1821,6 +1829,17 @@ type Config struct {
 	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
 	// so "choose nothing" wins.
 	PriceSacrificePayoffs bool
+	// PriceNamedSacrificePayoffs also prices the payoffs #7668 declares
+	// (named_sacrifice_payoff.go): fixed damage, damage only a creature
+	// or only an opponent or planeswalker can take, "destroy target
+	// creature", +1/+1 counters on the source. It also leaves out of
+	// every sacrifice payoff a permanent that can't be its target
+	// (hexproof, shroud, protection). Needs PriceSacrificePayoffs. Off
+	// (BaselineConfig and the arena's
+	// `heuristic-without:PriceNamedSacrificePayoffs`) such a payoff is
+	// worth nothing, so Bolg of the North's prompt is declined. On in
+	// DefaultConfig.
+	PriceNamedSacrificePayoffs bool
 	// SacrificeReturnsTarget prices a declared sacrifice payoff that
 	// returns the row's own graveyard target to the battlefield
 	// (SacrificePayoff.ReturnsTarget, data50, sacrifice_return.go) at
@@ -6514,6 +6533,26 @@ type Config struct {
 	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
 	// (the baseline) the row is the flat ActivateBase.
 	PriceExiledCardTokens bool
+	// DeclineUpToPicks prices the no-target answer to a trigger's "up to
+	// one target" at nothing, so the bot takes it when every candidate is
+	// priced below nothing (decline_up_to.go, #7651). Off (the baseline
+	// and the arena's `heuristic-without:DeclineUpToPicks`) the answer is
+	// never taken and the bot picks the least bad candidate, as when the
+	// move list did not offer it.
+	DeclineUpToPicks bool
+	// ActivationWaitsForOwnStack holds, on the bot's own turn with only
+	// its own items on the stack, an activation costing mana that targets
+	// cards in its own graveyard, or makes creature tokens while an
+	// item adds mana or cards (activation_own_stack.go, #7671).
+	ActivationWaitsForOwnStack bool
+	// PriceCombatCounterCasts adds to a creature cast before combat the
+	// +1/+1 counters the bot's own declared your_combat rows put on it
+	// this turn (combat_counters_cast.go, #7671).
+	PriceCombatCounterCasts bool
+	// LastManaTapKept charges a row that sacrifices its own source the
+	// mana ability of the bot's it leaves with nothing to tap
+	// (last_mana_tap.go, #7671).
+	LastManaTapKept bool
 	// BlockPricesSizeGrowth charges a blocker the bot loses whose size is a
 	// count (Purpose.SizeCounts: Old Stickfingers' creature cards in its
 	// graveyard, Lumra's lands) as the body it grows to over the next
@@ -6623,6 +6662,8 @@ func DefaultConfig() Config {
 		PriceReconfigure:      true,
 		// #7205: an attachment's host by what its grant adds there.
 		PriceAttachHosts: true,
+		// #7669: and by the triggers its host's combat fires.
+		PriceHostTriggers: true,
 		// #4559: a mana sink spent last, an exile priced by what it takes.
 		PriceGraveyardExile: true,
 		SinkManaLast:        true,
@@ -6725,7 +6766,9 @@ func DefaultConfig() Config {
 		RemovalSeesAttackGrowth: true,
 		// #6984: an optional sacrifice is worth its payoff.
 		PriceSacrificePayoffs: true,
-		SacrificeSurplusLands: true,
+		// #7668: Bolg of the North, Cavalier of Night, Cornered Crook.
+		PriceNamedSacrificePayoffs: true,
+		SacrificeSurplusLands:      true,
 		// data50: Spirit-Sister's Call's sacrifice buys its target back.
 		SacrificeReturnsTarget: true,
 		// #7804: Altar of the Wretched's pick reads its draw.
@@ -8213,6 +8256,12 @@ func DefaultConfig() Config {
 		LandBeforeXPricesX: true,
 		// #6665: a card exiled with its source, traded for a token.
 		PriceExiledCardTokens: true,
+		// #7651: "up to one target" is declined when every pick hurts.
+		DeclineUpToPicks: true,
+		// #7671: weak activations made too early or at too high a price.
+		ActivationWaitsForOwnStack: true,
+		PriceCombatCounterCasts:    true,
+		LastManaTapKept:            true,
 		// #7730: a blocker whose size is a count is charged its growth.
 		BlockPricesSizeGrowth: true,
 		// #7726: and a surviving blocker its wither and infect counters.
@@ -8297,6 +8346,7 @@ func BaselineConfig() Config {
 	c.PriceReconfigure = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
+	c.PriceHostTriggers = false
 	c.PriceGraveyardExile = false
 	c.SinkManaLast = false
 	c.CombatGrant = 0
@@ -8527,6 +8577,7 @@ func BaselineConfig() Config {
 	c.PunisherKill = false
 	c.PricePickedRemoval = false
 	c.PriceSacrificePayoffs = false
+	c.PriceNamedSacrificePayoffs = false
 	c.SacrificeSurplusLands = false
 	c.SacrificeReturnsTarget = false
 	c.SacrificePickReadsPayoff = false
@@ -9183,6 +9234,10 @@ func BaselineConfig() Config {
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false
 	c.PriceExiledCardTokens = false
+	c.DeclineUpToPicks = false
+	c.ActivationWaitsForOwnStack = false
+	c.PriceCombatCounterCasts = false
+	c.LastManaTapKept = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
@@ -10100,10 +10155,12 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) {
+		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) || p.activationWaitsForOwnStack(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
+			// #7671 (activation_own_stack.go): and one the bot's own items
+			// on the stack can only make better.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
 			}

@@ -45,7 +45,7 @@ func init() {
 		Name:         "Veteran Survivor",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.Survival(veteranSurvivorExileLabel, effects.B27ExileChosenTarget),
+			effects.Targeting(effects.Survival(veteranSurvivorExileLabel, effects.ExileLinkedTargetsEffect),
 				effects.TargetCardInGraveyard("up to one target card from a graveyard").WithCount(0, 1)),
 		},
 		Static: []game.StaticAbility{pump, hexproof},
