@@ -134,7 +134,7 @@ func effectiveToughness(c *protocol.CardView) int {
 // kills reports whether attacker-or-blocker `a` destroys `b` in one
 // combat exchange.
 func kills(a, b *protocol.CardView) bool {
-	return damageKills(a, b, combatPower(a))
+	return damageKills(a, b, limitedDamage(b, combatPower(a)))
 }
 
 // damageKills reports whether `dmg` damage from `source` destroys

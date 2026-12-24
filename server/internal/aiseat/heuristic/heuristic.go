@@ -5330,6 +5330,12 @@ type Config struct {
 	// any untapped creature may block it, and Questing Beast was priced as
 	// chumped by a 1/1.
 	ReadBlockerBars bool
+	// CombatReadsPrevention reads CardView.CombatDamageLimit in who dies
+	// in combat (damage_limit.go, #7610): a creature a standing prevention
+	// covers takes no more than the limit from each source. Off (the
+	// baseline) a 4/4 was credited with killing a Dinosaur beside Temple
+	// Altisaur, and any big enough creature with killing Cho-Manno.
+	CombatReadsPrevention bool
 	// DoomedCastBodies prices a nontoken creature cast whose toughness the
 	// bot's own declared entering damage reaches (Marauding Raptor's 2)
 	// without its lasting body, keeping its enters effect
@@ -6692,6 +6698,8 @@ func DefaultConfig() Config {
 		RaceSendsForcingExtras: true,
 		// #7550: a 1/1 can't block Questing Beast.
 		ReadBlockerBars: true,
+		// #7610: Temple Altisaur's Dinosaurs take 1 from a blocker.
+		CombatReadsPrevention: true,
 		// judged44: a creature its own Raptor kills as it enters keeps no body.
 		DoomedCastBodies: true,
 		// #7552: a creature put in attacking goes where its attack is
@@ -7480,6 +7488,7 @@ func BaselineConfig() Config {
 	c.PlanCostCuts = false
 	c.RaceSendsForcingExtras = false
 	c.ReadBlockerBars = false
+	c.CombatReadsPrevention = false
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
@@ -7802,6 +7811,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
+	}
+	if !p.cfg.CombatReadsPrevention {
+		in.View = withoutDamageLimits(in.View)
 	}
 	v := &in.View
 	st := &state{

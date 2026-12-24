@@ -838,10 +838,11 @@ func blockerDies(a, b *protocol.CardView) bool {
 // firstStrikeKills reports whether b's damage in the first combat
 // damage step alone kills a: one power, not a double striker's two.
 func firstStrikeKills(b, a *protocol.CardView) bool {
-	if hasKeyword(a, "indestructible") || combatPower(b) <= 0 || protectedFrom(a, b) {
+	dmg := limitedDamage(a, combatPower(b))
+	if hasKeyword(a, "indestructible") || dmg <= 0 || protectedFrom(a, b) {
 		return false
 	}
-	return hasKeyword(b, "deathtouch") || combatPower(b) >= effectiveToughness(a)
+	return hasKeyword(b, "deathtouch") || dmg >= effectiveToughness(a)
 }
 
 // combatDamage is all the damage creature c deals in one combat: its

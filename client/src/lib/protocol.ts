@@ -6367,6 +6367,11 @@ export interface CardView extends CastSurfaceView {
   // ADR 0187 §4 (CR 510.1a): this creature assigns no combat damage this
   // turn (Carrion Rats, Carrion Wurm). Public; battlefield only.
   assigns_no_combat_damage?: boolean;
+  // #7610 (CR 615.1a): the most combat damage one source can deal this
+  // creature while a standing prevention covers it: 0 for "prevent all
+  // damage" (Cho-Manno), 1 for "prevent all but 1" (another Dinosaur
+  // beside Temple Altisaur). Public; battlefield only.
+  combat_damage_limit?: number;
   // ADR 0109 §10 (CR 702.136a): this permanent's haste came from its
   // own riot, so its haste chip is labelled "Riot". Public;
   // battlefield only.
