@@ -76839,6 +76839,7 @@ pendingChoices[].councilVote.options[].Cards[]	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Dungeon	string
 pendingChoices[].councilVote.options[].GivesSourceTo	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Grants	string
+pendingChoices[].councilVote.options[].GrantsStays	bool
 pendingChoices[].councilVote.options[].GrantsTo	array
 pendingChoices[].councilVote.options[].GrantsTo[]	custom(uuid.UUID)
 pendingChoices[].councilVote.options[].Harm	number:int
@@ -85192,6 +85193,7 @@ pendingChoices[].pickOptions[].Cards[]	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Dungeon	string
 pendingChoices[].pickOptions[].GivesSourceTo	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Grants	string
+pendingChoices[].pickOptions[].GrantsStays	bool
 pendingChoices[].pickOptions[].GrantsTo	array
 pendingChoices[].pickOptions[].GrantsTo[]	custom(uuid.UUID)
 pendingChoices[].pickOptions[].Harm	number:int

@@ -1432,6 +1432,9 @@ type PickOptionView struct {
 	// permanents are.
 	Grants   string   `json:"grants,omitempty"`
 	GrantsTo []string `json:"grants_to,omitempty"`
+	// GrantsStays: the keyword stays rather than ending with the turn,
+	// a keyword counter (CR 122.1b, #7834).
+	GrantsStays bool `json:"grants_stays,omitempty"`
 }
 
 // LegalTargetsView is the wire shape of game.LegalTargets: player
@@ -13098,7 +13101,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
-				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants}
+				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants, GrantsStays: opt.GrantsStays}
 				if opt.GivesSourceTo != uuid.Nil {
 					out.GivesSourceTo = opt.GivesSourceTo.String()
 				}
