@@ -5897,6 +5897,16 @@ the 1/2 charged as the blocker for a flier it cannot block, and in the
 leftover window Giant Killer tapped itself. `heuristic-tapkeepsattacker`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.StationStopsWhenFull` (`station_full.go`, #7819), station
+loses its payoff (`stationPowerPayoff` per point of the tapped
+creature's power, #759) once the Spacecraft's charge counters reach its
+highest station number. The view now carries that number as
+`station_max` (`game.HighestStationNumber`). Before, Exploration
+Broodship at 11 charge counters, past its 8+, tapped Evercoat Ursine
+before combat at +0.50 for counters that unlock nothing (judged57).
+`heuristic-without:StationStopsWhenFull` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.PriceManaValueAnimate` (`mv_animate.go`, judged32), the
 pick of an ability of the bot's own that makes "target noncreature
 artifact [become] an artifact creature with power and toughness each

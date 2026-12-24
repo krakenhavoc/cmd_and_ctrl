@@ -1170,7 +1170,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if c == nil || c.Tapped {
 				continue
 			}
-			if c.Power > 0 {
+			if c.Power > 0 && !p.stationFull(src) {
 				v += stationPowerPayoff * float64(c.Power)
 			}
 			if p.cfg.TapByTiming {
