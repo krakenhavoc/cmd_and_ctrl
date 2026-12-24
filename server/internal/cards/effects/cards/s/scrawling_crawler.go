@@ -48,18 +48,7 @@ func init() {
 				// (draw_punisher.go reads it for the drawer; Folio of
 				// Fancies' each-player draw reads it as a drain).
 				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-					item := game.NewTriggeredItem(source, "Scrawling Crawler — that player loses 1 life")
-					item.Params.Player = ev.Actor
-					return item
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					drawer := item.Params.Player
-					if g.PlayerByIDForEffect(drawer) == nil {
-						return nil
-					}
-					return g.ChangePlayerLifeForEffect(item.SourceCardID, drawer, -1)
-				},
+				Effect:  effects.Do(effects.ThePlayerWhoDrewLosesLife{N: 1}),
 			},
 		},
 	})

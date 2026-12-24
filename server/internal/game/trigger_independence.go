@@ -70,6 +70,17 @@ const (
 	// keeps its prompt. The same damage-source questions as
 	// FootprintDamageEachOpponent.
 	FootprintDamageAttackedPlayer FootprintKind = "damage_attacked_player"
+	// FootprintDamageDrawer: the item's source deals N damage to the
+	// player whose draw triggered it, the item's Trigger.Event.Actor on
+	// an EventDrawCard (Underworld Dreams' "1 damage to that player",
+	// #7824). One player fixed by the triggering event, as for
+	// FootprintDamageAttackedPlayer, read only while that player is in
+	// the game, with the same damage-source questions.
+	FootprintDamageDrawer FootprintKind = "damage_drawer"
+	// FootprintDrawerLosesLife: the player whose draw triggered the item
+	// loses N life (Sheoldred, the Apocalypse's 2, #7824). Life loss
+	// named to no damage source, like FootprintLoseLifeEachOpponent.
+	FootprintDrawerLosesLife FootprintKind = "drawer_loses_life"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1563,6 +1574,25 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[defender.ID] |= lifeDown
 		a.lifeLoss[defender.ID] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintDamageDrawer, FootprintDrawerLosesLife:
+		// The player who drew, from the triggering event. No draw event,
+		// or a player who has left the game: refused.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventDrawCard {
+			return false
+		}
+		drawer := g.playerByIDLocked(t.Trigger.Event.Actor)
+		if drawer == nil || drawer.Eliminated {
+			return false
+		}
+		if s.Kind == FootprintDamageDrawer {
+			if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+				return false
+			}
+			a.emit(EventDealDamage)
+		}
+		a.life[drawer.ID] |= lifeDown
+		a.lifeLoss[drawer.ID] += s.N
+		a.emit(EventChangeLife)
 	case FootprintTargetPlayerLosesLife:
 		// The first player target, the one the step acts on. An item
 		// with none declares nothing to lose, and is refused rather than
