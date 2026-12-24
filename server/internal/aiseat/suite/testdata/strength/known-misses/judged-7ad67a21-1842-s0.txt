@@ -1,1 +1,1 @@
-judged (target): The +1/+1 counters should go on our own creatures (Gravewaker the best, evasive). The bot buffed the opponent's 8/8 Hydra Omnivore when the opponent is at 11 life. [#7431]; chose "up to two target creatures targeting Hydra Omnivore"
+judged (target): the frozen view predates the Beneficial declaration on Love Song of Night and Day's chapter III, so the pick reads as removal. Fixed for a live view (#7431): beneficial-pick-7ad67a21-1842-s0 is the same window with the declaration, and passes.

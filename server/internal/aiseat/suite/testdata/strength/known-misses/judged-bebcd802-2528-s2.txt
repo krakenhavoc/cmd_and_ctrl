@@ -1,1 +1,0 @@
-judged (activate): Hold up Infernal Grasp mana; killing your own commander is wrong and equipping Skullclamp wastes the mana. [#7146]; chose "Skullclamp: Equip {1} targeting Aminatou, Veil Piercer"

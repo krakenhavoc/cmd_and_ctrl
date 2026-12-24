@@ -69,7 +69,7 @@ func TestDiscardSeesTheGraveyardOnItsWindows(t *testing.T) {
 		seen++
 		live := []Position{stamp(p)}
 		if r := Run(context.Background(), live, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
-			t.Errorf("%s with the live field: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+			t.Errorf("%s with the live field: with it on the heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
 		}
 		if r := Run(context.Background(), live, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
 			t.Errorf("%s agrees with DiscardSeesGraveyard off too; the switch is not what fixes it", r.ID)
@@ -149,7 +149,11 @@ func TestDiscardSeesGainsOnItsWindows(t *testing.T) {
 			return withHandFromGraveyard(p, protocol.HandFromGraveyardView{Card: handCard(t, p, "Forest"), Playable: true})
 		},
 	}
-	off := heuristic.DefaultConfig()
+	// #7615's DiscardKeepsScarceColor answers judged-14a6038e too, so it is
+	// off on both sides of the comparison.
+	on := heuristic.DefaultConfig()
+	on.DiscardKeepsScarceColor = false
+	off := on
 	off.DiscardSeesGains = false
 	seen := 0
 	for _, p := range loadStrength(t) {
@@ -159,7 +163,7 @@ func TestDiscardSeesGainsOnItsWindows(t *testing.T) {
 		}
 		seen++
 		live := []Position{stamp(p)}
-		if r := Run(context.Background(), live, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
+		if r := Run(context.Background(), live, heuristic.NewWithConfig(on), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
 			t.Errorf("%s with the live fields: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
 		}
 		if r := Run(context.Background(), live, heuristic.NewWithConfig(off), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {

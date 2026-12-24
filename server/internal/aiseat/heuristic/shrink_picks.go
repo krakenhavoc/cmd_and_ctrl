@@ -64,7 +64,8 @@ func (p *Policy) shrinkPickValue(st *state, ch *protocol.PendingChoiceView, targ
 func (p *Policy) shrinkLoss(st *state, c *protocol.CardView, n int) float64 {
 	left := c.Toughness - n
 	if left <= 0 || (!hasKeyword(c, "indestructible") && c.DamageMarked >= left) {
-		return st.permanentValue(c) + p.engineYieldValue(st, c)
+		// #7615: less what its death pays (shrink_credit.go).
+		return p.shrinkKillLoss(st, c, st.permanentValue(c)+p.engineYieldValue(st, c))
 	}
 	shrunk := *c
 	shrunk.Power = max(c.Power-n, 0)

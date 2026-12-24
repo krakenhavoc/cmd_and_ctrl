@@ -216,3 +216,14 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **`ReflectsDamageOf`** (`reflects_damage_of`) on any triggered row, in lowercase: the subtype whose damage the row deals on. Wrathful Raptors declares `dinosaur` and Wrathful Red Dragon `dragon`. It is no frequency, so it needs no `Fires`, and `Priced` ignores it.
 3. **The heuristic** reads them in `forced_draw_kill.go` (`Config.ForcedDrawKills`) and `reflected_damage.go` (`Config.ReflectedDamageKills`).
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: +1/+1 counters put on its source
+
+**Context.** Exemplar of Light draws a card the first time each turn its controller puts +1/+1 counters on it. The row declared nothing, so with that draw unused the bot put Ms. Bumbleflower's free counter on a 7/7 instead (`judged-5faebc87-1510-s3`, #7618).
+
+**Decisions.**
+
+1. **A new frequency, `counters_on_self`** (`game.FiresCountersOnSelf`): once each time one or more +1/+1 counters are put on its source. The row's amounts are what one firing does, and `once_per_turn` caps it as it does any row. Exemplar of Light and Dusk Legion Duelist are `{fires: counters_on_self, draws: 1, once_per_turn: true}`, Pensive Professor the same without the cap. Herd Baloth, Scurry Oak and Basking Broodscale declare their one creature token and its size.
+2. **`TokensCounted` on a `your_upkeep` row.** Mycoloth's "create a Saproling for each +1/+1 counter on it" is `{fires: your_upkeep, tokens_counted: source_plus_one_counters}` with its 1/1 body.
+3. **The heuristic** (`Config.PriceCounterHosts`, `aiseat/heuristic/counter_hosts.go`) adds one firing to the price of putting a counter there, and a counted upkeep token for each of the bot's next two turns. The card's own cast is priced as before.
+4. As decision 7: nothing here is game state.

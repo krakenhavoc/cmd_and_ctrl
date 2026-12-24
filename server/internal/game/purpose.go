@@ -548,8 +548,9 @@ type Purpose struct {
 	// her power). Each token is CreatureTokenPower/CreatureTokenToughness,
 	// which it requires; Tokens and CreatureTokens stay 0, since no
 	// printed number would be true. Allowed on a triggered row that fires
-	// on its source's death (self_dies) and on an activated row of its
-	// controller's own.
+	// on its source's death (self_dies), its attack (self_attacks) or its
+	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
+	// activated row of its controller's own.
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
@@ -1474,12 +1475,17 @@ const (
 	// an opponent searches their library, you gain 1 life and draw a
 	// card"). The row's amounts are what one firing gives its controller.
 	FiresOpponentSearch TriggerFrequency = "opponent_search"
+	// FiresCountersOnSelf: once each time one or more +1/+1 counters are
+	// put on its source (#7618; Herd Baloth's "whenever one or more +1/+1
+	// counters are put on this creature"). The row's amounts are what one
+	// firing does; the bot adds them to a counter it places there.
+	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
 )
 
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf:
 		return true
 	}
 	return false

@@ -103,7 +103,8 @@ import (
 //     DoublesTeamCounters anywhere but an activated row of the
 //     controller's own or a self_attacks trigger (#6595, #6921);
 //   - TokensCounted of an unknown count, anywhere but an activated row
-//     of the controller's own or a self_dies trigger, beside a printed
+//     of the controller's own or a self_dies, self_attacks or
+//     your_upkeep trigger (#6917, #7381, #7618), beside a printed
 //     Tokens, or without the token's size (#6917);
 //   - TeamCounters below zero or anywhere but an activated row of the
 //     controller's own, a DeathPayoff trigger or a your_combat,
@@ -446,8 +447,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if !c.Known() {
 			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters or source_power (#6917)", c))
 		}
-		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks)) {
-			fail("sets TokensCounted off an activated row of its controller's own, a self_dies or a self_attacks trigger — it counts its source's own state (#6917, #7381)")
+		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
+			fail("sets TokensCounted off an activated row of its controller's own, a self_dies, a self_attacks or a your_upkeep trigger — it counts its source's own state (#6917, #7381, #7618)")
 		}
 		if p.Tokens != 0 || p.CreatureTokens != 0 || p.TokensPerControlled != "" || p.CreatureTokenToughness <= 0 || p.CreatureTokenPower < 0 {
 			fail("sets TokensCounted beside Tokens, CreatureTokens or TokensPerControlled, or without each token's CreatureTokenPower/CreatureTokenToughness (#6917)")

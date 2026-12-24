@@ -2647,6 +2647,10 @@ export interface PendingChoiceView {
 
   accept_label?: string;
   decline_label?: string;
+  // #7617: the chooser's own permanent a "yes" taps, and the creature
+  // tokens a "no" gives the player who asks (Charismatic Conqueror).
+  accept_taps?: string;
+  decline_tokens?: number;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
   // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
   // #6091, or absent for an offer that is only its card's text; every
@@ -5350,6 +5354,8 @@ export interface SelfReturnView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /** #7764: each player draws this many cards, a printed number. */
+  each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
   entry_counters?: {
     kind: string;
@@ -5568,7 +5574,8 @@ export interface PurposeView {
   returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
-  // "encore".
+  // "encore". #7619: or a triggered graveyard row that returns it for good
+  // (Bloodghast), always "battlefield".
   returns_source?: string;
   // #7242: a triggered row that exiles each card its controller discards
   // from their graveyard: "may" (Currency Converter) or "always" (Bag of

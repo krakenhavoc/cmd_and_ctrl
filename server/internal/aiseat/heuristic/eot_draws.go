@@ -148,7 +148,7 @@ func (p *Policy) endStepDraw(ctx context.Context, st *state, moves []legal.Move,
 	}
 	m := moves[d.Index]
 	card, cp, ok := isEndStepDraw(p.cfg, st, m)
-	if !ok || st.landDropFindable(moves) {
+	if !ok || st.landDropFindable(moves) || p.castLosesMana(st, m) {
 		return d, false
 	}
 	cost, ok := st.planCastCost(m, card, cp)

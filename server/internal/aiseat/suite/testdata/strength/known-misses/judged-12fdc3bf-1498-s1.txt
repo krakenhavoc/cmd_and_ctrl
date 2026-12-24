@@ -1,1 +1,0 @@
-judged (cast): At 10 life facing Ghalta 12/12, the bot passed its main phase with five colorless floating from Mana Drain and let it empty. [#3615]

@@ -98,7 +98,7 @@ func (p *Policy) clampDrawValue(st *state, src *protocol.CardView, cp activatePa
 	if target.Toughness-target.DamageMarked > drop {
 		return 0, false
 	}
-	return p.drawsValue(st, float64(draws), nil) - p.clampLoss(st, target), true
+	return p.clampKillValue(st, draws, target), true
 }
 
 // #7146 (Config.ClampKillsFirst): an equip of a clamp onto a creature it
@@ -145,7 +145,7 @@ func (p *Policy) clampSurvivorValue(st *state, src *protocol.CardView, cp activa
 			(host != nil && host.InstanceID == c.InstanceID) || c.Toughness-c.DamageMarked > drop {
 			continue
 		}
-		if v := p.drawsValue(st, float64(draws), nil) - p.clampLoss(st, c); v > bar && (!found || v > best) {
+		if v := p.clampKillValue(st, draws, c); v > bar && (!found || v > best) {
 			best, found = v, true
 		}
 	}

@@ -469,6 +469,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.powerUnlockPickValue(st, ch, targets); ok {
 			return v, "pick target: the counter reaches the power check"
 		}
+		// #7618: a +1/+1 counter pick, by what the counters do on each of
+		// its creatures (counter_hosts.go).
+		if v, ok := p.counterHostPickValue(st, ch, targets); ok {
+			return v, "pick target: where the counters do the most"
+		}
 		// #6572: the clause helps what it picks (Bristly Bill's +1/+1
 		// counter), so it goes to the bot's own permanent
 		// (beneficial_pick.go).
@@ -854,15 +859,8 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// is a sacrifice, priced as the sacrifice_choice kind above
 		// prices one: give up the least.
 		if ch != nil && ch.ChooseDestination == chooseSacrifice && p.cfg.PriceEdictPicks {
-			var v float64
-			for _, id := range cp.CardIDs {
-				if c := lookup(id); c != nil {
-					v -= st.sacrificeLoss(p.cfg, c) + p.landGiveUpColors(st, c)
-				}
-			}
-			// #7498: and what it gives the creatures that stay
-			// (sacrifice_grant.go).
-			v -= p.edictGrantLoss(st, cp.CardIDs, lookup)
+			// #7615: read off the battlefield (sacrifice_board.go).
+			v := -p.edictPickLoss(st, cp.CardIDs, lookup)
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
@@ -1096,6 +1094,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
+		// #7617: Charismatic Conqueror's "tap it?" (tap_offer.go).
+		if v, why, ok := p.tapOfferAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		// #7175: Cemetery Tampering's "mill three cards?" (self_mill.go).
 		if v, why, ok := p.mayMillAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
@@ -1232,6 +1234,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 1, "may: decline a fight it loses"
 			}
 		}
+		// #7617: a "may destroy" aimed at the bot's own permanent
+		// (own_loss_prompt.go).
+		if kind == choiceTriggerPrompt && p.declineOwnLoss(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: yes would lose our own permanent"
+			}
+			return 1, "may: decline, it is aimed at our own permanent"
+		}
 		// #7709: a miracle reveal of a graveyard return with nothing in
 		// the graveyard to return (own_graveyard_return.go).
 		if kind == choiceTriggerPrompt && p.miracleRevealReturnsNothing(st, ch) {
@@ -1330,6 +1340,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return 1, "may pay: decline, nothing worth copying"
 		}
 		if kind == choicePayUnless {
+			// #7617: "pay {2} to draw a card?" is no upkeep cost
+			// (may_pay_draw.go).
+			if decline, why, ok := p.upkeepDrawAnswer(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
 			// #6635: the bot's own upkeep cost (upkeep_cost.go).
@@ -1356,6 +1375,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 1, why
 			}
 			if decline, why, ok := p.taxAgainstPlan(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
+			// #7617: a tax on the bot's own turn that spends its instant
+			// removal's mana (tax_held_removal.go).
+			if decline, why, ok := p.taxAgainstRemoval(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply
 				if yes == decline {
 					return 0.25, why

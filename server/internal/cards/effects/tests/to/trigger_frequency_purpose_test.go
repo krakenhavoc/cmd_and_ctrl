@@ -83,6 +83,14 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		}},
 		// #6724: 1 to the defender, once for each creature its controller attacks with.
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
+		// #7618: what +1/+1 counters put on the source set off.
+		{"9ad730b5-8950-4215-9319-387e2970dd22", "Exemplar of Light", []game.Purpose{{Fires: game.FiresCountersOnSelf, Draws: 1, OncePerTurn: true}}},
+		{"30367a59-a812-41d4-a451-80d9071dd4a4", "Dusk Legion Duelist", []game.Purpose{{Fires: game.FiresCountersOnSelf, Draws: 1, OncePerTurn: true}}},
+		{"4b8736e2-fc41-4a25-bb6c-7351afc40981", "Pensive Professor", []game.Purpose{{Fires: game.FiresCountersOnSelf, Draws: 1}}},
+		{"03873314-6e64-43ab-95c0-3d8692a57a03", "Herd Baloth", []game.Purpose{{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4}}},
+		{"eee6c02b-7d6a-4445-ad27-8b03176147d4", "Scurry Oak", []game.Purpose{{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}}},
+		{"d7fd16ce-282d-49cd-b2b4-0d25935e7a72", "Mycoloth", []game.Purpose{{Fires: game.FiresYourUpkeep, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1}}},
+		{"a7c69802-99c4-4778-934e-cc09ba58c267", "Basking Broodscale", []game.Purpose{{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenToughness: 1}}},
 		// #6791: the player its hit damages loses half their life.
 		{"ee82947d-1cf0-4c53-84d4-81f81c6201ee", "Shredder, Shadow Master", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}}},
 		// #7023: two poison to the opponent who sacrificed a noncreature token.

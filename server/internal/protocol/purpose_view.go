@@ -362,8 +362,9 @@ type PurposeView struct {
 	// "your_end_step" (#7331),
 	// "becomes_level" (#7080, once), "you_cast" (#7080, each spell of
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
-	// "opponent_artifact_dies" (#7080) or "opponent_search" (#6696, each
-	// search of an opponent's own library), once per event. The row's other
+	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
+	// search of an opponent's own library) or "counters_on_self" (#7618,
+	// +1/+1 counters put on its source), once per event. The row's other
 	// amounts are what one firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player

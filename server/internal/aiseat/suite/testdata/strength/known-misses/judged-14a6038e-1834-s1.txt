@@ -1,1 +1,0 @@
-judged (target): The bot discarded Swamp instead of Forest. With Titania it can play a discarded Forest from the graveyard and get a 5/3 Elemental, so a discarded Forest costs nothing but the Swamp is gone for good. [#7242: the frozen view predates hand_from_graveyard; a live view discards it (TestDiscardSeesGainsOnItsWindows)]; chose "Discard to hand size: Swamp"
