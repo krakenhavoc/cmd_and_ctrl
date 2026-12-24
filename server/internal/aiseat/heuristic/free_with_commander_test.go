@@ -1,6 +1,7 @@
 package heuristic_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -42,5 +43,7 @@ func TestNoManaHeldForWhatTheCommanderFrees(t *testing.T) {
 	in.View.Seats[0].Hand.Cards = append(in.View.Seats[0].Hand.Cards, tp)
 	in.View.Seats[0].Hand.Count++
 	in.Moves = append([]legal.Move(nil), append(in.Moves, castMove(t, 0, tp.InstanceID, "Cast Teferi's Protection"))...)
-	wantCast(t, in, "Pass priority")
+	if d := decideWith(t, in, nil); moveLabel(in, d) != "Pass priority" || !strings.Contains(d.Reason, "mana for Teferi's Protection") {
+		t.Errorf("the bot chose %q (%s), want a pass that holds up Teferi's Protection", moveLabel(in, d), d.Reason)
+	}
 }
