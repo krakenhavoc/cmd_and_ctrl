@@ -359,6 +359,11 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #4302: a change until end of turn, by whose permanent it
 			// is and what it does this turn (temporary_effect.go).
 			if v, ok := p.temporaryEffectValue(st, t, e); ok {
+				// #7698: an instant pump waits for the blocks
+				// (instant_pump_timing.go).
+				if hv, held := p.heldInstantPump(st, t, e, self, v); held {
+					v = hv
+				}
 				cards += v
 				priced = true
 				continue
