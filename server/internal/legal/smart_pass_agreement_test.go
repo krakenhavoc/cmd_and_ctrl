@@ -742,6 +742,93 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note, declared{row: {want, tc.why}}, tc.stop, tc.stopWhy))
 	}
+	// #7702 (ADR 0009's amendment of 2026-12-24): an unblocked attacker's
+	// damage is stopped by protection on the player, not by hexproof on
+	// what they control.
+	for _, tc := range []struct {
+		name, note, text, why string
+		card                  game.Card
+		inHand, stop          bool
+		stopWhy               string
+	}{
+		{"opponent_unblocked_attacker_permanent_protect", "the seat holds Heroic Intervention", "Permanents you control gain hexproof and indestructible until end of turn.",
+			"it protects only permanents, and an unblocked attacker damages the player (#7702)",
+			game.Card{Name: "Heroic Intervention", TypeLine: "Instant", ManaCost: "{1}{G}", OracleID: oracleHeroicIntervPP}, true, false, "nothing the seat holds stops the damage"},
+		{"opponent_unblocked_attacker_player_protect", "the seat controls The Stasis Coffin", "{2}, {T}, Exile The Stasis Coffin: You gain protection from everything until your next turn.",
+			"protection on the player prevents the damage (CR 702.16e)",
+			game.Card{Name: "The Stasis Coffin", TypeLine: "Legendary Artifact", ManaCost: "{3}", OracleID: oracleStasisCoffinPP}, false, true, "a matched answer in the declare blockers step"},
+	} {
+		s := newSmall("krakenhavoc")
+		prev := game.OracleRulesText
+		game.OracleRulesText = func(id string) (string, bool) { return tc.text, id == tc.card.OracleID }
+		lands(s.g, s.seat, "Forest", "Forest", 2)
+		var row uuid.UUID
+		if tc.inHand {
+			row = handCard(s.seat, tc.card)
+		} else {
+			row = battlefieldCard(s.g, s.seat, tc.card)
+		}
+		a := battlefieldCard(s.g, s.active, creature("Attacker", "{1}{G}", 2, 2))
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		if err := s.g.DeclareAttacker(a, s.seat.ID); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+		advanceTo(t, s.g, game.StepDeclareBlockers)
+		if err := s.g.FinishBlocks(s.seat.ID); err != nil {
+			t.Fatalf("FinishBlocks: %v", err)
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, tc.name, "an opponent's unblocked attacker at the seat in declare blockers; "+tc.note,
+			declared{row: {verdict(tc.stop), tc.why}}, tc.stop, tc.stopWhy))
+		game.OracleRulesText = prev
+	}
+	// #7751, #7759 and #7758 (the same amendment). Loyalty 2 leaves each
+	// Teferi only its +1.
+	masterOfTime, hero := masterOfTimeLW, heroLW
+	for _, tc := range []struct {
+		name, active, note string
+		card               game.Card
+		emblem, spell      bool
+		step               game.Step
+		want               *bool
+		why                string
+		stop               bool
+		stopWhy            string
+	}{
+		{"opponent_end_step_instant_loyalty", "krakenhavoc", "an opponent's empty end step; the seat controls Teferi, Master of Time, unused this turn", masterOfTime, false, false,
+			game.StepEnd, verdict(true), "the activation is lost when this turn ends (#7751)", true, "a matched answer at an opponent's end step holds"},
+		{"opponent_upkeep_instant_loyalty", "krakenhavoc", "an opponent's upkeep; the seat controls Teferi, Master of Time", masterOfTime, false, false,
+			game.StepUpkeep, nil, "a value ability that can wait for the end step (#7751)", false, "nothing the seat holds is a response"},
+		{"opponent_end_step_granted_loyalty", "krakenhavoc", "an opponent's empty end step; the seat controls Teferi, Hero of Dominaria and Teferi, Temporal Archmage's emblem", hero, true, false,
+			game.StepEnd, verdict(true), "the activation is lost when this turn ends (#7759)", true, "a matched answer at an opponent's end step holds"},
+		{"opponent_upkeep_granted_loyalty", "krakenhavoc", "an opponent's upkeep; the seat controls Teferi, Hero of Dominaria and Teferi, Temporal Archmage's emblem", hero, true, false,
+			game.StepUpkeep, nil, "an untargeted loyalty row a grant opens is a value ability (#7759)", false, "nothing the seat holds is a response; before #7759 the undeclared row stopped the seat"},
+		{"last_end_step_player_tap", "Bot 1", "the end step of the player whose turn comes just before the seat's, stack empty; the seat controls Loran of the Third Path", loranPT, false, false,
+			game.StepEnd, verdict(true), "a {T} row whose every target is a player is lost at this end step (#7758)", true, "a matched answer at an opponent's end step holds"},
+		{"earlier_end_step_player_tap", "Slysloth", "the end step of the player two turns before the seat's, stack empty; the seat controls Loran of the Third Path", loranPT, false, false,
+			game.StepEnd, verdict(false), "the draw can wait for the end step just before the seat's turn (#7758)", false, "nothing the seat holds is a response"},
+		{"opponent_spell_player_tap", "krakenhavoc", "an opponent's Opt on the stack; the seat controls Loran of the Third Path", loranPT, false, true,
+			game.StepPrecombatMain, verdict(false), "a draw answers nothing (#7758)", false, "nothing the seat holds answers the spell; before #7758 the player target stopped the seat"},
+		{"opponent_spell_player_tap_graveyard", "krakenhavoc", "an opponent's Opt on the stack; the seat controls Relic of Progenitus", relicPT, false, true,
+			game.StepPrecombatMain, verdict(true), "the row targets a player but declares graveyard, which an opponent's spell matches", true, "a matched answer to an opponent's spell"},
+	} {
+		s := newSmall(tc.active)
+		card := tc.card
+		if card.Counters != nil {
+			card.Counters = map[string]int{game.CounterLoyalty: 2}
+		}
+		row := battlefieldCard(s.g, s.seat, card)
+		if tc.emblem {
+			giveArchmageEmblem(t, s.g, s.seat)
+		}
+		advanceTo(t, s.g, tc.step)
+		if tc.spell {
+			pushSpellAW(s.g, s.active, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO})
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note, declared{row: {tc.want, tc.why}}, tc.stop, tc.stopWhy))
+	}
+
 	// #7859 (the owner's decision of 2026-12-24): the seat's own trigger
 	// on top of an opponent's item is read like an all-own stack. An
 	// opponent casts Divination, and the seat's Rhystic Study triggers

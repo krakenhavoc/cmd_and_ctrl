@@ -58,11 +58,11 @@ func init() {
 		Name:         "Erayo's Essence",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.AllOf(effects.AnOpponentCast(nil), func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CountersThatSpell(effects.On(game.EventCast, effects.AllOf(effects.AnOpponentCast(nil), func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return g.CastTallyFor(ev.Actor).Total == 1
 			}), "Erayo's Essence — counter that spell", func(g *game.Game, item *game.StackItem) error {
 				return effects.CounterTarget{StackID: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
-			}),
+			})),
 		},
 	})
 }

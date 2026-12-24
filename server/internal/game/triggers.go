@@ -132,6 +132,16 @@ type TriggeredAbility struct {
 	// that pays the same mana for nothing. Zero on every other row.
 	TapSelfDamage int
 
+	// CountersEventSpell declares, as data beside the Effect, that this
+	// row's effect counters the spell whose cast triggered it ("Whenever
+	// a player casts …, counter that spell": Chalice of the Void,
+	// #7855). The trigger is unchanged; the stack view names that spell
+	// (CounteredSpellForEffect) so a player, or the bot, can see that the
+	// spell below will not resolve. Set it only on a row that watches
+	// EventCast and counters item.Trigger.Event.CardID. False on every
+	// other row.
+	CountersEventSpell bool
+
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes
 	// when it is combined with the host. The combined creature has the
@@ -740,6 +750,15 @@ type TriggeredAbility struct {
 	// Watches (#7669, host_trigger.go). Set by effects.NotHostTrigger. The
 	// engine never reads it.
 	NotHostTrigger bool
+	// EntersTreasures is how many untapped Treasures an Enters row makes
+	// for its controller whenever it resolves, with no choice, target or
+	// condition (Prosperous Innkeeper 1). A tapped Treasure is not
+	// counted. ENGINE-OWNED, like SourceBlind: the catalog registry reads
+	// it off the row's Effect (effects.classifyEntersTreasures) and
+	// overwrites whatever a card file set. Projected onto the row's
+	// `ability_rows` entry for the bot, whose turn plan may spend that
+	// mana on its next cast (#7871). The engine never reads it.
+	EntersTreasures int
 
 	// TurnedUp marks a row that triggers only as its own object is turned
 	// face up, or as it enters or is turned face up (Ainok Survivalist,

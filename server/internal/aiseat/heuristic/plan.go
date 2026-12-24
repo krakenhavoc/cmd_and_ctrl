@@ -181,6 +181,9 @@ type planCandidate struct {
 	// refund is the lands it untaps once it resolves (#6767,
 	// plan_land_refunds.go), nil for a card that untaps none.
 	refund *landRefund
+	// treasures is the untapped Treasures it makes as it enters (#7871,
+	// plan_treasures.go), counted only in a set nothing else pays for.
+	treasures int
 	// discards is set when its purpose discards from the bot's hand.
 	discards bool
 	// class is §4's order: 0 adds mana (or, with PlanLandDropsAsRamp,
@@ -331,7 +334,7 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				maxMana += n
 			}
 		}
-		maxMana += c.refund.most()
+		maxMana += c.refund.most() + c.treasures
 	}
 	n := len(cands)
 	order := identityOrder(n)
@@ -410,6 +413,10 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 				used, ok = s.reducersFirst(cands, order, mask, units)
 			}
 			if !ok {
+				// #7871: or the Treasures a member makes as it enters.
+				h, used, ok = s.treasured(plain, order, mask, units)
+			}
+			if !ok {
 				continue
 			}
 			held = h
@@ -477,7 +484,11 @@ func setFeasible(base []manaUnit, cands []*planCandidate, mask uint, scratch []m
 	if mask&amended != 0 && planFeasible(base, cands, alt, mask, scratch) {
 		return true
 	}
-	_, _, ok := setSearch{base: base}.refunded(cands, identityOrder(len(cands)), mask, scratch)
+	s := setSearch{base: base}
+	if _, _, ok := s.refunded(cands, identityOrder(len(cands)), mask, scratch); ok {
+		return true
+	}
+	_, _, ok := s.treasured(withoutRefunds(cands), identityOrder(len(cands)), mask, scratch)
 	return ok
 }
 
@@ -571,6 +582,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			c.adds, c.noRockMana = nil, true
 		}
 		c.refund = p.landRefundOf(st, ps)
+		c.treasures = p.enterTreasures(st, c.card, cp)
 		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
 		// The owner's decision of 2026-10-09 (ADR 0136 §5, question 2):

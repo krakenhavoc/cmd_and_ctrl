@@ -51,6 +51,7 @@ func FileDef(key string, d *game.CardDef) {
 	game.IdentifyCatalogRows(key, d)
 	classifySourceBlind(d)
 	classifyFootprint(d)
+	classifyEntersTreasures(d)
 	Defs[key] = d
 	defsChanged()
 }

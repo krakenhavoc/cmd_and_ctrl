@@ -3066,6 +3066,10 @@ export interface StackItemView {
   // (Spider-Punk). Read from the engine's one counter gate; absent when
   // false.
   cant_be_countered?: boolean;
+  // #7855: on a triggered item whose row counters the spell whose cast
+  // triggered it ("counter that spell": Chalice of the Void), that
+  // spell's stack id. Absent on every other item.
+  counters_spell?: string;
   // ADR 0107 §5: the spell's own "the damage can't be prevented", under
   // its condition as it stands now (Combust; Banefire with X of 5 or
   // more). Absent when false.
@@ -5657,6 +5661,12 @@ export interface PurposeView {
   // #7716: the card types of the one target its enters trigger
   // destroys, comma-separated ("artifact,enchantment"). Bot data.
   enters_destroys?: string;
+  // #7900: the card types its enters trigger returns from its
+  // controller's graveyard to the battlefield ("creature"), and whether
+  // its controller then loses life equal to the returned card's mana
+  // value (Phyrexian Delver). Bot data.
+  enters_reanimates?: string;
+  enters_reanimates_loses_life?: boolean;
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides
   // on, keyed by the slot a move's `targets[].slot` names.
@@ -7187,6 +7197,12 @@ export interface AbilityRowView {
   // #7669: the event of the equipped creature an Equipment's triggered row
   // waits for (Sword of the Animist, Sword of Fire and Ice). Bot data.
   host_trigger?: "attacks" | "combat_damage";
+  // #7871: the untapped Treasures such a row is sure to make for its
+  // controller (Prosperous Innkeeper). Bot data.
+  enters_treasures?: number;
+  // #7871: on a static row that makes artifacts enter tapped: everyone's
+  // (Root Maze) or its controller's opponents' (Kismet). Bot data.
+  taps_artifacts?: "all" | "opponents";
   // #7619: true on a triggered row of a permanent on the battlefield that
   // has had its one chance to trigger: it triggers only as its object is
   // cast, enters or is turned face up (Ainok Survivalist). Bot data.

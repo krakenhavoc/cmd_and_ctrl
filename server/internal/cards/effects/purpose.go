@@ -1077,7 +1077,7 @@ func checkCastPayoff(c *game.CastPayoff, fail func(string)) {
 	if c.MinManaValue < 0 || c.DamageEachOpponent < 0 || c.LoseLifeEachOpponent < 0 {
 		fail("has a negative amount")
 	}
-	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast {
+	if c.DamageEachOpponent == 0 && c.LoseLifeEachOpponent == 0 && !c.FreeCast && !c.GraveyardCopy {
 		fail("is a cast payoff that pays nothing — leave it nil, or set what each cast pays")
 	}
 }
@@ -1535,6 +1535,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.MakesTokenCopy && e != (game.TargetPurpose{Slot: e.Slot, MakesTokenCopy: true}) {
 			fail(fmt.Sprintf("makes a token copy of slot %d beside another change to the same pick (#7575)", e.Slot))
 		}
+		if e.FlickersLater && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("flickers later slot %d, whose clause %q cannot target a permanent (#7877)", e.Slot, clause.Label))
+		}
+		if e.FlickersLater && (e.HasPlayerAmount() || e.UntilEndOfTurn != "" || e.Lasting != "" || e.Bites || e.PhasesOut || e.Flickers || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || !e.Returns.IsZero()) {
+			fail(fmt.Sprintf("flickers later slot %d beside another change to the same pick (#7877)", e.Slot))
+		}
 		if e.Copies && !clause.Abilities && !slices.Contains(clause.Zones, game.ZoneStack) {
 			fail(fmt.Sprintf("copies slot %d, whose clause %q cannot target a spell or an ability on the stack (#6758)", e.Slot, clause.Label))
 		}
@@ -1816,6 +1822,17 @@ func FlickersTarget(slot int) game.TargetPurpose {
 // legend rule leaves when it already has that legend.
 func TokenCopyTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
+}
+
+// FlickersLaterTarget is the target entry for a clause that exiles its
+// pick and returns it at a later step (#7877): The Eternal Wanderer's +1,
+// "Return that card to the battlefield under its owner's control at the
+// beginning of that player's next end step", is
+// ForTargets(FlickersLaterTarget(0)). The bot prices the pick by the
+// turns it is gone, and a token, which never comes back (CR 111.7), as
+// removal.
+func FlickersLaterTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, FlickersLater: true}
 }
 
 // PhasesOutTarget is the target entry for a clause that phases its pick

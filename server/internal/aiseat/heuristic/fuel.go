@@ -143,7 +143,9 @@ func (p *Policy) fuelValue(st *state, id string) float64 {
 		if isLand(c) {
 			return p.cfg.FuelFloor
 		}
-		return p.cfg.FuelIdle
+		// #7899 (reanimation_fuel.go): a creature card the bot can bring
+		// back is more than idle.
+		return p.cfg.FuelIdle + p.reanimationFuel(st, c)
 	}
 	return p.cfg.FuelIdle + p.cfg.FuelRecast*(st.w.Hand+p.resolvedValue(st, c))
 }
@@ -257,6 +259,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.enterEdictValue(st, c, pv)
 		// #7716 (enter_destroy.go): or its artifact or enchantment removal.
 		v += p.enterDestroyValue(st, c)
+		// #7900 (enter_reanimate.go): or its reanimation.
+		v += p.enterReanimateValue(st, c)
 	default:
 		// An instant or sorcery: no body, so its value is a mana-value
 		// proxy for whatever it does that the wire does not describe.

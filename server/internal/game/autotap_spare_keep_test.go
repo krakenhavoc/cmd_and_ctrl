@@ -153,26 +153,56 @@ func TestAutoTapStillTapsTheRockWhenTheColorIsShort(t *testing.T) {
 // {1}{B} card and a Swamp to play. Five Swamps and Path of Ancestry pay;
 // Strip Mine stays untapped. Either source left, with the Swamp played,
 // pays the held card.
+//
+// tap34 (#7880): the seed's hand also held Village Rites and Viscera
+// Seer, {B} each, and those two are payable together only from Path of
+// Ancestry and the Swamp played, so with both held Strip Mine pays
+// (TestAutoTapSpendsAStripMineToKeepTwoHeldBlackCards). Here one of them
+// is held, and Strip Mine still stays untapped.
 func TestAutoTapKeepsAStripMineWhenTheLandDropCoversTheColor(t *testing.T) {
-	withSpareKeepCatalog(t)
-	g := newActiveGame(t)
-	advanceTo(t, g, StepPrecombatMain)
-	p := g.Seats[0]
-	strip := pushBattlefieldForTest(g, p.ID, "Strip Mine", "Land", testKeepStripMine)
-	for range 5 {
-		pushBattlefieldForTest(g, p.ID, "Swamp", "Basic Land — Swamp", "")
-	}
-	pushBattlefieldForTest(g, p.ID, "Path of Ancestry", "Land", testSparePath)
+	g, p, strip, _, wurmcoil := stripMineTable(t)
 	pushHandSpell(p, "Village Rites", "Instant", "{B}")
-	pushHandSpell(p, "Viscera Seer", "Creature — Vampire Wizard", "{B}")
 	pushHandSpell(p, "Carrion Feeder", "Creature — Zombie", "{1}{B}")
-	pushTypedCardToHandWithCost(p, "Swamp", "Basic Land — Swamp", "")
-	wurmcoil := pushHandSpell(p, "Wurmcoil Engine", "Artifact Creature — Phyrexian Wurm", "{6}")
 
 	castHeld(t, g, p, wurmcoil)
 	if tappedForTest(g, strip) {
 		t.Error("Strip Mine was tapped; Path of Ancestry and the Swamp in hand pay the held cards")
 	}
+}
+
+// tap34 (#7880): with Village Rites and Viscera Seer both held, Strip
+// Mine and the Swamp played make one {B}, and Path of Ancestry and the
+// Swamp make two. Held cards rank above a Keep source (ADR 0136), so
+// Strip Mine pays and Path of Ancestry stays for the second {B}.
+func TestAutoTapSpendsAStripMineToKeepTwoHeldBlackCards(t *testing.T) {
+	g, p, strip, path, wurmcoil := stripMineTable(t)
+	pushHandSpell(p, "Village Rites", "Instant", "{B}")
+	pushHandSpell(p, "Viscera Seer", "Creature — Vampire Wizard", "{B}")
+	pushHandSpell(p, "Carrion Feeder", "Creature — Zombie", "{1}{B}")
+
+	castHeld(t, g, p, wurmcoil)
+	if !tappedForTest(g, strip) || tappedForTest(g, path) {
+		t.Errorf("Strip Mine tapped %v, Path of Ancestry tapped %v; want Strip Mine to pay and Path to stay for the second {B}",
+			tappedForTest(g, strip), tappedForTest(g, path))
+	}
+}
+
+// stripMineTable is seed 21009's board: Strip Mine, five Swamps and
+// Path of Ancestry, a Swamp to play, and Wurmcoil Engine to cast.
+func stripMineTable(t *testing.T) (g *Game, p *Player, strip, path, wurmcoil uuid.UUID) {
+	t.Helper()
+	withSpareKeepCatalog(t)
+	g = newActiveGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	p = g.Seats[0]
+	strip = pushBattlefieldForTest(g, p.ID, "Strip Mine", "Land", testKeepStripMine)
+	for range 5 {
+		pushBattlefieldForTest(g, p.ID, "Swamp", "Basic Land — Swamp", "")
+	}
+	path = pushBattlefieldForTest(g, p.ID, "Path of Ancestry", "Land", testSparePath)
+	pushTypedCardToHandWithCost(p, "Swamp", "Basic Land — Swamp", "")
+	wurmcoil = pushHandSpell(p, "Wurmcoil Engine", "Artifact Creature — Phyrexian Wurm", "{6}")
+	return g, p, strip, path, wurmcoil
 }
 
 // #6777's land-drop case with a Mountain in hand: Person of Interest's

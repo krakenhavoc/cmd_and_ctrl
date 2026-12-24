@@ -166,6 +166,7 @@ TargetPurposeView.copies
 TargetPurposeView.damage_is_cast_mv
 TargetPurposeView.exile_counter_at
 TargetPurposeView.flickers
+TargetPurposeView.flickers_later
 TargetPurposeView.phases_out
 TargetPurposeView.redirects
 TargetPurposeView.threatens
