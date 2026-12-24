@@ -96,7 +96,8 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 		after := p.swingAt(st, o)
 		killsAfter := p.lethalPushAs(st, o, nil)
 		st.noBlock = nil
-		gain := after - before
+		// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
+		gain := after - before + p.commanderTrackOpened(st, o, picks)
 		if killsAfter && !killsBefore {
 			gain += p.cfg.LethalBonus
 		}
