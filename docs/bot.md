@@ -1597,6 +1597,15 @@ puts a creature onto the battlefield (Birthing Pod) holds nothing.
 `BaselineConfig()` turns it off; `heuristic-castonownfetch` seats today's
 heuristic without it.
 
+`Config.CastWaitsForOwnManaSpell` (#8035, `own_mana_spell.go`) widens it
+again, to the bot's own permanent spell whose card has a mana ability (a
+rock or a dork, never a land). In #3615 judged68 (`judged-257c4622-761-s3`)
+the bot cast Thran Dynamo, then Abrade in response with its Swamp and
+Commander's Sphere, and the 5 mana The Lord of Pain needed once the Dynamo
+resolved was gone. A spell that is no mana permanent holds nothing.
+`BaselineConfig()` turns it off; `heuristic-without:CastWaitsForOwnManaSpell`
+seats today's heuristic without it.
+
 **So does an activation the bot's own items can only help** (#7671,
 `ActivationWaitsForOwnStack`, `activation_own_stack.go`). On the bot's own
 turn, with only its own items on the stack, an activation that costs mana

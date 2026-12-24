@@ -1211,6 +1211,11 @@ type Config struct {
 	// cast_own_stack.go). On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-castonownfetch`.
 	CastWaitsForOwnLandSearch bool
+	// CastWaitsForOwnManaSpell widens CastWaitsForOwnStack to the bot's
+	// own permanent spell with a mana ability, a rock or a dork cast
+	// first (#8035, own_mana_spell.go). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CastWaitsForOwnManaSpell`.
+	CastWaitsForOwnManaSpell bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -9187,6 +9192,8 @@ func DefaultConfig() Config {
 		CastWaitsForOwnStack: true,
 		// #7015: and for its own land search, a fetch land cracked first.
 		CastWaitsForOwnLandSearch: true,
+		// #8035: and for its own mana rock or dork spell.
+		CastWaitsForOwnManaSpell: true,
 		// #6700: an activation that costs mana waits for the main phase.
 		ActivationsWaitForMain: true,
 		// #6700: so do cycling and a cast another permanent gives flash.
@@ -10842,6 +10849,7 @@ func BaselineConfig() Config {
 	c.LifeSaveReadsStack = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnLandSearch = false
+	c.CastWaitsForOwnManaSpell = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
 	c.WaitPastTriggers = false
