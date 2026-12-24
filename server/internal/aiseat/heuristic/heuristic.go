@@ -550,6 +550,11 @@ type Config struct {
 	// (departed_source.go, #7629). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceDepartedSources`.
 	PriceDepartedSources bool
+	// PriceEdictPicks prices a "target opponent sacrifices a creature" pick
+	// by the permanent that player gives up (edict_pick.go, #7629). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceEdictPicks`.
+	PriceEdictPicks bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -6111,6 +6116,8 @@ func DefaultConfig() Config {
 		PricePlayerDrawPicks: true,
 		// #7629: a dead creature's trigger is priced by what it does.
 		PriceDepartedSources: true,
+		// #7629: an edict goes where it takes the most.
+		PriceEdictPicks: true,
 		// #7099: a ping that only feeds an enrage creature is a loss.
 		DamageFeedsPayoffs: true,
 		// #7022: a stolen permanent leaves with its owner.
@@ -7259,6 +7266,7 @@ func BaselineConfig() Config {
 	c.PricePlayerPickGains = false
 	c.PricePlayerDrawPicks = false
 	c.PriceDepartedSources = false
+	c.PriceEdictPicks = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.ChargeOwnCastLife = false

@@ -484,6 +484,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.playerPickValue(st, ch, targets); ok {
 			return v, why
 		}
+		// #7629: an edict, by what the player gives up (edict_pick.go).
+		if v, ok := p.edictPickValue(st, ch, targets); ok {
+			return v, "pick target: the edict that takes the most"
+		}
 		// #7148: a card, a token or life given to a chosen opponent
 		// (opponent_gifts.go).
 		if v, ok := p.opponentGiftValue(st, ch, targets); ok {
