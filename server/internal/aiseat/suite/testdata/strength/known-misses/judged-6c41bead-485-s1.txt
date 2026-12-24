@@ -1,1 +1,0 @@
-judged (cast): With 3 open mana and no land in hand, the bot cast Dire Fleet Daredevil, whose ETB had no instant or sorcery to take from any opponent's graveyard, and left 1 mana unused. Embrace the Unknown or Commander's Sphere would have fixed its stalled mana and found cards, and Abrade on Sol Ring or Admiral Brass was also better. [#3615]; chose "Cast Dire Fleet Daredevil"

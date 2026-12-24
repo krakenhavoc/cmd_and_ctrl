@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Malfegor — discard your hand; each opponent sacrifices a creature for each card discarded this way",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Malfegor — discard your hand; each opponent sacrifices a creature for each card discarded this way",
 				effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {
 						n, err := effects.DiscardWholeHand(ctx.Game, ctx.Controller())

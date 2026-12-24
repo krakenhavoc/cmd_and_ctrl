@@ -43,8 +43,8 @@ func init() {
 		Name:         "The Long Reach of Night",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(chapter(1), game.Purpose{Answers: game.AnswerRemove}),
-			effects.TriggerWithPurpose(chapter(2), game.Purpose{Answers: game.AnswerRemove}),
+			effects.TriggerWithPurpose(chapter(1), game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
+			effects.TriggerWithPurpose(chapter(2), game.Purpose{Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel("The Long Reach of Night", 3, "exile it, then return it transformed"),
 				effects.ChapterExileAndReturnTransformed),
 		},

@@ -391,6 +391,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// ability rows it describes.
 		// #7243: a keyword that ends this turn.
 		TemporaryKeywords: []string{"trample"},
+		// #7833: a creature only until this turn ends.
+		CreatureThisTurnOnly: true,
 		// #7147: a search option castable from the graveyard.
 		CastsFromGraveyard: true,
 		// #7566: and what it does there besides.

@@ -400,6 +400,28 @@ func TestRagingRavineBecomesAThreeThreeElementalLand(t *testing.T) {
 	}
 }
 
+// #7833: animated until end of turn, the Ravine is a creature this turn
+// only, as the engine reports it.
+func TestRagingRavineIsACreatureThisTurnOnly(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	ravine := s58p6Ravine(g, me.ID)
+	effectstest.AdvanceTo(t, g, game.StepPrecombatMain)
+	s58p6Animate(t, g, me, ravine)
+	var only, found bool
+	g.WithWriteLock(func() {
+		g.RecomputeLayersIfStaleLocked()
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == ravine {
+				only, found = g.CreatureOnlyThisTurnForEffect(c), true
+			}
+		}
+	})
+	if !found || !only {
+		t.Errorf("found %v, this turn only %v: the animated Ravine should be a creature this turn only", found, only)
+	}
+}
+
 // Two activations, two triggers, two counters; the counters stay when
 // the turn ends and the land stops being a creature, and count again
 // the next time it animates.

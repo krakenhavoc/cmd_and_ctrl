@@ -33,7 +33,7 @@ func init() {
 					effects.LeftAsSubtype(ev, dead, source.TextSubtype("Angel"))
 			}, "Rampage of the Valkyries — each other player sacrifices a creature",
 				effects.Do(effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"})),
-				game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove}),
+				game.Purpose{DeathPayoff: true, Answers: game.AnswerRemove, EdictPlayer: game.EdictOpponents}),
 		},
 	})
 }

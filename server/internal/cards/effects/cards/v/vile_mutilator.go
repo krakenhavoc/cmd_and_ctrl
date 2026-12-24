@@ -37,7 +37,7 @@ func init() {
 		AdditionalCost:  effects.SacrificeCost("a creature or enchantment", effects.Or(effects.Creature(), effects.Enchantment())),
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Vile Mutilator — each opponent sacrifices a nontoken enchantment, then a nontoken creature",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Vile Mutilator — each opponent sacrifices a nontoken enchantment, then a nontoken creature",
 				effects.Do(effects.EachPlayerSacrifices{
 					ExceptController: true,
 					Match:            effects.And(effects.Enchantment(), effects.Not(effects.IsTokenPredicate())),

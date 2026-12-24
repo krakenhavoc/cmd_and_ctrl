@@ -37,7 +37,7 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardPoison(5), "The Serpent Society — ward, get five poison counters"),
-			effects.TriggerEdict(effects.On(game.EventLTB, anotherDeathtouchCreatureYouControlDied,
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventLTB, anotherDeathtouchCreatureYouControlDied,
 				"The Serpent Society — each opponent sacrifices a nontoken creature",
 				effects.Do(effects.EachPlayerSacrifices{
 					ExceptController: true,

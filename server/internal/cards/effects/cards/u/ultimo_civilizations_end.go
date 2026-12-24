@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Ultimo — each opponent sacrifices a creature", effects.EachOpponentSacrificesACreature)),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Ultimo — each opponent sacrifices a creature", effects.EachOpponentSacrificesACreature)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Discard this card: Each opponent sacrifices a creature of their choice.",

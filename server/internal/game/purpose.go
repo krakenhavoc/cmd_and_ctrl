@@ -35,6 +35,12 @@ const (
 	EdictEventActor EdictPlayer = "event_actor"
 	// EdictEventTarget is the event's Target: the player dealt the damage.
 	EdictEventTarget EdictPlayer = "event_target"
+	// EdictOpponents is every opponent of the row's controller and never
+	// the controller (#7858): Grave Pact's "each other player sacrifices",
+	// Dictate of Erebos's "each opponent sacrifices", Thraximundar's
+	// "defending player sacrifices". The seat's own such trigger takes
+	// nothing of the seat's.
+	EdictOpponents EdictPlayer = "opponents"
 )
 
 // Purpose is what a spell, a mode, an alternative cost or an ability
@@ -189,8 +195,9 @@ type Purpose struct {
 	// a triggered row) takes when it is one player the triggering event
 	// names (#7595): Braids, Cabal Minion's "at the beginning of each
 	// player's upkeep, that player sacrifices ..." reaches only the player
-	// whose upkeep it is. The zero value names nobody, and the edict is read
-	// as reaching every player. Only beside AnswerRemove on a triggered row;
+	// whose upkeep it is. EdictOpponents says it takes only from its
+	// controller's opponents (#7858). The zero value names nobody, and the
+	// edict is read as reaching every player. Only beside AnswerRemove on a triggered row;
 	// internal/legal reads it (abilityReaches).
 	EdictPlayer EdictPlayer
 	// PreventsCombatDamageOnly is set when every prevention it declares

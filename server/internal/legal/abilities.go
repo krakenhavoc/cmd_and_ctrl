@@ -2547,8 +2547,13 @@ func (e *enumerator) sacrificePool(sourceID uuid.UUID, selfToo bool, spec *game.
 // addendum §15). `sourceID` is the ability's source, or uuid.Nil for a
 // spell's additional cost.
 //
-//   - N = 1: every candidate is its own payment, in board order, up to
-//     MaxExpansionPerSource — unchanged from before #747.
+//   - N = 1: every candidate is its own payment, up to
+//     MaxExpansionPerSource, cheapest to keep first when the seat has an
+//     opinion (cheapestFuelFirst, #7849) and in board order when it has
+//     none. The target walk shares that budget, so a later target is
+//     offered only the first few payments: in board order those were
+//     the seat's own creatures, and Laurine, the Diversion's second goad
+//     target was offered Laurine and no Blood token.
 //   - N ≥ 2: ONE payment, the first N of
 //     game.SacrificePaymentOrderForEffect (tokens first, then lower
 //     mana value, then the source last, then board order). The sets
@@ -2591,7 +2596,7 @@ func (e *enumerator) sacrificePayments(pool []uuid.UUID, spec *game.TargetSpec, 
 	}
 	n := game.SacrificeCostCount(spec)
 	if n <= 1 {
-		return e.combos(pool, 1, 1, e.opts.MaxExpansionPerSource, CapPerSource)
+		return e.combos(e.cheapestFuelFirst(pool), 1, 1, e.opts.MaxExpansionPerSource, CapPerSource)
 	}
 	if len(pool) < n {
 		return nil
