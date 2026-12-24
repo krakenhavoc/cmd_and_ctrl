@@ -27,11 +27,11 @@ func init() {
 		Name:         "Boilerbilges Ripper",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Boilerbilges Ripper — you may sacrifice another creature or enchantment; when you do, 2 damage to any target",
+			effects.WithSacrificePayoff(effects.WhenThisEnters("Boilerbilges Ripper — you may sacrifice another creature or enchantment; when you do, 2 damage to any target",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Boilerbilges Ripper — sacrifice another creature or enchantment to deal 2 damage to any target?",
 						effects.Or(effects.Creature(), effects.Enchantment()), true, boilerbilgesRipperSacrificed)
-				}),
+				}), game.SacrificePayoff{Damage: 2}),
 		},
 	})
 }

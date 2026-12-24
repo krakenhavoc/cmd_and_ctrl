@@ -16,9 +16,8 @@ import (
 //	 if there are no cards exiled with this enchantment, sacrifice it. If you
 //	 do, take an extra turn after this one."
 //
-// The exile is a plain move of the top five (MillToZone to exile, so it is not
-// a mill), recorded against the enchantment by the label of the trigger that
-// made it (Pit of Offerings' record, CR 400.7: an enchantment that left and
+// The exile is a plain move of the top five (not a mill), recorded against the
+// enchantment by the label of the trigger that made it (Pit of Offerings' record, CR 400.7: an enchantment that left and
 // came back remembers nothing). The second ability fires on a land played or a
 // spell cast by you (WheneverYouPlayACard) whose name matches an exiled card.
 // The "may" is the prompt's floor of zero, one card at most; the "then" half
@@ -34,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(searchTheCityLabel, func(g *game.Game, item *game.StackItem) error {
-				return effects.MillToZone{Player: item.Controller, N: 5, To: game.ZoneExile}.Apply(effects.NewContext(g, item))
+				return effects.ExileTopLinked(effects.NewContext(g, item), item.Controller, 5, nil, game.KeyedTail{})
 			}),
 			effects.OnAny([]game.EventKind{game.EventCast, game.EventZoneMove},
 				func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {

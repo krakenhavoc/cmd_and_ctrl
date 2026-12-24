@@ -24,7 +24,7 @@ import (
 func init() {
 	const exileLabel = "Petradon — exile two target lands"
 	enters := effects.Targeting(
-		effects.On(game.EventETB, effects.Self, exileLabel, effects.ExileEveryLegalCardTarget),
+		effects.On(game.EventETB, effects.Self, exileLabel, effects.ExileLinkedTargetsEffect),
 		effects.TargetPermanent("two target lands", effects.Land()).WithCount(2, 2))
 	effects.Register(effects.Spec{
 		OracleID:     "ef2e711f-7362-4eed-8f91-f3d653e7f434",

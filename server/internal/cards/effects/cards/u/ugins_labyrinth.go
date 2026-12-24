@@ -83,6 +83,7 @@ func uginsLabyrinthImprint(g *game.Game, item *game.StackItem) error {
 		Max:      1,
 		LiveZone: game.ZoneHand,
 		ThenKey:  effects.ChromeMoxExileThePick,
+		Asked:    game.NewAskedItem(item),
 	})
 	return nil
 }

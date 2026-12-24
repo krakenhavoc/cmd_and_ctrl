@@ -93,6 +93,9 @@ var (
 type attachGrant struct {
 	pump       protocol.PumpView
 	protection []string
+	// triggers are the rows that fire on the host's combat (#7669,
+	// attach_host_triggers.go); set by hostGrant only.
+	triggers []hostTrigger
 }
 
 // readAttachGrant reads c's static rows. False when no row reads.
@@ -206,10 +209,10 @@ func (g attachGrant) shields(host *protocol.CardView) bool {
 func (p *Policy) attachHostGain(st *state, g attachGrant, host *protocol.CardView) float64 {
 	n := g.newOn(host)
 	now, _ := p.pumpAttackGain(st, host, &n.pump)
-	return max(now, 0) + st.attachLastingGain(n, host)
+	return max(now, 0) + st.attachLastingGain(n, host) + p.hostTriggerGain(st, g, host)
 }
 
-// attachLastingGain is attachHostGain without this turn's attack: what
+// attachLastingGain is attachHostGain without this turn's attack or g's triggers: what
 // grant n, already less what host has (newOn), adds to host for good.
 func (st *state) attachLastingGain(n attachGrant, host *protocol.CardView) float64 {
 	// Haste is worth only the attack it makes now: on a creature that
@@ -299,7 +302,7 @@ func (p *Policy) firstEquipShortfall(st *state, src *protocol.CardView, cp activ
 	if target == nil || target.Controller != st.me {
 		return 0, false
 	}
-	g, ok := readAttachGrant(src)
+	g, ok := p.hostGrant(st, src)
 	if !ok {
 		return 0, false
 	}

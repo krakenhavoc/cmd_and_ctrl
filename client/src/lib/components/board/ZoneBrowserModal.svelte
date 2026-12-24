@@ -45,6 +45,8 @@
   import { exileCostBadge, exileEntryFor, exileEntryLegality } from "../../exileStrip";
   import ManaSymbol from "./ManaSymbol.svelte";
   import { grantHolderLine, grantWindowText } from "../../exileGrants";
+  import { exiledWithName } from "../../exiledWith";
+  import { L } from "../../labels";
   import { seatLabel } from "../../attackAll";
   import { canCastFromHand, type Legality } from "../../timing";
   import { NO_LEGAL_ACTIONS, withAvailable, type LegalActions } from "../../legalActions";
@@ -254,6 +256,10 @@
   };
   const holderLineFor = (card: CardView) =>
     zoneKind === "exile" ? grantHolderLine(card, nameOf, viewerID) : null;
+  // #7670: the permanent an exiled card belongs to, so two piles can be
+  // told apart.
+  const exiledWithFor = (card: CardView) =>
+    zoneKind === "exile" ? exiledWithName(card, view) : null;
   const windowFor = (card: CardView) => grantWindowText(grantFor(card), nameOf, viewerID);
 
   // S29: "cast from here" for the zones whose permission is printed
@@ -545,6 +551,9 @@
                   {/if}
                 </button>
               </div>
+            {/if}
+            {#if exiledWithFor(card)}
+              <p class="grant-holder">{L.exiledWith(exiledWithFor(card) ?? "")}</p>
             {/if}
             {#if holderLineFor(card)}
               <p class="grant-holder">{holderLineFor(card)}</p>

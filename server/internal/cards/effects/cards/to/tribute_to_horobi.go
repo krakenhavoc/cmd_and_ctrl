@@ -74,11 +74,11 @@ func init() {
 					}
 					return nil
 				}),
-			effects.WheneverThisAttacks("Echo of Death's Wail — you may sacrifice another creature; if you do, draw a card",
+			effects.WithSacrificePayoff(effects.WheneverThisAttacks("Echo of Death's Wail — you may sacrifice another creature; if you do, draw a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MaySacrificeOne(g, item, "Echo of Death's Wail — sacrifice another creature to draw a card?",
 						effects.Creature(), true, echoOfDeathsWailSacrificed)
-				}),
+				}), game.SacrificePayoff{Draws: 1}),
 		},
 	})
 }

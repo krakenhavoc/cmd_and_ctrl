@@ -99,7 +99,9 @@ Full request and response shapes, and every error code, are in
 `Start` launches one runner goroutine per bot seat. A runner exits on
 its own the moment the game leaves the active state, so the end of a
 game needs no explicit stop. Deleting a game and shutting the server
-down both cancel the runners and wait for them.
+down both cancel the runners and wait for them. When the admin undoes
+past the end of a game (ADR 0057) the lobby starts the bots and
+stand-ins of that table again (`lobby/reopen.go`), unless it is archived.
 
 `Start` **subscribes the seat to the room before it returns**, on the
 caller's goroutine rather than on the runner's. That is what makes
@@ -1401,6 +1403,26 @@ cracked for was "Damnation first, hold up Cyclonic Rift". A search that
 puts a creature onto the battlefield (Birthing Pod) holds nothing.
 `BaselineConfig()` turns it off; `heuristic-castonownfetch` seats today's
 heuristic without it.
+
+**So does an activation the bot's own items can only help** (#7671,
+`ActivationWaitsForOwnStack`, `activation_own_stack.go`). On the bot's own
+turn, with only its own items on the stack, an activation that costs mana
+waits when its targets are all cards in the bot's own graveyard, or when it
+makes creature tokens while an item adds mana or draws cards (a declared
+spell or Class level counts). Not held: a row that sacrifices or exiles
+another permanent, a source the stack is about to remove, and a card put on
+top of the library under the bot's own draw. The rule moves the activation
+later; what it is worth then is its own price.
+
+**Two more prices for a weak activation** (#7671). `PriceCombatCounterCasts`
+(`combat_counters_cast.go`): a creature cast before combat is also worth the
++1/+1 counters the bot's own `your_combat` rows put on it this turn (Hakbal's
+explore on a Merfolk). `LastManaTapKept` (`last_mana_tap.go`): a permanent
+that sacrifices itself costs a mana source more while it is the only card one
+of the bot's other permanents can tap for mana (`tap_others_options`: the
+Food under Hazel of the Rootbloom), unless the bot is in the danger zone or
+the permanent is dying anyway. All three are on, and
+`heuristic-without:<Switch>` seats each off.
 
 **An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
 `own_stack.go`). A targeted sink still goes with the stack busy, and
@@ -5814,6 +5836,20 @@ picks of each target this turn by the prompt's words and the target's ID.
 After 25 picks, that target is priced below every other target the prompt
 offers. `heuristic-targetloops` turns it off; `BaselineConfig` leaves it off.
 
+A trigger's "up to one target" prompt lists each candidate and, last, an
+answer with no target (#7651). It is marked always legal, so it is also what a
+seat falls back on after three refusals. Until then the list held only the
+candidates, and the bot had to pick one even when each pick hurt it. With
+`Config.DeclineUpToPicks` (`decline_up_to.go`), the no-target answer is worth
+nothing, so it is taken only when every candidate is priced below nothing: its
+own creature under a clause declared Harmful, an opponent's under one declared
+Beneficial, a fight it loses, a target past the loop cap above. A clause that
+no reader knows prices the bot's own permanent at `OwnPermanentTarget`, above
+nothing, so that pick is still made, a harmful one included (Werefox
+Bodyguard's exile when only the bot's own creature is legal). A pick priced at
+exactly nothing is made too. `heuristic-without:DeclineUpToPicks` never takes
+the no-target answer; `BaselineConfig` leaves it off.
+
 With `Config.PriceDestroyIndestructible` (`destroy_targets.go`, #6699), a
 `pick_target` of the bot's own trigger, or an activated row's target,
 whose label only destroys (`destroy target …`, with no exile, return,
@@ -5885,9 +5921,10 @@ commander stays on the battlefield instead of going home.
 `heuristic-restun` turns it off; `BaselineConfig` leaves it off.
 With `Config.StunSparesOwn` (#7592), a stun on the bot's own creature
 is a loss of half its value: it is tapped and misses its next untap, and
-the lock never keeps it there. "Up to one target" offers the bot no empty
-answer, so with every opposing creature already stunned the pick is one
-of those, where the stun does nothing; before, the own creature took
+the lock never keeps it there. With every opposing creature already
+stunned the pick is one of those, where the stun does nothing, and with
+only its own creatures to pick the bot names no target
+(`Config.DeclineUpToPicks`, #7651); before, the own creature took
 the plain target price, +0.40, and data55's 7700200 stunned its own
 commander. `heuristic-without:StunSparesOwn` turns it off;
 `BaselineConfig` leaves it off.
@@ -6748,6 +6785,13 @@ together.
   a populate at the best creature token kept, a draw at a card, and an
   anthem counter at a point of power and toughness on each creature of
   its subtype. "Choose nothing" stays 0. `heuristic-nosacrificepayoffs`.
+  `PriceNamedSacrificePayoffs` (`named_sacrifice_payoff.go`, #7668) adds
+  fixed damage, damage only a creature (Bolg of the North) or only an
+  opponent or planeswalker can take, "destroy target creature" (Cavalier
+  of Night) and +1/+1 counters on the source (Harvester Troll), and
+  leaves a permanent that can't be targeted (hexproof, shroud,
+  protection) out of every payoff here.
+  `heuristic-without:PriceNamedSacrificePayoffs`.
   Yuma, Proud Protector's "you may sacrifice a land. If you do, draw a
   card" declares `draws: 1`; with `SacrificeSurplusLands` a land given up
   for a payoff costs a surplus land's keep value (`landWantedValue`,
@@ -13642,6 +13686,23 @@ creatures onto a summoning-sick one is priced by `EquipHasteToFresh`
 moves only, and a first equip is ranked here, so one equip is not
 priced two ways (Greaves stays off a Sangromancer that already has
 haste and hexproof).
+
+**The host's own triggers count too**
+([#7669](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7669),
+`Config.PriceHostTriggers`, `attach_host_triggers.go`). The static rows
+say nothing about "whenever equipped creature attacks" (Sword of the
+Animist, Mage Slayer) or "deals combat damage to a player" (Sword of Fire
+and Ice, Rogue's Gloves), so a creature cast this turn ranked with one
+that can attack. The row now says which event it waits for
+(`ability_rows[i].host_trigger`, read off what the row watches), and each
+host is credited with one firing if it can attack this turn and half a
+firing for later turns, times how likely the event is with the grant on
+it: an attack the bot would make, a hit no blocker stops (half if a
+blocker could only chump). A firing is worth the amounts the row's purpose
+declares, or 0.60, half a card, when it declares none, as every Equipment
+row does today. The best host still keeps the old price, and a move
+between two of the bot's creatures is not affected.
+`heuristic-without:PriceHostTriggers` turns it off.
 
 The same switch covers two more moves. An Equipment's own trigger that
 attaches it ("When Embercleave enters, attach it to target creature you

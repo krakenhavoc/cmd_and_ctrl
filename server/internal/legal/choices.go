@@ -700,6 +700,15 @@ func (e *enumerator) choiceMoves() bool {
 					p.Target = &tw
 					e.addChoice(c, reason+targetLabel(g, []game.TargetRef{t}, e.seat), p)
 				}
+				if lo == 0 {
+					// #7651: "up to one" can name nobody. Last, so a seat
+					// that takes the first answer, or breaks a tie by it,
+					// still picks. The engine checks nothing about it but
+					// the count, so it is the prompt's always-legal answer.
+					p := base()
+					p.Targets = []targetWire{}
+					e.addAlwaysLegalChoice(c, reason+": choose no target", p)
+				}
 				continue
 			}
 			for _, set := range e.refCombos(cands, lo, hi, e.opts.MaxExpansionPerSource, setKeys) {
