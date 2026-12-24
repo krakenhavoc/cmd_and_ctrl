@@ -78,15 +78,7 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 	}
 	body := *c
 	if kind := c.Purpose.SizeCounts; kind != "" {
-		n := 0
-		for _, b := range st.bf {
-			if b.Controller == st.me && isType(b, kind) {
-				n++
-			}
-		}
-		if isType(c, kind) {
-			n++ // it counts itself
-		}
+		n := st.sizeCount(c, kind)
 		body.Power, body.Toughness = n, n
 	}
 	if c.Purpose.EntryCounters != nil {
@@ -103,6 +95,20 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 		}
 	}
 	return &body
+}
+
+// sizeCount is the size of c, about to enter, by Purpose.SizeCounts' kind.
+func (st *state) sizeCount(c *protocol.CardView, kind string) int {
+	n := 0
+	for _, b := range st.bf {
+		if b.Controller == st.me && isType(b, kind) {
+			n++
+		}
+	}
+	if isType(c, kind) {
+		n++ // it counts itself
+	}
+	return n
 }
 
 // returnedPermanentValue is c put onto the battlefield under the bot's

@@ -2393,6 +2393,34 @@ type Config struct {
 	// (enter_removal.go, #7040). Off (the baseline and the arena's
 	// `heuristic-noenterremoval`) it is left out, as before.
 	PriceEnterRemoval bool
+	// PriceEnterEdicts prices a creature whose enters trigger makes each
+	// player or each opponent sacrifice a creature (Merciless Executioner)
+	// with what the opponents lose, less what the bot does (enter_edict.go,
+	// #7653). Off (the baseline and the arena's
+	// `heuristic-without:PriceEnterEdicts`) it is left out.
+	PriceEnterEdicts bool
+	// PriceCountedBodies prices the cast of a creature whose size is a
+	// count (Pyrogoyf, Lumra) at that count (cast_size.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:PriceCountedBodies`) it
+	// is a 0/0, as its card in hand reads.
+	PriceCountedBodies bool
+	// PriceOffspring prices a cast that pays an offspring cost with the 1/1
+	// token copy it makes (offspring.go, #7653). Off (the baseline and the
+	// arena's `heuristic-without:PriceOffspring`) the paid cast prices as
+	// the plain one.
+	PriceOffspring bool
+	// ExtraBodiesBlock prices the creatures a creature cast brings with it
+	// (an offspring copy, tokens with a declared body) as blockers at
+	// Weights.DangerLife or less (extra_blockers.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:ExtraBodiesBlock`) they
+	// are worth their bodies at any life.
+	ExtraBodiesBlock bool
+	// PriceAttackDoubling prices the cast of a creature whose own attack
+	// doubles the +1/+1 counters on the bot's creatures (Kalonian Hydra)
+	// with half of one such attack (attack_doubling.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:PriceAttackDoubling`) the
+	// row is worth what any triggered row is.
+	PriceAttackDoubling bool
 	// PriceOwnDrawPunishers adds to an each-player draw (Folio of
 	// Fancies) the life the bot's own per-draw punishers take from each
 	// opponent (Scrawling Crawler, a row declaring Fires opponent_draw
@@ -5605,6 +5633,13 @@ func DefaultConfig() Config {
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
+		// #7653: and its edict, its counted size, its offspring copy and the
+		// counters its own attack doubles.
+		PriceEnterEdicts:    true,
+		PriceCountedBodies:  true,
+		PriceOffspring:      true,
+		ExtraBodiesBlock:    true,
+		PriceAttackDoubling: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 		PriceOwnDrawPunishers: true,
 		// #6793: a symmetric damage engine is a race the bot must win.
@@ -6948,6 +6983,11 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
+	c.PriceEnterEdicts = false
+	c.PriceCountedBodies = false
+	c.PriceOffspring = false
+	c.ExtraBodiesBlock = false
+	c.PriceAttackDoubling = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.PriceEngineGrowth = false

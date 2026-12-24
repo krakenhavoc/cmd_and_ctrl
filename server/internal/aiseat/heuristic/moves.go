@@ -1443,7 +1443,13 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6638: an amplifier is worth the damage it adds to the bot's
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)
+			// #7653: its own attack's counters (attack_doubling.go).
+			v += p.attackDoublingValue(st, card, cp.XValue)
 		}
+		// #7653: the token copy a paid offspring cost makes (offspring.go).
+		v += p.offspringValue(st, card, cp)
+		// #7653: and the extra bodies' blocks at low life (extra_blockers.go).
+		v += p.extraBlockersValue(st, card, cp, ps)
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)
