@@ -2645,6 +2645,20 @@ type Config struct {
 	// Sentinel, judged24). Off (the baseline and
 	// `heuristic-blockkillbody`) the kill is the attacker's board value.
 	BlockKillsYield bool
+	// BlockPricesManaCreatures adds to a blocker the bot loses the mana
+	// it makes each turn, priced as KillPricesManaCreatures prices an
+	// opposing mana creature's kill (block_mana_creature.go, #7732: Gyre
+	// Engineer chumping a 5/9 at 40 life). Off (the baseline and
+	// `heuristic-without:BlockPricesManaCreatures`) a mana creature in a
+	// block is its body and rows alone.
+	BlockPricesManaCreatures bool
+	// BlockDeathSurplus lets a creature token's death in a block pay
+	// what the bot's death payoffs return beyond the token's own worth
+	// (block_death_surplus.go, #7723: a Vampire token chumping under the
+	// bot's Butcher of Malakir). Off (the baseline and
+	// `heuristic-without:BlockDeathSurplus`) a payoff can only make the
+	// death free.
+	BlockDeathSurplus bool
 	// PriceDrawEngines counts what a card-draw engine yields that the
 	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
 	// row (Rhystic Study) for the bot's own cast and as an opponent's
@@ -6353,6 +6367,10 @@ func DefaultConfig() Config {
 		// #6719: and an opposing engine's yield.
 		PriceOpposingYield: true,
 		BlockKillsYield:    true,
+		// #7732: and a blocker's mana.
+		BlockPricesManaCreatures: true,
+		// #7723: and what a token's death pays beyond the token.
+		BlockDeathSurplus: true,
 		// #6719: and a draw engine's opponent_cast and draws_at_power rows.
 		PriceDrawEngines: true,
 		// #6793: a Descent that kills the bot first is worth answering.
@@ -7885,6 +7903,8 @@ func BaselineConfig() Config {
 	c.PriceEngineGrowth = false
 	c.PriceOpposingYield = false
 	c.BlockKillsYield = false
+	c.BlockPricesManaCreatures = false
+	c.BlockDeathSurplus = false
 	c.PriceDrawEngines = false
 	c.AnswerSymmetricDamage = false
 	c.ProtectionEvasion = false

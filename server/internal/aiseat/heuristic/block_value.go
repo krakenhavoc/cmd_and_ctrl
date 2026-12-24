@@ -59,6 +59,8 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	} else if !c.IsToken || c.IsCommander {
 		v = max(v, st.permanentValue(c))
 	}
+	// #7732 (Config.BlockPricesManaCreatures): and the mana it makes.
+	v += p.blockerManaLoss(st, c)
 	if c.IsToken && !c.IsCommander {
 		v *= p.cfg.TokenLossShare
 	}
@@ -83,7 +85,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		}
 		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
 		// for it.
-		v += max(l-p.sweptDeathCredit(st, blk, p.ownDeathCredit(st, blk)), 0)
+		v += p.netDeathLoss(blk, l, p.sweptDeathCredit(st, blk, p.ownDeathCredit(st, blk)))
 	}
 	return v
 }
