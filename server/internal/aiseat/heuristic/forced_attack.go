@@ -23,8 +23,10 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //   - when those attackers' total power is at or over the bot's life,
 //     the bot does not force the attack: they may all come at it.
 //
-// Which player each attacker goes at is not modelled: the bot may block
-// what comes at it, and an attack at a third player costs the bot nothing.
+// Which player each attacker goes at is not modelled here: an attack at a
+// third player costs the bot nothing. With Config.HoldForcedAttackMana
+// (forced_attack_hold.go, #7164) the ones likely to come at the bot are
+// priced too, and the row's mana is held through the bot's own turn.
 
 // idleForcedAttack is a forced attack that forces nothing: below passing.
 const idleForcedAttack = -1.0
@@ -48,24 +50,26 @@ func (p *Policy) forcedAttackValue(st *state, row *protocol.ActivatedAbilityView
 		active = st.view.Seats[as].ID
 	}
 	var v float64
-	power, n := 0, 0
+	power := 0
+	var attackers []*protocol.CardView
 	for _, c := range st.bf {
 		if c == nil || c.Controller != active || !isCreature(c) || c.Tapped || hasKeyword(c, "defender") ||
 			(c.SummoningSick && !hasKeyword(c, "haste")) {
 			continue
 		}
-		n++
+		attackers = append(attackers, c)
 		power += max(c.Power, 0)
 		if hasKeyword(c, "vigilance") {
 			continue
 		}
 		v += tapAttackShare * st.w.CreatureValue(c) * p.cfg.RemovalConfidence
 	}
-	if n == 0 {
+	if len(attackers) == 0 {
 		return idleForcedAttack, "forced attack: nothing of the active player's can attack", true
 	}
 	if me := st.evals[st.me]; me != nil && !me.CantLoseLife && power >= me.Life {
 		return idleForcedAttack, "forced attack: the attackers could kill the bot", true
 	}
+	v += p.forcedAttackExchange(st, active, attackers)
 	return v, "activate (force the active opponent's attack)", true
 }

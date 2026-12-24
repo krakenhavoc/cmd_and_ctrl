@@ -120,7 +120,7 @@
     justify-content: flex-start;
     gap: 4px;
     padding: 5px 3px 4px;
-    background: var(--surface-raised);
+    background: none;
     border: 1px solid transparent;
     border-radius: var(--radius);
     color: inherit;
