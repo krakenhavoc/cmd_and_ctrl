@@ -5920,3 +5920,44 @@ still asks through the reactor rule, as decision 3 of the #3013 amendment leaves
 - `effects/tests/to/trigger_independence_7984_test.go`: the eight rows declare their step; Howling Mine with Rites,
   Kami with Dictate and Font of Mythos with Howling Mine go on with no prompt on an opponent's draw step and on their
   controller's own, and the player draws them all; a Mine tapped after it triggers still draws nothing.
+
+## Amendment 2026-12-24 (eleventh) — a scoped record of attack and block rules leaves the board readable (#8000) · Accepted · S75
+
+The trig41 audit found the board-opaque rule asking where the order can't matter. In one four-seat game (seed 4141402,
+`WideStrengthTables[1]`), 9 of the 10 Howling Mine + Rites of Flourishing prompts left after #7984 came from two records:
+Orzhov Advokist's "until your next turn, creatures that player controls can't attack you", a `ScopeYourCreatures` record
+of one `cantAttackPlayer` mod, and a locked record carrying a `setTypes` mod. `triggerOrderBoardOpaqueLocked` read any
+scoped record as opaque, whatever its mods, and `setTypes` was missing from `characteristicModKinds`.
+
+### Decision
+
+The owner's trig42 routine assigned #8000 with this direction.
+
+1. **A scoped record made only of attack and block declaration mods** (`combatDeclarationModKinds`) leaves the board
+   readable: attack requirements and restrictions (goad, "attacks each combat if able", "can't attack you",
+   `cantAttackOwner`, `cantAttackUnlessDefenderControls`, a waived defender) and block requirements and restrictions
+   ("can't be blocked except by", "can't be blocked by tokens", "can block any number", and the rest of the
+   `readerBlockRule` kinds).
+2. **The argument** (the #3013 amendment's test for an exemption). A locked record's characteristic mods were exempt
+   because they do the same thing to their objects in every order. A scoped record also reaches objects that enter or
+   change controller partway through the batch, so that argument doesn't carry over by itself. These mods are read only
+   as attackers or blockers are declared (CR 508.1, CR 509.1), and no step a batch resolves declares either. Whichever
+   objects the record covers as each item resolves, it changes nothing a step reads or writes. Its duration ends at a
+   step or turn boundary, never between two items of one batch.
+3. **Still opaque:** a scoped record with any other mod, whatever else it carries. That includes `addRestrictions`, whose
+   bits also hold "can't activate" and "can't block" together; the as-though-unblocked and by-toughness damage
+   assignments; replacements, preventions and grants; and a record with no mods.
+4. **`setTypes`, `addSupertypes` and `removeSupertypes`** join `characteristicModKinds`. They are layer-4 type changes,
+   like `addTypes` and `setCreatureTypes`, which already exempt a locked record for the #3013 reason. On a locked record
+   they change only the objects it locked in, and do it in every order.
+
+No snapshot, wire or closure-field change. A record the catalog registers is unchanged; only the check reads it
+differently.
+
+### Tests
+
+`effects/tests/to/trigger_independence_8000_test.go`: Howling Mine and Rites of Flourishing on an opponent's draw step
+draw both with no prompt under Orzhov Advokist's record, under a scoped "can't be blocked by tokens", and under a locked
+`setTypes`. A scoped record that adds "can't activate" to the same attack restriction still asks.
+
+**Back-out.** Dropping the `allCombatDeclarationMods` test from `triggerOrderBoardOpaqueLocked` brings every prompt back.
