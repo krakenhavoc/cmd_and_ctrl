@@ -5946,6 +5946,13 @@ type Config struct {
 	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
 	// Off (the baseline) the card is only a loss.
 	CreditOwnDrawTriggers bool
+	// PriceKeepLegs prices each leg of The Eternal Wanderer's "choose
+	// the creature that player keeps" by what is kept: an opponent's at
+	// minus its value, the bot's own at what losing it would cost
+	// (keep_leg.go, #7768, judged54: Mondrak and Purphoros kept over 1/1
+	// tokens). Off (the baseline and the arena's
+	// `heuristic-without:PriceKeepLegs`) the first listed is named.
+	PriceKeepLegs bool
 	// PriceSweepReturns counts what a sweep gives the players whose
 	// permanents it takes (SweepView.Returns: Oversimplify's Fractals,
 	// sweep_returns.go, #7682). Off (the baseline) it is a clean wipe.
@@ -7475,6 +7482,8 @@ func DefaultConfig() Config {
 		HelpfulCastSparesOpponents: true,
 		// #7681: an opponent's draw sets off the bot's own triggers.
 		CreditOwnDrawTriggers: true,
+		// judged54: The Eternal Wanderer's keep legs keep the opponents' least.
+		PriceKeepLegs: true,
 		// #7682: a sweep is priced net of what it gives back.
 		PriceSweepReturns: true,
 		// #7684: Omnath, Locus of Rage's landfall makes a 5/5.
@@ -8355,6 +8364,7 @@ func BaselineConfig() Config {
 	c.PriceCopyPicks = false
 	c.HelpfulCastSparesOpponents = false
 	c.CreditOwnDrawTriggers = false
+	c.PriceKeepLegs = false
 	c.PriceSweepReturns = false
 	c.PriceLandfallTokenBodies = false
 	c.LandBeforeXPricesX = false

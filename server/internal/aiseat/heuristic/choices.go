@@ -1440,6 +1440,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		return 0.5, "commander: leave it"
 
 	case choiceTheirPermanents:
+		// #7768: The Eternal Wanderer's "choose the creature that player
+		// keeps" (keep_leg.go).
+		if v, ok := p.keepLegValue(st, ch, cp.CardIDs); ok {
+			return v, "that player keeps their least"
+		}
 		// #6764: a pick that copies one of what it names (Benthic
 		// Anomaly, foreign_picks.go).
 		if v, ok := p.theirCopyPickValue(st, ch, cp.CardIDs); ok {
@@ -1448,6 +1453,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		return 0, "unrecognised choice"
 
 	case choiceOwnPermanents:
+		// #7768: our own leg of a per-player keep (keep_leg.go).
+		if v, ok := p.keepLegValue(st, ch, cp.CardIDs); ok {
+			return v, "keep our best"
+		}
 		// #6764: "you may turn a permanent you control face up", free
 		// (free_face_up.go).
 		if v, ok := p.faceUpGiftValue(st, ch, cp.CardIDs); ok {
