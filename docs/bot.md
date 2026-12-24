@@ -7394,6 +7394,13 @@ combat. A keyword that saves the creature is worth the save (`grantSave`).
 Banding is not priced. `heuristic-keywordchoiceflat` turns it off, as
 `BaselineConfig` does.
 
+With `Config.HasteNeedsOpenAttack` (`haste_window.go`, #7150), haste for a
+summoning-sick creature is worth nothing once the bot has declared an
+attacker: the pass that lets the haste resolve ends the declaration
+(CR 508.1), so the creature could not join it. With nothing declared yet it
+keeps its price. `heuristic-without:HasteNeedsOpenAttack` turns it off;
+`BaselineConfig` leaves it off.
+
 With `Config.FightRowsReadEnrage` (`own_fight_row.go`, #7406, #3615
 data41), a triggered row the view labels by its ability word alone
 (Ripjaw Raptor's "Enrage: draw a card"; not a card named "Enraged …") is

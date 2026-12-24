@@ -4361,6 +4361,11 @@ type Config struct {
 	// (keyword_counter_pick.go, #7834). It needs PriceKeywordChoices. Off
 	// (the baseline) the options are not priced and the first is taken.
 	PriceKeywordCounters bool
+	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
+	// nothing once the bot has declared an attacker: the pass that lets the
+	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
+	// baseline) it is worth the attack until blockers are declared.
+	HasteNeedsOpenAttack bool
 	// SpareRockHandNeed reads a mana rock as spare (spare_mana.go) only
 	// when the bot's other sources cover the two dearest cards in its
 	// hand or command zone together, and never while a mana permanent in
@@ -8479,6 +8484,7 @@ func DefaultConfig() Config {
 		CombatGrantWindows:       true,
 		PriceKeywordChoices:      true,
 		PriceKeywordCounters:     true,
+		HasteNeedsOpenAttack:     true,
 		SpareRockHandNeed:        true,
 		HandRockMatchesMana:      true,
 		HandRockNextTurn:         true,
@@ -10344,6 +10350,7 @@ func BaselineConfig() Config {
 	c.CombatGrantWindows = false
 	c.PriceKeywordChoices = false
 	c.PriceKeywordCounters = false
+	c.HasteNeedsOpenAttack = false
 	c.SpareRockHandNeed = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
