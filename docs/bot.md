@@ -7403,6 +7403,14 @@ It now declares #6595's `creature_enters` yield (a +1/+1 counter and a
 card). Measured in
 [the measurement](bot-measurements/6903-a-fetch-before-the-casts-and-the-great-henges-yield.md).
 
+**A rock before the activation it pays for** (#7622,
+`RockFundsActivation`, `rock_funds_activation.go`). The turn plan holds
+only casts, so Ransom Note's {2} was paid from Sol Ring and a Mountain
+and stranded Arcane Signet. When the decision is an activation that costs
+mana, and the mana model pays for a rock and then the activation but not
+the other way round, the rock is cast first. Measured in
+[the measurement](bot-measurements/7622-a-rock-before-an-activation-and-a-cast-payoff-first.md).
+
 **An idle rock in the first main phase** (#6835, `IdleRockFirstMain`,
 `idle_rock_first_main.go`). `IdleLateRocks` casts a late mana rock with
 mana nothing else wants only in the turn's last main phase, so in the
@@ -8342,6 +8350,7 @@ and off in `BaselineConfig()`:
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
 | `PlanRockFundsSet` | true | A late mana rock (priced below zero, no open deficit) in a pair with one other cast, not a sweep, that the bot can pay for only with the rock first counts at 0.10 instead of its own price (#7484, `plan_rock_funds.go`): Arcane Signet off two Swamps, then Vihaan, Goldwaker off the Mountain, Commander's Sphere and the Signet, beats Vihaan alone with the Signet stranded. A pair the bot can pay either way, and any set of three or more, keeps the rock's price. The arena's `heuristic-rockfundsnothing` turns it off. |
+| `PlanCastPayoffsFirst` | true | A turn-plan permanent with a triggered row that pays on each spell the bot casts (`cast_payoff`, or `fires: you_cast`) goes before the members it pays on, unless a sweep in the window would remove it (#7622, `plan_cast_payoff.go`): Guttersnipe before a burn spell, Sunbird's Invocation before Karn and Jace. A set that order can't pay for is tried in §4's order. |
 | `PlanCountedDrawsLast` | true | A turn-plan member whose draw is counted over the bot's creatures goes after the creature members that add to the count (#6655, `plan_counted_draw.go`): Armorcraft Judge after the dorks Grumgully, the Generous puts a counter on, Shamanic Revelation after the creatures. A creature whose counted draw reads its own +1/+1 counter counts itself. The arena's `heuristic-nocounteddrawslast` turns it off. |
 | `LandSpendRocks` | true | The land drop's spend search (`land_spend.go`, `land_two_turns.go`) pays for a mana permanent cast this turn first and counts its mana for the spells after it (`castAddsMana`: a Signet, a Talisman, Arcane Signet), and reads a land's `trigger_adds` mana (Wolfwillow Haven), #7050. Forest, Gruul Signet and Bello off the Signet now beats Temple of Abandon on turn 3. Next turn's set in the two-turn rule still reads a rock as a spell. The arena's `heuristic-nolandspendrocks` turns it off. |
 | `IdleLateRocks` | on | The idle late rock (ADR 0126 §2). |

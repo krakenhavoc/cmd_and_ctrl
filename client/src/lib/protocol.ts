@@ -5506,6 +5506,9 @@ export interface PurposeView {
     min_mana_value?: number;
     damage_each_opponent?: number;
     lose_life_each_opponent?: number;
+    // #7622: Sunbird's Invocation.
+    free_cast?: boolean;
+    from_hand?: boolean;
   };
   // ADR 0126 (amendment of 2026-10-08): what happens to each target,
   // one entry per target clause of the statement this purpose rides

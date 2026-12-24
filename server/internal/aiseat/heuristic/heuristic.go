@@ -4015,6 +4015,18 @@ type Config struct {
 	// reads its own +1/+1 counter. Off (BaselineConfig and the arena's
 	// `heuristic-nocounteddrawslast`) orders the plan as before.
 	PlanCountedDrawsLast bool
+	// PlanCastPayoffsFirst orders a turn-plan permanent that pays
+	// whenever the bot casts a spell before the members it pays on
+	// (plan_cast_payoff.go, #7622): Guttersnipe before Faithless
+	// Looting, Sunbird's Invocation before Karn and Jace. On in
+	// DefaultConfig; off in BaselineConfig.
+	PlanCastPayoffsFirst bool
+	// RockFundsActivation casts a mana rock before an activation when
+	// the mana pays for both in that order only
+	// (rock_funds_activation.go, #7622): Arcane Signet off Sol Ring, then
+	// Ransom Note off a Mountain and the Signet. On in DefaultConfig;
+	// off in BaselineConfig.
+	RockFundsActivation bool
 	// IdleLateRocks casts a mana source with no open deficit in the
 	// turn's last main-phase window when nothing else on offer is priced
 	// above LeftoverThreshold, so its mana is not left unused (ADR 0126
@@ -5436,7 +5448,11 @@ func DefaultConfig() Config {
 		PlanNextTurnDiscount: 0.75,
 		PlanCommanderEngine:  0.50,
 		PlanCountedDrawsLast: true,
-		IdleLateRocks:        true,
+		// #7622: Guttersnipe before the spells that trigger it.
+		PlanCastPayoffsFirst: true,
+		// #7622: Arcane Signet before the Clue its mana helps crack.
+		RockFundsActivation: true,
+		IdleLateRocks:       true,
 		// #6920: a card drawn under Sheoldred costs 2 life.
 		PriceDrawPunishers: true,
 		// #7023: a token sacrificed under Bloodroot Apothecary costs 2 poison.
@@ -6890,6 +6906,8 @@ func BaselineConfig() Config {
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
+	c.PlanCastPayoffsFirst = false
+	c.RockFundsActivation = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
 	c.IdleLateRocks = false
@@ -8096,6 +8114,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
 		// #7088 (loyalty_before_cast.go): a free plus ability before a
 		// cast, which the next window offers again.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.rockFundsActivation(st, in.Moves, d); ok {
+		// #7622 (rock_funds_activation.go): the rock an activation would
+		// strand, when its mana pays for the activation too.
 		d, plan = d2, nil
 	}
 	// #7318 (delve_saves.go): paid with graveyard cards nothing uses.

@@ -1773,6 +1773,11 @@ type CastPayoff struct {
 	DamageEachOpponent int
 	// LoseLifeEachOpponent is the life each opponent loses per cast.
 	LoseLifeEachOpponent int
+	// FreeCast: each such cast may cast another spell without paying its
+	// mana cost (#7622): Sunbird's Invocation.
+	FreeCast bool
+	// FromHand: it pays only on a spell cast from its controller's hand.
+	FromHand bool
 }
 
 // The kinds of spell a CastPayoff pays on.

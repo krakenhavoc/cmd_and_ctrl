@@ -980,6 +980,11 @@ type CastPayoffView struct {
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses per cast.
 	LoseLifeEachOpponent int `json:"lose_life_each_opponent,omitempty"`
+	// FreeCast: each such cast may cast another spell without paying its
+	// mana cost (Sunbird's Invocation, #7622).
+	FreeCast bool `json:"free_cast,omitempty"`
+	// FromHand: it pays only on a spell cast from hand.
+	FromHand bool `json:"from_hand,omitempty"`
 }
 
 // LifeGainPayoffView is game.LifeGainPayoff on the wire: what a row pays
@@ -1263,7 +1268,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 	}
 	if c := p.CastPayoff; c != nil {
 		v.CastPayoff = &CastPayoffView{Spells: c.Spells, MinManaValue: c.MinManaValue,
-			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent}
+			DamageEachOpponent: c.DamageEachOpponent, LoseLifeEachOpponent: c.LoseLifeEachOpponent,
+			FreeCast: c.FreeCast, FromHand: c.FromHand}
 	}
 	if dg := p.CreatureAtDevotion; dg != nil {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
