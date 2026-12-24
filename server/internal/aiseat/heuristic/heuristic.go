@@ -4970,6 +4970,13 @@ type Config struct {
 	// it deal (block_own_amps.go, #7141). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-blockownamps`.
 	BlockOwnDamageBonus bool
+	// BlockIncomingAmps has a block read the damage amplifiers on each
+	// opposing attacker aimed at the bot or its permanents: its
+	// controller's (Angrath's Marauders, Torbran), and a third seat's
+	// AnySource one (Gisela) (block_incoming_amps.go, #7750). Needs
+	// DamageAmplifiers. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:BlockIncomingAmps`.
+	BlockIncomingAmps bool
 	// BlockFreeGangKills credits each step of a gang block with the
 	// attacker's kill when every blocker in it dies for free under the
 	// bot's own death payoffs and the free blockers on offer complete
@@ -6896,6 +6903,8 @@ func DefaultConfig() Config {
 		BlockStopsHits:     true,
 		// #7141: Gisela's doubling and halving in a block.
 		BlockOwnDamageBonus: true,
+		// #7750: and the attackers' amplifiers on their damage at it.
+		BlockIncomingAmps: true,
 		// #7141: a gang of free deaths built up to a kill.
 		BlockFreeGangKills: true,
 		// #7141: Elenda's growth on each death.
@@ -7302,6 +7311,7 @@ func BaselineConfig() Config {
 	c.BlockSpendsSaves = false
 	c.BlockStopsHits = false
 	c.BlockOwnDamageBonus = false
+	c.BlockIncomingAmps = false
 	c.BlockFreeGangKills = false
 	c.BlockSourceGrowth = false
 	c.BlockSelfSaves = false
