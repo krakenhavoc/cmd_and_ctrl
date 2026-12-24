@@ -5770,7 +5770,10 @@ declares an exile sweep of `colored_mana_value_x_or_less`
 (`game.SweepColoredManaValueXOrLess`), which `sweepShare` reads with the
 X the move names (`colored_sweep.go`): one or more colors and mana value
 X or less, a token's being 0. `legal.sweepReaches` has no X and takes
-every colored permanent. `Config.PriceColoredSweeps` is the switch; off
+every colored permanent. X=0 is priced the same way, since it takes the
+colored tokens, where every other `{X}` row announced at 0 stays below
+passing, and an opponent's −X on the stack is read as taking the bot's own
+colored permanents (#6665). `Config.PriceColoredSweeps` is the switch; off
 (`heuristic-without:PriceColoredSweeps`, and `BaselineConfig`) the class
 is read as no sweep.
 
