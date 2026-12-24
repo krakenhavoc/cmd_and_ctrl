@@ -427,6 +427,14 @@ type Purpose struct {
 	// damage grows each upkeep and hits every player alike, so whoever
 	// has the least life dies to it first. Declared on the card only.
 	UpkeepDamageEachPlayerGrows int
+
+	// UpkeepSacrificesSelfWithoutCreature is set on a permanent whose
+	// upkeep trigger reads "sacrifice a creature. If you can't, sacrifice
+	// this" (#7963, Eldrazi Monument): with no creature on its
+	// controller's side but itself, the trigger on the stack sacrifices
+	// it. A reader prices removal at it as already spent.
+	UpkeepSacrificesSelfWithoutCreature bool
+
 	// PowerCountsCreatures is set on a creature whose power is the number
 	// of creatures its controller controls (#6723): Adeline, Resplendent
 	// Cathar. The tokens its controller makes as it attacks add to the
@@ -523,6 +531,12 @@ type Purpose struct {
 	// player may decline or one only some players get. Refused off a
 	// triggered row.
 	DrawStepDraws int
+	// RevealsTopDrains is set on a triggered row that reveals the top card
+	// of its controller's library, puts it into their hand, and makes each
+	// opponent lose life equal to its mana value (#7953): Yuriko, the
+	// Tiger's Shadow. The bot reads it when it chooses what to leave on
+	// top of its own library.
+	RevealsTopDrains bool
 	// FreePlayExiled is set on an activated row (or its mode) that lets
 	// its controller play one exiled card free (#6665). It says which:
 	// FreePlayFromSource for the cards exiled with the row's own source
@@ -794,6 +808,12 @@ type Purpose struct {
 	// fire a FiresPlayerAttacks row (#6922): Aurelia, the Law Above's 3
 	// and 5. Refused off such a row, and such a row needs it.
 	AttackersAtLeast int
+	// AttackerMinPower is the power at least one attacking creature must
+	// have to fire a FiresYouAttack or FiresYouAttackPlayer row (#7638):
+	// Bitter Work's and Jolene, Plundering Pugilist's 4. On a
+	// FiresYouAttackPlayer row it is asked of the creatures attacking
+	// that player. Refused on any other row.
+	AttackerMinPower int
 	// PerOpponent: one firing does its amounts once for each opponent
 	// of its controller (#6659): Adeline, Resplendent Cathar's attack
 	// trigger is {Fires: you_attack, Tokens: 1, CreatureTokens: 1,
@@ -902,8 +922,13 @@ type Purpose struct {
 	// CastSpellsHistoric (Jhoira, Weatherlight Captain), or "" for any
 	// spell (Leader's Talent 3). Refused unless Fires is you_cast. CastSpellsTreasurePaid
 	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
-	// spent to cast.
+	// spent to cast. CastSpellsColorlessCreature (#7331) is Ugin's Mastery's.
 	CastSpells string
+	// Manifests is the cards one firing manifests from the top of its
+	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
+	// a face-down 2/2 creature and no token, so Tokens and CreatureTokens
+	// don't count it. Refused without Fires.
+	Manifests int
 	// DamageEachOpponentCastMV: on a you_cast row, one firing deals each
 	// opponent damage equal to the mana value of the spell whose cast
 	// fired it (#7080): Alchemist's Talent 3. No printed number would be
@@ -978,8 +1003,16 @@ type Purpose struct {
 	// DamageEachOpponentPower: a self_dies row deals each opponent
 	// damage equal to its source's power as it died (#7141; Flaming
 	// Tyrannosaurus). The amount is the source's, so it is a flag the
-	// reader counts from the view. Refused off a self_dies trigger.
+	// reader counts from the view. A self_attacks row deals its source's
+	// power as it resolves (#7638; Giggling Skitterspike). Refused on any
+	// other row.
 	DamageEachOpponentPower bool
+	// DamageEachOpponentPerType is a counted amount (#7638): the
+	// lowercase subtype whose permanents under its controller's
+	// control are the damage a self_attacks row deals to each opponent:
+	// Dáin of the Ancient Halls "dwarf", Eivor, Battle-Ready
+	// "equipment". Refused on any other row.
+	DamageEachOpponentPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -1517,7 +1550,9 @@ type Purpose struct {
 	// CardPurposeOfPtr), and the heuristic prices the turn-face-up
 	// special action by it. Declared on the card slot only, of a card
 	// with a face-down cast offer. Same restrictions as Kicked. A pointer
-	// so Purpose stays comparable.
+	// so Purpose stays comparable. Its EntryCounters are never declared:
+	// CardPurposeOfPtr projects them from FaceDownCast.AsTurnedFaceUp
+	// (faceUpPurpose, #7635).
 	FaceUp *Purpose
 }
 
@@ -1614,6 +1649,12 @@ const (
 	// creature (#6659; Adeline, Resplendent Cathar's "whenever you
 	// attack", CR 508.1).
 	FiresYouAttack TriggerFrequency = "you_attack"
+	// FiresYouAttackPlayer: once each combat for each player its
+	// controller attacks with one or more creatures (#7638; Horizon
+	// Explorer's "whenever you attack a player"). An attack at a
+	// planeswalker fires nothing. AttackerMinPower narrows it to the
+	// players a creature that big attacks (Bitter Work).
+	FiresYouAttackPlayer TriggerFrequency = "you_attack_player"
 	// FiresSelfDies: once, when its source dies (#6712; Kokusho, the
 	// Evening Star's "When Kokusho dies, each opponent loses 5 life").
 	// The row's amounts are what that one death does; the bot charges
@@ -1717,7 +1758,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -1842,6 +1883,11 @@ type TargetPurpose struct {
 	Slot int
 	// Draws is the cards the target player draws: Sign in Blood 2.
 	Draws int
+	// DrawsIsX is set when the target player draws the spell's or
+	// ability's X (#7959: Blue Sun's Zenith's "target player draws X
+	// cards"). Draws is then zero, and a reader takes the X the move
+	// names, as DamageIsX does.
+	DrawsIsX bool
 	// ExtraTurns is the extra turns the target player takes after this
 	// one (CR 500.7): Time Warp 1, Time Stretch 2. Whoever the move
 	// aims it at takes them, so a bot aims it at itself (ADR 0188
@@ -1871,6 +1917,12 @@ type TargetPurpose struct {
 	// Damage is then zero, and a reader takes the X the move names, as
 	// Sweep.AmountIsX does.
 	DamageIsX bool
+	// DamageDividedEvenly is set beside DamageIsX when the X is divided
+	// evenly, rounded down, among every target the move names (#7960:
+	// Fireball's "X damage divided evenly, rounded down, among any number
+	// of targets"). Each target then takes X divided by the number of
+	// targets, and nothing at all when there are more targets than X.
+	DamageDividedEvenly bool
 	// DamagePerTapped is the damage dealt to the target for each
 	// permanent the spell's "tap any number of untapped creatures" cost
 	// tapped (#3961): Burn at the Stake's "three times the number of
@@ -2207,7 +2259,7 @@ func (t TargetPurpose) IsZero() bool {
 // HasPlayerAmount reports whether the entry names an amount only a
 // player can be given: a draw, a discard, a token or a life change.
 func (t TargetPurpose) HasPlayerAmount() bool {
-	return t.Draws != 0 || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
+	return t.Draws != 0 || t.DrawsIsX || t.Discards != 0 || t.Tokens != 0 || t.LifeGain != 0 || t.LifeLoss != 0 || t.LifeLossPerControlled != "" || t.ExtraTurns != 0
 }
 
 // ForTargets is the Purpose.Targets of these entries, nil for none.
@@ -2584,6 +2636,10 @@ const (
 	ReturnsArtifact             = "artifact"
 	ReturnsInstantOrSorcery     = "instant_or_sorcery"
 	ReturnsNoncreaturePermanent = "noncreature_nonland_permanent"
+	// ReturnsAnyCard is any card (#7975: Den Protector's "return target
+	// card from your graveyard to your hand" as it is turned face up).
+	// Purpose.FaceUp only, to hand only.
+	ReturnsAnyCard = "card"
 	// The other kinds a you_cast row names (#6696). Purpose.CastSpells
 	// only; no CastPayoff pays on them.
 	CastSpellsArtifact    = "artifact"
@@ -2591,6 +2647,10 @@ const (
 	CastSpellsEnchantment = "enchantment"
 	// CastSpellsHistoric is an artifact, a legendary or a Saga (CR 700.6).
 	CastSpellsHistoric = "historic"
+	// CastSpellsColorlessCreature is a creature spell with no colour
+	// (#7331): an artifact creature, an Eldrazi, or any card cast face
+	// down (CR 708.2a).
+	CastSpellsColorlessCreature = "colorless_creature"
 )
 
 // EntryPowerDamage is Purpose.EntryPowerDamage (#7381): the entering
@@ -2721,6 +2781,13 @@ type Sweep struct {
 	// and Partial, which a reader that does not know it still prices as
 	// an upper bound.
 	ByVote bool
+	// CombatOnly is set when the sweep hits only attacking or blocking
+	// creatures: Brigid, Hero of Kinsbaile's "each attacking or blocking
+	// creature target player controls". Declared with Partial. Smart
+	// auto-pass reads it on a {T} row whose every target is a player
+	// (#7758): the row answers only while another player's creature is in
+	// combat.
+	CombatOnly bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
@@ -2957,6 +3024,29 @@ func (d *CardDef) declaredPurpose() Purpose {
 	return *d.Purpose
 }
 
+// faceUpPurpose is the declared Purpose.FaceUp with the printed, fixed
+// "as this creature is turned face up, put N +1/+1 counters on it"
+// (FaceDownCast.AsTurnedFaceUp) projected onto its EntryCounters (#7635):
+// Hooded Hydra's five, Bubble Smuggler's four. A count computed as the
+// permanent turns up (Crowd-Control Warden) is not projected, because no
+// number here would be true. Nil when the card says neither.
+func (d *CardDef) faceUpPurpose() *Purpose {
+	declared := d.declaredPurpose().FaceUp
+	for i := range d.AlternativeCosts {
+		fd := d.AlternativeCosts[i].FaceDown
+		if fd == nil || fd.AsTurnedFaceUp == nil || fd.AsTurnedFaceUp.Count != nil || fd.AsTurnedFaceUp.N <= 0 {
+			continue
+		}
+		var out Purpose
+		if declared != nil {
+			out = *declared
+		}
+		out.EntryCounters = &EntryCounterAmounts{{Kind: CounterPlusOne, Amount: fd.AsTurnedFaceUp.N}}
+		return &out
+	}
+	return declared
+}
+
 // CardPurposeOfPtr is CardPurposeOf without the receiver copy (#2113).
 func CardPurposeOfPtr(c *Card) Purpose {
 	d := catalogDef(catalogKeyOf(c))
@@ -2967,13 +3057,14 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		// look at it is sent (redactCardForViewer clears Purpose
 		// otherwise). Nothing else of the card's purpose crosses.
 		if c.faceDownPermanent() {
-			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil && fd.declaredPurpose().FaceUp != nil {
-				return Purpose{FaceUp: fd.Purpose.FaceUp}
+			if fd := catalogDef(underlyingTextKeyOf(c)); fd != nil {
+				return Purpose{FaceUp: fd.faceUpPurpose()}
 			}
 		}
 		return Purpose{}
 	}
 	p := d.declaredPurpose()
+	p.FaceUp = d.faceUpPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
 	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {
@@ -3121,6 +3212,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastFromHandMaxMV:       max(p.FreeCastFromHandMaxMV, o.FreeCastFromHandMaxMV),
 		FreeWithCommander:           p.FreeWithCommander && o.FreeWithCommander,
 		DrawStepDraws:               p.DrawStepDraws + o.DrawStepDraws,
+		RevealsTopDrains:            p.RevealsTopDrains || o.RevealsTopDrains,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
@@ -3175,6 +3267,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		CastPayoff:                  p.CastPayoff,
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations + o.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse + o.Impulse,
+
+		// #7963 (self_sacrifice_doom.go).
+		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature || o.UpkeepSacrificesSelfWithoutCreature,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
@@ -3198,6 +3293,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
 	out.OwnReturnDraws = p.OwnReturnDraws + o.OwnReturnDraws
+	out.Manifests = p.Manifests + o.Manifests
 	out.CopiesToken = p.CopiesToken || o.CopiesToken
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)

@@ -16,6 +16,7 @@
 **Amended:** 2026-11-25 · #6210 — a mana-production replacement that asks for a colour chooses it at the tap, see the amendment at the end
 **Amended:** 2026-09-22 · Branch `feat/amount-replacements` — §13's deferred `RepEventManaProduced` is answered and the draw event grows a COUNT, see [§5ab](#5ab-amendment-2026-09-22-the-last-two-amount-replacements--mana-produced-and-cards-drawn)
 **Amended:** 2026-09-29 · Branch `fix/shuffle-after-replacement-1735` — a redirected library destination can now be a genuine shuffle, not just a placement, see [§5ah](#5ah-amendment-2026-09-29-a-redirected-library-destination-can-ask-for-a-shuffle)
+**Amended:** 2026-12-24 · #7946 — a token creation's prompt suggests the most tokens, see the last amendment
 **Amended:** 2026-10-01 · Branch `feat/1743-explore-the-vastlands` — §5x's run takes an arbitrary choose_cards leg per seat, and a look-and-take can name two kinds of card at once, see [§5ai](#5ai-amendment-2026-10-01-a-card-set-pick-is-a-run-too--every-player-chooses-from-their-own-look)
 **Amended:** 2026-10-04 · Branch `feat/s58-0115-pr3-commander-return-switch` — the CR 903.9 built-in applies to a HAND or LIBRARY destination only (CR 903.9b); a commander put into a graveyard or exile lands there and the CR 903.9a state-based action asks its owner afterwards. §5f's resume and §5af's ask-before-paying now serve bounces and tucks only. See [ADR 0115](0115-commanders-die.md)
 **Amended:** 2026-10-15 · Branch `fix/3482-stable-replacement-ids` — a catalog or dredge `ReplacementEffectID` names its source OBJECT, not its position in a zone, see [§5aj](#5aj-amendment-2026-10-15-an-effect-id-names-an-object-not-a-slot)
@@ -5853,3 +5854,19 @@ Damage that can't be prevented (CR 615.12) needs no case: the shield is applied 
 **What holds it true.** `TestPreventsAllIsWhatTheShieldDoes` (`effects/tests/r/replacement_prevent_all_test.go`) runs every declared `Replace` over amounts from 1 to 23 with no game and expects no damage left. It also lists by name the cards that declare it beside an additional effect, so a new one is read by a person. The same file plays the issue's pairs without a prompt, then takes the declaration away and answers the prompt in every order.
 
 **Snapshot impact.** None. The declaration is catalog data, or is worked out from the shield's record as it is gathered.
+
+## Amendment 2026-12-24 (S75, #7946): a token creation suggests the most tokens
+
+**The problem.** The #7556 suggestion covers damage and counters only. Xorn's "instead create those tokens plus an additional Treasure token" beside Doubling Season opened the CR 616.1 prompt with nothing suggested, and the order matters: Xorn first makes four Treasures, Doubling Season first makes three. The trig39 audit on #7946 found it in 1 of 104 prompts; Peregrin Took, Jolene and Quina have the same shape beside Doubling Season, Parallel Lives, Anointed Procession, Mondrak or Primal Vigor.
+
+**Decision.** A new declaration, `ModifyAddTokens(token, n)`, says "those tokens plus N additional <token>": a new group of N of the printed token appended to the creation. Xorn, Jolene and `effects.PlusAnAdditionalTokenReplacement` (Peregrin Took, Quina) declare it, and the catalog test holds each to its `Replace`. On a token creation, `suggestTokenOrderLocked` (`game/replacement_token_suggest.go`) plays every order of the prompt's effects, if every one is a declared multiplier or a declared token adder, and suggests the order with the most tokens: "most tokens: 4 instead of 3". The chooser is the player the tokens are created under (CR 616.1). Two adders and no doubler suggest the listed order, with "every order gives the same result".
+
+**Limits.** A token adder is declared only for a token its controller is plainly better off having more of (a Treasure, a Food, a 1/1 Frog). Nothing is suggested if:
+
+- an effect is not declared: Chatterfang's "that many Squirrels", Academy Manufactor's rewrite;
+- the count of a kind that no adder makes changes with the order;
+- the order with the most tokens doesn't also have the most of every kind.
+
+A token adder never counts toward skipping the prompt (`interchangeable`).
+
+**Snapshot impact.** None. The declaration is catalog data, and the suggestion is worked out again when a restore rebuilds the prompt.

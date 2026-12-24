@@ -284,6 +284,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExilesHost && slot != PurposeOnActivated {
 		fail("exiles its host (ExilesHost) off an activated row (#7081)")
 	}
+	if p.RevealsTopDrains && slot != PurposeOnTriggered {
+		fail("declares RevealsTopDrains off a triggered row (#7953)")
+	}
 	if p.FreeCastTopCount < 0 || (p.FreeCastTopCount > 0 && p.FreeCastTop != "") {
 		fail("sets FreeCastTopCount below zero or beside FreeCastTop (#7941)")
 	}
@@ -435,8 +438,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or noncreature (#7009, #7141)", p.ReturnsSource))
 	}
-	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.DamageEachOpponent != 0) {
-		fail("sets DamageEachOpponentPower off a self_dies trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141)")
+	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || (p.Fires != game.FiresSelfDies && p.Fires != game.FiresSelfAttacks) || p.DamageEachOpponent != 0) {
+		fail("sets DamageEachOpponentPower off a self_dies or self_attacks trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141) or attacks (#7638)")
 	}
 	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
 		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
@@ -774,10 +777,24 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.EquipCost != "" {
 		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}
+	if p.DamageEachOpponentPerType != "" {
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks {
+			fail("sets DamageEachOpponentPerType on a row that does not fire on its source attacking (#7638)")
+		}
+		if p.DamageEachOpponent != 0 || p.DamageEachOpponentPower {
+			fail("counts the damage to each opponent beside a printed DamageEachOpponent, or two ways (#7638)")
+		}
+		if t := p.DamageEachOpponentPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+			fail("names a DamageEachOpponentPerType subtype that is not one lowercase word (#7638)")
+		}
+	}
 	if p.SacrificedWithout != "" && (slot != PurposeOnTriggered || p.SacrificedWithout != strings.ToLower(p.SacrificedWithout)) {
 		fail("sets SacrificedWithout off a triggered row or not in lowercase — it is what a state trigger's source needs to stay (#7617)")
 	}
 	if p.Fires == "" {
+		if p.AttackerMinPower != 0 {
+			fail("sets AttackerMinPower without Fires — it is the power an attacker needs to fire the row (#7638)")
+		}
 		if p.PlayerSacrifices != "" {
 			fail("sets PlayerSacrifices without Fires — it is what one firing of an upkeep trigger takes (#7617)")
 		}
@@ -802,8 +819,13 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
-		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || p.GraveyardReturn != nil || p.CopiesToken {
+		// #7975: a turned-face-up trigger's return rides Purpose.FaceUp,
+		// which fires once, as the permanent turns up.
+		if p.DamageEachOpponentCastMV || p.TargetCounters != 0 || (p.GraveyardReturn != nil && slot != PurposeOnFaceUp) || p.CopiesToken {
 			fail("sets DamageEachOpponentCastMV, TargetCounters, GraveyardReturn or CopiesToken without Fires — each is what one firing does (#7080)")
+		}
+		if p.Manifests != 0 {
+			fail("sets Manifests without Fires — it is what one firing manifests (#7331)")
 		}
 		if p.DamageDefender != 0 {
 			fail("sets DamageDefender without Fires — it is what one firing of a creature_attacks row deals (#6724)")
@@ -857,25 +879,30 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	switch p.CastSpells {
 	case "", game.CastPayoffNoncreature, game.CastPayoffInstantOrSorcery, game.CastSpellsLegendary, game.CastSpellsTreasurePaid,
-		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric:
+		game.CastSpellsArtifact, game.CastSpellsCreature, game.CastSpellsEnchantment, game.CastSpellsHistoric,
+		game.CastSpellsColorlessCreature:
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
 	}
-	if p.TargetCounters < 0 || p.OwnReturnDraws < 0 {
+	if p.TargetCounters < 0 || p.OwnReturnDraws < 0 || p.Manifests < 0 {
 		fail("has a negative amount")
 	}
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
 		fail("sets CopiesToken on a row that does not fire on its Class becoming a level (#7080)")
 	}
-	if p.GraveyardReturn != nil && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves && p.Fires != game.FiresSelfDies {
+	if p.GraveyardReturn != nil && slot != PurposeOnFaceUp && p.Fires != game.FiresBecomesLevel && p.Fires != game.FiresSelfLeaves && p.Fires != game.FiresSelfDies {
 		fail("sets GraveyardReturn on a row that does not fire on its Class becoming a level or on its source leaving or dying (#7080, #7737, #7615)")
 	}
 	if r := p.GraveyardReturn; r != nil {
 		switch r.Kind {
 		case game.ReturnsCreature, game.ReturnsArtifact, game.ReturnsInstantOrSorcery, game.ReturnsNoncreaturePermanent:
+		case game.ReturnsAnyCard:
+			if slot != PurposeOnFaceUp || !r.ToHand {
+				fail("sets GraveyardReturn of any card off a turned-face-up return to hand (#7975: Den Protector)")
+			}
 		default:
 			fail("sets GraveyardReturn to an unknown kind of card " + strconv.Quote(r.Kind) + " (#7080)")
 		}
@@ -897,6 +924,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 			fail("sets CounterAnthem without a counter kind, a threshold of at least 1 and a pump that only adds (#6724)")
 		}
 	}
+	if p.AttackerMinPower < 0 || (p.AttackerMinPower != 0 && p.Fires != game.FiresYouAttack && p.Fires != game.FiresYouAttackPlayer) {
+		fail("sets AttackerMinPower below 0, or on a row that does not fire on its controller attacking — it is the power an attacker needs to fire it (#7638)")
+	}
 	if p.HalvesLife && p.Fires != game.FiresCombatDamageToPlayer {
 		fail("sets HalvesLife on a row that does not fire on its source dealing combat damage to a player (#6791)")
 	}
@@ -909,7 +939,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once := p
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
-	once.EnteringDamage = 0
+	once.EnteringDamage, once.AttackerMinPower = 0, 0
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
 	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
@@ -1557,6 +1587,12 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
+		}
+		if e.DrawsIsX && e.Draws != 0 {
+			fail(fmt.Sprintf("sets both Draws and DrawsIsX on slot %d (#7959)", e.Slot))
+		}
+		if e.DamageDividedEvenly && !e.DamageIsX {
+			fail(fmt.Sprintf("sets DamageDividedEvenly without DamageIsX on slot %d (#7960)", e.Slot))
 		}
 		if e.DamageKicked != 0 && where != "card" {
 			fail(fmt.Sprintf("sets DamageKicked on slot %d outside the card's own purpose: only a cast pays a kicker (#7780)", e.Slot))

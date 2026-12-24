@@ -135,6 +135,10 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 			saved += v
 			if lethal {
 				why += ", shield: prevents lethal combat damage"
+			} else if dmg, _ := st.combatDamageComing(); p.halfLifeFog(card, cp) && st.costsHalfLife(dmg) {
+				// #6770 (half_life_fog.go).
+				saved += max(halfLifeSave-v, 0)
+				why += ", shield: prevents damage worth half my life"
 			} else {
 				why += ", shield: prevents combat damage"
 			}
@@ -163,6 +167,20 @@ func (p *Policy) shieldOnStack(st *state) bool {
 // it would kill the bot (its life, or one commander's damage), else the
 // life at Weights.Life a point. lethal says which.
 func (st *state) combatDamageSave() (float64, bool) {
+	dmg, lethal := st.combatDamageComing()
+	switch {
+	case dmg <= 0:
+		return 0, false
+	case lethal:
+		return shieldLethalSave, true
+	}
+	return st.w.Life * float64(dmg), false
+}
+
+// combatDamageComing is the combat damage that reaches the bot this turn
+// on an opponent's turn once blockers are declared, and whether it, or one
+// commander's part of it, kills the bot.
+func (st *state) combatDamageComing() (int, bool) {
 	if st.myTurn || st.step != "declare_blockers" || st.myEval == nil {
 		return 0, false
 	}
@@ -200,10 +218,7 @@ func (st *state) combatDamageSave() (float64, bool) {
 	if !st.myEval.CantLoseLife && dmg >= st.myEval.Life {
 		lethal = true
 	}
-	if lethal {
-		return shieldLethalSave, true
-	}
-	return st.w.Life * float64(dmg), false
+	return dmg, lethal
 }
 
 // shieldIdle is a shield spell's price when it saves nothing: below

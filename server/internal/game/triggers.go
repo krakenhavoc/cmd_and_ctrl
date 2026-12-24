@@ -95,6 +95,16 @@ type EntryWatch struct {
 	YourControl bool
 }
 
+// LifeWatch declares what a row that watches life totals changing sees,
+// so the trigger-order check can read its filter without calling
+// AppliesTo (#7820).
+type LifeWatch struct {
+	// YouGain: only the row's controller gaining life ("whenever you
+	// gain life"), whatever else the row asks (the first time each turn,
+	// during your turn).
+	YouGain bool
+}
+
 // TriggeredAbility declares one auto-fire trigger on a catalog card.
 // Cards declare a list (effects.Spec.Triggered) — typical creatures
 // have zero entries, ETB-trigger creatures have one or two.
@@ -122,6 +132,23 @@ type TriggeredAbility struct {
 	// excludes, which TestEntryWatchRowsMatchOnlyTheirFilter probes for
 	// every catalog row that declares one.
 	EntryWatch EntryWatch
+
+	// LifeWatch is the filter of a row that watches life totals changing,
+	// declared as data beside its AppliesTo (ADR 0018's amendment of
+	// 2026-12-24, #7820). The zero value declares nothing.
+	// effects.WhenYouGainLifeOnly sets it. It is a promise the
+	// trigger-order check relies on (reactorLocked): AppliesTo matches no
+	// EventChangeLife the filter excludes, which
+	// TestLifeWatchRowsMatchOnlyTheirFilter probes for every catalog row
+	// that declares one.
+	LifeWatch LifeWatch
+
+	// ManaTax declares, as data beside Effect, that the row is a fixed
+	// mana tax ("unless that player pays {2}") and what a decline does
+	// (ADR 0018's amendment of 2026-12-24, #7755). The zero value
+	// declares nothing. The effect itself is unchanged and never reads
+	// it; the trigger-order check does (taxBatchWhyLocked).
+	ManaTax ManaTax
 
 	// TapSelfDamage declares, as data beside AppliesTo, that this row is
 	// "Whenever this permanent becomes tapped, it deals N damage to you"
@@ -739,8 +766,11 @@ type TriggeredAbility struct {
 	// ("When this creature enters, …": Gray Merchant of Asphodel). Set by
 	// effects.WhenThisEnters and nowhere else; projected onto the row's
 	// `ability_rows` entry for the bot, which does not price a permanent
-	// on the battlefield for a trigger it has used (#7637). The engine
-	// never reads it.
+	// on the battlefield for a trigger it has used (#7637). It is also a
+	// promise the trigger-order check relies on (reactorLocked, #7813):
+	// the row watches nothing but EventETB and matches no other object's
+	// entry, which TestEntersRowsMatchOnlyTheirOwnEntry probes for every
+	// catalog row that sets it.
 	Enters bool
 
 	// NotHostTrigger marks an Equipment's row that watches only attacks or

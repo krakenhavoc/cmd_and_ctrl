@@ -32,7 +32,7 @@ func replayedView(t *testing.T, g *game.Game, viewer string) GameView {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	return FilterViewFor(v, viewer)
+	return FilterReplayViewFor(v, viewer)
 }
 
 // checkPickLine checks the newest pick line of every viewer, live and
@@ -49,6 +49,9 @@ func checkPickLine(t *testing.T, g *game.Game, when string, card uuid.UUID, want
 func checkPickLineIn(t *testing.T, when, viewer string, v GameView, card uuid.UUID, wantID bool) {
 	t.Helper()
 	line := lastLogOfKind(t, v, LogChooseCards)
+	// A replay names only a card the frame shows in public (#7948), and the
+	// first frame still has the revealed card in a library.
+	replayed := strings.HasSuffix(when, ", replayed")
 	if line.Amount != 1 {
 		t.Errorf("%s, viewer %q: amount %d, want 1", when, viewer, line.Amount)
 	}
@@ -57,7 +60,8 @@ func checkPickLineIn(t *testing.T, when, viewer string, v GameView, card uuid.UU
 		t.Fatalf("marshal: %v", err)
 	}
 	if wantID {
-		if line.CardID != card.String() || !strings.Contains(line.Text, "Picked Card") {
+		named := strings.Contains(line.Text, "Picked Card")
+		if line.CardID != card.String() || !named && (!replayed || strings.HasPrefix(when, "once it is public")) {
 			t.Errorf("%s, viewer %q: a public pick lost its card: %s", when, viewer, raw)
 		}
 		return

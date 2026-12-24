@@ -41,6 +41,9 @@ type replacementOutcome struct {
 //
 // Caller must hold g.mu (write): AppliesTo may fill layer caches.
 func (g *Game) suggestReplacementOrderLocked(ev *ReplacementEvent, applicable []activeReplacement, chooser uuid.UUID) ([]ReplacementEffectID, string) {
+	if ev != nil && ev.Kind == RepEventCreateTokens {
+		return g.suggestTokenOrderLocked(ev, applicable, chooser) // #7946
+	}
 	if ev == nil || len(applicable) < 2 || len(applicable) > maxSuggestedReplacements {
 		return nil, ""
 	}

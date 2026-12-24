@@ -45,6 +45,11 @@ func (st *state) castFiring(cfg Config, pp *protocol.PurposeView) float64 {
 		// Thopter flies.
 		once += st.w.Keyword * keywordBonus(body) * float64(pp.CreatureTokens)
 	}
+	if pp.Manifests > 0 {
+		// #7331: each manifested card is a vanilla 2/2 (CR 701.40a).
+		body := protocol.CardView{Power: 2, Toughness: 2, FaceDown: true, Controller: st.me}
+		once += float64(pp.Manifests) * st.w.CreatureValue(&body)
+	}
 	return once + classImpulseShare*st.w.Hand*float64(pp.Impulse)
 }
 

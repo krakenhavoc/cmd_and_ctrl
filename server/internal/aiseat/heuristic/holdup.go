@@ -502,7 +502,14 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 				}
 			}
 		case p.shieldSpell(card, cp) && card.Modes == nil:
-			if v, c := p.shieldHoldValue(st); v > 0 {
+			v, c := p.shieldHoldValue(st)
+			if p.halfLifeFog(card, cp) {
+				// #6770: or an attack for half the bot's life.
+				if fv, fc := p.halfLifeFogHold(st); fv*fc > v*c {
+					v, c = fv, fc
+				}
+			}
+			if v > 0 {
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
 			}
 		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
@@ -541,6 +548,16 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					v, chance = bv, bc
 				}
 				if v > 0 {
+					cost := parseManaCost(c.ManaCost, 0)
+					cost.admits = st.castAdmits(c, "hand", 0, 0)
+					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
+				}
+				continue
+			}
+			if c.CantCast != "" && c.ManaCost != "" && isType(c, "instant") && c.Modes == nil && p.halfLifeFog(c, castParams{}) {
+				// #6770: Take the Bait, castable only in combat on an
+				// opponent's turn (half_life_fog.go).
+				if v, chance := p.halfLifeFogHold(st); v > 0 {
 					cost := parseManaCost(c.ManaCost, 0)
 					cost.admits = st.castAdmits(c, "hand", 0, 0)
 					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})

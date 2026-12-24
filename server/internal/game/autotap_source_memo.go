@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // ManaSourceMemo keeps the auto-tapper's source gather for the length of
 // one read-only pass over a game, so a caller that asks the affordability
@@ -19,9 +23,14 @@ import "github.com/google/uuid"
 //     kinds wished for, no cast spend context (so no restricted output is
 //     admitted, no rider is ranked, no colour is read back, no hand
 //     colour is kept for a paid card), and no source restriction of the
-//     spell's or the cost's own. That is every activated ability's
-//     payment (an activation names no wish, autotap_wish.go). A cast's
-//     gather is not kept; the enumerator asks that once per card in hand.
+//     spell's or the cost's own. A cast's gather is not kept; the
+//     enumerator asks that once per card in hand.
+//   - An activated ability's payment names no wish (autotap_wish.go), so
+//     its gather is neutral but for the restricted mana its context admits
+//     (#7847). The key names that: which of the seat's restricted sources'
+//     restrictions the context satisfies (admits). Two activations that
+//     admit the same ones share a gather, and one that admits none, or a
+//     board with no restricted source, reads the neutral gather.
 //   - The gather is kept WITHOUT exclusions, and each question's
 //     exclusions are applied to a copy (filterExcluded) exactly as the
 //     gather applies them: a source named TRUE is dropped, and a source
@@ -68,6 +77,9 @@ type ManaSourceMemo struct {
 	// Gathers and Hits count the walks made and the walks saved, for the
 	// tests and the benchmark.
 	Gathers, Hits int
+
+	// restricted is each seat's distinct restriction lists (admits).
+	restricted map[uuid.UUID][][]string
 }
 
 type manaSourceMemoKey struct {
@@ -89,6 +101,10 @@ type wishKey struct {
 	sourceOnly     ManaSourceKinds
 	costSourceOnly ManaSourceKinds
 	paid           uuid.UUID
+	// admits is the restriction lists an activation's context satisfies, a
+	// bit for each entry of ManaSourceMemo.restricted (#7847). Zero for a
+	// cast, whose context the cast memo's lifetime fixes.
+	admits uint64
 }
 
 // NewCastManaSourceMemo is an empty memo for one cast's payment probes
@@ -136,14 +152,69 @@ func (w *autoTapWish) key() wishKey {
 }
 
 // memoable reports a neutral wish: one whose gather is a function of the
-// board and the controller alone (see ManaSourceMemo).
+// board, the controller and, for an activation, the restricted mana it
+// admits (see ManaSourceMemo).
 func (w *autoTapWish) memoable() bool {
 	return w.kinds == 0 &&
-		w.restrictedSpend() == nil &&
+		w.castSpend() == nil &&
 		w.paidCard() == uuid.Nil &&
 		w.spend.wish == nil &&
 		w.spend.SourceOnly == 0 &&
 		w.spend.costSourceOnly == 0
+}
+
+// admits is which of `controller`'s restricted sources' restrictions an
+// activation paid under `spend` satisfies, as bits over the distinct lists
+// its permanents' mana abilities resolve to now. False when the seat has
+// more distinct lists than bits, and then the gather is not kept.
+func (m *ManaSourceMemo) admits(controller uuid.UUID, spend *ManaSpendContext) (uint64, bool) {
+	lists, ok := m.restricted[controller]
+	if !ok {
+		lists = m.g.restrictedSourceListsLocked(controller)
+		if m.restricted == nil {
+			m.restricted = make(map[uuid.UUID][][]string, 1)
+		}
+		m.restricted[controller] = lists
+	}
+	if len(lists) > 64 {
+		return 0, false
+	}
+	var bits uint64
+	for i, rs := range lists {
+		if spend.admitsPlanned(rs) {
+			bits |= 1 << i
+		}
+	}
+	return bits, true
+}
+
+// restrictedSourceListsLocked is the distinct restriction lists on the
+// mana abilities of the permanents `controller` controls, resolved as the
+// picker resolves them (restrictionsFor).
+//
+// Caller must hold g.mu.
+func (g *Game) restrictedSourceListsLocked(controller uuid.UUID) [][]string {
+	if g.Battlefield == nil {
+		return nil
+	}
+	var out [][]string
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != controller {
+			continue
+		}
+		rows := manaAbilitiesOf(c)
+		for k := range rows {
+			if !manaAbilityRestricted(rows[k]) {
+				continue
+			}
+			rs := restrictionsFor(g, &rows[k], controller, c.InstanceID)
+			if !slices.ContainsFunc(out, func(o []string) bool { return slices.Equal(o, rs) }) {
+				out = append(out, rs)
+			}
+		}
+	}
+	return out
 }
 
 // gatherInto is gatherSourcesInto through the memo: written into buf's
@@ -152,6 +223,15 @@ func (m *ManaSourceMemo) gatherInto(buf []tapSource, g *Game, controller uuid.UU
 	key := manaSourceMemoKey{controller: controller, costed: costed, triggers: wish.countsTriggerMana(), wished: wish.key()}
 	if key.wished == (wishKey{}) && m.parent != nil {
 		return m.parent.gatherInto(buf, g, controller, excluded, wish, costed)
+	}
+	// The costed pass takes no restricted mana (withoutRestricted).
+	if spend := wish.restrictedSpend(); spend != nil && spend.Purpose == SpendPurposeActivate && !costed {
+		bits, ok := m.admits(controller, spend)
+		if !ok {
+			m.Gathers++
+			return gatherSourcesRaw(g, controller, excluded, wish, costed)
+		}
+		key.wished.admits = bits
 	}
 	all, ok := m.entries[key]
 	if ok {

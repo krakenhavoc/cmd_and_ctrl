@@ -2956,14 +2956,14 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// strike, the activation's own order, by the activation's own
 		// function.
 		total := game.WaterbendReduced(price.Total, xValue, len(params.WaterbendIDs))
-		spend := game.ManaSpendForAbility(price.Source)
+		// #7847: the row's own context, as the activation pays under it.
+		// ManaSpendForAbilityRow also answers S11-08's "activate abilities
+		// that have reminder text" for the row being previewed.
+		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
+		spend := game.ManaSpendForAbilityRow(price.Source, rowOrigins.At(idx))
 		spend.PowerUp = price.Ability.PowerUp
 		spend.Equip = price.Ability.Equip
 		spend.ClassLevel = price.Ability.ClassLevel
-		// S11-08: "activate abilities that have reminder text", asked of
-		// the row being previewed.
-		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
-		spend.ReminderTextAbility = game.AbilityRowHasReminderText(price.Source, rowOrigins.At(idx), false)
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
@@ -3463,10 +3463,10 @@ func writeAutoTapPreview(
 // WHAT. "The game is over" is not the same as "everyone may now read
 // everyone's hidden information." Admins get the log verbatim — bug
 // triage and the pinned bug-report replay need full fidelity. Every
-// other caller gets it streamed through protocol.FilterViewFor for
-// their own seat, which makes the endpoint consistent with the live
-// WS path: ws.Hub already filters every snapshot it broadcasts with
-// exactly this function, so an unfiltered replay was the one way to
+// other caller gets it streamed through protocol.FilterReplayViewFor
+// for their own seat: the filter ws.Hub puts every snapshot through
+// before it broadcasts it, and stricter where the file doesn't say what
+// is hidden (#7948). An unfiltered replay was the one way to
 // obtain state the socket had deliberately withheld. After this, a
 // replay can never show a viewer more than they legitimately saw at
 // the table — and the WHEN gate above becomes defence in depth
@@ -3565,7 +3565,7 @@ func replayViewerID(p auth.Principal) string {
 }
 
 // streamFilteredReplay copies the JSONL replay from src to w, passing
-// each snapshot's GameView through FilterViewFor for the given viewer
+// each snapshot's GameView through FilterReplayViewFor for the given viewer
 // and preserving line order and Seq numbers.
 //
 // Decoding with json.Decoder rather than bufio.Scanner is deliberate:
@@ -3589,7 +3589,7 @@ func streamFilteredReplay(c Config, w http.ResponseWriter, src io.Reader, viewer
 			}
 			return
 		}
-		payload.Game = protocol.FilterViewFor(payload.Game, viewerID)
+		payload.Game = protocol.FilterReplayViewFor(payload.Game, viewerID)
 		if err := enc.Encode(payload); err != nil {
 			// Client hung up mid-download. Nothing to report.
 			return

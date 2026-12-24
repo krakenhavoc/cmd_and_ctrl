@@ -78,6 +78,56 @@ func TestManaSourceMemoGatherMatchesTheGather(t *testing.T) {
 	})
 }
 
+// #7847: an activation's gather admits the restricted mana its context
+// does. Through one pass memo, activations that admit different sources
+// each get the gather made without it, and those that admit the same ones
+// share it.
+func TestManaSourceMemoKeysAnActivationByTheRestrictedManaItAdmits(t *testing.T) {
+	g := newActiveGame(t)
+	advanceTo(t, g, StepPrecombatMain)
+	p := g.Seats[0]
+	pushIntrinsicPermanent(g, p, "Forest", "Basic Land — Forest", nil, nil)
+	pushIntrinsicPermanent(g, p, "Activator", "Land", activateOnlyShape(), nil)
+	pushIntrinsicPermanent(g, p, "Ziggurat", "Land", zigguratShape(), nil)
+	pushIntrinsicPermanent(g, p, "Jegantha", "Creature — Elemental Elk", jeganthaShape(), nil)
+	pushIntrinsicPermanent(g, p, "Depot", "Artifact Land",
+		[]ManaAbilityShape{{TapCost: true, Produced: "{C}", Restrictions: []string{ManaRestrictType("Artifact")}}}, nil)
+	source := func(typeLine string) ManaSpendContext {
+		c := NewCard(typeLine, p.ID)
+		c.TypeLine = typeLine
+		return ManaSpendForAbility(c)
+	}
+	g.WithWriteLock(func() {
+		memo := NewManaSourceMemo(g)
+		for _, tc := range []struct {
+			name  string
+			spend ManaSpendContext
+			want  int
+		}{
+			{"no payment", ManaSpendContext{}, 1},
+			{"a creature's ability", source("Creature — Elf"), 2},
+			{"an artifact's ability", source("Artifact"), 3},
+			{"another artifact's ability", source("Artifact — Equipment"), 3},
+			{"a land's ability", source("Land"), 2},
+		} {
+			for _, costed := range []bool{false, true} {
+				want := gatherSources(g, p.ID, nil, &autoTapWish{g: g, controller: p.ID, spend: tc.spend}, costed)
+				got := gatherSources(g, p.ID, nil, &autoTapWish{g: g, controller: p.ID, spend: tc.spend, sources: memo}, costed)
+				if len(got) != len(want) || (len(want) > 0 && !reflect.DeepEqual(got, want)) {
+					t.Errorf("%s (costed %v): through the memo %+v, want %+v", tc.name, costed, got, want)
+				}
+				if !costed && len(want) != tc.want {
+					t.Errorf("%s: %d sources, want %d", tc.name, len(want), tc.want)
+				}
+			}
+		}
+		// No payment, creature and land, artifact; and one costed gather.
+		if memo.Gathers != 4 {
+			t.Errorf("memo made %d gathers, want 4", memo.Gathers)
+		}
+	})
+}
+
 // A wish that is not neutral never reads the memo: a cast's spend
 // context, or a source kind the payer wishes for.
 func TestManaSourceMemoSkipsAWishedGather(t *testing.T) {

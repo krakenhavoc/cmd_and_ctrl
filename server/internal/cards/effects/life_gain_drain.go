@@ -17,7 +17,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // the whole stack label.
 func WheneverYouGainLifeTargetOpponentLosesThatMuch(label string) game.TriggeredAbility {
 	return game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventChangeLife},
+		Watches:   []game.EventKind{game.EventChangeLife},
+		LifeWatch: game.LifeWatch{YouGain: true},
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return ev.Target == source.Controller && ev.Amount > 0
 		},

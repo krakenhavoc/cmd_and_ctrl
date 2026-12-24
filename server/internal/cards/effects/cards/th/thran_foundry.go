@@ -25,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, {T}, Exile this artifact: Target player shuffles their graveyard into their library.",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.ExileThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

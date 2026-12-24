@@ -32,9 +32,9 @@ const Ext = ".zst"
 // kilobytes. It is also what a reader must hold in memory.
 const windowSize = 8 << 20
 
-// ErrChanged is Compress refusing to publish because the plain file changed
-// while it was being read.
-var ErrChanged = errors.New("replayfile: the replay changed while it was being compressed")
+// ErrChanged is Compress or Rewrite refusing to publish because the file
+// changed while it was being read.
+var ErrChanged = errors.New("replayfile: the file changed while it was being read")
 
 // Compressed is the compressed file's path for a plain path.
 func Compressed(plain string) string { return plain + Ext }
@@ -186,8 +186,7 @@ func Compress(plain string, publish func(swap func() error) error) (before, afte
 		return enc.Close()
 	}, func(rename func() error) error {
 		return publish(func() error {
-			now, err := os.Stat(plain)
-			if err != nil || !os.SameFile(was, now) || now.Size() != was.Size() || !now.ModTime().Equal(was.ModTime()) {
+			if !unchanged(plain, was) {
 				return ErrChanged
 			}
 			if err := rename(); err != nil {
@@ -203,6 +202,12 @@ func Compress(plain string, publish func(swap func() error) error) (before, afte
 		after = info.Size()
 	}
 	return was.Size(), after, nil
+}
+
+// unchanged reports whether the file at path is still the one was describes.
+func unchanged(path string, was fs.FileInfo) bool {
+	now, err := os.Stat(path)
+	return err == nil && os.SameFile(was, now) && now.Size() == was.Size() && now.ModTime().Equal(was.ModTime())
 }
 
 // Expand puts a compressed replay back as a plain file, for a table that is
@@ -296,7 +301,8 @@ func cutTornLine(f *os.File) (int64, error) {
 // result in the form it was stored in. edit reports whether it changed
 // anything; if not, the file is left alone. A missing replay is not an
 // error. Both forms are rewritten if a crash left both. The caller holds
-// the lock its writers use.
+// the lock its writers use; one that cannot, being another process, gets
+// ErrChanged and an untouched file if it was written to meanwhile.
 func Rewrite(plain string, edit func(w io.Writer, r io.Reader) (changed bool, err error)) error {
 	var first error
 	for _, open := range []func() (*File, error){
@@ -359,7 +365,12 @@ func rewriteOne(src *File, edit func(w io.Writer, r io.Reader) (bool, error)) er
 			return err
 		}
 		return enc.Close()
-	}, func(rename func() error) error { return rename() })
+	}, func(rename func() error) error {
+		if !unchanged(path, info) {
+			return ErrChanged
+		}
+		return rename()
+	})
 	if errors.Is(err, errUnchanged) {
 		return nil
 	}

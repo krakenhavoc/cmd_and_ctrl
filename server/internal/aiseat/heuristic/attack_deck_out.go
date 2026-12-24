@@ -24,9 +24,11 @@ import (
 // declared purpose (Fires self_attacks, Draws), as attack_pings.go reads
 // a self-attack's damage; an optional row ("you may") is left alone.
 
-// attackDrawsDeckOut reports how many cards atk's own attack triggers
-// make the bot draw when that is more than its library holds.
-func (st *state) attackDrawsDeckOut(atk *protocol.CardView) (int, bool) {
+// attackDrawsDeckOut reports how many cards the triggers of atk's attack
+// at target make the bot draw when that is more than its library holds:
+// its own rows, and the rows with a condition it meets
+// (attack_row_conditions.go, #7638).
+func (p *Policy) attackDrawsDeckOut(st *state, atk *protocol.CardView, target string) (int, bool) {
 	if atk == nil || st.seat == nil || atk.Controller != st.me {
 		return 0, false
 	}
@@ -41,6 +43,7 @@ func (st *state) attackDrawsDeckOut(atk *protocol.CardView) (int, bool) {
 		}
 		n += r.Purpose.Draws
 	}
+	n += p.conditionalRowDraws(st, atk, target)
 	return n, n > st.seat.Library.Count
 }
 
@@ -55,7 +58,8 @@ func (p *Policy) attackDeckOutGate(st *state, moves []legal.Move, d aiseat.Decis
 		if m.Kind != legal.KindAttack {
 			return 0, false
 		}
-		return st.attackDrawsDeckOut(st.bf[decode[attackParams](m.Params).Attacker])
+		ap := decode[attackParams](m.Params)
+		return p.attackDrawsDeckOut(st, st.bf[ap.Attacker], ap.Target)
 	}
 	n, out := doomed(moves[d.Index])
 	if !out {

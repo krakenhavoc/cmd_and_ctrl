@@ -17,6 +17,10 @@ import (
 // {T} hurts once, by the tap. The damaged player is the artifact's controller as it last existed
 // (CR 608.2h), fixed as the trigger is put on the stack.
 //
+// An activation whose cost took the artifact off the battlefield doesn't trigger it, though a tap in
+// that cost does. Artifact Possession has no ruling on that; it follows Illusionist's Bracers' by
+// analogy, by owner decision (#7883).
+//
 // No simplification.
 func init() {
 	const label = "Artifact Possession — 2 damage to that artifact's controller"

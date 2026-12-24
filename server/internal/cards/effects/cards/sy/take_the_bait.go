@@ -23,12 +23,16 @@ import (
 // goad on each of them (until your next turn, CR 701.15a), and the extra
 // combat phase after this one (ADR 0059's turn plan).
 //
+// The untap and the extra combat are the opponent's (CR 506.2), so
+// ExtraCombat keeps `combat_grant` from matching their combat (#7705);
+// `prevent` still matches it once blockers are declared.
+//
 // No simplifications.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5d39cce9-afa1-422a-8e6c-8f50c710a681",
 		Name:         "Take the Bait",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant, ShieldsController: true},
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerCombatGrant, ShieldsController: true, ExtraCombat: 1},
 		Completeness: effects.CompletenessFull,
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
 			active := effects.ActivePlayerIDOf(g)

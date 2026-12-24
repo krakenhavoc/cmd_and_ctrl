@@ -55,12 +55,28 @@ func TestTwoPingersOnOneEntryDoNotAsk(t *testing.T) {
 	}
 }
 
-func TestTwoPingersStillAskBesideALifeWatcher(t *testing.T) {
+// An opponent's Pridemate watches life totals, but nobody gains life
+// here. Until the owner's decision of 2026-12-24 on #7820, which replaces
+// decision 3 of the #3013 amendment for this case, it kept the prompt and
+// this test pinned that.
+func TestTwoPingersDoNotAskBesideALifeGainWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.PushCatalogPermanent(g, me.ID, "Impact Tremors", "Enchantment", effectstest.ImpactTremorsOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Molten Gatekeeper", "Creature — Elemental", effectstest.MoltenGatekeeperOracle, false)
 	effectstest.PushCatalogPermanent(g, opp.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
+	effectstest.B20CastCreature(t, g, me, "Walking Corpse", "Creature — Zombie", "", 2, 2)
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+	}
+}
+
+func TestTwoPingersStillAskBesideALifeWatcher(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.PushCatalogPermanent(g, me.ID, "Impact Tremors", "Enchantment", effectstest.ImpactTremorsOracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Molten Gatekeeper", "Creature — Elemental", effectstest.MoltenGatekeeperOracle, false)
+	effectstest.PushCatalogPermanent(g, opp.ID, "Exquisite Blood", "Enchantment", effectstest.B04ExquisiteBloodOracle, false)
 	before := promptsByReason(t, game.TriggerOrderReasonReactor)
 	effectstest.B20CastCreature(t, g, me, "Walking Corpse", "Creature — Zombie", "", 2, 2)
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {

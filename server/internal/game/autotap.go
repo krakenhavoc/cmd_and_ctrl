@@ -1563,7 +1563,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// too, for a CAST only (its mana may be spent only to cast spells),
 	// never for the costed pass, and never while Word of Command limits
 	// the player to their own lands.
-	piracy := !costed && !landsOnly && wish.restrictedSpend() != nil && g.MayTapForeignLandsLocked(controller)
+	piracy := !costed && !landsOnly && wish.castSpend() != nil && g.MayTapForeignLandsLocked(controller)
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1732,7 +1732,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #3853: what this ability's spend riders would do for
 				// the spell being cast.
 				RiderRank: wish.riderRank(picked.SpendRiders),
-				// #3874: restricted output the cast's spend context
+				// #3874: restricted output the payment's spend context
 				// admitted (the picker refuses it in every other).
 				Restricted: manaAbilityRestricted(*picked) || foreign,
 				// #1242: Frozen is a claim about an UNTAP the source would
@@ -2199,16 +2199,16 @@ func appendTapSource(out []tapSource, proto tapSource, slots []ProducedManaEntry
 //
 //   - RESTRICTED output (Ancient Ziggurat, Eldrazi Temple, Cavern of
 //     Souls' and Delighted Halfling's coloured halves) is planned only
-//     for a CAST its restrictions admit (#3874, ADR 0040 amendment
-//     2026-10-16). With the spell known and the restriction satisfied
-//     the restriction is a filter the cast already passes, not a
-//     decision: Cavern's mana for the Elf it was named for is the mana
-//     the card exists to make, and its rider fires. Every other
-//     payment — a cast the restriction refuses, an activation, a
-//     payment with no stated object — still plans around it, as S32
-//     did for all of them ("a decision, not a resource"): there the
-//     planner cannot know which spell the mana was being kept for. See
-//     autoTapAdmitsRestricted.
+//     for a CAST (#3874, ADR 0040 amendment 2026-10-16) or an ACTIVATED
+//     ABILITY (#7847, amendment 2026-12-24) its restrictions admit. With
+//     the object known and the restriction satisfied the restriction is
+//     a filter the payment already passes, not a decision: Cavern's mana
+//     for the Elf it was named for is the mana the card exists to make,
+//     and its rider fires. Every other payment — one the restriction
+//     refuses, a prompt's cost, a payment with no stated object — still
+//     plans around it, as S32 did for all of them ("a decision, not a
+//     resource"): there the planner cannot know what the mana was being
+//     kept for. See autoTapAdmitsRestricted.
 //
 // The mana-cost and restricted bullets are simplifications, both in the
 // WEAKER-than-printed direction: the cards are fully activatable by hand
@@ -2359,7 +2359,8 @@ func (g *Game) autoTapAbilityAccepts(asker uuid.UUID, source Card, a ManaAbility
 
 // autoTapAbilityAcceptsFor is autoTapAbilityAccepts for the payment
 // `spend` describes (#3874): the same test, with a restricted ability
-// accepted when that payment is a cast its restrictions admit.
+// accepted when that payment is a cast or an activation its restrictions
+// admit.
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapAbilityAcceptsFor(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext) bool {
@@ -2482,7 +2483,7 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	if EnergyShortfall(g.playerByIDLocked(asker), a.EnergyCost) != nil {
 		return false
 	}
-	// #3874: restricted output only for a cast it admits — see the
+	// #3874, #7847: restricted output only for a payment it admits — see the
 	// RESTRICTED bullet above and autoTapAdmitsRestricted.
 	if manaAbilityRestricted(a) && !g.autoTapAdmitsRestricted(asker, source, a, spend) {
 		return false
@@ -2577,18 +2578,18 @@ func manaAbilityRestricted(a ManaAbilityShape) bool {
 
 // autoTapAdmitsRestricted reports whether the auto-tapper may plan a
 // mana ability whose output is restricted, for the payment `spend`
-// describes (#3874, ADR 0040 amendment 2026-10-16). Three demands:
+// describes (#3874, ADR 0040 amendments 2026-10-16 and 2026-12-24).
+// Three demands:
 //
-//   - the payment is a CAST. That is the one payment whose object every
-//     payer names (ManaSpendForCast and its siblings); an activation, a
-//     prompt's cost and a caller with no context leave restricted output
-//     to the click, as S32 left all of it. Eldrazi Temple's "activate
-//     abilities of colorless Eldrazi" half is therefore still hand-tapped
-//     for an activation.
+//   - the payment names the object it is for (plansRestricted): a CAST
+//     (ManaSpendForCast and its siblings) or an ACTIVATION whose context
+//     names its source (ManaSpendForAbility and its siblings, #7847). A
+//     prompt's cost, a combat tax, a special action and a caller with no
+//     context leave restricted output to the click, as S32 left all of it.
 //   - the restrictions, resolved for this source exactly as the mint
 //     will resolve them (restrictionsFor: Cavern's chosen type is read
-//     now), admit the spell (ManaSpendContext.allows, the one matcher the
-//     pool solver spends by). A Cavern with no type named admits nothing,
+//     now), admit the spell or the ability (ManaSpendContext.allows, the
+//     one matcher the pool solver spends by). A Cavern with no type named admits nothing,
 //     because its "subtype:" tag names no type.
 //   - no symbol-level tag (ManaRestrictNoGeneric, Jegantha). Whether that
 //     mana pays is a question about which SYMBOL it pays, which
@@ -2596,25 +2597,40 @@ func manaAbilityRestricted(a ManaAbilityShape) bool {
 //     ask: it would book the mana for a generic pip the payment then
 //     refuses it for.
 //
-// The candidate set therefore depends on the spell, and the payability
-// bound is kept by every payer asking with the same context: the cast
-// gate (applyAutoTapLocked), the legal-move enumerator (canPayExcluding)
-// and the preview all pass the cast's ManaSpendForCast* context to
-// autoTapTopUpLocked, and the executor re-finds the ability under the
-// context the plan was made in (materializePlanInLocked).
+// The candidate set therefore depends on what is paid for, and the
+// payability bound is kept by every payer asking with the same context:
+// the cast gate (applyAutoTapLocked) and the two activation payers
+// (payAbilityManaCostLocked, ActivateManaAbility), the legal-move
+// enumerator (canPayExcluding, canAutoTap) and the preview all pass the
+// payment's own context to autoTapTopUpLocked, and the executor re-finds
+// the ability under the context the plan was made in
+// (materializePlanInLocked).
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapAdmitsRestricted(asker uuid.UUID, source Card, a ManaAbilityShape, spend *ManaSpendContext) bool {
-	if spend == nil || spend.Purpose != SpendPurposeCast {
+	if spend == nil || !spend.plansRestricted() {
 		return false
 	}
-	rs := restrictionsFor(g, &a, asker, source.InstanceID)
-	for _, r := range rs {
-		if r == ManaRestrictNoGeneric {
-			return false
-		}
+	return spend.admitsPlanned(restrictionsFor(g, &a, asker, source.InstanceID))
+}
+
+// plansRestricted reports whether the auto-tapper may consider restricted
+// mana for this payment at all: a cast, or an activated ability (a mana
+// ability's own mana cost included) whose source the context names.
+func (ctx ManaSpendContext) plansRestricted() bool {
+	switch ctx.Purpose {
+	case SpendPurposeCast:
+		return true
+	case SpendPurposeActivate:
+		return ctx.Object != uuid.Nil
 	}
-	return spend.allows(rs)
+	return false
+}
+
+// admitsPlanned reports whether mana carrying `rs` may be planned for
+// this payment: `allows`, less the symbol-level tag it cannot answer.
+func (ctx ManaSpendContext) admitsPlanned(rs []string) bool {
+	return !slices.Contains(rs, ManaRestrictNoGeneric) && ctx.allows(rs)
 }
 
 // autoTapFreeOncePerTurn reports whether a battlefield mana ability

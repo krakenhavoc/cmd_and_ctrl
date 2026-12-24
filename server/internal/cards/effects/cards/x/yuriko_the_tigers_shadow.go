@@ -42,12 +42,19 @@ func init() {
 		Name:         "Yuriko, the Tiger's Shadow",
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.CommanderNinjutsu("{U}{B}")},
-		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B43CreatureOfSubtypeYouControlDealtCombatDamageToPlayer(ev, source, g, "Ninja")
-			}, "Yuriko, the Tiger's Shadow — reveal the top card of your library", yurikoFlip),
-		},
+		Triggered:    []game.TriggeredAbility{yurikoTrigger()},
 	})
+}
+
+// yurikoTrigger is the reveal and drain. #7953: it declares
+// RevealsTopDrains, so the bot weighs the card it leaves second from the
+// top of its library (a Brainstorm put-back) by the drain it pays.
+func yurikoTrigger() game.TriggeredAbility {
+	t := effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return effects.B43CreatureOfSubtypeYouControlDealtCombatDamageToPlayer(ev, source, g, "Ninja")
+	}, "Yuriko, the Tiger's Shadow — reveal the top card of your library", yurikoFlip)
+	t.Purpose.RevealsTopDrains = true
+	return t
 }
 
 // yurikoFlip reveals the top card of the controller's library, puts it

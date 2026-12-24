@@ -1,1 +1,0 @@
-judged (attack): Scalding Salamander's attack trigger at heuristic0 kills Rank Rat and Coral Eel, leaving no blocker; the bot sent it at heuristic2, where Nightshade Schemers 3/2 blocks and kills it. [#7499]; chose "Attack heuristic2 with Scalding Salamander"

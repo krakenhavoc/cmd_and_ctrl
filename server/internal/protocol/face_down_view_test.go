@@ -490,6 +490,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			ReducesByPower:  true,
 			TapPrices:       map[string]AltCostTapPriceView{"x": {Power: 3, Price: "{2}{R}{R}"}},
 			TurnedUpTargets: []string{"x"},
+			TurnUpCost:      "{3}{G}{G}",
 			Discards:        true,
 			// #4689.
 			Behold:          true,
@@ -1145,6 +1146,8 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// #7585: what the turned-face-up trigger could target, resolved for
 	// the asking seat like legal_targets.
 	"TurnedUpTargets": surfacePrivate,
+	// #7635: the morph, megamorph or disguise cost is printed.
+	"TurnUpCost": surfacePublicPile,
 	// #1686: same reasoning as PrintedCostTimingClosed above — public
 	// board state, not per-viewer.
 	"TimingClosed": surfacePublicPile,

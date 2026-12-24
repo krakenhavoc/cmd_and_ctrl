@@ -179,7 +179,8 @@ import (
 // phase", #7311) matches `combat_grant` only on the seat's own turn. Only
 // the active player's creatures attack (CR 506.2), so in an opponent's
 // combat it untaps that opponent's attackers and gives that opponent the
-// extra combat.
+// extra combat. A cast declaring both (Take the Bait, #7705) is read the
+// same way (ownCombatGrantsOnly).
 //
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
@@ -409,6 +410,10 @@ type answerWindow struct {
 	// anything about them (playerProtectNarrow). unblockedAtPlayer and
 	// unblockedAtPermanent are which of the two is attacked.
 	protectUnblocked, unblockedAtPlayer, unblockedAtPermanent bool
+	// othersInCombat is set while a creature another player controls is
+	// attacking or blocking: what a Sweep.CombatOnly row could hit
+	// (playerTapVerdict).
+	othersInCombat bool
 	// manaIdle is set when mana the seat adds now is lost before its next
 	// main phase (#7417): nothing is on the stack, it isn't the seat's own
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
@@ -442,6 +447,22 @@ func (e *enumerator) answerWindow() *answerWindow {
 	return e.window
 }
 
+// ownCombatGrantsOnly narrows the enumerator's window for one move whose
+// combat grant adds a combat phase, until the returned func puts it back:
+// on another player's turn the window no longer matches `combat_grant`,
+// #7311's rule for an activated row (activationVerdict), extended to a
+// cast by #7705.
+func (e *enumerator) ownCombatGrantsOnly() (restore func()) {
+	w := e.answerWindow()
+	if w.active {
+		return func() {}
+	}
+	narrowed := *w
+	narrowed.matched &^= game.AnswerCombatGrant
+	e.window = &narrowed
+	return func() { e.window = w }
+}
+
 // readAnswerWindow reads the window `seat` is in.
 func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	w := answerWindow{}
@@ -451,6 +472,13 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	fromStack := w.matched
 	w.matched = 0
 	w.readCombat(g, seat)
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != seat && (c.AttackingTarget != uuid.Nil || c.BlockingTarget != uuid.Nil) {
+			w.othersInCombat = true
+			break
+		}
+	}
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}

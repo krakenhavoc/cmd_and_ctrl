@@ -18,13 +18,17 @@ import (
 // it resolves (CR 611.2c): they all get the pump, and the same set is
 // untapped. A creature that arrives afterwards gets neither.
 //
+// The cast declares only a blocker (#7705): casting the Otter itself is a
+// creature spell and fires no trigger, so it pumps and untaps nothing. A
+// noncreature spell cast afterwards answers for itself.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4879c8f0-8832-4290-bc71-9838940f75cd",
 		Name:            "Valley Floodcaller",
 		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant | game.AnswerMakesBlocker},
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		PrintedKeywords: []string{"flash"},
 		CastTimings: []game.CastTimingRule{
 			effects.CastKindAsThoughFlash(game.PermissionFilter{NoncreatureOnly: true},

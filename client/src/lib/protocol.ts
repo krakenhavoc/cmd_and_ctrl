@@ -3013,6 +3013,14 @@ export interface DelayedTriggerView {
   cards?: string[];
   on?: string[];
   returns?: string;
+  // #7865: the permanents on the battlefield this trigger takes away when
+  // its step begins, and how.
+  removes?: DelayedRemovalView;
+}
+
+export interface DelayedRemovalView {
+  how: "sacrifice" | "exile" | "hand";
+  cards: string[];
 }
 
 // StackItemView mirrors `protocol.StackItemView` server-side: the
@@ -4404,6 +4412,10 @@ export interface AlternativeCostView {
   // card's "when this is turned face up" trigger could target now, as
   // instance IDs. Not a target of the cast; read by the bots.
   turned_up_targets?: string[];
+  // #7635: on a face-down offer, the printed mana cost that turns the
+  // permanent face up later. Not part of this cast's price; read by the
+  // bots.
+  turn_up_cost?: string;
   // CR 107.3b (#831): the card prints an {X} in its mana cost and
   // this offer does not, so claiming it fixes X at 0 — the cast flow
   // skips the X picker and sends nothing. Absent for nearly every
@@ -5493,6 +5505,14 @@ export interface PurposeView {
   // "source_counters" (Twitching Doll), "source_power" (Elenda),
   // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
   tokens_counted?: string;
+  // #7638: the power an attacking creature needs to fire a you_attack or
+  // you_attack_player row (Bitter Work 4).
+  attacker_min_power?: number;
+  // #7638: a self_attacks row deals each opponent its source's power
+  // (Giggling Skitterspike), or one for each permanent of this lowercase
+  // subtype its controller controls (Dáin of the Ancient Halls "dwarf").
+  damage_each_opponent_power?: boolean;
+  damage_each_opponent_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
@@ -5749,6 +5769,9 @@ export interface ExileLendsView {
 export interface TargetPurposeView {
   slot: number;
   draws?: number;
+  // #7959: the target player draws the spell's or ability's X; `draws`
+  // is then absent.
+  draws_is_x?: boolean;
   discards?: number;
   // ADR 0188 Decision 10: the target player takes this many extra turns.
   extra_turns?: number;
@@ -5761,6 +5784,9 @@ export interface TargetPurposeView {
   damage?: number;
   // #1944: the damage is the announced X; `damage` is then absent.
   damage_is_x?: boolean;
+  // #7960: beside damage_is_x, the X is divided evenly, rounded down,
+  // among every target the move names (Fireball).
+  damage_divided_evenly?: boolean;
   // #3961: the damage is this many times the number of creatures the
   // cast's "tap any number" cost taps; `damage` is then absent.
   damage_per_tapped?: number;

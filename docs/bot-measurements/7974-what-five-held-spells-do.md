@@ -38,8 +38,40 @@ The narrow form is fitted to one position, and each wider one loses a position
 or more. The order rules that read the same want (`DrawForLandFirst`,
 `DrawFindsLandDrop`) stay as they are.
 
+## In games
+
+The three switches and `PriceNamedOptions` (#7952) together, against
+`heuristic-without:` all four in the same games: 192 lockstep games at
+`3bf052cde`, turn budget 40, 2026-12-24 UTC. A seat's deck does not move with
+the rotation, so each deal was played twice with the decks swapped between the
+sides. The decks were chosen because they hold the cards.
+
+| decks | seeds from | on | off |
+|---|---|---:|---:|
+| `boros-voltron`, `mono-white-weenie`, `esper-control`, `izzet-spellslinger` | 9510000 | 33 | 31 |
+| `group-hug`, `azorius-counters`, `blc-squirreled-away`, `blc-peace-offering` | 9520000 | 33 | 31 |
+| `dsc-miracle-worker`, `golgari-reanimator`, `otc-desert-bloom`, `jund-landfall` | 9530000 | 32 | 32 |
+| all | | 98 | 94 |
+
+That is even. How often each card was castable and cast, over 190 of the games
+(the last two were replayed after a time limit and are not in these counts):
+
+| card | windows castable, on / off | casts, on / off |
+|---|---:|---:|
+| Faerie Mastermind | 1,489 / 2,803 | 52 / 47 |
+| Rishkar's Expertise | 27 / 27 | 5 / 5 |
+| Fierce Guardianship | 222 / 222 | 17 / 17 |
+| Flawless Maneuver | 413 / 334 | 2 / 2 |
+| Deadly Rollick | 490 / 431 | 16 / 15 |
+| Phenomenon Investigators | 39 / 40 | 4 / 3 |
+
+Only `FlashForSecondDraws` plainly changed how a card is played: the
+Mastermind is held for about half as many windows.
+
 ## What this can't show
 
-No games were played for this change. The suite's frozen views hold none of
-the new fields, so its unchanged count says only that nothing moved without
-them, not what the declarations change in games.
+The games say the four switches do no visible harm; they are too few to show a
+gain of a point or two. `FreeHandCastFirst`, `CommanderFreesHolds` and
+`PriceNamedOptions` came up too rarely to be judged by them, and rest on the
+positions and unit tests. Swarmyard Massacre's corrected declaration has no
+switch, so both sides had it.

@@ -46,7 +46,7 @@ import (
 // its rider would suit the spell. #3874 changed which those are, and
 // changed it in the PICKER rather than here: a restricted mana ability
 // (Cavern of Souls' coloured half, a Delighted Halfling's legendary-only
-// half) is a candidate for a cast its restrictions admit
+// half) is a candidate for a cast or an activation its restrictions admit
 // (autoTapAdmitsRestricted), and once it is one this file ranks it like
 // any other — its rider fires, so RiderRank puts it first. The floating
 // mana such a source made is ranked like any other token.
@@ -412,19 +412,29 @@ func (g *Game) autoTapWishFor(controller uuid.UUID, ctx ManaSpendContext, kinds 
 }
 
 // restrictedSpend is the payment a restricted mana ability is asked to
-// admit (#3874): the cast this wish was built for, or nil — no wish, the
-// costed planner, or a payment that is not a cast (autoTapAdmitsRestricted
-// asks the purpose again; nil just says it sooner).
+// admit (#3874, #7847): the cast or the activation this wish was built
+// for, or nil — no wish, the costed planner, or any other payment
+// (autoTapAdmitsRestricted asks the purpose again; nil just says it
+// sooner).
 //
 // It is the one thing on the wish that is not an ordering: it ADDS
-// candidates. The bound that keeps the enumerator and the cast gate
-// agreeing is that both build the wish from the same cast context, which
+// candidates. The bound that keeps the enumerator and the payers agreeing
+// is that both build the wish from the same spend context, which
 // autoTapTopUpLocked does for every payer.
 func (w *autoTapWish) restrictedSpend() *ManaSpendContext {
-	if w == nil || w.plain || w.spend.Purpose != SpendPurposeCast {
+	if w == nil || w.plain || !w.spend.plansRestricted() {
 		return nil
 	}
 	return &w.spend
+}
+
+// castSpend is restrictedSpend for a cast alone, nil for an activation:
+// another player's land under Piracy is a source for spells only (#6204).
+func (w *autoTapWish) castSpend() *ManaSpendContext {
+	if s := w.restrictedSpend(); s != nil && s.Purpose == SpendPurposeCast {
+		return s
+	}
+	return nil
 }
 
 // paidCard is the card this wish's cast pays for (#6704), uuid.Nil for

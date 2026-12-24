@@ -3555,6 +3555,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  "Whenever you attack a player" fires `game.FiresYouAttackPlayer`, once
+  for each player attacked, and "with one or more creatures with power 4
+  or greater" is `AttackerMinPower: 4`, on that row or on a
+  `FiresYouAttack` one: Bitter Work is `game.Purpose{Fires:
+  game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}`. An attack
+  trigger that deals its source's power to each opponent declares
+  `DamageEachOpponentPower` (Giggling Skitterspike), and one that counts
+  its controller's permanents of a subtype `DamageEachOpponentPerType`
+  (Dáin of the Ancient Halls: `"dwarf"`)
+  ([#7638](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7638)). Any
+  other condition ("equipped creatures", "two or more creatures", "power 1
+  or less") declares none.
   A trigger at the beginning of combat on its controller's turn that puts
   +1/+1 counters on each creature they control, with no condition and no
   cost, fires `game.FiresYourCombat`: Hollowhenge Huntmaster is
@@ -3743,7 +3755,8 @@ a granted Clue) declares `Draws: 1` beside its `Answers`;
   whose every announcement has a target (but a `{T}` row whose every target
   is a player may declare it, and is read as `value` undeclared: #7758. If
   such a row is an answer, exiling a graveyard say, declare that kind, or
-  smart auto-pass won't stop for it);
+  smart auto-pass won't stop for it. One that hits only creatures in combat
+  declares `AnswerRemove` with `Sweep.CombatOnly`);
 - a crew row without `AnswerAnimate`;
 - a row whose cost sacrifices, exiles or returns a creature without
   `AnswerSacOutlet`, `AnswerSurvive` or `AnswerProtect`;
@@ -5203,6 +5216,13 @@ additional effect, set `PreventionStatic.ThenIsFixed` when that effect is the
 same however much was prevented (Nine Lives' one counter), and never for "that
 many" or "for each 1 damage prevented this way".
 `TestPreventsAllIsWhatTheShieldDoes` lists those cards by name.
+
+**"Those tokens plus an additional <token>" declares `game.ModifyAddTokens(token, n)`**
+([#7946](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7946)): Xorn, Jolene and
+`effects.PlusAnAdditionalTokenReplacement` do. It never skips the prompt, but beside a
+declared doubler the prompt suggests the adder first, for the most tokens. Declare it only
+for a token its controller is plainly better off having more of; "that many" more (Chatterfang)
+is not a fixed adder and stays undeclared.
 
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
@@ -9867,8 +9887,8 @@ PowerUpAbilitiesCantBeActivatedDuringThatTurn()}` (Kang the Conqueror),
 which the activation gate, the bot and the view's `cant_activate` all
 read. "Spend this mana only to activate power-up abilities" is the mana
 ability's `Restrictions: []string{game.ManaRestrictPowerUp}` (Quinjet
-Technician); tap the restricted row before the power-up, because the
-auto-tapper plans restricted mana for casts only. A power-up row that
+Technician), which auto-pay plans for a power-up (ADR 0040, #7847).
+A power-up row that
 only counters itself is `powerUpAnswering(text, cost, effect)`, which
 declares the pump; any other row builds `PowerUp` and sets its own
 `Purpose`.

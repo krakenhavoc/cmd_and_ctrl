@@ -117,7 +117,11 @@ func selfAttackDamage(st *state, attackers []*protocol.CardView, extra []*protoc
 		}
 		for ri := range a.AbilityRows {
 			r := &a.AbilityRows[ri]
-			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "self_attacks" || r.Purpose.DamageEachOpponent <= 0 {
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "self_attacks" {
+				continue
+			}
+			dmg := r.Purpose.DamageEachOpponent + st.countedAttackDamage(a, r.Purpose)
+			if dmg <= 0 {
 				continue
 			}
 			if !ampsRead {
@@ -127,7 +131,7 @@ func selfAttackDamage(st *state, attackers []*protocol.CardView, extra []*protoc
 				}
 				ampsRead = true
 			}
-			total += ampDamage(r.Purpose.DamageEachOpponent, a.Colors, amps)
+			total += ampDamage(dmg, a.Colors, amps)
 		}
 	}
 	return total

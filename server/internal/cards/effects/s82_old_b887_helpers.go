@@ -247,16 +247,17 @@ var oldB887GoblinArtisansFlipped = CoinFlipThen("coin-flip/s82-old-b887-goblin-a
 // OldB887ArtifactPossessionWhen is "Whenever enchanted artifact becomes tapped or a player activates an
 // ability of enchanted artifact without {T} in its activation cost": the enchanted artifact tapped, or
 // any activation of one of its abilities (mana abilities too, CR 605.3) whose cost has no {T}
-// (CR 107.5).
-func OldB887ArtifactPossessionWhen(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	if source == nil || source.AttachedTo.Kind != game.TargetCard || ev.CardID != source.AttachedTo.ID {
+// (CR 107.5). An activation whose cost took the artifact off the battlefield is no longer the enchanted
+// artifact's (#7883); a tap paid for that cost came first, and still counts.
+func OldB887ArtifactPossessionWhen(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+	if source == nil {
 		return false
 	}
 	switch ev.Kind {
 	case game.EventTapCard:
-		return true
+		return source.IsAttachedTo(ev.CardID)
 	case game.EventActivateAbility, game.EventManaAbilityActivated:
-		return !ev.TapSymbol
+		return !ev.TapSymbol && AnAbilityOfAttachedPermanentIsActivated(ev, source, lki, g)
 	}
 	return false
 }

@@ -65,10 +65,10 @@ func init() {
 // gain of a turn only; the view stamps it on the "{2}{G}: Level 2" row
 // (level_adds), and the bot prices the level-up by it.
 func gourmandsRaccoon() game.TriggeredAbility {
-	t := effects.AtLevel(2, effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	t := effects.AtLevel(2, effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 	}, "Gourmand's Talent — create a 3/3 green Raccoon creature token",
-		effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Raccoon"), N: 1})))
+		effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Raccoon"), N: 1}))))
 	t.Purpose = game.Purpose{Fires: game.FiresLifeGain, OncePerTurn: true, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}
 	return t
 }
@@ -78,10 +78,10 @@ func gourmandsRaccoon() game.TriggeredAbility {
 // on the first life gain of a turn only; the bot prices the level-3 row
 // by it.
 func gourmandsCounters() game.TriggeredAbility {
-	t := effects.AtLevel(3, effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	t := effects.AtLevel(3, effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 	}, "Gourmand's Talent — put a +1/+1 counter on each creature you control",
-		effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep))))
+		effects.Do(effects.Instruction(effects.PutAPlusOneCounterOnEachCreatureYouControlStep)))))
 	t.Purpose = game.Purpose{Fires: game.FiresLifeGain, OncePerTurn: true, TeamCounters: 1}
 	return t
 }

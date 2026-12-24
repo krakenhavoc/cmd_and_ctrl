@@ -16704,6 +16704,7 @@
                 "auto": true,
                 "mana_cost": "{U}",
                 "purpose": {
+                  "draws": 1,
                   "scry": 1,
                   "answers": [
                     "value"
@@ -41806,6 +41807,7 @@
             "auto": true,
             "mana_cost": "{U}",
             "purpose": {
+              "draws": 1,
               "scry": 1,
               "answers": [
                 "value"
@@ -42458,6 +42460,7 @@
             "auto": true,
             "mana_cost": "{U}",
             "purpose": {
+              "draws": 1,
               "scry": 1,
               "answers": [
                 "value"

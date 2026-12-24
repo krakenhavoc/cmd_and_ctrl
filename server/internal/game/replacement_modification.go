@@ -55,6 +55,9 @@ const (
 	// modificationEntersTappedWithCounters is both at once, printed as one
 	// effect (#7931): "enters tapped with two charge counters on it".
 	modificationEntersTappedWithCounters
+	// modificationAddTokens adds a group of N of one token to a creation
+	// (#7946): "those tokens plus an additional Treasure token".
+	modificationAddTokens
 )
 
 // ReplacementModification is the ONE change a replacement effect makes to
@@ -69,6 +72,10 @@ type ReplacementModification struct {
 	// modificationEntersWithCounters and
 	// modificationEntersTappedWithCounters only.
 	counter string
+	// token is the token modificationAddTokens adds. A pointer, so the
+	// value stays comparable: two declarations are the same only when
+	// they are one catalog slot's.
+	token *Card
 }
 
 // ModifyEntersTapped declares "enters tapped" (Kismet, Urabrask, and a
@@ -134,6 +141,16 @@ func ModifyEntersTappedWithCounters(counter string, n int) ReplacementModificati
 	return ReplacementModification{op: modificationEntersTappedWithCounters, n: n, counter: counter}
 }
 
+// ModifyAddTokens declares "those tokens plus N additional <token>": a new
+// group of n of the printed token, appended to the creation, whatever it
+// already makes (Xorn's Treasure, Peregrin Took's Food) (#7946). Declare it
+// only for a token its controller is plainly better off having more of:
+// the CR 616.1 prompt's suggestion counts it as a gain. It never counts
+// toward skipping the prompt (interchangeable).
+func ModifyAddTokens(token Card, n int) ReplacementModification {
+	return ReplacementModification{op: modificationAddTokens, n: n, token: &token}
+}
+
 // Redirects reports whether m is a redirection of the whole damage.
 func (m ReplacementModification) Redirects() bool { return m.op == modificationRedirect }
 
@@ -184,6 +201,12 @@ func (m ReplacementModification) Apply(ev *ReplacementEvent) bool {
 		}
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil
+		return true
+	case modificationAddTokens:
+		if ev.Kind != RepEventCreateTokens || m.token == nil {
+			return false
+		}
+		ev.TokenGroups = append(ev.TokenGroups, TokenGroup{Template: *m.token, Count: m.n})
 		return true
 	}
 	if m.changesAmount() {
@@ -264,6 +287,9 @@ func (a activeReplacement) interchangeable() bool {
 	e := a.effect
 	if !e.Modification.Declared() || asksItsOwnQuestion(e) || e.EntryController != nil {
 		return false
+	}
+	if e.Modification.op == modificationAddTokens {
+		return false // #7946: only the suggestion plays a token adder out
 	}
 	if e.SelfReplacement || (a.id >= selfReplacementIDBase && a.id < scopedReplacementIDBase) {
 		return false

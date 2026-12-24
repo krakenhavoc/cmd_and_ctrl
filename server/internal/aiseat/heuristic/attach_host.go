@@ -214,7 +214,7 @@ func (p *Policy) attachHostGain(st *state, g attachGrant, host *protocol.CardVie
 	if p.cfg.AttachHostsLastTheTurn && host.CreatureThisTurnOnly {
 		return max(now, 0)
 	}
-	return max(now, 0) + st.attachLastingGain(n, host) + p.hostTriggerGain(st, g, host)
+	return max(now, 0) + st.lastingOn(p.cfg, host, st.attachLastingGain(n, host)) + p.hostTriggerGain(st, g, host)
 }
 
 // attachLastingGain is attachHostGain without this turn's attack or g's triggers: what

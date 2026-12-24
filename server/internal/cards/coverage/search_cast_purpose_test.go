@@ -81,10 +81,12 @@ func TestSearchesLibraryMatchesThePrintedCard(t *testing.T) {
 // does nothing but draw, or create creature tokens of a printed size,
 // with no condition beyond the kind of spell.
 var (
-	castKindWords  = `^Whenever you cast an? (?:(artifact|enchantment|creature|noncreature|legendary|historic|instant or sorcery) )?spell, (?:you may )?`
+	castKindWords  = `^Whenever you cast an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery) )?spell, (?:you may )?`
 	castDrawWords  = regexp.MustCompile(castKindWords + `draw (a|two) cards?\.$`)
 	castTokenWords = regexp.MustCompile(castKindWords + `create an? (\d+)/(\d+) [^."]*creature token(?: with ([^."]*))?\.$`)
-	searchPayWords = regexp.MustCompile(`^Whenever an opponent searches their library, `)
+	// castManifestWords is Ugin's Mastery's (#7331).
+	castManifestWords = regexp.MustCompile(castKindWords + `manifest the top card of your library\.$`)
+	searchPayWords    = regexp.MustCompile(`^Whenever an opponent searches their library, `)
 )
 
 // castKinds is CastSpells for each printed kind.
@@ -92,6 +94,7 @@ var castKinds = map[string]string{
 	"":                   "",
 	"artifact":           game.CastSpellsArtifact,
 	"creature":           game.CastSpellsCreature,
+	"colorless creature": game.CastSpellsColorlessCreature,
 	"enchantment":        game.CastSpellsEnchantment,
 	"historic":           game.CastSpellsHistoric,
 	"legendary":          game.CastSpellsLegendary,
@@ -110,6 +113,7 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 	type row struct {
 		kind             string
 		draws, tokens    int
+		manifests        int
 		power, toughness int
 		keywords         string
 	}
@@ -136,6 +140,8 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 				q, _ := strconv.Atoi(m[3])
 				want = append(want, row{kind: castKinds[m[1]], tokens: 1, power: p, toughness: q,
 					keywords: strings.ReplaceAll(m[4], " and ", ",")})
+			} else if m := castManifestWords.FindStringSubmatch(line); m != nil {
+				want = append(want, row{kind: castKinds[m[1]], manifests: 1})
 			}
 		}
 		var got []row
@@ -143,10 +149,10 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 			p := tr.Purpose
 			// A row that does something else (a team counter, an impulse,
 			// damage) is another clause's.
-			if p.Fires != game.FiresYouCast || (p.Draws == 0 && p.CreatureTokens == 0) {
+			if p.Fires != game.FiresYouCast || (p.Draws == 0 && p.CreatureTokens == 0 && p.Manifests == 0) {
 				continue
 			}
-			got = append(got, row{p.CastSpells, p.Draws, p.CreatureTokens, p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords})
+			got = append(got, row{p.CastSpells, p.Draws, p.CreatureTokens, p.Manifests, p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords})
 		}
 		if why, ok := undeclaredCastEngines[spec.Name]; ok {
 			if len(got) != 0 || len(want) == 0 {

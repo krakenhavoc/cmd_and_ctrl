@@ -2237,6 +2237,10 @@ func (e *enumerator) castMoveEmitter(
 		label += targetLabel(g, targets, e.seat)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
+		// #7705: an extra-combat grant answers no combat of an opponent's.
+		if castExtraCombatGrant(ownPurpose, modeSpec, modes, offer) {
+			defer e.ownCombatGrantsOnly()()
+		}
 		// #6677, #6678: the sources the policy would rather keep, kept
 		// away from the auto-tapper while this payment stays affordable.
 		// The exclusions are CastSpell's own for these payments
@@ -3084,7 +3088,7 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 	for _, id := range lt.Cards {
 		cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 	}
-	e.orderCandidates(cands)
+	e.orderCandidates(cands, spec.Beneficial)
 	// #1559: a clause with a set rule ("each with a different mana
 	// value") never yields a set two of whose picks share a key — the
 	// engine refuses that set at announce, and offering it is #544.
@@ -3327,8 +3331,9 @@ func leavesSetKey(keys map[uuid.UUID]string, cur []game.TargetRef, cand game.Tar
 //
 // A no-op without Options.OrderTargets, which is every caller but a
 // bot seat. Sorted STABLY, so the engine's order is the tiebreak and
-// two enumerations of one board agree.
-func (e *enumerator) orderCandidates(cands []game.TargetRef) {
+// two enumerations of one board agree. `beneficial` is the clause's own
+// flag, told to the hook (#7854).
+func (e *enumerator) orderCandidates(cands []game.TargetRef, beneficial bool) {
 	if e.opts.OrderTargets == nil || len(cands) < 2 {
 		return
 	}
@@ -3338,9 +3343,10 @@ func (e *enumerator) orderCandidates(cands []game.TargetRef) {
 	score := make(map[uuid.UUID]float64, len(cands))
 	for _, c := range cands {
 		score[c.ID] = e.opts.OrderTargets(TargetCandidate{
-			ID:     c.ID,
-			Player: c.Kind == game.TargetPlayer,
-			Source: e.scope.source,
+			ID:         c.ID,
+			Player:     c.Kind == game.TargetPlayer,
+			Source:     e.scope.source,
+			Beneficial: beneficial,
 		})
 	}
 	sort.SliceStable(cands, func(i, j int) bool {

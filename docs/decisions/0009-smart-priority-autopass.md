@@ -4239,13 +4239,21 @@ things keep their class:
 one that declares nothing is read the same way.
 
 **What #7758 gives up.** The verdict is the class's, not the board's, so a
-row that declares nothing is passed even where it is a real answer: Brigid,
-Hero of Kinsbaile's damage to attackers, a creature sacrificed in response to
-removal (Gríma Wormtongue, The Karst, Enchanted), a ping that would finish a
-player, or life gained under lethal damage. Declaring what such a row answers
-restores its stop. Tormod's Crypt, Nihil Spellbomb, Stone of Erech and
-Tormod's Cryptkeeper declare `graveyard` for that reason, as Relic of
-Progenitus does.
+row that declares nothing is passed even where it is a real answer. Declaring
+what it answers restores its stop, so the real answers in the class declare
+(the owner's decision of 2026-12-24, after a read of all 187 rows):
+
+- `graveyard`: Tormod's Crypt, Nihil Spellbomb, Stone of Erech, Tormod's
+  Cryptkeeper, Thran Foundry, Guiding Spirit, as Relic of Progenitus does;
+- `sac_outlet`: Gríma Wormtongue and The Karst, Enchanted;
+- `makes_blocker`: Keeper of the Beasts;
+- `remove`: Brigid, Hero of Kinsbaile. `remove` alone would stop you in every
+  window (Q1), so her sweep also says `CombatOnly`: she is `true` while
+  another player's creature is attacking or blocking, and `false` otherwise.
+
+Still given up: a ping that would finish a player, and life gained under
+lethal damage. Tariel, Reckoner of Souls, whose pick is random, declares
+nothing.
 It is also `false`, not absent, so it doesn't hold a step you ticked with
 "only when I can do something" on.
 
@@ -4418,3 +4426,42 @@ turn and the casts that keep their class.
 cards. `smart_pass_agreement.json` gains `own_attack_value_instant` (pass)
 and `opponent_attack_value_instant` (stop). #7417's test now expects `false`
 for Opt at the player's own beginning of combat.
+
+### Amendment of 2026-12-24 (#7705): an extra-combat cast is read like an extra-combat row
+
+**The problem.** #7311 keeps an extra-combat grant from matching an
+opponent's combat, but read only activated rows. Take the Bait ("Untap
+all attacking creatures and goad them. After this phase, there is an
+additional combat phase", cast only during combat on an opponent's turn)
+is a spell, so its `combat_grant` stopped you in the opponent's declare
+attackers step, where nothing it does changes your blocks. pass30 counted
+17 idle stops on it in 64 games.
+
+**The rule.** A cast whose every declared `combat_grant` comes with an
+extra combat (`extra_combat`) matches `combat_grant` only on the viewer's
+own turn, as an activated row does (`castExtraCombatGrant`,
+`ownCombatGrantsOnly`). The purposes read are the ones that speak for the
+announcement: the card's, each chosen mode's, or the alternative cost's.
+Take the Bait now declares its extra combat. Its `prevent` is unchanged:
+it matches once blockers are declared with an attacker at you unblocked,
+or a creature of yours blocking.
+
+**A declaration corrected.** Valley Floodcaller's cast declared `pump`
+and `combat_grant` for its "whenever you cast a noncreature spell"
+trigger. Casting the Otter is a creature spell and fires nothing, so it
+now declares `makes_blocker` alone, as Inspired Sprite and Skittering
+Cicada do. It held 9 idle stops in the viewer's own combat.
+
+**Given up.** The cast of Floodcaller no longer stops you so that a
+second spell cast after it could pump and untap your creatures.
+
+**Unchanged.** Every other cast that declares an extra combat (Overpowering
+Attack, Grim Reaper's Sprint, Resurgence) declares no kind, so it has no
+verdict to narrow. Illusionist's Gambit declares none: its only window is
+an opponent's declare blockers step, where `prevent` matches whenever
+`combat_grant` does.
+
+**Tests.** `TestAnswersNowTakeTheBait`,
+`TestAnswersNowExtraCombatCastMatchesOnlyTheSeatsOwnCombat` and
+`TestAnswersNowValleyFloodcallerIsABlocker` (internal/legal) fail without
+the change. Server-side only.

@@ -26,7 +26,7 @@ import (
 var dorotheaSacrificeBody game.BodyRef
 
 func init() {
-	dorotheaSacrificeBody = game.SimpleDelayedBody("dorothea/sacrifice-at-end-of-combat", SacrificeDelayedTriggerSource)
+	dorotheaSacrificeBody = game.SimpleDelayedBody("dorothea/sacrifice-at-end-of-combat", SacrificeDelayedTriggerSource).Removes(game.RemovedBySacrifice)
 }
 
 // sacrificeDelayedTriggerSource sacrifices the delayed trigger's source

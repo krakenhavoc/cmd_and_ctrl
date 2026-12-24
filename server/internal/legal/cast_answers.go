@@ -103,18 +103,25 @@ func castDraws(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *ga
 // the chosen modes') and declares `prevent` also declares
 // PreventsCombatDamageOnly, and one of them does.
 func castPreventsCombatOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
-	return castEveryPrevention(own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsCombatDamageOnly })
+	return castEveryDeclaring(game.AnswerPrevent, own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsCombatDamageOnly })
 }
 
 // castPreventsYouOnly is castPreventsCombatOnly for damage dealt to the
 // caster alone (PreventsOnlyDamageToYou, #7313).
 func castPreventsYouOnly(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
-	return castEveryPrevention(own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsOnlyDamageToYou })
+	return castEveryDeclaring(game.AnswerPrevent, own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.PreventsOnlyDamageToYou })
 }
 
-// castEveryPrevention reports whether a cast's announcement declares a
-// prevention and `narrow` holds for every purpose that declares one.
-func castEveryPrevention(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost, narrow func(game.Purpose) bool) bool {
+// castExtraCombatGrant reports whether every combat grant a cast's
+// announcement declares comes with an additional combat phase (Take the
+// Bait, #7705).
+func castExtraCombatGrant(own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost) bool {
+	return castEveryDeclaring(game.AnswerCombatGrant, own, modeSpec, modes, offer, func(p game.Purpose) bool { return p.ExtraCombat > 0 })
+}
+
+// castEveryDeclaring reports whether a cast's announcement declares
+// `kind` and `narrow` holds for every purpose that declares it.
+func castEveryDeclaring(kind game.Answers, own game.Purpose, modeSpec *game.ModeSpec, modes []int, offer *game.AlternativeCost, narrow func(game.Purpose) bool) bool {
 	var ps []game.Purpose
 	switch {
 	case offer != nil && offerChangesTheSpell(offer):
@@ -132,7 +139,7 @@ func castEveryPrevention(own game.Purpose, modeSpec *game.ModeSpec, modes []int,
 	}
 	declared := false
 	for _, p := range ps {
-		if !p.Answers.Has(game.AnswerPrevent) {
+		if !p.Answers.Has(kind) {
 			continue
 		}
 		if !narrow(p) {

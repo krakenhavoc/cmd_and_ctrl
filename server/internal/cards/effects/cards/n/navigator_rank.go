@@ -31,10 +31,12 @@ func init() {
 			name+" — prevent the first 2 damage that would be dealt to you each turn",
 			"Evasive Maneuvers — Prevent the first 2 damage that would be dealt to you each turn.")},
 		Activated: []effects.ActivatedAbility{{
-			Label:    "Hyper Thrusters — {1}: Put a flying counter on target creature. Activate only once.",
-			Zones:    effects.RankZone,
-			Cost:     effects.ManaCost("{1}"),
-			Targets:  effects.TargetCreature("target creature"),
+			Label:   "Hyper Thrusters — {1}: Put a flying counter on target creature. Activate only once.",
+			Zones:   effects.RankZone,
+			Cost:    effects.ManaCost("{1}"),
+			Targets: effects.TargetCreature("target creature"),
+			// #7635: flying helps the creature that gets it.
+			Purpose:  game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetBenefit})},
 			OnlyOnce: true,
 			Effect:   effects.PutAFlyingCounterOnTheTarget,
 		}},

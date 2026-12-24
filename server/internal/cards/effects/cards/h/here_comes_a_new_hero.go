@@ -31,8 +31,8 @@ import (
 // creature with mana value 0: most token creatures, or one whose cost
 // is only {X} (CR 202.3e).
 //
-// Purpose: the draw is X, and ADR 0126 declares no X amount (Stroke of
-// Genius, Blue Sun's Zenith), so no Purpose is declared.
+// Purpose: the target player draws the X (DrawsIsX, #7959); the copy's
+// target is not declared.
 //
 // No simplification.
 func init() {
@@ -40,6 +40,7 @@ func init() {
 		OracleID:     "c4fb12cb-05e1-4df2-b62e-3391621a601b",
 		Name:         "Here Comes a New Hero!",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, DrawsIsX: true}),
 		Targets: effects.Clauses(
 			effects.TargetPlayer("target player"),
 			effects.TargetCreature("up to one target creature with mana value X or less").WithCount(0, 1).WithManaValueAtMostX(),

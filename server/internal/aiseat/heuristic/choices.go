@@ -766,6 +766,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 					binned[i] = lookup(id)
 				}
 				v += p.binnedCardsValue(st, ch.Source, binned)
+				// #7331: and an engine the bot's cards rarely fire is
+				// no draw to keep (rare_cast_engine.go).
+				v += p.rareEngineLoss(st, binned)
 			}
 			return v, "surveil"
 		}
@@ -816,6 +819,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// card (opp_library_top.go).
 				v -= 0.1 * st.opponentTopCost(p.cfg, c)
 			}
+			// #7953: the second card is the one the bot's reveal and
+			// drain takes after the next draw (reveal_drain_top.go).
+			v += p.revealDrainOrderValue(st, cp.TopOrder, lookup)
 		}
 		for _, id := range cp.Bottom {
 			if ch == nil || ch.Placement != "top_or_bottom" {
@@ -941,6 +947,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7652: a land thrown to a loot that draws one more for it
 			// (land_loot.go).
 			v += p.landLootCredit(st, ch, cp.CardIDs)
+			// #7953: the card a reveal-and-drain trigger takes
+			// (reveal_drain_top.go).
+			v += p.revealDrainPutBackValue(st, ch, cp.CardIDs)
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
 				return v + d, "discard the worst for the draws"

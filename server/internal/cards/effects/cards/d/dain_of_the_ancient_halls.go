@@ -26,14 +26,14 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Dáin of the Ancient Halls — damage equal to the number of Dwarves you control to each opponent",
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Dáin of the Ancient Halls — damage equal to the number of Dwarves you control to each opponent",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.B26PermanentsOfSubtypeControlled(ctx.Game, ctx.Controller(), ctx.TextSubtype("Dwarf"))
 					if n <= 0 {
 						return nil
 					}
 					return effects.DamageEachOpponent{N: n}.Apply(ctx)
-				}))),
+				}))), game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "dwarf"}),
 		},
 	})
 }

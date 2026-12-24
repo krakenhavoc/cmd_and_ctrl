@@ -34,7 +34,9 @@ const dashHasteLabel = "Dash — haste"
 // warpExileBody's comment explains.
 var dashReturnBody BodyRef
 
-func init() { dashReturnBody = DelayedBody("dash/return", dashReturn) }
+func init() {
+	dashReturnBody = DelayedBody("dash/return", dashReturn).removesAtAmountEpoch(RemovedToHand)
+}
 
 // applyDashLocked gives a dashed creature its haste and schedules its
 // return. Caller must hold g.mu.

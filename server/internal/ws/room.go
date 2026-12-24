@@ -86,6 +86,12 @@ type Room struct {
 	// player-facing surface, so visibility filtering does not apply.
 	dumpDir string
 
+	// scrub, when set, scrubs everything written under dumpDir: a player
+	// of this ended table deleted their account, and the engine's events
+	// still hold their name (ScrubPlayerFiles, #7969). Guarded by mu. A
+	// restart does not need it: it reads the scrubbed restore point.
+	scrub *scrubber
+
 	// undoStack holds pre-mutation Game clones paired with the seat
 	// ID of the player whose action produced the post-state. Oldest
 	// first; capped at undoStackCap. Each Apply pushes one entry;
@@ -1182,6 +1188,11 @@ func (r *Room) captureLocked(advanceSeq bool) (protocol.GameView, uint64, error)
 		})
 		if err != nil {
 			return protocol.GameView{}, 0, fmt.Errorf("marshal snapshot: %w", err)
+		}
+		if r.scrub != nil {
+			if payload, _, err = r.scrub.line(payload); err != nil {
+				return protocol.GameView{}, 0, fmt.Errorf("scrub snapshot: %w", err)
+			}
 		}
 		dumpPayload = payload
 	}

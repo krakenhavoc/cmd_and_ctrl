@@ -100,14 +100,7 @@ func (p *Policy) strandedHold(st *state, m legal.Move, holds []holdCard) (worth 
 	if !ok || cost.total() == 0 {
 		return 0, 0
 	}
-	mm := p.manaModel(st)
-	base := st.manaAvailable(mm)
-	rest := base
-	ap := decode[activateParams](m.Params)
-	if row := rowAt(st.bf[ap.SourceCardID], ap.AbilityIndex); row != nil && row.TapCost {
-		mm.skip = map[string]bool{ap.SourceCardID: true}
-		rest = st.manaAvailable(mm)
-	}
+	base, rest := p.manaBeside(st, decode[activateParams](m.Params))
 	for _, h := range holds {
 		if !canPay(base, h.cost) {
 			continue
@@ -122,6 +115,18 @@ func (p *Policy) strandedHold(st *state, m legal.Move, holds []holdCard) (worth 
 		}
 	}
 	return worth, mana
+}
+
+// manaBeside is the bot's mana, and what of it can pay for activation ap:
+// a row that taps its own source does not have that source's mana.
+func (p *Policy) manaBeside(st *state, ap activateParams) (base, rest []manaUnit) {
+	mm := p.manaModel(st)
+	base = st.manaAvailable(mm)
+	if row := rowAt(st.bf[ap.SourceCardID], ap.AbilityIndex); row != nil && row.TapCost {
+		mm.skip = map[string]bool{ap.SourceCardID: true}
+		return base, st.manaAvailable(mm)
+	}
+	return base, base
 }
 
 // sameInEndStep reports whether activation m, priced v, does the same in the end

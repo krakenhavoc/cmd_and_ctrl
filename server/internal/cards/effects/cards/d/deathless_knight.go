@@ -27,9 +27,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.InGraveyard(effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
-			}, "Deathless Knight — return this card from your graveyard to your hand", effects.ReturnThisCardFromYourGraveyardToYourHand)),
+			}, "Deathless Knight — return this card from your graveyard to your hand", effects.ReturnThisCardFromYourGraveyardToYourHand))),
 		},
 	})
 }
