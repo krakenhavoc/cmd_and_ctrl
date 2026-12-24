@@ -5345,6 +5345,11 @@ type Config struct {
 	// by the blocker it taps and the attack it turns away (goad_rows.go,
 	// #7627). Off (the baseline) it is priced as removal of the creature.
 	PriceGoadRows bool
+	// DiscountReleasesRemoval lets HoldInstantRemoval's hold go when the
+	// removal costs at least {2} less at its pick because the pick is
+	// attacking (discounted_removal.go, #7627: Ephara's Dispersal). Off
+	// (the baseline) it is held while the pick attacks another player.
+	DiscountReleasesRemoval bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6696,6 +6701,8 @@ func DefaultConfig() Config {
 		PickSkipsLeavingOwner: true,
 		StripAttackerShield:   true,
 		PriceGoadRows:         true,
+		// #7627: removal while its pick makes it cheap.
+		DiscountReleasesRemoval: true,
 	}
 }
 
@@ -7483,6 +7490,7 @@ func BaselineConfig() Config {
 	c.PickSkipsLeavingOwner = false
 	c.StripAttackerShield = false
 	c.PriceGoadRows = false
+	c.DiscountReleasesRemoval = false
 	return c
 }
 

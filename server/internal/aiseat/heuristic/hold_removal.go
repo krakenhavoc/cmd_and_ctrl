@@ -92,6 +92,10 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		if st.inCombatWithMe(bc.InstanceID) {
 			return false
 		}
+		if p.discountEndsWithCombat(m, card, bc) {
+			// discounted_removal.go (#7627): it costs more after combat.
+			return false
+		}
 		if st.tokenEngineLethal(p.cfg, bc) {
 			// token_engine_lethal.go (#6719): it kills the bot next turn,
 			// and a hold loses its mana to whatever develops more.
