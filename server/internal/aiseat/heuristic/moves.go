@@ -611,6 +611,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// ADR 0126's amendment of 2026-10-08: a pick the row's purpose
 		// declares an entry for is priced by what the row does to it.
 		rowTargets := cp.Targets
+		// #7829: its pick's ward, unpaid after the ability's mana,
+		// counters it (ward_activate.go).
+		if !across && p.activateWardCountered(st, m, cp.Targets) {
+			return wardCountered, "activate declined: its target's ward would counter it"
+		}
 		// #6699: a row that only destroys does nothing to an
 		// indestructible permanent (destroy_targets.go).
 		if p.cfg.PriceDestroyIndestructible && !across && src != nil {

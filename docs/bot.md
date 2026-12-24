@@ -6283,6 +6283,20 @@ cast card. Before it, in #3615's judged27, Pongify was cast at Hulking
 Raptor (ward {2}) with one mana left after the {U}.
 `heuristic-castignoresward` turns it off; `BaselineConfig` leaves it off.
 
+With `Config.ActivateReadsWard` (`ward_activate.go`, #7829), an activated
+ability of the bot's whose pick is an opponent's permanent with a ward it
+cannot pay, once the ability's own mana is spent, is declined in the same way.
+The ability's other costs are lost with it: a counter, loyalty or a tap.
+`Config.WardReadsAttached` (`ward_targets.go`) reads a ward that an Equipment
+or Aura grants from that attachment's triggered `Ward …` row. That row is where
+the engine puts it (`effects.WardAttached`: Winged Boots, Lavaspur Boots, Plate
+Armor, Sheltered by Ghosts, …), and the host's own view shows no ward. The
+reader serves casts, triggers and activations alike. Before them, in data68's
+seed 680100, Walking Ballista pinged Pteramander, which wore Winged Boots,
+three times with every land tapped, and the ward {4} countered each ping.
+`heuristic-without:ActivateReadsWard` and `heuristic-without:WardReadsAttached`
+turn them off; `BaselineConfig` leaves both off.
+
 With `Config.CastNeedsLandTypes` (`cast_land_types.go`, #7442), a cast
 whose purpose declares `needs_land_types` is declined below passing while
 the bot controls no land with one of those types, read off each land's type
