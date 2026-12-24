@@ -2508,7 +2508,8 @@ type Event struct {
 	// the ability's cost is plainly knowable. Additive within schema v9.
 	TapCost bool `json:"tap_cost,omitempty"`
 
-	// ActivatedFrom is, on an EventActivateAbility, the zone the ability's
+	// ActivatedFrom is, on an EventActivateAbility and an
+	// EventManaAbilityActivated (#7665), the zone the ability's
 	// source was in as it was activated (CR 602.2): the graveyard for an
 	// unearth or a graveyard ability, the hand for cycling, the battlefield
 	// for nearly every other. "Whenever you ... activate an ability of a

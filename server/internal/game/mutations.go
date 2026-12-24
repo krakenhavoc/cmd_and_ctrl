@@ -4292,6 +4292,8 @@ func (g *Game) materializeExiledManaSourceLocked(
 		Label:     ab.Label,
 		Exhaust:   ab.Exhaust,
 		TapSymbol: ab.TapCost,
+		// #7665: the zone the card was in, as the hand-clicked path stamps it.
+		ActivatedFrom: activatedFromZone(zone),
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(p.ID, cardID, ab.TapCost)
@@ -9853,6 +9855,8 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		Label:     ab.Label,
 		Exhaust:   ab.Exhaust,
 		TapSymbol: ab.TapCost,
+		// #7665: the zone the source was in, read before its cost moved it.
+		ActivatedFrom: activatedFromZone(srcZone),
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(playerID, cardID, ab.TapCost)
