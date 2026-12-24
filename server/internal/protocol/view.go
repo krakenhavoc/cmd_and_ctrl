@@ -5746,6 +5746,14 @@ type CardFaceView struct {
 	// another card (S82 GAP12, Werewhat). Omitted for every printed face,
 	// whose art is the card's scryfall_id at this face's index.
 	ScryfallID string `json:"scryfall_id,omitempty"`
+	// Purpose is what a cast of THIS face does (ADR 0126), read off the
+	// face's own catalog key (#8034): Earth, Heaven // Earth's aftermath
+	// half, sweeps the creatures without flying, which CardView.Purpose,
+	// the front face's, does not say. Stamped beside the cast surface, on
+	// a face the card offers a cast of other than the one that is up, and
+	// absent on every other face and on a face whose catalog entry
+	// declares nothing.
+	Purpose *PurposeView `json:"purpose,omitempty"`
 
 	// CastSurfaceView is the announce surface of a cast of THIS face
 	// out of the zone the card is sitting in (#992) — the same field
@@ -8955,6 +8963,13 @@ func stampCastableFaces(g *game.Game, caster uuid.UUID, c *CardView, kind game.Z
 			s.applyPublicToFace(&c.Faces[i], kind)
 		}
 		c.Faces[i].stampsFor(caster, s)
+		// #8034: what another face's cast does, from its own catalog key
+		// (the face that is up is CardView.Purpose).
+		if i != c.ActiveFace && c.Faces[i].Purpose == nil {
+			face := live
+			face.SetFace(i)
+			c.Faces[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(&face))
+		}
 	}
 	// ADR 0103, CR 702.102a: a split card with fuse in its owner's hand
 	// also offers the fused cast of both halves.

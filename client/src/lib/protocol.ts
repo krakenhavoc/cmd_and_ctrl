@@ -6461,6 +6461,13 @@ export interface CardFaceView extends CastSurfaceView {
    * another card. Its front image (face 0). Absent on every printed face.
    */
   scryfall_id?: string;
+  /**
+   * #8034: what a cast of this face does (ADR 0126), read off the face's
+   * own catalog key. Present on a castable face other than the one that is
+   * up (Earth, Heaven // Earth's aftermath half, in a graveyard). Absent on
+   * every other face, and when the face declares nothing.
+   */
+  purpose?: PurposeView;
 }
 
 export interface NoUntapView {

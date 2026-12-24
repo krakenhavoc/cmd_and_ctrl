@@ -6551,6 +6551,12 @@ type Config struct {
 	// costs four. A fused cast stays both halves. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-without:SplitHalfCasts`.
 	SplitHalfCasts bool
+	// FaceCastReadsPurpose prices a cast of a card's other face by that
+	// face's own declared purpose (CardFaceView.Purpose), where the face
+	// had none (#8034, face_purpose.go): Earth, Heaven // Earth's aftermath
+	// half, is the sweep it declares. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:FaceCastReadsPurpose`.
+	FaceCastReadsPurpose bool
 	// BlockDoubleStrike counts a double striker's two hits in the damage
 	// a block reads as coming at the bot and as saved (block_double_strike.go,
 	// #3615 blocks1). On in DefaultConfig; off in BaselineConfig and the
@@ -9526,6 +9532,8 @@ func DefaultConfig() Config {
 		HeldFogPaysColors: true,
 		// #7879: a split card's front half is cast as that half.
 		SplitHalfCasts: true,
+		// #8034: a face cast is priced by the face's own purpose.
+		FaceCastReadsPurpose: true,
 		// blocks1: a double striker's second hit in a block.
 		BlockDoubleStrike: true,
 		// bot62: a first striker that can't kill a trampler holds its toughness.
@@ -10140,6 +10148,7 @@ func BaselineConfig() Config {
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
 	c.SplitHalfCasts = false
+	c.FaceCastReadsPurpose = false
 	c.BlockDoubleStrike = false
 	c.BlockFirstStrikeTramples = false
 	c.BlockToxicPoison = false
@@ -11223,6 +11232,8 @@ type state struct {
 	castsTheirCards bool
 	// splitHalfCasts is Config.SplitHalfCasts (#7879, split_half.go).
 	splitHalfCasts bool
+	// faceCastPurpose is Config.FaceCastReadsPurpose (#8034, face_purpose.go).
+	faceCastPurpose bool
 	// wardReadsRow is Config.WardCostReadsRow (#7534, ward_targets.go).
 	wardReadsRow bool
 	// cleanupKept is the card this turn's cleanup discard keeps, or ""
@@ -11574,7 +11585,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		wardReadsRow:      p.cfg.WardCostReadsRow,
 		wardReadsAttached: p.cfg.WardReadsAttached,
 		// #7879 (split_half.go).
-		splitHalfCasts: p.cfg.SplitHalfCasts,
+		splitHalfCasts:  p.cfg.SplitHalfCasts,
+		faceCastPurpose: p.cfg.FaceCastReadsPurpose,
 	}
 	st.cleanupKept = p.keptAtCleanup(st)
 	p.scaleLifeToStart(st)
