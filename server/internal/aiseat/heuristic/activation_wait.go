@@ -104,6 +104,11 @@ func (p *Policy) waitsOffTurn(st *state, moves []legal.Move, m legal.Move) bool 
 	if !cardFlowEffect(row) {
 		return false
 	}
+	if _, ok := p.recurredOutletValue(st, src, row, ap); ok {
+		// #7150 (recurred_sacrifice.go): the end step brings it back, so
+		// the blocker is there on the opponents' turns.
+		return false
+	}
 	for _, id := range ap.SacrificeIDs {
 		if c := st.bf[id]; c != nil && isCreature(c) && !c.Tapped {
 			return true

@@ -609,6 +609,19 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-idlefreevalue`.
 	EquipHasteToFresh bool
+	// SacrificesRecur prices a free sacrifice outlet's activation whose
+	// creature the bot's own end step returns (Meren of Clan Nel Toth,
+	// Mirko, Obsessive Theorist) by what is left once it is back
+	// (recurred_sacrifice.go, #7150: Viscera Seer kept a summoning-sick
+	// Elvish Mystic). It extends PriceFreeActivations: off, only a tapped
+	// creature given to an outlet that grows is priced so. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificesRecur bool
+	// ReturnsPayEnters adds the bot's own creature-enter payoffs to a
+	// graveyard row that returns its creature (graveyard_return.go,
+	// #7150: Molten Gatekeeper's unearth with Purphoros out). On in
+	// DefaultConfig; off in BaselineConfig.
+	ReturnsPayEnters bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -6332,6 +6345,10 @@ func DefaultConfig() Config {
 		// #7150: Steel Overseer's free tap and a haste equip.
 		FreeArtifactTeamCounters: true,
 		EquipHasteToFresh:        true,
+		// #7150: a sacrifice the end step brings back, and what a returned
+		// creature's entry pays.
+		SacrificesRecur:  true,
+		ReturnsPayEnters: true,
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
@@ -7513,6 +7530,8 @@ func BaselineConfig() Config {
 	c.PriceUnusedRows = false
 	c.FreeArtifactTeamCounters = false
 	c.EquipHasteToFresh = false
+	c.SacrificesRecur = false
+	c.ReturnsPayEnters = false
 	c.BlockKeepsWalkerAlive = false
 	c.ImpulsePickPlayable = false
 	c.PriceSwitchPicks = false

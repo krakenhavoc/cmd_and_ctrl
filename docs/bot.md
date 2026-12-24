@@ -1249,6 +1249,23 @@ precombat main phase, is worth the attack that creature then makes
 Teval. A host that entered this turn keeps them. `BaselineConfig()` turns
 both off; `heuristic-idlefreevalue` seats today's heuristic without them.
 
+**A sacrifice the end step brings back** (#7150, `SacrificesRecur`,
+`recurred_sacrifice.go`). A free outlet whose whole cost is one creature
+(Viscera Seer, Umbral Collar Zealot, Carrion Feeder) is priced by what is left
+at the end of the turn when the bot's own end-step trigger returns the
+creature: the outlet's scry, surveil or +1/+1 counter, the bot's death payoffs
+with Meren's experience counter among them, and the creature coming back, less
+the creature now. Meren of Clan Nel Toth returns any creature card, to the
+battlefield within her experience counters and otherwise to hand, where it is a
+cast less that cast's mana. Mirko, Obsessive Theorist returns one with less
+power than his, counting the counter the outlet's own surveil gives him. The
+creature must have nothing left to do this turn (it can't attack in a combat
+still to come or tap for an ability), it comes back without its counters, and
+the trigger must have no other creature card it could take, so a second
+sacrifice the same turn pays full price, and one made while a creature it
+could take may still die attacking waits until after combat. `BaselineConfig()` turns it off;
+`heuristic-without:SacrificesRecur` seats today's heuristic without it.
+
 **A strip waits for something to strip** (#7112). Shadowspear's "Permanents
 your opponents control lose hexproof and indestructible until end of turn"
 declared `restrict`, whose answer windows are an opponent's upkeep and any
@@ -6369,7 +6386,10 @@ creature it gets back: `battlefield` as a cast of the card is priced
 `unearth` as a dash or blitz body is (its enters effect and the attack its
 haste makes this turn, `hasteAttackValue`); `encore` as one hasty copy per
 opponent, each its enters effect plus its attack at that opponent, and the
-attacks only while they are still ahead in the bot's own turn. No card
+attacks only while they are still ahead in the bot's own turn. With
+`ReturnsPayEnters` (#7150) each creature that enters also pays the bot's own
+creature-enter payoffs (`creatureEnterPayoff`): Molten Gatekeeper's unearth is
+3 damage to each opponent with Purphoros and Impact Tremors out. No card
 leaves the hand; mana and energy are charged as for any activation. Off
 (`BaselineConfig` and the arena's `heuristic-flatgraveyard`) the row keeps
 `ActivateBase`.
