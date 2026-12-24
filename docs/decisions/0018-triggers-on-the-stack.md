@@ -5728,3 +5728,46 @@ source to be declared written.
 
 **Back-outs.** Without item 3, `TestValetBesideChauffeurDoesNotAsk` fails. Without item 2, it fails, and so do
 `TestAnEntersWithCountersCreatureInPlayIsNotAReactor` and `TestEntersWithCountersRowsAreEntryOnly`.
+
+## Amendment 2026-12-24 (seventh) — "When this enters" on a permanent in play is not a reactor (#7813) · Accepted · S83
+
+### What was wrong
+
+With Solemn Simulacrum in play, a creature dying under Zulaport Cutthroat and Pitiless Plunderer asked for an order,
+because "Solemn Simulacrum watches permanents entering the battlefield." The reactor rule (`reactorLocked`) counts a
+trigger row by the event kinds it watches. Solemn's row triggers only as Solemn enters, which happened turns ago, so
+Plunderer's Treasure can't trigger it. Every permanent with a "When this enters" trigger did the same to every batch
+that makes a token.
+
+### Owner decision (2026-12-24, on #7813)
+
+Yes: the reactor rule sets aside a "When this enters" trigger on a permanent already in play, because it can't fire on
+another object entering. **This replaces decision 3 of the #3013 amendment ("watchers: no change for now") for this
+case only.** A watcher that declares nothing is still counted by event kind, whatever its condition.
+
+### Decision
+
+1. **`TriggeredAbility.Enters` is now a promise the check relies on.** `effects.WhenThisEnters` sets it. Until now only
+   the bot read it (#7637). It says the row watches nothing but `EventETB` and matches no other object's entry.
+2. **`ownEntrySetAside`** sets such a row aside when it is on a permanent on the battlefield, `EventETB` is the only kind
+   it watches that the batch causes, and every item that emits `EventETB` recorded what enters. This is the argument the
+   2026-10-14 second amendment made for `EntryOnly` replacements: the permanent has made its entry, and no described step
+   puts that object onto the battlefield again. What a step puts there is a new token.
+3. Everything else on the board is read as before: another watcher of entries, and any replacement effect that could
+   turn the token into something else (Academy Manufactor, Doubling Season).
+
+No snapshot, wire or closure-field change. The change only removes reactor matches, so no batch that skipped its prompt
+before can start asking.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_7813_test.go`: Solemn or Mulldrifter beside Zulaport and Plunderer, with one, two
+  and three deaths, gives no prompt and the right life and Treasures. So does Bastion of Remembrance beside Plunderer.
+  Soul Warden (mine or an opponent's), Reckless Fireweaver, Academy Manufactor and Doubling Season still ask.
+  `TestEntersRowsMatchOnlyTheirOwnEntry` probes every catalog row that sets `Enters` with other objects entering.
+- `game/trigger_independence_entry_test.go`: `TestOwnEntrySetAside`.
+- `TestTyLeeBesideSokkaStillAsks` pinned the old behaviour for this very case (Ty Lee's "When this enters" beside Sokka's
+  Ally token). It is now `TestTyLeeBesideSokkaDoesNotAsk`, which overtakes the fifth amendment's note that
+  the test is unchanged.
+
+**Back-out.** Making `ownEntrySetAside` return false fails the Solemn, Mulldrifter, Bastion and Ty Lee tests above.

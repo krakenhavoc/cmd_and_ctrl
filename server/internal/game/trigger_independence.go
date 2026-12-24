@@ -2000,11 +2000,14 @@ var knownBuiltinReplacementLabels = map[string]bool{
 // inherent trigger. Its result would go on the stack between the
 // batch's items, so where it lands depends on the order.
 //
-// The one condition it reads is a declared entry filter
-// (TriggeredAbility.EntryWatch, ADR 0018's amendment of 2026-12-11,
-// #3556): a landfall row whose only watched event the batch causes is a
-// permanent entering does not react when the batch's footprints say no
-// land can enter under the filter's player.
+// The conditions it reads are the ones a row declares as data:
+//   - an entry filter (TriggeredAbility.EntryWatch, ADR 0018's amendment
+//     of 2026-12-11, #3556): a landfall row whose only watched event the
+//     batch causes is a permanent entering does not react when the
+//     batch's footprints say no land can enter under the filter's player;
+//   - "When this enters" (TriggeredAbility.Enters, #7813): such a row on
+//     a permanent in play does not react to another object entering
+//     (ownEntrySetAside).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (card string, kind EventKind, reacts bool) {
@@ -2034,6 +2037,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 			for _, t := range triggersOf(c) {
 				if k, ok := watches(t.Watches); ok {
 					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
+						continue
+					}
+					// A "When this enters" row of a permanent already in
+					// play (#7813): it has made its entry, and no described
+					// step puts that object onto the battlefield again.
+					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2153,6 +2162,25 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		*typesChange = &v
 	}
 	return !entries.mayLetALandEnter(c.Controller, t.EntryWatch.YourControl, **typesChange)
+}
+
+// ownEntrySetAside reports whether the trigger row t of a permanent on
+// the battlefield, which watches an event kind the batch causes, can be
+// set aside because it triggers only as its own object enters
+// (TriggeredAbility.Enters, #7813; owner decision of 2026-12-24): every
+// kind it watches that the batch causes is EventETB, and every item that
+// emits EventETB recorded what it puts onto the battlefield. Those are
+// new tokens, never the permanent the row is on.
+func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.Enters || entries.unknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventETB {
+			return false
+		}
+	}
+	return true
 }
 
 // boardChangesTypesLocked reports whether a static ability on the

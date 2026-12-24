@@ -739,8 +739,11 @@ type TriggeredAbility struct {
 	// ("When this creature enters, …": Gray Merchant of Asphodel). Set by
 	// effects.WhenThisEnters and nowhere else; projected onto the row's
 	// `ability_rows` entry for the bot, which does not price a permanent
-	// on the battlefield for a trigger it has used (#7637). The engine
-	// never reads it.
+	// on the battlefield for a trigger it has used (#7637). It is also a
+	// promise the trigger-order check relies on (reactorLocked, #7813):
+	// the row watches nothing but EventETB and matches no other object's
+	// entry, which TestEntersRowsMatchOnlyTheirOwnEntry probes for every
+	// catalog row that sets it.
 	Enters bool
 
 	// NotHostTrigger marks an Equipment's row that watches only attacks or
