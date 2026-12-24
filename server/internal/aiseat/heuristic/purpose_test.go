@@ -335,3 +335,24 @@ func TestADiscardCostIsWhatTheCardIsWorth(t *testing.T) {
 		}
 	})
 }
+
+// #7777: Mob Verdict's sweep (2 damage to each creature the caster's
+// opponents control, Partial because the votes pick whose) is worth
+// something against an opponent's 2/2, nothing against a 3/3, and the
+// bot's own 2/2 costs it nothing.
+func TestMobVerdictsSweepPricesOpponentsSmallCreatures(t *testing.T) {
+	mob := protocol.SweepView{Matches: "creatures", How: "damage", Amount: 2, OpponentsOnly: true, Partial: true}
+	bear := creature(cardID(210), 1, "Bear", 2, 2)
+	giant := creature(cardID(211), 1, "Giant", 3, 3)
+	mine := creature(cardID(212), 0, "Elf", 2, 2)
+	if got := sweepPrice(t, mob, 0, []protocol.CardView{bear}); got <= 0 {
+		t.Errorf("Mob Verdict's sweep priced an opponent's 2/2 at %.3f, want more than nothing", got)
+	}
+	if got := sweepPrice(t, mob, 0, []protocol.CardView{giant}); !nearly(got, 0) {
+		t.Errorf("Mob Verdict's sweep priced an opponent's 3/3 at %.3f, want nothing", got)
+	}
+	alone := sweepPrice(t, mob, 0, []protocol.CardView{bear})
+	if got := sweepPrice(t, mob, 0, []protocol.CardView{bear, mine}); !nearly(got, alone) {
+		t.Errorf("Mob Verdict's sweep with the bot's own 2/2 beside = %.3f, want %.3f: it spares the caster", got, alone)
+	}
+}

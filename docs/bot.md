@@ -5159,6 +5159,14 @@ declaration, which is what `heuristic-noattackersweeps` seats in the
 arena and `BaselineConfig` keeps. Smart auto-pass reads the class too
 (`legal.sweepReaches`).
 
+### Mob Verdict's votes as a sweep (#7777, S75)
+
+Mob Verdict declares its votes' damage as a `partial` one-sided sweep:
+2 to each creature the caster's opponents control, an upper bound
+because the votes pick whose (`partialShare`). Before it, the cast sat
+at the flat price of a spell with nothing declared and was taken in
+about 3 of 150 windows where it was offered on the mkc precon tables.
+
 ### Elspeth's −3 destroys only power 4 or more (#6788, S75)
 
 Elspeth, Sun's Champion's −3 ("Destroy all creatures with power 4 or
