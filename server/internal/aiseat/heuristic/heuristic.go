@@ -6526,6 +6526,13 @@ type Config struct {
 	// the Treasure. Off (the baseline) the plan counts no such mana, and
 	// the bot cast the dearer creature and stranded the Innkeeper.
 	PlanEnterTreasures bool
+	// WantedRockCostsMana charges a mana rock given up to any cost its
+	// untapped value and RampPerMana for each mana it makes that the
+	// bot's other sources are then short of what it wants
+	// (wanted_rock.go, #7872). Off (the baseline) it costs its board
+	// value, 0.55 once tapped, and Bartolomé del Presidio ate Fellwar
+	// Stone for a +1/+1 counter with a commander still to cast.
+	WantedRockCostsMana bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8195,6 +8202,8 @@ func DefaultConfig() Config {
 		StackTriggerSweeps: true,
 		// #7871: Prosperous Innkeeper's Treasure pays for the next cast.
 		PlanEnterTreasures: true,
+		// #7872: a rock the hand wants costs the mana it makes.
+		WantedRockCostsMana: true,
 	}
 }
 
@@ -9157,6 +9166,7 @@ func BaselineConfig() Config {
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
 	c.PlanEnterTreasures = false
+	c.WantedRockCostsMana = false
 	return c
 }
 

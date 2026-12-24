@@ -5086,6 +5086,19 @@ mana with a seven-drop in hand. A rock that will not untap keeps its
 tapped value. `heuristic-tappedrocksac` turns it off in the arena;
 `BaselineConfig` leaves it off.
 
+With `WantedRockCostsMana` on (#7872, `wanted_rock.go`; on by default), a
+rock also costs `RampPerMana` for each mana it makes that
+the other sources are short of the spare test's bar (the hand's two dearest
+cards, or `SpareManaKeep`), whatever the cost is paid to: its own row, another
+permanent's outlet or a spell. It is the ramp premium that casting the rock
+earns, charged to give it up. Its untapped value counts there too, which
+`SacrificedRockUntaps` alone read only for the rock's own row. Before, a
++1/+1 counter (1.45) beat any rock, and Bartolomé del Presidio ate two
+Talismans on turn 3 with Edgar Markov uncast. A spare rock, one held only for
+a rock in hand or an instant, a mana creature, a rock that won't untap and one that is dying anyway are priced as before.
+`heuristic-without:WantedRockCostsMana` turns it off; `BaselineConfig` leaves
+it off.
+
 **Player picks by who gains** (`Config.PricePlayerPickGains`,
 `player_picks.go`, #7148). Oblivion Sower's "target opponent" goes to the
 seat with the most land cards already in exile, which the bot takes too.
