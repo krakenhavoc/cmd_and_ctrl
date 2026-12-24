@@ -594,6 +594,22 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{bolt: {nil, "the trigger does nothing to its source, so a bolt aimed at it is the same play after it resolves: classed as before (#7052)"}},
 			false, "an own-stack window passes: the top is the seat's trigger, and nothing is matched (#323, #7052)"))
 	}
+	// #7543: #7048's window with a cycler in the over-size hand. Cycling
+	// discards the card itself, so the card the cleanup discard could take
+	// becomes a new one; the activation matches.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Island", "Island", 1)
+		advanceTo(t, s.g, game.StepEnd)
+		cycler := handCard(s.seat, game.Card{Name: "Hand Size Cycler", TypeLine: "Instant", ManaCost: "{2}{U}", OracleID: oracleHandSizeCycler})
+		padHand(s.seat, 8)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_end_step_over_hand_size_cycling",
+			"the seat's own end step, stack empty; the seat holds a card with cycling {1} and seven Islands (eight cards, maximum seven) and an Island",
+			declared{cycler: {verdict(true), "an ability activated from a hand over the maximum hand size at the seat's own empty end step that discards its own card answers the cleanup discard (#7543)"}},
+			true, "a matched answer with the stack empty holds in any window (rule 7)"))
+	}
 	return out
 }
 

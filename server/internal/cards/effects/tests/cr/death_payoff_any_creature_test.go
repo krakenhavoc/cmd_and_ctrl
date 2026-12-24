@@ -55,3 +55,24 @@ func TestDeathPayoffsSayWhetherTheySeeTheirOwnDeath(t *testing.T) {
 		}
 	}
 }
+
+// #7566: a drain that also fires on a creature card put into a graveyard
+// from anywhere but the battlefield says so, so a search into the
+// graveyard (Entomb) sees it pay; a death-only drain does not.
+func TestDeathPayoffsSayWhetherCreatureCardsPayThem(t *testing.T) {
+	cases := []struct {
+		name, oracle string
+		cards        bool
+	}{
+		{"Syr Konrad, the Grim", "14c3ff84-1e82-4606-a433-869fc52cc382", true},
+		{"Blood Artist", "310f141c-7f37-4729-aed6-dd9c09db448d", false},
+		{"Vindictive Vampire", "11ad664e-36d3-4d5b-8a87-59ea715877e0", false},
+	}
+	for _, c := range cases {
+		for _, r := range game.AbilityRowsOf(game.Card{OracleID: c.oracle}) {
+			if r.Purpose.DeathPayoff && r.Purpose.DeathPayoffCreatureCards != c.cards {
+				t.Errorf("%s: death_payoff_creature_cards = %v, want %v", c.name, r.Purpose.DeathPayoffCreatureCards, c.cards)
+			}
+		}
+	}
+}
