@@ -19,7 +19,15 @@ of the same deal. The games can't measure a switch this rare.
 
 The suite passes 2281 of 2696 against 2282. `judged-b21546e3-2424-s2` is
 lost, none is gained, and `judged-ba78ca9d-1686-s1` stays a miss but no
-longer makes the attack its judge rejects.
+longer makes the attack its judge rejects. Those figures are from before
+roll-up 61; the switch itself has not changed since.
+
+**What the owner accepted** (2026-12-24): the Sage stays home from Lord
+Windgrace (a known miss now), and the Swiftfoot Boots stay on Goreclaw at 40
+life against one Typhoid Rats (`TestBootsMoveFromGoreclawToBayouGroff`). The
+second is close. The race does not count Goreclaw's attack pump, which only
+the kill check reads. Adding it in `raceNumbers` did not move the Boots and
+broke `TestAttackTriggersCountTowardTheAttack`, so it is not here.
 
 **Not kept: `decideBlock`'s whole rule.** Without the limit that the blocker
 is worth less than the attacker, the defender also trades a Bear for a Bear
