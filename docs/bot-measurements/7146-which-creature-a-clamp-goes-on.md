@@ -33,7 +33,8 @@ Head to head against
 | all | 48 | 20 / 23 / 5 | 46.5% (32.5–61.1), Elo −24 (−127 to +78) |
 
 No difference is detectable, and 48 games could not show a small one. The
-change is kept for the seven plays it corrects, not for its win rate. Of the 24
+change is kept for the plays it corrects, six as captured and Bloodghast's
+live, not for its win rate. Of the 24
 deals, 18 split, each side won one both ways, and 4 had a stalled game.
 
 The five stalls are not the clamp's. Each comes with one "no moves enumerated"

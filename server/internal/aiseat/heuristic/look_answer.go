@@ -11,20 +11,19 @@ import (
 // bot holds nothing else that removes it.
 //
 // libraryPickValue prices an instant or sorcery by its mana value and a
-// creature by its body, so a cheap answer lost to any body:
-//
-// judged-879cd731-1569-s1 is the window: Dragonlord Ojutai took Welcoming
-// Vampire over Stroke of Midnight, with Lazav and Olivia across the table
-// and only counterspells to answer them.
+// creature by its body, so a cheap answer lost to any body. In
+// judged-879cd731-1569-s1 Dragonlord Ojutai took Welcoming Vampire over
+// Stroke of Midnight, with Lazav and Olivia across the table and only
+// counterspells to answer them.
 //
 // The price is the one a cast of the spell pays for its target:
 // cardTargetValue times RemovalConfidence, less what the removal gives
 // back. An instant adds a card's worth (Weights.Hand, the floor
 // libraryPickValue gives one): it waits for the best target the table
-// shows until it is cast, and a body is what it is. The targets are the option's own legal_targets, which the server
-// stamps on a look's options, so a filter ("artifact or enchantment"),
-// hexproof and protection are already read. An option without them gets no
-// price here, and neither does:
+// shows until it is cast, and a body is what it is. The targets are the
+// option's own legal_targets, which the server stamps on a look's options,
+// so a filter ("artifact or enchantment"), hexproof and protection are
+// already read. An option without them gets no price here, and neither does:
 //
 //   - a spell the bot could not cast next turn (manaShort);
 //   - removal that does not last (a flicker, a phase-out, a threaten, a
