@@ -422,6 +422,12 @@ type Config struct {
 	// (flash_hold.go, #6680). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noflashhold`.
 	HoldFlashCreatures bool
+	// FlashHoldCastsTheRest casts the best other sorcery-speed cast on
+	// offer, priced above PassThreshold, in place of the pass
+	// HoldFlashCreatures makes of the bot's own main phase: the held card
+	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
+	// On in DefaultConfig; off in BaselineConfig.
+	FlashHoldCastsTheRest bool
 	// SinkWaitsForStack holds an untargeted mana sink while anything is
 	// on the stack and nothing there threatens the bot's permanents
 	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
@@ -6785,6 +6791,8 @@ func DefaultConfig() Config {
 		PricePileHalf:           true,
 		// #6680: a flash creature waits for the opponents' turns.
 		HoldFlashCreatures: true,
+		// #7733: and its pass keeps the sorcery-speed casts.
+		FlashHoldCastsTheRest: true,
 		// #6692: a mana sink waits for the stack to resolve.
 		SinkWaitsForStack: true,
 		// #6770: a sink does not spend a held answer's mana.
@@ -8107,6 +8115,7 @@ func BaselineConfig() Config {
 	c.EndStepDrawEdge = 0
 	c.PricePileHalf = false
 	c.HoldFlashCreatures = false
+	c.FlashHoldCastsTheRest = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
@@ -8990,6 +8999,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.flashToEndStep(st, in.Moves, d, plan); ok {
 		// #6680 (flash_hold.go): so does a flash creature.
+		if d3, ok := p.castBeforeFlashHold(st, in.Moves, d, d2); ok {
+			// #7733 (flash_hold_rest.go): after what can only be cast now.
+			d2 = d3
+		}
 		d, plan = d2, nil
 	}
 	d, plan = p.atBestPick(st, in.Moves, d, plan)
