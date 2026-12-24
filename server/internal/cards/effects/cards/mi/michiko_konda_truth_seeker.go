@@ -36,6 +36,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventDealDamage},
 			AppliesTo: effects.ASourceAnOpponentControlsDealtDamageToYou,
 			Key:       label,
+			Purpose:   game.Purpose{Answers: game.AnswerRemove},
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				item := game.NewTriggeredItem(source, label)
 				item.Params.Player = effects.B17DamageSourceController(ev, g)

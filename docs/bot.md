@@ -292,6 +292,10 @@ contract: an effect builds its option list out of what this seat can
 actually do (CR 608.2), and the branch it puts first is one that never
 fails ("lose 3 life", which needs no permanent and no card in hand).
 A policy with nothing better to say takes it, which terminates.
+When two options read the same and each names one card (Council's
+Judgment over two Sol Rings, #7591), the move's label adds whose
+permanent it is and its ID, `(controlled by Bob (seat 2), [id])` or
+`(yours, [id])`; a card in a graveyard gets the ID alone.
 
 **An option pick whose options cost mana (`option_pick`, #2854).**
 Winter's Chill's "its controller may pay {1} or {2}" and Lim-Dûl's
@@ -316,6 +320,16 @@ takes the cheapest loss: the life through `LifeCostValue` plus the harm as
 that many cards in hand, and never an option that costs its last life
 (`heuristic/villainous_choice.go`). A prompt whose options carry no harm
 keeps the enumerator's first answer.
+
+The same reader answers every "lose N life unless you sacrifice a creature /
+discard a card" and "exile this creature unless you pay 2 life" (#7593,
+Fandaniel, Braids, Torment of Hailfire, Morgul-Knife Wound). Those cards
+declare the same two prices: the life, or the damage, as `life_cost`, and
+`harm` from `effects.SacrificeHarm` for a sacrifice (the cheapest thing the
+player could give up: 1 for a spare token, 2 for anything else), 1 per card
+discarded, and 1 for a tapped creature or a permanent back in hand. A branch
+that costs this player nothing ("let them draw a card") carries none, so it
+wins. `harm` is coarse: a 7/7 and a 2/2 are both 2.
 
 **Sacrifice, or hand the creature over (`option_pick` again, #7496).**
 Custody Battle asks its host's controller every upkeep: sacrifice a land,
@@ -7508,6 +7522,18 @@ lands onto the battlefield is not held. `BaselineConfig()` turns it off;
 `heuristic-noeotdraws` seats today's heuristic without it. The
 measurement is in
 [the measurement](bot-measurements/6593-draw-instants-in-the-end-step.md).
+
+**A draw that may find the land drop (#7598).** The hold-up above did not
+read the land drop, so with the drop open and no land in hand it held
+Intellectual Offering for the end step, and the land it drew came a turn
+late. With `Config.DrawFindsLandDrop` (on, `land_draw.go`), in the bot's own
+first main phase, the draw is then cast before another single cast priced no
+higher, and `HoldUpMana` does not hold a draw instead. When another cast is
+worth more, the held draw is weighed against it as before: spending the
+draw's mana elsewhere would not find the land. A draw that is also an answer
+(a counterspell, removal, a shield, or a modal card with such a mode) is held
+as before. `BaselineConfig()` turns it off;
+`heuristic-without:DrawFindsLandDrop` seats today's heuristic without it.
 
 **Card selection, and what Fact or Fiction keeps (#6593, round 13).** Two
 more switches, both on in `DefaultConfig`, off in `BaselineConfig()` and

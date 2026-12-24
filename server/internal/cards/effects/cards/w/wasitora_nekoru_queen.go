@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer("Wasitora, Nekoru Queen — that player sacrifices a creature; if they can't, you create a 3/3 Cat Dragon",
+			effects.TriggerEdictOf(game.EdictEventTarget, effects.WheneverThisDealsCombatDamageToAPlayer("Wasitora, Nekoru Queen — that player sacrifices a creature; if they can't, you create a 3/3 Cat Dragon",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
@@ -42,7 +42,7 @@ func init() {
 						effects.SacrificeSpec("a creature", effects.Creature()),
 						"Wasitora, Nekoru Queen — sacrifice a creature", 1,
 						effects.C17WasitoraSacrificed, []uuid.UUID{item.Controller, victim})
-				}),
+				})),
 		},
 	})
 }

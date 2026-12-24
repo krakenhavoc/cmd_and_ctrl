@@ -24,6 +24,19 @@ import "cmp"
 // effects/purpose.go), so a declaration that nothing would read fails
 // at boot rather than being silently ignored.
 
+// EdictPlayer names the one player a triggered edict takes from, by where
+// the triggering event carries them (#7595). It is catalog data, never
+// written to a snapshot.
+type EdictPlayer string
+
+const (
+	// EdictEventActor is the event's Actor: the player whose step began,
+	// who cast the spell, or who searched their library.
+	EdictEventActor EdictPlayer = "event_actor"
+	// EdictEventTarget is the event's Target: the player dealt the damage.
+	EdictEventTarget EdictPlayer = "event_target"
+)
+
 // Purpose is what a spell, a mode, an alternative cost or an ability
 // does, as printed amounts. The zero value is "no declared purpose".
 //
@@ -151,6 +164,14 @@ type Purpose struct {
 	// Deliverance (`makes_blocker`), Comeuppance (`remove`), Peel Out (a
 	// token).
 	ShieldsController bool
+	// EdictPlayer says whose permanents a triggered edict (AnswerRemove on
+	// a triggered row) takes when it is one player the triggering event
+	// names (#7595): Braids, Cabal Minion's "at the beginning of each
+	// player's upkeep, that player sacrifices ..." reaches only the player
+	// whose upkeep it is. The zero value names nobody, and the edict is read
+	// as reaching every player. Only beside AnswerRemove on a triggered row;
+	// internal/legal reads it (abilityReaches).
+	EdictPlayer EdictPlayer
 	// PreventsCombatDamageOnly is set when every prevention it declares
 	// (its `prevent` answer) is of combat damage alone (#7251): Fog's
 	// "prevent all combat damage that would be dealt this turn", Spore

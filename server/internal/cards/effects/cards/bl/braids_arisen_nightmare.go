@@ -249,7 +249,7 @@ func braidsOpponentsStep(ctx *effects.Context, types braidsCardTypeFlags, remain
 			Question: "Braids, Arisen Nightmare — sacrifice a permanent that shares a card type with it, or lose 2 life and let its controller draw a card?",
 			Options: []game.ChoiceOption{
 				{Label: "Don't sacrifice — lose 2 life; Braids's controller draws a card", LifeCost: 2},
-				{Label: "Sacrifice a permanent that shares a card type with it"},
+				{Label: "Sacrifice a permanent that shares a card type with it", Harm: effects.SacrificeHarm(ctx.Game, matching, 1)},
 			},
 			ThenKey:  braidsOpponentAnswered,
 			WithItem: true,

@@ -3154,6 +3154,7 @@
           view.pending_choices?.find((c) => c.council_vote) ?? null,
           viewerID,
           view.seats,
+          view.battlefield?.cards,
         )
       : null,
   );
