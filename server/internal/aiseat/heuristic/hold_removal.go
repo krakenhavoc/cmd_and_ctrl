@@ -53,11 +53,17 @@ import (
 // holdsRemoval reports whether m is instant removal held for an
 // opponent's turn (Config.HoldInstantRemoval).
 func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
+	return p.holdsRemovalUnless(st, m, st.inCombatWithMe)
+}
+
+// holdsRemovalUnless is holdsRemoval with fights saying which picks are in
+// a combat with the bot that lets the removal go (hold_chip_attack.go).
+func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
 	if p.discardedAtCleanup(st, m) {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
 	}
-	if p.keepsAnswer(st, m) {
+	if p.keepsAnswer(st, m, fights) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true
 	}
@@ -89,7 +95,7 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 		if bc == nil || bc.Controller == st.me || !isCreature(bc) || !removalPick(card, cp, t) {
 			return false
 		}
-		if st.inCombatWithMe(bc.InstanceID) {
+		if fights(bc.InstanceID) {
 			return false
 		}
 		if st.tokenEngineLethal(p.cfg, bc) {

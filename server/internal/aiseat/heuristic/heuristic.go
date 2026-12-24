@@ -2152,6 +2152,11 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-attackerpick`.
 	BestPickInCombat bool
+	// HoldThroughChip keeps held instant removal through an attack at the
+	// bot that costs it no more than PassThreshold on the life curve
+	// (hold_chip_attack.go, #7608). Off, any attacker at the bot lets the
+	// removal go. On in DefaultConfig; off in BaselineConfig.
+	HoldThroughChip bool
 	// BestPickBlockers extends BestPickInCombat to a pick released
 	// because it blocks one of the bot's attackers: the blocker is priced
 	// with what removing it saves this combat (the attacker it would
@@ -5688,6 +5693,8 @@ func DefaultConfig() Config {
 		KeepBestPick: true,
 		// #6767: an attacker's release is weighed against the best pick.
 		BestPickInCombat: true,
+		// #7608: a 1/1's attack at 40 life lets no held removal go.
+		HoldThroughChip: true,
 		// #6767: so is a blocker's.
 		BestPickBlockers: true,
 		// #6719, #6660: removal priced by the threat to the bot.
@@ -7102,6 +7109,7 @@ func BaselineConfig() Config {
 	c.FirstStrikeTeam = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
+	c.HoldThroughChip = false
 	c.BestPickBlockers = false
 	c.RemovalByThreat = false
 	c.GradeLeaderBoost = false
@@ -8311,7 +8319,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		once := p.castOfferedOnce(st, moves[i])
-		if !once && p.holdsRemoval(st, moves[i]) {
+		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
 			// window's best move either, so no plan is weighed against it.

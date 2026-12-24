@@ -38,8 +38,8 @@ import (
 const keepAnswerThreat = 4.0
 
 // keepsAnswer reports whether m is an instant answer kept for a real
-// threat (Config.KeepAnswers).
-func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
+// threat (Config.KeepAnswers). fights is holdsRemovalUnless's.
+func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) bool) bool {
 	if !p.cfg.KeepAnswers || m.Kind != legal.KindCast || st.seat == nil || st.opponentOnStack() {
 		return false
 	}
@@ -59,7 +59,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
 			return false
 		}
 		bc := st.bf[t.ID]
-		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || st.inCombatWithMe(bc.InstanceID) {
+		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || fights(bc.InstanceID) {
 			return false
 		}
 		if e := castEntryFor(card, cp, t); e != nil && (e.Damage > 0 || e.DamageIsX || e.DamagePerTapped > 0) {
