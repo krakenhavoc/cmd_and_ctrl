@@ -1340,6 +1340,17 @@ type Purpose struct {
 	// price. effects.Register refuses it off the card.
 	Aura AuraPurpose
 
+	// EdictSacrifices is set on a triggered row whose effect is only
+	// "each player sacrifices" or "each other player sacrifices"
+	// (#7915): Grave Pact, Butcher of Malakir, Fleshbag Marauder. It is
+	// the registry's to set (effects.classifyEdictSacrifices reads the
+	// row's primitives), never a card file's, and is catalog data never
+	// written to a snapshot or the wire. A sacrifice is not destruction
+	// (CR 701.21a), so indestructible and regeneration do nothing against
+	// it; internal/legal reads it beside an edict's AnswerRemove as #7704
+	// reads a sweep whose How is a sacrifice (abilitySweeps).
+	EdictSacrifices bool
+
 	// FlashCleanupSacrifice is set on the wire for a card that prints
 	// the Visions-era "you may cast this as though it had flash; cast at
 	// a time a sorcery couldn't be, it is sacrificed at the next cleanup
