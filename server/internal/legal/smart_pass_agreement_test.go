@@ -626,6 +626,36 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{swords: {verdict(true), "removal aimed at an opponent's permanent whose row fires on the seat's draw, in the seat's own upkeep (#7590)"}},
 			true, "a matched answer with the stack empty holds in any window (rule 7)"))
 	}
+	// #7701: an opponent's removal ability that targets reaches only its
+	// target. Yawgmoth, Thran Physician's -1/-1 counter aimed at another
+	// player's creature takes nothing of the seat's, so Selfless Spirit's
+	// sacrifice answers nothing and the window passes; aimed at the seat's
+	// creature it is a threat, and the spirit holds the stop.
+	for _, victim := range []string{"yours", "another player's"} {
+		s := newSmall("krakenhavoc")
+		spirit := battlefieldCard(s.g, s.seat, game.Card{Name: "Selfless Spirit", TypeLine: "Creature — Spirit Cleric",
+			ManaCost: "{1}{W}", OracleID: oracleSelflessSpiritT, Power: 2, Toughness: 1})
+		yawgmoth := game.Card{Name: "Yawgmoth, Thran Physician", TypeLine: "Legendary Creature — Human Cleric",
+			ManaCost: "{2}{B}{B}", OracleID: oracleYawgmothAW, Power: 2, Toughness: 4}
+		src := battlefieldCard(s.g, s.active, yawgmoth)
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		target, name, matches := s.bear, "opponent_removal_ability_on_your_creature", true
+		if victim != "yours" {
+			target, name, matches = s.otherBear, "opponent_removal_ability_on_other_creature", false
+		}
+		ref, label := activatedRefAW(t, yawgmoth, "Put a -1/-1 counter")
+		pushAbilityAW(s.g, s.active, src, game.StackItemActivated, label, ref, game.TargetRef{Kind: game.TargetCard, ID: target})
+		givePriority(s.g, s.seat)
+		why := "a removal ability that targets reaches only its target, and it targets nothing of the seat's (#7701)"
+		verdictWhy := "nothing the seat holds answers the opponent's item; before #7701 the ability read as an edict that reaches every seat"
+		if matches {
+			why = "an opponent's ability puts a -1/-1 counter on a creature of the seat's, which indestructible answers"
+			verdictWhy = "a matched answer to an opponent's item is a response (rule 6)"
+		}
+		out = append(out, frameOf(t, s.g, s.seat, name,
+			"an opponent's Yawgmoth, Thran Physician activation aimed at "+victim+" creature; the seat holds Selfless Spirit, a row that declares survive",
+			declared{spirit: {verdict(matches), why}}, matches, verdictWhy))
+	}
 	return out
 }
 
