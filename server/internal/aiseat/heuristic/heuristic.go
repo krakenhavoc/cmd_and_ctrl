@@ -7023,6 +7023,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:StackExileIgnoresIndestructible`.
 	StackExileIgnoresIndestructible bool
+	// StopCastLoops stops a loop of the bot's own casts: past
+	// castLoopCap casts of the same move in one turn it no longer offers
+	// itself that cast (cast_loop.go, data70: Oathsworn Vampire into
+	// Marauding Raptor and Pitiless Plunderer ran out the arena's wall).
+	// On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:StopCastLoops`.
+	StopCastLoops bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8828,6 +8835,8 @@ func DefaultConfig() Config {
 		OutletSacrificesLast: true,
 		// data70: an exile on the stack takes an indestructible pick.
 		StackExileIgnoresIndestructible: true,
+		// data70: a loop of its own casts stops at castLoopCap.
+		StopCastLoops: true,
 	}
 }
 
@@ -9871,6 +9880,7 @@ func BaselineConfig() Config {
 	c.PriceKickedEach = false
 	c.OutletSacrificesLast = false
 	c.StackExileIgnoresIndestructible = false
+	c.StopCastLoops = false
 	return c
 }
 
@@ -9932,6 +9942,9 @@ type Policy struct {
 	// each pick_target prompt of its own this turn, by the prompt's words
 	// (target_loop.go).
 	loopPicksThisTurn *turnPickCounts
+	// castsThisTurn is how often the policy cast each move this turn, by
+	// its label, for Config.StopCastLoops (cast_loop.go).
+	castsThisTurn *turnPickCounts
 	// orderedTop is the card the policy last left on top of a library it
 	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
 	orderedTop *orderedTopMemo
@@ -9987,6 +10000,7 @@ func (p *Policy) Reset() {
 	p.grantsThisTurn = nil
 	p.benefitsThisTurn = nil
 	p.loopPicksThisTurn = nil
+	p.castsThisTurn = nil
 	p.drainWinLast = nil
 	p.orderedTop = nil
 	p.libMarks, p.libGame = nil, ""
@@ -10477,7 +10491,7 @@ func (st *state) permanentValue(c *protocol.CardView) float64 {
 
 // Decide is the aiseat.Policy entry point.
 func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
-	d, _, err := p.decide(ctx, in)
+	d, _, err := p.decideCapped(ctx, in)
 	return d, err
 }
 

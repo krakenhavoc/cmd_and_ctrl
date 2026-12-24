@@ -35,7 +35,7 @@ var _ aiseat.Tracer = (*Policy)(nil)
 // themselves.
 func (p *Policy) DecideTraced(ctx context.Context, in aiseat.Input) (aiseat.Decision, aiseat.Trace, error) {
 	cands := p.Rank(ctx, in)
-	d, plan, err := p.decide(ctx, in)
+	d, plan, err := p.decideCapped(ctx, in)
 	tr := aiseat.Trace{Layer: "B", HeuristicIndex: d.Index, Plan: plan}
 	if err != nil {
 		tr.HeuristicIndex = aiseat.Decline
