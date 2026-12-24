@@ -56,10 +56,19 @@ func (p *Policy) chosenCopyValue(st *state, ch *protocol.PendingChoiceView, name
 		// the copiable values).
 		cp := *c
 		cp.Tapped, cp.DamageMarked, cp.IsCommander, cp.IsToken = false, 0, false, true
+		// #7621: nor any older than the token it is
+		// (chosen_copy_token.go).
+		if p.cfg.ChosenCopyIsNewToken {
+			cp = st.newTokenCopy(c)
+		}
 		if sized {
 			cp.Power, cp.Toughness = power, toughness
 		}
-		v += st.ownPermanentKeep(&cp)
+		worth := st.ownPermanentKeep(&cp)
+		if p.cfg.ChosenCopyIsNewToken {
+			worth = st.legendRuleGain(c, worth)
+		}
+		v += worth
 	}
 	return v, true
 }

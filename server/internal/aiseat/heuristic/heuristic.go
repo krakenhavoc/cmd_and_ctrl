@@ -5026,6 +5026,14 @@ type Config struct {
 	// candidate is priced at its own size, so the biggest original wins
 	// whatever its copy would keep.
 	CopyPickReadsSetSize bool
+	// ChosenCopyIsNewToken prices the token an own_permanents pick copies
+	// (Benthic Anomaly, a populate) as a new one: without the original's
+	// counters or the keywords its attachments give it, summoning-sick on
+	// the bot's own turn unless it has haste, and by the legend rule when
+	// the bot already controls that legend (chosen_copy_token.go, #7621).
+	// Off (the baseline) it is as fit to attack as the original, and a
+	// second copy of a legend is worth its whole body.
+	ChosenCopyIsNewToken bool
 	// PriceManaValueAnimate prices the pick of the bot's own ability that
 	// makes a noncreature artifact a creature with power and toughness
 	// equal to its mana value (Karn, the Great Creator's +1) by what that
@@ -6631,6 +6639,8 @@ func DefaultConfig() Config {
 		PriceBecomeCopyPicks: true,
 		// #7621: a copy with the total size has it whichever it copies.
 		CopyPickReadsSetSize: true,
+		// #7621: and a chosen copy is a new token, legend rule and all.
+		ChosenCopyIsNewToken: true,
 		// judged32: Karn's +1 kills only a 0 (mv_animate.go).
 		PriceManaValueAnimate: true,
 		// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
@@ -7470,6 +7480,7 @@ func BaselineConfig() Config {
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
 	c.CopyPickReadsSetSize = false
+	c.ChosenCopyIsNewToken = false
 	c.PriceManaValueAnimate = false
 	c.PutSeesZeroBody = false
 	c.RemovalBeforeShroud = false
