@@ -16,7 +16,7 @@ declares, so they keep the cap. `commander_pick_test.go` holds the pick, a
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-commanderpickcap` on the precon tables, both seatings, rotated, lockstep | 7610000–7610003 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
+| head to head against `heuristic-without:CommanderPickByRecast` on the precon tables, both seatings, rotated, lockstep | 7610000–7610003 | 48 | 24 / 48, 50.0% (36.4–63.6), Elo +0; pairs 0 / 0 / 24 split |
 | `boteval strength --seeds 4` against the pin on the curated tables, develop `3fbdfe47d` then this branch | 7600000–7600003 | 24 | 17 / 24 on both, 70.8% (50.8–85.1), Elo +154; all 24 games the same winner on the same turn |
 
 The suite is 2052 of 2502 (develop 2049, pin 750), with no position lost.

@@ -14,7 +14,7 @@ commander, which is never charged.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-idlereturns`, curated | 7601000–7601007 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 1 / 0 / 23 split |
+| head to head against `heuristic-without:ChargeIdleReturns`, curated | 7601000–7601007 | 48 | 25 / 48, 52.1% (38.3–65.5), Elo +14; pairs 1 / 0 / 23 split |
 | the same on two tables whose decks hold these cards (simic-ramp, mono-green-stompy, m3c-tricky-terrain, dsc-death-toll; m3c-eldrazi-incursion, m3c-graveyard-overdrive, m3c-tricky-terrain, dsc-death-toll) | 7602000–7602007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split |
 | `boteval strength --seeds 4` against the pin, develop `3fbdfe47d` then this branch | 7600000–7600003 | 24 | 17 / 24 on both, 70.8% (50.8–85.1), Elo +154; all 24 games the same winner on the same turn |
 

@@ -14,7 +14,7 @@ outlet and an opponent who gains a life per sacrifice.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-outletneverdies` on two aristocrats tables (mono-red-aggro, simic-ramp, mono-black-aristocrats, orzhov-aristocrats; lcc-blood-rites, mono-black-aristocrats, gruul-counters, orzhov-aristocrats) | 7610000–7610003 | 16 | 8 / 16, 50.0% (28.0–72.0), Elo +0; all 8 deals split |
+| head to head against `heuristic-without:DrainCountsOutletDeath` on two aristocrats tables (mono-red-aggro, simic-ramp, mono-black-aristocrats, orzhov-aristocrats; lcc-blood-rites, mono-black-aristocrats, gruul-counters, orzhov-aristocrats) | 7610000–7610003 | 16 | 8 / 16, 50.0% (28.0–72.0), Elo +0; all 8 deals split |
 | `boteval strength --seeds 4` against the pin, develop `3fbdfe47d` then this change | 7600000–7600003 | 24 | 17 / 24 on both, 70.8% (50.8–85.1), Elo +154; all 24 games the same winner on the same turn |
 
 The suite is 2050 of 2502 against develop's 2049 (pin 750); no other

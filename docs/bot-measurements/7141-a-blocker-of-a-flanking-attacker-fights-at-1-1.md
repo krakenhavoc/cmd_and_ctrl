@@ -13,7 +13,7 @@ a chump that keeps the bot alive.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-blockflankblind` on two cube tables with Gustcloak Cavalier's ta11c-15-wbg (ta11c-09-ug, ta11c-10-wub, ta11c-15-wbg, ta11c-13-wrg; ta11c-14-wug, ta11c-15-wbg, ta11c-16-wur, ta11c-17-ubg), both seatings, rotated, lockstep | 7141000–7141015 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
+| head to head against `heuristic-without:BlockReadsFlanking` on two cube tables with Gustcloak Cavalier's ta11c-15-wbg (ta11c-09-ug, ta11c-10-wub, ta11c-15-wbg, ta11c-13-wrg; ta11c-14-wug, ta11c-15-wbg, ta11c-16-wur, ta11c-17-ubg), both seatings, rotated, lockstep | 7141000–7141015 | 64 | 32 / 64, 50.0% (38.1–61.9), Elo +0; pairs 0 / 0 / 32 split |
 | `boteval strength --seeds 4` against the pin, develop `3fbdfe47d` then this branch | 7600000–7600003 | 24 | 17 / 24 on both, 70.8% (50.8–85.1), Elo +154; all 24 games the same winner on the same turn |
 
 The suite is 2051 of 2502 (develop 2049, pin 750); no other position

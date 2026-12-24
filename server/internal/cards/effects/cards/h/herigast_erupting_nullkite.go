@@ -58,6 +58,9 @@ func herigastAsk(g *game.Game, item *game.StackItem) error {
 		YesLabel: "Exile my hand, draw three",
 		NoLabel:  "Keep my hand",
 		Then:     herigastAnswer,
+		// #7530: a yes trades the whole hand for three cards.
+		ExilesHand: true,
+		HandDraws:  3,
 	}.Apply(ctx)
 }
 

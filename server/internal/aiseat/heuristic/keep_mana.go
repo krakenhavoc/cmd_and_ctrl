@@ -79,6 +79,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	if k == nil {
 		return nil
 	}
+	p.keepForcedAttackMana(st, k)
 	if p.cfg.PlanLandRefunds {
 		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()
 	}

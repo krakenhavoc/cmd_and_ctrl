@@ -994,6 +994,11 @@ type PendingChoiceView struct {
 	// upkeep). A hint: a bot refuses a mill its library can't spare.
 	// Absent when none is declared.
 	AcceptMills int `json:"accept_mills,omitempty"`
+	// AcceptExilesHand says a "yes" exiles the chooser's whole hand
+	// before it draws AcceptDraws cards (#7530: Wheel of Potential,
+	// Herigast, Erupting Nullkite). A hint: a bot weighs the hand it
+	// gives up against the draw. Absent when none is declared.
+	AcceptExilesHand bool `json:"accept_exiles_hand,omitempty"`
 
 	// Coin-call answers and the public progress of a flip chain.
 	AllowStop     bool `json:"allow_stop,omitempty"`
@@ -2610,6 +2615,14 @@ type AlternativeCostView struct {
 	// the cast pays with it tapped, priced as SacrificePrices is. Absent
 	// for every other offer. Per viewer, like `tap_options`.
 	TapPrices map[string]AltCostTapPriceView `json:"tap_prices,omitempty"`
+
+	// TurnedUpTargets is, on a face-down offer (morph, megamorph,
+	// disguise), the instance IDs the card's own "when this is turned
+	// face up" trigger (CR 708.8) could target now (#7585): what a
+	// face-up cast gives up. Not a target of the cast. Absent for a card
+	// with no such trigger, and for one with nothing to target. Per
+	// viewer, like `legal_targets`.
+	TurnedUpTargets []string `json:"turned_up_targets,omitempty"`
 
 	// CounterCost* are the offer's counter-removal component (#5390):
 	// Quilled Greatwurm's "removing six counters from among creatures you
@@ -4994,6 +5007,12 @@ type CardView struct {
 	// tell Dread Return from Zombify (#7147). Set on search_library options
 	// only, which only the searcher is sent.
 	CastsFromGraveyard bool `json:"casts_from_graveyard,omitempty"`
+	// GraveyardUses counts what a card a library search offers does
+	// while in a graveyard beside a cast (#7566, game.CardGraveyardUses):
+	// an activated or triggered ability that functions there (unearth,
+	// embalm, Bloodghast's return) and dredge. Set on search_library
+	// options only, as CastsFromGraveyard is.
+	GraveyardUses int `json:"graveyard_uses,omitempty"`
 
 	// TokenText is a TOKEN's printed ability text, verbatim (ADR
 	// 0083) — "When this token dies, you gain 1 life." Empty for
@@ -8416,6 +8435,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.SacrificePrices = nil
 		// #3931: and a harmonize price per creature YOU control.
 		o.TapPrices = nil
+		// #7585: resolved for the asking seat, like legal_targets.
+		o.TurnedUpTargets = nil
 		// #3225: folded with the card's board-set ceiling, so it is the
 		// asking seat's number like the card's own `x_max`.
 		o.XMax = nil
@@ -10181,6 +10202,10 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			if ceiling, ok := flashIf.XCeilingUnder(g.SpellXCeilingForOfferEffect(caster, game.CatalogKey(*live), &ac)); ok {
 				v.XMax = &ceiling
 			}
+		}
+		if ac.FaceDown != nil && live != nil {
+			// #7585: what the flip could hit now.
+			v.TurnedUpTargets = cardIDStrings(g.TurnedUpTargetsForEffect(caster, live))
 		}
 		v.PhyrexianSymbols, v.PhyrexianGranted = lifePayableSymbolsIn(g, caster, ac.ManaCost)
 		// #6256: the opponents who could be given the life, the list the
@@ -12768,6 +12793,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					// not. Only the chooser is sent the list.
 					cv.Purpose = viewOfPurpose(game.CardPurposeOfPtr(&card))
 					cv.CastsFromGraveyard = game.CardCastsFromGraveyard(card)
+					// #7566: and what it does there besides.
+					cv.GraveyardUses = game.CardGraveyardUses(card)
 					// #7249: what a board-read mana row would add
 					// once the card entered (a Tron piece).
 					stampManaIfEntered(g, &card, c.Chooser, cv.ManaAbilities)
@@ -12818,6 +12845,8 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// #7175: a "you may mill" says how many it mills.
 		if c.Kind == game.PendingChoiceConfirm {
 			v.AcceptMills = c.AcceptMills
+			// #7530: a "you may exile your hand and draw" says so.
+			v.AcceptExilesHand = c.AcceptExilesHand
 			// #7410: a "may shuffle" says it undoes the order just set.
 			v.AcceptShufflesOrderedTop = c.AcceptShufflesOrderedTop
 		}
@@ -15410,6 +15439,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.GrantedAbilities = nil
 	out.TemporaryKeywords = nil
 	out.CastsFromGraveyard = false
+	out.GraveyardUses = 0
 	out.UnautomatedLenders = nil
 	// ADR 0160: and so does where its text box came from.
 	out.TextBoxFrom = ""

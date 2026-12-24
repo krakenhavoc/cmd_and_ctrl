@@ -33,10 +33,14 @@ func TestRaceSendsAFreeAttackerThatCantBlock(t *testing.T) {
 // TestRaceStillKeepsABlockableExtraHome is judged40's
 // judged-ed97f330-1181-s2 as a guard on the switch's reach: Rendmaw and
 // Bolg can be blocked and can block, so the race still keeps them home
-// (#7413's second window is not this switch's).
+// (#7413's second window is not this switch's). Config.RaceSpendsSpareReserve
+// is off here: it is the switch that sends Rendmaw in this window
+// (race_spare_reserve.go, suite TestRaceSpendsTheSpareReserveAtASeatOnThree).
 func TestRaceStillKeepsABlockableExtraHome(t *testing.T) {
 	in := loadStrengthInput(t, "judged-ed97f330-1181-s2")
-	d, err := NewWithConfig(DefaultConfig()).Decide(context.Background(), in)
+	cfg := DefaultConfig()
+	cfg.RaceSpendsSpareReserve = false
+	d, err := NewWithConfig(cfg).Decide(context.Background(), in)
 	if err != nil {
 		t.Fatal(err)
 	}

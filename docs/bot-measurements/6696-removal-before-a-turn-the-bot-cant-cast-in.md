@@ -1,7 +1,7 @@
 # Removal before a turn the bot can't cast in (#6696, S75)
 
 `Config.ActBeforeLockedTurn` (`locked_turn.go`; off =
-`heuristic-holdthroughlock`): instant removal is not held for an
+`heuristic-without:ActBeforeLockedTurn`): instant removal is not held for an
 opponent's turn when that opponent stops the bot casting in it and the
 creature it removes is what makes that turn's swing lethal. In
 `judged-ef05687d-1492-s1` (judged38) the bot was at 15 life with Swords to
@@ -23,7 +23,7 @@ Swords through the engine's view and enumerator, at 12 life and at 40.
 
 | measurement | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-holdthroughlock` on the curated table with the Dromoka deck (mono-green-stompy, mono-white-weenie, boros-voltron, wubrg-dragons) and the wide table with selesnya-tokens (selesnya-tokens, azorius-counters, golgari-reanimator, mardu-vampires), both seatings, rotated, lockstep | 7696000–7696007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split (an exact mirror) |
+| head to head against `heuristic-without:ActBeforeLockedTurn` on the curated table with the Dromoka deck (mono-green-stompy, mono-white-weenie, boros-voltron, wubrg-dragons) and the wide table with selesnya-tokens (selesnya-tokens, azorius-counters, golgari-reanimator, mardu-vampires), both seatings, rotated, lockstep | 7696000–7696007 | 32 | 16 / 32, 50.0% (33.6–66.4), Elo +0; pairs 0 / 0 / 16 split (an exact mirror) |
 | `boteval strength --seeds 4` against the pin, develop `3fbdfe47d` then the branch | 7600000–7600003 | 24 | 17 / 24 on both, 70.8% (50.8–85.1), Elo +154; all 24 games the same winner on the same turn |
 
 The suite is 2050 of 2502 against develop's 2049 (pin 750); no other

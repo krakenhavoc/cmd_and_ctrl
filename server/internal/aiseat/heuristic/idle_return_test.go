@@ -9,7 +9,7 @@ import (
 )
 
 // idle_return_test.go is #6655's Config.ChargeIdleReturns
-// (idle_return.go). `heuristic-idlereturns` seats today's heuristic
+// (idle_return.go). `heuristic-without:ChargeIdleReturns` seats today's heuristic
 // without it.
 
 func noIdleReturns() *heuristic.Policy {

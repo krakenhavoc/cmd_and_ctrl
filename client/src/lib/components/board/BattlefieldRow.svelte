@@ -651,9 +651,6 @@
     font-size: 10px;
     font-weight: 600;
     color: var(--fg-muted);
-    background: var(--overlay);
-    border-radius: 999px;
-    padding: 0 6px;
     line-height: 16px;
   }
   /* A host and everything attached to it. The attachments are laid
