@@ -9371,6 +9371,19 @@ Zimone, and its manifest dread was lost. Zimone's landfall row now
 declares its body as `LandfallPayoff` `tokens: 1`. The face-down 2/2 is
 not a token, but it is the creature the turn's first land makes.
 
+With `LandfallPayoffMostSpend` (#7995, on; off in `BaselineConfig`;
+`heuristic-without:LandfallPayoffMostSpend` seats today's heuristic without
+it), when several payoffs may go before the land, the one whose first cast
+lets the turn spend the most by that search goes first. It counts its own
+landfall mana for the land it is about to see, and it only wins if it spends
+more than the highest-priced payoff. A tie, or a payoff the search can't
+price, keeps the price order. In bot75's seed 7507304 turn 6
+(`jund-landfall`) the bot cast Bristly Bill (+4.92) and Courser of Kruphix
+(+3.88) before its Forest. Nissa, Resurgent Animist (+3.70) stayed in hand
+with two lands idle. With Nissa first, the Forest's Nissa mana pays for
+Courser after Bill: eight mana value, not five.
+[Measurement](bot-measurements/7995-the-landfall-payoff-that-spends-most-first.md).
+
 **A landfall payoff is cast before a land spell** (#6765,
 `LandfallPayoffBeforeRamp`, `landfall_first.go`). The turn plan cast
 Three Visits and then Tatyova, so Three Visits' Forest drew nothing

@@ -5218,6 +5218,14 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-landbeforebestpayoff`.
 	LandfallPayoffBestCast bool
+	// LandfallPayoffMostSpend lets LandfallPayoffFirst cast, of the
+	// payoffs that may go before the land drop, the one whose first cast
+	// spends the most this turn, its own landfall mana counted, over the
+	// highest-priced one (landfall_first.go, #7995): Nissa, Resurgent
+	// Animist before Bristly Bill and Courser of Kruphix, so the Forest's
+	// mana pays for the third. Off (BaselineConfig and
+	// `heuristic-without:LandfallPayoffMostSpend`) the price decides.
+	LandfallPayoffMostSpend bool
 	// PowerUnlockPicks puts a trigger's +1/+1 counter on the bot's
 	// creature it takes to the power the same trigger then checks
 	// (Purpose.UnlocksAtPower, power_unlock.go, #7380): Fight Rigging's
@@ -9011,6 +9019,8 @@ func DefaultConfig() Config {
 		LandfallPayoffBySpend: true,
 		// #7379: the best-priced cast goes before the land it pays on.
 		LandfallPayoffBestCast: true,
+		// #7995: the payoff whose landfall mana spends the most goes first.
+		LandfallPayoffMostSpend: true,
 		// #7380: the counter goes where the power check turns on.
 		PowerUnlockPicks: true,
 		// The London mulligan's bottom keeps the opening's ramp.
@@ -10595,6 +10605,7 @@ func BaselineConfig() Config {
 	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
+	c.LandfallPayoffMostSpend = false
 	c.PowerUnlockPicks = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
