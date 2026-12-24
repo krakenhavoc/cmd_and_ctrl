@@ -1005,6 +1005,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if nv, ok := p.nextSpellLifeValue(st, m, row); ok {
 				v, reason, purposed = nv, "activate (next spell paid in life)", true
 			}
+			// #7896: the next spell made cheaper, by the card it lets
+			// the bot cast (next_spell_cheaper.go).
+			if nv, ok := p.nextSpellCheaperValue(st, m, row); ok {
+				v, reason, purposed = nv, "activate (the next spell costs less)", true
+			}
 			// #6665: a +1/+1 counter on each of the bot's creatures.
 			if cv, ok := p.teamCountersPutValue(st, src, row); ok {
 				v, reason, purposed = cv, "activate (counters on the team)", true

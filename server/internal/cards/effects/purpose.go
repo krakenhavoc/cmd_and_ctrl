@@ -128,6 +128,9 @@ import (
 //   - SearchesLibrary anywhere but the card (#6696);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
+//   - NextSpellReduces or NextSpellReducesPer anywhere but an activated
+//     row of the controller's own, NextSpellReduces below zero, and
+//     NextSpellReducesInstantSorcery without either (#7896);
 //   - TeamBaseX anywhere but an activated row of the controller's own,
 //     or beside a TeamPump (#6693), and TeamBaseXHand without it
 //     (#6665);
@@ -380,6 +383,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
+	}
+	if reduces := p.NextSpellReduces != 0 || p.NextSpellReducesPer != ""; p.NextSpellReduces < 0 || (reduces && slot != PurposeOnActivated) || (p.NextSpellReducesInstantSorcery && !reduces) {
+		fail("sets NextSpellReduces off an activated row of its controller's own, below zero, or NextSpellReducesInstantSorcery without a reduction — it is what the activator's next spell costs less (#7896)")
 	}
 	switch p.ReturnsSource {
 	case "":

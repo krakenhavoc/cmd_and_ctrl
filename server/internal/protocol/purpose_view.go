@@ -606,6 +606,14 @@ type PurposeView struct {
 	// them pay life equal to the next spell's mana value this turn
 	// rather than its mana cost (#6665): Marshland Bloodcaster.
 	NextSpellForLife bool `json:"next_spell_for_life,omitempty"`
+	// NextSpellReduces is the generic mana an activated row of the
+	// controller's own takes off the next spell they cast this turn,
+	// plus one for each permanent of subtype NextSpellReducesPer they
+	// control; NextSpellReducesInstantSorcery limits it to an instant or
+	// sorcery (#7896): Kaza, Roil Chaser is per "Wizard".
+	NextSpellReduces               int    `json:"next_spell_reduces,omitempty"`
+	NextSpellReducesPer            string `json:"next_spell_reduces_per,omitempty"`
+	NextSpellReducesInstantSorcery bool   `json:"next_spell_reduces_instant_sorcery,omitempty"`
 	// TeamBaseX: an activated row of the controller's own sets each
 	// creature its controller controls to base power and toughness X/X
 	// until end of turn, X the activation's X (#6693): Mirror Entity.
@@ -816,6 +824,8 @@ func (p *PurposeView) Priced() bool {
 	// And the life a next spell may be paid in (next_spell_life.go,
 	// #6665).
 	q.NextSpellForLife = false
+	// And what the next spell costs less (next_spell_cheaper.go, #7896).
+	q.NextSpellReduces, q.NextSpellReducesPer, q.NextSpellReducesInstantSorcery = 0, "", false
 	// So is a team's X/X (team_base_x.go).
 	q.TeamBaseX, q.TeamBaseXHand = false, false
 	// Whose creatures a death payoff sees widens DeathPayoff.
@@ -1628,6 +1638,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 	}
+	// #7896: what a next spell costs less.
+	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery
 	if r := p.GraveyardReturn; r != nil {
 		v.GraveyardReturn = &GraveyardReturnView{Kind: r.Kind, Cards: r.Cards, ToHand: r.ToHand, MaxPower: r.MaxPower}
 	}

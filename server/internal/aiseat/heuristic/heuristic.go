@@ -2220,6 +2220,14 @@ type Config struct {
 	// life. Off, the arena's `heuristic-nonextlife`, the row keeps the
 	// flat ActivateBase.
 	PriceNextSpellLife bool
+	// PriceNextSpellReductions prices an activated row that makes the
+	// bot's next spell this turn cheaper (`next_spell_reduces`, Kaza, Roil
+	// Chaser; next_spell_cheaper.go, #7896) by the best card in hand it
+	// lets the bot cast in this window and could not otherwise, at
+	// nextSpellCheaperShare of its worth, and below passing when there is
+	// none. Off, the row keeps the flat ActivateBase. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceNextSpellReductions bool
 	// PriceBattlefieldTutors adds BattlefieldTutorWeight hands for each
 	// card a purpose searches out onto the battlefield rather than into
 	// the hand (`tutors_onto_battlefield`, #6665: Kuldotha Forgemaster),
@@ -7488,11 +7496,13 @@ func DefaultConfig() Config {
 		// #6809: Aftermath Analyst's lands, counted in the graveyard.
 		PriceGraveyardLands: true,
 		// #6665: Tinybones' discard.
-		PriceOpponentDiscards:  true,
-		PriceNextSpellLife:     true,
-		PriceBattlefieldTutors: true,
-		BattlefieldTutorWeight: 1.0,
-		NextSpellLifeShare:     0.5,
+		PriceOpponentDiscards: true,
+		PriceNextSpellLife:    true,
+		// #7896: Kaza's cheaper next spell.
+		PriceNextSpellReductions: true,
+		PriceBattlefieldTutors:   true,
+		BattlefieldTutorWeight:   1.0,
+		NextSpellLifeShare:       0.5,
 		// #4320: a team pump priced by the attack it adds this turn.
 		PriceTeamPumps: true,
 		// #7797: firebreathing on an unblocked attacker.
@@ -9451,6 +9461,7 @@ func BaselineConfig() Config {
 	c.PriceGraveyardLands = false
 	c.PriceOpponentDiscards = false
 	c.PriceNextSpellLife = false
+	c.PriceNextSpellReductions = false
 	c.PriceBattlefieldTutors = false
 	c.BattlefieldTutorWeight = 0
 	c.NextSpellLifeShare = 0

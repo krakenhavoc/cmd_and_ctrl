@@ -1169,6 +1169,19 @@ type Purpose struct {
 	// turn, you may pay life equal to that spell's mana value." Refused
 	// off an activated row of its controller's own.
 	NextSpellForLife bool
+	// NextSpellReduces is the generic mana the row takes off the next
+	// spell its controller casts this turn (#7896), and
+	// NextSpellReducesPer a subtype: one more for each permanent of that
+	// subtype its controller controls as the row resolves.
+	// NextSpellReducesInstantSorcery: only an instant or sorcery spell.
+	// Kaza, Roil Chaser's "{T}: The next instant or sorcery spell you
+	// cast this turn costs {X} less to cast, where X is the number of
+	// Wizards you control" is Per "Wizard" with InstantSorcery. Refused
+	// off an activated row of its controller's own, and Per or
+	// InstantSorcery without a reduction.
+	NextSpellReduces               int
+	NextSpellReducesPer            string
+	NextSpellReducesInstantSorcery bool
 	// TeamBaseX: the row sets each creature its controller controls to
 	// base power and toughness X/X until end of turn, X the activation's
 	// announced X (#6693): Mirror Entity's "{X}: Until end of turn,

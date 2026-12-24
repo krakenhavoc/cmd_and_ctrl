@@ -119,6 +119,9 @@ PurposeView.land_entry_unless_land_types
 PurposeView.lands_from_hand
 PurposeView.lose_life_that_much
 PurposeView.loses_life_target_mana_value
+PurposeView.next_spell_reduces
+PurposeView.next_spell_reduces_instant_sorcery
+PurposeView.next_spell_reduces_per
 PurposeView.on_opponent_discard
 PurposeView.once_per_turn
 PurposeView.opponents_cant_block

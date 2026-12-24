@@ -118,7 +118,8 @@ func onlyTapsAndMana(c game.AbilityCost, x int) bool {
 func outlastsTurn(p game.Purpose) bool {
 	const lasting = game.AnswerValue | game.AnswerMakesBlocker | game.AnswerPump
 	return p.Answers != 0 && p.Answers&^lasting == 0 && p.Pump == nil && p.TeamPump == nil &&
-		!p.TeamBaseX && !p.StripsProtection && !p.NextSpellForLife && p.ExtraLoyaltyActivations == 0
+		!p.TeamBaseX && !p.StripsProtection && !p.NextSpellForLife && p.ExtraLoyaltyActivations == 0 &&
+		p.NextSpellReduces == 0 && p.NextSpellReducesPer == ""
 }
 
 // doesNothingNow reports whether the row's declaration says it would do
