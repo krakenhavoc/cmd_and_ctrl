@@ -1125,6 +1125,12 @@ type Config struct {
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
 	// Zero is the pre-S66 price.
 	DeathPayoff float64
+	// CastDeathDrainByLife prices what the declared death drains take when
+	// a cast's cost sacrifices a creature (Deadly Dispute beside Cauldron
+	// of Essence) at the life each seat is on, when that is more than the
+	// flat DeathPayoff (#7634, cast_death_drain.go). Off (the baseline) a
+	// drain is worth DeathPayoff with the opponent at 40 or at 5.
+	CastDeathDrainByLife bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -7774,6 +7780,8 @@ func DefaultConfig() Config {
 		// #6850: Oblivion Ring's trigger too.
 		SacrificeExiledTriggers: true,
 		DeathPayoff:             0.60,
+		// #7634: a drain from a cast's sacrifice, by the life it leaves.
+		CastDeathDrainByLife: true,
 
 		PriceAnswers:        true,
 		PriceAnswerOnlyRows: true,
@@ -8304,6 +8312,7 @@ func BaselineConfig() Config {
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
 	c.DeathPayoff = 0
+	c.CastDeathDrainByLife = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
