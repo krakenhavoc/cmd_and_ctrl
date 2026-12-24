@@ -4488,6 +4488,21 @@ against the +1's 1.10, where it was 0.40 against 1.30
 which prices every counter the same; `heuristic-loyaltyflat` seats
 today's heuristic so.
 
+A minus ability that leaves its planeswalker within an attacker's reach
+is charged for it (#7720, `Config.PriceExposedLoyalty`,
+`exposed_loyalty.go`). An opponent is in reach when one of their
+creatures that can attack (no defender) has power at least the loyalty
+left; the creatures the ability targets are left out. Each opponent in
+reach is given `exposedChance` (0.5) of taking the walker, and the
+charge is the walker's worth after the ability times the chance the
+ability adds: the chance some opponent takes it afterwards less the
+chance one does now. A walker already in reach, one with loyalty to
+spare, and a −3 that kills the one attacker that could hit it are not
+charged. Grist's −2 from 3 and Ugin, the Ineffable's −3 from 4 at a 1/3
+now lose to their +1 (`judged-4781eba2-1292-s1`,
+`judged-3c0bc43a-729-s1`). `BaselineConfig()` turns it off. Measured in
+[7720-a-walker-out-of-reach.md](bot-measurements/7720-a-walker-out-of-reach.md).
+
 Marshland Bloodcaster's "{1}{B}, {T}: Rather than pay the mana cost of
 the next spell you cast this turn, you may pay life equal to that
 spell's mana value" declares `next_spell_for_life` (#6665). Under

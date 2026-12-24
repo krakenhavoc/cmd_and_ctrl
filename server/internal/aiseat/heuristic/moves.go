@@ -115,6 +115,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	}
 	// #7117 (declared_life.go): a declared row's life is only a cost.
 	c += p.declaredRowLife(st, m)
+	// #7720 (exposed_loyalty.go): a walker left in an attacker's reach.
+	if x := p.exposedLoyaltyCost(st, m); x > 0 {
+		c -= x
+		reason += " (leaves the planeswalker in reach)"
+	}
 	return v + c, reason
 }
 

@@ -4078,6 +4078,12 @@ type Config struct {
 	// loyalty. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noengines`.
 	PricePlaneswalkerLoyalty bool
+	// PriceExposedLoyalty charges a minus loyalty ability for the
+	// planeswalker it leaves within one opposing attacker's reach, where
+	// its loyalty now is out of that reach (exposed_loyalty.go, #7720).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceExposedLoyalty`.
+	PriceExposedLoyalty bool
 	// PriceSacOutlets prices a permanent whose only mana abilities
 	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
 	// and a sacrifice outlet for the bot's death payoffs, not as a mana
@@ -6790,6 +6796,8 @@ func DefaultConfig() Config {
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
 		PriceEngineYield:         true,
+		// #7720: a minus ability that leaves the walker in reach.
+		PriceExposedLoyalty: true,
 		// #6595, round 6: Bristly Bill's doubling and the deaths of the
 		// opponents' creatures for Blood Artist-style drains.
 		PriceTeamCounters: true,
@@ -8158,6 +8166,7 @@ func BaselineConfig() Config {
 	c.SearchKeepsLibrary = false
 	c.EarlyDeathGrowth = false
 	c.PricePlaneswalkerLoyalty = false
+	c.PriceExposedLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
 	c.PriceTeamCounters = false

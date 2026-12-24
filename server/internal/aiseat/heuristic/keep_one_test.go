@@ -82,6 +82,8 @@ func lilianaSmallBoard(seat, base int) []protocol.CardView {
 func keepOneFlat() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.PriceKeepOneOfEach = false
+	// #7720's charge would keep Liliana off 2 loyalty too.
+	cfg.PriceExposedLoyalty = false
 	return heuristic.NewWithConfig(cfg)
 }
 
