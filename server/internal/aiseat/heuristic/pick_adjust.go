@@ -38,9 +38,10 @@ func (st *state) ownPick(m legal.Move) (ch *protocol.PendingChoiceView, picks []
 // adjustPick is what answer m is worth once #7627's switches have read
 // the pick, given v, choiceValue's price for it.
 func (p *Policy) adjustPick(st *state, m legal.Move, v float64, why string) (float64, string) {
-	_, picks, ok := st.ownPick(m)
+	ch, picks, ok := st.ownPick(m)
 	if !ok {
 		return v, why
 	}
+	v, why = p.leavingPick(st, ch, picks, v, why)
 	return p.wardChargedPick(st, picks, v, why)
 }

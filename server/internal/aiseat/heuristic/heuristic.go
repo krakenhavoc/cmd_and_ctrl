@@ -5332,6 +5332,10 @@ type Config struct {
 	// sacrifice its ward asks of the bot (ward_charge.go, #7627). Off (the
 	// baseline) a ward the bot can pay is free.
 	ChargeWardCost bool
+	// PickSkipsLeavingOwner prices a trigger's target at nothing when its
+	// owner dies to the attackers the bot has declared
+	// (leaving_picks.go, #7627). Off (the baseline) it keeps its price.
+	PickSkipsLeavingOwner bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -6678,8 +6682,9 @@ func DefaultConfig() Config {
 		PriceDefensePicks: true,
 		// #7627: a stun, goad, suspect or bounce where it does
 		// something.
-		StunReadsModeBullet: true,
-		ChargeWardCost:      true,
+		StunReadsModeBullet:   true,
+		ChargeWardCost:        true,
+		PickSkipsLeavingOwner: true,
 	}
 }
 
@@ -7464,6 +7469,7 @@ func BaselineConfig() Config {
 	c.PriceDefensePicks = false
 	c.StunReadsModeBullet = false
 	c.ChargeWardCost = false
+	c.PickSkipsLeavingOwner = false
 	return c
 }
 
