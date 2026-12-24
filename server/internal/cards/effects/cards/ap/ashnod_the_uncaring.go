@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -63,10 +61,5 @@ func ashnodActivatedWithASacrifice(ev game.Event, source *game.Card, _ game.Char
 	if item == nil || item.Paid.Sacrificed <= 0 {
 		return false
 	}
-	if effects.ActivationSourceMatches(g, ev, effects.Or(effects.Artifact(), effects.Creature())) {
-		return true
-	}
-	info, ok := g.LastKnownPermanentForEffect(item.SourceObject.ID)
-	return ok && info.Epoch == item.SourceObject.Epoch &&
-		(slices.Contains(info.Characteristic.Types, "Artifact") || slices.Contains(info.Characteristic.Types, "Creature"))
+	return effects.ActivationSourceMatches(g, ev, effects.SourceOfType("Artifact", "Creature"))
 }

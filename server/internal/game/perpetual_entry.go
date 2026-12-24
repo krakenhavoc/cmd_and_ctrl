@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // perpetual_entry.go — "perpetually gains 'This creature enters with an
 // additional shield counter on it'" (S82 GAP7 f129, #6479: Brokers' Safeguard,
@@ -26,6 +30,25 @@ func catalogEntryKeyOf(c *Card) string {
 	if len(c.Perpetual) == 0 {
 		return key
 	}
+	return composeAbilityKey(key, perpetualEntryGrantsOf(c))
+}
+
+// entryKeyWithoutOwnAbilities is catalogEntryKeyOf for a card that would
+// enter with none of its own abilities (#7650, CR 614.12): only the
+// perpetual grants the removal left it, by the entry look-ahead's answer
+// (`kept`, CR 613.6's timestamp order). "" when there are none.
+func entryKeyWithoutOwnAbilities(c *Card, kept []GrantedAbility) string {
+	if len(c.Perpetual) == 0 || len(kept) == 0 {
+		return ""
+	}
+	return composeAbilityKey("", slices.DeleteFunc(perpetualEntryGrantsOf(c), func(gr GrantedAbility) bool {
+		return !slices.ContainsFunc(kept, func(k GrantedAbility) bool { return k.Key == gr.Key })
+	}))
+}
+
+// perpetualEntryGrantsOf is the ability bundles a card's perpetual grants
+// name, as key parts.
+func perpetualEntryGrantsOf(c *Card) []GrantedAbility {
 	var grants []GrantedAbility
 	for _, p := range c.Perpetual {
 		if p.Mod.Kind != ModGrantAbilities {
@@ -35,7 +58,7 @@ func catalogEntryKeyOf(c *Card) string {
 			grants = append(grants, GrantedAbility{Key: k})
 		}
 	}
-	return composeAbilityKey(key, grants)
+	return grants
 }
 
 // perpetualGrantedAbilitiesOf is the card's perpetual ability grants as the

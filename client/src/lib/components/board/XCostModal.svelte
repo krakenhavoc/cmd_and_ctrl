@@ -107,6 +107,14 @@
   let x = $state(0);
   let preview = $state<AutoTapPreview | null>(null);
   let loading = $state(false);
+  // #7578: the largest X the auto-tapper can pay for, asked of the
+  // server once per prompt (`x_best`). Until the player edits X the
+  // field opens at it: `suggestedMax` is only the caller's rough count
+  // of untapped sources, which knows nothing of the cost's pips, its
+  // {X} slots or a source that makes two mana.
+  let bestX = $state<number | undefined>(undefined);
+  let bestAskedFor: string | null = null;
+  let touched = false;
 
   // The printed ceiling, from the preview once it has answered and from
   // the card's stamp until then.
@@ -130,6 +138,9 @@
       lastKey = key;
       x = xValues ? snapToValues(suggestedMax) : capX(Math.max(floor, suggestedMax));
       preview = null;
+      bestX = undefined;
+      bestAskedFor = null;
+      touched = false;
     }
   });
 
@@ -143,8 +154,15 @@
     const cast = castParams;
     if (!id || maxXUnit === "mana") return;
     loading = true;
-    fetchAutoTapPreview(gameID, id, { xValue: value, abilityIndex: ability, cast })
+    // #7578: the first request for this prompt also asks for x_best.
+    const key = lastKey;
+    const askBest = !xValues && bestAskedFor !== key;
+    if (askBest) bestAskedFor = key;
+    fetchAutoTapPreview(gameID, id, { xValue: value, abilityIndex: ability, cast, xBest: askBest })
       .then((p) => {
+        // Read even when a later request has superseded this one: it is
+        // the only one that asked.
+        if (askBest && key === lastKey) openAtBest(p.x_best);
         if (reqID === fetchSeq) preview = p;
       })
       .catch(() => {
@@ -175,7 +193,16 @@
     return ceiling !== undefined && n > ceiling ? Math.max(floor, ceiling) : n;
   }
 
+  // openAtBest moves the field to the server's largest payable X, unless
+  // the player has already typed one. No answer leaves the field alone.
+  function openAtBest(best: number | undefined): void {
+    bestX = best;
+    if (best === undefined || touched) return;
+    x = capX(Math.max(floor, best));
+  }
+
   function clampX(raw: string): void {
+    touched = true;
     const n = Math.floor(Number(raw));
     x = capX(Number.isFinite(n) && n >= floor ? n : floor);
   }
@@ -250,6 +277,10 @@
         Pick a value for X. The check below reads your untapped sources and says whether auto-tap
         can pay for it.
       </p>
+    {/if}
+    {#if bestX !== undefined && maxXUnit !== "mana" && !card.additional_cost?.demands_x}
+      <!-- #7578: the server's largest payable X, where the field opened. -->
+      <p class="prompt-hint">{L.xPickerManaCeiling(bestX)}</p>
     {/if}
     {#if maxX !== undefined && maxXUnit === "loyalty"}
       <!-- #1944: a −X loyalty cost — X loyalty counters, at most what

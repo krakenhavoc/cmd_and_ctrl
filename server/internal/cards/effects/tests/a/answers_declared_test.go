@@ -62,7 +62,8 @@ type answersKeyOwner struct {
 
 func answersKeyOwners() map[string]answersKeyOwner {
 	out := map[string]answersKeyOwner{}
-	for id, spec := range effects.Registry {
+	for id, packed := range effects.Registry {
+		spec := packed.Spec()
 		out[id] = answersKeyOwner{oracle: id, name: spec.Name, prefix: "own"}
 		if spec.Emblem != nil {
 			out[game.EmblemKey(id)] = answersKeyOwner{oracle: id, name: spec.Name + " emblem", prefix: "emblem"}

@@ -4755,6 +4755,12 @@ Double returning as a copy of a planeswalker gets the loyalty counter.
 Loyalty counters a planeswalker enters with are added to its printed
 loyalty (CR 306.5b), never in place of it.
 
+A card's own entry clauses (its entry `Replacements`,
+`EntersWithCountersFromCast`, `AsEnters`, `AsEntersOthers`) are skipped
+by the engine when the same look-ahead says it would have no abilities
+(#7650): Blood Moon and a shockland, Dress Down and a Triskelion. A card
+file never checks for that itself.
+
 Whatever seeds them, the settled map is **drained by one helper**,
 `(*Game).applyEntryCountersLocked`
 ([game/entry_counters.go](../server/internal/game/entry_counters.go)) —

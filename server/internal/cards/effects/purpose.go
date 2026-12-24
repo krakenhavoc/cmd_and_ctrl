@@ -49,11 +49,13 @@ import (
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - NeedsExiledCard off an activated row (#7459);
+//   - NeedsAttackers off an activated row (#7573);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
 //   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
 //     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
+//   - YesSpellTax off a triggered row, or not positive (#7574);
 //   - Aura anywhere but the card, or a value other than benefit or
 //     harm (#3309);
 //   - ExtraLandDrops anywhere but the card, or on a card whose
@@ -97,6 +99,7 @@ import (
 //     which only a Class's LevelStatic says (#7080);
 //   - LandsFromGraveyard anywhere but an activated row of the
 //     controller's own (#6809);
+//   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
 //   - NextSpellForLife anywhere but an activated row of the
@@ -340,6 +343,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
 	}
+	if p.ReturnsLandsToHand < 0 || (p.ReturnsLandsToHand != 0 && slot != PurposeOnCard) {
+		fail("sets ReturnsLandsToHand below zero or off the card — it is how many land cards the spell takes back (#6764)")
+	}
 	if p.TeamBaseX && slot != PurposeOnActivated {
 		fail("sets TeamBaseX off an activated row of its controller's own — it sets the activator's creatures to X/X (#6693)")
 	}
@@ -423,6 +429,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsExiledCard && slot != PurposeOnActivated {
 		fail("sets NeedsExiledCard off an activated row — it says the row does nothing while no card is exiled with its source (#7459)")
 	}
+	if p.NeedsAttackers && slot != PurposeOnActivated {
+		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
 	}
@@ -436,6 +445,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if (p.ManaCounted == game.ManaCountCreaturesOfSubtype) != (p.ManaCountSubtype != "") {
 		fail("sets ManaCountSubtype without ManaCounted creatures_of_subtype, or that count without a subtype (#7242)")
+	}
+	if p.YesSpellTax < 0 || (p.YesSpellTax != 0 && slot != PurposeOnTriggered) {
+		fail("sets YesSpellTax off a triggered row or below zero — it is the spell tax an optional trigger's yes takes on (#7574)")
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)

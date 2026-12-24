@@ -17,9 +17,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "7265d768-b79f-44eb-9873-d834e55f6463",
-		Name:            "Cadaver Imp",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "7265d768-b79f-44eb-9873-d834e55f6463",
+		Name:         "Cadaver Imp",
+		Completeness: effects.CompletenessFull,
+		// #6655: its enters trigger returns nothing with none in the graveyard.
+		Purpose:         game.Purpose{EntersReturnsToHand: "creature"},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(

@@ -62,7 +62,8 @@ func benthicAnomalyChoose(g *game.Game, item *game.StackItem) error {
 			}
 			return ids, 1, 1
 		},
-		Keyed: benthicAnomalyChosen,
+		Destination: game.ChooseToCopy,
+		Keyed:       benthicAnomalyChosen,
 	}.Apply(ctx)
 }
 
@@ -92,8 +93,9 @@ var benthicAnomalyChosen = effects.RegisterPermanentsPick("prompt-run/benthic-an
 			Candidates: func(*game.Game, uuid.UUID) ([]uuid.UUID, int, int) {
 				return ids, 1, 1
 			},
-			Keyed: benthicAnomalyCopyChosen,
-			Nums:  []int{power, toughness},
+			Destination: game.ChooseToCopy,
+			Keyed:       benthicAnomalyCopyChosen,
+			Nums:        []int{power, toughness},
 		}.Apply(ctx)
 	},
 })

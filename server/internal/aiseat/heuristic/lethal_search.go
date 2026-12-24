@@ -204,6 +204,9 @@ func (p *Policy) lethalLine(st *state, moves []legal.Move) (aiseat.Decision, boo
 	if d, ok := p.drainSacrifice(st, moves, b); ok {
 		return d, true
 	}
+	if d, ok := p.outletDeathDrain(st, moves, b); ok {
+		return d, true
+	}
 	pieces := p.killPieces(st, moves, b)
 	if len(pieces) == 0 {
 		return aiseat.Decision{}, false
@@ -546,7 +549,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	if b.precomb && (k.pump != nil || len(k.targetPump) > 0 || k.noBlocks || len(k.removes) > 0) {
 		return k
 	}
-	if k.creature && b.onEnter > 0 {
+	if b.onEnter > 0 && (k.creature || p.cfg.KillCountsEnterTokens && k.tokens > 0) {
 		return k
 	}
 	// Fodder for a cast payoff: one on the battlefield, or one in hand
@@ -906,7 +909,16 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 				eachOpp += times * (dmg + pay.LoseLifeEachOpponent)
 			}
 		}
+		entering := 0
 		if k.creature {
+			entering = 1
+		}
+		if p.cfg.KillCountsEnterTokens {
+			// #7576: each creature token entering is another creature
+			// the bot's creature-enter payoffs pay on.
+			entering += k.tokens
+		}
+		for range entering {
 			eachOpp += b.onEnter
 			if len(amps) > 0 {
 				for _, h := range b.enterHits {

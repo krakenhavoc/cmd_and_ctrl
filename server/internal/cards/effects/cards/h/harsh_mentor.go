@@ -34,10 +34,11 @@ import (
 //     the absence of a kind rather than as a predicate is what makes
 //     it impossible for a card file to forget.
 //   - "of an artifact, creature, or land on the battlefield" runs
-//     against the ability's SOURCE object, looked up live. "On the
-//     battlefield" is printed, so a source that has already left —
-//     a Lotus Petal that sacrificed itself to its own cost — does not
-//     trigger this, which is both the rule and the safe direction.
+//     against the ability's SOURCE permanent. "On the battlefield"
+//     is where the ability was activated from: cycling a creature
+//     card does not trigger this, and a fetchland that sacrificed
+//     itself to its own cost does, read as it last existed there
+//     (#7665).
 //
 // "THAT PLAYER" is the activator, read off the event, not "target
 // opponent": the ability does not target, so hexproof-style
@@ -62,7 +63,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverAnOpponentActivates(
 				"Harsh Mentor — 2 damage to that player",
-				effects.Or(effects.Artifact(), effects.Creature(), effects.Land()),
+				effects.SourceOfType("Artifact", "Creature", "Land"),
 				false,
 				func(activator uuid.UUID) effects.Effect {
 					return func(g *game.Game, item *game.StackItem) error {
