@@ -36,7 +36,7 @@ func shieldUnder(t *testing.T, exiles bool) (protocol.GameView, protocol.CardVie
 }
 
 // Flawless Maneuver's indestructible saves nothing from Swords to
-// Plowshares (seed 8300101: Utter End at Aurelia), and still answers a
+// Plowshares (seed 8300102: Utter End at Aurelia), and still answers a
 // Murder.
 func TestIndestructibleShieldDoesNotAnswerAnExile(t *testing.T) {
 	const cast = "Cast Flawless Maneuver"
