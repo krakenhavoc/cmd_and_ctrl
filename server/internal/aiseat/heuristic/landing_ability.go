@@ -19,10 +19,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // landingAbilityValue is what the best removal c could use on landing
 // adds to its cast, or zero.
 func (p *Policy) landingAbilityValue(st *state, c *protocol.CardView) float64 {
+	// #7652 (landing_sacrifice.go): a removal that hangs on a sacrifice.
+	best := p.landingSacrificeValue(st, c)
 	if !p.cfg.PriceLandingAbility || c == nil {
-		return 0
+		return best
 	}
-	best := 0.0
 	for i := range c.LandingAbilities {
 		a := &c.LandingAbilities[i]
 		spent := st.w.Loyalty * float64(max(-a.LoyaltyCost, 0))
