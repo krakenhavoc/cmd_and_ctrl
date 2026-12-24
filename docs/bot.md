@@ -6558,6 +6558,17 @@ together.
   that spares part of it. A creature of the bot's own is now priced at its
   `sacrificeLoss`, an opponent's below nothing, an indestructible one at
   nothing. `heuristic-destroyrestnone`.
+- **Each player's keep** (`PriceKeepLegs`, `keep_leg.go`, #7768,
+  judged54). The Eternal Wanderer's −4 asks its controller, one player at
+  a time, "choose the creature that player keeps": a their_permanents leg
+  per opponent and an own_permanents leg for the bot. No reader priced it,
+  so the first listed was kept, and seed 7854301 left one opponent Mondrak,
+  Glory Dominus and another Purphoros where a 1/1 token was on offer in
+  each leg. An opponent's kept creature now costs its board value, and the
+  bot's own is worth its `sacrificeLoss`. Benthic Anomaly's copy legs
+  (#7700) carry a copy destination and are unchanged.
+  `heuristic-without:PriceKeepLegs`
+  ([measurement](bot-measurements/7768-the-eternal-wanderers-keep-legs.md)).
 - **The legend rule's keep** (`PriceLegendKeep`, `legend_keep.go`,
   #7594). The "keep one" prompt (CR 704.5j) had no reader, so the first
   listed stayed: an Azlask token over Azlask the card, a tapped Omo over
