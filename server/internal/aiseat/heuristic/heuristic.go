@@ -4294,6 +4294,16 @@ type Config struct {
 	// arena's `heuristic-nopassingkeep`, the answer is kept by its mana
 	// value, as before. On in DefaultConfig; off in BaselineConfig.
 	KeepAnswerForPassing bool
+	// PassingControlSparesOwner leaves a permanent the bot owns out of
+	// PricePassingControl, SweepPassingControl and KeepAnswerForPassing
+	// (passing_control.go, #7840): Alexios can't attack its owner, so an
+	// Alexios of the bot's own that passes on is an attacker at the
+	// opponents, never at the bot, and Path to Exile at it removes the
+	// bot's own creature. Off, the arena's
+	// `heuristic-without:PassingControlSparesOwner`, it is priced as the
+	// opponent's threat whoever owns it, as before. On in DefaultConfig;
+	// off in BaselineConfig.
+	PassingControlSparesOwner bool
 	// PriceAdapt prices an adapt row of the bot's own creature by the
 	// +1/+1 counters it puts, read off its "Adapt N" label, and below
 	// passing once the creature has a +1/+1 counter (adapt.go, #6665):
@@ -7756,6 +7766,8 @@ func DefaultConfig() Config {
 		SweepPassingControl: true,
 		// #6924: an answer kept for the Alexios the bot holds.
 		KeepAnswerForPassing: true,
+		// #7840: but not for one the bot owns, which can't attack it.
+		PassingControlSparesOwner: true,
 		// #6665: adapt by its counters.
 		PriceAdapt: true,
 		// #7010: Monstrosity X by its announced X.
@@ -9398,6 +9410,7 @@ func BaselineConfig() Config {
 	c.PricePassingControl = false
 	c.SweepPassingControl = false
 	c.KeepAnswerForPassing = false
+	c.PassingControlSparesOwner = false
 	c.PriceAdapt = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
@@ -10084,6 +10097,9 @@ type state struct {
 	// passingControl is Config.PricePassingControl (passing_control.go,
 	// #6924).
 	passingControl bool
+	// passingSparesOwner is Config.PassingControlSparesOwner
+	// (passing_control.go, #7840).
+	passingSparesOwner bool
 	// countersAt counts the cards the bot can cast at each opponent's
 	// spell on the stack in this window (counter_threat.go).
 	countersAt map[string]int
@@ -10193,6 +10209,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		selfAttackDamage: p.cfg.SelfAttackDamage,
 		reflectedDamage:  p.cfg.ReflectedDamageKills,
 		passingControl:   p.cfg.PricePassingControl,
+		// #7840 (passing_control.go).
+		passingSparesOwner: p.cfg.PassingControlSparesOwner,
 		// #6724 (counter_anthem.go).
 		counterAnthems: p.cfg.CounterAnthems,
 		// #6724 (first_strike_counters.go).

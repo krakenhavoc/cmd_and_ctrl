@@ -54,3 +54,34 @@ func TestAlexiosHeldByTheBotIsRemovedBeforeItPassesOn(t *testing.T) {
 		t.Fatalf("without the price Beast Within also went at Alexios; the test no longer shows the difference")
 	}
 }
+
+// #7840, data69 seed 9969407 turn 5: group-hug cast its own Alexios,
+// then Path to Exile at it over Path at an opponent's Y'shtola. Alexios
+// can't attack its owner, so one the bot owns never comes back at it.
+func TestAlexiosTheBotOwnsIsNotItsOwnRemovalTarget(t *testing.T) {
+	alexios := creature(cardID(1), 0, "Alexios, Deimos of Kosmos", 4, 4, keywords("trample"))
+	alexios.SummoningSick = true
+	alexios.Purpose = &protocol.PurposeView{ControlPassesEachUpkeep: true}
+	yshtola := creature(cardID(2), 1, "Y'shtola, Night's Blessed", 2, 4)
+	path := spell(cardID(20), 0, "Path to Exile", "{W}")
+	path.TypeLine = "Instant"
+	answers := []string{"remove"}
+	path.Purpose = &protocol.PurposeView{Answers: &answers}
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withLife(31), withHand(path)), newSeat(1, withLife(36)), newSeat(2, withLife(27)), newSeat(3, withLife(43))},
+		withBattlefield(append([]protocol.CardView{alexios, yshtola}, manaLands(1, 0, 100)...)...),
+		withTurn(5, 0, "precombat_main"),
+	)
+	const label = "Path on Alexios"
+	in := input(0, v, passMove(0),
+		castMove(t, 0, cardID(20), label, cardTarget(alexios.InstanceID)),
+		castMove(t, 0, cardID(20), "Path on Y'shtola", cardTarget(yshtola.InstanceID)))
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == label {
+		t.Fatalf("chose %q: Path at the bot's own Alexios", got)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.PassingControlSparesOwner = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got != label {
+		t.Fatalf("without the switch chose %q, want Path on Alexios; the test no longer shows the difference", got)
+	}
+}

@@ -82,16 +82,25 @@ func TestTheDiscardReadsTheAnswersLegalTargets(t *testing.T) {
 // The damage is shared among the players each holder can attack, less
 // Alexios' owner: at four players with seat 2 the owner, seats 1 and 3
 // have one other target besides the bot (power/2 each) and seat 2 two.
-func TestAnAlexiosTheBotOwnsKeepsItsAnswerByItsRemovalPrice(t *testing.T) {
+func TestAnAlexiosTheBotOwnsKeepsNoAnswerForItself(t *testing.T) {
 	troll := creature(cardID(2), 0, "Troll", 4, 4)
 	troll.ManaCost = "{3}{B}"
 	in := rollickDiscard(t, 9, troll)
 	// The bot owns it: it can't attack the bot, so there is no damage to
-	// keep an answer for; the removal price still keeps the answer.
+	// keep an answer for. Before #7840 the removal price of the
+	// opponent's threat it becomes still kept the answer; with
+	// Config.PassingControlSparesOwner an Alexios the bot owns is its
+	// own creature, never a threat to it, and the answer keeps its own
+	// price, as with no Alexios.
 	in.View.Battlefield.Cards[0].Owner = seatID(0).String()
 	in.View.Battlefield.Cards[0].AttackTargetRestrictions = []protocol.AttackTargetRestrictionView{{Player: seatID(0).String()}}
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "discard Troll" {
-		t.Errorf("chose %q; the answer to a passing 9/9 is still worth its removal price", got)
+	off := heuristic.DefaultConfig()
+	off.PassingControlSparesOwner = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "discard Troll" {
+		t.Errorf("switch off chose %q; the answer to a passing 9/9 was worth its removal price", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "discard Deadly Rollick" {
+		t.Errorf("chose %q; an Alexios the bot owns is no threat to keep an answer for", got)
 	}
 }
 
