@@ -95,7 +95,16 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
-	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), nil)
+	// #7141 (Config.BlockLossPaysBack): a card that works from the
+	// graveyard is cashed.
+	var cashed []*protocol.CardView
+	for _, c := range gang {
+		if p.cashedInGraveyard(st, c) {
+			cashed = append(cashed, c)
+		}
+	}
+	kept = append(cashed, kept...)
+	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), cashed)
 	if n <= 0 {
 		return 0
 	}

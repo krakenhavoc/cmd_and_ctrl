@@ -56,6 +56,9 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 		// The row pays out as it dies: the body is lost, its abilities
 		// are cashed, and what they pay is worth about a card.
 		v = max(v-p.diesRowCredit(st, c), 0)
+	} else if p.cashedInGraveyard(st, c) {
+		// #7141 (Config.BlockLossPaysBack): Brawn works from there.
+		v = max(v-st.w.Hand, 0)
 	} else if !c.IsToken || c.IsCommander {
 		v = max(v, st.permanentValue(c))
 	}

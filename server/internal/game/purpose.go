@@ -676,6 +676,11 @@ type Purpose struct {
 	// Resolute Survivors' 1. (DiscardPayoff.DamageEachOpponent is the
 	// same amount PER discarded card, on a discard payoff.)
 	DamageEachOpponent int
+	// DamageEachOpponentPower: a self_dies row deals each opponent
+	// damage equal to its source's power as it died (#7141; Flaming
+	// Tyrannosaurus). The amount is the source's, so it is a flag the
+	// reader counts from the view. Refused off a self_dies trigger.
+	DamageEachOpponentPower bool
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -880,7 +885,18 @@ type Purpose struct {
 	// Crew, for good), ReturnsSourceUnearth (with haste, exiled at the
 	// next end step) or ReturnsSourceEncore (a hasty token copy per
 	// opponent, sacrificed at the next end step). Not an amount.
+	//
+	// On a self_dies trigger (#7141) it is what the source's own death
+	// brings back: ReturnsSourceNoncreature, the card itself as a
+	// noncreature permanent (Enduring Curiosity's "return it to the
+	// battlefield. It's an enchantment").
 	ReturnsSource string
+	// GraveyardTeamWith: the land type its controller must control for
+	// this card, while it is in their graveyard, to give creatures they
+	// control a keyword (#7141): Brawn's "Forest", in lower case. The
+	// body's death turns the clause on. Declared on the card; refused
+	// off it.
+	GraveyardTeamWith string
 	// EachOpponentDiscards is how many cards each opponent of its
 	// controller discards, with no target (#6665): Tinybones, Bauble
 	// Burglar's "{3}{B}, {T}: Each opponent discards a card." 1. A
@@ -2394,4 +2410,6 @@ const (
 	ReturnsSourceBattlefield = "battlefield"
 	ReturnsSourceUnearth     = "unearth"
 	ReturnsSourceEncore      = "encore"
+	// ReturnsSourceNoncreature is for a self_dies trigger alone (#7141).
+	ReturnsSourceNoncreature = "noncreature"
 )

@@ -8,19 +8,34 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 )
 
-// TestBlocks7141Positions pins #7141 on its hand-built positions:
+// TestBlocks7141Positions pins #7141 on its hand-built and judged positions:
 // the bot's Gisela, Blade of Goldnight doubles its Hellkite's damage and
 // halves the Broodmaster's (Config.BlockOwnDamageBonus), and Spirit
 // tokens that die for free under Dictate of Erebos and Teysa gang up on
 // Valgavoth (Config.BlockFreeGangKills), and Evolution Sage kills a 1/1
 // Elenda rather than a Soldier token whose death grows her
-// (Config.BlockSourceGrowth). Each is missed with its switch off.
+// (Config.BlockSourceGrowth). The judged windows are what a death in a
+// block pays on either side (Config.BlockLossPaysBack,
+// Config.BlockKillPaysBack) and a survivor before a chump
+// (Config.BlockSurvivorOverChump). Each is missed with its switch off.
 func TestBlocks7141Positions(t *testing.T) {
 	all := loadStrength(t)
+	lossFlat := func(c *heuristic.Config) { c.BlockLossPaysBack = false }
+	killFlat := func(c *heuristic.Config) { c.BlockKillPaysBack = false }
+	chumpFirst := func(c *heuristic.Config) { c.BlockSurvivorOverChump = false }
 	off := map[string]func(*heuristic.Config){
 		"blocks3-gisela-broodmaster-s0": func(c *heuristic.Config) { c.BlockOwnDamageBonus = false },
 		"blocks3-dictate-gang-s0":       func(c *heuristic.Config) { c.BlockFreeGangKills = false },
 		"blocks3-elenda-growth-s0":      func(c *heuristic.Config) { c.BlockSourceGrowth = false },
+		"judged-3b87c178-1365-s2":       lossFlat,
+		"judged-62ad45d8-1003-s0":       lossFlat,
+		"judged-65bef702-1104-s3":       lossFlat,
+		"judged-02de36a7-1645-s1":       lossFlat,
+		// Clavileño's grant declares its token, which that switch prices.
+		"judged-9cefac22-1270-s3": func(c *heuristic.Config) { c.BlockPricesDeathTokens = false },
+		"judged-204aadcf-2078-s3": killFlat,
+		"judged-1e56464e-1816-s0": chumpFirst,
+		"judged-0ca9eb6f-2096-s0": chumpFirst,
 	}
 	var positions []Position
 	for _, p := range all {

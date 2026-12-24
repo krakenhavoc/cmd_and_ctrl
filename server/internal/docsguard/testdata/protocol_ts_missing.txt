@@ -83,6 +83,7 @@ PurposeView.creature_token_toughness
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
+PurposeView.damage_each_opponent_power
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
@@ -106,6 +107,7 @@ PurposeView.free_play_exiled
 PurposeView.gain_life_x
 PurposeView.goads_opponents
 PurposeView.graveyard_return
+PurposeView.graveyard_team_with
 PurposeView.halves_life
 PurposeView.halves_x
 PurposeView.land_entry_basics_at_least

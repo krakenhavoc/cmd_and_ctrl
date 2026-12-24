@@ -377,6 +377,9 @@ type PurposeView struct {
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
 	DamageEachOpponent int `json:"damage_each_opponent,omitempty"`
+	// DamageEachOpponentPower: a self_dies row deals each opponent damage
+	// equal to its source's power (#7141): Flaming Tyrannosaurus.
+	DamageEachOpponentPower bool `json:"damage_each_opponent_power,omitempty"`
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player the attacking creature attacks (#6724):
 	// Hellrider's 1.
@@ -461,7 +464,14 @@ type PurposeView struct {
 	// battlefield (#7009): "battlefield" (for good), "unearth" (with
 	// haste until the next end step) or "encore" (a hasty token copy
 	// per opponent until the next end step).
+	// On a self_dies trigger (#7141): "noncreature", the card its own
+	// death puts back onto the battlefield as a noncreature permanent
+	// (Enduring Curiosity).
 	ReturnsSource string `json:"returns_source,omitempty"`
+	// GraveyardTeamWith: while this card is in its controller's graveyard
+	// and they control a land of this type (lower case), creatures they
+	// control have a keyword (#7141): Brawn "forest". On the card.
+	GraveyardTeamWith string `json:"graveyard_team_with,omitempty"`
 	// EachOpponentDiscards is how many cards each opponent discards, on
 	// an activated row of the controller's own (#6665): Tinybones 1.
 	EachOpponentDiscards int `json:"each_opponent_discards,omitempty"`
@@ -645,6 +655,9 @@ func (p *PurposeView) Priced() bool {
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
+	// And what a death does by its source's power, and a clause that works
+	// from the graveyard, which the drains and the blocks read (#7141).
+	q.DamageEachOpponentPower, q.GraveyardTeamWith = false, ""
 	// And the opponents' discards (opponent_discard.go, #6665).
 	q.EachOpponentDiscards = 0
 	// And the life a next spell may be paid in (next_spell_life.go,
@@ -1176,6 +1189,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
+		DamageEachOpponentPower:     p.DamageEachOpponentPower,
 		DamageDefender:              p.DamageDefender,
 		HalvesLife:                  p.HalvesLife,
 		AttackerCounters:            p.AttackerCounters,
@@ -1205,6 +1219,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
+		GraveyardTeamWith:           p.GraveyardTeamWith,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
 		TeamBaseX:                   p.TeamBaseX,

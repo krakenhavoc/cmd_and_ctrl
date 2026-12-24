@@ -10755,6 +10755,27 @@ still do. Not read: an attacker with first or double strike, and a new
 chump that would feed an attacker the bot has already blocked.
 `heuristic-without:BlockEarlyGrowth` seats today's heuristic without it.
 
+**What a death in a block pays** (`block_dies_rows.go`), on either side.
+`Config.BlockLossPaysBack`: a blocker the bot loses costs less what its own
+death gives back: the creature tokens its dies row declares (Wurmcoil
+Engine's two 3/3s) when they are worth more than the flat card, the
+permanent it comes back as (`returns_source: noncreature`, the Enduring
+cycle), or a card for a clause that works from the graveyard
+(`graveyard_team_with`, Brawn, when the bot controls the land and has no
+copy there yet). `Config.BlockKillPaysBack`: an attacker's dies row costs
+the kill its cards and its tokens together (Clavileño's grant), and the
+life its own `self_dies` drain takes (`damage_each_opponent_power`, Flaming
+Tyrannosaurus; Kokusho) is charged on the life curve at what the combat
+leaves.
+
+**A survivor before a chump** (`Config.BlockSurvivorOverChump`,
+`block_survivor.go`). `BlockCalmTrade`'s case with a creature that lives in
+place of a kill: when this combat doesn't kill the bot, a chump gives way to
+the same creatures' block of another attacker that loses none of them, if
+that is worth more on the life curve alone and no opponent's next swing
+kills the bot after it and not after the chump. At 20 life Trostani (2/5)
+holds a 4/4 rather than die to a 9/9. `BaselineConfig` leaves all three off.
+
 ### A block keeps the planeswalker alive (#7139, S75)
 
 `Config.BlockSavesWalkers` (#6899, `block_walker.go`) prices a block in

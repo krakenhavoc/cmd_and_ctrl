@@ -60,7 +60,7 @@ func (p *Policy) ownDeathCredit(st *state, c *protocol.CardView) float64 {
 // death_extra_triggers with BlockDeathCredits on.
 func (p *Policy) diesRowCredit(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.BlockDeathCredits {
-		return st.w.Hand
+		return p.ownDiesRowPays(st, c, st.w.Hand)
 	}
-	return st.w.Hand * float64(1+st.deathExtraOf(c.Controller))
+	return p.ownDiesRowPays(st, c, st.w.Hand*float64(1+st.deathExtraOf(c.Controller)))
 }

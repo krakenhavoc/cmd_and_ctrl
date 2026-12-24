@@ -1461,7 +1461,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					killed = atk
 				}
 				left := life - through + max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
-				return p.clampDeathValue(st, dying, killed, left)
+				v := p.clampDeathValue(st, dying, killed, left)
+				// #7141 (Config.BlockKillPaysBack): the attacker's own
+				// death drain (block_dies_rows.go).
+				if killed != nil && !gangKills(atk, have) {
+					v -= p.ownDrainCost(st, killed, left)
+				}
+				return v
 			}
 			v += clamp(have, gang, kept)
 			// #7140 (Config.BlockSpendsCheapest): a chump by a creature
@@ -1557,6 +1563,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// creatures' kill of another attacker (block_calm_trade.go).
 	if desperate && set == nil {
 		p.calmTrades(st, cands, life, through)
+		// #7141 (Config.BlockSurvivorOverChump, block_survivor.go).
+		p.survivorsOverChumps(st, cands, life, through)
 	}
 	for _, c := range cands {
 		if best < 0 || c.v > bestVal+pairTie || c.v > bestVal-pairTie && c.lead > bestLead {

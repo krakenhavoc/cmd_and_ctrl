@@ -2989,6 +2989,25 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-foodlifenow`.
 	FoodReadsThreat bool
+	// BlockLossPaysBack prices a blocker the bot loses less what its own
+	// death pays: the creature tokens its dies row declares (Wurmcoil
+	// Engine), the permanent it comes back as (Enduring Curiosity), or a
+	// clause that works from the graveyard (Brawn). #7141,
+	// block_dies_rows.go. Off (the baseline) a dies row pays one card
+	// whatever it does.
+	BlockLossPaysBack bool
+	// BlockKillPaysBack prices an attacker a block kills less both the
+	// cards and the tokens its dies row declares (Clavileño's), and
+	// charges the life its own death drain takes (Flaming Tyrannosaurus).
+	// #7141, block_dies_rows.go. Off (the baseline) a row that does both
+	// pays for one and the drain is not read.
+	BlockKillPaysBack bool
+	// BlockSurvivorOverChump drops a chump when this combat does not kill
+	// the bot and the same creatures can stop another attacker and live,
+	// unless only the chump keeps the bot alive through an opponent's
+	// next swing. #7141, block_survivor.go. Off (the baseline) the extra
+	// damage a chump stops is priced above the creature.
+	BlockSurvivorOverChump bool
 	// BlockReadsFlanking reads each blocker of a flanking attacker at the
 	// -1/-1 flanking gives it: what it kills, whether it lives, and that
 	// a 1/1 dies before damage (block_flanking.go, #7141). On in
@@ -6090,6 +6109,11 @@ func DefaultConfig() Config {
 		FoodReadsThreat: true,
 		// #7141: flanking shrinks the bot's blockers.
 		BlockReadsFlanking: true,
+		// #7141: what a death in a block pays, on either side, and a
+		// block the creature lives through before a chump.
+		BlockLossPaysBack:      true,
+		BlockKillPaysBack:      true,
+		BlockSurvivorOverChump: true,
 		// #6696: removal before a turn the bot can't cast in.
 		ActBeforeLockedTurn: true,
 		// #7442: March from Velis Vel names the type of the most lands.
@@ -7458,6 +7482,9 @@ func BaselineConfig() Config {
 	c.FoodByLife = false
 	c.FoodReadsThreat = false
 	c.BlockReadsFlanking = false
+	c.BlockLossPaysBack = false
+	c.BlockKillPaysBack = false
+	c.BlockSurvivorOverChump = false
 	c.ActBeforeLockedTurn = false
 	c.LandTypePickCountsOwn = false
 	c.CopyPaymentReadsTargets = false

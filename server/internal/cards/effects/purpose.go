@@ -334,8 +334,18 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if slot != PurposeOnActivated {
 			fail("sets ReturnsSource off an activated row — it returns the row's own card from its controller's graveyard (#7009)")
 		}
+	case game.ReturnsSourceNoncreature:
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies {
+			fail("sets ReturnsSource noncreature off a self_dies trigger — it is what the source's own death brings back (#7141)")
+		}
 	default:
-		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth or encore (#7009)", p.ReturnsSource))
+		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or noncreature (#7009, #7141)", p.ReturnsSource))
+	}
+	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || p.Fires != game.FiresSelfDies || p.DamageEachOpponent != 0) {
+		fail("sets DamageEachOpponentPower off a self_dies trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141)")
+	}
+	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
+		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
 	}
 	if p.LandsFromGraveyard && slot != PurposeOnActivated {
 		fail("sets LandsFromGraveyard off an activated row of its controller's own — it returns the activator's own lands (#6809)")
@@ -1643,6 +1653,12 @@ func DamagingUntargetedPlayer(p game.Purpose) game.Purpose {
 func TriggerDamagingUntargetedPlayer(t game.TriggeredAbility) game.TriggeredAbility {
 	t.Purpose = DamagingUntargetedPlayer(t.Purpose)
 	return t
+}
+
+// DiesDamageByPower declares a "when this creature dies, it deals damage
+// equal to its power to each opponent" row (#7141).
+func DiesDamageByPower(t game.TriggeredAbility) game.TriggeredAbility {
+	return TriggerWithPurpose(t, game.Purpose{Fires: game.FiresSelfDies, DamageEachOpponentPower: true})
 }
 
 // TriggerEdict declares a triggered row an untargeted edict ("each
