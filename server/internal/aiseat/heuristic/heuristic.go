@@ -2022,6 +2022,14 @@ type Config struct {
 	// row (landfall_kinds.go, #7135). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-landfallplain`.
 	LandfallPayoffKinds bool
+	// LandfallQuestCounters reads a landfall row's `quest_counters` and
+	// `quest_threshold` (Earthbender Ascension, #8005): the row is a
+	// landfall payoff, so the card goes before the land drop, and each
+	// land is priced as a share of the +1/+1 counter the threshold pays,
+	// or the whole counter once the source is one land short of it. Off,
+	// a row declaring them is read as no landfall row (landfall_quest.go).
+	// On in DefaultConfig; off in BaselineConfig.
+	LandfallQuestCounters bool
 	// PriceFetchLandfall adds, to a fetch land's activation (a land
 	// that sacrifices itself to put `lands` onto the battlefield), what
 	// the bot's landfall payoffs pay for each land it puts down, and
@@ -8010,6 +8018,7 @@ func DefaultConfig() Config {
 		PriceLandfallDoublers:  true,
 		PriceLandfallCasts:     true,
 		LandfallPayoffKinds:    true,
+		LandfallQuestCounters:  true,
 		PriceFetchLandfall:     true,
 		PriceTokenPayoffs:      true,
 		PriceCastEnterPayoffs:  true,
@@ -10183,6 +10192,7 @@ func BaselineConfig() Config {
 	c.PriceLandfallDoublers = false
 	c.PriceLandfallCasts = false
 	c.LandfallPayoffKinds = false
+	c.LandfallQuestCounters = false
 	c.PriceFetchLandfall = false
 	// #3165: creature-enter payoffs on tokens.
 	c.PriceTokenPayoffs = false

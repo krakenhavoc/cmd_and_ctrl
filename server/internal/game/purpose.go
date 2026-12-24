@@ -2531,6 +2531,14 @@ type LandfallPayoff struct {
 	// creature (#7724): Bristly Bill, Spine Sower 1. Counters is the
 	// ones on its own source.
 	TargetCounters int
+	// QuestCounters is the quest counters it puts on its own source
+	// (#8005): Earthbender Ascension 1. Each builds toward QuestThreshold.
+	QuestCounters int
+	// QuestThreshold is the quest counters its source needs for the
+	// firing to put a +1/+1 counter on a target creature its controller
+	// controls (#8005): Earthbender Ascension 4. Set with QuestCounters
+	// only. A reader counts the source's counters from the view.
+	QuestThreshold int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each

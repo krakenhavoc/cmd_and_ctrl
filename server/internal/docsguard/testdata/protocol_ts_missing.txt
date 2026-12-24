@@ -50,6 +50,8 @@ LandfallPayoffView.cost
 LandfallPayoffView.doubles_counters
 LandfallPayoffView.land_subtype
 LandfallPayoffView.mills_playable
+LandfallPayoffView.quest_counters
+LandfallPayoffView.quest_threshold
 LandfallPayoffView.target_counters
 LandfallPayoffView.team_counters
 LandfallPayoffView.team_subtype

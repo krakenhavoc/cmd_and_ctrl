@@ -1152,8 +1152,13 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 || l.QuestCounters < 0 {
 		fail("has a negative landfall amount")
+	}
+	// #8005: a threshold says when the quest counters pay, so one goes
+	// with the other.
+	if (l.QuestCounters > 0) != (l.QuestThreshold > 0) {
+		fail("sets QuestCounters without a QuestThreshold, or a QuestThreshold without QuestCounters (#8005)")
 	}
 	// #7684: the token's body, which describes the tokens it declares.
 	if l.TokenPower < 0 || l.TokenToughness < 0 || (l.TokenToughness > 0 && l.Tokens <= 0) ||
@@ -1165,7 +1170,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	}
 	// #7135, #7317: a cost and a subtype say when it pays, not what.
 	pays := *l
-	pays.Cost, pays.LandSubtype, pays.CreatureSubtype = 0, "", ""
+	pays.Cost, pays.LandSubtype, pays.CreatureSubtype, pays.QuestThreshold = 0, "", "", 0
 	if pays == (game.LandfallPayoff{}) {
 		fail("is a landfall payoff that pays nothing — leave it nil, or set what each land pays")
 	}
