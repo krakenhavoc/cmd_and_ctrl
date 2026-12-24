@@ -101,3 +101,38 @@ func TestNestedShamblerChumpsForItsSquirrel(t *testing.T) {
 		}
 	}
 }
+
+// judged-3b87c178-1365-s2 cut down (#7850, Config.BlockOwnDeathTokensFull):
+// at 29, Wurmcoil Engine trades with Sun Titan for its two Wurms, counted
+// at full worth as an attacker's tokens are. A Wurmcoil whose row makes one
+// 1/1 does not, and neither does the Wurmcoil in front of a 1/1 deathtouch
+// Rat with no doubler: the Wurms do not pay for a body traded for a Rat.
+// Seat 1's tapped Selfless Spirit caps the kill, as it did there.
+func TestWurmcoilTradesWithSunTitanForItsWurms(t *testing.T) {
+	spirit := creature(cardID(902), 1, "Selfless Spirit", 2, 1, keywords("flying"), tapped())
+	spirit.ActivatedAbilities = []protocol.ActivatedAbilityView{{SacrificeSelf: true, Label: "Sacrifice this creature: Creatures you control gain indestructible until end of turn.",
+		Purpose: &protocol.PurposeView{Answers: &[]string{"survive"}, Saves: &protocol.SavesView{Matches: "creatures"}}}}
+	titan := creature(cardID(900), 1, "Sun Titan", 6, 6, keywords("vigilance"))
+	titan.ManaCost = "{4}{W}{W}"
+	rats := creature(cardID(901), 1, "Typhoid Rats", 1, 1, keywords("deathtouch"))
+	small := myWurmcoil(1)
+	small.AbilityRows[0].Purpose.CreatureTokenPower, small.AbilityRows[0].Purpose.CreatureTokenToughness = 1, 1
+	off := func(c *heuristic.Config) { c.BlockOwnDeathTokensFull = false }
+	for _, tc := range []struct {
+		name  string
+		atk   protocol.CardView
+		wurm  protocol.CardView
+		tweak func(*heuristic.Config)
+		want  string
+	}{
+		{"Sun Titan", titan, myWurmcoil(2), nil, "Block Sun Titan with Wurmcoil Engine"},
+		{"switch off", titan, myWurmcoil(2), off, "No blocks"},
+		{"one 1/1", titan, small, nil, "No blocks"},
+		{"a Rat, no doubler", rats, myWurmcoil(2), nil, "No blocks"},
+	} {
+		b := blockTable{life: 29, attackers: []protocol.CardView{tc.atk}, blockers: []protocol.CardView{tc.wurm}, others: []protocol.CardView{spirit}}
+		if got := b.decide(t, tc.tweak); got != tc.want {
+			t.Errorf("%s: chose %q; want %q", tc.name, got, tc.want)
+		}
+	}
+}

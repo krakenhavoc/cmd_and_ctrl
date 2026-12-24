@@ -584,6 +584,13 @@ type gameEntry struct {
 	endedAt    *time.Time
 	winnerSeat *int
 	outcome    string // "win" | "draw" | "" (games.outcome)
+	// reopens is the room's Reopens count these three belong to: a higher
+	// one means the ending they record was undone (clearEndLocked).
+	reopens int64
+	// resultsPost is the table's #game-results message, nil before the
+	// first job that may post one. Only the stats worker reads or writes
+	// what it points at.
+	resultsPost *resultsMessage
 	// startedKnown is false for a game that was already running when
 	// it came into this lobby with no start time on record (imported
 	// from lobby/*.json). syncStateLocked will not invent one.

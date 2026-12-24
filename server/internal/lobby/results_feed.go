@@ -2,7 +2,7 @@ package lobby
 
 // results_feed.go: a finished game's post in the Discord #game-results
 // channel (ADR 0174). The host's choice (games.results), PUT
-// /games/{id}/results, and the post itself, made once from the same
+// /games/{id}/results, and the post itself, made once per ending from the same
 // moment and the same computed record as the game's statistics
 // (gamestats.go, ADR 0165).
 //
@@ -57,7 +57,8 @@ var (
 // resultsAPI is the Discord half the feed uses: discord.Results, or a
 // fake in tests.
 type resultsAPI interface {
-	Post(ctx context.Context, client *http.Client, p discord.ResultsPost) error
+	Post(ctx context.Context, client *http.Client, p discord.ResultsPost) (id string, err error)
+	Edit(ctx context.Context, client *http.Client, messageID string, p discord.ResultsPost) error
 }
 
 // ResultsFeed posts finished games. Construct it with NewResultsFeed and
@@ -85,19 +86,67 @@ func newResultsFeed(api resultsAPI, client *http.Client, log *slog.Logger) *Resu
 	return &ResultsFeed{api: api, client: client, log: log, wait: time.Sleep, minTurns: resultsMinTurns}
 }
 
-// post sends one post: up to resultsMaxAttempts tries while Discord is
-// rate-limiting or not answering, and no more for any other error. A
-// failure is logged and nothing else (the game is long over).
-func (f *ResultsFeed) post(id uuid.UUID, p discord.ResultsPost) {
+// resultsMessage is the message a table's result was posted in, kept in
+// memory so that a later ending can correct it. A restart forgets it,
+// and with it the undo history that could reopen the game; a game that
+// was already reopened has its old post marked withdrawn, and its next
+// result is a new post.
+type resultsMessage struct {
+	id string
+	// post is what was posted, for the table's name when it is withdrawn.
+	post discord.ResultsPost
+}
+
+// resultsMessageLocked is the entry's resultsMessage, made on first use.
+// Callers hold l.mu.
+func (e *gameEntry) resultsMessageLocked() *resultsMessage {
+	if e.resultsPost == nil {
+		e.resultsPost = &resultsMessage{}
+	}
+	return e.resultsPost
+}
+
+// post sends a finished game's result: a new message, or a correction of
+// the one an undone ending left.
+func (f *ResultsFeed) post(id uuid.UUID, m *resultsMessage, p discord.ResultsPost) {
+	if m.id != "" {
+		p.Corrected = true
+		f.send(id, "correction", func(ctx context.Context) error { return f.api.Edit(ctx, f.client, m.id, p) })
+		return
+	}
+	f.send(id, "post", func(ctx context.Context) error {
+		msg, err := f.api.Post(ctx, f.client, p)
+		if err == nil {
+			m.id, m.post = msg, p
+		}
+		return err
+	})
+}
+
+// withdraw marks the table's post, if it has one, as no longer the
+// result: the ending it reports was undone. It stays marked if the game
+// never ends in a way that is posted.
+func (f *ResultsFeed) withdraw(id uuid.UUID, m *resultsMessage) {
+	if m.id == "" {
+		return
+	}
+	p := discord.ResultsPost{Table: m.post.Table, Withdrawn: true}
+	f.send(id, "withdrawal", func(ctx context.Context) error { return f.api.Edit(ctx, f.client, m.id, p) })
+}
+
+// send makes one Discord call: up to resultsMaxAttempts tries while
+// Discord is rate-limiting or not answering, and no more for any other
+// error. A failure is logged and nothing else.
+func (f *ResultsFeed) send(id uuid.UUID, what string, call func(context.Context) error) {
 	for attempt := 1; ; attempt++ {
 		ctx, cancel := context.WithTimeout(context.Background(), resultsCallTimeout)
-		err := f.api.Post(ctx, f.client, p)
+		err := call(ctx)
 		cancel()
 		if err == nil {
 			return
 		}
 		if !discord.Transient(err) || attempt >= resultsMaxAttempts {
-			f.log.Warn("results feed: post failed", "game_id", id, "attempt", attempt, "err", err)
+			f.log.Warn("results feed: "+what+" failed", "game_id", id, "attempt", attempt, "err", err)
 			return
 		}
 		wait := resultsBackoff
@@ -188,12 +237,12 @@ func (l *Lobby) resultsJobLocked(entry *gameEntry) *resultsJob {
 
 // run builds the post from the computed record and sends it, or says why
 // it did not.
-func (j *resultsJob) run(view protocol.GameView, rec gamestats.Game) {
+func (j *resultsJob) run(view protocol.GameView, rec gamestats.Game, m *resultsMessage) {
 	p, ok := buildResultsPost(j, view, rec)
 	if !ok {
 		return
 	}
-	j.feed.post(j.gameID, p)
+	j.feed.post(j.gameID, m, p)
 }
 
 // buildResultsPost is the post for a finished game, and false when the

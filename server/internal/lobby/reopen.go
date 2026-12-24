@@ -23,7 +23,12 @@ import (
 func (l *Lobby) restartBotsAfterReopen(id uuid.UUID, room *ws.Room) {
 	l.mu.Lock()
 	entry := l.games[id]
-	if entry == nil || entry.room != room || entry.meta.Archived() ||
+	if entry == nil || entry.room != room {
+		l.mu.Unlock()
+		return
+	}
+	l.syncStateLocked(entry) // the undone ending is no longer the result
+	if entry.meta.Archived() ||
 		room.ClosedByPanic() || room.Game.CurrentState() != game.StateActive {
 		l.mu.Unlock()
 		return

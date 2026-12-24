@@ -28,7 +28,7 @@ func init() {
 		Purpose:          game.Purpose{Answers: game.AnswerRemove},
 		AlternativeCosts: []game.AlternativeCost{effects.Mutate("{4}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.On(game.EventMutate, effects.ThisCreatureMutates, "Chittering Harvester — each opponent sacrifices a creature of their choice",
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventMutate, effects.ThisCreatureMutates, "Chittering Harvester — each opponent sacrifices a creature of their choice",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"}.Apply(effects.NewContext(g, item))
 				})),

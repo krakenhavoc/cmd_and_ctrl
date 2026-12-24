@@ -40,6 +40,10 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
 		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
 		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
+		// #7692: life for each opposing creature that dies.
+		{"920445ab-0ac2-4de7-bc1c-f5e58eb4424c", "Sangromancer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 3}}},
+		{"0b620775-70a5-4423-8453-e403a5b79554", "Kamber, the Plunderer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}}},
+		{"127de52b-df75-4342-95a0-20d84c5bf916", "The Meathook Massacre", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
 			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},
@@ -99,6 +103,9 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"8c1fda45-09f1-4b58-a487-e11c868e1357", "Ainok Strike Leader", []game.Purpose{
 			{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true},
 		}},
+		// #7692: counters on the team at the beginning of its controller's combat.
+		{"50d6fd91-23d3-4d32-804f-6233e4386904", "Ouroboroid", []game.Purpose{{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}}},
+		{"730be0d6-2612-44d6-9d36-e1fc6510c6bd#1", "Hollowhenge Huntmaster", []game.Purpose{{Fires: game.FiresYourCombat, TeamCounters: 2}}},
 		// #6724: 1 to the defender, once for each creature its controller attacks with.
 		{"f02557b0-f422-48cb-875e-2c814c39967d", "Hellrider", []game.Purpose{{Fires: game.FiresCreatureAttacks, DamageDefender: 1}}},
 		// #7618: what +1/+1 counters put on the source set off.
@@ -159,6 +166,11 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 	}{
 		{"28fe909b-06e0-424c-9f75-c824a25f5865", "Branching Evolution", game.Purpose{DoublesPlusOneCounters: true}},
 		{"01546b7d-a233-4176-8843-d732074dc5b6", "Doubling Season", game.Purpose{DoublesPlusOneCounters: true}},
+		// #7692: the other doublers of its controller's creatures' counters.
+		{"ca0cc02b-b106-4eca-9388-d4b48dd3be49", "Corpsejack Menace", game.Purpose{DoublesPlusOneCounters: true}},
+		{"5e7ef7fe-968b-4ada-9fe4-6fda0541aafc", "The Earth Crystal", game.Purpose{DoublesPlusOneCounters: true}},
+		{"16156274-8dc0-439c-94c4-e8c89bbb5687", "Loading Zone", game.Purpose{DoublesPlusOneCounters: true}},
+		{"14d3e014-9c4f-4864-8f1e-a45ac27e4dbf", "Shang-Chi, Martial Mentor", game.Purpose{DoublesPlusOneCounters: true}},
 		{"acfa77fd-3610-4f12-9c3c-bd860ce91700", "Rhythm of the Wild", game.Purpose{CreatureEntryCounters: 1}},
 		// #6655: Grumgully's counter is a Replacement, not a Static.
 		{"fa4afcf7-9cf7-4f67-95b9-1f7fe66bf332", "Grumgully, the Generous", game.Purpose{CreatureEntryCounters: 1}},
@@ -244,6 +256,10 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
 		{"doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesPlusOneCounters: true}, ""},
+		{"counters equal to its power at combat", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourCombat, TeamCountersSourcePower: true}, ""},
+		{"counters equal to its power on another trigger", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
+		{"counters equal to its power on an activated row", effects.PurposeOnActivated, game.Purpose{TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
+		{"counters equal to its power beside a number", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 1, TeamCountersSourcePower: true}, "TeamCountersSourcePower"},
 		{"doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesPlusOneCounters: true}, "off the card"},
 		{"riot on a row", effects.PurposeOnActivated, game.Purpose{CreatureEntryCounters: 1}, "off the card"},
 		{"negative riot", effects.PurposeOnCard, game.Purpose{CreatureEntryCounters: -1}, "negative"},

@@ -557,6 +557,11 @@ type PurposeView struct {
 	// TeamSubtype narrows TeamCounters to the creatures of this subtype
 	// (#6899): a death_payoff row's "on each Vampire you control".
 	TeamSubtype string `json:"team_subtype,omitempty"`
+	// TeamCountersSourcePower: a "your_combat" row puts +1/+1 counters
+	// equal to its source's power on each creature its controller
+	// controls, its source among them (#7692): Ouroboroid. TeamCounters is
+	// then absent.
+	TeamCountersSourcePower bool `json:"team_counters_source_power,omitempty"`
 	// LandsFromGraveyard: an activated row of the controller's own puts
 	// every land card in its controller's graveyard onto the battlefield
 	// (#6809): Aftermath Analyst.
@@ -773,7 +778,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor what an optional trigger's yes costs (#7574, draw_tax.go).
 	q.YesSpellTax = 0
 	// So are counters on the team (team_counters.go, #6665).
-	q.TeamCounters, q.TeamSubtype = 0, ""
+	q.TeamCounters, q.TeamSubtype, q.TeamCountersSourcePower = 0, "", false
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
@@ -1538,6 +1543,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DoublesTeamCounters:         p.DoublesTeamCounters,
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
+		TeamCountersSourcePower:     p.TeamCountersSourcePower,
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,

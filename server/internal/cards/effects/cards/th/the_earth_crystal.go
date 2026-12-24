@@ -36,6 +36,7 @@ func init() {
 			effects.CostsLess(1, "Green spells you cast cost {1} less to cast.",
 				effects.YourSpell(), effects.ColoredSpell("G")),
 		},
+		Purpose: game.Purpose{DoublesPlusOneCounters: true},
 		Replacements: []game.ReplacementEffect{
 			{
 				Watches:   []game.EventKind{game.EventCounterPlaced},

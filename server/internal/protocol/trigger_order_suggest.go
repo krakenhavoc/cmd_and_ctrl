@@ -426,6 +426,18 @@ type TriggerTraits struct {
 	// "non-dinosaur creatures", several joined with ";", or "" for none
 	// (destroyedSet), #7674.
 	DestroysEach string
+	// MovesOwnPermanents is an exile or a return to hand of its
+	// controller's own permanents as part of its effect: Day of the
+	// Dragons' "exile all creatures you control", Indoctrination
+	// Attendant's "return another permanent you control to its owner's
+	// hand", Abdel Adrian, Gorion's Ward's "exile any number of other
+	// nonland permanents you control". A destroy-all first takes those
+	// permanents out of its reach, so it is not moved ahead (#7875).
+	// ExilesOwnUntil narrows it to an exile of any number of them until
+	// the source leaves (Abdel Adrian): choosing none is as good as the
+	// destroy first, so it goes before a destroy that may hit them.
+	MovesOwnPermanents bool
+	ExilesOwnUntil     bool
 	// NeedsPermanents is what its conditions and counts look for on the
 	// battlefield as it resolves, "six or more lands", "artifacts you",
 	// joined with ";" (neededPermanents): a destroy that removes them
@@ -943,6 +955,8 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	}
 	t.DestroysEach = destroyedSet(withoutReminder(printed))
 	t.NeedsPermanents = neededPermanents(withoutReminder(printed))
+	t.MovesOwnPermanents = ownPermanentsMoved(withoutReminder(printed))
+	t.ExilesOwnUntil = ownPermanentsExiledUntil(withoutReminder(printed))
 	t.CountsPowerAtMost = powerAtMost.MatchString(text)
 	t.RaisesPower = t.MakesCounters || powerRaise.MatchString(withoutReminder(text))
 	// #7298: Prowess, Exalted and Melee reach the view with their
@@ -1510,6 +1524,47 @@ func describedPower(token []string) (power int, known bool) {
 	return 0, false
 }
 
+// ownPermanentsMoved reports an exile or a return to hand of its
+// controller's own permanents (#7875): "exile all creatures you control",
+// "exile any number of other nonland permanents you control", "return
+// another permanent you control to its owner's hand". A single exile paid
+// for a token (Dalek Intensive Care's "exile a non-Dalek creature you
+// control. If you do") and a manifest of "each nontoken creature" are not
+// one.
+func ownPermanentsMoved(text string) bool {
+	for _, key := range []string{"exile any number of ", "exile all "} {
+		if ownClauseAfter(text, key, func(c string) bool {
+			return strings.Contains(c+" ", " you control ") || strings.Contains(c, " you control,")
+		}) {
+			return true
+		}
+	}
+	return ownClauseAfter(text, "return ", func(c string) bool {
+		return (strings.HasPrefix(c, "another ") || strings.HasPrefix(c, "up to ") && strings.Contains(c, " other ")) &&
+			(strings.Contains(c, "you control to its owner's hand") || strings.Contains(c, "you control to their owners' hands"))
+	})
+}
+
+// ownPermanentsExiledUntil reports "exile any number of … you control
+// until …" (Abdel Adrian, Gorion's Ward).
+func ownPermanentsExiledUntil(text string) bool {
+	return ownClauseAfter(text, "exile any number of ", func(c string) bool { return strings.Contains(c, "you control until ") })
+}
+
+// ownClauseAfter reports whether a clause after key, up to its "." or
+// ";", passes ok.
+func ownClauseAfter(text, key string, ok func(clause string) bool) bool {
+	for _, rest := range strings.Split(" "+text, " "+key)[1:] {
+		if i := strings.IndexAny(rest, ".;"); i >= 0 {
+			rest = rest[:i]
+		}
+		if ok(rest) {
+			return true
+		}
+	}
+	return false
+}
+
 // neededPermanents collects what a trigger's conditions, counts and costs
 // look for on the battlefield as it resolves (#7674): "if you control six
 // or more lands" (checked again as it resolves, CR 603.4), "the number of
@@ -1582,6 +1637,18 @@ func needsDestroyed(sets string, maker TriggerTraits) bool {
 	if (creatures || slices.Contains(words, "creatures") || slices.Contains(words, "creature")) && !surelyDestroyed(sets, maker) {
 		return true
 	}
+	return needsDestroyedKind(sets, maker)
+}
+
+// needsDestroyedKind reports whether a "destroy all" of sets takes the
+// lands, artifacts or enchantments maker's condition or count needs
+// (#7674, #7876): Impending Disaster's lands and Dragonmaster Outcast's
+// "if you control six or more lands".
+func needsDestroyedKind(sets string, maker TriggerTraits) bool {
+	if maker.NeedsPermanents == "" {
+		return false
+	}
+	words := strings.FieldsFunc(maker.NeedsPermanents, func(r rune) bool { return r == ' ' || r == ';' || r == '/' })
 	return slices.ContainsFunc(words, func(w string) bool {
 		kind := kindOfPermanent(w)
 		return kind != "" && slices.ContainsFunc(strings.Split(sets, ";"), func(set string) bool {
@@ -2938,7 +3005,9 @@ var triggerOrderRules = []triggerOrderRule{
 		// dealt it, so it is not destroyed by it (CR 704.5g); its
 		// enters triggers happen either way. Damage counted by the board (tokens before what
 		// counts them) keeps that rule's order.
-		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature)
+		// A maker that exiles or returns its controller's own
+		// permanents first keeps its place, as for a destroy (#7875).
+		return b2f(a.DamagesEachCreature && !a.CountsBoard && b.MakesOwnCreature && !b.DamagesEachCreature && !b.MovesOwnPermanents)
 	}},
 	{"your destroy-all before your new creatures", func(a, b TriggerTraits, _ int) float64 {
 		// #7674, owner decision (2026-12-23), extending #7159's to its
@@ -2950,10 +3019,49 @@ var triggerOrderRules = []triggerOrderRule{
 		// you control") keeps its place.
 		if a.DestroysEach == "" || a.CountsBoard || !b.MakesOwnCreature || b.DestroysEach != "" ||
 			b.CountsOwnCreatures || b.SacrificesOwn || b.SacrificesChosen || b.ReadsPowerAtLeast ||
-			needsDestroyed(a.DestroysEach, b) {
+			b.MovesOwnPermanents || needsDestroyed(a.DestroysEach, b) {
 			return 0
 		}
 		return b2f(destroyMayHit(a.DestroysEach, b))
+	}},
+	{"what your destroy-all takes before the destroy", func(a, b TriggerTraits, _ int) float64 {
+		// #7876, the counterpart of #7674's exception: Dragonmaster
+		// Outcast's "if you control six or more lands" is checked again
+		// as it resolves (CR 603.4), so after Impending Disaster's
+		// "destroy all lands" it makes no Dragon. The lands are destroyed
+		// either way, and the destroy can't hit the Dragon, so the maker
+		// goes first. A maker whose creature the destroy may also hit
+		// (Hulk's artifacts and Thopter Spy Network's Thopter) gains
+		// nothing that lasts and keeps its place. So does a need of
+		// another player's permanents, which a destroy of its
+		// controller's own lands only helps (Priest of the Blessed
+		// Graf's "opponents who control more lands than you"), and a
+		// count taken later (Hazezon Tamar's "at that time").
+		if !a.MakesOwnCreature || a.DestroysEach != "" || b.DestroysEach == "" || b.CountsBoard {
+			return 0
+		}
+		own := a
+		own.NeedsPermanents = strings.Join(slices.DeleteFunc(strings.Split(a.NeedsPermanents, ";"), func(need string) bool {
+			return strings.Contains(need, "opponent") || strings.Contains(need, "that time")
+		}), ";")
+		return b2f(needsDestroyedKind(b.DestroysEach, own) && !destroyMayHit(b.DestroysEach, a))
+	}},
+	{"your exile until it leaves before your sweep", func(a, b TriggerTraits, _ int) float64 {
+		// #7875, decided 2026-12-24 (stated on the issue): Abdel Adrian,
+		// Gorion's Ward's "exile any number of other nonland permanents
+		// you control until Abdel Adrian leaves the battlefield" before
+		// Novablast Wurm's "destroy all other creatures". The exiled
+		// creatures escape the destroy, and come back when it destroys
+		// Abdel; exiling none is as good as the destroy first. Day of
+		// the Dragons (all of them, until it leaves) and Indoctrination
+		// Attendant (one to hand, for a Mite the destroy then kills) are
+		// worth what the board makes them, so they keep their places.
+		// Damage dealt to each creature (Kozilek's Return) is the same
+		// sweep, and kills what it would have exiled.
+		if !a.ExilesOwnUntil || a.DestroysEach != "" || a.DamagesEachCreature || b.CountsBoard {
+			return 0
+		}
+		return b2f(b.DamagesEachCreature || b.DestroysEach != "" && destroyMayHit(b.DestroysEach, TriggerTraits{}))
 	}},
 	{"a count of your graveyard before what takes from it", func(a, b TriggerTraits, _ int) float64 {
 		// #7268: Graveblade Marauder's "loses life equal to the number

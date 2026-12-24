@@ -62,6 +62,8 @@ import (
 //     MillPlan anywhere but the card (#7613);
 //   - ManaOnly anywhere but the card, or without exactly AnswerValue
 //     (#7417);
+//   - CountsFightCreatures anywhere but a spell or its modes, or without
+//     exactly AnswerValue (#7816);
 //   - ManaCounted without ManaOnly, or a ManaCountSubtype that does not
 //     match its count (#7242);
 //   - AwakenLand anywhere but an alternative cost (ADR 0135 §3);
@@ -111,6 +113,8 @@ import (
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
 //     TeamSubtype without TeamCounters (#6899);
+//   - TeamCountersSourcePower off a your_combat trigger or beside
+//     TeamCounters (#7692);
 //   - DamageEachOpponentCastMV off a you_cast row, TargetCounters without
 //     Fires, GraveyardReturn (of an unknown kind or of no card) or
 //     CopiesToken off a becomes_level row, or TreasureExtraMana at all,
@@ -358,6 +362,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamCounters < 0 || (p.TeamCounters != 0 && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.DeathPayoff || p.Fires == game.FiresYourCombat || p.Fires == game.FiresLifeGain || p.Fires == game.FiresYouCast))) {
 		fail("sets TeamCounters off an activated row of its controller's own, a death_payoff trigger or a your_combat, life_gain or you_cast trigger, or below zero — it is the counters a row puts on its controller's creatures (#6665, #6899, #6809, #7080)")
 	}
+	if p.TeamCountersSourcePower && (slot != PurposeOnTriggered || p.Fires != game.FiresYourCombat || p.TeamCounters != 0) {
+		fail("sets TeamCountersSourcePower off a your_combat trigger or beside TeamCounters — it is the counters equal to its source's power a row puts on its controller's creatures at the beginning of combat (#7692)")
+	}
 	if p.TeamSubtype != "" && p.TeamCounters == 0 {
 		fail("sets TeamSubtype without TeamCounters — it narrows the creatures a team counter reaches (#6899)")
 	}
@@ -476,7 +483,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	switch p.EdictPlayer {
 	case "":
-	case game.EdictEventActor, game.EdictEventTarget:
+	case game.EdictEventActor, game.EdictEventTarget, game.EdictOpponents:
 		if slot != PurposeOnTriggered || !p.Answers.Has(game.AnswerRemove) {
 			fail("sets EdictPlayer off a triggered row or without AnswerRemove — it says whose permanents a triggered edict takes (#7595)")
 		}
@@ -521,6 +528,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.ManaOnly && (slot != PurposeOnCard || p.Answers != game.AnswerValue) {
 		fail("sets ManaOnly off the card, or beside anything but AnswerValue: it says the spell does nothing but add mana (#7417)")
+	}
+	if p.CountsFightCreatures && ((slot != PurposeOnCard && slot != PurposeOnSpellMode) || p.Answers != game.AnswerValue) {
+		fail("sets CountsFightCreatures off a spell or its modes, or beside anything but AnswerValue (#7816)")
 	}
 	switch p.ManaCounted {
 	case "", game.ManaCountCreatures, game.ManaCountCreatureCardsInYourGraveyard, game.ManaCountCreaturesOfSubtype:

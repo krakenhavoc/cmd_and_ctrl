@@ -59,10 +59,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.AtBeginningOfYourCombat("Hollowhenge Huntmaster — put two +1/+1 counters on each creature you control",
+			effects.TriggerWithPurpose(effects.AtBeginningOfYourCombat("Hollowhenge Huntmaster — put two +1/+1 counters on each creature you control",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B11PutCountersOnEachCreatureYouControl(g, item, 2)
-				}),
+				}), game.Purpose{Fires: game.FiresYourCombat, TeamCounters: 2}),
 		},
 	})
 }

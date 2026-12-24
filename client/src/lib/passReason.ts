@@ -62,6 +62,13 @@ export const VALUE_INSTANT_PASS_REASON = "only a value instant to respond with";
  */
 export const UNMATCHED_ANSWER_PASS_REASON = "nothing you hold answers this";
 
+/**
+ * #7859: the viewer's own trigger is on top of an opponent's item. The
+ * viewer may hold an answer to that item; the stop for it comes once the
+ * trigger has resolved.
+ */
+export const OWN_TRIGGER_FIRST_PASS_REASON = "your own trigger resolves first";
+
 /** The reason for a pass that is the second half of the player's own click. */
 export const ATTACK_PASS_REASON = "attackers declared";
 export const NO_BLOCKS_PASS_REASON = "no blocks declared";
@@ -81,6 +88,7 @@ export function autopassReason(g: AutopassGates): string {
   if (g.autopassToggle) return "skipping to your turn";
   if (!g.stackEmpty) {
     if (g.ownsEveryStackItem) return "everything on the stack is yours";
+    if (g.topIsOwnTrigger) return OWN_TRIGGER_FIRST_PASS_REASON;
     if (g.heldUnmatchedAnswer) return UNMATCHED_ANSWER_PASS_REASON;
     return g.heldValueInstant ? VALUE_INSTANT_PASS_REASON : "nothing to respond with";
   }

@@ -53,7 +53,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.WhenThisEnters("Sheoldred — each opponent sacrifices a nontoken creature or planeswalker", effects.Do(effects.EachPlayerSacrifices{
+			effects.TriggerEdictOf(game.EdictOpponents, effects.WhenThisEnters("Sheoldred — each opponent sacrifices a nontoken creature or planeswalker", effects.Do(effects.EachPlayerSacrifices{
 				ExceptController: true,
 				Match:            effects.And(effects.Or(effects.Creature(), effects.Planeswalker()), effects.Not(effects.IsTokenPredicate())),
 				Label:            "a nontoken creature or planeswalker",

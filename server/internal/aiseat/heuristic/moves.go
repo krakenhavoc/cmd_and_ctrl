@@ -2258,7 +2258,7 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		if left <= 0 {
 			return 0
 		}
-		base := st.permanentValue(c)
+		base := st.permanentValue(opposingLossUntapped(cfg, c))
 		if isCreature(c) {
 			base = st.w.CreatureValue(c)
 			if cfg.RemovalSeesAttackGrowth {

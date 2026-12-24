@@ -35,7 +35,7 @@ func init() {
 			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "Pain — draw a card and lose 1 life"), pain),
 			effects.ChapterTrigger(2, effects.SagaChapterLabel(name, 2, "Pain — draw a card and lose 1 life"), pain),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel(name, 3, "Pain — draw a card and lose 1 life"), pain),
-			effects.TriggerEdict(effects.ChapterTrigger(4, effects.SagaChapterLabel(name, 4, "Oblivion — each opponent sacrifices a creature and loses 3 life"),
+			effects.TriggerEdictOf(game.EdictOpponents, effects.ChapterTrigger(4, effects.SagaChapterLabel(name, 4, "Oblivion — each opponent sacrifices a creature and loses 3 life"),
 				effects.Do(
 					effects.EachPlayerSacrifices{ExceptController: true, Match: effects.Creature(), Label: "a creature"},
 					effects.EachOpponentLosesLife{N: 3},

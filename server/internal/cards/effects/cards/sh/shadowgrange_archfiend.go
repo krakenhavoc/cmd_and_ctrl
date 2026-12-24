@@ -39,7 +39,7 @@ func init() {
 		Madness:      "{2}{B}",
 		MadnessLife:  8,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerEdict(effects.On(game.EventETB, effects.Self,
+			effects.TriggerEdictOf(game.EdictOpponents, effects.On(game.EventETB, effects.Self,
 				"Shadowgrange Archfiend — each opponent sacrifices a creature with the greatest power; you gain that much life",
 				shadowgrangeArchfiendETB)),
 		},

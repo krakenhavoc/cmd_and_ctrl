@@ -35,6 +35,12 @@ const (
 	EdictEventActor EdictPlayer = "event_actor"
 	// EdictEventTarget is the event's Target: the player dealt the damage.
 	EdictEventTarget EdictPlayer = "event_target"
+	// EdictOpponents is every opponent of the row's controller and never
+	// the controller (#7858): Grave Pact's "each other player sacrifices",
+	// Dictate of Erebos's "each opponent sacrifices", Thraximundar's
+	// "defending player sacrifices". The seat's own such trigger takes
+	// nothing of the seat's.
+	EdictOpponents EdictPlayer = "opponents"
 )
 
 // Purpose is what a spell, a mode, an alternative cost or an ability
@@ -189,8 +195,9 @@ type Purpose struct {
 	// a triggered row) takes when it is one player the triggering event
 	// names (#7595): Braids, Cabal Minion's "at the beginning of each
 	// player's upkeep, that player sacrifices ..." reaches only the player
-	// whose upkeep it is. The zero value names nobody, and the edict is read
-	// as reaching every player. Only beside AnswerRemove on a triggered row;
+	// whose upkeep it is. EdictOpponents says it takes only from its
+	// controller's opponents (#7858). The zero value names nobody, and the
+	// edict is read as reaching every player. Only beside AnswerRemove on a triggered row;
 	// internal/legal reads it (abilityReaches).
 	EdictPlayer EdictPlayer
 	// PreventsCombatDamageOnly is set when every prevention it declares
@@ -213,6 +220,13 @@ type Purpose struct {
 	// spell that does anything else (Manamorphose draws, Spoils of Evil
 	// gains life) does not declare it.
 	ManaOnly bool
+	// CountsFightCreatures is set on a value spell, or a mode of one, whose
+	// amount counts creatures that a fight can remove or untap (#7816):
+	// attacking creatures (Keep Watch), tapped ones (Crash the Party) or its
+	// controller's (Folk Medicine). It can give less after combat, so
+	// internal/legal keeps its class in the seat's own combat
+	// (own_combat_value.go). Only beside exactly AnswerValue.
+	CountsFightCreatures bool
 	// ManaCounted is set on a ManaOnly spell that adds mana for each of
 	// something counted as it resolves, and names what is counted (#7242),
 	// as DrawsCounted does for a draw: Battle Hymn's creatures, Brightstone
@@ -1065,6 +1079,14 @@ type Purpose struct {
 	// this subtype ("Vampire"); empty is every creature (#6899). Refused
 	// without TeamCounters.
 	TeamSubtype string
+	// TeamCountersSourcePower: the row puts +1/+1 counters equal to its
+	// source's power on each creature its controller controls, its source
+	// among them (#7692): Ouroboroid's "put X +1/+1 counters on each
+	// creature you control, where X is this creature's power".
+	// TeamCounters is then zero, since no printed number would be true;
+	// the reader takes the power from the view. Refused off a your_combat
+	// row and beside TeamCounters.
+	TeamCountersSourcePower bool
 	// LandsFromGraveyard: an activated row puts every land card in its
 	// controller's graveyard onto the battlefield (#6809): Aftermath
 	// Analyst's "{3}{G}, Sacrifice this creature: Return all land cards
@@ -1466,7 +1488,9 @@ const (
 	// controller's turn (#6809; Hakbal of the Surging Soul's "each
 	// Merfolk creature you control explores"). The row's TeamCounters
 	// are what one firing puts on its controller's creatures of
-	// TeamSubtype; the bot prices a copy of the trigger by them.
+	// TeamSubtype (or its TeamCountersSourcePower, #7692); the bot prices
+	// a copy of the trigger by them, and counts them in an opponent's next
+	// swing.
 	FiresYourCombat TriggerFrequency = "your_combat"
 	// FiresYourEndStep: once at the beginning of each of its controller's
 	// end steps (#7331; Mirko, Obsessive Theorist's return). A creature
@@ -1510,7 +1534,9 @@ const (
 	// +1/+1 counter on Yahenni"). Not a DeathPayoff, which its
 	// controller's own creatures fire. The row's SourceCounters are what
 	// one death puts on its source; the bot counts an attacker's from
-	// the first-strike damage step before regular damage.
+	// the first-strike damage step before regular damage. Its LifeGain is
+	// what its controller gains for one (#7692; Sangromancer 3), a
+	// life-gain event a block's price counts.
 	FiresOpponentCreatureDies TriggerFrequency = "opponent_creature_dies"
 	// FiresOpponentSearch: once each time an opponent of its controller
 	// searches their own library (#6696; Archivist of Oghma's "Whenever
@@ -2813,6 +2839,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
+		CountsFightCreatures:        p.CountsFightCreatures || o.CountsFightCreatures,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,
