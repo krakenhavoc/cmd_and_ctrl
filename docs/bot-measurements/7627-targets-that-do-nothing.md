@@ -31,8 +31,9 @@ measured alone because it changes the most play.
 **Dropped: `ChargeWardCost`.** It charged a target for a ward paid in life, a card
 or a creature, and was on in every game above. It fixed no judged position, and on
 develop `49d9f4dbb0` it cost one: judged-727d890c-1866-s1, where 2 life at 30 life
-moved the removal from Valgavoth (6.23) to Yawgmoth (6.24). The games were not
-replayed without it.
+moved the removal from Valgavoth (6.23) to Yawgmoth (6.24). Replayed without
+it on that develop, seeds 7621500 to 7621507, three tables: the 17 switches left in
+the batch on against off, 24 of 48, 50.0% (36.4% to 63.6%).
 
 **What the games cannot show.** A gain. With goad, one side won both seatings of 2
 deals, both times the changed side; without it none did. `PickSkipsLeavingOwner`
