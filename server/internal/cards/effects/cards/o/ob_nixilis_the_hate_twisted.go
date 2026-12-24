@@ -58,13 +58,7 @@ func init() {
 			Key:       "Ob Nixilis — 1 damage to that player",
 			// ADR 0243: 1 to the opponent who drew, for each card.
 			Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DealDamage{
-					Source: item.SourceCardID,
-					Target: item.Trigger.Event.Actor,
-					Amount: 1,
-				}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "−2: Destroy target creature. Its controller draws two cards.",

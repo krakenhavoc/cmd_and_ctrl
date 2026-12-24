@@ -45,18 +45,7 @@ func init() {
 				// loses 2. Read by the heuristic's yield and by its
 				// removal timing (kill it before the draw step).
 				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 2},
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
-					item := game.NewTriggeredItem(source, "Sheoldred, the Apocalypse — an opponent loses 2 life")
-					item.Params.Player = ev.Actor
-					return item
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					drawer := item.Params.Player
-					if g.PlayerByIDForEffect(drawer) == nil {
-						return nil
-					}
-					return g.ChangePlayerLifeForEffect(item.SourceCardID, drawer, -2)
-				},
+				Effect:  effects.Do(effects.ThePlayerWhoDrewLosesLife{N: 2}),
 			},
 		},
 	})

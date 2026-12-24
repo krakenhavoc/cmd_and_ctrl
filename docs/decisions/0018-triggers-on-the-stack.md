@@ -5533,3 +5533,32 @@ total the loss could end. No snapshot, wire or closure-field change.
 - `effects/tests/to/trigger_independence_7779_test.go`: Arena beside Bitterblossom (no prompt, the right life and hand),
   Bitterblossom beside Fountain of Renewal at 1 life (asks) and at 20 (doesn't), Arena beside Dark Confidant (asks).
 - `effects/tests/ex/footprint_conformance_test.go`: `GainLife:loss`.
+
+## Amendment 2026-12-24 (sixth) — the player who drew has a footprint (#7824) · Accepted · S75
+
+The trig35 audit found draw punishers asking for an order that can't matter: Sheoldred, the Apocalypse beside Underworld
+Dreams, and Fate Unraveler beside it, on every card an opponent drew. None of the catalog's seven "whenever an opponent
+draws a card" punishers had a footprint. Each was a closure reading the drawer off the triggering event, or a `Build`
+that copied it into `Params.Player`.
+
+1. **Two steps.** `FootprintDamageDrawer` (the item's source deals N damage to the player whose draw triggered it) and
+   `FootprintDrawerLosesLife` (that player loses N life), declared by `effects.DamageThePlayerWhoDrew{N}` and
+   `effects.ThePlayerWhoDrewLosesLife{N}`. The player is the item's `Trigger.Event.Actor` on an `EventDrawCard`.
+2. **The argument for adding them** (the #3013 amendment's test for a primitive, as the second 2026-12-24 amendment made
+   it for `FootprintDamageAttackedPlayer`): the steps touch the item's source (for the damage, through
+   `footprintDamageSourceLocked`) and one player fixed by the triggering event, not chosen as it resolves, and the amount
+   is a constant. The check reads them only while that player is in the game, and refuses an item with no draw event.
+   The loss joins the elimination rule like any other, and two losses on one player commute.
+3. **Rows:** Underworld Dreams, Fate Unraveler, Nekusar, the Mindrazer, Ob Nixilis, the Hate-Twisted and Razorkin
+   Needlehead deal 1; Sheoldred, the Apocalypse (2) and Scrawling Crawler (1) take life. The three `Build`s that copied
+   the drawer into `Params.Player` are gone. **Snapshot:** none needed. A restored item made before this still carries
+   `Params.Player`, and both primitives resolve on that player first, so it acts as it did; the check refuses it
+   (its `Params` are not plain), so it keeps its prompt. Row keys and labels are unchanged.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: both primitives resolve on a board with a triggering draw (the damage
+  one also with its source gone) and change nothing they don't declare.
+- `effects/tests/to/trigger_independence_7824_test.go`: the seven rows declare their step; Sheoldred with Underworld
+  Dreams, and Fate Unraveler with it, go on with no prompt at 20 life and at 2 and take the right life; a restored item
+  with `Params.Player` resolves on that player.
