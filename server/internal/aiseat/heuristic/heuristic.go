@@ -3180,6 +3180,15 @@ type Config struct {
 	// `heuristic-wardfloor`, the floor declines it and the bot dies. On
 	// in DefaultConfig; off in BaselineConfig.
 	WardPaysToSurvive bool
+	// WardPaysForRemoval prices paying a ward that guards the pick of the
+	// bot's own removal, already on the stack, as the removal resolving:
+	// the pick's value against the cost's (ward_own_removal.go, #7830,
+	// data68). Off, the arena's `heuristic-without:WardPaysForRemoval`,
+	// the cost is priced against nothing, so below about ten life the
+	// bot declined Valgavoth's 2 life and lost the Commit or Infernal
+	// Grasp it had just cast. Its last life is still refused. On in
+	// DefaultConfig; off in BaselineConfig.
+	WardPaysForRemoval bool
 	// FaceDownWard reads the ward {2} a face-down disguised or cloaked
 	// permanent has (CR 702.168a, CR 701.58a) in PriceUnpaidWard's
 	// test (ward_targets.go, #7099): its view shows no ward row, so a
@@ -6728,6 +6737,8 @@ func DefaultConfig() Config {
 		// survive1: a ward's life paid when the removal it guards is
 		// what keeps the bot alive.
 		WardPaysToSurvive: true,
+		// #7830 (ward_own_removal.go).
+		WardPaysForRemoval: true,
 		// #7099: a face-down disguised or cloaked permanent has ward {2}.
 		FaceDownWard: true,
 		// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -8268,6 +8279,7 @@ func BaselineConfig() Config {
 	c.CommanderCapYield = false
 	c.PriceUnpaidWard = false
 	c.WardPaysToSurvive = false
+	c.WardPaysForRemoval = false
 	c.FaceDownWard = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false

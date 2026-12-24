@@ -1084,6 +1084,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				if v, why, ok := p.wardSurviveValue(st, ch, m.Cost.Life); ok {
 					return v, why
 				}
+				// #7830 (ward_own_removal.go): a ward on the pick of the
+				// bot's own removal, already cast, is paid for what the
+				// removal does.
+				if v, why, ok := p.wardOwnRemovalValue(st, ch, *m.Cost); ok {
+					return v, why
+				}
 				// Same pricing the priority window uses (#547), reached
 				// through a prompt instead of an activated ability:
 				// Sylvan Library's "pay 4 life to keep it" is the same

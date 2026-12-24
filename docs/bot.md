@@ -4706,6 +4706,20 @@ blockers every attacker at the bot counts as unblocked, so it pays only
 when it lives even blocking nothing. `BaselineConfig()` turns it off;
 `heuristic-wardfloor` seats today's heuristic without it.
 
+`Config.WardPaysForRemoval` (on, `ward_own_removal.go`, #7830) is the wider
+case. When the ward's source is an opponent's permanent that the bot's own
+spell or ability on the stack targets and declares `remove`, accepting is
+worth 1 + the cost's price + what removing that permanent is worth
+(`cardTargetValue`, read with `PriceStackDoom` off, since the removal on the
+stack is the one the ward would counter). Declining stays 0.5, and the last
+life is still refused. The cast had already read the ward as payable, so
+before it one decision paid for the spell and the next threw it away. In
+data68's seed 680408, lcc-explorers-of-the-deep at 6 life cast Commit at
+Valgavoth and then declined the 2 life. In seed 680412,
+m3c-graveyard-overdrive did the same with Infernal Grasp at 8.
+`WardPaysToSurvive` is asked first. `BaselineConfig()` turns it off;
+`heuristic-without:WardPaysForRemoval` seats today's heuristic without it.
+
 ### The bot's own upkeep cost (#6635, S75)
 
 A mana "unless you pay" was paid whenever it could be, which is right for
