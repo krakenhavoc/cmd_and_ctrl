@@ -3291,3 +3291,19 @@ Elspeth, Sun's Champion was worth her body alone (+4.60) facing two commanders h
 3. **The walker must survive it.** A sweep that takes its last loyalty is left out, because the body in the price would be gone.
 4. **The loyalty cost is read off the row's label** ("−3:"). A hand card's rows carry a declared `sweep` and no cost, and `landing_abilities` lists only rows with a target. There is no wire change.
 5. **Still left out:** a bounce, a steal and a −X.
+
+## Amendment 2026-12-24 (#7634): a cast's sacrifice is credited with the life it drains
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `CastDeathDrainByLife`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:CastDeathDrainByLife` is `DefaultConfig()` with it off.
+**Issue:** [#7634](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7634). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §7 (death payoffs).
+
+### The problem
+
+§7 adds a flat `DeathPayoff` (0.60) for each `death_payoff` row, whatever the row does. With the last opponent at 5, Cauldron of Essence's drain counted 0.60, where a spell that takes the same life from that seat counts 3.48. The bot passed over Deadly Dispute sacrificing a spare 3/3 token (`judged-9c0352b2-1793-s1`).
+
+### Decision
+
+1. **A declared drain is priced on each seat's life curve** when a creature is sacrificed to pay for a spell, as a targeted life loss is. The flat credit is the floor, so nothing changes while no seat is close to dead.
+2. **Only a cast is read this way.** An activated outlet can wait until its drains kill, and keeps the flat credit.
+3. **The commander keeps the flat credit.** §7's other case, a big creature, is not excluded: its board value is still charged in full, and only an opponent close to dead can outweigh it.

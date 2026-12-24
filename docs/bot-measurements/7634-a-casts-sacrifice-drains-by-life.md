@@ -38,7 +38,9 @@ drain declared on a copy. The switch is off in the baseline.
 
 | run | seeds | games | result |
 |---|---|---:|---|
-| head to head against `heuristic-without:CastDeathDrainByLife` | | | pending |
+| head to head against `heuristic-without:CastDeathDrainByLife`, mono-black-aristocrats, orzhov-aristocrats, mono-white-weenie, simic-ramp | 9300–9311 | 24 | 12 / 24 |
+| the same, dsc-endless-punishment, dsc-miracle-worker, dsc-death-toll, dsc-jump-scare | 9300–9311 | 24 | 12 / 24 |
+| both, `GOMAXPROCS=1`, both seatings | | 48 | 24 / 48, 50.0% (36.4–63.6), all 24 deals split, 0 stalls |
 
 Suite: 2392 of 2751 before and after (pin 821), no new miss. The frozen view
 predates the Cauldron's declaration, so the position stays a known miss. Of
@@ -52,3 +54,7 @@ Strider, one of its accepted moves, from -2.61 to +2.67.
 What this cannot show: the switch acts only with a sacrifice-cost spell in hand,
 a declared drain on the battlefield and a seat in the danger zone (10 life or
 less), so a short run may never reach it.
+
+**The games barely exercise it.** In 48 games the switch raised the price of 49
+offered casts, all on turn 11, by 0.03 each. They show no harm and say nothing
+about the case it was written for, a last opponent close to dead.
