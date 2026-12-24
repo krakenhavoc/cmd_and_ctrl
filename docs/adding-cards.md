@@ -9187,7 +9187,9 @@ primitives that declare a step (`cards/effects/footprint.go`):
 `CounterOnThis`, `GainLife`, `DrawCards`, `MillCards`, `Scry`,
 `Surveil`, `GetEnergy`, `CreateToken`, `BecomeTheMonarch`,
 `DamageEachOpponent`, `DamageController` ("~ deals N damage to
-you"), `EachOpponentLosesLife` (a drain is
+you"), `DamageAttackedPlayer` (an attack trigger's "~ deals N damage to
+the player or planeswalker it's attacking", or with `ToDefendingPlayer`
+"to defending player", #7754), `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
 `Do(TargetPlayerLosesLife{N: 1}, GainLife{Amount: 1})`),
