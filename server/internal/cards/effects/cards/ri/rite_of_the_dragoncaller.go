@@ -26,9 +26,11 @@ func init() {
 		Name:         "Rite of the Dragoncaller",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
 			}, "Rite of the Dragoncaller — create a 5/5 red Dragon with flying", effects.Do(effects.CreateToken{Template: effects.B14RedDragonToken(5), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 5, CreatureTokenToughness: 5, CreatureTokenKeywords: "flying"}),
 		},
 	})
 }

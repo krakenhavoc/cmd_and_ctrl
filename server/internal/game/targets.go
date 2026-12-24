@@ -1056,7 +1056,13 @@ type TargetSpec struct {
 	// The mirror of Harmful: nothing else on a pick_target prompt says
 	// which way the pick cuts, and a bot would otherwise price an
 	// opponent's creature as a removal target and grow it. Read by the
-	// wire only (LegalTargetsView.Beneficial), never by a rule. Build it
+	// wire (LegalTargetsView.Beneficial) and by one advisory reading:
+	// smart auto-pass's answers_now verdict, where the seat's own
+	// trigger aimed at its own permanent under a Beneficial clause is no
+	// threat to it (#7822, StackItem.TargetClauseBeneficial). It is not
+	// read by any game rule. A clause that picks without changing what
+	// it picks (a token copy of it, a copy onto the source) is declared
+	// Beneficial too: it takes nothing from it. Build it
 	// with effects.Beneficial; Register refuses it on a clause that
 	// can pick neither a permanent nor a player, and together with
 	// Harmful.

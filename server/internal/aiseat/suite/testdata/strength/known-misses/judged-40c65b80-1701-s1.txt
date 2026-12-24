@@ -1,0 +1,1 @@
+judged (activate): The bot spent five mana activating Forger's Foundry with no cards exiled under it, so the activation did nothing. [#3615]

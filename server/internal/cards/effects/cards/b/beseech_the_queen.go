@@ -39,6 +39,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cf94cafc-527e-4b27-8a28-7807435aaccf",
 		Name:         "Beseech the Queen",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller := ctx.Controller()

@@ -61,7 +61,7 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 			// #6719: Pyrogoyf's is a power (pick_by_outcome.go).
 			_, ok = p.enteredPowerEntry(st, e)
 		}
-		if !ok {
+		if !ok || p.countedLossEntry(st, &(*pu.Targets)[i]) == nil {
 			return 0, false
 		}
 	}
@@ -73,10 +73,12 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 		}
 		e, _ = p.castMVEntry(st, e)
 		e, _ = p.enteredPowerEntry(st, e)
-		return e
+		return p.countedLossEntry(st, e)
 	}
 	v, priced := p.pricedTargetsValue(st, targets, entryOf, nil, src)
-	return v + p.recastKill(st, src, pu, targets), priced
+	// #6699: the life the trigger takes for the card it returns
+	// (return_aftermath.go).
+	return v + p.recastKill(st, src, pu, targets) - p.returnLifeLoss(st, pu, targets), priced
 }
 
 // triggerRowTargets is the purpose of src's triggered row with declared

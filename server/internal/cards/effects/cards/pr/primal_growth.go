@@ -26,7 +26,7 @@ func init() {
 		Name:          "Primal Growth",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.KickerSacrifice("a creature", effects.Creature())},
-		Purpose:       game.Purpose{Lands: 1, LandsUntapped: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 1
 			if ctx.WasKicked() {

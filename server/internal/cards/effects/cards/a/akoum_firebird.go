@@ -25,10 +25,10 @@ func init() {
 		PrintedKeywords: []string{"flying", "haste"},
 		Static:          []game.StaticAbility{effects.AttacksEachCombat()},
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.Landfall("Akoum Firebird — you may pay {4}{R}{R} to return it to the battlefield",
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.Landfall("Akoum Firebird — you may pay {4}{R}{R} to return it to the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPayForGraveyardReturn(g, item, "{4}{R}{R}", "Akoum Firebird — pay {4}{R}{R} to return it to the battlefield?")
-				})),
+				})), effects.ReturnsSelfToBattlefield("{4}{R}{R}")),
 		},
 	})
 }

@@ -25,7 +25,7 @@ func init() {
 		Name:         "Pyre Zombie",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InGraveyard(effects.AtYourUpkeep("Pyre Zombie — you may pay {1}{B}{B} to return it to your hand",
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.AtYourUpkeep("Pyre Zombie — you may pay {1}{B}{B} to return it to your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
 						return nil
@@ -36,7 +36,7 @@ func init() {
 						Question: "Pyre Zombie — pay {1}{B}{B} to return it to your hand?",
 						Then:     pyreZombiePaid,
 					}.Apply(effects.NewContext(g, item))
-				})),
+				})), effects.ReturnsSelfToHand("{1}{B}{B}", 0)),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{R}{R}, Sacrifice this creature: It deals 2 damage to any target.",

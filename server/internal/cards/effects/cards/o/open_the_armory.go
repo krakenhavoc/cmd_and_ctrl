@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "2ecf7771-8061-4710-ad2e-80b092ae0b4b",
 		Name:         "Open the Armory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    ctx.Controller(),

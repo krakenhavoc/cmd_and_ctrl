@@ -8,6 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // cmdr2_s40_cards_test.go — batch 40 of the wave-2 Commander-deck cards
@@ -439,6 +440,26 @@ func TestS40AminatouOffersNothingForACreatureCard(t *testing.T) {
 }
 
 // --- Ghostly Pilferer ------------------------------------------------------
+
+// #7617: "you may pay {2}. If you do, draw a card" says its payment draws
+// one, on the wire and after a restore.
+func TestS40GhostlyPilfererPayPromptDeclaresItsDraw(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	pilferer := effectstest.PushPermanentForTest(g, me.ID, "Ghostly Pilferer", s40PilfererOracle, "Creature — Spirit Rogue")
+	g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventUntapCard, Actor: me.ID, CardID: pilferer}) })
+	effectstest.PassPriorityAroundTable(t, g)
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	for _, ch := range protocol.ViewOfGame(g).PendingChoices {
+		if ch.Kind == string(game.PendingChoicePayUnless) {
+			if ch.AcceptDraws != 1 {
+				t.Errorf("accept_draws %d, want 1", ch.AcceptDraws)
+			}
+			return
+		}
+	}
+	t.Fatal("no pay prompt")
+}
 
 func TestS40GhostlyPilfererDrawsWhenAnOpponentCastsFromOutsideTheirHand(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)

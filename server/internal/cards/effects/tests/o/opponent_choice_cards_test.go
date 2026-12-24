@@ -8,6 +8,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 func TestOpponentChoiceCardsAreRegistered(t *testing.T) {
@@ -269,6 +270,27 @@ func TestCharismaticConquerorOpponentRefusesAndGivesAVampire(t *testing.T) {
 	if got := countVampireTokens(g, me.ID); got != tokens+1 {
 		t.Errorf("the Conqueror's controller gets a Vampire: %d → %d", tokens, got)
 	}
+}
+
+// #7617: the prompt says what each answer does (the permanent a yes taps,
+// the token a no gives), and a restore keeps it.
+func TestCharismaticConquerorPromptDeclaresTheTapAndTheToken(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.B12Push(g, me.ID, "Charismatic Conqueror", "Creature — Vampire Soldier", effectstest.CharismaticConquerorOracl, 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventETB, Actor: opp.ID, CardID: theirs}) })
+	effectstest.PassPriorityAroundTable(t, g)
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	for _, ch := range protocol.ViewOfGame(g).PendingChoices {
+		if ch.Kind == string(game.PendingChoiceConfirm) {
+			if ch.AcceptTaps != theirs.String() || ch.DeclineTokens != 1 {
+				t.Errorf("accept_taps %q, decline_tokens %d; want %s and 1", ch.AcceptTaps, ch.DeclineTokens, theirs)
+			}
+			return
+		}
+	}
+	t.Fatal("no confirm prompt")
 }
 
 // countVampireTokens counts a player's Vampire tokens.

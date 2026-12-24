@@ -3,6 +3,7 @@ package heuristic
 import (
 	"strings"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -27,7 +28,7 @@ func (p *Policy) searchEnterPayoffs(st *state, ch *protocol.PendingChoiceView, c
 	if !p.cfg.SearchEnterPayoffs || st.view == nil || st.seat == nil || c == nil || c.Unimplemented || isLand(c) {
 		return 0
 	}
-	v := p.castEnterPayoffs(st, c, castParams{})
+	v := p.castEnterPayoffs(st, legal.Move{}, c, castParams{})
 	ps := cardPurpose(c)
 	n := ps.creatureTokens
 	if ps.tokensPer != "" {

@@ -1,0 +1,1 @@
+judged (target): 5 damage exactly kills the tapped Gonti, which is the engine of heuristic1's steal deck, and sends it back with commander tax. Varmint is a reasonable target but a clearly weaker one. [#7721]; chose "any target targeting Thieving Varmint"

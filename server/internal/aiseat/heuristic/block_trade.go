@@ -103,9 +103,18 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 		return 0
 	}
 	lost, before := p.blockLosses(st, atk, gang), p.blockLosses(st, atk, have)
+	// #7141 (Config.BlockLossPaysBack): a card that works from the
+	// graveyard is cashed.
+	var cashed []*protocol.CardView
+	for _, c := range gang {
+		if p.cashedInGraveyard(st, c) {
+			cashed = append(cashed, c)
+		}
+	}
 	// #7724 (Config.BlockEarthbendReturns): a card that comes back is
 	// not traded.
-	n := tradedCards(lost, append(slices.Clip(kept), p.returningOf(st, lost)...)) - tradedCards(before, p.returningOf(st, before))
+	n := tradedCards(lost, slices.Concat(kept, cashed, p.returningOf(st, lost))) -
+		tradedCards(before, slices.Concat(cashed, p.returningOf(st, before)))
 	if n <= 0 {
 		return 0
 	}

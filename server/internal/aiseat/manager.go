@@ -54,7 +54,9 @@ type SeatSpec struct {
 //
 // A runner does not need stopping when the game ENDS — it watches the
 // room and exits on its own the moment the state leaves StateActive,
-// which the final commit wakes it for. StopBots exists for the two
+// which the final commit wakes it for. An admin's undo past the end
+// (ADR 0057) brings the game back without them, and the lobby calls
+// StartBots again (lobby/reopen.go). StopBots exists for the two
 // cases the game never reaches an ending: the game is deleted, and
 // the process is going away.
 type Manager struct {
@@ -383,11 +385,19 @@ func (m *Manager) StartStandIn(room *ws.Room, seat SeatSpec) {
 			"game", gameID.String(), "seat", seat.PlayerID.String(), "tier", seat.Tier, "err", err)
 		return
 	}
+	// The old runner is waited for outside the lock, and another call for
+	// the seat may start one meanwhile (a hand-over beside a reopened
+	// game's restart), so look again: a seat never has two runners.
+	m.mu.Lock()
+	for m.standIns[k] != nil {
+		m.mu.Unlock()
+		m.StopStandIn(gameID, seat.PlayerID)
+		m.mu.Lock()
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	bg := &botGame{game: gameID, cancel: cancel}
 	r := Start(ctx, room, seat.PlayerID, policy, m.configFor(factory, tier), m.bc, m.log.With("game", gameID.String()))
 	bg.runners = []*Runner{r}
-	m.mu.Lock()
 	m.standIns[k] = bg
 	m.mu.Unlock()
 	go func(bg *botGame, log *slog.Logger) {

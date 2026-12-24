@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -488,6 +489,38 @@ func (g *Game) autoTapTopUpMemoLocked(
 	// the cost returned, work one requirement at a time, so a folded
 	// run is written out for them (#3909).
 	cost = cost.unfolded()
+	plan, short, ok := g.autoTapTopUpPlanLocked(p, cost, xValue, ctx, excluded, wish, probe)
+	if !ok || probe {
+		return plan, short, ok
+	}
+	// #7562: a Spawn is sacrificed before a Treasure on a generic pip. An
+	// ordinary plan pays `short`, X already counted; a costed one pays the
+	// whole cost.
+	x := 0
+	if slices.ContainsFunc(plan, func(e plannedTap) bool { return e.Costed }) {
+		x = xValue
+	}
+	if alt := g.spawnForTreasureLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
+		plan = alt
+	}
+	return plan, short, true
+}
+
+// autoTapTopUpPlanLocked is autoTapTopUpMemoLocked's plan for an unfolded
+// `cost` the floating pool cannot pay on its own: the ordinary planner's,
+// weighed against its retries, else the costed planner's.
+//
+// Caller must hold g.mu.
+func (g *Game) autoTapTopUpPlanLocked(
+	p *Player,
+	cost ParsedCost,
+	xValue int,
+	ctx ManaSpendContext,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	probe bool,
+) (tapPlan, ParsedCost, bool) {
+	controller := p.ID
 	for _, short := range poolShortfalls(p.ManaPool, cost, xValue, ctx) {
 		if plan, ok, spends := g.autoTapWishedDearLocked(controller, short, 0, excluded, wish); ok {
 			firstTaps := plannedPermanents(plan)
@@ -511,6 +544,19 @@ func (g *Game) autoTapTopUpMemoLocked(
 				// less than it makes left out (autotap_costed_better.go).
 				if better, ok := g.fullerPlanLocked(controller, plan, short, excluded, wish); ok && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
+				}
+				// #7675: a dear source is unavoidable, and a {2/R} pip paid
+				// with two plain mana may still spare a second
+				// (autotap_twobrid.go). Asked last, so the plan it has to
+				// match is the one weighed for the held cards.
+				if spends.dear {
+					if cheap, cok := g.lessDearTwobridLocked(controller, plan, short, excluded, wish); cok && g.planFundsLocked(p, cheap, short, cost, xValue, ctx) {
+						plan = cheap
+						if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+							plan = better
+						}
+						spends = spendsOf(plan, gatherWishedSources(g, controller, excluded, wish))
+					}
 				}
 			}
 			// #6834: the plan taps a utility land, a rock or a mana

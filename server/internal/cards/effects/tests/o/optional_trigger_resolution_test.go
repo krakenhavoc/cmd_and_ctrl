@@ -120,13 +120,15 @@ func TestReclamationSageDeclinedAtResolutionDestroysNothing(t *testing.T) {
 
 // An optional trigger its controller has a standing "No" for resolves
 // doing nothing, so it is not ordered against a footprinted batch-mate
-// (ADR 0197 §7). Without the standing answer the same batch asks.
+// (ADR 0197 §7). Without the standing answer the same batch asks: the
+// batch-mate's draw shows a card before the "you may" is decided in one
+// order and not the other (#7821; beside a token it would not ask).
 func TestStandingNoOptionalTriggerIsNotOrdered(t *testing.T) {
 	setup := func(t *testing.T) (*game.Game, *game.Player) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[g.Turn.ActiveSeat]
 		effectstest.AdvanceToMain(t, g)
-		effectstest.PushCatalogPermanent(g, me.ID, "Independence Token Probe", "Enchantment", effectstest.IndependenceTokenProbe, false)
+		effectstest.PushCatalogPermanent(g, me.ID, "Draw Probe", "Enchantment", effectstest.DrawOnCastProbe, false)
 		effectstest.PushCatalogPermanent(g, me.ID, "Optional Draw Probe", "Enchantment", effectstest.OptionalDrawOnCastProbe, false)
 		return g, me
 	}
@@ -142,7 +144,7 @@ func TestStandingNoOptionalTriggerIsNotOrdered(t *testing.T) {
 	g, _ := setup(t)
 	effectstest.CastNoncreature(t, g)
 	if effectstest.SettleUntilOrderPrompt(t, g) == nil {
-		t.Fatal("setup: an optional trigger and a token trigger are not offered for ordering")
+		t.Fatal("setup: an optional draw and a draw are not offered for ordering")
 	}
 	key := optionalKey(g)
 	if key == "" {
@@ -166,8 +168,8 @@ func TestStandingNoOptionalTriggerIsNotOrdered(t *testing.T) {
 		t.Fatalf("answered %d automatically, want 1", n)
 	}
 	effectstest.PassPriorityAroundTable(t, g)
-	if got := me.Hand.Size() - hand; got != 0 {
-		t.Errorf("hand moved by %d, want 0: declined, nothing drawn", got)
+	if got := me.Hand.Size() - hand; got != 1 {
+		t.Errorf("hand moved by %d, want 1: the probe's draw, and nothing for the declined one", got)
 	}
 }
 

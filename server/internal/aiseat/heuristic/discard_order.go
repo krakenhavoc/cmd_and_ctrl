@@ -46,8 +46,16 @@ func (p *Policy) cleanupPrice(st *state, id string) float64 {
 
 // discardKeepPrice is what keeping one card in hand is worth at the
 // cleanup discard: handKeepValue less discardPayoff. valueOfChoice scores
-// a subset as minus the sum of these, so the two cannot disagree.
+// a subset as minus the sum of these, so the two cannot disagree. Removal
+// the end step held past the discard (Config.CleanupKeepsAnswer) is kept at
+// InstantThreshold or more.
 func (st *state) discardKeepPrice(cfg Config, id string) float64 {
 	c := st.mine[id]
-	return st.handKeepValue(cfg, c) - st.discardPayoff(cfg, c)
+	v := st.keepFromDiscard(cfg, c) - st.discardPayoff(cfg, c) + st.answerDiscardCost(cfg, c) - st.returnCredit(cfg, c)
+	if id != "" && id == st.cleanupKept {
+		// #7608 (cleanup_keeps_answer.go): held through the end step for
+		// a card priced below this.
+		v = max(v, cfg.InstantThreshold)
+	}
+	return v
 }

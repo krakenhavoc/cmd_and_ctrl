@@ -433,7 +433,8 @@ func chatLine(p protocol.ChatPayload) string {
 // never cut: a cut list would be a partial list again (§6). Only the
 // card header and one short line per alternative are written, and a
 // card's alternatives that differ only in which of several identical
-// permanents they name share one line (fold.go, #4737), as do those of an
+// permanents they name share one line (fold.go, #4737), as do the attack
+// and block rows of interchangeable creatures (#7581), and those of an
 // activated ability with many targets (foldtargets.go, #7571).
 func renderMoves(v *protocol.GameView, w *window) string {
 	return renderMovesMatching(v, w, "", "")
@@ -497,21 +498,33 @@ func renderMovesMatching(v *protocol.GameView, w *window, onlySource, match stri
 	if match == "" {
 		fd = newFolder(v, w.me, nw)
 	}
-	for _, g := range groups {
-		b.WriteString(groupHeader(v, g.source, cuts[g.source], g.idx[0], len(moveTargets(w.moves[g.idx[0]])) > 0))
-		lines, under := g.idx, map[int][]int(nil)
+	lines, under := make([][]int, len(groups)), make([]map[int][]int, len(groups))
+	var joined map[int][]int
+	for n, g := range groups {
+		lines[n] = g.idx
 		if fd != nil {
-			lines, under = fd.fold(w.moves, g.idx)
+			lines[n], under[n] = fd.fold(w.moves, g.idx)
 		}
-		rows := w.targetRowLines(fd, g.idx, lines, under, onlySource == "" && match == "")
-		for _, i := range lines {
+	}
+	if fd != nil {
+		joined = fd.foldCreatures(w, lines, under)
+	}
+	for n, g := range groups {
+		rows := w.targetRowLines(fd, g.idx, lines[n], under[n], onlySource == "" && match == "")
+		if len(lines[n]) == 0 {
+			continue // every row is folded under an identical creature's
+		}
+		b.WriteString(groupHeader(v, g.source, cuts[g.source], g.idx[0], len(moveTargets(w.moves[g.idx[0]])) > 0))
+		for _, i := range lines[n] {
 			if row, ok := rows[i]; ok {
 				b.WriteString(row)
 				continue
 			}
 			line := moveLine(i, w.moves[i], v, w.me, nw)
-			if more := under[i]; len(more) > 0 {
+			if more := under[n][i]; len(more) > 0 {
 				line = strings.TrimSuffix(line, "\n") + foldNote(more) + "\n"
+			} else if more := joined[i]; len(more) > 0 {
+				line = strings.TrimSuffix(line, "\n") + creatureNote(more) + "\n"
 			}
 			b.WriteString(line)
 		}
@@ -618,6 +631,8 @@ func moveLine(i int, m legal.Move, v *protocol.GameView, me string, nw nameWrapp
 	if t := targetNote(v, me, m); t != "" {
 		notes = append(notes, t)
 	}
+	label, combat := combatLabel(v, m)
+	notes = append(notes, combat...)
 	if m.Cost != nil {
 		if m.Cost.Life > 0 {
 			notes = append(notes, fmt.Sprintf("costs %d life", m.Cost.Life))
@@ -692,7 +707,7 @@ func moveLine(i int, m legal.Move, v *protocol.GameView, me string, nw nameWrapp
 	if a := boardtext.AnswersNote(v, m); a != "" {
 		notes = append(notes, a)
 	}
-	line := fmt.Sprintf("  %d: %s", i, nw.apply(m.Label))
+	line := fmt.Sprintf("  %d: %s", i, nw.apply(label))
 	if len(notes) > 0 {
 		line += " (" + strings.Join(notes, "; ") + ")"
 	}
@@ -752,6 +767,11 @@ func eachCard(v *protocol.GameView, fn func(*protocol.CardView, string) bool) {
 				name  string
 				cards []protocol.CardView
 			}{"library", s.Library.Cards},
+			// ADR 0172 §5: public, and in none of the game's zones (#7600).
+			struct {
+				name  string
+				cards []protocol.CardView
+			}{"companion, outside the game", companionsOf(s)},
 		)
 	}
 	for i := range v.PendingChoices {
@@ -767,6 +787,15 @@ func eachCard(v *protocol.GameView, fn func(*protocol.CardView, string) bool) {
 			}
 		}
 	}
+}
+
+// companionsOf is every companion a seat has waiting outside the game. The
+// view lists them all only when there is more than one.
+func companionsOf(s *protocol.PlayerView) []protocol.CardView {
+	if len(s.Companions) == 0 && s.Companion != nil {
+		return []protocol.CardView{*s.Companion}
+	}
+	return s.Companions
 }
 
 // windowKind names a window for the model (§3): mulligan, priority,

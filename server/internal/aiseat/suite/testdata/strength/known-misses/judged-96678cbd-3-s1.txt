@@ -1,0 +1,1 @@
+judged (mulligan): A free mulligan costs nothing, and two lands without green in a Naya ramp deck strands most of the hand. [#6702, arguable: the hand casts a spell by turn 3, so KeepNeedsCast keeps it; the broad ship rule, KeepTwoLandsNeedRamp, measured as noise twice (#6806)]; chose "Keep hand"

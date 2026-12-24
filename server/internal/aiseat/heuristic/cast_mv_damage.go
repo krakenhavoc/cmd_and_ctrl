@@ -84,7 +84,7 @@ func (st *state) enterDoomed(cfg Config) bool {
 				continue
 			}
 			for _, r := range b.AbilityRows {
-				if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureEnterPayoff != nil {
+				if r.Kind == "triggered" && untypedEnterPayoff(r.Purpose) != nil {
 					dmg += r.Purpose.CreatureEnterPayoff.DamageEachOpponent
 				}
 			}

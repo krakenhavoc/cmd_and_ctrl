@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "2aff9be5-f6d4-4cdd-ab59-20202bc2f144",
 		Name:         "Peregrination",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Tutors: 1, Scry: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, Scry: 1},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.TwoLandSearch(ctx, "Peregrination", "basic land", effects.IsBasicLand, effects.S82OldB378PeregrinationHandTail)

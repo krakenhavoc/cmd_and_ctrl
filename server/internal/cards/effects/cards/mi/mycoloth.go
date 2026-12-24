@@ -27,12 +27,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.Devour("Mycoloth", 2)},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Mycoloth — create a Saproling for each +1/+1 counter on it",
+			effects.TriggerWithPurpose(effects.AtYourUpkeep("Mycoloth — create a Saproling for each +1/+1 counter on it",
 				effects.Do(effects.CreateTokensForEach{
 					Template: effects.B11GreenSaprolingToken(),
 					Name:     "the +1/+1 counters on it",
 					Count:    effects.SocB9PlusOneCountersOnSource,
-				})),
+				})), game.Purpose{Fires: game.FiresYourUpkeep, TokensCounted: game.TokenCountSourcePlusOneCounters, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

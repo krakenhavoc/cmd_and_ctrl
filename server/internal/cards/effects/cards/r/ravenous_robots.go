@@ -26,8 +26,10 @@ func init() {
 		Name:         "Ravenous Robots",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Artifact(), "Ravenous Robots — create a 1/1 colorless Robot artifact creature token",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Artifact(), "Ravenous Robots — create a 1/1 colorless Robot artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Robot artifact"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsArtifact, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}, {T}: Creature tokens you control gain haste until end of turn.",

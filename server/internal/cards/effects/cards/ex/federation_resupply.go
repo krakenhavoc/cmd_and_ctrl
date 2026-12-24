@@ -26,7 +26,7 @@ func init() {
 		OracleID:         "4450d4e0-2825-4536-bb0f-f3a36f1f682c",
 		Name:             "Federation Resupply",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.TrekB2BeamMeUp("{3}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

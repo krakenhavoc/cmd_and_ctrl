@@ -30,12 +30,14 @@ import (
 //
 // No simplification.
 func init() {
+	exile := effects.ExileFromASingleGraveyardAbility("{T}", effects.TapCost(), 2)
+	exile.Effect = effects.ExileTargetCardsLinked
 	effects.Register(effects.Spec{
 		OracleID:     "c640654c-487e-4a2c-aced-126ed835b78f",
 		Name:         "Unlicensed Hearse",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
-			effects.ExileFromASingleGraveyardAbility("{T}", effects.TapCost(), 2),
+			exile,
 			{
 				Label:   "Crew 2",
 				Cost:    effects.CrewCost(2),

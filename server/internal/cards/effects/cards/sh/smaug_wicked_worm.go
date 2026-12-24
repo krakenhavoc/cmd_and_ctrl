@@ -28,6 +28,7 @@ func init() {
 		Name:            "Smaug, Wicked Worm",
 		ReadsManaSpent:  game.ReadsPoolManaOnly,
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersTreasuresPer: game.EntersTreasuresPerArtifact},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Smaug — create X tapped Treasure tokens, X the artifacts your opponents control", smaugTreasures),

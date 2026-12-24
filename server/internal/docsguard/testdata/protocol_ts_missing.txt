@@ -17,7 +17,6 @@ CardFaceView.jump_start_cost
 CardFaceView.retrace_cost
 CardView.anthems
 CardView.dredge
-CardView.exiled_with
 CardView.flashback_cost
 CardView.flashback_life
 CardView.jump_start_cost
@@ -84,6 +83,7 @@ PurposeView.creature_token_toughness
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
+PurposeView.damage_each_opponent_power
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
@@ -92,12 +92,13 @@ PurposeView.doubles_plus_one_counters
 PurposeView.drawer_any_player
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power
-PurposeView.each_player_draws
 PurposeView.each_player_draws_x
 PurposeView.entering_counters
 PurposeView.entering_damage
+PurposeView.enters_draws_with pending
 PurposeView.enters_removes_creature
 PurposeView.enters_returns_to_hand pending
+PurposeView.enters_treasures_per pending
 PurposeView.exiles_host
 PurposeView.extra_land_drops
 PurposeView.fires
@@ -107,6 +108,7 @@ PurposeView.free_play_exiled
 PurposeView.gain_life_x
 PurposeView.goads_opponents
 PurposeView.graveyard_return
+PurposeView.graveyard_team_with
 PurposeView.halves_life
 PurposeView.halves_x
 PurposeView.land_entry_basics_at_least
@@ -132,6 +134,7 @@ PurposeView.sacrificer_poison
 PurposeView.saves
 PurposeView.self_mills
 PurposeView.shields_controller
+PurposeView.standing_grant
 PurposeView.steals
 PurposeView.strips_protection
 PurposeView.survive_needs_gift
@@ -152,6 +155,7 @@ ResolutionManaView
 SacrificePayoffView
 SavesView
 SnapshotPayload.annotation
+StandingGrantView
 SweepView.by_vote
 SweepView.keeps_one_of_each_type
 SweepView.spares_chosen_type

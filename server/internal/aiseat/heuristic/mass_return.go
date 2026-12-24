@@ -40,7 +40,7 @@ func enterDamage(c *protocol.CardView) int {
 	n := 0
 	for i := range c.AbilityRows {
 		r := &c.AbilityRows[i]
-		if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.CreatureEnterPayoff != nil {
+		if r.Kind == "triggered" && untypedEnterPayoff(r.Purpose) != nil {
 			n += r.Purpose.CreatureEnterPayoff.DamageEachOpponent
 		}
 	}

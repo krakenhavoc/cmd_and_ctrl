@@ -23,10 +23,11 @@ func init() {
 		Name:         "Woodland Liege",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.HasSubtype(source.TextSubtype("Beast"))
 			}, "Woodland Liege — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.CreatureEnterPayoff{Draws: 1, CreatureSubtype: "Beast"}),
 		},
 	})
 }

@@ -46,7 +46,7 @@ func (p *Policy) rockFundsActivation(st *state, moves []legal.Move, d aiseat.Dec
 	mm := p.manaModel(st)
 	base := st.manaAvailable(mm)
 	act := &planCandidate{index: d.Index, move: moves[d.Index], cost: cost}
-	held := st.heldInstantMana()
+	held := st.heldInstantMana(-1)
 	best, bestMana := -1, 0
 	for i, m := range moves {
 		if !p.isIdleRock(st, m) && !(st.generalVals[i] > p.cfg.PassThreshold && p.rampCastAmount(st, m) > 0 && p.leftoverEligible(st, m)) {

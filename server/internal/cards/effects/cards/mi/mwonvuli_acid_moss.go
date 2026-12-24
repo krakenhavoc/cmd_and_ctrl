@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "53fb8118-f332-407b-add8-1b329e420226",
 		Name:         "Mwonvuli Acid-Moss",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Lands: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerRemove, Lands: 1},
 		Targets:      effects.TargetPermanent("target land", effects.Land()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.DestroyTheTargetPermanent(item, ctx); err != nil {

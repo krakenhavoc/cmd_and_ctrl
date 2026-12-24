@@ -299,8 +299,8 @@ func (st *state) winSeats() (seats []winSeat, hurts int, ok bool) {
 				}
 			}
 			for j := range c.AbilityRows {
-				if pp := c.AbilityRows[j].Purpose; pp != nil && pp.CreatureEnterPayoff != nil {
-					s.perEntry += pp.CreatureEnterPayoff.LifeGain
+				if pay := untypedEnterPayoff(c.AbilityRows[j].Purpose); pay != nil {
+					s.perEntry += pay.LifeGain
 				}
 			}
 		}

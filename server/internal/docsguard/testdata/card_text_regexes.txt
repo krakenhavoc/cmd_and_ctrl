@@ -53,6 +53,7 @@ aiseat/heuristic/tax.go 1
 aiseat/heuristic/untap_lands.go 1
 aiseat/heuristic/untap_permanents.go 1
 aiseat/heuristic/ward_targets.go 1
+legal/player_protect.go 1
 legal/survive_target.go 2
 legal/target_on_permanent.go 9
 legal/target_on_you.go 7

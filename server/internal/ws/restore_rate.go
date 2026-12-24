@@ -25,6 +25,11 @@ package ws
 //   - on FlushRestorePoint, which shutdown runs for every room before
 //     the shutdown census and again after the last commit can land.
 //
+// A write that fails leaves its point pending (keepForRetryLocked), so
+// the timer, a later commit or the second shutdown flush writes it, or
+// whatever newer point has replaced it by then. An ended table's is the
+// exception: it is dropped with the file, as #2919 has it.
+//
 // Because the pending point is a capture, not a "dirty" flag, a table
 // that walks into a prompt after a restorable commit still gets that
 // commit written: the file is the last clean state, exactly as before,
@@ -173,7 +178,7 @@ func (r *Room) noteCapturedLocked(p pendingRestorePoint, ok bool) {
 		r.flushRestorePointLocked()
 		return
 	}
-	r.armRestoreTimerLocked()
+	r.armRestoreTimerLocked(r.restoreEvery - time.Since(r.restoreLastWrite))
 }
 
 // FlushRestorePoint writes this room's pending restore point now, if
@@ -210,9 +215,9 @@ const (
 )
 
 // flushRestorePointLocked writes the pending restore point, if any.
-// Failure is warn-only, as it always was: losing a restore point costs
-// a rewind on the next deploy; refusing the player's action would cost
-// them the move they just made. Caller MUST hold r.mu.
+// Failure is warn-only, as it always was: refusing the player's action
+// would cost them the move they just made. The point stays pending and
+// is tried again. Caller MUST hold r.mu.
 func (r *Room) flushRestorePointLocked() FlushOutcome {
 	r.stopRestoreTimerLocked()
 	p := r.restorePending
@@ -244,19 +249,37 @@ func (r *Room) flushRestorePointLocked() FlushOutcome {
 		// it, so its encoded log (a few MB in a long game) is released;
 		// a rewind rebuilds it.
 		r.eventLog = game.EncodedEventLog{}
+	} else if err != nil {
+		r.keepForRetryLocked(p)
 	}
 	return outcome
 }
 
-// armRestoreTimerLocked makes sure a write is due when the interval
-// since the last one runs out. Caller MUST hold r.mu.
-func (r *Room) armRestoreTimerLocked() {
+// keepForRetryLocked makes p, whose write just failed, the pending
+// restore point again, to be tried once more a whole interval from now.
+// Counted from the failure, not from the start of the attempt, so a disk
+// that takes longer than the interval to refuse is not tried back to
+// back. A room that writes on every commit has no interval and waits
+// the default one. p is still the newest clean state: r.mu has been held
+// since it was taken off. Caller MUST hold r.mu.
+func (r *Room) keepForRetryLocked(p *pendingRestorePoint) {
+	r.restorePending = p
+	wait := r.restoreEvery
+	if wait <= 0 {
+		wait = DefaultRestorePointInterval
+	}
+	r.armRestoreTimerLocked(wait)
+}
+
+// armRestoreTimerLocked makes sure a write is due, after wait if none is
+// already. Caller MUST hold r.mu.
+func (r *Room) armRestoreTimerLocked(wait time.Duration) {
 	if r.restoreTimer != nil {
 		return
 	}
 	r.restoreTimerTok++
 	tok := r.restoreTimerTok
-	r.restoreTimer = time.AfterFunc(r.restoreEvery-time.Since(r.restoreLastWrite), func() {
+	r.restoreTimer = time.AfterFunc(wait, func() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		defer r.Busy()()

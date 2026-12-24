@@ -22,7 +22,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Harmonize("{4}{G}")},
-		Purpose:          game.Purpose{Lands: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Lands: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),

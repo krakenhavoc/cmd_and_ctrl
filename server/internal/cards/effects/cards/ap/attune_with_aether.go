@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "b337c241-f2c4-48e3-a303-371b172fcd18",
 		Name:         "Attune with Aether",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1, Energy: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, Energy: 2},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			controller := ctx.Controller()
 			return effects.SearchLibrary{

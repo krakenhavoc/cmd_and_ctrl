@@ -82,9 +82,8 @@ func courtOfLocthwainUpkeep(g *game.Game, item *game.StackItem) error {
 	if victim == uuid.Nil {
 		return nil
 	}
-	if err := (effects.ExileTopWithPermission{
-		From: victim, GrantTo: item.Controller, N: 1, AnyType: true, WhileExiled: true,
-	}).Apply(ctx); err != nil {
+	perm := effects.ExileTopWithPermission{AnyType: true, WhileExiled: true}.Permission()
+	if err := effects.ExileTopLinked(ctx, victim, 1, &perm, game.KeyedTail{}); err != nil {
 		return err
 	}
 	if !effects.YoureTheMonarch(g, item.Controller) {

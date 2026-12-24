@@ -218,6 +218,11 @@ type ConfirmPrompt struct {
 	// AcceptMills is PendingChoice.AcceptMills (#7175): accepting mills
 	// that many cards from the chooser's library.
 	AcceptMills int
+	// AcceptTaps and DeclineTokens are PendingChoice's (#7617): the
+	// permanent accepting taps, and the creature tokens declining gives the
+	// player who asks.
+	AcceptTaps    uuid.UUID
+	DeclineTokens int
 	// AcceptExilesHand is PendingChoice.AcceptExilesHand (#7530):
 	// accepting exiles the chooser's hand before the draw.
 	AcceptExilesHand bool

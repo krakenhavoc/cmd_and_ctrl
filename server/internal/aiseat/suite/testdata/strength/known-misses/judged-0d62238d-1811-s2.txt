@@ -1,0 +1,1 @@
+judged (target): the frozen view predates the Beneficial declaration on Betor's counters clause, so "then return a creature card" reads as moving the pick. Fixed for a live view (#7618): TestBetorsDeclaredClause stamps it and the counters go on Dragonlord Dromoka.

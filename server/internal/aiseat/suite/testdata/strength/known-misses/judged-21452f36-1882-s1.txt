@@ -1,0 +1,1 @@
+judged (block): Goblin trades poorly into Syr Konrad and Bloodghast's death and return; 30 life absorbs 7. [#7637: the frozen view predates returns_source on Bloodghast's landfall row, so the kill reads as a card for good; with the row a live view has now, the bot takes no block (TestBloodghastPositionOnTodaysRow)]; chose "Block Bloodghast with Goblin"

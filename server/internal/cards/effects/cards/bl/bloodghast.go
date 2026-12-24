@@ -44,6 +44,9 @@ func init() {
 		"Bloodghast — return it from your graveyard to the battlefield",
 		effects.ReturnThisCardFromYourGraveyard)), "Bloodghast — return it to the battlefield?")
 	back.Purpose.ReturnsSource = game.ReturnsSourceBattlefield
+	// #7242: nor its discard, which reads where a card returns to and for
+	// what.
+	back.Purpose.SelfReturn = &game.SelfReturn{To: game.ZoneBattlefield}
 	effects.Register(effects.Spec{
 		OracleID:     "e97f9c2b-b41e-4f36-9245-77c0ac125647",
 		Name:         "Bloodghast",

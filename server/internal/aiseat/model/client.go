@@ -79,6 +79,14 @@ type Request struct {
 	// Thinking is "", "adaptive" or "disabled". Empty omits the
 	// field and takes the model's default.
 	Thinking string
+	// Temperature is the sampling temperature. Nil omits the field and
+	// takes the server's default; a pointer because 0 (always the most
+	// likely token) is a real setting. Both transports send it.
+	Temperature *float64
+	// Seed fixes a server's sampling where it supports one. Nil omits
+	// it. Only the OpenAI-compatible transport sends it: Anthropic's API
+	// has no such field.
+	Seed *int64
 	// Choices is the move list exactly as the prompt shows it: every
 	// listed index with its label, ascending, and nothing that is not
 	// listed (#2196). A transport that can constrain a reply to a

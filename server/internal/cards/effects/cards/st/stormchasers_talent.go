@@ -48,7 +48,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.AtLevel(3, effects.WheneverYouCast(effects.Or(effects.Instant(), effects.Sorcery()),
 				"Stormchaser's Talent — create a 1/1 blue and red Otter creature token with prowess (instant or sorcery cast)",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard(otter), N: 1}))),
-				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastPayoffInstantOrSorcery, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "prowess"}),
 		},
 	})
 }

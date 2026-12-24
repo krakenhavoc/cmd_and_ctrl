@@ -1,0 +1,1 @@
+judged (cast): Goreclaw makes Wolfbriar cost only {G}{G}, so the five available mana could kick it three times for three Wolves. The bot cast it unkicked (no Wolves were made), equipped Boots and left 2 mana unused. The judge undercounted the kicks, but kicking is clearly right. [#3615]; chose "Cast Wolfbriar Elemental"

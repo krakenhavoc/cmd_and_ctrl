@@ -161,12 +161,14 @@ func B27GreatestManaValueAmongArtifactsControlled(g *game.Game, controller uuid.
 }
 
 // b27ExiledWith is the "card exiled with this permanent" record, read
-// back off the event log, for the abilities whose exile does not stamp
-// Card.ExiledWith. Duplicant and Angel of Serenity, which it was written
-// for, have moved onto the stamp (ExileTarget.Linked, ADR 0155 §8), and
+// back off the event log. Duplicant and Angel of Serenity, which it was
+// written for, have moved onto the stamp (ExileTarget.Linked, ADR 0155 §8), and
 // so has every "has all activated abilities of all cards exiled with
 // it" borrower, which reads its lenders on every layer pass where this
-// walk would be far too slow. A card counts as exiled with `source` when its most
+// walk would be far too slow. The cards that still read this record stamp
+// Card.ExiledWith as well (#7670), so the view can name the permanent; they
+// read the log because a table saved before that has cards with no stamp.
+// A card counts as exiled with `source` when its most
 // recent move into exile happened while an ability of `source`
 // labelled `label` was resolving: the resolution opens with an
 // EventResolve naming the source and the label, and stays open until

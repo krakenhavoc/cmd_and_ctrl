@@ -25,7 +25,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"shroud"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Argothian Enchantress — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.EnchantmentSpellCastByYou, "Argothian Enchantress — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsEnchantment, Draws: 1}),
 		},
 	})
 }

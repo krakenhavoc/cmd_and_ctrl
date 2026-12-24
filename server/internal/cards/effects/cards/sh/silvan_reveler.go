@@ -39,10 +39,10 @@ func init() {
 						Ref: silvanRevelerDiscard, Player: item.Controller, Source: item.SourceCardID, N: 1,
 					})
 				}),
-			effects.InGraveyard(effects.Landfall("Silvan Reveler — you may pay {1}{G}{U} to return it to your hand",
+			effects.TriggerWithPurpose(effects.InGraveyard(effects.Landfall("Silvan Reveler — you may pay {1}{G}{U} to return it to your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPayForGraveyardReturnToHand(g, item, "{1}{G}{U}", "Silvan Reveler — pay {1}{G}{U} to return it to your hand?")
-				})),
+				})), effects.ReturnsSelfToHand("{1}{G}{U}", 0)),
 		},
 	})
 }

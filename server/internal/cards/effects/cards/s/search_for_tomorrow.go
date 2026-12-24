@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "9cdc9f99-c6fa-40cd-90b0-e47d43a8cc3c",
 		Name:         "Search for Tomorrow",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, LandsUntapped: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1},
 		SpecialActions: []game.SpecialAction{
 			effects.Suspend(2, "{G}"),
 		},

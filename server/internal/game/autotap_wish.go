@@ -390,6 +390,11 @@ type autoTapWish struct {
 	// only through memoFor, which answers from it for a neutral wish.
 	sources *ManaSourceMemo
 
+	// needs and held are what the payer holds, priced once for this
+	// payment (#7677, handNeeds and heldCards).
+	needs *handNeedMemo
+	held  *heldCardMemo
+
 	// tapped is the permanents a plan being judged only taps: a gather
 	// under this wish offers their other rows (dropTapped, #7326). pairs is
 	// set by a gather that met a tap-then-sacrifice pair (notePairs).
@@ -431,6 +436,15 @@ func (w *autoTapWish) paidCard() uuid.UUID {
 		return uuid.Nil
 	}
 	return w.spend.spellCard
+}
+
+// targets is the permanents the spell or ability being paid for targets
+// (#7562), nil for no wish.
+func (w *autoTapWish) targets() []uuid.UUID {
+	if w == nil {
+		return nil
+	}
+	return w.spend.targets
 }
 
 // withoutRestricted is the wish with restrictedSpend switched off, for

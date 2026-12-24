@@ -21,7 +21,7 @@ func init() {
 		OracleID:         "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b",
 		Name:             "Dig Up",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1},
 		AlternativeCosts: []game.AlternativeCost{effects.Cleave("{1}{B}{B}{G}", nil)},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			search := effects.SearchLibrary{

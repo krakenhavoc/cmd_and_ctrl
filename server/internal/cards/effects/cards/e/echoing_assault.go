@@ -31,6 +31,8 @@ func init() {
 		OracleID:     "d15dba3a-3b85-43fb-b5f3-c4d8d1e23b1d",
 		Name:         "Echoing Assault",
 		Completeness: effects.CompletenessFull,
+		// #6724: the kill search counts it.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"menace"}}, TokensOnly: true}},
 		Static: []game.StaticAbility{
 			effects.Labelled(effects.B16GrantKeywords(effects.CreatureTokensYouControl, "menace"), "Creature tokens you control have menace."),
 		},

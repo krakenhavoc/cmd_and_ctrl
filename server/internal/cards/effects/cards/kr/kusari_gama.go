@@ -49,7 +49,8 @@ func init() {
 		}},
 		Static: []game.StaticAbility{effects.GrantAbilitiesToAttached(grant)},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
+			NotHostTrigger: true, // damage to a creature (#7669)
+			Watches:        []game.EventKind{game.EventDealDamage},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventDealDamage || ev.Amount <= 0 || !source.IsAttachedTo(ev.Source) {
 					return false

@@ -194,6 +194,18 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 2. **The heuristic** (`Config.BlockEarlyGrowth`, `aiseat/heuristic/block_early_growth.go`; arena `heuristic-without:BlockEarlyGrowth`) prices a block against an attacker with the counters that the first-strike step's deaths put on it. The frequency adds no engine yield.
 3. As decision 7: nothing here is game state.
 
+## Amendment 2026-12-23: an opponent's search, and more kinds of spell
+
+**Context.** Two judged windows of #6696. `judged-2474832b-1063-s2`: Archivist of Oghma ("Whenever an opponent searches their library, you gain 1 life and draw a card") held in hand while an opponent's Harrow was on the stack. `judged-8aa5d3bb-658-s2`: Mulldrifter cast before Vedalken Archmage, whose draw for each artifact spell no row said.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_search`** (`game.FiresOpponentSearch`): once each time an opponent of its controller searches their own library. Archivist of Oghma and Wan Shi Tong, Librarian declare it.
+2. **`SearchesLibrary`** (`searches_library`) on an instant's or sorcery's own purpose: its printed instruction is "Search your library …". `Lands` and `Tutors` do not say so. A search only a mode, a condition or an activated ability makes declares nothing. `CheckPurpose` refuses it off the card.
+3. **`CastSpells`** also takes `artifact`, `creature`, `enchantment` and `historic` (CR 700.6), and every permanent card whose whole trigger is "Whenever you cast a <kind> spell, draw a card" or "…, create a P/T creature token" declares its `you_cast` row. The coverage tests in `cards/coverage/search_cast_purpose_test.go` hold each declaration to the oracle text.
+4. **The heuristic** reads them in `Config.FlashBeforeSearch` (`flash_before_search.go`) and `Config.PriceCastEngines` (`cast_engines.go`).
+5. As decision 7: nothing here is game state.
+
 ## Amendment 2026-12-23: a punisher on every draw, and reflected damage
 
 **Context.** Two judged windows of #6610 turned on a row that said nothing. Spiteful Visions deals 1 damage to any player who draws, its controller too, so Blood Pact kills a Visions player on 4 life. Wrathful Raptors has each Dinosaur deal the damage it is dealt to any non-Dinosaur target, so a blocker as big as the Dinosaur it blocks saves its controller nothing.
@@ -203,4 +215,15 @@ The catalog already says what some triggered rows pay per event (`LandfallPayoff
 1. **`DrawerAnyPlayer`** (`drawer_any_player`) on an `opponent_draw` row with `DrawerLosesLife`: it fires on its controller's draws as well. Spiteful Visions declares `{fires: opponent_draw, drawer_loses_life: 1, drawer_any_player: true}`. Refused without `DrawerLosesLife`. It adds no engine yield, since its controller pays it too; `Config.PriceDrawPunishers` charges it on the bot's own draws whoever controls it.
 2. **`ReflectsDamageOf`** (`reflects_damage_of`) on any triggered row, in lowercase: the subtype whose damage the row deals on. Wrathful Raptors declares `dinosaur` and Wrathful Red Dragon `dragon`. It is no frequency, so it needs no `Fires`, and `Priced` ignores it.
 3. **The heuristic** reads them in `forced_draw_kill.go` (`Config.ForcedDrawKills`) and `reflected_damage.go` (`Config.ReflectedDamageKills`).
+4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-23: +1/+1 counters put on its source
+
+**Context.** Exemplar of Light draws a card the first time each turn its controller puts +1/+1 counters on it. The row declared nothing, so with that draw unused the bot put Ms. Bumbleflower's free counter on a 7/7 instead (`judged-5faebc87-1510-s3`, #7618).
+
+**Decisions.**
+
+1. **A new frequency, `counters_on_self`** (`game.FiresCountersOnSelf`): once each time one or more +1/+1 counters are put on its source. The row's amounts are what one firing does, and `once_per_turn` caps it as it does any row. Exemplar of Light and Dusk Legion Duelist are `{fires: counters_on_self, draws: 1, once_per_turn: true}`, Pensive Professor the same without the cap. Herd Baloth, Scurry Oak and Basking Broodscale declare their one creature token and its size.
+2. **`TokensCounted` on a `your_upkeep` row.** Mycoloth's "create a Saproling for each +1/+1 counter on it" is `{fires: your_upkeep, tokens_counted: source_plus_one_counters}` with its 1/1 body.
+3. **The heuristic** (`Config.PriceCounterHosts`, `aiseat/heuristic/counter_hosts.go`) adds one firing to the price of putting a counter there, and a counted upkeep token for each of the bot's next two turns. The card's own cast is priced as before.
 4. As decision 7: nothing here is game state.

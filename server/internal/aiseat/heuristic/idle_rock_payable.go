@@ -21,7 +21,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 // payableInstantMana is heldInstantMana less the instants this turn's mana
 // cannot pay for.
 func (p *Policy) payableInstantMana(st *state, moves []legal.Move) int {
-	keep := st.heldInstantMana()
+	keep := st.heldInstantMana(-1)
 	if keep == 0 || !p.cfg.IdleRockKeepsPayable {
 		return keep
 	}

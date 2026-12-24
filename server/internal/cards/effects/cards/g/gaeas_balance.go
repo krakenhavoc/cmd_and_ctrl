@@ -25,7 +25,7 @@ func init() {
 		Name:           "Gaea's Balance",
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeNCost(5, "five lands", effects.Land()),
-		Purpose:        game.Purpose{Answers: game.AnswerValue, Tutors: 5},
+		Purpose:        game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Tutors: 5},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player: ctx.Controller(),

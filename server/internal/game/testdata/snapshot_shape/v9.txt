@@ -70467,6 +70467,7 @@ pendingChoices[].acceptKeepsCard	bool
 pendingChoices[].acceptLabel	string
 pendingChoices[].acceptMills	number:int
 pendingChoices[].acceptShufflesOrderedTop	bool
+pendingChoices[].acceptTaps	custom(uuid.UUID)
 pendingChoices[].anyPlayerOffer	object
 pendingChoices[].anyPlayerOffer.controller	custom(uuid.UUID)
 pendingChoices[].anyPlayerOffer.declined	array
@@ -77286,6 +77287,7 @@ pendingChoices[].damageAssignment.UsualTarget	custom(uuid.UUID)
 pendingChoices[].declineDraws	number:int
 pendingChoices[].declineEndsLoop	bool
 pendingChoices[].declineLabel	string
+pendingChoices[].declineTokens	number:int
 pendingChoices[].diceRoll	object
 pendingChoices[].diceRoll.adjust	array
 pendingChoices[].diceRoll.adjust[]	number:int

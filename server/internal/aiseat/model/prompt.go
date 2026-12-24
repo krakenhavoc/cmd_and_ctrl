@@ -185,10 +185,15 @@ type shownMove struct {
 // cands is the heuristic's ranking, or nil when the window is one the
 // scorer does not price; fallback is the index Layer B would take.
 func (p *Policy) buildDelta(in aiseat.Input, cands []heuristic.Candidate, fallback int) (string, []shownMove) {
+	return p.buildDeltaWith(in, cands, fallback, boardtext.Options{MaxZoneCards: p.cfg.MaxZoneCards})
+}
+
+// buildDeltaWith is buildDelta with the board written as opts says.
+func (p *Policy) buildDeltaWith(in aiseat.Input, cands []heuristic.Candidate, fallback int, opts boardtext.Options) (string, []shownMove) {
 	// The board half is shared with the MCP seat (ADR 0122 §5); the
 	// bot leaves Options.NoteUnimplemented off, so its text is unchanged.
 	var b strings.Builder
-	b.WriteString(boardtext.Render(&in.View, in.Seat.String(), boardtext.Options{MaxZoneCards: p.cfg.MaxZoneCards}))
+	b.WriteString(boardtext.Render(&in.View, in.Seat.String(), opts))
 
 	shown := p.selectShown(in, cands, fallback)
 	b.WriteString("\nYOUR LEGAL MOVES — answer with one of these numbers\n")

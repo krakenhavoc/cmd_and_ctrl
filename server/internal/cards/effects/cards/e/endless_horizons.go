@@ -32,12 +32,14 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerValue},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters(endlessHorizonsSearchLabel, func(g *game.Game, item *game.StackItem) error {
+				link, _ := g.SourceObjectForEffect(item)
 				return effects.SearchLibrary{
 					Player:    item.Controller,
 					Predicate: effects.IsLandWithSubtype("Plains"),
 					Dest:      game.ZoneExile,
 					Unbounded: true,
 					Shuffle:   true,
+					LinkTo:    game.PermissionCardRef(link),
 					Source:    item.SourceCardID,
 					Reason:    "Endless Horizons — exile any number of Plains cards",
 				}.Apply(effects.NewContext(g, item))

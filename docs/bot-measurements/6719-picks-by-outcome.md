@@ -9,7 +9,7 @@ each off with `heuristic-without:<Switch>`:
 - `HoldThroughEquip`: held removal stays held through an Equip that neither
   shields the pick nor pays for its death.
 
-Four windows leave `known-misses.txt`: `judged-5ca70239-1332-s2` and
+Four windows leave `known-misses/`: `judged-5ca70239-1332-s2` and
 `judged-be2a9f7d-1415-s1` (`PickByOutcome`), `judged-d8a76f65-595-s1`
 (`PriceLandAuras`) and `judged-2c442c5b-324-s0` (`HoldThroughEquip`). Each misses
 again with its switch off. `judged-433816ea-1059-s2` stays: its frozen view

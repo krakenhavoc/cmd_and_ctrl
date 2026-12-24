@@ -70,6 +70,10 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 	if cfg.CreditClampDeaths && isCreature(c) && c.Controller == st.me {
 		v = max(v-float64(st.clampsOn(c))*st.w.Hand, 0)
 	}
+	if cfg.SacrificeReadsClamps {
+		// #7619 (clamp_host.go): a clamp is worth its next kill's cards.
+		v += st.clampWorth(c, nil)
+	}
 	return v
 }
 

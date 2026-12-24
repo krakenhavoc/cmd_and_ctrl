@@ -1,0 +1,1 @@
+judged (block): The attackers are indestructible; Goreclaw safely absorbs Charming Prince's 2 without dying. [#6797: the Human token is not indestructible and Goreclaw kills it for free, which the price takes over 2 more life at 40; the label needs a second look]; chose "Block Human with Goreclaw, Terror of Qal Sisma"

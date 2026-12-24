@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "5c68853e-4fb8-465e-b262-e6dbaf972533",
 		Name:             "Self-Reflection",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{U}")},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),

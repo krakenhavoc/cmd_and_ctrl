@@ -80,7 +80,8 @@ func arcaneBombardmentResolve(g *game.Game, item *game.StackItem) error {
 	if len(pick) == 0 {
 		return arcaneBombardmentCopy(ctx)
 	}
-	return g.ExileCardKeyedForEffect(pick[0], ctx.ItemTail(arcaneBombardmentExiled))
+	link, _ := ctx.SourceRef()
+	return g.ExileLinkedKeyedForEffect(link, pick[:1], ctx.ItemTail(arcaneBombardmentExiled))
 }
 
 // arcaneBombardmentCopy is "copy each card exiled with this enchantment.

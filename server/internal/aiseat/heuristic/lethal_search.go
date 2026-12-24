@@ -173,6 +173,9 @@ type lethalBoard struct {
 	opps         []*SeatEval
 	precomb      bool
 	baseHits     map[string]int
+	// baseTracks is the seats the attack alone kills by poison or
+	// commander damage (Config.KillLineTracks, kill_line_tracks.go).
+	baseTracks map[string]bool
 	// drains is set when a drain line is worth counting
 	// (Config.DeathDrains, a drain row and an outlet in reach);
 	// drainBodies is the bot's battlefield in the death count, outlet
@@ -266,7 +269,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 				b.payoffCols = append(b.payoffCols, c.Colors)
 				b.payoffBodies = append(b.payoffBodies, isCreature(c))
 			}
-			if ce := r.Purpose.CreatureEnterPayoff; ce != nil {
+			if ce := untypedEnterPayoff(r.Purpose); ce != nil {
 				b.onEnter += ce.DamageEachOpponent
 				b.enterHits = append(b.enterHits, colouredHit{ce.DamageEachOpponent, c.Colors})
 			}
@@ -324,6 +327,7 @@ func (p *Policy) lethalBoardOf(st *state) lethalBoard {
 		for _, o := range b.opps {
 			b.baseHits[o.ID] = p.teamDamage(st, o, nil, nil, nil, nil, nil, false, nil, b.spare)
 		}
+		b.baseTracks = p.baseTracks(st, b)
 	}
 	return b
 }
@@ -537,6 +541,11 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 		if !p.cfg.KillCountsRemovalLife {
 			k.lifeGiven = nil
 		}
+	}
+	// #6724: an anthem or a team keyword the cast leaves on the
+	// battlefield (standing_grants.go).
+	if b.precomb {
+		p.addStandingGrants(st, k, card, cp)
 	}
 	if p.cfg.DamageAmplifiers && card.Purpose != nil && card.Purpose.DamageBonus != nil && !card.Unimplemented {
 		k.amp = card.Purpose.DamageBonus
@@ -1071,6 +1080,13 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 			}
 		}
 		total := hit + combat
+		if total < o.Life && b.precomb && !wiped && combatChanged && p.cfg.KillLineTracks {
+			// #6724: ten poison, or 21 from one commander.
+			attackers, blockers := p.teamSwing(st, o, pump, targetPump, bodies, tapped, noBlocks, removed, b.spare)
+			if p.lineTrackKill(st, b, o, attackers, blockers) {
+				total = o.Life
+			}
+		}
 		if total < o.Life {
 			continue
 		}
@@ -1153,13 +1169,21 @@ func (p *Policy) lineKills(st *state, b lethalBoard, line []*killPiece, tapped m
 //
 // spare is the mana left for def's attack tax (kill_tax.go).
 func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, amps []*protocol.DamageBonusView, noBlocks bool, removed map[string]bool, spare int) int {
-	var attackers []*protocol.CardView
+	attackers, blockers := p.teamSwing(st, def, pump, targetPump, bodies, tapped, noBlocks, removed, spare)
+	return lethalCombatWith(st, def.ID, attackers, blockers, amps)
+}
+
+// teamSwing is teamDamage's attackers and the blockers they meet.
+func (p *Policy) teamSwing(st *state, def *SeatEval, pump *protocol.PumpView, targetPump map[string]*protocol.PumpView, bodies []*protocol.CardView, tapped map[string]bool, noBlocks bool, removed map[string]bool, spare int) (attackers, blockers []*protocol.CardView) {
 	add := func(c *protocol.CardView) {
 		if tapped[c.InstanceID] {
 			return
 		}
 		if pm := targetPump[c.InstanceID]; pm != nil {
 			c = pumped(c, []*protocol.PurposeView{{Pump: pm}})
+			if p.cfg.KillCountsStandingGrants && slices.Contains(pm.Keywords, "haste") {
+				c.SummoningSick = false
+			}
 		}
 		if pump != nil {
 			c = pumped(c, []*protocol.PurposeView{{Pump: pump}})
@@ -1182,7 +1206,7 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 		add(c)
 	}
 	attackers = p.payableSwing(st, def.ID, attackers, spare)
-	blockers := defenderBlockers(st, def.ID)
+	blockers = defenderBlockers(st, def.ID)
 	if noBlocks {
 		// #6610: a line's Taunt from the Rampart leaves none.
 		blockers = nil
@@ -1197,7 +1221,7 @@ func (p *Policy) teamDamage(st *state, def *SeatEval, pump *protocol.PumpView, t
 		}
 		blockers = kept
 	}
-	return lethalCombatWith(st, def.ID, attackers, blockers, amps)
+	return attackers, blockers
 }
 
 // lethalCombat is unblockedPower with two more rules (#6610): a double
@@ -1239,9 +1263,14 @@ func lethalCombatWith(st *state, defender string, attackers, blockers []*protoco
 		}
 		weighted[i] = a
 	}
-	through, _ := matchBlocks(st.menaceBlocks, weighted, blockers, func(a, b *protocol.CardView) bool {
+	can := func(a, b *protocol.CardView) bool {
 		return couldBlock(st, defender, a, b) && !grantedProtection(a, b) && !protectedFrom(a, b)
-	})
+	}
+	through, _ := matchBlocks(st.menaceBlocks, weighted, blockers, can)
+	if st.menaceBlocks && st.menaceTwo {
+		// #6724: each menace attacker takes two blockers (menace_two.go).
+		through = max(through, menaceThrough(weighted, blockers, can))
+	}
 	for _, a := range weighted {
 		if hasKeyword(a, "trample") && combatPower(a) > 0 {
 			through = max(through, trampleBound(st, defender, weighted, blockers))

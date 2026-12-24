@@ -1,0 +1,1 @@
+judged (target): Hedge Shredder puts land cards milled from the library onto the battlefield tapped, so leaving Undergrowth Stadium in the graveyard gives a free land on the battlefield, whereas taking it adds a seventh land to a hand that already holds six lands. [#3615]

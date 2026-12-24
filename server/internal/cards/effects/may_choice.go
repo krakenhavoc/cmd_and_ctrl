@@ -130,6 +130,14 @@ type MayChoice struct {
 	// refuse a mill its library can't spare.
 	Mills int
 
+	// Taps is the permanent of the chooser's that the YES branch taps, and
+	// DeclineTokens how many creature tokens the NO branch gives this
+	// ability's controller: Charismatic Conqueror's "they may tap that
+	// permanent. If they don't, you create a … token". Neither changes what
+	// the answer does: the prompt carries them (PendingChoice.AcceptTaps and
+	// DeclineTokens, #7617) so a policy can weigh one against the other.
+	Taps          uuid.UUID
+	DeclineTokens int
 	// ExilesHand says the YES branch exiles the chooser's whole hand and
 	// then draws HandDraws cards (Wheel of Potential, Herigast, Erupting
 	// Nullkite). Like Mills it changes nothing the answer does, and
@@ -253,6 +261,8 @@ func (m MayChoice) Apply(ctx *Context) error {
 	_, err := ctx.Game.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
 		AcceptDraws:     acceptDraws,
 		AcceptMills:     acceptMills,
+		AcceptTaps:      m.Taps,
+		DeclineTokens:   m.DeclineTokens,
 		Chooser:         chooser,
 		Source:          ctx.Source(),
 		Question:        m.Question,

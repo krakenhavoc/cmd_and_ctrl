@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "532ee9c3-391c-44db-8ed5-a1d28fd7f876",
 		Name:             "Splinter's Technique",
-		Purpose:          game.Purpose{Tutors: 1},
+		Purpose:          game.Purpose{SearchesLibrary: true, Tutors: 1},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{1}{B}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -58,6 +58,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Maestro's Gift",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #7575
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

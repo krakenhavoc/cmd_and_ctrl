@@ -98,6 +98,7 @@ func ChromeMoxImprint(g *game.Game, item *game.StackItem) error {
 		Max:      1,
 		LiveZone: game.ZoneHand,
 		ThenKey:  ChromeMoxExileThePick,
+		Asked:    game.NewAskedItem(item),
 	})
 	return nil
 }
@@ -111,7 +112,10 @@ var ChromeMoxExileThePick = game.RegisterChooseCardsThen("choose-cards/imprint-e
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	return g.ExileCardForEffect(r.Picked[0])
+	// The exile is linked to the asking trigger's source (CR 607.2a). A
+	// prompt saved before #7670 carries no asking item and links nothing.
+	link, _ := g.SourceObjectForEffect(r.Asked)
+	return g.ExileLinkedForEffect(link, r.Picked[0])
 })
 
 // chromeMoxImprintCandidates is every nonartifact, nonland card in

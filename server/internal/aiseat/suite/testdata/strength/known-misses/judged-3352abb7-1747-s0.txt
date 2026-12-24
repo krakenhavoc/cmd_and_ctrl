@@ -1,0 +1,1 @@
+judged (activate): At 7 life, the bot spent 2 of its 3 open mana cracking a Clue. Thrilling Discovery was much better: it gains 2 life and draws 3, discarding Shefet Dunes makes a 4/2 Plant from Yuma, and it triggers Arcane Bombardment to cast Mass Mutiny for free, stealing Hakbal and other creatures to attack with. [#3615]; chose "Clue: {2}, Sacrifice this artifact: Draw a card"

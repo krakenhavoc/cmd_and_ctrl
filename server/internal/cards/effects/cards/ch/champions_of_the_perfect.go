@@ -31,7 +31,9 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.BeholdAndExileCost("an", "Elf"),
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.YouCastACreatureSpell, "Champions of the Perfect — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.YouCastACreatureSpell, "Champions of the Perfect — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Draws: 1}),
 			effects.ReturnTheExiledCardToHand("Champions of the Perfect"),
 		},
 	})
