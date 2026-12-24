@@ -199,7 +199,9 @@ type PurposeView struct {
 	// toughness are each the number of such permanents its controller
 	// controls (#6699: Lumra, Master of Etherium); "graveyard_creature":
 	// the number of creature cards in its controller's graveyard (#7730:
-	// Old Stickfingers). Off the battlefield its
+	// Old Stickfingers); "all_graveyards_creature": in every player's
+	// (#6699: Mortivore; Lhurgoyf's toughness is one more). Off the
+	// battlefield its
 	// `power` and `toughness` are absent.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls

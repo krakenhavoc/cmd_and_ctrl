@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "2f554218-2072-4d9b-b4d4-34f161f1f2a9",
 		Name:         "Mortivore",
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsAllGraveyardCreatures}, // #6699
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
 			Label:     "Power and toughness are each equal to the number of creature cards in all graveyards.",

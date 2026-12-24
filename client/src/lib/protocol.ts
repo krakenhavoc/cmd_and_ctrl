@@ -5503,8 +5503,10 @@ export interface PurposeView {
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
-  // permanents its controller controls (Lumra, Master of Etherium).
-  size_counts?: "land" | "artifact" | "graveyard_creature";
+  // permanents its controller controls (Lumra, Master of Etherium), the
+  // creature cards in its controller's graveyard (Old Stickfingers), or
+  // those in all graveyards (Lhurgoyf, Mortivore).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature";
   // #7442: the spell does nothing unless its controller controls a land
   // with one of these land types, space separated (Corrupt "Swamp").
   needs_land_types?: string;

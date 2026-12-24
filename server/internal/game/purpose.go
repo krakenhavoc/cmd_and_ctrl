@@ -388,7 +388,9 @@ type Purpose struct {
 	// (#6699): SizeCountsLands (Lumra, Bellow of the Woods) or
 	// SizeCountsArtifacts (Master of Etherium), or the creature cards in
 	// its controller's graveyard (SizeCountsGraveyardCreatures, #7730:
-	// Old Stickfingers). Off the battlefield the
+	// Old Stickfingers) or in all graveyards
+	// (SizeCountsAllGraveyardCreatures: Mortivore, and Lhurgoyf, whose
+	// toughness is one more). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -1845,11 +1847,12 @@ type TargetPurpose struct {
 
 // What Purpose.SizeCounts names (#6699): the permanents of a kind its
 // controller controls, or the creature cards in its controller's
-// graveyard (#7730).
+// graveyard (#7730) or in every player's.
 const (
-	SizeCountsLands              = "land"
-	SizeCountsArtifacts          = "artifact"
-	SizeCountsGraveyardCreatures = "graveyard_creature"
+	SizeCountsLands                 = "land"
+	SizeCountsArtifacts             = "artifact"
+	SizeCountsGraveyardCreatures    = "graveyard_creature"
+	SizeCountsAllGraveyardCreatures = "all_graveyards_creature"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked

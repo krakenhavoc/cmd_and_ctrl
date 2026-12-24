@@ -133,6 +133,15 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 		}
 		return n
 	}
+	if kind == "all_graveyards_creature" {
+		// #6699: every player's, again without c (Lhurgoyf, Mortivore).
+		for id, g := range st.graveyard {
+			if id != c.InstanceID && isCreature(g) {
+				n++
+			}
+		}
+		return n
+	}
 	for _, b := range st.bf {
 		if b.Controller == st.me && isType(b, kind) {
 			n++
