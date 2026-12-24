@@ -8485,7 +8485,7 @@ amends [ADR 0126](decisions/0126-bots-that-play-their-decks.md#amendment-2026-12
 heuristic without it. Measured in
 [the measurement](bot-measurements/6835-an-idle-rock-in-the-first-main-phase.md).
 
-**Ramp is not held for mana the turn can't use** (#7632). Four switches:
+**Ramp is not held for mana the turn can't use** (#7632). Five switches:
 
 - `IdleRockKeepsPayable` (`idle_rock_payable.go`): that rock keeps mana only
   for a held instant this turn's mana, with a land still to play, could pay
@@ -8499,10 +8499,16 @@ heuristic without it. Measured in
   tapped or has to tap to pay for it, since a tapped creature neither attacks
   nor blocks.
 - `PriceSearchedLandDrop` (`searched_land_drop.go`): with no land to play, the
-  land Cultivate puts into the hand is this turn's land drop. The wire doesn't
-  say which tutors find lands, so Sylvan Scrying keeps its old price.
+  land Cultivate or Sylvan Scrying puts into the hand is this turn's land
+  drop. `purpose.tutors_land_to_hand` says the search finds only lands, on a
+  cast or an activated row (a landcycling). A cast that declares `lands` and
+  `tutors` without it is still read as Cultivate was.
+- `PlanSearchedLandMana` (`searched_land_drop.go`): the turn plan also counts
+  that land's mana, one of any colour, for the casts after the search. Two
+  searches in one plan fill one drop. Only the declared field is read, and the
+  land is taken to enter untapped.
 
-`BaselineConfig()` turns all three off, and `heuristic-without:<Switch>` seats
+`BaselineConfig()` turns them all off, and `heuristic-without:<Switch>` seats
 today's heuristic without one. Measured in
 [the measurement](bot-measurements/7632-ramp-the-bot-can-cast.md).
 

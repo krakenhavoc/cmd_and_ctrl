@@ -51,6 +51,9 @@ type purposeSet struct {
 	// tutorsOntoBattlefield is how many of tutors enter the battlefield
 	// rather than the hand (#6665, Config.PriceBattlefieldTutors).
 	tutorsOntoBattlefield int
+	// tutorsLandToHand is how many of tutors can only be a land put into
+	// the hand (#7632, searched_land_drop.go).
+	tutorsLandToHand int
 	// drawsX, drawsCounted and pileSplit are the draws whose amount is
 	// not a printed number (#6593, draw_value.go): the announced X, a
 	// count taken at resolution, and the cards of a pile split. counted
@@ -157,6 +160,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.refundsLands += p.RefundsLands
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
+	ps.tutorsLandToHand += p.TutorsLandToHand
 	ps.selfMill += p.SelfMillTutor
 	ps.tokens += p.Tokens
 	ps.creatureTokens += p.CreatureTokens

@@ -17,6 +17,7 @@ func TestCastableRampOnItsWindows(t *testing.T) {
 		"judged-893461d7-647-s2":  func(c *heuristic.Config) { c.PriceSearchedLandDrop = false },
 		"judged-736069b1-540-s2":  func(c *heuristic.Config) { c.IdleRockKeepsPayable = false },
 		"judged-f1de7fdc-1591-s2": func(c *heuristic.Config) { c.AnimateNeedsUntapped = false },
+		"judged-9dc63ca9-1312-s0": func(c *heuristic.Config) { c.PlanSearchedLandMana = false },
 		"judged-052c330a-1621-s3": func(c *heuristic.Config) { c.IdleRockSurvivesEntry = false },
 	}
 	seen := 0
@@ -71,6 +72,37 @@ func TestFarseekCountsObNixilisOnALiveView(t *testing.T) {
 		p.Input.View.Battlefield.Cards = cards
 		if r := Run(context.Background(), []Position{p}, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
 			t.Errorf("%s with the live field: today's heuristic chose %q (%s)", r.ID, r.Label, r.Reason)
+		}
+		return
+	}
+	t.Fatal("position not found")
+}
+
+// TestSylvanScryingNeedsTheDeclaredLand: judged-9dc63ca9-1312-s0's view was
+// frozen before `tutors_land_to_hand`, and Sylvan Scrying now carries it, as a
+// live view does. Without it nothing says the search finds a land, and the
+// plan casts Harrow.
+func TestSylvanScryingNeedsTheDeclaredLand(t *testing.T) {
+	for _, p := range loadStrength(t) {
+		if p.ID != "judged-9dc63ca9-1312-s0" {
+			continue
+		}
+		seats := append([]protocol.PlayerView(nil), p.Input.View.Seats...)
+		hand := append([]protocol.CardView(nil), seats[0].Hand.Cards...)
+		cleared := false
+		for i := range hand {
+			if hand[i].Name == "Sylvan Scrying" && hand[i].Purpose != nil && hand[i].Purpose.TutorsLandToHand == 1 {
+				hand[i].Purpose = &protocol.PurposeView{Tutors: 1}
+				cleared = true
+			}
+		}
+		if !cleared {
+			t.Fatal("no Sylvan Scrying declaring tutors_land_to_hand in the frozen hand")
+		}
+		seats[0].Hand.Cards = hand
+		p.Input.View.Seats = seats
+		if r := Run(context.Background(), []Position{p}, heuristic.New(), RunOptions{}).Results[0]; r.Outcome == OutcomeAgree {
+			t.Errorf("%s agrees without the field too: it chose %q (%s)", r.ID, r.Label, r.Reason)
 		}
 		return
 	}
