@@ -395,19 +395,23 @@ func ThisTappedToPayTeamwork(ev game.Event, source *game.Card, _ game.Characteri
 	return ev.Kind == game.EventTapCard && ev.CardID == source.InstanceID && ev.TapCause == game.TapCauseTeamwork
 }
 
-// AnAbilityOfEquippedCreatureIsActivated — "whenever an ability of equipped
-// creature is activated, if it isn't a mana ability" (Illusionist's Bracers,
-// Battlemage's Bracers). Watch game.EventActivateAbility, which a mana ability
-// never emits. `source` is the Equipment.
+// AnAbilityOfAttachedPermanentIsActivated — "whenever an ability of equipped
+// creature is activated" (Illusionist's Bracers, Battlemage's Bracers), "whenever
+// a player activates an ability of enchanted creature" (Imprison) or "enchanted
+// artifact" (Artifact Possession). `source` is the Equipment or Aura. A card that
+// says "if it isn't a mana ability" watches game.EventActivateAbility, which a
+// mana ability never emits; one that counts them watches
+// game.EventManaAbilityActivated too.
 //
-// The event comes once the costs are paid (#7665), but the Equipment only comes
-// off with the next state-based check, so a creature its own cost sacrificed,
-// exiled or returned to hand still looks equipped here (#7883). It isn't: "At
+// The event comes once the costs are paid (#7665), but the attachment only comes
+// off with the next state-based check, so a permanent its own cost sacrificed,
+// exiled or returned to hand still looks attached to here (#7883). It isn't: "At
 // the time the ability is considered activated (after all costs are paid),
 // Illusionist's Bracers is no longer equipped to that creature" (its
-// 2013-01-24 ruling). An Equipment that was sacrificed for the cost is already
-// gone and isn't asked.
-func AnAbilityOfEquippedCreatureIsActivated(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+// 2013-01-24 ruling). Neither Aura has a ruling of its own; they follow this one
+// by analogy, by owner decision (#7883). An attachment that was itself
+// sacrificed for the cost is already gone and isn't asked.
+func AnAbilityOfAttachedPermanentIsActivated(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return source.IsAttachedTo(ev.CardID) && OnBattlefield(g, ev.CardID)
 }
 
