@@ -2580,6 +2580,16 @@ more. The enumerator offers one payment per combination of cards, so
 the bot pays with the cheapest. Unexpected Windfall discarding a spare
 land is cast. Discarding the only land in hand early, it is not.
 
+With `DiscardCountsAllSources` (on, #7814, `discard_cost_sources.go`), both
+"sources" above are the mana sources the bot controls, tapped or not
+(`manaSources`), not the mana it has untapped right now. A bot that
+tapped out in its main phase keeps its lands tapped through every
+opponent's turn. Read off the untapped count, eight lands with two open
+made a ninth land in hand a "wanted" one, and the last-land penalty
+applied too. Thrill of Possibility pitching that Swamp was priced
+−1.30, and it was cast once in 607 offers over data67's 32 precon games.
+`heuristic-without:DiscardCountsAllSources` seats the old count.
+
 With `DiscardKeepsHeldPick` (on, #7177), a removal card the window holds
 for an opponent's turn (`hold_removal.go`) costs at least its best held
 cast (`held_pick.go`'s `heldPickBest`) when a cost would discard it. A
@@ -5637,6 +5647,16 @@ whose label aims at "you control" (a charm's counter or protection mode)
 keeps the flat price. `heuristic-baremodes` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.BeneficialClauseKeeps` (`beneficial_clause.go`, #7818), a
+pick in a cast's clause that the card declares `Beneficial` is left out
+of `PriceOwnRemoval`'s reading. Ruinous Intrusion declares `remove` for
+its exile, and its "put X +1/+1 counters on target creature you control"
+clause was read with it. Each own pick counted as exiling that creature,
+so its commander Pantlaza was priced at −2.25 and the counters went on a
+0/2 Hornet Nest (judged57). The clause now declares `Beneficial`.
+`heuristic-without:BeneficialClauseKeeps` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.TokenRemovalShare` (`token_removal.go`, #6568, 0.5), a
 spell that declares `remove` and has one pick, an opposing token its
 clause declares nothing else for, keeps half its removal price. A body
@@ -6006,6 +6026,16 @@ untapped at its controller's beginning of combat, the tap priced −2.69,
 the 1/2 charged as the blocker for a flier it cannot block, and in the
 leftover window Giant Killer tapped itself. `heuristic-tapkeepsattacker`
 turns it off; `BaselineConfig` leaves it off.
+
+With `Config.StationStopsWhenFull` (`station_full.go`, #7819), station
+loses its payoff (`stationPowerPayoff` per point of the tapped
+creature's power, #759) once the Spacecraft's charge counters reach its
+highest station number. The view now carries that number as
+`station_max` (`game.HighestStationNumber`). Before, Exploration
+Broodship at 11 charge counters, past its 8+, tapped Evercoat Ursine
+before combat at +0.50 for counters that unlock nothing (judged57).
+`heuristic-without:StationStopsWhenFull` turns it off; `BaselineConfig`
+leaves it off.
 
 With `Config.PriceManaValueAnimate` (`mv_animate.go`, judged32), the
 pick of an ability of the bot's own that makes "target noncreature
@@ -8720,6 +8750,19 @@ Willow Hill now declare the creature token they give the target's
 controller, so none of them counts as clearing a blocker. The measurement is
 in [the measurement](bot-measurements/6724-standing-grants-menace-poison-and-sturdy-races.md).
 
+**Haste from an Equipment (#7736).** With `Config.KillEquipsHaste` (on,
+`lethal_equip_haste.go`) a haste Equipment is a piece of the kill: cast
+from hand it costs its cast and one equip (the card's `equip_cost`,
+projected from its equip ability) and hastes the biggest creature the line
+casts or the bot already has that cannot attack yet; an equip on offer onto
+such a creature is a piece too. A creature the line casts joins at the size
+its entry counters make it: the board's `creature_entry_counters`, then each
+`creature_enters` row's `entering_counters`, each placement made bigger by
+the board's new `extra_plus_one_counters` (Kami of Whispered Hopes' 1).
+Doublers are left out. In judged-bbcc57bb-1742-s3 the bot now casts Kami,
+then Swiftfoot Boots, and equips the 5/5 beside Grumgully for exactly 9.
+`BaselineConfig()` turns it off.
+
 ### The swing that kills goes before a sweep (#6724, S75)
 
 In two games the heuristic lost to the pin, its all-in swing already
@@ -9077,6 +9120,17 @@ ns), and Wurmcoil Engine was the top pick of one-for-one destroy removal
 in six games of six (#3615 round 12). Reveillark's returns are not
 declared, so they are not counted.
 
+`Config.PriceVictimSteals` (on, `victim_steals.go`, #7810) takes off the
+same kills what a `self_dies` row that declares `steals` takes for the
+victim's controller: the best creature on the battlefield that seat
+doesn't control, at its board value, on the removal's scale. Keiga, the
+Tide Star ("When Keiga dies, gain control of target creature") declares
+it. Before this, bot58's games (#7810) killed Keiga twice with destroy
+removal and its controller took a creature both times. In seed 580013
+that was the bot's own Demolisher Spawn, and Keiga's seat won. An exile
+keeps its full price. `heuristic-without:PriceVictimSteals` seats today's
+heuristic without it.
+
 `Config.PriceCountedTokens` (on) prices an activated row of the bot's own
 whose tokens its source counts by the same token value: Twitching Doll's
 "{T}, Sacrifice: a 2/2 Spider for each counter" was priced at a flat token
@@ -9209,6 +9263,19 @@ outlet that stays (`spareOutlets`; one outlet is always kept). The bot now
 casts the Feeder ("lethal line: Carrion Feeder kills heuristic1") and
 sacrifices it before Teysa. `BaselineConfig()` turns it off;
 `heuristic-blindsacgain` seats today's heuristic without it.
+
+**A leave trigger's returns drain too (#7737).** Reveillark's leave
+trigger declares `fires` `self_leaves` and a `graveyard_return` of two
+creature cards with `max_power` 2. With `Config.DrainCountsReturns` (on,
+`drain_returns.go`) the death count brings the bot's graveyard creature
+cards the return can take into the count as pending bodies, each card
+once, drain payoffs first: they join when their returner dies, as many as
+its returns times its death multiplier (Teysa's extra trigger), and die
+after it. A returned body's own return is not counted, so the count ends,
+and a returner dies first of its rank. In judged-ef0fdf40-1387-s3 the bot
+now sacrifices Reveillark to Carrion Feeder under Teysa: Blood Artist,
+Cruel Celebrant and Elas il-Kor come back and drain heuristic0 out from 12.
+`BaselineConfig()` turns it off.
 
 **The outlet's own death (#6724).** Carrion Feeder's "Sacrifice a
 creature" can sacrifice the Feeder itself. The count above keeps one

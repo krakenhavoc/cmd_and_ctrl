@@ -101,6 +101,11 @@ type Purpose struct {
 	// #7614): the type word of the permanents that make this spell {1}
 	// cheaper each ("Artifact"). Empty for every other card.
 	AffinityFor string
+	// EquipCost is projected from the card's own equip ability (CR 702.6a,
+	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
+	// price casting and equipping an Equipment still in hand. Empty for
+	// every other card, and never declared.
+	EquipCost string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -395,7 +400,8 @@ type Purpose struct {
 	// Blatant Thievery. The permanent leaves the game with its owner
 	// (CR 800.4a). Register sets it on an Aura that takes control of what
 	// it enchants. A steal until end of turn declares TargetPurpose.Threatens
-	// instead. Declared on the card only.
+	// instead. Declared on the card, or on a self_dies triggered row whose
+	// death takes a creature for good (#7810, Keiga, the Tide Star).
 	Steals bool
 	// ExilesHost is set on an activated row of an Aura that exiles the
 	// creature it enchants without targeting it (#7081): Redemption Arc's
@@ -949,6 +955,12 @@ type Purpose struct {
 	// Replacement, which is the engine's own field for the effect; the
 	// heuristic prices the card by the counters the bot expects to put.
 	DoublesPlusOneCounters bool
+	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
+	// put on a permanent its controller controls, that many plus this
+	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
+	// Declared on the card slot only, of a card whose Spec has a
+	// Replacement, as DoublesPlusOneCounters is.
+	ExtraPlusOneCounters int
 	// DoublesTeamCounters: the row doubles the +1/+1 counters on each
 	// creature its controller controls, once, as it resolves (#6595):
 	// Bristly Bill, Spine Sower's "{3}{G}{G}: Double the number of
@@ -1323,6 +1335,12 @@ const (
 	// The row's amounts are what that one death does; the bot charges
 	// an opponent's into a sweep that kills the source.
 	FiresSelfDies TriggerFrequency = "self_dies"
+	// FiresSelfLeaves: once, when its source leaves the battlefield by
+	// any way, a death among them (#7737; Reveillark's "When this
+	// creature leaves the battlefield, return up to two target creature
+	// cards with power 2 or less"). The row's amounts are what that one
+	// exit does; the bot counts a sacrifice's.
+	FiresSelfLeaves TriggerFrequency = "self_leaves"
 	// FiresCreatureAttacks: once for each creature its controller
 	// attacks with (#6724; Hellrider's "whenever a creature you control
 	// attacks"). The row's DamageDefender is what one firing deals the
@@ -1396,7 +1414,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch:
+	case FiresYourUpkeep, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouAttack, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch:
 		return true
 	}
 	return false
@@ -2064,11 +2082,14 @@ const (
 
 // GraveyardReturn is Purpose.GraveyardReturn (#7080): up to Cards cards
 // of Kind go from its controller's graveyard to the battlefield, or to
-// the hand when ToHand is set.
+// the hand when ToHand is set. MaxPower, when above zero, is the most
+// power a returned creature card may have (#7737: Reveillark's "power 2
+// or less").
 type GraveyardReturn struct {
-	Kind   string
-	Cards  int
-	ToHand bool
+	Kind     string
+	Cards    int
+	ToHand   bool
+	MaxPower int
 }
 
 // The kinds of card a GraveyardReturn takes.
@@ -2443,6 +2464,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	for i := range d.Activated {
+		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
+			p.EquipCost = a.Cost.Mana
+		}
+	}
 	for i := range d.SelfCostModifiers {
 		if a := d.SelfCostModifiers[i].AffinityFor; a != "" {
 			p.AffinityFor = a
@@ -2609,6 +2635,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
+	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {
 		out.PickedRemoval = o.PickedRemoval

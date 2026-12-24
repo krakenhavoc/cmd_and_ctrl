@@ -9212,7 +9212,10 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 `Do(TargetPlayerLosesLife{N: 1}, GainLife{Amount: 1})`),
 `ExileChosenTarget` and `GainLifeEqualToSubject`
 ("you gain life equal to its toughness", read off the trigger's
-subject as it resolves). An intervening "if" re-checked as the
+subject as it resolves). "This creature gets +N/+M until end of turn"
+is `ThisGetsUntilEndOfTurn(n, m, label)`, already a `Do` of
+`ThisGetsUntilEOT`; it declares a pump of its source when neither value
+is negative (#7817). An intervening "if" re-checked as the
 ability resolves (CR 603.4) is `If{Cond, Then}` inside the `Do`, with a
 named condition from `cards/effects/footprint_if.go`
 (`Do(If{Cond: CondLifeGained{AtLeast: 3}, Then: []Applier{DrawCards{N: 1}}})`);

@@ -5361,6 +5361,11 @@ export interface PurposeView {
   // controller has with this type word.
   affinity_for?: string;
   returns_land_on_entry?: boolean;
+  // #7736: the mana cost of the card's own equip ability (CR 702.6a), and
+  // the extra +1/+1 counters its controller's permanents get each time
+  // (Kami of Whispered Hopes' 1). Bot data; the client does not read them.
+  equip_cost?: string;
+  extra_plus_one_counters?: number;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;
@@ -6731,6 +6736,9 @@ export interface CardView extends CastSurfaceView {
   // rather than on parsing the type line. An uncatalogued Class
   // carries it too: the level is engine state, not catalog state.
   class_level?: number;
+  // A permanent's highest station number (CR 721.2, #7819), only for a
+  // permanent on the battlefield that has one.
+  station_max?: number;
   // ADR 0071 (CR 719.3): this Case is solved, and its "Solved —"
   // lines are on. Absent — not `false` — for everything else.
   //

@@ -535,7 +535,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 							cplan = better
 						}
 					}
-					return cplan, cost, true
+					// tap32 (#7815): a costed plan that leaves fewer held
+					// cards payable than the plan it replaces is not taken
+					// (autotap_keep_held.go).
+					if probe || g.keepRetryKeepsHeldLocked(p, plan, cplan, excluded, wish) {
+						return cplan, cost, true
+					}
 				}
 				// tap20: one Keep source is unavoidable, and a Signet may
 				// still spare a second (autotap_keep_second.go).
