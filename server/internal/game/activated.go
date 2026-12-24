@@ -1174,6 +1174,10 @@ type ActivatedAbilityShape struct {
 	// the Class's gated abilities the activation turns on, for the view
 	// (ClassLevelPurposesPtr, #7080). Zero on every other ability.
 	ClassLevelTo int
+	// LevelStatic is what a static the level turns on does, when the
+	// card declares it (effects.LevelUpWithStatic, #7080): a gated static
+	// has no Purpose of its own. Read by ClassLevelPurposesPtr alone.
+	LevelStatic Purpose
 
 	// Reconfigure marks both CR 702.151a reconfigure abilities, the
 	// attach and the unattach. Set by effects.Reconfigure and by no

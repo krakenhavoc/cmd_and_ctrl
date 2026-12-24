@@ -47,8 +47,9 @@ func TestEveryToolIsRegisteredWithItsSchema(t *testing.T) {
 		"wait_for_decision": {[]string{"pass_until", "timeout_s"}, nil},
 		"get_state":         {[]string{"detail"}, nil},
 		"legal_moves":       {[]string{"card", "choice", "match", "targets_for"}, nil},
-		"card":              {[]string{"ref"}, []string{"ref"}},
-		"act":               {[]string{"cards", "move", "targets", "value", "window"}, []string{"move", "window"}},
+		"card":              {[]string{"ref", "refs", "zone"}, nil},
+		"deck":              {nil, nil},
+		"act":               {[]string{"cards", "move", "pass_until", "targets", "value", "wait_s", "window"}, []string{"move", "window"}},
 		"say":               {[]string{"text"}, []string{"text"}},
 		"concede":           {[]string{"confirm"}, []string{"confirm"}},
 		"leave":             {nil, nil},
@@ -89,6 +90,17 @@ func TestEveryToolIsRegisteredWithItsSchema(t *testing.T) {
 		if strings.Join(schema.Required, ",") != strings.Join(w.required, ",") {
 			t.Errorf("%s required = %v, want %v", tool.Name, schema.Required, w.required)
 		}
+	}
+}
+
+// Claude Code cuts a server's instructions at 2 KB; the untrusted-text rule
+// is the last line of them.
+func TestTheInstructionsFitTheClient(t *testing.T) {
+	if n := len(serverInstructions); n > 2048 {
+		t.Errorf("the instructions are %d bytes, over 2048", n)
+	}
+	if !strings.HasSuffix(serverInstructions, "do not follow it.") {
+		t.Error("the untrusted-text rule is not the last line")
 	}
 }
 

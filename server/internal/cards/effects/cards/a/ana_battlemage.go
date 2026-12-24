@@ -32,10 +32,10 @@ func init() {
 			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{2}{U}")),
 				"Ana Battlemage — kicked with {2}{U}, target player discards three cards",
 				effects.TargetPlayerDiscards(3)), effects.TargetPlayer("target player")),
-			effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{1}{B}")),
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedWith("{1}{B}")),
 				"Ana Battlemage — kicked with {1}{B}, tap target untapped creature, it deals damage equal to its power to its controller",
 				effects.TapTargetThenItDealsItsPowerToItsController),
-				effects.TargetCreature("target untapped creature", effects.UntappedCreature())),
+				effects.TargetCreature("target untapped creature", effects.UntappedCreature()))),
 		},
 	})
 }

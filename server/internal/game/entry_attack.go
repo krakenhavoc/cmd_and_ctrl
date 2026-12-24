@@ -132,6 +132,18 @@ func (g *Game) entryAttackOptionsLocked(targets []uuid.UUID) []ChoiceOption {
 	return out
 }
 
+// EntryAttackOptionsForEffect is entryAttackOptionsLocked for a card file
+// that asks "what does it attack?" itself (effects.AttackPick): the same
+// question, so the same options, each naming its defender.
+//
+// Caller must hold g.mu.
+func (g *Game) EntryAttackOptionsForEffect(targets []uuid.UUID) []ChoiceOption {
+	return g.entryAttackOptionsLocked(targets)
+}
+
+// EntryAttackOptionTarget is entryAttackOptionTarget for the same callers.
+func EntryAttackOptionTarget(opt ChoiceOption) uuid.UUID { return entryAttackOptionTarget(opt) }
+
 // entryAttackOptionTarget is the defender an option names.
 func entryAttackOptionTarget(opt ChoiceOption) uuid.UUID {
 	if opt.Player != uuid.Nil {
@@ -195,13 +207,15 @@ func (g *Game) offerEntryAttackLocked(ev *ReplacementEvent, chosen activeReplace
 		source = chosen.source.InstanceID
 	}
 	id := g.QueueChoiceForEffect(PendingChoice{
-		Kind:                 PendingChoiceEntryAttackTarget,
-		Chooser:              chooser,
-		FromPlayer:           chooser,
-		Count:                1,
-		Source:               source,
-		Reason:               question,
-		PickOptions:          g.entryAttackOptionsLocked(candidates),
+		Kind:        PendingChoiceEntryAttackTarget,
+		Chooser:     chooser,
+		FromPlayer:  chooser,
+		Count:       1,
+		Source:      source,
+		Reason:      question,
+		PickOptions: g.entryAttackOptionsLocked(candidates),
+		// #7552: the entering card, so the chooser can weigh the attack.
+		OptionSubject:        ev.CardID,
 		ReplacementEffectIDs: []ReplacementEffectID{chosen.id},
 		replacementResume: &replacementResumeFrame{
 			ev:         ev,

@@ -21,6 +21,7 @@ func init() {
 		OracleID:      "04e9ac31-3377-4a4c-9337-53ee0ada882a",
 		Name:          "Traitor's Roar",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{DamagesUntargetedPlayer: true},
 		Targets:       effects.TargetCreature("target untapped creature", effects.UntappedCreature()),
 		OptionalCosts: []game.AdditionalCost{effects.Conspire()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -279,9 +279,17 @@
     gap: 4px 12px;
     padding: 10px 12px 10px 16px;
     border-radius: var(--radius-lg);
-    border-color: var(--accent-line);
-    background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+    border-color: var(--border);
     box-shadow: none;
+  }
+  /* The page keeps its one primary: a tip's button here is quiet. */
+  .hint-card.inline .hint-primary {
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg);
+  }
+  .hint-card.inline .hint-primary:hover {
+    background: var(--overlay);
   }
   .hint-card.inline .hint-body {
     flex: 1 1 320px;

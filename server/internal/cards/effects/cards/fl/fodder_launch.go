@@ -25,7 +25,7 @@ func init() {
 		Name:           "Fodder Launch",
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("a Goblin", effects.Subtype("Goblin")),
-		Purpose:        game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -5, -5))},
+		Purpose:        game.Purpose{Targets: game.ForTargets(effects.HarmUntilEOT(0, -5, -5)), DamagesUntargetedPlayer: true},
 		Targets:        effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

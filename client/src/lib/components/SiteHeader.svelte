@@ -375,7 +375,7 @@
     </nav>
 
     <div class="account">
-      <span class="ping-slot"><ServerPing /></span>
+      <span class="ping-slot"><ServerPing compact /></span>
       {#if invite}
         <!-- ADR 0156 §6: the CMD & CTRL Discord on every page outside the table.
              Hidden when the server names no invite. -->
@@ -553,31 +553,25 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: blur(10px);
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
-  }
-  /* Magic's five colours, W U B R G, along the top edge (the colour-
-     identity tokens). Hard stops, so it is five flat bands, not a
-     gradient. */
-  .site-header::before {
-    content: "";
-    display: block;
-    height: 3px;
-    background: linear-gradient(
-      90deg,
-      var(--identity-w) 0 20%,
-      var(--identity-u) 20% 40%,
-      var(--identity-b) 40% 60%,
-      var(--identity-r) 60% 80%,
-      var(--identity-g) 80% 100%
-    );
   }
   .ping-slot {
     display: inline-flex;
     margin-right: 4px;
   }
-  /* At phone width the header needs the room more than the ping. */
+  /* The ping is a dot until there is room for its words: a tablet's row
+     holds the nav and the account without wrapping. The words stay for a
+     screen reader and in the title. */
+  @media (max-width: 1099px) {
+    .ping-slot :global(.text) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
   @media (max-width: 599px) {
     .ping-slot {
       display: none;
@@ -585,13 +579,13 @@
   }
   .row {
     max-width: 1200px;
-    min-height: 60px;
+    min-height: 48px;
     margin: 0 auto;
-    padding: 8px var(--page-gutter);
+    padding: 4px var(--page-gutter);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 24px;
+    gap: 0 20px;
     box-sizing: content-box;
   }
   .wordmark {
@@ -617,15 +611,16 @@
     gap: 2px;
   }
   .grp + .grp {
-    margin-left: 10px;
-    padding-left: 14px;
+    margin-left: 6px;
+    padding-left: 8px;
     border-left: 1px solid var(--border);
   }
   .site-nav a {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    height: 34px;
-    padding: 0 11px;
+    height: 36px;
+    padding: 0 9px;
     border-radius: var(--radius);
     color: var(--fg-muted);
     font-size: 14px;
@@ -634,12 +629,21 @@
     white-space: nowrap;
   }
   .site-nav a:hover {
-    background: var(--surface-hover);
+    background: var(--overlay);
     color: var(--fg);
   }
+  /* Where you are: the tab's rule sits on the header's own bottom edge. */
   .site-nav a.current {
     color: var(--fg);
-    background: var(--surface-raised);
+  }
+  .site-nav a.current:not(.admin-link)::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: -10px;
+    height: 2px;
+    background: var(--accent);
   }
 
   /* Admin mode, visible from the nav: an accent-tinted pill. */
@@ -852,8 +856,44 @@
     display: none;
   }
 
+  /* A tablet's row, signed in with every icon showing, fits 820px on one
+     line: tighter gaps, nothing hidden. Admin mode's extra link may still
+     wrap it. */
+  @media (min-width: 600px) and (max-width: 1099px) {
+    .row {
+      column-gap: 12px;
+    }
+    .ping-slot {
+      margin-right: 0;
+    }
+    .site-nav {
+      gap: 0;
+    }
+    .grp {
+      gap: 0;
+    }
+    .grp + .grp {
+      margin-left: 4px;
+      padding-left: 4px;
+    }
+    .site-nav a {
+      padding: 0 7px;
+      font-size: 13.5px;
+    }
+    .site-nav a.current:not(.admin-link)::after {
+      left: 7px;
+      right: 7px;
+    }
+    .account {
+      gap: 0;
+    }
+    .acct {
+      margin-left: 4px;
+    }
+  }
+
   /* Public pages at phone width (#3877): one row, the wordmark and the
-     controls, about 60px with the colour strip. The nav links, the C2
+     controls, about 60px. The nav links, the C2
      Discord and the bug report move into a panel under the row, opened
      by the menu button. Tap targets are 44px. The one phone breakpoint
      the table's own rules also use (599px); DESIGN.md §5. */
@@ -956,6 +996,15 @@
     }
     .site-nav.open {
       display: flex;
+    }
+    /* In the panel the rule stands at the row's start. */
+    .site-nav a.current:not(.admin-link)::after {
+      left: 0;
+      right: auto;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      height: auto;
     }
     .grp {
       flex-direction: column;

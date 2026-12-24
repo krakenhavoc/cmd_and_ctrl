@@ -101,6 +101,8 @@ var naturalSelectionAskShuffle = CardTail("old-b898/natural-selection-ask-shuffl
 		NoLabel:  "Keep that order",
 		Then:     naturalSelectionShuffle,
 		Carry:    o.Tail.Carry,
+
+		AcceptShufflesOrderedTop: true,
 	}.Apply(ctx)
 })
 

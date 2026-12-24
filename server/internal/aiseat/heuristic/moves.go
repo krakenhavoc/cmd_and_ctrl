@@ -1456,6 +1456,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// sources (damage_bonus.go).
 			v += p.amplifierYield(st, card)
 		}
+		// #7317: a creature spell fires the bot's own enter triggers
+		// (cast_enter_payoff.go); a bestowed one enters as an Aura. They
+		// fire for a body that dies as it enters too (CR 603.6a).
+		if !p.isBestowCast(cp) {
+			v += p.castEnterPayoffs(st, card, cp)
+		}
 		// #6657: Mana Drain's refund, the countered spell's mana value
 		// (counter_threat.go).
 		v += st.counterRefundValue(p.cfg, card, targets)

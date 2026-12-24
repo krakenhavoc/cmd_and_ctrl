@@ -427,7 +427,8 @@ const (
 	// standing answer (ADR 0127 §6): "Bob paid {1} for Rhystic Study
 	// (automatic)". `Call` is the answer ("pay", "dont_pay", "yes",
 	// "no", or "cant_pay" for a pay-unless declined because the player
-	// couldn't pay it, #6804), public as the answer is in paper; `Label`
+	// couldn't pay it, #6804, or "target" for a trigger's only legal
+	// target, #7492, which is `Target` or `TargetSeat`), public as the answer is in paper; `Label`
 	// is the cost on a "pay" or "cant_pay", or the trigger's stack label on an optional trigger,
 	// redacted with the card's name. "(automatic)" is public too: CR
 	// 732.1a asks that the table understand each player's shortcut.
@@ -2470,6 +2471,12 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		// LogTrigger's does, and is redacted off the source's knower set
 		// the same way (#1257).
 		base.ability = ev.Call == game.AutoAnswerCallYes || ev.Call == game.AutoAnswerCallNo
+		if ev.Call == game.AutoAnswerCallTarget {
+			// #7492: the target picked. The card is the trigger's source,
+			// so it is redacted as an ability's is.
+			base.ability = true
+			base.setTarget(ev.Target, seatOf)
+		}
 		return base, true
 
 	case game.EventTriggersOrdered:
@@ -3715,7 +3722,7 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogLoop:
 		return actor + " " + e.Label
 	case LogAutoAnswer:
-		return renderAutoAnswerText(*e, actor, cardName)
+		return renderAutoAnswerText(*e, actor, cardName, targetName)
 	case LogTriggersOrdered:
 		return renderTriggersOrderedText(*e, actor)
 	case LogTrigger:
@@ -4659,12 +4666,13 @@ func renderTriggersOrderedText(e LogEvent, actor string) string {
 //	Bob paid {1} for Rhystic Study (automatic)
 //	Bob didn't pay for Rhystic Study (automatic)
 //	Bob couldn't pay {1} for Rhystic Study (automatic)
+//	Bob chose Grizzly Bears as the target for Ravenous Chupacabra (automatic)
 //	Alice answered Yes to Consecrated Sphinx — draw two cards (automatic)
 //	Luke ordered Pitiless Plunderer — create a Treasure, then Falkenrath Noble — drain 1 (automatic)
 //
 // A redacted entry has lost the card's name and the label with it, and
 // says only that a standing answer was given.
-func renderAutoAnswerText(e LogEvent, actor, cardName string) string {
+func renderAutoAnswerText(e LogEvent, actor, cardName, targetName string) string {
 	card := nameOr(cardName, "a card")
 	switch e.Call {
 	case game.AutoAnswerCallPay:
@@ -4680,6 +4688,16 @@ func renderAutoAnswerText(e LogEvent, actor, cardName string) string {
 			return fmt.Sprintf("%s couldn't pay for %s (automatic)", actor, card)
 		}
 		return fmt.Sprintf("%s couldn't pay %s for %s (automatic)", actor, e.Label, card)
+	case game.AutoAnswerCallTarget:
+		// #7492: the target has no name when it is a face-down card, one
+		// this viewer may not identify, or an ability on the stack.
+		if e.TargetSeat != nil {
+			targetName = e.targetSeatName
+		}
+		if targetName == "" {
+			return fmt.Sprintf("%s chose the only legal target for %s (automatic)", actor, card)
+		}
+		return fmt.Sprintf("%s chose %s as the target for %s (automatic)", actor, targetName, card)
 	case game.AutoAnswerCallOrder:
 		// ADR 0018's eighth amendment: a remembered trigger order. Label
 		// is the rows' stack labels in resolution order, which the stack

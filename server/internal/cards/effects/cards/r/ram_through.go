@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "4b1befff-48fa-47a3-832e-bdaf43495c02",
 		Name:         "Ram Through",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature you don't control", effects.OpponentControls()),

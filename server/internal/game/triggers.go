@@ -705,6 +705,15 @@ type TriggeredAbility struct {
 	// the bot, which prices a creature whose death pays something as
 	// costing less to lose (#6611). The engine never reads it.
 	Dies bool
+
+	// DamagedPayoff marks a row that pays its controller whenever its own
+	// object is dealt damage, combat or not (Boros Reckoner, enrage). Not
+	// set on a row that costs its controller (Jackal Pup), waits for
+	// combat damage or a minimum, or watches other objects too. Projected
+	// onto the row's `ability_rows` entry for the bot, which prices damage
+	// that does not kill such a creature as a loss (#7099). The engine
+	// never reads it.
+	DamagedPayoff bool
 }
 
 // ExertRow is TriggeredAbility.Exert: which of exert's triggers a row

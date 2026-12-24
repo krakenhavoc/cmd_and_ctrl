@@ -247,3 +247,69 @@ func TestRoomDeclinesAPromptThatCantBePaid(t *testing.T) {
 		t.Error("the undone decline is not open and asked by hand")
 	}
 }
+
+// #7492: a trigger whose target has one legal choice is aimed as a commit
+// of its own, stamped with its controller and free to undo, and an undone
+// pick is asked by hand from then on.
+func TestRoomPicksATriggersOnlyTarget(t *testing.T) {
+	room, g := newAutoAnswerRoom(t)
+	me, other := g.Seats[0], g.Seats[1]
+	const oracle = "test-7492-ws-only-target"
+	source := game.Card{InstanceID: uuid.New(), Name: "Test Chupacabra", OracleID: oracle, TypeLine: "Creature — Beast", Owner: me.ID, Controller: me.ID}
+	bear := game.Card{InstanceID: uuid.New(), Name: "Test Bear", TypeLine: "Creature — Bear", Owner: other.ID, Controller: other.ID}
+	prev := game.CatalogTriggers
+	t.Cleanup(func() { game.CatalogTriggers = prev })
+	game.CatalogTriggers = func(id string) []game.TriggeredAbility {
+		if id != oracle {
+			return nil
+		}
+		return []game.TriggeredAbility{{
+			Watches:   []game.EventKind{game.EventCast},
+			AppliesTo: func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return true },
+			Key:       "Test Chupacabra — destroy target creature an opponent controls",
+			Effect:    func(*game.Game, *game.StackItem) error { return nil },
+			Targets: &game.TargetSpec{
+				Mode: "creature", Label: "target creature an opponent controls", Zones: []game.ZoneKind{game.ZoneBattlefield},
+				CardOK: func(_ *game.Game, me uuid.UUID, c game.Card, _ game.ZoneKind) bool {
+					return c.IsCreature() && c.Controller != me
+				},
+				Min: 1, Max: 1,
+			},
+		}}
+	}
+	g.Battlefield.PushTop(source)
+	g.Battlefield.PushTop(bear)
+
+	view, _, err := room.Apply(other.ID, func() error {
+		g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventCast, Actor: other.ID}) })
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(g.PendingChoices) != 0 || len(room.undoStack) != 2 {
+		t.Fatalf("open %d, undo entries %d; want 0 and 2", len(g.PendingChoices), len(room.undoStack))
+	}
+	if top := room.undoStack[1]; top.caller != me.ID || !top.freeUndo {
+		t.Errorf("top entry = caller %v free %v, want the trigger's controller and free", top.caller, top.freeUndo)
+	}
+	if got := view.Log[len(view.Log)-1]; view.Seats[0].UndoAutoAnswer == 0 {
+		t.Errorf("no undo_auto_answer on the controller's seat (last line %+v)", got)
+	}
+	me.UndosRemaining = 0
+	if _, _, err := room.Undo(me.ID); err != nil {
+		t.Fatalf("undoing the pick: %v", err)
+	}
+	for range 2 {
+		if _, _, err := room.Apply(other.ID, func() error { return nil }); err != nil {
+			t.Fatal(err)
+		}
+		if len(g.PendingChoices) != 1 || g.PendingChoices[0].Kind != game.PendingChoicePickTarget ||
+			g.PendingChoices[0].AskedByHand != game.AskedByHandUndone {
+			t.Fatalf("prompts = %+v, want the target asked by hand", g.PendingChoices)
+		}
+	}
+	if err := g.ResolvePickTarget(g.PendingChoices[0].ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: bear.InstanceID}); err != nil {
+		t.Fatalf("the player's own pick: %v", err)
+	}
+}

@@ -174,7 +174,6 @@
 </script>
 
 <Page
-  eyebrow="Draft"
   title={L.myCubes}
   lede="A cube is your own list of cards to draft: it is shuffled and dealt into packs in place of a set’s. Only you can see your cubes."
   width="wide"

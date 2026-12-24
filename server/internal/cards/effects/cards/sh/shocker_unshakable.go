@@ -33,7 +33,7 @@ func init() {
 			}, "first strike"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			effects.TriggerDamagingUntargetedPlayer(effects.Targeting(
 				effects.WhenThisEnters("Shocker, Unshakable — 2 damage to target creature and 2 damage to that creature's controller",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
@@ -51,7 +51,7 @@ func init() {
 						}
 						return effects.DealDamage{Source: item.SourceCardID, Target: controller, Amount: 2}.Apply(ctx)
 					}),
-				effects.TargetCreature("target creature")),
+				effects.TargetCreature("target creature"))),
 		},
 	})
 }

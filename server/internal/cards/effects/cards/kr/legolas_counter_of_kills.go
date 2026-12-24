@@ -47,9 +47,12 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
 			untap,
-			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #7477: a counter for each opposing creature that dies, which a
+			// block reads before regular damage when first strike kills it.
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18OpponentsCreatureDied(ev, source, g)
 			}, "Legolas, Counter of Kills — put a +1/+1 counter on Legolas", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+				game.Purpose{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}),
 		},
 	})
 }

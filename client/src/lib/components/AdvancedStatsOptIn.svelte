@@ -59,7 +59,7 @@
     font-size: 0.85rem;
   }
   .opt-in {
-    margin-bottom: 16px;
+    margin-bottom: 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

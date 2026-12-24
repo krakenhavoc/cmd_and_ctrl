@@ -332,6 +332,18 @@ reaching for a cheaper model.
 > log. The MEASUREMENT still waits on a keyed endpoint; the path no
 > longer does. See the #1060 / #735 amendment at the foot of this ADR.
 
+> **Update, 2026-12-23 (#7533).** Layer A's share had fallen under the
+> floor: 75.3% of 19,008 windows over ten games of the same test (seeds
+> 3100 to 3109). The heuristic now holds instant removal for a better
+> moment (#6596), so a burn spell stays in hand and every later window
+> offers it. 57% of the windows that escalated were a Lightning Bolt the
+> heuristic then did not cast. A new rule, `hold-burn`, passes the quiet
+> ones on another player's turn, where the answer needs no judgement
+> (`aiseat/rules/hold_burn.go`). Layer A now absorbs **81.6%** of the
+> same windows: `forced` 38.6%, `mana-only` 36.2%, `hold-burn` 6.3%,
+> `same-land` 0.6%, with no disagreement with the heuristic. Fifteen
+> games on other seeds gave 83.2%. The 80% floor is unchanged.
+
 ### 6. Tiers are the difficulty slider
 
 | Tier | Layers | Cost | For |

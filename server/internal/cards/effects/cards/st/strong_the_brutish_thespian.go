@@ -43,7 +43,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), "Strong, the Brutish Thespian — ward {2}"),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:       []game.EventKind{game.EventDealDamage},
+				DamagedPayoff: true,
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35SelfWasDealtDamage(ev, source)
 				},

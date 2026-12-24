@@ -381,6 +381,12 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// youPrevent and youCombatPrevent are set where a threat, or a combat,
+	// could deal damage to the seat itself (#7313, you_prevent.go).
+	youPrevent, youCombatPrevent bool
+	// threats are the stack items whose threat counts now (readStack,
+	// #7173), for readYouThreat.
+	threats []stackEntry
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -405,6 +411,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.surviveWide = true
 	}
 	w.matched |= fromStack
+	w.readYouThreat(g, seat)
 	if g.Turn.Step == game.StepUpkeep && !active {
 		w.matched |= game.AnswerRestrict
 	}
@@ -834,6 +841,7 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 		}
 		read = append(read, e)
 	}
+	w.threats = read
 	w.readStackEntries(g, seat, read)
 }
 
@@ -1240,7 +1248,8 @@ func damageOnlyRow(p game.Purpose) bool {
 			return false
 		}
 	}
-	p.Targets = nil
+	// Damage to a player it doesn't target (#7313) is still only damage.
+	p.Targets, p.DamagesUntargetedPlayer = nil, false
 	return len(list) > 0 && reflect.DeepEqual(p, game.Purpose{})
 }
 
@@ -1286,7 +1295,7 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card.
 func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, self *game.Card) *bool {
-	matched := w.combatOnlyPrevent(w.matched, p.PreventsCombatDamageOnly)
+	matched := w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou)
 	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -1718,12 +1727,14 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // whatever else it declares (#6965).
 //
 // combatOnly is whether every prevention the announcement declares is of
-// combat damage alone (castPreventsCombatOnly, #7251).
+// combat damage alone (castPreventsCombatOnly, #7251), and youOnly
+// whether every one is of damage to its caster (castPreventsYouOnly,
+// #7313).
 //
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
 // the one verdict a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1743,5 +1754,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, answers game.Answers, target
 		now := true
 		return &now
 	}
-	return w.verdictMatching(w.combatOnlyPrevent(w.matched, combatOnly), answers, targetsStack, nil)
+	return w.verdictMatching(w.narrowPrevent(w.matched, combatOnly, youOnly), answers, targetsStack, nil)
 }

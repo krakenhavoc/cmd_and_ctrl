@@ -19,10 +19,26 @@ func Cmdr2B08EnrageTrigger(key string, effect Effect) game.TriggeredAbility {
 		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 			return B35SelfWasDealtDamage(ev, source)
 		},
-		Key:        key,
-		AtBatchEnd: ThatMuchDamage(),
-		Effect:     effect,
+		Key:           key,
+		AtBatchEnd:    ThatMuchDamage(),
+		Effect:        effect,
+		DamagedPayoff: true,
 	}
+}
+
+// PaysWhenDamaged marks a "whenever this creature is dealt damage" row that
+// pays its controller (game.TriggeredAbility.DamagedPayoff, #7099).
+func PaysWhenDamaged(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamagedPayoff = true
+	return t
+}
+
+// NoPayoffWhenDamaged clears the mark Cmdr2B08EnrageTrigger sets, for a row
+// that costs its controller (Jackal Pup) or hits everyone (Coalhauler
+// Swine).
+func NoPayoffWhenDamaged(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamagedPayoff = false
+	return t
 }
 
 // cmdr2B08DrawThatMany is "draw that many cards" for a trigger whose event

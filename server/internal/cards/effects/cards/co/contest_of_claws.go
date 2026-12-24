@@ -24,6 +24,8 @@ func init() {
 		Name:         "Contest of Claws",
 		Completeness: effects.CompletenessFull,
 		Discovers:    true,
+		// #7099: the biter's damage is priced; the discover is not.
+		Purpose: effects.BitePurpose(),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.Distinct(effects.TargetCreature("another target creature")),
