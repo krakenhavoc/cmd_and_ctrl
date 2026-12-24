@@ -4956,6 +4956,16 @@ off the cost of every creature it sacrifices. A payoff's own row does
 not count towards its own sacrifice. Sacrificing a commander or a big
 creature for the payoffs is still not worth it.
 
+With `CastDeathDrainByLife` on (#7634, `cast_death_drain.go`), a cast whose
+cost sacrifices a creature (Deadly Dispute, Altar's Reap) is credited with
+what the declared drains take at the life each seat is on, by `giftsValue`,
+when that is more than the flat `DeathPayoff`: Cauldron of Essence's 1 life
+counts 3.60 with the last opponent at 5 and the flat 0.60 while nobody is in
+the danger zone. An activated outlet keeps the flat credit, since it can wait
+until the drains kill, and so does the bot's commander. A Treasure the spell
+makes stays at `TokenWeight` (0.50). `heuristic-without:CastDeathDrainByLife`
+([the measurement](bot-measurements/7634-a-casts-sacrifice-drains-by-life.md)).
+
 With `OneShotManaAsToken` on (#2480), a token whose every mana ability
 sacrifices it (a Treasure) costs `TokenWeight` (0.50) when it is given
 up to pay a cost, rather than its board value as a mana source (1.00).
