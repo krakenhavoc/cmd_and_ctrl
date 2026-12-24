@@ -21,6 +21,7 @@ func init() {
 		OracleID:     "19ea326f-45ff-4bc0-a957-7d3f22dd8c6f",
 		Name:         "Flicker",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.ForTargets(effects.FlickersTarget(0)), // #8028: back at once, a new object
 		Targets:      effects.TargetPermanent("target nontoken permanent", effects.Not(effects.IsTokenPredicate())),
 		OnResolve:    effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error { return effects.Flicker{Target: id}.Apply(ctx) })),
 	})

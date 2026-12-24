@@ -3604,6 +3604,15 @@ type Config struct {
 	// (flicker_later.go, #7877). Off, the pick is priced as removed for
 	// good. On in DefaultConfig; off in BaselineConfig.
 	PriceDelayedFlickers bool
+	// FlickerSparesEntersPicks prices a declared flicker, at once or
+	// later, of an opponent's nontoken permanent with a "when this
+	// enters" row at no more than taking it out of combat: it comes back
+	// and its enters trigger fires again for its controller
+	// (flicker_enters_pick.go, #8028). Off (the baseline and
+	// `heuristic-without:FlickerSparesEntersPicks`) a delayed flicker's
+	// pick keeps phaseOutShare of its removal price, and Roon's exile of
+	// Avenger of Zendikar is still among the bot's best moves.
+	FlickerSparesEntersPicks bool
 	// PriceForeignPermanentPicks keeps an own_permanents pick of a
 	// permanent the bot does not control from PriceOwnPermanentPicks'
 	// give-up price, and prices a prompt that copies what it names by what
@@ -10006,6 +10015,9 @@ func DefaultConfig() Config {
 		PriceKickedEach: true,
 		// #7853: under a wipe, an outlet sacrifices itself last.
 		OutletSacrificesLast: true,
+		// #8028: a flicker that hands its pick's enters trigger back is no
+		// removal.
+		FlickerSparesEntersPicks: true,
 		// data70: an exile on the stack takes an indestructible pick.
 		StackExileIgnoresIndestructible: true,
 		// data70: a loop of its own casts stops at castLoopCap.
@@ -11199,6 +11211,7 @@ func BaselineConfig() Config {
 	c.IdleRockPaysKicker = false
 	c.PriceKickedEach = false
 	c.OutletSacrificesLast = false
+	c.FlickerSparesEntersPicks = false
 	c.StackExileIgnoresIndestructible = false
 	c.StopCastLoops = false
 	c.PriceDelayedFlickers = false
