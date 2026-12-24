@@ -2964,7 +2964,15 @@ Authorization: admin or any seat (player / spectator) in this game,
 and a signed-in person whose account held a seat in it, through any
 session (the Tables page's History, ADR 0158 §1 item 3). Everyone but
 the admin waits for the game to end and gets the log filtered for
-their own seat (a spectator, the public view). Returns 204 when no Apply has fired yet (empty replay). The
+their own seat (a spectator, the public view). The file does not record who
+knew which card, so a filtered replay says no more than that person's live
+frames did, and often less (#7948): cards come without their names, a log
+line names only a revealed companion or a card its frame shows face up in a
+public zone (not a commander in the command zone, which can be secret), and
+otherwise reads "a card" and loses the fields that go with a name; a line of
+a kind the server does not know keeps only who and when; and a
+replacement-order prompt's rows are worded for its chooser alone. Returns
+204 when no Apply has fired yet (empty replay). The
 crash-recovery dump (single `<game-id>.json` file holding the
 latest snapshot) is orthogonal — it exists for server restarts;
 the replay log is the additive history.

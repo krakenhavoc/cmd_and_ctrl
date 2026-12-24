@@ -3463,10 +3463,10 @@ func writeAutoTapPreview(
 // WHAT. "The game is over" is not the same as "everyone may now read
 // everyone's hidden information." Admins get the log verbatim — bug
 // triage and the pinned bug-report replay need full fidelity. Every
-// other caller gets it streamed through protocol.FilterViewFor for
-// their own seat, which makes the endpoint consistent with the live
-// WS path: ws.Hub already filters every snapshot it broadcasts with
-// exactly this function, so an unfiltered replay was the one way to
+// other caller gets it streamed through protocol.FilterReplayViewFor
+// for their own seat: the filter ws.Hub puts every snapshot through
+// before it broadcasts it, and stricter where the file doesn't say what
+// is hidden (#7948). An unfiltered replay was the one way to
 // obtain state the socket had deliberately withheld. After this, a
 // replay can never show a viewer more than they legitimately saw at
 // the table — and the WHEN gate above becomes defence in depth
@@ -3565,7 +3565,7 @@ func replayViewerID(p auth.Principal) string {
 }
 
 // streamFilteredReplay copies the JSONL replay from src to w, passing
-// each snapshot's GameView through FilterViewFor for the given viewer
+// each snapshot's GameView through FilterReplayViewFor for the given viewer
 // and preserving line order and Seq numbers.
 //
 // Decoding with json.Decoder rather than bufio.Scanner is deliberate:
@@ -3589,7 +3589,7 @@ func streamFilteredReplay(c Config, w http.ResponseWriter, src io.Reader, viewer
 			}
 			return
 		}
-		payload.Game = protocol.FilterViewFor(payload.Game, viewerID)
+		payload.Game = protocol.FilterReplayViewFor(payload.Game, viewerID)
 		if err := enc.Encode(payload); err != nil {
 			// Client hung up mid-download. Nothing to report.
 			return
