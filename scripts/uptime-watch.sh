@@ -13,7 +13,8 @@
 # State is one GitHub issue labelled `outage`, titled "`monitoring` heartbeat lost":
 #   stale, no open issue -> open one, post ONE Discord message
 #   stale, issue open    -> nothing (no repeat posts)
-#   fresh, issue open    -> comment the gap, close it, post ONE recovery
+#   fresh, issue open    -> comment the gap, close it (dropping an
+#                           `in-progress` claim), post ONE recovery
 #   fresh, none open     -> nothing
 #
 # Env: GH_TOKEN, GITHUB_REPOSITORY (set by Actions);
@@ -77,7 +78,7 @@ post() {
 title='`monitoring` heartbeat lost'
 # In a dry run the label may not exist yet; an empty list is the right answer.
 open_json=$(gh issue list --repo "$REPO" --label outage --state open --limit 100 \
-  --json number,title,createdAt,url 2>/dev/null) || open_json='[]'
+  --json number,title,createdAt,url,labels 2>/dev/null) || open_json='[]'
 issue=$(jq -c --arg t "$title" '[.[] | select(.title == $t)][0] // empty' <<<"$open_json")
 stamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -121,6 +122,10 @@ else
     gh issue comment "$num" --repo "$REPO" \
       --body "The heartbeat is fresh again as of $stamp. The gap was about $gap." || rc=1
     gh issue close "$num" --repo "$REPO" --reason completed || rc=1
+    # No workflow sees a close made with Actions' own token.
+    if [ "$rc" -eq 0 ] && jq -e 'any(.labels[]?; .name == "in-progress")' >/dev/null <<<"$issue"; then
+      gh api --silent -X DELETE "repos/$REPO/issues/$num/labels/in-progress" || rc=1
+    fi
     post "HEARTBEAT BACK: the monitoring VM is checking in again after about $gap. $issue_url"
     exit "$rc"
   fi

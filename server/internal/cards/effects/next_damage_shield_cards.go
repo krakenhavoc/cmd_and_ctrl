@@ -15,7 +15,7 @@ func NextDamageShieldRow(label string, cost game.AbilityCost, targets *game.Targ
 		Label:   label,
 		Cost:    cost,
 		Targets: targets,
-		Purpose: PreventsDamage(),
+		Purpose: shieldRowPurpose(shield),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return shield.Apply(NewContext(g, item))
 		},
@@ -83,7 +83,7 @@ func ChosenColorShieldRow(label string, cost game.AbilityCost) ActivatedAbility 
 	return ActivatedAbility{
 		Label:   label,
 		Cost:    cost,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsDamageToYou(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			info, ok := ctx.SourcePermanent()
@@ -104,7 +104,7 @@ func ChosenTypeShieldRow(label string, cost game.AbilityCost) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   label,
 		Cost:    cost,
-		Purpose: PreventsDamage(),
+		Purpose: PreventsDamageToYou(),
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			ctx := NewContext(g, item)
 			info, ok := ctx.SourcePermanent()
@@ -144,4 +144,31 @@ func ShieldAgainstTargetCreature(then game.BodyRef, gainPower bool) func(*game.S
 		}
 		return nil
 	}
+}
+
+// PreventsDamageToYou is PreventsDamage for a row whose every prevention
+// is of damage that would be dealt to its controller (#7313,
+// PreventsOnlyDamageToYou): smart auto-pass matches its `prevent` only
+// where a threat reaches the player, not under an item aimed only at a
+// permanent.
+func PreventsDamageToYou() game.Purpose {
+	return game.Purpose{Answers: game.AnswerPrevent, PreventsOnlyDamageToYou: true}
+}
+
+// shieldRowPurpose is what a row whose whole effect is `shield` declares:
+// PreventsDamageToYou when the shield protects only the row's controller
+// (#7313: the Circles, Pentagram of the Ages, Scarecrow), else
+// PreventsDamage. A redirection keeps the plain declaration.
+func shieldRowPurpose(shield Applier) game.Purpose {
+	onlyYou := false
+	switch s := shield.(type) {
+	case PreventNextDamageFromSource:
+		onlyYou = s.Protect.kind == shieldYou
+	case PreventDamageFromSource:
+		onlyYou = s.Protect.kind == shieldYou && !s.AndDealtBy
+	}
+	if onlyYou {
+		return PreventsDamageToYou()
+	}
+	return PreventsDamage()
 }

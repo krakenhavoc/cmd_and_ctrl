@@ -3,7 +3,8 @@
 #
 # Reads the jobs of one e2e-nightly.yml run and, for each job:
 #   red    opens "Nightly job is red: <job>", or comments on it if it is open
-#   green  closes that issue if it is open
+#   green  closes that issue if it is open, and drops its `in-progress` claim
+#          (no workflow sees a close made with Actions' own token)
 # A matrix job counts as one: red if any shard is. A skipped job changes
 # nothing, since it says nothing. A cancelled job is red: this runs only when
 # the run itself was not cancelled, and then it means a timeout.
@@ -45,15 +46,18 @@ jobs=$(api "${API}/actions/runs/${RUN_ID}/jobs?per_page=100" | jq -c --arg self 
 # The list, not the search API: search is eventually consistent, and a stale
 # answer is a duplicate issue.
 open=$(api "${API}/issues?state=open&labels=bug,ci&per_page=100" |
-  jq -c '[.[] | select(.pull_request == null) | {number, title}]')
+  jq -c '[.[] | select(.pull_request == null) | {number, title, labels: [.labels[]?.name]}]')
 
 status=0
+ok=1 # whether the last try worked
 try() { # try <what> <api args...>: report a failed write and carry on
   local what="$1"
   shift
+  ok=1
   if api -o /dev/null "$@"; then
     echo "$what"
   else
+    ok=0
     echo "::error::failed: $what"
     status=1
   fi
@@ -86,6 +90,9 @@ while IFS= read -r job; do
           -d "$(jq -n --arg b "Green again. ${tested}" '{body: $b}')" "${API}/issues/${number}/comments"
         try "$name is green: closed #$number" -X PATCH \
           -d '{"state":"closed","state_reason":"completed"}' "${API}/issues/${number}"
+        if [ "$ok" -eq 1 ] && jq -e --argjson n "$number" 'any(.[]; .number == $n and (.labels | index("in-progress")))' >/dev/null <<<"$open"; then
+          try "dropped in-progress from #$number" -X DELETE "${API}/issues/${number}/labels/in-progress"
+        fi
       fi
       ;;
     *) echo "$name did not run" ;;

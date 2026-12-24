@@ -32,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftATreasure(),
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 2)), Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Targets: game.ForTargets(effects.DamageToTarget(0, 2)), Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
 		OnResolve: effects.ResolveSteps(
 			effects.DamageTheClauseTarget(0, 2),
 			effects.Instruction(func(ctx *effects.Context) error {
