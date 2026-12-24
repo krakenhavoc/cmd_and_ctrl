@@ -15,37 +15,26 @@ import (
 // the card.
 //
 // The land drop outranks every loyalty ability, so jund-landfall played
-// its last land and then made Lord Windgrace's +2 with an empty hand, one
-// card where the land discarded draws two (judged-17abae7f-2057-s0 at
-// eleven sources, judged-54012eb0-1554-s2 at eight), or with Icetill
-// Explorer out, which plays the discarded land from the graveyard
+// its last land and then made Lord Windgrace's +2 with Icetill Explorer
+// out, which plays the discarded land from the graveyard
 // (judged-364bb9b5-729-s3).
 //
 // The rule asks for a loyalty ability that adds loyalty and costs no
 // mana, declares one discard and at least one draw, and clears the pass
 // threshold, in a window whose decision is the land drop. The card the
-// bot would discard (discardKeepPrice) must be a land, and either
-//
-//   - a permanent of the bot's plays lands from its graveyard, so the
-//     drop is still there afterwards; or
-//   - the row draws one more for a land, and the drop buys nothing: the
-//     land is the only one in hand, the bot has RampWantCap mana sources
-//     or more, no card it holds or commands needs another, and no
-//     landfall payoff is waiting for it.
-//
-// In the second case the bot may end the turn with no land played, which
-// is the trade; in every other hand the land is still played first.
+// bot would discard (discardKeepPrice) must be a land that a permanent of
+// the bot's lets it play from its graveyard, so the drop is still there
+// afterwards. A land the bot does not need at all is LandLootBeforeDrop's
+// (land_loot.go).
 func (p *Policy) discardLandBeforeDrop(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
 	if !p.cfg.DiscardLandBeforeDrop || !st.sorcerySpeed || !st.myTurn || st.seat == nil ||
 		d.Index < 0 || d.Index >= len(moves) || moves[d.Index].Kind != legal.KindLand || len(st.generalVals) != len(moves) {
 		return d, false
 	}
 	pick := st.likelyDiscard(p.cfg)
-	if pick == nil || !isLand(pick) {
+	if pick == nil || !isLand(pick) || !st.replaysLand(pick) {
 		return d, false
 	}
-	replay := st.replaysLand(pick)
-	spare := p.landDropSpare(st, pick)
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i, m := range moves {
 		if st.generalVals[i] <= bestVal || m.Cost == nil || m.Cost.Loyalty <= 0 || !st.loyaltyNoMana(m) {
@@ -56,9 +45,7 @@ func (p *Policy) discardLandBeforeDrop(st *state, moves []legal.Move, d aiseat.D
 		if row == nil || row.Purpose == nil || row.Purpose.Discards != 1 || row.Purpose.Draws < 1 {
 			continue
 		}
-		if replay || spare && drawsMoreForLand(row) {
-			best, bestVal = i, st.generalVals[i]
-		}
+		best, bestVal = i, st.generalVals[i]
 	}
 	if best < 0 {
 		return d, false
@@ -124,35 +111,4 @@ func (st *state) replaysLand(c *protocol.CardView) bool {
 		}
 	}
 	return false
-}
-
-// drawsMoreForLand reports whether the row's label draws an additional
-// card for a discarded land (Lord Windgrace's +2).
-func drawsMoreForLand(row *protocol.ActivatedAbilityView) bool {
-	l := strings.ToLower(row.Label)
-	return strings.Contains(l, "land card is discarded") && strings.Contains(l, "draw an additional card")
-}
-
-// landDropSpare reports that playing land c, the only land in hand, buys
-// the bot nothing: RampWantCap sources or more without it, every spell in
-// hand and in the command zone (its tax included) within them, no play
-// this turn it alone pays for, and no landfall payoff on the battlefield.
-func (p *Policy) landDropSpare(st *state, c *protocol.CardView) bool {
-	sources := st.manaSources()
-	if sources < p.cfg.RampWantCap || st.handShortOfMana(sources) || st.landfallPayoff(p.cfg) > 0 || p.landBuysPlay(st, c) {
-		return false
-	}
-	hand := st.seatHand()
-	for i := range hand {
-		if isLand(&hand[i]) && hand[i].InstanceID != c.InstanceID {
-			return false
-		}
-	}
-	for i := range st.seat.Command.Cards {
-		cmd := &st.seat.Command.Cards[i]
-		if manaValue(cmd.ManaCost, 0)+2*st.seat.CommanderCasts[cmd.InstanceID] > sources {
-			return false
-		}
-	}
-	return true
 }

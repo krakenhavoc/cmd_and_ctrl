@@ -100,26 +100,8 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 		return c
 	}
 	body := *c
-	if kind := c.Purpose.SizeCounts; kind == "graveyard_creature" {
-		// #7730: the creature cards left in my graveyard, it not among
-		// them once it is back.
-		n := 0
-		for _, g := range st.myGraveyardCards() {
-			if g.InstanceID != c.InstanceID && isCreature(g) {
-				n++
-			}
-		}
-		body.Power, body.Toughness = n, n
-	} else if kind != "" {
-		n := 0
-		for _, b := range st.bf {
-			if b.Controller == st.me && isType(b, kind) {
-				n++
-			}
-		}
-		if isType(c, kind) {
-			n++ // it counts itself
-		}
+	if kind := c.Purpose.SizeCounts; kind != "" {
+		n := st.sizeCount(c, kind)
 		body.Power, body.Toughness = n, n
 	}
 	if c.Purpose.EntryCounters != nil {
@@ -136,6 +118,30 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 		}
 	}
 	return &body
+}
+
+// sizeCount is the size of c, about to enter, by Purpose.SizeCounts' kind.
+func (st *state) sizeCount(c *protocol.CardView, kind string) int {
+	n := 0
+	if kind == "graveyard_creature" {
+		// #7730: the creature cards in my graveyard, without c, which
+		// has left it once it is on the battlefield.
+		for _, g := range st.myGraveyardCards() {
+			if g.InstanceID != c.InstanceID && isCreature(g) {
+				n++
+			}
+		}
+		return n
+	}
+	for _, b := range st.bf {
+		if b.Controller == st.me && isType(b, kind) {
+			n++
+		}
+	}
+	if isType(c, kind) {
+		n++ // it counts itself
+	}
+	return n
 }
 
 // returnedPermanentValue is c put onto the battlefield under the bot's

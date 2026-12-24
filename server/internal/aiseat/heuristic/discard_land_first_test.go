@@ -60,7 +60,7 @@ func TestSpareLandIsDiscardedBeforeTheDrop(t *testing.T) {
 		t.Error("played the spare land; want the +2 first")
 	}
 	off := heuristic.DefaultConfig()
-	off.DiscardLandBeforeDrop = false
+	off.LandLootBeforeDrop = false
 	if !playsLand(t, off, in) {
 		t.Error("with the switch off the land no longer goes first; the test shows no difference")
 	}
@@ -69,11 +69,9 @@ func TestSpareLandIsDiscardedBeforeTheDrop(t *testing.T) {
 // Every nearer case still makes its land drop first.
 func TestALandTheBotWantsIsPlayedNotDiscarded(t *testing.T) {
 	big := creature(cardID(31), 0, "Nine-Drop", 9, 9, withCost("{8}{R}"))
-	second := land(cardID(32), 0)
 	for name, in := range map[string]aiseat.Input{
 		"short of mana":                lootOrLand(t, 4, landLootLabel, nil, nil),
 		"the hand needs one more":      lootOrLand(t, 8, landLootLabel, []protocol.CardView{big}, nil),
-		"another land in hand":         lootOrLand(t, 8, landLootLabel, []protocol.CardView{second}, nil),
 		"no extra card for a land":     lootOrLand(t, 8, lootLabel, nil, nil),
 		"a landfall payoff is waiting": lootOrLand(t, 8, landLootLabel, nil, []protocol.CardView{courser(cardID(2), 0)}),
 	} {

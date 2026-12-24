@@ -412,10 +412,6 @@ func (p *Policy) isIdleRock(st *state, m legal.Move) bool {
 	if c == nil || isLand(c) || !isPermanentSpell(c) || repeatableMana(c) <= 0 {
 		return false
 	}
-	if p.cfg.IdleManaNow && st.entersUnderShrink(c) {
-		// #7150 (idle_mana.go): Llanowar Elves under Elesh Norn.
-		return false
-	}
 	if p.idleRockDies(st, c, cp) {
 		// #7632 (idle_rock_doomed.go): a dead creature makes no mana.
 		return false

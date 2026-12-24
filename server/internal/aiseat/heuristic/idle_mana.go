@@ -117,23 +117,6 @@ func (p *Policy) floatingMana(st *state) int {
 	return protocol.ManaPoolTotal(st.seat.ManaPool)
 }
 
-// entersUnderShrink reports whether creature card c would die as it enters,
-// to the shrinks the opponents' permanents declare
-// (Purpose.OpponentsCreaturesShrink, Elesh Norn's 2): a mana dork cast with
-// idle mana is then a card thrown away (judged-052c330a-1621-s3).
-func (st *state) entersUnderShrink(c *protocol.CardView) bool {
-	if c == nil || !isCreature(c) {
-		return false
-	}
-	n := 0
-	for _, b := range st.bf {
-		if b.Controller != st.me && b.Purpose != nil {
-			n += b.Purpose.OpponentsCreaturesShrink
-		}
-	}
-	return n > 0 && n >= c.Toughness
-}
-
 // copiesIdleTrigger reports whether m is an activation that copies a
 // triggered ability of the bot's own worth having twice, with idle mana
 // (Config.CopyIdleTriggers).
