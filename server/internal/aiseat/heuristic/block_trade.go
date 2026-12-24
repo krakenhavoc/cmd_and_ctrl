@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // block_trade.go is Config.BlockTradeCosts (#6797): what a block costs
 // beyond the bodies, at a total that does not need it.
@@ -98,7 +102,10 @@ func (p *Policy) cardTradeCost(st *state, atk *protocol.CardView, gang, have []*
 	if live < 2 {
 		return 0
 	}
-	n := tradedCards(p.blockLosses(st, atk, gang), kept) - tradedCards(p.blockLosses(st, atk, have), nil)
+	lost, before := p.blockLosses(st, atk, gang), p.blockLosses(st, atk, have)
+	// #7724 (Config.BlockEarthbendReturns): a card that comes back is
+	// not traded.
+	n := tradedCards(lost, append(slices.Clip(kept), p.returningOf(st, lost)...)) - tradedCards(before, p.returningOf(st, before))
 	if n <= 0 {
 		return 0
 	}

@@ -82,6 +82,9 @@
   // needed now, and while it is unticked a sentence says why and Cast
   // waits, because the server would refuse the cast for timing.
   import { L } from "../../labels";
+  import { fetchAutoTapPreview } from "../../api";
+  import { castPreviewParams } from "../../castPreview";
+  import type { CastChoices } from "../../targeting";
   import {
     assistOf,
     assistPlayerLabel,
@@ -142,6 +145,12 @@
     // the player just picked (Buster Sword) opens on its free offer
     // rather than on the printed cost.
     preferKey?: string;
+    // #7760: the table and the choices announced before this prompt
+    // (zone, face), so the picker can ask the auto-tap preview how many
+    // times each optional cost's mana can be paid. Without a gameID it
+    // asks nothing and shows no mana hint.
+    gameID?: string;
+    castChoices?: CastChoices;
   }
 
   const {
@@ -151,6 +160,8 @@
     seats = [],
     forceCast = false,
     preferKey = undefined,
+    gameID = undefined,
+    castChoices = undefined,
   }: Props = $props();
 
   // ADR 0150 §5: the Assist row's offer, and the player picked (none by
@@ -361,6 +372,49 @@
     }
   });
 
+  // #7760: how many times the auto-tapper can pay each optional cost's
+  // mana, with the other choices in this prompt held: the preview's
+  // `optional_best`, asked again whenever a choice changes (the latest
+  // request wins). It is a hint and blocks nothing: manual payment and
+  // paper payment stay available, and the server prices the cast.
+  let optionalBest = $state<Map<number, number> | null>(null);
+  let bestSeq = 0;
+  $effect(() => {
+    const seq = ++bestSeq;
+    const id = card?.instance_id;
+    const hasMana = addOns.some((o) => !!o.mana_cost);
+    const cast = castPreviewParams({
+      ...(castChoices ?? {}),
+      altCost: chosen,
+      optionalCosts: optionalCostSelection(paying),
+      costBranch: branches.length > 0 ? branch : undefined,
+    });
+    if (!gameID || !id || !hasMana || forceCast) {
+      optionalBest = null;
+      return;
+    }
+    fetchAutoTapPreview(gameID, id, { cast, optionalBest: true })
+      .then((p) => {
+        if (seq !== bestSeq) return;
+        optionalBest = new Map((p.optional_best ?? []).map((e) => [e.index, e.best]));
+      })
+      .catch(() => {
+        if (seq === bestSeq) optionalBest = null;
+      });
+  });
+
+  // manaHint is the line under an optional cost the preview has
+  // answered for: a kicker it can't pay, or how many times a stepper's
+  // mana can be paid. Nothing for a cost with no mana part, or when the
+  // cast can't be paid even without it (the cast's own refusal says so).
+  function manaHint(offer: (typeof addOns)[number]): string | undefined {
+    if (!offer.mana_cost || !optionalBest) return undefined;
+    const best = optionalBest.get(offer.index);
+    if (best === undefined) return undefined;
+    if (optionalCostMaxTimes(offer) > 1) return L.optionalCostManaCeiling(best);
+    return best === 0 ? L.optionalCostManaShort : undefined;
+  }
+
   function confirm(): void {
     if (!canConfirm) return;
     onConfirm(
@@ -551,6 +605,9 @@
                   onclick={() => setTimes(offer.index, timesPaid(offer.index) + 1)}>+</button
                 >
               </div>
+              {#if manaHint(offer)}
+                <p class="prompt-hint mana-hint">{manaHint(offer)}</p>
+              {/if}
             {:else}
               <button
                 type="button"
@@ -570,6 +627,9 @@
                   <span class="note cost"><ManaCost cost={offer.mana_cost} size={14} /></span>
                 {/if}
               </button>
+              {#if manaHint(offer)}
+                <p class="prompt-hint mana-hint">{manaHint(offer)}</p>
+              {/if}
               {#if offer.chooses_opponent && timesPaid(offer.index) > 0}
                 <div class="gift-picker" role="radiogroup" aria-label="Promise the gift to">
                   <p class="prompt-hint gift-hint">
@@ -726,6 +786,9 @@
   }
   .gift-hint {
     margin: 0 0 4px;
+  }
+  .mana-hint {
+    margin: 4px 0 0 24px;
   }
   .stepper {
     display: flex;

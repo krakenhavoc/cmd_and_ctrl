@@ -394,6 +394,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		CastsFromGraveyard: true,
 		// #7566: and what it does there besides.
 		GraveyardUses:      1,
+		LeavesGraveyard:    true,
 		GrantedAbilities:   []GrantedAbilityView{{Text: "{T}: Add one mana of any color.", SourceID: "grantor", SourceName: "Cryptolith Rite"}},
 		UnautomatedLenders: []GrantedByView{{ID: "lender", Name: "Uncatalogued Elf"}},
 		TextBoxFrom:        "Grizzly Bears",

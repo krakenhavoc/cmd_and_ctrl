@@ -98,7 +98,9 @@ func TestFreeDeathsGangUpOnTheCommander(t *testing.T) {
 	if len(got) != 5 || !strings.HasPrefix(got[4], "Valgavoth<-") || !strings.Contains(got[4], "gang block to kill") {
 		t.Fatalf("declared %q; want five tokens on Valgavoth, the last one the kill", got)
 	}
-	off := b.declareAll(t, func(c *heuristic.Config) { c.BlockFreeGangKills = false })
+	// #7723's BlockDeathSurplus builds the same gang from what each
+	// token's death pays past the token, so both go off.
+	off := b.declareAll(t, func(c *heuristic.Config) { c.BlockFreeGangKills, c.BlockDeathSurplus = false, false })
 	if len(off) != 1 {
 		t.Fatalf("switch off: declared %q; want the old single chump", off)
 	}

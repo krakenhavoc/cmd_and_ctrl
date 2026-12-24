@@ -202,7 +202,11 @@ func TestBnsB21MustardGivesSoldiersAnAttackPingUntilEndOfTurn(t *testing.T) {
 	}
 	effectstest.LockInAttacks(t, g)
 	g.RunStateChecksForTest()
-	effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+	// #7754: two pings at one player, so the order can't matter and
+	// the batch goes on without a prompt.
+	if c := effectstest.TriggerOrderPrompt(g); c != nil {
+		t.Fatalf("a trigger-order prompt opened for two pings: %q", c.TriggerOrderWhy)
+	}
 	for i := 0; i < 6 && !effectstest.StackFullyEmpty(g); i++ {
 		effectstest.PassPriorityAroundTable(t, g)
 	}

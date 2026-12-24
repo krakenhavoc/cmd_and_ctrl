@@ -21,6 +21,7 @@ func init() {
 		OracleID:         "a3bb8ce0-e61e-438d-8875-32473bb5b61c",
 		Name:             "Wispmare",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{EntersDestroys: "enchantment"}, // #7716
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Evoke("{W}")},
 		Triggered: []game.TriggeredAbility{

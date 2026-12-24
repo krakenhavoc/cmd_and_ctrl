@@ -2706,6 +2706,13 @@ func gameCreator(c Config, w http.ResponseWriter, r *http.Request) error {
 //	                            repeated once per payment for a
 //	                            multikicker, so the preview prices the
 //	                            kicked cast the caster is announcing.
+//	?optional_best=1          — optional (#7760). Also answer
+//	                            `optional_best`: for each optional
+//	                            cost with a mana part, the largest
+//	                            number of payments of it the
+//	                            auto-tapper can fund with the other
+//	                            announced choices held. The cost
+//	                            picker's hint; cast branch only.
 //	?cost_branch=<i>          — optional (ADR 0100 §2). The branch of
 //	                            an either/or additional cost being
 //	                            paid; its mana ("pay {5}") joins the
@@ -2847,6 +2854,18 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 		wantXBest = v
 	}
+	// #7760: ?optional_best=1 asks, for each optional additional cost
+	// with a mana part, how many times the auto-tapper can pay it with
+	// the other announced choices held: the cost picker's hint. Cast
+	// branch only; it plans the cast once per count.
+	wantOptionalBest := false
+	if ob := r.URL.Query().Get("optional_best"); ob != "" {
+		v, err := strconv.ParseBool(ob)
+		if err != nil {
+			return httpError(http.StatusBadRequest, "optional_best must be a boolean")
+		}
+		wantOptionalBest = v
+	}
 	locked, err := uuidListParam(r.URL.Query().Get("exclude"), "exclude")
 	if err != nil {
 		return err
@@ -2958,7 +2977,7 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// `cost` stays the printed string, as on the cast branch: the
 		// modifiers are generic, and plan / missing carry the total.
 		return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, wantXBest, w)
+			price.Ability.Cost.Mana, spend, 0, 0, 0, nil, wantXBest, nil, w)
 	}
 	// #696: the whole of the cast's price, from the engine's one
 	// pricer. The alternative cost claimed at announce, a granted
@@ -3024,8 +3043,33 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	if ceiling, ok := g.SpellXCeilingForCast(p.PlayerID, card, params); ok {
 		xMax = &ceiling
 	}
+	var optionalBest []optionalBestView
+	if wantOptionalBest {
+		optionalBest = optionalBestViews(g.AutoTapLargestOptionalPayments(p.PlayerID, card, params, excluded, phyrexian))
+	}
 	return writeAutoTapPreview(g, p.PlayerID, cost, xValue, excluded,
-		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, wantXBest, w)
+		price.Paid, spend, game.WantedManaSourcesFor(price.Card), price.DelveBudget, price.LoyaltyBudget, xMax, wantXBest, optionalBest, w)
+}
+
+// optionalBestView is one optional cost's entry in the auto-tap
+// preview's `optional_best` (#7760): the cost's index in the card's
+// optional_costs and the largest number of payments of it the
+// auto-tapper can fund.
+type optionalBestView struct {
+	Index int `json:"index"`
+	Best  int `json:"best"`
+}
+
+// optionalBestViews is the map game.AutoTapLargestOptionalPayments
+// answers, as a list in index order.
+func optionalBestViews(best map[int]int) []optionalBestView {
+	out := make([]optionalBestView, 0, len(best))
+	for i := 0; len(out) < len(best); i++ {
+		if n, ok := best[i]; ok {
+			out = append(out, optionalBestView{Index: i, Best: n})
+		}
+	}
+	return out
 }
 
 // castParamsFromPreviewQuery reads the announce-time half of the cast
@@ -3289,6 +3333,7 @@ func writeAutoTapPreview(
 	loyaltyBudget int,
 	xMax *int,
 	wantXBest bool,
+	optionalBest []optionalBestView,
 	w http.ResponseWriter,
 ) error {
 	// ADR 0118 §1: the plan for what the floating pool is missing, the
@@ -3348,8 +3393,15 @@ func writeAutoTapPreview(
 		// (?x_best=1) and the cost has {X}; absent when even X = 0
 		// cannot be paid.
 		XBest *int `json:"x_best,omitempty"`
+		// OptionalBest is, for each optional additional cost with a
+		// mana part, the largest number of payments of it the
+		// auto-tapper can fund with the other announced choices held
+		// (#7760): the cost picker's hint. Only when the request asks
+		// (?optional_best=1) on the cast branch; a cost is left out
+		// when the cast can't be funded even without it.
+		OptionalBest []optionalBestView `json:"optional_best,omitempty"`
 	}
-	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax}
+	body := response{OK: ok, Cost: costStr, DelveBudget: delveBudget, LoyaltyBudget: loyaltyBudget, XMax: xMax, OptionalBest: optionalBest}
 	if wantXBest {
 		ceiling := -1
 		if xMax != nil {

@@ -35,10 +35,13 @@ import (
 // The row declares `Fires: FiresOpponentDraw` beside its 1 damage
 // (#6920, owner decision 2026-12-22): a bot about to draw charges the
 // ping to its own life, the worst of the targets its controller can
-// pick.
+// pick. It also declares SparesDrawStepDraw: the draw-step draw it
+// exempts is the one smart auto-pass guards in its controller's
+// opponents' upkeeps (#7590), so removing it there saves nothing (#7747).
 func init() {
 	shot := effects.ForTargets(effects.DamageToTarget(0, 1))
 	shot.Fires = game.FiresOpponentDraw
+	shot.SparesDrawStepDraw = true
 	effects.Register(effects.Spec{
 		OracleID:        "ea5103f5-27e0-4eb1-902c-7f34652d6bf3",
 		Name:            "Orcish Bowmasters",

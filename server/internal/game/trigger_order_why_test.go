@@ -27,7 +27,7 @@ func TestEveryTriggerOrderReasonHasASentence(t *testing.T) {
 		},
 		TriggerOrderReasonUndescribed: {
 			{"names the card", triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: "Wolverine Riders"},
-				"Wolverine Riders' trigger is handled by the players, so the game can't tell whether the order matters."},
+				"The game can't yet compare Wolverine Riders' trigger with the others, so it can't tell whether the order matters."},
 			{"no card", triggerOrderWhy{reason: TriggerOrderReasonUndescribed},
 				"The game can't tell whether the order of these triggers matters."},
 		},

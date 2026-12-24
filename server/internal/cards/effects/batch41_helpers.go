@@ -292,6 +292,7 @@ func B41OtherNonHumanCreaturesYouControlEnterWithACounter(label string) game.Rep
 			ev.AddCounterAtETB(game.CounterPlusOne, 1)
 			return nil
 		},
+		Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1),
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

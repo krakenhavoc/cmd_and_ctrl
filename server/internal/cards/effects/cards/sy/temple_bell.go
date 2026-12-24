@@ -16,6 +16,9 @@ import (
 // "whenever an opponent draws" triggers sees the draws in the
 // printed order.
 //
+// The row declares EachPlayerDraws 1 (#7764): a bot prices each
+// opponent's card as a gift beside its own, as Folio of Fancies' X.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -24,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Each player draws a card",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, EachPlayerDraws: 1},
 			Cost:    effects.TapCost(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.B05EachPlayerDraws(g, item, 1)

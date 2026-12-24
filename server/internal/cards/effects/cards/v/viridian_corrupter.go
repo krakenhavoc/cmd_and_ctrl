@@ -20,6 +20,7 @@ func init() {
 		OracleID:        "8ba5e97b-3eac-4291-8674-4b402a5554bc",
 		Name:            "Viridian Corrupter",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "artifact"}, // #7716
 		PrintedKeywords: []string{"infect"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Viridian Corrupter — destroy target artifact", effects.DestroyChosenPermanent),

@@ -28,7 +28,7 @@ func init() {
 		Name:         "Weather Maker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Weather Maker — landfall: put a charge counter on this artifact", effects.PutChargeCounterOnThis),
+			effects.Landfall("Weather Maker — landfall: put a charge counter on this artifact", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
 		},
 		ManaAbilities: []effects.ManaAbility{
 			{

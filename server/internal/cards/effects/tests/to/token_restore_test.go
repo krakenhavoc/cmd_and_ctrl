@@ -137,15 +137,16 @@ func TestATableFullOfTokensIsStillARestorePoint(t *testing.T) {
 		t.Errorf("life %d -> %d after cracking the restored Food, want +3", lifeBefore, you.Life)
 	}
 
-	// And the Blood.
+	// And the Blood, whose cost discards a card (#7799).
 	you.ManaPool.AddMana(game.ManaToken{Color: "C"})
+	spare := effectstest.PushHandCard(restored, you)
 	handBefore = you.Hand.Size()
-	if err := restored.ActivateCatalogAbility(you.ID, ids["Blood"], 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+	if err := restored.ActivateCatalogAbility(you.ID, ids["Blood"], 0, game.ActivateAbilityParams{Strict: true, DiscardIDs: []uuid.UUID{spare}}); err != nil {
 		t.Fatalf("crack the restored Blood: %v", err)
 	}
 	effectstest.PassPriorityAroundTable(t, restored)
-	if you.Hand.Size() != handBefore+1 {
-		t.Errorf("hand %d -> %d after cracking the restored Blood, want +1", handBefore, you.Hand.Size())
+	if you.Hand.Size() != handBefore || you.Hand.Contains(spare) {
+		t.Errorf("hand %d -> %d after cracking the restored Blood, want the discard replaced by the draw", handBefore, you.Hand.Size())
 	}
 }
 
