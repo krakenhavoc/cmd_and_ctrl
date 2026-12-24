@@ -2985,6 +2985,14 @@ type Config struct {
 	// arena's `heuristic-baremodes`) such a mode keeps the flat
 	// OwnPermanentTarget.
 	BareModesRemove bool
+	// BeneficialClauseKeeps leaves a pick of the bot's own permanent in a
+	// cast's clause the card declares Beneficial out of PriceOwnRemoval's
+	// removal reading (beneficial_clause.go, #7818): Ruinous Intrusion's
+	// "put X +1/+1 counters on target creature you control" read as exiling
+	// its own Pantlaza, so its counters went on a 0/2 defender. Off (the
+	// baseline and the arena's `heuristic-without:BeneficialClauseKeeps`)
+	// such a pick is priced as removal when the card's purpose removes.
+	BeneficialClauseKeeps bool
 	// TokenRemovalShare is the share of its removal price an opposing
 	// token keeps when it is the only pick of a spell that declares it
 	// removes (token_removal.go, #6568): Mortify at a 1/1 Thopter while
@@ -6640,6 +6648,8 @@ func DefaultConfig() Config {
 		RemovalOrdersOwnLast: true,
 		// #6849: and a bare modal mode reads the card's "remove".
 		BareModesRemove: true,
+		// #7818: a Beneficial clause's own pick is not removal.
+		BeneficialClauseKeeps: true,
 		// #6568: one-for-one removal at a token keeps half its price.
 		TokenRemovalShare: 0.5,
 		// #6572: a +1/+1 counter trigger goes on its own creature.
@@ -8195,6 +8205,7 @@ func BaselineConfig() Config {
 	c.OwnSeatLast = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
+	c.BeneficialClauseKeeps = false
 	c.TokenRemovalShare = 1
 	c.PriceBeneficialPicks = false
 	c.StopOptionalLoops = false
