@@ -69,6 +69,8 @@ func skitterfangAsk(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Atraxa's Skitterfang — target creature gains your choice of keyword until end of turn",
 		Options:  options,
+		Grants:   skitterfangKeywords,
+		GrantsTo: []uuid.UUID{id},
 		ThenKey:  skitterfangChosen,
 		Carry:    []uuid.UUID{id},
 	}.Apply(ctx)

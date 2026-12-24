@@ -28,7 +28,7 @@ var QuestingBeastKeywords = []string{"vigilance", "deathtouch", "haste"}
 // QuestingBeastBlockRule is "can't be blocked by creatures with power 2 or
 // less".
 func QuestingBeastBlockRule() game.BlockRule {
-	return CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")
+	return CantBeBlockedByPowerAtMost(OnSelf(), 2)
 }
 
 // QuestingBeastTrigger is "Whenever Questing Beast deals combat damage to an

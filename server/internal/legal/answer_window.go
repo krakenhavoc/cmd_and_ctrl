@@ -939,15 +939,19 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 			}
 			w.oppTargetsYours[e.id] = true
 		}
+		// #7704: a sweep that only exiles, bounces, shrinks or
+		// sacrifices leaves `survive` out (survive_sweep.go).
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
-			w.matched |= savingAnswers
+			kinds := sweepSavingKinds(spellSweeps(e))
+			w.matched |= kinds
 			w.sweepReach = true
-			w.surviveWide = true
+			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
-			w.matched |= savingAnswers
+			kinds := sweepSavingKinds(abilitySweeps(g, e.item))
+			w.matched |= kinds
 			w.sweepReach = true
-			w.surviveWide = true
+			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 	}
 }

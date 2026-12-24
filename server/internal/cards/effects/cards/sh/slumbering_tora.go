@@ -36,7 +36,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Discard a Spirit or Arcane card: This artifact becomes an X/X Cat artifact creature until end of turn, where X is the discarded card's mana value.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost: effects.Plus(effects.ManaCost("{2}"), effects.DiscardCardsMatching(1, "a Spirit or Arcane card", func(c game.Card) bool {
 				return c.HasSubtypeWord("Spirit") || c.HasSubtype("Arcane")
 			})),

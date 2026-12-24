@@ -101,7 +101,7 @@ func init() {
 		// are declared (ADR 0114 §5). The emblem exists only once the
 		// Ring has tempted its owner, so this line needs no gate.
 		BlockRules: []game.BlockRule{
-			CantBeBlockedByComparing(YourRingBearer(), GreaterPowerThanAttacker(), "creatures with greater power"),
+			CantBeBlockedByGreaterPower(YourRingBearer(), "creatures with greater power"),
 		},
 	})
 }

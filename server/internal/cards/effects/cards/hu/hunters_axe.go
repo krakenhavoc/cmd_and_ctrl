@@ -59,6 +59,8 @@ func huntersAxeChoose(g *game.Game, item *game.StackItem) error {
 	return effects.PickOption{
 		Question: "Hunter's Axe — the creature gains your choice of trample or deathtouch until end of turn",
 		Options:  options,
+		Grants:   huntersAxeKeywords,
+		GrantsTo: []uuid.UUID{creature},
 		ThenKey:  huntersAxeAnswer,
 		Carry:    []uuid.UUID{creature},
 	}.Apply(ctx)

@@ -21,6 +21,7 @@ func init() {
 		OracleID:         "11293f96-3263-45e5-89fc-850df6b25a63",
 		Name:             "Increasing Confusion",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{MillPlan: true},
 		XMatters:         true,
 		Targets:          effects.TargetPlayer("target player"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

@@ -32,8 +32,9 @@ func init() {
 		Name:         "Goreclaw, Terror of Qal Sisma",
 		Completeness: effects.CompletenessFull,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(2, "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(2, "Creature spells you cast with power 4 or greater cost {2} less to cast.",
 				effects.YourSpell(), effects.CreatureSpell(), goreclawSpellPowerAtLeast4()),
+				game.SpellDiscount{Amount: 2, TypeWords: "Creature", MinPower: 4}),
 		},
 		Triggered: []game.TriggeredAbility{
 			// #6608: declared, so a bot that expects Goreclaw's attack

@@ -179,6 +179,7 @@ func PreventAllDamageDealtTo(p PreventionStatic) game.ReplacementEffect {
 	return game.ReplacementEffect{
 		Watches:    []game.EventKind{game.EventDealDamage},
 		Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
+		DamageLeft: damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},
@@ -188,6 +189,9 @@ func PreventAllDamageDealtTo(p PreventionStatic) game.ReplacementEffect {
 		RowLabel:   p.rowLabel(),
 	}
 }
+
+// damageLeft is a prevention's ReplacementEffect.DamageLeft.
+func damageLeft(n int) *int { return &n }
 
 // rowLabel is the chip's sentence: the card's own header without its
 // name ("Prevent damage to it and remove a +1/+1 counter."), plus the
@@ -205,6 +209,7 @@ func (p PreventionStatic) replacement(per game.PreventionUnit) game.ReplacementE
 	return game.ReplacementEffect{
 		Watches:    []game.EventKind{game.EventDealDamage},
 		Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
+		DamageLeft: damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},

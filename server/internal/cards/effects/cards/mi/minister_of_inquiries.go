@@ -25,6 +25,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Pay {E}: Target player mills three cards.",
+			Purpose: game.Purpose{TargetMills: 3},
 			Cost:    effects.Plus(effects.TapCost(), effects.PayEnergy(1)),
 			Targets: effects.TargetPlayer("target player"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

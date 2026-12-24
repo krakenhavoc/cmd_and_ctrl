@@ -112,7 +112,7 @@ func (s setSearch) oneShotRefunded(cands, plain []*planCandidate, order []int, m
 		}
 		w, left, _ := pay(spend)
 		kept := len(left)
-		left = w.untap(left, c)
+		left = w.untap(left, c, later)
 		if len(left)-kept < c.cost.total() {
 			continue
 		}

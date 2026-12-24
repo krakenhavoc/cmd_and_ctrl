@@ -25,6 +25,7 @@ func init() {
 			Key: screechingSliverGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{T}: Target player mills a card",
+				Purpose: game.Purpose{TargetMills: 1},
 				Cost:    effects.TapCost(),
 				Targets: effects.TargetPlayer("target player"),
 				Effect:  effects.TargetPlayerMills(1),

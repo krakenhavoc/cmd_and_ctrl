@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "72ccdcef-5c84-45ba-bda3-3dc014e1585c",
 		Name:         "Scuttling Doom Engine",
 		Completeness: effects.CompletenessFull,
-		BlockRules:   []game.BlockRule{effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less")},
+		BlockRules:   []game.BlockRule{effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2)},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisDies("Scuttling Doom Engine — it deals 6 damage to target opponent or planeswalker",
 				effects.DealDamageToTheTarget(6)), effects.TargetOpponentOrPlaneswalker()),

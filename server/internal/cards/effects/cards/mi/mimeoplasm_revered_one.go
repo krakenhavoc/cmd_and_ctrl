@@ -39,6 +39,7 @@ const mimeoplasmGrant = "mimeoplasm-revered-one/this-ability"
 
 var mimeoplasmCopyAbility = effects.ActivatedAbility{
 	Label:   "{2}: Mimeoplasm becomes a copy of target creature card exiled with it, except it's 0/0 and has this ability.",
+	Purpose: game.Purpose{EmptyWhen: game.EmptyUnderOwnCopy},
 	Cost:    effects.ManaCost("{2}"),
 	Targets: effects.ExiledWithThis(effects.TargetCardInExile("target creature card exiled with this", effects.Creature())),
 	Effect: func(g *game.Game, item *game.StackItem) error {

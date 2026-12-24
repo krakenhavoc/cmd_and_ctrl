@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{B}: This artifact becomes a 1/4 white and black Thrull artifact creature with lifelink until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate | game.AnswerCombatGrant, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{W}{B}"),
 			Effect: effects.GtcKeyruneAnimate("Orzhov Keyrune — a 1/4 white and black Thrull artifact creature with lifelink until end of turn",
 				1, 4, "Thrull", []string{"W", "B"}, "lifelink"),

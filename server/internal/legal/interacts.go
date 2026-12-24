@@ -196,6 +196,16 @@ func stackThreatens(g *game.Game, seat uuid.UUID) bool {
 //
 // Annihilator (CR 702.86a) is an edict of the defending player with no
 // catalog row, so its item is read directly (#7229).
+//
+// A row that declares `remove` and no Sweep reaches the seat only when
+// the item targets no permanent and no player (#7701): with a target, the
+// removal is aimed at what it targets (CR 115.1), and every reader judges
+// a target of the seat's on its own (a permanent by what the item does to
+// it, the seat by targetOnYouKinds). Yawgmoth, Thran Physician's -1/-1
+// counter on another player's creature, or Oblivion Ring's enters trigger
+// aimed at someone else's permanent, takes nothing of the seat's. An item
+// that chose no target for an "up to one" slot still reads as an edict,
+// as ownTriggerThreatens reads the seat's own trigger.
 func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 	if item.AnnihilatorSacrificeOf(seat) {
 		return true
@@ -205,7 +215,7 @@ func abilityReaches(g *game.Game, seat uuid.UUID, item *game.StackItem) bool {
 		return false
 	}
 	if p.Sweep.IsZero() {
-		return p.Answers.Has(game.AnswerRemove) && edictReaches(seat, item, p.EdictPlayer)
+		return p.Answers.Has(game.AnswerRemove) && !targetsPermanentOrPlayer(item) && edictReaches(seat, item, p.EdictPlayer)
 	}
 	return sweepReaches(g, seat, p.Sweep.Matches)
 }
@@ -226,6 +236,17 @@ func edictReaches(seat uuid.UUID, item *game.StackItem, who game.EdictPlayer) bo
 		victim = item.Trigger.Event.Target
 	}
 	return victim == uuid.Nil || victim == seat
+}
+
+// targetsPermanentOrPlayer reports whether the item has a card or player
+// target (#7701).
+func targetsPermanentOrPlayer(item *game.StackItem) bool {
+	for _, r := range item.Targets {
+		if r.Kind == game.TargetCard || r.Kind == game.TargetPlayer {
+			return true
+		}
+	}
+	return false
 }
 
 // sweepReaches reports whether `seat` controls a permanent of the class a

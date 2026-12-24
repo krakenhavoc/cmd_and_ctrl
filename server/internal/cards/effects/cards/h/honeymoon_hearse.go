@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap two untapped creatures you control: This Vehicle becomes an artifact creature until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost: game.AbilityCost{TapOthers: &game.TapOthersCost{
 				Count:  2,
 				Filter: effects.TargetPermanent("two untapped creatures you control", effects.Creature()),

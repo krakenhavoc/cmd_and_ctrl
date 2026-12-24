@@ -65,7 +65,7 @@ func gangKills(atk *protocol.CardView, blockers []*protocol.CardView) bool {
 	first, dealt := 0, false
 	var second []hit
 	for _, b := range blockers {
-		if combatPower(b) <= 0 || protectedFrom(atk, b) {
+		if limitedDamage(atk, combatPower(b)) <= 0 || protectedFrom(atk, b) {
 			continue
 		}
 		dealt = true
@@ -74,12 +74,12 @@ func gangKills(atk *protocol.CardView, blockers []*protocol.CardView) bool {
 			if dt {
 				return true // dies in the first step, whatever it does
 			}
-			first += combatPower(b)
+			first += limitedDamage(atk, combatPower(b))
 			if !hasKeyword(b, "double strike") {
 				continue
 			}
 		}
-		h := hit{damage: combatPower(b), deathtouch: dt, cost: -1}
+		h := hit{damage: limitedDamage(atk, combatPower(b)), deathtouch: dt, cost: -1}
 		if firstStrikes(atk) {
 			h.cost = lethalFrom(atk, b)
 		}
@@ -153,13 +153,17 @@ func gangKills(atk *protocol.CardView, blockers []*protocol.CardView) bool {
 // destroy it at all — no power, an indestructible blocker, or one
 // protected from atk.
 func lethalFrom(atk, b *protocol.CardView) int {
-	if combatPower(atk) <= 0 || hasKeyword(b, "indestructible") || protectedFrom(b, atk) {
+	if limitedDamage(b, combatPower(atk)) <= 0 || hasKeyword(b, "indestructible") || protectedFrom(b, atk) {
 		return -1
 	}
 	if hasKeyword(atk, "deathtouch") {
 		return 1
 	}
-	return max(effectiveToughness(b), 1)
+	need := max(effectiveToughness(b), 1)
+	if limitedDamage(b, need) < need {
+		return -1 // #7610: a prevention leaves less than lethal
+	}
+	return need
 }
 
 // diesFirst reports whether atk is destroyed in the first-strike damage
@@ -170,13 +174,13 @@ func diesFirst(atk *protocol.CardView, blockers []*protocol.CardView) bool {
 	}
 	first := 0
 	for _, b := range blockers {
-		if combatPower(b) <= 0 || !firstStrikes(b) || protectedFrom(atk, b) {
+		if limitedDamage(atk, combatPower(b)) <= 0 || !firstStrikes(b) || protectedFrom(atk, b) {
 			continue
 		}
 		if hasKeyword(b, "deathtouch") {
 			return true
 		}
-		first += combatPower(b)
+		first += limitedDamage(atk, combatPower(b))
 	}
 	return first > 0 && first >= effectiveToughness(atk)
 }
@@ -306,6 +310,12 @@ func (st *state) lossValue(atk *protocol.CardView, blockers []*protocol.CardView
 // exactly: a gang of four is rare, and the biggest-first fallback still
 // finds one.
 func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView) (join []int, ok bool) {
+	return st.gangJoinUnder(a, have, cands, st.w.CombatValue(a))
+}
+
+// gangJoinUnder is gangJoin with what killing a is worth given: a join
+// that costs worth or more is not made.
+func (st *state) gangJoinUnder(a *protocol.CardView, have, cands []*protocol.CardView, worth float64) (join []int, ok bool) {
 	if len(cands) == 0 || !mightKill(a, have, cands) || gangKills(a, have) {
 		return nil, false
 	}
@@ -364,7 +374,7 @@ func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView
 			}
 		}
 	}
-	if !ok || cost >= st.w.CombatValue(a) {
+	if !ok || cost >= worth {
 		return nil, false
 	}
 	return join, true
@@ -375,7 +385,8 @@ func (st *state) gangJoin(a *protocol.CardView, have, cands []*protocol.CardView
 func sameBlocker(a, b *protocol.CardView) bool {
 	return a.Power == b.Power && a.AssignsNoCombatDamage == b.AssignsNoCombatDamage && a.Toughness == b.Toughness && a.DamageMarked == b.DamageMarked &&
 		a.TypeLine == b.TypeLine && slices.Equal(a.Abilities, b.Abilities) &&
-		slices.Equal(a.Colors, b.Colors) && slices.Equal(a.Protection, b.Protection)
+		slices.Equal(a.Colors, b.Colors) && slices.Equal(a.Protection, b.Protection) &&
+		sameDamageLimit(a, b)
 }
 
 // mightKill is gangJoin's quick exit: whether have and every candidate

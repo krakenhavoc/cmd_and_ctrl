@@ -30,7 +30,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}{W}: This artifact becomes a 3/3 green and white Wolf artifact creature until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerAnimate},
+			Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 			Cost:    effects.ManaCost("{G}{W}"),
 			Effect: effects.GtcKeyruneAnimate("Selesnya Keyrune — a 3/3 green and white Wolf artifact creature until end of turn",
 				3, 3, "Wolf", []string{"G", "W"}, ""),

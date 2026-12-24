@@ -78,6 +78,12 @@ type Purpose struct {
 	// lands): N, with LandEntry left empty. The reader counts its
 	// controller's basic lands: at least N, it enters untapped.
 	LandEntryBasicsAtLeast int
+	// LandEntryRevealsLandTypes is projected from a land's own "you may
+	// reveal an A or B card from your hand; if you don't, it enters
+	// tapped" (the reveal lands, #7612): the land types it names ("Swamp
+	// Mountain"), with LandEntry left empty. The reader looks at its
+	// controller's hand.
+	LandEntryRevealsLandTypes string
 	// FetchesLands is projected from a land's own activated row that
 	// sacrifices the land and declares Lands (a fetch land, #7224): how
 	// many lands the row puts onto the battlefield. FetchLife is the
@@ -91,6 +97,10 @@ type Purpose struct {
 	// counts its controller's devotion: below N, the God is an
 	// enchantment, not a creature.
 	CreatureAtDevotion *DevotionGate
+	// AffinityFor is projected from the card's own affinity (CR 702.41a,
+	// #7614): the type word of the permanents that make this spell {1}
+	// cheaper each ("Artifact"). Empty for every other card.
+	AffinityFor string
 	// ReturnsLandOnEntry declares the printed mandatory return of a
 	// land its controller controls, on a bounce land's card purpose.
 	ReturnsLandOnEntry bool
@@ -225,6 +235,20 @@ type Purpose struct {
 	// flying, its controller may pay {1}". A reader holds it outside
 	// combat; the row's Answers say what it does under an attack.
 	NeedsAttackers bool
+	// EmptyWhen names a board on which an activated row does nothing for
+	// its controller, so its cost buys nothing (#7613).
+	EmptyWhen EmptyCase
+	// TargetMills is set on an activated row whose whole effect is that
+	// its target player mills that many cards (#7613): Nephalia
+	// Drownyard's 3. A counted or X mill, and a row that does more, declare
+	// nothing here. A mill of its own controller is SelfMills.
+	TargetMills int
+	// MillPlan is set on a card that wants cards put into an opponent's
+	// graveyard from their library (#7613): it mills an opponent in bulk
+	// or turn after turn (Bruvac, Sphinx's Tutelage), or it is paid or
+	// sized by the cards there (Consuming Aberration). A bot that holds one
+	// mills opponents on purpose. Declared on the card only.
+	MillPlan bool
 	// StripsProtection is set on an activated row that takes hexproof,
 	// indestructible or shroud from the permanents its controller's
 	// opponents control until end of turn (#7112): Shadowspear's "{1}:
@@ -1149,6 +1173,40 @@ func (p Purpose) DeclaresSweep() bool {
 	return (p.Kicked != nil && p.Kicked.DeclaresSweep()) || (p.FaceUp != nil && p.FaceUp.DeclaresSweep())
 }
 
+// EmptyCase is Purpose.EmptyWhen: the board on which an activated row
+// does nothing (#7613).
+type EmptyCase string
+
+const (
+	// EmptyWithoutCombat: the row only makes its own source a creature
+	// until end of turn (Cactus Preserve, Mutavault), so it does nothing
+	// when that creature can neither attack nor block this turn, or is a
+	// creature already.
+	EmptyWithoutCombat EmptyCase = "without_combat"
+	// EmptyUnderOwnCopy: the row makes its own source a copy of something
+	// (Lazav, the Multifarious), so it does nothing while an earlier
+	// activation of such a row of the same source waits on the stack: that
+	// one resolves later and its copy takes over (CR 613.7).
+	EmptyUnderOwnCopy EmptyCase = "under_own_copy"
+	// EmptyOnNoncreature: the row only puts +1/+1 counters on its target,
+	// which may be a noncreature permanent (Ozolith, the Shattered Spire),
+	// where they do nothing.
+	EmptyOnNoncreature EmptyCase = "on_noncreature"
+	// EmptyWithoutHand: the row only draws cards, then discards as many
+	// (Geier Reach Sanitarium), so with no other card in hand its
+	// controller keeps nothing.
+	EmptyWithoutHand EmptyCase = "without_hand"
+)
+
+// Known reports whether e is one of the declared cases.
+func (e EmptyCase) Known() bool {
+	switch e {
+	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand:
+		return true
+	}
+	return false
+}
+
 // DrawCount is Purpose.DrawsCounted: what a counted draw counts
 // (#6593).
 // TriggerFrequency is Purpose.Fires: the event a triggered row fires
@@ -1654,6 +1712,12 @@ type Pump struct {
 	// reading it as the `cant_block` restriction the creature will have.
 	// Refused on a benefit and on a row's pump of its own source.
 	CantBlock bool
+	// OneOf is "gains your choice of reach, trample, or haste" (#7554,
+	// Shifting Ceratops): beside the rest, the creature gains ONE of
+	// these keywords, picked as the effect resolves (CR 608.2d). The
+	// question then names each option's keyword (ChoiceOption.Grants).
+	// Refused with fewer than two, on a harm and on a TeamPump.
+	OneOf []string
 }
 
 // Saves is the permanents a `survive` or `protect` row covers besides, or
@@ -1765,6 +1829,11 @@ type LandfallPayoff struct {
 	// is damage to each opponent at the end step. The library loses them,
 	// but the bot keeps them as it keeps a card it draws.
 	MillsPlayable bool
+	// MillsOthers is the cards it mills from a player other than, or not
+	// always, its controller (#7614): Hedron Crab's target player and
+	// Ruin Crab's each opponent, 3. A payoff the bot gives no price, but
+	// one a land played before the source loses.
+	MillsOthers int
 	// TeamCounters is the +1/+1 counters it puts on each creature its
 	// controller controls of TeamSubtype, or on each creature it controls
 	// when TeamSubtype is empty (#6658): Avenger of Zendikar 1 on each
@@ -2212,6 +2281,11 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	for i := range d.SelfCostModifiers {
+		if a := d.SelfCostModifiers[i].AffinityFor; a != "" {
+			p.AffinityFor = a
+		}
+	}
 	if c.PrintedIsLand() {
 		if len(d.Replacements) == 0 {
 			p.LandEntry = "untapped"
@@ -2226,6 +2300,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryOtherLandsAtLeast = d.Replacements[0].SelfUntappedWithOtherLandsAtLeast
 			// A battle land's only replacement.
 			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
+			// A reveal land's only replacement.
+			p.LandEntryRevealsLandTypes = d.Replacements[0].SelfUntappedRevealingLandTypes
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
@@ -2269,6 +2345,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,
+		MillPlan:            p.MillPlan || o.MillPlan,
 		ShieldsController:   p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
