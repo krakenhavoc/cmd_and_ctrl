@@ -5338,6 +5338,9 @@ export interface PurposeView {
   draws_is_x?: boolean;
   draws_counted?: string;
   pile_split?: number;
+  // #7620: the stun counters an activated row that only taps its target
+  // puts on it. Bot data.
+  stuns_target?: number;
   controller_loses_life?: number;
   discards?: number;
   lands?: number;

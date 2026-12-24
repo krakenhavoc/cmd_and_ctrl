@@ -637,6 +637,20 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #7620: a row that taps and stuns its pick (stun_rows.go).
+		stunned := false
+		if p.cfg.PriceStunRows && !across && src != nil {
+			if row := rowAt(src, cp.AbilityIndex); row != nil {
+				if n := stunsTarget(row); n > 0 {
+					var picks []*protocol.CardView
+					rowTargets, picks = st.splitTapPicks(rowTargets)
+					if stunned = len(picks) > 0; stunned {
+						tapV += p.stunPicksValue(st, picks, n)
+						reason += stunNote(n)
+					}
+				}
+			}
+		}
 		// #6715: a Beneficial clause's pick that helps an opponent
 		// (beneficial_pick.go).
 		var benefitV float64
@@ -765,6 +779,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// A row that taps a creature pays for it below, by when the
 				// tap happens (tapCreatureCost): a loot before combat
 				// costs the attack it replaces.
+			}
+			// #7620: a card for each opponent who lost life this turn
+			// (after_combat_rows.go) keeps the flat price for the rest of
+			// the row, which nothing declares.
+			if p.lifeLossDrawRow(row) {
+				v += p.cfg.ActivateBase
+				reason = "activate (a card for each opponent who lost life)"
 			}
 			// #6788: a loot that would throw away a card the bot can cast
 			// in this window waits for the cast (cast_before_loot.go).
@@ -1006,6 +1027,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 		}
 		v += targetV - hostShort
+		// #7620: loyalty the bot won't live to use (doomed_loyalty.go).
+		if !across && (purposed || targetsPriced || stunned) {
+			if back := p.doomedLoyaltyBack(st, src, m); back > 0 {
+				v += back
+				reason += " (loyalty it won't live to use)"
+			}
+		}
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
 		v -= p.sacrificeCost(st, cp.SacrificeIDs)

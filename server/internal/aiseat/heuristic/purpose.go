@@ -282,6 +282,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #7138: priced as it was before Hydroid Krasis declared its draw.
 		return false
 	}
+	if ps.drawsCounted == drawsOpponentsLostLife && !p.cfg.LifeLossDrawsAfterCombat {
+		// #7620: priced as it was before the draw was declared.
+		return false
+	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||

@@ -4326,6 +4326,22 @@ type Config struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// PriceStunRows prices the pick of an ability that taps its target and
+	// puts stun counters on it by the untaps it misses, not as removal for
+	// good (stun_rows.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceStunRows bool
+	// LifeLossDrawsAfterCombat prices "draw a card for each opponent who
+	// lost life this turn" by those opponents, and holds that
+	// planeswalker's activation for the second main phase when the bot's
+	// attack will add to them (after_combat_rows.go, #7620). On in
+	// DefaultConfig; off in BaselineConfig.
+	LifeLossDrawsAfterCombat bool
+	// SpendDoomedLoyalty gives a minus ability back the share of its
+	// loyalty cost that the opponents' next swing would take with the game
+	// (doomed_loyalty.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpendDoomedLoyalty bool
 	// AttackPlaneswalkers prices an attack at an opponent's planeswalker
 	// by the share of its loyalty the attacker removes, as burn at a
 	// planeswalker is priced, less the controller's best block
@@ -6361,6 +6377,11 @@ func DefaultConfig() Config {
 		AttackKeepsCastMana: true,
 		// #7538: a creature whose tap saves one stays home but for a kill.
 		AttackKeepsSavers: true,
+		// #7620: a stun is not removal, a life-loss draw waits for combat,
+		// and loyalty is spent before a swing that ends the game.
+		PriceStunRows:            true,
+		LifeLossDrawsAfterCombat: true,
+		SpendDoomedLoyalty:       true,
 		// #6633: a planeswalker is a target, priced by its loyalty.
 		AttackPlaneswalkers:     true,
 		AttackPricesHitTriggers: true,
@@ -6778,6 +6799,10 @@ func BaselineConfig() Config {
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
 	c.AttackPlaneswalkers = false
+	// #7620: stuns, life-loss draws and doomed loyalty as before.
+	c.PriceStunRows = false
+	c.LifeLossDrawsAfterCombat = false
+	c.SpendDoomedLoyalty = false
 	c.AttackWalkerGangs = false
 	c.AttackPricesHitTriggers = false
 	c.AttackWide = false
@@ -7600,6 +7625,9 @@ type state struct {
 	// before the bot's turn while a held draw is priced
 	// (Config.EndStepDrawRoom, draw_value.go).
 	drawAtEndStep bool
+	// pricedAfterCombat prices a life-loss draw as it stands once this
+	// turn's attack is over (after_combat_rows.go).
+	pricedAfterCombat bool
 	// beforeMyUntap is the end step of a turn after which the bot's
 	// own turn comes next (ADR 0126 §5): the last window before every
 	// permanent the bot controls untaps. Stack or no stack.
@@ -8220,6 +8248,16 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			if free && v > threshold && (waitAct < 0 || v > waitActVal) {
 				waitAct, waitActVal = i, v
+			}
+			continue
+		}
+		if p.waitsForCombat(st, moves, moves[i], v) {
+			// #7620 (after_combat_rows.go): the planeswalker's activation
+			// waits for the second main phase. Priced at nothing in vals,
+			// so no later rewrite makes it now.
+			vals[i] = 0
+			if v > threshold && (heldAct < 0 || v > heldActVal) {
+				heldAct, heldActVal = i, v
 			}
 			continue
 		}

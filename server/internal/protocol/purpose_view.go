@@ -73,8 +73,9 @@ type PurposeView struct {
 	// creatures, #6790) or "sacrificed_power" (the power of the creature
 	// an activated row's cost sacrifices: Greater Good, #6790) or
 	// "creatures_with_plus_one_counter" (the creatures its controller
-	// controls with a +1/+1 counter: Armorcraft Judge, #6655). Draws is
-	// then zero.
+	// controls with a +1/+1 counter: Armorcraft Judge, #6655) or
+	// "opponents_lost_life" (its opponents who lost life this turn:
+	// Kaito, Bane of Nightmares, #7620). Draws is then zero.
 	DrawsCounted string `json:"draws_counted,omitempty"`
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
@@ -138,6 +139,10 @@ type PurposeView struct {
 	// DestroysTarget: a loyalty ability that destroys its single target
 	// (#6715, Ob Nixilis Reignited).
 	DestroysTarget bool `json:"destroys_target,omitempty"`
+	// StunsTarget: an activated row that only taps its single target and
+	// puts that many stun counters on it (#7620, Kaito, Bane of
+	// Nightmares 2).
+	StunsTarget int `json:"stuns_target,omitempty"`
 	// Steals: its controller gains control of its target permanent for
 	// good (#7022).
 	Steals bool `json:"steals,omitempty"`
@@ -655,6 +660,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
+	// Nor a stun, read by the row's own price (#7620, stun_rows.go).
+	q.StunsTarget = 0
 	// A forced attack is priced by its own reader (#7041,
 	// forced_attack.go), which keeps the row's flat price otherwise.
 	q.ForcesOpponentsAttack = false
@@ -1097,6 +1104,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TargetsSpell:                p.TargetsSpell,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
+		StunsTarget:                 p.StunsTarget,
 		Steals:                      p.Steals,
 		ExilesHost:                  p.ExilesHost,
 		FreeCastTop:                 p.FreeCastTop,
