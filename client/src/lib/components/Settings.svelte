@@ -1339,13 +1339,13 @@
                   Auto-pass stops for an opponent's spell, an attack or an opponent's end step only
                   when you have one of these. Mana abilities and land drops never count. In combat,
                   crewing, animating a land or granting a keyword counts as a targeted ability. A
-                  value instant, like Opt or Brainstorm, counts in combat and at an opponent's end
-                  step, and on an opponent's spell only when you tick it above. A card that answers
-                  only certain things, like Ranger-Captain of Eos, counts only when one of them is
-                  happening: a threat to you or your permanents, a combat you are in, or an
-                  opponent's spell. A card the game knows nothing about always counts. An untargeted
-                  ability that only taps its permanent, like Thermo-Alchemist's, counts at the end
-                  step just before your turn.
+                  value instant, like Opt or Brainstorm, counts in an opponent's combat and end
+                  step, and on an opponent's spell only when you tick it above. In your own combat
+                  it can wait for your next main phase. A card that answers only certain things,
+                  like Ranger-Captain of Eos, counts only when one of them is happening: a threat to
+                  you or your permanents, a combat you are in, or an opponent's spell. A card the
+                  game knows nothing about always counts. An untargeted ability that only taps its
+                  permanent, like Thermo-Alchemist's, counts at the end step just before your turn.
                 </p>
               </fieldset>
 
@@ -1361,7 +1361,8 @@
               <p class="help">
                 Casting is already the decision. To respond to your own spell, click
                 <strong>hold</strong> before you cast. Your own trigger still stops when you can answer
-                it, like copying it with Strionic Resonator.
+                it, like copying it with Strionic Resonator. An opponent's spell under your trigger stops
+                you once your trigger has resolved.
               </p>
 
               <fieldset class="step-stops" disabled={$settings.gameplay.passMode !== "smart"}>

@@ -38,7 +38,9 @@ import (
 //     (last_tap.go, #7542), and an untargeted loyalty ability at any
 //     opponent's empty end step (loyalty_window.go, #7751). A {T} row
 //     whose every target is a player is false instead, declared `value`
-//     or nothing, but at that same last end step (#7758);
+//     or nothing, but at that same last end step (#7758), and a value
+//     cast in the seat's own combat with an empty stack is false
+//     (own_combat_value.go, #7816);
 //   - a move that declares `remove`, which keeps today's windows (Q1);
 //   - a move that declares animate or combat_grant, at the seat's own
 //     beginning of combat with no opponent's item on the stack, when none
@@ -291,11 +293,6 @@ type answerWindow struct {
 	// CopiesOwnAbilities (#6999: Ulalek, Fused Atrocity): an activation
 	// made in response is copied by it.
 	ownTopCopiesAbilities bool
-	// ownTopOnly is set when that trigger is on top and no item of an
-	// opponent's is on the stack (#7434): the own-stack carve-out's
-	// window, where a move holds only for a play the trigger would change
-	// or lose (the owner's decision of 2026-12-18 on #6999).
-	ownTopOnly bool
 	// ownTopThreatens is set when that trigger targets a permanent the
 	// seat controls under a clause not declared Beneficial (#7822), or, targeting no permanent, declares a sweep reaching
 	// the seat or an edict (abilityReaches): a save is a play it would
@@ -411,6 +408,10 @@ type answerWindow struct {
 	// main phase, and nothing keeps the seat's unspent mana (CR 106.4). A
 	// spell that only adds mana (Purpose.ManaOnly) is no play there.
 	manaIdle bool
+	// ownCombatIdle is set in the seat's own combat with nothing on the
+	// stack and a main phase still to come (#7816, own_combat_value.go): a
+	// value cast can wait for it.
+	ownCombatIdle bool
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
@@ -470,6 +471,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	}
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
+	w.ownCombatIdle = ownCombatIdle(g, seat)
 	if active && g.Turn.Step == game.StepUpkeep {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
@@ -487,7 +489,6 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	}
 	top := g.StackMeta[w.ownTopTrigger]
 	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
-	w.ownTopOnly = !w.oppItem
 	w.ownTopThreatens = ownTriggerThreatens(g, seat, top)
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
@@ -702,17 +703,19 @@ func (w *answerWindow) ownTriggerVerdict(targets []game.TargetRef, purposes *gam
 	return w.ownTopHold(v)
 }
 
-// ownTopHold is #7434: with the seat's own trigger on top and nothing of
-// an opponent's on the stack (ownTopOnly), a move that matched only
-// through the window, not through one of ownTriggerVerdict's clauses, is
-// false. It is no play the trigger would change or lose (the owner's
-// rule for that window, #6999): once the trigger resolves the seat gets
-// priority again in the same step (CR 117.3b, 117.4), where the same
-// combat or step still matches it. A trigger that threatens what the
-// seat controls (ownTopThreatens) keeps every verdict, since a save is
-// lost once it resolves. Every other window is unchanged.
+// ownTopHold is #7434: with the seat's own trigger on top, a move that
+// matched only through the window, not through one of ownTriggerVerdict's
+// clauses, is false. It is no play the trigger would change or lose (the
+// owner's rule for that window, #6999): once the trigger resolves the
+// seat gets priority again in the same step (CR 117.3b, 117.4), where the
+// same combat or step still matches it. Since #7859 (the owner's decision
+// of 2026-12-24) that holds with an opponent's item below too: it can't
+// resolve until every player has passed with it on top (CR 608.1). A
+// trigger that threatens what the seat controls (ownTopThreatens) keeps
+// every verdict, since a save is lost once it resolves. Every other window
+// is unchanged.
 func (w *answerWindow) ownTopHold(v *bool) *bool {
-	if v == nil || !*v || w.ownTopTrigger == uuid.Nil || !w.ownTopOnly || w.ownTopThreatens {
+	if v == nil || !*v || w.ownTopTrigger == uuid.Nil || w.ownTopThreatens {
 		return v
 	}
 	no := false
@@ -899,10 +902,11 @@ func stackEntries(g *game.Game) []stackEntry {
 // anyone gets priority (CR 117.5, 603.3), and each resolves in turn with
 // the same threat underneath. The seat stops once they have resolved and
 // the threat is on top. A threatening item above it matches as its own
-// item, and the seat's own items bury nothing. Only what the item
-// threatens waits: restrict, graveyard and oppItem read it wherever it
-// sits. An item with no Seq (a snapshot older than the field) neither
-// buries nor is buried.
+// item. The seat's own items bury nothing here: under the seat's own
+// trigger on top every match of the window's waits, not only a threat's,
+// and ownTopHold says so (#7859). Only what the item threatens waits:
+// restrict, graveyard and oppItem read it wherever it sits. An item with
+// no Seq (a snapshot older than the field) neither buries nor is buried.
 func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	entries := stackEntries(g)
 	// topHarmless is the Seq of the highest opponent's item that threatens
@@ -1853,8 +1857,8 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // #7313).
 //
 // manaOnly is whether the announcement does nothing but add mana
-// (castManaOnly, #7417): false where that mana is lost unused (manaIdle),
-// the one verdict a `value` cast gets.
+// (castManaOnly, #7417): false where that mana is lost unused (manaIdle).
+// It and ownCombatValueVerdict are the only verdicts a `value` cast gets.
 func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false

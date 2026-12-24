@@ -220,6 +220,13 @@ type Purpose struct {
 	// spell that does anything else (Manamorphose draws, Spoils of Evil
 	// gains life) does not declare it.
 	ManaOnly bool
+	// CountsFightCreatures is set on a value spell, or a mode of one, whose
+	// amount counts creatures that a fight can remove or untap (#7816):
+	// attacking creatures (Keep Watch), tapped ones (Crash the Party) or its
+	// controller's (Folk Medicine). It can give less after combat, so
+	// internal/legal keeps its class in the seat's own combat
+	// (own_combat_value.go). Only beside exactly AnswerValue.
+	CountsFightCreatures bool
 	// ManaCounted is set on a ManaOnly spell that adds mana for each of
 	// something counted as it resolves, and names what is counted (#7242),
 	// as DrawsCounted does for a draw: Battle Hymn's creatures, Brightstone
@@ -2810,6 +2817,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 			(o.PreventsOnlyDamageToYou || !o.Answers.Has(AnswerPrevent)),
 		DamagesUntargetedPlayer:     p.DamagesUntargetedPlayer || o.DamagesUntargetedPlayer,
 		ManaOnly:                    p.ManaOnly && o.ManaOnly,
+		CountsFightCreatures:        p.CountsFightCreatures || o.CountsFightCreatures,
 		StripsProtection:            p.StripsProtection || o.StripsProtection,
 		LosesLifeTargetManaValue:    p.LosesLifeTargetManaValue || o.LosesLifeTargetManaValue,
 		DamagesController:           p.DamagesController + o.DamagesController,

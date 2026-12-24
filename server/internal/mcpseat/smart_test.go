@@ -62,6 +62,15 @@ func TestSmartPassFollowsTheBrowsersAutopass(t *testing.T) {
 	theirAnswerOnMine := func(v *protocol.GameView) {
 		v.StackItems = []protocol.StackItemView{{ID: "s", Kind: "spell", Controller: me.String()}, {ID: "c", Kind: "spell", Controller: opp.String()}}
 	}
+	// over puts items of one kind above an opponent's spell, bottom to top.
+	over := func(kind string, by ...uuid.UUID) func(*protocol.GameView) {
+		return func(v *protocol.GameView) {
+			oppSpell(v)
+			for i, id := range by {
+				v.StackItems = append(v.StackItems, protocol.StackItemView{ID: string(rune('a' + i)), Kind: kind, Controller: id.String()})
+			}
+		}
+	}
 	attackerInPlay := func(v *protocol.GameView) {
 		v.Battlefield.Cards = []protocol.CardView{{InstanceID: "a", Controller: opp.String(), AttackingTarget: me.String()}}
 	}
@@ -138,6 +147,18 @@ func TestSmartPassFollowsTheBrowsersAutopass(t *testing.T) {
 		{"my own trigger at my upkeep, holding an instant", view(0, "upkeep", myTrigger), []legal.Move{pass, instant}, true},
 		{"my own spell on their turn, holding an instant", view(1, "end", mySpell), []legal.Move{pass, instant}, true},
 		{"their answer on top of my spell, holding an instant", view(0, "precombat_main", theirAnswerOnMine), []legal.Move{pass, instant}, false},
+		// #7859: the seat's own trigger on top of an opponent's item is
+		// read like an all-own stack; its own spell or activated ability
+		// on top is not.
+		{"my trigger over their spell, a counterspell", view(1, "precombat_main", over("triggered", me)), []legal.Move{pass, counter}, true},
+		{"two of my triggers over their spell, a counterspell", view(1, "precombat_main", over("triggered", me, me)), []legal.Move{pass, counter}, true},
+		{"their trigger over my trigger over their spell, a counterspell", view(1, "precombat_main", over("triggered", me, opp)), []legal.Move{pass, counter}, false},
+		{"my activation over their spell, a counterspell", view(1, "precombat_main", over("activated", me)), []legal.Move{pass, counter}, false},
+		{"my spell over their spell, a counterspell", view(1, "precombat_main", over("spell", me)), []legal.Move{pass, counter}, false},
+		{"my trigger over their spell, another trigger still queuing", view(1, "precombat_main", func(v *protocol.GameView) {
+			over("triggered", me)(v)
+			v.PendingTriggers = []protocol.StackItemView{{}}
+		}), []legal.Move{pass, counter}, false},
 		{"my upkeep after my trigger resolved, holding an instant", view(0, "upkeep", nil), []legal.Move{pass, instant, mana}, true},
 		{"own first main, an instant and mana abilities", view(0, "precombat_main", nil), []legal.Move{pass, instant, mana}, false},
 		{"own second main, an instant and mana abilities", view(0, "postcombat_main", nil), []legal.Move{pass, instant, mana}, false},

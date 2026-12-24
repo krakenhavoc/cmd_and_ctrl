@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "45dfb358-cd16-468e-bc89-ff17c6e244c1",
 		Name:         "War Report",
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, CountsFightCreatures: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.WarReportGain,
 	})

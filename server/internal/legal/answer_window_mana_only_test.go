@@ -15,7 +15,7 @@ const (
 // TestAnswersNowARitualWhereItsManaIsLost is #7417, the owner's decision
 // of 2026-12-23: a spell that only adds mana is no play with nothing on
 // the stack outside the seat's own main phases. Opt, a value instant too,
-// keeps no verdict everywhere (#2877). Under an opponent's spell the
+// keeps no verdict (#2877) but in the seat's own combat (#7816). Under an opponent's spell the
 // ritual is value_only as before, and with Upwelling its mana is kept.
 func TestAnswersNowARitualWhereItsManaIsLost(t *testing.T) {
 	no := verdict(false)
@@ -25,14 +25,15 @@ func TestAnswersNowARitualWhereItsManaIsLost(t *testing.T) {
 		step                game.Step
 		oppSpell, upwelling bool
 		ritual              *bool
+		opt                 *bool
 	}{
-		{"an opponent's empty end step", 2, game.StepEnd, false, false, no},
-		{"an opponent's beginning of combat", 2, game.StepBeginCombat, false, false, no},
-		{"the seat's own beginning of combat", 0, game.StepBeginCombat, false, false, no},
-		{"the seat's own end step", 0, game.StepEnd, false, false, no},
-		{"the seat's own main phase", 0, game.StepPrecombatMain, false, false, nil},
-		{"an opponent's end step with their Opt on the stack", 2, game.StepEnd, true, false, nil},
-		{"an opponent's end step with Upwelling", 2, game.StepEnd, false, true, nil},
+		{"an opponent's empty end step", 2, game.StepEnd, false, false, no, nil},
+		{"an opponent's beginning of combat", 2, game.StepBeginCombat, false, false, no, nil},
+		{"the seat's own beginning of combat", 0, game.StepBeginCombat, false, false, no, no},
+		{"the seat's own end step", 0, game.StepEnd, false, false, no, nil},
+		{"the seat's own main phase", 0, game.StepPrecombatMain, false, false, nil, nil},
+		{"an opponent's end step with their Opt on the stack", 2, game.StepEnd, true, false, nil, nil},
+		{"an opponent's end step with Upwelling", 2, game.StepEnd, false, true, nil, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b := newKindBoard(t, tc.offset, false)
@@ -51,7 +52,7 @@ func TestAnswersNowARitualWhereItsManaIsLost(t *testing.T) {
 			givePriority(b.g, b.seat)
 			moves := legal.EnumerateFor(b.g, b.seat.ID)
 			wantVerdict(t, moves, "Dark Ritual", ritual, legal.KindCast, tc.ritual)
-			wantVerdict(t, moves, "Opt", mine, legal.KindCast, nil)
+			wantVerdict(t, moves, "Opt", mine, legal.KindCast, tc.opt)
 		})
 	}
 }

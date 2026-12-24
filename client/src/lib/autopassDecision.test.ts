@@ -1443,6 +1443,69 @@ describe("autopassDecision — #6523: your own trigger you can answer", () => {
     expect(autopassDecision(gatesFor(view, { autopassToggle: true }))).toBe("pass");
   });
 
+  // #7859 (owner decision, 2026-12-24): Smart reads your own trigger on
+  // top of an opponent's item as it reads a stack that is all yours.
+  describe("over an opponent's item (#7859)", () => {
+    const theirs: StackItemView = {
+      ...spell,
+      id: "their-spell",
+      controller: "p1",
+      owner: "p1",
+      source_card_id: "their-spell",
+    };
+    const counter = mv("cast", { source: "counterspell", targets_stack: true, has_targets: true });
+    const under = frame([theirs, trigger], [counter]);
+
+    it("passes with a counterspell held, and stops once the trigger has resolved", () => {
+      const g = gatesFor(under);
+      expect(g.ownsEveryStackItem).toBe(false);
+      expect(g.hasResponse).toBe(true);
+      expect(autopassDecision(g)).toBe("pass");
+      expect(autopassDecision(gatesFor(frame([theirs], [counter])))).toBe("hold");
+    });
+
+    it("passes under each of several of your own triggers", () => {
+      const second: StackItemView = { ...trigger, id: "second-trigger" };
+      expect(autopassDecision(gatesFor(frame([theirs, trigger, second], [counter])))).toBe("pass");
+    });
+
+    it("holds for a move that answers the trigger", () => {
+      const g = gatesFor(frame([theirs, trigger], [counter, resonator(true)]));
+      expect(autopassDecision(g)).toBe("hold");
+    });
+
+    it("still stops with an opponent's item, or your own spell or activation, on top", () => {
+      const theirTrigger: StackItemView = { ...theirs, id: "their-trigger", kind: "triggered" };
+      const activation: StackItemView = { ...trigger, id: "my-activation", kind: "activated" };
+      for (const top of [theirTrigger, spell, activation]) {
+        const g = gatesFor(frame([theirs, trigger, top], [counter]));
+        expect(autopassDecision(g), top.id).toBe("hold");
+      }
+    });
+
+    it("your own stops and holds still win", () => {
+      expect(autopassDecision(gatesFor(under, { manualStop: true }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { holdPriority: true }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { passMode: "manual" }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { passMode: "careful" }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { autoPassOwnStack: false }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { hasPendingChoice: true }))).toBe("hold");
+      expect(autopassDecision(gatesFor(under, { owesMiracleCast: true }))).toBe("hold");
+    });
+
+    it("waits while a trigger is still queuing: it may be anyone's", () => {
+      const g = gatesFor({ ...under, pending_triggers: [{ ...trigger, id: "queued" }] });
+      expect(g.topIsOwnTrigger).toBe(false);
+      expect(autopassDecision(g)).toBe("hold");
+    });
+
+    it("keeps a bluff for the window with the opponent's item on top", () => {
+      const bluff = { bluffCounter: true, hasResponse: false };
+      expect(autopassDecision(gatesFor(under, bluff))).toBe("pass");
+      expect(isBluff(autopassDecision(gatesFor(frame([theirs], []), bluff)))).toBe(true);
+    });
+  });
+
   it("an opponent's trigger on top is not yours", () => {
     const theirs: StackItemView = {
       ...trigger,

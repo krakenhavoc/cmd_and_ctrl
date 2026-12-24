@@ -606,7 +606,8 @@ func TestAnswersNowByKind(t *testing.T) {
 			pushAbilityAW(b.g, b.seat, src, game.StackItemTriggered, "Own Attack Trigger Source — whenever you attack", nil)
 			givePriority(b.g, b.seat)
 			return b
-		}, game.AnswerPump | game.AnswerCombatGrant},
+			// #7859: an opponent's item below changes nothing.
+		}, 0},
 		{"your attack, with an opponent's Murder on your attacker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
 			b.attack(t, b.bear, b.other.ID)

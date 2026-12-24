@@ -52,6 +52,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Sacrifice Stone of Erech: Exile target player's graveyard. Draw a card.",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard, Draws: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.B30ExileTargetGraveyardsThenDraw,
