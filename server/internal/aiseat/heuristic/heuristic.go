@@ -2742,6 +2742,34 @@ type Config struct {
 	// (enter_removal.go, #7040). Off (the baseline and the arena's
 	// `heuristic-noenterremoval`) it is left out, as before.
 	PriceEnterRemoval bool
+	// PriceEnterEdicts prices a creature whose enters trigger makes each
+	// player or each opponent sacrifice a creature (Merciless Executioner)
+	// with what the opponents lose, less what the bot does (enter_edict.go,
+	// #7653). Off (the baseline and the arena's
+	// `heuristic-without:PriceEnterEdicts`) it is left out.
+	PriceEnterEdicts bool
+	// PriceCountedBodies prices the cast of a creature whose size is a
+	// count (Pyrogoyf, Lumra) at that count (cast_size.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:PriceCountedBodies`) it
+	// is a 0/0, as its card in hand reads.
+	PriceCountedBodies bool
+	// PriceOffspring prices a cast that pays an offspring cost with the 1/1
+	// token copy it makes (offspring.go, #7653). Off (the baseline and the
+	// arena's `heuristic-without:PriceOffspring`) the paid cast prices as
+	// the plain one.
+	PriceOffspring bool
+	// ExtraBodiesBlock prices the creatures a creature cast brings with it
+	// (an offspring copy, tokens with a declared body) as blockers at
+	// Weights.DangerLife or less (extra_blockers.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:ExtraBodiesBlock`) they
+	// are worth their bodies at any life.
+	ExtraBodiesBlock bool
+	// PriceAttackDoubling prices the cast of a creature whose own attack
+	// doubles the +1/+1 counters on the bot's creatures (Kalonian Hydra)
+	// with half of one such attack (attack_doubling.go, #7653). Off (the
+	// baseline and the arena's `heuristic-without:PriceAttackDoubling`) the
+	// row is worth what any triggered row is.
+	PriceAttackDoubling bool
 	// PriceEnterDestroys prices a permanent whose enters trigger destroys
 	// a target artifact or enchantment (Purpose.EntersDestroys) with the
 	// best opposing pick it has (enter_destroy.go, #7716). On in
@@ -4372,6 +4400,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-oldpayofforder`.
 	LandfallPayoffBeforeRamp bool
+	// DrawForLandFirst casts a draw spell before the turn's single cast
+	// when a land drop is left, no land is in hand and the mana pays for
+	// both only with a land the draw finds (draw_for_land.go, #7654). Off
+	// (the baseline) the higher-priced cast goes first: Bristly Bill,
+	// Spine Sower, with Night's Whisper stranded beside one land.
+	DrawForLandFirst bool
 	// LandfallPayoffBySpend lets LandfallPayoffFirst cast the payoff
 	// before the land drop whenever the turn still casts as much mana
 	// value after it, by the land drop's spend search, in place of asking
@@ -6189,6 +6223,33 @@ type Config struct {
 	// (defense_pick.go, #7553). Off (the baseline) the first opponent
 	// offered is named.
 	PriceDefensePicks bool
+	// CreditLandLoot credits a land answer with the extra card when the
+	// discard prompt's source draws "an additional card" for a land (Lord
+	// Windgrace's +2; land_loot.go, #7652). Off (the baseline) the land
+	// and a spell are weighed as if both drew one card.
+	CreditLandLoot bool
+	// LandLootBeforeDrop activates such a loot, when it costs no mana,
+	// before a land drop the bot does not need (land_loot.go, #7652). Off
+	// (the baseline) the land is played first and the loot then has no
+	// land to throw.
+	LandLootBeforeDrop bool
+	// PriceLandingSacrifice adds to a planeswalker's cast the "you may
+	// sacrifice a creature. When you do, …" ability it can use the turn it
+	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
+	// Off (the baseline) such a walker is cast at its body alone.
+	PriceLandingSacrifice bool
+	// DeclinePutForSpareDrop gives a land put from the hand no gain when
+	// declining the put draws a card and this turn's land drops still play
+	// every land in hand (put_spare_drop.go, #7656). Off, Hakbal's attack
+	// put the bot's only land with its drop unused. Needs
+	// PriceDeclineDraws. On in DefaultConfig; off in BaselineConfig.
+	DeclinePutForSpareDrop bool
+	// TokenRowsPayLife counts an activated row that declares makes_blocker
+	// as declared for DeclaredRowsPayLife: the life buys that body, so it
+	// is a cost, not the LifePayoff proxy (token_row_life.go, #7656). Off,
+	// Trading Post's Goat was worth more for costing 1 life. On in
+	// DefaultConfig; off in BaselineConfig.
+	TokenRowsPayLife bool
 	// DredgeCountsReturnedLands adds the land cards a dredged spell takes
 	// back to hand to its price (Purpose.ReturnsLandsToHand, Life from the
 	// Loam, dredge.go, #6764). Off (the baseline) it is a sorcery of its
@@ -6710,6 +6771,13 @@ func DefaultConfig() Config {
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
+		// #7653: and its edict, its counted size, its offspring copy and the
+		// counters its own attack doubles.
+		PriceEnterEdicts:    true,
+		PriceCountedBodies:  true,
+		PriceOffspring:      true,
+		ExtraBodiesBlock:    true,
+		PriceAttackDoubling: true,
 		// #7716: and Loran's artifact or enchantment.
 		PriceEnterDestroys: true,
 		// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
@@ -7415,7 +7483,9 @@ func DefaultConfig() Config {
 		// #6765: a landfall payoff before the land drop.
 		LandfallPayoffFirst:      true,
 		LandfallPayoffBeforeRamp: true,
-		LandfallPayoffBySpend:    true,
+		// #7654: a draw for the land drop that pays for the other cast.
+		DrawForLandFirst:      true,
+		LandfallPayoffBySpend: true,
 		// #7379: the best-priced cast goes before the land it pays on.
 		LandfallPayoffBestCast: true,
 		// #7380: the counter goes where the power check turns on.
@@ -7869,6 +7939,15 @@ func DefaultConfig() Config {
 		PriceEntryAttacks: true,
 		// #7553: Stalking Leonin names the biggest attacker.
 		PriceDefensePicks: true,
+		// #7652: a spare land goes to the loot that draws two for it.
+		CreditLandLoot:     true,
+		LandLootBeforeDrop: true,
+		// #7652: a walker's removal behind a sacrifice counts at its cast.
+		PriceLandingSacrifice: true,
+		// #7656: draw, then play the land as the turn's drop.
+		DeclinePutForSpareDrop: true,
+		// #7656: the life a token-making row costs is only a cost.
+		TokenRowsPayLife: true,
 		// #6764: a dredged Life from the Loam brings lands back.
 		DredgeCountsReturnedLands: true,
 		// #6764: the land drop still to come pays for a card cast this turn.
@@ -8338,6 +8417,11 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
+	c.PriceEnterEdicts = false
+	c.PriceCountedBodies = false
+	c.PriceOffspring = false
+	c.ExtraBodiesBlock = false
+	c.PriceAttackDoubling = false
 	c.PriceEnterDestroys = false
 	c.PriceOwnDrawPunishers = false
 	c.PriceSymmetricDamage = false
@@ -8702,6 +8786,7 @@ func BaselineConfig() Config {
 	c.RampFirstEarly = false
 	c.LandfallPayoffFirst = false
 	c.LandfallPayoffBeforeRamp = false
+	c.DrawForLandFirst = false
 	c.LandfallPayoffBySpend = false
 	c.LandfallPayoffBestCast = false
 	c.PowerUnlockPicks = false
@@ -8812,6 +8897,11 @@ func BaselineConfig() Config {
 	c.DoomedCastBodies = false
 	c.PriceEntryAttacks = false
 	c.PriceDefensePicks = false
+	c.CreditLandLoot = false
+	c.LandLootBeforeDrop = false
+	c.PriceLandingSacrifice = false
+	c.DeclinePutForSpareDrop = false
+	c.TokenRowsPayLife = false
 	c.DredgeCountsReturnedLands = false
 	c.CastPickCountsLandDrop = false
 	c.PriceCopyPicks = false
@@ -9565,6 +9655,12 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.landfallPayoffBeforeRamp(st, in.Moves, d); ok {
 		// #6765 (landfall_first.go): so does a land spell's land.
+		d, plan = d2, nil
+	} else if d2, ok := p.landLootFirst(st, in.Moves, d); ok {
+		// #7652 (land_loot.go): a spare land is thrown for two cards.
+		d, plan = d2, nil
+	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
+		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
