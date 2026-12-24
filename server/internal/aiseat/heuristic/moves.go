@@ -415,6 +415,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #7150: a free outlet's creature the bot's end step brings back
+		// (recurred_sacrifice.go).
+		if v, ok := p.recurredOutletValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp); ok {
+			return v, "activate (the end step brings its sacrifice back)"
+		}
 		// #7120: an outlet's counter for a creature the end step returns
 		// (free_activation.go).
 		if v, ok := p.recurredSacrificeValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp.SacrificeIDs); ok {

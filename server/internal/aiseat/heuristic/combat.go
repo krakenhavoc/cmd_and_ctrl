@@ -1398,6 +1398,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && (allSpareTokens(adding) || p.allCashed(st, adding)):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump before the next attack"
+				case nextLethal && p.evasiveSwingKills(st, atk, adding, life, through):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump: kept home it does not stop the next attack"
 				case nextLethal && p.deadEitherWay(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump: the next attack kills either way"
@@ -1407,6 +1410,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && p.chumpsNowNotNext(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump now, not next turn"
+				case !nextLethal && p.spareTokenBlock(st, atk, adding, incoming, life, saved):
+					sv = p.spareTokenSaved(saved)
+					reason = "chump with a spare token"
 				default:
 					sv = float64(saved) * st.w.MarginalLife(life)
 				}
@@ -1545,6 +1551,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					}
 					if desperate {
 						return p.desperateSaved(st, life, through, s)
+					}
+					if !nextLethal && p.spareTokenBlock(st, atk, adding, incoming, life, s) {
+						return p.spareTokenSaved(s)
 					}
 					return float64(s) * st.w.MarginalLife(life)
 				}, func(q *protocol.CardView) float64 {
