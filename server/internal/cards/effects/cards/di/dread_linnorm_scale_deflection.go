@@ -24,7 +24,7 @@ func init() {
 		Name:         "Dread Linnorm",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(3), "creatures with power 3 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 3),
 		},
 	})
 	effects.Register(effects.Spec{

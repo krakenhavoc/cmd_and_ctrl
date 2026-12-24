@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{0}: Until end of turn, this creature gets -1/-1 and gains your choice of double strike, protection from red, vigilance, or shadow.",
-			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Purpose: effects.GrantsOneOf(game.Purpose{Answers: game.AnswerCombatGrant}, -1, -1, "double strike", "vigilance", "shadow"),
 			Cost:    effects.ManaCost("{0}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.ThisGetsUntilEndOfTurn(-1, -1, "Jodah's Avenger — -1/-1 until end of turn")(g, item); err != nil {
@@ -36,6 +36,7 @@ func init() {
 					Options: []game.ChoiceOption{
 						{Label: "Double strike"}, {Label: "Protection from red"}, {Label: "Vigilance"}, {Label: "Shadow"},
 					},
+					Grants:  jodahsAvengerKeywords,
 					ThenKey: jodahsAvengerKeyword,
 				}.Apply(effects.NewContext(g, item))
 			},
@@ -43,10 +44,13 @@ func init() {
 	})
 }
 
+// jodahsAvengerKeywords are the four choices, in the order the question lists
+// them.
+var jodahsAvengerKeywords = []string{"double strike", game.ProtectionFromColor("R"), "vigilance", "shadow"}
+
 var jodahsAvengerKeyword = effects.OptionPickThen("option-pick/jodahs-avenger-keyword", func(ctx *effects.Context, r game.OptionPicked) error {
-	keywords := []string{"double strike", game.ProtectionFromColor("R"), "vigilance", "shadow"}
-	if r.Index < 0 || r.Index >= len(keywords) {
+	if r.Index < 0 || r.Index >= len(jodahsAvengerKeywords) {
 		return nil
 	}
-	return effects.ThisGainsKeywordUntilEndOfTurn(keywords[r.Index], "Jodah's Avenger — "+keywords[r.Index]+" until end of turn")(ctx.Game, ctx.Item)
+	return effects.ThisGainsKeywordUntilEndOfTurn(jodahsAvengerKeywords[r.Index], "Jodah's Avenger — "+jodahsAvengerKeywords[r.Index]+" until end of turn")(ctx.Game, ctx.Item)
 })

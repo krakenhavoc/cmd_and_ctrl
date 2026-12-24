@@ -99,6 +99,24 @@ func CostsLessEach(amount func(q game.CostQuery) int, label string, when ...Cost
 	}
 }
 
+// DeclaresDiscount puts d beside a reduction of its controller's spells,
+// for a bot that plans its turn around it (#7614, game.SpellDiscount):
+//
+//	DeclaresDiscount(CostsLess(1, "Artifact spells you cast cost {1} less to cast.",
+//	    YourSpell(), ArtifactSpell()), game.SpellDiscount{Amount: 1, TypeWords: "Artifact"})
+//
+// Declare only a discount d says exactly, that the permanent gives every
+// matching spell from the moment it is on the battlefield. One that also
+// works from the command zone (Eminence) is already in the price. It
+// panics at init on a shape the reader would misread.
+func DeclaresDiscount(m game.CostModifier, d game.SpellDiscount) game.CostModifier {
+	if m.Kind != game.CostReduction || m.Activations || d.Amount <= 0 || d.MinPower < 0 || len(d.Color) > 1 {
+		panic(fmt.Sprintf("effects.DeclaresDiscount: %q is not a reduction of spells by a positive amount (#7614)", m.Label))
+	}
+	m.Discounts = d
+	return m
+}
+
 // BuybackCostsLess is "Buyback costs cost {n} less" (Memory Crystal,
 // #6206): a reduction of the BUYBACK component of everybody's spells
 // (CR 702.27a, 118.8) and of nothing else.

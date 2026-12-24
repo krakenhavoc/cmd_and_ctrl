@@ -46,6 +46,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{3}{U}{U}, {T}: You may cast any number of spells from among cards exiled with this artifact without paying their mana costs. Activate only as a sorcery.",
+			Purpose:      game.Purpose{NeedsExiledCard: true},
 			Cost:         effects.Plus(effects.ManaCost("{3}{U}{U}"), effects.TapCost()),
 			SorcerySpeed: true,
 			Effect:       effects.Cmdr2S41FoundryCastExiled,

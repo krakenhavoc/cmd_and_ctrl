@@ -2,9 +2,11 @@ package heuristic
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // land_hold.go is #6787's Config.LandBeforeHold: the turn's land drop is
@@ -59,7 +61,8 @@ func (p *Policy) landBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 // when the decision casts a spell with X and a land drop that enters
 // untapped is priced above the pass threshold, the best such land is
 // played instead. The cast is decided again in the next window, with the
-// land's mana counted.
+// land's mana counted. The cast stays first when the bigger X is worth
+// less (biggerXIsWorse).
 func (p *Policy) landBeforeX(st *state, moves []legal.Move, d aiseat.Decision) (aiseat.Decision, bool) {
 	if !p.cfg.LandBeforeX || !st.sorcerySpeed || d.Index < 0 || d.Index >= len(moves) ||
 		moves[d.Index].Kind != legal.KindCast || len(st.generalVals) != len(moves) ||
@@ -77,8 +80,37 @@ func (p *Policy) landBeforeX(st *state, moves []legal.Move, d aiseat.Decision) (
 		}
 		best, bestVal = i, st.generalVals[i]
 	}
-	if best < 0 {
+	if best < 0 || p.biggerXIsWorse(st, moves[d.Index], st.castSource(decode[castParams](moves[best].Params).InstanceID)) {
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("land drop before the X spell (%s) (+%.2f)", d.Reason, bestVal)}, true
+}
+
+// biggerXIsWorse is Config.LandBeforeXPricesX (#7684): it reports whether
+// cast m is priced lower at the X the mana of `land` would pay for than at
+// the X on offer. The enumerator offers a cast at the most X the mana
+// pays, so once the land is down the smaller X can't be chosen: in
+// judged-94fcbfcd-892-s2 the Forest grew Cataclysmic Prospecting from X=5
+// (+8.26) to X=6 (-1.54), which kills the bot's own Moraug.
+//
+// The bigger X counts the land's mana alone, one X for each {X} in the
+// cost, rounded up: the mana left over at the X on offer is not known.
+func (p *Policy) biggerXIsWorse(st *state, m legal.Move, land *protocol.CardView) bool {
+	if !p.cfg.LandBeforeXPricesX || land == nil {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	xs := 1
+	if card := st.castSource(cp.InstanceID); card != nil {
+		xs = max(strings.Count(strings.ToUpper(card.ManaCost), "{X}"), 1)
+	}
+	mm := p.manaModel(st)
+	gain := max(len(st.withUntappedLand(land).manaAvailable(mm))-len(st.manaAvailable(mm)), 1)
+	bigger, ok := withXValue(m, cp.XValue+(gain+xs-1)/xs)
+	if !ok {
+		return false
+	}
+	now, _ := p.valueOf(st, m)
+	then, _ := p.valueOf(st, bigger)
+	return then < now
 }

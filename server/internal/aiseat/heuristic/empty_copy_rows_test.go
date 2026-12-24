@@ -114,3 +114,33 @@ func TestAConverterWithNothingExiledIsNotTapped(t *testing.T) {
 		t.Errorf("chose %q, want the tap: a card is exiled with it", got)
 	}
 }
+
+// judged-40c65b80-1701-s1 (#7613): Forger's Foundry paid {3}{U}{U} to cast
+// spells from among no cards. With one exiled with it, the row is worth it.
+func TestAFoundryWithNothingExiledIsNotActivated(t *testing.T) {
+	const label = "{3}{U}{U}, {T}: You may cast any number of spells from among cards exiled with this artifact without paying their mana costs. Activate only as a sorcery."
+	foundry := artifact(cardID(1), 0, "Forger's Foundry")
+	foundry.ManaAbilities = nil
+	foundry.ActivatedAbilities = []protocol.ActivatedAbilityView{{
+		Index: 0, Ref: "own:0", Label: label, TapCost: true, ManaCost: "{3}{U}{U}",
+		Purpose: &protocol.PurposeView{NeedsExiledCard: true},
+	}}
+	move := activate(t, 0, cardID(1), "Forger's Foundry: "+label, nil)
+	exiled := spell(cardID(20), 0, "Preordain", "{U}")
+	exiled.ExiledWith = cardID(1)
+	for _, tc := range []struct {
+		name  string
+		exile []protocol.CardView
+		want  string
+	}{
+		{"nothing exiled", nil, passMove(0).Label},
+		{"a spell exiled with it", []protocol.CardView{exiled}, move.Label},
+	} {
+		v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
+			withBattlefield(foundry), withExile(tc.exile...), withTurn(1, 0, "precombat_main"))
+		in := input(0, v, passMove(0), move)
+		if got := chose(t, in, decide(t, heuristic.New(), in)); got != tc.want {
+			t.Errorf("%s: chose %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

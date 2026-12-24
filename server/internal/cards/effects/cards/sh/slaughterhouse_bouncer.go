@@ -29,17 +29,18 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.InterveningIfYou("you have no cards in hand", func(g *game.Game, you uuid.UUID) bool {
-					return effects.CardsInHand(g, you) == 0
-				}, effects.WhenThisDies("Slaughterhouse Bouncer — target creature gets -3/-3 until end of turn",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						return effects.BoostUntilEOT{Target: id, Power: -3, Toughness: -3, Label: "Slaughterhouse Bouncer — -3/-3 until end of turn"}.Apply(ctx)
-					})),
+				effects.InterveningIfPlayers("you have no cards in hand",
+					effects.PlayerReads{effects.HandAtMost(game.FootprintYou)}, func(g *game.Game, you uuid.UUID) bool {
+						return effects.CardsInHand(g, you) == 0
+					}, effects.WhenThisDies("Slaughterhouse Bouncer — target creature gets -3/-3 until end of turn",
+						func(g *game.Game, item *game.StackItem) error {
+							ctx := effects.NewContext(g, item)
+							id, ok := effects.B16FirstLegalTargetCard(ctx)
+							if !ok {
+								return nil
+							}
+							return effects.BoostUntilEOT{Target: id, Power: -3, Toughness: -3, Label: "Slaughterhouse Bouncer — -3/-3 until end of turn"}.Apply(ctx)
+						})),
 				effects.TargetCreature("target creature")),
 		},
 	})

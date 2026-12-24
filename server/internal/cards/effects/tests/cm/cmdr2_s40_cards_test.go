@@ -545,3 +545,19 @@ func s40DrawMiracle(t *testing.T, g *game.Game, seat int, name, typeLine, manaCo
 	}
 	return id
 }
+
+// #7776: Aminatou's miracle is priced per card (its mana cost less {4}),
+// so the reveal question names the card and that price.
+func TestS40AminatouRevealQuestionNamesTheCardAndItsPrice(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[1]
+	effectstest.PushCatalogPermanent(g, me.ID, "Aminatou, Veil Piercer", "Legendary Creature — Human Wizard", s40AminatouOracle, false)
+	s40DrawMiracle(t, g, 1, "Test Pillar", "Enchantment", "{4}{W}{W}")
+	c := effectstest.MiraclePrompt(g, me.ID)
+	if c == nil {
+		t.Fatal("no reveal prompt")
+	}
+	if want := "Reveal Test Pillar for its miracle cost {W}{W}?"; c.Reason != want || !c.PrivateText() {
+		t.Errorf("question = %q (private %v), want %q, private", c.Reason, c.PrivateText(), want)
+	}
+}

@@ -22,7 +22,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
-			}, "Druids' Repository — put a charge counter on this enchantment", effects.PutChargeCounterOnThis),
+			}, "Druids' Repository — put a charge counter on this enchantment", effects.Do(effects.CounterOnThis{Kind: game.CounterCharge, N: 1})),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{RemoveCounters: effects.RemoveCountersFromThis(game.CounterCharge, 1).RemoveCounters},

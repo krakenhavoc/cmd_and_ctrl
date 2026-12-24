@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"reflect"
+
+	"github.com/google/uuid"
+)
 
 // storm.go — the engine half of CR 702.40, which is one read and one
 // announcement. See ADR 0086.
@@ -52,4 +56,34 @@ func (g *Game) StormCountForEffect(caster, spellID uuid.UUID) int {
 		Amount: n,
 	})
 	return n
+}
+
+// stormRowKey is the Key every storm row carries (effects.Storm, ADR
+// 0041 P9): the name a restored item finds its row by.
+const stormRowKey = "storm"
+
+// stormItemCopiesNothingLocked reports whether t is a storm trigger, as
+// effects.Storm builds it, whose spell was the first spell cast this
+// turn, so its resolution makes no copies (#7790). Only the plain item
+// the row builds counts: anything else recorded on it keeps the
+// trigger-order check's usual reading. Caller must hold g.mu.
+func (g *Game) stormItemCopiesNothingLocked(t *StackItem) bool {
+	if t == nil || t.Kind != StackItemTriggered || t.Body != CatalogTriggeredBodyKey || t.Params.Ability == nil {
+		return false
+	}
+	row, _, outcome := resolveTriggeredAbilityRef(*t.Params.Ability)
+	if outcome != abilityRefMatched || row.Key != stormRowKey || !row.FromStack {
+		return false
+	}
+	params := t.Params
+	params.Ability = nil
+	if !builtItemIsPlain(t, row) || !reflect.ValueOf(params).IsZero() || len(t.Payload) > 0 ||
+		t.XValue != 0 || len(t.Distribution) > 0 || len(t.Targets) > 0 {
+		return false
+	}
+	// The spell must be one this turn's casts name, first:
+	// SpellsCastBeforeThisTurn also answers 0 for a spell they don't
+	// name, and that 0 says nothing about the copies.
+	casts := g.TurnTally.Casts
+	return len(casts) > 0 && casts[0] == t.SourceCardID && g.SpellsCastBeforeThisTurn(t.SourceCardID) == 0
 }

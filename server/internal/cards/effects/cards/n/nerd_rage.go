@@ -42,7 +42,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: nerdRageGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.InterveningIf(effects.CondBoard{Name: "you have ten or more cards in hand", Test: func(ctx *effects.Context) bool {
+				effects.InterveningIf(effects.CondPlayers{Name: "you have ten or more cards in hand", Reads: effects.PlayerReads{effects.HandAtLeast(game.FootprintYou)}, Test: func(ctx *effects.Context) bool {
 					return nerdRageTenCards(ctx.Game, ctx.Controller())
 				}}, effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					return ev.CardID == source.InstanceID && nerdRageTenCards(g, source.Controller)

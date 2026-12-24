@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "84c0db59-255d-41af-a3d4-3f3548f1195f",
 		Name:            "Thieves' Guild Enforcer",
-		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker},
+		Purpose:         game.Purpose{Answers: game.AnswerPump | game.AnswerMakesBlocker, MillPlan: true},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

@@ -39,6 +39,8 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:   []game.EventKind{game.EventManaAdded},
 			AppliesTo: effects.OldB839LandTappedForMana,
+			// A colour change: never more mana (#7794).
+			ManaNeverMore: true,
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.ManaColors = []string{"B"}
 				return nil

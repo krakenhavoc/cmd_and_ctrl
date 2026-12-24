@@ -36,12 +36,13 @@ func init() {
 		Name:         "Zimone's Homework",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("your life total is on the lazy caterer's sequence", lazy,
+			effects.InterveningIfPlayers("your life total is on the lazy caterer's sequence",
+				effects.PlayerReads{effects.LifeAny(game.FootprintYou)}, lazy,
 				effects.AtYourEndStep("Zimone's Homework — end step", effects.Do(
 					effects.Instruction(func(ctx *effects.Context) error {
 						return effects.CreateToken{Controller: ctx.Controller(), Template: effects.FoodToken(), N: 1}.Apply(ctx)
 					}),
-					effects.If{Cond: effects.CondBoard{Name: "your life total is a Fibonacci number", Test: func(ctx *effects.Context) bool {
+					effects.If{Cond: effects.CondPlayers{Name: "your life total is a Fibonacci number", Reads: effects.PlayerReads{effects.LifeAny(game.FootprintYou)}, Test: func(ctx *effects.Context) bool {
 						return effects.IsFibonacciNumber(effects.F081LifeTotal(ctx.Game, ctx.Controller()))
 					}}, Then: []effects.Applier{
 						effects.Instruction(func(ctx *effects.Context) error {
@@ -52,7 +53,7 @@ func init() {
 							return effects.PutCountersOnEachCreatureYouControlWhere(ctx, "+1/+1", 1, func(c game.Card) bool { return c.HasSubtypeWord("Fractal") })
 						}),
 					}},
-					effects.If{Cond: effects.CondBoard{Name: "your life total is a square number", Test: func(ctx *effects.Context) bool {
+					effects.If{Cond: effects.CondPlayers{Name: "your life total is a square number", Reads: effects.PlayerReads{effects.LifeAny(game.FootprintYou)}, Test: func(ctx *effects.Context) bool {
 						return effects.IsSquareNumber(effects.F081LifeTotal(ctx.Game, ctx.Controller()))
 					}}, Then: []effects.Applier{
 						effects.Instruction(func(ctx *effects.Context) error {

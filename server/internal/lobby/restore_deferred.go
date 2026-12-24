@@ -40,8 +40,9 @@ type RestoreDeferredResult struct {
 	// room for them yet.
 	StillDeferred int `json:"still_deferred"`
 	// Failed is the restore points that could not be rebuilt (a newer
-	// schema, an unreadable file, a table with no usable rows). They
-	// are not deferred: the pass logs each, exactly as the boot does.
+	// schema, an unreadable file, a table with no rows, or one whose
+	// rows the database could not read, which the next pass tries
+	// again). They are not deferred: the pass logs each, exactly as the boot does.
 	Failed int `json:"failed"`
 	// Quarantined is the tables left on disk because they were busy in
 	// recent crashes (ADR 0244). This pass does not bring them back;

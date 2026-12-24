@@ -20,12 +20,17 @@ import (
 // which that could be so. That is a window where the move's source, or
 // a permanent it sacrifices or exiles, is a target of anything on the
 // stack or is attacking or blocking; where a spell on the stack declares
-// a sweep; or where the enumerator marks the move as interacting (ADR
-// 0142 owner answer 4).
+// a sweep, or a triggered item does (#7803); or where the enumerator
+// marks the move as interacting (ADR 0142 owner answer 4).
 func valueOnly(in aiseat.Input) bool {
 	v := &in.View
 	if len(v.StackItems) == 0 {
 		return false
+	}
+	bf := make(map[string]*protocol.CardView, len(v.Battlefield.Cards))
+	for i := range v.Battlefield.Cards {
+		c := &v.Battlefield.Cards[i]
+		bf[c.InstanceID] = c
 	}
 	targeted := map[string]bool{}
 	for i := range v.StackItems {
@@ -36,11 +41,12 @@ func valueOnly(in aiseat.Input) bool {
 		if it.Kind == "spell" && declaresSweep(stackCard(v, it.SourceCardID)) {
 			return false
 		}
-	}
-	bf := make(map[string]*protocol.CardView, len(v.Battlefield.Cards))
-	for i := range v.Battlefield.Cards {
-		c := &v.Battlefield.Cards[i]
-		bf[c.InstanceID] = c
+		// #7803: a triggered sweep (Bane of Progress's enters trigger)
+		// dooms what a value activation could sacrifice, so the
+		// heuristic prices the window.
+		if aiseat.TriggeredItemSweep(bf[it.SourceCardID], it) != nil {
+			return false
+		}
 	}
 	spent := func(id string) bool {
 		c := bf[id]

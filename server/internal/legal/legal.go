@@ -787,6 +787,11 @@ type Options struct {
 	// earlier, like OrderCostFuel.
 	OrderDiscard DiscardOrder
 
+	// OrderUntap ranks the lands of an "untap up to N lands" prompt
+	// (UntapOrder, untap_order.go, #7634). Nil, the default, keeps the
+	// prompt's own order.
+	OrderUntap UntapOrder
+
 	// KeepManaSources prices the seat's own untapped mana sources by
 	// what leaving each one untapped is worth while a cast is paid
 	// (#6677, #6678): a land of the colour a held instant needs, a
@@ -889,6 +894,12 @@ type TargetCandidate struct {
 	// Player is true when the candidate is a seat rather than an
 	// object.
 	Player bool
+	// Source is the card or permanent whose targets are being ordered
+	// (the enumerator's scope: the spell being cast, the permanent whose
+	// row is activated, a prompt's source), so a policy can order a
+	// removal spell's candidates differently from a pump's (#7781).
+	// uuid.Nil when the enumerator is walking no card.
+	Source uuid.UUID
 	// Tap is true when a CostFuelOrder is asked about a permanent the
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.

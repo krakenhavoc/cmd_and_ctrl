@@ -30,7 +30,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Megamorph("{2}{B}")},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedByComparing(effects.OnSelf(), effects.GreaterPowerThanAttacker(), "creatures with power greater than its power"),
+			effects.CantBeBlockedByGreaterPower(effects.OnSelf(), "creatures with power greater than its power"),
 		},
 		Triggered: []game.TriggeredAbility{
 			silumgarAssassinTurnedFaceUp(),

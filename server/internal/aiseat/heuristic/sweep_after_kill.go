@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"fmt"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -25,6 +27,16 @@ import (
 // instead. A sweep after which the swing still kills as many (Olivia's
 // Wrath clearing every blocker and sparing the Vampires, Austere
 // Command's artifacts and enchantments) is left alone.
+//
+// Config.SweepAfterKillTokens (#7738): the swing after the sweep also
+// meets the creature tokens its deaths make. The C 1020 Vandalblast
+// destroyed a Hangarback Walker, and the four flying Thopters it left
+// blocked the swing; counting the Walker only as a blocker gone read
+// the sweep as clearing the way. Each defender's creature that the
+// sweep kills (sweepDeaths: an exile or a bounce is no death) adds the
+// tokens its own self_dies rows declare (selfDiesTokenBodies, the count
+// a sweep's price already reads), times one plus that player's
+// death_extra_triggers (Teysa), as untapped blockers.
 
 // sweepAfterKill is the move that replaces a sweep in this window, and
 // whether d is one to replace.
@@ -65,7 +77,7 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 	// A sweep after which the swing still kills as many seats (Olivia's
 	// Wrath clearing every blocker and sparing the Vampires, Austere
 	// Command's artifacts) is cast now.
-	if st.sweptSwingKills(sweeps, cp, b.opps) >= alone {
+	if st.sweptSwingKills(p.cfg, sweeps, cp, b.opps) >= alone {
 		return d, false
 	}
 	// A sweep that opens a bigger kill than the swing alone (its line
@@ -83,8 +95,11 @@ func (p *Policy) sweepAfterKill(st *state, moves []legal.Move, d aiseat.Decision
 // sweptSwingKills is how many of the opponents in opps the bot's
 // all-in swing kills once the sweeps, cast with cp, have resolved: the
 // creatures they remove (sweepShare, counted amounts read on this
-// board) neither attack nor block.
-func (st *state) sweptSwingKills(sweeps []protocol.SweepView, cp castParams, opps []*SeatEval) int {
+// board) neither attack nor block, the creature tokens they give an
+// opponent for them (sweep_returns.go) block, and under
+// SweepAfterKillTokens so do the creature tokens their deaths make
+// (sweptDeathTokens).
+func (st *state) sweptSwingKills(cfg Config, sweeps []protocol.SweepView, cp castParams, opps []*SeatEval) int {
 	sweeps, spares := st.countedSweeps(sweeps, cp.Targets)
 	removed := func(c *protocol.CardView) bool {
 		if spares[c.InstanceID] {
@@ -106,6 +121,16 @@ func (st *state) sweptSwingKills(sweeps []protocol.SweepView, cp castParams, opp
 		}
 		attackers = append(attackers, c)
 	}
+	given := st.sweepReturns(cfg, sweeps, func(c *protocol.CardView, s *protocol.SweepView) float64 {
+		if spares[c.InstanceID] {
+			return 0
+		}
+		return st.sweepShare(c, s, cp.XValue)
+	})
+	var dead map[string]bool
+	if cfg.SweepAfterKillTokens {
+		dead = st.sweepDeaths(sweeps, cp.XValue, spares)
+	}
 	kills := 0
 	for _, o := range opps {
 		var blockers []*protocol.CardView
@@ -114,9 +139,43 @@ func (st *state) sweptSwingKills(sweeps []protocol.SweepView, cp castParams, opp
 				blockers = append(blockers, c)
 			}
 		}
+		if g := given[o.ID]; g != nil {
+			for i := range g.tokens {
+				blockers = append(blockers, &g.tokens[i])
+			}
+		}
+		if cfg.SweepAfterKillTokens {
+			blockers = append(blockers, st.sweptDeathTokens(o.ID, dead)...)
+		}
 		if lethalCombat(st, o.ID, attackers, blockers) >= o.Life {
 			kills++
 		}
 	}
 	return kills
+}
+
+// sweptDeathTokens is the creature tokens seat's creatures in dead make
+// on dying, each untapped and able to block: their own self_dies rows'
+// bodies (selfDiesTokenBodies), times one plus seat's
+// death_extra_triggers.
+func (st *state) sweptDeathTokens(seat string, dead map[string]bool) []*protocol.CardView {
+	if len(dead) == 0 {
+		return nil
+	}
+	var out []*protocol.CardView
+	times := 1 + st.deathExtraOf(seat)
+	for _, c := range st.bf {
+		if c.Controller != seat || !dead[c.InstanceID] {
+			continue
+		}
+		for _, b := range selfDiesTokenBodies(c) {
+			out = append(out, b)
+			for k := 1; k < times; k++ {
+				extra := *b
+				extra.InstanceID = fmt.Sprintf("%s-x%d", b.InstanceID, k)
+				out = append(out, &extra)
+			}
+		}
+	}
+	return out
 }

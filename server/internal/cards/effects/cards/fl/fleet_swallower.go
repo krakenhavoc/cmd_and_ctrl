@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "52d349e7-4bd2-468a-ab26-df8cd262f6f6",
 		Name:         "Fleet Swallower",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WheneverThisAttacks("Fleet Swallower — target player mills half their library, rounded up",

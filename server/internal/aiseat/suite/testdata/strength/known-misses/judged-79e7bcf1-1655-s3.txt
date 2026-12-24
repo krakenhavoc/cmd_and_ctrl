@@ -1,0 +1,1 @@
+judged (pass): Currency Converter untaps on your next turn, so tapping it now for a 2/2 Rogue blocker or a Treasure is free value. You are at 10 life with Yuma 6/6 able to attack. Passing gets nothing. [#7647]; chose "Pass priority"

@@ -28,8 +28,9 @@ func init() {
 		Name:         "Imaginary Pet",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.CondBoard{
-				Name: "you have a card in hand",
+			effects.InterveningIf(effects.CondPlayers{
+				Name:  "you have a card in hand",
+				Reads: effects.PlayerReads{effects.HandAtLeast(game.FootprintYou)},
 				Test: func(ctx *effects.Context) bool {
 					p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
 					return p != nil && p.Hand != nil && len(p.Hand.Cards) > 0

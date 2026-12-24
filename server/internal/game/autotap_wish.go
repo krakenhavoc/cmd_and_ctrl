@@ -764,3 +764,59 @@ func wantsColorList(in []string) []string {
 	}
 	return out
 }
+
+// dropReadsAddingNoColor leaves out a recruit the spell's colour reading
+// alone put in the plan, when the plan pays without it (#7703). The
+// recruit ranks every source a converge or sunburst spell reads
+// (ReadsColor) above colourless, so for Wildgrowth Archaic's {2/G}{2/G}
+// beside Sol Ring and three Mountains it took all three Mountains and
+// then Sol Ring for the one still owed, floating {R}. Only the first
+// Mountain adds a colour; the others are booked none (plannedTap.Prefer
+// empty, colorSpread.colorFor), so they buy the spell nothing.
+//
+// `recruits` is where the generic recruit's entries start in `plan`, and
+// `need` the generic it had to cover. The latest such entry goes first,
+// and only while the plan's spare slots still cover the need, so the
+// plan taps a subset of what it tapped before, pays the same cost and
+// spends the same colours: a colour an entry without a booking offers
+// was already made by the cost's pips, a booked source or an earlier
+// recruit's booking, and none of those is dropped. A source the spell
+// wants by name (Wanted) or whose rider fires (RiderRank < 0) stays.
+// Ordering only (ADR 0136).
+func dropReadsAddingNoColor(sources []tapSource, used []bool, consumed [][]bool, plan *tapPlan, recruits, need int, pain *spendBudget) {
+	if recruits < 0 || recruits >= len(*plan) {
+		return
+	}
+	spare := 0
+	for i := range sources {
+		if used[i] {
+			spare += freeSlotCount(consumed[i])
+		}
+	}
+	over := spare - need
+	for at := len(*plan) - 1; at >= recruits && over > 0; at-- {
+		e := (*plan)[at]
+		if e.Prefer != "" {
+			continue
+		}
+		i := -1
+		for j := range sources {
+			if used[j] && sources[j].CardID == e.CardID && sources[j].Ref == e.Ref {
+				i = j
+				break
+			}
+		}
+		if i < 0 {
+			continue
+		}
+		s := sources[i]
+		n := freeSlotCount(consumed[i])
+		if !s.ReadsColor || s.Wanted || s.RiderRank < 0 || n != len(s.Slots) || n > over {
+			continue
+		}
+		*plan = append((*plan)[:at], (*plan)[at+1:]...)
+		used[i] = false
+		pain.refund(s)
+		over -= n
+	}
+}

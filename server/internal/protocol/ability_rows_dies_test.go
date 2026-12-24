@@ -28,3 +28,15 @@ func TestAbilityRowDamagedPayoffOnTheWire(t *testing.T) {
 		t.Fatalf("rows = %+v; want damaged_payoff on the first only", rows)
 	}
 }
+
+// #7637: a row that triggers only as its own object enters says so on the
+// wire.
+func TestAbilityRowEntersOnTheWire(t *testing.T) {
+	rows := viewOfAbilityRowList([]game.AbilityRow{
+		{Kind: game.AbilityRowTriggered, Label: "Drain for your devotion to black", Enters: true},
+		{Kind: game.AbilityRowTriggered, Label: "Draw a card"},
+	})
+	if len(rows) != 2 || !rows[0].Enters || rows[1].Enters {
+		t.Fatalf("rows = %+v; want enters on the first only", rows)
+	}
+}

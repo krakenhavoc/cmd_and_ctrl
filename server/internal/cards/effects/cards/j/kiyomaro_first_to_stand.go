@@ -34,7 +34,8 @@ func init() {
 			effects.B583SelfKeywordWhileYou(effects.B583YouHaveCardsInHand(4), "vigilance", "As long as you have four or more cards in hand, Kiyomaro has vigilance."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.InterveningIfYou("you have seven or more cards in hand", effects.B583YouHaveCardsInHand(7),
+			effects.OncePerBatch(effects.InterveningIfPlayers("you have seven or more cards in hand",
+				effects.PlayerReads{effects.HandAtLeast(game.FootprintYou)}, effects.B583YouHaveCardsInHand(7),
 				effects.On(game.EventDealDamage, effects.ThisDealtDamage, label, effects.Do(effects.GainLife{Amount: 7})))),
 		},
 	})

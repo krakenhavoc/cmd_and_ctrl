@@ -21,7 +21,7 @@ func init() {
 		Name:         "Giltgrove Stalker",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less"),
+			effects.CantBeBlockedByPowerAtMost(effects.OnSelf(), 2),
 		},
 	})
 }

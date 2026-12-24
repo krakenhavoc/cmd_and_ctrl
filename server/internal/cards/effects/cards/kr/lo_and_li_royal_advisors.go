@@ -39,6 +39,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{U/B}: Target player mills four cards.",
+			Purpose: game.Purpose{TargetMills: 4},
 			Cost:    effects.ManaCost("{2}{U/B}"),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.TargetPlayerMills(4),

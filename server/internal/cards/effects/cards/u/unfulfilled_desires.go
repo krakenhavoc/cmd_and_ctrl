@@ -22,7 +22,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}, Pay 1 life: Draw a card, then discard a card.",
 			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.PayLife(1)),
-			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, Discards: 1, Answers: game.AnswerValue, EmptyWhen: game.EmptyWithoutHand},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.B16DrawThenDiscard(g, item, 1)
 			},

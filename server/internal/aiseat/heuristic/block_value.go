@@ -32,7 +32,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // blockKillValue is what killing the attacker atk in a block is worth.
 func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
-	atk = st.baseCard(atk)
+	atk = p.spentEntersDropped(st.baseCard(atk))
 	v := st.w.CombatValue(atk)
 	if p.cfg.BlockTradesByCard {
 		v = max(v, st.permanentValue(atk))
@@ -47,10 +47,14 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 
 // blockerLoss is what the bot loses when its blocker c dies.
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
-	c = st.baseCard(c)
+	c = p.grownBody(p.spentEntersDropped(st.baseCard(c))) // #7730 (size_growth.go)
 	v := st.w.CombatValue(c)
 	if !p.cfg.BlockTradesByCard {
 		return st.sweptNextTurn(c, v)
+	}
+	// #7724 (Config.BlockEarthbendReturns): an earthbent land comes back.
+	if ev, ok := p.earthbendBlockerLoss(st, c, v); ok {
+		return st.sweptNextTurn(c, ev)
 	}
 	if diesRow(c) {
 		// The row pays out as it dies: the body is lost, its abilities
@@ -59,6 +63,8 @@ func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	} else if !c.IsToken || c.IsCommander {
 		v = max(v, st.permanentValue(c))
 	}
+	// #7732 (Config.BlockPricesManaCreatures): and the mana it makes.
+	v += p.blockerManaLoss(st, c)
 	if c.IsToken && !c.IsCommander {
 		v *= p.cfg.TokenLossShare
 	}
@@ -72,8 +78,11 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 	if !p.cfg.BlockTradesByCard {
 		return st.lossValue(atk, blockers)
 	}
-	v := 0.0
-	for _, blk := range p.blockLosses(st, atk, blockers) {
+	lost := p.blockLosses(st, atk, blockers)
+	// #7726 (size_growth.go): the counters a wither or infect attacker
+	// leaves on a blocker that lives.
+	v := p.witherCost(st, atk, blockers, lost, kept)
+	for _, blk := range lost {
 		if containsCard(kept, blk) {
 			continue
 		}
@@ -83,7 +92,7 @@ func (p *Policy) blockLossValue(st *state, atk *protocol.CardView, blockers []*p
 		}
 		// #6796 (Config.BlockDeathCredits): what my death payoffs pay
 		// for it.
-		v += max(l-p.ownDeathCredit(st, blk), 0)
+		v += p.netDeathLoss(blk, l, p.sweptDeathCredit(st, blk, p.ownDeathCredit(st, blk)))
 	}
 	return v
 }

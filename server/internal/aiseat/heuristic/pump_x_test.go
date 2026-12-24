@@ -58,11 +58,17 @@ func xRanks(t *testing.T, pol *heuristic.Policy, v protocol.GameView, moves ...l
 
 // xPumps is today's heuristic with PriceXPumps on; DefaultConfig ships it
 // off (the arena found no gain), so heuristic.New() is the price off.
+//
+// Both keep #7698's HoldInstantPumps off: these boards price a pump in the
+// declare attackers step before blocks, where that switch holds it, and
+// what they test is the X read, not the timing.
 func xPumps() *heuristic.Policy {
-	return withConfig(func(c *heuristic.Config) { c.PriceXPumps = true })
+	return withConfig(func(c *heuristic.Config) { c.PriceXPumps, c.HoldInstantPumps = true, false })
 }
 
-func noXPumps() *heuristic.Policy { return heuristic.New() }
+func noXPumps() *heuristic.Policy {
+	return withConfig(func(c *heuristic.Config) { c.HoldInstantPumps = false })
+}
 
 // attackBoard is the bot's 2/2 attacking seat 1 before blocks, seat 1 on
 // `life` with an untapped 3/3 that can block it, and four lands.

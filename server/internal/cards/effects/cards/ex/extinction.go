@@ -20,8 +20,9 @@ func init() {
 		OracleID:     "f3f01fe8-0a2c-4afa-94d2-268d27c0d252",
 		Name:         "Extinction",
 		Completeness: effects.CompletenessFull,
-		// ADR 0126 §6: only creatures of the chosen type die.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		// ADR 0126 §6: only creatures of the chosen type die, so the prompt
+		// offers the opponents' tribes (#7757).
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, OfChosenType: true}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			effects.ChooseCreatureTypeTail(ctx.Game, item.Controller, item.SourceCardID, "Extinction — choose a creature type",
 				ctx.ItemTail(extinctionTypeChosen))

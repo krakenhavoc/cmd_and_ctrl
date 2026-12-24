@@ -961,6 +961,7 @@ func (g *Game) solveTapPlanPassLocked(
 			}
 		}
 	}
+	dropReadsAddingNoColor(sources, used, consumed, &plan, planBefore, need+deferred, &pain)
 	stampTriggerColors(plan, sources, used, booked)
 	stampBookedColors(plan, sources, used, booked)
 	return plan, true

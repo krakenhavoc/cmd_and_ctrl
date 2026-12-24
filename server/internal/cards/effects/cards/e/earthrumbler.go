@@ -34,7 +34,7 @@ func init() {
 			{
 				Label:   "Exile an artifact or creature card from your graveyard: This Vehicle becomes an artifact creature until end of turn.",
 				Cost:    effects.ExileFromGraveyard(1, "an artifact or creature card", func(c game.Card) bool { return c.IsArtifact() || c.IsCreature() }),
-				Purpose: game.Purpose{Answers: game.AnswerAnimate},
+				Purpose: game.Purpose{Answers: game.AnswerAnimate, EmptyWhen: game.EmptyWithoutCombat},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomeCreatureUntilEOT{Label: "Earthrumbler — becomes an artifact creature"}.Apply(effects.NewContext(g, item))
 				},

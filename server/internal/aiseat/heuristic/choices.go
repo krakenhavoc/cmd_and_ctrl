@@ -264,9 +264,19 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.pumpSignValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7554: "gains your choice of" keywords (keyword_choice.go).
+		if v, why, ok := p.keywordOptionValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6764: "tap or untap that permanent" by whose it is
 		// (redirect_choices.go).
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
+	case choiceCreatureType:
+		// #7756: Kindred Dominance's type keeps the most
+		// (chosen_type_keep.go).
+		if v, why, ok := p.chosenTypeKeepValue(st, ch, cp.CreatureType); ok {
 			return v, why
 		}
 	case choiceLegendRule:
@@ -326,11 +336,23 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil {
 			purpose = ch.ColorPurpose
 		}
+		// #7696: Selective Obliteration keeps only the chosen colour
+		// (color_keep.go).
+		if v, ok := p.colorKeepValue(st, ch, purpose, cp.Color); ok {
+			return v, "keep " + cp.Color
+		}
 		if purpose == colorForProtection {
 			// #6723: the colour that makes the attack lethal
 			// (protection_evasion.go).
 			if v := p.protectionKillColor(st, cp.Color); v > 0 {
 				return v, "protect from " + cp.Color + " for the kill"
+			}
+		}
+		if purpose == colorForProtection {
+			// #7641: the opponent the protected creature is fighting
+			// (protection_combat_color.go).
+			if v, ok := st.protectionCombatColor(p.cfg, ch, cp.Color); ok {
+				return v, "protect from " + cp.Color + " in combat"
 			}
 		}
 		return st.colorChoiceValue(p.cfg, purpose, cp.Color)
@@ -581,6 +603,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 		v += p.sacrificePickPayoffs(st, cp.CardIDs)
+		// #7804: and what the asking trigger pays for this one
+		// (sacrifice_power_payoff.go).
+		v += p.sacrificeChoicePayoff(st, ch, cp.CardIDs)
 		return v, "sacrifice the least"
 
 	case choiceSearchLibrary:
@@ -622,10 +647,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				continue
 			}
 			// #6634: and how a land enters (search_entry.go).
-			// #7249: and the mana a computed row adds (a Tron piece).
+			// #7249: and the mana a computed row adds (a Tron piece),
+			// #7612: with what it adds to the others (land_worth.go).
 			// #7411: and what the board needs (tutor_board.go).
 			// #7224: and the landfall it sets off after it enters (search_landfall.go).
-			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.searchComputedMana(st, c)
+			v += st.tutorBoardValue(p.cfg, c, st.searchValue(p.cfg, c), false) + p.searchEntryValue(st, c, ch) + p.searchLandfallValue(st, ch, c) + st.bounceLandDrop(p.cfg, ch, c) + p.landExtraMana(st, c)
 		}
 		// #3053: a search for a stated quality may find nothing even
 		// against one match, so "find nothing" is on the menu for every
@@ -819,7 +845,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #3615: a free untap ("untap up to five lands") names the
 		// bot's own lands (untap_pick.go).
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
-			return st.untapPickValue(cp.CardIDs, lookup), "untap our own lands"
+			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).
@@ -874,7 +900,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, "hide the best free play"
 		}
 		if v, ok := st.valueTakenFromLibrary(p.cfg, ch, cp.CardIDs); ok {
-			return v, "take the best from the library"
+			// #7612: a Tron piece by what it taps for (land_worth.go).
+			// #7643's audit: and what the rest do in the graveyard
+			// (look_bin.go).
+			return v + p.takenLandsMana(st, ch, cp.CardIDs) + p.lookBinValue(st, ch, cp.CardIDs), "take the best from the library"
 		}
 		// #3615 judged21: Winter's exile pick, by the permanent it then
 		// puts (exile_put.go).
@@ -1155,6 +1184,14 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return 1, "may: decline a fight it loses"
 			}
 		}
+		// #7709: a miracle reveal of a graveyard return with nothing in
+		// the graveyard to return (own_graveyard_return.go).
+		if kind == choiceTriggerPrompt && p.miracleRevealReturnsNothing(st, ch) {
+			if cp.Apply != nil && *cp.Apply {
+				return 0.25, "may: the miracle cast would return nothing"
+			}
+			return 1, "may: keep it, its graveyard holds nothing to return"
+		}
 		// #7301: an Equipment's "attach it to the creature that
 		// entered" while it is on an attacker (equip_reattach.go).
 		if kind == choiceTriggerPrompt && p.equipReattachDecline(st, ch) {
@@ -1402,6 +1439,13 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// adventurer on an adventure). Home it is cast for its tax;
 		// where it is, it may be cast without one.
 		yes := cp.Apply != nil && *cp.Apply
+		// #7784: a delayed or a waiting trigger returns it for nothing.
+		if p.cfg.CommanderAwaitsReturn && ch != nil && st.commanderReturnOwed(ch.Source, st.commanderReturnName(ch.Source)) {
+			if yes {
+				return 0.5, "commander: a return is owed, so leave it there"
+			}
+			return 1, "commander: leave it for the return it is owed"
+		}
 		if ch != nil && ch.PlayableFromZone {
 			if yes {
 				return 0.5, "commander: castable where it is, so leave it there"
@@ -1414,6 +1458,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		return 0.5, "commander: leave it"
 
 	case choiceTheirPermanents:
+		// #7768: The Eternal Wanderer's "choose the creature that player
+		// keeps" (keep_leg.go).
+		if v, ok := p.keepLegValue(st, ch, cp.CardIDs); ok {
+			return v, "that player keeps their least"
+		}
 		// #6764: a pick that copies one of what it names (Benthic
 		// Anomaly, foreign_picks.go).
 		if v, ok := p.theirCopyPickValue(st, ch, cp.CardIDs); ok {
@@ -1422,6 +1471,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		return 0, "unrecognised choice"
 
 	case choiceOwnPermanents:
+		// #7768: our own leg of a per-player keep (keep_leg.go).
+		if v, ok := p.keepLegValue(st, ch, cp.CardIDs); ok {
+			return v, "keep our best"
+		}
 		// #6764: "you may turn a permanent you control face up", free
 		// (free_face_up.go).
 		if v, ok := p.faceUpGiftValue(st, ch, cp.CardIDs); ok {

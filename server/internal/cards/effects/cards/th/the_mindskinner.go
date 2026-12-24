@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "2e3ec514-fc9e-4964-a493-2a6cc9e63630",
 		Name:         "The Mindskinner",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{MillPlan: true},
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageASourceWouldDeal(effects.PreventionStatic{

@@ -339,6 +339,7 @@
     phyrexianSymbolsForAbility,
     phyrexianSymbolsForCast,
     shouldAskPhyrexianLife,
+    suggestPhyrexianLife,
   } from "../../phyrexianLife";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
@@ -830,7 +831,7 @@
   // answer — the picker always offers the printed cost — and is what
   // the vast majority of casts of these cards will be.
   let altCostPromptCard = $state<CardView | null>(null);
-  let altCostPromptChoices: CastChoices = {};
+  let altCostPromptChoices = $state.raw<CastChoices>({});
   // ADR 0150 §5: a forced cast pays no mana, so the modal offers no
   // Assist row for one.
   let altCostPromptForceCast = $state(false);
@@ -1919,7 +1920,15 @@
       return;
     }
     if (shouldAskPhyrexianLife(symbols, viewerLife, granted, true, asked)) {
-      phyrexianPrompt = { card, symbols, granted, suggest: false, choices };
+      // #7796: a printed symbol opens at the smallest count that pays,
+      // as a granted one does when mana falls short.
+      phyrexianPrompt = {
+        card,
+        symbols,
+        granted,
+        suggest: suggestPhyrexianLife($settings.gameplay.strictMana, choices.forceCast === true),
+        choices,
+      };
       return;
     }
     afterPhyrexianLife(card, choices);
@@ -4084,7 +4093,8 @@
           xValue,
           counter,
           modes,
-          suggest: false,
+          // #7796: the cast's rule, for an ability's printed symbol.
+          suggest: suggestPhyrexianLife($settings.gameplay.strictMana),
         };
         return;
       }
@@ -5366,6 +5376,8 @@
   />
   <AlternativeCostModal
     card={altCostPromptCard}
+    gameID={view.id}
+    castChoices={altCostPromptChoices}
     seats={view.seats}
     forceCast={altCostPromptForceCast}
     preferKey={altCostPromptPrefer}

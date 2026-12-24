@@ -2,6 +2,7 @@ package cardsso
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Soratami Mindsweeper — Creature — Moonfolk Wizard {3}{U}, 1/4 (Betrayers
@@ -24,7 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}, Return a land you control to its owner's hand: Target player mills two cards.",
+			Label:   "{2}, Return a land you control to its owner's hand: Target player mills two cards.",
+			Purpose: game.Purpose{TargetMills: 2},
 			Cost: effects.Plus(
 				effects.ManaCost("{2}"),
 				effects.ReturnAPermanentToHand("a land you control", effects.Land()),

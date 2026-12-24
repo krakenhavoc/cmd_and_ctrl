@@ -33,6 +33,11 @@ func (p *Policy) classLevelValue(st *state, src *protocol.CardView, row *protoco
 	if !p.cfg.PriceClassLevels || src == nil || row == nil || len(row.LevelAdds)+len(row.LevelAnthems) == 0 || src.Controller != st.me || st.seat == nil {
 		return 0, false
 	}
+	// #7708: a level that only adds life-gain payoffs, under a lock
+	// that stops the bot gaining life (life_gain_lock.go).
+	if st.lockedLifeLevel(p.cfg, row) {
+		return p.cfg.ActivateBase * lockedLevelShare, true
+	}
 	// The Class itself is already on the battlefield, so the yield reads
 	// a copy without its rows: they are counted there once.
 	self := *src
@@ -123,6 +128,10 @@ func (st *state) levelFirings(cfg Config, c *protocol.CardView, pp *protocol.Pur
 	case "your_upkeep", "your_combat":
 		events = engineTurns
 	case "life_gain":
+		if st.lifeGainLocked(cfg) {
+			// #7708: it can't fire while the bot can't gain life.
+			return 0
+		}
 		events, _ = st.expectedLifeGain(c)
 		de, _ := st.deathLifeGain(cfg, c)
 		events += de

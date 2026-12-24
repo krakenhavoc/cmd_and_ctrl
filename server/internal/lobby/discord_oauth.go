@@ -1,6 +1,7 @@
 package lobby
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -153,12 +154,16 @@ func discordCallback(c Config, w http.ResponseWriter, r *http.Request) error {
 	}
 
 	client := c.discordClient()
-	token, err := c.Discord.ExchangeCode(r.Context(), client, code, entry.CodeVerifier)
+	tctx, cancelToken := context.WithTimeout(r.Context(), discordCallTimeout)
+	token, err := c.Discord.ExchangeCode(tctx, client, code, entry.CodeVerifier)
+	cancelToken()
 	if err != nil {
 		metrics.AuthFailed(metrics.AuthExchange)
 		return httpError(http.StatusFailedDependency, err.Error())
 	}
-	user, err := c.Discord.FetchUser(r.Context(), client, token.AccessToken)
+	uctx, cancelUser := context.WithTimeout(r.Context(), discordCallTimeout)
+	user, err := c.Discord.FetchUser(uctx, client, token.AccessToken)
+	cancelUser()
 	if err != nil {
 		metrics.AuthFailed(metrics.AuthProfile)
 		return httpError(http.StatusFailedDependency, err.Error())

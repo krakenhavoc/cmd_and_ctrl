@@ -27,7 +27,7 @@ func init() {
 			effects.WhenThisEnters("April O'Neil, Kunoichi Trainee — scry 2", effects.Do(effects.Scry{N: 2})),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerGE(3), "creatures with power 3 or greater"),
+			effects.CantBeBlockedByPowerAtLeast(effects.OnSelf(), 3),
 		},
 	})
 }

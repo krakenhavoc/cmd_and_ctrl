@@ -1,8 +1,6 @@
 package cardsco
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -41,13 +39,8 @@ func init() {
 			Key:  grant,
 			Text: "Whenever this creature attacks, it deals 1 damage to defending player.",
 			Triggered: []game.TriggeredAbility{
-				effects.WheneverThisAttacks("Soldier — it deals 1 damage to defending player", func(g *game.Game, item *game.StackItem) error {
-					defender := g.DefendingPlayerForAttackForEffect(item.Trigger.Event.Target)
-					if defender == uuid.Nil || g.PlayerByIDForEffect(defender) == nil {
-						return nil
-					}
-					return effects.DealDamage{Source: item.SourceCardID, Target: defender, Amount: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.WheneverThisAttacks("Soldier — it deals 1 damage to defending player",
+					effects.Do(effects.DamageAttackedPlayer{N: 1, ToDefendingPlayer: true})), // #7754
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{

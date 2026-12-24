@@ -25,8 +25,8 @@ func init() {
 		Name:         "Fade from History",
 		Completeness: effects.CompletenessFull,
 		Purpose: game.Purpose{
-			Sweep:  game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy, Partial: true},
-			Tokens: 1,
+			Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy, Partial: true,
+				Returns: game.SweepReturn{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2, PerPlayer: true}},
 		},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(fadeFromHistoryBears),

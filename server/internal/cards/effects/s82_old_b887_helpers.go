@@ -24,7 +24,8 @@ func OldB887AttackingCreaturesGet(power int) game.StaticAbility {
 
 // --- Urza's Avenger ------------------------------------------------------------
 
-var oldB887AvengerKeywords = []string{game.KeywordBanding, "flying", "first strike", "trample"}
+// OldB887AvengerKeywords are the four choices, in the order the question lists them.
+var OldB887AvengerKeywords = []string{game.KeywordBanding, "flying", "first strike", "trample"}
 
 // OldB887UrzasAvengerResolve is "This creature gets -1/-1 and gains your choice of banding, flying,
 // first strike, or trample until end of turn." The shrink is immediate and the keyword is chosen as the
@@ -42,15 +43,16 @@ func OldB887UrzasAvengerResolve(g *game.Game, item *game.StackItem) error {
 		Options: []game.ChoiceOption{
 			{Label: "Banding"}, {Label: "Flying"}, {Label: "First strike"}, {Label: "Trample"},
 		},
+		Grants:  OldB887AvengerKeywords,
 		ThenKey: oldB887AvengerAnswer,
 	}.Apply(ctx)
 }
 
 var oldB887AvengerAnswer = OptionPickThen("option-pick/s82-old-b887-urzas-avenger-keyword", func(ctx *Context, r game.OptionPicked) error {
-	if r.Index < 0 || r.Index >= len(oldB887AvengerKeywords) {
+	if r.Index < 0 || r.Index >= len(OldB887AvengerKeywords) {
 		return nil
 	}
-	return GrantKeywordUntilEOT{Target: r.Source, Keywords: []string{oldB887AvengerKeywords[r.Index]}}.Apply(ctx)
+	return GrantKeywordUntilEOT{Target: r.Source, Keywords: []string{OldB887AvengerKeywords[r.Index]}}.Apply(ctx)
 })
 
 // OldB887TargetGetsMinusTwoZero is "Target creature gets -2/-0 until end of turn" (Staff of Zegon).
