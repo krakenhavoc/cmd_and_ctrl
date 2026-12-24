@@ -261,6 +261,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// HoldRemovalThroughPokes keeps held instant removal held through an
+	// attack at the bot by its pick when the hit costs the bot less than
+	// PassThreshold and does nothing but its damage (poke_attack.go,
+	// #6700): Infernal Grasp at a 1/1 attacker at 40 life. Off releases it
+	// for any attack at the bot, as #6596 did. On in DefaultConfig; off in
+	// BaselineConfig.
+	HoldRemovalThroughPokes bool
 	// OpensAttackOnEmptyStack lets held instant removal go for the attack
 	// its pick opens only with the stack empty (hold_removal.go, #6767):
 	// with anything on the stack, priority comes back in the same main
@@ -7128,6 +7135,8 @@ func DefaultConfig() Config {
 		// #6691: an opponent's stack item releases it only when the item
 		// targets its pick.
 		HoldRemovalThroughStack: true,
+		// #6700: nor does a 1/1 attacking the bot at 40.
+		HoldRemovalThroughPokes: true,
 		// #6767: an opened attack releases removal at sorcery speed only.
 		OpensAttackOnEmptyStack: true,
 		KeepAnswers:             true,
@@ -8554,6 +8563,7 @@ func BaselineConfig() Config {
 	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.HoldRemovalThroughStack = false
+	c.HoldRemovalThroughPokes = false
 	c.OpensAttackOnEmptyStack = false
 	c.KeepAnswers = false
 	c.PriceShieldSaves = false
@@ -9660,10 +9670,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		once := p.castOfferedOnce(st, moves[i])
-		if !once && p.holdsRemoval(st, moves[i]) {
+		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughPoke(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
 			// window's best move either, so no plan is weighed against it.
+			// #6700 (poke_attack.go): nor does a poke spend it.
 			if v > threshold && (heldRem < 0 || v > heldRemVal) {
 				heldRem, heldRemVal = i, v
 			}

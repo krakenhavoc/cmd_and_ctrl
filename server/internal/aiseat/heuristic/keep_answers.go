@@ -62,7 +62,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move) bool {
 		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || st.inCombatWithMe(bc.InstanceID) {
 			return false
 		}
-		if e := castEntryFor(card, cp, t); e != nil && (e.Damage > 0 || e.DamageIsX || e.DamagePerTapped > 0) {
+		if dealsDamage(card, cp, t) {
 			// Damage is priced by whether it kills, and a spell that
 			// kills this target may not kill a bigger one: no reserve.
 			return false

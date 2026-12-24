@@ -7499,7 +7499,9 @@ an opponent's turn: <move> (+x.xx)`. It is cast when one of these holds
 
 - the window is the end step before the bot's turn, where the mana
   untaps next (ADR 0126 §5's leftover window);
-- a pick attacks the bot or one of its permanents, or blocks;
+- a pick attacks the bot or one of its permanents, or blocks (since #6700,
+  not an attack too small to matter, see
+  [Held removal and a poke](#held-removal-and-a-poke-6700-s75));
 - an opponent's spell or ability is on the stack (the bot's own trigger
   is no reason; since #6691, only an item that targets the pick, see
   [Held removal and the stack](#held-removal-and-the-stack-6691-s75));
@@ -7642,6 +7644,30 @@ creature spell is a reason to wait: it may be the better target once it
 resolves. `BaselineConfig()` turns it off; `heuristic-removalonstack` seats
 today's heuristic without it. The measurement is in
 [the measurement](bot-measurements/6691-held-removal-and-the-stack.md).
+
+### Held removal and a poke (#6700, S75)
+
+The hold above released the removal for any pick attacking the bot. The kill
+also saves the hit, but nobody asked what the hit was worth: on turn 2, at 40
+life, the bot spent Infernal Grasp (two mana, a card and 2 life) on a 1/1
+Goldvein Hydra to stop 1 damage, with two opponents' turns still to come
+before its own (`judged-199558c5-208-s2`). With
+`Config.HoldRemovalThroughPokes` (on, `poke_attack.go`) an attack at the bot
+releases the removal only when the life it takes, on the bot's life curve on
+top of the rest of the attack, is priced above `PassThreshold`: 3 damage at 12
+life or more, less as the bot gets low. A smaller hit is held like the same
+creature staying home, and every other release still applies, so the removal
+can still go at it in the end step before the bot's turn if nothing better has
+shown up. A hit that does more than its damage is never a poke: infect, toxic,
+double strike, an Aura or Equipment on the attacker, a Ninja, or a declared
+`combat_damage_to_player` row anywhere on its controller's board. Nor is an
+attack at the bot's planeswalker, or one the bot has blocked. Damage spells
+are not held this way, and a card with a much better held pick still goes
+there at once, as [below](#one-removal-card-its-best-pick-held-6767-s75).
+`BaselineConfig()` turns it off;
+`heuristic-without:HoldRemovalThroughPokes` seats today's heuristic without
+it. The measurement is in
+[the measurement](bot-measurements/6700-a-poke-does-not-spend-held-removal.md).
 
 ### One removal card, its best pick held (#6767, S75)
 
