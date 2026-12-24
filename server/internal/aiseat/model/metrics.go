@@ -110,6 +110,18 @@ type DecisionRecord struct {
 	// reply carried apart from its answer (Response.Reasoning). Zero
 	// with thinking off, which is the default (#2196).
 	ReasoningChars int
+	// StopReason is why the provider says the reply ended, in its own
+	// word: "stop" or "end_turn" for a whole reply, "length" or
+	// "max_tokens" for one that reached the budget. Empty when no reply
+	// came or the server gave none. Telemetry: no decision reads it.
+	StopReason string
+	// PromptTruncation is the sign that the server cut this window's
+	// prompt short — one of the Truncation* constants — or empty.
+	PromptTruncation string
+	// PromptDropped is what the context guard left out of this window's
+	// prompt, in the order it went — Dropped* constants. Nil when
+	// nothing was, which is always with the guard off.
+	PromptDropped []string
 	// Pick is how the model's reply mapped onto the move list — one
 	// of the Pick* constants — when Layer C's answer was used; empty
 	// otherwise.
@@ -161,6 +173,11 @@ type Stats struct {
 	// per answer (#2196).
 	ReasoningReplies int64
 	ReasoningChars   int64
+	// PromptTruncations counts the answered calls that looked as if the
+	// server had dropped the front of the prompt: its own token count
+	// far under the estimate, or a reply that ignored the format
+	// (ADR 0052 §5). A suspicion, not a proof; `boteval probe` checks.
+	PromptTruncations int64
 
 	// ByImprov counts the outcomes of ADR 0033 §8's improvisation
 	// windows — one entry per window in which this seat had an
@@ -311,6 +328,9 @@ func (r *recorder) record(rec DecisionRecord) {
 	if rec.ReasoningChars > 0 {
 		r.stats.ReasoningReplies++
 		r.stats.ReasoningChars += int64(rec.ReasoningChars)
+	}
+	if rec.PromptTruncation != "" {
+		r.stats.PromptTruncations++
 	}
 
 	r.ring[r.nextIdx] = rec

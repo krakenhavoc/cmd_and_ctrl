@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d74c3871-018a-4450-a613-f67703bb0d72",
 		Name:         "Dragonstorm",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

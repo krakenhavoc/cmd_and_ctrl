@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "6783f559-33d7-4b13-9a91-02b821e97163",
 		Name:           "Anchor to Reality",
+		Purpose:        game.Purpose{SearchesLibrary: true},
 		Completeness:   effects.CompletenessFull,
 		AdditionalCost: effects.SacrificeCost("an artifact or creature", effects.Or(effects.Artifact(), effects.Creature())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

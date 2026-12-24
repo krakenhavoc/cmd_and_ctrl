@@ -207,6 +207,10 @@ type EntryCounterAmount struct {
 	Kind      string
 	Amount    int
 	AmountIsX bool
+	// PerKick (#7811) is N in "enters with N <Kind> counters for each
+	// time it was kicked" (Everflowing Chalice): the count is the cast's
+	// kicks times PerKick. Zero for any other clause.
+	PerKick int
 }
 
 // EntryCounterAmounts is behind a pointer so Purpose remains comparable.
@@ -229,6 +233,12 @@ type EntryCountersFromCast struct {
 	// CountIsX is descriptive metadata set only by the unconditional X
 	// constructor. The view never calls Count to discover the amount.
 	CountIsX bool
+
+	// PerKick is descriptive metadata set only by the per-kick
+	// constructor (effects.CountersPerKick, #7811): N counters for each
+	// time the spell was kicked. Like CountIsX, the view reads it and
+	// never calls Count.
+	PerKick int
 
 	// Count is N. Pure arithmetic over the announcement: it is called
 	// once, during the entry, with no access to the game state,

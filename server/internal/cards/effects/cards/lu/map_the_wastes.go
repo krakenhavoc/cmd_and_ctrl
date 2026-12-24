@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "b845e69b-5d49-40ff-9cf7-d5cf2ccec7be",
 		Name:         "Map the Wastes",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1, Answers: game.AnswerPump},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Answers: game.AnswerPump},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        item.Controller,

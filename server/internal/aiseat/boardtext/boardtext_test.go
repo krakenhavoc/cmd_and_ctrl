@@ -401,3 +401,21 @@ func TestRenderEitherPayment(t *testing.T) {
 		t.Errorf("missing %q in\n%s", want, got)
 	}
 }
+
+// The context guard's option hides the names in an opponent's graveyard
+// and keeps the count; the seat's own is untouched.
+func TestOmitOpponentGraveyards(t *testing.T) {
+	v := protocol.GameView{Seats: []protocol.PlayerView{
+		{ID: "a", Name: "Me", Graveyard: protocol.ZoneView{Cards: []protocol.CardView{{Name: "Mine"}}}},
+		{ID: "b", Name: "Them", Graveyard: protocol.ZoneView{Cards: []protocol.CardView{{Name: "Theirs"}, {Name: "Other"}}}},
+		{ID: "c", Name: "Empty"},
+	}}
+	if got := boardtext.Render(&v, "a", boardtext.Options{}); !strings.Contains(got, "  graveyard: Theirs, Other\n") {
+		t.Errorf("the default render lost an opponent's graveyard:\n%s", got)
+	}
+	got := boardtext.Render(&v, "a", boardtext.Options{OmitOpponentGraveyards: true})
+	if !strings.Contains(got, "  graveyard: Mine\n") || !strings.Contains(got, "  graveyard: 2 cards, not listed\n") ||
+		strings.Contains(got, "Theirs") || strings.Count(got, "graveyard:") != 2 {
+		t.Errorf("render:\n%s", got)
+	}
+}

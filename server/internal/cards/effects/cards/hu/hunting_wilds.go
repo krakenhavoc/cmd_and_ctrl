@@ -25,7 +25,7 @@ func init() {
 		OracleID:      "e9bc324e-c200-45ef-8b9b-52a61d0f7374",
 		Name:          "Hunting Wilds",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{3}{G}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			forest := ctx.TextSubtype("Forest")

@@ -40,7 +40,7 @@ func init() {
 		OracleID:       "038519b9-bca8-4b27-b5ac-2409595469d0",
 		Name:           "Diabolic Intent",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        game.Purpose{Tutors: 1},
+		Purpose:        game.Purpose{SearchesLibrary: true, Tutors: 1},
 		AdditionalCost: effects.SacrificeCost("a creature", effects.Creature()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

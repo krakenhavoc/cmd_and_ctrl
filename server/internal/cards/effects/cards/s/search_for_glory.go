@@ -24,7 +24,7 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		ReadsManaSpent: game.ReadsPoolManaOnly,
 		WantsManaFrom:  game.ManaSourceSnow,
-		Purpose:        game.Purpose{Tutors: 1},
+		Purpose:        game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.SearchLibrary{
 				Player: item.Controller,

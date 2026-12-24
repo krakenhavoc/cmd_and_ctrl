@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a0abd957-01a0-4aa9-8fc8-0e6840d21606",
 		Name:         "Explosive Vegetation",
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

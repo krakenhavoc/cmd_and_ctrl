@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0d49cf51-af1f-4c17-9cf4-b82bc7c2c72e",
 		Name:         "Traverse the Outlands",
+		Purpose:      game.Purpose{SearchesLibrary: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := effects.B42GreatestPowerControlledBy(ctx.Game, item.Controller)

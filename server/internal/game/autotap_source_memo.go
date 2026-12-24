@@ -62,6 +62,9 @@ type ManaSourceMemo struct {
 	cast bool
 	// parent is the pass memo a cast memo reads neutral gathers from.
 	parent *ManaSourceMemo
+	// needs is each controller's held cards, priced once for the pass
+	// (#7677, handNeeds).
+	needs map[uuid.UUID]*handNeedMemo
 	// Gathers and Hits count the walks made and the walks saved, for the
 	// tests and the benchmark.
 	Gathers, Hits int
@@ -156,7 +159,7 @@ func (m *ManaSourceMemo) gatherInto(buf []tapSource, g *Game, controller uuid.UU
 	} else {
 		m.Gathers++
 		all = gatherSourcesRaw(g, controller, nil, wish, costed)
-		stampHandDemand(g, controller, wish.paidCard(), all)
+		stampHandDemand(g, controller, wish, all)
 		wish.stampReads(all)
 		if m.entries == nil {
 			m.entries = make(map[manaSourceMemoKey][]tapSource, 2)

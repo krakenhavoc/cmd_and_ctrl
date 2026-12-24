@@ -32,9 +32,9 @@ func init() {
 		ReadsManaSpent:  game.ReadsYourCasts,
 		Triggered: []game.TriggeredAbility{
 			effects.Increment(),
-			effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCounterPlaced, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Target == source.InstanceID && effects.B33CountersPlacedDelta(ev, game.CounterPlusOne, g) > 0
-			}, "Pensive Professor — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Pensive Professor — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{Fires: game.FiresCountersOnSelf, Draws: 1}),
 		},
 	})
 }

@@ -24,7 +24,7 @@ func init() {
 		OracleID:      "53cbc12d-e182-4cde-8967-9b2664daa817",
 		Name:          "Demonic Collusion",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OptionalCosts: []game.AdditionalCost{effects.BuybackDiscard(2)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

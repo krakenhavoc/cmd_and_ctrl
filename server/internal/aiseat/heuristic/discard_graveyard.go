@@ -35,9 +35,31 @@ func (st *state) graveyardDiscardKeep(cfg Config, c *protocol.CardView, v float6
 		return 0
 	}
 	if c.FlashbackCost != "" && st.flashbackPayable(cfg, c) && cfg.FuelRecast > 0 && cfg.FuelRecast < 1 {
-		return v * (1 - cfg.FuelRecast)
+		return max(0, v-cfg.FuelRecast*(v+st.flashbackSaves(cfg, c)))
 	}
 	return v
+}
+
+// flashbackSaves is Config.DiscardSeesCheapFlashback (#6768): what the
+// flashback of hand card c saves over casting it from hand, in keep value.
+// The mana it is cheaper by counts at DiscardSpellPerMana, the rate that
+// prices the card in hand, less the life it pays. A flashback that saves
+// nothing on that count is 0, as is every one with the switch off.
+//
+// At seven sources the hand-size discard kept Deep Analysis ({3}{U},
+// flashback {1}{U} and 3 life) at 1.80 and threw away Rapid
+// Hybridization at 1.00 (judged-403ae8ad-1380-s2). The copy left in the
+// graveyard draws the same two cards for two mana less.
+func (st *state) flashbackSaves(cfg Config, c *protocol.CardView) float64 {
+	if !cfg.DiscardSeesCheapFlashback {
+		return 0
+	}
+	cheaper := manaValue(c.ManaCost, 0) - manaValue(c.FlashbackCost, 0)
+	saved := cfg.DiscardSpellPerMana * float64(cheaper)
+	if c.FlashbackLife > 0 {
+		saved -= st.w.LifeCostValue(st.myLife(), c.FlashbackLife)
+	}
+	return max(0, saved)
 }
 
 // killsItsCaster reports that casting hand card c would cost the bot

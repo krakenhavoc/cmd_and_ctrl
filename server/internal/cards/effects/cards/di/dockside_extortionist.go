@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "697bcfe1-ecbf-42a1-bfc7-0766d48ca56b",
 		Name:         "Dockside Extortionist",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersTreasuresPer: game.EntersTreasuresPerArtifactOrEnchantment},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Dockside Extortionist — create a Treasure for each artifact and enchantment your opponents control",
 				func(g *game.Game, item *game.StackItem) error {

@@ -81,8 +81,15 @@ func (p MayPay) Apply(ctx *Context) error {
 			return nil
 		}
 	}
+	// #7617: a payment whose whole reward is MayPayDrawACard's card says so.
+	// The card is the controller's, so another player's prompt does not.
+	draws := 0
+	if p.Then == MayPayDrawACard && p.Chooser == ctx.Controller() {
+		draws = 1
+	}
 	return ctx.Game.QueuePayUnlessPromptKeyedForEffect(game.PayUnlessKeyedPrompt{
-		Chooser: p.Chooser, Source: ctx.Source(), Cost: cost, Question: p.Question, Action: action,
+		AcceptDraws: draws,
+		Chooser:     p.Chooser, Source: ctx.Source(), Cost: cost, Question: p.Question, Action: action,
 		Then: p.Then, Carry: append([]uuid.UUID{ctx.Controller()}, p.Carry...),
 		InThisStep: p.InThisStep, MayPay: true, Asked: game.NewAskedItem(ctx.Item),
 		Objects: p.CarryObjects,

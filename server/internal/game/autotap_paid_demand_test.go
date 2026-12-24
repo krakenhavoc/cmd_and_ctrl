@@ -125,3 +125,10 @@ func TestAutoTapKeepsAsManyOfAColorAsOneCardNeeds(t *testing.T) {
 		t.Errorf("plan = %v, want two Swamps and exactly one of the Strip Mine (%v) and the Mind Stone (%v)", got, strip, mind)
 	}
 }
+
+// handColorDemand is, per colour, the most symbols of it any one card
+// `controller` holds asks for, with `paid` being cast.
+func handColorDemand(g *Game, controller, paid uuid.UUID) map[string]int {
+	ctx := ManaSpendContext{Purpose: SpendPurposeCast, spellCard: paid}
+	return demandOf(g.autoTapWishFor(controller, ctx, 0).handNeeds(g, controller), -1)
+}

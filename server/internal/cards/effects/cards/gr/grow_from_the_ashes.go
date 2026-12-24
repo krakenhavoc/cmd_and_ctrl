@@ -26,7 +26,7 @@ func init() {
 		OracleID:      "645ab3c7-ee1d-4dd0-811f-2dc7f7c7e792",
 		Name:          "Grow from the Ashes",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Lands: 1, LandsUntapped: 1, Kicked: &game.Purpose{Lands: 1, LandsUntapped: 1}},
+		Purpose:       game.Purpose{SearchesLibrary: true, Lands: 1, LandsUntapped: 1, Kicked: &game.Purpose{Lands: 1, LandsUntapped: 1}},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			search := effects.SearchLibrary{

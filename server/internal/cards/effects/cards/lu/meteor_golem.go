@@ -23,6 +23,7 @@ func init() {
 		OracleID:     "d9f11aa1-9219-42a8-85a9-a8f204160706",
 		Name:         "Meteor Golem",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersRemovesCreature: 1}, // #6699: its enters trigger, as #7040
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.B06SelfETB,

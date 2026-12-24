@@ -30,7 +30,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Valiant("Heartfire Hero — Valiant: put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
-			effects.WhenThisDies("Heartfire Hero — it deals damage equal to its power to each opponent",
+			effects.DiesDamageByPower(effects.WhenThisDies("Heartfire Hero — it deals damage equal to its power to each opponent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					info, _ := ctx.TriggeringPermanent()
@@ -38,7 +38,7 @@ func init() {
 						return nil
 					}
 					return effects.OriginOfThorDealToEachOpponent(ctx, item.SourceCardID, info.Power)
-				}),
+				})),
 		},
 	})
 }

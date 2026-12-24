@@ -2,6 +2,7 @@ package cardsap
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Archetype of Imagination — Enchantment Creature — Human Wizard
@@ -22,6 +23,8 @@ func init() {
 		OracleID:     "a5458de0-0f61-49a3-a013-d90f92559809",
 		Name:         "Archetype of Imagination",
 		Completeness: effects.CompletenessFull,
-		Static:       effects.ArchetypeStatics("flying"),
+		// #6724: the kill search counts it.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"flying"}}, OpponentsLoseFlying: true}},
+		Static:  effects.ArchetypeStatics("flying"),
 	})
 }

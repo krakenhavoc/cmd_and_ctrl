@@ -24,6 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "e7ae3ee7-824f-4dcb-8f28-7de99e4d8c3e",
 		Name:             "New Generation's Technique",
+		Purpose:          game.Purpose{SearchesLibrary: true},
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Sneak("{2}{G}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

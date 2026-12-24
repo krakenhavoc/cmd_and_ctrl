@@ -1188,7 +1188,9 @@ export interface LegalMoveView {
   // viewer's spell below it, an activation it copies). #7542: and on an
   // untargeted {T} activation at the end step just before the viewer's
   // own turn, where it would be lost, one that declares only `value`
-  // included.
+  // included. #7547: and on a foretell or suspend of a card in the
+  // viewer's hand, at their own end step with an empty stack while that
+  // hand is over its maximum size; no other special action carries it.
   answers_now?: boolean;
   // #1918: a player-facing sentence on a LEGAL cast that would do
   // nothing on the board as it stands ("Overloaded, this does nothing
@@ -2647,6 +2649,10 @@ export interface PendingChoiceView {
 
   accept_label?: string;
   decline_label?: string;
+  // #7617: the chooser's own permanent a "yes" taps, and the creature
+  // tokens a "no" gives the player who asks (Charismatic Conqueror).
+  accept_taps?: string;
+  decline_tokens?: number;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
   // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
   // #6091, or absent for an offer that is only its card's text; every
@@ -5350,8 +5356,15 @@ export interface SelfReturnView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /** #7764: each player draws this many cards, a printed number. */
+  each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
-  entry_counters?: { kind: string; amount?: number; amount_is_x?: boolean }[];
+  entry_counters?: {
+    kind: string;
+    amount?: number;
+    amount_is_x?: boolean;
+    amount_per_kick?: number;
+  }[];
   // #4317: own catalog entry only; conditional entries remain absent.
   land_entry?: "tapped" | "untapped" | "pay_life";
   // #6654: a fastland's "enters tapped unless you control N or fewer other
@@ -5404,6 +5417,8 @@ export interface PurposeView {
   // ADR 0126 (amendment of 2026-10-15, #3762): what the card does only
   // when its kicker is paid, and what turning it face up does. Bot data.
   kicked?: PurposeView;
+  /** #7823: `kicked` is what each kick of a multikicker does. */
+  kicked_each?: boolean;
   turned_face_up?: PurposeView;
   draws?: number;
   // #6593: a draw of the announced X, a draw counted at resolution
@@ -5427,6 +5442,9 @@ export interface PurposeView {
   // #6767: the N of "untap up to N lands" (Frantic Search 3).
   refunds_lands?: number;
   tutors?: number;
+  // #6696: an instant or sorcery whose own instruction is "Search your
+  // library …" (Harrow).
+  searches_library?: boolean;
   self_mill_tutor?: number;
   tokens?: number;
   // #3165: how many of `tokens` are creature tokens, and the lowercase
@@ -5470,6 +5488,9 @@ export interface PurposeView {
   // controller's graveyard to the battlefield (Redress Fate:
   // "artifacts_and_enchantments").
   returns_own_graveyard?: string;
+  // #7331: the spell surveils, then returns a creature card its controller
+  // picks from their own graveyard to the battlefield (Charnel Serenade).
+  surveils_then_returns_creature?: boolean;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact" | "graveyard_creature";
@@ -5555,7 +5576,8 @@ export interface PurposeView {
   returns_lands_to_hand?: number;
   // #7009: an activated graveyard row that puts its own card (or token
   // copies of it) onto the battlefield: "battlefield", "unearth" or
-  // "encore".
+  // "encore". #7619: or a triggered graveyard row that returns it for good
+  // (Bloodghast), always "battlefield".
   returns_source?: string;
   // #7242: a triggered row that exiles each card its controller discards
   // from their graveyard: "may" (Currency Converter) or "always" (Bag of
@@ -5590,6 +5612,10 @@ export interface PurposeView {
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;
+  // #7150: while the permanent is on the battlefield, every creature its
+  // controller's opponents control has this much less toughness (Elesh
+  // Norn, Grand Cenobite: 2).
+  opponents_creatures_shrink?: number;
   // #6657: on a counterspell, its controller later adds mana equal to the
   // countered spell's mana value (Mana Drain).
   counter_refunds_mana?: boolean;
@@ -5623,6 +5649,15 @@ export interface PurposeView {
   targets?: TargetPurposeView[];
 }
 
+// ExileLendsView: an exiled card's activated abilities are lent to
+// permanents of the controller's (#7588): a pick of type `cards` (any when
+// absent) lends to `to`, and the same effect makes `new` more of them.
+export interface ExileLendsView {
+  cards?: "creature" | "land";
+  to: "source" | "foods" | "creatures" | "countered_creatures";
+  new?: number;
+}
+
 // TargetPurposeView is what a spell or an ability does to the target
 // picked for clause `slot` (ADR 0126, amendment of 2026-10-08). The
 // player amounts are that player's. Bot data; every amount is absent
@@ -5636,6 +5671,9 @@ export interface TargetPurposeView {
   tokens?: number;
   life_gain?: number;
   life_loss?: number;
+  // #7584: 1 life for each permanent of this lowercase subtype the row's
+  // controller controls (Ishkanah's "spider"); `life_loss` is then absent.
+  life_loss_per_controlled?: string;
   damage?: number;
   // #1944: the damage is the announced X; `damage` is then absent.
   damage_is_x?: boolean;
@@ -5647,6 +5685,8 @@ export interface TargetPurposeView {
   damage_kicked?: number;
   // #3161: the spell puts the picked graveyard card onto the battlefield under its caster.
   reanimates?: boolean;
+  // #7331: that card's power must be less than the row's source's (Mirko).
+  lesser_power?: boolean;
   // #6699: the picked graveyard card returns to the battlefield if its mana
   // value is within its controller's experience counters, else to hand.
   returns_within_experience?: boolean;
@@ -5658,6 +5698,8 @@ export interface TargetPurposeView {
   exiles?: boolean;
   // #4559: the card type an exiled pick must have to put a +1/+1 counter on the source.
   exile_grows?: "permanent" | "creature";
+  // #7588: what the exiled pick lends the controller's permanents.
+  exile_lends?: ExileLendsView;
   // #2679: what the target's controller is given when it is removed.
   returns?: TargetReturnView;
   // #4302: which way a change to the picked permanent that ends with the
@@ -5682,6 +5724,9 @@ export interface TargetPurposeView {
   // #6700: the picked creature deals damage equal to its power to the
   // move's picks in the other slots, as their source (Bite Down).
   bites?: boolean;
+  // #7575: the clause makes its caster a token that is a plain copy of the
+  // picked permanent, legendary when it is (Stolen Identity).
+  makes_token_copy?: boolean;
 }
 
 // TargetReturnView is what a removal spell hands the controller of the

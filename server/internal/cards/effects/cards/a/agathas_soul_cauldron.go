@@ -60,8 +60,9 @@ func init() {
 		}},
 		Static: []game.StaticAbility{borrow},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}: Exile target card from a graveyard. When a creature card is exiled this way, put a +1/+1 counter on target creature you control.",
-			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerGraveyard},
+			Label: "{T}: Exile target card from a graveyard. When a creature card is exiled this way, put a +1/+1 counter on target creature you control.",
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerGraveyard,
+				Targets: game.ForTargets(effects.ExilesAndLends(0, "", game.ExileLends{Cards: "creature", To: game.ExileLendsToCountered, New: 1}))},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect:  agathasSoulCauldronExile,

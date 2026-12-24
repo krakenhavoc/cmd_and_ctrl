@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "30afacd9-4680-4aac-8c22-584f9418822d",
 		Name:         "Circuitous Route",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player: item.Controller,

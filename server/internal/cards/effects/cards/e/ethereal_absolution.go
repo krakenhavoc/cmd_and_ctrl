@@ -26,6 +26,8 @@ func init() {
 		OracleID:     "e6f95e3a-61a6-40a9-8070-ffd2767764ad",
 		Name:         "Ethereal Absolution",
 		Completeness: effects.CompletenessFull,
+		// #7150: "Creatures your opponents control get -1/-1."
+		Purpose: game.Purpose{OpponentsCreaturesShrink: 1},
 		Static: []game.StaticAbility{
 			effects.B16Anthem(effects.CreaturesYouControl, 1, 1),
 			effects.B16Anthem(func(target *game.Card, _ *game.Game, source *game.Card) bool {

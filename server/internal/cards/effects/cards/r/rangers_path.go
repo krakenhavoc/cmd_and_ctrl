@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "259a023a-de55-4bab-9e24-01aebcf716eb",
 		Name:         "Ranger's Path",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:        ctx.Controller(),

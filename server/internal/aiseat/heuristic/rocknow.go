@@ -317,7 +317,7 @@ func (st *state) nextTurnMana(mm manaModel, now []*planCandidate) []manaUnit {
 		}
 	}
 	for _, c := range now {
-		if isPermanentSpell(c.card) && !isLand(c.card) && len(c.card.ManaAbilities) > 0 {
+		if isPermanentSpell(c.card) && !isLand(c.card) && len(c.card.ManaAbilities) > 0 && !c.noRockMana {
 			if src, ok := manaSourceOf(c.card, mm); ok {
 				srcs = append(srcs, src)
 			}
@@ -384,9 +384,9 @@ func (p *Policy) idleRock(st *state, moves []legal.Move, vals []float64) int {
 	}
 	// The source that makes the most mana, then the dearer price.
 	sort.SliceStable(rocks, func(i, j int) bool {
-		a := st.castSource(decode[castParams](moves[rocks[i]].Params).InstanceID)
-		b := st.castSource(decode[castParams](moves[rocks[j]].Params).InstanceID)
-		if ra, rb := repeatableMana(a), repeatableMana(b); ra != rb {
+		cpa, cpb := decode[castParams](moves[rocks[i]].Params), decode[castParams](moves[rocks[j]].Params)
+		a, b := st.castSource(cpa.InstanceID), st.castSource(cpb.InstanceID)
+		if ra, rb := p.castMana(a, cpa), p.castMana(b, cpb); ra != rb {
 			return ra > rb
 		}
 		return vals[rocks[i]] > vals[rocks[j]]
@@ -409,12 +409,12 @@ func (p *Policy) isIdleRock(st *state, m legal.Move) bool {
 	}
 	cp := decode[castParams](m.Params)
 	c := st.castSource(cp.InstanceID)
-	if c == nil || isLand(c) || !isPermanentSpell(c) || repeatableMana(c) <= 0 {
+	if c == nil || isLand(c) || !isPermanentSpell(c) || p.castMana(c, cp) <= 0 {
 		return false
 	}
 	if p.idleRockDies(st, c, cp) {
 		// #7632 (idle_rock_doomed.go): a dead creature makes no mana.
 		return false
 	}
-	return p.rampPremium(st, c) <= 0 && p.leftoverEligible(st, m)
+	return p.rampPremiumCast(st, c, cp) <= 0 && p.leftoverEligible(st, m)
 }

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "910ff092-7c9d-49d3-a6df-497683e45bbd",
 		Name:         "Cateran Summons",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			mercenary := ctx.TextSubtype("Mercenary")
 			return effects.SearchLibrary{

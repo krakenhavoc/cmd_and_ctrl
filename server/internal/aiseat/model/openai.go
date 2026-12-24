@@ -305,6 +305,10 @@ type openAIRequest struct {
 	// switches once a server says so (see Complete).
 	MaxTokens           int `json:"max_tokens,omitempty"`
 	MaxCompletionTokens int `json:"max_completion_tokens,omitempty"`
+	// Temperature and Seed are Request's own, absent when nil. Pointers,
+	// because 0 is a value to send.
+	Temperature *float64 `json:"temperature,omitempty"`
+	Seed        *int64   `json:"seed,omitempty"`
 	// Think is Ollama's hybrid-thinking switch. A POINTER because
 	// the difference between "false" and "absent" is the whole
 	// point: false turns a thinking model off, absent leaves it on.
@@ -438,7 +442,7 @@ func (c *OpenAIClient) Complete(ctx context.Context, req Request) (Response, err
 	if c == nil || strings.TrimSpace(c.Endpoint) == "" {
 		return Response{}, ErrNoClient
 	}
-	body := openAIRequest{Model: req.Model}
+	body := openAIRequest{Model: req.Model, Temperature: req.Temperature, Seed: req.Seed}
 	maxTokens := req.MaxTokens
 	if maxTokens <= 0 {
 		maxTokens = 256

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "2f889671-a1d6-4034-881b-58c93897d707",
 		Name:         "Environmental Sciences",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.SearchLibrary{

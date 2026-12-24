@@ -30,9 +30,11 @@ func init() {
 		Name:         "Primeval Bounty",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CreatureSpellCastByYou(ev, source, g)
 			}, "Primeval Bounty — create a 3/3 Beast", effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 			{
 				Watches:   []game.EventKind{game.EventCast},
 				AppliesTo: effects.B10NoncreatureSpellCastByYou,

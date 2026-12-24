@@ -26,7 +26,7 @@ func init() {
 		OracleID:          "56204530-7ab5-4610-9570-fba2673725ad",
 		Name:              "Coveted Prize",
 		Completeness:      effects.CompletenessFull,
-		Purpose:           game.Purpose{Tutors: 1},
+		Purpose:           game.Purpose{SearchesLibrary: true, Tutors: 1},
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{

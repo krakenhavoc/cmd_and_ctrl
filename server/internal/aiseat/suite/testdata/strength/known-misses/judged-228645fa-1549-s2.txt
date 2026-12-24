@@ -1,0 +1,1 @@
+judged (attack): At 1 life under Havoc Festival the bot is dead before its next turn whatever stays home, so Raph & Leo's second combat at heuristic1 on 9 is the only out; it passed. [#3615]; chose "Pass priority"

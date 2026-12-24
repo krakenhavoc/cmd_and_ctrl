@@ -62,6 +62,11 @@ func (p *Policy) discardGains(st *state, ch *protocol.PendingChoiceView, named [
 			continue
 		}
 		if isLand(c) {
+			if p.cfg.DiscardLandBeforeDrop && st.replaysLand(c) {
+				// Counted already: keepFromDiscard (discard_land_first.go)
+				// charges next to nothing for giving it up.
+				continue
+			}
 			if exiled == "" && (use.Playable || slices.ContainsFunc(use.ReturnedBy, st.returnsAnotherLand)) {
 				v += p.cfg.FuelRecast * st.handKeepValue(p.cfg, c)
 			}

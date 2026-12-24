@@ -27,8 +27,10 @@ func init() {
 		Purpose:      game.Purpose{Tokens: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.Training("Torens, Fist of the Angels — training: put a +1/+1 counter on it"),
-			effects.WheneverYouCast(effects.Creature(), "Torens, Fist of the Angels — create a 1/1 green and white Human Soldier creature token with training",
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Creature(), "Torens, Fist of the Angels — create a 1/1 green and white Human Soldier creature token with training",
 				effects.Do(effects.CreateToken{Template: effects.HumanSoldierTrainingToken(), N: 1})),
+				// #6696: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsCreature, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "training"}),
 		},
 	})
 }

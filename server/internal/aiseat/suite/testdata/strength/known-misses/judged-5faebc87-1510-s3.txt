@@ -1,0 +1,1 @@
+judged (target): the frozen view predates the counters_on_self declaration on Exemplar of Light's draw, so nothing in it says a counter there draws a card. Fixed for a live view (#7618): TestCountersGoWhereTheyDoTheMost stamps the row and the counter goes on Exemplar of Light.
