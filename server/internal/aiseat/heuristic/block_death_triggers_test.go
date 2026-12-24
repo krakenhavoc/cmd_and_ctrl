@@ -13,7 +13,12 @@ import (
 // creature chumping him, and Cordial Vampire's counters land on the
 // unblocked Vampires before they deal damage.
 
-func deathTriggersBlind(c *heuristic.Config) { c.BlockDeathTriggers = false }
+// deathTriggersBlind also turns off #7601's BlockEarlyGrowth (#7477), which
+// reads the same first-strike growth, so "off" is the bot before either.
+func deathTriggersBlind(c *heuristic.Config) {
+	c.BlockDeathTriggers = false
+	c.BlockEarlyGrowth = false
+}
 
 func edgarVampire(id, name string, power, toughness int, opts ...cardOpt) protocol.CardView {
 	c := creature(id, 1, name, power, toughness, opts...)
@@ -87,6 +92,11 @@ func TestABlockCountsTheGrowthOfAFirstStrikeDeath(t *testing.T) {
 	// counters come too late to add any.
 	if got := edgarBoard(t, 28, nil, nil); got != "No blocks" {
 		t.Fatalf("no first strike: chose %q; want No blocks", got)
+	}
+	// Config.BlockEarlyGrowth puts the same counters on the attackers: they
+	// count once. At 30 the swing leaves 10, clear of the margin.
+	if got := edgarBoard(t, 30, first, nil); got != "No blocks" {
+		t.Fatalf("at 30: chose %q; want No blocks, the counters are counted twice", got)
 	}
 	// Far from the margin the growth changes nothing.
 	if got := edgarBoard(t, 60, first, nil); got != "No blocks" {

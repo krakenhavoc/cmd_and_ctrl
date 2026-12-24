@@ -34,6 +34,10 @@ import (
 //     (CR 510.3a, 510.4): each that connects deals that much more. A
 //     death in the regular step comes too late to add damage.
 //
+// Config.BlockEarlyGrowth (#7477) reads the growth of the blocks already
+// declared too, on the attackers themselves, so only what it has not
+// added is counted here.
+//
 // That loss comes off the bot's life before the desperate test, and a
 // block is priced by its whole effect: the damage it saves less the
 // triggers its own deaths fire. A chump in front of a first striker that
@@ -223,7 +227,12 @@ func (t *deathTriggers) loss(on func(a *protocol.CardView) []*protocol.CardView)
 	}
 	for _, a := range t.atks {
 		n := growth[a.InstanceID]
-		if n == 0 || (firstStrikes(a) && !hasKeyword(a, "double strike")) {
+		// Config.BlockEarlyGrowth has put the declared blocks' share of
+		// these counters on the attacker already (block_early_growth.go).
+		if was := t.st.ungrown[a.InstanceID]; was != nil {
+			n -= a.Power - was.Power
+		}
+		if n <= 0 || (firstStrikes(a) && !hasKeyword(a, "double strike")) {
 			continue
 		}
 		// One hit of the counters: a double striker's first has landed.
