@@ -12354,6 +12354,22 @@ the block keeps. Two gaps left walkers to die beside a cheap chump.
 `BaselineConfig()` turns it off; `heuristic-walkershareonly` seats today's
 heuristic without it.
 
+`Config.BlockKeepsWalkerAtCost` (#7913, `block_walker_cost.go`, on) prices
+the walker a block keeps at no less than what it cost. The board gives
+every planeswalker the same flat part, `Permanent` (1.20), under its
+loyalty. An eight-mana Ugin was worth what a three-mana Oko was worth at
+the same loyalty, while a utility permanent has ADR 0126 §3's mana-value
+floor. In bot68's seed 6820002, Wildsear attacked Ugin, the Spirit Dragon
+on 6 loyalty (6.60), and the bot kept home the animated Forest that could
+have chumped it (6.45 to lose). Now the block's price puts the floor under
+the walker's flat part: the larger of `Permanent` and `PermanentPerMana`
+(0.50) per point of its mana value. Ugin on 6 is 9.40 there, and the
+Forest blocks. A walker of two mana or less is priced as before. Only the
+block reads the floor. Pricing every walker this way everywhere (the board
+evaluation, attacks, removal, loyalty costs) changed six strength-suite
+positions, four of them for the worse. `BaselineConfig()` and
+`heuristic-without:BlockKeepsWalkerAtCost` turn it off.
+
 ### What a blocker and a kill are worth (#7140, S75)
 
 Three facts the block price left out, each its own switch, all on:

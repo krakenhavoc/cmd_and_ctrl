@@ -737,6 +737,14 @@ type Config struct {
 	// #7139). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-walkershareonly`.
 	BlockKeepsWalkerAlive bool
+	// BlockKeepsWalkerAtCost prices the planeswalker a block keeps with
+	// ADR 0126 §3's mana-value floor under its flat part: the larger of
+	// Permanent and PermanentPerMana per point of its mana value
+	// (block_walker_cost.go, #7913). Off (the baseline and the arena's
+	// `heuristic-without:BlockKeepsWalkerAtCost`) every walker's flat part
+	// is Permanent, and the bot let Ugin, the Spirit Dragon on 6 (6.60)
+	// die rather than chump with an animated Forest (6.45).
+	BlockKeepsWalkerAtCost bool
 	// ImpulsePickPlayable prices the card a "you may play it this turn"
 	// pick exiles (Florian, Voldaren Scion) by whether the bot can play it
 	// before the turn ends (impulse_pick.go, #7294). On in DefaultConfig;
@@ -8227,6 +8235,8 @@ func DefaultConfig() Config {
 		// #7139: a planeswalker a block keeps alive is worth its board value at
 		// the loyalty left.
 		BlockKeepsWalkerAlive: true,
+		// #7913: and is worth at least what it cost.
+		BlockKeepsWalkerAtCost: true,
 		// #7294: an impulse pick takes a card the bot can play this turn.
 		ImpulsePickPlayable: true,
 		// #7295: a switch is priced by what it does to each creature.
@@ -9777,6 +9787,7 @@ func BaselineConfig() Config {
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
 	c.BlockKeepsWalkerAlive = false
+	c.BlockKeepsWalkerAtCost = false
 	c.ImpulsePickPlayable = false
 	c.PriceSwitchPicks = false
 	c.DamageKillsWalker = false
