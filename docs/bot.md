@@ -3719,6 +3719,24 @@ the card uncastable. A landfall row that pays only for one land subtype
 has it. The search alone reads it. `BaselineConfig()` turns it off;
 `heuristic-searchcolorsum` seats today's heuristic without it.
 
+With `Config.SearchReadsLandMana` (on, `search_land_mana.go`) the same
+search reads the rest of the land's mana. A commander's hybrid pips ask for
+each of their colours, so a deck led by Kaust, Eyes of the Glade
+({R/W}{G}) takes a Plains over a fifth green source
+(`judged-544f4de2-1304-s0`). {C} in a cost is a need like a colour's, and
+each mana past the first that one tap makes is worth a mana source while a
+card in hand can spend it, so Shrine of the Forsaken Gods is taken for
+Inversion Behemoth (`judged-28468979-2258-s2`); a row whose condition is
+unmet, or whose restriction no card in hand passes, adds nothing. A land
+sent to the hand after the turn's land drop has its entry read off the
+board, and one whose entry the view does not state (Foreboding Ruins) loses
+a tie to one that enters untapped (`judged-b07b72d9-545-s2`).
+`BaselineConfig()` turns it off. A search option also says what a row
+derived from other lands makes (`produces_now`), so Cactus Preserve is no
+longer read as a land that makes nothing (`judged-69a7f8ae-611-s0`).
+Measured in
+[7343-a-land-search-reads-what-the-lands-mana-does.md](bot-measurements/7343-a-land-search-reads-what-the-lands-mana-does.md).
+
 With `Config.SearchReadsDest` (on, `search_entry.go`) a land search reads
 where the land goes, from the prompt's `search_dest` and
 `search_enters_tapped`. A land headed for the hand after the turn's land

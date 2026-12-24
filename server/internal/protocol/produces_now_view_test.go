@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	_ "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards" // the Tron lands, Gaea's Cradle
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -107,5 +108,98 @@ func TestProducesNowSaysWhatATronPieceAdds(t *testing.T) {
 	})
 	if got := row(t, forest.InstanceID); got.Produced != "{G}" || got.ProducesNow != "" {
 		t.Errorf("Forest: produced %q, produces_now %q; want {G} and none", got.Produced, got.ProducesNow)
+	}
+}
+
+// A search option's row derived from other lands says what the board makes
+// it add, and its "activate only if" row whether the condition holds
+// (#7343).
+func TestASearchedLandsDerivedAndConditionalRows(t *testing.T) {
+	const (
+		cactusPreserveOracle = "8da29533-f389-4bc2-ab9b-b469f893a362"
+		forsakenShrineOracle = "8ea46945-d5ab-4209-b473-4769e7b8b962"
+	)
+	g := buildActiveGame(t)
+	me := g.Seats[0]
+	land := func(name, typeLine, oracle string) game.Card {
+		c := game.NewCard(name, me.ID)
+		c.TypeLine, c.OracleID, c.Controller = typeLine, oracle, me.ID
+		c.AddKnower(me.ID)
+		return c
+	}
+	cactus := land("Cactus Preserve", "Land — Desert", cactusPreserveOracle)
+	shrine := land("Shrine of the Forsaken Gods", "Land", forsakenShrineOracle)
+	g.WithWriteLock(func() {
+		me.Library.PushTop(cactus)
+		me.Library.PushTop(shrine)
+		g.Battlefield.PushTop(land("Forest", "Basic Land — Forest", ""))
+		g.Battlefield.PushTop(land("Plains", "Basic Land — Plains", ""))
+	})
+	g.QueueChoiceForEffect(game.PendingChoice{
+		Kind:        game.PendingChoiceSearchLibrary,
+		Chooser:     me.ID,
+		Count:       1,
+		Reason:      "search for a land",
+		SearchCards: []uuid.UUID{cactus.InstanceID, shrine.InstanceID},
+		SearchMax:   1,
+	})
+	rows := func(id uuid.UUID) []ManaAbilityView {
+		t.Helper()
+		for _, o := range choiceFor(t, ViewOfGameFor(g, me.ID.String()), string(game.PendingChoiceSearchLibrary)).Options {
+			if o.InstanceID == id.String() {
+				return o.ManaAbilities
+			}
+		}
+		t.Fatalf("no option %s", id)
+		return nil
+	}
+	if got := rows(cactus.InstanceID); len(got) != 1 || got[0].ProducesNow != "{W|G}" {
+		t.Errorf("Cactus Preserve beside a Forest and a Plains: %+v, want produces_now {W|G}", got)
+	}
+	if got := rows(shrine.InstanceID); len(got) != 2 || got[0].ConditionUnmet || !got[1].ConditionUnmet {
+		t.Errorf("the Shrine at two lands: %+v, want only the {C}{C} row unmet", got)
+	}
+	g.WithWriteLock(func() {
+		for range 5 {
+			g.Battlefield.PushTop(land("Forest", "Basic Land — Forest", ""))
+		}
+	})
+	if got := rows(shrine.InstanceID); len(got) != 2 || got[1].ConditionUnmet {
+		t.Errorf("the Shrine at seven lands: %+v, want the {C}{C} row's condition met", got)
+	}
+}
+
+// Every catalog card with a conditional or derived mana row can be asked
+// from the library (#7343): no condition needs its source on the
+// battlefield to answer.
+func TestEveryConditionalManaRowAnswersFromTheLibrary(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0]
+	var ids []uuid.UUID
+	g.WithWriteLock(func() {
+		for _, spec := range effects.All() {
+			asks := false
+			for i := range spec.ManaAbilities {
+				asks = asks || spec.ManaAbilities[i].Condition != nil || spec.ManaAbilities[i].DerivedMatch != nil
+			}
+			if !asks || spec.OracleID == "" {
+				continue
+			}
+			c := game.NewCard(spec.Name, me.ID)
+			c.TypeLine, c.OracleID, c.Controller = "Land", spec.OracleID, me.ID
+			c.AddKnower(me.ID)
+			me.Library.PushTop(c)
+			ids = append(ids, c.InstanceID)
+		}
+	})
+	if len(ids) < 20 {
+		t.Fatalf("found %d cards with such a row", len(ids))
+	}
+	g.QueueChoiceForEffect(game.PendingChoice{
+		Kind: game.PendingChoiceSearchLibrary, Chooser: me.ID, Count: 1,
+		Reason: "search for a land", SearchCards: ids, SearchMax: 1,
+	})
+	if got := choiceFor(t, ViewOfGameFor(g, me.ID.String()), string(game.PendingChoiceSearchLibrary)).Options; len(got) != len(ids) {
+		t.Errorf("%d options for %d cards", len(got), len(ids))
 	}
 }

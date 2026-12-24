@@ -1375,6 +1375,11 @@ type Config struct {
 	// arena's `heuristic-searchcolorsum`) prices it as SearchColorsAhead
 	// does.
 	SearchFillsShortColor bool
+	// SearchReadsLandMana (#7343, search_land_mana.go) has a land search
+	// read a commander's hybrid pips as the deck's colours, {C} in a cost
+	// as a need, a land's second mana, and how a land sent to the hand
+	// will enter next turn. Off in BaselineConfig.
+	SearchReadsLandMana bool
 	// SearchNextTurnAnyEntry (#7184, search_entry.go) gives SearchLandFit's
 	// next-turn unlock bonus to a searched land whatever way it enters: a
 	// tapped land, a shockland let in tapped, or a land a search puts
@@ -5997,6 +6002,7 @@ func DefaultConfig() Config {
 		SearchColorsAhead: true,
 		// #7343: and fills the colour a card is short of first.
 		SearchFillsShortColor: true,
+		SearchReadsLandMana:   true,
 		// #7184: and next turn's unlock counts for a tapped entry too.
 		SearchNextTurnAnyEntry: true,
 		// #7249: a computed mana row reads as what it adds now.
@@ -7316,6 +7322,7 @@ func BaselineConfig() Config {
 	c.DestroyAnotherOnly = false
 	c.SearchColorsAhead = false
 	c.SearchFillsShortColor = false
+	c.SearchReadsLandMana = false
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
 	c.LandGiveUpColors = false

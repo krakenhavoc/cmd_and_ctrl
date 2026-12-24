@@ -222,6 +222,9 @@ func (p *Policy) searchDestEntryValue(st *state, c *protocol.CardView, ch *proto
 		if st.seat.LandsPlayedThisTurn < st.seat.LandDropsPerTurn {
 			return 0, false
 		}
+		if v, ok := p.searchedHandEntry(st, c); ok { // search_land_mana.go
+			return v + next, true
+		}
 		if c.Purpose != nil {
 			switch c.Purpose.LandEntry {
 			case "tapped":

@@ -52,7 +52,7 @@ func (st *state) searchShortColorValue(cfg Config, c *protocol.CardView) (v floa
 	if !cfg.SearchFillsShortColor || !cfg.SearchColorsAhead || cfg.LandColorNeed == 0 || c == nil || !isLand(c) {
 		return 0, false
 	}
-	return st.searchBestColorFit(cfg, c) + st.searchShortColorFill(c) + st.searchSubtypePayoff(cfg, c), true
+	return st.searchBestColorFit(cfg, c) + st.searchShortColorFill(c) + st.searchSubtypePayoff(cfg, c) + st.searchedColorlessFill(cfg, c), true
 }
 
 // searchBestColorFit is searchColorFit with only the land's best colour
@@ -62,6 +62,9 @@ func (st *state) searchBestColorFit(cfg Config, c *protocol.CardView) float64 {
 		return 0
 	}
 	need, have := st.searchColorNeed(), st.searchColorSources(c)
+	if cfg.SearchReadsLandMana {
+		st.searchHybridNeed(need)
+	}
 	best, n := 0.0, 0
 	for k := range producedColors(c) {
 		n++

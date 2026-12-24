@@ -11819,7 +11819,11 @@ func stampManaIdentity(g *game.Game, card *game.Card, controller uuid.UUID, view
 // row whose computation reads only the controller's board would add if
 // the card entered under `controller` now. Rows that read the source
 // itself are left alone, since off the battlefield it has no power,
-// counters or chosen colour yet. Caller must hold g's read lock.
+// counters or chosen colour yet. A row derived from other lands (Cactus
+// Preserve, Exotic Orchard) reads only the board too (#7343). It also sets
+// ConditionUnmet for an "activate only if" row, read off the board before
+// the card enters: Shrine of the Forsaken Gods at six lands says unmet,
+// though it would be the seventh. Caller must hold g's read lock.
 func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
 	if len(views) == 0 {
 		return
@@ -11827,7 +11831,13 @@ func stampManaIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, vie
 	raw := game.ManaAbilitiesOf(card)
 	for i := range views {
 		r := views[i].Index
-		if r < 0 || r >= len(raw) || !raw[r].ProducedReadsBoard || views[i].Produced != "" {
+		if r < 0 || r >= len(raw) {
+			continue
+		}
+		if raw[r].Condition != nil {
+			views[i].ConditionUnmet = !raw[r].Condition(g, controller, card.InstanceID)
+		}
+		if !raw[r].ProducedReadsBoard && raw[r].DerivedMatch == nil || views[i].Produced != "" {
 			continue
 		}
 		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])
