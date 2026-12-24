@@ -1290,6 +1290,12 @@ type PendingChoice struct {
 	// library can't spare.
 	AcceptMills int
 
+	// AcceptExilesHand says a "yes" exiles the chooser's whole hand before
+	// it draws AcceptDraws cards (Wheel of Potential, Herigast, Erupting
+	// Nullkite). A hint on the wire, like AcceptMills (#7530): a policy
+	// weighs the hand it gives up against the cards it draws.
+	AcceptExilesHand bool
+
 	// private marks a prompt whose WORDS name a card in a hidden zone
 	// (ADR 0133: the question an opening-hand action asks names the
 	// card in the chooser's hand). The wire keeps the prompt — the

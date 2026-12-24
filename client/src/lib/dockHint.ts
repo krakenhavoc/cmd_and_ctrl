@@ -18,7 +18,7 @@ import { anyPlayerWaiting, assistWaiting } from "./choiceDock";
 import { commanderReturnWaiting, findCardView } from "./commanderReturn";
 import { openingRollStatus } from "./openingRoll";
 import type { GameView } from "./protocol";
-import { buildStackLane } from "./stackLane";
+import { buildStackLane, stackSubject } from "./stackLane";
 import { STEP_LABELS, type StepID } from "./turn";
 
 // The step an all-pass on an empty stack moves to, for every step that
@@ -202,7 +202,8 @@ function topOfStackName(view: GameView): string {
     priorityHolder: null,
     splitSecondActive: view.split_second_active === true,
   });
-  return model.stackItems[0]?.name ?? "";
+  const top = model.stackItems[0];
+  return top ? stackSubject(top) : "";
 }
 
 // CR 508.8: with no attackers declared, the declare blockers and
