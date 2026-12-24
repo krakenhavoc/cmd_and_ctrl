@@ -6375,6 +6375,15 @@ type Config struct {
 	// Progress's trigger take the Forger's Foundry it could have
 	// sacrificed to Lobelia's drain (trigger_sweep.go, #7803, judged56).
 	StackTriggerSweeps bool
+	// KillSinkFirst lets a mana sink priced at LethalBonus or more
+	// compete with the window's other moves on equal terms instead of
+	// waiting until nothing else clears its bar (SinkManaLast), and puts
+	// it in the best single move the turn plan must beat. Off (the
+	// baseline) Thassa's unblockable on a lethal Hakbal (+50) lost to a
+	// Genesis Hydra (+5) that spent the mana, and Captivating Crew's
+	// steal waited behind an Arcane Signet (kill_sink.go, #7848,
+	// judged59).
+	KillSinkFirst bool
 }
 
 // DefaultConfig is the shipped tuning.
@@ -8001,6 +8010,8 @@ func DefaultConfig() Config {
 		CommanderAwaitsReturn: true,
 		// #7803: a triggered sweep dooms what it takes.
 		StackTriggerSweeps: true,
+		// #7848: a sink priced at a kill is not taken last.
+		KillSinkFirst: true,
 	}
 }
 
@@ -8939,6 +8950,7 @@ func BaselineConfig() Config {
 	c.BlockChargesWither = false
 	c.CommanderAwaitsReturn = false
 	c.StackTriggerSweeps = false
+	c.KillSinkFirst = false
 	return c
 }
 
@@ -9796,6 +9808,9 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		vals[i] = v
 		isSink := p.cfg.SinkManaLast && (p.manaSink(st, moves[i]) || p.oneShotCrack(st, moves[i]))
+		// #7848 (kill_sink.go): a sink priced at a kill is weighed
+		// against the casts, not after them.
+		killer := isSink && p.killSink(v)
 		// #7269 (once_offered.go): a cast offered once has no later
 		// window, so no hold below sets it aside.
 		once := p.castOfferedOnce(st, moves[i])
@@ -9862,7 +9877,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if (!isSink || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
+		if (!isSink || killer || p.oneShotCounters(st, moves[i]) || p.classLevelOneShot(st, moves[i])) && (best < 0 || v > bestVal) {
 			best, bestVal, bestReason = i, v, reason
 		}
 		if isSink && p.beforeMain(st) {
@@ -9981,7 +9996,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		}
 		// #3615: monstrosity and adapt wait as sinks do, but are not
 		// taken last (mana_sink.go, oneShotCounters).
-		if isSink && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
+		if isSink && !killer && !p.oneShotCounters(st, moves[i]) && !p.classLevelOneShot(st, moves[i]) {
 			if anySink < 0 || v > anySinkVal {
 				anySink, anySinkVal, anySinkReason = i, v, reason
 			}
