@@ -53,7 +53,7 @@ func (st *state) standingDeathDrain() int {
 				continue
 			}
 			per[c.Controller] += r.each
-			if r.target > 0 && st.closestToDeadFor(c.Controller) {
+			if r.target > 0 && st.closestToDeadFor(c.Controller, st.me) {
 				per[c.Controller] += r.target
 			}
 		}

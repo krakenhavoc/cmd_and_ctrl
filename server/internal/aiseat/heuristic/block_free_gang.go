@@ -73,7 +73,7 @@ func (p *Policy) freeGangKill(st *state, moves []legal.Move, atk *protocol.CardV
 	if !gangKills(atk, all) {
 		return 0
 	}
-	return max(p.tradeKillValue(st, atk)-p.attackerDeathCost(st, atk), 0)
+	return max(p.tradeKillValue(st, atk)-p.attackerDeathCost(st, atk, true), 0)
 }
 
 // freeDeath reports whether the bot's creature c dies for free in a
