@@ -2,6 +2,7 @@ package suite
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
@@ -84,6 +85,20 @@ func TestOwnGiveUpsOnTheirWindows(t *testing.T) {
 			})
 		}, func(c *heuristic.Config) { c.ShortPaysPipsOnce = false }},
 	}
+	cases["judged-6e9833c9-2285-s2"] = struct {
+		stamp func(Position) Position
+		off   func(*heuristic.Config)
+	}{func(p Position) Position {
+		// #7242: its upkeep row returns it to hand for 1 life.
+		return stampHand(t, p, "Master of Death", func(c *protocol.CardView) {
+			c.AbilityRows = append([]protocol.AbilityRowView(nil), c.AbilityRows...)
+			for i := range c.AbilityRows {
+				if strings.Contains(strings.ToLower(c.AbilityRows[i].Label), "return it to your hand") {
+					c.AbilityRows[i].Purpose = &protocol.PurposeView{SelfReturn: &protocol.SelfReturnView{To: "hand", Life: 1}}
+				}
+			}
+		})
+	}, func(c *heuristic.Config) { c.DiscardSeesReturn = false }}
 	seen := 0
 	for _, p := range loadStrength(t) {
 		tc, ok := cases[p.ID]

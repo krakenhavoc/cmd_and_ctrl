@@ -55,4 +55,5 @@ boards (`TestClampLeavesASurvivorItAddsNothingTo`,
 would leave the kill at +0.20, still under `PassThreshold`, because the
 two-mana cap also paid for the trigger; the body is capped as a token's is, and
 the kill is +0.70. The frozen views lack the field, so the suite's count is
-unchanged. No games were played for this part either.
+unchanged. The head to head is in
+[the follow-up's own page](7615-giving-up-draw-payoffs-and-clamps-head-to-head.md).
