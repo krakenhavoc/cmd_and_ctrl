@@ -79,6 +79,12 @@ type PurposeView struct {
 	// EachPlayerDrawsX: each player, its controller among them, draws the
 	// X the move announces (#6714, Folio of Fancies). Draws is then zero.
 	EachPlayerDrawsX bool `json:"each_player_draws_x,omitempty"`
+	// EachPlayerReanimates: each player, its controller among them, puts
+	// this many creature cards from their own graveyard onto the
+	// battlefield (#7579, Exhume 1), each of mana value at most
+	// EachPlayerReanimatesMaxMV when that is set (Crypt Champion 3).
+	EachPlayerReanimates      int `json:"each_player_reanimates,omitempty"`
+	EachPlayerReanimatesMaxMV int `json:"each_player_reanimates_max_mv,omitempty"`
 	// PileSplit is how many cards it reveals for an opponent to split
 	// into two piles, one of which goes to its controller's hand: Fact
 	// or Fiction 5 (#6593).
@@ -1082,6 +1088,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsCounted:                string(p.DrawsCounted),
 		PileSplit:                   p.PileSplit,
 		EachPlayerDrawsX:            p.EachPlayerDrawsX,
+		EachPlayerReanimates:        p.EachPlayerReanimates,
+		EachPlayerReanimatesMaxMV:   p.EachPlayerReanimatesMaxMV,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
 		SelfMills:                   p.SelfMills,

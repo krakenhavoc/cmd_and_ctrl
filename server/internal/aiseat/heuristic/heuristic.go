@@ -731,6 +731,22 @@ type Config struct {
 	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noreturnedcards`.
 	PriceReturnedCards bool
+	// PriceEachPlayerReanimation prices a spell or an enters trigger that
+	// has each player return a creature card from their own graveyard
+	// (EachPlayerReanimates: Exhume, Crypt Champion) by the best creature
+	// each seat gets back, and Exhume in the bot's graveyard, picked to
+	// return to its hand, by the same (each_reanimates.go, #7579). Off,
+	// Exhume is priced by its mana value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PriceEachPlayerReanimation`.
+	PriceEachPlayerReanimation bool
+	// ReturnRowSkipsCastable ranks below the pass an activation that does
+	// nothing but return the bot's graveyard cards to its hand when it can
+	// already cast each of them from the graveyard: Phyrexian Reclamation
+	// at a creature Muldrotha lets it cast (castable_return_row.go,
+	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReturnRowSkipsCastable`.
+	ReturnRowSkipsCastable bool
 	// PriceCommanderClock prices an opposing commander's removal, and what
 	// shields it, by the hits it needs to kill the bot by commander damage
 	// (commander_clock.go, #6719). On in DefaultConfig; off in BaselineConfig
@@ -6176,6 +6192,10 @@ func DefaultConfig() Config {
 		ManifestKeepsCreature: true,
 		// #6699: a graveyard return is priced by what the card does.
 		PriceReturnedCards: true,
+		// #7579: Exhume by the creatures it returns, and no mana paid to
+		// return a card castable from the graveyard.
+		PriceEachPlayerReanimation: true,
+		ReturnRowSkipsCastable:     true,
 		// #6719: a commander two or three hits from killing the bot is priced
 		// nearer its full value.
 		PriceCommanderClock: true,
@@ -7291,6 +7311,8 @@ func BaselineConfig() Config {
 	c.SearchBounceLand = false
 	c.ManifestKeepsCreature = false
 	c.PriceReturnedCards = false
+	c.PriceEachPlayerReanimation = false
+	c.ReturnRowSkipsCastable = false
 	c.PriceCommanderClock = false
 	c.PriceLethalTokenEngine = false
 	c.PriceCopiedLand = false

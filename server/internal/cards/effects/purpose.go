@@ -77,6 +77,8 @@ import (
 //     TargetsSpell at all, which is derived (#6699);
 //   - NeedsLandTypes off the card, or naming a word that is no land type
 //     (#7442);
+//   - EachPlayerReanimates off the card or below one, or
+//     EachPlayerReanimatesMaxMV without it (#7579);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923), and
 //     DoublesTeamCounters anywhere but an activated row of the
@@ -206,6 +208,10 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.EachPlayerDrawsX && (p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "") {
 		fail("sets EachPlayerDrawsX beside another draw of its controller's — the X it draws is the draw (#6714)")
+	}
+	if (p.EachPlayerReanimates != 0 || p.EachPlayerReanimatesMaxMV != 0) &&
+		(slot != PurposeOnCard || p.EachPlayerReanimates <= 0 || p.EachPlayerReanimatesMaxMV < 0) {
+		fail("sets EachPlayerReanimates off the card or below one, or EachPlayerReanimatesMaxMV below zero or without it (#7579)")
 	}
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")

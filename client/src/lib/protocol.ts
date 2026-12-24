@@ -5378,6 +5378,11 @@ export interface PurposeView {
   // from their graveyard, beside a Sweep that sacrifices every creature
   // (Living Death).
   returns_graveyard_creatures?: boolean;
+  // #7579: how many creature cards each player returns from their own
+  // graveyard to the battlefield (Exhume, Crypt Champion), and the
+  // greatest mana value each may have (Crypt Champion 3).
+  each_player_reanimates?: number;
+  each_player_reanimates_max_mv?: number;
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium).
   size_counts?: "land" | "artifact";

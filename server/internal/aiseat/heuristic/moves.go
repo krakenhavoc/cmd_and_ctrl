@@ -560,6 +560,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return gv, "extra loyalty activation for its planeswalkers"
 			}
 		}
+		// #7579 (castable_return_row.go): a return to hand of cards the
+		// bot can already cast from its graveyard.
+		if !across && p.returnsOnlyCastable(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "return to hand: already castable from the graveyard"
+		}
 		// #2777: a free activation the bot already made this turn
 		// buys nothing more (free_repeat.go).
 		if !across && p.repeatsFreeActivation(st, m) {
@@ -2078,7 +2083,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 	// that puts a card back where we can use it.
 	if c := st.graveyard[id]; c != nil {
 		if c.Owner == st.me {
-			return st.cardValue(cfg, c)
+			// #7579 (each_reanimates.go): Exhume by the creature it
+			// would return.
+			return max(st.cardValue(cfg, c), st.regrownReanimationValue(cfg, c))
 		}
 		return cfg.OwnPermanentTarget
 	}

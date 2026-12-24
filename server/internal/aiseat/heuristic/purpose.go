@@ -67,6 +67,10 @@ type purposeSet struct {
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
 	eachDrawsX bool
+	// eachReanimates is how many creature cards each player returns from
+	// their own graveyard, each of mana value at most eachReanimatesMaxMV
+	// when that is not 0 (#7579, each_reanimates.go).
+	eachReanimates, eachReanimatesMaxMV int
 	// awaken is the N of an awaken cast (ADR 0135 §3): the counters on
 	// the land it makes a hasty 0/0 creature.
 	awaken int
@@ -143,6 +147,8 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.pileSplit += p.PileSplit
 	}
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
+	ps.eachReanimates += p.EachPlayerReanimates
+	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.discards += p.Discards
 	ps.lands += p.Lands
 	if p.LandsFromHand {
@@ -285,6 +291,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
+		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0)
 }
 
@@ -341,6 +348,14 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	v += p.riderValue(st, ps.riders, self)
 	if p.cfg.PriceImpulse && ps.impulse > 0 {
 		v += st.impulseValue(p.cfg, ps.impulse)
+	}
+	// #7579: a creature card each player returns (each_reanimates.go).
+	if p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0 {
+		r := st.eachReanimatesValue(ps.eachReanimates, ps.eachReanimatesMaxMV, self)
+		if clampSweep {
+			r = max(r, 0)
+		}
+		v += r
 	}
 	if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 		s := p.sweepValue(st, ps.sweeps, x, ps.sweepSpares)

@@ -108,6 +108,17 @@ type Purpose struct {
 	// prices its controller's X as its own draw and each opponent's X as
 	// a gift. Declared on the card, a spell's mode or an activated row.
 	EachPlayerDrawsX bool
+	// EachPlayerReanimates is how many creature cards each player, its
+	// controller among them, puts from their own graveyard onto the
+	// battlefield, each choosing their own with no target (#7579): Exhume
+	// 1, Crypt Champion's enters trigger 1. A reader prices the
+	// controller's return as its own gain and each opponent's as a gift.
+	// Declared on the card only.
+	EachPlayerReanimates int
+	// EachPlayerReanimatesMaxMV is the greatest mana value a card
+	// EachPlayerReanimates returns may have (#7579): Crypt Champion 3.
+	// Zero is no limit. Refused without EachPlayerReanimates.
+	EachPlayerReanimatesMaxMV int
 	// PileSplit is how many cards it reveals for an opponent to separate
 	// into two piles, one of which its controller puts into their hand
 	// (#6593): Fact or Fiction 5. Not a draw (CR 121.1): the cards go to
@@ -2118,17 +2129,20 @@ func CardPurposeOfPtr(c *Card) Purpose {
 // them (split_fuse.go).
 func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out := Purpose{
-		Draws:               p.Draws + o.Draws,
-		DrawsIsX:            p.DrawsIsX || o.DrawsIsX,
-		HalvesX:             p.HalvesX || o.HalvesX,
-		DrawsCounted:        p.DrawsCounted,
-		PileSplit:           p.PileSplit + o.PileSplit,
-		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
-		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
-		UntapsLands:         p.UntapsLands || o.UntapsLands,
-		RefundsLands:        p.RefundsLands + o.RefundsLands,
-		SelfMills:           p.SelfMills + o.SelfMills,
-		ShieldsController:   p.ShieldsController || o.ShieldsController,
+		Draws:            p.Draws + o.Draws,
+		DrawsIsX:         p.DrawsIsX || o.DrawsIsX,
+		HalvesX:          p.HalvesX || o.HalvesX,
+		DrawsCounted:     p.DrawsCounted,
+		PileSplit:        p.PileSplit + o.PileSplit,
+		EachPlayerDrawsX: p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		// Declared on the card alone, so at most one half has them.
+		EachPlayerReanimates:      p.EachPlayerReanimates + o.EachPlayerReanimates,
+		EachPlayerReanimatesMaxMV: max(p.EachPlayerReanimatesMaxMV, o.EachPlayerReanimatesMaxMV),
+		ControllerLosesLife:       p.ControllerLosesLife + o.ControllerLosesLife,
+		UntapsLands:               p.UntapsLands || o.UntapsLands,
+		RefundsLands:              p.RefundsLands + o.RefundsLands,
+		SelfMills:                 p.SelfMills + o.SelfMills,
+		ShieldsController:         p.ShieldsController || o.ShieldsController,
 		// Combat-only when every half that prevents says so.
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&

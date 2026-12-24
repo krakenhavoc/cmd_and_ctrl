@@ -288,7 +288,10 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #7174 (library_next_turn.go): nor under a draw refused as the
 		// game it loses.
 		refused := p.refusedDraw(v)
-		if v < p.cfg.SpellFloor && !sweep && !skips && !counted && !refused && !targeted && !c.Unimplemented && untargetedSpell(c) {
+		// #7579 (each_reanimates.go): nor under a cast of Exhume, whose
+		// return the graveyards count. Held, it keeps the floor.
+		returns := !spent && p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0
+		if v < p.cfg.SpellFloor && !sweep && !returns && !skips && !counted && !refused && !targeted && !c.Unimplemented && untargetedSpell(c) {
 			v = p.cfg.SpellFloor
 		}
 	}
