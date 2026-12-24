@@ -69,4 +69,8 @@ A first try at `judged-ac9f6b48-1319-s0` counted the declared attackers'
 triggers as part of a kill already made. The bot then sent the same attackers
 at the same seat as margin, so it was dropped.
 
-No games were played for `SwingAtLethalBurn` in this change.
+`boteval strength` against `heuristic-without:SwingAtLethalBurn`, seeds
+1000-1035, lockstep, on two tables that both seat `mono-red-aggro` (Krenko and
+Purphoros): 72 / 72 of 144. In all 72 deals the same chair won on the same turn
+in both seatings, so there is no sign that the rule ever fired. This shows
+neither a gain nor a loss: the rule is kept for the position and its unit tests.
