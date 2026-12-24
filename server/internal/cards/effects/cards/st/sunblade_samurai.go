@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Channel — {2}, Discard this card: Search your library for a basic Plains card, reveal it, put it into your hand, then shuffle. You gain 2 life.",
-			Purpose: game.Purpose{Tutors: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.DiscardThis()),
 			Zones:   []game.ZoneKind{game.ZoneHand},
 			Effect: func(g *game.Game, item *game.StackItem) error {

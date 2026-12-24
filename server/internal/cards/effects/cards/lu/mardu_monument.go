@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "5f662383-1684-4bd3-be05-e696d301e26c",
 		Name:         "Mardu Monument",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Mardu Monument — search for a basic Mountain, Plains, or Swamp card", func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

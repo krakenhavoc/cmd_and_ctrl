@@ -202,6 +202,13 @@ type planCandidate struct {
 	// any it sacrifices (Harrow), which make mana from next turn on
 	// (rocknow.go).
 	lands int
+	// fillsDrop is a cast that puts this turn's land drop into the hand
+	// (searched_land_drop.go, #7632), and dropValue what its price counts
+	// for that beside the ramp premium. dropMana says the last of adds is
+	// that land's mana. A set has one drop to fill (oneLandDrop).
+	fillsDrop bool
+	dropValue float64
+	dropMana  bool
 	// instant is an instant-speed cast whose declared purpose is ramp
 	// or draw, which §5 may hold for the end step before the bot's turn
 	// (Config.PlanHoldInstants), and drawer one whose purpose draws or
@@ -363,6 +370,11 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			premium += c.premium
 			amount += c.amount
 		}
+		// #7632 (searched_land_drop.go): one land drop, however many
+		// members find a land for it.
+		twice, again := oneLandDrop(cands, mask)
+		value -= twice
+		amount -= again
 		if cost > maxMana && cost > maxMana+cutsWithin(cands, mask) {
 			continue
 		}
@@ -570,6 +582,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 			// no counters and taps for nothing, this turn or the next.
 			c.adds, c.noRockMana = nil, true
 		}
+		p.markLandDrop(st, c, ps)
 		c.refund = p.landRefundOf(st, ps)
 		c.discards = ps.discards > 0
 		c.drawer = ps.draws > 0 || ps.tutors > 0
@@ -577,7 +590,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		// only an instant-speed cast whose declared purpose is ramp or
 		// draw is held. Removal, burn and flash creatures are not.
 		ramp := ps.lands > 0 || len(c.adds) > 0 || (!isLand(c.card) && !c.noRockMana && repeatableMana(c.card) > 0)
-		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer)
+		c.instant = p.cfg.PlanHoldInstants && p.instantSpeed(st, m) && (ramp || c.drawer) && !c.dropMana
 		if !c.instant && p.cfg.PlanHoldInstants && p.planHoldsFlash(st, m) {
 			// #6680 (flash_hold.go): a flash creature is held too.
 			c.instant = true
@@ -675,6 +688,7 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 	units := append(scratch[:0], base...)
 	seq := paySequence(order, mask, held)
 	refunds := newRefundWalk(cands, seq)
+	dropped := false
 	left = -1
 	for k, i := range seq {
 		c := cands[i]
@@ -687,7 +701,14 @@ func planWalk(base []manaUnit, cands []*planCandidate, order []int, mask, held u
 		if units, ok = refunds.pay(units, c, later); !ok {
 			return left, false
 		}
-		for _, a := range c.adds {
+		adds := c.adds
+		if c.dropMana {
+			if dropped {
+				adds = adds[:len(adds)-1]
+			}
+			dropped = true
+		}
+		for _, a := range adds {
 			units = addSource(units, a, later)
 		}
 		units = refunds.untap(units, c, later)

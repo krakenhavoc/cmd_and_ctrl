@@ -5599,6 +5599,9 @@ export interface PurposeView {
   // #6665: how many of `tutors` go onto the battlefield rather than into
   // the hand (Kuldotha Forgemaster 1).
   tutors_onto_battlefield?: number;
+  // #7632: how many of `tutors` can find nothing but a land card, put into
+  // the hand (Sylvan Scrying 1).
+  tutors_land_to_hand?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:

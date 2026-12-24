@@ -66,7 +66,7 @@ func init() {
 			{
 				Label:   "+1: Search your library for a Swamp card, reveal it, put it into your hand, then shuffle.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tutors: 1},
+				Purpose: game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.SearchLibrary{
 						Player:    item.Controller,

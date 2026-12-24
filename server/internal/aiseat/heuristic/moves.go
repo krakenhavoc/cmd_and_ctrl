@@ -862,6 +862,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			if p.purposePriced(ps) {
 				v, reason, purposed = p.purposeValue(st, ps, cp.XValue, nil, false), "activate (declared purpose)", true
+				// #7632 (searched_land_drop.go): a landcycling's land is
+				// this turn's drop. Only a declared one: Knight of the
+				// Reliquary's row declares `lands` and `tutors` for one land.
+				if ps.tutorsLandToHand > 0 {
+					v += p.searchedLandDropValue(st, src, ps)
+				}
 				// #7090 (sweep_drains.go): an activated sweep, a
 				// planeswalker's minus, pays the death drains it sets
 				// off, as a cast one does.

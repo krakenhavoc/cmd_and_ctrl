@@ -38,7 +38,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "8b755881-a72d-4e21-a369-d2924eb4585a",
 		Name:         "Cultivate",
-		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 1, Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 		Completeness: CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return CultivateSearch(ctx, "Cultivate")

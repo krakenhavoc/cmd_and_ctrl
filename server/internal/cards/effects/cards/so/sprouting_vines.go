@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "a38ad1aa-fc12-49be-b9f7-fe287597a5ca",
 		Name:         "Sprouting Vines",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, Answers: game.AnswerValue},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, TutorsLandToHand: 1, Answers: game.AnswerValue},
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.B06TutorToHand("Sprouting Vines — a basic land card", effects.IsBasicLand),
 	})

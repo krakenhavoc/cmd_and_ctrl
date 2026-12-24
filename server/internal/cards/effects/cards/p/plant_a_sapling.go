@@ -39,7 +39,7 @@ func init() {
 		OracleID:     plantASaplingOracleID,
 		Name:         "Plant a Sapling",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, TutorsLandToHand: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player:    item.Controller,

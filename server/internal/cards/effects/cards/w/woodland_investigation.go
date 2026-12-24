@@ -28,7 +28,7 @@ func init() {
 		OracleID:     "556c82bf-eb33-4a51-8fe0-15b244ff16d3",
 		Name:         "Woodland Investigation",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, TutorsLandToHand: 1},
 		Grants: []effects.AbilityGrant{{
 			Key: woodlandInvestigationClue,
 			Activated: []effects.ActivatedAbility{{

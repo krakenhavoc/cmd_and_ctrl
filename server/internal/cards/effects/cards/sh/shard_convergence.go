@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "c51fc4f2-76a6-4337-ab8f-1b3e84f82019",
 		Name:         "Shard Convergence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Tutors: 4},
+		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerValue, Tutors: 4, TutorsLandToHand: 4},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.SearchLibrary{
 				Player: ctx.Controller(),

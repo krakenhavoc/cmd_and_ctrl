@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, {T}, Sacrifice this creature: Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 2, Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 2, Tutors: 1, TutorsLandToHand: 1},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				controller, source := item.Controller, item.SourceCardID

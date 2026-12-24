@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}, Sacrifice this artifact: Search your library for an Island card, a Swamp card, and a Mountain card. Reveal those cards, put them into your hand, then shuffle.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 3},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 3, TutorsLandToHand: 3},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

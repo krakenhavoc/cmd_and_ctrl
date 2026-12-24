@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f67084bb-07f8-420a-ad6e-9ab9842d3ee6",
 		Name:         "Pilgrim of the Ages",
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsLandToHand: 1},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Pilgrim of the Ages — search for a basic Plains card", func(g *game.Game, item *game.StackItem) error {

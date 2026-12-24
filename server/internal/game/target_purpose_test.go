@@ -45,3 +45,11 @@ func TestFusedPurposeRenumbersTheRightHalfsTargets(t *testing.T) {
 		t.Errorf("two halves with no entries fuse to %+v", none.Targets)
 	}
 }
+
+// #7632: the two halves of a fused spell each find their own land.
+func TestFusedPurposeAddsTheLandsSearchedToHand(t *testing.T) {
+	half := Purpose{Tutors: 1, TutorsLandToHand: 1}
+	if got := half.plus(half, 0); got.Tutors != 2 || got.TutorsLandToHand != 2 {
+		t.Errorf("fused Tutors %d, TutorsLandToHand %d; want 2 and 2", got.Tutors, got.TutorsLandToHand)
+	}
+}

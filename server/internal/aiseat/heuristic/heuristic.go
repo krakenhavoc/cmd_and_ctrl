@@ -5029,11 +5029,18 @@ type Config struct {
 	// keeps ActivateBase.
 	AnimateNeedsUntapped bool
 	// PriceSearchedLandDrop prices the land a land spell puts into the hand
-	// (Cultivate's second) as this turn's land drop when the bot has no
-	// other (searched_land_drop.go, #7632). Off (the baseline and the
+	// (Cultivate's second, Sylvan Scrying's) as this turn's land drop when
+	// the bot has no other (searched_land_drop.go, #7632). Off (the baseline and the
 	// arena's `heuristic-without:PriceSearchedLandDrop`) it is a tutored
 	// card and no more.
 	PriceSearchedLandDrop bool
+	// PlanSearchedLandMana counts, in the turn plan, the mana of the land a
+	// declared land-only tutor (Sylvan Scrying) puts into the hand, when it
+	// is this turn's land drop (searched_land_drop.go, #7632). Off (the
+	// baseline and the arena's `heuristic-without:PlanSearchedLandMana`)
+	// the tutor's cost is mana gone. It does nothing without
+	// PriceSearchedLandDrop.
+	PlanSearchedLandMana bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -8383,6 +8390,7 @@ func DefaultConfig() Config {
 		IdleRockSurvivesEntry: true,
 		AnimateNeedsUntapped:  true,
 		PriceSearchedLandDrop: true,
+		PlanSearchedLandMana:  true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -9836,6 +9844,7 @@ func BaselineConfig() Config {
 	c.IdleRockSurvivesEntry = false
 	c.AnimateNeedsUntapped = false
 	c.PriceSearchedLandDrop = false
+	c.PlanSearchedLandMana = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.
