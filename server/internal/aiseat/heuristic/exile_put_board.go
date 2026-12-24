@@ -22,6 +22,13 @@ import (
 //     putting her in left the Fanatic behind, where the Fanatic with
 //     Titania still in the graveyard is both (judged-15383311-1401-s3).
 //
+// An enchantment that is neither a creature nor an Aura is worth only what
+// its rows do, and those are the rows an exiled card hides. By mana value
+// alone Black Market Connections lost to a 0/5 Carrion Grub at 39 life
+// (judged-0970e17d-841-s2), so it is credited a card (Weights.Hand) for
+// what it will do while it stays: more than a body with no power, less
+// than an attacker.
+//
 // The size of the exiled set is priced as before (exiledYardCost).
 
 // returnsOwnCreature is the text of a row that takes any creature card
@@ -43,7 +50,12 @@ func (p *Policy) exiledPutWorth(st *state, c *protocol.CardView, tapped bool) fl
 	}
 	bare := *c
 	bare.AbilityRows = nil
-	return p.returnedPermanentValue(st, &bare)
+	v := p.returnedPermanentValue(st, &bare)
+	if isType(c, "enchantment") && !isCreature(c) && !strings.Contains(c.TypeLine, "Aura") {
+		// Its rows are all it does, and they are hidden here.
+		v += st.w.Hand
+	}
+	return v
 }
 
 // enterReturnWorth is the best creature card c's enters trigger brings

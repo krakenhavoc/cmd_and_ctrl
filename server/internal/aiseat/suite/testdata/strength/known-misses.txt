@@ -307,7 +307,6 @@ judged-1ae1fb6d-1552-s3 judged (choice): Bin Plains (Cistern drain), keep Swords
 judged-e5628af8-1402-s0 judged (target): Six mana available; Siege-Gang brings four creatures, so Purphoros deals 8 to each opponent, plus blockers and a sacrifice outlet. It is the strongest Goblin to fetch. [#7317]
 judged-3654fe08-2089-s0 judged (target): Carrion Feeder costs 1 life and is a sacrifice outlet: with Dictate of Erebos and Konrad, sacrificing clears their board and pings for lethal. [#6699]
 judged-fbaba31b-1270-s1 judged (block): Unblocked, Shredder halves your life after damage. Squire's 6 power kills the 6/4 Shredder; a Lonis chump only delays it. [#7141]
-judged-8f3ddf9f-1395-s2 judged (target): Minimal four-type set that includes Demonic Covenant, the best permanent to return, and keeps delirium for Ursine and Grim Flayer. [#3615]
 judged-3d2d1a20-1544-s1 judged (choice): Keep Winter untapped as a deathtouch blocker against Yahenni and Apex; a 1/1 Vampire token is a minor cost. [#3615]
 judged-e42a20b2-1755-s3 judged (cast): With eight Islands out, Rogue's Passage is the more useful land drop; play it before casting Fabricator. [#6765]
 judged-bd04429d-2070-s2 judged (activate): Facing lethal board, cast Sunbird's Invocation first so Karn and Jace (exactly 14 mana) each reveal free spells; Elspeth +1 after. [#3615]

@@ -5814,7 +5814,10 @@ Titania back (`judged-15383311-1401-s3`). The trigger is read only when its
 row declares a reanimation, says no other time it fires and takes any
 "creature card from your graveyard". The put prompt itself can't see it,
 because an exiled card shows no ability rows, so the choice between
-permanents stays by body. The price per exiled card is unchanged.
+permanents stays by body. The exception is an enchantment that is neither a
+creature nor an Aura: its hidden rows are all it does, so it is credited a
+card for them, and Black Market Connections goes in over a 0/5 Carrion Grub
+(`judged-0970e17d-841-s2`). The price per exiled card is unchanged.
 `BaselineConfig` leaves it off.
 
 With `Config.PriceCastLockout` (`cast_lockout.go`, #7643), the cast Conduit

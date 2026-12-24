@@ -56,6 +56,39 @@ func TestExilePutTakesTheBodyOverALateLand(t *testing.T) {
 	}
 }
 
+// An exiled enchantment hides its rows, so it is credited a card for them:
+// it beats a body with no power and loses to an attacker. An Aura, which
+// has to be on something, and an artifact get no credit.
+func TestExilePutCreditsAnEnchantmentsHiddenRows(t *testing.T) {
+	wall := creature(cardID(40), 0, "Wall", 0, 5)
+	wall.ManaCost = "{3}{B}"
+	ogre := creature(cardID(40), 0, "Ogre", 3, 3)
+	ogre.ManaCost = "{2}{R}"
+	for _, tc := range []struct {
+		name, typeLine string
+		body           protocol.CardView
+		want           string
+	}{
+		{"over a wall", "Enchantment", wall, "Engine"},
+		{"under an attacker", "Enchantment", ogre, "Ogre"},
+		{"an Aura", "Enchantment — Aura", wall, "Wall"},
+		{"an artifact", "Artifact", wall, "Wall"},
+	} {
+		engine := protocol.CardView{InstanceID: cardID(42), Name: "Engine", Owner: seatID(0).String(),
+			TypeLine: tc.typeLine, ManaCost: "{2}{B}", KnownByYou: true}
+		opts := []protocol.CardView{tc.body, engine}
+		ch := libraryChoice(exilePutID, winterPutReason, 1, 1, opts...)
+		ch.ChooseDestination = "battlefield"
+		in := input(0, newView([]protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2), newSeat(3)},
+			withBattlefield(lands(4)...), withExile(opts...), withTurn(9, 0, "end"), withChoice(ch)),
+			choiceMove(t, 0, exilePutID, tc.body.Name, ids(tc.body.InstanceID)),
+			choiceMove(t, 0, exilePutID, engine.Name, ids(engine.InstanceID)))
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(heuristic.DefaultConfig()), in)); got != tc.want {
+			t.Errorf("%s: put %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
 // Short of mana, the land is still the better put than a small body.
 func TestExilePutKeepsAnEarlyLand(t *testing.T) {
 	squire := creature(cardID(40), 0, "Squire", 0, 1)
