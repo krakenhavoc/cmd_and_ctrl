@@ -5458,6 +5458,19 @@ type (Extinction) does not declare the field and keeps the first answer
 (#7757). `heuristic-without:ChosenTypeKeepsMost` seats the switch off
 ([measurement](bot-measurements/7756-kindred-dominances-creature-type.md)).
 
+With `Config.PriceVoteSweeps` (`vote_sweep.go`, #7777) a sweep the votes
+decide (Mob Verdict: `Sweep.ByVote`, declared beside `OpponentsOnly` and
+`Partial`) is priced by the votes it expects. The caster's vote goes to any
+opponent alike, and each opponent votes for another opponent alike (with one
+opponent left, that opponent can only vote for the caster, who draws). Each
+opponent's chance of each number of votes weighs one more 2-damage strike on
+their creatures (the sweep price, up to three strikes) and the damage to the
+player at `DamageToOpponent`, with `LethalBonus` for the chance it kills.
+Before it Mob Verdict declared nothing and was cast in about 3 of 150
+windows; declared as a `Partial` sweep alone it was not cast more often.
+`heuristic-without:PriceVoteSweeps` prices it as any other `Partial` sweep
+([measurement](bot-measurements/7777-mob-verdict-votes.md)).
+
 Three readings narrow it (#7088, #7086, S75). With
 `Config.ExileIgnoresIndestructible` a cast whose purpose (card, modes or
 kicker) declares `RemovesByExile` keeps the whole price at an

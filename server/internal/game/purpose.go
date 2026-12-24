@@ -2052,6 +2052,15 @@ type Sweep struct {
 	// it still prices as an upper bound; one that does answers the
 	// choose_creature_type prompt by what the type keeps.
 	SparesChosenType bool
+	// ByVote is set when the votes of a player vote decide whose
+	// permanents are hit, one strike of Amount for each vote an opponent
+	// of its controller received, to that player and to each permanent of
+	// the class they control: Mob Verdict's "for each vote an opponent
+	// received, Mob Verdict deals 2 damage to that player and each
+	// creature that player controls" (#7777). Declared with OpponentsOnly
+	// and Partial, which a reader that does not know it still prices as
+	// an upper bound.
+	ByVote bool
 	// SparesTarget is set when the sweep spares the creature it targets:
 	// Showstopping Surprise's target "deals damage equal to its power to
 	// each other creature" (#6703).
