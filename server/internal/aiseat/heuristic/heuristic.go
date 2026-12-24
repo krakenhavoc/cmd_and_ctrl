@@ -5373,6 +5373,14 @@ type Config struct {
 	// gang only joins a block already made. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-racegangblind`.
 	RaceFindsGangKill bool
+	// RaceFirstStrikeGang lets RaceFindsGangKill's gang be first strikers
+	// that destroy the attacker together before it deals damage, none of
+	// which lives through blocking it alone (race_first_strike_gang.go,
+	// #3615 bot62: Knight of the White Orchid and Thalia, Heretic Cathar
+	// on Annoyed Altisaur). Off (the baseline and the arena's
+	// `heuristic-without:RaceFirstStrikeGang`) every gang has a blocker that
+	// survives alone.
+	RaceFirstStrikeGang bool
 	// HoldTeamPumps keeps a team pump that grants no haste or evasion
 	// for after blockers are declared (pump_timing.go, #6598): before
 	// attackers it is worth only the kill it makes, in the declare
@@ -8286,6 +8294,8 @@ func DefaultConfig() Config {
 		AttritionPricesCommander: true,
 		// #7545: and gangs up on the attacker worth the most.
 		RaceFindsGangKill: true,
+		// bot62: first strikers that kill it together, none alone.
+		RaceFirstStrikeGang: true,
 		// #6598: a team pump waits for the blocks.
 		HoldTeamPumps: true,
 		// #7698: an instant pump of one creature waits for them too.
@@ -8874,6 +8884,7 @@ func BaselineConfig() Config {
 	c.RaceDefenderTrades = false
 	c.AttritionPricesCommander = false
 	c.RaceFindsGangKill = false
+	c.RaceFirstStrikeGang = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
 	c.AttackOpenSeats = false
