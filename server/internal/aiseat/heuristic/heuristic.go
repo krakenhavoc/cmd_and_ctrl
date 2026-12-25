@@ -4477,6 +4477,14 @@ type Config struct {
 	// and the arena's `heuristic-without:EquipKeepsAttachedTreasure`) such
 	// an equip keeps its price.
 	EquipKeepsAttachedTreasure bool
+	// EquipKeepsTreasureEquipment extends it after combat on the bot's own
+	// turn: an unattached one-shot source that is itself an Equipment
+	// (every Treasure under Gemcutter Buccaneer) is not spare mana either,
+	// since the attach waits for the next combat, when a land pays it
+	// (equip_payment_attached.go, #8115). Off (the baseline and the
+	// arena's `heuristic-without:EquipKeepsTreasureEquipment`) such an
+	// equip keeps its price.
+	EquipKeepsTreasureEquipment bool
 	// PaymentKeepsTarget prices below the pass a cast or activation whose
 	// every target is the bot's own self-sacrificing mana source (an
 	// Eldrazi Spawn, a Treasure) when its mana can only be paid by
@@ -8970,6 +8978,8 @@ func DefaultConfig() Config {
 		LeftoverTreasureBuysMana: true,
 		// judged62: an equip paid with the Treasure it replaces.
 		EquipKeepsAttachedTreasure: true,
+		// #8115: nor, after combat, one that is itself an Equipment.
+		EquipKeepsTreasureEquipment: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
 		// #7615: an edict's pick reads the battlefield.
@@ -10971,6 +10981,7 @@ func BaselineConfig() Config {
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.EquipKeepsAttachedTreasure = false
+	c.EquipKeepsTreasureEquipment = false
 	c.LeftoverRampSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
