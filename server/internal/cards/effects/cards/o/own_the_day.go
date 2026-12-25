@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "4a9bfeb2-b4b3-4c69-9739-a878c2704f46",
 		Name:         "Own the Day",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacked},
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLessEach(func(q game.CostQuery) int {
 				return effects.TrekB37OpponentsAttackedThisTurn(q.Game, q.Controller)

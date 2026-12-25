@@ -26,7 +26,7 @@ func init() {
 		OracleID:         "e31235f0-1f25-4158-b46e-cacde2f58b7e",
 		Name:             "Overpowering Attack",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{ExtraCombat: 1},
+		Purpose:          game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacked},
 		AlternativeCosts: []game.AlternativeCost{effects.Freerunning("{2}{R}", "Assassin")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()

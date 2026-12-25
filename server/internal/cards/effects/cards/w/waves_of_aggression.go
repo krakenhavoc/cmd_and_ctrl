@@ -23,6 +23,7 @@ func init() {
 		OracleID:         "10991b1a-7dd3-4fbf-a4c8-200dc62fc605",
 		Name:             "Waves of Aggression",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacked},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{3}{R/W}{R/W}")},
 		OnResolve:        effects.UntapAttackersThenCombatAndMain,

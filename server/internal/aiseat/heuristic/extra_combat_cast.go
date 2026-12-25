@@ -1,0 +1,134 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// extra_combat_cast.go is Config.PriceExtraCombatCasts (#8287): a spell
+// that adds a combat phase is priced by the attacks that combat adds.
+//
+// purposeSet never read a cast's declared extra_combat, so Resurgence and
+// Overpowering Attack sat at the instant/sorcery proxy or SpellFloor
+// (+1.20) whatever the board: beside a vanilla 4/4 (+4.02) the bot cast
+// the 4/4 with three 4/4s ready and an opponent on 24, where Resurgence's
+// two vigilant swings were lethal.
+//
+// What the combat adds depends on who can attack in it, which the card
+// declares (Purpose.ExtraCombatAttackers):
+//
+//   - "attacked": the creatures that attacked this turn, untapped by the
+//     spell (Overpowering Attack, Fury of the Horde, Own the Day, Waves of
+//     Aggression). Before the turn's first combat nothing has attacked, so
+//     it is worth nothing and waits for the postcombat main: cast first,
+//     the creatures that attack in the added combat are tapped for the
+//     turn's own. After combat each one that attacked is one attack more.
+//   - "vigilant": the bot's untapped creatures, given vigilance
+//     (Resurgence). Each one that can attack gets one attack more: before
+//     combat it attacks in both, after combat it was home.
+//
+// An attack is priced as the attack planner prices it (attackValue, the
+// attacker untapped), at whichever opponent the added attacks are worth
+// most against, with LethalBonus when the power that gets past that
+// seat's untapped blockers reaches its life only because of the added
+// swings (before combat the turn's own swing comes first). The added phases come only
+// from a main phase of the bot's own turn, so anywhere else the combat is
+// worth nothing. Off (BaselineConfig), the cast keeps the proxy.
+
+// extraCombatCastValue is what ps's added combat phases are worth now, and
+// whether the card declares who attacks in them.
+func (p *Policy) extraCombatCastValue(st *state, ps purposeSet) (float64, bool) {
+	if !p.cfg.PriceExtraCombatCasts || ps.extraCombat <= 0 || ps.extraCombatAttackers == "" {
+		return 0, false
+	}
+	if !st.myTurn || (st.step != "precombat_main" && st.step != "postcombat_main") {
+		return 0, true
+	}
+	var attackers []*protocol.CardView
+	switch ps.extraCombatAttackers {
+	case extraCombatAttacked:
+		attacked := st.attackedThisTurn()
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if attacked[c.InstanceID] && c.Controller == st.me && isCreature(c) && !hasKeyword(c, "defender") && combatPower(c) > 0 {
+				attackers = append(attackers, readied(c))
+			}
+		}
+	case extraCombatVigilant:
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == st.me && isCreature(c) && !c.Tapped && (!c.SummoningSick || hasKeyword(c, "haste")) &&
+				!hasKeyword(c, "defender") && combatPower(c) > 0 {
+				attackers = append(attackers, readied(c))
+			}
+		}
+	}
+	if len(attackers) == 0 {
+		return 0, true
+	}
+	// The precombat main is followed by the turn's own combat.
+	combatAhead := st.step == "precombat_main"
+	best := 0.0
+	for _, o := range st.opps {
+		if o.Eliminated || o.NoDamage {
+			continue
+		}
+		var v float64
+		for _, a := range attackers {
+			if av, _ := p.attackValue(st, a, o, 0, 0); av > 0 {
+				v += av
+			}
+		}
+		v *= float64(ps.extraCombat)
+		// The kill is the added combat's only when the turn's own combat
+		// still to come doesn't make it: before combat the vigilant team
+		// swings once without the spell.
+		through := unblockedPower(st, o.ID, attackers, defenderBlockers(st, o.ID))
+		swings := ps.extraCombat
+		if combatAhead {
+			if through >= o.Life {
+				swings = 0
+			} else {
+				swings++
+			}
+		}
+		if swings > 0 && through*swings >= o.Life {
+			v += p.cfg.LethalBonus
+		}
+		best = max(best, v)
+	}
+	return best, true
+}
+
+// The declared values of Purpose.ExtraCombatAttackers.
+const (
+	extraCombatAttacked = "attacked"
+	extraCombatVigilant = "vigilant"
+)
+
+// readied is c untapped and attacking nobody: how it stands as an added
+// combat begins.
+func readied(c *protocol.CardView) *protocol.CardView {
+	cp := *c
+	cp.Tapped = false
+	cp.AttackingTarget = ""
+	cp.BlockingTarget = ""
+	return &cp
+}
+
+// attackedThisTurn is the creatures the log shows declared as attackers
+// this turn. The log is the view's recent tail, so an attack that has left
+// it is not counted.
+func (st *state) attackedThisTurn() map[string]bool {
+	out := map[string]bool{}
+	turn := st.view.Turn.Seq
+	for i := len(st.view.Log) - 1; i >= 0; i-- {
+		e := &st.view.Log[i]
+		if e.Turn != 0 && e.Turn < turn {
+			break
+		}
+		if e.Turn == turn && e.Kind == protocol.LogAttack && e.CardID != "" {
+			out[e.CardID] = true
+		}
+	}
+	return out
+}
