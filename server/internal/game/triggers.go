@@ -220,6 +220,17 @@ type TriggeredAbility struct {
 	// other row.
 	CountersEventSpell bool
 
+	// CountersEventItem declares, as data beside the Effect, that this
+	// row's effect counters the spell or ability that made a permanent
+	// a target, unless its controller pays (ward, CR 702.21a; Amulet of
+	// Safekeeping, Diffusion Sliver). The trigger has no target: the
+	// item it counters is item.Trigger.Event.StackItemID. The trigger is
+	// unchanged; smart auto-pass reads it (CounteredItemForEffect,
+	// #8254) so a "can't be countered" grant answers it. Set it only on
+	// a row that watches EventBecomesTarget and counters that item.
+	// False on every other row.
+	CountersEventItem bool
+
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes
 	// when it is combined with the host. The combined creature has the

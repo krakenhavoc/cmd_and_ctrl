@@ -44,9 +44,9 @@ func init() {
 		Name:         "Parnesse, the Subtle Brush",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, s82SncParnesseYouAreTargeted,
+			effects.CountersTargetingItem(effects.On(game.EventBecomesTarget, s82SncParnesseYouAreTargeted,
 				"Parnesse, the Subtle Brush — counter that spell or ability unless that player pays 4 life",
-				s82SncParnesseCounterUnlessLife),
+				s82SncParnesseCounterUnlessLife)),
 			effects.Targeting(effects.On(game.EventSpellCopied, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Kind == game.EventSpellCopied && ev.Actor == source.Controller
 			}, "Parnesse, the Subtle Brush — up to one target opponent may also copy that spell",
