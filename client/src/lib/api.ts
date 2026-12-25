@@ -1791,6 +1791,7 @@ export async function fetchAutoTapPreview(
       if (wire.length > 0) params.set("loyalty_payments", JSON.stringify(wire));
     }
     if (cast.face) params.set("face", String(cast.face));
+    if (cast.fuse) params.set("fuse", "1");
     // ADR 0100 §2: the either/or branch, whose mana joins the total.
     if (cast.costBranch !== undefined) params.set("cost_branch", String(cast.costBranch));
     // tap50 (#8213): the retry's modes and targets. Escalate, Spree and

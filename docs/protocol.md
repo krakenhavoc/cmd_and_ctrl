@@ -2833,7 +2833,7 @@ bump unless they turn out to be wire-breaking:
 
 ### Auto-tap preview (S15)
 
-`GET /games/{id}/auto-tap-preview?card=<uuid>&from_zone=<zone>&alternative_cost=<key>&optional_costs=<i>,<i>&modes=<i>,<i>&tap_ids=<uuid>,<uuid>&face=<int>&x=<int>&phyrexian=<int>&ability=<int>&targets=<kind>:<uuid>,...&exile_ids=<uuid>,...&waterbend_ids=<uuid>,...&exclude=<uuid>,<uuid>...`
+`GET /games/{id}/auto-tap-preview?card=<uuid>&from_zone=<zone>&alternative_cost=<key>&optional_costs=<i>,<i>&modes=<i>,<i>&tap_ids=<uuid>,<uuid>&face=<int>&fuse=1&x=<int>&phyrexian=<int>&ability=<int>&targets=<kind>:<uuid>,...&exile_ids=<uuid>,...&waterbend_ids=<uuid>,...&exclude=<uuid>,<uuid>...`
 returns a read-only projection of what the auto-tapper would do for
 a given cast — the client uses it to render the `AutoTapPreviewModal`
 before committing a `cast_spell` with `auto_tap: true`. No game state
@@ -2866,6 +2866,7 @@ would fail.
 | `delve_ids` | no | ADR 0100 — comma-separated graveyard card UUIDs exiled to delve (CR 702.66a). Each pays `{1}` of the generic, so the plan covers only the rest. The response's `delve_budget` is how many the announcement may name. |
 | `loyalty_payments` | no | S82 GAP12 — the `cast_spell` `loyalty_payments` array as JSON (`[{"permanent_id":"<uuid>","amount":2}]`). Each loyalty point pays one mana of any colour, so the plan covers only the rest. The response's `loyalty_budget` is the most the announcement may spend. |
 | `face` | no | The printed face being cast (ADR 0034). A modal DFC's back face has its own mana cost. Defaults to 0, the front. |
+| `fuse` | no | tap53 (#8344) — `1` (or `true`) for a fused cast of a split card with fuse (ADR 0103, CR 702.102a), as `cast_spell`'s `fuse: true`: both halves' costs (CR 702.102c). Omitted, the preview prices the face asked for alone. Not a boolean is a 400. |
 | `x` | no | Caller-supplied X value for spells with `{X}` in their cost. Defaults to 0. |
 | `x_best` | no | #7578 — `1` asks for `x_best` in the response: the largest X the auto-tapper can pay for from the pool and the untapped sources (`game.AutoTapLargestX`, the same planner as `plan`), under `x_max`, scanning up from 0 to at most 64. The X picker asks once per prompt for its opening number, since it plans the payment once per X. Works on the `ability` branch too. Anything but a boolean is a 400. |
 | `optional_best` | no | #7760 — `1` asks for `optional_best` in the response: for each optional cost with a mana part, how many times the auto-tapper can pay it (`game.AutoTapLargestOptionalPayments`, the same pricer and planner as `plan`). The cost picker asks for it while it is open. Cast branch only. Anything but a boolean is a 400. |
