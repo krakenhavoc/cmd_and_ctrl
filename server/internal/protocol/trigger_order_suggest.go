@@ -3694,6 +3694,9 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
+			if sourceLeftBattlefield(v, item) {
+				withoutDepartedSourcePower(&traits[i])
+			}
 			items[i] = item
 		}
 		// #7394: Genesis Chamber's Myr is its controller's own when the
@@ -3716,6 +3719,41 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		if sorted {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
 		}
+	}
+}
+
+// sourceLeftBattlefield reports whether a pending trigger's source is
+// no longer on the battlefield: a dies or leaves trigger (Juri, Master
+// of the Revue's "When Juri dies"), whose source is read as it last
+// existed there (CR 608.2h). A trigger with no source is not one.
+func sourceLeftBattlefield(v *GameView, item *StackItemView) bool {
+	if item.SourceCardID == "" {
+		return false
+	}
+	for i := range v.Battlefield.Cards {
+		if v.Battlefield.Cards[i].InstanceID == item.SourceCardID {
+			return false
+		}
+	}
+	return true
+}
+
+// withoutDepartedSourcePower takes a trigger whose source has left the
+// battlefield out of the power rules where they read that source
+// (#8285). Its read of its own power is of the power the source had as
+// it last existed on the battlefield (CR 608.2h), which no counter or
+// pump that lands afterwards changes: "When Juri dies, it deals damage
+// equal to its power" deals the same after Cordial Vampire's counters
+// as before them. And a counter or pump that lands only on its source
+// lands on nothing: the source is gone (CR 400.7). A read of other
+// creatures' power, and a counter on other creatures, keep their
+// rules.
+func withoutDepartedSourcePower(t *TriggerTraits) {
+	if t.ReadsOwnPower {
+		t.ReadsPower, t.ReadsOwnPower, t.ReadsBoardPower = false, false, false
+	}
+	if t.BoostsSelf {
+		t.MakesCounters, t.Pumps, t.BoostsSelf = false, false, false
 	}
 }
 
