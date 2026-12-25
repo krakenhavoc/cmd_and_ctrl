@@ -288,6 +288,13 @@ type LifeConfig struct {
 	// Trading Post's Goat was worth more for costing 1 life. On in
 	// DefaultConfig; off in BaselineConfig.
 	TokenRowsPayLife bool
+	// FoodKeptAsFuel keeps a Food the bot would eat for life while another
+	// of its own activated or mana abilities lists it among the Foods its
+	// sacrifice cost takes (food_fuel.go, #8193, judged-44203ade-1183-s2:
+	// Insatiable Frugivore's pump). Off, `heuristic-without:FoodKeptAsFuel`,
+	// the Food is eaten at the flat price. On in DefaultConfig; off in
+	// BaselineConfig.
+	FoodKeptAsFuel bool
 }
 
 // lifeDefaults sets the shipped values.
@@ -369,6 +376,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.DrainCountsOutletDeath = true
 	// #7656: the life a token-making row costs is only a cost.
 	c.TokenRowsPayLife = true
+	// #8193: a Food another row sacrifices is not eaten for life.
+	c.FoodKeptAsFuel = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -413,4 +422,5 @@ func lifeBaseline(c *LifeConfig) {
 	c.DrainGainsLife = false
 	c.DrainCountsOutletDeath = false
 	c.TokenRowsPayLife = false
+	c.FoodKeptAsFuel = false
 }

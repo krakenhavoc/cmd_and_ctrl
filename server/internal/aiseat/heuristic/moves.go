@@ -1172,11 +1172,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			// #7080 (food_life.go): what eating a Food pays the bot's
 			// life-gain payoffs, or the wait for the next once-a-turn one.
-			if fv, waits := p.foodPayoff(st, src, row); waits {
+			fv, waits := p.foodPayoff(st, src, row)
+			if waits {
 				return valueInResponse, "food: its payoff has fired this turn"
 			} else if fv > 0 {
 				v += fv
 				reason = "activate (food for a life-gain payoff)"
+			} else if p.foodKeptAsFuel(st, src, row) {
+				// #8193 (food_fuel.go): a Food another row's cost sacrifices.
+				return valueInResponse, "food: fuel for another row's sacrifice cost"
 			}
 			// #3027: a targeted row also pays for sacrificing its source.
 			// Its target value cannot justify treating the source as free:

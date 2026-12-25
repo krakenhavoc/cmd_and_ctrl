@@ -1655,6 +1655,16 @@ Food under Hazel of the Rootbloom), unless the bot is in the danger zone or
 the permanent is dying anyway. All three are on, and
 `heuristic-without:<Switch>` seats each off.
 
+**A Food another row sacrifices is kept** (#8193, `FoodKeptAsFuel`,
+`food_fuel.go`). A Food the bot would eat for 3 life at the flat price waits,
+below passing, while another of its own activated or mana abilities lists it
+among the Foods its sacrifice cost takes (`sacrifice_label` names Foods and
+`sacrifice_options` holds it): Insatiable Frugivore's "{3}{B}, Sacrifice X
+Foods" pump beside two Foods at 34 life (`judged-44203ade-1183-s2`), or
+Gilded Goose's "{T}, Sacrifice a Food: Add one mana". The life comes first in
+the danger zone, for a Food that is dying anyway, and when a life-gain payoff
+prices the eating (#7080). `heuristic-without:FoodKeptAsFuel` turns it off.
+
 **An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
 `own_stack.go`). A targeted sink still goes with the stack busy, and
 priority comes back after each activation with the same pick at the same
