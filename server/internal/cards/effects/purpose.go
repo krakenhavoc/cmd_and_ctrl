@@ -672,6 +672,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)
+	checkSurvivesSourceOnly(p, slot, fail)
 	if p.AwakenLand != 0 && slot != PurposeOnAltCost {
 		fail("sets AwakenLand off an alternative cost — it is what an awaken offer adds (ADR 0135 §3)")
 	}
@@ -1107,6 +1108,23 @@ func checkSaves(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if !slices.Contains(game.SweepMatches, s.Matches) {
 		fail(fmt.Sprintf("sets Saves to the unknown class %q", s.Matches))
+	}
+}
+
+// checkSurvivesSourceOnly is checkPurpose's half for SurvivesSourceOnly
+// (#8243): an activated survive row that names no class of its own.
+func checkSurvivesSourceOnly(p game.Purpose, slot PurposeSlot, fail func(string)) {
+	if !p.SurvivesSourceOnly {
+		return
+	}
+	if !onActivated(slot) {
+		fail("sets SurvivesSourceOnly off an activated row — it narrows a survive row's save to its source (#8243)")
+	}
+	if !p.Answers.Has(game.AnswerSurvive) {
+		fail("sets SurvivesSourceOnly without AnswerSurvive — it narrows the survive answer it sits beside (#8243)")
+	}
+	if p.Saves != nil {
+		fail("sets SurvivesSourceOnly beside Saves — a row covers its source alone or a class, not both (#8243)")
 	}
 }
 

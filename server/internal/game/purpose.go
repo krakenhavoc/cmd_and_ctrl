@@ -1656,6 +1656,17 @@ type Purpose struct {
 	// Refused off an activated row, and on one that declares neither
 	// answer.
 	Saves *Saves
+	// SurvivesSourceOnly is set on an activated `survive` row whose
+	// indestructible or regeneration is of its own source and nothing
+	// else (#8243): Mondrak, Glory Dominus's "Put an indestructible
+	// counter on Mondrak." A nil Saves promises the same, but about 129
+	// catalog rows cover more without declaring Saves, so smart auto-pass
+	// narrows only the rows that say so: under an opponent's item aimed at
+	// another permanent of yours, `survive` matches nothing. A sweep, an
+	// edict or a combat that involves the seat still matches, as for
+	// Saves (#7396). Server-side only: internal/legal reads it; it is not
+	// on the wire. Only beside AnswerSurvive, without Saves.
+	SurvivesSourceOnly bool
 
 	// Aura says which way an Aura cuts for the permanent it enchants
 	// (#3309): a buff helps its host (Rancor), a curse hurts it

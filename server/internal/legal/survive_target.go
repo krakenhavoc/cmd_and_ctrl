@@ -116,3 +116,20 @@ func (w *answerWindow) savesATarget(s *game.Saves, source *game.Card) bool {
 	}
 	return false
 }
+
+// savesItsSource reports whether a row that saves only its own source
+// (Purpose.SurvivesSourceOnly, #8243) covers one of the permanents
+// indestructible could save from the opponents' items: Mondrak's
+// indestructible counter answers a Murder at Mondrak, not a Reclamation
+// Sage's destroy at your enchantment.
+func (w *answerWindow) savesItsSource(source *game.Card) bool {
+	if source == nil {
+		return true
+	}
+	for _, c := range w.surviveTargets {
+		if c.InstanceID == source.InstanceID {
+			return true
+		}
+	}
+	return false
+}

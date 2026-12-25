@@ -632,6 +632,34 @@ func TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou(t *testing.T) {
 	}
 }
 
+// TestSourceOnlySavesDeclareSurvivesSourceOnly pins which cards declare
+// SurvivesSourceOnly (#8243): each such row's indestructible or
+// regeneration is of its own source alone, so smart auto-pass doesn't
+// stop for it under removal aimed at another permanent of yours. A row
+// that covers a class, its host or its payment must not be here.
+func TestSourceOnlySavesDeclareSurvivesSourceOnly(t *testing.T) {
+	want := []string{"Mondrak, Glory Dominus"}
+	var got []string
+	for _, spec := range effects.All() {
+		declares := false
+		for _, ab := range spec.Activated {
+			declares = declares || ab.Purpose.SurvivesSourceOnly
+		}
+		for _, grant := range spec.Grants {
+			for _, ab := range grant.Activated {
+				declares = declares || ab.Purpose.SurvivesSourceOnly
+			}
+		}
+		if declares {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("cards declaring SurvivesSourceOnly:\n got %q\nwant %q", got, want)
+	}
+}
+
 // TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows
 // declare PreventsCombatDamageOnly (#7251): the catalog's fogs, whose
 // every prevention is of combat damage, so smart auto-pass matches their

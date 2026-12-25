@@ -1610,6 +1610,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 	if p.Answers.Has(game.AnswerSurvive) && p.Saves != nil && !w.surviveWide && !w.savesATarget(p.Saves, source) {
 		matched &^= game.AnswerSurvive
 	}
+	if p.Answers.Has(game.AnswerSurvive) && p.SurvivesSourceOnly && !w.surviveWide && !w.savesItsSource(source) {
+		matched &^= game.AnswerSurvive
+	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)
 }
 
