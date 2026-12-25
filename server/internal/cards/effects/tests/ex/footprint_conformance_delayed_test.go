@@ -37,6 +37,11 @@ const (
 	// nontoken creatures, as Sneak Attack names the creature it put
 	// onto the battlefield.
 	listsObject
+	// listsGraveyard: cards in graveyards, as a dies trigger leaves them
+	// (The Locust God, #8216): the controller's creature card, an
+	// opponent's creature card and a creature card still on the
+	// battlefield.
+	listsGraveyard
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -51,6 +56,9 @@ var delayedConformanceCases = map[string]delayedLists{
 	effects.ReturnExiledLandsTappedBody.Key():            listsExiled,
 	effects.StdB66MeekAttackSacrifice.Key():              listsObject,
 	effects.Cmdr2S12SoulstokeSacrifice.Key():             listsObject,
+	effects.ZaraReturnToHandBody.Key():                   listsObject,
+	effects.ReturnListedGraveyardToHandBody.Key():        listsGraveyard,
+	effects.ReturnExiledWithAPlusOneCounterBody.Key():    listsExiled,
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -82,6 +90,11 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 				id := effectstest.PushBattlefieldCreature(g, me.ID)
 				c, _ := g.LookupCardForEffect(id)
 				params.Object = game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}
+			case listsGraveyard:
+				mine, theirs := uuid.New(), uuid.New()
+				me.Graveyard.PushTop(game.Card{InstanceID: mine, Owner: me.ID, Controller: me.ID, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
+				opp.Graveyard.PushTop(game.Card{InstanceID: theirs, Owner: opp.ID, Controller: opp.ID, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
+				cards = []uuid.UUID{mine, theirs, effectstest.PushBattlefieldCreature(g, me.ID)}
 			case listsPermanents:
 				cards = []uuid.UUID{
 					effectstest.PushToken(g, me.ID, game.Card{Name: "Copy", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}),
@@ -214,6 +227,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.ReturnExiledToOwnersBody, effects.ReturnExiledToOwnersTappedBody,
 		effects.ReturnExiledWithAdditionalCountersBody, effects.ReturnExiledLandsTappedBody,
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
+		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 	} {
 		if b.Key() == key {
 			return b

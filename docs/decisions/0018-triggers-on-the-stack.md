@@ -6728,3 +6728,44 @@ No snapshot, wire or closure-field change.
   vanilla Sneak Attack creatures and two undescribed same-source returns give none.
 
 **Back-out.** Dropping the `delayedItemsListDifferentCards` branch restores the silent skip.
+
+## Amendment 2026-12-25 (thirty-fourth) — a delayed return to hand, with a footprint (#8216) · Accepted · S75
+
+The trig56 audit found three more delayed returns at the next end step with no declaration, so every batch they joined
+asked:
+
+- `zara/return-to-hand`, which is object-keyed: Ilharg, the Raze-Boar, Greasefang, Okiba Boss, Nahiri, the Harbinger,
+  Swift Warkite, Dragon Mask, Surprise Deployment, Scrappy Bruiser, Arthur, Marigold Knight, Anzrag's Rampage and
+  Cauldron Dance.
+- `graveyard/return-listed-to-hand`: The Locust God, The Scorpion God, Liesa, Forgotten Archangel, Rienne, Angel of
+  Rebirth and Tiana, Ship's Caretaker.
+- `flicker/return-exiled-with-a-plus-one-counter`: Otherworldly Journey and Long Road Home, the one flicker return the
+  eighteenth amendment (#8039) left out.
+
+1. **One new step.** `FootprintReturnToHandTargets` ("return_to_hand_targets"): each listed card that is on the
+   battlefield or in a graveyard goes to its owner's hand. It writes each such card and touches its owner's cards unless
+   it is a token, which ceases to exist (CR 111.7). It emits a zone move, and for a card that leaves the battlefield an
+   LTB and an unattach too. The Zara body declares it with `FootprintOfObject` (the thirty-second amendment), and the
+   graveyard body with `Footprint`. Each body acts on only one of the two zones, and Zara's also checks the object's
+   epoch, so the step may describe more than the body does, never less.
+2. **Journey's counter.** `FootprintStep.CounterOnEach` marks a `WithCounters` return whose counter goes on every
+   returned card, not only a creature or planeswalker ("with a +1/+1 counter on it"). The return body declares
+   `FootprintReturnExiled{WithCounters, CounterOnEach}`, and the eighteenth amendment's entry rules are unchanged.
+3. **The argument** is the thirteenth amendment's. The cards are fixed when the trigger is created. A watcher of permanents
+   leaving is the reactor rule's, and that rule stays conservative: Zulaport Cutthroat beside a return to hand still
+   asks. A return and a sacrifice of one creature is an object tie, and a returned card that bears rules is
+   `markRulesLocked`'s or the eighteenth amendment's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: Zara's body has a `listsObject` case, the graveyard body a new
+  `listsGraveyard` case (a card of the controller's, an opponent's, and one still on the battlefield), and Journey's
+  return the `listsExiled` case.
+- `effects/tests/to/trigger_independence_delayed_returns_8216_test.go`: an Ilharg return, a Locust God return and an
+  Otherworldly Journey return, each beside God-Pharaoh's Statue. None asks, and each card ends in its owner's hand, or
+  on the battlefield with its counter. On the base all three asked "The game can't tell whether the order of these
+  triggers matters". Zulaport Cutthroat, and a return and a sacrifice of one creature, still ask.
+
+**Back-out.** Dropping the three declarations brings the prompts back.

@@ -14,7 +14,8 @@ import (
 // card to the battlefield under its owner's control with a +1/+1
 // counter on it" (Long Road Home).
 var ReturnExiledWithAPlusOneCounterBody = game.SimpleDelayedBody(
-	"flicker/return-exiled-with-a-plus-one-counter", returnExiledCardsWithAPlusOneCounter)
+	"flicker/return-exiled-with-a-plus-one-counter", returnExiledCardsWithAPlusOneCounter).
+	Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled, WithCounters: true, CounterOnEach: true}) // #8216
 
 // returnExiledCardsWithAPlusOneCounter returns the listed cards from
 // exile together under their owners' control, each entering with a
