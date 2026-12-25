@@ -58,6 +58,9 @@ type purposeSet struct {
 	// tutorsLandToHand is how many of tutors can only be a land put into
 	// the hand (#7632, searched_land_drop.go).
 	tutorsLandToHand int
+	// revealsLandsToHand is how many cards a "reveal the top N, lands to
+	// your hand" reveals (#8056, revealed_lands.go).
+	revealsLandsToHand int
 	// drawsX, drawsCounted and pileSplit are the draws whose amount is
 	// not a printed number (#6593, draw_value.go): the announced X, a
 	// count taken at resolution, and the cards of a pile split. counted
@@ -196,6 +199,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.tutors += p.Tutors
 	ps.tutorsOntoBattlefield += p.TutorsOntoBattlefield
 	ps.tutorsLandToHand += p.TutorsLandToHand
+	ps.revealsLandsToHand += p.RevealsLandsToHand
 	ps.selfMill += p.SelfMillTutor
 	ps.tokens += p.Tokens
 	ps.creatureTokens += p.CreatureTokens
@@ -226,7 +230,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 func (ps purposeSet) hasAmounts() bool {
 	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.eachDraws != 0 || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
 		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0 ||
-		ps.rummageDraws != 0 || ps.rummageDiscards != 0
+		ps.rummageDraws != 0 || ps.rummageDiscards != 0 || ps.revealsLandsToHand != 0
 }
 
 // cardPurpose is the purpose the card itself declares: what the spell
@@ -357,6 +361,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #7916: priced as it was before the face-down 2/2 was declared.
 		return false
 	}
+	if ps.revealsLandsToHand != 0 && !p.cfg.PriceRevealedLands {
+		// #8056: priced as it was before Mulch declared its reveal.
+		return false
+	}
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
@@ -390,6 +398,9 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		v += p.drawsValue(st, st.drawnCards(ps, x, p.cfg.PricePileHalf)+p.countedDrawSelf(st, ps, self), self)
 		// #6714: a draw each player gets (symmetric_draw.go).
 		v += p.symmetricDrawValue(st, ps, x, self)
+		// #8056 (revealed_lands.go): the lands a reveal is expected to
+		// put into the hand.
+		v += p.revealedLandsValue(st, ps, self)
 		v -= p.cfg.DiscardWeight * float64(ps.discards)
 		// The discards may trigger the bot's own discard payoffs
 		// (discard_payoff.go): Mary Read's loot with an Island in hand

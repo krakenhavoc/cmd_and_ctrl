@@ -311,6 +311,10 @@ type PurposeView struct {
 	// card, put into the hand (#7632): Sylvan Scrying 1. Never more than
 	// Tutors.
 	TutorsLandToHand int `json:"tutors_land_to_hand,omitempty"`
+	// RevealsLandsToHand is how many cards from the top of the library it
+	// reveals, every land among them put into the hand (#8056): Mulch 4.
+	// It may find no land.
+	RevealsLandsToHand int `json:"reveals_lands_to_hand,omitempty"`
 	// LandsFromHand: those lands come from its controller's hand (#7081).
 	LandsFromHand bool `json:"lands_from_hand,omitempty"`
 	// Tutors is the cards it searches out to hand or to the top of the
@@ -1739,6 +1743,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
 		TutorsLandToHand:            p.TutorsLandToHand,
+		RevealsLandsToHand:          p.RevealsLandsToHand,
 		Tutors:                      p.Tutors,
 		SelfMillTutor:               p.SelfMillTutor,
 		Tokens:                      p.Tokens,

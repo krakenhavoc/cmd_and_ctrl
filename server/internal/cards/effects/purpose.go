@@ -278,6 +278,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TutorsLandToHand < 0 || p.TutorsLandToHand > 0 && p.TutorsLandToHand+max(p.TutorsOntoBattlefield, 0) > p.Tutors {
 		fail("says more cards searched out are lands put into the hand (TutorsLandToHand) than it searches out (Tutors) and does not put onto the battlefield, or below zero (#7632)")
 	}
+	if p.RevealsLandsToHand < 0 {
+		fail("reveals fewer than zero cards for their lands (RevealsLandsToHand, #8056)")
+	}
 	if p.LandsFromHand && p.Lands == 0 {
 		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
 	}

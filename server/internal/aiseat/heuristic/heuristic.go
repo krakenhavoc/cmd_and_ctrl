@@ -5654,6 +5654,12 @@ type Config struct {
 	// the tutor's cost is mana gone. It does nothing without
 	// PriceSearchedLandDrop.
 	PlanSearchedLandMana bool
+	// PriceRevealedLands prices a "reveal the top N, lands to your hand"
+	// spell (Mulch) at the lands it is expected to find, and the first as
+	// this turn's land drop at the chance it finds one (revealed_lands.go,
+	// #8056). Off (the baseline and the arena's
+	// `heuristic-without:PriceRevealedLands`) it keeps its proxy price.
+	PriceRevealedLands bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -9482,6 +9488,7 @@ func DefaultConfig() Config {
 		AnimateNeedsUntapped:  true,
 		PriceSearchedLandDrop: true,
 		PlanSearchedLandMana:  true,
+		PriceRevealedLands:    true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -11126,6 +11133,7 @@ func BaselineConfig() Config {
 	c.AnimateNeedsUntapped = false
 	c.PriceSearchedLandDrop = false
 	c.PlanSearchedLandMana = false
+	c.PriceRevealedLands = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.
