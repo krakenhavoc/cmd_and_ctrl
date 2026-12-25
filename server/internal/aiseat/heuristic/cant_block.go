@@ -74,7 +74,7 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 // openedAttack is cantBlockValue, counting with overElsewhere only what the
 // attack adds over the best one open at another seat (opensOverElsewhere).
 // A pick that taps or can't block asks for that. A removal's test of
-// whether it opens an attack (hold_removal.go, keep_answers.go) does not:
+// whether it opens an attack (removalOpens) does not:
 // the creature is gone for good there.
 func (p *Policy) openedAttack(st *state, picks []*protocol.CardView, overElsewhere bool) float64 {
 	if len(picks) == 0 || !st.myTurn {
@@ -96,29 +96,38 @@ func (p *Policy) openedAttack(st *state, picks []*protocol.CardView, overElsewhe
 		if !mine {
 			continue
 		}
-		before := p.swingAt(st, o)
-		killsBefore := p.lethalPushAs(st, o, nil)
-		st.noBlock = map[string]bool{}
-		for _, c := range picks {
-			st.noBlock[c.InstanceID] = true
-		}
-		after := p.swingAt(st, o)
-		killsAfter := p.lethalPushAs(st, o, nil)
-		st.noBlock = nil
-		// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
-		// #7627: and only what the opened attack is worth over the best
-		// one the bot already has elsewhere.
-		gain := after - before
-		if overElsewhere {
-			gain = p.opensOverElsewhere(st, o, before, after)
-		}
-		gain += p.commanderTrackOpened(st, o, picks)
-		if killsAfter && !killsBefore {
-			gain += p.cfg.LethalBonus
-		}
-		best = max(best, gain)
+		best = max(best, p.cantBlockGain(st, st, o, picks, overElsewhere))
 	}
 	return best
+}
+
+// cantBlockGain is what the bot's attack at seat o gains when the picks
+// cannot block: the attack on then's board without them, less the attack on
+// st's with them. then is st itself, or st with the creatures the picks'
+// removal hands over (opened_attack_return.go). overElsewhere is
+// openedAttack's.
+func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView, overElsewhere bool) float64 {
+	before := p.swingAt(st, o)
+	killsBefore := p.lethalPushAs(st, o, nil)
+	then.noBlock = map[string]bool{}
+	for _, c := range picks {
+		then.noBlock[c.InstanceID] = true
+	}
+	after := p.swingAt(then, o)
+	killsAfter := p.lethalPushAs(then, o, nil)
+	then.noBlock = nil
+	// #7627: only what the opened attack is worth over the best one the bot
+	// already has elsewhere.
+	gain := after - before
+	if overElsewhere {
+		gain = p.opensOverElsewhere(st, o, before, after)
+	}
+	// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
+	gain += p.commanderTrackOpened(then, o, picks)
+	if killsAfter && !killsBefore {
+		gain += p.cfg.LethalBonus
+	}
+	return gain
 }
 
 // swingAt is the bot's attack at seat def as its attack planner would

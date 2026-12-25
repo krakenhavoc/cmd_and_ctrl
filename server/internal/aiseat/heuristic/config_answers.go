@@ -16,6 +16,29 @@ type AnswerConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:OwnRemovalKeepsNoProxy`.
 	OwnRemovalKeepsNoProxy bool
+	// OpenedAttackMeetsReturn weighs the attack a held removal's pick opens
+	// with the creature the removal gives the pick's controller untapped
+	// (opened_attack_return.go, #7631: Beast Within's 3/3 blocks where
+	// Master of Death would have). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:OpenedAttackMeetsReturn`.
+	OpenedAttackMeetsReturn bool
+	// UpToRemovalNeedsPick prices a spell that only removes its "up to"
+	// targets, cast at none, without the mana-value proxy
+	// (up_to_removal.go, #7631: Unexplained Absence at nothing, +1.20). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:UpToRemovalNeedsPick`.
+	UpToRemovalNeedsPick bool
+	// WeakPickKeepsCard keeps a removal card in hand in the bot's own turn
+	// when the only pick free to go now is a noncreature permanent worth no
+	// more than holdRemovalShare of the card's best held pick (held_pick.go,
+	// #7631: Abrade at Commander's Sphere, +1.20, let it go at Archivist of
+	// Oghma, +2.62). KeepBestPick still casts the card at its best pick
+	// when the free pick is worth more, or the best one is a real threat
+	// (KeepAnswerThreat). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:WeakPickKeepsCard`.
+	WeakPickKeepsCard bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -1135,6 +1158,9 @@ func answerDefaults(c *AnswerConfig) {
 	// #6596: instant removal waits for an opponent's turn.
 	c.HoldInstantRemoval = true
 	c.OwnRemovalKeepsNoProxy = true
+	c.OpenedAttackMeetsReturn = true
+	c.UpToRemovalNeedsPick = true
+	c.WeakPickKeepsCard = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	c.KeepAnswers = true
@@ -1348,6 +1374,9 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceUpkeepEdicts = false
 	c.HoldInstantRemoval = false
 	c.OwnRemovalKeepsNoProxy = false
+	c.OpenedAttackMeetsReturn = false
+	c.UpToRemovalNeedsPick = false
+	c.WeakPickKeepsCard = false
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false

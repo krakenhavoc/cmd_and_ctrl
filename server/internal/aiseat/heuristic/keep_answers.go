@@ -68,7 +68,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 			// kills this target may not kill a bigger one: no reserve.
 			return false
 		}
-		if opensAttack && isCreature(bc) && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.cfg.PassThreshold {
+		if opensAttack && isCreature(bc) && p.removalOpens(st, card, cp, t, bc) > p.cfg.PassThreshold {
 			return false
 		}
 		threat += st.cardTargetValue(p.cfg, t.ID)

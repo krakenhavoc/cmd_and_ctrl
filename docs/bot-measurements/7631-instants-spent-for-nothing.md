@@ -106,3 +106,52 @@ ended on the same turn. In one (second table, seed 7631504) they ended on turns 
 9, so play differed there, and each policy won one of the two. The games were not
 searched for the windows where the switch fired. No game stalled. The switch is kept
 for the decision it fixes.
+
+## Instants let go before combat for +0.47 to +1.20
+
+Four casts from logged games, each played again from its seed and then replayed
+window by window:
+
+| window | cast | why the hold let it go | now |
+|---|---|---|---|
+| 11500005 T7 | Beast Within at Master of Death (+0.47) | the attack it opens was priced as if the Beast were not there to block (+2.44, over the 1.50 bar) | passes, held |
+| 11500001 T5 | Beast Within at Psychosis Crawler (+1.04) | the same (+1.80) | casts Rampant Growth, held |
+| 11500001 T7 | Unexplained Absence with no target (+1.20) | a cast that names no target kept its mana-value price | activates a land, held |
+| 11500100 T8 | Abrade at Archivist of Oghma | the Archivist pick (+2.62) was held; the artifact mode at Commander's Sphere (+1.20) was not, and `KeepBestPick` moved the cast | casts Everflowing Chalice, held |
+
+The switches are `OpenedAttackMeetsReturn`, `UpToRemovalNeedsPick` and
+`WeakPickKeepsCard` ([bot.md](../bot.md)). `holdRemovalShare` is unchanged.
+
+Two wider versions of the third were dropped. Reading a bare mode's purpose in
+`KeepAnswers` lost `judged-6c41bead-485-s1`. Holding at any best pick made the bot
+hold Withering Torment (+10.61 at Diluvian Primordial), spend the mana that paid the
+Primordial's ward, and then cast it at a 1/1; a best pick worth `KeepAnswerThreat`
+is now cast as before.
+
+**How often it matters.** Every logged window of 12 games on the two tables above
+(seeds 11500000 and 11500100), replayed with each switch off: 10 of 24,136 windows
+choose differently, in 4 of the 12 games (4 `OpenedAttackMeetsReturn`, 2
+`UpToRemovalNeedsPick`, 4 `WeakPickKeepsCard`). They are five held cards. Four were
+cast later: Beast Within at Gisela, Blade of Goldnight (+5.68) in the end step
+before the bot's turn, and at an attacking Copy Catchers (+2.57); Unexplained
+Absence at an attacking Mirko (+4.32); Abrade at Welcoming Vampire (+4.69) in the
+end step. The fifth, the Beast Within of 11500001 T5, never was: the bot spent its
+mana elsewhere on the next turn and was out of the game the turn after. The games
+themselves were played before `WeakPickKeepsCard` left real threats alone.
+
+**Strength.** Against
+`heuristic-without:OpenedAttackMeetsReturn+UpToRemovalNeedsPick+WeakPickKeepsCard`,
+seeds 7631900–7631907, `GOMAXPROCS=1`:
+
+| table | games | result | deals won both seatings |
+|---|---:|---|---|
+| mkc-deep-clue-sea, mkc-revenant-recon, mkc-deadly-disguise, mkc-blame-game | 16 | 8 / 8 | 0 / 0, 8 split |
+| azorius-counters, dimir-ninjas, otc-quick-draw, m3c-eldrazi-incursion | 16 | 8 / 8 | 0 / 0, 8 split |
+| otc-most-wanted, otc-grand-larceny, m3c-creative-energy, dsc-miracle-worker | 16 | 8 / 8 | 0 / 0, 8 split |
+
+No gain and no loss shown, and 48 games cannot show one: in 22 of the 24 deals both
+seatings ended on the same turn, so the two policies probably played alike there. No
+game stalled. A fourth table was stopped after 4 games (2 / 2) and is not counted.
+
+The suite gains `judged-82e3710a-447-s3` (Stroke of Midnight let go by a Sol Ring
+pick) and loses nothing.
