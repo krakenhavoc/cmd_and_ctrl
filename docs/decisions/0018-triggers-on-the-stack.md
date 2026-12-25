@@ -6452,3 +6452,39 @@ No snapshot, wire or closure-field change.
   reads the same Elf's toughness, it still asks, counted under `object_tie`.
 
 **Back-out.** Restoring Rapid Augmenter's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-sixth) — impulse draw from your own library, with a footprint (#8129) · Accepted · S75
+
+The trig49 audit (#8129) found Stella Lee, Wild Card's "whenever you cast your second spell each turn, exile the top
+card of your library; until the end of your next turn, you may play that card" in 17 prompts in 9 of 16 cast-heavy
+games: a closure, so a cast batch holding it always asked, 7 times beside Prowess's "+1/+1 until end of turn" alone.
+
+1. **One step.** `FootprintImpulseExile` ("impulse_exile"): the item's controller exiles the top N cards of their own
+   library and may play them for a while. It marks that library as touched beyond a draw from its top
+   (`triggerAccess.beyondDraw`, the mill's mark) and emits `EventZoneMove`, the event the move emits; it reads and
+   writes no object on the battlefield and no life total. The primitive is `effects.ExileTopYouMayPlay` (`N`,
+   `Window`: this turn or until the end of your next turn); Stella Lee's row is now a `Do` of it in the same slot,
+   keeping its catalog ref.
+2. **The argument.** The cards it moves are the library's top cards, so a draw, mill, scry, surveil or another impulse
+   exile of the same library ties with it under the library rule (which card is exiled and which is drawn or milled
+   depends on the order). The move to exile is a zone move, so a zone-move or exile watcher is the reactor rule's, and
+   a graveyard or board condition that watches zone moves still asks. The play permission it stamps names only the
+   cards it exiled, which no other step in the vocabulary names or reads; it is used after the batch, not in it. Its
+   step reveals the cards, so a "you may" item beside it keeps its prompt (`footprintReveals` does not list it); it
+   makes no choice as it resolves (`footprintDecides` lists it).
+3. **Not covered.** Valakut Exploration's landfall exile is linked to the enchantment ("cards exiled with this", read
+   by its end-step sweep) through `ExileTopLinked` and stays a closure; beside Icetill Explorer's mill it would ask
+   either way. Impulse draw from another player's library, face down, or with a budget or a filter is not this step.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileTopYouMayPlay` in both windows moves the top cards from the
+  controller's library to exile and emits only what it declares. The probe accepts a card that left a declared library
+  for exile, the shared zone, when the step declares the zone move.
+- `effects/tests/to/trigger_independence_impulse_8129_test.go`: Stella Lee beside a prowess creature, on the second
+  spell, resolves with no prompt and exiles one card; on the base it asked "The game can't yet compare Stella Lee's
+  trigger with the others". Beside a second-spell mill of the same library it still asks, counted under `library`.
+
+**Back-out.** Restoring Stella Lee's closure body brings the prompt back.

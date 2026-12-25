@@ -131,6 +131,16 @@ const (
 	// and markRulesLocked treats a rules-bearing one as it treats any
 	// written object.
 	FootprintKeywordOnSubject FootprintKind = "keyword_on_subject"
+	// FootprintImpulseExile: the controller exiles the top N cards of
+	// their library and may play them for a while (impulse draw: Stella
+	// Lee, Wild Card's "exile the top card of your library; until the end
+	// of your next turn, you may play that card", #8129). It touches that
+	// library beyond a draw from its top, so a draw, mill, scry, surveil
+	// or another impulse exile of the same library ties with it; it moves
+	// cards to exile, which a zone-move watcher sees; and the play
+	// permission it stamps names only the cards it exiled, which no other
+	// step reads.
+	FootprintImpulseExile FootprintKind = "impulse_exile"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -455,7 +465,8 @@ type triggerAccess struct {
 	lifeLoss map[uuid.UUID]int
 	cards    map[uuid.UUID]bool // library, hand and graveyard order
 	// beyondDraw are the players in cards whose library the item does
-	// more to than draw from the top: a mill, scry or surveil. Two items
+	// more to than draw from the top: a mill, scry, surveil or impulse
+	// exile. Two items
 	// that only draw from one library give the same hand and library
 	// in either order; anything else that touches it does not.
 	beyondDraw  map[uuid.UUID]bool
@@ -1514,7 +1525,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
+			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
+			FootprintImpulseExile, FootprintCondition:
 		default:
 			return true
 		}
@@ -1826,6 +1838,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.beyondDraw[you] = true
 		a.emit(EventMill, EventZoneMove)
+	case FootprintImpulseExile:
+		// The cards leave the library face up for exile, as a mill's go
+		// to the graveyard (#8129).
+		a.cards[you] = true
+		a.beyondDraw[you] = true
+		a.emit(EventZoneMove)
 	case FootprintScry:
 		a.cards[you] = true
 		a.beyondDraw[you] = true

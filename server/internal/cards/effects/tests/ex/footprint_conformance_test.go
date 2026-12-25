@@ -106,10 +106,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
 	"DrawCards":     {step: effects.DrawCards{N: 2}},
 	"MillCards":     {step: effects.MillCards{N: 2}},
-	"Scry":          {step: effects.Scry{N: 2}},
-	"Surveil":       {step: effects.Surveil{N: 2}},
-	"GetEnergy":     {step: effects.GetEnergy{N: 2}},
-	"CreateToken":   {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	// #8129: Stella Lee's impulse draw, both windows.
+	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
+	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
+	"Scry":                               {step: effects.Scry{N: 2}},
+	"Surveil":                            {step: effects.Surveil{N: 2}},
+	"GetEnergy":                          {step: effects.GetEnergy{N: 2}},
+	"CreateToken":                        {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
 	// Treasure answer, the first option, which the probe's prompt
 	// answerer picks.
@@ -657,6 +660,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					continue
 				}
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
+					continue
+				}
+				// A card moved from a declared library to exile, the
+				// shared zone, by a step that declares the move: an
+				// impulse exile's top cards (#8129), as a mill's land in
+				// the same player's graveyard.
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "exile" && decl.Emits[game.EventZoneMove] {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
