@@ -49,6 +49,11 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 		v += lv
 		why += ": the land on top of the library before the one in hand"
 	}
+	// land_lapsing.go: the land a lapsing grant offers before the one in hand.
+	if lv := p.lapsingLandValue(st, m, st.castSource(decode[castParams](m.Params).InstanceID), v); lv > 0 {
+		v += lv
+		why += ": the land its grant lets lapse before the one in hand"
+	}
 	return v, why
 }
 

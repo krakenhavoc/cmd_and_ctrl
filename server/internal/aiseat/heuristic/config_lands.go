@@ -574,6 +574,13 @@ type LandConfig struct {
 	// Off (BaselineConfig and `heuristic-without:LibraryTopLandFirst`)
 	// the hand land's tie-breaks choose.
 	LibraryTopLandFirst bool
+	// LapsingLandFirst plays a land offered from exile or the graveyard
+	// under a grant that lapses (impulse draws: Stella Lee, Light Up the
+	// Stage) before a land in the hand, which stays for a later drop
+	// (land_lapsing.go, #8327). Off (BaselineConfig and
+	// `heuristic-without:LapsingLandFirst`) the hand land's tie-breaks
+	// choose and the exiled land lapses.
+	LapsingLandFirst bool
 	// LandTwoTurnsMore lets LandDropTwoTurns play the tapped land now when
 	// that order spends more over the two turns, not only as much, and
 	// casts the commander a turn earlier (land_two_turns.go, #6765).
@@ -756,6 +763,7 @@ func landDefaults(c *LandConfig) {
 	c.LandDropSpareAbility = true
 	// #7989: the land on top of the library before the one in hand.
 	c.LibraryTopLandFirst = true
+	c.LapsingLandFirst = true
 	c.LandTwoTurnsMore = true
 	c.ReturnBounceLand = true
 	// #7652: a spare land goes to the loot that draws two for it.
@@ -861,6 +869,7 @@ func landBaseline(c *LandConfig) {
 	c.IdleBounceLand = false
 	c.LandDropSpareAbility = false
 	c.LibraryTopLandFirst = false
+	c.LapsingLandFirst = false
 	c.LandTwoTurnsMore = false
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false
