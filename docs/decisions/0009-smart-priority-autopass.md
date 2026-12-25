@@ -4697,3 +4697,40 @@ Bear (the Goat's payment) and at Woe Strider and the Goat. A Wrath of God
 below and a blocked Bear keep every payment matched. Slaughter-Priest of
 Mogis's and Dreadmobile's rows under a Murder now match only the payment
 that sacrifices the Murder's target.
+
+### Amendment of 2026-12-25 (#8086): an activated row that only grants combat keywords declares `combat_grant`
+
+**Problem.** Sunhome, Fortress of the Legion's "{2}{R}{W}, {T}: Target
+creature gains double strike until end of turn" declared its target entry
+(`BenefitUntilEOT(0, 0, 0, "double strike")`) and no answer kind. An
+undeclared row keeps no verdict (ADR 0142 owner answer 3), so it held a
+stop under every opponent's item, in every step: pass44 saw it twice in one
+opponent's upkeep (seed 4405002 T14). Boros Charm's double-strike mode
+already declares what such a grant answers, `combat_grant`.
+
+**Decision.** The registry derives the kind (`effects.CombatKeywordGrantRow`,
+run in `FileDef` beside #7915's `EdictSacrifices`). An activated row gets
+`combat_grant` when it declares no kind of its own, is instant speed (not
+sorcery speed, loyalty, equip, reconfigure or class level), has no mode,
+gives up no permanent as a cost, and its Purpose is only target entries,
+each a benefit until end of turn of no power or toughness whose keywords
+are all combat keywords: evasion (flying, menace, fear, intimidate, skulk,
+shadow, horsemanship, every landwalk), first strike, double strike,
+trample, vigilance and reach. Such a row then stops where a combat involves
+the seat, narrowed as every `combat_grant` row is (#7111, #7278, #7109),
+and no longer under an opponent's item outside it. 84 rows qualify.
+
+Haste, lifelink and deathtouch are left undeclared, because they act
+outside combat too (a {T} ability, any damage the creature deals), and a
+missed answer costs the player more than an extra stop. So are rows with a
+sacrifice, exile or return cost, which are sacrifice outlets as well, and
+every protecting keyword. The player's hold-priority toggle still stops at
+every window, and manual priority is unchanged.
+
+**Tests.** `TestAnswersNowCombatKeywordGrantRow` (internal/legal) fails on
+develop for Sunhome under an opponent's spell in their upkeep and under an
+opponent's removal at the seat's creature, and holds its stop in the seat's
+own attack and while its creature blocks.
+`TestCombatKeywordGrantRowsDeclareCombatGrant` (internal/decks) pins the
+derivation on the filed catalog. Server-side only; no wire or snapshot
+change.
