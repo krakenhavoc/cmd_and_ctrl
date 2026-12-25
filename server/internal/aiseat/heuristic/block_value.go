@@ -49,11 +49,13 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
 	r := st.reads()
 	if r == nil {
-		return p.blockerLossNow(st, c)
+		return p.blockerLossNow(st, c) + st.ownHeldValue(p.cfg, c)
 	}
 	v, ok := r.loss[c]
 	if !ok {
-		v = p.blockerLossNow(st, c)
+		// #8317 (held_steals.go): and the card a holder of the bot's
+		// holds.
+		v = p.blockerLossNow(st, c) + st.ownHeldValue(p.cfg, c)
 		r.loss[c] = v
 	}
 	return v

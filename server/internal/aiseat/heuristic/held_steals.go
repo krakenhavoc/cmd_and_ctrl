@@ -128,3 +128,52 @@ func (st *state) heldOwnLoss(cfg Config, c *protocol.CardView) float64 {
 	}
 	return 0
 }
+
+// ownHeldValue is Config.PriceOwnHolders (#8317, bot134): what the bot
+// loses beyond c when its own holder c dies, the opponent's card c holds
+// "for as long as" it stays, at its board value on the bot's side.
+//
+// The bot priced its own Sower of Temptation as a 2/2 flier in combat. In
+// seed 13400205's turn 11 it sent the Sower, holding Edgar Markov, at Ugin
+// for 2 loyalty past Ugin's controller's untapped Atraxa (a 4/4 deathtouch
+// flier), read as drawn by Edgar, who was attacking Ugin too. Atraxa
+// blocked the Sower, and Edgar went back to his owner.
+//
+// With the switch on, an attacker's death and a blocker's death cost
+// this too (attackValueOf, walkerAttackValue, blockerLoss), and an
+// attacker that holds a card is exposed to a free blocker that kills it,
+// whatever the other attackers draw. Zero with the switch off, for a
+// permanent of an opponent's, and for one that holds nothing.
+func (st *state) ownHeldValue(cfg Config, c *protocol.CardView) float64 {
+	if !cfg.PriceOwnHolders || c == nil || c.Controller != st.me || st.view == nil || st.heldPricing {
+		return 0
+	}
+	kind := heldKind(c)
+	if kind == "" {
+		return 0
+	}
+	best := 0.0
+	for i := range st.view.Battlefield.Cards {
+		h := &st.view.Battlefield.Cards[i]
+		if h.InstanceID == c.InstanceID || h.Owner == "" || h.Owner == st.me || h.Controller != st.me ||
+			(kind != "permanent" && !anyType(h, []string{kind})) {
+			continue
+		}
+		best = max(best, st.permanentValue(h))
+	}
+	return best
+}
+
+// holderExposed reports whether atk, a holder of the bot's that holds a
+// card, dies to one of blockers in a block of its own (#8317).
+func (p *Policy) holderExposed(st *state, atk *protocol.CardView, blockers []*protocol.CardView) bool {
+	if st.ownHeldValue(p.cfg, atk) <= 0 {
+		return false
+	}
+	for _, b := range blockers {
+		if bk, _ := st.soloExchange(atk, b, p.cfg.AttackStrikeOrder); bk {
+			return true
+		}
+	}
+	return false
+}
