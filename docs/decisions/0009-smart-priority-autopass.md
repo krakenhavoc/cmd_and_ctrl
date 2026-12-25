@@ -4734,3 +4734,35 @@ own attack and while its creature blocks.
 `TestCombatKeywordGrantRowsDeclareCombatGrant` (internal/decks) pins the
 derivation on the filed catalog. Server-side only; no wire or snapshot
 change.
+
+### Amendment of 2026-12-25 (#8086, second half): an activated row that only grants protecting keywords declares `protect` or `survive`
+
+**Problem.** The amendment above left rows of protecting keywords
+undeclared. Crimson Acolyte's "{W}: Target creature gains protection from
+red until end of turn" and Ulrich's Kindred's "{3}{G}: Target attacking
+Wolf or Werewolf gains indestructible until end of turn" declare their
+target entry and no answer kind, so each held a stop under every
+opponent's item, in every step. Mother of Runes, Giver of Runes and Gods
+Willing already declare what such a grant answers: `protect`.
+
+**Decision.** The registry derives the kind for the same shape as
+`combat_grant` above (`effects.ProtectiveKeywordGrantAnswers`, run in the
+same pass): a row of hexproof, shroud or protection alone declares
+`protect`, a row of indestructible alone declares `survive`, and a row of
+both declares both (ADR 0142's `AnswerProtect` and `AnswerSurvive`). A row
+that mixes a protecting keyword with any other keyword declares nothing
+new. 8 rows qualify: Crimson Acolyte, Obsidian Acolyte, Goblin Wizard,
+Willow Priestess, Plaxcaster Frogling, Shell Skulkin, Svyelunite Priest
+(`protect`) and Ulrich's Kindred (`survive`). Such a row now stops where a
+removal threatens the seat's permanent, and no longer under an opponent's
+draw spell. How a `protect` row reads an opponent's untargeted edict or
+sweep is #7915's open owner question, which this doesn't settle. The
+hold-priority toggle and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowProtectiveKeywordGrantRow` (internal/legal) fails
+on develop for Crimson Acolyte under an opponent's Opt in their upkeep and
+for Ulrich's Kindred under an opponent's Opt in the seat's attack, and
+holds the stop under a Lightning Bolt at the seat's creature and a Murder
+at the attacking Kindred. `TestCombatKeywordGrantRowsDeclareCombatGrant`
+(internal/decks) pins both derivations on the filed catalog. Server-side
+only; no wire or snapshot change.

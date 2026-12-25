@@ -21,6 +21,7 @@ func TestCombatKeywordGrantRowsDeclareCombatGrant(t *testing.T) {
 		"Shinka, the Bloodsoaked Keep":    true,
 	}
 	byName := map[string]int{}
+	protective := map[string]game.Answers{}
 	n := 0
 	var names []string
 	for _, spec := range effects.All() {
@@ -38,6 +39,11 @@ func TestCombatKeywordGrantRowsDeclareCombatGrant(t *testing.T) {
 				if filed[i].Purpose.Answers != game.AnswerCombatGrant {
 					t.Errorf("%s: %q filed with answers %v, want combat_grant", spec.Name, row.Label, filed[i].Purpose.Answers)
 				}
+			} else if k := effects.ProtectiveKeywordGrantAnswers(row); k != 0 {
+				protective[spec.Name] = filed[i].Purpose.Answers
+				if filed[i].Purpose.Answers != k {
+					t.Errorf("%s: %q filed with answers %v, want %v", spec.Name, row.Label, filed[i].Purpose.Answers, k)
+				}
 			} else if filed[i].Purpose.Answers != row.Purpose.Answers {
 				t.Errorf("%s: %q filed with answers %v, the card declares %v", spec.Name, row.Label, filed[i].Purpose.Answers, row.Purpose.Answers)
 			}
@@ -53,6 +59,24 @@ func TestCombatKeywordGrantRowsDeclareCombatGrant(t *testing.T) {
 			t.Errorf("%s: combat keyword grant rows = %d, want any = %v", name, byName[name], w)
 		}
 	}
+	// #8086's other half: rows of protecting keywords alone declare
+	// protect or survive, and a row that mixes them with a combat keyword,
+	// or is sorcery speed or a loyalty row, declares nothing new.
+	wantProtective := map[string]game.Answers{
+		"Crimson Acolyte":     game.AnswerProtect,
+		"Obsidian Acolyte":    game.AnswerProtect,
+		"Shell Skulkin":       game.AnswerProtect,
+		"Ulrich's Kindred":    game.AnswerSurvive,
+		"Burdened Stoneback":  0,
+		"Gideon Blackblade":   0,
+		"Soratami Rainshaper": 0,
+	}
+	for name, w := range wantProtective {
+		if got := protective[name]; got != w {
+			t.Errorf("%s: protecting keyword grant answers = %v, want %v", name, got, w)
+		}
+	}
+	t.Logf("%d activated rows read as protecting keyword grants: %v", len(protective), protective)
 	sort.Strings(names)
 	t.Logf("%d activated rows read as combat keyword grants: %s", n, strings.Join(names, "; "))
 	if n < 50 {
