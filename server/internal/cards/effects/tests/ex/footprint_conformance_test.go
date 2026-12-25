@@ -64,6 +64,11 @@ type conformanceCase struct {
 	// trigger it queued, which must name that card, and holds it to
 	// declaring the card read.
 	died bool
+	// grants is a step that registers a keyword record on the item's
+	// subject and emits no event (TheEnteredGainsUntilEOT, #8128): it
+	// needs subject, the probe proves it did something by the subject's
+	// keywords, and holds it to declaring the subject written.
+	grants bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -138,6 +143,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
 	// #8089: Takenuma's "its controller draws a card".
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
+	// #8128: Rapid Augmenter's "it gains haste until end of turn".
+	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
@@ -473,8 +480,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					}
 				})
 			}
+			var subject uuid.UUID
 			if c.subject {
-				subject := effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
+				subject = effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
 				var epoch int
 				for _, card := range g.Battlefield.Cards {
 					if card.InstanceID == subject {
@@ -590,6 +598,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
+				}
+			case c.grants:
+				if len(emitted) > 0 {
+					t.Errorf("a keyword grant emitted %v", emitted)
+				}
+				if !effectstest.HasKeywordOf(g, subject, "haste") {
+					t.Error("the subject did not gain haste: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[subject] {
+					t.Error("the step changes the subject and does not declare it written")
 				}
 			case c.died:
 				if len(emitted) > 0 {

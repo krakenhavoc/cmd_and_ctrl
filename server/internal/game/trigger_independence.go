@@ -122,6 +122,15 @@ const (
 	// it. The delayed trigger it leaves is ordered on its own when it
 	// triggers, so the order two of them were created in never shows.
 	FootprintScheduleForEventCard FootprintKind = "schedule_for_event_card"
+	// FootprintKeywordOnSubject: the permanent whose entering triggered
+	// the item (its Trigger.Object on an EventETB) gains keywords until
+	// end of turn, a layer-6 record pinned to that object, if it is still
+	// that object on the battlefield (Rapid Augmenter's "it gains haste
+	// until end of turn", #8128). Registering the record emits no event.
+	// The step writes the object, so anything else that touches it ties,
+	// and markRulesLocked treats a rules-bearing one as it treats any
+	// written object.
+	FootprintKeywordOnSubject FootprintKind = "keyword_on_subject"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1485,7 +1494,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
-			FootprintScheduleForEventCard, FootprintCondition:
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
 		default:
 			return true
 		}
@@ -1505,7 +1514,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintScheduleForEventCard, FootprintCondition:
+			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
 		default:
 			return true
 		}
@@ -1873,6 +1882,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// interchangeableItems compares; any other may read the event.
 		a.ownReads = a.ownReads || s.Cond != FootprintCondSourceSize
 		return g.addConditionReadLocked(a, t, s)
+	case FootprintKeywordOnSubject:
+		// The object that entered, from the triggering event. No entry,
+		// or one with no object snapshot: refused. Nothing for an object
+		// that left, or left and came back as a new one (CR 400.7).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(subject.ID); ok && c.ObjectEpoch == subject.Epoch {
+			if z := g.findCardZoneLocked(subject.ID); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[subject.ID] = true
+			}
+		}
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
