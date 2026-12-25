@@ -22,6 +22,8 @@ import (
 // seat is a restore point; the phenomenon stays face up until the last
 // answer (CR 704.6f).
 //
+// The prompt declares that the pick goes onto the battlefield (#8324).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -55,10 +57,13 @@ func realityShapingAskNext(ctx *effects.Context, order, picks []uuid.UUID) error
 			Cards:    candidates,
 			Min:      0,
 			Max:      1,
-			ThenKey:  realityShapingPick,
-			LiveZone: game.ZoneHand,
-			Carry:    effects.PackIDLists(order[i+1:], picks),
-			Asked:    game.NewAskedItem(item),
+			// #8324: the pick is put, not given up, so a seat's reader
+			// prices it as what enters.
+			Destination: game.ChooseOntoBattlefield,
+			ThenKey:     realityShapingPick,
+			LiveZone:    game.ZoneHand,
+			Carry:       effects.PackIDLists(order[i+1:], picks),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}

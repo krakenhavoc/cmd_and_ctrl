@@ -28,7 +28,8 @@ import (
 // face-up planar cards beside the battlefield), keyed to the planar controller:
 // the ability's source is a commander the planar controller owns and it is
 // their turn. The chaos ability empties every player's commander-cast tally,
-// so the tax a commander's next cast adds is none (CR 903.8).
+// so the tax a commander's next cast adds is none (CR 903.8). The put's
+// prompt declares that the picks go onto the battlefield (#8324).
 //
 // No simplification.
 func init() {
@@ -113,6 +114,8 @@ func theCommandZoneArrive(g *game.Game, item *game.StackItem) error {
 			Max:        len(cmds),
 			Zone:       game.ZoneCommand,
 			LiveZone:   game.ZoneCommand,
+			// #8324: the picks are put, not given up.
+			Destination: game.ChooseOntoBattlefield,
 		})
 		asked = append(asked, id)
 	}
