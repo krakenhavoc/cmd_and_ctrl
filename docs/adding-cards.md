@@ -9446,6 +9446,17 @@ then knows no batch item can trigger it (CR 510.2).
 `TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
 it and matches noncombat damage. Don't declare it on "deals damage" rows.
 
+A watcher of permanents entering is read as reacting to every batch
+that puts something onto the battlefield, unless it declares its filter
+as data in `TriggeredAbility.EntryWatch`. `effects.Landfall` declares
+`Land` for you. A row that sees only some subtypes ("whenever a Dragon
+you control enters") wraps itself in `effects.WithEntrySubtypes(row,
+yourControl, "Dragon")` (#8203; Sword of the Squeak, Dragon's Hoard,
+Puresteel Paladin). The check then sets it aside beside tokens whose
+template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
+(`effects/tests/to`) probes every declared row against its
+`AppliesTo`.
+
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
 the step that staged them — so attack and block triggers are

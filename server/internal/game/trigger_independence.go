@@ -418,6 +418,13 @@ type FootprintStep struct {
 	// (TriggeredAbility.EntryWatch) does not react to such a token
 	// (ADR 0018's amendment of 2026-12-11, #3556).
 	TokenNonland bool
+	// TokenTypeLine is a FootprintCreateToken step's template type line,
+	// and TokenChangeling whether the template has changeling. Empty is
+	// the conservative value: the token might have any subtype. A watcher
+	// that declares the subtypes it sees entering (EntryWatch.Subtypes)
+	// does not react to a token with none of them (#8203).
+	TokenTypeLine   string
+	TokenChangeling bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -439,8 +446,20 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	key, manual, keywords := FootprintTokenOf(tmpl)
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-		TokenNonland: footprintTemplateNonland(tmpl),
+		TokenNonland:  footprintTemplateNonland(tmpl),
+		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 	}
+}
+
+// templateHasChangeling reports whether a token template has changeling
+// (CR 702.73a): every creature type, whatever its type line says.
+func templateHasChangeling(tmpl Card) bool {
+	for _, k := range tmpl.Keywords {
+		if equalFoldASCII(k, "changeling") {
+			return true
+		}
+	}
+	return false
 }
 
 // footprintTemplateNonland reports whether a token template is known not
@@ -564,6 +583,27 @@ type triggerAccess struct {
 type footprintEntry struct {
 	controller uuid.UUID
 	nonland    bool
+	// typeLine is the entering token's template type line, and
+	// changeling whether it has changeling. Empty for a permanent the
+	// footprint doesn't type: it might have any subtype (#8203).
+	typeLine   string
+	changeling bool
+}
+
+// mayHaveSubtype reports whether the entering permanent might have one
+// of subtypes. typesChange is whether a static on the board could give
+// an entering token a type it was not printed with.
+func (e footprintEntry) mayHaveSubtype(subtypes []string, typesChange bool) bool {
+	if e.typeLine == "" || e.changeling || typesChange {
+		return true
+	}
+	tmpl := Card{TypeLine: e.typeLine}
+	for _, s := range subtypes {
+		if tmpl.HasSubtype(s) {
+			return true
+		}
+	}
+	return false
 }
 
 // batchEntries is what a batch's footprints say about the permanents
@@ -588,16 +628,28 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange)
+}
+
+// mayMatch reports whether the batch could put onto the battlefield a
+// permanent that the entry filter w of a row controlled by controller
+// sees: under controller when w.YourControl is set, a land when w.Land
+// is, and one with a subtype of w.Subtypes when it lists any (#8203).
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange bool) bool {
 	if b.unknown {
 		return true
 	}
 	for _, e := range b.entries {
-		if underOnly && e.controller != controller {
+		if w.YourControl && e.controller != controller {
 			continue
 		}
-		if !e.nonland || typesChange {
-			return true
+		if w.Land && e.nonland && !typesChange {
+			continue
 		}
+		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+			continue
+		}
+		return true
 	}
 	return false
 }
@@ -1924,7 +1976,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// A token enters under the control of the player who created
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
-		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland})
+		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling})
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
@@ -2629,14 +2681,21 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
 // entryWatchSetAsideLocked reports whether the trigger row t of the
 // object c, which watches an event kind the batch causes, can be set
 // aside for its declared entry filter (#3556): it declares that it sees
-// only lands entering (EntryWatch.Land), every kind it watches that the
-// batch causes is EventETB, and the batch's footprints put no land onto
-// the battlefield, under c's controller when the filter says "you
-// control". typesChange caches boardChangesTypesLocked.
+// only lands entering (EntryWatch.Land) or only permanents with one of
+// its subtypes (EntryWatch.Subtypes, #8203), every kind it watches that
+// the batch causes is EventETB, and the batch's footprints put no such
+// permanent onto the battlefield, under c's controller when the filter
+// says "you control". A subtype filter is not read through a text
+// change. typesChange caches boardChangesTypesLocked.
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 {
+		return false
+	}
+	// A subtype filter reads the row's words, which a text change can
+	// swap (Artificial Evolution): its filter is no longer the declared one.
+	if len(t.EntryWatch.Subtypes) > 0 && c.TextWords != nil {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -2648,7 +2707,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		v := g.boardChangesTypesLocked()
 		*typesChange = &v
 	}
-	return !entries.mayLetALandEnter(c.Controller, t.EntryWatch.YourControl, **typesChange)
+	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange)
 }
 
 // ownEntrySetAside reports whether the trigger row t of a permanent on
