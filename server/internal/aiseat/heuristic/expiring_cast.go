@@ -26,12 +26,8 @@ import (
 // if it is worth more than holdRemovalShare of the take: what waiting
 // costs the take is a turn, what it costs the grant is the card. #7269's
 // castOfferedOnce already covers a grant that closes on the next pass, and
-// #8253's queued TurnGrantsSkipHolds the holds; this is the choice between
-// two casts.
-
-// grantEndsThisTurn is protocol's ExilePlayView.Until for a grant that
-// ends at the end of this turn (game.PermissionUntilEndOfTurn).
-const grantEndsThisTurn = "end_of_turn"
+// #8253's TurnGrantsSkipHolds (turn_grant_hold.go) the holds; this is the
+// choice between two casts.
 
 // expiringCast reports whether m casts a card under a grant of the bot's
 // that ends at the end of this turn and does not close on the next pass.
@@ -41,7 +37,7 @@ func (st *state) expiringCast(m legal.Move) bool {
 	}
 	card := st.castCard(decode[castParams](m.Params))
 	return card != nil && card.ExilePlay != nil && card.ExilePlay.Player == st.me &&
-		!card.ExilePlay.ClosesOnPass && card.ExilePlay.Until == grantEndsThisTurn
+		!card.ExilePlay.ClosesOnPass && card.ExilePlay.Until == permissionEndsThisTurn
 }
 
 // takeKeepsExpiring returns the expiring cast to make instead of
