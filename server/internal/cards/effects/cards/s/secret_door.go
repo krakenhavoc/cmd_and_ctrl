@@ -2,6 +2,7 @@ package cardss
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Secret Door — Artifact Creature — Wall {U}, 0/4:
@@ -20,6 +21,7 @@ func init() {
 			Label:        "{4}{U}: Venture into the dungeon. Activate only as a sorcery.",
 			Cost:         effects.ManaCost("{4}{U}"),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{Ventures: 1}, // #8338
 			Effect:       effects.Venture,
 		}},
 	})

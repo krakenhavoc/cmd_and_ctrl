@@ -53,6 +53,7 @@ func init() {
 				Label:        "Rappel Down — {4}, {T}: Venture into the dungeon. Activate only as a sorcery.",
 				Cost:         effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 				SorcerySpeed: true,
+				Purpose:      game.Purpose{Ventures: 1}, // #8338
 				Effect:       effects.Venture,
 			},
 		},

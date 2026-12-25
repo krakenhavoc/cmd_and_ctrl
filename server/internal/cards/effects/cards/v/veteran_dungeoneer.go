@@ -16,6 +16,8 @@ func init() {
 		OracleID:     "1ce7b966-2a10-4250-8c0d-525e73efe2f4",
 		Name:         "Veteran Dungeoneer",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{effects.WhenThisEntersVenture("Veteran Dungeoneer")},
+		// #8338: it ventures into the dungeon once.
+		Purpose:   game.Purpose{Ventures: 1},
+		Triggered: []game.TriggeredAbility{effects.WhenThisEntersVenture("Veteran Dungeoneer")},
 	})
 }

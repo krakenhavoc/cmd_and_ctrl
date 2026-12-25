@@ -20,7 +20,9 @@ func init() {
 		OracleID:     "8cd88e87-6585-437a-bcad-b494fffc0544",
 		Name:         "Fates' Reversal",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
+		// #8338: it ventures into the dungeon once.
+		Purpose: game.Purpose{Ventures: 1},
+		Targets: effects.TargetCardInGraveyard("up to one target creature card from your graveyard", effects.YouOwn(), effects.Creature()).WithCount(0, 1),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

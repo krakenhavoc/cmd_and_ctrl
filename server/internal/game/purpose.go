@@ -1233,6 +1233,14 @@ type Purpose struct {
 	// takes X/2 where it would take X. Refused without one of them, and
 	// off the card.
 	HalvesX bool
+	// Ventures is how many times it ventures into the dungeon (CR
+	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
+	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
+	// an activated row of the controller's own does (Dungeon Map's 1).
+	// A reader prices each at the room it would enter, from the
+	// controller's dungeon on the board. Refused below zero and on
+	// every other slot.
+	Ventures int
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the

@@ -23,8 +23,10 @@ func init() {
 		OracleID:     "d60c8cfe-435c-419e-a44b-b47d49d1afef",
 		Name:         "Precipitous Drop",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.EnchantCreature(),
-		Triggered:    []game.TriggeredAbility{effects.WhenThisEntersVenture("Precipitous Drop")},
+		// #8338: it ventures into the dungeon once.
+		Purpose:   game.Purpose{Ventures: 1},
+		Targets:   effects.EnchantCreature(),
+		Triggered: []game.TriggeredAbility{effects.WhenThisEntersVenture("Precipitous Drop")},
 		Static: []game.StaticAbility{{
 			Label:     "Enchanted creature gets -2/-2, or -5/-5 as long as you've completed a dungeon.",
 			Layer:     game.Layer7PT,

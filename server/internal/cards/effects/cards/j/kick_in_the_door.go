@@ -2,6 +2,7 @@ package cardsj
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Kick in the Door — Sorcery {R}:
@@ -20,7 +21,9 @@ func init() {
 		OracleID:     "d3278ddb-c198-450d-946e-8547e5c96dd1",
 		Name:         "Kick in the Door",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		// #8338: it ventures into the dungeon once.
+		Purpose: game.Purpose{Ventures: 1},
+		Targets: effects.TargetCreature("target creature"),
 		// Each sentence waits for the prompt the one before asks (a CR 616 order
 		// on the counter; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

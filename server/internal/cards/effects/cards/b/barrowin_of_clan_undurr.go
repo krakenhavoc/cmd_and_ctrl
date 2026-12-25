@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "c16d5daf-4995-4342-815c-a6b29d594f26",
 		Name:         "Barrowin of Clan Undurr",
 		Completeness: effects.CompletenessFull,
+		// #8338: it ventures into the dungeon once.
+		Purpose: game.Purpose{Ventures: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersVenture("Barrowin of Clan Undurr"),
 			effects.WheneverThisAttacks("Barrowin of Clan Undurr — return up to one creature card with mana value 3 or less from your graveyard to the battlefield if you've completed a dungeon",

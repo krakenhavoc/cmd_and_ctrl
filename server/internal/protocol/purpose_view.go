@@ -842,6 +842,9 @@ type PurposeView struct {
 	// HalvesX: its draws_is_x and gain_life_x amounts are half the
 	// announced X, rounded down (#7138): Hydroid Krasis.
 	HalvesX bool `json:"halves_x,omitempty"`
+	// Ventures: how many times it ventures into the dungeon as it
+	// resolves (#8338): Bar the Gate's 1, Dungeon Map's row's 1.
+	Ventures int `json:"ventures,omitempty"`
 	// DevotionDrain: as it enters, each opponent loses X life, X its
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
@@ -1188,6 +1191,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// And a venture, by its own price (#8338, venture_value.go): the
+	// cast or the row keeps the price it had, and the room is added.
+	q.Ventures = 0
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
@@ -1971,6 +1977,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
+		Ventures:                    p.Ventures,
 		DevotionDrain:               p.DevotionDrain,
 		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,

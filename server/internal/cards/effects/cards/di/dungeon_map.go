@@ -2,6 +2,7 @@ package cardsdi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Dungeon Map — Artifact {3}:
@@ -24,6 +25,7 @@ func init() {
 			Label:        "{3}, {T}: Venture into the dungeon. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{Ventures: 1}, // #8338
 			Effect:       effects.Venture,
 		}},
 	})

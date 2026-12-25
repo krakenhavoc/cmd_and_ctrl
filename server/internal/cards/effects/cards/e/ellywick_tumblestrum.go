@@ -54,9 +54,10 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Venture into the dungeon.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Venture,
+				Label:   "+1: Venture into the dungeon.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Ventures: 1}, // #8338
+				Effect:  effects.Venture,
 			},
 			{
 				Label:  "−2: Look at the top six cards of your library. You may reveal a creature card from among them and put it into your hand. If it's legendary, you gain 3 life. Put the rest on the bottom of your library in a random order.",

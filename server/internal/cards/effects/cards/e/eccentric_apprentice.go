@@ -23,9 +23,11 @@ import (
 func init() {
 	const label = "Eccentric Apprentice — up to one target creature becomes a 1/1 Bird with flying until end of turn"
 	effects.Register(effects.Spec{
-		OracleID:        "27dbe95e-6274-416a-a45b-a2a0a64d5403",
-		Name:            "Eccentric Apprentice",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "27dbe95e-6274-416a-a45b-a2a0a64d5403",
+		Name:         "Eccentric Apprentice",
+		Completeness: effects.CompletenessFull,
+		// #8338: it ventures into the dungeon once.
+		Purpose:         game.Purpose{Ventures: 1},
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersVenture("Eccentric Apprentice"),
