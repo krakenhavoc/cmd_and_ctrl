@@ -31,6 +31,12 @@ type AnswerConfig struct {
 	// (Sheoldred) before the draw step. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nokeepanswers`.
 	KeepAnswers bool
+	// KeepSorceryAnswers holds a targeted sorcery that removes an
+	// opposing permanent to KeepAnswers' bar too, shared among the
+	// instant and sorcery answers in hand (keep_sorcery.go, #8227,
+	// bot120). Off (the baseline and
+	// `heuristic-without:KeepSorceryAnswers`) only instants are kept.
+	KeepSorceryAnswers bool
 	// KeepAnswerThreat is the removal price a target needs for the bot's
 	// only instant answer (keep_answers.go).
 	KeepAnswerThreat float64
@@ -1114,6 +1120,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
+	// #8227: and a sorcery answer too.
+	c.KeepSorceryAnswers = true
 	// #6696: a counter at Grave Pact by the creatures it takes.
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
@@ -1321,6 +1329,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
+	c.KeepSorceryAnswers = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
