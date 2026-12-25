@@ -400,6 +400,12 @@ type autoTapWish struct {
 	// set by a gather that met a tap-then-sacrifice pair (notePairs).
 	tapped map[uuid.UUID]bool
 	pairs  bool
+
+	// painless is set by the held judge's second count (tap48, #8184):
+	// a solve under it may spend no life (autoTapSpendBudget), so it
+	// answers "could this held card still be paid for without life?".
+	// A budget, not a gather switch, so the memo is shared.
+	painless bool
 }
 
 // autoTapWishFor assembles the wish for a cast paid under `ctx`, with the
