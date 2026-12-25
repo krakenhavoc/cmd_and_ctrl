@@ -398,6 +398,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7061: the life the bot's own Teval charges for the spell
 		// (own_cast_life.go).
 		v, reason = p.chargeOwnCastLife(st, m, v, reason)
+		// #8273: and the life an opponent's Kaervek may take for it
+		// (cast_punisher.go).
+		v, reason = p.chargeCastPunishers(st, m, v, reason)
 		// #4324: haste that lets a fresh creature use its {T} ability
 		// (haste_tap.go).
 		if g := p.hasteTapGain(st, m); g > 0 {

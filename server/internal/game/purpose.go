@@ -1873,7 +1873,10 @@ const (
 	// FiresOpponentCast: once for each spell an opponent of its
 	// controller casts (#6719; Rhystic Study's "whenever an opponent
 	// casts a spell"). The row's amounts are what one firing gives its
-	// controller when the caster does not pay.
+	// controller when the caster does not pay. A row may declare only a
+	// target that takes the cast spell's mana value (#8273; Kaervek the
+	// Merciless's TargetPurpose.DamageIsCastMV), which the caster reads
+	// as damage its cast may take.
 	FiresOpponentCast TriggerFrequency = "opponent_cast"
 	// FiresBecomesLevel: once, when its Class becomes the level that
 	// gates it (#7080; Wizard Class's "When this Class becomes level 2,
