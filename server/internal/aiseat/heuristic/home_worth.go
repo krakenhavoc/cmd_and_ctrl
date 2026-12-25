@@ -267,6 +267,10 @@ func (st *state) canCrackBack(c *protocol.CardView) bool {
 // otherwise attack it. The second needs at least one goaded creature, so a
 // board with nothing to swing keeps today's reading.
 func (p *Policy) reserveGuardsNothing(st *state) bool {
+	if p.ownTurnNext(st) {
+		// #8283 (extra_turn_crack.go): the bot untaps before anyone swings.
+		return true
+	}
 	if p.doomedAtHome(st) {
 		return true
 	}
