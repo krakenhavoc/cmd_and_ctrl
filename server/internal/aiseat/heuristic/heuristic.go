@@ -1325,6 +1325,15 @@ type Config struct {
 	// passed under Go for the Throat at the creature. On in
 	// DefaultConfig; off in BaselineConfig.
 	DeclaredRemovalDooms bool
+	// ActivationReturnsTokenCost charges an activated ability's
+	// return-a-permanent cost the whole value of a token it returns, as a
+	// cast's return cost already is (selfReturnCost, #5247): a token put
+	// into a hand ceases to exist (CR 111.7). Off, the arena's
+	// `heuristic-without:ActivationReturnsTokenCost`, the return was free,
+	// so Wonderscape Sage's seven "(returning X)" variants tied and it
+	// bounced the Forest Dryad token (activation_return_cost.go, #8069).
+	// On in DefaultConfig; off in BaselineConfig.
+	ActivationReturnsTokenCost bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -9470,6 +9479,8 @@ func DefaultConfig() Config {
 		SacrificeDyingAnyway: true,
 		// #8054: a declared removal spell's target is lost for certain.
 		DeclaredRemovalDooms: true,
+		// #8069: a token returned to pay an activation is lost.
+		ActivationReturnsTokenCost: true,
 		// The mixed-table study (#3615): Warren Soultrader's 1 life.
 		DoomedLifeOutlets: true,
 		// #7372: no dying-anyway bar for a token made in response.
@@ -10168,6 +10179,7 @@ func BaselineConfig() Config {
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DeclaredRemovalDooms = false
+	c.ActivationReturnsTokenCost = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
