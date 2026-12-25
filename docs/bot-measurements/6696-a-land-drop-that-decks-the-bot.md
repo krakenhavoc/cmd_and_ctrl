@@ -8,7 +8,7 @@ take the last two cards, and its next draw loses it the game. Icetill
 Explorer now declares its mill (`landfall_payoff.mills`), and with
 `Config.LandfallKeepsLibrary` a land drop whose declared landfall draws
 and mills reach the cards left in the library is priced as a loss
-(bot.md [The library is a clock](../bot.md#the-library-is-a-clock-6790-s75)).
+(bot.md [The library is a clock](../bot/6790-the-library-is-a-clock.md)).
 `landfall_library_test.go` pins it: no land at one or two cards, the land
 at three, and the land with the switch off.
 

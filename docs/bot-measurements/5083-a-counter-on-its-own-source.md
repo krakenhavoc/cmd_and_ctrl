@@ -5,7 +5,7 @@ declared only that it answers (`pump`), so it was priced at the flat
 `ActivateBase` (0.50) less the blocker its tap costs (0.30): 0.20 on the
 bot's own turn, under `PassThreshold` (0.25). The row now declares
 `source_counters: 1`, and `PriceSourceCounters` prices each counter at
-`Weights.Power` plus `Weights.Toughness` (1.45; [bot.md](../bot.md#a-counter-on-its-own-source-5083)).
+`Weights.Power` plus `Weights.Toughness` (1.45; [bot.md](../bot/5083-a-counter-on-its-own-source.md)).
 It **ships off**: the arena below found the price a loss.
 `heuristic-sourcecounters` seats today's heuristic with it on. The
 position tests (`heuristic/source_counter_test.go`) and the real-engine

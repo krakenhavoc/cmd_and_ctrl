@@ -6,7 +6,7 @@ went into creatures while Falkenrath Noble under Teysa Karlov drained the
 bot 2 per death, from 26 to 1 and then dead (C 13011 sw), and a Bolt at a
 Frog Lizard went into the drains at 10 life (C 13002 sw).
 `Config.PriceKillDrains` (bot.md [A kill that sets off the opponents'
-death drains](../bot.md#a-kill-that-sets-off-the-opponents-death-drains-6917-s75))
+death drains](../bot/6917-a-kill-that-sets-off-the-opponents-death-drains.md))
 charges the kill #6712's sweep price for one death. `kill_drains_test.go`
 pins it: at 2 life the Bolt into a 2-point drain is refused, and at 30 it
 is cast. `kill-drains-cdc6b359-1532-s0` is the C 13011 sw window at 1

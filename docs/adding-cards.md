@@ -3493,7 +3493,7 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   Walker's "{1}, {T}: Put a +1/+1 counter on this creature." is
   `game.Purpose{Answers: game.AnswerPump, SourceCounters: 1}`
   ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)).
-  Under `PriceSourceCounters` (off by default, [bot.md](bot.md#a-counter-on-its-own-source-5083))
+  Under `PriceSourceCounters` (off by default, [bot.md](bot/5083-a-counter-on-its-own-source.md))
   the bot prices each counter as a point of power and toughness. A
   counter on a target, an X amount, and an any-player row (Feral Hydra)
   declare none; `effects.Register` refuses it off an activated row.
@@ -3635,7 +3635,7 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   stamps the row's `resolved_this_turn` from that tally. `Mana` is fixed
   symbols only. `effects.Register` refuses it off an activated row, on a
   resolution before the first, and on a generic, X or hybrid amount.
-  Under `PriceResolutionMana` ([bot.md](bot.md#mana-on-a-counted-resolution-4980))
+  Under `PriceResolutionMana` ([bot.md](bot/4980-mana-on-a-counted-resolution.md))
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares

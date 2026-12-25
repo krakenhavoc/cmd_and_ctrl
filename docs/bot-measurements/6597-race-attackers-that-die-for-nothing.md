@@ -5,7 +5,7 @@ defender cannot avoid now (#2400), so it added every small creature
 that made NOW a point bigger, and the defender's untapped creatures
 ate the ones they kill and survive. `RaceSparesFreeKills` ranks those
 swings by the free kills they offer first (see
-[bot.md](../bot.md#the-race-stops-once-it-qualifies-6597-s75)). All runs:
+[bot.md](../bot/6597-the-race-stops-once-it-qualifies.md)). All runs:
 develop `ad5fc7925`, four seats, `--rotate --lockstep --block-grace 0`,
 turn budget 60, 2026-12-14 UTC, the dump from `work/s82-cards` with its
 35 `reversible_card` printings flattened to their front face.

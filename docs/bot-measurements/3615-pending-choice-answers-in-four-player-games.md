@@ -33,7 +33,7 @@ windows, not a guess:
 | everything else (shocklands, "you may", cleanup discards, confirms, mana and colour picks, …) | 88 | a rule of its own | — |
 
 **Mistakes found and fixed.** Each is a `Config` switch with its own
-arena name ([bot.md](../bot.md#pending-choice-answers-3615-s75)).
+arena name ([bot.md](../bot/3615-pending-choice-answers.md)).
 
 1. **Fact or Fiction drew nothing.** Both casts in the logs went the
    same way: the splitting opponent put none of the five cards in pile

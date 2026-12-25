@@ -1,6 +1,6 @@
 # Which land Copy Land copies (#7260, S75)
 
-`Config.PriceCopiedLand` ([bot.md](../bot.md#which-land-copy-land-copies-7260-s75))
+`Config.PriceCopiedLand` ([bot.md](../bot/7260-which-land-copy-land-copies.md))
 prices a copied land as the bot's own. Head to head against
 `heuristic-copylandflat`, `boteval strength --no-suite --seeds 6 --seed
 726000` on two tables with both decks that hold Copy Land

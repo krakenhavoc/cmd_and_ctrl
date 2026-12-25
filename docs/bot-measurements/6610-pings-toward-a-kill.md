@@ -6,7 +6,7 @@ table C and used in none, and the kill search counted casts only. With
 (after blocks, with its unblocked attack), the kill search counts the
 pings for the seat closest to dead, and a drain line counts a pinging
 sacrifice outlet's damage per sacrifice
-(see [bot.md](../bot.md#pings-toward-a-kill-6610-s75)). Mystic Confluence's
+(see [bot.md](../bot/6610-pings-toward-a-kill.md)). Mystic Confluence's
 bounce mode declares that it answers a creature, so returning the bot's
 own creature is priced as a loss: it was 3.00 against drawing three's
 2.40 (`TestConfluenceDoesNotBounceTheBotsOwnCreature`). The strength

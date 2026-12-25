@@ -108,7 +108,7 @@ with no regression in the games or the suite.
 ## A prevention shield is not given to an opponent (#7448)
 
 `Config.PreventShieldsHelpPick` (bot.md [A prevention shield helps what
-it picks](../bot.md#a-prevention-shield-helps-what-it-picks-7448-s75); off
+it picks](../bot/7448-a-prevention-shield-helps-what-it-picks.md); off
 = `heuristic-preventshieldharm`). judged43's choice window
 `judged-17b51a55-1398-s1` is Vein Ripper's ward, asked after the bot had
 already aimed Elvish Healer's shield at the Ripper, so its frozen board

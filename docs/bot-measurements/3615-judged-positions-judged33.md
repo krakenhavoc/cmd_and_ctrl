@@ -104,7 +104,7 @@ per kind. The whole suite is 1770 positions: on develop `9f9f2949a` (roll-up
 `Config.RemovalBeforeShroud` (`shroud_window.go`) lets an instant-speed move
 aimed at an opponent's creature clear `PassThreshold` when an opponent's
 equip on the stack is attaching shroud or hexproof to it (see
-[bot.md](../bot.md#removal-before-an-equip-gives-its-target-shroud-7341-s75)).
+[bot.md](../bot/7341-removal-before-an-equip-gives-its-target-shroud.md)).
 Off, as the arena's `heuristic-noshroudwindow`, Go for the Throat at Atraxa
 priced 0.40 under the 1.50 instant bar and the bot let Lightning Greaves
 resolve onto it (`judged-bff0022b-2888-s1`). With it the window passes and
@@ -129,7 +129,7 @@ suite or the games.
 `Config.EquipKeepsFreshHaste` (`equip_move.go`) reads a move of a haste
 Equipment off a creature that entered this turn, before the attack, onto
 one that did not as idle (see
-[bot.md](../bot.md#a-haste-equipment-stays-on-the-fresh-creature-it-hastes-7342-s75)).
+[bot.md](../bot/7342-a-haste-equipment-stays-on-the-fresh-creature-it-hastes.md)).
 Off, as the arena's `heuristic-equipleavesfresh`, Swiftfoot Boots went
 back and forth between Archmage Emeritus and Liberator five times
 (`judged-cfe6fd3e-2720-s3`). With it the bot passes, the window leaves

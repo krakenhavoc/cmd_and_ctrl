@@ -2,7 +2,7 @@
 
 Follows [the next draw fits the mana](7331-the-next-draw-fits-the-mana.md),
 which left four of the issue's windows missed. Two switches fix three of them
-([bot.md](../bot.md#pending-choice-answers-3615-s75)).
+([bot.md](../bot/3615-pending-choice-answers.md)).
 
 | window | what the bot didn't know | now |
 |---|---|---|

@@ -1,6 +1,6 @@
 # One price for a land, wherever it is picked or given up (#7612, S75)
 
-`Config.PriceLandWorth` ([bot.md](../bot.md#one-price-for-a-land-wherever-it-is-picked-or-given-up-7612-s75))
+`Config.PriceLandWorth` ([bot.md](../bot/7612-one-price-for-a-land-wherever-it-is-picked-or-given-up.md))
 reads what a land is worth to the bot the same way at a search, a look at the
 top cards, a hideaway and a sacrifice. The server also says more about a
 searched land: which card a reveal land asks for, what a Reflecting Pool or a

@@ -5,7 +5,7 @@ which credits a free return by another card. This one is the card's own paid
 return: a nonland card that returns itself from the graveyard, for mana and
 life the bot will have, keeps `FuelRecast` (0.55) of its worth as the next draw
 when a surveil puts it there (`BinnedCardReturnsItself`,
-[bot.md](../bot.md#pending-choice-answers-3615-s75)). The share is the one a
+[bot.md](../bot/3615-pending-choice-answers.md)). The share is the one a
 discard already gives such a card (`DiscardSeesReturn`); no number is new.
 
 | window | off | on |

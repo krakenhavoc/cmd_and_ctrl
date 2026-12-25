@@ -7,7 +7,7 @@ equipped Sword of the Squeak for {2} (+0.90; the Sword gave +0/+0) and
 could no longer cast Denial. Any creature the opponent cast would have
 killed it. The counter's hold was its ordinary share, one opponent's 0.3
 chance at a quarter of `CounterValue`. **The change** is in
-[bot.md](../bot.md#mana-held-up-for-an-instant-6596-s75):
+[bot.md](../bot/6596-mana-held-up-for-an-instant.md):
 `Config.CounterGuardsLife` (`life_guard.go`) holds a counterspell at
 `KillGuardValue` while an opponent with cards has creature-enter damage
 of at least the bot's life. The position now passes ("hold up: 2 mana for

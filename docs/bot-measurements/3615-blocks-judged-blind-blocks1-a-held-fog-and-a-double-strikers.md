@@ -36,7 +36,7 @@ toxic poison and a kill with nothing to spare (2, #7142), and no chump of
 
 **The changes.** `Config.BlockHeldFog` (`block_fog.go`) and
 `Config.BlockDoubleStrike` (`block_double_strike.go`); the rules are in
-[bot.md](../bot.md#no-chump-under-a-held-fog-3615-blocks1-s75). Four
+[bot.md](../bot/3615-no-chump-under-a-held-fog.md). Four
 strength positions, each failing on develop and passing with the change:
 `judged-84297617-2894-s2`, `judged-f372d3b3-1994-s2` and
 `judged-3fae0bef-2446-s1` (Riot Control held; tagged `held-fog`), and

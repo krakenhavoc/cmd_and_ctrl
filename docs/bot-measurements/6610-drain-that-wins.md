@@ -1,7 +1,7 @@
 # A drain that wins the game (#6610, S75)
 
 `Config.DrainWinsNow` (`drain_win.go`, see
-[bot.md](../bot.md#death-drains-6610-6595-s75)): whenever the bot has
+[bot.md](../bot/6610-death-drains.md)): whenever the bot has
 priority, it sacrifices to a free outlet when the deaths drain out every
 opponent left, counting the creature tokens those deaths make and the
 counters they add. Off is the arena's `heuristic-without:DrainWinsNow`. Two of

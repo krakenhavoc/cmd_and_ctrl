@@ -6,7 +6,7 @@ Carrion Feeder in hand, against heuristic1 on 2 with Carmen, Cruel
 Skymarcher. It sacrificed Teysa for a "2 each" drain kill; Carmen gave 1
 back, heuristic1 sat on 1, and every later sacrifice netted nothing.
 **The change**, `Config.DrainCountsSacrificeGain` (`sacrifice_gain.go`),
-is in [bot.md](../bot.md#death-drains-6610-6595-s75): Carmen's row declares
+is in [bot.md](../bot/6610-death-drains.md): Carmen's row declares
 `fires: opponent_sacrifice`, `life_gain: 1`, the drain count takes that
 back for each creature it sacrifices, and a creature outlet can die to
 another outlet. The bot now casts Carrion Feeder ("lethal line: Carrion

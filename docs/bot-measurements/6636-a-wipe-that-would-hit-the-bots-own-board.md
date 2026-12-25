@@ -2,7 +2,7 @@
 
 `Config.DeadWipeKeepShare` keeps a wipe in hand at a quarter of its keep
 value while it would cost the bot more than its opponents
-([bot.md](../bot.md#a-wipe-that-would-hit-the-bots-own-board-6636-s75)). It
+([bot.md](../bot/6636-a-wipe-that-would-hit-the-bots-own-board.md)). It
 passes `judged-9dcccd09-1411-s1` (Teferi's loot discards Day of Judgment,
 not Withering Torment), whose line left `known-misses.txt`, and changes
 no other suite position. Develop `3b2996c94`, the three curated tables,

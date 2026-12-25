@@ -13,7 +13,7 @@ killed its holder:
 
 Take the Bait declares `prevent | combat_grant`, so `defensiveAnswerOnly`
 kept it off the shield price. **The change**, `Config.ShieldsWithExtras`
-(`shield_save.go`), is in [bot.md](../bot.md#mana-held-up-for-an-instant-6596-s75):
+(`shield_save.go`), is in [bot.md](../bot/6596-mana-held-up-for-an-instant.md):
 a spell that declares `prevent` and `shields_controller` takes the
 shield price whatever else it declares, and eleven catalog fogs now
 declare `shields_controller`. `TestFullShieldIsCastAgainstALethalAttack`

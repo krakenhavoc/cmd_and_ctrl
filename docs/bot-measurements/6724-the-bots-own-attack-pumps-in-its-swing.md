@@ -5,7 +5,7 @@ with Goreclaw, Polukranos and a Bristling Hydra against a tapped-out
 seat at 10 behind Thalia and a pro-creatures Aurelia. Goreclaw's attack
 trigger makes the swing lethal; the bot's own swing never counted it.
 `Config.OwnAttackPumps` (bot.md
-[The bot's own attack pumps in its swing](../bot.md#the-bots-own-attack-pumps-in-its-swing-6724-s75))
+[The bot's own attack pumps in its swing](../bot/6724-the-bots-own-attack-pumps-in-its-swing.md))
 counts it, and the position passes.
 
 Measured on develop `11a61a107` plus the change, 2026-12-18 UTC, decks

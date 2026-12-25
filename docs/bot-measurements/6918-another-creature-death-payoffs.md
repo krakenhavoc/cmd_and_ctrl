@@ -5,7 +5,7 @@ From #3615's round 13 lost games: Syr Konrad, the Grim ("whenever
 search, so the bot sacrificed him to its own outlet for a drain he no
 longer made (A 13016 sw round 8, twice; A 13020 sw; A 13029 sw). Eighteen
 "another creature" payoffs now declare `death_payoff_others_only`, and
-`Config.DrainOthersOnly` (bot.md [Death drains](../bot.md#death-drains-6610-6595-s75))
+`Config.DrainOthersOnly` (bot.md [Death drains](../bot/6610-death-drains.md))
 stops counting their own death. `death_drain_test.go` pins it: two Goats
 and Konrad drain 2, not 3, so a seat at 3 is out of reach and a seat at 2
 dies to the Goats; with Konrad alone the bot never feeds him to the

@@ -1,6 +1,6 @@
 # The land drop priced by the plays it leaves (#6765, S75)
 
-`Config.LandDropBySpend` ([bot.md](../bot.md#the-land-drop-priced-against-the-turns-mana-6625-s75)).
+`Config.LandDropBySpend` ([bot.md](../bot/6625-the-land-drop-priced-against-the-turns-mana.md)).
 Round 10's judged land windows (#6765) played a tapped land on a turn
 whose spells needed the untapped one. Three causes, one switch: a
 tapland was "idle" when any untapped land on offer cast nothing, even
