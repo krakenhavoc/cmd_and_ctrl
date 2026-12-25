@@ -57,6 +57,13 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaitForMainFromHand`.
 	WaitForMainFromHand bool
+	// WaitForMainFromGraveyard extends WaitForMain to an instant-speed
+	// activation of a card in the bot's own graveyard that costs mana
+	// (waitmain_graveyard.go): Skeleton Crew's {5}{B} return in the bot's
+	// upkeep tapped the mana a Commit at a 16/16 needed, and the bot died
+	// to that creature with Commit in hand. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:WaitForMainFromGraveyard`.
+	WaitForMainFromGraveyard bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
 	// abilities that target nothing, as with an empty stack (waitmain.go,
@@ -435,6 +442,8 @@ func timingDefaults(c *TimingConfig) {
 	c.ActivationsWaitForMain = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
+	// data98: and a graveyard card's instant-speed activation.
+	c.WaitForMainFromGraveyard = true
 	// #6719: untargeted triggers on the stack leave nothing to answer.
 	c.WaitPastTriggers = true
 	// #6681: a plus loyalty ability is used in the end step.
@@ -506,6 +515,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
+	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false
 	c.LoyaltyInEndStep = false
 	c.HoldKeepsColours = false
