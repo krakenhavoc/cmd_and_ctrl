@@ -43,8 +43,10 @@ func (p *Policy) orderStormLast(cands []*planCandidate) {
 // the window's best single move (seed 13840013 round 8, +2.50 over
 // +1.95, mana for both). castBeforeStorm is the same rule for that move:
 // on the bot's own main phase with the stack empty, when the move it
-// takes is a storm spell and another cast above the window's bar is on
-// offer that the mana pays for together with it, that cast goes first.
+// takes is a storm spell and another cast is on offer that the mana pays
+// for together with it, that cast goes first: one above the window's bar,
+// or one the turn's last window would make with the leftover mana
+// (Talrand at +1.95 was, after the Grapeshot).
 // Only a cast made at sorcery speed is moved ahead: an instant may be one
 // a hold rule keeps for an opponent's turn. The storm spell is still on
 // offer in the next window, one copy larger.
@@ -65,10 +67,16 @@ func (p *Policy) castBeforeStorm(st *state, moves []legal.Move, vals []float64, 
 		return 0, false
 	}
 	base := st.manaAvailable(p.manaModel(st))
-	best, bestVal := -1, bar
+	best, bestVal := -1, 0.0
 	for j := range moves {
 		m := moves[j]
-		if j == take || m.Kind != legal.KindCast || vals[j] <= bestVal || p.instantSpeed(st, m) {
+		if j == take || m.Kind != legal.KindCast || (best >= 0 && vals[j] <= bestVal) || p.instantSpeed(st, m) {
+			continue
+		}
+		// Above the window's bar, or a cast the turn's last window makes
+		// with the mana left over (ADR 0126 §5), which the storm spell
+		// leaves when the two are paid together.
+		if vals[j] <= bar && (vals[j] <= p.cfg.LeftoverThreshold || !p.leftoverEligible(st, m)) {
 			continue
 		}
 		cp := decode[castParams](m.Params)
