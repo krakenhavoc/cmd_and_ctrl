@@ -9326,6 +9326,9 @@ triggering exit's controller as the creature last existed, #8089),
 the beginning of the next end step" row: one delayed trigger with your
 `Body` for the card the triggering exit moved, if it is still in a
 graveyard and not a token; Agyrem, #8089),
+`TheEnteredGainsUntilEOT` (a "whenever another creature you control
+enters" row's "it gains <keyword> until end of turn", pinned to the
+object that entered; Rapid Augmenter, #8128),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is

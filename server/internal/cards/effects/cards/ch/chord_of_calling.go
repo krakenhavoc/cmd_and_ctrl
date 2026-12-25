@@ -24,7 +24,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6789a170-f2c5-4fc0-8a45-2b2361e67410",
 		Name:         "Chord of Calling",
-		Purpose:      game.Purpose{SearchesLibrary: true, Answers: game.AnswerMakesBlocker},
+		Purpose:      game.Purpose{SearchesLibrary: true, SearchesForX: true, Answers: game.AnswerMakesBlocker},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),

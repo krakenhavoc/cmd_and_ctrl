@@ -9353,6 +9353,23 @@ off in the arena's `heuristic-nokeepmana`) come in this order:
    left to the engine, which spends restricted mana first where it may.
 4. **A land or rock with a non-mana activated ability.**
 
+**A mana rock's ramp target comes first (#8120).** With
+`Config.RockKeepsRampTarget` (on, `keep_mana_rock.go`), a mana rock paid
+for in the bot's own main phase reserves, ahead of item 1, the cards it
+ramps into. These are the sorcery-speed cards in hand with a mana cost
+and no {X}, and the bot's commanders in the command zone at their tax,
+costliest first. Between two that cost the same, the one with more
+coloured symbols goes first, then a commander. The rock's own mana pays
+each target's generic first, and then a coloured symbol it makes. Each
+target that the sources left after the rock can pay is reserved, a step
+apart, at prices above every held instant's. A turn plan that casts the
+rock first spends the turn's mana on what follows it, so holding mana up
+has to wait. Before this, the reserve read the hand only and could not
+count the rock's mana. On seed 10010000, Mind Stone was paid with the
+only Mountain before Bello, Bard of the Brambles. On 10010300, Sol Ring
+was paid with Atsushi's second red source while Terminate's reserve held
+the first. `heuristic-without:RockKeepsRampTarget` turns it off.
+
 Inside a reserve, a creature or a utility land is taken before a plain
 source that is just as flexible, so the reserve keeps it untapped too. If
 that starves the cast, the reserve is tried again preferring the plain
@@ -16566,6 +16583,22 @@ castable from the graveyard now (`castable_here`, or an alternative cost on
 offer). Outside the bot's turn Muldrotha's permission is shut, so the view
 does not say so and the row keeps its price. `BaselineConfig()` turns it off;
 `heuristic-without:ReturnRowSkipsCastable` seats today's heuristic without it.
+
+## No regrowth into a hand the cleanup trims (#8136, S75)
+
+Phyrexian Reclamation's return was priced at the card's worth in hand
+whatever the hand held, so the mkc-revenant-recon seat paid {1}{B} and 2 life
+with its last mana into a hand of seven, four turns running (seed 10200303,
+rounds 7 to 10), and the cleanup discarded a card each time. With
+`Config.ReturnReadsHandRoom` (`return_hand_room.go`), on the bot's own turn,
+an activation that does nothing but return the bot's graveyard cards to its
+hand ranks below the pass when the hand has no room for them through the
+cleanup. The room is the maximum hand size less the cards held, the same
+source's returns already on the stack and, before the draw step, the card it
+draws, plus one play the bot can still make after paying: a land drop with a
+land in hand, or a card the mana left casts. `BaselineConfig()` turns it off;
+`heuristic-without:ReturnReadsHandRoom` seats today's heuristic without it.
+[Measurement](bot-measurements/8136-no-regrowth-into-a-full-hand.md).
 
 ## A free counter goes where it does the most (#7618, S75)
 

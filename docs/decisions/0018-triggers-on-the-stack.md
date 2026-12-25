@@ -6418,3 +6418,37 @@ No snapshot, wire or closure-field change.
   life-keyed anthem beside two gains still asks.
 
 **Back-out.** Dropping the `writesOnlyLifeAndDraws` clause in `characteristicReadConflict` brings the prompts back.
+
+## Amendment 2026-12-25 (twenty-fifth) — the creature that entered gains a keyword until end of turn, with a footprint (#8128) · Accepted · S75
+
+The same audit (#8128) found Rapid Augmenter's "whenever another creature you control with base power 1 enters, it gains
+haste until end of turn" in 16 prompts in 4 of 32 games: a closure, so every entry batch spread across it and another
+permanent's trigger asked (seed 4949106: beside Nesting Dovehawk's "+1/+1 counter" on itself).
+
+1. **One step.** `FootprintKeywordOnSubject` ("keyword_on_subject"): the permanent whose entering triggered the item (the
+   item's `Trigger.Object` on an `EventETB`) gains keywords until end of turn, a layer-6 record pinned to that object,
+   if it is still that object on the battlefield (CR 400.7). The step reads the object, writes it while it is there,
+   reads its own event, and emits nothing; an entry with no object snapshot is refused. The primitive is
+   `effects.TheEnteredGainsUntilEOT` (`Keywords`, `Label`); Rapid Augmenter's haste row is now a `Do` of it in the same
+   slot, keeping its catalog ref. It now also checks the object's epoch, so a creature that left and came back before
+   the item resolved no longer gains haste.
+2. **The argument.** A keyword record changes only the one object it names, so it is read as any write of that object:
+   another item that reads or writes it ties (Trostani's toughness read of the same creature asks), a rules-bearing
+   object makes the write a rules change (`markRulesLocked`), a P/T static on the board is the characteristic rule's,
+   and a delayed trigger or record naming it is the ripple rule's. Nothing watches a keyword being gained.
+3. **Not covered.** Ten Wizards Mountain's flying grant to every creature you control (#8089) writes a set locked in as
+   it resolves, which another item's entry can change; it needs its own argument. Rapid Augmenter's "if it wasn't cast"
+   row is still a closure (and misses tokens, #8131).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheEnteredGainsUntilEOT` gives the entering creature haste, emits
+  nothing, and declares the creature written.
+- `effects/tests/to/trigger_independence_entered_keyword_8128_test.go`: a cast 1/1 Elf under Rapid Augmenter and Marwyn,
+  the Nurturer (haste on the Elf beside Marwyn's counter on herself) resolves with no prompt and the Elf has haste; on
+  the base it asked "The game can't yet compare Rapid Augmenter's trigger with the others". With Trostani, whose gain
+  reads the same Elf's toughness, it still asks, counted under `object_tie`.
+
+**Back-out.** Restoring Rapid Augmenter's closure body brings the prompt back.

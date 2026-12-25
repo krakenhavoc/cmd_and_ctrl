@@ -5488,6 +5488,9 @@ export interface PurposeView {
   // #6696: an instant or sorcery whose own instruction is "Search your
   // library …" (Harrow).
   searches_library?: boolean;
+  // #8076: a spell with {X} in its cost that searches for a card of mana
+  // value X or less (Green Sun's Zenith, Finale of Devastation).
+  searches_for_x?: boolean;
   self_mill_tutor?: number;
   tokens?: number;
   // #3165: how many of `tokens` are creature tokens, and the lowercase

@@ -345,6 +345,14 @@ type Config struct {
 	// Maneuver was cast against Utter End and Path to Exile. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldSkipsExile bool
+	// XSearchWaits holds, in the bot's own turn, an X spell that searches
+	// the library for a card of mana value X or less (Green Sun's Zenith,
+	// Finale of Devastation) while next turn's X is at least twice this
+	// one plus three (x_tutor_wait.go, #8076). Off, the arena's
+	// `heuristic-without:XSearchWaits`, Finale was cast for X=1 on 22
+	// permanents and found Stitcher's Supplier. On in DefaultConfig; off
+	// in BaselineConfig.
+	XSearchWaits bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -458,6 +466,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-salvageoveranswer`.
 	SalvageYieldsToOwnAnswer bool
+	// SalvageNetsDoomReturn prices SalvageDoomedOwn's salvage at its
+	// return less what the dooming spell on the stack would give the bot
+	// back: Pongify under Generous Gift swaps an Elephant for an Ape
+	// (salvage_doom_return.go, data86). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SalvageNetsDoomReturn`.
+	SalvageNetsDoomReturn bool
 	// OwnLossUntapped charges removal at the bot's own tapped land or rock
 	// (a harmful pick, or one with a declared return) what the permanent is
 	// worth untapped, since it untaps in the bot's next untap step and the
@@ -1147,6 +1161,13 @@ type Config struct {
 	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ReturnRowSkipsCastable`.
 	ReturnRowSkipsCastable bool
+	// ReturnReadsHandRoom ranks below the pass, on the bot's own turn, an
+	// activation that does nothing but return the bot's graveyard cards to
+	// its hand when the hand has no room for them through the cleanup:
+	// Phyrexian Reclamation paid with the turn's last mana into a hand of
+	// seven (return_hand_room.go, #8136). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ReturnReadsHandRoom`.
+	ReturnReadsHandRoom bool
 	// PriceGraveyardCopyCasts adds to an instant or sorcery's cast the
 	// free copy its own GraveyardCopy cast payoff casts (Arcane
 	// Bombardment's first instant or sorcery each turn): the mean
@@ -3207,6 +3228,15 @@ type Config struct {
 	// baseline and the arena's `heuristic-nowipereserve`) prices a wipe
 	// by what it removes now only.
 	KeepWipeReserve float64
+	// WipeReserveUnderPressure scales KeepWipeReserve by how much of the
+	// bot's life the opposing creatures a cast sweep removes could swing
+	// for (wipe_reserve_pressure.go, #8130): min(1, 2·(1 − their power over
+	// its life)), floored at zero. Off, the arena's
+	// `heuristic-without:WipeReserveUnderPressure`, the reserve is whole,
+	// and at 16 life Deadly Tempest on five opposing creatures (14 power)
+	// was −0.37 beside Necromancy. On in DefaultConfig; off in
+	// BaselineConfig.
+	WipeReserveUnderPressure bool
 	// PriceCounterThreat prices a counter on an opponent's spell by what
 	// the spell would do to the bot (counter_threat.go, #6657): a sweep by
 	// what it removes from each seat, a spell at the bot's permanents by
@@ -5469,6 +5499,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokeepmana`.
 	KeepManaSources bool
+	// RockKeepsRampTarget reserves, under KeepManaSources, the sources the
+	// card a mana rock ramps into needs while the rock is paid for in the
+	// bot's own main phase (keep_mana_rock.go, #8120): the costliest
+	// sorcery-speed card in hand or commander in the command zone the
+	// sources left and the rock's own mana pay, ahead of every other
+	// reserve. Off, the reserve read the hand only, held instants and
+	// then the cheapest cards first, and could not count the rock's mana:
+	// Mind Stone was paid with the only Mountain before Bello. On in
+	// DefaultConfig; off in BaselineConfig.
+	RockKeepsRampTarget bool
 	// HoldKeepsColours reads holdUp's "this turn's line leaves the held
 	// card payable" check with the held card's coloured symbols kept out
 	// of the line's payment, as KeepManaSources and the auto-tapper pay
@@ -6510,6 +6550,12 @@ type Config struct {
 	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-crackbacktrample`.
 	CrackBackTrample bool
+	// CrackBackFocus weighs each opponent in that crack-back by the
+	// chance it swings at the bot, raised when the bot is the lowest
+	// living seat and when the bot is attacking that opponent this
+	// combat, in place of 1/len(opps) (crack_focus.go, #8135). On in
+	// DefaultConfig; off in BaselineConfig.
+	CrackBackFocus bool
 	// CrackBackReadsGoad reads goad into that crack-back (goad_crack.go,
 	// #7170): a creature of the bot's that owes an attack this combat
 	// (MustAttack) is not a blocker at home, and an opponent's creature
@@ -8651,8 +8697,10 @@ func DefaultConfig() Config {
 		// #3615: no counter for a spell that spares the bot.
 		PriceCounterRelevance: true,
 		KeepWipeReserve:       keepWipeReserve,
-		PriceCounterThreat:    true,
-		KeepCounterThreat:     keepCounterThreat,
+		// #8130: the wipe reserve shrinks with the threat it takes.
+		WipeReserveUnderPressure: true,
+		PriceCounterThreat:       true,
+		KeepCounterThreat:        keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
 		// #7977: a counter's payment to the countered player.
@@ -9278,6 +9326,8 @@ func DefaultConfig() Config {
 		ShieldsWithExtras: true,
 		// #8046: and not against an exile when it only grants indestructible.
 		ShieldSkipsExile: true,
+		// #8076: a Zenith waits for a much bigger X.
+		XSearchWaits: true,
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
 		HoldUpMana:       true,
@@ -9312,6 +9362,8 @@ func DefaultConfig() Config {
 		SalvageDoomedOwn: true,
 		// data31: not while its own counter keeps the permanent.
 		SalvageYieldsToOwnAnswer: true,
+		// data86: and not under a removal that gives as much back.
+		SalvageNetsDoomReturn: true,
 		// #7749: a tapped land it destroys is lost untapped.
 		OwnLossUntapped: true,
 		// data70: an opponent's tapped rock is removed untapped too.
@@ -9535,6 +9587,8 @@ func DefaultConfig() Config {
 		// return a card castable from the graveyard.
 		PriceEachPlayerReanimation: true,
 		ReturnRowSkipsCastable:     true,
+		// #8136: no regrowth into a hand the cleanup trims.
+		ReturnReadsHandRoom: true,
 		// #7895: Arcane Bombardment's free copy.
 		PriceGraveyardCopyCasts: true,
 		// #7577: a self-exiling trigger is not aimed at its own source.
@@ -9607,6 +9661,8 @@ func DefaultConfig() Config {
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
 		KeepManaSources: true,
+		// #8120: and a rock's payment keeps the card it ramps into.
+		RockKeepsRampTarget: true,
 		// #7061: a rock beside a held instant, its colours kept.
 		HoldKeepsColours: true,
 		// #7061: and a rock whose mana keeps the hold payable is cast.
@@ -9852,6 +9908,7 @@ func DefaultConfig() Config {
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
 		CrackBackTrample:     true,
+		CrackBackFocus:       true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
 		// #7546 (crack_back_growth.go).
@@ -10540,6 +10597,7 @@ func BaselineConfig() Config {
 	c.PressRunawayLeader = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
 	c.CrackBackCombatCounters = false
@@ -10814,6 +10872,7 @@ func BaselineConfig() Config {
 	c.PushOverkillCapped = false
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
+	c.WipeReserveUnderPressure = false
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
 	c.CounterPaysBack = false
@@ -11157,6 +11216,7 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
+	c.XSearchWaits = false
 	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
 	c.ShieldSpendTieBreak = false
@@ -11173,6 +11233,7 @@ func BaselineConfig() Config {
 	c.CounterReanimations = false
 	c.SalvageDoomedOwn = false
 	c.SalvageYieldsToOwnAnswer = false
+	c.SalvageNetsDoomReturn = false
 	c.OwnLossUntapped = false
 	c.OpposingLossUntapped = false
 	c.HoldSelectionForEndStep = false
@@ -11283,6 +11344,7 @@ func BaselineConfig() Config {
 	c.PriceReturnedCards = false
 	c.PriceEachPlayerReanimation = false
 	c.ReturnRowSkipsCastable = false
+	c.ReturnReadsHandRoom = false
 	c.PriceGraveyardCopyCasts = false
 	c.SelfExilePickSkipsSource = false
 	c.RegrowthSkipsCastable = false
@@ -11315,6 +11377,7 @@ func BaselineConfig() Config {
 	c.PriceTeamBaseXHand = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
+	c.RockKeepsRampTarget = false
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
