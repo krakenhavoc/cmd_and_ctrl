@@ -1046,6 +1046,19 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**A reanimation target is priced as its reanimation will price it**
+(#8158, `GraveyardPickReturnedWorth`, `graveyard_pick_worth.go`). The
+creature's worth above was its body (`CreatureValue`), but the reanimation
+that returns it prices the same card with `returnedPermanentValue`: its
+enters effect, its drain, its engine and its landing ability. So Vile
+Entomber, shown the whole library (#8154), ranked Ghalta over Gray Merchant
+with Exhume in hand, and Gray Merchant's devotion drain (33.42 against a body
+of 3.80 in that window) was only paid for once it was back. Both the candidate and the best creature
+already in the graveyard are now read that way, through a worth function on
+`graveyardPlan`, in a search and in a look that bins the rest. A static
+ability is still priced at the body (Elesh Norn's −2/−2), as it is on a
+reanimation. Off is `heuristic-without:GraveyardPickReturnedWorth`.
+
 **An escape keeps the creature cards it can bring back**
 (#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
 priced every graveyard card the bot can't cast from there at `FuelIdle`, so

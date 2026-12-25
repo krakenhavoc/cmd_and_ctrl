@@ -1126,6 +1126,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-entombhand`.
 	GraveyardPickByUse bool
+	// GraveyardPickReturnedWorth prices a creature card GraveyardPickByUse
+	// puts into the graveyard, and the best one already there, as the
+	// reanimation that returns it will: its enters effect, static sweep,
+	// engine and drain, not its body alone (graveyard_pick_worth.go). On in
+	// DefaultConfig; off in BaselineConfig.
+	GraveyardPickReturnedWorth bool
 	// LookBinsByUse prices a look that puts one card into the hand and
 	// the rest into the graveyard (Forbidden Alchemy, Professor Onyx's
 	// +1) by what the binned cards do there too, with GraveyardPickByUse's
@@ -9678,6 +9684,8 @@ func DefaultConfig() Config {
 		PriceGraveyardSearch: true,
 		// #7566: and by its graveyard plans.
 		GraveyardPickByUse: true,
+		// bot108: and a creature is priced as its reanimation will price it.
+		GraveyardPickReturnedWorth: true,
 		// #7643's audit: and so are the cards a look bins.
 		LookBinsByUse: true,
 		// #7643's audit: Worldspine Wurm doesn't stay there.
@@ -11460,6 +11468,7 @@ func BaselineConfig() Config {
 	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
+	c.GraveyardPickReturnedWorth = false
 	c.LookBinsByUse = false
 	c.GraveyardLeaversWorthless = false
 	c.FuelKeepsReanimationTargets = false

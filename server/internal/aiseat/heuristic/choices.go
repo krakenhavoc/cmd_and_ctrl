@@ -693,7 +693,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {
 				// #7566 (graveyard_pick.go): what it does once it is there.
 				if plan == nil {
-					pl := st.graveyardPlanFor(p.cfg, ch)
+					pl := p.graveyardPlanOf(st, ch)
 					plan = &pl
 				}
 				v += st.graveyardPickValue(p.cfg, *plan, c)

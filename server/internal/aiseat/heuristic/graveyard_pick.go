@@ -61,6 +61,17 @@ type graveyardPlan struct {
 	share  float64
 	best   float64
 	payoff float64
+	// worth prices a creature card on the battlefield; nil is its body
+	// (Weights.CreatureValue). graveyard_pick_worth.go sets it.
+	worth func(*protocol.CardView) float64
+}
+
+// worthOf is c on the battlefield, by pl's worth.
+func (pl graveyardPlan) worthOf(st *state, c *protocol.CardView) float64 {
+	if pl.worth != nil {
+		return pl.worth(c)
+	}
+	return st.w.CreatureValue(c)
 }
 
 // graveyardPlanFor reads the bot's graveyard plans for search choice ch.
@@ -122,7 +133,7 @@ func (st *state) graveyardPickValue(cfg Config, pl graveyardPlan, c *protocol.Ca
 		return paid
 	}
 	if isCreature(c) {
-		cv := st.w.CreatureValue(c)
+		cv := pl.worthOf(st, c)
 		back = pl.share * (max(cv-pl.best, 0) + graveyardPickBackup*min(cv, pl.best))
 	}
 	switch {
