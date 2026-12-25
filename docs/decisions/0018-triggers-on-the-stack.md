@@ -6126,3 +6126,27 @@ was a closure.
   beside Exquisite Blood, and beside Cruel Celebrant's gain.
 
 **Back-out.** Pointing the row back at its closure brings every prompt back.
+
+## Amendment 2026-12-25 (seventeenth) — "each opponent loses N life and you gain the life lost" declares its steps (#8080) · Accepted · S75
+
+The same trig45 audit found Kokusho, the Evening Star's death trigger asking beside every other death trigger (7 of 518
+prompts in 60 games: Grim Haruspex's draw, Falkenrath Noble's and Blood Artist's drains, Cruel Celebrant, Zulaport
+Cutthroat). Every row that drains through `effects.B21DrainEachOpponentAndGainTheTotal` called it from a closure.
+
+1. **No new step.** `effects.DrainEachOpponentGainTheTotal{N}` is that helper as a Do step, and declares
+   `FootprintLoseLifeEachOpponent` N and then `FootprintGainLife`, the shape Cruel Celebrant's drain already declares.
+2. **Why the gain needs no amount.** The gain is the sum of what the opponents lost. Each loses a fixed N, so another
+   item in the batch can change the sum only by taking an opponent out of the game first. The elimination rule reads
+   the step's losses and asks in exactly that case. A life-total watcher still reacts to both steps.
+3. **Rows.** Kokusho, Agent of Masks, Subversion and Servant of Tymaret use the step as their whole Effect. Gray
+   Merchant (a devotion count), Exsanguinate and Debt to the Deathless (spells, never in a batch), extort, and the
+   activated drains keep calling the helper. Row keys and labels are unchanged, and the keyed gain tail
+   (`drain/gain-the-life-lost`) is the same; no snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_8080_test.go`: the four rows declare the two steps; Kokusho dying beside Grim
+  Haruspex and beside Falkenrath Noble goes on with no prompt, and every loss, gain and draw lands; with the opponent
+  at 5 it still asks.
+
+**Back-out.** Pointing the rows back at their closures brings every prompt back.

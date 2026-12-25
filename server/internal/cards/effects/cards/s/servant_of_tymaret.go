@@ -29,9 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventUntapCard, effects.Self,
 				"Servant of Tymaret — each opponent loses 1 life and you gain the life lost (inspired)",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.B21DrainEachOpponentAndGainTheTotal(g, item, 1)
-				}),
+				effects.Do(effects.DrainEachOpponentGainTheTotal{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{effects.RegenerateThisRow("{2}{B}")},
 	})
