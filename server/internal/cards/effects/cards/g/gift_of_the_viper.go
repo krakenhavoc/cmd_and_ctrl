@@ -21,9 +21,9 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7b1a59db-0ffc-490b-a881-c8192f3747db",
 		Name:         "Gift of the Viper",
-		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant},
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.LastingBenefit(0, 1, 1, "reach", "deathtouch")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target creature"),
+		Targets:      effects.Beneficial(effects.TargetCreature("target creature")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

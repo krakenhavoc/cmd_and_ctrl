@@ -1969,14 +1969,19 @@ modeLoop:
 			emit(altCostSets[0], first.modes, first.targets, first.delveFull.x, first.life, first.delveFull.cost, first.dist, first.discards, first.sacs, first.delveFull.ids, nil)
 		}
 	}
-	// #6711: more announcements of an X paid in life, named by the
-	// policy (Options.OfferX), out of the leftover budget for the #1013
-	// reason. Only where the mana cost has no {X} slot, so the price the
-	// first announcement solved is the price of every one; the move's
-	// open range (ADR 0122 §6.2) already says each is payable with the
-	// rest of its params unchanged.
-	if e.opts.OfferX != nil && first.xv != nil && first.xv.Min != nil && first.xv.Max != nil &&
-		addCost != nil && addCost.PayLifeX && first.cost.XSlots == 0 {
+	// #6711: more announcements of an open X, named by the policy
+	// (Options.OfferX), out of the leftover budget for the #1013 reason.
+	// An X paid in life is offered only where the mana cost has no {X}
+	// slot, so the price the first announcement solved is the price of
+	// every one. #8259: an X paid in mana alone (Thieving Skydiver's
+	// kicker {X}) is offered at the mana it charges, which the emitter
+	// stamps for each. The move's open range (ADR 0122 §6.2) already says
+	// each is payable with the rest of its params unchanged; the mana one
+	// is checked again below, because mana that pays only for a large
+	// enough spell (#4694) can pay for the largest X and not a smaller.
+	lifeX := addCost != nil && addCost.PayLifeX && first.cost.XSlots == 0
+	manaX := first.cost.XSlots > 0 && (addCost == nil || !addCost.PayLifeX && !addCost.BlightX && !addCost.ChoosesNumber)
+	if e.opts.OfferX != nil && first.xv != nil && first.xv.Min != nil && first.xv.Max != nil && (lifeX || manaX) {
 		lo, hi := *first.xv.Min, *first.xv.Max
 		seen := map[int]bool{first.x: true}
 		for _, x := range e.opts.OfferX(card.InstanceID, lo, hi) {
@@ -1984,6 +1989,9 @@ modeLoop:
 				continue
 			}
 			seen[x] = true
+			if manaX && !e.canPayExcluding(first.cost, x, spend, first.autoTapExclusions(first.alt)) {
+				continue
+			}
 			if budget <= 0 {
 				e.budgetSpent()
 				break

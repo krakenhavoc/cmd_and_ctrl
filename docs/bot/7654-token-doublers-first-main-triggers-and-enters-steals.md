@@ -29,8 +29,8 @@ switch that prices it. `BaselineConfig()` turns all three off, and
   permanent, with the ramp a mana source brings. Hexproof, shroud and a ward it
   can't pay after the cast leave a target out.
 
-The enumerator offers the Skydiver's kicker at one X, the most the mana pays
-for, so the bot can't take a Sol Ring for less.
+The Skydiver's kicker was offered at one X, the most the mana pays for, until
+[#8259](8259-a-steal-bounded-by-x-is-cast-for-the-x-it-needs.md).
 [Measurement](../bot-measurements/7654-three-declarations.md).
 
 Bloodletter of Aclazotz ("if an opponent would lose life during your turn,

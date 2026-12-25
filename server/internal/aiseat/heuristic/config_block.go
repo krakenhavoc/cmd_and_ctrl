@@ -432,6 +432,14 @@ type BlockConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocombatgrants`.
 	GrantCombatSaves bool
+	// PriceLastingPumps prices counters put on the bot's own creature (a
+	// target purpose with `lasting` "benefit" and a `pump`: Gift of the
+	// Viper) by the declared block they change or the item on the stack
+	// they save it from (lasting_pump.go, #8250). Off (the baseline and
+	// `heuristic-without:PriceLastingPumps`) such a pick is the flat
+	// OwnPermanentTarget, and the bot never cast the card. On in
+	// DefaultConfig.
+	PriceLastingPumps bool
 	// BlockSavesWalkers prices the damage a block stops on an attacker
 	// aimed at the bot's own planeswalker by the share of the walker it
 	// keeps, not by life (block_walker.go, #6899). On in DefaultConfig;
@@ -772,6 +780,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockHalvingHits = true
 	// #6637: Mother of Runes saves a blocker.
 	c.GrantCombatSaves = true
+	// #8250: and counters that change a block.
+	c.PriceLastingPumps = true
 	// #7819: no station past the highest station number.
 	c.StationStopsWhenFull = true
 	// #6791: a tap cost pays for the blockers it taps.
@@ -880,6 +890,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
+	c.PriceLastingPumps = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false

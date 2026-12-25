@@ -3512,6 +3512,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   Elves") keeps `BenefitUntilEOT(slot, 0, 0, ...)`.
   `TestPumpXDeclarationsMatchThePrintedCard` holds both to the printed
   words, and `effects.Register` refuses one on a harm.
+- **Counters put on a target**, to stay, are
+  `LastingBenefit(slot, power, toughness, keywords...)`: the size the
+  +1/+1 counters add and the keywords the keyword counters give. Gift of
+  the Viper's "+1/+1 counter, a reach counter, and a deathtouch counter"
+  is `ForTargets(LastingBenefit(0, 1, 1, "reach", "deathtouch"))`
+  ([#8250](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8250)).
+  Under `PriceLastingPumps` the bot prices the pick by the fight it
+  changes. Only on a spell whose every change to the target is those
+  counters (an untap beside them is left unsaid), with a printed number of
+  them; one that also pumps until end of turn declares `BenefitUntilEOT`.
+  `TestLastingPumpsMatchTheirWords` holds it to the oracle fixture.
 - **`TeamPump`** goes on an activated row of the controller's own whose
   whole effect is "creatures you control get +N/+M and/or gain
   [keywords] until end of turn", with the printed amounts: Purphoros, God

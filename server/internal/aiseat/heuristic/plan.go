@@ -271,7 +271,9 @@ func (p *Policy) planTurn(ctx context.Context, st *state, moves []legal.Move, va
 	out, ok := p.searchPlan(ctx, st, p.planCandidates(st, moves, vals))
 	// #7495: and with a Phyrexian card's all-life cast in place of its
 	// mana one (plan_phyrexian.go).
-	return p.phyrexianPlan(ctx, st, moves, vals, out, ok)
+	out, ok = p.phyrexianPlan(ctx, st, moves, vals, out, ok)
+	// #8259: and with a thief cast for a smaller X (enter_steal_x.go).
+	return p.stealXPlan(ctx, st, moves, vals, out, ok)
 }
 
 // searchPlan is planTurn's search over one list of ranked candidates.
@@ -596,6 +598,8 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 				// #7811: an Everflowing Chalice makes what its kicks put on it.
 				c.amount += p.castMana(c.card, cp)
 			}
+			// #8259 (enter_steal_x.go): a thief makes what it takes makes.
+			c.amount += p.stolenMana(st, c.card, cp)
 			if p.cfg.PricePurposes {
 				c.amount += max(0, ps.lands-len(cp.SacrificeIDs))
 			}
