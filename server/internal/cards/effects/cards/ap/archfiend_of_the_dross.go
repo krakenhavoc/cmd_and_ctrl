@@ -42,18 +42,9 @@ func init() {
 					return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
 				},
 				Key: "Archfiend of the Dross — its controller loses 2 life",
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-					dead, ok := effects.DiedCreature(ev, g)
-					if !ok {
-						return nil
-					}
-					item := game.NewTriggeredItem(source, "Archfiend of the Dross — its controller loses 2 life")
-					item.Params.Player = effects.LeftUnderControlOf(ev, dead)
-					return item
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Params.Player, -2)
-				},
+				// #8295: the loser is the exit's stamped controller, so the
+				// row declares a footprint.
+				Effect: effects.Do(effects.TheLeaverControllerLosesLife{N: 2}),
 			},
 		},
 	})

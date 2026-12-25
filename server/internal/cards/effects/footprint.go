@@ -132,6 +132,10 @@ func (s TheLeaverControllerDraws) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintLeaverControllerDraws, N: s.N}, s.N > 0
 }
 
+func (s TheLeaverControllerLosesLife) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintLeaverControllerLosesLife, N: s.N}, s.N > 0
+}
+
 func (s TheCasterDraws) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCasterDraws, N: s.N}, s.N > 0
 }
@@ -493,6 +497,39 @@ func (s TheLeaverControllerDraws) Apply(ctx *Context) error {
 		return nil
 	}
 	return ctx.Game.DrawNForEffect(drawer, s.N)
+}
+
+// TheLeaverControllerLosesLife is "that player loses N life" or "its
+// controller loses N life" on a "whenever a creature an opponent
+// controls dies" row (Massacre Wurm, Archfiend of the Dross, #8295): the
+// player who controlled the creature as it last existed on the
+// battlefield (CR 603.10a), the triggering EventLTB's stamp, loses N
+// life if they are still in the game, as a life change that names the
+// item's source and no damage. An exit logged with no stamp falls back
+// to the card's controller as it sits now, as LeftUnderControlOf does;
+// the check reads only a stamped one.
+type TheLeaverControllerLosesLife struct {
+	N int
+}
+
+func (s TheLeaverControllerLosesLife) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventLTB {
+		return nil
+	}
+	ev := item.Trigger.Event
+	loser, known := ev.LeftUnderControlOf()
+	if !known {
+		c, ok := ctx.Game.LookupCardForEffect(ev.CardID)
+		if !ok {
+			return nil
+		}
+		loser = c.Controller
+	}
+	if loser == uuid.Nil || ctx.Game.PlayerByIDForEffect(loser) == nil {
+		return nil
+	}
+	return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), loser, -s.N)
 }
 
 // TargetPlayerLosesLife is "target player loses N life": the first player

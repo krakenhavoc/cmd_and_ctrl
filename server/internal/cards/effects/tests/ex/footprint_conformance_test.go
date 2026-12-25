@@ -157,6 +157,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
 	// #8089: Takenuma's "its controller draws a card".
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
+	// #8295: Massacre Wurm's "that player loses 2 life".
+	"TheLeaverControllerLosesLife": {step: effects.TheLeaverControllerLosesLife{N: 2}, left: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".

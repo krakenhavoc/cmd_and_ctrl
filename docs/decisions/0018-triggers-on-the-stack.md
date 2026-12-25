@@ -6837,3 +6837,34 @@ No snapshot, wire or closure-field change.
   Mikaeus's undying, Impact Tremors beside the wolf, and a 1/1 persist creature still ask.
 
 **Back-out.** Dropping the three `keyedBodyFootprints` entries brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-seventh) — the dying creature's controller loses life, with a footprint (#8295) · Accepted · S75
+
+The trig58 audit found Massacre Wurm's "whenever a creature an opponent controls dies, that player loses 2 life" and
+Archfiend of the Dross's "…, its controller loses 2 life" written as closures with `Params.Player`. So a wipe that killed
+an opponent's creatures beside any other death trigger asked: Massacre Wurm and Blood Artist over two of an opponent's
+Bears gave a 6-item prompt, "The game can't yet compare Massacre Wurm's trigger with the others".
+
+1. **One step.** `FootprintLeaverControllerLosesLife` ("leaver_controller_loses_life"): the player who controlled the
+   departing permanent as it last existed (CR 603.10a), the triggering `EventLTB`'s stamp, loses N life. It is read as
+   `FootprintLeaverControllerDraws` (twenty-second amendment) is, only from a stamped exit and while that player is in
+   the game, and the loss is `FootprintLoseLifeEachOpponent`'s for that one player. The primitive is
+   `effects.TheLeaverControllerLosesLife`. Both rows are now `Do(TheLeaverControllerLosesLife{N: 2})`, keeping their
+   slots and so their catalog refs.
+2. **The argument** is the twenty-second amendment's. The loser is fixed by the triggering event before the batch exists,
+   so the step costs the same player the same life in every order. Losses commute with losses and with other players'
+   gains. A loss that can take that player to 0 partway through is still the elimination rule's, and a life watcher on
+   the board is still the reactor rule's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheLeaverControllerLosesLife` costs the exit's controller 2 life
+  and does nothing else.
+- `effects/tests/to/trigger_independence_leaver_loses_life_8295_test.go`: both rows declare the step. Wrath of God over
+  Massacre Wurm (or Archfiend of the Dross), Blood Artist and an opponent's two Bears resolves with no prompt, and the
+  opponent loses 8 (on the base it asked). With the opponent at 3 it still asks, for the elimination reason.
+
+**Back-out.** Restoring the two closure rows brings the prompt back.
+

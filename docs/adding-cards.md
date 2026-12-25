@@ -9400,6 +9400,10 @@ triggering exit's controller as the creature last existed, #8089),
 `TheCasterDraws` (a "whenever a player casts" row's "that player draws
 N cards", read off the triggering cast's caster; Coal Hill School,
 #8089),
+`TheLeaverControllerLosesLife` (a "whenever a creature an opponent
+controls dies" row's "that player loses N life", read off the
+triggering exit's controller; Massacre Wurm, Archfiend of the Dross,
+#8295),
 `ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
 the beginning of the next end step" row: one delayed trigger with your
 `Body` for the card the triggering exit moved, if it is still in a

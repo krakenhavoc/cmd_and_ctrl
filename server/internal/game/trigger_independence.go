@@ -96,6 +96,12 @@ const (
 	// FootprintDrawStepPlayerDraws, read only while the event names that
 	// player and they are in the game.
 	FootprintLeaverControllerDraws FootprintKind = "leaver_controller_draws"
+	// FootprintLeaverControllerLosesLife: the same player, the one who
+	// controlled the departing permanent as it last existed, loses N
+	// life (Massacre Wurm's "that player loses 2 life", Archfiend of the
+	// Dross's "its controller loses 2 life", #8295). Read only from a
+	// stamped exit and while that player is in the game.
+	FootprintLeaverControllerLosesLife FootprintKind = "leaver_controller_loses_life"
 	// FootprintCasterDraws: the player who cast the spell that triggered
 	// the item, its Trigger.Event.Actor on an EventCast, draws N cards
 	// (Coal Hill School's "that player draws a card", #8089). One player
@@ -2001,6 +2007,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[drawer.ID] = true
 		a.draws[drawer.ID] += s.N
 		a.emit(EventDrawCard)
+	case FootprintLeaverControllerLosesLife:
+		// The loser is fixed by the triggering exit before the batch
+		// exists, as FootprintLeaverControllerDraws's drawer is; the loss
+		// is then FootprintLoseLifeEachOpponent's, for one player.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB {
+			return false
+		}
+		who, stamped := t.Trigger.Event.LeftUnderControlOf()
+		loser := g.playerByIDLocked(who)
+		if !stamped || who == uuid.Nil || loser == nil || loser.Eliminated {
+			return false
+		}
+		a.life[who] |= lifeDown
+		a.lifeLoss[who] += s.N
+		a.emit(EventChangeLife)
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
