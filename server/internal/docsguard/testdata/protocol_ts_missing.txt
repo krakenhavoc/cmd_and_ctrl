@@ -150,6 +150,7 @@ PurposeView.shields_controller
 PurposeView.standing_grant
 PurposeView.steals
 PurposeView.strips_protection
+PurposeView.survive_blinks_self
 PurposeView.survive_needs_gift
 PurposeView.target_counters
 PurposeView.team_base_x

@@ -301,6 +301,10 @@ type PurposeView struct {
 	// SurviveNeedsGift: its `survive` answer holds only when its gift
 	// was promised (#6789, Dawn's Truce).
 	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
+	// SurviveBlinksSelf: its `survive` answer exiles its own source and
+	// returns it at once, which a targeted item misses and a sweep does
+	// not (#8241, Aethergeode Miner).
+	SurviveBlinksSelf bool `json:"survive_blinks_self,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer.
@@ -1082,6 +1086,7 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	q.SurviveBlinksSelf = false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
@@ -1850,6 +1855,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
+		SurviveBlinksSelf:           p.SurviveBlinksSelf,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,

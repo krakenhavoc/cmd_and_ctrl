@@ -251,6 +251,15 @@ type SaveConfig struct {
 	// `heuristic-without:OwnFlickerSaves`) Ephemerate under Path to
 	// Exile keeps the flat own-permanent price and is never cast.
 	OwnFlickerSaves bool
+	// BlinkSurvivesTargetsOnly prices a `survive` row that exiles its
+	// own source and returns it at once (SurviveBlinksSelf: Aethergeode
+	// Miner) by what it does: a new object (CR 400.7) that an item
+	// targeting the creature misses, back before a declared sweep
+	// resolves and dies to it (survive_blink.go, #8241). Off (the
+	// baseline and `heuristic-without:BlinkSurvivesTargetsOnly`) it saves
+	// the whole creature from either, and two Aetherstorm Rocs refunding
+	// the energy kept the Miner blinking under Kozilek's Return.
+	BlinkSurvivesTargetsOnly bool
 }
 
 // saveDefaults sets the shipped values.
@@ -318,6 +327,8 @@ func saveDefaults(c *SaveConfig) {
 	c.GiftPicksSaveNothing = true
 	// #8027: a flicker of its own creature saves it from removal.
 	c.OwnFlickerSaves = true
+	// #8241: a blink of its own source doesn't outlast a sweep.
+	c.BlinkSurvivesTargetsOnly = true
 }
 
 // saveBaseline turns off what BaselineConfig leaves out.
@@ -355,4 +366,5 @@ func saveBaseline(c *SaveConfig) {
 	c.CombatReadsPrevention = false
 	c.GiftPicksSaveNothing = false
 	c.OwnFlickerSaves = false
+	c.BlinkSurvivesTargetsOnly = false
 }

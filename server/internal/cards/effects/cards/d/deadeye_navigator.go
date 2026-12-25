@@ -38,7 +38,7 @@ func init() {
 			Key: deadeyeNavigatorGrant,
 			Activated: []effects.ActivatedAbility{{
 				Label:   "{1}{U}: Exile this creature, then return it to the battlefield under your control.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurviveBlinksSelf: true}, // #8241: back before a sweep resolves
 				Cost:    effects.ManaCost("{1}{U}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					if !effects.SourceIsStillThisPermanent(g, item) {

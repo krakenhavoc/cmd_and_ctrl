@@ -601,6 +601,15 @@ type Purpose struct {
 	// reader prices the survive only on a cast that promises the gift.
 	// Declared on the card only.
 	SurviveNeedsGift bool
+	// SurviveBlinksSelf is set on an activated row whose `survive` answer
+	// exiles its own source and returns it to the battlefield at once
+	// (#8241): Aethergeode Miner's "Pay {E}{E}: Exile this creature, then
+	// return it to the battlefield under its owner's control". It comes
+	// back as a new object (CR 400.7), so an item that targets the
+	// creature no longer finds it, but the creature is back before an
+	// untargeted sweep resolves and dies to it. A reader prices the
+	// survive against a targeted item only. Declared on the row only.
+	SurviveBlinksSelf bool
 	// RemovesByBounce is set on a spell whose removal of its target
 	// permanent returns it to its owner's hand (#7088): Into the Roil,
 	// Repulse. Indestructible does not answer it either (CR 702.12b
@@ -3476,6 +3485,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
+		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
