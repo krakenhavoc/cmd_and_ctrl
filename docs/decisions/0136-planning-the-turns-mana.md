@@ -1210,6 +1210,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 **Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
 
+### Amendment 2026-12-25: the swap is skipped only when the held cards are also payable together ([#8211](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8211))
+
+**Why.** `keepHeldCardsLocked` calls the swap when the plan leaves the payable held cards not castable together (tap34, #7880). But the swap returned at once when no `Keep` source was tapped and every held card the board could pay was payable, and it never compared `together`. In tap49's audit (seed 4949906, turn 24), Nyxbloom Ancient's seat paid a `{5}{G}{U}` with Command Tower and Tropical Island, holding Opposition `{2}{U}{U}` and Mana Drain `{U}{U}`. That left three Forests and an Island. Each blue card was payable alone, but the two together were one blue short. Tropical Island and a Forest pay the same cost and keep the Tower. The climb left the Tower out, the planner took the Tropical Island and the Island, which scored the same, and the swap that would have tried the Forest returned before it started.
+
+**What changes.** The swap's early return also needs the plan's `together` to reach that of the untapped board (`judge(nil)`).
+
+**Never weaker or stronger.** Ordering only: the swap is asked in one more case, and it moves only to a plan of the same cost from the same candidates that the held-cards judge ranks higher and that spends nothing dearer.
+
+**Back-out** is in `autotap_tap49_together_test.go`. Dropping the `together` comparison fails `TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether`. `TestAutoTapWithOneHeldBlueSpellIsUnchanged` is the guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
