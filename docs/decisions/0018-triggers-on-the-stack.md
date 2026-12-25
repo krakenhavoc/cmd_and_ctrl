@@ -6868,3 +6868,46 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Restoring the two closure rows brings the prompt back.
 
+## Amendment 2026-12-25 (thirty-eighth) — counters on each creature of a type, and tokens counted off the item, with footprints (#8298) · Accepted · S75
+
+The trig58 audit found four death payoffs with no footprint, so a wipe over any of them beside another death trigger
+asked "The game can't yet compare X's trigger with the others". Two of them fit a step: Cordial Vampire's "put a +1/+1
+counter on each Vampire you control" was a closure, and Elenda, the Dusk Rose's "create X 1/1 Vampire tokens, where X is
+Elenda's power" was a closure over the X her `Build` froze. Wrath of God over Elenda, Blood Artist and a Bear beside an
+opponent's two Bears gave a 10-item prompt.
+
+1. **`FootprintCounterOnEachSubtype`** ("counter_on_each_subtype", with the new `FootprintStep.Subtype`): N counters of
+   kind `Counter` on each creature the item's controller controls with the subtype, as the source's text names it (CR
+   612.2, read through `TextReaderForEffect`, which answers a departed source's last words). The check reads the
+   creatures through the layers as the item would resolve now: each is read and written, so another item that touches
+   one is an object tie, and the item sets `traitReads`. The set itself is read: an item that can put a permanent onto
+   the battlefield under that player (an entry it records under them, or an entry it does not place) asks, as the
+   reactor rule does, with the sentence "<card> watches permanents entering the battlefield". The entry is not
+   filtered by subtype; an entry of another type still asks. The primitive is `effects.CounterOnEachOfTypeYouControl`,
+   and Cordial Vampire's row is now `Do(CounterOnEachOfTypeYouControl{Subtype: "Vampire"})`.
+2. **`FootprintCreateToken` with `AmountFromItem`**: the token step whose count is the item's `Params.Amount`, as the
+   S82 drain and Sanguine Bond's loss read theirs (#8064). The count is frozen as the trigger is put on the stack (Elenda's
+   last-known power, CR 603.10a, 608.2h), so no item of the batch can change it, and the token step reads nothing else.
+   The primitive is `effects.CreateTokensForItemAmount`; Elenda's death row keeps its `Build` and is now
+   `Do(CreateTokensForItemAmount{…})`. Both rows keep their slots and so their catalog refs.
+3. **The argument.** After a wipe every Vampire is gone, so Cordial Vampire's counters land on nothing in every order,
+   and Elenda's counters on herself find no Elenda; the tokens she leaves are the same tokens in every order. Counters
+   on living Vampires beside a drain that reads none of them are the same counters in every order. Where the order
+   shows it still asks: Elenda dying under a living Cordial Vampire puts Vampires onto the battlefield that the counters
+   reach only if her trigger resolves first.
+
+Fecundity (a "may" decided by the dying creature's controller) and Mimic Vat (an optional exile and the artifact's own
+exile pile) are not described: each needs a design of its own, recorded on #8298.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterOnEachOfTypeYouControl` puts a counter on the
+  controller's two Vampires and not the opponent's, and `CreateTokensForItemAmount` makes the item's two tokens, each
+  within its declaration.
+- `effects/tests/to/trigger_independence_vampire_payoffs_8298_test.go`: both rows declare the steps. Wrath of God over
+  Cordial Vampire and Blood Artist, or over Elenda and Blood Artist, resolves with no prompt (on the base both asked), and
+  a Bear dying under Cordial Vampire and Blood Artist too. Elenda dying alone under a living Cordial Vampire still asks.
+
+**Back-out.** Restoring the two closure effects brings the prompts back.

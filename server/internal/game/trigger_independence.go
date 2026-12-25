@@ -111,6 +111,14 @@ const (
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
+	// FootprintCounterOnEachSubtype: N counters of kind Counter on each
+	// creature the item's controller controls with subtype Subtype, as
+	// the source's text names it (CR 612.2), read as the item resolves
+	// (Cordial Vampire's "put a +1/+1 counter on each Vampire you
+	// control", #8298). The creatures are read through the layers, and
+	// the set changes with any permanent another item puts onto the
+	// battlefield under that player.
+	FootprintCounterOnEachSubtype FootprintKind = "counter_on_each_subtype"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintSacrificeTargets: its controller sacrifices each permanent
@@ -412,8 +420,12 @@ func KeyedFootprintBodies() []string {
 type FootprintStep struct {
 	Kind FootprintKind
 	N    int
-	// Counter is the counter kind of a FootprintCounterOnSource step.
+	// Counter is the counter kind of a FootprintCounterOnSource or
+	// FootprintCounterOnEachSubtype step.
 	Counter string
+	// Subtype is the printed creature type a FootprintCounterOnEachSubtype
+	// step counts, before a text change (#8298).
+	Subtype string
 	// TokenKey is the catalog key of a FootprintCreateToken step's
 	// template ("" for one with no entry), and TokenManual whether the
 	// template carries printed text the engine leaves to the table. A
@@ -439,12 +451,13 @@ type FootprintStep struct {
 	// step reads: all of it for a FootprintCondPlayers, and besides the
 	// battlefield for a FootprintCondBoard (#7660).
 	PlayerReads []FootprintPlayerRead
-	// AmountFromItem marks a FootprintLoseLifeEachOpponent or
-	// FootprintTargetPlayerLosesLife step whose amount is the item's own
-	// Params.Amount, frozen as the trigger was put on the stack (S82
-	// S8-01, Lurking Spinecrawler: "for each of that spell's colors, each
-	// opponent loses 1 life"; #8064, Sanguine Bond: "target opponent
-	// loses that much life"). N is unused.
+	// AmountFromItem marks a FootprintLoseLifeEachOpponent,
+	// FootprintTargetPlayerLosesLife or FootprintCreateToken step whose
+	// amount is the item's own Params.Amount, frozen as the trigger was
+	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
+	// that spell's colors, each opponent loses 1 life"; #8064, Sanguine
+	// Bond: "target opponent loses that much life"; #8298, Elenda, the
+	// Dusk Rose: "X tokens, where X is Elenda's power"). N is unused.
 	AmountFromItem bool
 	// TokenNonland marks a FootprintCreateToken step whose template is
 	// known not to be a land: it has a type line, and land is not on it.
@@ -565,6 +578,12 @@ type triggerAccess struct {
 	// infect, wither or toxic, or a chosen target's legality (CR
 	// 608.2b reads its characteristics).
 	traitReads bool
+	// subtypeReads are the subtypes, as the source's text names them,
+	// of the creatures under the item's controller that a
+	// FootprintCounterOnEachSubtype step counts as it resolves (#8298):
+	// another item that puts a permanent onto the battlefield under that
+	// player can add one.
+	subtypeReads []string
 	// tokenWatches are the event kinds the keyword triggers of a token
 	// the item creates watch. Such a token enters partway through the
 	// batch, so it sees the events of the items after it and not of
@@ -691,6 +710,21 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange b
 			continue
 		}
 		return true
+	}
+	return false
+}
+
+// entersUnder reports whether the item can put a permanent onto the
+// battlefield under player p: an entry it records under p, or one it
+// emits without recording what enters (#8298).
+func (a *triggerAccess) entersUnder(p uuid.UUID) bool {
+	if a.emits[EventETB] && len(a.entries) == 0 {
+		return true
+	}
+	for _, e := range a.entries {
+		if e.controller == p {
+			return true
+		}
 	}
 	return false
 }
@@ -1093,6 +1127,13 @@ func sortedKinds(set map[EventKind]bool) []EventKind {
 func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.UUID]bool, statics func() layerStatics) triggerOrderWhy {
 	if a.rules {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
+	}
+	// b counts the creatures of a type its controller controls as it
+	// resolves (#8298), and a puts a permanent onto the battlefield
+	// under that player: one entering before b is counted, one after is
+	// not. An entry the footprint does not place is read as anyone's.
+	if len(b.subtypeReads) > 0 && a.entersUnder(b.controller) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
@@ -1643,7 +1684,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
-			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
+			FootprintCounterOnEachSubtype, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
@@ -1662,7 +1703,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
@@ -1911,6 +1952,25 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.writes[t.SourceCardID] = true
 		}
+		a.emit(EventCounterPlaced)
+	case FootprintCounterOnEachSubtype:
+		// B17PutCounterOnEachVampireYouControl's read: the creatures
+		// the controller controls with the subtype as the source's text
+		// names it now (a departed source's last words), through the
+		// layers. Each is written; the set itself is read.
+		if s.Subtype == "" || s.N <= 0 || s.Counter == "" {
+			return false
+		}
+		word := g.TextReaderForEffect(t).TextSubtype(s.Subtype)
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller == you && c.IsCreature() && c.HasSubtype(word) {
+				a.reads[c.InstanceID] = true
+				a.writes[c.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.subtypeReads = append(a.subtypeReads, word)
 		a.emit(EventCounterPlaced)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true

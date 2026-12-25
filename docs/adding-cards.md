@@ -9404,6 +9404,11 @@ N cards", read off the triggering cast's caster; Coal Hill School,
 controls dies" row's "that player loses N life", read off the
 triggering exit's controller; Massacre Wurm, Archfiend of the Dross,
 #8295),
+`CounterOnEachOfTypeYouControl` ("put a +1/+1 counter on each <type>
+you control", read as it resolves; Cordial Vampire, #8298),
+`CreateTokensForItemAmount` ("create X tokens" with X frozen into the
+item's `Params.Amount` by the row's `Build`; Elenda, the Dusk Rose,
+#8298),
 `ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
 the beginning of the next end step" row: one delayed trigger with your
 `Body` for the card the triggering exit moved, if it is still in a
