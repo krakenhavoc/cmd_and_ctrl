@@ -1180,12 +1180,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			continue
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
-			p.activationWaitsForOwnStack(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
+			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
+			p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
 			// #7671 (activation_own_stack.go): and one the bot's own items
-			// on the stack can only make better. #7644 (face_up_tapper.go):
+			// on the stack can only make better. #8350
+			// (activation_own_permanent.go): and one whose mana a planned
+			// cast after the bot's own permanent spell wants. #7644 (face_up_tapper.go):
 			// a face-down attacker is turned up after blocks.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
