@@ -480,6 +480,13 @@ type BodyConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-resuspects`.
 	SuspectSkipsSuspected bool
+	// CommanderCapCounters counts, under #2679's cap on removing an
+	// opposing commander, the body its +1/+1 counters give: they don't
+	// come back from the command zone (commander_cap_counters.go, #8195).
+	// Off (the baseline and the arena's
+	// `heuristic-without:CommanderCapCounters`) a 12/12 Valgavoth with 8
+	// counters is capped at a fresh 4/4's price.
+	CommanderCapCounters bool
 	// PriceCountedTokens prices an activated row of the bot's own whose
 	// creature tokens its source's state counts (Twitching Doll's Spider
 	// per counter, #6665) by each token's declared size
@@ -968,6 +975,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.BeneficialSkipsHeldCounters = true
 	// #7099: a copy's new target by what the copy does.
 	c.PriceCopyRetargets = true
+	// #8195: a grown commander's counters don't come back.
+	c.CommanderCapCounters = true
 	// #7532: no copy payment with nothing worth copying.
 	c.CopyPaymentReadsTargets = true
 	// #7534: no suspect at a creature already suspected.
@@ -1169,6 +1178,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false
+	c.CommanderCapCounters = false
 	c.CopyPaymentReadsTargets = false
 	c.SuspectSkipsSuspected = false
 	c.PriceCountedTokens = false

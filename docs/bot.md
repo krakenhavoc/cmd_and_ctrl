@@ -7590,6 +7590,19 @@ amount the price takes every permanent as removed, which sent Pyrogoyf's 6
 damage at a 5/9 commander. `heuristic-without:CommanderPickByRecast` turns it off;
 `BaselineConfig` leaves it off.
 
+With `Config.CommanderCapCounters` (`commander_cap_counters.go`, #8195), the
+cap on a spell's or an activation's removal of an opposing commander also
+counts the body its counters give, the same term `commanderRecastCost`
+counts (`CreatureValue` less that of `copyBody`), never above the uncapped
+price. The commander comes back, but its counters don't (CR 122.2, 400.7).
+Heads-up at 41 life the bot had Terminated a 6/6 Demon (13.07) over a 12/12
+Valgavoth with eight counters (6.72), whose two hits are 24 commander
+damage (seed 11600315). A commander with no counters keeps the cap, and a
+target prompt of the bot's own is left to `CommanderPickByRecast`, so the
+Pyrogoyf prompt above keeps the cap.
+`heuristic-without:CommanderCapCounters` turns it off; `BaselineConfig`
+leaves it off.
+
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
 bot's own main phase when it gives nothing usable this turn. A card-flow

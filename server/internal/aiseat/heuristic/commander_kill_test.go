@@ -17,6 +17,8 @@ func TestCommanderKillPrice(t *testing.T) {
 	cfg := DefaultConfig()
 	off := cfg
 	off.CommanderKillByRecast = false
+	// #8195: the bare cap, without the counters the removal cap now counts.
+	off.CommanderCapCounters = false
 	open := cfg
 	open.NetRemoval = false
 
