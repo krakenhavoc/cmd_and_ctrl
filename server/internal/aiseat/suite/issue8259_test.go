@@ -2,14 +2,11 @@ package suite
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
 	"testing"
-
-	"encoding/json"
-
-	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -38,7 +35,7 @@ func TestThievingSkydiverPosition8259WithItsXOffers(t *testing.T) {
 		}
 		kick := pos.Input.Moves[k]
 		moves := slices.Clone(pos.Input.Moves)
-		for _, x := range heuristic.New().XOffer(pos.Input)(uuid.UUID(kick.Source), *kick.Value.Min, *kick.Value.Max) {
+		for _, x := range heuristic.New().XOffer(pos.Input)(kick.Source, *kick.Value.Min, *kick.Value.Max) {
 			if x == 4 {
 				continue
 			}
