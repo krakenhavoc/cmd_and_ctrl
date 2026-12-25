@@ -570,7 +570,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	if !w.ownTopInert && ownTriggerSweepsYou(g, seat, top) {
 		kinds := sweepSavingKinds(abilitySweeps(g, top))
 		w.matched |= kinds
-		w.sweepReach = true
+		w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 		w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 	}
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
@@ -1178,13 +1178,13 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			kinds := sweepSavingKinds(spellSweeps(e))
 			w.matched |= kinds
-			w.sweepReach = true
+			w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			kinds := sweepSavingKinds(abilitySweeps(g, e.item))
 			w.matched |= kinds
-			w.sweepReach = true
+			w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 	}

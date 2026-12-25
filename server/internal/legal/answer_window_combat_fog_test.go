@@ -59,7 +59,7 @@ func (b *fogBoard) want(t *testing.T, fog, arach, frog, relic bool) {
 func TestCombatFogMatchesNoStackThreat(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
 	bolt := game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt}
-	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
+	pyroclasm := game.Card{Name: "Pyroclasm", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: oraclePyroclasmPS}
 	marauder := game.Card{Name: "Fleshbag Marauder", TypeLine: "Creature — Zombie Warrior", OracleID: oracleFleshbagMarauder, ManaCost: "{2}{B}", Power: 3, Toughness: 1}
 
 	onTheirMain := func(t *testing.T, push func(b *fogBoard)) *fogBoard {
@@ -73,7 +73,8 @@ func TestCombatFogMatchesNoStackThreat(t *testing.T) {
 		name string
 		push func(b *fogBoard)
 	}{
-		{"an opponent's Wrath of God", func(b *fogBoard) { pushSpellAW(b.g, b.active, wrath) }},
+		// #8281: a damage sweep; a destroy sweep is nothing a prevention answers.
+		{"an opponent's Pyroclasm", func(b *fogBoard) { pushSpellAW(b.g, b.active, pyroclasm) }},
 		{"an opponent's Murder on your creature", func(b *fogBoard) {
 			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
 		}},

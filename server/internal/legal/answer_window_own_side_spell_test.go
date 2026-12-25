@@ -30,7 +30,7 @@ func TestAnswersNowOpponentSavesItsOwnThings(t *testing.T) {
 		// A token spell that also removes still reaches you (Banish into Fable).
 		{game.Card{Name: "Banish into Fable", TypeLine: "Instant", ManaCost: "{4}{W}{U}", OracleID: oracleBanishIntoFableOS}, nil, saving | onSpell},
 		{game.Card{Name: "Mystery Instant", TypeLine: "Instant", ManaCost: "{2}{W}"}, nil, saving | onSpell},
-		{game.Card{Name: "Day of Judgment", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: "d057289d-5e28-43d5-8ff3-4a1bc723477d"}, nil, saving | onSpell},
+		{game.Card{Name: "Day of Judgment", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: "d057289d-5e28-43d5-8ff3-4a1bc723477d"}, nil, saving&^(game.AnswerPump|game.AnswerPrevent) | onSpell}, // #8281
 	} {
 		t.Run(c.card.Name, func(t *testing.T) {
 			b := newKindBoard(t, 1, false)

@@ -357,9 +357,10 @@ func TestAnswersNowByKind(t *testing.T) {
 			mine := pushSpellAW(b.g, b.seat, bolt, game.TargetRef{Kind: game.TargetCard, ID: b.otherBear})
 			pushSpellAW(b.g, b.active, counter, game.TargetRef{Kind: game.TargetCard, ID: mine})
 		}), game.AnswerProtect | onSpell},
+		// #8281: a destroy sweep is nothing toughness or a prevention answers.
 		{"an opponent's declared creature sweep, with a creature of yours", onTheirMain(false, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, wrath)
-		}), saving | onSpell},
+		}), saving&^(game.AnswerPump|game.AnswerPrevent) | onSpell},
 		{"an opponent's declared creature sweep, with no creature of yours", onTheirMain(true, func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, wrath)
 		}), onSpell},
