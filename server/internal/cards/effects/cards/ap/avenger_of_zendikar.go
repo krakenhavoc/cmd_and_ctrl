@@ -31,6 +31,10 @@ func init() {
 		OracleID:     "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7",
 		Name:         "Avenger of Zendikar",
 		Completeness: effects.CompletenessFull,
+		// #8079: the enters Plants, one 0/1 for each land you control,
+		// declared for a bot's price (the card's purpose is a
+		// permanent's enters effect).
+		Purpose: game.Purpose{TokensCounted: game.TokenCountLandsYouControl, CreatureTokenPower: 0, CreatureTokenToughness: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Avenger of Zendikar — a Plant for each land you control", func(g *game.Game, item *game.StackItem) error {
 				n := effects.B02CountLandsControlledBy(g, item.Controller)

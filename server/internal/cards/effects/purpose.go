@@ -122,8 +122,10 @@ import (
 //   - TokensCounted of an unknown count, anywhere but an activated row
 //     of the controller's own or a self_dies, self_attacks or
 //     your_upkeep trigger (#6917, #7381, #7618), beside a printed
-//     Tokens, or without the token's size (#6917), and the count x
-//     anywhere but the card (#8015);
+//     Tokens, or without the token's size (#6917), the count x
+//     anywhere but the card (#8015), and lands_you_control anywhere but
+//     an activated row of the controller's own or the card itself, a
+//     permanent's enters effect (#7912, #8079);
 //   - TeamCounters below zero or anywhere but an activated row of the
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
@@ -523,13 +525,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if !c.Known() {
 			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control or x (#6917, #7912, #8015)", c))
 		}
-		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated {
-			fail("sets TokensCounted lands_you_control off an activated row of its controller's own (#7912)")
+		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated && slot != PurposeOnCard {
+			fail("sets TokensCounted lands_you_control off an activated row of its controller's own or the card itself (#7912, #8079)")
 		}
-		if (c == game.TokenCountX) != (slot == PurposeOnCard) {
-			fail("sets TokensCounted x off the card, or the card's TokensCounted to anything but x — only a spell has a cast X (#8015)")
+		if c == game.TokenCountX && slot != PurposeOnCard {
+			fail("sets TokensCounted x off the card — only a spell has a cast X (#8015)")
 		}
-		if c != game.TokenCountX && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
+		if slot == PurposeOnCard && c != game.TokenCountX && c != game.TokenCountLandsYouControl {
+			fail("sets the card's TokensCounted to anything but x or lands_you_control — the card counts only its cast X or its controller's lands (#8015, #8079)")
+		}
+		if c != game.TokenCountX && slot != PurposeOnActivated && !(slot == PurposeOnCard && c == game.TokenCountLandsYouControl) && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
 			fail("sets TokensCounted off an activated row of its controller's own, a self_dies, a self_attacks or a your_upkeep trigger — it counts its source's own state (#6917, #7381, #7618)")
 		}
 		if p.Tokens != 0 || p.CreatureTokens != 0 || p.TokensPerControlled != "" || p.CreatureTokenToughness <= 0 || p.CreatureTokenPower < 0 {

@@ -348,7 +348,8 @@ type PurposeView struct {
 	// (#6917): "source_plus_one_counters" (Hangarback Walker's dies
 	// trigger), "source_counters" (Twitching Doll's sacrifice row),
 	// "source_power" (Elenda, the Dusk Rose's dies trigger),
-	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912), "x" (the
+	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912; Avenger of
+	// Zendikar's enters Plants, on the card itself, #8079), "x" (the
 	// X its spell was cast with, on the card itself: Secure the Wastes,
 	// #8015).
 	TokensCounted string `json:"tokens_counted,omitempty"`

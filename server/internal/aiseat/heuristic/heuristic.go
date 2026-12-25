@@ -4176,6 +4176,16 @@ type Config struct {
 	// PriceLandCountedTokens`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceLandCountedTokens bool
+	// PriceEntersLandTokens prices a permanent whose enters effect makes
+	// a creature token for each land its controller controls (Avenger of
+	// Zendikar's 0/1 Plants, the card's TokensCounted
+	// "lands_you_control", enters_land_tokens.go, #8079) by those tokens,
+	// the lands counted on the bot's battlefield: on the cast, and on a
+	// search pick that puts it onto the battlefield or into a hand that
+	// casts it soon. Off, `heuristic-without:PriceEntersLandTokens`, it
+	// is priced by its body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceEntersLandTokens bool
 
 	// SacrificeReadsCountedTokens charges a sacrifice paid to another
 	// source's cost the creature tokens the sacrificed permanent's own
@@ -8827,6 +8837,8 @@ func DefaultConfig() Config {
 		PriceCountedTokens: true,
 		// #7912: and Garruk's Wurms, a token for each land.
 		PriceLandCountedTokens: true,
+		// #8079: and Avenger of Zendikar's enters Plants.
+		PriceEntersLandTokens: true,
 
 		// #8006: and a sacrifice to another cost pays for those tokens.
 		SacrificeReadsCountedTokens: true,
@@ -10848,6 +10860,7 @@ func BaselineConfig() Config {
 	c.PriceTargetDrawsX = false
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
+	c.PriceEntersLandTokens = false
 	c.SacrificeReadsCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.TopCardsFeedRevealDrain = false

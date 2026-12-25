@@ -128,6 +128,10 @@ type purposeSet struct {
 	// xTokenBody is the body of the creature tokens it makes X of (#8015,
 	// x_tokens.go): made at the cast's X under Config.PriceXTokens.
 	xTokenBody *protocol.CardView
+	// landTokenBody is the body of the creature tokens it makes one of
+	// for each land its controller controls (#8079,
+	// enters_land_tokens.go).
+	landTokenBody *protocol.CardView
 	// faceDown is the face-down 2/2 creatures it puts onto the
 	// battlefield under the bot's control (#7916, face_down_body.go).
 	// Priced under Config.PriceFaceDownBodies.
@@ -241,6 +245,12 @@ func cardPurpose(c *protocol.CardView) purposeSet {
 	var ps purposeSet
 	if c != nil {
 		ps.add(c.Purpose)
+		if p := c.Purpose; p != nil && p.TokensCounted == tokensByLands && p.CreatureTokenToughness > 0 {
+			// #8079 (enters_land_tokens.go): an enters effect's token for
+			// each land. Only the card's own: an activated row's (Garruk's
+			// −6) is land_counted_tokens.go's.
+			ps.landTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
+		}
 	}
 	return ps
 }
@@ -369,6 +379,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
 		(p.cfg.PriceXTokens && ps.xTokenBody != nil) ||
+		(p.cfg.PriceEntersLandTokens && ps.landTokenBody != nil) ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
 		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
@@ -385,6 +396,8 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 	var v float64
 	// #8015 (x_tokens.go): the tokens it makes X of, at this X.
 	ps = p.withXTokens(ps, x)
+	// #8079 (enters_land_tokens.go): and those it makes one of per land.
+	ps = p.withLandTokens(st, ps)
 	ps = st.withRummage(p.cfg, ps, self)
 	if p.cfg.PricePurposes && ps.hasAmounts() {
 		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))

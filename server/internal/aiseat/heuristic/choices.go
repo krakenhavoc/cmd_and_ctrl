@@ -669,6 +669,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		answers := 0
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			// #8079 (enters_land_tokens.go): the tokens its enters effect
+			// makes, one for each land the bot controls.
+			v += p.searchLandTokensValue(st, ch, c)
 			if byHand {
 				v += st.tutorHandValue(p.cfg, ch, c, &answers)
 				continue

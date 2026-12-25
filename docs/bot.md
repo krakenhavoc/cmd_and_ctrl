@@ -5273,6 +5273,22 @@ on the card with its token's body, and under `PriceXTokens`
 body before the purpose is priced. `heuristic-without:PriceXTokens`
 prices them as before.
 
+**Tokens an enters effect makes per land** (#8079). Avenger of
+Zendikar's enters trigger ("a 0/1 green Plant for each land you
+control") declared nothing, so every cast and every tutor priced it as a
+plain 5/5 (4.36) at any land count, and Finale of Devastation at about 22
+lands took Rampaging Baloths over it. The card now declares
+`tokens_counted: lands_you_control`, 0/1, on the card itself, as a
+permanent's enters effect (the catalog check allows that count on the
+card as well as on an activated row). Under `PriceEntersLandTokens`
+(`enters_land_tokens.go`) the Plants are counted off the lands the bot
+controls and priced as any declared token is (`tokensValue`): on the cast
+and wherever else the card's enters effect is priced, and on a search
+pick that puts the card onto the battlefield or into a hand that casts it
+by its next main phase. `heuristic-without:PriceEntersLandTokens` prices
+the body alone. A search pick still reads no other enters purpose (Old
+One Eye's Tyranid), which is #8079's second part.
+
 Loyalty a planeswalker cannot use is cheaper (#6665,
 `spare_loyalty.go`). A counter is worth `Weights.Loyalty` (0.40) up to
 the planeswalker's dearest fixed minus ability and one more, the counter

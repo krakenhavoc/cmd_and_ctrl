@@ -694,7 +694,9 @@ type Purpose struct {
 	// on its source's death (self_dies), its attack (self_attacks) or its
 	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
 	// activated row of its controller's own. The count "x", the X its
-	// spell was cast with, is allowed only on the card itself (#8015).
+	// spell was cast with, is allowed only on the card itself (#8015);
+	// "lands_you_control" on an activated row or on the card itself, a
+	// permanent's enters effect (Avenger of Zendikar's Plants, #8079).
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
@@ -1849,7 +1851,9 @@ const (
 	TokenCountSourcePower TokenCount = "source_power"
 	// TokenCountLandsYouControl is the lands its source's controller
 	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
-	// Wurm for each land you control. Only on an activated row.
+	// Wurm for each land you control. On an activated row, or on the
+	// card itself as a permanent's enters effect (Avenger of Zendikar's
+	// 0/1 Plant for each land you control, #8079).
 	TokenCountLandsYouControl TokenCount = "lands_you_control"
 	// TokenCountX is the X its spell was cast with (#8015): Secure the
 	// Wastes' "Create X 1/1 white Warrior creature tokens", March of the
