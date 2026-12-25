@@ -143,6 +143,26 @@ at once (CR 400.7) and is worth nothing. `heuristic-noexileindestructible`,
 `heuristic-nostackshrinks` and `heuristic-noflickers` turn them off, and
 `heuristic-noremovalpicks` all three.
 
+A destroy pick is worth what its controller pays to keep the creature
+(`Config.DestroySeesKeptPicks`, `destroy_kept_picks.go`, #8222). bot120's
+audit had four destroys aimed at Yahenni, Undying Partisan, whose
+"Sacrifice another creature: Yahenni gains indestructible" costs no
+mana, and each was answered with a sacrifice. The bot already read those
+saves when it blocks (`killSaveCap`) and when it sweeps
+(`freeSaveShare`). Now a plain pick at an opposing creature, of a cast
+that declares no exile or bounce, keeps at most three things. One is the
+cheapest free save (`freeSaveCost`, the block's two reads: a `survive`
+row with a `Saves` class on another permanent for no mana, or the
+creature's own free row and its cheapest fodder). Another is
+`IndestructibleShare` for a creature that returns by itself
+(`returnsByItself`, Bloodghast). The last is its price less what it
+comes back as, for one that returns as a noncreature
+(`returnsAsNoncreature`, Enduring Curiosity). An exile keeps the whole
+price, so Path to Exile goes where Terminate would be wasted.
+`heuristic-without:DestroySeesKeptPicks` turns it off, and
+`BaselineConfig` leaves it off
+([measurement](../bot-measurements/8222-a-destroy-sees-what-its-pick-keeps.md)).
+
 With `Config.PriceStackRemoval` (`stack_doom.go`), the removal already
 on the stack that `PriceStackDoom` reads includes an instant or a
 sorcery that declares `remove` and declares nothing else for its pick:
@@ -928,6 +948,34 @@ the bot had a Black Widow token. Every other pick keeps its price, as do copies
 that aren't legendary, copies with another exception or that leave at the end
 step, a modal card's mode and a trigger's pick. `heuristic-without:CastCopiesReadLegends`
 turns it off; `BaselineConfig` leaves it off.
+
+With `Config.AttackKeepsShield` (`attack_shield_hold.go`, #8197), in an
+opponent's declare attackers step with creatures attacking the bot, a cast or
+an activation that would leave a fog in hand uncastable waits for the blockers
+step. The fog's save is read from the attackers as they stand, priced as
+`combatDamageSave` and the half-life fog price read it once blockers are
+declared, less its card, and it counts only over `InstantThreshold`, where the
+fog would be cast. A take at a permanent outside the combat is weighed at
+`holdRemovalShare` of its price, since only its chance before the bot's next
+turn is lost. A take at an attacker, or another fog, is never held, but
+`atBestPick` (`held_pick.go`) no longer moves a cast off an attacker onto the
+card's best pick outside the combat while that would strand the fog: on seed
+11500207 round 10 Generous Gift at the attacking Hideous Taskmaster was moved
+to a summoning-sick Salvation Colossus, and Arachnogenesis stayed in hand.
+`heuristic-without:AttackKeepsShield` turns it off; `BaselineConfig` leaves it
+off.
+
+With `Config.PriceModeTokenCopies` (`spree_copy_mode.go`, #8198), a modal
+card's bullet that makes a token copy of the bot's own permanent is priced by
+the copy. Three Steps Ahead's copy bullet declares `makes_token_copy`, so a
+copy of a legend the bot already controls is read as above. A Spree bullet
+whose copy the legend rule leaves worth nothing is charged half
+`OwnPermanentTarget`, so the same cast without it ranks above it; any other
+copy gets `copyPickTie` on the copy's worth, as `copy_pick.go` prices a
+trigger's copy. Before it the azorius seat copied its own Dragonlord Ojutai
+(seed 11500105 round 5), tied with a copy of its Fellwar Stone.
+`heuristic-without:PriceModeTokenCopies` turns it off; `BaselineConfig` leaves
+it off.
 
 With `Config.CommanderKillByRecast` (`commander_kill.go`, #7316), an
 opposing commander that a division of the bot's combat damage kills counts

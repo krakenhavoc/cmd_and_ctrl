@@ -134,6 +134,15 @@ type HandConfig struct {
 	DiscardKeepsVehicles bool
 
 	DiscardKeepsScarceColor bool
+	// DiscardKeepsWantedRocks keeps a mana rock in the bot's own
+	// discard at 0.8 of DiscardLandFloor while it has fewer than
+	// LandsWanted sources, can cast the rock by its next land drop, and
+	// holds a card the rock brings closer (discard_rock.go, #8224, data92:
+	// at one land the cleanup threw away Orzhov Signet and Talisman of
+	// Hierarchy beside Metamorphosis Fanatic). Off (the baseline and
+	// `heuristic-without:DiscardKeepsWantedRocks`) a rock keeps its board
+	// price.
+	DiscardKeepsWantedRocks bool
 	// ShortPaysPipsOnce counts how far a hand card is from its coloured
 	// pips with each source paying at most the mana it makes, so one {R/W}
 	// land does not cover {R}{W} (color_short.go, #7615). Off (the
@@ -208,6 +217,15 @@ type HandConfig struct {
 	// bot's turn, discarding a spare land. Off is the arena's
 	// `heuristic-noleftoverdiscards`.
 	LeftoverDiscardCasts bool
+	// LeftoverSpareRockCasts lets a cast whose only cost besides mana is
+	// sacrificing spare mana rocks (spare_mana.go) take LeftoverThreshold
+	// in a leftover window, as LeftoverDiscardCasts does for a discard:
+	// sacrificeCost already charges each rock in the price
+	// (spare_rock_on_color.go, #8225). Deadly Dispute on a spare Mind
+	// Stone in the end step before the bot's turn. Off (the baseline and
+	// `heuristic-without:LeftoverSpareRockCasts`) such a cast keeps
+	// InstantThreshold there.
+	LeftoverSpareRockCasts bool
 	// OrderDiscards prices the hand for the cleanup discard to hand size
 	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
 	// twelve subsets start with the cards the bot would miss least. Off,
@@ -399,6 +417,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
 	c.DiscardKeepsScarceColor = true
+	// #8224: and a rock it still wants.
+	c.DiscardKeepsWantedRocks = true
 	// #7615: one source, one pip; and the last land in hand.
 	c.ShortPaysPipsOnce = true
 	c.DiscardKeepsLastLand = true
@@ -420,6 +440,7 @@ func handDefaults(c *HandConfig) {
 	c.CleanupKeepsAnswer = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
+	c.LeftoverSpareRockCasts = true
 	// #6592: the cleanup discard is offered cheapest-to-keep first.
 	c.OrderDiscards = true
 	// The London mulligan's bottom keeps the opening's ramp.
@@ -485,6 +506,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
+	c.DiscardKeepsWantedRocks = false
 	c.ShortPaysPipsOnce = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
@@ -497,6 +519,7 @@ func handBaseline(c *HandConfig) {
 	c.ReleaseBeforeCleanup = false
 	c.CleanupKeepsAnswer = false
 	c.LeftoverDiscardCasts = false
+	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.OpeningBottom = false

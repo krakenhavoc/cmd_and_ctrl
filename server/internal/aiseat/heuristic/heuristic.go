@@ -1399,6 +1399,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// held for this combat's ninjutsu needs.
 		take = -1
 	}
+	if p.takeStrandsShield(st, moves, take, takeVal) {
+		// #8197 (attack_shield_hold.go): a fog the declared attack needs
+		// keeps its mana for the blockers step.
+		take = -1
+	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
 		// #6770 (activation_answer.go): the take is worth less than the
 		// activation whose mana it spends.
@@ -1421,6 +1426,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeStrandsShield(st, moves, sink, sinkVal) {
+		// #8197 (attack_shield_hold.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsReserve(st, moves, sink, sinkVal) {

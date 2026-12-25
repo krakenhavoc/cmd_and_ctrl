@@ -79,10 +79,12 @@ func TestMindStoneKeptEarly(t *testing.T) {
 }
 
 // The hand's want counts: with six lands a seven-drop still wants the
-// stone's mana, and with seven lands it does not.
+// stone's mana, and with seven lands it does not. The seven-drop's pips
+// are the Mountains' colour: one they can't pay wants no stone
+// (Config.SpareRockWantsOnColor).
 func TestMindStoneKeptWhileTheHandWantsItsMana(t *testing.T) {
 	seven := creature(cardID(50), 0, "Seven Drop", 7, 7)
-	seven.ManaCost = "{5}{G}{G}"
+	seven.ManaCost = "{5}{R}{R}"
 	if in := stoneBoard(t, "postcombat_main", 6, seven); chose(t, in, decide(t, heuristic.New(), in)) != "Pass priority" {
 		t.Error("six lands and a seven-drop in hand: the stone was cracked, want it kept for the seventh mana")
 	}

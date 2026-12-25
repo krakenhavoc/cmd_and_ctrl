@@ -526,6 +526,12 @@ type BodyConfig struct {
 	// PriceTargetPurposes. Off (the baseline) the pick is priced as
 	// removal, and every other pick of the cast is the same either way.
 	CastCopiesReadLegends bool
+	// PriceModeTokenCopies prices a modal bullet's token copy of the bot's
+	// own permanent by the copy it makes (spree_copy_mode.go, #8198): a
+	// Spree bullet whose copy the legend rule takes is charged half
+	// OwnPermanentTarget, and any other copy gets copyPickTie on its worth.
+	// Off (the baseline) the pick keeps the flat OwnPermanentTarget.
+	PriceModeTokenCopies bool
 	// IdleKeywordGrants holds a self grant of a combat keyword until end
 	// of turn (Boros Reckoner's first strike) in the bot's own turn after
 	// combat, with nothing on the stack threatening the source, for the
@@ -989,6 +995,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceOpposingCopyPicks = true
 	// #7575: nor a cast's copy of a legend it already has.
 	c.CastCopiesReadLegends = true
+	// #8198: and a modal bullet's copy of its own permanent.
+	c.PriceModeTokenCopies = true
 	c.PriceTokenCopyPicks = true
 	c.IdleKeywordGrants = true
 	c.PriceKeywordChoices = true
@@ -1186,6 +1194,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenCopyPicks = false
 	c.PriceOpposingCopyPicks = false
 	c.CastCopiesReadLegends = false
+	c.PriceModeTokenCopies = false
 	c.IdleKeywordGrants = false
 	c.PriceKeywordChoices = false
 	c.PriceKeywordCounters = false

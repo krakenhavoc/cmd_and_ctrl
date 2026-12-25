@@ -35,8 +35,12 @@ func TestInspiringCallWithNoCounteredCreatureIsNotCast(t *testing.T) {
 	if v := drawRank(t, cfg, inspiringCall(cardID(1), true), -1, 1, trostani, elves); v > cfg.PassThreshold {
 		t.Errorf("Inspiring Call with no countered creature is priced %.2f, want at or below the pass threshold (%.2f)", v, cfg.PassThreshold)
 	}
-	// The row as it was declared kept the flat price and was cast.
-	if v := drawRank(t, cfg, inspiringCall(cardID(1), false), -1, 1, trostani, elves); v <= cfg.PassThreshold {
+	// The row as it was declared kept the flat price and was cast. Since
+	// #8205 that undeclared shape (survive|pump, no amount) is a shield
+	// spell and kept too, so the comparison is made without that switch.
+	old := cfg
+	old.ShieldsTakeTeamTricks = false
+	if v := drawRank(t, old, inspiringCall(cardID(1), false), -1, 1, trostani, elves); v <= cfg.PassThreshold {
 		t.Errorf("undeclared Inspiring Call is priced %.2f; the test no longer shows the difference", v)
 	}
 }

@@ -364,6 +364,21 @@ own survival, and the kill when the damage through now reaches a seat's
 life. A pump that grants haste or evasion keeps #4320's price.
 `heuristic-pumpsearly` is today's heuristic with the switch off.
 
+**A trample pump waits for the blocks too**
+([#8201](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8201),
+`HoldTramplePumps`, `trample_pump_hold.go`). `grantsAnAttack` lists
+trample beside haste and flying, so #7698's hold on an instant pump of
+one creature let every pump with trample through, and the bot cast
+Overprotect, Brute Strength and Gaea's Gift in its first main phase for
++0.30 to +1.50. Trample changes no block: it decides how a blocked
+attacker's damage is assigned (CR 702.19b). With the switch on such a pump
+is held as Giant Growth is, and in the declare blockers step an attacking
+pick is worth at least what the pump changes in the blocks on the
+battlefield (`pumpAfterBlocks` reaching only it: the damage it now
+tramples over, the blockers it now kills, its own survival). Team pumps
+and sorceries are as before. `heuristic-without:HoldTramplePumps` is
+today's heuristic with the switch off.
+
 **Spells declare it too**
 ([#4312](https://github.com/krakenhavoc/cmd_and_ctrl/issues/4312)).
 Giant Growth's "+3/+3 until end of turn", Dismember's -5/-5, Blossoming
