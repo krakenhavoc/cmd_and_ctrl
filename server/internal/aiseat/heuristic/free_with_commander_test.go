@@ -12,7 +12,7 @@ import (
 
 // Tests for free_with_commander.go (#7974).
 
-func maneuver() protocol.CardView {
+func freeManeuver() protocol.CardView {
 	c := spell(cardID(20), 0, "Flawless Maneuver", "{2}{R}")
 	c.Purpose = &protocol.PurposeView{Answers: &[]string{"survive"}, FreeWithCommander: true}
 	return c
@@ -29,16 +29,16 @@ func commanderBody(in aiseat.Input) aiseat.Input {
 
 func TestNoManaHeldForWhatTheCommanderFrees(t *testing.T) {
 	giants := []protocol.CardView{creature(cardID(1), 1, "Giant", 6, 6), creature(cardID(2), 1, "Giant", 6, 6)}
-	in := commanderBody(holdUpTable(t, maneuver(), 10, giants...))
+	in := commanderBody(holdUpTable(t, freeManeuver(), 10, giants...))
 	wantOffNot(t, in, func(c *heuristic.Config) { c.CommanderFreesHolds = false }, "Cast Centaur")
 	wantCast(t, in, "Cast Centaur")
 
 	// A creature that is no commander frees nothing.
-	wantCast(t, holdUpTable(t, maneuver(), 10, giants...), "Pass priority")
+	wantCast(t, holdUpTable(t, freeManeuver(), 10, giants...), "Pass priority")
 
 	// Teferi's Protection stops the lethal attack; the Maneuver does not
 	// stand in for it.
-	in = commanderBody(holdUpTable(t, maneuver(), 10, giants...))
+	in = commanderBody(holdUpTable(t, freeManeuver(), 10, giants...))
 	tp := shield(cardID(22))
 	in.View.Seats[0].Hand.Cards = append(in.View.Seats[0].Hand.Cards, tp)
 	in.View.Seats[0].Hand.Count++
