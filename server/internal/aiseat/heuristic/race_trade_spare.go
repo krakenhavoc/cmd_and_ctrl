@@ -110,8 +110,7 @@ func (p *Policy) acceptableUntraded(st *state, def *SeatEval, swing, blockers []
 	if !e.d.sparesTraded {
 		return true
 	}
-	other := *st
-	other.noSpareTrades = true
-	kept := p.raceNumbers(&other, def, swing, blockers)
-	return other.exchangeOf(def, kept, p.outcomeOf(&other, def, kept, recast)).acceptable(&other)
+	other := st.withoutSpareTrades()
+	kept := p.raceNumbers(other, def, swing, blockers)
+	return other.exchangeOf(def, kept, p.outcomeOf(other, def, kept, recast)).acceptable(other)
 }

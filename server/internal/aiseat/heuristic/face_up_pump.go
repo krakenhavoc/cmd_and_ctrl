@@ -108,7 +108,7 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 		}
 		gain := max(after, 0) - max(before, 0)
 		// The kill is the pump's only if the swing without it was short.
-		kills := !p.lethalPushAs(st, o, nil) && p.lethalPushAs(st, o, up)
+		kills := !p.lethalPushNow(st, o) && p.lethalPushAs(st, o, up)
 		if kills {
 			gain += p.cfg.LethalBonus
 		}
