@@ -1843,8 +1843,9 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	checkPumpX(e, fail)
 	switch e.UntilEndOfTurn {
 	case "":
-		if e.Pump != nil {
-			fail(fmt.Sprintf("sets a Pump on slot %d without UntilEndOfTurn — say whether it helps or hurts (#4302)", e.Slot))
+		// #8250: a lasting benefit's counters (checkLasting).
+		if e.Pump != nil && e.Lasting != game.TargetBenefit {
+			fail(fmt.Sprintf("sets a Pump on slot %d without UntilEndOfTurn or a lasting benefit — say whether it helps or hurts (#4302, #8250)", e.Slot))
 		}
 		return
 	case game.TargetBenefit, game.TargetHarm:
@@ -1889,6 +1890,14 @@ func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(str
 	}
 	if e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.Exiles || !e.Returns.IsZero() {
 		fail(fmt.Sprintf("declares a lasting change on slot %d beside a removal of it (#6757)", e.Slot))
+	}
+	// #8250: the counters a lasting benefit puts on its pick. Beside
+	// UntilEndOfTurn the Pump is that change's.
+	if pm := e.Pump; pm != nil && e.UntilEndOfTurn == "" {
+		checkPump(pm, fail)
+		if pm.Power < 0 || pm.Toughness < 0 || pm.CantBeBlocked || pm.CantBlock || len(pm.OneOf) > 0 {
+			fail(fmt.Sprintf("declares a lasting Pump on slot %d that is not the +1/+1 and keyword counters it puts there (#8250)", e.Slot))
+		}
 	}
 }
 
@@ -1958,6 +1967,19 @@ func PowerXUntilEOT(slot int, keywords ...string) game.TargetPurpose {
 // PumpXUntilEOT or PowerXUntilEOT (#4976).
 func BenefitUntilEOT(slot, power, toughness int, keywords ...string) game.TargetPurpose {
 	e := game.TargetPurpose{Slot: slot, UntilEndOfTurn: game.TargetBenefit}
+	if power != 0 || toughness != 0 || len(keywords) > 0 {
+		e.Pump = &game.Pump{Power: power, Toughness: toughness, Keywords: keywords}
+	}
+	return e
+}
+
+// LastingBenefit is the target entry for a clause that puts counters on
+// its pick to stay (#8250): the power and toughness its +1/+1 counters add
+// and the keywords its keyword counters give (CR 122.1b). Gift of the
+// Viper's "+1/+1 counter, a reach counter, and a deathtouch counter" is
+// ForTargets(LastingBenefit(0, 1, 1, "reach", "deathtouch")).
+func LastingBenefit(slot, power, toughness int, keywords ...string) game.TargetPurpose {
+	e := game.TargetPurpose{Slot: slot, Lasting: game.TargetBenefit}
 	if power != 0 || toughness != 0 || len(keywords) > 0 {
 		e.Pump = &game.Pump{Power: power, Toughness: toughness, Keywords: keywords}
 	}

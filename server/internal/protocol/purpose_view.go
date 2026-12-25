@@ -1326,7 +1326,9 @@ type TargetPurposeView struct {
 	// Pump is that change in printed amounts: the power and toughness it
 	// adds (negative for a harm) and the keywords a benefit grants.
 	// Absent for an amount counted at resolution or a change that is not
-	// a pump. A pointer so TargetPurposeView stays comparable.
+	// a pump. Beside a Lasting benefit and no UntilEndOfTurn it is the
+	// counters the change puts on the pick (#8250). A pointer so
+	// TargetPurposeView stays comparable.
 	Pump *PumpView `json:"pump,omitempty"`
 	// PumpPowerIsX / PumpToughnessIsX: beside a "benefit", the power or
 	// the toughness the change adds is the announced X (#4976): Tyvar's

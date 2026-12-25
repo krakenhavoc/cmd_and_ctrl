@@ -2206,8 +2206,9 @@ type TargetPurpose struct {
 	// resolution), and "can't be blocked this turn" (#4312). A harm's
 	// "can't block this turn" is Pump.CantBlock (#4977). Nil for an
 	// amount counted at resolution (+X/+X) with nothing else printed.
-	// Declared only beside UntilEndOfTurn. A pointer so TargetPurpose
-	// stays comparable.
+	// Declared only beside UntilEndOfTurn, or beside a Lasting benefit for
+	// the +1/+1 and keyword counters it puts on the pick (#8250, Gift of
+	// the Viper). A pointer so TargetPurpose stays comparable.
 	Pump *Pump
 	// PumpPowerIsX and PumpToughnessIsX are set when the power, or the
 	// toughness, a benefit until end of turn adds is the spell's or

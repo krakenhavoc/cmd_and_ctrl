@@ -5866,7 +5866,8 @@ export interface TargetPurposeView {
   // #4302: which way a change to the picked permanent that ends with the
   // turn cuts for its controller.
   until_end_of_turn?: "benefit" | "harm";
-  // #4302: that change in printed amounts (negative for a harm).
+  // #4302: that change in printed amounts (negative for a harm). #8250:
+  // beside a `lasting` benefit alone, the counters it puts on the pick.
   pump?: {
     power?: number;
     toughness?: number;
