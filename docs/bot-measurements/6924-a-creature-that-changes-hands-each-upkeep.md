@@ -7,7 +7,7 @@ opponent's growing trampler (E 13001 sw, E 13026 ns, E 13028 sw).
 Alexios now declares `control_passes_each_upkeep`, and
 `Config.PricePassingControl` prices a removal pick of it as a pick of the
 opponent's it becomes (bot.md [A creature that changes hands each
-upkeep](../bot.md#a-creature-that-changes-hands-each-upkeep-6924-s75)).
+upkeep](../bot/6924-a-creature-that-changes-hands-each-upkeep.md)).
 `passing_control_test.go` pins it: Beast Within goes at the bot's own 8/8
 Alexios before it passes on, and with the price off it does not.
 `passing-control-a2297c42-2182-s2` is the E 13001 sw window after Oko's

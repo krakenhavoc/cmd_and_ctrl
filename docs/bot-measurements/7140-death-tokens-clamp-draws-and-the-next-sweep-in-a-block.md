@@ -14,7 +14,7 @@ chumps the Crawler with Siren Stormtamer by a narrow margin (7.20 to
 judged-42ac4ba2 calls the 4/4 Elemental indestructible and card-drawing;
 the frozen view shows a plain token, which Bello does not animate. The
 answer still holds, for the 4 damage and the Verdict in hand. The rules
-are in [bot.md](../bot.md#what-a-blocker-and-a-kill-are-worth-7140-s75).
+are in [bot.md](../bot/7140-what-a-blocker-and-a-kill-are-worth.md).
 
 Measured 2026-12-22 on develop `a6a5d431e` plus #7139's change and this
 one, the precon tables, lockstep, both seatings:

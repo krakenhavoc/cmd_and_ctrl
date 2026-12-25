@@ -10,7 +10,7 @@ attacked less with the aggressive decks (weenie declared 55% of the
 bodies it was offered against the pin's 66%; stompy 65% against 69%).
 One clear mistake inside that is fixed here: a swing of several
 attackers into fewer blockers was never started
-([bot.md](../bot.md#a-swing-wider-than-the-defenders-blockers-6640-s75)). Of
+([bot.md](../bot/6640-a-swing-wider-than-the-defenders-blockers.md)). Of
 167 windows in those logs where the aggressive deck passed with an attack
 on offer, the swing price sends one in 22.
 

@@ -1,6 +1,6 @@
 # Removal kept for a real threat (#6626, S75)
 
-`Config.KeepAnswers` ([bot.md](../bot.md#removal-kept-for-a-real-threat-6626-s75)).
+`Config.KeepAnswers` ([bot.md](../bot/6626-removal-kept-for-a-real-threat.md)).
 All runs: develop `3b2996c94` plus the change, the curated tables, decks dealt
 from the `work/s82-cards` dump with its 35 `reversible_card` printings
 flattened, `boteval strength` (two chairs of each policy, every deal in

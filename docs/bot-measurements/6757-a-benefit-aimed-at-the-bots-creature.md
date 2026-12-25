@@ -6,7 +6,7 @@ opponent's targeted item with no declared damage is), so the first
 regeneration shield in seed 32022's window was still made after #6810.
 Omo now declares a lasting benefit on both slots (`lasting`, ADR 0126's
 amendment of 2026-12-18), and with `BenefitsNoThreat` such an item is no
-threat (bot.md [Declared answers](../bot.md#declared-answers-adr-0142)).
+threat (bot.md [Declared answers](../bot/declared-answers-adr-0142.md)).
 Seed 32022 no longer reaches the window on develop (it ends on turn 10),
 so the strength position `benefit-ab02fe75-2294-s3` (area `combat`) is
 derived from #6810's `reshield-ab02fe75-2294-s3`: the same board, with

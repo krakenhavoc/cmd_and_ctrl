@@ -5,7 +5,7 @@ three flying chump blockers, with Taunt from the Rampart in hand, and
 the bot cast Havoc Eater. Taunt now declares `OpponentsCantBlock`, and
 `Config.CantBlockSpells` makes it a piece of the kill search whose
 line's attack meets no blockers (bot.md
-[A spell that leaves no blockers](../bot.md#a-spell-that-leaves-no-blockers-6610-s75)).
+[A spell that leaves no blockers](../bot/6610-a-spell-that-leaves-no-blockers.md)).
 The judged position's view is frozen without the declaration, so it
 stays a known miss. `cant-block-c8901cf4-1735-s0` is the same board
 with today's view of the card. It passes; the pin misses it.

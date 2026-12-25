@@ -1,7 +1,7 @@
 # The commander that makes its seat's swing lethal (#6660, S75)
 
 `Config.CommanderSwingLethal` (see
-[Removal priced by the threat to the bot](../bot.md#removal-priced-by-the-threat-to-the-bot-6719-6660-s75)).
+[Removal priced by the threat to the bot](../bot/6719-removal-priced-by-the-threat-to-the-bot.md)).
 #6660's last known miss, `judged-c3ad5edc-1189-s2`: two seats left, the bot
 on 32 with three blockers cast Verdurous Gearhulk while the opponent's
 19/4 Adeline stood beside fifteen Humans. Her seat's swing puts 29 through

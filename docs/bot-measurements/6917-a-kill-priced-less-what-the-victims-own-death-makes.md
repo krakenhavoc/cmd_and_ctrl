@@ -1,7 +1,7 @@
 # A kill priced less what the victim's own death makes (#6917, S75)
 
 `Config.PriceVictimDies` and `Config.PriceCountedTokens` (bot.md [A kill
-priced less what the victim's own death makes](../bot.md#a-kill-priced-less-what-the-victims-own-death-makes-6917-s75)).
+priced less what the victim's own death makes](../bot/6917-a-kill-priced-less-what-the-victims-own-death-makes.md)).
 The rest of #6917: Feed the Swarm on Elenda at 24 power (D 13005 ns),
 Generous Gift on a five-counter Hangarback Walker over Mycoloth (C 13017
 ns), and Wurmcoil Engine the top pick of one-for-one destroy removal in

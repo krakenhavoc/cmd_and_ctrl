@@ -32,7 +32,7 @@ gain, an answer already cast, or lands lost to annihilator. No death came
 from a block the bot left undeclared; #6791's chumping is another lane's.
 
 **The change.** `Config.WardPaysToSurvive` (`ward_survive.go`); the rule
-is in [bot.md](../bot.md#a-wards-life-paid-to-stay-alive-7168-s75).
+is in [bot.md](../bot/7168-a-wards-life-paid-to-stay-alive.md).
 `TestWardPaysToSurvive` fails with the switch off. Replayed with it, seed
 153001's m3c-tricky-terrain pays the 2 life, lives through round 10 and
 dies in round 11 (the winner is unchanged).

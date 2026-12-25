@@ -87,7 +87,7 @@ outside it attacks the plan's seat when the swing's damage plus its own
 kills the seat unless it is blocked, no blocker there kills it
 (first strike read) and the bot's life stays above the plan's crack-back
 plus the biggest opposing power (see
-[bot.md](../bot.md#a-race-sends-an-attacker-that-forces-a-block-it-survives-7413-s75)).
+[bot.md](../bot/7413-a-race-sends-an-attacker-that-forces-a-block-it-survives.md)).
 
 | measurement | seeds | games | result |
 |---|---|---:|---|

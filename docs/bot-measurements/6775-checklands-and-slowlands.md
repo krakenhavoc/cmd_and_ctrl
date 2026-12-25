@@ -1,6 +1,6 @@
 # Checklands and slowlands (#6775)
 
-`Config.CheckLandEntry` ([bot.md](../bot.md#which-land-to-play-by-the-colours-the-hand-asks-for-6654-s75)).
+`Config.CheckLandEntry` ([bot.md](../bot/6654-which-land-to-play-by-the-colours-the-hand-asks-for.md)).
 Found in round 11's opening pass (above, "Openings and mulligans"):
 the heuristic played a checkland, slowland or Castle on 57 of its 2016
 own turns 1–4. Two of them cost a cast: seed 15040 (Deserted Beach over

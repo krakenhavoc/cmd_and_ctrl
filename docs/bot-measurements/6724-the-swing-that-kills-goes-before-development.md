@@ -1,7 +1,7 @@
 # The swing that kills goes before development (#6724, S75)
 
 Two turn-order rules around a kill (bot.md
-[The swing that kills goes before development](../bot.md#the-swing-that-kills-goes-before-development-6724-s75)).
+[The swing that kills goes before development](../bot/6724-the-swing-that-kills-goes-before-development.md)).
 `Config.DevelopAfterKill` keeps a cast that adds nothing to the kill for
 the second main phase when the swing already kills a seat (A 5022 sw:
 Dryad, Oracle and Circuitous Route after Craterhoof). `Config.LandBeforeKill`

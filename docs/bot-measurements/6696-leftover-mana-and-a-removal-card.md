@@ -3,7 +3,7 @@
 `judged-5b100a3a-218-s3` (#3615 round 9) passes: Lightning Bolt is kept
 rather than fired at a lone 1/1 Carrion Feeder in the end step before the
 bot's turn as leftover mana (bot.md
-[Leftover mana does not spend a removal card](../bot.md#leftover-mana-does-not-spend-a-removal-card-6696-s75)).
+[Leftover mana does not spend a removal card](../bot/6696-leftover-mana-does-not-spend-a-removal-card.md)).
 `leftover_answers_test.go` pins the rule, with the Bolt cast under the
 switch off and a Bolt at a 3/3 flying lifelinker still cast. No other
 suite position changes.

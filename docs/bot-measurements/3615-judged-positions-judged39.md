@@ -104,7 +104,7 @@ develop `3ded33523` plus the positions today's heuristic passes 1798 of
 
 `Config.IdleUntapPicks` (`untap_permanents.go`) prices an own row whose
 whole text untaps one target permanent below passing when every pick is
-already untapped ([bot.md](../bot.md#an-untap-of-a-permanent-already-untapped-is-idle-7419-s75)).
+already untapped ([bot.md](../bot/7419-an-untap-of-a-permanent-already-untapped-is-idle.md)).
 Off, as the arena's `heuristic-untapuntapped`, Kiora's Follower untapped
 an untapped Chasm Skulker at +0.60 over cracking a Clue at +0.50
 (`judged-fb7e8856-1889-s2`). With it that window passes and leaves

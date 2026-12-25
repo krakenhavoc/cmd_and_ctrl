@@ -2,7 +2,7 @@
 
 `Config.DrawFitsMana` (`draw_fit.go`) prices the bot's next draw by the
 lands it holds and what it can reach
-([bot.md](../bot.md#pending-choice-answers-3615-s75)); scry, surveil, explore
+([bot.md](../bot/3615-pending-choice-answers.md)); scry, surveil, explore
 and the card left on top of the library all read it. Off, as the arena's
 `heuristic-drawfitflat`, a surveil keeps a Swamp for a ten-drop three mana
 away, a rock on ten sources and a ten-drop on seven.

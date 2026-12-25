@@ -6,7 +6,7 @@ in [Learning from lost games](3615-learning-from-lost-games.md)
 (E 5014 un, E 5015 un, E 5017 un, E 5008 un). The enumerator's cap was
 spent on single picks, so no larger set was offered. With
 `Config.FullestTargetSets` (bot.md [An "up to N targets" clause's fullest
-set](../bot.md#an-up-to-n-targets-clauses-fullest-set-6716-s75)) the clause is
+set](../bot/687-ordering-target-expansion-by-threat.md#an-up-to-n-targets-clauses-fullest-set-6716-s75)) the clause is
 also offered its fullest set on each side of the table, and
 `TestWindgraceMinusElevenDestroysSixOpposingPermanents` (botarena, on the
 real engine and enumerator) has the heuristic fire the −11 at six of twelve

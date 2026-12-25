@@ -3,7 +3,7 @@
 Nine judged positions spent mana on an activated ability that did nothing.
 The bot priced the row, or its target, and never asked whether the board
 made it empty. Two switches and one declaration change that. The rules are in
-[bot.md](../bot.md#an-activation-that-does-nothing-on-this-board-7613-s75).
+[bot.md](../bot/7613-an-activation-that-does-nothing-on-this-board.md).
 
 - `Config.RefuseEmptyWhen` (`empty_when.go`) reads the new `empty_when`: an
   animated land that can't fight this turn, a self-copy under an earlier

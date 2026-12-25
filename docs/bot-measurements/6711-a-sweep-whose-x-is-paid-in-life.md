@@ -7,7 +7,7 @@ decision of five games, and the blind judge confirmed all five. The bot
 paid 20 life (of 34, 39 and 29) where X = 5 to 8 killed the same board,
 18 of 19 where a 3-power attack was lethal, and 7 of 8 into an opponent's
 Cauldron of Essence. `Config.PriceXLifeSweeps` (bot.md [A sweep whose X is
-paid in life](../bot.md#a-sweep-whose-x-is-paid-in-life-6711-s75)) charges
+paid in life](../bot/6711-a-sweep-whose-x-is-paid-in-life.md)) charges
 the life and refuses a cast below `LifeFloor`. The Cauldron window
 (`judged-f7c3a541-1604-s1`) now passes. The X = 20 window at 34 life
 (`judged-cb617918-1012-s2`) stays a known miss: 20 life at 34 costs 2.4,

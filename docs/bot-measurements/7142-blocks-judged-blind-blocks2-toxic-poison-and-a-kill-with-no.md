@@ -15,7 +15,7 @@ the pin passes 479 (it misses both).
 
 **The changes.** `Config.BlockToxicPoison` and `Config.BlockSpareKill`
 (`block_poison.go`); the rules are in
-[bot.md](../bot.md#toxic-poison-and-a-kill-with-damage-to-spare-7142-blocks2-s75).
+[bot.md](../bot/7142-toxic-poison-and-a-kill-with-damage-to-spare.md).
 `block_poison_test.go` fails with each switch off.
 
 **Games.** Decks from the `work/s82-cards` dump with its 35

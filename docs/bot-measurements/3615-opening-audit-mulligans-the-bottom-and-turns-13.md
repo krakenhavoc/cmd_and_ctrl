@@ -53,7 +53,7 @@ eleven wins under expectation, inside the noise of one run.
 
 ## The bottom by the hand it keeps
 
-`Config.OpeningBottom` ([bot.md](../bot.md#which-cards-a-keep-puts-on-the-bottom-3615)).
+`Config.OpeningBottom` ([bot.md](../bot/3615-which-cards-a-keep-puts-on-the-bottom.md)).
 Replayed on the 40 bottom windows logged in full: the bot's pick is the
 judge's or one the judge accepts in 31 (27 off) and a clear mistake in 1
 (5 off). Five of them are strength-suite positions (`london-bottom`):

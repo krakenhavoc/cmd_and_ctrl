@@ -4,7 +4,7 @@
 bot's own trigger, with its source in the bot's graveyard and a label that
 exiles that source before it returns the target (Greenwarden of Murasa's
 dies trigger), prices the source at nothing (see
-[bot.md](../bot.md#a-trigger-that-exiles-its-own-source-is-not-aimed-at-it-7577-s75)).
+[bot.md](../bot/7577-a-trigger-that-exiles-its-own-source-is-not-aimed-at-it.md)).
 
 bot40's graveyard audit found it: 48 all-heuristic four-seat games on
 develop `a5a6f1cf6`, four tables of reanimator, recursion and self-mill

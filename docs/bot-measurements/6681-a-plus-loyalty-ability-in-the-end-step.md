@@ -6,7 +6,7 @@ was used in an opponent's end step 0 times in 18 windows. Re-deciding
 the 274 logged windows that offered one of his abilities changed 18
 decisions, every one an end-step pass turned into the +1
 (`Config.LoyaltyInEndStep`, bot.md [A plus loyalty ability in the end
-step](../bot.md#a-plus-loyalty-ability-in-the-end-step-6681-s75)). The judged
+step](../bot/6681-a-plus-loyalty-ability-in-the-end-step.md)). The judged
 position `judged-6c81a6ee-1281-s3` now passes.
 
 | measurement | seeds | games | result | deals won both seatings |

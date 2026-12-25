@@ -2,7 +2,7 @@
 
 Round 4's pass on planning mana across the turn cycle: `Config.HoldUpMana`
 and `Config.PriceShieldSaves`, described in
-[bot.md](../bot.md#mana-held-up-for-an-instant-6596-s75). All runs: develop
+[bot.md](../bot/6596-mana-held-up-for-an-instant.md). All runs: develop
 `43f689f79`, the dump from `work/s82-cards` with its 35 `reversible_card`
 printings flattened, 2026-12-15 UTC. `heuristic-noholdup` is today's
 heuristic with both off.

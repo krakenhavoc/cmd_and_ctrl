@@ -1,7 +1,7 @@
 # Free damage at an open seat (#6795, S75)
 
 `Config.AttackOpenFree` (see
-[bot.md](../bot.md#free-damage-at-an-open-seat-is-not-passed-6795-s75)).
+[bot.md](../bot/6795-free-damage-at-an-open-seat-is-not-passed.md)).
 All runs: develop `fc6fbe719` plus the change, four seats, lockstep,
 rotation, turn budget 60, 2026-12-18 UTC, decks from the `work/s82-cards`
 dump with its 35 `reversible_card` printings flattened. Wilson 95%

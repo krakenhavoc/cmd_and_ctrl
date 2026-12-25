@@ -1,7 +1,7 @@
 # Which sources pay for a cast (#6677, #6678, S75)
 
 `Config.KeepManaSources` and `legal.Options.KeepManaSources` are described in
-[bot.md](../bot.md#which-sources-pay-for-a-cast-6677-6678-s75). The arena's
+[bot.md](../bot/6677-which-sources-pay-for-a-cast.md). The arena's
 `heuristic-nokeepmana` turns them off, which is develop's payment. All runs
 are on develop `c39d70fa7` with the branch on top, decks from the
 `work/s82-cards` dump with its 35 `reversible_card` printings flattened,

@@ -1,6 +1,6 @@
 # A searched shockland and a basic for next turn (#7184, S75)
 
-`Config.SearchLandFit` ([bot.md](../bot.md#a-searched-shockland-pays-for-its-life-and-a-basic-counts-next-turn-7184-s75))
+`Config.SearchLandFit` ([bot.md](../bot/7184-a-searched-shockland-pays-for-its-life-and-a-basic-counts.md))
 fixes the two judged20 land searches of #7184: `judged-6946637d-1115-s3`
 (Watery Grave over Underground Sea) and `judged-ab85b87b-617-s0` (an
 Island over the Forest Kynaios and Tiro needs). Both leave
