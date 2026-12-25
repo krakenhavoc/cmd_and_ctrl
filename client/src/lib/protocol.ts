@@ -7429,6 +7429,8 @@ export interface SpellDiscountView {
   color?: string;
   // The least printed power the spell must have.
   min_power?: number;
+  // #8288: true when the spell must have no colour (Ugin, the Ineffable).
+  colorless?: boolean;
 }
 
 // Whose creatures an AbilityRowView.stops_deaths row reaches, relative to

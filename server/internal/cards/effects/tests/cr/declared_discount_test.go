@@ -39,7 +39,7 @@ func TestDeclaredDiscountsAgreeWithTheModifier(t *testing.T) {
 						}
 						want := (d.TypeWords == "" || slices.ContainsFunc(strings.Fields(d.TypeWords), func(w string) bool {
 							return slices.Contains(strings.Fields(tl), w)
-						})) && (d.Color == "" || d.Color == color) && power >= d.MinPower
+						})) && (d.Color == "" || d.Color == color) && power >= d.MinPower && (!d.Colorless || color == "")
 						for _, caster := range []uuid.UUID{me, them} {
 							q := game.CostQuery{Game: g, Card: c, Controller: caster, Source: game.Card{InstanceID: uuid.New(), Owner: me, Controller: me}, FromZone: game.ZoneHand}
 							got := m.AppliesTo == nil || m.AppliesTo(q)
