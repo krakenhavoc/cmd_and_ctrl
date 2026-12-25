@@ -38,6 +38,7 @@ func init() {
 		Name:         "Twinflame",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("any number of target creatures you control", effects.YouControl()).WithCount(0, 0),
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #8072
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsMorePerTargetBeyondFirst("{2}{R}", "Strive — This spell costs {2}{R} more to cast for each target beyond the first."),
 		},

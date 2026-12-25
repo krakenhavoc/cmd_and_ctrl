@@ -2153,9 +2153,12 @@ type TargetPurpose struct {
 	// controller that is a copy of its picked permanent and nothing else
 	// (CR 707.2, #7575): Stolen Identity. The copy is legendary when the
 	// permanent is, so a reader can see that the legend rule (CR 704.5j)
-	// takes it from a player who already has one. A copy with an exception
-	// ("except it isn't legendary", "except it's a 1/1 green Frog") or one
-	// that leaves at the end step does not declare it. Declared only on a
+	// takes it from a player who already has one. The red "copy with
+	// haste" spells (Heat Shimmer, Electroduplicate, Twinflame, #8072)
+	// declare it too: their exception only adds haste, an end-step
+	// sacrifice or exile, or the artifact type, and the legend rule takes
+	// the copy at once. Any other exception ("except it isn't legendary",
+	// "except it's a 1/1 green Frog") does not declare it. Declared only on a
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
 	MakesTokenCopy bool

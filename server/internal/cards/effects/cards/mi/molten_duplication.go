@@ -25,6 +25,7 @@ func init() {
 		Name:         "Molten Duplication",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target artifact or creature you control", effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl()),
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #8072
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			copyOf := effects.FirstLegalBattlefieldTarget(ctx)
 			if copyOf == uuid.Nil {

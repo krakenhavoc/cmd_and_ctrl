@@ -1971,8 +1971,10 @@ func FlickersTarget(slot int) game.TargetPurpose {
 // TokenCopyTarget is the target entry for a clause that creates a token
 // that's a plain copy of its pick (#7575): Stolen Identity's "Create a
 // token that's a copy of target artifact or creature" is
-// ForTargets(TokenCopyTarget(0)). The bot prices the pick by what the
-// legend rule leaves when it already has that legend.
+// ForTargets(TokenCopyTarget(0)), and so is a copy whose exception only
+// adds haste, an end-step sacrifice or exile, or the artifact type
+// (Electroduplicate, #8072). The bot prices the pick by what the legend
+// rule leaves when it already has that legend.
 func TokenCopyTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
 }
