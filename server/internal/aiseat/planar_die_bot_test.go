@@ -17,7 +17,9 @@ import (
 
 // planar_die_bot_test.go is #6519 (a follow-up to epic #4870, ADR 0216
 // §4): on a Planechase table the bot seat takes CR 901.9's free planar
-// die roll on its own turns and never pays {1} or more for another one.
+// die roll on its own turns. With Config.RollSpareManaDie off it never
+// pays {1} or more for another one; with it on (#8328) it pays only in
+// its own postcombat main phase, with the mana its turn would lose.
 //
 // The planes are blank (no static, no chaos ability), so a roll changes
 // nothing but the count and, on a Planeswalker face, the plane: the test
@@ -59,10 +61,34 @@ func newPlanechaseRoom(t *testing.T, seed uint64) *ws.Room {
 }
 
 func TestABotTakesItsFreePlanarDieRollAndNeverPays(t *testing.T) {
+	cfg := heuristic.DefaultConfig()
+	cfg.RollSpareManaDie = false
+	paid := planarDieGame(t, cfg)
+	if len(paid) > 0 {
+		t.Errorf("the bot paid for a planar die roll: %v", paid)
+	}
+}
+
+// #8328: with RollSpareManaDie on, the free roll is still taken every
+// turn, and every paid roll is in the bot's own postcombat main phase.
+func TestABotPaysForThePlanarDieOnlyInItsLastMainPhase(t *testing.T) {
+	paid := planarDieGame(t, heuristic.DefaultConfig())
+	t.Logf("paid rolls: %v", paid)
+	for _, r := range paid {
+		if !strings.Contains(r, string(game.StepPostcombatMain)) {
+			t.Errorf("a paid roll outside the postcombat main phase: %s", r)
+		}
+	}
+}
+
+// planarDieGame plays the blank-plane game with two heuristic seats on cfg,
+// checks the free roll, and returns each paid roll as "turn N (step): label".
+func planarDieGame(t *testing.T, cfg heuristic.Config) []string {
+	t.Helper()
 	const seed, turns = 65190, 8
 	room := newPlanechaseRoom(t, seed)
 	g := room.Game
-	res := playGameWith(t, room, seed, []aiseat.Policy{heuristic.New(), heuristic.New()}, turns, 120*time.Second, true)
+	res := playGameWith(t, room, seed, []aiseat.Policy{heuristic.NewWithConfig(cfg), heuristic.NewWithConfig(cfg)}, turns, 120*time.Second, true)
 
 	// Per seat: its own turns that reached a main phase, and its rolls by
 	// turn. EventStepBegan carries the turn sequence in Amount.
@@ -75,29 +101,28 @@ func TestABotTakesItsFreePlanarDieRollAndNeverPays(t *testing.T) {
 	var paid []string
 	g.ReadSnapshot(func() {
 		seq, lastMain := -1, -1
+		var step game.Step
 		for _, ev := range g.Events {
 			switch {
 			case ev.Kind == game.EventStepBegan:
 				// Actor is the active player, Amount the turn sequence.
-				seq = ev.Amount
+				seq, step = ev.Amount, ev.Step
 				if (ev.Step == game.StepPrecombatMain || ev.Step == game.StepPostcombatMain) && lastMain != seq {
 					lastMain = seq
 					mainTurns[ev.Actor]++
 				}
 			case ev.Kind == game.EventSpecialAction && strings.HasPrefix(ev.Label, "Roll the planar die"):
-				rolls[turnKey{ev.Actor, seq}]++
 				if ev.Label != "Roll the planar die {0}" {
-					paid = append(paid, fmt.Sprintf("turn %d: %s", seq, ev.Label))
+					paid = append(paid, fmt.Sprintf("turn %d (%s): %s", seq, step, ev.Label))
+					continue
 				}
+				rolls[turnKey{ev.Actor, seq}]++
 			}
 		}
 	})
-	if len(paid) > 0 {
-		t.Errorf("the bot paid for a planar die roll: %v", paid)
-	}
 	for k, n := range rolls {
 		if n != 1 {
-			t.Errorf("seat %s rolled %d times on turn %d, want exactly one free roll", k.actor, n, k.seq)
+			t.Errorf("seat %s took the free roll %d times on turn %d, want exactly one", k.actor, n, k.seq)
 		}
 	}
 	for _, p := range g.Seats {
@@ -118,4 +143,5 @@ func TestABotTakesItsFreePlanarDieRollAndNeverPays(t *testing.T) {
 	if got := res.totals().Rejected; got != 0 {
 		t.Errorf("%d moves were rejected: %v", got, res.totals().Rejections)
 	}
+	return paid
 }
