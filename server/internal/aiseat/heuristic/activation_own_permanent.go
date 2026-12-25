@@ -1,6 +1,8 @@
 package heuristic
 
 import (
+	"regexp"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -32,7 +34,12 @@ import (
 // Not held: a row of a source the stack is about to remove, or one whose
 // target, source or sacrificed permanent an item of the bot's targets. An
 // Aura spell (it targets) holds nothing, nor does a land, which is never a
-// spell.
+// spell. Nor does a permanent spell with a conditional trigger, its row
+// labelled by an ability word ("Coven: return target permanent card ...").
+// An enters trigger's "if" is checked as the permanent enters (CR 603.4), so
+// the token or pump before it may be what turns it on: Redemption Choir's
+// coven wants a third power on the battlefield before it resolves
+// (judged-400063c3-2033-s3).
 
 // activationWaitsForOwnPermanent reports whether m waits for the bot's own
 // permanent spell on the stack to resolve.
@@ -52,6 +59,9 @@ func (p *Policy) activationWaitsForOwnPermanent(st *state, m legal.Move) bool {
 		c := st.stackCard(it.SourceCardID)
 		if c == nil || !isPermanentSpell(c) || isLand(c) {
 			continue
+		}
+		if conditionalTrigger(c) {
+			return false
 		}
 		permanent = true
 	}
@@ -91,4 +101,20 @@ func (st *state) stackCard(id string) *protocol.CardView {
 		}
 	}
 	return nil
+}
+
+// abilityWordLabel matches a row label that starts with an ability word
+// ("Coven: ", "Raid: ", "Max speed: ").
+var abilityWordLabel = regexp.MustCompile(`^[A-Z][A-Za-z' -]*: `)
+
+// conditionalTrigger reports whether card c has a triggered row whose label
+// starts with an ability word: a trigger with a condition the board meets
+// or not as it fires.
+func conditionalTrigger(c *protocol.CardView) bool {
+	for i := range c.AbilityRows {
+		if r := &c.AbilityRows[i]; r.Kind == "triggered" && abilityWordLabel.MatchString(r.Label) {
+			return true
+		}
+	}
+	return false
 }

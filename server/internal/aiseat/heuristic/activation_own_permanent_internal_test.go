@@ -60,3 +60,29 @@ func TestOwnPermanentHoldNotForATargetedSpell(t *testing.T) {
 		}
 	}
 }
+
+// Redemption Choir's coven is checked as it enters (CR 603.4): the token
+// that makes a third power has to come first, so the judged token is made
+// with the Choir on the stack.
+func TestOwnPermanentHoldNotForAConditionalTrigger(t *testing.T) {
+	in := loadStrengthPosition(t, "judged-400063c3-2033-s3")
+	p := NewWithConfig(DefaultConfig())
+	st := p.newState(in)
+	for i := range in.Moves {
+		if p.activationWaitsForOwnPermanent(st, in.Moves[i]) {
+			t.Errorf("%q held under Redemption Choir", in.Moves[i].Label)
+		}
+	}
+	c := st.stackCard(in.View.StackItems[0].SourceCardID)
+	if c == nil || !conditionalTrigger(c) {
+		t.Fatal("Redemption Choir's coven row is not read as conditional")
+	}
+	c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Return target permanent card with mana value 3 or less from your graveyard to the battlefield"}}
+	held := false
+	for i := range in.Moves {
+		held = held || p.activationWaitsForOwnPermanent(st, in.Moves[i])
+	}
+	if !held {
+		t.Error("with the coven word gone, nothing is held: the guard is not what spared the window")
+	}
+}
