@@ -6452,3 +6452,104 @@ No snapshot, wire or closure-field change.
   reads the same Elf's toughness, it still asks, counted under `object_tie`.
 
 **Back-out.** Restoring Rapid Augmenter's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-sixth) — impulse draw from your own library, with a footprint (#8129) · Accepted · S75
+
+The trig49 audit (#8129) found Stella Lee, Wild Card's "whenever you cast your second spell each turn, exile the top
+card of your library; until the end of your next turn, you may play that card" in 17 prompts in 9 of 16 cast-heavy
+games: a closure, so a cast batch holding it always asked, 7 times beside Prowess's "+1/+1 until end of turn" alone.
+
+1. **One step.** `FootprintImpulseExile` ("impulse_exile"): the item's controller exiles the top N cards of their own
+   library and may play them for a while. It marks that library as touched beyond a draw from its top
+   (`triggerAccess.beyondDraw`, the mill's mark) and emits `EventZoneMove`, the event the move emits; it reads and
+   writes no object on the battlefield and no life total. The primitive is `effects.ExileTopYouMayPlay` (`N`,
+   `Window`: this turn or until the end of your next turn); Stella Lee's row is now a `Do` of it in the same slot,
+   keeping its catalog ref.
+2. **The argument.** The cards it moves are the library's top cards, so a draw, mill, scry, surveil or another impulse
+   exile of the same library ties with it under the library rule (which card is exiled and which is drawn or milled
+   depends on the order). The move to exile is a zone move, so a zone-move or exile watcher is the reactor rule's, and
+   a graveyard or board condition that watches zone moves still asks. The play permission it stamps names only the
+   cards it exiled, which no other step in the vocabulary names or reads; it is used after the batch, not in it. Its
+   step reveals the cards, so a "you may" item beside it keeps its prompt (`footprintReveals` does not list it); it
+   makes no choice as it resolves (`footprintDecides` lists it).
+3. **Not covered.** Valakut Exploration's landfall exile is linked to the enchantment ("cards exiled with this", read
+   by its end-step sweep) through `ExileTopLinked` and stays a closure; beside Icetill Explorer's mill it would ask
+   either way. Impulse draw from another player's library, face down, or with a budget or a filter is not this step.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileTopYouMayPlay` in both windows moves the top cards from the
+  controller's library to exile and emits only what it declares. The probe accepts a card that left a declared library
+  for exile, the shared zone, when the step declares the zone move.
+- `effects/tests/to/trigger_independence_impulse_8129_test.go`: Stella Lee beside a prowess creature, on the second
+  spell, resolves with no prompt and exiles one card; on the base it asked "The game can't yet compare Stella Lee's
+  trigger with the others". Beside a second-spell mill of the same library it still asks, counted under `library`.
+
+**Back-out.** Restoring Stella Lee's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-seventh) — "untap this creature", with a footprint (#8151) · Accepted · S75
+
+The trig51 audit of Planechase and Casual-style tables (#8151) found Thermo-Alchemist's "whenever you cast an instant or
+sorcery spell, untap this creature" in 14 prompts in 3 of 48 games: a closure, so every instant or sorcery cast beside
+another cast trigger asked (seed 5151400, T6: 9 prompts beside Archmage Emeritus's draw, Veyran's pump, Third Path
+Iconoclast's Soldier and Kessig Flamebreather's ping).
+
+1. **One step.** `FootprintUntapSource` ("untap_source"): the item's source untaps, if it is still on the battlefield and
+   still the object that triggered (CR 400.7). It reads the source, writes it while it is on the battlefield, and emits
+   `EventUntapCard` (none when the source was already untapped, CR 701.26b, which is less than it declares). The
+   primitive is `effects.UntapThis`, `B31UntapSelf` as a `Do` step. Thermo-Alchemist's row and the four
+   "whenever you cast a noncreature spell, untap this creature" rows (Blisterspit Gremlin, Zephyr Scribe, Kindlespark
+   Duo, Tal Shiar Analyst) are now a `Do` of it in the same slot, keeping their catalog refs.
+2. **The argument.** It is `FootprintCounterOnSource`'s argument with a tap state in place of a counter: a write of the
+   one object, so another item that reads or writes it ties, a rules-bearing source makes it a rules change
+   (`markRulesLocked`), a P/T static on the board is the characteristic rule's (the layer engine re-runs on a tap
+   change), and an untap watcher is the reactor rule's. It reveals nothing and makes no choice as it resolves.
+3. **Not covered.** The optional "you may untap it" rows (Leonin Battlemage, Inspired Sprite) and the untaps written
+   inside activated abilities stay as they are.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `UntapThis` untaps a tapped source, emits only the untap and
+  changes only the source.
+- `effects/tests/to/trigger_independence_untap_8151_test.go`: a tapped Thermo-Alchemist beside a prowess creature, on
+  an instant, resolves with no prompt and the Alchemist is untapped; on the base it asked "The game can't yet compare
+  Thermo-Alchemist's trigger with the others". With an untap watcher on the board it still asks, counted under
+  `reactor`.
+
+**Back-out.** Restoring Thermo-Alchemist's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-eighth) — a graveyard filter on a zone-move watcher (#8156) · Accepted · S75
+
+The trig51 audit (#8156) found Disa the Restless's "whenever a Lhurgoyf permanent card is put into your graveyard from
+anywhere other than the battlefield, put it onto the battlefield" in 7 prompts in 3 of 24 Planechase games, as a
+reactor: it watches zone moves, and a token's entry is declared as one, so every batch that made a token beside it asked
+(seeds 5151300 and 5151307: Young Pyromancer's Elemental beside Veyran's pumps).
+
+1. **One declaration.** `TriggeredAbility.GraveyardWatch` (`NotFromBattlefield`): the row sees only a card put into a
+   graveyard from anywhere other than the battlefield, as `EntryWatch` (#3556) and `LifeWatch` (#7820) declare theirs.
+   It is a promise about `AppliesTo`, probed for every catalog row that declares it
+   (`TestGraveyardWatchRowsMatchOnlyTheirFilter`: no death, no entry, no exile matches). Disa's row declares it.
+2. **The set-aside.** `reactorLocked` sets such a row aside (`graveyardWatchSetAside`) when every kind it watches that
+   the batch causes is a zone move, a mill or a discard, and no item can put a card into a graveyard except from the
+   battlefield. The footprint steps that can are the mill and the surveil (`triggerAccess.graveyardFeed`, gathered into
+   `batchEntries.graveyard`); a death or a sacrifice leaves the battlefield, and a token's entry, an exile, an impulse
+   exile and a return from exile go nowhere near a graveyard. A mana-tax batch (#7755) is not read step by step, and
+   its decline counters a spell, which goes to a graveyard from the stack, so it sets the flag and keeps asking.
+3. **Not covered.** Other "put into your graveyard from anywhere other than the battlefield" and "from your library"
+   rows (Syr Konrad's second clause, Sidisi) don't declare the filter yet. Disa's Tarmogoyf token row stays
+   undescribed beside other items: the token's characteristic-defining power reads every graveyard.
+
+No snapshot, wire or closure-field change: the declaration is data on the catalog row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_graveyard_watch_8156_test.go`: the catalog probe above; Disa beside Young
+  Pyromancer and a prowess creature, on an instant, resolves with no prompt and makes the Elemental (on the base it
+  asked "Disa the Restless watches cards changing zones."); with a "whenever you cast a noncreature spell, mill a card"
+  probe beside them it still asks, counted under `reactor`.
+
+**Back-out.** Dropping Disa's `GraveyardWatch` (or the `graveyardWatchSetAside` call) brings the prompts back.

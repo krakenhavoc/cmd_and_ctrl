@@ -32,7 +32,7 @@ func init() {
 			Effect:  effects.DamageToFirstTarget(1),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Kindlespark Duo — untap", effects.B31UntapSelf),
+			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Kindlespark Duo — untap", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

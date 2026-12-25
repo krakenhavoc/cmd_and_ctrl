@@ -646,6 +646,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	}
 	var need [5]bool
 	var pips [5]int
+	snowPips := 0
 	var alone []heldCard
 	for _, h := range j.held {
 		if j.payable(h, out) {
@@ -658,6 +659,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		for k, n := range colorPips(h.cost) {
 			pips[k] += n
 		}
+		snowPips += snowPipCount(h.cost)
 	}
 	sc.together = j.together(alone, out)
 	// #7905: and counted again with the mana the plan floats spent on the
@@ -693,9 +695,15 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
 	byColor := map[uuid.UUID][5]bool{}
+	snowMakes := 0
+	snowSeen := map[uuid.UUID]bool{}
 	for _, s := range sources {
 		if out[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
 			continue
+		}
+		if s.Snow && snowPips > 1 && !snowSeen[s.CardID] {
+			snowSeen[s.CardID] = true
+			snowMakes++
 		}
 		cols := byColor[s.CardID]
 		for _, k := range sourceColorIdx(s) {
@@ -719,7 +727,26 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	for k := range makes {
 		sc.demand += min(makes[k], pips[k])
 	}
+	// tap46: and the untapped snow sources, up to the {S} pips the held
+	// cards print (CR 107.4h: only mana from a snow source pays one).
+	// With two snow lands beside two basics and a held {S}{S}, leaving
+	// out one snow land keeps no more held cards payable, so without
+	// this the climb stopped with both snow lands paying a {2}.
+	if snowPips > 1 {
+		sc.demand += min(snowMakes, snowPips)
+	}
 	return sc, t
+}
+
+// snowPipCount is how many {S} pips `cost` prints.
+func snowPipCount(cost ParsedCost) int {
+	n := 0
+	for _, r := range cost.Required {
+		if r.Snow {
+			n++
+		}
+	}
+	return n
 }
 
 // colorPips is how many pips of each colour `cost` prints that only that
@@ -804,6 +831,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }

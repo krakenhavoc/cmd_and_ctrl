@@ -85,6 +85,8 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		// #8006: and the tokens its own counted-token row has banked
 		// (counted_tokens_bank.go).
 		lost += p.countedTokensBank(st, c)
+		// #8144: a permanent that returns itself (sacrifice_self_return.go).
+		lost *= st.sacrificeReturnKeep(p.cfg, c)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {

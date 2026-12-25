@@ -3151,6 +3151,15 @@ is left out. So is Anger, which works from the graveyard without returning
 (`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
 `heuristic-without:DiscardSeesReturn` turns it off.
 
+`Config.SacrificeSeesReturn` (on, #8144, `sacrifice_self_return.go`)
+gives a sacrifice the same credit. A nontoken permanent the bot owns and
+controls, whose row returns it for a price the bot can pay, costs
+`1 − FuelRecast` of its price to sacrifice. That covers an edict's pick and
+a sacrifice choice (`sacrificeLoss`), an outlet's payment (`sacrificeCost`)
+and a payoff's own sacrifice. Before it, under The Eldest Reborn the bot
+gave up Viscera Seer, its only outlet, and kept Bloodghast (seed 10630002,
+turn 7). `heuristic-without:SacrificeSeesReturn` turns it off.
+
 Three more switches (`discard_board.go`, #7615), on by default and off in
 `BaselineConfig`, read the bot's battlefield for what a hand card is worth to
 keep. `DiscardKeepsEntryPayoffs` adds the creature-enter payoffs the bot
@@ -6086,6 +6095,19 @@ Tower the only outlet). Both pass, and both fail with the switch off
 (`TestSacrificeUnderExilePositions`). In those 24 games every one of the
 5 windows with an exile on the stack and the doomed creature offered as
 a sacrifice was sacrificed; round 12 counted 3 of 34.
+
+**The doomed creature is offered first** (`Config.FuelOrderSeesDoom`,
+`doomed_fuel.go`, #8143). An outlet's payments are the
+`MaxExpansionPerSource` cheapest by `CostFuelPrice`, and that order priced a
+permanent at its whole board value. On a token board the creature an
+opponent's removal was taking was the one past the cap: Swords to
+Plowshares exiled Bloodroot Apothecary while Chittering Witch was offered
+nine Rats, Pitiless Plunderer, Ogre Slumlord and itself (seed 10610001,
+turn 10). With the switch on the order charges a permanent of the bot's
+the share of it the bot keeps, as `sacrificeCost` does: nothing under an
+exile, `1 − dyingAnyway` otherwise. The payment's price is unchanged.
+`heuristic-without:FuelOrderSeesDoom` turns it off; `BaselineConfig`
+leaves it off.
 
 A steal takes the creature without it dying too. An Aura spell that
 takes control of what it enchants (Mind Control, Control Magic,
@@ -12528,6 +12550,18 @@ already used (`handKeepValue` less `discardPayoff`,
 `heuristic/discard_order.go`), so the first subset offered is the one it
 scores highest. `Config.OrderDiscards`, off in the arena's
 `heuristic-nodiscardorder`.
+
+A library search has one too (#8154): `aiseat.SearchOrderer`, threaded in
+as `legal.Options.OrderSearch`, ranks the candidates of the seat's own
+search before `MaxExpansionPerSource` cuts them. Lands are folded by name,
+so a basic-land search is never cut, but a search that can find any card
+was: bot108's Entombs, Vile Entombers, Buried Alives, Survivals and Razaketh
+tutors saw 12 or 13 cards from libraries of 25 to 91, in library order, and
+in 15 of 18 the card the bot prices highest was not on the list. The
+heuristic ranks each candidate by the price of taking it alone
+(`choiceValue`, `heuristic/search_order.go`), so the cut keeps what the
+pick would choose. `Config.SearchOrderByPick`; off is
+`heuristic-without:SearchOrderByPick`, and the pinned heuristic has no hook.
 
 A cast's payment has one more hook (#6677, #6678): `aiseat.ManaKeeper`,
 threaded in as `legal.Options.KeepManaSources`, chooses which of the

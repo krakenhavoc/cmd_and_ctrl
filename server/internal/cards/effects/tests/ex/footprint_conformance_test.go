@@ -106,10 +106,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
 	"DrawCards":     {step: effects.DrawCards{N: 2}},
 	"MillCards":     {step: effects.MillCards{N: 2}},
-	"Scry":          {step: effects.Scry{N: 2}},
-	"Surveil":       {step: effects.Surveil{N: 2}},
-	"GetEnergy":     {step: effects.GetEnergy{N: 2}},
-	"CreateToken":   {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	// #8129: Stella Lee's impulse draw, both windows.
+	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
+	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
+	"Scry":                               {step: effects.Scry{N: 2}},
+	"Surveil":                            {step: effects.Surveil{N: 2}},
+	"GetEnergy":                          {step: effects.GetEnergy{N: 2}},
+	"CreateToken":                        {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
 	// Treasure answer, the first option, which the probe's prompt
 	// answerer picks.
@@ -119,6 +122,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
+	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.TapTargetForEffect(src); err != nil {
+			t.Fatalf("tapping the source: %v", err)
+		}
+	}},
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
@@ -657,6 +666,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					continue
 				}
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
+					continue
+				}
+				// A card moved from a declared library to exile, the
+				// shared zone, by a step that declares the move: an
+				// impulse exile's top cards (#8129), as a mill's land in
+				// the same player's graveyard.
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "exile" && decl.Emits[game.EventZoneMove] {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)

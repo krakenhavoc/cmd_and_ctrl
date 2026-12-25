@@ -1462,6 +1462,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-noexiledtriggers`) only spells
 	// and activations count.
 	SacrificeExiledTriggers bool
+	// FuelOrderSeesDoom orders the permanents a cost may sacrifice (the
+	// enumerator's OrderCostFuel) by the share of them the bot keeps,
+	// as sacrificeCost prices them: a creature an opponent's removal is
+	// taking ranks with the cheapest, so an outlet whose candidates pass
+	// the per-source cap still offers it (doomed_fuel.go, #8143, bot106).
+	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
+	// ordered by its whole board value and can fall past the cap.
+	FuelOrderSeesDoom bool
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -2310,6 +2318,14 @@ type Config struct {
 	// discard_return.go): Bloodghast, Master of Death. Off (the zero
 	// value) charges the whole card.
 	DiscardSeesReturn bool
+	// SacrificeSeesReturn charges a sacrifice of a nontoken permanent the
+	// bot owns, whose row returns it from the graveyard for a price the
+	// bot can pay, 1 − FuelRecast of its price, as DiscardSeesReturn
+	// credits its discard: an edict's pick, a sacrifice choice and an
+	// outlet's payment (sacrifice_self_return.go, #8144, bot106). Off
+	// (the baseline and `heuristic-without:SacrificeSeesReturn`)
+	// Bloodghast costs its whole body.
+	SacrificeSeesReturn bool
 	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
 	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
 	// value (discard_board.go, #7615): a creature card adds the
@@ -4100,6 +4116,14 @@ type Config struct {
 	// Squirrel Mob beat 2 to Squirrel Sovereign and 3 to Mob, which
 	// kills both. On in DefaultConfig; off in BaselineConfig.
 	DamageLordShrink bool
+	// BlockLordShrink lets a block's losses kill an anthem lord among the
+	// blockers first, then the blockers its death shrinks into lethal:
+	// each one's lethal damage less the toughness that lord gives it
+	// (block_lord_shrink.go, #8167). Off, the arena's
+	// `heuristic-without:BlockLordShrink`, Master of the Pearl Trident and
+	// a 4/5 Svyelun in front of a 6/6 read as losing one of them. On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockLordShrink bool
 	// FoodReadsThreat prices FoodByLife's Food at the life the bot would
 	// be on after the biggest opposing board's next swing, not at its
 	// life now (food_treasure.go, #7475). Needs FoodByLife. On in
@@ -5949,6 +5973,11 @@ type Config struct {
 	// (untap_for_hand.go, #7634). Off (the baseline) any N of the bot's
 	// lands are as good, and the plan takes the worst N to come back.
 	UntapForHand bool
+	// SearchOrderByPick ranks a library search's candidates by the price
+	// the bot gives one take of each, so a search the enumerator caps at
+	// twelve picks offers the bot's twelve best (search_order.go, #8154).
+	// Off (the baseline) the picks are the first twelve in library order.
+	SearchOrderByPick bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -8452,6 +8481,8 @@ func DefaultConfig() Config {
 		PlanOneShotRefunds: true,
 		// #7634: and the three the next spell's colours need.
 		UntapForHand: true,
+		// #8154: and a capped search offers the cards it wants most.
+		SearchOrderByPick: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -8521,6 +8552,8 @@ func DefaultConfig() Config {
 		DiscardKeepsAnswers: true,
 		// #7242: and a card that returns itself costs little.
 		DiscardSeesReturn: true,
+		// #8144: and so does sacrificing it.
+		SacrificeSeesReturn: true,
 		// #7615: and what the bot's own board makes of the card.
 		DiscardKeepsEntryPayoffs: true,
 		DiscardKeepsVehicles:     true,
@@ -8971,6 +9004,8 @@ func DefaultConfig() Config {
 		DamageByKills:       true,
 		// #8073: a lord's death shrinks a damaged blocker into lethal.
 		DamageLordShrink: true,
+		// #8167: and a block reads a lord's death shrinking its partner.
+		BlockLordShrink: true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
 		// #7641: combat choices read the opposing board.
@@ -9874,7 +9909,9 @@ func DefaultConfig() Config {
 		SacrificeExiledAnyway: true,
 		// #6850: Oblivion Ring's trigger too.
 		SacrificeExiledTriggers: true,
-		DeathPayoff:             0.60,
+		// #8143: and the outlet offers that payment on a wide board.
+		FuelOrderSeesDoom: true,
+		DeathPayoff:       0.60,
 		// #7634: a drain from a cast's sacrifice, by the life it leaves.
 		CastDeathDrainByLife: true,
 
@@ -10589,6 +10626,7 @@ func BaselineConfig() Config {
 	c.DoomedCounters = false
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
+	c.FuelOrderSeesDoom = false
 	c.DeathPayoff = 0
 	c.CastDeathDrainByLife = false
 	// ADR 0142 decision 6: declared answers.
@@ -10756,6 +10794,7 @@ func BaselineConfig() Config {
 	c.PlanLandRefunds = false
 	c.PlanOneShotRefunds = false
 	c.UntapForHand = false
+	c.SearchOrderByPick = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
@@ -10809,6 +10848,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardSeesReturn = false
+	c.SacrificeSeesReturn = false
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
@@ -11057,6 +11097,7 @@ func BaselineConfig() Config {
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
 	c.DamageLordShrink = false
+	c.BlockLordShrink = false
 	c.CommanderKillByRecast = false
 	c.KillReadsAbilityThreat = false
 	c.ProtectionReadsCombat = false

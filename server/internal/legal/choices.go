@@ -894,6 +894,9 @@ func (e *enumerator) choiceMoves() bool {
 			// breaks this package's one promise (#544). The rule is
 			// not re-derived here; the engine is asked.
 			pool, keyOf := interchangeableSearchPool(g, c.SearchCards, max(c.SearchMax, 1))
+			// #8154: the cards the seat wants most first, so the cap
+			// keeps them (search_order.go).
+			pool = e.bestSearchFirst(pool)
 			picks := e.filteredCombos(pool, max(floor, 1), c.SearchMax, e.opts.MaxExpansionPerSource,
 				func(set []uuid.UUID) bool { return g.SearchPickLegalLocked(c, set) })
 			seenPick := map[string]bool{}
