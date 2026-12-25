@@ -569,6 +569,18 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if t.MakesTokens && !t.MakesCreatures && !has("role") && createsCreatureType(text) {
 		t.MakesCreatures = true
 	}
+	// trig50: a token copy of a creature is a creature (CR 707.2), though
+	// the label names no size: Helm of the Host's "a token that's a copy
+	// of equipped creature", Rionya's "tokens that are copies of another
+	// target creature you control", Mirage Phalanx's "of this creature".
+	// Populate copies a creature token its controller controls (CR
+	// 701.36a). Either goes before Kamahl's or Ouroboroid's team effect.
+	if has("populate") {
+		t.MakesTokens = true
+		t.MakesCreatures = true
+	} else if t.MakesTokens && !t.MakesCreatures && copiesCreature(text) {
+		t.MakesCreatures = true
+	}
 	if has("+1/+1 counter") && !has("remove") &&
 		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
@@ -1231,6 +1243,35 @@ func createsCreatureType(text string) bool {
 		}
 		if game.IsCreatureType(w) || strings.HasSuffix(w, "s") && game.IsCreatureType(strings.TrimSuffix(w, "s")) {
 			return true
+		}
+	}
+	return false
+}
+
+// copiesCreature reports a token copy of a creature: "a token that's a
+// copy of equipped creature", "tokens that are copies of another target
+// creature you control", "a tapped and attacking token copy of another
+// target attacking creature", "a token that's a copy of this creature"
+// (#8125). "Noncreature" is no creature, and a copy of "it" or of a token
+// names no creature, so neither is read.
+func copiesCreature(text string) bool {
+	for _, p := range []string{"token that's a copy of ", "tokens that are copies of ", "token copy of ", "token copies of "} {
+		for rest := text; ; {
+			i := strings.Index(rest, p)
+			if i < 0 {
+				break
+			}
+			rest = rest[i+len(p):]
+			for _, w := range strings.Fields(rest) {
+				w = strings.TrimRight(w, ",;.")
+				if w == "creature" || w == "creatures" {
+					return true
+				}
+				if !slices.Contains([]string{"equipped", "enchanted", "this", "that", "another", "target", "up", "to", "one",
+					"attacking", "nontoken", "each", "the"}, w) {
+					break
+				}
+			}
 		}
 	}
 	return false

@@ -3541,6 +3541,13 @@ Lumbering Battlement), since what he exiles comes back when the destroy
 takes him; Day of the Dragons and Indoctrination Attendant keep their
 places. The same holds for #7159's damage dealt to each creature
 (Kozilek's Return beside Abdel Adrian).
+A token copy of a creature is a creature maker, though its label names no
+size: Helm of the Host's "copy of equipped creature", Rionya's "copies of
+another target creature you control", Mirage Phalanx's "of this
+creature" and Flamerush Rider's attacking copy go before Kamahl, Heart of
+Krosa's +3/+3, Ouroboroid's counters on each creature and Legion
+Loyalist's battalion grant. So does populate (CR 701.36a). A copy of a
+noncreature artifact, a token or "it" names no creature (#8125).
 The
 expert check behind these is
 in [Trigger prompts a player
