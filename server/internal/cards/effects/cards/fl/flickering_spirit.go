@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{W}: Exile this creature, then return it to the battlefield under its owner's control.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurviveBlinksSelf: true}, // #8241: back before a sweep resolves
 			Cost:    effects.ManaCost("{3}{W}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

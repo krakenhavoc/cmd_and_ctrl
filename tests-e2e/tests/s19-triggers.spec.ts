@@ -184,6 +184,7 @@ test.describe("S19 ETB triggers", () => {
       kind: "triggered",
       label: "Draw two cards",
       enters: true,
+      spent: true,
     });
     const triggered = (onBoard?.ability_rows ?? []).filter((r) => r.kind === "triggered").length;
     const tile = caster.page.locator(`.card[data-instance-id="${onBoard?.instance_id}"]`).first();

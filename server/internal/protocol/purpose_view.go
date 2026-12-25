@@ -220,6 +220,9 @@ type PurposeView struct {
 	// EntersReanimatesLosesLife: and its controller then loses life equal
 	// to the returned card's mana value (#7900, Phyrexian Delver).
 	EntersReanimatesLosesLife bool `json:"enters_reanimates_loses_life,omitempty"`
+	// EntersReanimatesAnyGraveyard: and its target may be in any
+	// graveyard (#8238, Necromancy).
+	EntersReanimatesAnyGraveyard bool `json:"enters_reanimates_any_graveyard,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -301,6 +304,10 @@ type PurposeView struct {
 	// SurviveNeedsGift: its `survive` answer holds only when its gift
 	// was promised (#6789, Dawn's Truce).
 	SurviveNeedsGift bool `json:"survive_needs_gift,omitempty"`
+	// SurviveBlinksSelf: its `survive` answer exiles its own source and
+	// returns it at once, which a targeted item misses and a sweep does
+	// not (#8241, Aethergeode Miner).
+	SurviveBlinksSelf bool `json:"survive_blinks_self,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer.
@@ -615,6 +622,10 @@ type PurposeView struct {
 	// self_attacks row deals to each opponent (#7638): Dáin of the
 	// Ancient Halls "dwarf".
 	DamageEachOpponentPerType string `json:"damage_each_opponent_per_type,omitempty"`
+	// DamageDefenderPerType is the lowercase type whose permanents under
+	// the defending player's control are the damage a self_attacks row
+	// deals that player (#8234): Generous Plunderer "artifact".
+	DamageDefenderPerType string `json:"damage_defender_per_type,omitempty"`
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player the attacking creature attacks (#6724):
 	// Hellrider's 1.
@@ -930,7 +941,7 @@ func (p *PurposeView) Priced() bool {
 	q.AttackerMinPower = 0
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
-	q.DamageEachOpponentPerType = ""
+	q.DamageEachOpponentPerType, q.DamageDefenderPerType = "", ""
 	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
 	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
@@ -1060,6 +1071,7 @@ func (p *PurposeView) Priced() bool {
 	q.SearchesForX = false
 	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
+	q.EntersReanimatesAnyGraveyard = false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// Nor an upkeep's sacrifice of itself, which removal at it reads
@@ -1078,6 +1090,7 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
+	q.SurviveBlinksSelf = false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
@@ -1326,7 +1339,9 @@ type TargetPurposeView struct {
 	// Pump is that change in printed amounts: the power and toughness it
 	// adds (negative for a harm) and the keywords a benefit grants.
 	// Absent for an amount counted at resolution or a change that is not
-	// a pump. A pointer so TargetPurposeView stays comparable.
+	// a pump. Beside a Lasting benefit and no UntilEndOfTurn it is the
+	// counters the change puts on the pick (#8250). A pointer so
+	// TargetPurposeView stays comparable.
 	Pump *PumpView `json:"pump,omitempty"`
 	// PumpPowerIsX / PumpToughnessIsX: beside a "benefit", the power or
 	// the toughness the change adds is the announced X (#4976): Tyvar's
@@ -1846,6 +1861,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
+		SurviveBlinksSelf:           p.SurviveBlinksSelf,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
@@ -1888,6 +1904,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
 		DamageDefender:              p.DamageDefender,
 		DamageEachOpponentPerType:   p.DamageEachOpponentPerType,
+		DamageDefenderPerType:       p.DamageDefenderPerType,
 		HalvesLife:                  p.HalvesLife,
 		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
@@ -1973,6 +1990,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 
 		// #7963 (self_sacrifice_doom.go).
 		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature,
+
+		// #8238 (enter_reanimate.go).
+		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard,
 	}
 	// #7896: what a next spell costs less.
 	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery

@@ -1134,9 +1134,13 @@ func (g *Game) swapHeldLocked(controller uuid.UUID, short ParsedCost, excluded m
 	bestScore, _ := j.judge(best, sources)
 	// A held card the whole board could not pay for, nothing tapped, no
 	// swap makes payable: with no Keep source tapped and every card that
-	// could be payable payable, there is nothing to gain.
+	// could be payable payable, there is nothing to gain. tap49 (#8211):
+	// unless they are not payable together where the board could pay for
+	// them together. Command Tower and Tropical Island paid a {5}{G}{U}
+	// under Nyxbloom Ancient, and the Island left paid for Opposition or
+	// Mana Drain but not both; a Forest in the Tower's place keeps both.
 	if bestScore.keep == 0 {
-		if ceiling, _ := j.judge(nil, sources); bestScore.payable >= ceiling.payable {
+		if ceiling, _ := j.judge(nil, sources); bestScore.payable >= ceiling.payable && bestScore.together >= ceiling.together {
 			return best
 		}
 	}

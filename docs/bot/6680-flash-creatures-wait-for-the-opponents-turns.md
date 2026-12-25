@@ -47,6 +47,22 @@ that it searches for them. An ability that tutors to hand is not read, so
 the card stays held against one. Off in
 `heuristic-without:FlashBeforeSearch`.
 
+**Not held past a discount only this combat gives** (#8218,
+`FlashHoldReleasesCombatDiscount`, `flash_combat_discount.go`). The hold
+assumes the end step offers the card again. Ancient Stone Idol costs {1}
+less for each attacking creature, so the end step offers it at its printed
+{10}. In data91's seed 9191202 it was offered at {4} through another
+seat's six-creature attack, beside 4 untapped lands, and held in every
+combat step of two rounds; the seat died with it in hand. A held flash
+card offered below its printed mana cost by exactly the number of
+creatures attacking, at least two, is not held when the bot's available
+mana pays the offered cost but not the printed one. The count tells a
+discount per attacker from a standing one (Stonybrook Banneret's {1} off a
+Merfolk spell), since the bot's view carries no cost modifier. A discount
+the bot's mana pays past keeps the hold. Off in `BaselineConfig()` and
+`heuristic-without:FlashHoldReleasesCombatDiscount`; the measurement is in
+[its file](../bot-measurements/8218-the-flash-hold-and-a-combat-discount.md).
+
 **The hold's pass keeps the sorcery-speed casts** (#7733,
 `Config.FlashHoldCastsTheRest`, `flash_hold_rest.go`). The held card
 keeps, but what the pass left in hand that can only be cast at sorcery

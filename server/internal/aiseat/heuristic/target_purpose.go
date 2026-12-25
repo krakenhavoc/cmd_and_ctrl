@@ -403,6 +403,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #8250: counters on its own creature, by the fight or the
+			// removal they save it from (lasting_pump.go).
+			if v, ok := p.lastingPumpValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #4302: a change until end of turn, by whose permanent it
 			// is and what it does this turn (temporary_effect.go).
 			if v, ok := p.temporaryEffectValue(st, t, e); ok {

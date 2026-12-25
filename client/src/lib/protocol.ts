@@ -5530,6 +5530,10 @@ export interface PurposeView {
   // subtype its controller controls (Dáin of the Ancient Halls "dwarf").
   damage_each_opponent_power?: boolean;
   damage_each_opponent_per_type?: string;
+  // #8234: a self_attacks row deals the defending player one for each
+  // permanent of this lowercase type that player controls (Generous
+  // Plunderer "artifact").
+  damage_defender_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
@@ -5866,7 +5870,8 @@ export interface TargetPurposeView {
   // #4302: which way a change to the picked permanent that ends with the
   // turn cuts for its controller.
   until_end_of_turn?: "benefit" | "harm";
-  // #4302: that change in printed amounts (negative for a harm).
+  // #4302: that change in printed amounts (negative for a harm). #8250:
+  // beside a `lasting` benefit alone, the counters it puts on the pick.
   pump?: {
     power?: number;
     toughness?: number;

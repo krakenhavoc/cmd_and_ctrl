@@ -43,7 +43,8 @@ func init() {
 				return ev.CardID == uuid.Nil && ev.Target == source.Controller &&
 					ev.StackItemID != uuid.Nil && ev.Actor != uuid.Nil && ev.Actor != source.Controller
 			},
-			Effect: effects.WardEffect(effects.WardMana("{1}")),
+			Effect:            effects.WardEffect(effects.WardMana("{1}")),
+			CountersEventItem: true, // #8254
 		}},
 	})
 }

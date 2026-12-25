@@ -33,3 +33,32 @@ func (g *Game) CounteredSpellForEffect(it *StackItem) (uuid.UUID, bool) {
 	}
 	return id, true
 }
+
+// CounteredItemForEffect is the stack id of the seat-visible spell or
+// ability a pending triggered item will counter as it resolves, when it
+// has no target to say so (#8254): a CountersEventSpell row's spell
+// (CounteredSpellForEffect), or a CountersEventItem row's targeting spell
+// or ability (ward, CR 702.21a: item.Trigger.Event.StackItemID), while
+// that item is still on the stack. A ward's counter waits on a payment,
+// so the item may yet resolve; the answer is what the trigger is aimed
+// at, not what will happen. Caller holds g.mu.
+func (g *Game) CounteredItemForEffect(it *StackItem) (uuid.UUID, bool) {
+	if id, ok := g.CounteredSpellForEffect(it); ok {
+		return id, true
+	}
+	if it == nil || it.Kind != StackItemTriggered || it.Trigger == nil || it.Params.Ability == nil {
+		return uuid.Nil, false
+	}
+	if it.Trigger.Event.Kind != EventBecomesTarget {
+		return uuid.Nil, false
+	}
+	row, ok := triggeredAbilityFromRef(*it.Params.Ability)
+	if !ok || !row.CountersEventItem {
+		return uuid.Nil, false
+	}
+	id := it.Trigger.Event.StackItemID
+	if id == uuid.Nil || g.StackMeta[id] == nil {
+		return uuid.Nil, false
+	}
+	return id, true
+}

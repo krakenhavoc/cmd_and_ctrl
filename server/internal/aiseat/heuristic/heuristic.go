@@ -384,6 +384,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// sacGainBlocks is Config.SacrificeGainBlocks for the same functions
+	// (sacrifice_gain_blocks.go).
+	sacGainBlocks bool
 	// blockBase is, inside decideBlock under Config.BlockOwnDamageBonus,
 	// the board's own card for each creature whose damage the block's
 	// copy of the board changed (block_own_amps.go, #7141). Nil
@@ -473,6 +476,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// defenderPerType is Config.SelfAttackDefenderDamage for the same
+	// (attack_defender_damage.go, #8234).
+	defenderPerType bool
 	// attackCountedDamage is Config.AttackCountedDamage for
 	// selfAttackDamage (attack_counted_damage.go, #7638).
 	attackCountedDamage bool
@@ -534,6 +540,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:         v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #8233 (sacrifice_gain_blocks.go).
+		sacGainBlocks: p.cfg.SacrificeGainBlocks,
 		// #6638 (damage_bonus.go).
 		damageAmps:  p.cfg.DamageAmplifiers,
 		counterAmps: p.cfg.CounterDamageDoublers,
@@ -569,6 +577,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
+		// #8234 (attack_defender_damage.go).
+		defenderPerType: p.cfg.SelfAttackDefenderDamage,
 		// #7638 (attack_counted_damage.go).
 		attackCountedDamage: p.cfg.AttackCountedDamage,
 		reflectedDamage:     p.cfg.ReflectedDamageKills,
@@ -1119,7 +1129,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
 		// the bot as the stack resolves.
 		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i])
-		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v)) {
+		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
 			// window's best move either, so no plan is weighed against it.

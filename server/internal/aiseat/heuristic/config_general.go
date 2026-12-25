@@ -408,6 +408,14 @@ type GeneralConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:StopCastLoops`.
 	StopCastLoops bool
+	// StopActivationLoops stops a loop of the bot's own activations the
+	// same way: past castLoopCap activations of the same move in one
+	// turn it no longer offers itself that activation (cast_loop.go,
+	// #8241). The move's label names the card and the row, not the
+	// permanent, so a blink that returns its source as a new object is
+	// still counted. Off (the baseline and
+	// `heuristic-without:StopActivationLoops`) only casts are capped.
+	StopActivationLoops bool
 }
 
 // generalDefaults sets the shipped values.
@@ -517,6 +525,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.CommanderAwaitsReturn = true
 	// data70: a loop of its own casts stops at castLoopCap.
 	c.StopCastLoops = true
+	// #8241: and so does a loop of its own activations.
+	c.StopActivationLoops = true
 }
 
 // generalBaseline turns off what BaselineConfig leaves out.
@@ -587,4 +597,5 @@ func generalBaseline(c *GeneralConfig) {
 	c.DuplicateLegendCasts = false
 	c.CommanderAwaitsReturn = false
 	c.StopCastLoops = false
+	c.StopActivationLoops = false
 }

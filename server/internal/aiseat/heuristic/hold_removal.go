@@ -27,7 +27,8 @@ import (
 //   - it is the bot's own turn before its attack, and removing the pick
 //     opens that attack: the swing cant_block.go prices (swingAt) gains
 //     more than opensAttackBar at the pick's controller when the pick
-//     cannot block. That is the one reason to cast removal at sorcery
+//     cannot block and what the removal hands over can
+//     (opened_attack_return.go, #7631). That is the one reason to cast removal at sorcery
 //     speed. Since #6767 (Config.OpensAttackOnEmptyStack) it holds only
 //     with the stack empty: with the bot's own spell still on the stack,
 //     priority comes back in the same main phase once it resolves (CR
@@ -59,6 +60,11 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	if p.turnGrantEnds(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends before the turn the
+		// hold waits for.
+		return false
+	}
 	if p.discardedAtCleanup(st, m) && !p.cleanupSparesAnswer(st, m) {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
@@ -140,7 +146,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// remove it now, before it resolves (stack_hold.go).
 			return false
 		}
-		if opensAttack && p.cantBlockValue(st, []*protocol.CardView{bc}) > p.opensAttackBar() {
+		if opensAttack && p.removalOpens(st, card, cp, t, bc) > p.opensAttackBar() {
 			return false
 		}
 	}

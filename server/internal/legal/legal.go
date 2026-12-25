@@ -822,13 +822,14 @@ type Options struct {
 	KeepManaSources ManaKeepOrder
 
 	// OfferX names more X values to announce for a cast whose X is paid
-	// in life and whose mana cost has no {X} (#6711: Toxic Deluge). The
-	// enumerator announces the largest X the life allows and stops there,
-	// so a policy that wants X=5 at 34 life was handed X=33. Each value it
-	// returns inside the move's open X range is offered as one more move,
-	// the same cast at the same price with another x_value, out of the
-	// budget the target walk left, as the all-life and full delve
-	// payments are (#1013).
+	// in life and whose mana cost has no {X} (#6711: Toxic Deluge), or
+	// paid in mana alone, a kicker's {X} included (#8259: Thieving
+	// Skydiver). The enumerator announces the largest X the seat can pay
+	// and stops there, so a policy that wants X=5 at 34 life was handed
+	// X=33. Each value it returns inside the move's open X range is
+	// offered as one more move, the same cast with another x_value and
+	// the mana that X charges, out of the budget the target walk left, as
+	// the all-life and full delve payments are (#1013).
 	//
 	// Nil, the default and what every non-bot caller passes, offers the
 	// one announcement as before. A sixth hook rather than OrderTargets
@@ -877,7 +878,8 @@ type DiscardOrder func(c TargetCandidate) float64
 type ManaKeepOrder func(cast ManaKeepCast, c TargetCandidate) float64
 
 // XOffer names the X values worth announcing for `card`, a cast whose X is
-// paid in life, inside the open range lo..hi (Options.OfferX, #6711).
+// paid in life or in mana, inside the open range lo..hi (Options.OfferX,
+// #6711, #8259).
 // Values outside the range, and the one already announced, are ignored.
 type XOffer func(card uuid.UUID, lo, hi int) []int
 

@@ -29,17 +29,47 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // `heuristic-without:PriceEnterReanimation`) the trigger is left out, as
 // before.
 
+// #8238 (Config.EnterReanimateAnyGraveyard): Necromancy's trigger takes
+// a creature card from any graveyard, and declares
+// `enters_reanimates_any_graveyard` beside `enters_reanimates`. With the
+// switch its return is the best such card in every graveyard: on seed
+// 9292500 an opponent's held Drana, Liberator of Malakir and Ayara,
+// First of Locthwain while the cast sat at the flat +0.90 of a bare
+// enchantment, 22 offers and no cast. A cast at instant speed loses the
+// enchantment, and the creature with it, at cleanup (flash_sacrifice.go),
+// so the return is priced only on a cast that keeps it. Off, such a
+// card's trigger is left out, as before.
+
 // enterReanimateValue is what c's declared enters-trigger reanimation is
-// worth: the best return from the bot's own graveyard, less the life it
-// costs.
+// worth: the best return from the bot's own graveyard (or every
+// graveyard, for one that declares any), less the life it costs.
 func (p *Policy) enterReanimateValue(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.PriceEnterReanimation || c == nil || c.Unimplemented || c.Purpose == nil || c.Purpose.EntersReanimates == "" || st.seat == nil {
 		return 0
 	}
+	yards := []*protocol.ZoneView{&st.seat.Graveyard}
+	if c.Purpose.EntersReanimatesAnyGraveyard {
+		if !p.cfg.EnterReanimateAnyGraveyard || printsFlashSacrifice(c) && !st.sorcerySpeed {
+			return 0
+		}
+		yards = yards[:0]
+		for i := range st.view.Seats {
+			yards = append(yards, &st.view.Seats[i].Graveyard)
+		}
+	}
 	life := st.myLife()
 	best := 0.0
-	for i := range st.seat.Graveyard.Cards {
-		g := &st.seat.Graveyard.Cards[i]
+	for _, yard := range yards {
+		best = max(best, p.bestEnterReturn(st, c, yard, life))
+	}
+	return best
+}
+
+// bestEnterReturn is the best return c's trigger makes from yard.
+func (p *Policy) bestEnterReturn(st *state, c *protocol.CardView, yard *protocol.ZoneView, life int) float64 {
+	best := 0.0
+	for i := range yard.Cards {
+		g := &yard.Cards[i]
 		if g.InstanceID == c.InstanceID || !returnsKind(c.Purpose.EntersReanimates, g) {
 			continue
 		}

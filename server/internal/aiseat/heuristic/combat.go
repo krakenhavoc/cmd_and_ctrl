@@ -988,8 +988,9 @@ func unblockedPower(st *state, defender string, attackers, blockers []*protocol.
 	}
 	// #6610: what the blocked team deals on (reflected_damage.go).
 	through = max(through, reflectedBound(st, defender, attackers, blockers))
-	// #6727: a lifelink blocker's gain (lifelink_blocks.go).
-	return netOfLifelink(st, defender, through, attackers, blockers)
+	// #6727: a lifelink blocker's gain (lifelink_blocks.go). #8233: what
+	// a free outlet gains it (sacrifice_gain_blocks.go).
+	return netOfSacrificeGain(st, defender, netOfLifelink(st, defender, through, attackers, blockers))
 }
 
 // matchBlocks is unblockedPower's matching with the edge test as a

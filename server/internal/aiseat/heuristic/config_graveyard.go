@@ -227,6 +227,14 @@ type GraveyardConfig struct {
 	// (enter_reanimate.go, #7900). On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEnterReanimation bool
+	// EnterReanimateAnyGraveyard prices an enters reanimation that may
+	// take a card from any graveyard (EntersReanimatesAnyGraveyard:
+	// Necromancy) by the best such card in every graveyard, opponents'
+	// included, on a cast that keeps the permanent (enter_reanimate.go,
+	// #8238). Off (the baseline and
+	// `heuristic-without:EnterReanimateAnyGraveyard`) such a card's
+	// trigger is left out, and Necromancy is a bare enchantment.
+	EnterReanimateAnyGraveyard bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -400,6 +408,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.OwnReturnPricesCreatures = true
 	// #7900: an enters trigger's reanimation is priced with its return.
 	c.PriceEnterReanimation = true
+	// #8238: and Necromancy's from any graveyard.
+	c.EnterReanimateAnyGraveyard = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -504,6 +514,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.OwnReturnReadsGraveyard = false
 	c.OwnReturnPricesCreatures = false
 	c.PriceEnterReanimation = false
+	c.EnterReanimateAnyGraveyard = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.DrainCountsReturns = false

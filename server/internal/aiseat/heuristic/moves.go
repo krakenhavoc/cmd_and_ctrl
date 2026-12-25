@@ -882,6 +882,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.searchDecks(st, ps) {
 				return suicideValue, "activation declined: its search and landfall empty the library"
 			}
+			// #8237 (library_floor_lands.go): or take it under the clock's floor.
+			if p.searchUnderFloor(st, ps) {
+				return millCostDeclined, "activation declined: its search and landfall take the library under the clock's floor (#8237)"
+			}
 
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
@@ -1633,8 +1637,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	targetV -= waste
 	// #8222: nor one its controller keeps for free (destroy_kept_picks.go).
 	targetV -= p.keptPicksWaste(st, card, cp, targets, castEntry)
-	if p.onlyRemovesOwn(st, card, cp, targets) {
-		// #7631 (own_removal.go): it does nothing else.
+	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) {
+		// #7631 (own_removal.go, up_to_removal.go): it does nothing else.
 		idleProxy = 1
 	}
 	// data35: an edict bullet at a player with nothing to sacrifice
@@ -1740,6 +1744,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if p.searchDecks(st, ps) {
 			return suicideValue, "cast declined: its search and landfall empty the library"
 		}
+		// #8237 (library_floor_lands.go): or take it under the clock's floor.
+		if p.searchUnderFloor(st, ps) {
+			return millCostDeclined, "cast declined: its search and landfall take the library under the clock's floor (#8237)"
+		}
 		// #7155: an announced mode that pumps the team is worth what the
 		// pump does now, in place of the proxy (mode_team_pump.go).
 		if mv, ok := p.modeTeamPumpCastValue(st, card, cp); ok {
@@ -1838,6 +1846,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += p.extraBlockersValue(st, card, cp, ps)
 		// #7654: an enters trigger that takes control (enter_steal.go).
 		v += p.entersStealsValue(st, card, cp)
+		// #8259: less the X it announces for nothing (enter_steal_x.go).
+		v -= p.stealXWaste(st, m, card, cp)
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)

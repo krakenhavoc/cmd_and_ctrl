@@ -28,18 +28,23 @@ import (
 
 // entersStealsValue is what the enters steal this cast declares is worth.
 func (p *Policy) entersStealsValue(st *state, card *protocol.CardView, cp castParams) float64 {
+	_, v := p.bestEnterSteal(st, card, cp)
+	return v
+}
+
+// bestEnterSteal is the permanent the enters steal this cast declares
+// takes, and what taking it is worth. Nil and 0 when it takes nothing.
+func (p *Policy) bestEnterSteal(st *state, card *protocol.CardView, cp castParams) (*protocol.CardView, float64) {
 	if !p.cfg.PriceEnterSteals || card == nil || card.Purpose == nil || st.view == nil {
-		return 0
+		return nil, 0
 	}
-	pp := card.Purpose
-	if pp.EntersSteals == "" && pp.Kicked != nil && len(cp.OptionalCosts) > 0 {
-		pp = pp.Kicked
-	}
-	if pp.EntersSteals == "" {
-		return 0
+	pp := enterStealPurpose(card, len(cp.OptionalCosts) > 0)
+	if pp == nil {
+		return nil, 0
 	}
 	kinds := strings.Split(pp.EntersSteals, ",")
 	spent := manaValue(card.ManaCost, 0) + cp.XValue
+	var taken *protocol.CardView
 	best := 0.0
 	for i := range st.view.Battlefield.Cards {
 		t := &st.view.Battlefield.Cards[i]
@@ -52,7 +57,24 @@ func (p *Policy) entersStealsValue(st *state, card *protocol.CardView, cp castPa
 		mine := *t
 		mine.Tapped = false
 		gain := st.w.permanentValue(&mine) + p.rampFor(st, card, repeatableMana(&mine))
-		best = max(best, st.targetsValue(p.cfg, []targetRef{{Kind: "card", ID: t.InstanceID}})+p.cfg.RemovalConfidence*gain)
+		if v := st.targetsValue(p.cfg, []targetRef{{Kind: "card", ID: t.InstanceID}}) + p.cfg.RemovalConfidence*gain; v > best {
+			taken, best = t, v
+		}
 	}
-	return best
+	return taken, best
+}
+
+// enterStealPurpose is the purpose that declares card's enters steal: the
+// card's own, or its kicker's on a kicked cast. Nil when neither does.
+func enterStealPurpose(card *protocol.CardView, kicked bool) *protocol.PurposeView {
+	if card == nil || card.Purpose == nil {
+		return nil
+	}
+	if card.Purpose.EntersSteals != "" {
+		return card.Purpose
+	}
+	if k := card.Purpose.Kicked; kicked && k != nil && k.EntersSteals != "" {
+		return k
+	}
+	return nil
 }

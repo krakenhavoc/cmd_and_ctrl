@@ -16,6 +16,29 @@ type AnswerConfig struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:OwnRemovalKeepsNoProxy`.
 	OwnRemovalKeepsNoProxy bool
+	// OpenedAttackMeetsReturn weighs the attack a held removal's pick opens
+	// with the creature the removal gives the pick's controller untapped
+	// (opened_attack_return.go, #7631: Beast Within's 3/3 blocks where
+	// Master of Death would have). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:OpenedAttackMeetsReturn`.
+	OpenedAttackMeetsReturn bool
+	// UpToRemovalNeedsPick prices a spell that only removes its "up to"
+	// targets, cast at none, without the mana-value proxy
+	// (up_to_removal.go, #7631: Unexplained Absence at nothing, +1.20). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:UpToRemovalNeedsPick`.
+	UpToRemovalNeedsPick bool
+	// WeakPickKeepsCard keeps a removal card in hand in the bot's own turn
+	// when the only pick free to go now is a noncreature permanent worth no
+	// more than holdRemovalShare of the card's best held pick (held_pick.go,
+	// #7631: Abrade at Commander's Sphere, +1.20, let it go at Archivist of
+	// Oghma, +2.62). KeepBestPick still casts the card at its best pick
+	// when the free pick is worth more, or the best one is a real threat
+	// (KeepAnswerThreat). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:WeakPickKeepsCard`.
+	WeakPickKeepsCard bool
 	// LeftoverKeepsAnswers keeps a cast that aims removal at an opposing
 	// permanent off the leftover-mana bar (leftover_answers.go, #6696):
 	// the mana empties, the card keeps. Not while an opponent's item is on
@@ -397,6 +420,13 @@ type AnswerConfig struct {
 	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
 	HoldRemovalEveryPick bool
+	// HoldTakesCheapestCast keeps, of two casts of one held card worth the
+	// same, the one that charges less mana (holdup.go's holdCards, #8230):
+	// Deadly Rollick beside the bot's commander costs {0}, and the hold
+	// kept {4} open for it. Off (the baseline and
+	// `heuristic-without:HoldTakesCheapestCast`) the first cast offered is
+	// kept.
+	HoldTakesCheapestCast bool
 	// KeepWipeReserve is what casting a declared sweep spends of the
 	// wipe kept for later (wipe_reserve.go, #6658), times the live
 	// opponents' mean hand size over four (capped at one). Zero (the
@@ -459,6 +489,15 @@ type AnswerConfig struct {
 	// (enter_steal.go, #7654). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceEnterSteals`.
 	PriceEnterSteals bool
+	// StealAtCheapestX casts a permanent whose enters steal is bounded by
+	// the announced X (Purpose.EntersStealsUpToX; Thieving Skydiver when
+	// kicked) for the X that what it takes needs, and lets the turn plan
+	// spend the rest of the mana beside it (enter_steal_x.go,
+	// aiseat.XOfferer, #8259). Off, the one largest X is offered, as
+	// before. Does nothing without PriceEnterSteals. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:StealAtCheapestX`.
+	StealAtCheapestX bool
 	// PriceSagaChapterSweep prices the cast of a noncreature Saga whose
 	// chapter I row declares a sweep (The Night of the Doctor's "Destroy
 	// all creatures") with that sweep, which triggers as the Saga enters
@@ -998,6 +1037,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.HoldRemovalMana = true
 	// #8045: and so does held removal with several picks.
 	c.HoldRemovalEveryPick = true
+	c.HoldTakesCheapestCast = true
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
@@ -1018,6 +1058,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceEnterDestroys = true
 	// #7654: enters steals, first-main rows and token doublers.
 	c.PriceEnterSteals = true
+	// #8259: and the Skydiver kicked for no more than what it takes.
+	c.StealAtCheapestX = true
 	// #8140: a Saga whose chapter I is a wipe.
 	c.PriceSagaChapterSweep = true
 	// #7717: a counterspell in hand doesn't make removal spare.
@@ -1116,6 +1158,9 @@ func answerDefaults(c *AnswerConfig) {
 	// #6596: instant removal waits for an opponent's turn.
 	c.HoldInstantRemoval = true
 	c.OwnRemovalKeepsNoProxy = true
+	c.OpenedAttackMeetsReturn = true
+	c.UpToRemovalNeedsPick = true
+	c.WeakPickKeepsCard = true
 	// #6696: leftover mana does not spend a removal card.
 	c.LeftoverKeepsAnswers = true
 	c.KeepAnswers = true
@@ -1262,6 +1307,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.HoldRemovalEveryPick = false
+	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
 	c.VotePlayersByThreat = false
@@ -1272,6 +1318,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceEnterEdicts = false
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
+	c.StealAtCheapestX = false
 	c.PriceSagaChapterSweep = false
 	c.KeepAnswersSkipsCounters = false
 	c.AnswerSymmetricDamage = false
@@ -1327,6 +1374,9 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceUpkeepEdicts = false
 	c.HoldInstantRemoval = false
 	c.OwnRemovalKeepsNoProxy = false
+	c.OpenedAttackMeetsReturn = false
+	c.UpToRemovalNeedsPick = false
+	c.WeakPickKeepsCard = false
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
