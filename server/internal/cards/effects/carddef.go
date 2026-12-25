@@ -51,6 +51,7 @@ func FileDef(key string, d *game.CardDef) {
 	game.IdentifyCatalogRows(key, d)
 	classifySourceBlind(d)
 	classifyEdictSacrifices(d)
+	classifyTapTriggers(d)
 	classifyCombatKeywordGrants(d)
 	classifyFootprint(d)
 	classifyEnters(d)

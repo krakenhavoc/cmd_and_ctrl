@@ -755,6 +755,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #7627: a row that declares it only taps (tap_entries.go).
+		if !across && src != nil {
+			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+				if v <= 0 {
+					return valueInResponse, "tap: it stops nothing"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a goad is worth what it stops (goad_rows.go).
 		goadRow := false
 		if !across && src != nil {
@@ -908,6 +918,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				if st.idleNoCombatRow(src, row) {
 					return valueInResponse, "combat grant: no creature is in combat"
 				}
+			}
+			// #7629: a Seal's damage at a face out of reach (seal_burn.go).
+			if p.sealBurnOutOfReach(st, src, row, cp.Targets) {
+				return valueInResponse, "burn: keep it for a creature"
 			}
 			// #8010: "can't attack or block this turn" once the turn's
 			// blocks are declared (idle_restrict.go).

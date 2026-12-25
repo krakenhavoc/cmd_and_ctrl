@@ -32,6 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, {T}: Tap target artifact.",
+				Purpose: effects.ForTargets(effects.TapsTarget(0)),
 				Cost:    game.AbilityCost{Mana: "{1}", Tap: true},
 				Targets: effects.TargetPermanent("target artifact", effects.Artifact()),
 				Effect:  effects.TapEachLegalTarget,

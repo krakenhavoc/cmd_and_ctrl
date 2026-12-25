@@ -107,6 +107,29 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:AimEdictsByLoss`.
 	AimEdictsByLoss bool
+	// PriceTapEntries prices a pick that a clause declares it only taps
+	// (TargetPurpose.Taps: Gustcloak Cavalier, Merrow Reejerey) by the
+	// blocker or the attacker the tap stops, and at nothing on a noncreature
+	// or a creature already tapped (tap_entries.go, #7627). Off (the
+	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
+	// priced as removal.
+	PriceTapEntries bool
+	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
+	// only for what the attack it opens is worth over the best attack the
+	// bot already has at another player (cant_block.go, #7627). Off (the
+	// baseline), over the attack at the same player alone.
+	OpenedAttackBeatsOthers bool
+	// PriceEdictEntries reads the edict a trigger declares
+	// (TargetPurpose.Sacrifices: Archon of Cruelty) where AimEdictsByLoss
+	// reads one from the label, with the cards and life the same player
+	// gives up (edict_aim.go, #7629). Needs AimEdictsByLoss. Off (the
+	// baseline), such a pick goes to the most feared player.
+	PriceEdictEntries bool
+	// SealsKeepForCreatures keeps a noncreature permanent that sacrifices
+	// itself for damage to any target (Seal of Fire) off the face of a
+	// player it doesn't bring into reach (seal_burn.go, #7629). Off in the
+	// baseline.
+	SealsKeepForCreatures bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -1108,6 +1131,12 @@ func answerDefaults(c *AnswerConfig) {
 	c.ThreatenBoardOutlets = true
 	// #7629: an edict goes where it takes the most.
 	c.AimEdictsByLoss = true
+	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
+	// a Seal kept for a creature.
+	c.PriceTapEntries = true
+	c.OpenedAttackBeatsOthers = true
+	c.PriceEdictEntries = true
+	c.SealsKeepForCreatures = true
 	// #7099: a ping that only feeds an enrage creature is a loss.
 	c.DamageFeedsPayoffs = true
 	// #7022: a stolen permanent leaves with its owner.
@@ -1293,6 +1322,10 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
 	c.AimEdictsByLoss = false
+	c.PriceTapEntries = false
+	c.OpenedAttackBeatsOthers = false
+	c.PriceEdictEntries = false
+	c.SealsKeepForCreatures = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.StealOwnDeclined = false

@@ -60,3 +60,24 @@ func TestUnreadEdictKeepsItsPrice(t *testing.T) {
 		t.Errorf("picked %d (%s), want the usual pick", i, why)
 	}
 }
+
+// Archon of Cruelty's label names no kind of permanent: its row declares
+// the edict (TargetPurpose.Sacrifices, Config.PriceEdictEntries).
+func TestDeclaredEdictTakesTheLoneCommander(t *testing.T) {
+	v := edictTrigger(t, "target opponent sacrifices, discards, loses 3; you draw, gain 3",
+		creature(cardID(10), 1, "Bello, Bard of the Brambles", 3, 3, commander()),
+		creature(cardID(20), 2, "Ghalta", 12, 12), asToken(creature(cardID(21), 2, "Vampire", 1, 1)))
+	entry := []protocol.TargetPurposeView{{Sacrifices: "creature or planeswalker", Discards: 1, LifeLoss: 3}}
+	for i := range v.Battlefield.Cards {
+		if c := &v.Battlefield.Cards[i]; c.InstanceID == cardID(2) {
+			c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Whenever this creature enters or attacks", Purpose: &protocol.PurposeView{Targets: &entry}}}
+		}
+	}
+	if i, why := decideOn(t, heuristic.New(), v, playerPickMoves(t, 1, 2)...); i != 0 {
+		t.Errorf("picked %d (%s), want the lone commander's player", i, why)
+	}
+	off := withConfig(func(c *heuristic.Config) { c.PriceEdictEntries = false })
+	if i, why := decideOn(t, off, v, playerPickMoves(t, 1, 2)...); i != 1 {
+		t.Errorf("with the switch off picked %d (%s); the test no longer shows the difference", i, why)
+	}
+}

@@ -34,6 +34,7 @@ func init() {
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
 			Key:       "Archon of Cruelty — target opponent sacrifices, discards and loses 3; you draw and gain 3",
 			Effect:    effects.B09ArchonOfCrueltyTrigger,
+			Purpose:   effects.ForTargets(game.TargetPurpose{Sacrifices: "creature or planeswalker", Discards: 1, LifeLoss: 3}),
 		}},
 	})
 }

@@ -18,7 +18,7 @@ func init() {
 		Name:         "Twiddlestick Charger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverYouCrankThis("Twiddlestick Charger", effects.B38TapOrUntapTarget("Twiddlestick Charger")), effects.TargetCreature("target creature")),
+			effects.TapsOrUntapsItsTargets(effects.Targeting(effects.WheneverYouCrankThis("Twiddlestick Charger", effects.B38TapOrUntapTarget("Twiddlestick Charger")), effects.TargetCreature("target creature"))),
 		},
 	})
 }

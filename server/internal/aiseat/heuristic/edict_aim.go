@@ -35,12 +35,18 @@ func (p *Policy) edictPickValue(st *state, ch *protocol.PendingChoiceView, targe
 	if !p.cfg.AimEdictsByLoss || ch == nil || ch.PickTarget == nil || len(targets) != 1 || targets[0].Kind != "player" {
 		return 0, false
 	}
-	label := strings.TrimSuffix(outcomeLabel(ch, st.bf[ch.Source]), ".") + "."
-	m := edictBulletRe.FindStringSubmatch(label)
-	if m == nil || strings.Contains(label, "greatest") {
-		return 0, false
+	var kind string
+	entry := p.edictEntry(st, ch)
+	if entry != nil {
+		kind = entry.Sacrifices
+	} else {
+		label := strings.TrimSuffix(outcomeLabel(ch, st.bf[ch.Source]), ".") + "."
+		m := edictBulletRe.FindStringSubmatch(label)
+		if m == nil || strings.Contains(label, "greatest") {
+			return 0, false
+		}
+		kind = strings.TrimSpace(m[1])
 	}
-	kind := strings.TrimSpace(m[1])
 	if _, understood := edictKindMatches(kind, &protocol.CardView{}); !understood {
 		return 0, false
 	}
@@ -60,6 +66,14 @@ func (p *Policy) edictPickValue(st *state, ch *protocol.PendingChoiceView, targe
 		}
 	}
 	tie := edictPickTie * st.targetsValue(p.cfg, targets)
+	if entry != nil {
+		// What else the same player gives up: Archon of Cruelty's card
+		// and 3 life, a kill at 3 or less.
+		tie += p.giftsValue(st, map[string]*giftAmounts{seat: {
+			draws: entry.Draws, discards: entry.Discards, tokens: entry.Tokens,
+			lifeGain: entry.LifeGain, lifeLoss: entry.LifeLoss,
+		}}, nil)
+	}
 	switch {
 	case victim == nil:
 		return tie, true
@@ -68,6 +82,24 @@ func (p *Policy) edictPickValue(st *state, ch *protocol.PendingChoiceView, targe
 	}
 	v := least * p.cfg.RemovalConfidence * st.removalBoost(p.cfg, victim)
 	return tie + max(v, st.threatRemovalValue(p.cfg, victim, st.permanentValue(victim))), true
+}
+
+// edictEntry is the declared edict of the trigger a pick_target answers
+// (TargetPurpose.Sacrifices, Config.PriceEdictEntries), nil when its row
+// declares none. Archon of Cruelty's label names no kind of permanent, so
+// the label alone sent its edict at the leader's spare creature beside a
+// player whose only creature was their commander
+// (judged-d611acb5-1439-s1).
+func (p *Policy) edictEntry(st *state, ch *protocol.PendingChoiceView) *protocol.TargetPurposeView {
+	src := st.bf[ch.Source]
+	if !p.cfg.PriceEdictEntries || src == nil || src.Controller != st.me {
+		return nil
+	}
+	pu := triggerRowTargets(src, ch.SharedTargetKey)
+	if pu == nil || len(*pu.Targets) != 1 || (*pu.Targets)[0].Sacrifices == "" {
+		return nil
+	}
+	return &(*pu.Targets)[0]
 }
 
 // edictGiveUp is what giving c up costs its controller: the terms
