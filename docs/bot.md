@@ -16774,6 +16774,12 @@ switch that prices it. `BaselineConfig()` turns all three off, and
   row that fires on each of the next two turns, less its
   `controller_loses_life` over both. It is never worth less than nothing, since
   the Connections let their controller choose fewer bullets.
+- `Config.PriceUpkeepLifeRows` (`upkeep_row_life.go`, #8168): a `your_upkeep`
+  row that declares `controller_loses_life` (Phyrexian Arena) is an engine row
+  over the same two turns, less that life on `LifeCostValue`'s curve, and never
+  worth less than nothing. Off, such a row yields nothing, as before Arena
+  declared it. The Indomitable and Bident of Thassa now declare their
+  `combat_damage_to_player` draw.
 - `Config.PriceEnterSteals` (`enter_steal.go`): a permanent whose enters trigger
   takes a target (`enters_steals`; Thieving Skydiver only when kicked, up to
   mana value X) is worth the best opposing pick, as removal and as the bot's own

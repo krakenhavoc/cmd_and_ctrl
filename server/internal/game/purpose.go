@@ -168,7 +168,9 @@ type Purpose struct {
 	// ControllerLosesLife is how much life the SOURCE'S CONTROLLER
 	// loses ("Xantcha's controller loses 2 life"). Only on an
 	// any-player activated row, where the activator and the
-	// controller differ (ADR 0106 §1 decision 8).
+	// controller differ (ADR 0106 §1 decision 8), or on a
+	// your_first_main or your_upkeep trigger, what one firing costs
+	// (#7654, #8168).
 	ControllerLosesLife int
 	// UntapsLands is set on an activated row that untaps every land its
 	// controller controls (#6713): Beledros Witherbloom's "Pay 10 life:
@@ -1691,7 +1693,9 @@ type TriggerFrequency string
 
 const (
 	// FiresYourUpkeep: once at the beginning of each of its
-	// controller's upkeeps (Thopter Spy Network's Thopter).
+	// controller's upkeeps (Thopter Spy Network's Thopter). Such a row
+	// may declare ControllerLosesLife, what one firing costs (#8168;
+	// Phyrexian Arena).
 	FiresYourUpkeep TriggerFrequency = "your_upkeep"
 	// FiresYourFirstMain: once at the beginning of each of its
 	// controller's first main phases (#7654; Black Market Connections).

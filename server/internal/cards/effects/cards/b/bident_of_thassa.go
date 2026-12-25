@@ -37,9 +37,12 @@ func init() {
 		Name:         "Bident of Thassa",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #8168: one card a firing, the floor of "each creature that
+			// deals combat damage to a player" (ADR 0241's `fires`).
+			effects.TriggerWithPurpose(effects.OptionalDraw(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "Bident of Thassa — draw a card", effects.Do(effects.DrawCards{N: 1})), "Bident of Thassa — draw a card?", 1),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Draws: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U}, {T}: Creatures your opponents control attack this turn if able.",

@@ -3467,6 +3467,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceFirstMainRows`.
 	PriceFirstMainRows bool
+	// PriceUpkeepLifeRows reads a your_upkeep row that costs its
+	// controller life (Phyrexian Arena) as an engine row, less that life
+	// over the window, as PriceFirstMainRows does a first-main row
+	// (upkeep_row_life.go, #8168). Off, such a row yields nothing. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceUpkeepLifeRows`.
+	PriceUpkeepLifeRows bool
 	// PriceTokenDoublers prices a card that doubles its controller's tokens
 	// (Parallel Lives) by the tokens the bot expects to make
 	// (token_doubling.go, #7654). On in DefaultConfig; off in
@@ -8842,6 +8849,8 @@ func DefaultConfig() Config {
 		PriceEnterSteals:   true,
 		PriceFirstMainRows: true,
 		PriceTokenDoublers: true,
+		// #8168: and an upkeep row's life (upkeep_row_life.go).
+		PriceUpkeepLifeRows: true,
 		// #7986: and a per-opponent enters exile (enter_exile_each.go).
 		PriceEnterExileEach: true,
 		// #8104: a cast that takes the crown.
@@ -11011,6 +11020,7 @@ func BaselineConfig() Config {
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
 	c.PriceFirstMainRows = false
+	c.PriceUpkeepLifeRows = false
 	c.PriceTokenDoublers = false
 	c.PriceEnterExileEach = false
 	c.PriceCrownCasts = false
