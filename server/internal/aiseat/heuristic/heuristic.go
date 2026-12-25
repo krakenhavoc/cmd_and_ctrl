@@ -1040,6 +1040,14 @@ type Config struct {
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
 	// DefaultConfig; off in BaselineConfig.
 	LookPicksPriceAnswers bool
+	// LookPickFarDiscount discounts a card taken from a look into hand by
+	// DistanceDiscount for each mana it is short past lookPickNearShort,
+	// on top of libraryPickValue's one step (library_pick.go, #7623). Off
+	// (the baseline and `heuristic-without:LookPickFarDiscount`) a card
+	// seven mana short lost one step, as one two short does, and Professor
+	// Onyx's +1 took an 11-mana Worldspine Wurm at four lands over a
+	// castable Nightmare Shepherd (bot48, seed 7880005).
+	LookPickFarDiscount bool
 	// LookWantsAnswer prices a removal spell taken from a library look into
 	// hand by the best permanent it could remove, while the hand holds no
 	// removal for it (look_answer.go, #7147). On in DefaultConfig; off in
@@ -9440,6 +9448,8 @@ func DefaultConfig() Config {
 		TutorPicksByHand: true,
 		// #7623: removal picked into hand is worth what it removes.
 		LookPicksPriceAnswers: true,
+		// #7623: a look's pick far from castable is discounted per mana.
+		LookPickFarDiscount: true,
 		// #7147: a looked-at removal is worth what it would remove.
 		LookWantsAnswer: true,
 		// #7411: a tutor's pick reads the board.
@@ -11195,6 +11205,7 @@ func BaselineConfig() Config {
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
 	c.LookPicksPriceAnswers = false
+	c.LookPickFarDiscount = false
 	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false
 	c.TutorSeesWipeKills = false
