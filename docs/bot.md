@@ -9687,6 +9687,15 @@ The next window decides the hold again. Off in `BaselineConfig()`, and
 `heuristic-without:FlashHoldCastsTheRest` in the arena; the measurement
 is in [its file](bot-measurements/7733-the-flash-hold-casts-the-rest.md).
 
+With `FlashHoldRestKeepsMana` (#8200) that cast is skipped when it would
+leave the held card unpayable and half the held card's price is still
+worth more than it (the share `takeSpendsHeld` uses: the card is not lost,
+only the chance to cast it before the bot's next turn). With no cast left,
+the pass stands. data90's seed 9090306, round 11: at 3 life, Mirko from the
+command zone (+4.89) left 3 lands beside a held Ancient Stone Idol
+(+16.12), and the seat died with the Idol in hand. Off in
+`BaselineConfig()` and `heuristic-without:FlashHoldRestKeepsMana`.
+
 **The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
 A hold for the end step turns the decision into a pass: `flashToEndStep`
 holds a flash creature, and the turn plan holds members it would rather

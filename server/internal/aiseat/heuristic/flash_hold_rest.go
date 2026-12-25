@@ -34,6 +34,16 @@ import (
 // the cast comes in the next window. Off (BaselineConfig, and
 // `heuristic-without:FlashHoldCastsTheRest` in the arena) the pass
 // stands, as before.
+//
+// With Config.FlashHoldRestKeepsMana (#8200) a cast that would leave the
+// held card unpayable is skipped when half the held card's price is still
+// worth more than it (spendsFlashHold): the hold is kept for that card,
+// and it can't be cast without the mana. data60 noted it on #7733 (7911006, round 12: On the Trail left 8
+// of the 10 mana a held Ancient Stone Idol needed). data90's seed
+// 9090306, round 11: at 3 life, Mirko from the command zone (+4.89) left
+// 3 untapped lands beside a held Ancient Stone Idol (+16.12), which was
+// never on offer in the opponents' turns, and the seat died with it in
+// hand. With no cast left the pass stands.
 
 // castBeforeFlashHold returns the cast to make in place of the pass that
 // flashToEndStep made of the decision held (the flash card's cast).
@@ -43,6 +53,7 @@ func (p *Policy) castBeforeFlashHold(st *state, moves []legal.Move, held, pass a
 		return pass, false
 	}
 	heldCard := decode[castParams](moves[held.Index].Params).InstanceID
+	keep, keepOK := p.flashHoldKeep(st, moves, held.Index)
 	best, bestVal := -1, p.cfg.PassThreshold
 	for i := range moves {
 		m := moves[i]
@@ -55,7 +66,7 @@ func (p *Policy) castBeforeFlashHold(st *state, moves []legal.Move, held, pass a
 		if decode[castParams](m.Params).InstanceID == heldCard {
 			continue
 		}
-		if v := st.generalVals[i]; v > bestVal {
+		if v := st.generalVals[i]; v > bestVal && (!keepOK || !p.spendsFlashHold(st, m, v, keep)) {
 			best, bestVal = i, v
 		}
 	}
@@ -66,4 +77,32 @@ func (p *Policy) castBeforeFlashHold(st *state, moves []legal.Move, held, pass a
 		Index:  best,
 		Reason: fmt.Sprintf("cast before the flash hold (+%.2f), %s", bestVal, pass.Reason),
 	}, true
+}
+
+// flashHoldKeep is the held flash card's cast, priced, for
+// Config.FlashHoldRestKeepsMana; false with the switch off or no cost to
+// read.
+func (p *Policy) flashHoldKeep(st *state, moves []legal.Move, held int) (heldCast, bool) {
+	if !p.cfg.FlashHoldRestKeepsMana {
+		return heldCast{}, false
+	}
+	return p.heldCastOf(st, moves, held, st.generalVals[held])
+}
+
+// spendsFlashHold reports whether cast m, priced v, leaves the held card
+// unpayable while that card's hold is worth more (#8200). As for
+// takeSpendsHeld (held_spend.go), the hold is worth holdRemovalShare of
+// the card's price: the card is not lost when the mana is spent, only
+// the chance to cast it before the bot's next turn. So #7733's own case,
+// two {1}{R} creatures on three Mountains, still casts the one with no
+// flash.
+func (p *Policy) spendsFlashHold(st *state, m legal.Move, v float64, keep heldCast) bool {
+	if holdRemovalShare*keep.value <= v {
+		return false
+	}
+	cost, ok := p.moveCost(st, m)
+	if !ok || cost.total() == 0 {
+		return false
+	}
+	return costLeavesHeld(st.manaAvailable(p.manaModel(st)), cost, keep.cost)
 }
