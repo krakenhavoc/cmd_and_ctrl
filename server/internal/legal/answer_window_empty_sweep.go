@@ -3,6 +3,8 @@ package legal
 import (
 	"encoding/json"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -29,6 +31,18 @@ import (
 // it would sweep if cast now; once a creature attacks, Aetherize has no
 // verdict again, as before.
 //
+// #8185 (ADR 0009's amendment of 2026-12-25) widens it on the seat's own
+// turn: with the stack empty, a class that holds no opponent's permanent
+// sweeps only the seat's own, which answers nothing either. Only the
+// active player declares attackers (CR 508.1a), so in the seat's own
+// combat every attacking creature is its own, and pass51's audit saw
+// Aetherize hold 19 stops there in 24 games with nothing else held. One
+// own permanent keeps the old reading: an attacker of the seat's that a
+// creature blocks, which a bounce sweep returns to hand before combat
+// damage (sweepSavesOwn). With anything on the stack the class is read as
+// before, since a sweep can still save the seat's permanent from an
+// opponent's item there (Evacuation under removal).
+//
 // Every other move keeps its verdict: a move another rule already gave
 // one (#7048's over-size hand at the seat's own end step, #6523's
 // own-trigger clauses), a card that declares any other answer (a sweep
@@ -54,15 +68,29 @@ func (e *enumerator) emptySweepVerdict(m *Move) *bool {
 	if game.ModeSpecFor(game.CatalogKey(*card)) != nil || castHasTargets(m) {
 		return m.AnswersNow
 	}
+	// #8185: with the stack empty, a class that holds only the seat's own
+	// permanents is swept only of them.
+	ownOnly := len(stackEntries(e.g)) == 0
 	if e.g.Battlefield != nil {
 		for i := range e.g.Battlefield.Cards {
-			if sweepMatchesCard(&e.g.Battlefield.Cards[i], p.Sweep.Matches) {
+			c := &e.g.Battlefield.Cards[i]
+			if !sweepMatchesCard(c, p.Sweep.Matches) {
+				continue
+			}
+			if !ownOnly || c.Controller != e.seat || e.sweepSavesOwn(c, p.Sweep) {
 				return m.AnswersNow
 			}
 		}
 	}
 	no := false
 	return &no
+}
+
+// sweepSavesOwn reports whether sweeping the seat's own permanent c is a
+// play (#8185): a bounce sweep returning one of the seat's attackers that
+// an opponent's creature blocks, before combat damage kills it.
+func (e *enumerator) sweepSavesOwn(c *game.Card, s game.Sweep) bool {
+	return s.How == game.SweepBounce && c.AttackingTarget != uuid.Nil && e.g.BlockedAttackerForEffect(c.InstanceID)
 }
 
 // castHasTargets reports whether a cast move names a target, or its

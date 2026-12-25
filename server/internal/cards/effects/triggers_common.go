@@ -296,7 +296,7 @@ func PerPlayer(ev game.Event, _ *game.Card, g *game.Game) string {
 // non-Human, artifact, Faerie, outlaw — read off the damage SOURCE
 // post-layer. Nil counts every creature they control.
 func WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(creature CardPredicate, label string, effect Effect) game.TriggeredAbility {
-	return OncePerBatchPerPlayer(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return CombatDamageOnly(OncePerBatchPerPlayer(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		if !CombatDamageToPlayerBy(ev, source.Controller, g) {
 			return false
 		}
@@ -305,7 +305,7 @@ func WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(creature Card
 		}
 		c, ok := g.LookupCardForEffect(ev.Source)
 		return ok && creature(g, source.Controller, game.ThroughTextOf(source, c))
-	}, label, effect))
+	}, label, effect)))
 }
 
 // Targeting gives a trigger a target clause (CR 603.3d — chosen as
@@ -793,7 +793,7 @@ func WheneverACreatureYouControlDies(label string, effect Effect) game.Triggered
 // WheneverThisDealsCombatDamageToAPlayer — "Whenever ~ deals combat
 // damage to a player".
 func WheneverThisDealsCombatDamageToAPlayer(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventDealDamage, ThisDealtCombatDamageToAPlayer, label, effect)
+	return CombatDamageOnly(On(game.EventDealDamage, ThisDealtCombatDamageToAPlayer, label, effect))
 }
 
 // WheneverThisDealsDamageToAnOpponent — "Whenever ~ deals damage to an
@@ -868,6 +868,18 @@ func WheneverYouGainLife(label string, effect Effect) game.TriggeredAbility {
 // that also fires on losing life.
 func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	t.LifeWatch.YouGain = true
+	return t
+}
+
+// CombatDamageOnly declares that the row t sees only combat damage
+// (game.DamageWatch.CombatOnly, #8177): its AppliesTo matches no
+// EventDealDamage without Combat set, as CombatDamageToPlayerBy and every
+// "deals combat damage" condition read it. The trigger-order check then
+// sets the row aside for a batch, whose items never deal combat damage
+// (CR 510.2). TestDamageWatchRowsMatchOnlyCombatDamage probes every
+// catalog row that declares it.
+func CombatDamageOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamageWatch.CombatOnly = true
 	return t
 }
 

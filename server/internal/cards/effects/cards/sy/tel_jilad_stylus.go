@@ -23,8 +23,11 @@ func init() {
 		Name:         "Tel-Jilad Stylus",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}: Put target permanent you own on the bottom of your library.",
-			Cost:    effects.TapCost(),
+			Label: "{T}: Put target permanent you own on the bottom of your library.",
+			Cost:  effects.TapCost(),
+			// #8180: Staff of Compleation's shape, a sacrifice outlet's
+			// answer.
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Targets: effects.TargetPermanent("target permanent you own", effects.YouOwn()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				id, ok := effects.B16FirstLegalTargetCard(effects.NewContext(g, item))

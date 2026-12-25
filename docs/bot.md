@@ -3920,7 +3920,10 @@ Purphoros as removal, the cast outranked Elspeth's +1 in
 a sorcery that declares no sweep, the best plus loyalty ability with no mana cost above
 `PassThreshold` goes first, and the next window offers the cast again. A
 minus ability is left to the ranking, and so are a sweep, which would kill
-a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
+a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off. With `BeforeCastYieldsToOwnLoyalty` (#8186), a plus is passed over when
+another loyalty ability of the same planeswalker is priced above it. The plus is that
+walker's one activation of the turn: Grist's +1 Insect (+1.44) went before Convert to
+Slime, and its −2 kill (+5.31) was lost. `heuristic-without:BeforeCastYieldsToOwnLoyalty` turns it off.
 
 ### A key spell into open counter mana (#7978, S75)
 
@@ -5173,6 +5176,25 @@ the trade (`exiled_card_for_token`), and with `Config.PriceExiledCardTokens`
 (on, `exiled_card_tokens.go`) it is worth the best token its exiled cards
 make, the price its prompt's pick already had (`convert_pick.go`). The loot
 declares its draw and its discard. `BaselineConfig()` turns the switch off.
+
+### A copy of the card exiled with its source (#8194, S75)
+
+Mimic Vat's "{3}, {T}: Create a token that's a copy of a card exiled with
+this artifact. It gains haste. Exile it at the beginning of the next end
+step." declares one creature token and nothing about the card under it, so
+it was the flat token price (+0.50) whatever was imprinted. It was
+activated once in 188 offers in bot117's 24 precon games. In seed
+11700205, round 14, End-Raze Forerunners was under it, heads-up against a
+seat at 9 life with twelve sources open, and the bot cast Common Crook
+instead. With `Config.PriceExiledCopyTokens` (on, `exiled_copy_token.go`),
+a row of the bot's own whose effect makes "a token that's a copy of" a card
+exiled with its source is priced by the best creature card exiled with it.
+A copy that gains haste and leaves at the next end step is priced as an
+unearth: its attack this turn (`hasteAttackValue`) plus its enters effect
+(`entersValue`). A copy that stays (Soul Foundry) is priced as the
+permanent, the way a return to the battlefield is (`resolvedValueFor`). A
+noncreature imprint, or none, leaves the row's other prices as they were.
+`BaselineConfig()` turns the switch off.
 
 ### A row that exiles its own source pays for it (#7458, S75)
 
@@ -8376,6 +8398,9 @@ loyalty row): with `PriceEdictRows` on, an activated row of the bot's own
 permanent whose effect, read off its label, is "Each opponent sacrifices a
 creature" is priced by `edictValue`, each live opponent's least valuable
 creature. Onyx's victim is the greatest power, so that is a floor too.
+With `PriceGreatestPowerEdict` (#8187), such a row is priced by each opponent's
+creature of the greatest power, the least valuable one when there's a tie. The floor priced
+Onyx's −3 at +0.15 against a lone 16/16 Bird, and the +1 (+0.90) was taken instead.
 Off (`BaselineConfig` and the arena's `heuristic-flatprecons3`, all three
 switches) the rows keep `ActivateBase` and both counter rows are sinks.
 

@@ -2319,7 +2319,13 @@ The trailing tags are the rider's filter — whether it FIRES — and are
 not a spend restriction: Hall's {C} still pays for anything. A card
 whose mana is also restricted (Cavern) declares both. Riders fire only
 on a recorded payment, so every rider card carries the strict-mana
-caveat. See ADR 0040's 2026-09-24 amendment.
+caveat. See ADR 0040's 2026-09-24 amendment. Write a `WhenManaSpent`
+effect as an `effects.Do` of footprinted steps where you can
+(`Do(Scry{N: 1})`, Path of Ancestry): it then declares a footprint, so
+the trigger-order prompt is skipped beside triggers it can't affect
+(ADR 0018, #8157). A closure keeps its batches asking.
+`footprint_conformance_rider_test.go` resolves every rider that declares
+one.
 
 **A permanent's "you may spend mana as though it were mana of any
 color" (#1600)** goes in `Spec.AnyColorSpend`, built with the
@@ -9386,6 +9392,19 @@ trigger's body declares its footprint beside its registration with
 declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
+
+**A row that watches only combat damage declares it (#8177).** "Whenever
+~ deals combat damage to a player" and "whenever one or more creatures
+you control deal combat damage to a player" are
+`WheneverThisDealsCombatDamageToAPlayer` and
+`WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`, which
+declare it already. A row you build by hand on `EventDealDamage` whose
+condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
+is wrapped in `CombatDamageOnly(row)`, or sets
+`DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
+then knows no batch item can trigger it (CR 510.2).
+`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
+it and matches noncombat damage. Don't declare it on "deals damage" rows.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of

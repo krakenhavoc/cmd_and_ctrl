@@ -1200,6 +1200,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 **Back-out** is in `autotap_tap47_leaving_test.go`. Dropping the mark fails `TestAutoTapCyclingDoesNotHoldTheCycledCard`. `TestWithSourceLeavingMarksOnlyAbilitiesThatMoveTheirCard` is the guard.
 
+### Amendment 2026-12-25: a held card payable without life outranks one payable only with it ([#8184](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8184))
+
+**Why.** The held-cards judge asks whether each held card could still be paid for, not what paying for it would then cost. With an Island, Underground River, Fetid Heath and a Swamp, a `{1}` was paid with Fetid Heath's `{C}`. A held `{B}{B}` was then "payable" from the Swamp and the River's `{B}`, for 1 life, where the Island pays the `{1}` and the Swamp funds Fetid Heath's `{B}{B}` for none. The first plan left every held card payable with no Keep source tapped, so `keepHeldCardsLocked` returned it without looking further.
+
+**What changes.** `heldScore` gains `painless`: how many of the payable held cards the sources left could pay for with the planner's life budget at 0 (`autoTapWish.painless`, `heldPainlessCount` in `autotap_held_painless.go`). It ranks after `keep` and before `left`. The first plan is returned at once only when `painless` equals the held count, and the swap step also runs when it is short. On a board with no source that costs life, the count costs no solve.
+
+**Never weaker or stronger.** Ordering only. It ranks below every count of what stays payable, so no held card is stranded to save life. Every comparison still asks `heldThrift.noDearerThan`, so no life, Treasure, card or extra tap is spent now to save life later (that question is #8138's). It ranks below `keep`, so a utility land or a mana creature is not tapped now to spare life on a held card that may never be cast. Noble Hierarch beside City of Brass and a Mountain stays untapped, and a held `{R}` then costs a point of life. Whether that should change is the owner's question on #8184. Manual tapping is unchanged.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

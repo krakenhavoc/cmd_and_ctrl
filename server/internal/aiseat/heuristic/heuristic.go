@@ -2399,6 +2399,14 @@ type Config struct {
 	// (the zero value, and the arena's `heuristic-noanimateattacks`)
 	// keeps ActivateBase.
 	PriceAnimateAttacks bool
+	// PriceExiledCopyTokens prices a row of the bot's own that makes a
+	// token copy of a creature card exiled with its source (Mimic Vat,
+	// Soul Foundry) by that copy: a hasty copy exiled at the next end step
+	// by its attack this turn and its enters effect, as an unearth; a
+	// lasting one as the permanent (exiled_copy_token.go, #8194). Off (the
+	// baseline and the arena's `heuristic-without:PriceExiledCopyTokens`)
+	// the row kept the flat token price whatever was exiled.
+	PriceExiledCopyTokens bool
 	// DelveSavesMana pays a delve spell the bot has decided to cast with as
 	// many graveyard cards as its cost takes, when nothing the bot can see of
 	// its own uses its graveyard and the mana saved has a use this turn
@@ -3430,6 +3438,14 @@ type Config struct {
 	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-loyaltyaftercast`.
 	LoyaltyBeforeCast bool
+	// BeforeCastYieldsToOwnLoyalty keeps LoyaltyBeforeCast from firing a
+	// plus ability when another loyalty ability of the same planeswalker
+	// is priced higher (loyalty_before_cast.go, #8186): the plus spends
+	// the walker's one activation this turn, and Grist's +1 Insect
+	// (+1.44) went before a sorcery over its own −2 kill (+5.31). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BeforeCastYieldsToOwnLoyalty`.
+	BeforeCastYieldsToOwnLoyalty bool
 	// PriceEnterRemoval prices a creature whose enters trigger removes a
 	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
 	// with that removal, on a cast and on an encore or unearth
@@ -5129,6 +5145,14 @@ type Config struct {
 	// `heuristic-flatprecons3`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceEdictRows bool
+	// PriceGreatestPowerEdict prices an edict row whose victim is "a
+	// creature with the greatest power among creatures that player
+	// controls" by that creature, not by each opponent's least valuable
+	// one (edict_row.go, #8187): Professor Onyx's −3 priced +0.15 against
+	// a lone 16/16 Bird. Needs PriceEdictRows. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PriceGreatestPowerEdict`.
+	PriceGreatestPowerEdict bool
 	// ChargeGrantedSacrifice charges an unpriced, untargeted row that
 	// another permanent grants, and that sacrifices its nontoken source,
 	// for the source, as a priced row is charged (granted_sacrifice.go,
@@ -7573,6 +7597,15 @@ type Config struct {
 	// again and again). Off (the baseline and the arena's
 	// `heuristic-equipascreature`) it keeps the equip's ordinary price.
 	IdleEquipWhileCreature bool
+	// FreeEquipAfterHostLeaves lets a free equip (Lightning Greaves'
+	// Equip {0}) be made again in the same turn once the creature the bot
+	// last equipped with it has left the battlefield (free_repeat.go,
+	// #2777's once-a-turn cap). The cap read the second equip as a repeat
+	// of the first, so Greaves fell off a commander that died in combat
+	// and stayed unattached through every opponent's turn. Off
+	// (the baseline and `heuristic-without:FreeEquipAfterHostLeaves`) the
+	// second free equip of a turn is priced below passing.
+	FreeEquipAfterHostLeaves bool
 	// RaceSendsFreeExtras lets a committed race or attrition plan, once
 	// its swing is declared, still send an attacker that can't block or
 	// has vigilance when no creature at the defending seat can block it
@@ -8589,6 +8622,8 @@ func DefaultConfig() Config {
 		DiscardSeesCheapFlashback: true,
 		PriceSelfEvasion:          true,
 		PriceAnimateAttacks:       true,
+		// #8194: and a copy of the card exiled with Mimic Vat.
+		PriceExiledCopyTokens: true,
 		// #7242: and what the discard gets.
 		DiscardSeesGains: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
@@ -8851,6 +8886,8 @@ func DefaultConfig() Config {
 		RollDieBeforeHold: true,
 		// #7088: a free plus ability before a cast.
 		LoyaltyBeforeCast: true,
+		// #8186: but not over the same walker's dearer ability.
+		BeforeCastYieldsToOwnLoyalty: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
 		// #7653: and its edict, its counted size, its offspring copy and the
@@ -9300,6 +9337,8 @@ func DefaultConfig() Config {
 		PriceMonstrosityX: true,
 		// #3615: an edict row by what the opponents sacrifice.
 		PriceEdictRows: true,
+		// #8187: and a greatest-power edict by the creature it takes.
+		PriceGreatestPowerEdict: true,
 		// #7079: a granted row pays for the card it sacrifices.
 		ChargeGrantedSacrifice: true,
 		// #7081: Grist's −2 by what it destroys less what it sacrifices.
@@ -10295,6 +10334,8 @@ func DefaultConfig() Config {
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
 		IdleEquipWhileCreature: true,
+		// A free equip again once its last host has left.
+		FreeEquipAfterHostLeaves: true,
 		// judged40: a race still sends a free attacker that is no reserve.
 		RaceSendsFreeExtras: true,
 		// judged40: an X-damage row with no counters to pay X deals 0.
@@ -10887,6 +10928,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesCheapFlashback = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
+	c.PriceExiledCopyTokens = false
 	c.DelveSavesMana = false
 	c.PricePlusMinusX = false
 	c.PriceCopiedTeamCounters = false
@@ -11031,6 +11073,7 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.RollDieBeforeHold = false
 	c.LoyaltyBeforeCast = false
+	c.BeforeCastYieldsToOwnLoyalty = false
 	c.PriceEnterRemoval = false
 	c.PriceEnterEdicts = false
 	c.PriceCountedBodies = false
@@ -11281,6 +11324,7 @@ func BaselineConfig() Config {
 	c.AdaptReadsCostClause = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
+	c.PriceGreatestPowerEdict = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false
@@ -11639,6 +11683,7 @@ func BaselineConfig() Config {
 	c.AnswerWaitsForOwnCopy = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
+	c.FreeEquipAfterHostLeaves = false
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false

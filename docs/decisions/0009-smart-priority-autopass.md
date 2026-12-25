@@ -4880,3 +4880,36 @@ unchanged.
 develop. Explore, Demonic Tutor and Exsanguinate match only `restrict` and
 `graveyard`. Ill-Timed Explosion and an Explore with no text installed
 still hold every saving row. Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8185): a sweep of only your own permanents answers nothing
+
+**Problem.** #7842 made Aetherize ("Return all attacking creatures to their
+owner's hand") `answers_now: false` only when nothing is attacking. In your
+own combat, only you have declared attackers (CR 508.1a), so every attacking
+creature is yours and the spell would bounce only your own attack. Its row
+still declares only `remove`, which keeps no verdict (Q1), so rule 7's
+combat window held for it in your declare attackers and declare blockers
+steps. pass51's audit (24 four-seat games on develop `7a1829317`, seeds
+5100000 + 1000·t + g) saw it hold 23 stops in esper-control's own combats,
+19 of them with nothing else held. The bot never cast it on its own turn.
+
+**Decision.** With the stack empty, `emptySweepVerdict` reads the class for
+an opponent's permanent, not for any permanent. A cast that declares only
+`remove` and `value`, with no modes and no targets, whose named class holds
+only your own permanents, carries `answers_now: false`. One own permanent
+keeps the old reading: an attacker of yours that a creature blocks, under a
+bounce sweep (`sweepSavesOwn`). Returning it to your hand before combat
+damage saves it, so there Aetherize keeps no verdict. With anything on the
+stack the class is read as before, because a sweep can still save your
+permanent from an opponent's item (Evacuation under removal). An opponent's
+combat is unchanged, since their attackers are theirs. Every move #7842
+leaves alone is still left alone. The hold-priority toggle, the stops grid
+and manual priority are unchanged.
+
+**Tests.** `TestAetherizeInYourOwnCombatAnswersNothing` (internal/legal)
+fails on develop. Aetherize reads false in your own declare attackers step
+and in your own declare blockers step with nothing blocked.
+`TestAetherizeKeepsNoVerdictWhereItCanStillMatter` keeps no verdict with your
+attacker blocked, under an opponent's spell during your attack, and in an
+opponent's attack. The change is server-side only, with no wire or snapshot
+change.

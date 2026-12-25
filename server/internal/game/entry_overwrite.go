@@ -273,8 +273,8 @@ type entryOverwriteView struct {
 }
 
 // entryOverwriteViewLocked sets the view for an entry event that carries
-// an overwrite, or whose card stops being what its own text makes it off
-// the battlefield (#5427), and returns the function that clears it. It
+// an overwrite or a copy to enter as (#8183), or whose card stops being
+// what its own text makes it off the battlefield (#5427), and returns the function that clears it. It
 // does nothing for any other event, or for a caller holding only a read lock (the dry
 // run writes the battlefield slice for its span).
 //
@@ -282,7 +282,11 @@ type entryOverwriteView struct {
 func (g *Game) entryOverwriteViewLocked(ev *ReplacementEvent, readOnly bool) func() {
 	// #5427: so is an entering card whose own text makes it something
 	// off the battlefield that it is not there (off_battlefield_self.go).
-	if readOnly || ev == nil || (ev.entersAs == nil && !g.entryDropsOffBattlefieldSelfLocked(ev)) || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield ||
+	// #8183: and one already told to enter as a copy (CR 614.12, CR
+	// 616.1c), so Authority of the Consuls reads a Phyrexian Metamorph
+	// copying Sol Ring as the artifact it will be, not the artifact
+	// creature on the stack.
+	if readOnly || ev == nil || (ev.entersAs == nil && ev.EntersAsCopyOf == nil && !g.entryDropsOffBattlefieldSelfLocked(ev)) || ev.Kind != RepEventMove || ev.NewZone != ZoneBattlefield ||
 		g.entryView != nil || g.Battlefield == nil || g.Battlefield.Contains(ev.CardID) {
 		return func() {}
 	}

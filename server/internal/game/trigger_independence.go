@@ -1398,6 +1398,9 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
+	if t.Body == manaRiderDispatchBody.Key() {
+		return g.manaRiderTriggerAccessLocked(t)
+	}
 	if steps, ok := delayedBodyFootprintOf(t.Body); ok {
 		return g.delayedTriggerAccessLocked(t, steps)
 	}
@@ -2449,6 +2452,9 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     that sees only cards put into a graveyard from anywhere other than
 //     the battlefield does not react to a batch whose footprints put none
 //     there (graveyardWatchSetAside).
+//   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
+//     sees only combat damage does not react to the damage a batch's
+//     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
@@ -2490,6 +2496,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if graveyardWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if damageWatchSetAside(t, emits) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2720,6 +2729,25 @@ func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
+			return false
+		}
+	}
+	return true
+}
+
+// damageWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its damage
+// filter excludes everything the batch does (TriggeredAbility.
+// DamageWatch, #8177): it sees only combat damage, and damage being
+// dealt is the only kind it watches that the batch causes. Combat damage
+// is dealt only as a combat damage step's turn-based action (CR 510.2);
+// a batch item resolving deals noncombat damage, whatever it is.
+func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
+	if !t.DamageWatch.CombatOnly {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDealDamage {
 			return false
 		}
 	}

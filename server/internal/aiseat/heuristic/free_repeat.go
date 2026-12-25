@@ -43,6 +43,9 @@ type turnFreeActivations struct {
 	seat string
 	turn int
 	keys map[string]bool
+	// hosts is, for a free equip row, the creature the bot last chose
+	// to equip with it this turn (FreeEquipAfterHostLeaves).
+	hosts map[string]string
 }
 
 // freeActivationKey names one activated row of one permanent.
@@ -83,7 +86,38 @@ func (p *Policy) repeatsFreeActivation(st *state, m legal.Move) bool {
 	if h == nil || h.seat != st.me || h.turn != st.turn {
 		return false
 	}
-	return h.keys[freeActivationKey(decode[activateParams](m.Params))] && p.freeActivation(st, m)
+	cp := decode[activateParams](m.Params)
+	key := freeActivationKey(cp)
+	if !h.keys[key] || !p.freeActivation(st, m) {
+		return false
+	}
+	return !p.freeEquipHostLeft(st, h, key, cp)
+}
+
+// freeEquipHostLeft reports, under Config.FreeEquipAfterHostLeaves,
+// whether cp is a free equip whose Equipment is on none of the bot's
+// creatures because the creature it was last equipped to this turn has
+// left the battlefield. That equip's effect is gone (the Equipment
+// became unattached, CR 704.5n), so equipping again is a new
+// activation, not a repeat. Lightning Greaves fell off Adeline when she
+// died in combat, and the postcombat equip onto Lyra was priced as a
+// second free activation (seed 11400304, turn 8). The host must have
+// left: an equip that did not attach while its target stays is still a
+// repeat, so a fizzled equip can't loop.
+func (p *Policy) freeEquipHostLeft(st *state, h *turnFreeActivations, key string, cp activateParams) bool {
+	if !p.cfg.FreeEquipAfterHostLeaves {
+		return false
+	}
+	src := st.bf[cp.SourceCardID]
+	row := rowAt(src, cp.AbilityIndex)
+	if row == nil || !row.Equip {
+		return false
+	}
+	if c := st.attach.hostOf(src); c != nil && c.Controller == st.me && isCreature(c) {
+		return false
+	}
+	last, ok := h.hosts[key]
+	return ok && st.bf[last] == nil
 }
 
 // noteFreeActivation remembers the decision's move when it is a free
@@ -98,7 +132,15 @@ func (p *Policy) noteFreeActivation(st *state, moves []legal.Move, d aiseat.Deci
 	if p.freeThisTurn == nil {
 		p.freeThisTurn = &turnFreeActivations{seat: st.me, turn: st.turn, keys: map[string]bool{}}
 	}
-	p.freeThisTurn.keys[freeActivationKey(decode[activateParams](moves[d.Index].Params))] = true
+	cp := decode[activateParams](moves[d.Index].Params)
+	key := freeActivationKey(cp)
+	p.freeThisTurn.keys[key] = true
+	if t := equipTarget(st, cp); t != nil {
+		if p.freeThisTurn.hosts == nil {
+			p.freeThisTurn.hosts = map[string]string{}
+		}
+		p.freeThisTurn.hosts[key] = t.InstanceID
+	}
 }
 
 // costHasX reports whether a printed mana cost has an {X}.

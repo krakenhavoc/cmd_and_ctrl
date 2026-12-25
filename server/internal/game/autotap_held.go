@@ -274,11 +274,14 @@ type heldJudge struct {
 	// useFloat is set while judge counts the held cards a second time,
 	// with float spent (heldScore.floatPayable).
 	useFloat bool
+	// painless is set while judge counts the payable held cards a third
+	// time, with no life to spend (heldScore.painless, tap48).
+	painless bool
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
 func (j *heldJudge) solveWish() *autoTapWish {
-	w := &autoTapWish{sources: j.sources, tapped: j.tapped}
+	w := &autoTapWish{sources: j.sources, tapped: j.tapped, painless: j.painless}
 	if j.wish != nil {
 		w.needs = j.wish.needs
 	}
@@ -313,6 +316,12 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// #7676: and a source of mana that only some spells may spend, when
 		// this card is one of them.
 		if cast := j.restrictedWish(h); cast != nil {
+			if j.painless {
+				// the cached cast wish is shared: ask a copy.
+				w := *cast
+				w.painless = true
+				cast = &w
+			}
 			j.solves++
 			if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, cast); ok {
 				return true
@@ -508,7 +517,14 @@ type heldScore struct {
 	afterPayable  int
 	afterTogether int
 	keep          int // Keep sources tapped (fewer is better)
-	left          int // mana the untapped sources can still make (#6933)
+	// painless is how many of the payable held cards the sources left
+	// could still pay for without life (tap48 #8184, heldPainlessCount).
+	// It ranks after every count of what stays payable, so no held card
+	// is stranded to save a point of life, and after keep: a utility land
+	// or a mana creature is not tapped now to spare life on a held card
+	// that may never be cast.
+	painless int
+	left     int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -545,6 +561,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
+	}
+	if a.painless != b.painless {
+		return a.painless > b.painless
 	}
 	if a.left != b.left {
 		return a.left > b.left
@@ -704,6 +723,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		}
 		sc.afterTogether = j.together(afterAlone, out)
 	}
+	// tap48: last, as it spends the most solves: which of them the
+	// sources left pay for without life.
+	sc.painless = j.heldPainlessCount(alone, out, sources)
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
 	byColor := map[uuid.UUID][5]bool{}
@@ -802,7 +824,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		sources: heldSourceMemo(g, wish), paid: &short}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
-	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.keep == 0 && !over {
+	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.painless == len(held) && bestScore.keep == 0 && !over {
 		return plan
 	}
 	firstThrift := bestThrift
@@ -840,7 +862,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// moved. Swapping one planned permanent for one specific unplanned one
 	// (a Forest for Arch of Orazca, a Swamp for the Plains a held Doomed
 	// Traveler needs) reaches the plan a player paying by hand would pick.
-	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.keep > 0 {
+	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.painless < sc.payable || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
 	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)

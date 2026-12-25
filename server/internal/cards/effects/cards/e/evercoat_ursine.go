@@ -39,7 +39,8 @@ func init() {
 			effects.Hideaway("Evercoat Ursine", 3),
 			effects.Hideaway("Evercoat Ursine", 3),
 			{
-				Watches: []game.EventKind{game.EventDealDamage},
+				Watches:     []game.EventKind{game.EventDealDamage},
+				DamageWatch: game.DamageWatch{CombatOnly: true},
 				AppliesTo: effects.AllOf(effects.ThisDealtCombatDamageToAPlayer,
 					func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 						return len(g.HiddenCardsForEffect(game.ObjectRefOf(*source))) > 0
