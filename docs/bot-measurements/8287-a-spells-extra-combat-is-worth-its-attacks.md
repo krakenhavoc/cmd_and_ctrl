@@ -21,6 +21,8 @@ Waves of Aggression, so `extra_combat_cast_test.go`'s positions are the
 evidence: Resurgence for the kill before combat, and Overpowering Attack held
 before combat and cast for the kill after it.
 
-`boteval strength --seeds 4` against the pin `7f9090ce8b6f`: 15 / 24, 62.5%
-(42.7–78.8), Elo +89, identical to develop `7ee3a663d` game for game. The suite
-is 2647 / 2856, as develop, with 0 new misses.
+`boteval strength --seeds 4` against the pin `7f9090ce8b6f`, on develop
+`f7b774095` (after roll-up 94 and #8296) plus the branch: 15 / 24, 62.5%
+(42.7–78.8), Elo +89, identical to develop game for game. The suite is 2665 /
+2870, as develop, with 0 new misses. The head to head above ran on `7ee3a663d`;
+the branch rebased onto `f7b774095` without a conflict.
