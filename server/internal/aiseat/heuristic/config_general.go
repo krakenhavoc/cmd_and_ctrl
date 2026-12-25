@@ -154,6 +154,15 @@ type GeneralConfig struct {
 	// ninjutsu were held for, at 10 life. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:NinjaHoldKeepsActivations`.
 	NinjaHoldKeepsActivations bool
+	// NinjaHoldKeepsCasts extends it to the other casts and the turn
+	// plan: in that window, a cast, or a plan's first cast, waits when
+	// what it leaves no longer pays the window's best held cast and that
+	// cast is worth more than it (the plan's total for a plan;
+	// ninja_hold.go, #8272). Silver-Fur Master → Ledger Shredder (+6.56)
+	// took the mana of a held Kindred Dominance (+65.77) at 14 life under
+	// twelve Plants. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:NinjaHoldKeepsCasts`.
+	NinjaHoldKeepsCasts bool
 	// StopOptionalLoops declines a "you may" trigger prompt the bot has
 	// already answered yes optionalLoopCap times this turn, read by the
 	// prompt's words so a loop of new objects counts as one ability
@@ -439,6 +448,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceUtilityBodies = true
 	// #8190: from activations too.
 	c.NinjaHoldKeepsActivations = true
+	// #8272: and from other casts and the turn plan.
+	c.NinjaHoldKeepsCasts = true
 	c.PriceMayRummage = true
 	// A "you may" loop of its own is stopped (optional_loop.go).
 	c.StopOptionalLoops = true
@@ -559,6 +570,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUtilityBodies = false
 	c.PriceMayRummage = false
 	c.NinjaHoldKeepsActivations = false
+	c.NinjaHoldKeepsCasts = false
 	c.StopOptionalLoops = false
 	c.StopTargetLoops = false
 	c.CommanderCapYield = false

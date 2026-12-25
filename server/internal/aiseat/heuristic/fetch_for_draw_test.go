@@ -62,7 +62,11 @@ func (c fetchForDrawCase7150) input(t *testing.T) aiseat.Input {
 }
 
 func TestFetchIsCrackedForTheEndStepsDraw(t *testing.T) {
-	off := withConfig(func(c *heuristic.Config) { c.FetchForEndStepDraw = false })
+	// #8239's FetchCountsItsLand cracks the fetch for its own land at
+	// this life (fetch_own_land_test.go); off here, these windows are the
+	// draw's alone.
+	draw := withConfig(func(c *heuristic.Config) { c.FetchCountsItsLand = false })
+	off := withConfig(func(c *heuristic.Config) { c.FetchForEndStepDraw, c.FetchCountsItsLand = false, false })
 	cracks := func(p *heuristic.Policy, c fetchForDrawCase7150) (bool, string) {
 		in := c.input(t)
 		d := decide(t, p, in)
@@ -74,7 +78,7 @@ func TestFetchIsCrackedForTheEndStepsDraw(t *testing.T) {
 	if got, why := cracks(off, window); got {
 		t.Fatalf("switch off: the fetch is cracked (%s); the test shows nothing", why)
 	}
-	if got, why := cracks(heuristic.New(), window); !got || !strings.Contains(why, "Fact or Fiction") {
+	if got, why := cracks(draw, window); !got || !strings.Contains(why, "Fact or Fiction") {
 		t.Fatalf("the fetch is not cracked for Fact or Fiction (%s)", why)
 	}
 
@@ -98,7 +102,7 @@ func TestFetchIsCrackedForTheEndStepsDraw(t *testing.T) {
 	} {
 		c := window
 		tc.edit(&c)
-		if got, why := cracks(heuristic.New(), c); got {
+		if got, why := cracks(draw, c); got {
 			t.Errorf("%s: the fetch is cracked (%s)", tc.name, why)
 		}
 	}

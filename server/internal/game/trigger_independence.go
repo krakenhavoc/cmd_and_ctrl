@@ -96,6 +96,12 @@ const (
 	// FootprintDrawStepPlayerDraws, read only while the event names that
 	// player and they are in the game.
 	FootprintLeaverControllerDraws FootprintKind = "leaver_controller_draws"
+	// FootprintCasterDraws: the player who cast the spell that triggered
+	// the item, its Trigger.Event.Actor on an EventCast, draws N cards
+	// (Coal Hill School's "that player draws a card", #8089). One player
+	// fixed by the triggering event, as for FootprintDrawStepPlayerDraws,
+	// read only while the event is a cast and that player is in the game.
+	FootprintCasterDraws FootprintKind = "caster_draws"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1953,11 +1959,11 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
-	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws:
-		// The player whose draw step it is, or who controlled the
-		// permanent as it left, from the triggering event. No such event,
-		// an exit with no controller stamp, or a player who has left the
-		// game: refused.
+	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws, FootprintCasterDraws:
+		// The player whose draw step it is, who controlled the permanent
+		// as it left, or who cast the spell, from the triggering event. No
+		// such event, an exit with no controller stamp, or a player who
+		// has left the game: refused.
 		if t.Trigger == nil {
 			return false
 		}
@@ -1967,6 +1973,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			who = t.Trigger.Event.Actor
 		case s.Kind == FootprintLeaverControllerDraws:
 			who, _ = t.Trigger.Event.LeftUnderControlOf()
+		case s.Kind == FootprintCasterDraws && t.Trigger.Event.Kind == EventCast:
+			who = t.Trigger.Event.Actor
 		}
 		drawer := g.playerByIDLocked(who)
 		if who == uuid.Nil || drawer == nil || drawer.Eliminated {

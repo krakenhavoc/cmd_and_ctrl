@@ -197,6 +197,15 @@ type HandConfig struct {
 	// KeepBestPick, which notes the held casts); off in BaselineConfig
 	// and the arena's `heuristic-discardsheld`.
 	DiscardKeepsHeldPick bool
+	// DiscardSeesDeadSacrifices charges a spell's additional-cost discard
+	// of a hand card whose own sacrifice cost finds nothing the bot would
+	// give up for it (every permanent its sacrifice can take costs at
+	// least what the card is worth) half its card value
+	// (discard_dead_sacrifice.go, #8232: Thrill of Possibility pitching a
+	// Deadly Dispute whose only sacrifice is the seat's last creature).
+	// Off (the baseline and `heuristic-without:DiscardSeesDeadSacrifices`)
+	// the discard costs its whole card value.
+	DiscardSeesDeadSacrifices bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -434,6 +443,9 @@ func handDefaults(c *HandConfig) {
 	c.CastBeforeLoot = true
 	// #7177: a held removal card is no free discard.
 	c.DiscardKeepsHeldPick = true
+	// #8232: a card its own sacrifice keeps from being cast is a cheap
+	// discard.
+	c.DiscardSeesDeadSacrifices = true
 	// #6969: no instant held into the cleanup's discard.
 	c.ReleaseBeforeCleanup = true
 	// #7608: a spare card is discarded before held removal.
@@ -510,6 +522,7 @@ func handBaseline(c *HandConfig) {
 	c.ShortPaysPipsOnce = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
+	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
 	c.DiscardSeesCheapFlashback = false
 	c.PriceOpponentDiscards = false

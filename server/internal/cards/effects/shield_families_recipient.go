@@ -91,7 +91,7 @@ func UntapAttackerToAndByRow(label string, cost game.AbilityCost, targets *game.
 		Label:   label,
 		Cost:    cost,
 		Targets: targets,
-		Purpose: PreventsDamage(),
+		Purpose: game.Purpose{Answers: game.AnswerPrevent, ShieldsAttacker: true},
 		Effect: func(g *game.Game, item *game.StackItem) error {
 			return UntapThenToAndBy(NewContext(g, item))
 		},

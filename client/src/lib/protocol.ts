@@ -5425,6 +5425,9 @@ export interface PurposeView {
   // your hand; if you don't, it enters tapped": the land types it names,
   // space-separated, with land_entry absent (the hand decides).
   land_entry_reveals_land_types?: string;
+  // #8246: a bond land's "enters tapped unless you have two or more
+  // opponents": N, with land_entry absent (the table decides).
+  land_entry_opponents_at_least?: number;
   // A fetch land's own row sacrifices it to put N lands onto the
   // battlefield: N, and the life the row costs (#7224).
   fetches_lands?: number;
@@ -5634,6 +5637,9 @@ export interface PurposeView {
   extra_turns?: number;
   skips_turns?: number;
   prevent_combat_damage_to_self?: boolean;
+  // #8255: it untaps its target attacking creature and prevents the combat
+  // damage dealt to and by it (Maze of Ith).
+  shields_attacker?: boolean;
   damage_to_creature?: number;
   damage_each_opponent?: number;
   life_gain?: number;

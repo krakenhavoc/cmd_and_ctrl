@@ -646,6 +646,11 @@ Treasure and Gold, still above a card out of hand — and a player who wants a
 particular Spawn kept locks it in the preview, which is what the lock is for.
 (Narrowed on 2026-12-23 by [ADR 0136's amendment for #7562](0136-planning-the-turns-mana.md):
 on a generic pip an Eldrazi Spawn or Scion token goes before a Treasure or a Gold, unless it is needed as a blocker.)
+(Refined on 2026-12-25 by #8266: among the noncreature sacrifices a **land**
+that sacrifices itself for mana, such as Archaeological Dig or Crystal Vein, comes after
+a Treasure, a Gold or a Lotus Petal, because it is a source lost from every later turn.
+`tapSource.SacrificesLand` is read right after `SacrificesCreature`, so a land still
+goes before a creature body.)
 The key matters most in the generic recruiter, where a Spawn's `{C}` is the
 colourless tier and would otherwise be spent ahead of a Gold.
 

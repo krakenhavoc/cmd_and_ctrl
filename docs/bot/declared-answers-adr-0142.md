@@ -288,6 +288,9 @@ two Ninjas held, the bot equipped Winged Boots and animated Cactus
 Preserve twice, then declined to attack and had one mana left for its
 second main phase. Off (`BaselineConfig`,
 `heuristic-without:NinjaHoldKeepsActivations`) activations are not held.
+With `NinjaHoldKeepsCasts` (#8272), the other casts and the turn plan keep
+the window's best held cast's mana the same way:
+[8272-the-ninjutsu-hold-keeps-its-mana-from-other-casts.md](8272-the-ninjutsu-hold-keeps-its-mana-from-other-casts.md).
 
 With `NinjutsuPassBar` (#6879, `ninjutsu.go`), a ninjutsu in the
 declare-blockers step clears `PassThreshold`, not `InstantThreshold`: the

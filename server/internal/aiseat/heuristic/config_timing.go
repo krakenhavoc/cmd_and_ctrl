@@ -188,6 +188,17 @@ type TimingConfig struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// TakeKeepsFlashMana extends InstantKeepsHeldMana, in the bot's own
+	// turn, to the flash creature the window holds for the end step before
+	// the bot's next turn (flash_hold.go): a take that would leave it
+	// uncastable waits unless
+	// it is worth more than holdRemovalShare of the held card
+	// (flash_hold_take.go, #8268). Off,
+	// `heuristic-without:TakeKeepsFlashMana`, a held flash card was left
+	// out as "the next window still makes it", so Cemetery Reaper's
+	// activation in the bot's own combat left a held Ancient Stone Idol
+	// uncastable for five rounds.
+	TakeKeepsFlashMana bool
 	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
 	// sink wait when it would shrink the X of a draw held for the end step
 	// before the bot's turn (Pull from Tomorrow) by more than it is worth
@@ -409,6 +420,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldUpChargesRows = true
 	// #7084: an instant-speed spend keeps a held card's mana.
 	c.InstantKeepsHeldMana = true
+	// #8268: and the mana of a held flash creature.
+	c.TakeKeepsFlashMana = true
 	// #6770: an instant-speed spend keeps a held X draw's X.
 	c.InstantKeepsHeldX = true
 	// #7115: a special action does not spend a held answer's mana.
@@ -485,6 +498,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
+	c.TakeKeepsFlashMana = false
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.FetchForEndStepDraw = false

@@ -52,6 +52,10 @@ type PurposeView struct {
 	// enters tapped" (#7612), the land types space-separated ("Swamp
 	// Mountain"); land_entry is then empty, since the hand decides.
 	LandEntryRevealsLandTypes string `json:"land_entry_reveals_land_types,omitempty"`
+	// LandEntryOpponentsAtLeast: a bond land's "enters tapped unless you
+	// have two or more opponents" (#8246), N; land_entry is then empty,
+	// since the table decides.
+	LandEntryOpponentsAtLeast int `json:"land_entry_opponents_at_least,omitempty"`
 	// FetchesLands: a fetch land's own row sacrifices it to put N lands
 	// onto the battlefield, N (#7224). FetchLife is the life that costs.
 	FetchesLands int `json:"fetches_lands,omitempty"`
@@ -609,6 +613,10 @@ type PurposeView struct {
 	// PreventCombatDamageToSelf: it prevents all combat damage that
 	// would be dealt to its source this turn.
 	PreventCombatDamageToSelf bool `json:"prevent_combat_damage_to_self,omitempty"`
+	// ShieldsAttacker: it untaps its target attacking creature and
+	// prevents all combat damage dealt to and by it this turn (Maze of
+	// Ith, #8255).
+	ShieldsAttacker bool `json:"shields_attacker,omitempty"`
 	// DamageToCreature is the damage it deals to one target creature.
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
@@ -1794,6 +1802,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		LandEntryRevealsLandTypes:   p.LandEntryRevealsLandTypes,
+		LandEntryOpponentsAtLeast:   p.LandEntryOpponentsAtLeast,
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
@@ -1899,6 +1908,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
+		ShieldsAttacker:             p.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,

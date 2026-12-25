@@ -787,6 +787,9 @@ func (p *Policy) discardCost(st *state, id string, castID string, discards []str
 		// discard_held.go: a removal card held for a pick costs that pick.
 		v = max(v, st.heldPickValue(id))
 	}
+	// #8232 (discard_dead_sacrifice.go): a card its own sacrifice keeps
+	// from being cast is worth less to keep.
+	v *= p.deadSacrificeShare(st, c)
 	if isLand(c) && p.cfg.LastLandDiscard != 0 && mana < p.cfg.LandsWanted && st.seat != nil {
 		kept := 0
 		for i := range st.seat.Hand.Cards {

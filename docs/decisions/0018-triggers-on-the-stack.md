@@ -6769,3 +6769,32 @@ No snapshot, wire or closure-field change.
   triggers matters". Zulaport Cutthroat, and a return and a sacrifice of one creature, still ask.
 
 **Back-out.** Dropping the three declarations brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-fifth) — the player who cast the spell draws, with a footprint (#8089) · Accepted · S75
+
+The trig51 audit (#8089) saw Coal Hill School's "whenever a player casts a historic spell, that player draws a card" in
+three prompts, among them two draws for the same player (a cast beside Mesa Enchantress's draw, seed 5151104 T9).
+The row was a closure, so every batch it joined asked.
+
+1. **One step.** `FootprintCasterDraws` ("caster_draws"): the player who cast the spell that triggered the item, the
+   triggering `EventCast`'s Actor, draws N cards. It is read as `FootprintDrawStepPlayerDraws` (seventh amendment) and
+   `FootprintLeaverControllerDraws` (twenty-second) are, for that one player, and only while the event is a cast and
+   the player is in the game; anything else is refused. The primitive is `effects.TheCasterDraws`; Coal Hill School's
+   draw row is now `Do(TheCasterDraws{N: 1})`, keeping its slot and so its catalog ref.
+2. **The argument** is the twenty-second amendment's. The caster is fixed by the triggering event before the batch
+   exists, so the step draws for the same player in every order, and two draws commute. A draw watcher still reacts,
+   and a caster who would draw from an empty library is still the elimination rule's. The plane being in the command
+   zone changes nothing the step reads.
+3. **Not covered.** Coal Hill School's chaos return, Ten Wizards Mountain's two rows, Takenuma's chaos bounce and
+   Agyrem's end-step returns still declare no footprint (#8089 stays open for them).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheCasterDraws` draws for the caster and does nothing else.
+- `effects/tests/to/trigger_independence_coal_hill_8089_test.go`: an artifact cast under Coal Hill School with Vedalken
+  Archmage out resolves with no prompt and the caster draws two. On the base it asked "The game can't tell whether the
+  order of these triggers matters". Scrawling Crawler on the board, or a caster with an empty library, still asks.
+
+**Back-out.** Restoring Coal Hill School's closure body brings the prompt back.

@@ -99,6 +99,13 @@ type LandConfig struct {
 	// five-drop. Off (with LandSpellNeedsTarget) is the arena's
 	// `heuristic-nolandfacts`.
 	BattleLandEntry bool
+	// BondLandEntry reads a bond land's "enters tapped unless you have two
+	// or more opponents" (purpose land_entry_opponents_at_least, #8246)
+	// by the bot's opponents still in the game, needing LandDropColours.
+	// Off, `heuristic-without:BondLandEntry`, the entry is unknown and
+	// Morphic Pool is never weighed as the untapped dual it is at a
+	// four-seat table. On in DefaultConfig; off in BaselineConfig.
+	BondLandEntry bool
 	// LandSpellNeedsTarget leaves out of the land drop's pricing a hand
 	// spell whose every target clause has no legal target now (#6625,
 	// legal_targets empty): an Infernal Grasp with no creature on the
@@ -340,6 +347,15 @@ type LandConfig struct {
 	// cracked as before when no payoff is out. Off (the zero value)
 	// prices the activation at the flat ActivateBase.
 	PriceFetchLandfall bool
+	// FetchCountsItsLand prices the first land a fetch puts down as a
+	// mana source when the fetch itself makes no mana (fetch_own_land.go,
+	// #8239): Marsh Flats becomes a land that taps, which its 1 life buys
+	// at any life short of the last few points. That point is charged at
+	// the bot's life now, not at what the strongest attack leaves. Off,
+	// `heuristic-without:FetchCountsItsLand`, only the lands beyond the
+	// one it sacrifices count, and under pressure the fetch stays
+	// uncracked. On in DefaultConfig; off in BaselineConfig.
+	FetchCountsItsLand bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -626,6 +642,8 @@ func landDefaults(c *LandConfig) {
 	c.LandSpendRocks = true
 	// #6765: a battle land's entry read off the bot's basics.
 	c.BattleLandEntry = true
+	// #8246: and a bond land's off its live opponents.
+	c.BondLandEntry = true
 	// #6625: a spell with no target buys the land drop nothing.
 	c.LandSpellNeedsTarget = true
 	c.LandValue = 8.00
@@ -653,6 +671,8 @@ func landDefaults(c *LandConfig) {
 	c.PriceLandCountedTokens = true
 	// #8079: and Avenger of Zendikar's enters Plants.
 	c.PriceEntersLandTokens = true
+	// #8239: a fetch's land is a mana source it did not have.
+	c.FetchCountsItsLand = true
 	// #7184: a searched shockland pays for its life, and a searched
 	// basic counts next turn's casts.
 	c.SearchLandFit = true
@@ -768,6 +788,7 @@ func landBaseline(c *LandConfig) {
 	c.PainlessLandBeforeShock = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
+	c.BondLandEntry = false
 	c.LandSpellNeedsTarget = false
 	// #2469: a land swap priced by what it nets.
 	c.NetLandSwaps = false
@@ -786,6 +807,7 @@ func landBaseline(c *LandConfig) {
 	c.LandfallPayoffKinds = false
 	c.LandfallQuestCounters = false
 	c.PriceFetchLandfall = false
+	c.FetchCountsItsLand = false
 	c.SacrificeSurplusLands = false
 	c.PriceGraveyardLands = false
 	c.LandReturnPayoffs = false

@@ -200,6 +200,11 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 	if best.first == nil || best.value-hold.value <= p.cfg.PassThreshold {
 		return aiseat.Decision{Index: passOrDecline(moves), Reason: why}, true
 	}
+	if held, heldVal := p.ninjaHeldBest(st, moves); p.castSpendsNinjaHold(st, moves, best.first.index, best.value-hold.value, held, heldVal) {
+		// #8272 (ninja_hold_casts.go): the line's first cast spends the
+		// mana of a cast held for this combat's ninjutsu, worth more.
+		return aiseat.Decision{Index: passOrDecline(moves), Reason: fmt.Sprintf("hold for ninjutsu this combat: %s (+%.2f)", moves[held].Label, heldVal)}, true
+	}
 	return aiseat.Decision{Index: best.first.index, Reason: fmt.Sprintf("%s, %s first", why, best.first.card.Name)}, true
 }
 

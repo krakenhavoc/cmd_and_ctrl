@@ -57,6 +57,9 @@ type conformanceCase struct {
 	// the battlefield under that opponent's control
 	// (TheLeaverControllerDraws, #8089).
 	left bool
+	// cast gives the item a triggering cast: an opponent cast a spell
+	// (TheCasterDraws, #8089).
+	cast bool
 	// died gives the item a triggering death: an opponent's nontoken
 	// creature destroyed before the probe, the event naming the card in
 	// its graveyard (ScheduleForTheDeadCard, #8089). Such a step emits
@@ -154,6 +157,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
 	// #8089: Takenuma's "its controller draws a card".
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
+	// #8089: Coal Hill School's "that player draws a card".
+	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
@@ -523,6 +528,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.left {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventLTB, CardID: uuid.New(), LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
+				}
+			}
+			if c.cast {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventCast, Actor: opp.ID, CardID: uuid.New()},
 				}
 			}
 			var dead uuid.UUID

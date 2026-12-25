@@ -193,6 +193,14 @@ type SaveConfig struct {
 	// (attack_shield_hold.go, #8197). Needs PriceShieldSaves. Off (the
 	// baseline) the mana is spent before blockers.
 	AttackKeepsShield bool
+	// MazeAimsAtMe declines a Maze of Ith row's pick of an opponent's
+	// attacker aimed at another player or at a permanent the bot doesn't
+	// control (maze_pick.go, #8255): the shield stops that player's damage
+	// and leaves the Maze tapped for the round. Off,
+	// `heuristic-without:MazeAimsAtMe`, the pick is priced by the
+	// attacker's threat whoever it attacks. On in DefaultConfig; off in
+	// BaselineConfig.
+	MazeAimsAtMe bool
 	// CastReadsWard declines a cast whose pick is an opponent's
 	// permanent with a ward the bot cannot pay once the spell is paid
 	// for, since the ward counters it (ward_cast.go, #7275, #3615
@@ -288,6 +296,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardCostReadsRow = true
 	// #8197: a fog's mana waits for the blockers step.
 	c.AttackKeepsShield = true
+	// #8255: a Maze only at an attacker aimed at the bot.
+	c.MazeAimsAtMe = true
 	c.CastReadsWard = true
 	// #7829 (ward_activate.go, ward_targets.go).
 	c.ActivateReadsWard = true
@@ -347,6 +357,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false
 	c.AttackKeepsShield = false
+	c.MazeAimsAtMe = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
 	c.WardReadsAttached = false

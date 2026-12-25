@@ -90,6 +90,11 @@ type Purpose struct {
 	// Mountain"), with LandEntry left empty. The reader looks at its
 	// controller's hand.
 	LandEntryRevealsLandTypes string
+	// LandEntryOpponentsAtLeast is projected from a land's own "enters
+	// tapped unless you have N or more opponents" (the bond lands,
+	// #8246): N, with LandEntry left empty. The reader counts its
+	// controller's opponents still in the game (CR 800.4a).
+	LandEntryOpponentsAtLeast int
 	// FetchesLands is projected from a land's own activated row that
 	// sacrifices the land and declares Lands (a fetch land, #7224): how
 	// many lands the row puts onto the battlefield. FetchLife is the
@@ -1097,6 +1102,11 @@ type Purpose struct {
 	// damage that would be dealt to its source this turn: Oketra's
 	// Avenger. Refused off a triggered or activated row.
 	PreventCombatDamageToSelf bool
+	// ShieldsAttacker is set when it untaps its target attacking creature
+	// and prevents all combat damage dealt to and by it this turn: Maze of
+	// Ith (#8255). The damage it stops is whatever that attacker was aimed
+	// at, so the reader asks whom. Only beside AnswerPrevent.
+	ShieldsAttacker bool
 	// DamageToCreature is the damage it deals to one target creature:
 	// Glorybringer's 4.
 	DamageToCreature int
@@ -3389,6 +3399,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
 			// A reveal land's only replacement.
 			p.LandEntryRevealsLandTypes = d.Replacements[0].SelfUntappedRevealingLandTypes
+			// #8246: a bond land's only replacement.
+			p.LandEntryOpponentsAtLeast = d.Replacements[0].SelfUntappedWithOpponentsAtLeast
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
@@ -3536,6 +3548,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
+		ShieldsAttacker:             p.ShieldsAttacker || o.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent + o.DamageEachOpponent,
 		DamageDefender:              p.DamageDefender + o.DamageDefender,

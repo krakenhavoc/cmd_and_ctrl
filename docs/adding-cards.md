@@ -3381,7 +3381,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `LandEntry` is projected from the registered replacement shape, rather
   than declared: `SelfEntersTapped` and `SelfEntersTappedWithCounters`
   carry an unconditional self-tap marker. Conditional entries leave it
-  absent; do not set that marker on a conditional replacement.
+  absent; do not set that marker on a conditional replacement. A
+  conditional entry the bot should read is built with its stamped
+  constructor (`EntersTappedUnlessOtherLandsAtMost`,
+  `EntersTappedUnlessOtherLandsAtLeast`, `SelfEntersTappedUnlessLandTyped`,
+  `SelfEntersTappedUnlessTwoOrMoreBasics`,
+  `SelfEntersTappedUnlessTwoOrMoreOpponents`), or stamps the same field
+  on its row. A bare `EntersTappedUnless(func)` projects nothing, and the
+  bot reads the land as unknown (#8246).
 - **Entry counters** are projected as `purpose.entry_counters` from
   `b10EntersWithCounters`, `SelfEntersTappedWithCounters` (fixed counts),
   and `XCounters` (announced X), without executing replacement functions
@@ -9390,6 +9397,9 @@ triggering draw step, #7984),
 `TheLeaverControllerDraws` (a "whenever a creature leaves the
 battlefield" row's "its controller draws N cards", read off the
 triggering exit's controller as the creature last existed, #8089),
+`TheCasterDraws` (a "whenever a player casts" row's "that player draws
+N cards", read off the triggering cast's caster; Coal Hill School,
+#8089),
 `ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
 the beginning of the next end step" row: one delayed trigger with your
 `Body` for the card the triggering exit moved, if it is still in a

@@ -132,6 +132,10 @@ func (s TheLeaverControllerDraws) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintLeaverControllerDraws, N: s.N}, s.N > 0
 }
 
+func (s TheCasterDraws) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintCasterDraws, N: s.N}, s.N > 0
+}
+
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, N: s.N}, s.N > 0
 }
@@ -438,6 +442,26 @@ func (s TheDrawStepPlayerDraws) Apply(ctx *Context) error {
 		return nil
 	}
 	return ctx.Game.DrawNForEffect(drawer, s.N)
+}
+
+// TheCasterDraws is "that player draws N cards" on a "whenever a player
+// casts" row (Coal Hill School, #8089): the player who cast the spell,
+// the triggering EventCast's Actor, draws N cards if they are still in
+// the game.
+type TheCasterDraws struct {
+	N int
+}
+
+func (s TheCasterDraws) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventCast {
+		return nil
+	}
+	caster := item.Trigger.Event.Actor
+	if caster == uuid.Nil || ctx.Game.PlayerByIDForEffect(caster) == nil {
+		return nil
+	}
+	return ctx.Game.DrawNForEffect(caster, s.N)
 }
 
 // TheLeaverControllerDraws is "its controller draws N cards" on a
