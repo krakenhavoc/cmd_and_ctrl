@@ -17,21 +17,16 @@ import (
 // counters go on through one entry replacement (b10EntersWithCounters
 // — on the card before any trigger or state check sees it).
 //
-// The mana ability's cost has no counter component in the engine's
-// mana-cost vocabulary (tap, sacrifice, life, mana — the counter case
-// never had a card asking for it). It is modelled the way Runaway
-// Steam-Kin is, with two components that DO exist and together
-// enforce the cost: a Condition gating activation on a mining
-// counter being there (checked before anything is paid, so an empty
-// Mine cannot activate — CR 602.5), and a Rider that removes the
-// counter as the mana lands and sacrifices the Mine when it was the
-// last (b31RemoveMiningCounterOrSacrifice). A mana ability resolves
-// as one atomic step without the stack (CR 605.3b), so nothing can
-// observe that the counter left after the mana arrived rather than
-// before. The auto-tapper never reaches for an ability with a rider,
-// so a counter is only ever spent on purpose. "Any color" is the
-// five-way pick with no identity narrowing — the card does not say
-// "in your commander's color identity".
+// The counter comes off as the cost (RemoveCounters, CR 602.5: an
+// empty Mine cannot activate), and "if there are no mining counters on
+// this land, sacrifice it" is the declared rider SacrificeWhenOutOf,
+// read once the mana lands (CR 605.3b). Declared, the auto-tapper can
+// plan the Mine, as its last resort beside a Treasure: each use is one
+// of its last (#8134). Before #8134 the counter came off inside an
+// opaque rider gated by a Condition (B31RemoveMiningCounterOrSacrifice,
+// kept for its tail's on-disk key), which the auto-tapper never planned.
+// "Any color" is the five-way pick with no identity narrowing — the card
+// does not say "in your commander's color identity".
 //
 // No simplification.
 func init() {
@@ -43,11 +38,13 @@ func init() {
 			effects.B10EntersWithCounters("mining", 3, "Gemstone Mine: enters with three mining counters"),
 		},
 		ManaAbilities: []effects.ManaAbility{{
-			Cost:      effects.ManaAbilityCost{Tap: true},
-			Produced:  "{W|U|B|R|G}",
-			Label:     "{T}, Remove a mining counter: Add one mana of any color. With no mining counters left, sacrifice this land.",
-			Condition: effects.B31HasMiningCounter,
-			Rider:     effects.B31RemoveMiningCounterOrSacrifice,
+			Cost: effects.ManaAbilityCost{
+				Tap:            true,
+				RemoveCounters: effects.RemoveCountersFromThis("mining", 1).RemoveCounters,
+			},
+			Produced:           "{W|U|B|R|G}",
+			Label:              "{T}, Remove a mining counter: Add one mana of any color. With no mining counters left, sacrifice this land.",
+			SacrificeWhenOutOf: "mining",
 		}},
 	})
 }

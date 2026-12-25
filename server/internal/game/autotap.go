@@ -302,7 +302,8 @@ func (g *Game) describePlanLocked(controller uuid.UUID, plan tapPlan, spend Mana
 		if c, ok := g.cardInZoneLocked(g.Battlefield, planned.CardID); ok {
 			entry.Name, entry.Zone = c.Name, ZoneBattlefield
 			if ab := g.plannedAbilityLocked(controller, c, planned, &spend); ab != nil {
-				entry.Taps, entry.Sacrifices = ab.TapCost, ab.SacrificeCost
+				_, last := depletesSource(&c, ab)
+				entry.Taps, entry.Sacrifices = ab.TapCost, ab.SacrificeCost || last
 				entry.OncePerTurn = autoTapFreeOncePerTurn(*ab)
 				entry.Life, entry.Damage = ab.LifeCost, ab.RiderSelfDamage
 				entry.Energy = ab.EnergyCost
@@ -1180,6 +1181,14 @@ type tapSource struct {
 	// autoTapPreferringLocked.
 	Sacrifices bool
 
+	// Depletes marks a source whose row spends a counter its declared
+	// rider sacrifices it without (#8134: the depletion lands, Gemstone
+	// Mine). Each use is one of the land's last, so it shares the
+	// sacrifice tier (lastResort): reached for only when nothing that
+	// untaps could pay. The activation that takes the last counter also
+	// sets Sacrifices.
+	Depletes bool
+
 	// SacrificesCreature marks a Sacrifices source that is a CREATURE
 	// (#1242) — an Eldrazi Spawn, an Eldrazi Scion. Never set without
 	// Sacrifices.
@@ -1467,7 +1476,22 @@ func (s tapSource) ownSlots() int { return len(s.Slots) - s.TriggerSlots }
 // lastResort is the tier #1215 opened for the sources a plan should
 // spend only when nothing else can pay: one the cost eats, and — ADR
 // 0093 — a creature's granted mana ability. Read by both comparators.
-func (s tapSource) lastResort() bool { return s.Sacrifices || s.GrantedCreature }
+func (s tapSource) lastResort() bool { return s.Sacrifices || s.GrantedCreature || s.Depletes }
+
+// depletesSource reports the two #8134 marks of a row whose declared rider
+// sacrifices its source when a counter runs out (RiderSacrificeWhenOutOf):
+// that it depletes, and whether this activation takes the last counter,
+// which sacrifices the source as surely as a Treasure's cost does.
+func depletesSource(c *Card, ab *ManaAbilityShape) (depletes, last bool) {
+	if c == nil || ab == nil || ab.RiderSacrificeWhenOutOf == "" {
+		return false, false
+	}
+	left := c.Counters[ab.RiderSacrificeWhenOutOf]
+	if rc := ab.RemoveCounters; rc != nil && rc.Counter == ab.RiderSacrificeWhenOutOf {
+		left -= rc.N
+	}
+	return true, left <= 0
+}
 
 // gatherTapSources walks the battlefield and collects every mana
 // ability the controller has access to. Foreign or excluded
@@ -1723,6 +1747,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			// replaces how much mana is produced, not what produced it.
 			kinds := manaSourceKindsOf(c)
 			wanted := wish.kindSet() != 0 && kinds.HasAny(wish.kindSet())
+			depletes, depletesLast := depletesSource(&c, picked)
 			proto := tapSource{
 				CardID: c.InstanceID,
 				// #5986: what pays an {S} (CR 107.4h).
@@ -1740,11 +1765,14 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// sacrifice-only source is gone, not tapped.
 				Frozen:             picked.TapCost && sourceFrozenLocked(g, c, restrictions, controller),
 				Wanted:             wanted,
-				Sacrifices:         picked.SacrificeCost,
+				Sacrifices:         picked.SacrificeCost || depletesLast,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
-				Taps:               picked.TapCost,
-				Pair:               manaPairRowOf(picked),
-				Ref:                cand.ref,
+				// #8134: a depletion land or Gemstone Mine spends one of
+				// its last uses.
+				Depletes: depletes,
+				Taps:     picked.TapCost,
+				Pair:     manaPairRowOf(picked),
+				Ref:      cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.
 				GrantedCreature: cand.granted && c.IsCreature(),
@@ -2697,7 +2725,8 @@ func autoTapFreeOncePerTurn(a ManaAbilityShape) bool {
 // so the picker and the tier bit below cannot disagree about which
 // riders are declared.
 func (a ManaAbilityShape) riderDeclared() bool {
-	return a.RiderSelfDamage > 0 || a.RiderSelfLifeGain > 0 || a.RiderOpponentLifeGain > 0
+	return a.RiderSelfDamage > 0 || a.RiderSelfLifeGain > 0 || a.RiderOpponentLifeGain > 0 ||
+		a.RiderSacrificeWhenOutOf != ""
 }
 
 // touchesOpponents reports whether activating the ability acts on the

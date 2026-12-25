@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -53,7 +51,8 @@ const MmqDepletionCounter = "depletion"
 //	 are no depletion counters on this land, sacrifice it."
 //
 // The sacrifice is the mana ability's rider (CR 605.3b), read after the
-// counter has come off as the cost. `color` is the mana symbol's letter.
+// counter has come off as the cost, and declared (SacrificeWhenOutOf) so
+// the auto-tapper plans the land as a last resort (#8134). `color` is the mana symbol's letter.
 func MmqDepletionLand(oracleID, name, color string) Spec {
 	sym := "{" + color + "}"
 	return Spec{
@@ -68,13 +67,8 @@ func MmqDepletionLand(oracleID, name, color string) Spec {
 			},
 			Produced: sym + sym,
 			Label:    "{T}, Remove a depletion counter: Add " + sym + sym + ". If there are no depletion counters on this land, sacrifice it.",
-			Rider: func(g *game.Game, _ uuid.UUID, source uuid.UUID) error {
-				c, ok := g.LookupCardForEffect(source)
-				if !ok || c.Counters[MmqDepletionCounter] > 0 {
-					return nil
-				}
-				return g.SacrificePermanentForEffect(source)
-			},
+			// #8134: declared, so the auto-tapper can plan the land.
+			SacrificeWhenOutOf: MmqDepletionCounter,
 		}},
 	}
 }
