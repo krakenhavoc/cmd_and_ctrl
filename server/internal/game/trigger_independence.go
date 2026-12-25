@@ -153,6 +153,12 @@ const (
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
 	FootprintMill FootprintKind = "mill"
+	// FootprintMillEachOpponent: each opponent of the item's controller
+	// still in the game mills N cards, one at a time in APNAP order
+	// (Ruin Crab's "each opponent mills three cards", #8159). The same
+	// step as FootprintMill, for each of those players' libraries and
+	// graveyards instead of the controller's.
+	FootprintMillEachOpponent FootprintKind = "mill_each_opponent"
 	// FootprintScry and FootprintSurveil: the controller scries or
 	// surveils N, with nothing hanging off the result.
 	FootprintScry    FootprintKind = "scry"
@@ -1544,7 +1550,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
-			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
@@ -1872,6 +1878,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.beyondDraw[you] = true
 		a.emit(EventZoneMove)
+	case FootprintMillEachOpponent:
+		// Every opponent still in the game, as the item resolves it
+		// (EachPlayerInTurn skips one who has left): each library and
+		// graveyard is touched beyond a draw, as the controller's is by
+		// FootprintMill. A milled card is public, so footprintReveals
+		// counts the step.
+		for _, p := range g.Seats {
+			if p == nil || p.Eliminated || p.ID == you {
+				continue
+			}
+			a.cards[p.ID] = true
+			a.beyondDraw[p.ID] = true
+		}
+		// The milled cards go to their owners' graveyards from the
+		// library, so a graveyard watch (#8156) keeps asking.
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
 	case FootprintScry:
 		a.cards[you] = true
 		a.beyondDraw[you] = true

@@ -6553,3 +6553,38 @@ No snapshot, wire or closure-field change: the declaration is data on the catalo
   probe beside them it still asks, counted under `reactor`.
 
 **Back-out.** Dropping Disa's `GraveyardWatch` (or the `graveyardWatchSetAside` call) brings the prompts back.
+
+## Amendment 2026-12-25 (twenty-ninth) — "each opponent mills N", with a footprint (#8159) · Accepted · S75
+
+The trig52 audit (64 four-seat games on landfall, upkeep, beginning-of-combat and cast tables, seeds 5200000–5203015)
+found Ruin Crab's "Landfall — Whenever a land you control enters, each opponent mills three cards" named in 87 of 1,445
+prompts in 8 games: a closure, so every landfall batch it was in asked (seed 5202000: beside Lotus Cobra; seed 5203000:
+beside Scythecat Cub; beside Tatyova, Aesi and Chocobo Racetrack).
+
+1. **One step.** `FootprintMillEachOpponent` ("mill_each_opponent"): each opponent of the item's controller still in the
+   game mills N cards, one at a time in APNAP order. It is `FootprintMill` for each of those players: their cards are
+   touched beyond a draw (so a draw or another mill of the same library ties under `library`), and the step emits
+   `EventMill` and `EventZoneMove`. A milled card is public, so `footprintReveals` counts the step (an optional item
+   beside it keeps the prompt), and `footprintDecides` does not: a mill chooses nothing. The primitive is
+   `effects.MillEachOpponent{N}`, the keyed `MillEachPlayerInTurn` (#4266), so a CR 616 prompt on one library is still a
+   restore point. Ruin Crab, Manic Scribe's enters row, Deepmuck Desperado and Aether Syphon are now a `Do` of it in the
+   same slot, keeping their catalog refs.
+2. **The argument.** As for the controller's own mill: what a mill writes is the milled player's library and graveyard.
+   An item that touches another player's cards, a life total, or the controller's own board can't see it, a "whenever
+   you mill" or zone-move watcher is the reactor rule's, and a graveyard count on a P/T static is the characteristic
+   rule's. It sets `triggerAccess.graveyardFeed`, as the controller's own mill does, so a `GraveyardWatch` row (the
+   twenty-eighth amendment) beside it still asks.
+3. **Not covered.** Hedron Crab's "target player mills three cards" (a target, not each opponent) and Hag of Scoured
+   Thoughts' mill-then-exile are still closures.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `MillEachOpponent` moves only opponents' cards and emits only what
+  it declares.
+- `effects/tests/to/trigger_independence_mill_each_opponent_8159_test.go`: Ruin Crab, Tatyova and Tireless Provisioner
+  on one land resolve with no prompt, and each opponent mills three; on the base it asked "The game can't yet compare
+  Ruin Crab's trigger with the others". Beside Aesi's "you may draw a card" it still asks.
+
+**Back-out.** Restoring Ruin Crab's closure body brings the prompts back.

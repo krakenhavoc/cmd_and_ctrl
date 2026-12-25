@@ -30,10 +30,7 @@ func init() {
 			effects.On(game.EventBecomesTarget, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.YouCommittedCrime(ev, source) &&
 					!effects.B11TriggeredThisTurn(g, source.InstanceID, deepmuckDesperadoLabel)
-			}, deepmuckDesperadoLabel, func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(3), game.KeyedTail{})
-			}),
+			}, deepmuckDesperadoLabel, effects.Do(effects.MillEachOpponent{N: 3})),
 		},
 	})
 }
