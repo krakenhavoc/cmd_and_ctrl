@@ -319,6 +319,14 @@ type AttackConfig struct {
 	// where nothing can block it does not join a swing at a seat that can
 	// (#7611). Off (the baseline) the swing reads only its own price.
 	WideKeepsOpenSeats bool
+	// WideSwingTakesCrown adds to a whole swing (attack_wide.go) the
+	// monarch and the initiative its connecting damage takes from the
+	// defender, CrownCards cards each, as #7225's AttackForCrown prices a
+	// single attacker that connects (crown_wide.go, #8267; CR 725.2, CR
+	// 726.3a). Off, `heuristic-without:WideSwingTakesCrown`, a swing reads
+	// only its damage, so seven 1/1 tokens stayed home against the
+	// monarch's two blockers.
+	WideSwingTakesCrown bool
 	// AttackGangFullWorth has the defender's gang block weigh its losses
 	// against all the attacker is worth, its engine and its commander tax
 	// included, as the rest of the attack price does (#7611). Off (the
@@ -951,6 +959,8 @@ func attackDefaults(c *AttackConfig) {
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
+	// #8267: a swing that connects takes the crown.
+	c.WideSwingTakesCrown = true
 	c.AttackGangFullWorth = true
 	// #7284: and yields while no crack-back comes near a kill.
 	c.ReserveYieldsToCrackBack = true
@@ -1202,6 +1212,7 @@ func attackBaseline(c *AttackConfig) {
 	c.WalkerKillBeforeAttrition = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
+	c.WideSwingTakesCrown = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false
 	c.HasteNeedsOpenAttack = false
