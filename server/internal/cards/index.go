@@ -642,42 +642,21 @@ func (i *Index) Load(path string) (int, error) {
 		// the front-face name for split / double-faced cards, since
 		// deck exports vary ("Fire // Ice" vs "Fire").
 		//
-		// Top-level inserts prefer playable printings over non-playable
-		// ones (tokens, art-series, memorabilia). With ties, last-write-
+		// Inserts prefer playable printings over non-playable ones
+		// (tokens, art-series, memorabilia). With ties, last-write-
 		// wins so reprints of the same playable card carry the most
 		// recent legalities. Without this guard, Scryfall's eternalize
 		// token records for "Champion of Wits" (5 of them, layout=token,
 		// commander=not_legal) shadow the legitimate printings and
-		// reject valid decks.
-		//
-		// Face inserts are guarded: if an existing byName entry's
-		// canonical Name already matches the key we're inserting, don't
-		// overwrite. This blocks art-series / double-faced-token
-		// printings (whose name is "X // X" with two identical faces)
-		// from hijacking the legitimate "X" entry via the face loop.
+		// reject valid decks. A card whose whole name is the key keeps
+		// it from every card that only has a face by that name
+		// (indexName, takesName).
 		if c.OracleID != uuid.Nil {
 			if existing, ok := byOracle[c.OracleID]; !ok || preferIncoming(existing, c) {
 				byOracle[c.OracleID] = c
 			}
 		}
-		key := normalizeName(c.Name)
-		if existing, ok := byName[key]; !ok || takesOwnName(existing, c, key) {
-			byName[key] = c
-		}
-		if len(c.CardFaces) > 0 {
-			for _, face := range c.CardFaces {
-				if face.Name == "" {
-					continue
-				}
-				faceKey := normalizeName(face.Name)
-				if existing, ok := byName[faceKey]; ok && normalizeName(existing.Name) == faceKey {
-					continue
-				}
-				if existing, ok := byName[faceKey]; !ok || preferIncoming(existing, c) {
-					byName[faceKey] = c
-				}
-			}
-		}
+		indexName(byName, c)
 	}
 	// Consume the closing bracket; a decoder that swallows it would
 	// also swallow trailing junk, so we check.
@@ -893,19 +872,6 @@ func (i *Index) Search(q string, limit int) []Card {
 		}
 	}
 	return out
-}
-
-// takesOwnName reports whether incoming, whose full name is key, should
-// replace existing under it. A playable card always takes its own name
-// from a card that only has a face called that (#7509): "Grave Researcher
-// // Reanimate" is newer than any printing of Reanimate, so by rank alone
-// it kept the name when it loaded first, and a decklist's Reanimate
-// became the wrong card.
-func takesOwnName(existing, incoming Card, key string) bool {
-	if isPlayablePrint(incoming) && normalizeName(existing.Name) != key {
-		return true
-	}
-	return preferIncoming(existing, incoming)
 }
 
 // preferIncoming reports whether `incoming` should replace `existing`
@@ -1194,30 +1160,60 @@ func (i *Index) Put(c Card) {
 			i.byOracle[c.OracleID] = c
 		}
 	}
-	if key := normalizeName(c.Name); key != "" {
-		if existing, ok := i.byName[key]; !ok || takesOwnName(existing, c, key) {
-			i.byName[key] = c
-		}
-	}
-	for _, face := range c.CardFaces {
-		if face.Name == "" {
-			continue
-		}
-		key := normalizeName(face.Name)
+	indexName(i.byName, c)
+}
+
+// indexName files c in byName under its printed name and under each of
+// its faces' names. Load and Put share it, and the outcome must not
+// depend on the order the records arrive in: Scryfall reshuffles the
+// dump, and an order-dependent answer is a different card on some days
+// (#7509).
+func indexName(byName map[string]Card, c Card) {
+	put := func(key string) {
 		if key == "" {
-			continue
+			return
 		}
-		// See Load: face inserts don't clobber an entry whose
-		// canonical Name matches the key. Prevents art-series /
-		// same-named-both-faces records from shadowing a legitimate
-		// single-card printing.
-		if existing, ok := i.byName[key]; ok && normalizeName(existing.Name) == key {
-			continue
-		}
-		if existing, ok := i.byName[key]; !ok || preferIncoming(existing, c) {
-			i.byName[key] = c
+		if existing, ok := byName[key]; !ok || takesName(key, existing, c) {
+			byName[key] = c
 		}
 	}
+	key := normalizeName(c.Name)
+	put(key)
+	for _, face := range c.CardFaces {
+		if faceKey := normalizeName(face.Name); faceKey != key {
+			put(faceKey)
+		}
+	}
+}
+
+// takesName reports whether incoming should replace existing under the
+// byName key. preferIncoming alone picks between printings of one card,
+// but two different cards can want a name too: "Exsanguinate" is a
+// sorcery and also the prepared spell on "Stensian Sanguinist //
+// Exsanguinate" (layout "prepare"). Between two playable records, or two
+// that are not, the one with the stronger claim to the name (nameClaim)
+// has it however old its printings are, and preferIncoming settles the
+// rest: a real card still beats an art series or token of any name.
+func takesName(key string, existing, incoming Card) bool {
+	if isPlayablePrint(existing) == isPlayablePrint(incoming) {
+		if e, i := nameClaim(key, existing), nameClaim(key, incoming); e != i {
+			return i > e
+		}
+	}
+	return preferIncoming(existing, incoming)
+}
+
+// nameClaim is how strongly c answers to the byName key: 2 when it is
+// the whole printed name, 1 when it is the front face's ("Fire" means
+// "Fire // Ice", not "Start // Fire"), 0 for any other face's.
+func nameClaim(key string, c Card) int {
+	switch {
+	case normalizeName(c.Name) == key:
+		return 2
+	case len(c.CardFaces) > 0 && normalizeName(c.CardFaces[0].Name) == key:
+		return 1
+	}
+	return 0
 }
 
 // indexAliases retains the printing whose alternate title an export uses.
