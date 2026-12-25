@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "e23d6f3b-0e18-423b-943b-15db7837255b",
 		Name:         "Fires of Yavimaya",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{
 			effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "haste"),
 		},

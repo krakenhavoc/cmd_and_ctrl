@@ -31,6 +31,11 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // controller, the goad makes it attack the bot: it gets the tap share
 // only, and when such creatures' power reaches the bot's life the cast is
 // priced below passing, as the forced attack is.
+//
+// #8291: Kardur, Doomscourge's enter trigger makes the same two
+// requirements of every opposing creature until the bot's next turn, so
+// the card declares GoadsOpponents and its cast adds the same on top of
+// its 4/3 body.
 
 // goadsOpponents reports whether c declares a mass goad of the opposing
 // creatures.

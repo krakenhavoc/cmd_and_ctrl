@@ -54,6 +54,9 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	// #8307 (held_steals.go): a pick this move only changes stays, so a
+	// Sower it changes keeps what it holds.
+	defer st.keepsTargets(m.Label)()
 	if p.cfg.VoidSelfTargetSacrifice && st.sacrificesOwnTarget(m) {
 		// self_target_sacrifice.go: the cost removes the only pick.
 		return -st.permanentValue(st.bf[decode[activateParams](m.Params).SourceCardID]), "its only target is the source its cost sacrifices"
@@ -1570,6 +1573,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
+	// #8286: a fateful hour that keeps the bot in the game this turn
+	// (fateful_hour.go).
+	if v, why, ok := p.fatefulHourValue(st, card); ok {
+		return v, why
+	}
 	if v, why, ok := p.shieldCastValue(st, card, cp); ok {
 		if v > 0 {
 			v -= p.shieldSpend(card, m, cp)
@@ -1823,6 +1831,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6595: an engine is also worth what its declared rows and
 			// counter statics yield over the next turns (engine_yield.go).
 			v += p.engineYieldValue(st, card)
+			// #8309: less the cards a shared draw engine gives
+			// each opponent (shared_draw_casts.go).
+			v += p.sharedDrawCastValue(st, card)
 			// #7671: and a creature by the counters the bot's own combat
 			// trigger puts on it this turn (combat_counters_cast.go).
 			v += p.combatCountersCastValue(st, card)
@@ -2571,8 +2582,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			base *= sagaShareLeft(c)
 		}
 		// #2679: a commander comes back from the command zone, unless
-		// its next hit kills the bot (removal_threat.go, #6660).
-		return st.threatRemovalValue(cfg, c, base) * left
+		// its next hit kills the bot (removal_threat.go, #6660). #8307
+		// (held_steals.go): and the bot's own card a Sower holds comes back,
+		// so removing that card itself loses it.
+		return (st.threatRemovalValue(cfg, c, base) + st.heldReturnValue(cfg, c) - st.heldOwnLoss(cfg, c)) * left
 	}
 	if c := st.stack[id]; c != nil {
 		if c.Controller == st.me {

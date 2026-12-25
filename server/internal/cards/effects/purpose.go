@@ -393,7 +393,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand)) {
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand && p.SizeCounts != game.SizeCountsLandsAndGraveyardLands)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts, graveyard creature cards and the hand (#6699, #7730, #7617)", p.SizeCounts))
 	}
 	if w := p.EntersDrawsWith; w != "" && (slot != PurposeOnCard || (w != game.EntersDrawsWithPower4 && w != game.EntersDrawsWithArtifact)) {
@@ -769,6 +769,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if (p.EntersSteals != "" && slot != PurposeOnCard) || (p.EntersStealsUpToX && p.EntersSteals == "") {
 		fail("sets EntersSteals off the card, or EntersStealsUpToX without it (#7654)")
+	}
+	if p.CantLoseAtLife < 0 || (p.CantLoseAtLife != 0 && slot != PurposeOnCard) {
+		fail("sets CantLoseAtLife below zero or off the card — it is the spell's own fateful hour (#8286)")
 	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)

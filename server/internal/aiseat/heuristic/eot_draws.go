@@ -134,6 +134,11 @@ func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
 		// through this combat; the end step would be too late.
 		return false
 	}
+	if p.fatefulHourSave(st, m) {
+		// #8286 (fateful_hour.go): it keeps the bot in the game this
+		// turn; the end step may be too late.
+		return false
+	}
 	_, _, ok := isEndStepDraw(p.cfg, st, m)
 	return ok
 }

@@ -5548,6 +5548,9 @@ export interface PurposeView {
   // #8104: the row makes its controller the monarch ("When this enters,
   // you become the monarch").
   becomes_monarch?: boolean;
+  // #8286: a fateful hour that stops its controller losing the game this
+  // turn, at this life or less (Courageous Resolve 5). Declared on the card.
+  cant_lose_at_life?: number;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
@@ -5591,7 +5594,15 @@ export interface PurposeView {
   // creature cards in its controller's graveyard (Old Stickfingers), or
   // those in all graveyards (Lhurgoyf, Mortivore).
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
-  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
+  // "land_and_graveyard_land": its controller's lands plus the land cards in
+  // its graveyard (#8292: Multani, Yavimaya's Avatar).
+  size_counts?:
+    | "land"
+    | "artifact"
+    | "graveyard_creature"
+    | "all_graveyards_creature"
+    | "hand"
+    | "land_and_graveyard_land";
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
@@ -7429,6 +7440,8 @@ export interface SpellDiscountView {
   color?: string;
   // The least printed power the spell must have.
   min_power?: number;
+  // #8288: true when the spell must have no colour (Ugin, the Ineffable).
+  colorless?: boolean;
 }
 
 // Whose creatures an AbilityRowView.stops_deaths row reaches, relative to

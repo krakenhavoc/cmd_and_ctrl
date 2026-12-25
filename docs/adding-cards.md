@@ -15784,6 +15784,13 @@ duration. Concession is never gated, and the last player standing always
 wins (CR 104.2a). See [ADR 0057](decisions/0057-win-and-lose-by-effect.md)
 and its 2026-09-24 amendment.
 
+**Tell the bot when a fateful hour applies** (#8286). A spell whose "this
+turn" gates apply only at a life total ("Fateful hour — If you have 5 or less
+life, …") also declares `Purpose: game.Purpose{CantLoseAtLife: 5}` on the card
+(Courageous Resolve). The engine never reads it; the heuristic casts the spell
+at that life when an opponent can still make it lose this turn.
+`effects.Register` refuses the field off the card or below zero.
+
 ### Extra turns (#753, ADR 0059)
 
 "Take an extra turn after this one" (CR 500.7) is one primitive, and a

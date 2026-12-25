@@ -34,7 +34,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Human: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Human", effects.HasSubtype("Human"))},
 			Effect:  effects.RegenerateThisSource,
 		}},

@@ -100,6 +100,8 @@ type SpellDiscountView struct {
 	Color string `json:"color,omitempty"`
 	// MinPower is the least printed power the spell must have.
 	MinPower int `json:"min_power,omitempty"`
+	// Colorless is true when the spell must have no colour (#8288).
+	Colorless bool `json:"colorless,omitempty"`
 }
 
 func viewOfSpellDiscount(d game.SpellDiscount) *SpellDiscountView {

@@ -110,7 +110,7 @@ func CostsLessEach(amount func(q game.CostQuery) int, label string, when ...Cost
 // works from the command zone (Eminence) is already in the price. It
 // panics at init on a shape the reader would misread.
 func DeclaresDiscount(m game.CostModifier, d game.SpellDiscount) game.CostModifier {
-	if m.Kind != game.CostReduction || m.Activations || d.Amount <= 0 || d.MinPower < 0 || len(d.Color) > 1 {
+	if m.Kind != game.CostReduction || m.Activations || d.Amount <= 0 || d.MinPower < 0 || len(d.Color) > 1 || (d.Colorless && d.Color != "") {
 		panic(fmt.Sprintf("effects.DeclaresDiscount: %q is not a reduction of spells by a positive amount (#7614)", m.Label))
 	}
 	m.Discounts = d

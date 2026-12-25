@@ -22,7 +22,7 @@ func init() {
 		Triggered:    []game.TriggeredAbility{effects.S82OldB853SporeUpkeep("Feral Thallid")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove three spore counters from this creature: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.S82OldB853SporeCost(),
 			Effect:  effects.RegenerateThisSource,
 		}},

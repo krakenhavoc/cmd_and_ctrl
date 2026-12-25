@@ -508,7 +508,9 @@ type Purpose struct {
 	// Old Stickfingers) or in all graveyards
 	// (SizeCountsAllGraveyardCreatures: Mortivore, and Lhurgoyf, whose
 	// toughness is one more), or the cards in its controller's hand
-	// (SizeCountsHand, #7617: Psychosis Crawler). Off the battlefield the
+	// (SizeCountsHand, #7617: Psychosis Crawler), or its controller's lands
+	// and the land cards in its graveyard (SizeCountsLandsAndGraveyardLands,
+	// #8292: Multani, Yavimaya's Avatar). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -762,6 +764,15 @@ type Purpose struct {
 	// a card at the beginning of their end step until combat damage takes
 	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
 	BecomesMonarch bool
+	// CantLoseAtLife is set on a spell whose fateful hour stops its
+	// controller losing the game this turn: N when "if you have N or less
+	// life, you can't lose life this turn, you can't lose the game this
+	// turn, and your opponents can't win the game this turn" (Courageous
+	// Resolve 5, #8286). The condition is read on resolution, so above N
+	// the clause does nothing. Declared on the card only; the engine never
+	// reads it. The bot casts the spell at N or less life while an
+	// opponent can still make it lose life this turn.
+	CantLoseAtLife int
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
@@ -1242,7 +1253,10 @@ type Purpose struct {
 	// its controller's next turn each of them attacks each combat if
 	// able, and a player other than the caster if able. The engine's goad
 	// does it; this only says so, so a reader can price the attacks it
-	// turns away. Refused off the card.
+	// turns away. Refused off the card. A creature card whose enter
+	// trigger makes the same two requirements of every opposing creature
+	// until its controller's next turn declares it too (#8291: Kardur,
+	// Doomscourge), since casting it does the same.
 	GoadsOpponents bool
 	// ReturnsGoadedToOpponent is set on a spell that returns a creature
 	// card from an opponent's graveyard to the battlefield under that
@@ -2413,6 +2427,10 @@ const (
 	SizeCountsAllGraveyardCreatures = "all_graveyards_creature"
 	// SizeCountsHand is the cards in its controller's hand (#7617).
 	SizeCountsHand = "hand"
+	// SizeCountsLandsAndGraveyardLands is the lands its controller
+	// controls plus the land cards in its controller's graveyard (#8292:
+	// Multani, Yavimaya's Avatar).
+	SizeCountsLandsAndGraveyardLands = "land_and_graveyard_land"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked

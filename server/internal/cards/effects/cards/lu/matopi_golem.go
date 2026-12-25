@@ -30,7 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Regenerate this creature. When it regenerates this way, put a -1/-1 counter on it.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}"),
 			Effect:  effects.RegenerateThisWithRider,
 		}},

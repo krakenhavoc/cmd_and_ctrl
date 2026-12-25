@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{U}: Regenerate this creature. Activate only if this creature blocked or was blocked by a blue creature this turn.",
-			Purpose:   game.Purpose{Answers: game.AnswerSurvive},
+			Purpose:   game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:      effects.ManaCost("{U}"),
 			Condition: seaTrollBlockedOrWasBlockedByBlue,
 			Effect:    effects.RegenerateThisSource,

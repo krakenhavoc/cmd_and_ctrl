@@ -22,6 +22,7 @@ const (
 	oracleMondrakSO      = "fe83087d-c6c1-40be-9295-baaa1c6b2db1"
 	oracleKeldonMantleSO = "170cc0c4-0fba-4751-8613-e934b0438364"
 	oidSageSO            = "8243a000-0000-4000-8000-000000000001"
+	oracleBlightMambaSO  = "e11a856c-31d3-4f4b-a517-8a5134b88517"
 )
 
 // mondrakBoard is surviveBoard plus Mondrak, an enchantment of the
@@ -86,5 +87,40 @@ func TestAnswersNowSurvivesSourceOnlyUnderASweep(t *testing.T) {
 	pushSpellAW(g, opp, game.Card{Name: "Wrath", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}"})
 	if got := onlyVerdict(t, g, me, ids["mondrak"].InstanceID, legal.KindActivate); got != "true" {
 		t.Errorf("Mondrak under an untargeted wipe: answers_now %s, want true", got)
+	}
+}
+
+// TestAnswersNowRegenerateThisReadsItsSource: "{1}{G}: Regenerate this
+// creature." (Blight Mamba, through effects.RegenerateThisRow) declares
+// SurvivesSourceOnly too (#8243, pass55). A Murder at another creature
+// of yours is nothing its shield answers; a Murder at the Mamba, or a
+// wipe, keeps the stop.
+func TestAnswersNowRegenerateThisReadsItsSource(t *testing.T) {
+	cases := []struct {
+		name, at string
+		wipe     bool
+		want     string
+	}{
+		{"a destroy at your other creature", "bear", false, "false"},
+		{"a destroy at the Mamba", "mamba", false, "true"},
+		{"an untargeted wipe", "", true, "true"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			g, me, opp, _, bear, _, _ := surviveBoard(t)
+			withOracleTexts(t, map[string]string{oidMurderST: "Destroy target creature."})
+			mamba := battlefieldCard(g, me, game.Card{Name: "Blight Mamba", TypeLine: "Creature — Snake", ManaCost: "{1}{B}", OracleID: oracleBlightMambaSO, Power: 1, Toughness: 1})
+			lands(g, me, "Forest", "Forest", 2)
+			if tc.wipe {
+				pushSpellAW(g, opp, game.Card{Name: "Wrath", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}"})
+			} else {
+				at := map[string]uuid.UUID{"bear": bear, "mamba": mamba}[tc.at]
+				pushSpellAW(g, opp, game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oidMurderST},
+					game.TargetRef{Kind: game.TargetCard, ID: at})
+			}
+			if got := onlyVerdict(t, g, me, mamba, legal.KindActivate); got != tc.want {
+				t.Errorf("Blight Mamba's regenerate under %s: answers_now %s, want %s", tc.name, got, tc.want)
+			}
+		})
 	}
 }

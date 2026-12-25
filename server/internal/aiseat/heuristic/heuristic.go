@@ -189,6 +189,14 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// heldPricing is set while heldReturnValue prices the card a holder
+	// gives back, so a held card that itself holds one is not followed
+	// (held_steals.go, #8307).
+	heldPricing bool
+	// targetsStay is set while a move that changes its pick on the
+	// battlefield is priced: a holder it changes gives nothing back
+	// (held_steals.go, #8307).
+	targetsStay bool
 	// choiceWindow is set while decideChoice prices the answers to a
 	// pending choice, whose every answer is a pick: no hold is on offer
 	// (rock_removal_turns.go, #8103).

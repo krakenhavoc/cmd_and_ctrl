@@ -30,6 +30,8 @@ func init() {
 		OracleID:     "5b2ffb53-86b7-4665-a5c7-b85b035b6c81",
 		Name:         "Urabrask the Hidden",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{
 			effects.B16GrantKeywords(effects.B16CreaturesYouControl, "haste"),
 		},
