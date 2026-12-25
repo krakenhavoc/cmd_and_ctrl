@@ -65,8 +65,9 @@ func init() {
 				},
 			},
 			{
-				Label: "0: Create a 2/2 white Samurai creature token with double strike.",
-				Cost:  effects.LoyaltyCost(0),
+				Label:   "0: Create a 2/2 white Samurai creature token with double strike.",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.CreateToken{

@@ -50,9 +50,10 @@ func init() {
 				Effect: sarkhanAnimateWalkers,
 			},
 			{
-				Label:  "−3: Create a 4/4 red Dragon creature token with flying.",
-				Cost:   effects.LoyaltyCost(-3),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 red Dragon with flying"), N: 1}),
+				Label:   "−3: Create a 4/4 red Dragon creature token with flying.",
+				Cost:    effects.LoyaltyCost(-3),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying"},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 red Dragon with flying"), N: 1}),
 			},
 		},
 	})

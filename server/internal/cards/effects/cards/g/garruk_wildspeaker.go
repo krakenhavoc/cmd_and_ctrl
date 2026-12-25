@@ -34,9 +34,10 @@ func init() {
 				Effect:  effects.UntapEachLegalTarget,
 			},
 			{
-				Label:  "−1: Create a 3/3 green Beast creature token.",
-				Cost:   effects.LoyaltyCost(-1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1}),
+				Label:   "−1: Create a 3/3 green Beast creature token.",
+				Cost:    effects.LoyaltyCost(-1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1}),
 			},
 			{
 				Label: "−4: Creatures you control get +3/+3 and gain trample until end of turn.",

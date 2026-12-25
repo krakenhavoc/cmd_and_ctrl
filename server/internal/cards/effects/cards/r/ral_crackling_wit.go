@@ -45,9 +45,10 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 1/1 blue and red Otter creature token with prowess.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Otter with prowess"), N: 1}),
+				Label:   "+1: Create a 1/1 blue and red Otter creature token with prowess.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "prowess"},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue and red Otter with prowess"), N: 1}),
 			},
 			{
 				Label:   "−3: Draw three cards, then discard two cards.",

@@ -52,8 +52,9 @@ func init() {
 				Effect: effects.Do(effects.GainLife{Amount: 1}),
 			},
 			{
-				Label: "−4: Create a 2/2 white Cat Soldier creature token named Ajani's Pridemate with \"Whenever you gain life, put a +1/+1 counter on this token.\"",
-				Cost:  effects.LoyaltyCost(-4),
+				Label:   "−4: Create a 2/2 white Cat Soldier creature token named Ajani's Pridemate with \"Whenever you gain life, put a +1/+1 counter on this token.\"",
+				Cost:    effects.LoyaltyCost(-4),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Controller: item.Controller, Template: effects.AjanisPridemateToken(), N: 1}.Apply(effects.NewContext(g, item))
 				},

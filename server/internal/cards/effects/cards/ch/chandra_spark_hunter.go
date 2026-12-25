@@ -75,9 +75,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "0: Create a 3/2 colorless Vehicle artifact token with crew 1.",
-				Cost:   effects.LoyaltyCost(0),
-				Effect: effects.Do(effects.CreateToken{Template: effects.VehicleCrew1Token(), N: 1}),
+				Label:   "0: Create a 3/2 colorless Vehicle artifact token with crew 1.",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{Tokens: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.VehicleCrew1Token(), N: 1}),
 			},
 			{
 				Label:  "−7: You get an emblem with \"Whenever an artifact you control enters, this emblem deals 3 damage to any target.\"",

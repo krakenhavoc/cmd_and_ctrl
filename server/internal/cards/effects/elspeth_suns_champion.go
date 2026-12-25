@@ -61,9 +61,10 @@ func init() {
 		},
 		Activated: []ActivatedAbility{
 			{
-				Label:  "+1: Create three 1/1 white Soldier creature tokens.",
-				Cost:   LoyaltyCost(1),
-				Effect: CreateThreeSoldiers,
+				Label:   "+1: Create three 1/1 white Soldier creature tokens.",
+				Cost:    LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 3, CreatureTokens: 3, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+				Effect:  CreateThreeSoldiers,
 			},
 			{
 				Label: "−3: Destroy all creatures with power 4 or greater.",

@@ -77,9 +77,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "−2: Create a 2/1 blue Ninja creature token.",
-				Cost:   effects.LoyaltyCost(-2),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 blue Ninja"), N: 1}),
+				Label:   "−2: Create a 2/1 blue Ninja creature token.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 blue Ninja"), N: 1}),
 			},
 			{
 				Label:  "−9: You get an emblem with \"Whenever a player casts a spell, you create a 2/1 blue Ninja creature token.\"",

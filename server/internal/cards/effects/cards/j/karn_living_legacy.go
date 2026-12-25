@@ -57,9 +57,10 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a tapped Powerstone token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.PowerstoneToken()).EntersTapped(), N: 1}),
+				Label:   "+1: Create a tapped Powerstone token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1},
+				Effect:  effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.PowerstoneToken()).EntersTapped(), N: 1}),
 			},
 			{
 				Label: "−1: Pay any amount of mana. Look at that many cards from the top of your library, then put one of those cards into your hand and the rest on the bottom of your library in a random order.",
