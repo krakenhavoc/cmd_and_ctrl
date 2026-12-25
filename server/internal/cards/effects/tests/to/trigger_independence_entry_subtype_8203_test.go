@@ -57,20 +57,36 @@ func TestASubtypeEntryWatcherIsNotAReactorToATreasure(t *testing.T) {
 	}
 }
 
-// Beside a watcher of every entering creature (Soul Warden) the same
-// batch still asks: the filter only sets aside the row that declares it.
-func TestATreasureBatchStillAsksBesideAnUnfilteredEntryWatcher(t *testing.T) {
-	const soulWarden = "f3fad295-1af2-4ecc-8546-b121ad6be27b"
+// Beside a watcher of every artifact entering under its controller
+// (Reckless Fireweaver) the same batch still asks: the filter only sets
+// aside the row that declares it, and the Treasure is an artifact. Soul
+// Warden, which sees only creatures, no longer keeps it (#8340).
+func TestATreasureBatchStillAsksBesideAnArtifactEntryWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	effectstest.PushCatalogPermanent(g, me.ID, "Sword of the Squeak", "Artifact — Equipment", swordOfTheSqueakOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Pitiless Plunderer", "Creature — Human Pirate", effectstest.PitilessPlundererOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Zulaport Cutthroat", "Creature — Human Rogue Ally", effectstest.ZulaportOracle, false)
-	g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Soul Warden", TypeLine: "Creature — Human Cleric", OracleID: soulWarden, Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	effectstest.PushCatalogPermanent(g, me.ID, "Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false)
 	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
 	wipe(g, bear)
 	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("Soul Warden's controller wasn't asked: a creature watcher can't be set aside here")
+		t.Fatal("Reckless Fireweaver's controller wasn't asked: an artifact watcher sees the Treasure")
+	}
+}
+
+// #8340: Soul Warden beside the same batch doesn't ask. It watches
+// creatures entering, and the Treasure isn't one.
+func TestATreasureBatchDoesNotAskBesideSoulWarden(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Pitiless Plunderer", "Creature — Human Pirate", effectstest.PitilessPlundererOracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Zulaport Cutthroat", "Creature — Human Rogue Ally", effectstest.ZulaportOracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, false)
+	bear := effectstest.PushCatalogPermanent(g, me.ID, "Bear", "Creature — Bear", "", false)
+	wipe(g, bear)
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("Soul Warden sees no Treasure entering, yet the batch asked: %q", ch.TriggerOrderWhy)
 	}
 }
 

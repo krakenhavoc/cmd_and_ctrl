@@ -9499,7 +9499,12 @@ yourControl, "Dragon")` (#8203; Sword of the Squeak, Dragon's Hoard,
 Puresteel Paladin). The check then sets it aside beside tokens whose
 template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (`effects/tests/to`) probes every declared row against its
-`AppliesTo`.
+`AppliesTo`. A row whose condition is `effects.AnotherCreatureEntered`,
+`CreatureEnteredUnderYourControl` or `AnotherCreatureEnteredUnderYourControl`
+(Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
+registry, so write the condition as one of those rather than a closure
+around it (#8340). The check then sets it aside beside a Treasure, Food
+or Clue.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of

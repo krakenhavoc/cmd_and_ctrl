@@ -70,7 +70,8 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	creature := effectstest.B21Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
 	theirLand := effectstest.PushCatalogPermanent(g, opp.ID, "Forest", "Basic Land — Forest", "", false)
 	myLand := effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
-	seen, matchedOwn := 0, 0
+	theirCreature := effectstest.B21Push(g, opp.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
+	seen, matchedOwn, creatureRows, matchedCreature := 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
 		if d == nil {
@@ -87,10 +88,6 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 				continue
 			}
-			seen++
-			if !r.EntryWatch.Land {
-				t.Errorf("%s row %d declares an entry watch without Land or Subtypes, which the check does not read", key, i)
-			}
 			if r.AppliesTo == nil {
 				t.Errorf("%s row %d: an entry watch with no AppliesTo matches everything", key, i)
 				continue
@@ -101,6 +98,28 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 					out = r.AppliesTo(game.Event{Kind: game.EventETB, CardID: id}, src, game.Characteristic{}, g)
 				})
 				return out
+			}
+			if r.EntryWatch.Creature {
+				// #8340: "a creature enters" sees no artifact entering,
+				// and "you control" no opponent's creature.
+				creatureRows++
+				if r.EntryWatch.Land {
+					t.Errorf("%s row %d declares Land and Creature, which the probes do not read together", key, i)
+				}
+				if applies(artifact) || applies(myLand) {
+					t.Errorf("%s row %d declares a creature watch but matches a noncreature entering", key, i)
+				}
+				if r.EntryWatch.YourControl && applies(theirCreature) {
+					t.Errorf("%s row %d declares \"you control\" but matches an opponent's creature entering", key, i)
+				}
+				if applies(creature) {
+					matchedCreature++
+				}
+				continue
+			}
+			seen++
+			if !r.EntryWatch.Land {
+				t.Errorf("%s row %d declares an entry watch without Land, Subtypes or Creature, which the check does not read", key, i)
 			}
 			for name, id := range map[string]uuid.UUID{"an artifact": artifact, "a creature": creature} {
 				if applies(id) {
@@ -120,6 +139,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if matchedOwn == 0 {
 		t.Fatal("no entry-watch row matched its own controller's land: the probe's events are wrong")
+	}
+	if creatureRows < 100 || matchedCreature == 0 {
+		t.Fatalf("%d creature entry watches, %d matched a creature entering: the registry no longer classifies them (#8340)", creatureRows, matchedCreature)
 	}
 }
 
@@ -285,10 +307,11 @@ func TestALandfallBatchStillAsksBesideATypeChangingStatic(t *testing.T) {
 	}
 }
 
-// A non-landfall entry watcher keeps asking as before #3556: Impact
-// Tremors declares no entry filter, so the Treasure is still read as
-// something it may see.
-func TestProvisionerStillAsksBesideAnUnfilteredEntryWatcher(t *testing.T) {
+// A creature-entry watcher doesn't see the Food or Treasure either
+// (#8340): Impact Tremors watches creatures entering under its
+// controller, and nothing in the batch puts one there, so the batch
+// doesn't ask. Reckless Fireweaver, above, sees the Treasure and keeps it.
+func TestProvisionerDoesNotAskBesideACreatureEntryWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
 	landfallBoard(t, g, me)
@@ -296,7 +319,7 @@ func TestProvisionerStillAsksBesideAnUnfilteredEntryWatcher(t *testing.T) {
 	effectstest.ToMain(t, g)
 
 	effectstest.B34LandEntersByEffect(t, g, me, "Forest", "Basic Land — Forest")
-	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("an unfiltered entry watcher on the board must keep the prompt")
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("Impact Tremors sees no Food or Treasure entering, yet the batch asked: %q", ch.TriggerOrderWhy)
 	}
 }

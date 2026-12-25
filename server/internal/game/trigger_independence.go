@@ -680,6 +680,18 @@ func (e footprintEntry) mayHaveSubtype(subtypes []string, typesChange bool) bool
 	return false
 }
 
+// mayBeCreature reports whether the entering permanent might be a
+// creature (#8340): a token whose template is typed and names no
+// creature type is not one, unless a static on the board could give it
+// a type (typesChange). An entry the footprint doesn't type might be
+// anything.
+func (e footprintEntry) mayBeCreature(typesChange bool) bool {
+	if e.typeLine == "" || typesChange {
+		return true
+	}
+	return Card{TypeLine: e.typeLine}.IsCreature()
+}
+
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
 // filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
@@ -721,6 +733,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange b
 			continue
 		}
 		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+			continue
+		}
+		if w.Creature && !e.mayBeCreature(typesChange) {
 			continue
 		}
 		return true
@@ -2912,7 +2927,7 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can

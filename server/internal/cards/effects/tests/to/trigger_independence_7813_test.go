@@ -69,18 +69,16 @@ func TestBastionOfRemembranceBesidePlundererDoesNotAsk(t *testing.T) {
 	}
 }
 
-// What still reacts keeps the prompt with Solemn in play: a creature
-// entering watched by another permanent, whoever controls it, and an
-// effect that replaces the token with others. A Soul Warden doesn't see a
-// Treasure enter, but its row declares no filter, so the check still
-// counts it (the issue's "Done when").
+// What still reacts keeps the prompt with Solemn in play: an artifact
+// entering watched by another permanent, and an effect that replaces the
+// token with others. Soul Warden kept it here until #8340: it sees only
+// creatures entering, and since its row declares that filter the check
+// sets it aside beside a Treasure (TestSolemnInPlayBesideSoulWardenDoesNotAsk).
 func TestSolemnInPlayStillAsksBesideARealReactor(t *testing.T) {
 	for _, w := range []struct {
 		name, typeLine, oracle string
 		theirs                 bool
 	}{
-		{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, false},
-		{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, true},
 		{"Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false},
 		{"Academy Manufactor", "Artifact Creature — Assembly-Worker", effectstest.AcademyManufactorOracle, false},
 	} {
@@ -194,4 +192,24 @@ func TestEntersRowsMatchOnlyTheirOwnEntry(t *testing.T) {
 		t.Fatalf("%d Enters rows, %d matching their own entry: the probe reads the wrong registry or its events are wrong", seen, own)
 	}
 	t.Logf("%d Enters rows probed, %d match a plain entry of their own", seen, own)
+}
+
+// #8340: Soul Warden, whoever controls it, watches creatures entering,
+// and the batch's only entry is Plunderer's Treasure.
+func TestSolemnInPlayBesideSoulWardenDoesNotAsk(t *testing.T) {
+	for _, theirs := range []bool{false, true} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		bear := aristocratsBoard(g, me)
+		effectstest.PushCatalogPermanent(g, me.ID, "Solemn Simulacrum", "Artifact Creature — Golem", effectstest.B06SolemnSimulacrumOracle, false)
+		owner := me.ID
+		if theirs {
+			owner = g.Seats[1].ID
+		}
+		effectstest.PushCatalogPermanent(g, owner, "Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, false)
+		wipe(g, bear)
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Errorf("Soul Warden (an opponent's: %v) beside a Treasure asked: %q", theirs, ch.TriggerOrderWhy)
+		}
+	}
 }

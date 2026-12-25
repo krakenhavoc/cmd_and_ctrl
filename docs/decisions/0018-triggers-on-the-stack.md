@@ -6950,3 +6950,46 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Removing the `exalted/pump` row from `keyedBodyFootprints` and the pairwise `Commutes` skip brings the
 prompts back.
+
+## Amendment 2026-12-25 (fortieth) — a creature filter on an entry watcher (#8340) · Accepted · S75
+
+The trig61 audit (#8340) of batches where several permanents enter at once found that a "whenever a creature enters"
+row is a reactor for any entry. Prosperous Innkeeper entering beside Soul Warden and Impact Tremors asked "Soul Warden
+watches permanents entering the battlefield." for its Treasure, and so did Living End with Pitiless Plunderer's
+Treasure beside Mulldrifter's draw and Soul Warden's gain. Nothing in play could see the Treasure, so every order was
+the same game. The rows' conditions are the catalog's three "a creature enters" predicates
+(`effects.AnotherCreatureEntered`, `CreatureEnteredUnderYourControl`, `AnotherCreatureEnteredUnderYourControl`), which
+about 130 card files use.
+
+1. **One declaration.** `EntryWatch.Creature`: the row sees only a creature entering. It sits beside `Land`,
+   `YourControl` (#3556) and `Subtypes` (#8203). The registry declares it, with `YourControl` for the "you control"
+   predicates, on any row that watches `EventETB` and whose condition is one of the three
+   (`effects.classifyEntryWatch`, which reads the condition by code pointer as `classifyEnters` does for #8019). It
+   never changes a filter a card file declared. A row whose condition wraps a predicate in a closure of its own is
+   not declared, and it is read as before. `TestEntryWatchRowsMatchOnlyTheirFilter` probes every declared row: none
+   may match a Treasure or a land entering, and for `YourControl` none may match an opponent's creature. The test
+   also fails if fewer than 100 rows declare the filter.
+2. **The set-aside.** `entryWatchSetAsideLocked` reads it as it reads the other filters. `batchEntries.mayMatch`
+   skips an entry whose token template is typed and names no creature type (`footprintEntry.mayBeCreature`). An entry
+   whose footprint doesn't type it might be a creature: a return from a graveyard or from exile, or a delayed return.
+   So might every entry while a layer-4 or copy static is on the board (`boardChangesTypesLocked`), since March of the
+   Machines makes a Treasure a creature as it enters.
+3. **The argument.** A creature-entry watcher triggers only on a creature entering, which is what its probe holds it to. A batch that puts only
+   noncreature permanents onto the battlefield gives it nothing to trigger on in any order, so it can't make the order
+   show. Where the order shows it still asks: Hornet Queen's Insects beside Soul Warden and Impact Tremors, and
+   Prosperous Innkeeper under March of the Machines.
+
+This narrows decision 3 of the #3013 amendment ("watchers: no change for now") in the way the #3556, #7820, #8156 and
+#8177 amendments do: a watcher that declares its filter is read by it. Watchers without a declared filter are counted
+by event kind, as before. No snapshot, wire or closure-field change: the field is plain data on a catalog row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_creature_entry_8340_test.go`: Prosperous Innkeeper beside Soul Warden and
+  Impact Tremors, and Living End with Pitiless Plunderer, Mulldrifter and Soul Warden, give no prompt (on the base
+  both asked). Hornet Queen beside the same two, and Innkeeper under March of the Machines, still ask.
+- The tests that used Soul Warden or Impact Tremors as their unfiltered watcher now use Reckless Fireweaver, which
+  sees the Treasure. They also say the creature watcher no longer asks: `TestATreasureBatchDoesNotAskBesideSoulWarden`,
+  `TestProvisionerDoesNotAskBesideACreatureEntryWatcher` and `TestSolemnInPlayBesideSoulWardenDoesNotAsk`.
+
+**Back-out.** Removing `classifyEntryWatch` from `FileDef` brings the prompts back, and the probe fails on its row count.

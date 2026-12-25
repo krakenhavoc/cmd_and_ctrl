@@ -1,0 +1,58 @@
+package effects
+
+import (
+	"reflect"
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// entry_watch_rows.go: game.EntryWatch.Creature for a row whose condition
+// is one of the catalog's "a creature enters" predicates (#8340). About
+// 130 card files watch creatures entering through these (Soul Warden,
+// Impact Tremors, Purphoros, Prosperous Innkeeper, Cathars' Crusade),
+// and none declared a filter, so the trigger-order check read each one
+// as reacting to a Treasure, Food or Clue a batch makes. The registry
+// reads the condition the way enters_rows.go reads Self (#8019), and
+// never changes a filter a card file declared.
+
+var (
+	anotherCreatureEnteredPC                 = reflect.ValueOf(AnotherCreatureEntered).Pointer()
+	creatureEnteredUnderYourControlPC        = reflect.ValueOf(CreatureEnteredUnderYourControl).Pointer()
+	anotherCreatureEnteredUnderYourControlPC = reflect.ValueOf(AnotherCreatureEnteredUnderYourControl).Pointer()
+)
+
+// CreatureEntryWatchOf reports the entry filter a row's condition
+// declares when the condition is one of the "a creature enters"
+// predicates and the row watches permanents entering: a creature, under
+// the row's controller for the "you control" ones. ok is false for any
+// other row.
+func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) {
+	if t.AppliesTo == nil || !slices.Contains(t.Watches, game.EventETB) {
+		return game.EntryWatch{}, false
+	}
+	switch reflect.ValueOf(t.AppliesTo).Pointer() {
+	case anotherCreatureEnteredPC:
+		return game.EntryWatch{Creature: true}, true
+	case creatureEnteredUnderYourControlPC, anotherCreatureEnteredUnderYourControlPC:
+		return game.EntryWatch{Creature: true, YourControl: true}, true
+	}
+	return game.EntryWatch{}, false
+}
+
+// classifyEntryWatch declares the creature filter on every triggered row
+// of a definition that CreatureEntryWatchOf finds and that declares no
+// entry filter of its own.
+func classifyEntryWatch(d *game.CardDef) {
+	if d == nil {
+		return
+	}
+	for i := range d.Triggered {
+		if d.Triggered[i].EntryWatch.Declared() {
+			continue
+		}
+		if w, ok := CreatureEntryWatchOf(d.Triggered[i]); ok {
+			d.Triggered[i].EntryWatch = w
+		}
+	}
+}
