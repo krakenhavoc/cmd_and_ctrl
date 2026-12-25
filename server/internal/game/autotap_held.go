@@ -86,7 +86,8 @@ type heldCard struct {
 // heldCardsFor is the cards whose castability a payment by `controller`
 // is judged against: every nonland card in hand or the command zone with
 // a printed mana cost that prints a colour or another pip only some
-// sources pay ({C}, {S}; #6938), other than `paid`.
+// sources pay ({C}, {S}; #6938), or generic mana alone that an untapped
+// source's restricted mana may pay for (tap44, #8122), other than `paid`.
 // tap24 (#7557): and the payer's own activated abilities on the
 // battlefield that print such a pip (heldAbilitiesFor).
 func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
@@ -98,6 +99,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	// tap41: each held card at what it costs once `paid` is cast.
 	pricer := g.newHeldPricerLocked(controller, paid)
 	defer pricer.close()
+	restricted := heldRestricted{g: g, controller: controller, paid: paid}
 	add := func(z *Zone) {
 		if z == nil {
 			return
@@ -125,8 +127,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			// #6938: any pip a particular source must pay counts, a
 			// colourless {C} (Eldritch Immunity) as much as a colour.
 			// Only a cost of generic mana alone is indifferent to which
-			// sources are left.
-			if len(h.cost.Required) > 0 {
+			// sources are left, unless restricted mana may pay for it
+			// (tap44, heldRestricted).
+			if len(h.cost.Required) > 0 || (h.cost.Generic > 0 && restricted.admits(c, z.Kind)) {
 				out = append(out, h)
 			}
 		}

@@ -1114,6 +1114,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_tap41_first_spell_test.go` and `autotap_tap41_reducer_cast_test.go`. Dropping the tally fails `TestAutoTapHeldCardLosesTheFirstSpellReductionThePaymentUses`; dropping the resolved costs fails `TestAutoTapKeepsTheIslandForACardTheReducerBeingCastBringsIntoReach`. `TestAutoTapFirstSpellReductionMirrorKeepsTheForest`, `TestAutoTapFirstSpellReductionStaysForTheHeldCardWhenThePaymentDoesNotUseIt` and `TestAutoTapReducerCastStillSparesMindStoneWithNothingHeld` are the guards and pass both ways.
 
+### Amendment 2026-12-25: a generic-only held card counts beside restricted mana that may pay for it ([#8122](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8122))
+
+**Why.** The held-cards judge leaves out a held card whose cost is generic mana alone (#6938), because any mana pays it. Beside a source with both a plain ability and restricted mana, that is not so: Eldrazi Temple's `{C}{C}` pays only a colourless Eldrazi spell, Shrine of the Forsaken Gods' only a colourless spell, and Cavern of Souls', Secluded Courtyard's and Unclaimed Territory's only a creature of the chosen type. The plain `{C}` was spent on a cost a land pays, and the held card only the restricted mana could pay was stranded. Filigree Racer `{3}{R}` was paid with the Shrine's `{C}` beside two Swamps, so a held Altar of the Goyf `{5}` was left with four mana where the Shrine's two made five (seed 4442012).
+
+**What changes.** `heldCardsFor` also counts a generic-only card when an untapped permanent the payer controls has a restricted mana ability that may pay for casting it (`heldRestricted`, `autotap_held_generic.go`). It asks the auto-tapper's own test, `autoTapAdmitsRestricted`, under the card's own cast after the paid spell, as #7676's `restrictedWish` does. The judge then plans the card under that cast, so the restricted mana counts.
+
+**Never weaker or stronger.** Ordering only: which held cards are counted changes, never what a plan may spend or the cost paid. Without an untapped restricted source the held cards are exactly as before. A caller's locks and exclusions are kept, the affordability probe skips the judge, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap44_generic_held_test.go`. Dropping the widening fails `TestAutoTapKeepsEldraziTempleForAHeldGenericEldrazi`. `TestAutoTapStillSpendsTheTemplesColorlessBesideAHeldNonEldrazi` and `TestAutoTapStillSpendsTheTemplesColorlessWithNothingHeld` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
