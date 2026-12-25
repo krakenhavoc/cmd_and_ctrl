@@ -7597,6 +7597,15 @@ type Config struct {
 	// again and again). Off (the baseline and the arena's
 	// `heuristic-equipascreature`) it keeps the equip's ordinary price.
 	IdleEquipWhileCreature bool
+	// FreeEquipAfterHostLeaves lets a free equip (Lightning Greaves'
+	// Equip {0}) be made again in the same turn once the creature the bot
+	// last equipped with it has left the battlefield (free_repeat.go,
+	// #2777's once-a-turn cap). The cap read the second equip as a repeat
+	// of the first, so Greaves fell off a commander that died in combat
+	// and stayed unattached through every opponent's turn. Off
+	// (the baseline and `heuristic-without:FreeEquipAfterHostLeaves`) the
+	// second free equip of a turn is priced below passing.
+	FreeEquipAfterHostLeaves bool
 	// RaceSendsFreeExtras lets a committed race or attrition plan, once
 	// its swing is declared, still send an attacker that can't block or
 	// has vigilance when no creature at the defending seat can block it
@@ -10325,6 +10334,8 @@ func DefaultConfig() Config {
 		PriceKeepOneOfEach: true,
 		// judged37: an animated Equipment's equip does nothing.
 		IdleEquipWhileCreature: true,
+		// A free equip again once its last host has left.
+		FreeEquipAfterHostLeaves: true,
 		// judged40: a race still sends a free attacker that is no reserve.
 		RaceSendsFreeExtras: true,
 		// judged40: an X-damage row with no counters to pay X deals 0.
@@ -11672,6 +11683,7 @@ func BaselineConfig() Config {
 	c.AnswerWaitsForOwnCopy = false
 	c.PriceKeepOneOfEach = false
 	c.IdleEquipWhileCreature = false
+	c.FreeEquipAfterHostLeaves = false
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false
