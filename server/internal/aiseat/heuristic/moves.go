@@ -1094,6 +1094,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if lv, ok := p.classLevelValue(st, src, row); ok {
 				v, reason, purposed = lv, "activate (Class level: what it adds)", true
 			}
+			// #8351, #8352: a creature land's own animation is worth its
+			// attack, or a block that stops lethal damage (land_animate.go),
+			// in place of ActivateBase.
+			if lv, why, ok := p.landAnimateValue(st, src, row, len(cp.Targets)); ok {
+				v, reason, purposed = lv, why, true
+			}
 			// A crew before attackers is worth the crewed Vehicle's
 			// attack (crew_attack.go), in place of ActivateBase.
 			if cv, ok := p.crewAttackValue(st, src, row); ok {
