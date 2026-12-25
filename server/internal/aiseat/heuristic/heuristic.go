@@ -1659,6 +1659,15 @@ type Config struct {
 	// was. Off, a gift goes on the first creature listed and a pick on the
 	// biggest body. On in DefaultConfig; off in BaselineConfig.
 	PriceCounterHosts bool
+	// PriceDoubleCounterPicks prices a pick whose clause doubles the
+	// counters on its targets (Strixhaven Rivalry's chaos, Deepglow Skate)
+	// by what doubling adds on each: +1/+1 counters on the bot's creature at
+	// counterHostGain, other counters at a flat unit, the other way round on
+	// an opponent's (double_counter_pick.go, #8113). Off
+	// (`heuristic-without:PriceDoubleCounterPicks`), every target is the
+	// flat pick and the first set offered wins. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceDoubleCounterPicks bool
 	// PriceHostTriggers adds an Equipment's "whenever equipped creature
 	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
 	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
@@ -8285,6 +8294,8 @@ func DefaultConfig() Config {
 		PriceAttachHosts: true,
 		// #7618: a free +1/+1 counter where it does the most.
 		PriceCounterHosts: true,
+		// #8113: a counter-doubling pick goes where the counters are.
+		PriceDoubleCounterPicks: true,
 		// #7669: and by the triggers its host's combat fires.
 		PriceHostTriggers: true,
 		// #7833: a host that is a creature this turn only keeps it this turn.
@@ -10402,6 +10413,7 @@ func BaselineConfig() Config {
 	c.PriceAttachHosts = false
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
+	c.PriceDoubleCounterPicks = false
 	c.PriceHostTriggers = false
 	c.AttachHostsLastTheTurn = false
 	c.PriceGraveyardExile = false

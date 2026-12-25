@@ -453,6 +453,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
 		}
+		// #8113: a clause that doubles the counters on its picks, by the
+		// counters there (double_counter_pick.go).
+		if v, ok := p.doubleCounterPickValue(st, ch, targets); ok {
+			return v, "pick target: where doubling the counters adds the most"
+		}
 		// #7577: a trigger that exiles its own source before it returns
 		// the pick gets nothing back for the source (self_exile_pick.go).
 		if v, ok := p.selfExilePickValue(st, ch, targets); ok {
