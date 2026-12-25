@@ -5591,7 +5591,9 @@ export interface PurposeView {
   // creature cards in its controller's graveyard (Old Stickfingers), or
   // those in all graveyards (Lhurgoyf, Mortivore).
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
-  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
+  // "land_and_graveyard_land": its controller's lands plus the land cards in
+  // its graveyard (#8292: Multani, Yavimaya's Avatar).
+  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand" | "land_and_graveyard_land";
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
