@@ -284,6 +284,13 @@ type AttackConfig struct {
 	// the swap has no later window. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-ninjutsubar`.
 	NinjutsuPassBar bool
+	// NinjutsuReadsDoubleStrike counts a double striker's hit twice in a
+	// ninjutsu swap's price: its kill check (ninjutsuLosesKill) and its
+	// damage term (ninjutsu.go, #8311). Off,
+	// `heuristic-without:NinjutsuReadsDoubleStrike`, power counts once,
+	// and Orochi Soul-Reaver's 5 replaced Goldspan Dragon's 8 at a seat on
+	// 7. On in DefaultConfig; off in BaselineConfig.
+	NinjutsuReadsDoubleStrike bool
 	// CombatDoomFreesAttackers keeps PriceCombatDoom off a blocker of
 	// the bot's attacker whose removal saves that attacker (a deathtouch
 	// blocker it would trade with) or puts a trampler's lethal damage
@@ -963,6 +970,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldNinjas = true
 	// #6879: a swap before damage has no later window.
 	c.NinjutsuPassBar = true
+	// #8311: a double striker's hit is twice its power.
+	c.NinjutsuReadsDoubleStrike = true
 	// #6767: except at a blocker whose removal frees the attacker.
 	c.CombatDoomFreesAttackers = true
 	// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -1223,6 +1232,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
+	c.NinjutsuReadsDoubleStrike = false
 	c.CombatDoomFreesAttackers = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false

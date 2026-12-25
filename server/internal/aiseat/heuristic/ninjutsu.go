@@ -37,7 +37,8 @@ import (
 // cheaper than the cast (a commander's tax, a seven-drop for {U}{B}).
 //
 // A swap that turns a lethal unblocked attack into one that is not is
-// declined outright.
+// declined outright. With Config.NinjutsuReadsDoubleStrike (#8311) both
+// the kill check and the damage term count a double striker's hit twice.
 
 // ninjutsuDeclined is the score of a swap that throws away a kill.
 const ninjutsuDeclined = -1.0
@@ -77,7 +78,7 @@ func (p *Policy) ninjutsuValue(st *state, cp activateParams) (float64, string, b
 		return 0, "", false
 	}
 	beforeDamage := st.step == "declare_blockers"
-	if beforeDamage && st.ninjutsuLosesKill(ninja, ret) {
+	if beforeDamage && st.ninjutsuLosesKill(ninja, ret, p.cfg.NinjutsuReadsDoubleStrike) {
 		return ninjutsuDeclined, "ninjutsu declined: the returned attacker's damage is lethal and the Ninja's is not", true
 	}
 
@@ -104,7 +105,16 @@ func (p *Policy) ninjutsuValue(st *state, cp activateParams) (float64, string, b
 		}
 		body, power = cv-st.w.Hand, cp
 	}
-	damage := float64(power-combatPower(ret)) * p.cfg.DamageToOpponent
+	retHit := combatPower(ret)
+	if p.cfg.NinjutsuReadsDoubleStrike {
+		// #8311: a double striker's hit is twice its power, on both
+		// sides of the swap (hitDamage).
+		retHit = hitDamage(ret)
+		if hasKeyword(ninja, "double strike") {
+			power *= 2
+		}
+	}
+	damage := float64(power-retHit) * p.cfg.DamageToOpponent
 	trigger := st.w.Hand * float64(hitTriggers(ninja)-hitTriggers(ret))
 	return body + damage + trigger + manaV - returnV, "ninjutsu: swap an unblocked attacker for the Ninja and its hit", true
 }
@@ -130,8 +140,15 @@ func hitTriggers(c *protocol.CardView) int {
 
 // ninjutsuLosesKill reports whether the bot's unblocked attackers at
 // ret's defending player deal lethal damage now and would not with
-// ninja in ret's place.
-func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView) bool {
+// ninja in ret's place. With doubles (#8311, Config.NinjutsuReadsDoubleStrike)
+// a double striker's hit is twice its power (hitDamage): Goldspan Dragon
+// given Sunhome's double strike is 8 at a seat on 7, not 4, and Orochi
+// Soul-Reaver's 5 in its place is no kill.
+func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView, doubles bool) bool {
+	hit := combatPower
+	if doubles {
+		hit = hitDamage
+	}
 	target := ret.AttackingTarget
 	ev := st.evals[target]
 	if target == "" || ev == nil || ev.Life <= 0 {
@@ -149,10 +166,10 @@ func (st *state) ninjutsuLosesKill(ninja, ret *protocol.CardView) bool {
 	total := 0
 	for _, c := range st.bf {
 		if c.Controller == st.me && c.AttackingTarget == target && !blocked[c.InstanceID] {
-			total += combatPower(c)
+			total += hit(c)
 		}
 	}
-	return total >= ev.Life && total-combatPower(ret)+combatPower(ninja) < ev.Life
+	return total >= ev.Life && total-hit(ret)+hit(ninja) < ev.Life
 }
 
 // ninjutsuNow reports whether m is a ninjutsu of the bot's own in the
