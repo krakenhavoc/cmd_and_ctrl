@@ -1221,6 +1221,11 @@ func untargetedSpellReaches(g *game.Game, seat uuid.UUID, e stackEntry) bool {
 	if !p.Sweep.IsZero() {
 		return sweepReaches(g, seat, p.Sweep.Matches)
 	}
+	// #8171: a declared body with no answers, whose text names no harm,
+	// is the value it declares (Demonic Tutor, Harmonize, Explore).
+	if answers == 0 && bodyOnlySpell(g, e, p) {
+		return false
+	}
 	return answers == 0 || answers&^ownSideAnswers != 0
 }
 
