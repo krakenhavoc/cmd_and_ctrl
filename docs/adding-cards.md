@@ -3381,7 +3381,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `LandEntry` is projected from the registered replacement shape, rather
   than declared: `SelfEntersTapped` and `SelfEntersTappedWithCounters`
   carry an unconditional self-tap marker. Conditional entries leave it
-  absent; do not set that marker on a conditional replacement.
+  absent; do not set that marker on a conditional replacement. A
+  conditional entry the bot should read is built with its stamped
+  constructor (`EntersTappedUnlessOtherLandsAtMost`,
+  `EntersTappedUnlessOtherLandsAtLeast`, `SelfEntersTappedUnlessLandTyped`,
+  `SelfEntersTappedUnlessTwoOrMoreBasics`,
+  `SelfEntersTappedUnlessTwoOrMoreOpponents`), or stamps the same field
+  on its row. A bare `EntersTappedUnless(func)` projects nothing, and the
+  bot reads the land as unknown (#8246).
 - **Entry counters** are projected as `purpose.entry_counters` from
   `b10EntersWithCounters`, `SelfEntersTappedWithCounters` (fixed counts),
   and `XCounters` (announced X), without executing replacement functions

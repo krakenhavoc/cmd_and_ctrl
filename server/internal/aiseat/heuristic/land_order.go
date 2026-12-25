@@ -342,6 +342,14 @@ func (p *Policy) ownLandEntry(st *state, c *protocol.CardView) string {
 		}
 		return "tapped"
 	}
+	if n := c.Purpose.LandEntryOpponentsAtLeast; n > 0 && p.cfg.BondLandEntry {
+		// A bond land (#8246): untapped while the bot has n opponents
+		// still in the game (CR 800.4a).
+		if st.liveOpponents() >= n {
+			return "untapped"
+		}
+		return "tapped"
+	}
 	if c.Purpose.LandEntryOtherLandsAtMost <= 0 {
 		return c.Purpose.LandEntry
 	}
@@ -349,6 +357,17 @@ func (p *Policy) ownLandEntry(st *state, c *protocol.CardView) string {
 		return "untapped"
 	}
 	return "tapped"
+}
+
+// liveOpponents counts the bot's opponents still in the game.
+func (st *state) liveOpponents() int {
+	n := 0
+	for _, o := range st.opps {
+		if !o.Eliminated {
+			n++
+		}
+	}
+	return n
 }
 
 // controlsLandTyped reports whether the bot controls a land, other than

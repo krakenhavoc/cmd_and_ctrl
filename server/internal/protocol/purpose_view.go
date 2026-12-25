@@ -52,6 +52,10 @@ type PurposeView struct {
 	// enters tapped" (#7612), the land types space-separated ("Swamp
 	// Mountain"); land_entry is then empty, since the hand decides.
 	LandEntryRevealsLandTypes string `json:"land_entry_reveals_land_types,omitempty"`
+	// LandEntryOpponentsAtLeast: a bond land's "enters tapped unless you
+	// have two or more opponents" (#8246), N; land_entry is then empty,
+	// since the table decides.
+	LandEntryOpponentsAtLeast int `json:"land_entry_opponents_at_least,omitempty"`
 	// FetchesLands: a fetch land's own row sacrifices it to put N lands
 	// onto the battlefield, N (#7224). FetchLife is the life that costs.
 	FetchesLands int `json:"fetches_lands,omitempty"`
@@ -1794,6 +1798,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		LandEntryRevealsLandTypes:   p.LandEntryRevealsLandTypes,
+		LandEntryOpponentsAtLeast:   p.LandEntryOpponentsAtLeast,
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,

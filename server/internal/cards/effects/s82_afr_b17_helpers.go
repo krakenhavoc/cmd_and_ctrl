@@ -8,12 +8,13 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 // afrB17EntersTappedWithTwoOtherLands is "If you control two or more other
 // lands, this land enters tapped.": the slowland condition read the other
-// way round. EntersTappedUnless taps the land when its condition is false,
-// so the condition passed is "fewer than two other lands".
+// way round, which is a fastland's "enters tapped unless you control one or
+// fewer other lands". EntersTappedUnlessOtherLandsAtMost(1) is that
+// replacement with the 1 stamped on the row, so the card's purpose says
+// when the land enters untapped (#8246); before, a bare EntersTappedUnless
+// left it unknown.
 func AfrB17EntersTappedWithTwoOtherLands() game.ReplacementEffect {
-	return EntersTappedUnless(func(g *game.Game, src *game.Card) bool {
-		return countOtherLandsControlled(g, src) < 2
-	})
+	return EntersTappedUnlessOtherLandsAtMost(1)
 }
 
 // afrB17Manland is the creature-land animation: ONE continuous effect from

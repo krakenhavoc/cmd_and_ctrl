@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "c48df45c-3513-4d56-aed6-30c2f3a759cd",
 		Name:         "Monumental Henge",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.EntersTappedUnless(controlsAPlains)},
+		Replacements: []game.ReplacementEffect{monumentalHengeEntry()},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{W}",
@@ -55,6 +55,15 @@ func init() {
 			},
 		}},
 	})
+}
+
+// monumentalHengeEntry is the entry clause with the Plains stamped on the
+// row, as a checkland's is, so the card's purpose says when the land enters
+// untapped (#8246).
+func monumentalHengeEntry() game.ReplacementEffect {
+	r := effects.EntersTappedUnless(controlsAPlains)
+	r.SelfUntappedWithLandTypes = "Plains"
+	return r
 }
 
 // controlsAPlains is Monumental Henge's "unless you control a Plains".

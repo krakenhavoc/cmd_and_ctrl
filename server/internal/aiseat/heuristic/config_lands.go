@@ -99,6 +99,13 @@ type LandConfig struct {
 	// five-drop. Off (with LandSpellNeedsTarget) is the arena's
 	// `heuristic-nolandfacts`.
 	BattleLandEntry bool
+	// BondLandEntry reads a bond land's "enters tapped unless you have two
+	// or more opponents" (purpose land_entry_opponents_at_least, #8246)
+	// by the bot's opponents still in the game, needing LandDropColours.
+	// Off, `heuristic-without:BondLandEntry`, the entry is unknown and
+	// Morphic Pool is never weighed as the untapped dual it is at a
+	// four-seat table. On in DefaultConfig; off in BaselineConfig.
+	BondLandEntry bool
 	// LandSpellNeedsTarget leaves out of the land drop's pricing a hand
 	// spell whose every target clause has no legal target now (#6625,
 	// legal_targets empty): an Infernal Grasp with no creature on the
@@ -635,6 +642,8 @@ func landDefaults(c *LandConfig) {
 	c.LandSpendRocks = true
 	// #6765: a battle land's entry read off the bot's basics.
 	c.BattleLandEntry = true
+	// #8246: and a bond land's off its live opponents.
+	c.BondLandEntry = true
 	// #6625: a spell with no target buys the land drop nothing.
 	c.LandSpellNeedsTarget = true
 	c.LandValue = 8.00
@@ -779,6 +788,7 @@ func landBaseline(c *LandConfig) {
 	c.PainlessLandBeforeShock = false
 	c.LandSpendRocks = false
 	c.BattleLandEntry = false
+	c.BondLandEntry = false
 	c.LandSpellNeedsTarget = false
 	// #2469: a land swap priced by what it nets.
 	c.NetLandSwaps = false

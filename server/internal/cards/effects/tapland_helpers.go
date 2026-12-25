@@ -141,6 +141,18 @@ func YouControlTwoOrMoreBasics(g *game.Game, controller uuid.UUID) bool {
 	return false
 }
 
+// SelfEntersTappedUnlessTwoOrMoreOpponents is a bond land's whole
+// replacement: "this land enters tapped unless you have two or more
+// opponents". It is SelfEntersTappedUnless(YouHaveTwoOrMoreOpponents)
+// with the printed count stamped on the row, so the card's purpose can
+// say when the land enters untapped without reading the condition's
+// func (#8246).
+func SelfEntersTappedUnlessTwoOrMoreOpponents() game.ReplacementEffect {
+	r := SelfEntersTappedUnless(YouHaveTwoOrMoreOpponents)
+	r.SelfUntappedWithOpponentsAtLeast = 2
+	return r
+}
+
 // youHaveTwoOrMoreOpponents is the bond-land condition — "unless you
 // have two or more opponents". True at any four-player table, which
 // is what makes the cycle a Commander staple and a Constructed
