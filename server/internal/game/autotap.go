@@ -1612,6 +1612,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 		for _, cand := range cands {
 			picked := &cand.ab
+			// tap45: a computed output only while the pool is empty
+			// (costedComputedOutputOK).
+			if costed && !g.costedComputedOutputOK(controller, picked) {
+				continue
+			}
 			// S11-08: an ability whose mana could not pay this cast (a
 			// painland's {C} for a cast that takes only mana from an
 			// ability that cost life).
@@ -1852,7 +1857,7 @@ func gatherManaZoneSources(
 			} else {
 				picked = g.autoManaExileAbilityFor(controller, c, ManaAbilitiesForCard(c), kind)
 			}
-			if picked == nil {
+			if picked == nil || (costed && !g.costedComputedOutputOK(controller, picked)) {
 				continue
 			}
 			// #1445: every source here leaves its zone to pay, so one
