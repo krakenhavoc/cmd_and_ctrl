@@ -114,6 +114,11 @@ type purposeSet struct {
 	// Weights.Turn, outside hasAmounts' PricePurposes block, because the
 	// weight itself is the switch (zero in BaselineConfig).
 	turns int
+	// extraCombat is the additional combat phases it adds, and
+	// extraCombatAttackers who attacks in them (#8287,
+	// extra_combat_cast.go). Priced under Config.PriceExtraCombatCasts.
+	extraCombat          int
+	extraCombatAttackers string
 	// creatureTokens is how many of tokens are creatures, and tokensPer
 	// the subtype a count-at-resolution row makes one token per
 	// controlled creature of (#3165, token_payoff.go). Priced under
@@ -224,6 +229,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.extraLands += p.ExtraLandDrops
 	ps.impulse += p.Impulse
 	ps.turns += p.ExtraTurns - p.SkipsTurns
+	ps.extraCombat += p.ExtraCombat
+	if p.ExtraCombatAttackers != "" {
+		ps.extraCombatAttackers = p.ExtraCombatAttackers
+	}
 	ps.riders.add(p)
 	if p.Sweep != nil {
 		ps.sweeps = append(ps.sweeps, *p.Sweep)

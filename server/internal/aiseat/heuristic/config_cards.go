@@ -139,6 +139,17 @@ type CardFlowConfig struct {
 	// land is put while lands are wanted (and still put after). Off
 	// (the zero value) prices the prompt as a discard of the named card.
 	PricePutsFromHand bool
+	// PricePutsFromCommandZone reads the bot's own commanders in the
+	// command zone as candidates of such a put (#8324,
+	// put_command_zone.go): The Command Zone's "other players may put
+	// their commander from the command zone onto the battlefield". A
+	// commander named is worth what it adds on the battlefield; one left
+	// keeps nothing, since it stays castable only for its cost and tax.
+	// Off (BaselineConfig and the arena's
+	// `heuristic-without:PricePutsFromCommandZone`) no reader knows the
+	// candidates, so every answer scores the same and the first, "choose
+	// nothing", stands.
+	PricePutsFromCommandZone bool
 	// SearchEnterPayoffs adds, to a card searched for, what the bot's own
 	// declared creature-enter rows pay for its entry and for the creature
 	// tokens it declares, when it comes soon (search_enter_payoff.go,
@@ -484,6 +495,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #8154: and a capped search offers the cards it wants most.
 	c.SearchOrderByPick = true
 	c.PricePutsFromHand = true
+	// #8324: and a put of the bot's own commander from the command zone.
+	c.PricePutsFromCommandZone = true
 	c.SearchEnterPayoffs = true
 	// #8194: and a copy of the card exiled with Mimic Vat.
 	c.PriceExiledCopyTokens = true
@@ -622,6 +635,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false
+	c.PricePutsFromCommandZone = false
 	c.SearchEnterPayoffs = false
 	c.PriceExiledCopyTokens = false
 	c.PriceBattlefieldTutors = false

@@ -22,6 +22,10 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	prowessPumpBody.key: func(g *Game, src *Card) *StackItem {
 		return prowessTrigger.Build(Event{}, src, Characteristic{}, g)
 	},
+	// The probe attacks alone with its own exalted (trig60).
+	exaltedPumpBody.key: func(g *Game, src *Card) *StackItem {
+		return exaltedTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
+	},
 }
 
 // keyedFootprintCasesElsewhere are the bodies whose conformance case

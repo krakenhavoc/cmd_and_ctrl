@@ -6911,3 +6911,42 @@ No snapshot, wire or closure-field change.
   a Bear dying under Cordial Vampire and Blood Artist too. Elenda dying alone under a living Cordial Vampire still asks.
 
 **Back-out.** Restoring the two closure effects brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-ninth) — exalted's pump of its attacker, with a footprint (#8335) · Accepted · S75
+
+The trig60 audit of attack triggers found that exalted has no footprint. So a lone attack under an exalted permanent
+asked "The game can't yet compare Akrasan Squire's trigger with the others" whenever another attack trigger fired with
+it. A Bear attacking alone under two Akrasan Squires, with Hellrider on the battlefield, asked for an order of two
++1/+1s on the Bear and Hellrider's 1 damage to the defender. Exalted is an engine keyword trigger (`exalted/pump`,
+CR 702.83a) whose item pins the attacker in `Params.Object` by instance ID and object epoch. `keyedBodyFootprints`
+declared only prowess, and `keyedTriggerAccessLocked` refused every item with `Params` set.
+
+1. **`FootprintPumpObject`** ("pump_object"): the object the item names in `Params.Object` gets +N/+N until end of turn,
+   a layer-7c record pinned to it, if it is still that object on the battlefield (CR 400.7). The step reads that object
+   and the item's source, which names the record, and pumps the object only while it is the same object on the
+   battlefield. As for `FootprintPumpSource`, `markRulesLocked` counts the pumped object as written, and a pump of a
+   rules-bearing object sets `pumpRules`.
+2. **`keyedBodyFootprints`** declares `exalted/pump` as one `FootprintPumpObject` with N 1. `keyedTriggerAccessLocked`
+   accepts `Params` holding the attacker and nothing else, only for a body whose footprint has that step. Any other
+   param is still refused.
+3. **Two `Commutes` items are not compared with each other.** `triggerOrderConflictLocked` skips a pair whose items
+   both pass `commutesForOrdering`, the pairwise form of the #1511 skip. Two exalted instances from two sources both
+   pump the one lone attacker, an object tie the check would otherwise ask about, and #1511 already argues they leave
+   the same board in either order. Each is still compared with every other item of the batch.
+4. **The argument** is prowess's (#3013). Each exalted instance reads only whether its pinned attacker is still the same
+   object, and writes only a +1/+1 to it. Registering the record emits no event. An item that reads or writes the
+   attacker (a fight, a count of its power, Krenko, Tin Street Kingpin's "tokens equal to Krenko's power") still ties
+   with it, and an undescribed item still asks.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_footprint_keyed_test.go`: the keyed-body conformance case builds exalted's item for a probe that attacks
+  alone, resolves it, and finds only the declared +1/+1 on the attacker.
+- `effects/tests/to/trigger_independence_exalted_trig60_test.go`: a Bear attacking alone under two Akrasan Squires and
+  Hellrider goes on with no prompt (on the base it asked). The defender loses 1 and the Bear is a 4/4. Krenko attacking
+  alone beside an Akrasan Squire still asks.
+
+**Back-out.** Removing the `exalted/pump` row from `keyedBodyFootprints` and the pairwise `Commutes` skip brings the
+prompts back.

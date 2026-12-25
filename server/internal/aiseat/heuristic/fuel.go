@@ -311,7 +311,20 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #7579 (each_reanimates.go): nor under a cast of Exhume, whose
 		// return the graveyards count. Held, it keeps the floor.
 		returns := !spent && p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0
-		if v < p.cfg.SpellFloor && !sweep && !returns && !skips && !counted && !refused && !targeted && !c.Unimplemented && untargetedSpell(c) {
+		// #8287 (extra_combat_cast.go): an added combat whose attackers the
+		// card declares is priced by the attacks it adds, in place of the
+		// proxy, and the floor would cast Overpowering Attack before combat,
+		// where it untaps nothing.
+		combats := false
+		if ec, ok := p.extraCombatCastValue(st, ps); ok && !spent {
+			if p.purposePriced(ps) {
+				v += ec
+			} else {
+				v = ec
+			}
+			combats = true
+		}
+		if v < p.cfg.SpellFloor && !sweep && !returns && !skips && !counted && !refused && !targeted && !combats && !c.Unimplemented && untargetedSpell(c) {
 			v = p.cfg.SpellFloor
 		}
 	}

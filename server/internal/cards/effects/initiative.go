@@ -45,8 +45,11 @@ func (t TakeTheInitiative) Apply(ctx *Context) error {
 
 // WhenThisEntersYouTakeTheInitiative is "When this <permanent> enters,
 // you take the initiative."
+//
+// The row says it takes the initiative, so a cast is priced with it
+// (aiseat/heuristic/crown_cast.go).
 func WhenThisEntersYouTakeTheInitiative(name string) game.TriggeredAbility {
-	return WhenThisEnters(name+" — you take the initiative", Do(TakeTheInitiative{}))
+	return TriggerWithPurpose(WhenThisEnters(name+" — you take the initiative", Do(TakeTheInitiative{})), game.Purpose{TakesInitiative: true})
 }
 
 // YouHaveTheInitiative reports whether `you` have the initiative.

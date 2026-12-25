@@ -318,6 +318,12 @@ type Purpose struct {
 	// flying, its controller may pay {1}". A reader holds it outside
 	// combat; the row's Answers say what it does under an attack.
 	NeedsAttackers bool
+	// RemovesAttacker is set on an activated row whose whole effect
+	// removes its target attacking creature from combat (CR 506.4):
+	// Labyrinth of Skophos's "Remove target attacking or blocking creature
+	// from combat" (#8302). The damage it stops is whatever that attacker
+	// was aimed at, so the reader asks whom. Refused off an activated row.
+	RemovesAttacker bool
 	// EmptyWhen names a board on which an activated row does nothing for
 	// its controller, so its cost buys nothing (#7613).
 	EmptyWhen EmptyCase
@@ -773,6 +779,14 @@ type Purpose struct {
 	// reads it. The bot casts the spell at N or less life while an
 	// opponent can still make it lose life this turn.
 	CantLoseAtLife int
+	// TakesInitiative is set on a row that makes its controller take the
+	// initiative (CR 726): "When this enters, you take the initiative" on
+	// Undermountain Adventurer, Seasoned Dungeoneer and the rest
+	// (#8332). Taking it ventures into Undercity, even for a player who
+	// already has it (CR 726.5), and its holder ventures again at each of
+	// their upkeeps until combat damage takes it.
+	// effects.WhenThisEntersYouTakeTheInitiative declares it.
+	TakesInitiative bool
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
@@ -1090,6 +1104,14 @@ type Purpose struct {
 	// ExtraCombat is the additional combat phases it adds ("after this
 	// phase, there is an additional combat phase"): Combat Celebrant 1.
 	ExtraCombat int
+	// ExtraCombatAttackers says which of its controller's creatures can
+	// attack in those phases (#8287): the creatures that attacked this
+	// turn, which it untaps (Overpowering Attack, Fury of the Horde), or
+	// the creatures untapped as it resolves, which it gives vigilance
+	// (Resurgence), or every creature its controller controls, which it
+	// untaps (#8300: Aggravated Assault's row). Empty says nothing, and a
+	// bot does not price the combat from it.
+	ExtraCombatAttackers ExtraCombatAttackers
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7): Capture of Jingzhou 1, Magosi's fourth ability 1. The
 	// CASTER's own turns, as Draws is the caster's own cards; "target
@@ -3583,6 +3605,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LifeGainPayoff:              p.LifeGainPayoff,
 		Pump:                        p.Pump,
 		ExtraCombat:                 p.ExtraCombat + o.ExtraCombat,
+		ExtraCombatAttackers:        cmp.Or(p.ExtraCombatAttackers, o.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
@@ -3765,4 +3788,25 @@ const (
 	// returns each nontoken creature its controller controls without
 	// flying as it dies (#8176: Luminous Broodmoth).
 	ReturnsDyingNonflying = "nonflying"
+)
+
+// ExtraCombatAttackers is Purpose.ExtraCombatAttackers (#8287).
+type ExtraCombatAttackers string
+
+const (
+	// ExtraCombatAttacked: the creatures that attacked this turn attack
+	// again, untapped by the effect ("Untap all creatures that attacked
+	// this turn", "untap each creature you control"). Worth nothing before
+	// the turn's first combat.
+	ExtraCombatAttacked ExtraCombatAttackers = "attacked"
+	// ExtraCombatVigilant: the creatures untapped as it resolves can
+	// attack, with vigilance, in the added combat and in the turn's own
+	// (Resurgence).
+	ExtraCombatVigilant ExtraCombatAttackers = "vigilant"
+	// ExtraCombatUntapped: every creature its controller controls is
+	// untapped by it and can attack in the added combat, whether it
+	// attacked this turn or stayed home (#8300: Aggravated Assault's
+	// "untap all creatures you control"). Before the turn's first combat
+	// the added combat only comes first, so it is worth nothing there.
+	ExtraCombatUntapped ExtraCombatAttackers = "untapped"
 )

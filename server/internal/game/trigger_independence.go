@@ -223,6 +223,14 @@ const (
 	// "this creature gets +N/+M until end of turn" with neither value
 	// negative (#7817). N is the power bonus; the check reads neither.
 	FootprintPumpSource FootprintKind = "pump_source"
+	// FootprintPumpObject: the object the item names in Params.Object,
+	// fixed as it triggered by instance ID and object epoch, gets +N/+N
+	// until end of turn, a layer-7c record pinned to it, if it is still
+	// that object on the battlefield (CR 400.7). Declared for exalted's
+	// body (keyedBodyFootprints): "that creature gets +1/+1 until end of
+	// turn" for the creature that attacked alone (trig60). The step also
+	// reads the item's source, which names the record.
+	FootprintPumpObject FootprintKind = "pump_object"
 	// FootprintDoubleSourcePower: the item's source gets +X/+0 until end
 	// of turn, X its power as the item resolves ("double this creature's
 	// power", CR 701.10b; Devilish Valet, #7836), if it is still the
@@ -387,6 +395,12 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// object that triggered, writes only a +1/+1 pinned to it, and
 	// registering the record emits no event.
 	prowessPumpBody.key: {{Kind: FootprintPumpSource, N: 1}},
+	// CR 702.83a: "that creature gets +1/+1 until end of turn"
+	// (resolveExaltedLocked), for the lone attacker pinned in
+	// Params.Object. It reads only whether that attacker is still the
+	// same object on the battlefield, writes only a +1/+1 pinned to it,
+	// and registering the record emits no event (trig60).
+	exaltedPumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
 	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
 	// owner's control with a +1/+1 [-1/-1] counter on it"
 	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
@@ -1099,6 +1113,13 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			if !accs[i].ownReads && !accs[j].ownReads && interchangeableItems(items[i], items[j]) {
 				continue
 			}
+			// The pairwise form of the #1511 skip: two Commutes items (two
+			// exalted pumps of the lone attacker from two sources) leave the
+			// same board in either order, so only their places among the
+			// other items can show (trig60).
+			if commutesForOrdering(items[i]) && commutesForOrdering(items[j]) {
+				continue
+			}
 			if w := g.accessesConflictLocked(&accs[i], &accs[j], eliminable, statics); w.reason != "" {
 				return w
 			}
@@ -1685,7 +1706,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintCounterOnEachSubtype, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
-			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
+			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
@@ -1706,7 +1727,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
+			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
@@ -1759,7 +1780,16 @@ func interchangeableItems(a, b *StackItem) bool {
 // payload, X or division, and no field beyond the ones a plain built
 // item may set.
 func (g *Game) keyedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (triggerAccess, bool) {
-	if len(t.Targets) > 0 || len(t.Modes) > 0 || !reflect.ValueOf(t.Params).IsZero() ||
+	params := t.Params
+	if stepsPumpObject(steps) {
+		// Exalted's attacker, and nothing else in Params (trig60).
+		o := params.Object
+		if o.ID == uuid.Nil || !reflect.DeepEqual(params, EffectParams{Object: o}) {
+			return triggerAccess{}, false
+		}
+		params = EffectParams{}
+	}
+	if len(t.Targets) > 0 || len(t.Modes) > 0 || !reflect.ValueOf(params).IsZero() ||
 		len(t.Payload) > 0 || t.XValue != 0 || len(t.Distribution) > 0 ||
 		!builtItemIsPlain(t, TriggeredAbility{}) {
 		return triggerAccess{}, false
@@ -1773,6 +1803,17 @@ func (g *Game) keyedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (tr
 	g.markRulesLocked(&a)
 	a.steps = steps
 	return a, true
+}
+
+// stepsPumpObject reports a footprint with a FootprintPumpObject step,
+// which reads the item's Params.Object.
+func stepsPumpObject(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if s.Kind == FootprintPumpObject {
+			return true
+		}
+	}
+	return false
 }
 
 // markRulesLocked sets rules for an item that writes an object whose
@@ -2180,6 +2221,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if c, ok := g.LookupCardForEffect(subject.ID); ok && c.ObjectEpoch == subject.Epoch {
 			if z := g.findCardZoneLocked(subject.ID); z != nil && z.Kind == ZoneBattlefield {
 				a.writes[subject.ID] = true
+			}
+		}
+	case FootprintPumpObject:
+		// resolveExaltedLocked: nothing for an attacker that left, or
+		// left and came back as a new object (CR 400.7); otherwise a
+		// layer-7c record pinned to it. The source names the record.
+		o := t.Params.Object
+		if o.ID == uuid.Nil {
+			return false
+		}
+		a.reads[t.SourceCardID] = true
+		a.reads[o.ID] = true
+		if c, ok := g.LookupCardForEffect(o.ID); ok && c.ObjectEpoch == o.Epoch {
+			if z := g.findCardZoneLocked(o.ID); z != nil && z.Kind == ZoneBattlefield {
+				a.pumped[o.ID] = true
 			}
 		}
 	case FootprintPumpSource, FootprintDoubleSourcePower:

@@ -73,6 +73,9 @@ type PurposeView struct {
 	// NeedsAttackers: the row reads only the creatures attacking as it
 	// resolves, and does nothing while none is (#7573).
 	NeedsAttackers bool `json:"needs_attackers,omitempty"`
+	// RemovesAttacker: the row's whole effect removes its target
+	// attacking creature from combat (Labyrinth of Skophos, #8302).
+	RemovesAttacker bool `json:"removes_attacker,omitempty"`
 	// EmptyWhen names the board on which an activated row does nothing
 	// (#7613): "without_combat", "under_own_copy", "on_noncreature" or
 	// "without_hand" (game.EmptyCase).
@@ -392,6 +395,9 @@ type PurposeView struct {
 	// the game this turn at this life or less (Courageous Resolve 5,
 	// #8286). Declared on the card.
 	CantLoseAtLife int `json:"cant_lose_at_life,omitempty"`
+	// TakesInitiative: the row makes its controller take the initiative
+	// ("When this enters, you take the initiative").
+	TakesInitiative bool `json:"takes_initiative,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -613,6 +619,12 @@ type PurposeView struct {
 	Pump *PumpView `json:"pump,omitempty"`
 	// ExtraCombat is the additional combat phases it adds.
 	ExtraCombat int `json:"extra_combat,omitempty"`
+	// ExtraCombatAttackers is who attacks in them (#8287): "attacked"
+	// (the creatures that attacked this turn, untapped by it) or
+	// "vigilant" (the creatures untapped as it resolves, given vigilance)
+	// or "untapped" (every creature its controller controls, untapped by
+	// it: #8300, Aggravated Assault).
+	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
 	ExtraTurns int `json:"extra_turns,omitempty"`
@@ -983,6 +995,9 @@ func (p *PurposeView) Priced() bool {
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
+	// Nor whose attacker it takes out of combat, which the pick reads
+	// (#8302, combat_removal_pick.go).
+	q.RemovesAttacker = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -998,6 +1013,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor a fateful hour's can't-lose, which the cast reads
 	// (fateful_hour.go, #8286).
 	q.CantLoseAtLife = 0
+	// Nor the initiative it takes (crown_cast.go).
+	q.TakesInitiative = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -1822,6 +1839,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		NeedsExiledCard:             p.NeedsExiledCard,
 		ExiledCardForToken:          p.ExiledCardForToken,
 		NeedsAttackers:              p.NeedsAttackers,
+		RemovesAttacker:             p.RemovesAttacker,
 		EmptyWhen:                   string(p.EmptyWhen),
 		TargetMills:                 p.TargetMills,
 		EachOpponentMills:           p.EachOpponentMills,
@@ -1908,6 +1926,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Energy:                      p.Energy,
 		BecomesMonarch:              p.BecomesMonarch,
 		CantLoseAtLife:              p.CantLoseAtLife,
+		TakesInitiative:             p.TakesInitiative,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
@@ -1920,6 +1939,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReturnedKeywords:            p.ReturnedKeywords,
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
 		ExtraCombat:                 p.ExtraCombat,
+		ExtraCombatAttackers:        string(p.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,

@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,10 @@ import (
 // phase adds another combat and main after THAT one, which is what
 // the card does.
 //
+// #8300: the row declares its added combat and that every creature its
+// controller controls, untapped by it, can attack there, so the bot
+// prices the activation by those attacks. The declaration only says so.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -26,6 +32,7 @@ func init() {
 			Label:        "{3}{R}{R}: Untap all creatures you control. After this main phase, there is an additional combat phase followed by an additional main phase.",
 			Cost:         effects.ManaCost("{3}{R}{R}"),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatUntapped},
 			Effect:       effects.Do(effects.UntapAllCreaturesYouControl{}, effects.ExtraCombatAndMainAfterThisMain()),
 		}},
 	})

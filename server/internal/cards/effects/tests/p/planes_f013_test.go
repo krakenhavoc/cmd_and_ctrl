@@ -516,6 +516,10 @@ func TestF013TheCommandZoneDrawsForCommanderControllersAndOffersTheRest(t *testi
 		if ch != nil && ch.Kind == game.PendingChoiceChooseCards && ch.Chooser == c.ID {
 			t.Error("a player with no commander was asked")
 		}
+		// #8324: the commanders named are put, and the prompt says so.
+		if ch != nil && ch.Kind == game.PendingChoiceChooseCards && ch.ChooseDestination != game.ChooseOntoBattlefield {
+			t.Errorf("the commander put's prompt declares destination %q, want %q", ch.ChooseDestination, game.ChooseOntoBattlefield)
+		}
 	}
 	effectstest.AnswerChooseCards(t, g, a.ID, aCmd)
 	effectstest.AnswerChooseCards(t, g, b.ID)

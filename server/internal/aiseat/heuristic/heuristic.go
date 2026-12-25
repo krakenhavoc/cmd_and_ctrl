@@ -1013,6 +1013,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.rollSpareManaDie(st, in.Moves, d); ok {
+		// #8328 (planar_die_spare.go): a paid planar die with the mana
+		// the turn's last main phase would lose.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.freeCastFirst(st, in.Moves, d); ok {
 		// #7616 (main_phase_casts.go): it spends no mana.
 		d, plan = d2, nil

@@ -17,17 +17,41 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 //
 // A bot that is already the monarch gains nothing (CR 725.3: becoming it
 // again is no change). Off, the row is left out, as before.
+//
+// #8332, Config.PriceInitiativeCasts: the initiative is the other crown
+// #7225 prices an attack by (crownsHeld), and 18 initiative cards'
+// "When this enters, you take the initiative" (Purpose.TakesInitiative)
+// was read nowhere, so Undermountain Adventurer was a bare 3/4 for five.
+// The cast is priced at CrownCards cards while the bot doesn't hold the
+// initiative. Taken again it ventures again (CR 726.5), which is left
+// unpriced: the designation, not the room, is what the crown price
+// counts.
 
-// crownCastValue is what c's enters crown is worth: CrownCards cards
-// while the bot is not the monarch, and nothing once it is.
+// crownCastValue is what c's enters crowns are worth: CrownCards cards for
+// each one the bot doesn't hold, and nothing for one it holds.
 func (p *Policy) crownCastValue(st *state, c *protocol.CardView) float64 {
-	if !p.cfg.PriceCrownCasts || c == nil || c.Unimplemented || st.view == nil || st.view.Monarch == st.me {
+	if c == nil || c.Unimplemented || st.view == nil {
 		return 0
 	}
+	monarch := p.cfg.PriceCrownCasts && st.view.Monarch != st.me
+	initiative := p.cfg.PriceInitiativeCasts && st.view.Initiative != st.me
+	if !monarch && !initiative {
+		return 0
+	}
+	v := 0.0
 	for i := range c.AbilityRows {
-		if r := &c.AbilityRows[i]; r.Kind == "triggered" && r.Enters && r.Purpose != nil && r.Purpose.BecomesMonarch {
-			return p.cfg.CrownCards * st.w.Hand
+		r := &c.AbilityRows[i]
+		if r.Kind != "triggered" || !r.Enters || r.Purpose == nil {
+			continue
+		}
+		if monarch && r.Purpose.BecomesMonarch {
+			v += p.cfg.CrownCards * st.w.Hand
+			monarch = false
+		}
+		if initiative && r.Purpose.TakesInitiative {
+			v += p.cfg.CrownCards * st.w.Hand
+			initiative = false
 		}
 	}
-	return 0
+	return v
 }

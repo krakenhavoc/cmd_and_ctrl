@@ -1167,6 +1167,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
+		// #8331: City Hall's Treasures, heads-up (attack_bar_offer.go).
+		if v, why, ok := p.attackBarOfferAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
 		// #7617: Charismatic Conqueror's "tap it?" (tap_offer.go).
 		if v, why, ok := p.tapOfferAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why

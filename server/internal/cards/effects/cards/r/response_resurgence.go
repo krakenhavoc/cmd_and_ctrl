@@ -34,7 +34,7 @@ func init() {
 		OracleID:     "ae93854b-c808-44cb-b0be-7d1035c597d7#1",
 		Name:         "Resurgence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{ExtraCombat: 1},
+		Purpose:      game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatVigilant},
 		OnResolve: effects.ResolveSteps(
 			effects.GrantKeywordUntilEOT{
 				Match:    effects.And(effects.Creature(), effects.YouControl()),

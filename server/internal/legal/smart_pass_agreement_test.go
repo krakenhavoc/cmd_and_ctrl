@@ -191,11 +191,13 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		s.otherBear = battlefieldCard(s.g, s.other, creature("Other Bear", "{1}{G}", 2, 2))
 		return s
 	}
-	firstStrike := func(s *small, step game.Step) uuid.UUID {
+	// keyword is the attacker's: "double strike" deals damage in both
+	// steps, "first strike" only in the first (#8347, CR 510.4).
+	firstStrike := func(s *small, step game.Step, keyword string) uuid.UUID {
 		row := battlefieldCard(s.g, s.seat, declaredRelic(game.AnswerSurvive))
 		a := battlefieldCard(s.g, s.active, game.Card{
 			Name: "First Striker", TypeLine: "Creature — Knight", ManaCost: "{W}",
-			Power: 1, Toughness: 1, Keywords: []string{"first strike"},
+			Power: 1, Toughness: 1, Keywords: []string{keyword},
 		})
 		advanceTo(t, s.g, game.StepDeclareAttackers)
 		if err := s.g.DeclareAttacker(a, s.seat.ID); err != nil {
@@ -214,15 +216,15 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 	}
 	{
 		s := newSmall("krakenhavoc")
-		row := firstStrike(s, game.StepFirstStrikeDamage)
+		row := firstStrike(s, game.StepFirstStrikeDamage, "double strike")
 		out = append(out, frameOf(t, s.g, s.seat, "first_strike_step_your_blocker_survive",
-			"an opponent's first striker is blocked by the seat's creature; the first-strike damage step, the stack empty; the seat holds a survive row",
+			"an opponent's double striker is blocked by the seat's creature; the first-strike damage step, the stack empty; the seat holds a survive row",
 			declared{row: {verdict(true), "a creature of the seat's is blocking where combat damage is still to come"}},
 			true, "a matched answer with the stack empty holds in any window (rule 7's new clause), here a step with no key window today"))
 	}
 	{
 		s := newSmall("krakenhavoc")
-		row := firstStrike(s, game.StepCombatDamage)
+		row := firstStrike(s, game.StepCombatDamage, "first strike")
 		out = append(out, frameOf(t, s.g, s.seat, "regular_damage_step_your_blocker_survive",
 			"the same combat in the regular combat damage step: damage is dealt before anyone gets priority",
 			declared{row: {verdict(false), "the regular combat damage step matches nothing (CR 117.5, 704.5g)"}},
@@ -1082,6 +1084,14 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			"the seat's own declare blockers step after its only attacker was exiled in the declare attackers step, the stack empty; the seat holds Lightning Bolt and a Mountain",
 			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare blockers step with nothing attacking answers nothing: its postcombat main phase comes next (#8109)"}},
 			false, "nothing is attacking, so nothing the seat holds answers anything and the ticked step has nothing to play (rule 8, #8109)"))
+	}
+	{
+		s := newSmall("krakenhavoc")
+		row := firstStrike(s, game.StepFirstStrikeDamage, "first strike")
+		out = append(out, frameOf(t, s.g, s.seat, "first_strike_step_your_blocker_survive_done",
+			"an opponent's first striker (no double strike) is blocked by the seat's creature, which survived; the first-strike damage step, the stack empty; the seat holds a survive row",
+			declared{row: {verdict(false), "nothing the seat's blocker fights deals regular combat damage, so the combat can do nothing more to it (#8347, CR 510.4)"}},
+			false, "nothing the seat holds matches"))
 	}
 	return out
 }

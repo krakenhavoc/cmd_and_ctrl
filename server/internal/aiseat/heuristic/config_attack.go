@@ -11,6 +11,14 @@ type AttackConfig struct {
 	// stranded Gisela in the main phase. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:WaitPastGoadEnds`.
 	WaitPastGoadEnds bool
+	// CombatRemovalAimsAtMe declines the pick of a row of the bot's own
+	// that declares RemovesAttacker (Labyrinth of Skophos) when the pick
+	// is an opponent's attacker aimed at another player or at a permanent
+	// the bot doesn't control (combat_removal_pick.go, #8302). Off,
+	// `heuristic-without:CombatRemovalAimsAtMe`, the pick is priced as
+	// removal whoever the attacker attacks. On in DefaultConfig; off in
+	// BaselineConfig.
+	CombatRemovalAimsAtMe bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -246,6 +254,13 @@ type AttackConfig struct {
 	// `heuristic-without:PriceCrownCasts`, Court of Locthwain was a flat
 	// +2.00 and never cast. On in DefaultConfig; off in BaselineConfig.
 	PriceCrownCasts bool
+	// PriceInitiativeCasts prices a permanent whose enters row makes the
+	// bot take the initiative (Purpose.TakesInitiative, crown_cast.go,
+	// #8332) the same way, at CrownCards cards while the bot doesn't hold
+	// it. Off, the arena's `heuristic-without:PriceInitiativeCasts`,
+	// Undermountain Adventurer is priced as its body. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceInitiativeCasts bool
 	// AttackDrawsCheckLibrary keeps home an attacker whose own
 	// mandatory attack trigger (a declared self_attacks row's Draws)
 	// draws the bot more cards than its library holds
@@ -276,6 +291,13 @@ type AttackConfig struct {
 	// the swap has no later window. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-ninjutsubar`.
 	NinjutsuPassBar bool
+	// NinjutsuReadsDoubleStrike counts a double striker's hit twice in a
+	// ninjutsu swap's price: its kill check (ninjutsuLosesKill) and its
+	// damage term (ninjutsu.go, #8311). Off,
+	// `heuristic-without:NinjutsuReadsDoubleStrike`, power counts once,
+	// and Orochi Soul-Reaver's 5 replaced Goldspan Dragon's 8 at a seat on
+	// 7. On in DefaultConfig; off in BaselineConfig.
+	NinjutsuReadsDoubleStrike bool
 	// CombatDoomFreesAttackers keeps PriceCombatDoom off a blocker of
 	// the bot's attacker whose removal saves that attacker (a deathtouch
 	// blocker it would trade with) or puts a trampler's lethal damage
@@ -347,6 +369,24 @@ type AttackConfig struct {
 	// and the flat reserve keeps nobody home (extra_turn_crack.go, #8283).
 	// Off (the baseline) the crack-back is read as if an opponent were next.
 	ExtraTurnSkipsCrackBack bool
+	// PriceExtraCombatCasts prices an instant's or a sorcery's added combat
+	// phases by the attacks they add, when the card declares who attacks in
+	// them (Purpose.ExtraCombatAttackers): the creatures that attacked this
+	// turn (Overpowering Attack, worth nothing before combat), or the
+	// untapped ones given vigilance (Resurgence), with LethalBonus when they
+	// kill a seat (extra_combat_cast.go, #8287). Off (the baseline) the cast
+	// keeps the mana-value proxy and SpellFloor.
+	PriceExtraCombatCasts bool
+	// PriceExtraCombatRows prices an activated row's added combat phases
+	// the same way, when the row declares who attacks in them (#8300,
+	// extra_combat_cast.go's extraCombatRowValue): Aggravated Assault's
+	// "untap all creatures you control" (`untapped`) is worth nothing
+	// before the turn's combat and the attacks of every creature that can
+	// attack after it, with LethalBonus when they kill a seat, in place of
+	// the flat ActivateBase, and such a row is not a mana sink taken after
+	// every cast (mana_sink.go). Off (the baseline) the row keeps
+	// ActivateBase.
+	PriceExtraCombatRows bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -905,6 +945,8 @@ type AttackConfig struct {
 
 // attackDefaults sets the shipped values.
 func attackDefaults(c *AttackConfig) {
+	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
+	c.CombatRemovalAimsAtMe = true
 	c.PriceExert = true
 	c.ExertCostWeight = 1.00
 	// #6922: Aurelia's five-attacker trigger.
@@ -944,6 +986,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceAttackDoubling = true
 	// #8104: a cast that takes the crown.
 	c.PriceCrownCasts = true
+	// #8332: and the initiative's.
+	c.PriceInitiativeCasts = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -953,6 +997,8 @@ func attackDefaults(c *AttackConfig) {
 	c.HoldNinjas = true
 	// #6879: a swap before damage has no later window.
 	c.NinjutsuPassBar = true
+	// #8311: a double striker's hit is twice its power.
+	c.NinjutsuReadsDoubleStrike = true
 	// #6767: except at a blocker whose removal frees the attacker.
 	c.CombatDoomFreesAttackers = true
 	// #6897: a planeswalker near its ultimate, and no focus bonus
@@ -972,6 +1018,10 @@ func attackDefaults(c *AttackConfig) {
 	c.ReserveYieldsToCrackBack = true
 	// #8283: and reads none before the bot's own extra turn.
 	c.ExtraTurnSkipsCrackBack = true
+	// #8287: a spell's added combat is worth the attacks in it.
+	c.PriceExtraCombatCasts = true
+	// #8300: and an activated row's.
+	c.PriceExtraCombatRows = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1138,6 +1188,7 @@ func attackDefaults(c *AttackConfig) {
 
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
+	c.CombatRemovalAimsAtMe = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
 	// ADR 0130 §9: exert, never taken before it.
@@ -1207,11 +1258,13 @@ func attackBaseline(c *AttackConfig) {
 	c.GradeLeaderBoost = false
 	c.PriceAttackDoubling = false
 	c.PriceCrownCasts = false
+	c.PriceInitiativeCasts = false
 	c.AttackDrawsCheckLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
 	c.HoldNinjas = false
 	c.NinjutsuPassBar = false
+	c.NinjutsuReadsDoubleStrike = false
 	c.CombatDoomFreesAttackers = false
 	c.AttackUltimates = false
 	c.UntaxedFocus = false
@@ -1224,6 +1277,8 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false
 	c.ExtraTurnSkipsCrackBack = false
+	c.PriceExtraCombatCasts = false
+	c.PriceExtraCombatRows = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false

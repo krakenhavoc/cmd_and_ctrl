@@ -5444,6 +5444,9 @@ export interface PurposeView {
   // An activated row that reads only the creatures attacking as it
   // resolves, and does nothing while none is (#7573).
   needs_attackers?: boolean;
+  // #8302: the row's whole effect removes its target attacking creature
+  // from combat (Labyrinth of Skophos).
+  removes_attacker?: boolean;
   // #7613: the board on which an activated row does nothing, the cards its
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
@@ -5551,6 +5554,9 @@ export interface PurposeView {
   // #8286: a fateful hour that stops its controller losing the game this
   // turn, at this life or less (Courageous Resolve 5). Declared on the card.
   cant_lose_at_life?: number;
+  // #8332: the row makes its controller take the initiative ("When this
+  // enters, you take the initiative").
+  takes_initiative?: boolean;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
@@ -5642,6 +5648,11 @@ export interface PurposeView {
     one_of?: string[];
   };
   extra_combat?: number;
+  // #8287, #8300: who attacks in those phases: "attacked" (the creatures
+  // that attacked this turn, untapped by it), "vigilant" (the untapped
+  // ones, given vigilance) or "untapped" (every creature its controller
+  // controls, untapped by it).
+  extra_combat_attackers?: "attacked" | "vigilant" | "untapped";
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip
   // (CR 614.10).

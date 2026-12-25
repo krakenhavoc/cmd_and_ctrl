@@ -62,6 +62,7 @@ import (
 //     hand or battlefield, or with a negative life; and on an activated
 //     row, a mana price that is not the row's own mana cost (#7242);
 //   - NeedsAttackers off an activated row (#7573);
+//   - RemovesAttacker off an activated row (#8302);
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
 //     MillPlan anywhere but the card (#7613);
@@ -625,6 +626,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.NeedsAttackers && slot != PurposeOnActivated {
 		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
+	}
+	if p.RemovesAttacker && slot != PurposeOnActivated {
+		fail("sets RemovesAttacker off an activated row — it says the row takes its target attacker out of combat (#8302)")
 	}
 	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
 		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")

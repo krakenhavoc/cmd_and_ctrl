@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "c90e2db7-6973-4243-9645-265fd3bc8546",
 		Name:         "Fury of the Horde",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacked},
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Pitch("Exile two red cards from your hand", 0,
 				effects.CardInYourHand("two red cards from your hand", effects.OfColor("R")).WithCount(2, 2),

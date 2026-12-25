@@ -251,6 +251,13 @@ type TimingConfig struct {
 	// #8102): the roll spends none of the held mana, and the turn's free
 	// roll is not thrown away. On in DefaultConfig; off in BaselineConfig.
 	RollDieBeforeHold bool
+	// RollSpareManaDie pays for a planar die roll in the bot's own last
+	// main phase with the lands its turn would otherwise leave untapped
+	// (planar_die_spare.go, #8328): a pass without a hold, no instant or
+	// flash card in hand, N untapped mana lands for the {N} roll, and no
+	// face-up plane declaring a sweep row. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:RollSpareManaDie`.
+	RollSpareManaDie bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -381,6 +388,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldFlashSacrifice = true
 	// #8102: and the free planar die is rolled before a hold.
 	c.RollDieBeforeHold = true
+	// #8328: and a paid roll with the mana the turn would lose.
+	c.RollSpareManaDie = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -483,6 +492,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldInstantPumps = false
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
+	c.RollSpareManaDie = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
