@@ -3438,6 +3438,14 @@ type Config struct {
 	// +1 before Despark. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-loyaltyaftercast`.
 	LoyaltyBeforeCast bool
+	// BeforeCastYieldsToOwnLoyalty keeps LoyaltyBeforeCast from firing a
+	// plus ability when another loyalty ability of the same planeswalker
+	// is priced higher (loyalty_before_cast.go, #8186): the plus spends
+	// the walker's one activation this turn, and Grist's +1 Insect
+	// (+1.44) went before a sorcery over its own −2 kill (+5.31). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BeforeCastYieldsToOwnLoyalty`.
+	BeforeCastYieldsToOwnLoyalty bool
 	// PriceEnterRemoval prices a creature whose enters trigger removes a
 	// creature an opponent controls (Ravenous Chupacabra, Lamentation)
 	// with that removal, on a cast and on an encore or unearth
@@ -8861,6 +8869,8 @@ func DefaultConfig() Config {
 		RollDieBeforeHold: true,
 		// #7088: a free plus ability before a cast.
 		LoyaltyBeforeCast: true,
+		// #8186: but not over the same walker's dearer ability.
+		BeforeCastYieldsToOwnLoyalty: true,
 		// #7040: and a creature's enters removal is priced.
 		PriceEnterRemoval: true,
 		// #7653: and its edict, its counted size, its offspring copy and the
@@ -11042,6 +11052,7 @@ func BaselineConfig() Config {
 	c.FreeBeforeHold = false
 	c.RollDieBeforeHold = false
 	c.LoyaltyBeforeCast = false
+	c.BeforeCastYieldsToOwnLoyalty = false
 	c.PriceEnterRemoval = false
 	c.PriceEnterEdicts = false
 	c.PriceCountedBodies = false

@@ -3920,7 +3920,10 @@ Purphoros as removal, the cast outranked Elspeth's +1 in
 a sorcery that declares no sweep, the best plus loyalty ability with no mana cost above
 `PassThreshold` goes first, and the next window offers the cast again. A
 minus ability is left to the ranking, and so are a sweep, which would kill
-a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
+a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off. With `BeforeCastYieldsToOwnLoyalty` (#8186), a plus is passed over when
+another loyalty ability of the same planeswalker is priced above it. The plus is that
+walker's one activation of the turn: Grist's +1 Insect (+1.44) went before Convert to
+Slime, and its −2 kill (+5.31) was lost. `heuristic-without:BeforeCastYieldsToOwnLoyalty` turns it off.
 
 ### A key spell into open counter mana (#7978, S75)
 
