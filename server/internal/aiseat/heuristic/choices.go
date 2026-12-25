@@ -212,6 +212,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.clashKeepValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8112: "choose one of those rolls to ignore" (dice_ignore.go).
+		if v, why, ok := st.diceIgnoreValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: the pick of a pile (piles.go).
 		if v, why, ok := st.pilePickValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
@@ -448,6 +452,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return v, "pick the creature the counters cost least"
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
+		}
+		// #8113: a clause that doubles the counters on its picks, by the
+		// counters there (double_counter_pick.go).
+		if v, ok := p.doubleCounterPickValue(st, ch, targets); ok {
+			return v, "pick target: where doubling the counters adds the most"
 		}
 		// #7577: a trigger that exiles its own source before it returns
 		// the pick gets nothing back for the source (self_exile_pick.go).

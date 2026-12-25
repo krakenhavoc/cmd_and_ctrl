@@ -143,7 +143,9 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 	if d < 1 && p.cfg.RampCreatureWaits && st.rampCreature(c) && st.stackSweepUnread(c) {
 		d = 1
 	}
-	if d < 1 && st.step == "declare_blockers" && st.losingCombat(c) {
+	// #8114 (blocker_frees_damage.go): not a blocker whose absence frees
+	// the attacker's damage onto the blockers beside it.
+	if d < 1 && st.step == "declare_blockers" && st.losingCombat(c) && !(p.cfg.BlockerShieldsOthers && st.blockerShieldsOthers(c)) {
 		d = 1
 	}
 	d = min(max(d, 0), 1)

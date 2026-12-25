@@ -3291,7 +3291,14 @@ return before Gray Merchant of Asphodel's drain): devotion counts the
 mana symbols of the permanents there as the drain resolves, and a plain
 token has no mana cost, so it is not moved (#7096). Mimic Vat's optional
 imprint resolves before Patron of the Vein's exile of the same dying card,
-whose counters do not depend on the exile (#7100). Nightmare Shepherd's
+whose counters do not depend on the exile (#7100). A count of its
+controller's own graveyard (Hallowed Spiritkeeper's and Seed Guardian's "X
+is the number of creature cards in your graveyard", Graveblade Marauder)
+goes before such a take or exile of a dying card, and before a dying
+card's own move: the count moves no card, so the take finds its card
+afterwards. A count that exiles its own card (Skyfisher Spider) and an
+exile of an opponent's creature (Patron of the Vein) keep their places
+(#8124). Nightmare Shepherd's
 "you may exile it. If you do, create a token that's a copy" (Kinzu's
 "pay 2 life and exile it", Timothar's "pay {1}") is the same kind of take,
 so it resolves before Moldgraf Monstrosity's "exile it, then return two
@@ -3301,7 +3308,12 @@ its power is less than this creature's power" and Carmen, Cruel
 Skymarcher's "mana value less than or equal to Carmen's power" read their
 source's power as they resolve, so the Avengers' own Melee, or Gleam of
 Battle's counter on Carmen, goes first; another creature's Melee keeps its
-place (#7393). Morbid's "if a creature died this turn" right after the
+place (#7393). So do Halana and Alena's "where X is Halana and Alena's
+power", Maester Seymour's "equal to his power" and Fang's "where X is
+Fang's power": Luminarch Aspirant's or Citadel Siege's counter goes first,
+since it may land on that source. "That creature's power" is the creature
+the event named, read as it last existed, and no counter reaches it
+(#8123). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
 goes before Muster the Departed's populate (#7402). A return of your exiled
@@ -3529,6 +3541,13 @@ Lumbering Battlement), since what he exiles comes back when the destroy
 takes him; Day of the Dragons and Indoctrination Attendant keep their
 places. The same holds for #7159's damage dealt to each creature
 (Kozilek's Return beside Abdel Adrian).
+A token copy of a creature is a creature maker, though its label names no
+size: Helm of the Host's "copy of equipped creature", Rionya's "copies of
+another target creature you control", Mirage Phalanx's "of this
+creature" and Flamerush Rider's attacking copy go before Kamahl, Heart of
+Krosa's +3/+3, Ouroboroid's counters on each creature and Legion
+Loyalist's battalion grant. So does populate (CR 701.36a). A copy of a
+noncreature artifact, a token or "it" names no creature (#8125).
 The
 expert check behind these is
 in [Trigger prompts a player
@@ -5650,6 +5669,19 @@ the next draw is at stake. Before, both answers were unrecognised and the
 card always stayed on top: data51 saw Sunken Ruins kept on a ten-land board
 with seven cards in hand. `heuristic-clashtop` seats today's heuristic
 without it.
+
+### Which die to ignore (#8112, S75)
+
+`Config.PriceDiceIgnore` (on, `dice_ignore.go`) answers the roller's own
+"choose one of those rolls to ignore" (Probability Flux, Ichor Elixir,
+Squid Fire Knight's sticker) by ignoring the worst roll: a numbered die's
+lowest, and on the planar die anything before a chaos, which is the plane's
+own trigger for its controller. A blank and a planeswalk are equal, because
+the bot doesn't price planes, so the first answer stands between them. A
+question about another player's dice is left alone. Before, every answer
+was unrecognised and die 1 was always ignored: data87 saw a chaos under City
+of the Daleks thrown away for a blank. `heuristic-without:PriceDiceIgnore`
+seats today's heuristic without it.
 
 ### A hand traded for a draw (#7530, S75)
 
@@ -16558,6 +16590,28 @@ all of them, and an optional gift is taken or declined as before. Agitator Ant's
 goad is not priced. An activated row's counters are not read here.
 `BaselineConfig()` turns it off; `heuristic-without:PriceCounterHosts` seats
 today's heuristic without it.
+
+## A counter-doubling pick goes where the counters are (#8113, S75)
+
+Strixhaven Rivalry's chaos ("double the number of each kind of counter on any
+number of target permanents you control") priced every target at the flat pick,
+so the first set won: a Forest and a once-countered Llanowar Elves beside Cazur,
+Ruthless Stalker with five (data87, seed 8087102). `Config.PriceDoubleCounterPicks`
+(`double_counter_pick.go`) reads the clause's wording ("double the number of each
+kind of counter", "double the counters", as Deepglow Skate's says too) and prices a
+pick by what doubling adds on each target. +1/+1 counters on the bot's own
+creature are priced at `counterHostGain`, as the same counters put there would be.
+Every other counter is a flat half of `Weights.Power` apiece: loyalty and the rest
+help their controller, and −1/−1 counters hurt it. On an opponent's permanent each
+is priced the other way round. A permanent with no counters adds nothing.
+
+The sets themselves came in battlefield order. A multi-slot `pick_target` walks
+them only up to `MaxExpansionPerSource`, so Nelly Borca, the one creature with
+counters on a sixteen-permanent board, was never offered. When the sets don't all
+fit, `legal` now ranks the candidates through `Options.OrderTargets` first, as a
+cast's targets are ranked. A harmful clause keeps the engine's order.
+`BaselineConfig()` turns the pricing off;
+`heuristic-without:PriceDoubleCounterPicks` seats today's heuristic without it.
 
 ## Two additions that complete a block's kill, and Uncivil Unrest's double (#7729, S75)
 

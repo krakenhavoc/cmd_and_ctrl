@@ -90,3 +90,89 @@ func TestAnswersNowOwnDeclareAttackersThatCantWaitKeepsItsClass(t *testing.T) {
 		})
 	}
 }
+
+// #8109: every attacker has left combat in the declare attackers step
+// (here exiled), so the declare blockers step still happens (CR 508.8)
+// with nothing attacking (CR 506.4). A move with no verdict answers
+// nothing there either. With the attacker still in combat it keeps its
+// class.
+func TestAnswersNowOwnDeclareBlockersAfterEveryAttackerLeft(t *testing.T) {
+	for _, removed := range []bool{true, false} {
+		name := "attacker still attacking"
+		var want *bool
+		if removed {
+			name, want = "every attacker exiled", verdict(false)
+		}
+		t.Run(name, func(t *testing.T) {
+			b, boltCard, relicCard := declareIdleBoard(t, 0)
+			bolt := handCard(b.seat, boltCard)
+			relic := battlefieldCard(b.g, b.seat, relicCard)
+			b.attack(t, b.bear, b.other.ID)
+			// The seat's pass locks the attack in (CR 508.1); the
+			// removal comes after, in the step's priority round.
+			if err := b.g.PassPriority(); err != nil {
+				t.Fatalf("PassPriority: %v", err)
+			}
+			if removed {
+				var err error
+				b.g.WithWriteLock(func() { err = b.g.ExileCardForEffect(b.bear) })
+				if err != nil {
+					t.Fatalf("exile the attacker: %v", err)
+				}
+			}
+			if removed {
+				// Nobody is attacked any more, so nobody declares.
+				advanceTo(t, b.g, game.StepDeclareBlockers)
+			} else {
+				b.toBlockers(t, nil, b.other)
+			}
+			if b.g.Turn.Step != game.StepDeclareBlockers {
+				t.Fatalf("at %s, want declare blockers (attackers were declared, CR 508.8)", b.g.Turn.Step)
+			}
+			givePriority(b.g, b.seat)
+			moves := legal.EnumerateFor(b.g, b.seat.ID)
+			wantVerdict(t, moves, "Hand Size Relic", relic, legal.KindActivate, want)
+			if removed {
+				// With the attacker in combat, Bolt at the seat's own
+				// unblocked attacker is false by #7299's rule, so only
+				// the relic is the control.
+				wantVerdict(t, moves, "Lightning Bolt", bolt, legal.KindCast, want)
+			}
+		})
+	}
+}
+
+// #8108: turning a face-down creature face up is a special action, and it
+// reads #7991's verdict as a cast does: false in the seat's own declare
+// attackers step with nothing attacking, absent in its main phase.
+func TestAnswersNowOwnDeclareIdleTurnFaceUp(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		step game.Step
+		want *bool
+	}{
+		{"own declare attackers, nothing attacking", game.StepDeclareAttackers, verdict(false)},
+		{"own precombat main", game.StepPrecombatMain, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b, _, _ := declareIdleBoard(t, 0)
+			withMorphCast(t, "{R}")
+			down := battlefieldCard(b.g, b.seat, morphCreature())
+			b.g.WithWriteLock(func() {
+				for i := range b.g.Battlefield.Cards {
+					if b.g.Battlefield.Cards[i].InstanceID == down {
+						b.g.Battlefield.Cards[i].SetFaceDown(game.FaceDownMorphed)
+					}
+				}
+			})
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			setStepOC(b.g, tc.step)
+			givePriority(b.g, b.seat)
+			moves := legal.EnumerateFor(b.g, b.seat.ID)
+			if n := len(specialActionsOf(moves, down)); n != 1 {
+				t.Fatalf("want one turn-face-up move, got %d: %v", n, labels(moves))
+			}
+			wantVerdict(t, moves, "turn face up", down, legal.KindSpecialAction, tc.want)
+		})
+	}
+}
