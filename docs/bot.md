@@ -9642,6 +9642,12 @@ and stranded Arcane Signet. When the decision is an activation that costs
 mana, and the mana model pays for a rock and then the activation but not
 the other way round, the rock is cast first. Measured in
 [the measurement](bot-measurements/7622-a-rock-before-an-activation-and-a-cast-payoff-first.md).
+An instant or flash card in hand keeps the old order only when the mana
+left after the activation alone could pay for it (#8066,
+`RockFundsPastUnpayableInstants`): Beast Within at {2}{G} had kept
+Talisman of Dominance back from Skullclamp's equip {1} off two mana, and
+the Talisman was discarded at cleanup. Measured in
+[the measurement](bot-measurements/8066-rock-funds-past-an-unpayable-instant.md).
 
 **An idle rock in the first main phase** (#6835, `IdleRockFirstMain`,
 `idle_rock_first_main.go`). `IdleLateRocks` casts a late mana rock with

@@ -5742,6 +5742,12 @@ type Config struct {
 	// Ransom Note off a Mountain and the Signet. On in DefaultConfig;
 	// off in BaselineConfig.
 	RockFundsActivation bool
+	// RockFundsPastUnpayableInstants lets RockFundsActivation's held
+	// instant rule count only the instant and flash cards the mana left
+	// after the activation alone could pay for (#8066): Beast Within at
+	// {2}{G} no longer keeps Talisman of Dominance back from Skullclamp's
+	// equip {1} off two mana. On in DefaultConfig; off in BaselineConfig.
+	RockFundsPastUnpayableInstants bool
 	// PlanEnterPayoffsFirst orders, in the turn plan, a permanent with a
 	// declared creature-enter payoff (Impact Tremors, Purphoros) before
 	// the creatures and creature tokens it pays on (plan_enter_payoff.go,
@@ -8140,6 +8146,8 @@ func DefaultConfig() Config {
 		PlanCastPayoffsFirst: true,
 		// #7622: Arcane Signet before the Clue its mana helps crack.
 		RockFundsActivation: true,
+		// #8066: an instant the activation strands anyway keeps no rock back.
+		RockFundsPastUnpayableInstants: true,
 		// #7589: Impact Tremors before the Goblins it pays on.
 		PlanEnterPayoffsFirst: true,
 		IdleLateRocks:         true,
@@ -10353,6 +10361,7 @@ func BaselineConfig() Config {
 	c.PlanCountedDrawsLast = false
 	c.PlanCastPayoffsFirst = false
 	c.RockFundsActivation = false
+	c.RockFundsPastUnpayableInstants = false
 	c.PlanEnterPayoffsFirst = false
 	c.PlanNextTurnDiscount = 0
 	// ADR 0126 §2's amendment of 2026-10-09: an idle late rock.
