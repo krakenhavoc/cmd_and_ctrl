@@ -5533,9 +5533,9 @@ type Config struct {
 	PriceOneShotCasts bool
 	// ThreatWeightedAttacks prices an ordinary attack's damage by the
 	// defender's part of the opponents' total threat (table_threat.go,
-	// #3615): a point at the leader is worth up to 1.5 of the flat
+	// #3615): a point at the leader is worth up to 2 of the flat
 	// DamageToOpponent, a point at a seat that threatens nobody as
-	// little as half, so free damage at the weakest board no longer
+	// little as a quarter (#8030), so free damage at the weakest board no longer
 	// outbids pressure on the seat running away with the game. A kill
 	// is not scaled. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nothreatdamage`.
