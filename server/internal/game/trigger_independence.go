@@ -800,6 +800,11 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			draws[p] += n
 		}
 	}
+	// Damage a plain prevention record stops is prevented instead (#8094),
+	// which a "whenever damage is prevented" row watches (Selfless Squire).
+	if emits[EventDealDamage] && g.plainPreventionInPlayLocked() {
+		emits[EventDamagePrevented] = true
+	}
 	var entries batchEntries
 	var lives batchLives
 	for _, a := range accs {
@@ -2040,6 +2045,9 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 	}
 	for i := range g.ScopedEffects {
 		se := &g.ScopedEffects[i]
+		if plainPreventionRecord(se) {
+			continue
+		}
 		if se.Scope != ScopeNone {
 			if !allCombatDeclarationMods(se.Mods) {
 				return "", true
@@ -2090,6 +2098,71 @@ func pinnedExileInsteadRecord(se *ScopedEffect) bool {
 		}
 	}
 	return true
+}
+
+// plainPreventionRecord reports a damage-prevention record that only
+// prevents all damage to fixed recipients (#8094): "prevent all damage
+// that would be dealt to you" (Morningtide's Light, ModPreventFromSource
+// naming one player, or none for all damage), "prevent all combat damage that would be dealt
+// this turn" (Fog, ModPreventCombatDamage, with or without its player),
+// or either pinned to the permanents it names. ADR 0018's amendment of
+// 2026-12-25 (twentieth) reads past it. Its recipients are fixed (a
+// player, or objects pinned as they are, CR 400.7), it reads nothing a
+// step can change (no source, property or recipient filter rechecked
+// as the damage would be dealt, CR 615.9), and it neither spends itself
+// nor does anything with the damage it prevents, so it prevents the
+// same damage in either order. A step's declared damage to a protected
+// recipient is then an overestimate: the life it loses is the most it
+// can lose, which keeps the elimination rule asking, and a damage
+// watcher still counts as a reactor. A pinned record's duration is the
+// ripple rule's, as for any record. A charge (ModPreventDamage, or an
+// Amount), a "next damage from a source" shield, a follow-up (Then, To),
+// a random amount, "dealt to and dealt by", a redirection and any field
+// added later still make the board opaque.
+func plainPreventionRecord(se *ScopedEffect) bool {
+	if len(se.Mods) == 0 {
+		return false
+	}
+	switch se.Scope {
+	case ScopeGame:
+	case ScopeNone:
+		if len(se.Affected) == 0 {
+			return false
+		}
+	default:
+		return false
+	}
+	for _, m := range se.Mods {
+		rest := m
+		switch m.Kind {
+		case ModPreventCombatDamage:
+		case ModPreventFromSource:
+			// A pinned record protects its objects and names no player.
+			if se.Scope == ScopeNone && m.Player != uuid.Nil {
+				return false
+			}
+		default:
+			return false
+		}
+		rest.Kind, rest.Player, rest.CombatOnly = "", uuid.Nil, false
+		if !reflect.ValueOf(rest).IsZero() {
+			return false
+		}
+	}
+	return true
+}
+
+// plainPreventionInPlayLocked reports a plainPreventionRecord in the
+// game's records.
+//
+// Caller must hold g.mu.
+func (g *Game) plainPreventionInPlayLocked() bool {
+	for i := range g.ScopedEffects {
+		if plainPreventionRecord(&g.ScopedEffects[i]) {
+			return true
+		}
+	}
+	return false
 }
 
 // combatDeclarationModKinds are the mods read only as attackers or

@@ -6224,3 +6224,41 @@ No snapshot, wire or closure-field change.
   and a live-set record still ask.
 
 **Back-out.** Dropping the two `pinnedExileInsteadRecord` calls brings every prompt back.
+
+## Amendment 2026-12-25 (twentieth) — a plain prevention record to fixed recipients leaves the board readable (#8094) · Accepted · S75
+
+The trig46 audit found Morningtide's Light ("until your next turn, prevent all damage that would be dealt to you")
+making the whole board opaque for a full round: 9 of the 21 "Something in play could change how these triggers resolve"
+prompts in its 32 games, most of them batches with no damage in them (Trostani's gain beside Garruk's Uprising's draw).
+It is a `ScopeGame` record with `ModPreventFromSource`, which the eleventh amendment's rule for scoped records refused.
+Fog's "prevent all combat damage this turn" (`ModPreventCombatDamage`) was refused the same way.
+
+1. **The rule.** `plainPreventionRecord`: a record whose every mod is `ModPreventCombatDamage` or `ModPreventFromSource`
+   carrying nothing but its kind, its player and `CombatOnly`, either game-wide (`ScopeGame`: "to you", "to that player",
+   or to everything) or pinned to the permanents it protects (`ScopeNone`, naming no player), no longer makes the board
+   opaque. While one is in play, a batch that deals damage is also read as causing `EventDamagePrevented`, so a
+   "whenever damage is prevented" row (Selfless Squire) still reacts.
+2. **The argument.** The recipients are fixed: a player, everything, or objects pinned as they are (CR 400.7). The
+   record reads nothing a step can change, since it has no source, property or recipient filter to recheck as the
+   damage would be dealt (CR 615.9), and it neither spends a charge nor does anything with the damage it prevents. So it
+   prevents the same damage in either order. A step's declared damage to a protected recipient is then the most that
+   step can do: the life it is read as losing is an overestimate, which keeps the elimination rule asking (the
+   conservative direction), and a damage or life watcher still counts as a reactor. A pinned record's duration is still
+   the ripple rule's.
+3. **Not covered.** A charge (`ModPreventDamage`, or an `Amount`), whose charge goes to whichever damage comes first; a
+   "next damage from a source" shield; a follow-up (`Then`, `To`: a gain, counters or damage for the damage prevented);
+   a pinned or filtered source, a CR 615.9 recheck, a recipient filter or "you and <types> you control"; a random amount;
+   "dealt to and dealt by"; a redirection; and any field added later. All still make the board opaque.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_prevention_8094_test.go`: Morningtide's Light's record (for the active player or
+  an opponent), Fog's and Druid's Deliverance's beside God-Pharaoh's Statue's drain and a delayed draw, and Guttersnipe's
+  and Firebrand Archer's damage at a shielded opponent, resolve with no prompt, and the shield still prevents the damage.
+  A 3-point charge and a combat shield with a follow-up still make the board opaque; Selfless Squire beside damage at its
+  shielded controller still asks (reactor), and Vivi's damage at a shielded opponent at 1 life beside Ugin's exile of
+  their permanent still asks (elimination).
+
+**Back-out.** Dropping the `plainPreventionRecord` call in `triggerOrderBoardOpaqueLocked` brings every prompt back.
