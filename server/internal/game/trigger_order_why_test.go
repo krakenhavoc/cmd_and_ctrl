@@ -3,6 +3,8 @@ package game
 import (
 	"strings"
 	"testing"
+
+	"github.com/google/uuid"
 )
 
 // trigger_order_why_test.go — #3015: the "Order your triggers" prompt
@@ -197,5 +199,31 @@ func TestWhyNamesALegendByItsShortName(t *testing.T) {
 		if got := whyCardName(c.card); got != c.want {
 			t.Errorf("%q named as %q, want %q", c.card.Name, got, c.want)
 		}
+	}
+}
+
+// #8089: a face-up plane is in the command zone, not in a zone the card
+// index covers, so an undescribed planar row used to give the sentence
+// that names no card. It names the plane, as a permanent's row names
+// the permanent.
+func TestWhyNamesAFaceUpPlane(t *testing.T) {
+	g, me := planechaseMain(t)
+	plane := g.PlanarFaceUpCards()[0]
+	if err := g.SetTriggerOrderPreference(me.ID, TriggerOrderWhenItMatters); err != nil {
+		t.Fatal(err)
+	}
+	var log []string
+	queueTriggerForTest(g, me, plane.InstanceID, "planar row", &log)
+	queueTriggerForTest(g, me, uuid.New(), "other row", &log)
+	if drainForTest(g) {
+		t.Fatal("the batch drained, want it held")
+	}
+	prompt := findTriggerOrderPrompt(g, me.ID)
+	if prompt == nil {
+		t.Fatal("no prompt")
+	}
+	want := "The game can't yet compare " + possessive(plane.Name) + " trigger with the others, so it can't tell whether the order matters."
+	if prompt.TriggerOrderWhy != want {
+		t.Errorf("prompt says %q, want %q", prompt.TriggerOrderWhy, want)
 	}
 }
