@@ -28,6 +28,7 @@ func init() {
 		Rank:         &game.RankPregame{StartingLife: 50},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "Resuscitation Pack — {5}: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery and only once.",
+			Purpose:      effects.ForTargets(effects.Reanimates(0)), // #7625
 			Zones:        effects.RankZone,
 			Cost:         effects.ManaCost("{5}"),
 			Targets:      effects.TargetCreatureInYourGraveyard(),

@@ -25,6 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield. Activate only during your upkeep.",
+			Purpose:   effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:      effects.Plus(effects.TapCost(), effects.SacrificeACreature()),
 			Condition: effects.DuringYourUpkeep(),
 			Targets:   effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),

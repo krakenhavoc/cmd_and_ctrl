@@ -31,8 +31,9 @@ func init() {
 			effects.S82OldB853SporeUpkeep("Propagator Primordium"),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "Remove three spore counters from Propagator Primordium: Return target Fungus creature card from your graveyard to the battlefield.",
-			Cost:  effects.S82OldB853SporeCost(),
+			Label:   "Remove three spore counters from Propagator Primordium: Return target Fungus creature card from your graveyard to the battlefield.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
+			Cost:    effects.S82OldB853SporeCost(),
 			Targets: effects.TargetCardInGraveyard("target Fungus creature card from your graveyard",
 				effects.Creature(), effects.HasSubtype("Fungus"), effects.YouOwn()),
 			Effect: effects.OldB775ReturnTargetCreatureCardToBattlefield,
