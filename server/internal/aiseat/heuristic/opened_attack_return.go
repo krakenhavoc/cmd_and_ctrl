@@ -26,9 +26,9 @@ import (
 // spell that leaves a ground token still opens the air, and a 1/1 in place
 // of a 5/5 still opens the ground.
 
-// openedAttack is the attack pick t (creature bc) of a removal cast opens:
+// removalOpens is the attack pick t (creature bc) of a removal cast opens:
 // cantBlockValue's gain, or less when what the removal returns can block.
-func (p *Policy) openedAttack(st *state, card *protocol.CardView, cp castParams, t targetRef, bc *protocol.CardView) float64 {
+func (p *Policy) removalOpens(st *state, card *protocol.CardView, cp castParams, t targetRef, bc *protocol.CardView) float64 {
 	picks := []*protocol.CardView{bc}
 	gain := p.cantBlockValue(st, picks)
 	if gain <= 0 || !p.cfg.OpenedAttackMeetsReturn {
@@ -41,7 +41,7 @@ func (p *Policy) openedAttack(st *state, card *protocol.CardView, cp castParams,
 	for _, o := range st.opps {
 		if o.ID == bc.Controller {
 			ns := p.forecastState(st, append(copyCards(st), bodies...))
-			return min(gain, p.cantBlockGain(st, ns, o, picks))
+			return min(gain, p.cantBlockGain(st, ns, o, picks, false))
 		}
 	}
 	return gain

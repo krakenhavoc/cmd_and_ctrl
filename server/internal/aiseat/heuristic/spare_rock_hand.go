@@ -35,8 +35,9 @@ func (p *Policy) spareRockHandWant(st *state) int {
 		return 0
 	}
 	first, second := 0, 0
+	skip := p.spareWantSkips(st)
 	consider := func(c *protocol.CardView, tax int) {
-		if isLand(c) {
+		if isLand(c) || (skip != nil && skip(c)) {
 			return
 		}
 		mv := manaValue(c.ManaCost, 0) + tax

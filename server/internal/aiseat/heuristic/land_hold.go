@@ -101,7 +101,12 @@ func (p *Policy) biggerXIsWorse(st *state, m legal.Move, land *protocol.CardView
 	}
 	cp := decode[castParams](m.Params)
 	xs := 1
-	if card := st.castSource(cp.InstanceID); card != nil {
+	card := st.castSource(cp.InstanceID)
+	if p.stealXBounded(card, len(cp.OptionalCosts) > 0) != nil {
+		// #8259: the smaller X stays on offer beside the bigger one.
+		return false
+	}
+	if card != nil {
 		xs = max(strings.Count(strings.ToUpper(card.ManaCost), "{X}"), 1)
 	}
 	mm := p.manaModel(st)

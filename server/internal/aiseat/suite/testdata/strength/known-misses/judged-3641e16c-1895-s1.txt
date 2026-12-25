@@ -1,0 +1,1 @@
+judged (cast): Predators' Hour cast in the second main phase after a combat with no attack, for leftover mana (+0.10): its menace and combat-damage exile have no combat left this turn. [#8229: the frozen view predates the TeamPump the card now declares; stamped with it the bot passes (issue8229_test.go)]; chose "Cast Predators' Hour"

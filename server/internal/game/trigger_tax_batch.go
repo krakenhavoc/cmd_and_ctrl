@@ -128,14 +128,19 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 		}
 		entries.unknown, lives.unknown = true, true
 	}
+	var drawers batchDraws
 	if len(draws) > 0 {
 		emits[EventDrawCard] = true
+		drawers.drawers = map[uuid.UUID]bool{}
+		for p := range draws {
+			drawers.drawers[p] = true
+		}
 	}
 	if len(guarded) > 0 {
 		emits[EventCounterSpell] = true
 		emits[EventZoneMove] = true
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, batchCounters{unknown: true}); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}, true
 	}
 	if g.writtenObjectsRippleLocked(guarded) {

@@ -227,6 +227,14 @@ type GraveyardConfig struct {
 	// (enter_reanimate.go, #7900). On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEnterReanimation bool
+	// EnterReanimateAnyGraveyard prices an enters reanimation that may
+	// take a card from any graveyard (EntersReanimatesAnyGraveyard:
+	// Necromancy) by the best such card in every graveyard, opponents'
+	// included, on a cast that keeps the permanent (enter_reanimate.go,
+	// #8238). Off (the baseline and
+	// `heuristic-without:EnterReanimateAnyGraveyard`) such a card's
+	// trigger is left out, and Necromancy is a bare enchantment.
+	EnterReanimateAnyGraveyard bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -363,6 +371,12 @@ type GraveyardConfig struct {
 	// arena's `heuristic-takesreanimationtarget`) the return ignores the
 	// spell.
 	KeepReanimationTarget bool
+	// KeepBoardReanimationTarget charges it, too, what it was worth as the
+	// target of a reanimation ability of the bot's own permanents, ready
+	// next turn: Liliana, Death's Majesty's −3 (board_reanimator.go,
+	// #7625). It needs KeepReanimationTarget. Off (the baseline) the
+	// return counts only the spells in hand.
+	KeepBoardReanimationTarget bool
 	// PriceFaceUpReturns prices the turn_face_up special action of a
 	// permanent whose Purpose.FaceUp declares a graveyard return to hand
 	// by what the bot's graveyard holds of that kind, at Weights.Hand a
@@ -394,6 +408,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.OwnReturnPricesCreatures = true
 	// #7900: an enters trigger's reanimation is priced with its return.
 	c.PriceEnterReanimation = true
+	// #8238: and Necromancy's from any graveyard.
+	c.EnterReanimateAnyGraveyard = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -474,6 +490,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.FuelReadsAltCosts = true
 	c.PriceReturnLifeLoss = true
 	c.KeepReanimationTarget = true
+	c.KeepBoardReanimationTarget = true
 	// #7975: Den Protector's flip is priced by the card it returns.
 	c.PriceFaceUpReturns = true
 }
@@ -497,6 +514,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.OwnReturnReadsGraveyard = false
 	c.OwnReturnPricesCreatures = false
 	c.PriceEnterReanimation = false
+	c.EnterReanimateAnyGraveyard = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.DrainCountsReturns = false
@@ -530,5 +548,6 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.FuelReadsAltCosts = false
 	c.PriceReturnLifeLoss = false
 	c.KeepReanimationTarget = false
+	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 }

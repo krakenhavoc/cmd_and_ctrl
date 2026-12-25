@@ -25,6 +25,12 @@ var printedTokenCopy = regexp.MustCompile(`^create a token that's a copy of targ
 // ("isn't legendary", another ability) does not match.
 var printedHasteCopy = regexp.MustCompile(`^(?:choose any number of target creatures you control\. for each of them, )?create a token that's a copy of (?:target [^.,]*|that creature), except (?:it has haste\.|it has haste and "at the beginning of the end step, (?:sacrifice|exile) this token\."$|it's an artifact in addition to its other types\.)`)
 
+// printedCopiesWithAbility is "create X tokens that are copies of target
+// creature you control, except they have" one more ability (Aggressive
+// Biomancy, #8072): each copy keeps the name and the supertypes, so the
+// legend rule meets them as plain copies.
+var printedCopiesWithAbility = regexp.MustCompile(`^create (?:x|two|three) tokens that are copies of target [^.,]*(?:\.$|, except they have ")`)
+
 // TestMakesTokenCopyMatchesThePrintedCard holds
 // TargetPurpose.MakesTokenCopy (#7575) to the printed card, both ways: a
 // spell in the catalog whose own line is the plain copy, or the copy with
@@ -47,7 +53,7 @@ func TestMakesTokenCopyMatchesThePrintedCard(t *testing.T) {
 			for _, line := range strings.Split(f.Text, "\n") {
 				text := strings.ToLower(strings.TrimSpace(oracletext.StripReminder(line)))
 				m := printedTokenCopy.FindStringSubmatch(text)
-				if printedHasteCopy.MatchString(text) {
+				if printedHasteCopy.MatchString(text) || printedCopiesWithAbility.MatchString(text) {
 					want = true
 				}
 				// Mythos of Illuna's copy may have an ability that fights.

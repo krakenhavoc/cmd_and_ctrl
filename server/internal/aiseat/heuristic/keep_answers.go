@@ -45,7 +45,8 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 	}
 	cp := decode[castParams](m.Params)
 	card := st.castCard(cp)
-	if card == nil || !isType(card, "instant") || isPermanentSpell(card) {
+	sorcery := p.cfg.KeepSorceryAnswers && card != nil && isType(card, "sorcery")
+	if card == nil || !isType(card, "instant") && !sorcery || isPermanentSpell(card) {
 		return false
 	}
 	targets := spellTargets(card, cp)
@@ -67,12 +68,16 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 			// kills this target may not kill a bigger one: no reserve.
 			return false
 		}
-		if opensAttack && isCreature(bc) && p.openedAttack(st, card, cp, t, bc) > p.cfg.PassThreshold {
+		if opensAttack && isCreature(bc) && p.removalOpens(st, card, cp, t, bc) > p.cfg.PassThreshold {
 			return false
 		}
 		threat += st.cardTargetValue(p.cfg, t.ID)
 	}
-	return threat < p.cfg.KeepAnswerThreat/float64(max(st.instantAnswers(p.cfg), 1))
+	n := st.instantAnswers(p.cfg)
+	if sorcery {
+		n += st.sorceryAnswers()
+	}
+	return threat < p.cfg.KeepAnswerThreat/float64(max(n, 1))
 }
 
 // instantAnswers counts the instants in the bot's hand that remove a
@@ -95,7 +100,14 @@ func (st *state) instantAnswers(cfg Config) int {
 
 // instantAnswer reports whether hand card c is one instantAnswers counts.
 func instantAnswer(c *protocol.CardView) bool {
-	if !isType(c, "instant") || c.Purpose == nil {
+	return isType(c, "instant") && answerPurpose(c)
+}
+
+// answerPurpose reports whether hand card c's purpose removes a
+// permanent: it declares "remove", or a target entry deals damage or
+// exiles.
+func answerPurpose(c *protocol.CardView) bool {
+	if c.Purpose == nil {
 		return false
 	}
 	if c.Purpose.Declares("remove") {

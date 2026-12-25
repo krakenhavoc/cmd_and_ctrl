@@ -468,6 +468,13 @@ type Purpose struct {
 	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
 	// reader charges it to the return it prices.
 	EntersReanimatesLosesLife bool
+	// EntersReanimatesAnyGraveyard is set beside EntersReanimates when
+	// the trigger's target is a card in any graveyard, not only its
+	// controller's (#8238): Necromancy's "Put target creature card from a
+	// graveyard onto the battlefield under your control". A reader prices
+	// the return by the best such card in every graveyard. Declared on
+	// the card only.
+	EntersReanimatesAnyGraveyard bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -601,6 +608,15 @@ type Purpose struct {
 	// reader prices the survive only on a cast that promises the gift.
 	// Declared on the card only.
 	SurviveNeedsGift bool
+	// SurviveBlinksSelf is set on an activated row whose `survive` answer
+	// exiles its own source and returns it to the battlefield at once
+	// (#8241): Aethergeode Miner's "Pay {E}{E}: Exile this creature, then
+	// return it to the battlefield under its owner's control". It comes
+	// back as a new object (CR 400.7), so an item that targets the
+	// creature no longer finds it, but the creature is back before an
+	// untargeted sweep resolves and dies to it. A reader prices the
+	// survive against a targeted item only. Declared on the row only.
+	SurviveBlinksSelf bool
 	// RemovesByBounce is set on a spell whose removal of its target
 	// permanent returns it to its owner's hand (#7088): Into the Roil,
 	// Repulse. Indestructible does not answer it either (CR 702.12b
@@ -1101,6 +1117,13 @@ type Purpose struct {
 	// Dáin of the Ancient Halls "dwarf", Eivor, Battle-Ready
 	// "equipment". Refused on any other row.
 	DamageEachOpponentPerType string
+	// DamageDefenderPerType is a counted amount (#8234): the lowercase
+	// type whose permanents under the DEFENDING player's control are the
+	// damage a self_attacks row deals that player: Generous Plunderer's
+	// "damage to defending player equal to the number of artifacts they
+	// control" is "artifact". Refused on any other row, and beside a
+	// damage to each opponent.
+	DamageDefenderPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -2047,6 +2070,18 @@ const (
 // most one per clause.
 type TargetPurposes []TargetPurpose
 
+// TapEffect is what a clause that only taps does to its picked permanent
+// (TargetPurpose.Taps). The empty value is none.
+type TapEffect string
+
+const (
+	// TapEffectTap taps it: "Tap target creature."
+	TapEffectTap TapEffect = "tap"
+	// TapEffectTapOrUntap taps or untaps it, as its controller chooses:
+	// "You may tap or untap target permanent."
+	TapEffectTapOrUntap TapEffect = "tap_or_untap"
+)
+
 // TargetPurpose is what a spell or an ability does to the target chosen
 // for one of its clauses, as printed amounts. A player amount (draws,
 // discards, tokens, life gained or lost) is that player's; Damage is
@@ -2194,8 +2229,9 @@ type TargetPurpose struct {
 	// resolution), and "can't be blocked this turn" (#4312). A harm's
 	// "can't block this turn" is Pump.CantBlock (#4977). Nil for an
 	// amount counted at resolution (+X/+X) with nothing else printed.
-	// Declared only beside UntilEndOfTurn. A pointer so TargetPurpose
-	// stays comparable.
+	// Declared only beside UntilEndOfTurn, or beside a Lasting benefit for
+	// the +1/+1 and keyword counters it puts on the pick (#8250, Gift of
+	// the Viper). A pointer so TargetPurpose stays comparable.
 	Pump *Pump
 	// PumpPowerIsX and PumpToughnessIsX are set when the power, or the
 	// toughness, a benefit until end of turn adds is the spell's or
@@ -2250,7 +2286,8 @@ type TargetPurpose struct {
 	// haste" spells (Heat Shimmer, Electroduplicate, Twinflame, #8072)
 	// declare it too: their exception only adds haste, an end-step
 	// sacrifice or exile, or the artifact type, and the legend rule takes
-	// the copy at once. Any other exception ("except it isn't legendary",
+	// the copy at once. So does Aggressive Biomancy, whose copies only gain
+	// an ability. Any other exception ("except it isn't legendary",
 	// "except it's a 1/1 green Frog") does not declare it. Declared only on a
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
@@ -2266,6 +2303,23 @@ type TargetPurpose struct {
 	// Declared only on a clause that can pick a permanent, and on no
 	// other change to the same pick (Flickers included).
 	FlickersLater bool
+	// Taps is set when all the clause does to its picked permanent is tap
+	// it, or tap or untap it (#7627): Gustcloak Cavalier's "you may tap
+	// target creature", Merrow Reejerey's "you may tap or untap target
+	// permanent". The permanent untaps in its controller's next untap
+	// step (CR 502.3), so a reader prices the pick by what the tap stops
+	// until then, not as removal. What the effect does besides, to its
+	// source or to a player, is not part of it. Declared only on a clause
+	// that can pick a permanent, and on no other change to the same pick.
+	Taps TapEffect
+	// Sacrifices is set when the clause's picked player sacrifices one
+	// permanent of their choice of this kind (#7629): Archon of Cruelty's
+	// "target opponent sacrifices a creature or planeswalker of their
+	// choice" is "creature or planeswalker". A reader prices the player by
+	// the permanent that costs them least. The other amounts of the entry
+	// (Discards, LifeLoss) are given to the same player. Declared only on
+	// a clause that can pick a player.
+	Sacrifices string
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -2438,7 +2492,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -3439,6 +3493,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
+		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
@@ -3498,6 +3553,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 
 		// #7963 (self_sacrifice_doom.go).
 		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature || o.UpkeepSacrificesSelfWithoutCreature,
+
+		// #8238 (enter_reanimate.go).
+		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard || o.EntersReanimatesAnyGraveyard,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.

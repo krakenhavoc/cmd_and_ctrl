@@ -388,6 +388,11 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// oppSearchOnTop is set when the stack's top item is an opponent's
+	// and searches its controller's library (#8236, oppSearchOnTop): a
+	// cast of a permanent that pays out on that search matches
+	// (searchPunisherVerdict).
+	oppSearchOnTop bool
 	// surviveTargets holds the seat's permanents that an opponent's item
 	// on the stack targets with something indestructible or regeneration
 	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
@@ -539,6 +544,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
 	w.readOwnTop(g, seat)
+	w.oppSearchOnTop = oppSearchOnTop(g, seat)
 	return w
 }
 
@@ -1102,6 +1108,15 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 		}
 		targeted := false
 		yours := false
+		// #8254: a trigger that counters the seat's spell or ability with
+		// no target (ward, CR 702.21a; Vexing Bauble's "counter that
+		// spell") is aimed at it as a Counterspell is (#8126).
+		if id, ok := g.CounteredItemForEffect(e.item); ok {
+			if it := g.StackMeta[id]; it != nil && it.Controller == seat {
+				onStack |= game.AnswerProtect
+				yours = true
+			}
+		}
 		// harmless is read once, and only for an item that targets a
 		// permanent the seat controls (#7357, target_on_permanent.go).
 		harmless := sync.OnceValue(func() bool { return harmlessToItsTarget(g, e) })
@@ -2027,5 +2042,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 		now := true
 		return &now
 	}
-	return w.verdictMatching(w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card), answers, targetsStack, nil)
+	return w.searchPunisherVerdict(card, w.verdictMatching(w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card), answers, targetsStack, nil))
 }

@@ -44,8 +44,9 @@ func init() {
 				Effect:  effects.PutPlusOneCounterOnEachLegalTarget,
 			},
 			{
-				Label: "−2: Return target creature card with mana value 2 or less from your graveyard to the battlefield.",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Return target creature card with mana value 2 or less from your graveyard to the battlefield.",
+				Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
+				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCardInGraveyard("target creature card with mana value 2 or less from your graveyard",
 					effects.YouOwn(), effects.Creature(), effects.ManaValueLE(2)),
 				Effect: effects.B26ReturnFirstLegalGraveyardTargetToBattlefield,

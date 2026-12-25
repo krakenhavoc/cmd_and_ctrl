@@ -83,6 +83,14 @@ export interface AutoTapCastParams {
   // creature changes the PRICE (its mana value comes off the generic),
   // and a creature named to a sacrifice may still tap for mana first.
   altCostIDs?: string[];
+  // tap50 (#8213): the modes and targets of a cast already announced,
+  // which only the "Auto-tap & cast" retry has. Escalate's and Spree's
+  // mana is per mode and strive's per target, so they change the PRICE,
+  // and a targeted mana creature is tapped last (#7926). Only card and
+  // player refs are sent. The mid-announce pickers open before modes
+  // and targeting, so castPreviewParams never sets them.
+  modes?: number[];
+  targets?: { kind: "card" | "player"; id: string }[];
 }
 
 // castPreviewParams projects the choices announced so far onto the
@@ -240,6 +248,28 @@ export function castPreviewParamsFromPayload(
     payload.cost_branch >= 0
   ) {
     out.costBranch = payload.cost_branch;
+  }
+  if (Array.isArray(payload.modes)) {
+    const modes = payload.modes.filter(
+      (n): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0,
+    );
+    if (modes.length > 0) out.modes = modes;
+  }
+  const targets = targetsFromPayload(payload.targets);
+  if (targets.length > 0) out.targets = targets;
+  return out;
+}
+
+// targetsFromPayload reads the card and player refs of a cast_spell
+// payload's `targets`, the two kinds a target-reading cost can see.
+function targetsFromPayload(v: unknown): { kind: "card" | "player"; id: string }[] {
+  if (!Array.isArray(v)) return [];
+  const out: { kind: "card" | "player"; id: string }[] = [];
+  for (const e of v) {
+    const w = (e && typeof e === "object" ? e : {}) as Record<string, unknown>;
+    if ((w.kind === "card" || w.kind === "player") && typeof w.id === "string" && w.id !== "") {
+      out.push({ kind: w.kind, id: w.id });
+    }
   }
   return out;
 }

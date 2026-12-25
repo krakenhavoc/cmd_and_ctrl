@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay {E}{E}: Exile this creature, then return it to the battlefield under its owner's control.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurviveBlinksSelf: true}, // #8241: back before a sweep resolves
 			Cost:    effects.PayEnergy(2),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {

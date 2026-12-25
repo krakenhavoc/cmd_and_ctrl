@@ -60,6 +60,11 @@ func (p *Policy) holdsRemoval(st *state, m legal.Move) bool {
 // holdsRemovalUnless is holdsRemoval with fights saying which picks are in
 // a combat with the bot that lets the removal go (hold_chip_attack.go).
 func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id string) bool) bool {
+	if p.turnGrantEnds(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends before the turn the
+		// hold waits for.
+		return false
+	}
 	if p.discardedAtCleanup(st, m) && !p.cleanupSparesAnswer(st, m) {
 		// #6969 (cleanup_release.go): the cleanup would discard it.
 		return false
@@ -141,7 +146,7 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// remove it now, before it resolves (stack_hold.go).
 			return false
 		}
-		if opensAttack && p.openedAttack(st, card, cp, t, bc) > p.opensAttackBar() {
+		if opensAttack && p.removalOpens(st, card, cp, t, bc) > p.opensAttackBar() {
 			return false
 		}
 	}

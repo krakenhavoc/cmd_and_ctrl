@@ -198,6 +198,14 @@ type CardFlowConfig struct {
 	// the arena's `heuristic-drawspastnextturn`) such a draw is priced at
 	// nothing for the cards under the floor, as before.
 	DrawsKeepNextTurn bool
+	// LibraryFloorGatesLands refuses a land drop whose own declared
+	// landfall rows (Zimone's manifest dread) and a land search whose lands
+	// and landfall take the bot's library under the library clock's floor
+	// (library_floor_lands.go, #8237), as a mill or a dredge under it is.
+	// Needs PriceLibraryClock. Off (the baseline and the arena's
+	// `heuristic-without:LibraryFloorGatesLands`) only one that empties the
+	// library is refused, as before.
+	LibraryFloorGatesLands bool
 	// PriceTargetDrawsX reads a target entry's DrawsIsX ("target player
 	// draws X cards": Blue Sun's Zenith, Braingeyser) as a draw of the X
 	// the move announces (target_draws_x.go, #7959), so the bot aims it
@@ -482,6 +490,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #6790: the library is a clock.
 	c.PriceLibraryClock = true
 	c.DrawsKeepNextTurn = true
+	// #8237: and a land drop or search under its floor.
+	c.LibraryFloorGatesLands = true
 	// #7959: Blue Sun's Zenith draws the bot its X.
 	c.PriceTargetDrawsX = true
 	// #8111: and a search pick its found card's enters purposes.
@@ -612,6 +622,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceDrawEngines = false
 	c.PriceLibraryClock = false
 	c.DrawsKeepNextTurn = false
+	c.LibraryFloorGatesLands = false
 	c.PriceTargetDrawsX = false
 	c.SearchPricesEnters = false
 	c.PriceFreeChoiceValue = false

@@ -93,6 +93,16 @@ type EntryWatch struct {
 	// YourControl: only a permanent entering under the row's
 	// controller's control ("a land you control").
 	YourControl bool
+	// Subtypes: only a permanent with at least one of these subtypes
+	// entering ("whenever a Dragon you control enters", Sword of the
+	// Squeak's "a Hamster, Mouse, Rat, or Squirrel you control", #8203).
+	// Empty: no subtype filter.
+	Subtypes []string
+}
+
+// Declared reports whether the row declares any entry filter.
+func (w EntryWatch) Declared() bool {
+	return w.Land || w.YourControl || len(w.Subtypes) > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -209,6 +219,17 @@ type TriggeredAbility struct {
 	// EventCast and counters item.Trigger.Event.CardID. False on every
 	// other row.
 	CountersEventSpell bool
+
+	// CountersEventItem declares, as data beside the Effect, that this
+	// row's effect counters the spell or ability that made a permanent
+	// a target, unless its controller pays (ward, CR 702.21a; Amulet of
+	// Safekeeping, Diffusion Sliver). The trigger has no target: the
+	// item it counters is item.Trigger.Event.StackItemID. The trigger is
+	// unchanged; smart auto-pass reads it (CounteredItemForEffect,
+	// #8254) so a "can't be countered" grant answers it. Set it only on
+	// a row that watches EventBecomesTarget and counters that item.
+	// False on every other row.
+	CountersEventItem bool
 
 	// HostEffect marks a host's "When this creature enters, [effect]"
 	// row (S7-09, augment.go): the ability an augment card completes

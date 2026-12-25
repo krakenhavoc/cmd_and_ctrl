@@ -453,7 +453,7 @@ func hasEdge(st *state, def *SeatEval) bool {
 	return mine > theirs
 }
 
-// afterExchange is the board at the start of my next turn, as the
+// afterExchangeNow is the board at the start of my next turn, as the
 // attrition search assumes it: every creature o kills gone, except a
 // commander of theirs, which is cast again, and a commander of mine o
 // casts again (mineBack), which is back summoning sick unless it has
@@ -463,7 +463,7 @@ func hasEdge(st *state, def *SeatEval) bool {
 // more cast from the command zone, so a second trade in the same line
 // pays the higher tax. Other seats are left as they are. The view is a
 // copy; st is not touched.
-func (st *state) afterExchange(def *SeatEval, o outcome, x exchange) (*state, *SeatEval) {
+func (st *state) afterExchangeNow(def *SeatEval, o outcome, x exchange) (*state, *SeatEval) {
 	cards := make([]protocol.CardView, 0, len(st.view.Battlefield.Cards))
 	for _, c := range st.view.Battlefield.Cards {
 		if st.borrowed[c.InstanceID] {

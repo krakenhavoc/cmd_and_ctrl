@@ -103,6 +103,12 @@ type BlockConfig struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// SacrificeGainBlocks counts, in the same checks, the life that seat
+	// gains by sacrificing its creatures to a free outlet it controls
+	// through its own life-gain death payoffs and doublers
+	// (sacrifice_gain_blocks.go, #8233). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SacrificeGainBlocks`.
+	SacrificeGainBlocks bool
 	// MenaceBlocks makes the combat block model (matchBlocks) read
 	// menace: an attacker with menace that fewer than two of the
 	// defender's blockers could block goes through (CR 702.111b). Before,
@@ -432,6 +438,14 @@ type BlockConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocombatgrants`.
 	GrantCombatSaves bool
+	// PriceLastingPumps prices counters put on the bot's own creature (a
+	// target purpose with `lasting` "benefit" and a `pump`: Gift of the
+	// Viper) by the declared block they change or the item on the stack
+	// they save it from (lasting_pump.go, #8250). Off (the baseline and
+	// `heuristic-without:PriceLastingPumps`) such a pick is the flat
+	// OwnPermanentTarget, and the bot never cast the card. On in
+	// DefaultConfig.
+	PriceLastingPumps bool
 	// BlockSavesWalkers prices the damage a block stops on an attacker
 	// aimed at the bot's own planeswalker by the share of the walker it
 	// keeps, not by life (block_walker.go, #6899). On in DefaultConfig;
@@ -464,6 +478,14 @@ type BlockConfig struct {
 	// Titania under its own shield). Off (the baseline and
 	// `heuristic-without:BlockReadsPlayerShields`) the damage counts.
 	BlockReadsPlayerShields bool
+	// BlockSetReadsShields reads the same shield in #3066's
+	// BlockSetSurvives: under a shield already up, finishing now kills
+	// no one, so no "set that survives" is forced (block_player_shield.go,
+	// #8231: five blockers on Kodama and a 1/1 Squire into a 9/13, each
+	// below passing, behind Selfless Squire's own shield). Off (the
+	// baseline and `heuristic-without:BlockSetReadsShields`) the set
+	// counts every unblocked point.
+	BlockSetReadsShields bool
 	// HeldFogReadsCantCast leaves a held Fog stamped `cant_cast` out of
 	// BlockHeldFog's test (block_fog.go, #3615 judged25): under an
 	// opponent's "your opponents can't cast spells during your turn"
@@ -660,6 +682,8 @@ func blockDefaults(c *BlockConfig) {
 	c.PurposedRowsKeepBlocker = true
 	// #6727: a lifelink blocker's gain counts against a kill.
 	c.LifelinkBlocks = true
+	// #8233: a free outlet's death-payoff gain counts against a kill.
+	c.SacrificeGainBlocks = true
 	// #6610: one blocker cannot stop a menace attacker.
 	c.MenaceBlocks = true
 	c.ExtraBodiesBlock = true
@@ -764,6 +788,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockHalvingHits = true
 	// #6637: Mother of Runes saves a blocker.
 	c.GrantCombatSaves = true
+	// #8250: and counters that change a block.
+	c.PriceLastingPumps = true
 	// #7819: no station past the highest station number.
 	c.StationStopsWhenFull = true
 	// #6791: a tap cost pays for the blockers it taps.
@@ -779,6 +805,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockHeldFog = true
 	// #7728: a shield already up.
 	c.BlockReadsPlayerShields = true
+	// #8231: and so does the set that survives.
+	c.BlockSetReadsShields = true
 	// judged25: a Fog the table stops casting is no Fog.
 	c.HeldFogReadsCantCast = true
 	// data66: a Fog the open mana's colours can't pay is no Fog.
@@ -870,11 +898,13 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockNextAttack = false
 	c.BlockHalvingHits = false
 	c.GrantCombatSaves = false
+	c.PriceLastingPumps = false
 	c.BlockSavesWalkers = false
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.BlockReadsPlayerShields = false
+	c.BlockSetReadsShields = false
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
 	c.SplitHalfCasts = false
@@ -898,6 +928,7 @@ func blockBaseline(c *BlockConfig) {
 	c.StationStopsWhenFull = false
 	c.PurposedRowsKeepBlocker = false
 	c.LifelinkBlocks = false
+	c.SacrificeGainBlocks = false
 	c.MenaceBlocks = false
 	c.ExtraBodiesBlock = false
 	c.BlockKillsYield = false

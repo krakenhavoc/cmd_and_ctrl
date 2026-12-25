@@ -81,6 +81,13 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocrewattacks`.
 	PriceCrewAttacks bool
+	// CrewCountsAttackTriggers adds to that crew price what the crewed
+	// Vehicle's attack sets off among the bot's own declared attack
+	// triggers, its own "whenever this Vehicle attacks" first
+	// (crew_attack.go, #8240: Rolling Hamsphere's three Hamsters). Off
+	// (BaselineConfig and `heuristic-without:CrewCountsAttackTriggers`)
+	// the crew is worth the Vehicle's attack alone.
+	CrewCountsAttackTriggers bool
 	// PriceCantBlock prices a declared "can't block this turn" on an
 	// opponent's creature (Pump.CantBlock, #4977, cant_block.go) by the
 	// attack it opens: on the bot's own turn before blockers, the swing
@@ -160,6 +167,13 @@ type AttackConfig struct {
 	// be declared (attack_pings.go, #6610). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noselfattackdamage`.
 	SelfAttackDamage bool
+	// SelfAttackDefenderDamage counts, in the same checks, what a
+	// "whenever this attacks" row deals the defending player counted on
+	// that player's permanents (Purpose.DamageDefenderPerType: Generous
+	// Plunderer's artifacts), for the seat being checked
+	// (attack_defender_damage.go, #8234). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SelfAttackDefenderDamage`.
+	SelfAttackDefenderDamage bool
 	// PriceAttackPings adds the pings AttackPings counts to the price of a
 	// swing that does not kill: wideValue's damage and attackValue's, at
 	// the rate and threat scale of combat damage (attack_ping_price.go,
@@ -893,6 +907,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackPings = true
 	// #6610: and Tectonic Giant's 3 to each opponent as it attacks.
 	c.SelfAttackDamage = true
+	// #8234: Generous Plunderer's damage to the defender's artifacts.
+	c.SelfAttackDefenderDamage = true
 	// #6868: and in the price of a swing that does not kill.
 	c.PriceAttackPings = true
 	// #6767: one removal card, its best pick held, is not spent on a
@@ -975,6 +991,8 @@ func attackDefaults(c *AttackConfig) {
 	c.WaitPastGoadEnds = true
 	// A crew before attackers is priced by the Vehicle's attack.
 	c.PriceCrewAttacks = true
+	// #8240: and the attack triggers the crewed Vehicle sets off.
+	c.CrewCountsAttackTriggers = true
 	// #3615: damage at the leader is worth more than at the weakest.
 	c.ThreatWeightedAttacks = true
 	// #3615: an attack meets its blockers in damage-step order.
@@ -1161,6 +1179,7 @@ func attackBaseline(c *AttackConfig) {
 	c.OwnAttackPumps = false
 	c.AttackPings = false
 	c.SelfAttackDamage = false
+	c.SelfAttackDefenderDamage = false
 	c.PriceAttackPings = false
 	c.KeepBestPick = false
 	c.BestPickInCombat = false
@@ -1204,6 +1223,7 @@ func attackBaseline(c *AttackConfig) {
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false
 	c.PriceCrewAttacks = false
+	c.CrewCountsAttackTriggers = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false

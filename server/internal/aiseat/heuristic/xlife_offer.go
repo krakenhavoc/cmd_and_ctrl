@@ -7,6 +7,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // xlife_offer.go is Config.OfferXLifeSteps (#6711): the bot asks the
@@ -31,14 +32,37 @@ import (
 // XOfferer is implemented by Policy. See aiseat.XOfferer.
 var _ aiseat.XOfferer = (*Policy)(nil)
 
-// XOffer implements aiseat.XOfferer. Nil with Config.OfferXLifeSteps off.
+// XOffer implements aiseat.XOfferer: the X values of a pay-X-life sweep
+// (Config.OfferXLifeSteps) and of an enters steal bounded by X
+// (Config.StealAtCheapestX, enter_steal_x.go). Nil with both off.
 func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
-	if !p.cfg.OfferXLifeSteps {
+	if !p.cfg.OfferXLifeSteps && !p.cfg.StealAtCheapestX {
 		return nil
 	}
 	p.mu.Lock()
 	st := p.newState(in)
 	p.mu.Unlock()
+	life := p.xLifeOffer(st)
+	return func(card uuid.UUID, lo, hi int) []int {
+		// #7548: castSource, not the bot's own hand: a free cast (Extract
+		// Brain, cascade, discover, Diluvian Primordial) comes out of an
+		// opponent's hand, exile, a graveyard or a library, and was asked
+		// about here as an unknown card, so it kept the one largest X.
+		c := st.castSource(card.String())
+		// Priced as kicked: the hook is not told which costs the cast
+		// pays, and an unkicked cast opens no X unless its own cost has one.
+		if xs := p.stealXs(st, c, castParams{InstanceID: card.String(), OptionalCosts: []int{0}}, lo, hi); len(xs) > 0 {
+			return xs
+		}
+		return life(c, lo, hi)
+	}
+}
+
+// xLifeOffer is XOffer for a sweep whose X is paid in life.
+func (p *Policy) xLifeOffer(st *state) func(c *protocol.CardView, lo, hi int) []int {
+	if !p.cfg.OfferXLifeSteps {
+		return func(*protocol.CardView, int, int) []int { return nil }
+	}
 	var toughness []int
 	seen := map[int]bool{}
 	if st.view != nil {
@@ -54,12 +78,7 @@ func (p *Policy) XOffer(in aiseat.Input) legal.XOffer {
 		}
 	}
 	sort.Ints(toughness)
-	return func(card uuid.UUID, lo, hi int) []int {
-		// #7548: castSource, not the bot's own hand: a free cast (Extract
-		// Brain, cascade, discover, Diluvian Primordial) comes out of an
-		// opponent's hand, exile, a graveyard or a library, and was asked
-		// about here as an unknown card, so it kept the one largest X.
-		c := st.castSource(card.String())
+	return func(c *protocol.CardView, lo, hi int) []int {
 		if c == nil || !paysXLife(c) {
 			return nil
 		}

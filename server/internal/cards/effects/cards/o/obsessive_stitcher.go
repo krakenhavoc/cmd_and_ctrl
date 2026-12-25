@@ -36,6 +36,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{U}{B}, {T}, Sacrifice this creature: Return target creature card from your graveyard to the battlefield.",
+				Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 				Cost:    effects.Plus(effects.ManaCost("{2}{U}{B}"), effects.TapCost(), effects.SacrificeThis()),
 				Targets: effects.TargetCreatureInYourGraveyard(),
 				Effect: func(g *game.Game, item *game.StackItem) error {

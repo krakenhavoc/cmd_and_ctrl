@@ -25,3 +25,18 @@ func TestCheckOracleIDsRefusesADeclaredCardThatResolvedToAnother(t *testing.T) {
 		t.Errorf("a different card under the declared name loaded: %v", err)
 	}
 }
+
+// #8271: a split card or a Room is declared by its whole name and resolves
+// to it; the check reads both by front face, so it loads.
+func TestCheckOracleIDsKeepsADeclaredSplitCard(t *testing.T) {
+	for _, name := range []string{"Heaven // Earth", "Polluted Cistern // Dim Oubliette"} {
+		want := uuid.New()
+		d := Deck{ID: "t", Mainboard: []Card{{Name: name, OracleID: want.String()}}}
+		if err := d.checkOracleIDs(&deck.List{Mainboard: []cards.Card{{Name: name, OracleID: want}}}); err != nil {
+			t.Errorf("%s was refused: %v", name, err)
+		}
+		if err := d.checkOracleIDs(&deck.List{Mainboard: []cards.Card{{Name: name, OracleID: uuid.New()}}}); err == nil {
+			t.Errorf("%s under another oracle ID loaded", name)
+		}
+	}
+}

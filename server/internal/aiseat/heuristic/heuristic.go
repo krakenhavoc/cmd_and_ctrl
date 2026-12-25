@@ -367,6 +367,15 @@ type state struct {
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
+	// pushes is lethalPushNow's answers per seat while one price asks
+	// it for host after host (sharePushes, #7962); nil otherwise.
+	pushes *pushShare
+	// pairs is couldBlock's answers on this board (#7962,
+	// pair_table.go).
+	pairs *pairTable
+	// blockReads is decideBlock's read of its window (#7962,
+	// block_reads.go). Nil outside it.
+	blockReads *blockReads
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
@@ -375,6 +384,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// sacGainBlocks is Config.SacrificeGainBlocks for the same functions
+	// (sacrifice_gain_blocks.go).
+	sacGainBlocks bool
 	// blockBase is, inside decideBlock under Config.BlockOwnDamageBonus,
 	// the board's own card for each creature whose damage the block's
 	// copy of the board changed (block_own_amps.go, #7141). Nil
@@ -464,6 +476,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// defenderPerType is Config.SelfAttackDefenderDamage for the same
+	// (attack_defender_damage.go, #8234).
+	defenderPerType bool
 	// attackCountedDamage is Config.AttackCountedDamage for
 	// selfAttackDamage (attack_counted_damage.go, #7638).
 	attackCountedDamage bool
@@ -525,6 +540,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:         v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #8233 (sacrifice_gain_blocks.go).
+		sacGainBlocks: p.cfg.SacrificeGainBlocks,
 		// #6638 (damage_bonus.go).
 		damageAmps:  p.cfg.DamageAmplifiers,
 		counterAmps: p.cfg.CounterDamageDoublers,
@@ -560,6 +577,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
+		// #8234 (attack_defender_damage.go).
+		defenderPerType: p.cfg.SelfAttackDefenderDamage,
 		// #7638 (attack_counted_damage.go).
 		attackCountedDamage: p.cfg.AttackCountedDamage,
 		reflectedDamage:     p.cfg.ReflectedDamageKills,
@@ -1399,6 +1418,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// held for this combat's ninjutsu needs.
 		take = -1
 	}
+	if p.takeStrandsShield(st, moves, take, takeVal) {
+		// #8197 (attack_shield_hold.go): a fog the declared attack needs
+		// keeps its mana for the blockers step.
+		take = -1
+	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
 		// #6770 (activation_answer.go): the take is worth less than the
 		// activation whose mana it spends.
@@ -1421,6 +1445,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeStrandsShield(st, moves, sink, sinkVal) {
+		// #8197 (attack_shield_hold.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsReserve(st, moves, sink, sinkVal) {

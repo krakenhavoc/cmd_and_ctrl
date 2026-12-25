@@ -36,6 +36,8 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
+			// #8203: the trigger-order check reads the filter as data.
+			EntryWatch: game.EntryWatch{YourControl: true, Subtypes: []string{"Hamster", "Mouse", "Rat", "Squirrel"}},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind != game.EventETB {
 					return false

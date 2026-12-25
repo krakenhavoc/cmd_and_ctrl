@@ -147,27 +147,41 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	used := make([]bool, len(blockers))
 	blocked := make([]bool, len(swing))
 	v := swept
+	// One block's gain to the defender reads only its two creatures, so
+	// each is priced once and not again for every block chosen (#7962).
+	type wideBlock struct {
+		ok, blockerKills, attackerKills bool
+		gain                            float64
+	}
+	blocks := make([]wideBlock, 0, len(blockers)*len(swing))
+	for _, b := range blockers {
+		for j, a := range swing {
+			var w wideBlock
+			if !hasKeyword(a, "menace") && couldBlock(st, def.ID, a, b) {
+				w.ok = true
+				w.blockerKills, w.attackerKills = st.soloExchange(a, b, p.cfg.AttackStrikeOrder)
+				w.gain = float64(combatPower(a)) * st.w.MarginalLife(def.Life)
+				if w.blockerKills {
+					w.gain += p.wideLoss(st, unpumped[j])
+				}
+				if w.attackerKills {
+					w.gain -= p.tradedBlockerLoss(st, b, st.w.CombatValue(b))
+				}
+			}
+			blocks = append(blocks, w)
+		}
+	}
 	for {
 		bi, ai, gain := -1, -1, 0.0
 		var bk, ak bool
-		for i, b := range blockers {
+		for i := range blockers {
 			if used[i] {
 				continue
 			}
-			for j, a := range swing {
-				if blocked[j] || hasKeyword(a, "menace") || !couldBlock(st, def.ID, a, b) {
-					continue
-				}
-				blockerKills, attackerKills := st.soloExchange(a, b, p.cfg.AttackStrikeOrder)
-				g := float64(combatPower(a)) * st.w.MarginalLife(def.Life)
-				if blockerKills {
-					g += p.wideLoss(st, unpumped[j])
-				}
-				if attackerKills {
-					g -= p.tradedBlockerLoss(st, b, st.w.CombatValue(b))
-				}
-				if g > gain {
-					bi, ai, gain, bk, ak = i, j, g, blockerKills, attackerKills
+			for j := range swing {
+				w := blocks[i*len(swing)+j]
+				if w.ok && !blocked[j] && w.gain > gain {
+					bi, ai, gain, bk, ak = i, j, w.gain, w.blockerKills, w.attackerKills
 				}
 			}
 		}

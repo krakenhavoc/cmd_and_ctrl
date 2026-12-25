@@ -176,6 +176,15 @@ func (st *state) answeredCrackKillsNow(seat string, attackers, home []*protocol.
 type crackMemoState struct {
 	in   crackMemoInputs
 	seen map[string][]crackMemoEntry
+	// races, nexts and spareless are the race's (race_memo.go).
+	races     map[string][]*raceMemoEntry
+	nexts     map[string][]exchangeMemoEntry
+	spareless *state
+	// needed is neededBlockCost by policy and creature, and homeKillers
+	// the opponents who kill the bot with every blocker home, by policy
+	// (clamp_host.go).
+	needed      map[neededKey]float64
+	homeKillers map[*Policy]int
 }
 
 // crackMemoInputs is what an answer reads besides its cards.

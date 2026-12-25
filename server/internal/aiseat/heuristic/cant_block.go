@@ -68,6 +68,15 @@ func (p *Policy) declaresCantBlock(e *protocol.TargetPurposeView) bool {
 // cantBlockValue is the attack the picks open, all of them at once: what
 // a move's can't-block picks are worth together.
 func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
+	return p.openedAttack(st, picks, false)
+}
+
+// openedAttack is cantBlockValue, counting with overElsewhere only what the
+// attack adds over the best one open at another seat (opensOverElsewhere).
+// A pick that taps or can't block asks for that. A removal's test of
+// whether it opens an attack (removalOpens) does not:
+// the creature is gone for good there.
+func (p *Policy) openedAttack(st *state, picks []*protocol.CardView, overElsewhere bool) float64 {
 	if len(picks) == 0 || !st.myTurn {
 		return 0
 	}
@@ -87,7 +96,7 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 		if !mine {
 			continue
 		}
-		best = max(best, p.cantBlockGain(st, st, o, picks))
+		best = max(best, p.cantBlockGain(st, st, o, picks, overElsewhere))
 	}
 	return best
 }
@@ -95,8 +104,9 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 // cantBlockGain is what the bot's attack at seat o gains when the picks
 // cannot block: the attack on then's board without them, less the attack on
 // st's with them. then is st itself, or st with the creatures the picks'
-// removal hands over (opened_attack_return.go).
-func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView) float64 {
+// removal hands over (opened_attack_return.go). overElsewhere is
+// openedAttack's.
+func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView, overElsewhere bool) float64 {
 	before := p.swingAt(st, o)
 	killsBefore := p.lethalPushAs(st, o, nil)
 	then.noBlock = map[string]bool{}
@@ -106,8 +116,14 @@ func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.C
 	after := p.swingAt(then, o)
 	killsAfter := p.lethalPushAs(then, o, nil)
 	then.noBlock = nil
+	// #7627: only what the opened attack is worth over the best one the bot
+	// already has elsewhere.
+	gain := after - before
+	if overElsewhere {
+		gain = p.opensOverElsewhere(st, o, before, after)
+	}
 	// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
-	gain := after - before + p.commanderTrackOpened(then, o, picks)
+	gain += p.commanderTrackOpened(then, o, picks)
 	if killsAfter && !killsBefore {
 		gain += p.cfg.LethalBonus
 	}
@@ -156,4 +172,23 @@ func (p *Policy) swingAt(st *state, def *SeatEval) float64 {
 		}
 	}
 	return total
+}
+
+// opensOverElsewhere is what raising the bot's attack at seat o from before
+// to after adds. With Config.OpenedAttackBeatsOthers (#7627), before
+// attackers are declared that is only what it adds over the best attack
+// already open at another seat, since the same creatures can go there.
+// Nomad Decoy tapped Torbran before a swing at a player with no creature
+// at all, and was not there to tap an attacker (judged-f8be8075-1132-s0).
+func (p *Policy) opensOverElsewhere(st *state, o *SeatEval, before, after float64) float64 {
+	if !p.cfg.OpenedAttackBeatsOthers || after <= before || (st.step != "precombat_main" && st.step != "begin_combat") {
+		return after - before
+	}
+	best := before
+	for _, x := range st.opps {
+		if x.ID != o.ID && !x.Eliminated {
+			best = max(best, p.swingAt(st, x))
+		}
+	}
+	return max(after-best, 0)
 }

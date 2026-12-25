@@ -27,6 +27,7 @@ func init() {
 			Effect:  effects.Do(effects.DrawCards{N: 1}),
 		}, {
 			Label:   "{4}, {T}: Return target artifact creature card from your graveyard to the battlefield.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
 			Targets: effects.TargetCardInGraveyard("target artifact creature card from your graveyard", effects.Artifact(), effects.Creature(), effects.YouOwn()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

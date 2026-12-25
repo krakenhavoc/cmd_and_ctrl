@@ -261,6 +261,7 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	var cards float64
 	priced := false
 	var noBlock []*protocol.CardView // #4977: can't-block picks, priced together
+	var tapped []*protocol.CardView  // #7627: and the picks only tapped
 	biter := p.biterOf(st, targets, entryOf)
 	// #7086: shrinks on one creature add up (stacked_shrinks.go).
 	stacked := p.stackedShrinks(st, targets, entryOf)
@@ -349,6 +350,17 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #7627: a pick the clause only taps, by what the tap stops
+			// with the move's other tapped picks (tap_entries.go).
+			if p.tapsEntry(e) {
+				c, v := p.tapEntryPick(st, t, e)
+				if c != nil {
+					tapped = append(tapped, c)
+				}
+				cards += v
+				priced = true
+				continue
+			}
 			// #7575: a token copy of a legend the bot has
 			// (copy_held_legend.go).
 			if v, ok := p.heldLegendCopyValue(st, t, e); ok {
@@ -387,6 +399,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #7635: a counter that stays and removes nothing
 			// (lasting_marks.go).
 			if v, ok := p.lastingMarkValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #8250: counters on its own creature, by the fight or the
+			// removal they save it from (lasting_pump.go).
+			if v, ok := p.lastingPumpValue(st, t, e); ok {
 				cards += v
 				priced = true
 				continue
@@ -435,7 +454,8 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	if !priced {
 		return st.targetsValue(p.cfg, targets), false
 	}
-	cards += p.cantBlockValue(st, noBlock) // #4977
+	cards += p.openedAttack(st, noBlock, true) // #4977
+	cards += p.freeTapValue(st, tapped)        // #7627
 	return st.targetsValue(p.cfg, rest) + cards + p.giftsValue(st, gifts, self), true
 }
 

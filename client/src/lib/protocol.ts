@@ -5530,6 +5530,10 @@ export interface PurposeView {
   // subtype its controller controls (Dáin of the Ancient Halls "dwarf").
   damage_each_opponent_power?: boolean;
   damage_each_opponent_per_type?: string;
+  // #8234: a self_attacks row deals the defending player one for each
+  // permanent of this lowercase type that player controls (Generous
+  // Plunderer "artifact").
+  damage_defender_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;
@@ -5866,7 +5870,8 @@ export interface TargetPurposeView {
   // #4302: which way a change to the picked permanent that ends with the
   // turn cuts for its controller.
   until_end_of_turn?: "benefit" | "harm";
-  // #4302: that change in printed amounts (negative for a harm).
+  // #4302: that change in printed amounts (negative for a harm). #8250:
+  // beside a `lasting` benefit alone, the counters it puts on the pick.
   pump?: {
     power?: number;
     toughness?: number;
@@ -5888,6 +5893,12 @@ export interface TargetPurposeView {
   // #7575: the clause makes its caster a token that is a plain copy of the
   // picked permanent, legendary when it is (Stolen Identity).
   makes_token_copy?: boolean;
+  // #7627: all the clause does to the picked permanent is tap it, or tap
+  // or untap it (Merrow Reejerey).
+  taps?: "tap" | "tap_or_untap";
+  // #7629: the picked player sacrifices one permanent of this kind, of
+  // their choice (Archon of Cruelty: "creature or planeswalker").
+  sacrifices?: string;
 }
 
 // TargetReturnView is what a removal spell hands the controller of the

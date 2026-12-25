@@ -76,6 +76,7 @@ func init() {
 				ev := item.Trigger.Event
 				return effects.WardPayOrCounter(g, item, ev.StackItemID, ev.Actor, effects.WardMana("{2}"))
 			},
+			CountersEventItem: true, // #8254
 		}},
 	})
 }

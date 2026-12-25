@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{U}: Exile this creature, then return it to the battlefield face down under its owner's control.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive, SurviveBlinksSelf: true}, // #8241: back before a sweep resolves
 				Cost:    effects.ManaCost("{U}"),
 				Effect:  effects.ExileThisThenReturnItFaceDown,
 			},

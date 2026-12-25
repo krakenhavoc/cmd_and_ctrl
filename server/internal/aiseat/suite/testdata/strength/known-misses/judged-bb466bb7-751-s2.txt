@@ -1,1 +1,1 @@
-judged (target): Screwdriver surveil grows Mirko and fuels recursion; no untapped crew, other targets pointless. [#3615]; chose "Laser Screwdriver: {1}, {T}: Tap target artifact. targeting Walking Ballista"
+judged (target): Screwdriver surveil grows Mirko and fuels recursion; no untapped crew, other targets pointless. [#3615]; live rows declare the tap (#7627) and surveil; this frozen view predates the declaration (issue7627_test.go); chose "Laser Screwdriver: {1}, {T}: Tap target artifact. targeting Walking Ballista"

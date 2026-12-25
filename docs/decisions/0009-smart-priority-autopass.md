@@ -4913,3 +4913,67 @@ and in your own declare blockers step with nothing blocked.
 attacker blocked, under an opponent's spell during your attack, and in an
 opponent's attack. The change is server-side only, with no wire or snapshot
 change.
+
+### Amendment of 2026-12-25 (#8236): a search punisher answers an opponent's search on top of the stack
+
+**Problem.** Wan Shi Tong, Librarian and Archivist of Oghma pay out
+"whenever an opponent searches their library", and Opposition Agent
+controls that search and takes what it finds. All three have flash. Cast
+while an opponent's tutor or fetch is on the stack, the permanent resolves
+first (CR 405.5, 608.1) and is on the battlefield for the search. Cast
+afterwards, it gets nothing from that search. The server marked the cast
+`makes_blocker` and `false` there, so smart auto-pass passed the window.
+The bot makes the play (#6696, `Config.FlashBeforeSearch`): pass52 saw it
+cast Wan Shi Tong under an opponent's Myriad Landscape while smart
+auto-pass passed (seed 5200000, turn 10).
+
+**Decision.** When the top item of the stack is an opponent's and searches
+its controller's library, a cast of a permanent that pays out on that
+search is `answers_now: true` (`searchPunisherVerdict`). "Pays out" is
+`game.PaysOnOpponentSearch`: a triggered row that declares `Fires:
+opponent_search`, or `Spec.ControlsOpponentsSearches`. A search is read off
+declarations only (ADR 0126, #7519's ratchet): a spell that declares
+`SearchesLibrary`, or an ability whose row declares `Lands` or `Tutors`
+(a fetch land, Evolving Wilds, Myriad Landscape). A tutor trigger that
+declares nothing (Ranger-Captain of Eos) is not read. Only the top item counts. A
+search buried under another item is offered again once it is on top, as
+#7906 waits for a buried target, and nothing above it resolves the search
+first. The seat's own search, any other flash creature, and the
+hold-priority toggle and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowSearchPunisherUnderAnOpponentsSearch`
+(internal/legal) fails on develop. The cases are Harrow, Beseech the
+Queen and Evolving Wilds' fetch. `TestAnswersNowSearchPunisherOtherwiseUnchanged`
+keeps a draw spell, the seat's own Harrow, a Harrow under a Divination and
+Ranger-Captain of Eos's sacrifice unmatched. Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8254): a trigger that counters your spell without a target is aimed at it
+
+**Problem.** #8126 matches `protect` for an opponent's item that targets
+your spell or ability on the stack, and narrows it to a row that makes
+spells uncounterable (Veil of Summer). An opponent's ward trigger ("counter
+that spell or ability unless its controller pays {2}", CR 702.21a) and
+Vexing Bauble's "counter that spell" have no target: the item they counter
+is the one their triggering event names. So the answer window never saw
+them aimed at your spell, and Veil of Summer was `answers_now: false` under
+them. Smart auto-pass passed the one window where it saves the spell
+without the payment.
+
+**Decision.** A catalog trigger row declares what it counters as data
+beside its effect: `CountersEventSpell` (#7855, the spell whose cast
+triggered it) or the new `CountersEventItem` (the spell or ability that
+made its permanent, or its controller, a target: ward and its ward-shaped
+rows, Reality Smasher, Parnesse, Kira). `Game.CounteredItemForEffect`
+reads either. An opponent's such trigger aimed at your item is read as a
+Counterspell at it is: it matches `protect`, and only a row that makes
+spells uncounterable answers it. It also stops counting as a harmless item
+for #7173's and #7906's buried readings. A face-down permanent's ward {2}
+is a keyed body with no catalog row and is not read yet. The hold-priority
+toggle, the stops grid and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowProtectUnderATriggerThatCountersYourSpell`
+(internal/legal) fails on develop: Veil of Summer reads `true` under a ward
+trigger and under Vexing Bauble's trigger at your spell, and `false` under a
+ward trigger at another opponent's spell. Teferi's Protection and Heroic
+Intervention read `false` throughout. Server-side only; no wire or snapshot
+change.

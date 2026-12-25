@@ -313,7 +313,7 @@ func (p *Policy) lookaheadSurvival(st *state, cands []lookCand) map[int]float64 
 	if !p.cfg.LookaheadSurvival || !p.lookaheadOn(st) || len(cands) == 0 {
 		return nil
 	}
-	_, now := p.crackBackThreat(st, homeBlockers(st))
+	now := p.crackBackKillers(st, homeBlockers(st))
 	if now == 0 {
 		return nil
 	}
@@ -324,7 +324,7 @@ func (p *Policy) lookaheadSurvival(st *state, cands []lookCand) map[int]float64 
 			continue
 		}
 		ns := p.forecastState(st, o.cards)
-		_, after := p.crackBackThreat(ns, homeBlockers(ns))
+		after := p.crackBackKillers(ns, homeBlockers(ns))
 		if after < now {
 			out[c.index] = p.cfg.CrackBackDeath * float64(now-after) / float64(max(len(st.opps), 1))
 		}

@@ -54,7 +54,39 @@ func (p *Policy) crewAttackValue(st *state, src *protocol.CardView, row *protoco
 	if !couldAttack(crewed) {
 		return 0, true
 	}
-	return p.attackGivenUp(st, crewed), true
+	// #8240: crew uses the stack (CR 702.122a), and until it resolves the
+	// Vehicle is not a creature, so the same crew would be offered and
+	// paid again: three crews' worth of creatures tapped for one attack.
+	if p.cfg.CrewCountsAttackTriggers && st.rowOnStack(src, row) {
+		return 0, true
+	}
+	v := p.attackGivenUp(st, crewed)
+	if p.cfg.CrewCountsAttackTriggers {
+		v += p.crewAttackTriggers(st, crewed)
+	}
+	return v, true
+}
+
+// crewAttackTriggers is Config.CrewCountsAttackTriggers (#8240): what the
+// crewed Vehicle's attack sets off among the bot's own declared attack
+// triggers (attackTriggerValue), at the opponent its attack is worth the
+// most against. decideAttack adds the same number to the Vehicle's
+// attack once it is a creature, but attackGivenUp, which the crew is
+// priced by, leaves it out: Rolling Hamsphere's "whenever this Vehicle
+// attacks, create three 1/1 Hamsters, then it deals X damage" was worth
+// nothing to crew, and in judged77's 24 games it was offered 533 times
+// and crewed none.
+func (p *Policy) crewAttackTriggers(st *state, crewed *protocol.CardView) float64 {
+	target, best := "", 0.0
+	for _, o := range st.opps {
+		if a, _ := p.attackValue(st, crewed, o, 0, 0); target == "" || a > best {
+			target, best = o.ID, a
+		}
+	}
+	if target == "" {
+		return 0
+	}
+	return max(p.attackTriggerValue(st, crewed, target), 0)
 }
 
 // crewedVehicle is src as it is once crewed: an artifact creature with

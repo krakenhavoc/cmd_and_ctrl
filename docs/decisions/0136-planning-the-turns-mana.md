@@ -1134,6 +1134,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_tap47_held_zones_test.go`. Dropping the widening fails `TestAutoTapKeepsTheMountainForAFlashbackInTheGraveyard` and `TestAutoTapKeepsTheMountainForAnImpulseDrawInExile`. `TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast` and `TestAutoTapWithAnEmptyGraveyardIsUnchanged` are the guards.
 
+### Amendment 2026-12-25: the held-cards check also starts from a plan that taps none of the first plan's permanents ([#8212](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8212))
+
+**Why.** The climb and the swap move one permanent at a time, and only to a plan that scores better. A better plan with none of the first plan's permanents is out of reach when no single move towards it scores better. In tap49's audit (seed 4949802, turn 32), under Vorinclex, Voice of Hunger, Command Tower and Simic Guildgate made two mana each and paid a `{3}{G}`. That left Llanowar Elves and Priest of Titania, which make green only, and stranded a held Opposition `{2}{U}{U}` and Cloud of Faeries `{1}{U}`. The two Elves pay the `{3}{G}` alone and leave both lands. Swapping either land for either Elf leaves one of each, which pays for no more held cards. The lands have different names, so the twins rule (tapaudit8) does not leave both out together. With Keep ranks cleared (tap46, #8162), the planner still takes the lands.
+
+**What changes.** After `keepHeldCardsLocked`, when the plan still leaves a held card unpayable, or the payable ones not castable together, `disjointHeldLocked` (`autotap_held_disjoint.go`) plans the cost again with every planned permanent left out, except one the cast sacrifices anyway (ADR 0135 §4). It climbs from that plan and takes the result when the held-cards judge ranks it higher and it spends nothing the first plan did not (`heldThrift.noDearerThan`: no more taps, dear sources, life, energy or riders).
+
+**Never weaker or stronger.** Ordering only. It covers the same cost from the same candidates, a caller's locks and exclusions are kept, the plan is carried out on a clone first (`planFundsLocked`), and the affordability probe skips it. Held cards rank above `Keep` (`heldScore.better`), so this only reaches a plan that rule already prefers.
+
+**Back-out** is in `autotap_tap49_disjoint_test.go`. Dropping the call fails `TestAutoTapLeavesBothLandsWhenTheElvesPayAlone`. `TestAutoTapStillTapsTheLandsWhenTheElvesKeepTheHeldCard` and `TestAutoTapWithNothingHeldStillTapsTheLands` are the guards and pass both ways.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
@@ -1209,6 +1219,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 **Never weaker or stronger.** Ordering only. It ranks below every count of what stays payable, so no held card is stranded to save life. Every comparison still asks `heldThrift.noDearerThan`, so no life, Treasure, card or extra tap is spent now to save life later (that question is #8138's). It ranks below `keep`, so a utility land or a mana creature is not tapped now to spare life on a held card that may never be cast. Noble Hierarch beside City of Brass and a Mountain stays untapped, and a held `{R}` then costs a point of life. Whether that should change is the owner's question on #8184. Manual tapping is unchanged.
 
 **Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
+
+### Amendment 2026-12-25: the swap is skipped only when the held cards are also payable together ([#8211](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8211))
+
+**Why.** `keepHeldCardsLocked` calls the swap when the plan leaves the payable held cards not castable together (tap34, #7880). But the swap returned at once when no `Keep` source was tapped and every held card the board could pay was payable, and it never compared `together`. In tap49's audit (seed 4949906, turn 24), Nyxbloom Ancient's seat paid a `{5}{G}{U}` with Command Tower and Tropical Island, holding Opposition `{2}{U}{U}` and Mana Drain `{U}{U}`. That left three Forests and an Island. Each blue card was payable alone, but the two together were one blue short. Tropical Island and a Forest pay the same cost and keep the Tower. The climb left the Tower out, the planner took the Tropical Island and the Island, which scored the same, and the swap that would have tried the Forest returned before it started.
+
+**What changes.** The swap's early return also needs the plan's `together` to reach that of the untapped board (`judge(nil)`).
+
+**Never weaker or stronger.** Ordering only: the swap is asked in one more case, and it moves only to a plan of the same cost from the same candidates that the held-cards judge ranks higher and that spends nothing dearer.
+
+**Back-out** is in `autotap_tap49_together_test.go`. Dropping the `together` comparison fails `TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether`. `TestAutoTapWithOneHeldBlueSpellIsUnchanged` is the guard and passes both ways.
 
 ## Measurements
 

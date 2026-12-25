@@ -21,6 +21,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 			Zones:   effects.VanguardZone,
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.SacrificeACreature()),
 			Targets: effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),

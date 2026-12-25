@@ -42,6 +42,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{2}{B}, {T}, Exile a creature you control: Return target creature card from your graveyard to the battlefield.",
+			Purpose:      effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:         effects.Plus(effects.ManaCost("{2}{B}"), effects.TapCost(), effects.ExileACreatureYouControl()),
 			Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
 			SorcerySpeed: true,

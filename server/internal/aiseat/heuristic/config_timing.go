@@ -3,6 +3,14 @@ package heuristic
 // TimingConfig holds the switches and numbers for which window a play
 // waits for, and what is held up. Config embeds it.
 type TimingConfig struct {
+	// HoldGraveyardExileRows (#8219, graveyard_exile_hold.go) prices an
+	// activation that exiles a graveyard and gives up its source
+	// (Tormod's Crypt, Relic of Progenitus's exile-all, Soul-Guide
+	// Lantern, Sentinel Totem) by the graveyards it exiles, and below
+	// passing while no opposing graveyard is worth it. Off, the Crypt's
+	// target was priced as damage at a player and it was sacrificed the
+	// turn it landed into four empty graveyards.
+	HoldGraveyardExileRows bool
 	// LeftoverWindows turns on ADR 0126 §5's two windows: the bot's
 	// own last main phase and the end step of the seat whose turn
 	// comes just before the bot's, each with an empty stack. Mana
@@ -64,6 +72,13 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdsonceoffered`.
 	OnceOfferedCastsSkipHolds bool
+	// TurnGrantsSkipHolds keeps held removal, the held end-step draw and
+	// the held flash card off a cast the bot may make only this turn
+	// (its grant's `exile_play.until` is end of turn), on the bot's own
+	// turn (turn_grant_hold.go, #8253: Mission Briefing's Ephara's
+	// Dispersal held for an opponent's turn). Off (BaselineConfig and
+	// `heuristic-without:TurnGrantsSkipHolds`) they hold it as before.
+	TurnGrantsSkipHolds bool
 	// HoldThroughEquip keeps it held through an opponent's Equip at its
 	// pick as well, unless the Equipment shields the pick or has a
 	// triggered ability a death could set off (pick_by_outcome.go, #6719).
@@ -132,6 +147,14 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:FlashHoldRestKeepsMana`.
 	FlashHoldRestKeepsMana bool
+	// FlashHoldReleasesCombatDiscount does not hold a flash card that is
+	// offered below its printed mana cost by exactly the number of
+	// attacking creatures and that the bot's mana pays only at that
+	// discount: Ancient Stone Idol at {4} through another seat's
+	// six-creature attack (flash_combat_discount.go, #8218). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FlashHoldReleasesCombatDiscount`.
+	FlashHoldReleasesCombatDiscount bool
 	// HoldModalInstants holds a modal instant whose chosen modes only hit
 	// players (Kolaghan's Command's discard and 2 damage to a player) in
 	// the bot's own main phase when it is the line's only cast, for the
@@ -308,6 +331,12 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
+	// grants trample, which changes no block (CR 702.19b), and prices it
+	// after blocks by what it changes in them (trample_pump_hold.go,
+	// #8201). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldTramplePumps`.
+	HoldTramplePumps bool
 	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
 	// sink while every item on the stack is the bot's own: nothing there
 	// for it to answer, and priority comes back with the same sink once
@@ -325,6 +354,8 @@ type TimingConfig struct {
 
 // timingDefaults sets the shipped values.
 func timingDefaults(c *TimingConfig) {
+	// #8219: Tormod's Crypt kept until a graveyard is worth it.
+	c.HoldGraveyardExileRows = true
 	c.LeftoverWindows = true
 	c.LeftoverThreshold = 0.00
 	c.TapByTiming = true
@@ -343,6 +374,8 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceEndStepTokens = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
+	// #8253: nor one whose grant ends this turn, on the bot's own turn.
+	c.TurnGrantsSkipHolds = true
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
@@ -364,6 +397,8 @@ func timingDefaults(c *TimingConfig) {
 	c.FlashHoldCastsTheRest = true
 	// #8200: but not with the held card's mana.
 	c.FlashHoldRestKeepsMana = true
+	// #8218: and not past a discount only this combat gives.
+	c.FlashHoldReleasesCombatDiscount = true
 	// #7718: and a modal instant fired at players.
 	c.HoldModalInstants = true
 	// #6692: a mana sink waits for the stack to resolve.
@@ -403,6 +438,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// #8201: and so does one that grants trample.
+	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
@@ -411,6 +448,7 @@ func timingDefaults(c *TimingConfig) {
 
 // timingBaseline turns off what BaselineConfig leaves out.
 func timingBaseline(c *TimingConfig) {
+	c.HoldGraveyardExileRows = false
 	// §5, the two windows (PR 5).
 	c.LeftoverWindows = false
 	c.LeftoverThreshold = 0
@@ -421,6 +459,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
@@ -429,6 +468,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CombatGrantWindows = false
 	c.PriceEndStepTokens = false
 	c.OnceOfferedCastsSkipHolds = false
+	c.TurnGrantsSkipHolds = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
@@ -439,6 +479,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
 	c.FlashHoldRestKeepsMana = false
+	c.FlashHoldReleasesCombatDiscount = false
 	c.HoldModalInstants = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false

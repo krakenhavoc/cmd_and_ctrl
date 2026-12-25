@@ -80,6 +80,8 @@ type heldCardMemo struct {
 	// held card's own cast.
 	looked, restricted bool
 	casts              map[uuid.UUID]*autoTapWish
+	// abilities is the same for each held ability (tap50, #8226).
+	abilities map[heldAbilityRow]*autoTapWish
 
 	// after is heldResolvedCostsFor's answer, read once (tap41).
 	after     map[uuid.UUID]ParsedCost

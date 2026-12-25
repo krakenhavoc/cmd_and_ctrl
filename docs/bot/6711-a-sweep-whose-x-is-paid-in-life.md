@@ -37,3 +37,6 @@ casts X=6; the judge preferred Austere Command for mana alone, so the
 position stays a known miss (its frozen move list has only X=20).
 `heuristic-maxxlife` seats today's heuristic without the hook;
 `BaselineConfig()` turns it off.
+
+The hook also names X values for a steal bounded by an X paid in mana
+([#8259](8259-a-steal-bounded-by-x-is-cast-for-the-x-it-needs.md)).

@@ -29,9 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBecomesTarget, realitySmasherTargeted,
+			effects.CountersTargetingItem(effects.On(game.EventBecomesTarget, realitySmasherTargeted,
 				"Reality Smasher — counter that spell unless its controller discards a card",
-				realitySmasherAsk),
+				realitySmasherAsk)),
 		},
 	})
 }

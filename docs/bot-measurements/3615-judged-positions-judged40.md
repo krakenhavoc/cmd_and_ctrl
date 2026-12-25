@@ -162,7 +162,7 @@ stay known misses. The Ojutai window was recaptured by replaying seed 1381010
 mono-black-aristocrats, lockstep, `BlockGrace` off) with decision logs: the
 same seq, hands, board and moves, and the bot takes Swords to Plowshares. It
 is in the suite as `judged-aa358c33-896-s1`. Seed 7390510 no longer
-reaches the Ursine window, so `TestHideawayPicks7411WithItsOptionsStamped`
-stamps the frozen view with what the server sends now, and the bot hides
-Scrawling Crawler. Suite: 2050 of 2503, against develop's 2049 of 2502; no
+reaches the Ursine window, so its frozen view was given what
+the server sends now (#7623), and `TestHideawayPicks7411Position` checks that
+the bot hides Scrawling Crawler. Suite: 2050 of 2503, against develop's 2049 of 2502; no
 other position changes. No head-to-head games were played for this change.

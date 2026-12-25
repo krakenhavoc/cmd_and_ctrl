@@ -101,7 +101,8 @@ func fullShieldSpell(card *protocol.CardView, cp castParams) bool {
 func (p *Policy) shieldSpell(card *protocol.CardView, cp castParams) bool {
 	return isShieldSpell(card, cp) ||
 		(p.cfg.ShieldsWithExtras && fullShieldSpell(card, cp)) ||
-		(p.cfg.ShieldsMakeBlockers && blockerShieldSpell(card, cp))
+		(p.cfg.ShieldsMakeBlockers && blockerShieldSpell(card, cp)) ||
+		(p.cfg.ShieldsTakeTeamTricks && teamTrickShield(card, cp))
 }
 
 // shieldSave is what a shield spell saves in this window (#6596), and
@@ -137,6 +138,13 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 		}
 		if saved > 0 {
 			why = ", shield: saves my permanents from the stack"
+		}
+	}
+	if survive && !pv.Declares("prevent") {
+		// #8204 (shield_combat_deaths.go).
+		if v := p.shieldCombatDeaths(st); v > 0 {
+			saved += v
+			why += ", shield: saves my creatures from combat damage"
 		}
 	}
 	if pv.Declares("prevent") {

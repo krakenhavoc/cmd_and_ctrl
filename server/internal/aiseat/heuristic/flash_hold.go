@@ -80,6 +80,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 	if !p.cfg.HoldFlashCreatures || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
+	if p.turnGrantEnds(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends first.
+		return false
+	}
 	card, ok := isFlashHold(st, m)
 	if !ok || p.discardedAtCleanup(st, m) {
 		// #6969 (cleanup_release.go): not held into a cleanup discard.
@@ -95,6 +99,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 	}
 	if p.firesOnSecondDraws(st, m) {
 		// #7974 (flash_second_draw.go): each opponent's draw step pays it.
+		return false
+	}
+	if p.flashCombatDiscount(st, m, card) {
+		// #8218 (flash_combat_discount.go): no later window offers it.
 		return false
 	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, card) {
