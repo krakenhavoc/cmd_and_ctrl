@@ -3910,6 +3910,12 @@ or holds the key spell for a later turn when that is worth more after a
 turn's tempo. One spell waits at most two turns a game, and nothing waits
 with the bot at 10 life or less. Off: `heuristic-without:WaryOfOpenCounters`.
 
+A bait that is itself a key spell meets the same wait test first
+(#8142, `BaitPassesWaitTest`, `counter_wary_bait.go`). If the test would
+hold that spell at the table's risk, it is no bait. In seed 10702003
+(bot107), Satya was cast from the command zone as bait before Blaster Hulk
+at 79% risk and countered. Off: `heuristic-without:BaitPassesWaitTest`.
+
 ### Which loyalty ability, and when (#7620, S75)
 
 `Config.SpendDoomedLoyalty` (`doomed_loyalty.go`) gives a minus ability
