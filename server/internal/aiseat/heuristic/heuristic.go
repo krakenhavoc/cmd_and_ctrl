@@ -3535,6 +3535,13 @@ type Config struct {
 	// Off (the baseline and `heuristic-without:SweepXFloor`) the sweep is
 	// read at every X, partially, as it was declared before.
 	SweepXFloor bool
+	// SweepStopsNextKill gives a cast sweep LethalBonus at
+	// Weights.DangerLife or less when the creatures it removes are what
+	// makes the next opponent's lethal attack lethal (sweep_stops_kill.go,
+	// #8077, bot88). Off (the baseline and
+	// `heuristic-without:SweepStopsNextKill`) a wipe at low life is priced
+	// by the board it takes, as at any life.
+	SweepStopsNextKill bool
 	// CastBeforeLoot charges an activation that discards on resolution
 	// (Lord Windgrace's +2) what each card it must discard is worth to
 	// keep, when the window also offers that card's cast
@@ -8648,10 +8655,12 @@ func DefaultConfig() Config {
 		// #7563: no attack whose own trigger decks the bot.
 		AttackDrawsCheckLibrary: true,
 		// #3615: Aetherize answers an attack, not a board.
-		PriceAttackerSweeps:  true,
-		PricePowerSweeps:     true,
-		PriceColoredSweeps:   true,
-		SweepXFloor:          true,
+		PriceAttackerSweeps: true,
+		PricePowerSweeps:    true,
+		PriceColoredSweeps:  true,
+		SweepXFloor:         true,
+		// #8077: at low life, the wipe that stops the next lethal attack.
+		SweepStopsNextKill:   true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
 		// #7009: encore, unearth and Skeleton Crew by what they return.
@@ -10752,6 +10761,7 @@ func BaselineConfig() Config {
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
 	c.SweepXFloor = false
+	c.SweepStopsNextKill = false
 	c.CastBeforeLoot = false
 	c.PlanHandDiscardsLast = false
 	c.PriceMayRummage = false

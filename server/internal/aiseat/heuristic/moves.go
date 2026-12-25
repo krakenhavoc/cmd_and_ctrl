@@ -1808,6 +1808,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #8077 (sweep_stops_kill.go): at low life, the wipe that stops
+		// the attack that kills the bot next.
+		if sv, why := p.sweepStopsKillValue(st, card, ps.sweeps, cp.XValue, ps.sweepSpares); sv > 0 {
+			v += sv
+			finisherWhy += why
+		}
 		// #6699 (own_sweep_drains.go): and what they drain for the bot.
 		if len(ps.sweeps) > 0 {
 			dv, why := p.ownSweepDrainValue(st, ps.sweeps, cp.XValue, ps.sweepSpares)
