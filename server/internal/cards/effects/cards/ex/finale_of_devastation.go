@@ -52,6 +52,8 @@ func init() {
 		Name:         "Finale of Devastation",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		// #8076: a library search, so the bot reads it as one.
+		Purpose: game.Purpose{SearchesLibrary: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			tail := ctx.ItemTail(finaleOfDevastationPump)

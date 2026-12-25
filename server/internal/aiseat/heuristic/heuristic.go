@@ -337,6 +337,14 @@ type Config struct {
 	// Maneuver was cast against Utter End and Path to Exile. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldSkipsExile bool
+	// XSearchWaits holds, in the bot's own turn, an X spell that searches
+	// the library for a card of mana value X or less (Green Sun's Zenith,
+	// Finale of Devastation) while next turn's X is at least twice this
+	// one plus three (x_tutor_wait.go, #8076). Off, the arena's
+	// `heuristic-without:XSearchWaits`, Finale was cast for X=1 on 22
+	// permanents and found Stitcher's Supplier. On in DefaultConfig; off
+	// in BaselineConfig.
+	XSearchWaits bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -9023,6 +9031,8 @@ func DefaultConfig() Config {
 		ShieldsWithExtras: true,
 		// #8046: and not against an exile when it only grants indestructible.
 		ShieldSkipsExile: true,
+		// #8076: a Zenith waits for a much bigger X.
+		XSearchWaits: true,
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
 		HoldUpMana:       true,
@@ -10854,6 +10864,7 @@ func BaselineConfig() Config {
 	c.PriceShieldSaves = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
+	c.XSearchWaits = false
 	c.FogSavesHalfLife = false
 	c.HoldUpMana = false
 	c.ShieldSpendTieBreak = false
