@@ -3700,6 +3700,14 @@ type Config struct {
 	// (ninja_hold.go, #6879). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-castninjas`.
 	HoldNinjas bool
+	// NinjutsuKeepsMana extends HoldNinjas to the mana: in the window
+	// where a Ninja's cast is held, another cast that leaves too little
+	// for its ninjutsu waits for after combat (ninja_hold.go, #8146).
+	// Forger's Foundry and Slither Blade left two of six mana beside
+	// Orochi Soul-Reaver's {3}{B} and an unblocked Thieving Skydiver. On
+	// in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:NinjutsuKeepsMana`.
+	NinjutsuKeepsMana bool
 	// NinjutsuPassBar lets a ninjutsu before combat damage clear
 	// PassThreshold instead of InstantThreshold (ninjutsu.go, #6879):
 	// the swap has no later window. On in DefaultConfig; off in
@@ -8842,6 +8850,8 @@ func DefaultConfig() Config {
 		PriceGraveyardReturns: true,
 		// #6879: a Ninja waits in hand for this turn's ninjutsu.
 		HoldNinjas: true,
+		// #8146: and the mana its ninjutsu needs.
+		NinjutsuKeepsMana: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
 		// #7634: the rest of the hand before Windfall.
@@ -10987,6 +10997,7 @@ func BaselineConfig() Config {
 	c.PriceNinjutsu = false
 	c.PriceGraveyardReturns = false
 	c.HoldNinjas = false
+	c.NinjutsuKeepsMana = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
