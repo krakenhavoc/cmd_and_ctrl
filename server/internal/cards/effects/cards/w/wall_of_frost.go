@@ -17,11 +17,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"defender"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventBlock},
-			Key:     "Wall of Frost — attacking creature doesn't untap",
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventBlock},
+			Key:       "Wall of Frost — attacking creature doesn't untap",
+			AppliesTo: effects.Self,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return (effects.DoesntUntapNextUntapStep{Targets: []uuid.UUID{item.Trigger.Event.Target}, Label: "Wall of Frost"}).Apply(effects.NewContext(g, item))
 			}}},

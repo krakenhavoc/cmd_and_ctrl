@@ -114,7 +114,6 @@ var noPrintedAmount = map[string]string{
 	"Dread Summons":           "each player mills X; the Zombies are counted at resolution",
 	"Rise of the Dark Realms": "mass reanimation from every graveyard",
 	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
-	"Secure the Wastes":       "makes X tokens",
 	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
 }
 
@@ -663,5 +662,31 @@ func TestCombatOnlyFogsDeclarePreventsCombatDamageOnly(t *testing.T) {
 	sort.Strings(want)
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("rows declaring PreventsCombatDamageOnly:\n got %q\nwant %q", got, want)
+	}
+}
+
+// TestCombatTokenMakersDeclareBlockersFromCombat pins which cards declare
+// BlockersFromCombat (#8052): the catalog's instant-speed token makers
+// whose every creature token is counted by a combat (attacking creatures,
+// or combat damage dealt or prevented), so smart auto-pass doesn't stop
+// you for them at an opponent's empty end step, where they make none. A
+// card whose token comes anyway (Druid's Deliverance's populate, Stone
+// Idol Trap's Construct, Raise the Alarm) and every flash creature must
+// not be here.
+func TestCombatTokenMakersDeclareBlockersFromCombat(t *testing.T) {
+	want := []string{
+		"Arachnogenesis", "Collective Override", "Desculpting Blast", "Flurry of Wings",
+		"Galadhrim Ambush", "Inkshield", "Right of Vengeance",
+	}
+	var got []string
+	for _, spec := range effects.All() {
+		if spec.Purpose.BlockersFromCombat {
+			got = append(got, spec.Name)
+		}
+	}
+	sort.Strings(got)
+	sort.Strings(want)
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("cards declaring BlockersFromCombat:\n got %q\nwant %q", got, want)
 	}
 }

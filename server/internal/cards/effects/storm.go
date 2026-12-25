@@ -63,9 +63,7 @@ func Storm() game.TriggeredAbility {
 		FromStack: true,
 		Key:       stormKey,
 		Watches:   []game.EventKind{game.EventCast},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		AppliesTo: Self,
 		// A fill-in Build (ADR 0041 P9): the label and the caster are
 		// facts of the cast; the effect is the row's.
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {

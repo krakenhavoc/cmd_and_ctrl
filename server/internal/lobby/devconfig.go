@@ -23,22 +23,34 @@ import (
 // no shop link anywhere.
 type clientConfigResponse struct {
 	Env      string           `json:"env"`
-	Features appenv.Features  `json:"features"`
+	Features clientFeatures   `json:"features"`
 	Shops    []shoplinks.Shop `json:"shops"`
 	// Support is the optional supporter links (#3558): {} when none is
 	// set, and a link left out of it is not shown.
 	Support supportlinks.Links `json:"support"`
 }
 
+// clientFeatures is the features object of GET /config: the dev
+// features, plus "planechase", which is always true. Planechase was a
+// dev feature until ADR 0216's owner answer 3 was amended (2026-12-24,
+// #8042); it is offered on every deployment now, and the key stays so
+// a client built before that still draws the option. The wire stays
+// additive: a key is never dropped from /config.
+type clientFeatures struct {
+	appenv.Features
+	Planechase bool `json:"planechase"`
+}
+
 // clientConfig serves GET /config. Unauthenticated, mirroring
 // /auth/discord/config and /bugreport/config: the login screen needs
 // the environment name to render its banner before any session
 // exists. Nothing here is a secret — in production the response is a
-// constant {"env":"prod","features":{...all false}}.
+// constant {"env":"prod","features":{...}} with every dev feature
+// false and "planechase" true.
 func clientConfig(c Config, w http.ResponseWriter, _ *http.Request) error {
 	return writeJSON(w, http.StatusOK, clientConfigResponse{
 		Env:      c.Env.String(),
-		Features: c.Features,
+		Features: clientFeatures{Features: c.Features, Planechase: true},
 		Shops:    shopsOrEmpty(c.Shops),
 		Support:  c.Support,
 	})

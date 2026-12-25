@@ -27,13 +27,11 @@ func init() {
 		// #6655: its enters trigger returns nothing with none in the graveyard.
 		Purpose: game.Purpose{EntersReturnsToHand: "card"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCardInGraveyard("target card in your graveyard", effects.YouOwn()),
-			Key:     "Timeless Witness — return target card to hand",
-			Effect:  effects.ReturnTargetCardToHand,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCardInGraveyard("target card in your graveyard", effects.YouOwn()),
+			Key:       "Timeless Witness — return target card to hand",
+			Effect:    effects.ReturnTargetCardToHand,
 		}},
 		Activated: []effects.ActivatedAbility{effects.Eternalize("{5}{G}{G}")},
 	})

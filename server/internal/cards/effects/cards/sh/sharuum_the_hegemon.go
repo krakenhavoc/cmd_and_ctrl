@@ -25,13 +25,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCardInGraveyard("target artifact card in your graveyard", effects.YouOwn(), effects.Artifact()),
-			Key:     "Sharuum the Hegemon — return an artifact card to the battlefield",
-			Effect:  effects.HobB8ReturnTargetGraveyardCardToBattlefield,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCardInGraveyard("target artifact card in your graveyard", effects.YouOwn(), effects.Artifact()),
+			Key:       "Sharuum the Hegemon — return an artifact card to the battlefield",
+			Effect:    effects.HobB8ReturnTargetGraveyardCardToBattlefield,
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Sharuum the Hegemon — return an artifact card from your graveyard to the battlefield?",
 			},

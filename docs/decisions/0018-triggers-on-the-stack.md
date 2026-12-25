@@ -5772,6 +5772,16 @@ before can start asking.
 
 **Back-out.** Making `ownEntrySetAside` return false fails the Solemn, Mulldrifter, Bastion and Ty Lee tests above.
 
+### Note 2026-12-24 (#8019): the registry sets `Enters` on a literal "When this enters" row
+
+Decision 1 left `Enters` to `effects.WhenThisEnters`, but about 200 rows spell the same trigger out: `Watches`
+`EventETB` alone with `AppliesTo` `effects.Self` or `effects.B06SelfETB` (every gain land through `RegisterGainLand`,
+Bojuka Bog), or an inline closure with the same body. The trig42 audit counted 27 of 180 prompts in 40 games from them.
+`FileDef` now sets `Enters` on such a row (`effects.IsWhenThisEntersRow`, by the condition's code pointer, as
+`EntersTreasuresOf` reads `Self`), and the 57 inline closures became `effects.Self`. The promise and its probe,
+`TestEntersRowsMatchOnlyTheirOwnEntry`, are unchanged; the probe now covers these rows too. The bot's readers of the
+row's `enters` flag (#7637) see it on these rows as well. Tests: `effects/tests/to/trigger_independence_enters_rows_test.go`.
+
 ## Amendment 2026-12-24 (eighth) — "Whenever you gain life" reacts only to its controller's gain (#7820) · Accepted · S83
 
 ### What was wrong
@@ -5920,3 +5930,170 @@ still asks through the reactor rule, as decision 3 of the #3013 amendment leaves
 - `effects/tests/to/trigger_independence_7984_test.go`: the eight rows declare their step; Howling Mine with Rites,
   Kami with Dictate and Font of Mythos with Howling Mine go on with no prompt on an opponent's draw step and on their
   controller's own, and the player draws them all; a Mine tapped after it triggers still draws nothing.
+
+## Amendment 2026-12-24 (eleventh) — a scoped record of attack and block rules leaves the board readable (#8000) · Accepted · S75
+
+The trig41 audit found the board-opaque rule asking where the order can't matter. In one four-seat game (seed 4141402,
+`WideStrengthTables[1]`), 9 of the 10 Howling Mine + Rites of Flourishing prompts left after #7984 came from two records:
+Orzhov Advokist's "until your next turn, creatures that player controls can't attack you", a `ScopeYourCreatures` record
+of one `cantAttackPlayer` mod, and a locked record carrying a `setTypes` mod. `triggerOrderBoardOpaqueLocked` read any
+scoped record as opaque, whatever its mods, and `setTypes` was missing from `characteristicModKinds`.
+
+### Decision
+
+The owner's trig42 routine assigned #8000 with this direction.
+
+1. **A scoped record made only of attack and block declaration mods** (`combatDeclarationModKinds`) leaves the board
+   readable: attack requirements and restrictions (goad, "attacks each combat if able", "can't attack you",
+   `cantAttackOwner`, `cantAttackUnlessDefenderControls`, a waived defender) and block requirements and restrictions
+   ("can't be blocked except by", "can't be blocked by tokens", "can block any number", and the rest of the
+   `readerBlockRule` kinds).
+2. **The argument** (the #3013 amendment's test for an exemption). A locked record's characteristic mods were exempt
+   because they do the same thing to their objects in every order. A scoped record also reaches objects that enter or
+   change controller partway through the batch, so that argument doesn't carry over by itself. These mods are read only
+   as attackers or blockers are declared (CR 508.1, CR 509.1), and no step a batch resolves declares either. Whichever
+   objects the record covers as each item resolves, it changes nothing a step reads or writes. Its duration ends at a
+   step or turn boundary, never between two items of one batch.
+3. **Still opaque:** a scoped record with any other mod, whatever else it carries. That includes `addRestrictions`, whose
+   bits also hold "can't activate" and "can't block" together; the as-though-unblocked and by-toughness damage
+   assignments; replacements, preventions and grants; and a record with no mods.
+4. **`setTypes`, `addSupertypes` and `removeSupertypes`** join `characteristicModKinds`. They are layer-4 type changes,
+   like `addTypes` and `setCreatureTypes`, which already exempt a locked record for the #3013 reason. On a locked record
+   they change only the objects it locked in, and do it in every order.
+
+No snapshot, wire or closure-field change. A record the catalog registers is unchanged; only the check reads it
+differently.
+
+### Tests
+
+`effects/tests/to/trigger_independence_8000_test.go`: Howling Mine and Rites of Flourishing on an opponent's draw step
+draw both with no prompt under Orzhov Advokist's record, under a scoped "can't be blocked by tokens", and under a locked
+`setTypes`. A scoped record that adds "can't activate" to the same attack restriction still asks.
+
+**Back-out.** Dropping the `allCombatDeclarationMods` test from `triggerOrderBoardOpaqueLocked` brings every prompt back.
+
+## Amendment 2026-12-24 (twelfth) — a player's cast-timing, activation-timing or can't-attack static leaves the board readable (#8023) · Accepted · S75
+
+The trig42 audit (the same 40 games as #8019) found 22 board-opaque prompts with no card named. With #8000's fix in, the
+only cause left on each board was one `PlayerStatic`: Teferi, Time Raveler's +1, "until your next turn, you may cast
+sorcery spells as though they had flash". `triggerOrderBoardOpaqueLocked` gave up on any player static at all.
+
+### Decision
+
+The owner's trig42 routine assigned the audit's fixes. This one widens #8000's argument from scoped records to players.
+
+1. **`playerStaticReadable`** reads past a player static whose only statements are a cast-timing rule (`Timing`), an
+   activation-timing grant (`ActivationTiming`) or a "creatures can't attack you" grant (`CantAttack`). The source,
+   label and duration don't count as statements.
+2. **The argument.** A cast-timing rule is read only as its player casts a spell (CR 601.3), an activation-timing grant
+   only as an ability is activated (CR 602.5), and a can't-attack grant only as attackers are declared (CR 508.1).
+   Nothing a batch resolves does any of those, so the static changes no step in either order.
+3. **Still opaque:** a static with any other field set, among them a keyword (hexproof, protection), a life lock or
+   floor, a cast ban, a counter shield, a hand-size grant, a granted mana ability and the next-spell promise. The test
+   zeroes the three fields it allows and asks whether anything is left (`reflect.Value.IsZero`), so a field added to
+   `PlayerStatic` later keeps the board opaque until it is argued here.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+`effects/tests/to/trigger_independence_player_static_test.go`: Phyrexian Arena beside Bitterblossom at my upkeep gives no
+prompt and draws one card under an opponent's Teferi +1 static, and gives none under an opponent's can't-attack grant. It
+still asks under an opponent's granted hexproof.
+
+**Back-out.** Making `playerStaticReadable` return false brings every prompt back.
+
+## Amendment 2026-12-24 (thirteenth) — a delayed trigger's body declares its footprint (#8038) · Accepted · S75
+
+The trig43 audit found that a delayed trigger (CR 603.7) asked for an order beside every other trigger. Its stack item
+is keyed by its registered body (`sacrifice/listed-cards`, `exile/listed-cards`, `draw/one-card`), not stamped with a
+catalog row, and no body declared what it does. So the check could never describe one: Kiki-Jiki's "sacrifice the token"
+beside God-Pharaoh's Statue's drain, an unearth exile beside a draw, two tokens leaving at once. 47 of 118 order prompts
+in the audit's 16 logged games had a delayed trigger in the batch.
+
+1. **The seam.** `BodyRef.Footprint(steps...)` declares a body's footprint beside its registration, as
+   `BodyRef.Removes` declares what it takes off the battlefield (`game/delayed_footprint.go`). It is a table filled at
+   init and never reached from a `Game`, so the closure ratchet is unchanged. `triggerAccessLocked` reads it after
+   `keyedBodyFootprints`, for an item exactly as `DelayedTrigger.stackItem` makes it: the engine's stamps, the
+   controller, the label, the body and the listed cards as its card targets. An item with `Params`, a payload, X, modes
+   or a turned-over source is refused, so it still asks.
+2. **One new step.** `FootprintSacrificeTargets`: the item's controller sacrifices each listed permanent they still
+   control, which is what the body does (CR 701.21a). It writes each such permanent, touches its owner's cards when it
+   isn't a token (it goes to their graveyard), and emits a sacrifice and a zone move off the battlefield. The exile body
+   declares `FootprintExileTargets` and the draw body `FootprintDraw` 1, the steps catalog rows already use.
+3. **The argument** is the #3013 amendment's test for a primitive. The steps touch only the listed objects and the
+   controller's library, fixed when the trigger was created and not chosen as it resolves. Everything that can make the
+   order show is already the check's: a written object that bears rules (`markRulesLocked`), a watcher of the death or
+   zone move (the reactor rule), an intervening "if" that reads the board (Platoon Dispenser's "two or more other
+   creatures"), and two items on one object.
+4. **Not covered:** a delayed return of exiled cards to the battlefield (#8039) puts a permanent onto the battlefield
+   and needs an entry step. Every body without a declaration still asks. **Snapshot:** none. The item is unchanged, and
+   the declaration is read from the body key a restored item already carries.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: every declaring body has a case, and each one resolves its
+  real item (scheduled, fired at the end step) over a token, a nontoken creature and an opponent's creature. It fails on
+  any event, player or object change outside the declaration.
+- `effects/tests/to/trigger_independence_8038_test.go`: Kiki-Jiki's copy end to end beside the Statue, an unearth exile,
+  Bauble's draw, and two tokens leaving, all with no prompt. Zulaport Cutthroat, Platoon Dispenser's "if" and two
+  removals of one token still ask, and so does an item with `Params`.
+
+**Back-out.** Dropping the `delayedBodyFootprintOf` hook from `triggerAccessLocked` brings every prompt back.
+
+## Amendment 2026-12-24 (fourteenth) — an eminence trigger's zone check is a source read (#8032) · Accepted · S75
+
+The trig42 audit found Edgar Markov's Vampire beside City of Brass's "1 damage to you" asking for an order that can't
+matter (12 prompts in 3 of 40 games). Edgar's row is a `Do(CreateToken)`, but `effects.EminenceTrigger` wrapped it in a
+closure for its intervening "if Edgar is in the command zone or on the battlefield", so the row declared nothing.
+
+1. **The condition.** `effects.CondEminence` is that "if" (CR 603.4), re-checked as the item resolves. It reads one fact
+   about the item's source, the zone it is in, so it declares a `FootprintCondSource` read: only another item that
+   writes that object can change the answer. No footprinted step moves a card out of a command zone.
+2. **The wrapper.** `EminenceTrigger` builds `InterveningIf(CondEminence{}, t)` when the Effect is a `Do`, so the row
+   keeps its steps' footprint (as `InterveningIf` does, #4019). Hand-written eminence rows (Inalla, Sidar Jabari, Sahir,
+   Arahbo) keep their closure and declare nothing, as before.
+3. **The reactor rule's other zones.** A card off the battlefield counted as a reactor when it declared any
+   non-battlefield trigger and some card in the catalog watched the batch's event from that zone. So Edgar in the command
+   zone "watched permanents entering", because other commanders do. `declaredZoneRowWatches` now asks the card's own rows,
+   as `harvestFromDeclaredZone` fires them: a row that watches that event from that zone. Its zone-granted rows count, and
+   a card with no rows to read, a granted suspend or an exile countdown still counts as watching.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_8032_test.go`: Edgar's eminence row declares a source read and its token;
+  Edgar beside City of Brass makes its Vampire with no prompt from the command zone and from the battlefield; Edgar moved
+  to a graveyard before the trigger resolves makes nothing; Inalla in the command zone, whose eminence row watches a
+  Wizard entering, still asks as a reactor.
+
+**Back-out.** Dropping the `Do` branch in `EminenceTrigger` and the `declaredZoneRowWatches` call brings every prompt
+back.
+
+## Amendment 2026-12-24 (fifteenth) — "you get an experience counter" declares its step (#8033) · Accepted · S75
+
+The trig42 audit found Meren of Clan Nel Toth's "whenever another creature you control dies, you get an experience
+counter" asking beside every other death trigger (12 of 180 distinct prompts in 40 games: Stitcher's Supplier's mill,
+Skullclamp's draw, Vat of Rebirth). The row was a closure, `effects.YouGetAnExperienceCounter`.
+
+1. **No new step.** `FootprintPlayerCounter` (S9-06, the acorn counter) already says "the controller gets N counters of
+   a kind with no rule of its own", and `effects.GetPlayerCounters` declares it. An experience counter is such a kind: no
+   rule reads it, only the cards that count it. Poison is not, and never uses the step.
+2. **What still conflicts.** The step is a write (`writesAnything`) and emits `EventPlayerCounterPlaced`, so a static
+   that reads experience counters through the layers (Minthara's "+1/+0 for each experience counter") still conflicts
+   with an item that reads a characteristic, a board condition still sees it, and a watcher of a player getting
+   counters (All Will Be One) still reacts. Every other reader of experience counters (Meren's end step, Katara, Ezuri,
+   Kalemne) is a closure with no footprint, which conflicts with everything already.
+3. **Rows.** `effects.GetAnExperienceCounter` is `Do(GetPlayerCounters{experience, 1})`, the same placement through the
+   ADR 0056 window. Meren, Mizzix, Daxos, Ezuri, Kalemne, Azlask, Aang, Katara, Kratos, Minthara, Toph and Zuko use it as
+   the whole Effect of their experience row. Kelsien's delayed body, Otharri's and The Goblin Sparring Grounds' mana rider
+   keep the closure. Row keys and labels are unchanged; no snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_8033_test.go`: Meren, Mizzix and Daxos declare one experience counter; Meren
+  beside Stitcher's Supplier (one, two and three deaths) and beside Skullclamp goes on with no prompt, and the counters,
+  the mill and the draws all land; beside All Will Be One it still asks, as a reactor.
+
+**Back-out.** Pointing the rows back at `YouGetAnExperienceCounter` brings every prompt back.

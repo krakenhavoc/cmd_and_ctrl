@@ -53,11 +53,13 @@ var (
 
 	// Exile the listed cards (unearth, Whip of Erebos, Saheeli Rai and
 	// friends: "exile it at the beginning of the next end step").
-	ExileListedCardsBody = game.SimpleDelayedBody("exile/listed-cards", b06ExileListedCards).Removes(game.RemovedByExile)
+	ExileListedCardsBody = game.SimpleDelayedBody("exile/listed-cards", b06ExileListedCards).Removes(game.RemovedByExile).
+				Footprint(game.FootprintStep{Kind: game.FootprintExileTargets})
 
 	// Sacrifice the listed permanents (Lagomos, Reflection of
 	// Kiki-Jiki's token).
-	SacrificeListedCardsBody = game.SimpleDelayedBody("sacrifice/listed-cards", b33SacrificeListedCards).Removes(game.RemovedBySacrifice)
+	SacrificeListedCardsBody = game.SimpleDelayedBody("sacrifice/listed-cards", b33SacrificeListedCards).Removes(game.RemovedBySacrifice).
+					Footprint(game.FootprintStep{Kind: game.FootprintSacrificeTargets})
 
 	// "The goad ends" — a no-op sweep since #1598 (the engine ends each
 	// goad itself), kept registered and scheduled for restore points
@@ -98,7 +100,7 @@ var (
 	UntapAllYouControlAtThatCombatBody = game.SimpleDelayedBody("extra-combat/untap-all-you-control", untapAllCreaturesYouControlAtThatCombat)
 
 	// Draw a card (Urza's Bauble, Portent).
-	DrawOneBody     = game.SimpleDelayedBody("draw/one-card", B27DrawOne)
+	DrawOneBody     = game.SimpleDelayedBody("draw/one-card", B27DrawOne).Footprint(game.FootprintStep{Kind: game.FootprintDraw, N: 1})
 	PortentDrawBody = game.SimpleDelayedBody("portent/draw", portentDraw)
 
 	necropotenceDeliverBody = game.SimpleDelayedBody("necropotence/deliver-exiled", NecropotenceDeliverExiled)

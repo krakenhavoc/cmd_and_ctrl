@@ -423,6 +423,11 @@ type answerWindow struct {
 	// stack and a main phase still to come (#7816, own_combat_value.go): a
 	// value cast can wait for it.
 	ownCombatIdle bool
+	// ownDeclareIdle is set in the seat's own declare attackers step with
+	// nothing attacking, nothing on the stack and a main phase still to
+	// come (#7991, own_declare_idle.go): no move with no verdict answers
+	// anything there.
+	ownDeclareIdle bool
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
@@ -436,6 +441,10 @@ type answerWindow struct {
 	// threats are the stack items whose threat counts now (readStack,
 	// #7173), for readYouThreat.
 	threats []stackEntry
+	// buriedTargets holds the opponents' items with only their harmless
+	// items above them (#7906, buried_counter.go): a move aimed only at
+	// them waits until one is on top.
+	buriedTargets map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -506,6 +515,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
 	w.ownCombatIdle = ownCombatIdle(g, seat)
+	w.ownDeclareIdle = ownDeclareIdle(g, seat)
 	if active && g.Turn.Step == game.StepUpkeep {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
@@ -957,16 +967,23 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	// topHarmless is the Seq of the highest opponent's item that threatens
 	// nothing (CR 405.2).
 	var topHarmless uint64
+	harmless := map[uuid.UUID]bool{}
 	for _, e := range entries {
-		if e.item == nil || e.controller == seat || e.item.EndsOnlyExpiredGoads() {
+		if e.item == nil || e.controller == seat {
+			continue
+		}
+		if e.item.EndsOnlyExpiredGoads() {
+			harmless[e.id] = true
 			continue
 		}
 		var alone answerWindow
 		alone.readStackEntries(g, seat, []stackEntry{e})
 		if !alone.matched.HasAny(savingAnswers) {
 			topHarmless = max(topHarmless, e.item.Seq)
+			harmless[e.id] = true
 		}
 	}
+	w.readBuriedTargets(seat, entries, harmless)
 	read := entries[:0:0]
 	for _, e := range entries {
 		if e.controller != seat && e.item != nil && e.item.Seq != 0 && e.item.Seq < topHarmless {
@@ -1901,6 +1918,11 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // (castDraws): at an opponent's empty end step such a cast matches
 // whatever else it declares (#6965).
 //
+// blockersFromCombat is whether every creature token the announcement
+// declares is counted by a combat (castBlockersFromCombat, #8052): such
+// a cast makes nothing at an empty end step, so #6860's match there is
+// not its.
+//
 // combatOnly is whether every prevention the announcement declares is of
 // combat damage alone (castPreventsCombatOnly, #7251), and youOnly
 // whether every one is of damage to its caster (castPreventsYouOnly,
@@ -1909,7 +1931,7 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle).
 // It and ownCombatValueVerdict are the only verdicts a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, blockersFromCombat, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1925,7 +1947,11 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 	// where a careful player casts a draw spell they held up. A
 	// value-only or undeclared cast already stops there (#2877), so this
 	// only reaches a draw that also declares another kind.
-	if w.oppEndEmpty && (answers.HasAny(game.AnswerMakesBlocker) || (draws && answers != 0 && answers != game.AnswerValue)) {
+	// #8052: not a token maker whose tokens are counted by a combat
+	// (Arachnogenesis, Galadhrim Ambush): nothing attacks in an end step
+	// and no combat damage is left in the turn (CR 511.1, 513.1), so it
+	// makes none there, and its other kinds decide.
+	if w.oppEndEmpty && ((answers.HasAny(game.AnswerMakesBlocker) && !blockersFromCombat) || (draws && answers != 0 && answers != game.AnswerValue)) {
 		now := true
 		return &now
 	}

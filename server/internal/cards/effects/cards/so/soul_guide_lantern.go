@@ -27,13 +27,11 @@ func init() {
 		Name:         "Soul-Guide Lantern",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
-			Key:     "Soul-Guide Lantern — exile target card from a graveyard",
-			Effect:  effects.ExileFirstTarget,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCardInGraveyard("target card from a graveyard"),
+			Key:       "Soul-Guide Lantern — exile target card from a graveyard",
+			Effect:    effects.ExileFirstTarget,
 		}},
 		Activated: []effects.ActivatedAbility{
 			{

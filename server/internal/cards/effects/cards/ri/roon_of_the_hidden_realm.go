@@ -34,7 +34,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "trample"},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{2}, {T}: Exile another target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+			Label: "{2}, {T}: Exile another target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+			// #8028: gone until the next end step.
+			Purpose: effects.ForTargets(effects.FlickersLaterTarget(0)),
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

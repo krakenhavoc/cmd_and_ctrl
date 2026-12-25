@@ -5503,7 +5503,9 @@ export interface PurposeView {
   // each creature_token_power/creature_token_toughness:
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
   // "source_counters" (Twitching Doll), "source_power" (Elenda),
-  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
+  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912), "x" (the
+  // X its spell was cast with, on the card itself: Secure the Wastes,
+  // #8015).
   tokens_counted?: string;
   // #7638: the power an attacking creature needs to fire a you_attack or
   // you_attack_player row (Bitter Work 4).
@@ -5575,6 +5577,9 @@ export interface PurposeView {
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
+  // #8026: `draws` happen only if its controller discards `discards`,
+  // which it may decline (Thrilling Discovery).
+  draws_if_discards?: boolean;
   // #7381: on a triggered row, whenever a creature it names enters under
   // its controller's control, that creature's power in damage to any target
   // (Terror of the Peaks).
@@ -5927,6 +5932,8 @@ export interface SweepView {
   defending_player?: boolean;
   spares_keyword?: string;
   opponents_only?: boolean;
+  // #8025: the sweep happens only at an announced X of at least this.
+  min_x?: number;
   partial?: boolean;
   // #7682: what the sweep gives the players whose permanents it takes.
   returns?: SweepReturnView;
@@ -6476,6 +6483,13 @@ export interface CardFaceView extends CastSurfaceView {
    * another card. Its front image (face 0). Absent on every printed face.
    */
   scryfall_id?: string;
+  /**
+   * #8034: what a cast of this face does (ADR 0126), read off the face's
+   * own catalog key. Present on a castable face other than the one that is
+   * up (Earth, Heaven // Earth's aftermath half, in a graveyard). Absent on
+   * every other face, and when the face declares nothing.
+   */
+  purpose?: PurposeView;
 }
 
 export interface NoUntapView {

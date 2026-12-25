@@ -22,9 +22,10 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "dc600c06-8239-409e-b53d-20f813a3f5e7",
-		Name:         "Grand Crescendo",
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker}, // #4734 slice 6
+		OracleID: "dc600c06-8239-409e-b53d-20f813a3f5e7",
+		Name:     "Grand Crescendo",
+		// #4734 slice 6; #8015: X 1/1 Citizens.
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerMakesBlocker, TokensCounted: game.TokenCountX, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The indestructible grant waits for a prompt the tokens' creation asks (CR 608.2c, #4155).

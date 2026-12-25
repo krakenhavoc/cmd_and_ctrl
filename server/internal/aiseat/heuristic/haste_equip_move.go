@@ -157,7 +157,7 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 			}
 		}
 	}
-	after := p.plannedAttack(st, moved)
+	after := p.sharedMoved(st, moved, target.InstanceID, host.InstanceID, hostSick)
 	if _, ok := after[target.InstanceID]; !ok {
 		return false, true
 	}
@@ -188,7 +188,7 @@ func (p *Policy) shieldMoveValue(st *state, host, target *protocol.CardView) flo
 // hasteBase is plannedAttack on the board as it stands, once a decision.
 func (p *Policy) hasteBase(st *state) map[string]string {
 	if !st.hasteBaseDone {
-		st.hasteBase = p.plannedAttack(st, *st.view)
+		st.hasteBase = p.sharedBase(st)
 		st.hasteBaseDone = true
 	}
 	return st.hasteBase

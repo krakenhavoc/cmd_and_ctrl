@@ -122,6 +122,9 @@ type purposeSet struct {
 	// token_body.go). Priced under Config.PriceTokenBodies.
 	tokenBody    *protocol.CardView
 	bodiedTokens int
+	// xTokenBody is the body of the creature tokens it makes X of (#8015,
+	// x_tokens.go): made at the cast's X under Config.PriceXTokens.
+	xTokenBody *protocol.CardView
 	// faceDown is the face-down 2/2 creatures it puts onto the
 	// battlefield under the bot's control (#7916, face_down_body.go).
 	// Priced under Config.PriceFaceDownBodies.
@@ -144,6 +147,12 @@ type purposeSet struct {
 	// prices no lasting body. Never set on a card being spent.
 	doomedBody bool
 
+	// rummageDraws and rummageDiscards are a "you may discard N. If you
+	// do, draw M" (Purpose.DrawsIfDiscards, #8026, may_rummage.go): kept
+	// out of draws and discards, which purposeValue adds them to only
+	// when the hand holds the cards to discard.
+	rummageDraws, rummageDiscards int
+
 	// riders is what it declares beside its main effect: scry, learn,
 	// discover, amass, the Ring (#4978, riders.go). Priced under
 	// Config.PriceRiders.
@@ -155,7 +164,14 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p == nil {
 		return
 	}
-	ps.draws += p.Draws
+	if p.DrawsIfDiscards {
+		// #8026: the draws wait on an optional discard (may_rummage.go).
+		ps.rummageDraws += p.Draws
+		ps.rummageDiscards += p.Discards
+	} else {
+		ps.draws += p.Draws
+		ps.discards += p.Discards
+	}
 	if p.DrawsIsX || p.DrawsCounted != "" || p.PileSplit != 0 {
 		ps.counted = true
 		ps.drawsX = ps.drawsX || p.DrawsIsX
@@ -169,7 +185,6 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.eachReanimates += p.EachPlayerReanimates
 	ps.eachReanimatesMaxMV = max(ps.eachReanimatesMaxMV, p.EachPlayerReanimatesMaxMV)
 	ps.eachDraws += p.EachPlayerDraws
-	ps.discards += p.Discards
 	ps.discardsHand = ps.discardsHand || p.DiscardsHand
 	ps.lands += p.Lands
 	if p.LandsFromHand {
@@ -191,6 +206,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	if p.TokensPerControlled != "" {
 		ps.tokensPer = p.TokensPerControlled
 	}
+	if p.TokensCounted == tokensCountedX && p.CreatureTokenToughness > 0 {
+		// #8015 (x_tokens.go): X tokens, made at the cast's X.
+		ps.xTokenBody = declaredTokenBody(p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords)
+	}
 	ps.faceDown += p.FaceDown
 	ps.energy += p.Energy
 	ps.awaken += p.AwakenLand
@@ -206,7 +225,8 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 // hasAmounts reports whether any §6 amount is declared.
 func (ps purposeSet) hasAmounts() bool {
 	return ps.draws != 0 || ps.counted || ps.eachDrawsX || ps.eachDraws != 0 || ps.discards != 0 || ps.lands != 0 || ps.tutors != 0 ||
-		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0
+		ps.selfMill != 0 || ps.tokens != 0 || ps.energy != 0 || ps.awaken != 0 ||
+		ps.rummageDraws != 0 || ps.rummageDiscards != 0
 }
 
 // cardPurpose is the purpose the card itself declares: what the spell
@@ -329,6 +349,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 		// #7620: priced as it was before the draw was declared.
 		return false
 	}
+	if (ps.rummageDraws != 0 || ps.rummageDiscards != 0) && !p.cfg.PriceMayRummage {
+		// #8026: priced as it was before the rummage was declared.
+		return false
+	}
 	if ps.faceDown != 0 && !p.cfg.PriceFaceDownBodies {
 		// #7916: priced as it was before the face-down 2/2 was declared.
 		return false
@@ -336,6 +360,7 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	return (p.cfg.PricePurposes && ps.hasAmounts()) || (p.cfg.PriceSweeps && len(ps.sweeps) > 0) ||
 		(p.cfg.PriceTargetPurposes && ps.targetsPriced) || (p.cfg.PriceImpulse && ps.impulse > 0) ||
 		(p.cfg.PriceTokenPayoffs && ps.tokensPer != "") ||
+		(p.cfg.PriceXTokens && ps.xTokenBody != nil) ||
 		(p.cfg.PriceEachPlayerReanimation && ps.eachReanimates > 0) ||
 		(p.cfg.Weights.Turn != 0 && ps.turns != 0) ||
 		(p.cfg.PriceKickedEach && ps.kickedReturns > 0) ||
@@ -350,6 +375,9 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 // hurt the bot today is still a card it might want tomorrow.
 func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.CardView, clampSweep bool) float64 {
 	var v float64
+	// #8015 (x_tokens.go): the tokens it makes X of, at this X.
+	ps = p.withXTokens(ps, x)
+	ps = st.withRummage(p.cfg, ps, self)
 	if p.cfg.PricePurposes && ps.hasAmounts() {
 		v += st.w.Hand * (p.cfg.TutorWeight*float64(ps.tutors) + p.cfg.SelfMillWeight*float64(ps.selfMill))
 		// #6665: a card searched out onto the battlefield skips its
@@ -515,6 +543,9 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 	if !cfg.PriceColoredSweeps {
 		sweeps = dropColoredSweeps(sweeps)
 	}
+	if !cfg.SweepXFloor {
+		sweeps = legacyXFloorSweeps(sweeps)
+	}
 	cards := st.view.Battlefield.Cards
 	share := make(map[string]float64, len(cards))
 	// judged37 (keep_one.go): what a keep-one-of-each sweep leaves.
@@ -616,6 +647,11 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 		return 0
 	}
 	if e := st.evals[c.Controller]; e == nil || e.Eliminated {
+		return 0
+	}
+	// #8025: below Martial Coup's "X is 5 or more" nothing is destroyed
+	// (sweep_x_floor.go; the off path clears MinX before this).
+	if sweepBelowXFloor(s, x) {
 		return 0
 	}
 	if s.Matches == coloredXSweep {

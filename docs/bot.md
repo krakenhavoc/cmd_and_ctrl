@@ -1597,6 +1597,15 @@ puts a creature onto the battlefield (Birthing Pod) holds nothing.
 `BaselineConfig()` turns it off; `heuristic-castonownfetch` seats today's
 heuristic without it.
 
+`Config.CastWaitsForOwnManaSpell` (#8035, `own_mana_spell.go`) widens it
+again, to the bot's own permanent spell whose card has a mana ability (a
+rock or a dork, never a land). In #3615 judged68 (`judged-257c4622-761-s3`)
+the bot cast Thran Dynamo, then Abrade in response with its Swamp and
+Commander's Sphere, and the 5 mana The Lord of Pain needed once the Dynamo
+resolved was gone. A spell that is no mana permanent holds nothing.
+`BaselineConfig()` turns it off; `heuristic-without:CastWaitsForOwnManaSpell`
+seats today's heuristic without it.
+
 **So does an activation the bot's own items can only help** (#7671,
 `ActivationWaitsForOwnStack`, `activation_own_stack.go`). On the bot's own
 turn, with only its own items on the stack, an activation that costs mana
@@ -3297,7 +3306,12 @@ goes before Muster the Departed's populate (#7402). A return of your exiled
 cards to the battlefield (Ghostway's "return the exiled creatures", Gisa,
 Glorious Resurrector's put) resolves before a sacrifice of your choice
 (Birthing Ritual, Demonic Taskmaster), which can then choose among them; a
-return to a hand or under an owner's control keeps its place (#7403). "The
+return to a hand or under an owner's control keeps its place (#7403). The
+same return resolves before your trigger that puts a counter on, or
+counts, each creature you control (Brokers Ascendancy, Dawnstrike
+Vanguard, Alert Heedbonder), so a flickered creature back at the end step
+gets the counter; beside a destroy, damage or exile of your creatures it
+keeps its place (#8040). "The
 number of tapped creatures you control" (Throne of the God-Pharaoh) is a
 count of creatures that an untapped token does not raise, and a count of
 its controller's creatures goes before a forced sacrifice of their own
@@ -3833,6 +3847,21 @@ a sorcery that declares no sweep, the best plus loyalty ability with no mana cos
 minus ability is left to the ranking, and so are a sweep, which would kill
 a +1's tokens, and a permanent spell, which a +1 may want out first. `heuristic-loyaltyaftercast` turns it off.
 
+### A key spell into open counter mana (#7978, S75)
+
+In the bot's own main phase, before it casts its commander or a costly
+spell priced high, it estimates each opponent's chance of holding a
+counter it can cast now (`counter_wary.go`, ADR 0246). The estimate reads
+the seat's hand size, its untapped blue sources, its commanders' colours,
+and the counters it has cast this game (the public log's `counter`
+entries). It is zero for a seat with no cards, no blue open or no blue
+commander (a seat with no blue commander counts once it has countered
+something). A counter the seat has shown weighs most. With the table's
+risk at 40% or more, the bot casts a cheaper spell first as bait,
+or holds the key spell for a later turn when that is worth more after a
+turn's tempo. One spell waits at most two turns a game, and nothing waits
+with the bot at 10 life or less. Off: `heuristic-without:WaryOfOpenCounters`.
+
 ### Which loyalty ability, and when (#7620, S75)
 
 `Config.SpendDoomedLoyalty` (`doomed_loyalty.go`) gives a minus ability
@@ -4031,6 +4060,17 @@ it, one per opponent. Grasp of Fate had declared nothing, so it was a
 +0.90 enchantment and was never cast in 36 offers (judged65).
 `BaselineConfig()` turns it off; `heuristic-without:PriceEnterExileEach`
 seats today's heuristic without it.
+
+`Config.PriceEnterDamage` (`enter_damage.go`, #8051) prices an enters (or
+enters-or-attacks) trigger that deals N damage to one target creature an
+opponent controls (Skysovereign, Consul Flagship 3, Annie Joins Up 5,
+Lava-Field Overlord 4, Nova Hellkite 1). The card declares
+`enters_damages_creature`, and the best opposing creature the damage kills
+(`damageKills`, the card as the source) is priced as a removal spell's pick
+on it; no kill, no price. A trigger whose "target creature" may be the
+bot's own (Flametongue Kavu) declares nothing. Skysovereign had been a flat
++1.90 in all 22 offers (data79). `BaselineConfig()` turns it off;
+`heuristic-without:PriceEnterDamage` seats today's heuristic without it.
 
 `Config.PriceEnterReanimation` (`enter_reanimate.go`, #7900) prices an
 enters trigger that returns a creature card from the bot's own graveyard
@@ -5221,6 +5261,17 @@ all non-Zombie creatures") declares `spares_subtype: Zombie` in place of
 lost. Emblems (Elspeth, Sun's Champion, Tezzeret, Cruel Captain, Liliana
 of the Dark Realms), free casts (Ugin, Eye of the Storms) and loyalty mana
 (The Aetherspark's −10) have no purpose field and stay unfired.
+
+**Tokens made X of** (#8015). "Create X 1/1 white Warrior creature
+tokens" printed no number a `tokens` could hold, so Secure the Wastes,
+Grand Crescendo, Entreat the Angels and March of the Canonized declared
+none. The instants were priced by the mana they spend, a 4/4 flying Angel
+no higher than a 1/1, and March of the Canonized, an enchantment, was
++0.00 at every X and sat in hand. Each now declares `tokens_counted: x`
+on the card with its token's body, and under `PriceXTokens`
+(`x_tokens.go`) the X the cast names becomes that many tokens of the
+body before the purpose is priced. `heuristic-without:PriceXTokens`
+prices them as before.
 
 Loyalty a planeswalker cannot use is cheaper (#6665,
 `spare_loyalty.go`). A counter is worth `Weights.Loyalty` (0.40) up to
@@ -8964,6 +9015,10 @@ A damage pick is not held this way (early burn is not worth a turn's
 development), and the window's line is moved to the card's best pick
 (`held_pick.go`) before the hold weighs it. `BaselineConfig()` turns it
 off; `heuristic-noremovalmana` seats today's heuristic without it.
+With `Config.HoldRemovalEveryPick` (on, #8045, `hold_removal_picks.go`) a
+held cast with several picks (Curtains' Call's two creatures) is a hold card
+too, at every pick, where it had none and the plan tapped out around it.
+`heuristic-without:HoldRemovalEveryPick` seats today's heuristic without it.
 
 ### Mana held up for an instant (#6596, S75)
 
@@ -10336,6 +10391,35 @@ Teysa Karlov, Wurmcoil, Kokusho and Dictate (mixed 55205 B T16): it took
 killed it that round. `heuristic-noactivatedsweepdrains`,
 `heuristic-nosweepaftermath` and, for both and #7085's price,
 `heuristic-nocopysweeps` turn them off.
+
+### An opponent's Sanguine Bond loop is the game (#8011, S75)
+
+Sanguine Bond declares `{fires: life_gain, lose_life_that_much}`. Exquisite
+Blood and Bloodthirsty Conqueror now declare `{fires: opponent_loses_life,
+gain_life_that_much}` ([ADR 0241](decisions/0241-how-often-a-trigger-fires.md),
+amended 2026-12-24). On one seat the two halves are a loop. Any life an
+opponent of that seat loses is gained, drained again and gained again until
+the seat has no opponent left. With `Config.DrainLoopLethal` (on,
+`drain_loop.go`), a seat holding both halves is a loop seat:
+
+- A sweep whose deaths make any player other than a loop seat lose life,
+  through the declared death drains
+  ([above](#a-wipe-that-sets-off-the-opponents-death-drains-6712-s75)), is
+  refused. The size of the loss does not matter.
+- Removal at a half that the seat holds only one of is priced at least
+  `LethalClockFloor`, as a commander whose next hit kills the bot is.
+- A counter at a permanent spell that completes a loop, its other half
+  being on the battlefield, is priced the same way.
+
+In the bot76 audit's seed 7610607, on turn 12, esper-control at 12 life cast
+Day of Judgment into Syr Konrad beside both halves. Konrad's 1 damage for
+the bot's Y'shtola started the loop, and the bot went from 14 to 0. Go for
+the Throat at Konrad was offered, and its death fires nothing. Not covered:
+the bot's other moves that make an opponent of the loop seat lose life (an
+attack at another seat, burn, a life payment). `BaselineConfig()` turns it
+off, and `heuristic-without:DrainLoopLethal` seats today's heuristic without
+it. The measurement is in
+[the measurement](bot-measurements/8011-a-drain-loop-is-the-game.md).
 
 ### A kill that sets off the opponents' death drains (#6917, S75)
 
@@ -13242,6 +13326,25 @@ The seat's only blocker, Ancient Hydra 5/1, dies to the Ogre's
 first-strike damage before it deals any, so the Ogre's attack is the kill
 or the Hydra. With the switch on it attacks. `BaselineConfig()` turns it
 off, and `heuristic-racekeepsforcers` seats today's heuristic without it.
+
+### A race's leftover attacker kills an undefended planeswalker (#8017, S75)
+
+`Config.RaceSpareKillsWalker` (`race_walker_extra.go`). Once a committed
+race or attrition plan has declared its swing, `raceAttack` asks
+`sureWalkerKill` (#7611) for an attacker outside the swing that certainly
+kills an opponent's planeswalker. Certainly means nothing untapped at the
+walker's seat can block it and its power reaches the loyalty left. The
+attacker goes only while the reserve is spare (`spareReserve`, #7413): no
+crack-back the table shows kills the bot with nothing home. The walker
+kill is asked for before the free and forcing extras. Its price still
+charges what the attacker is worth at home.
+
+In #3615 judged67 (`judged-ffddfdd9-1496-s2`) a race of four at a seat on
+14 kept Marauding Raptor home with the bot on 37. Ugin, the Ineffable was
+on 1 loyalty beside it, and Ugin's controller had no creature and no
+untapped land. With the switch on, Raptor kills Ugin. `BaselineConfig()`
+turns it off, and `heuristic-without:RaceSpareKillsWalker` seats today's
+heuristic without it.
 
 ### An X-damage row with no counters to pay X (#7099, S75)
 
@@ -16333,6 +16436,22 @@ CR 702.102a) is both halves and keeps its price, and so does every card that
 is not a split card. `BaselineConfig()` turns it off,
 `heuristic-without:SplitHalfCasts` in the arena.
 [Measurement](bot-measurements/7879-a-split-cards-front-half.md).
+
+## A cast of another face reads that face's purpose (#8034, S75)
+
+`castFaceOf` builds the face a cast names and drops the card's purpose,
+rows and abilities, which are the front face's. Nothing took their place,
+so every second face (an aftermath half, an MDFC back, an adventure) was
+priced at the flat cast rate. The view now stamps a castable face's own
+declared purpose on that face (`CardFaceView.purpose`, read off the face's
+catalog key, [protocol.md](protocol.md)), and with
+`Config.FaceCastReadsPurpose` (`face_purpose.go`) a cast of that face is
+priced by it. In #3615 judged68 (`judged-506f1cd3-1633-s3`) the bot was on
+2 life, heads-up against Hideous Taskmaster 7/2 and Eldrazi Displacer 3/3,
+neither flying. Earth for X=3 from its graveyard was +3.00 "cast spell",
+Genesis Hydra (+3.70) was cast, and the bot died to the board Earth wipes.
+`BaselineConfig()` turns it off, `heuristic-without:FaceCastReadsPurpose`
+in the arena.
 
 ## Token doublers, first-main triggers and enters steals (#7654, S75)
 

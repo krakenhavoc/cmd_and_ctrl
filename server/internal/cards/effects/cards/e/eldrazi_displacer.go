@@ -34,7 +34,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{2}{C}: Exile another target creature, then return it to the battlefield tapped under its owner's control.",
+			Label: "{2}{C}: Exile another target creature, then return it to the battlefield tapped under its owner's control.",
+			// #8028: back at once, tapped, a new object.
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Cost:    effects.ManaCost("{2}{C}"),
 			Targets: effects.Another(effects.TargetCreature("another target creature")),
 			Effect:  effects.MightyThorFlickerTapped,

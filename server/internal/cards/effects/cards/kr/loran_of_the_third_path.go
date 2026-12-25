@@ -37,11 +37,9 @@ func init() {
 		Purpose:         game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Loran of the Third Path — destroy up to one target artifact or enchantment?",
 			},

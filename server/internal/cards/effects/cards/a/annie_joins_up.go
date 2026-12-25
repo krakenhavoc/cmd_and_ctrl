@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "4c3ad545-b375-44a7-a24e-58baacc4e4b6",
 		Name:         "Annie Joins Up",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDamagesCreature: 5},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Annie Joins Up — 5 damage to target creature or planeswalker an opponent controls", effects.SourceDealsDamageToEachLegalTarget(5)),
 				effects.TargetPermanent("target creature or planeswalker an opponent controls", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls())),

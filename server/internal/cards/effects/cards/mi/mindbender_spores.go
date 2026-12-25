@@ -44,11 +44,9 @@ func init() {
 			Text: "This creature doesn't untap during your untap step if it has a fungus counter on it. At the beginning of your upkeep, remove a fungus counter from this creature.",
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventBlock},
-			Key:     "Mindbender Spores — put four fungus counters on the blocked creature, which gains the fungus abilities",
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventBlock},
+			Key:       "Mindbender Spores — put four fungus counters on the blocked creature, which gains the fungus abilities",
+			AppliesTo: effects.Self,
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				blocked := item.Trigger.Event.Target

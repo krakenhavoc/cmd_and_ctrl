@@ -211,6 +211,19 @@ type Purpose struct {
 	// non-combat damage (Selfless Squire, a Circle of Protection) does
 	// not declare it. Only beside AnswerPrevent.
 	PreventsCombatDamageOnly bool
+	// BlockersFromCombat is set when every creature token its
+	// `makes_blocker` answer makes is counted by a combat (#8052):
+	// Arachnogenesis's "X, where X is the number of creatures attacking
+	// you", Galadhrim Ambush's and Flurry of Wings' attacking creatures,
+	// Inkshield's Inkling for each combat damage it prevents, Right of
+	// Vengeance's token when a creature deals you combat damage. Outside
+	// a combat it makes none, so internal/legal does not match it at an
+	// opponent's empty end step, the window #6860 keeps for a flash
+	// creature or an instant-speed token maker (answer_window.go). A row
+	// whose token comes anyway (Druid's Deliverance's populate, Stone
+	// Idol Trap's Construct) does not declare it. Only beside
+	// AnswerMakesBlocker. Catalog data, not on the wire.
+	BlockersFromCombat bool
 	// ManaOnly is set on a spell whose whole effect is mana for its
 	// controller this turn (#7417): Dark Ritual, Battle Hymn, High Tide's
 	// extra {U}, Rain of Filth's grant to lands. Unspent mana empties as
@@ -352,8 +365,11 @@ type Purpose struct {
 	EntersRemovesCreature int
 	// EntersDestroys is set on a permanent card whose "When this enters"
 	// trigger does nothing but destroy one target artifact or enchantment
-	// (#7716): the card types the target may be, comma-separated and lower
-	// case ("artifact", "enchantment", "artifact,enchantment"). A clause
+	// (#7716), or one target permanent or nonland permanent (#8050, Spine
+	// of Ish Sah): the card types the target may be, comma-separated and
+	// lower case ("artifact", "enchantment", "artifact,enchantment", a
+	// permanent "artifact,battle,creature,enchantment,land,planeswalker",
+	// a nonland permanent the same without "land"). A clause
 	// with a condition (kicked, tribute, a count of Mountains) or more
 	// effects declares nothing. Like EntersRemovesCreature the trigger is
 	// not the cast's own effect, so a reader prices it by the best
@@ -378,6 +394,16 @@ type Purpose struct {
 	// trigger is not the cast's own effect, so a reader prices it by the
 	// best nonland permanent each opponent controls.
 	EntersExilesEachOpponent bool
+	// EntersDamagesCreature is set on a permanent card whose "When this
+	// enters" (or "enters or attacks") trigger does nothing but deal this
+	// much damage to one target creature (or creature or planeswalker) an
+	// opponent controls (#8051, Skysovereign, Consul Flagship 3). A
+	// trigger whose target may be its controller's own creature (Flametongue
+	// Kavu's "target creature") declares nothing: with no opposing
+	// creature it must hit one of theirs. Like EntersRemovesCreature the
+	// trigger is not the cast's own effect, so a reader prices it by the
+	// best opposing creature the damage kills.
+	EntersDamagesCreature int
 	// EntersReturnsToHand is set on a permanent card whose "When this
 	// enters" trigger does nothing but return target cards from its
 	// controller's graveyard to their hand (#6655): the card types it can
@@ -573,6 +599,13 @@ type Purpose struct {
 	// resolution: a loot's 1, Faithless Looting's 2. A discard that is
 	// a COST is not here; it is the additional cost's own field.
 	Discards int
+	// DrawsIfDiscards is set when Draws happen only if its controller
+	// discards the Discards, which it may decline (#8026): Thrilling
+	// Discovery's "you may discard two cards. If you do, draw three
+	// cards" is Draws 3, Discards 2 and DrawsIfDiscards. With fewer
+	// cards than that in hand nothing is discarded and nothing is drawn.
+	// Declared on the card only.
+	DrawsIfDiscards bool
 	// DiscardsHand is set on a spell whose controller always discards
 	// their whole hand as it resolves (#7634): Windfall, Wheel of
 	// Fortune, Dangerous Wager. Discards is then zero, since no printed
@@ -672,7 +705,8 @@ type Purpose struct {
 	// printed number would be true. Allowed on a triggered row that fires
 	// on its source's death (self_dies), its attack (self_attacks) or its
 	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
-	// activated row of its controller's own.
+	// activated row of its controller's own. The count "x", the X its
+	// spell was cast with, is allowed only on the card itself (#8015).
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
@@ -885,6 +919,13 @@ type Purpose struct {
 	// fired it loses this much life (#6626): Sheoldred, the Apocalypse 2.
 	// Refused unless Fires is opponent_draw.
 	DrawerLosesLife int
+	// GainLifeThatMuch: on an opponent_loses_life row, its controller
+	// gains as much life as the opponent lost (#8011): Exquisite Blood,
+	// Bloodthirsty Conqueror. Beside a life_gain row's LoseLifeThatMuch
+	// on the same seat it is the two-card loop that drains every
+	// opponent. No printed number would be true. Refused unless Fires is
+	// opponent_loses_life.
+	GainLifeThatMuch bool
 	// DrawerAnyPlayer: an opponent_draw row that fires on every player's
 	// draw, its controller's too, and takes the DrawerLosesLife from
 	// whoever drew (#6610): Spiteful Visions. Refused without
@@ -1775,6 +1816,12 @@ const (
 	// fires too: every reader of one would count the tokens. The row's
 	// amounts are what one firing does.
 	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
+	// FiresOpponentLosesLife: once for each life-loss event of an
+	// opponent of its controller, damage included (#8011; Exquisite
+	// Blood's "whenever an opponent loses life, you gain that much
+	// life"). The row's GainLifeThatMuch says its controller gains the
+	// amount lost.
+	FiresOpponentLosesLife TriggerFrequency = "opponent_loses_life"
 	// FiresYouSurveil: once each time its controller surveils (#7150;
 	// Dimir Spybug's "whenever you surveil, put a +1/+1 counter on this
 	// creature", CR 701.25). The row's SourceCounters are what one
@@ -1785,7 +1832,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresOpponentSecondDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -1811,12 +1858,17 @@ const (
 	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
 	// Wurm for each land you control. Only on an activated row.
 	TokenCountLandsYouControl TokenCount = "lands_you_control"
+	// TokenCountX is the X its spell was cast with (#8015): Secure the
+	// Wastes' "Create X 1/1 white Warrior creature tokens", March of the
+	// Canonized's enters "create X 1/1 white Vampire creature tokens with
+	// lifelink". Only on the card itself.
+	TokenCountX TokenCount = "x"
 )
 
 // Known reports whether c is one of the declared token counts.
 func (c TokenCount) Known() bool {
 	switch c {
-	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl:
+	case TokenCountSourcePlusOneCounters, TokenCountSourceCounters, TokenCountSourcePower, TokenCountLandsYouControl, TokenCountX:
 		return true
 	}
 	return false
@@ -2547,6 +2599,14 @@ type LandfallPayoff struct {
 	// creature (#7724): Bristly Bill, Spine Sower 1. Counters is the
 	// ones on its own source.
 	TargetCounters int
+	// QuestCounters is the quest counters it puts on its own source
+	// (#8005): Earthbender Ascension 1. Each builds toward QuestThreshold.
+	QuestCounters int
+	// QuestThreshold is the quest counters its source needs for the
+	// firing to put a +1/+1 counter on a target creature its controller
+	// controls (#8005): Earthbender Ascension 4. Set with QuestCounters
+	// only. A reader counts the source's counters from the view.
+	QuestThreshold int
 }
 
 // CreatureEnterPayoff is what a row pays its controller for each
@@ -2847,6 +2907,11 @@ type Sweep struct {
 	// control", "you don't control", and "target player controls",
 	// which is cast at an opponent.
 	OpponentsOnly bool
+	// MinX is the smallest announced X at which the sweep happens at all
+	// (#8025): Martial Coup's and White Sun's Twilight's "If X is 5 or
+	// more, destroy all other creatures" is MinX 5. Below it the spell
+	// resolves without the sweep. Zero for a sweep with no such floor.
+	MinX int
 	// Partial is set when the printed sweep spares some permanents of
 	// the Matches class by a condition this type does not name:
 	// nonwhite, nontoken, without flying, power 4 or greater, with no
@@ -3208,6 +3273,10 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PreventsCombatDamageOnly: (p.PreventsCombatDamageOnly || o.PreventsCombatDamageOnly) &&
 			(p.PreventsCombatDamageOnly || !p.Answers.Has(AnswerPrevent)) &&
 			(o.PreventsCombatDamageOnly || !o.Answers.Has(AnswerPrevent)),
+		// Blockers from combat alone when every half that makes them says so.
+		BlockersFromCombat: (p.BlockersFromCombat || o.BlockersFromCombat) &&
+			(p.BlockersFromCombat || !p.Answers.Has(AnswerMakesBlocker)) &&
+			(o.BlockersFromCombat || !o.Answers.Has(AnswerMakesBlocker)),
 		// Only damage to its controller when every half that prevents says so.
 		PreventsOnlyDamageToYou: (p.PreventsOnlyDamageToYou || o.PreventsOnlyDamageToYou) &&
 			(p.PreventsOnlyDamageToYou || !p.Answers.Has(AnswerPrevent)) &&
@@ -3231,6 +3300,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersSteals:                cmp.Or(p.EntersSteals, o.EntersSteals),
 		EntersStealsUpToX:           p.EntersStealsUpToX || o.EntersStealsUpToX,
 		EntersExilesEachOpponent:    p.EntersExilesEachOpponent || o.EntersExilesEachOpponent,
+		EntersDamagesCreature:       max(p.EntersDamagesCreature, o.EntersDamagesCreature),
 		UpkeepDamageEachPlayerGrows: p.UpkeepDamageEachPlayerGrows + o.UpkeepDamageEachPlayerGrows,
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
@@ -3255,6 +3325,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
+		DrawsIfDiscards:             p.DrawsIfDiscards || o.DrawsIfDiscards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,
@@ -3316,6 +3387,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.SparesDrawStepDraw = p.SparesDrawStepDraw
 	out.UnlocksAtPower = max(p.UnlocksAtPower, o.UnlocksAtPower)
 	out.DrawerAnyPlayer = p.DrawerAnyPlayer
+	out.GainLifeThatMuch = p.GainLifeThatMuch
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
@@ -3325,6 +3397,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.Fires, out.EnteringCounters, out.DrawsAtPower, out.LoseLifeThatMuch, out.DrawerLosesLife = o.Fires, o.EnteringCounters, o.DrawsAtPower, o.LoseLifeThatMuch, o.DrawerLosesLife
 		out.EnteringDamage = o.EnteringDamage
 		out.DrawerAnyPlayer = o.DrawerAnyPlayer
+		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
 	}

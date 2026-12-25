@@ -112,7 +112,11 @@ func TestOldB836LightningBlowAndInfuse(t *testing.T) {
 	}
 	before := me.Hand.Size()
 	effectstest.AdvanceToUpkeepOf(t, g, (g.Turn.ActiveSeat+1)%len(g.Seats))
-	effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+	// Two delayed draws commute, so they are not asked about (#8038).
+	if ch := effectstest.TriggerOrderPrompt(g); ch != nil {
+		t.Errorf("two delayed draws asked for an order: %q", ch.TriggerOrderWhy)
+		effectstest.AnswerTriggerOrderInOfferedOrder(t, g)
+	}
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := me.Hand.Size(); got != before+2 {
 		t.Errorf("hand %d -> %d, want +2 (one per spell)", before, got)

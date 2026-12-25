@@ -75,21 +75,35 @@ func ta10RoomTable(t *testing.T, foundry bool) (*Game, *Player, uuid.UUID, uuid.
 	return g, p, camp, fid
 }
 
-// The board as filed: five plain lands pay, the Campground and the
-// Foundry stay untapped, and nothing floats.
+// The board as filed: no filter is funded, the Campground stays
+// untapped, and nothing floats.
+//
+// tap38 (#8018): the Foundry pays. The plain plan of two Islands, a
+// Plains and both Rooms' {C} leaves the Campground beside the Foundry,
+// whose {W} is for artifact spells only, so Bilbo's Gambit {1}{W} and No
+// More Lies {W}{U} are both stranded. The Foundry's {W} pays the artifact
+// spell itself, and an Island and the Campground stay for either held
+// card. Held cards rank above Keep sources (#6857), and tapaudit10's plain
+// plan is now weighed for them as tap32 weighed the costed one (#7815).
 func TestAutoTapFilterLandsNotFundedWhenPlainLandsPay(t *testing.T) {
-	g, p, camp, foundry := ta10RoomTable(t, true)
+	g, p, camp, _ := ta10RoomTable(t, true)
 	if _, err := tryAutoCast(g, p, "SP//dr, Piloted by Peni", "Legendary Artifact Creature — Spider Hero", "{3}{W}{U}"); err != nil {
 		t.Fatalf("auto-tapped {3}{W}{U}: %v", err)
 	}
 	if tappedForDearTest(g, camp) {
 		t.Error("Abandoned Campground was tapped: two Islands, a Plains and both Rooms' {C} pay {3}{W}{U}")
 	}
-	if tappedForDearTest(g, foundry) {
-		t.Error("Fabrication Foundry was tapped: the plain lands pay without it")
-	}
 	if n := p.ManaPool.Total(); n != 0 {
 		t.Errorf("pool = %v, want nothing floating", p.ManaPool)
+	}
+	for _, held := range []string{"{1}{W}", "{W}{U}"} {
+		cost, err := ParseCost(held)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := g.cloneLocked().AutoTapForCost(p.ID, cost, 0); !ok {
+			t.Errorf("held %s is not payable after the payment: the Foundry's artifact-only {W} pays the artifact spell", held)
+		}
 	}
 }
 

@@ -34,11 +34,9 @@ import (
 // No simplification.
 func init() {
 	game.RegisterGrantedOptionalEntryTrigger(effects.JacesBloomburrowBiteKey, game.TriggeredAbility{
-		Watches: []game.EventKind{game.EventETB},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
-		Targets: effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
+		Watches:   []game.EventKind{game.EventETB},
+		AppliesTo: effects.Self,
+		Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — it bites target creature an opponent controls (Jace's Bloomburrow)",
 				effects.JacesBloomburrowBiteBody, game.EffectParams{})

@@ -106,7 +106,9 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		// opponent's item can't resolve until every player has passed with
 		// it on top (CR 117.4, 608.1), so the stop for it comes then. The
 		// seat's own spell or activated ability on top of an opponent's
-		// item is not covered.
+		// item is not covered here: the server marks a move aimed only at
+		// the opponent's item below answers_now false (#7992), so it is no
+		// response, and any other move is read as usual.
 		ownTrigger := topIsOwnTrigger(v, me)
 		if ownTrigger || ownsEveryStackItem(v, me) {
 			if ownTrigger {

@@ -76,6 +76,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	}
 	// #4979: a lifelink grant's counters (lifegain_payoff.go).
 	v += p.lifelinkGrantPayoff(st, m)
+	// #8008 (untap_land_pick.go): an untap of the bot's own land, by the
+	// mana that land's next tap makes.
+	v += p.untapLandPickBonus(st, m)
 	// #7087 (attacker_save.go): a life gain that outlives lethal combat.
 	v += p.lifeGainSaveValue(st, m)
 	// #7116 (commander_shield.go): so is a flash shield.
@@ -782,7 +785,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		var animV float64
 		if p.cfg.PriceManaValueAnimate && !across && src != nil {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && manaValueAnimateLabel(row.Label) {
-				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn)
+				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
 		// #7694: an activated fight at an opponent's creature is worth
@@ -1500,6 +1503,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
 	if v, why, ok := p.shieldCastValue(st, card, cp); ok {
+		if v > 0 {
+			v -= p.shieldSpend(card, m, cp)
+		}
 		return v, why
 	}
 	// #3961: Burn at the Stake tapping no creature deals no damage.
@@ -1827,6 +1833,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #7811 (cast_counter_mana.go): the mana this cast's counters make.
 		if r := p.rampPremiumCast(st, card, cp); r > 0 {
 			v += r
+			// #8048 (rock_tie_colours.go): rocks of one price, by colour.
+			v += st.rockTieColourFit(p.cfg, card)
 			reason = "cast mana source"
 		}
 		switch {
@@ -2421,6 +2429,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 				base = max(base, st.w.CreatureValue(attackGrown(c)))
 			}
 		}
+		// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
+		base += st.duelOpeningDorkTempo(cfg, c)
 		// #6658, #6719 (engine_growth.go): the board an engine grows.
 		base += st.engineGrowth(cfg, c)
 		// #6719 (opposing_yield.go): what its declared firing rows yield.

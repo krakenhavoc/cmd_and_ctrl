@@ -4427,6 +4427,158 @@ cards. `smart_pass_agreement.json` gains `own_attack_value_instant` (pass)
 and `opponent_attack_value_instant` (stop). #7417's test now expects `false`
 for Opt at the player's own beginning of combat.
 
+### Amendment of 2026-12-24 (#7991): your own declare attackers step with nothing attacking
+
+**The problem.** In your own declare attackers step with no creature
+attacking (none untapped, all summoning sick, or none declared), you still
+get priority. The default grid ticks that step, and with "only when I can
+do something" on the browser counted any held instant or targeted ability
+with no verdict as something to play (rule 8), so Lightning Bolt in hand
+stopped you. The MCP seat's port (`mcpseat.smartPassApplies`) passed: its
+combat window needs an attacker. pass41 counted 95 such windows in 32
+games where the browser would have stopped, and the bot cast nothing in
+any of them. With no attackers, the declare blockers and combat damage
+steps are skipped (CR 508.8), and your postcombat main phase comes next.
+
+**Owner decision (Ian, 2026-12-24), option 1.** In your own declare
+attackers step with nothing attacking and the stack empty, smart auto-pass
+passes unless a move is a matched answer.
+
+**The rule** (`own_declare_idle.go`, internal/legal). A cast or activation
+with no verdict of its own carries `answers_now: false` when all of these
+hold, which is #7816's window narrowed to one step and widened to every
+class:
+
+- it is the seat's own turn and its declare attackers step. A turn another
+  player controls (CR 723.1) is still the active player's;
+- no creature is attacking, and the stack is empty;
+- a main phase is still to come this turn (Fatespinner can skip it);
+- the seat has no floating mana, which the step's end would empty first
+  (CR 106.4).
+
+A move with a verdict keeps it, so a matched answer still stops you. The
+browser's rule 8 then reads nothing to play at the ticked step, and the
+port's conclusion is unchanged, so the two agree. Neither reader changes.
+
+**Consequence.** An instant you wanted to cast in that step, rather than in
+your postcombat main phase, no longer stops you there; a one-time stop on
+the step still does. With an attack move on offer the step still stops
+(#599's review window, through `hasPlay`).
+
+**Tests.** `own_declare_idle_test.go` (internal/legal) pins Lightning Bolt
+and an activated draw row false in the window, and keeps them unchanged
+with an attacker declared, under an opponent's spell, at the seat's own
+beginning of combat, in an opponent's declare attackers step, with no main
+phase left and with mana floating. `smart_pass_agreement.json` gains
+`own_declare_attackers_nothing_attacking` (Lightning Bolt held, pass),
+which the browser, the MCP seat and the arena harness all read.
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. All 32 games are identical, and so is every count the harness keeps (63,537 windows, 8,581 stops, 2,596 false stops, 112 missed answers): it reads the MCP seat's port, which already passed this window. A probe of the browser's rule 8 (not committed) counted 597 windows in the seat's own declare attackers step with nothing attacking and the stack empty. On develop 127 of them held a cast or activation with no verdict, so the browser stopped (Lightning Bolt 238 of the moves, Deadly Rollick 25, Shock 16, Mystic Confluence 11); on the branch none did.
+
+### Amendment of 2026-12-24 (#7906): a counter waits under an opponent's harmless items
+
+**The problem.** An opponent's spell cast into a table of "whenever you
+cast" triggers puts them above it (CR 603.3), and they resolve one at a
+time. A counterspell whose only legal target is that spell (Swan Song can't
+target an ability) stopped you again after each trigger resolved: a counter
+with no verdict is a response to any opponent's item on the stack. The
+spell can't resolve until every player has passed with it on top (CR
+117.4, 608.1), so the counter is offered again then. pass38 found 44 such
+stops in one upkeep (seed 3805006, turn 9). #7173's amendment buries a
+threat under harmless items for the saving kinds, and kept the counter's
+"an opponent's item on the stack" unchanged.
+
+**Owner decision (Ian, 2026-12-24).** Yes, unless hold is on. A
+counterspell whose every legal target sits under an opponent's item that
+threatens nothing waits until that item is on top, or until a threatening
+item lands above it. A counter that can also target the item on top keeps
+its stop. When the player's hold-priority toggle is on, smart auto-pass
+never skips: they get every window, including under their own triggers.
+
+**The rule** (`buried_counter.go`, internal/legal). `readStack` records the
+opponents' items that wait: each has at least one item above it, and every
+item above it is an opponent's item that matches none of the saving kinds
+on its own (#7173's harmless reading, a goad-ends trigger included). A cast
+or activation whose every target is such an item carries
+`answers_now: false`. Each target choice is its own move, so a counter's
+move aimed at the item on top, or at an item with a threatening item or one
+of the viewer's own above it, keeps its verdict, and holds the stop. The
+browser and the MCP seat read a false verdict as no response, so neither
+reader's rule changes.
+
+**The hold toggle.** It is the browser's, and the server never sees it.
+`autopassDecision.ts` checks it first on any stack (rule 6), before every
+carve-out and before any verdict is read, so with it on every stack window
+holds. `autopassDecision.test.ts` pins that for each stack shape these
+amendments pass. The MCP seat and the arena read the default settings,
+where it is off.
+
+**Given up.** A counter "unless its controller pays" (Mana Leak, Arcane
+Denial) waits too, though a Treasure trigger above the spell can give the
+opponent the mana to pay by the time it is on top. A one-time stop, or the
+hold toggle, still gives that window.
+
+**Tests.** `buried_counter_test.go` (internal/legal) pins Counterspell false
+under two harmless triggers, unchanged with the spell on top, under a
+Murder aimed at the seat's creature and under the seat's own trigger, and
+Stifle's move at the trigger on top kept. `smart_pass_agreement.json` gains
+`counterspell_under_harmless_trigger` (pass) and
+`counterspell_over_harmless_trigger` (stop).
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. This branch is stacked on #7991's, so the comparison is against that branch (identical games and counts to develop's). All 32 games are identical (63,537 windows). Stops 8,581 → 8,541 and false stops 2,596 → 2,558, all under an opponent's ability on top: Swan Song 17 → 5, Flare of Denial 17 → 6, Reprieve 17 → 7, Arcane Denial 15 → 8, Negate 8 → 2. Missed answers 112 → 114: twice the bot cast Mana Drain or Unwind at a spell still under a harmless trigger, where the same counter is offered again once the spell is on top (CR 117.4). The bot's 381 responses are unchanged.
+
+### Amendment of 2026-12-24 (#7992): your own spell or ability on top of an opponent's item
+
+**The problem.** You cast a spell or activate an ability in response to an
+opponent's item, and you get priority again with yours on top (CR
+117.3c). #7859 passes that window for your own trigger on top, but left
+your own spell or activated ability out, so any response you held stopped
+you straight away. Your item resolves first, and the opponent's can't
+resolve until every player has passed with it on top (CR 117.4, 608.1), so
+a response aimed at it is offered again then. pass41 counted 23 such stops
+in 32 games, 20 of them idle.
+
+**Owner decision (Ian, 2026-12-24), option 1 with a caveat.** With your
+own spell or activated ability on top of an opponent's item, smart
+auto-pass passes like #7859 unless a move answers your item. Caveat: keep
+stopping if you hold another spell or ability you may want to put on top
+of your own (a follow-up you could cast now, not only a matched answer).
+And when the hold-priority toggle is on, smart auto-pass never skips:
+every window, including under your own triggers.
+
+**The rule** (`buried_counter.go`, internal/legal, widening #7906's). An
+opponent's item waits when every item above it is one of the seat's own or
+an opponent's harmless item. A move whose every target is a waiting item
+carries `answers_now: false`. That is the response the caveat leaves out:
+one aimed at the opponent's item below, which gets its own window. Every
+other move keeps its verdict, so a move that answers the seat's own item
+still stops it, and so does any follow-up it could put on top of its own
+now: Lightning Bolt at a creature, Swords to Plowshares, a second pump. The
+browser and the MCP seat read a false verdict as no response, so neither
+reader's rule changes. Under the seat's own trigger on top the readers
+already pass (#7859), and the verdict now says so too.
+
+**The hold toggle.** As in #7906's amendment: the browser checks it first
+on any stack (rule 6), so with it on every stack window holds, the seat's
+own trigger, spell or ability on top included. `autopassDecision.test.ts`
+pins it.
+
+**Consequence.** Most of the stops pass41 counted were held by removal or
+burn aimed at a creature (Rapid Hybridization, Swords to Plowshares,
+Generous Gift), which the caveat keeps. What passes is a counter or other
+stack-targeting move with nothing else held.
+
+**Tests.** `TestAnswersNowOwnItemOnTopOfAnOpponents` (internal/legal) pins
+Counterspell false at an opponent's spell under the seat's own spell or
+ability, kept under a threat of theirs in between, and Lightning Bolt kept.
+`smart_pass_agreement.json` gains `own_spell_over_opponent_spell_counter`
+(pass) and `own_spell_over_opponent_spell_follow_up` (stop), and
+`own_activation_over_opponent_spell` and
+`opponent_trigger_over_own_trigger` now pass, with Counterspell's verdict
+false there and in the #7859 frames.
+
+**Measured.** `boteval arena --autopass` on pass41's 32 four-seat all-heuristic games (four tables, seeds 4100000 + 1000·t + g, g = 0–7, as listed on #7985), develop `41c9c0db4` against the branch: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. Stacked on #7906's branch and measured against it. All 32 games are identical (63,537 windows). Stops 8,541 → 8,534 and false stops 2,558 → 2,551: 2 with the seat's own spell on top of an opponent's (23 → 21), and 5 under an opponent's harmless trigger above the seat's own item. Missed answers 114 → 114 and the bot's 381 responses are unchanged. The caveat keeps most of pass41's stops, which were held by removal and burn aimed at creatures.
+
 ### Amendment of 2026-12-24 (#7705): an extra-combat cast is read like an extra-combat row
 
 **The problem.** #7311 keeps an extra-combat grant from matching an
@@ -4465,3 +4617,39 @@ an opponent's declare blockers step, where `prevent` matches whenever
 `TestAnswersNowExtraCombatCastMatchesOnlyTheSeatsOwnCombat` and
 `TestAnswersNowValleyFloodcallerIsABlocker` (internal/legal) fail without
 the change. Server-side only.
+
+### Amendment of 2026-12-24 (#8052): a token maker counted by a combat doesn't hold an opponent's end step
+
+**The problem.** The #6860 amendment matches any cast that declares
+`makes_blocker` at an opponent's empty end step. Some instant-speed token
+makers make their tokens only from a combat. Arachnogenesis's X is "the
+number of creatures attacking you", Galadhrim Ambush's and Flurry of
+Wings' X is the attacking creatures, Collective Override makes a Borg
+for each attacking creature, Inkshield makes an Inkling for each 1 combat
+damage it prevents, Right of Vengeance makes a token when a creature
+deals you combat damage, and Desculpting Blast makes a Drone only if the
+permanent it bounces was attacking. In an end step nothing attacks, and
+no combat damage is left in the turn (CR 511.1, 513.1), so these make
+nothing there. pass43 counted 26 stops on Arachnogenesis at opponents'
+empty end steps in 32 four-seat games, and the heuristic seat cast it in
+none of them.
+
+**The rule.** A card whose every `makes_blocker` token is counted by a
+combat declares `BlockersFromCombat` (catalog data, not on the wire; the
+validator refuses it without `makes_blocker`). A cast whose purposes all
+declare it (`castBlockersFromCombat`, read from the card, the chosen
+modes or a spell-changing alternative cost, as the answers are) gets no
+#6860 match in `castAnswersNow`. Its other kinds decide the verdict, so
+the fogs among these cards carry `false` at that step, while the removal
+halves (Right of Vengeance, Desculpting Blast) keep their Q1 class and
+still stop you.
+
+**Unchanged.** Druid's Deliverance (populate), Stone Idol Trap, Raise the
+Alarm and every flash creature keep the end-step match. In combat the
+declaration changes nothing: Arachnogenesis still matches an attacker at
+you before blocks through `makes_blocker`, and its fog still matches once
+blockers are declared. #6965's draw clause is unchanged.
+
+**Tests.** `TestCombatTokenMakerAtAnOpponentsEndStep` (internal/legal)
+fails without the change, and `TestCombatTokenMakersDeclareBlockersFromCombat`
+(internal/decks) pins the seven cards. Server-side only.

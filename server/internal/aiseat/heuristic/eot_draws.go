@@ -230,7 +230,7 @@ func (p *Policy) drawLadder(ctx context.Context, st *state, moves []legal.Move, 
 			return aiseat.Decision{}, false
 		}
 		hc := &planCandidate{index: -1, card: card, value: r.value, cost: r.cost, instant: true, annotated: true, class: 3, baseClass: 3}
-		c, ok := p.holdSet(ctx, st, devs, hc, nil, base, "")
+		c, ok := p.holdSet(ctx, st, devs, hc, nil, base, nil)
 		if ok && c.first != nil && (best.cands == nil || c.value > best.value) {
 			best, bestRung = c, r
 		}

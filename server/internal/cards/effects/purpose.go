@@ -50,6 +50,7 @@ import (
 //     amendment of 2026-10-07);
 //   - PreventsCombatDamageOnly without AnswerPrevent (#7251), or
 //     PreventsOnlyDamageToYou without it (#7313);
+//   - BlockersFromCombat without AnswerMakesBlocker (#8052);
 //   - DamagesUntargetedPlayer anywhere but the card, a spell's mode, or an
 //     activated or triggered row (#7313);
 //   - EdictPlayer off a triggered row, or without AnswerRemove (#7595);
@@ -121,7 +122,8 @@ import (
 //   - TokensCounted of an unknown count, anywhere but an activated row
 //     of the controller's own or a self_dies, self_attacks or
 //     your_upkeep trigger (#6917, #7381, #7618), beside a printed
-//     Tokens, or without the token's size (#6917);
+//     Tokens, or without the token's size (#6917), and the count x
+//     anywhere but the card (#8015);
 //   - TeamCounters below zero or anywhere but an activated row of the
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
@@ -516,12 +518,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if c := p.TokensCounted; c != "" {
 		if !c.Known() {
-			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power or lands_you_control (#6917, #7912)", c))
+			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control or x (#6917, #7912, #8015)", c))
 		}
 		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated {
 			fail("sets TokensCounted lands_you_control off an activated row of its controller's own (#7912)")
 		}
-		if slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
+		if (c == game.TokenCountX) != (slot == PurposeOnCard) {
+			fail("sets TokensCounted x off the card, or the card's TokensCounted to anything but x — only a spell has a cast X (#8015)")
+		}
+		if c != game.TokenCountX && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
 			fail("sets TokensCounted off an activated row of its controller's own, a self_dies, a self_attacks or a your_upkeep trigger — it counts its source's own state (#6917, #7381, #7618)")
 		}
 		if p.Tokens != 0 || p.CreatureTokens != 0 || p.TokensPerControlled != "" || p.CreatureTokenToughness <= 0 || p.CreatureTokenPower < 0 {
@@ -555,6 +560,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.PreventsCombatDamageOnly && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsCombatDamageOnly without AnswerPrevent — it narrows the prevent answer it sits beside (#7251)")
+	}
+	if p.BlockersFromCombat && !p.Answers.Has(game.AnswerMakesBlocker) {
+		fail("sets BlockersFromCombat without AnswerMakesBlocker — it narrows the makes_blocker answer it sits beside (#8052)")
 	}
 	if p.PreventsOnlyDamageToYou && !p.Answers.Has(game.AnswerPrevent) {
 		fail("sets PreventsOnlyDamageToYou without AnswerPrevent — it narrows the prevent answer it sits beside (#7313)")
@@ -813,8 +821,8 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.AttackersAtLeast != 0 {
 			fail("sets AttackersAtLeast without Fires player_attacks (#6922)")
 		}
-		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.DrawerLosesLife != 0 {
-			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595, #7183)")
+		if p.EnteringCounters != 0 || p.EnteringDamage != 0 || p.DrawsAtPower != 0 || p.LoseLifeThatMuch || p.GainLifeThatMuch || p.DrawerLosesLife != 0 {
+			fail("sets EnteringCounters, EnteringDamage, DrawsAtPower, LoseLifeThatMuch, GainLifeThatMuch or DrawerLosesLife without Fires — each says what one firing does (#6595, #7183)")
 		}
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
@@ -864,6 +872,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.LoseLifeThatMuch && p.Fires != game.FiresLifeGain {
 		fail("sets LoseLifeThatMuch on a row that does not fire on its controller gaining life (#6595)")
+	}
+	if p.GainLifeThatMuch && p.Fires != game.FiresOpponentLosesLife {
+		fail("sets GainLifeThatMuch on a row that does not fire on an opponent losing life (#8011)")
 	}
 	if p.DrawerLosesLife != 0 && p.Fires != game.FiresOpponentDraw {
 		fail("sets DrawerLosesLife on a row that does not fire on an opponent drawing (#6626)")
@@ -946,8 +957,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	once.Fires, once.Answers, once.PerOpponent, once.AttackersAtLeast, once.OncePerTurn = "", 0, false, 0, false
 	once.EnteringCounters, once.DrawsAtPower, once.LoseLifeThatMuch, once.DrawerLosesLife = 0, 0, false, 0
 	once.EnteringDamage, once.AttackerMinPower = 0, 0
+	once.GainLifeThatMuch = false
 	once.SacrificerPoison, once.SacrificedNoncreatureToken, once.CastSpells = 0, false, ""
-	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
+	if once.IsZero() && p.EnteringCounters == 0 && p.EnteringDamage == 0 && !p.LoseLifeThatMuch && !p.GainLifeThatMuch && p.DrawerLosesLife == 0 && p.SacrificerPoison == 0 {
 		fail("sets Fires on a row that declares nothing one firing does (#6595)")
 	}
 }
@@ -1153,8 +1165,13 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	if l == nil {
 		return
 	}
-	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 {
+	if l.Draws < 0 || l.LifeGain < 0 || l.Tokens < 0 || l.Mana < 0 || l.Counters < 0 || l.Energy < 0 || l.DamageEachOpponent < 0 || l.Mills < 0 || l.MillsOthers < 0 || l.Cost < 0 || l.TargetCounters < 0 || l.QuestCounters < 0 {
 		fail("has a negative landfall amount")
+	}
+	// #8005: a threshold says when the quest counters pay, so one goes
+	// with the other.
+	if (l.QuestCounters > 0) != (l.QuestThreshold > 0) {
+		fail("sets QuestCounters without a QuestThreshold, or a QuestThreshold without QuestCounters (#8005)")
 	}
 	// #7684: the token's body, which describes the tokens it declares.
 	if l.TokenPower < 0 || l.TokenToughness < 0 || (l.TokenToughness > 0 && l.Tokens <= 0) ||
@@ -1166,7 +1183,7 @@ func checkLandfallPayoff(l *game.LandfallPayoff, fail func(string)) {
 	}
 	// #7135, #7317: a cost and a subtype say when it pays, not what.
 	pays := *l
-	pays.Cost, pays.LandSubtype, pays.CreatureSubtype = 0, "", ""
+	pays.Cost, pays.LandSubtype, pays.CreatureSubtype, pays.QuestThreshold = 0, "", "", 0
 	if pays == (game.LandfallPayoff{}) {
 		fail("is a landfall payoff that pays nothing — leave it nil, or set what each land pays")
 	}

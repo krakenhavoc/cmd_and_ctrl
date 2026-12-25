@@ -22,11 +22,9 @@ import (
 // No simplification.
 func init() {
 	game.RegisterGrantedOptionalEntryTrigger(grantedOffspringNotLegendaryKey, game.TriggeredAbility{
-		Keyword: effects.OffspringKey,
-		Watches: []game.EventKind{game.EventETB},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		Keyword:   effects.OffspringKey,
+		Watches:   []game.EventKind{game.EventETB},
+		AppliesTo: effects.Self,
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — offspring: create a 1/1 token copy of it that isn't legendary",
 				grantedOffspringNotLegendaryTokenBody, game.EffectParams{})

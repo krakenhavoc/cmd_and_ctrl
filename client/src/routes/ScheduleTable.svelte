@@ -5,7 +5,7 @@
   // A date and a time read in a zone (the browser's own by default, with
   // a picker), the players (2 to 4, the host included), the length, and
   // the create options New table offers: voice room, #lfg, the results
-  // post, Planechase where it is on, and the last setup. The plan opens
+  // post, Planechase, and the last setup. The plan opens
   // as an ordinary table 15 minutes before the start, and the people who
   // reserved hold their seats until 10 minutes after it (§1, §3). On
   // success the plan's own page opens, with its link to share.
@@ -17,7 +17,6 @@
   import Page from "../lib/components/Page.svelte";
   import { fetchMySetup } from "../lib/api";
   import { community } from "../lib/community";
-  import { devFeature } from "../lib/env";
   import { fetchFriends, type FriendEntry } from "../lib/friends";
   import { L } from "../lib/labels";
   import { signedInUserID } from "../lib/myGames";
@@ -46,7 +45,6 @@
   const isPerson = $derived(
     signedInUserID($session) !== null && $session?.principal.role !== "admin",
   );
-  const planechaseOffered = devFeature("planechase");
 
   const here = browserZone();
   const zones = zoneChoices(here);
@@ -122,7 +120,7 @@
         ...(voiceRoom && $community.voice ? { voice_room: true } : {}),
         ...(lfg && $community.lfg ? { lfg: true } : {}),
         ...(results && $community.results ? { results: true } : {}),
-        ...(planechase && $planechaseOffered ? { planechase: true } : {}),
+        ...(planechase ? { planechase: true } : {}),
         ...(useLastSetup && hasSetup ? { setup: "last" as const } : {}),
         ...(fillBots ? { fill_bots: true } : {}),
         ...(repeat ? { every_weeks: repeat } : {}),
@@ -295,15 +293,13 @@
             </span>
           </label>
         {/if}
-        {#if $planechaseOffered}
-          <label class="opt">
-            <input type="checkbox" bind:checked={planechase} />
-            <span>
-              {L.planechaseSetting}
-              <span class="sub">a shared deck of planes and the planar die</span>
-            </span>
-          </label>
-        {/if}
+        <label class="opt">
+          <input type="checkbox" bind:checked={planechase} />
+          <span>
+            {L.planechaseSetting}
+            <span class="sub">a shared deck of planes and the planar die</span>
+          </span>
+        </label>
         {#if hasSetup}
           <label class="opt">
             <input type="checkbox" bind:checked={useLastSetup} />

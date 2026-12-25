@@ -130,6 +130,10 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 	d := 0.0
 	if st.targetedByAnOpponent(c.InstanceID) {
 		d = p.cfg.RemovalConfidence
+		// #8054 (declared_removal_dooms.go).
+		if p.cfg.DeclaredRemovalDooms && st.declaredRemovalAt(c.InstanceID) {
+			d = 1
+		}
 	}
 	if s := st.stackSweepShare(c); s > d {
 		d = s

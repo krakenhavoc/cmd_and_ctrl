@@ -42,12 +42,10 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventETB},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Targets: TargetPermanent("target permanent"),
-				Key:     "Agent of Treachery — gain control of target permanent",
+				Watches:   []game.EventKind{game.EventETB},
+				AppliesTo: Self,
+				Targets:   TargetPermanent("target permanent"),
+				Key:       "Agent of Treachery — gain control of target permanent",
 				// #6850: a steal with no stated duration takes its pick
 				// away without it dying, as an exile does, so the bot
 				// whose creature it names sacrifices it in response.

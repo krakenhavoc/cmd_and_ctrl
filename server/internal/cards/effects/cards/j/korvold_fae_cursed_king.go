@@ -45,11 +45,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventETB, game.EventAttack},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Key: "Korvold — sacrifice another permanent",
+				Watches:   []game.EventKind{game.EventETB, game.EventAttack},
+				AppliesTo: effects.Self,
+				Key:       "Korvold — sacrifice another permanent",
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					g.PlayerSacrificesForEffect(
 						item.SourceCardID,

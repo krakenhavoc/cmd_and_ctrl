@@ -12,17 +12,21 @@ import (
 // to the printed words in both directions.
 
 // entersDestroyWords is an enters trigger that is nothing but a destroy of
-// one target artifact or enchantment, with no condition; its group is
-// what the clause can target.
+// one target, with no condition; its group is what the clause can target.
 var entersDestroyWords = regexp.MustCompile(`(?m)^When (?:this \w+|[^\n,]*?) enters(?: the battlefield)?, (?:you may )?destroy (?:up to one )?target ([a-z, ]+?)(?: an opponent controls)?\.$`)
 
 // entersDestroyKinds is each clause the declaration can express. Any other
-// clause (a noncreature artifact, a creature with flying) declares nothing.
+// clause (a noncreature artifact, a noncreature permanent, a creature with
+// flying) declares nothing. A permanent and a nonland permanent are every
+// permanent type, and every one but land (#8050: Spine of Ish Sah, Angelic
+// Rocket).
 var entersDestroyKinds = map[string]string{
 	"artifact":                       "artifact",
 	"enchantment":                    "enchantment",
 	"artifact or enchantment":        "artifact,enchantment",
 	"artifact, enchantment, or land": "artifact,enchantment,land",
+	"permanent":                      "artifact,battle,creature,enchantment,land,planeswalker",
+	"nonland permanent":              "artifact,battle,creature,enchantment,planeswalker",
 }
 
 func TestEntersDestroysMatchesThePrintedCard(t *testing.T) {
@@ -52,6 +56,12 @@ func TestEntersDestroysMatchesThePrintedCard(t *testing.T) {
 			if m := entersDestroyWords.FindStringSubmatch(f.Text); m != nil {
 				want = entersDestroyKinds[strings.TrimSpace(m[1])]
 			}
+		}
+		if got == "" && want != "" && spec.Purpose.EntersRemovesCreature > 0 {
+			// Meteor Golem: its creature removal is declared on
+			// EntersRemovesCreature (#6699), which a reader prices the
+			// same trigger by; declaring both would count it twice.
+			continue
 		}
 		if got != want {
 			t.Errorf("%s declares EntersDestroys %q, its printed enters trigger gives %q", spec.Name, got, want)

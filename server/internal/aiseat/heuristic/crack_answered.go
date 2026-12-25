@@ -120,6 +120,12 @@ func (st *state) answeredCrackKills(seat string, attackers, home []*protocol.Car
 
 // answeredCrackKillsNow is answeredCrackKills, asked afresh.
 func (st *state) answeredCrackKillsNow(seat string, attackers, home []*protocol.CardView) bool {
+	if st.myEval == nil {
+		return false
+	}
+	// #7962: every crackKills below is the same swing and home less a
+	// card or two, so their blocks are read once (crack_grid.go).
+	var g *crackGrid
 	for i := range st.view.Battlefield.Cards {
 		src := &st.view.Battlefield.Cards[i]
 		if src.Controller != seat {
@@ -130,13 +136,18 @@ func (st *state) answeredCrackKillsNow(seat string, attackers, home []*protocol.
 			if row.Purpose == nil || row.LegalTargets == nil || !st.payableNextTurn(src, row) {
 				continue
 			}
-			swing := attackers
+			gone := ""
 			if row.TapCost || row.SacrificeSelf {
-				swing = withoutCard(attackers, src)
+				gone = src.InstanceID
 			}
 			for _, b := range home {
-				if contains(row.LegalTargets.Cards, b.InstanceID) && takesBlocker(src, row, b) &&
-					st.crackKills(swing, withoutCard(home, b)) {
+				if !contains(row.LegalTargets.Cards, b.InstanceID) || !takesBlocker(src, row, b) {
+					continue
+				}
+				if g == nil {
+					g = newCrackGrid(st, attackers, home)
+				}
+				if g.kills(gone, b.InstanceID) {
 					return true
 				}
 			}

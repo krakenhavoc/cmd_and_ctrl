@@ -29,13 +29,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Key:     "Archon of Cruelty — target opponent sacrifices, discards and loses 3; you draw and gain 3",
-			Effect:  effects.B09ArchonOfCrueltyTrigger,
+			Watches:   []game.EventKind{game.EventETB, game.EventAttack},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+			Key:       "Archon of Cruelty — target opponent sacrifices, discards and loses 3; you draw and gain 3",
+			Effect:    effects.B09ArchonOfCrueltyTrigger,
 		}},
 	})
 }

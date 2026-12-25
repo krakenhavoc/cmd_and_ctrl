@@ -24,12 +24,13 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(
+			// #8028: the pick is gone until the next end step.
+			effects.TriggerWithPurpose(effects.Targeting(
 				effects.WhenThisEnters("Flickerwisp — exile another target permanent until the next end step",
 					effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 						return effects.ExileTargetsThenScheduleReturn(ctx, "Flickerwisp — return the exiled card")
 					}))),
-				effects.Another(effects.TargetPermanent("another target permanent"))),
+				effects.Another(effects.TargetPermanent("another target permanent"))), effects.ForTargets(effects.FlickersLaterTarget(0))),
 		},
 	})
 }

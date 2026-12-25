@@ -23,7 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "3b22d21f-e19a-40df-840b-a2b7f11f79c2",
 		Name:         "Galadhrim Ambush",
-		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, PreventsCombatDamageOnly: true, ShieldsController: true}, // #4734 slice 6
+		Purpose:      game.Purpose{Answers: game.AnswerPrevent | game.AnswerMakesBlocker, BlockersFromCombat: true, PreventsCombatDamageOnly: true, ShieldsController: true}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(
 			// The shield waits for a prompt the Elves' creation asks (CR 608.2c, #4155).

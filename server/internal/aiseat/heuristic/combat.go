@@ -989,8 +989,10 @@ func matchBlocks(menace bool, attackers, blockers []*protocol.CardView, can func
 		return false
 	}
 	through := 0
+	seen := make([]bool, len(blockers))
 	for _, ai := range byPower(attackers) {
-		if !augment(ai, make([]bool, len(blockers))) {
+		clear(seen)
+		if !augment(ai, seen) {
 			through += combatPower(attackers[ai])
 		}
 	}
