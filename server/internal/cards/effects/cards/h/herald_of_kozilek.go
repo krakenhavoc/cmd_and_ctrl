@@ -12,7 +12,8 @@ import (
 //	 Colorless spells you cast cost {1} less to cast."
 //
 // Eye of Ugin's colorless-spell test on the spell being cast, as a one-generic
-// reduction that applies to your spells only.
+// reduction that applies to your spells only, declared for the bot's turn plan
+// (#8288).
 //
 // No simplification.
 func init() {
@@ -22,8 +23,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid},
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(1, "Colorless spells you cast cost {1} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(1, "Colorless spells you cast cost {1} less to cast.",
 				effects.YourSpell(), func(q game.CostQuery) bool { return q.Card.IsColorless() }),
+				game.SpellDiscount{Amount: 1, Colorless: true}),
 		},
 	})
 }

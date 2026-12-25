@@ -5226,9 +5226,11 @@ change; it is bot data a client may ignore.
 
 **`ability_rows[i].discounts`** (#7614) is on a static row that makes its
 controller's spells cheaper:
-`{ "amount": 2, "type_words"?: "Creature", "color"?: "B", "min_power"?: 4 }`.
+`{ "amount": 2, "type_words"?: "Creature", "color"?: "B", "min_power"?: 4, "colorless"?: true }`.
 A spell matches when it has every part that is set; `type_words` are
-space-separated type-line words, any one of which is enough. The amount is
+space-separated type-line words, any one of which is enough, and
+`colorless` (#8288) is a spell with no colour (Ugin, the Ineffable; a
+devoid spell matches). The amount is
 generic mana (CR 118.7a). Only a discount these fields say exactly is
 declared (Goreclaw, Goblin Electromancer); any other row has the label
 alone. **`purpose.affinity_for`** is a spell's own affinity (CR 702.41a):

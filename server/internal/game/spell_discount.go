@@ -25,4 +25,7 @@ type SpellDiscount struct {
 	Color string
 	// MinPower is the least printed power a spell must have: Goreclaw 4.
 	MinPower int
+	// Colorless says the spell must have no colour (CR 105.2c): Ugin,
+	// the Ineffable, Herald of Kozilek (#8288). A devoid spell matches.
+	Colorless bool
 }

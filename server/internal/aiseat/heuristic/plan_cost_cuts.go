@@ -24,7 +24,8 @@ import (
 // reducer takes off, always from generic mana (CR 118.7a):
 //
 //   - `ability_rows[i].discounts` on the reducer: Goreclaw, Goblin
-//     Electromancer, Foundry Inspector;
+//     Electromancer, Foundry Inspector, and a colorless spell's Ugin, the
+//     Ineffable (#8288);
 //   - `purpose.affinity_for` on the spell (CR 702.41a): each permanent of
 //     that type the plan puts out first takes {1} off. Only the permanent
 //     itself is counted, not a token it makes.
@@ -80,6 +81,9 @@ func discountReaches(d *protocol.SpellDiscountView, c *protocol.CardView) bool {
 		return false
 	}
 	if d.MinPower > 0 && c.Power < d.MinPower {
+		return false
+	}
+	if d.Colorless && len(c.Colors) > 0 {
 		return false
 	}
 	if d.Color == "" {
