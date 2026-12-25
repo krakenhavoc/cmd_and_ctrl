@@ -6769,13 +6769,6 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	const maxIter = 32
 	departuresPending := false
 	for i := 0; i < maxIter; i++ {
-		// ADR 0115 decision 3, CR 704.3: the CR 903.9a question is part
-		// of the state-based actions, so nothing goes on the stack and
-		// no further pass runs until every commander_return prompt is
-		// answered. ResolveCommanderReturn runs the checks again.
-		if g.holdForCommanderReturnLocked() {
-			return sbaFired
-		}
 		// #809 / CR 603.3d: a targeted trigger dispatched from inside a
 		// resolving spell's own events froze its legal set while that
 		// spell was still on the stack. This is the priority-grant
@@ -6783,7 +6776,16 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 		// re-read here — widened, narrowed, or withdrawn outright when
 		// nothing legal is left. No-op when no pick_target is open,
 		// which is nearly every call. See trigger_target_timing.go.
+		// #8096: before the commander_return hold below, so a held
+		// boundary never leaves a prompt offering what has left.
 		g.refreshTargetChoicesLocked()
+		// ADR 0115 decision 3, CR 704.3: the CR 903.9a question is part
+		// of the state-based actions, so nothing goes on the stack and
+		// no further pass runs until every commander_return prompt is
+		// answered. ResolveCommanderReturn runs the checks again.
+		if g.holdForCommanderReturnLocked() {
+			return sbaFired
+		}
 		// ADR 0107 §1: the sweep is CR 704.3's "single event", so the
 		// per-event state-trigger check waits for it to finish, and the
 		// check below reads the board it settled on.
@@ -6820,6 +6822,12 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 			if departuresPending && g.State == StateActive {
 				g.ActiveSeatLeftPending = true
 			}
+			// #8096: the open pick_target prompts stay answerable while
+			// the question is asked. This pass can have taken one of
+			// their candidates (a creature that died, an Aura that fell
+			// off), and the players answer them before the boundary
+			// runs again; the dispatcher reads the board as it is now.
+			g.refreshTargetChoicesLocked()
 			return sbaFired
 		}
 		if departuresPending && g.State == StateActive {
