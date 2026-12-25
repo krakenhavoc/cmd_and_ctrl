@@ -1100,8 +1100,9 @@ type Purpose struct {
 	// attack in those phases (#8287): the creatures that attacked this
 	// turn, which it untaps (Overpowering Attack, Fury of the Horde), or
 	// the creatures untapped as it resolves, which it gives vigilance
-	// (Resurgence). Empty says nothing, and a bot does not price the
-	// combat from it.
+	// (Resurgence), or every creature its controller controls, which it
+	// untaps (#8300: Aggravated Assault's row). Empty says nothing, and a
+	// bot does not price the combat from it.
 	ExtraCombatAttackers ExtraCombatAttackers
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7): Capture of Jingzhou 1, Magosi's fourth ability 1. The
@@ -3794,4 +3795,10 @@ const (
 	// attack, with vigilance, in the added combat and in the turn's own
 	// (Resurgence).
 	ExtraCombatVigilant ExtraCombatAttackers = "vigilant"
+	// ExtraCombatUntapped: every creature its controller controls is
+	// untapped by it and can attack in the added combat, whether it
+	// attacked this turn or stayed home (#8300: Aggravated Assault's
+	// "untap all creatures you control"). Before the turn's first combat
+	// the added combat only comes first, so it is worth nothing there.
+	ExtraCombatUntapped ExtraCombatAttackers = "untapped"
 )

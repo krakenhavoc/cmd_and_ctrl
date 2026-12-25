@@ -25,19 +25,34 @@ import (
 //   - "vigilant": the bot's untapped creatures, given vigilance
 //     (Resurgence). Each one that can attack gets one attack more: before
 //     combat it attacks in both, after combat it was home.
+//   - "untapped": every creature the bot controls that can attack, which
+//     the effect untaps (#8300: Aggravated Assault's row, priced under
+//     Config.PriceExtraCombatRows through extraCombatRowValue). Worth
+//     nothing before combat, as "attacked" is; after it, each one is one
+//     attack more, whether it attacked or stayed home.
 //
 // An attack is priced as the attack planner prices it (attackValue, the
 // attacker untapped), at whichever opponent the added attacks are worth
 // most against, with LethalBonus when the power that gets past that
 // seat's untapped blockers reaches its life only because of the added
-// swings (before combat the turn's own swing comes first). The added phases come only
-// from a main phase of the bot's own turn, so anywhere else the combat is
-// worth nothing. Off (BaselineConfig), the cast keeps the proxy.
+// swings (before combat the turn's own swing comes first). The added
+// phases come only from a main phase of the bot's own turn, so anywhere
+// else the combat is worth nothing. Off (BaselineConfig), the cast keeps
+// the proxy.
 
 // extraCombatCastValue is what ps's added combat phases are worth now, and
 // whether the card declares who attacks in them.
 func (p *Policy) extraCombatCastValue(st *state, ps purposeSet) (float64, bool) {
-	if !p.cfg.PriceExtraCombatCasts || ps.extraCombat <= 0 || ps.extraCombatAttackers == "" {
+	if !p.cfg.PriceExtraCombatCasts {
+		return 0, false
+	}
+	return p.extraCombatValue(st, ps)
+}
+
+// extraCombatValue is extraCombatCastValue and extraCombatRowValue without
+// their switches.
+func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
+	if ps.extraCombat <= 0 || ps.extraCombatAttackers == "" {
 		return 0, false
 	}
 	if !st.myTurn || (st.step != "precombat_main" && st.step != "postcombat_main") {
@@ -50,6 +65,19 @@ func (p *Policy) extraCombatCastValue(st *state, ps purposeSet) (float64, bool) 
 		for i := range st.view.Battlefield.Cards {
 			c := &st.view.Battlefield.Cards[i]
 			if attacked[c.InstanceID] && c.Controller == st.me && isCreature(c) && !hasKeyword(c, "defender") && combatPower(c) > 0 {
+				attackers = append(attackers, readied(c))
+			}
+		}
+	case extraCombatUntapped:
+		// #8300: before combat the added combat only comes first, and
+		// the creatures that attack in it are tapped for the turn's own.
+		if st.step == "precombat_main" {
+			return 0, true
+		}
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == st.me && isCreature(c) && (!c.SummoningSick || hasKeyword(c, "haste")) &&
+				!hasKeyword(c, "defender") && combatPower(c) > 0 {
 				attackers = append(attackers, readied(c))
 			}
 		}
@@ -103,6 +131,7 @@ func (p *Policy) extraCombatCastValue(st *state, ps purposeSet) (float64, bool) 
 const (
 	extraCombatAttacked = "attacked"
 	extraCombatVigilant = "vigilant"
+	extraCombatUntapped = "untapped"
 )
 
 // readied is c untapped and attacking nobody: how it stands as an added
@@ -131,4 +160,22 @@ func (st *state) attackedThisTurn() map[string]bool {
 		}
 	}
 	return out
+}
+
+// extraCombatRowValue is extraCombatCastValue for an activated row
+// (#8300, Config.PriceExtraCombatRows): Aggravated Assault's
+// "{3}{R}{R}: Untap all creatures you control. After this main phase,
+// there is an additional combat phase". ok is false with the switch off
+// or when the row declares no added combat with its attackers.
+func (p *Policy) extraCombatRowValue(st *state, ps purposeSet) (float64, bool) {
+	if !p.cfg.PriceExtraCombatRows {
+		return 0, false
+	}
+	return p.extraCombatValue(st, ps)
+}
+
+// extraCombatRow reports whether row declares an added combat and who
+// attacks in it (#8300).
+func extraCombatRow(row *protocol.ActivatedAbilityView) bool {
+	return row != nil && row.Purpose != nil && row.Purpose.ExtraCombat > 0 && row.Purpose.ExtraCombatAttackers != ""
 }

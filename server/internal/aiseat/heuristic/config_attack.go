@@ -370,6 +370,16 @@ type AttackConfig struct {
 	// kill a seat (extra_combat_cast.go, #8287). Off (the baseline) the cast
 	// keeps the mana-value proxy and SpellFloor.
 	PriceExtraCombatCasts bool
+	// PriceExtraCombatRows prices an activated row's added combat phases
+	// the same way, when the row declares who attacks in them (#8300,
+	// extra_combat_cast.go's extraCombatRowValue): Aggravated Assault's
+	// "untap all creatures you control" (`untapped`) is worth nothing
+	// before the turn's combat and the attacks of every creature that can
+	// attack after it, with LethalBonus when they kill a seat, in place of
+	// the flat ActivateBase, and such a row is not a mana sink taken after
+	// every cast (mana_sink.go). Off (the baseline) the row keeps
+	// ActivateBase.
+	PriceExtraCombatRows bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -1001,6 +1011,8 @@ func attackDefaults(c *AttackConfig) {
 	c.ExtraTurnSkipsCrackBack = true
 	// #8287: a spell's added combat is worth the attacks in it.
 	c.PriceExtraCombatCasts = true
+	// #8300: and an activated row's.
+	c.PriceExtraCombatRows = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1256,6 +1268,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ReserveYieldsToCrackBack = false
 	c.ExtraTurnSkipsCrackBack = false
 	c.PriceExtraCombatCasts = false
+	c.PriceExtraCombatRows = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false

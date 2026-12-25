@@ -618,7 +618,9 @@ type PurposeView struct {
 	ExtraCombat int `json:"extra_combat,omitempty"`
 	// ExtraCombatAttackers is who attacks in them (#8287): "attacked"
 	// (the creatures that attacked this turn, untapped by it) or
-	// "vigilant" (the creatures untapped as it resolves, given vigilance).
+	// "vigilant" (the creatures untapped as it resolves, given vigilance)
+	// or "untapped" (every creature its controller controls, untapped by
+	// it: #8300, Aggravated Assault).
 	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).

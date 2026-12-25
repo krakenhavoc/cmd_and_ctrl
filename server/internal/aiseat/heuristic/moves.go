@@ -991,6 +991,17 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				// tap happens (tapCreatureCost): a loot before combat
 				// costs the attack it replaces.
 			}
+			// #8300 (extra_combat_cast.go): a row's added combat whose
+			// attackers it declares is priced by the attacks it adds, in
+			// place of the flat ActivateBase.
+			if ec, ok := p.extraCombatRowValue(st, ps); ok && !across {
+				if purposed {
+					v += ec
+				} else {
+					v = ec
+				}
+				reason = "activate (an added combat)"
+			}
 			// #7620: a card for each opponent who lost life this turn
 			// (after_combat_rows.go) keeps the flat price for the rest of
 			// the row, which nothing declares.
