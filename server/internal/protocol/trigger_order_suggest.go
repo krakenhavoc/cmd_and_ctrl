@@ -112,6 +112,11 @@ import (
 // attacking creatures misses tokens that don't enter attacking (#7181:
 // Orochi Soul-Reaver's manifest and Drana).
 //
+// On combat damage, a count of an opponent's hand (Sword of War and
+// Peace's damage) goes before that player's discard (Sword of Feast and
+// Famine), and a draw before a count of its controller's hand (War and
+// Peace's life gain), both counted as they resolve (trig60).
+//
 // A loss of a share of a life total that includes the controller goes
 // before that player's life gain unless the share is lethal (#7197: Dire
 // Fleet Ravager after Lamentation). A feeder of only another player's
@@ -191,10 +196,21 @@ type TriggerTraits struct {
 	// ordered: like Graveyard, the caller fills it from the view.
 	DrawsOnEmptyHand bool
 	HandEmpty        bool
-	LandFromHand     bool
-	Filters          bool
-	GainsLife        int
-	LosesLife        int
+	// CountsOwnHand is an amount its controller's hand sets as the
+	// trigger resolves (CR 608.2h), "you gain 1 life for each card in
+	// your hand" (Sword of War and Peace), so a draw first adds to it.
+	// CountsOpponentHand is one another player's hand sets, "damage to
+	// that player equal to the number of cards in their hand", and
+	// OpponentDiscards a discard by such a player, "that player discards
+	// a card" (Sword of Feast and Famine), which first takes one from
+	// the count (trig60).
+	CountsOwnHand      bool
+	CountsOpponentHand bool
+	OpponentDiscards   bool
+	LandFromHand       bool
+	Filters            bool
+	GainsLife          int
+	LosesLife          int
 	// LosesLifeShare is the denominator of a share of its controller's
 	// life total the trigger takes, "each player loses a third of their
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
@@ -697,6 +713,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DiscardsHand = true
 	}
 	t.RefillsHand = has("draw that many") || has("draws that many")
+	t.CountsOwnHand = has("for each card in your hand") || has("number of cards in your hand")
+	t.CountsOpponentHand = !has("each player") && (has("number of cards in their hand") ||
+		has("number of cards in that player's hand") || has("for each card in that player's hand") ||
+		has("number of cards in defending player's hand") || has("number of cards in target opponent's hand"))
+	t.OpponentDiscards = has("that player discards") || has("defending player discards") ||
+		has("each opponent discards") || has("target opponent discards")
 	// Captain James T. Kirk's "choose one. If you have no cards in hand,
 	// choose one or more instead" reads the hand as its modes are chosen
 	// (CR 603.3c), before any trigger of the batch resolves.
@@ -2936,6 +2958,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// Smellerbee's "discard your hand" takes anyway (seed 880305,
 		// turn 6). A loot draws first, so it waits for the hand to go.
 		return b2f(a.Discards && !a.Draws && !a.DiscardsHand && b.DiscardsHand)
+	}},
+	{"a count of an opponent's hand before they discard", func(a, b TriggerTraits, _ int) float64 {
+		// trig60: Sword of War and Peace's "damage to that player equal
+		// to the number of cards in their hand" before Sword of Feast and
+		// Famine's "that player discards a card".
+		return b2f(a.CountsOpponentHand && !a.OpponentDiscards && b.OpponentDiscards)
+	}},
+	{"draws before what counts your hand", func(a, b TriggerTraits, _ int) float64 {
+		// trig60: Sword of Fire and Ice's or Ohran Frostfang's draw
+		// before Sword of War and Peace's "you gain 1 life for each card
+		// in your hand". A loot's discard takes one back, so it keeps
+		// its place.
+		return b2f(a.Draws && !a.Discards && !a.DiscardsHand && b.CountsOwnHand && !b.Draws)
 	}},
 	{"scry before draws", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Filters && b.Draws && !a.Draws)
