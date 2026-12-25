@@ -2491,6 +2491,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.engineGrowth(cfg, c)
 		// #6719 (opposing_yield.go): what its declared firing rows yield.
 		base += st.opposingYield(cfg, c)
+		// #7717 (shared_draw_engines.go): less the cards it gives the bot.
+		if loss := st.sharedDrawLoss(cfg, c); loss > 0 {
+			base = max(base-loss, 0)
+		}
 		// #6767 (attack_tax_relief.go): the attacks a tax stops.
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.

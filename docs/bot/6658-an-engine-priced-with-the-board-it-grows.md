@@ -48,3 +48,31 @@ the creatures in that hand. Loran of the Third Path's destroy now takes an
 opponent's Rhystic Study (2.64) over a 1/1 Thopter token (2.12,
 `judged-e7bdc0fd-1834-s0`). `heuristic-nodrawengines` turns it off;
 `BaselineConfig()` leaves it off.
+
+`Config.PriceSharedDrawEngines` (`shared_draw_engines.go`, #7717) takes the
+bot's own cards off that price, for a permanent whose row declares
+`draw_step_draws` (Howling Mine, Dictate of Kruphix, Font of Mythos). The flat
+price already stands for what the permanent gives its controller, so nothing is
+added for the row. What the bot would draw from it in its next `engineTurns`
+draw steps is taken off, at `opposingYieldShare`, the unit an opponent's
+Phyrexian Arena is priced in, and never below zero. A tapped noncreature
+(Howling Mine) counts one draw step fewer, and none if it won't untap. Nothing
+is taken off once the library is too short to want the cards
+(`libraryHorizonTurns`). In `judged-ef3c7b62-447-s2` Howling Mine falls from
+1.63 to 0.54, under the bar `Config.KeepAnswers` holds the bot's instants to.
+The price of countering such a spell is unchanged. Anvil of Bogardan's discard
+isn't declared, so the bot takes it for a full card a turn.
+`heuristic-without:PriceSharedDrawEngines` turns it off; `BaselineConfig()`
+leaves it off.
+
+`Config.KeepAnswersSkipsCounters` (`keep_answers_counters.go`, #7717) is the
+other half of that window. `KeepAnswers` shares its 4.0 among the instant
+answers in hand, and a counterspell was one, because it declares `remove` for
+the spell it takes off the stack. It takes no permanent, so a card whose
+`target_mode` is on the stack no longer counts. With three removal instants,
+Fierce Guardianship and Force of Negation in hand the bar goes from 0.80, which
+is exactly what the board's Everflowing Chalice is priced at, to 1.33, and
+Anguished Unmaking stays in hand.
+`heuristic-without:KeepAnswersSkipsCounters` turns it off; `BaselineConfig()`
+leaves it off. Both are measured in
+[bot-measurements/7717-shared-draw-engines.md](../bot-measurements/7717-shared-draw-engines.md).

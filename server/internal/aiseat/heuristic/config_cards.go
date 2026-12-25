@@ -169,6 +169,13 @@ type CardFlowConfig struct {
 	// (enter_exile_each.go, #7986). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceEnterExileEach`.
 	PriceEnterExileEach bool
+	// PriceSharedDrawEngines takes, off an opposing permanent's price as a
+	// removal target, the cards the bot itself draws from it over
+	// engineTurns turns (DrawStepDraws rows: Howling Mine, Dictate of
+	// Kruphix; shared_draw_engines.go, #7717). Off (BaselineConfig and
+	// `heuristic-without:PriceSharedDrawEngines`) it is priced as before,
+	// as its controller's alone.
+	PriceSharedDrawEngines bool
 	// PriceDrawEngines counts what a card-draw engine yields that the
 	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
 	// row (Rhystic Study) for the bot's own cast and as an opponent's
@@ -468,6 +475,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.BattlefieldTutorWeight = 1.0
 	// #7986: and a per-opponent enters exile (enter_exile_each.go).
 	c.PriceEnterExileEach = true
+	// #7717: removing a Howling Mine costs the bot its own cards.
+	c.PriceSharedDrawEngines = true
 	// #6719: and a draw engine's opponent_cast and draws_at_power rows.
 	c.PriceDrawEngines = true
 	// #6790: the library is a clock.
@@ -599,6 +608,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.PriceBattlefieldTutors = false
 	c.BattlefieldTutorWeight = 0
 	c.PriceEnterExileEach = false
+	c.PriceSharedDrawEngines = false
 	c.PriceDrawEngines = false
 	c.PriceLibraryClock = false
 	c.DrawsKeepNextTurn = false

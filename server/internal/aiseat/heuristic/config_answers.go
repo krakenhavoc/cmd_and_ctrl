@@ -430,6 +430,13 @@ type AnswerConfig struct {
 	// its enchantment body alone. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceSagaChapterSweep bool
+	// KeepAnswersSkipsCounters leaves counterspells out of the instant
+	// answers KeepAnswerThreat is shared among (keep_answers_counters.go,
+	// #7717): a counter in hand takes no permanent, so it doesn't make
+	// removal cheaper to spend. Off (BaselineConfig and
+	// `heuristic-without:KeepAnswersSkipsCounters`) each one lowers the bar
+	// as a second removal spell does.
+	KeepAnswersSkipsCounters bool
 	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
 	// engine already on the table (Descent into Avernus,
 	// symmetric_damage.go, #6793) by the race it would win against the
@@ -976,6 +983,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceEnterSteals = true
 	// #8140: a Saga whose chapter I is a wipe.
 	c.PriceSagaChapterSweep = true
+	// #7717: a counterspell in hand doesn't make removal spare.
+	c.KeepAnswersSkipsCounters = true
 	// #6793: a Descent that kills the bot first is worth answering.
 	c.AnswerSymmetricDamage = true
 	c.PricePowerSweeps = true
@@ -1216,6 +1225,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
 	c.PriceSagaChapterSweep = false
+	c.KeepAnswersSkipsCounters = false
 	c.AnswerSymmetricDamage = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false

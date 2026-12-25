@@ -72,16 +72,21 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 		}
 		threat += st.cardTargetValue(p.cfg, t.ID)
 	}
-	return threat < p.cfg.KeepAnswerThreat/float64(max(st.instantAnswers(), 1))
+	return threat < p.cfg.KeepAnswerThreat/float64(max(st.instantAnswers(p.cfg), 1))
 }
 
 // instantAnswers counts the instants in the bot's hand that remove a
 // permanent: their statement declares "remove", or a target entry deals
 // damage or exiles.
-func (st *state) instantAnswers() int {
+func (st *state) instantAnswers(cfg Config) int {
 	n := 0
 	for i := range st.seat.Hand.Cards {
-		if instantAnswer(&st.seat.Hand.Cards[i]) {
+		c := &st.seat.Hand.Cards[i]
+		if cfg.KeepAnswersSkipsCounters && countersOnly(c) {
+			// #7717 (keep_answers_counters.go): it removes no permanent.
+			continue
+		}
+		if instantAnswer(c) {
 			n++
 		}
 	}
