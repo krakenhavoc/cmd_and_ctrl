@@ -1,4 +1,4 @@
-package testst
+package testsi
 
 import (
 	"testing"

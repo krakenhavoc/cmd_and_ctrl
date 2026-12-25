@@ -5554,6 +5554,9 @@ export interface PurposeView {
   // #8286: a fateful hour that stops its controller losing the game this
   // turn, at this life or less (Courageous Resolve 5). Declared on the card.
   cant_lose_at_life?: number;
+  // #8332: the row makes its controller take the initiative ("When this
+  // enters, you take the initiative").
+  takes_initiative?: boolean;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
