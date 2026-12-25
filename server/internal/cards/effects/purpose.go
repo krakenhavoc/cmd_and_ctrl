@@ -33,7 +33,9 @@ import (
 //   - TutorsLandToHand below zero, or with TutorsOntoBattlefield more
 //     than Tutors (#7632);
 //   - ControllerLosesLife anywhere but an any-player activated row,
-//     where the activator and the controller differ (ADR 0106);
+//     where the activator and the controller differ (ADR 0106), or a
+//     your_first_main or your_upkeep trigger, where it is the life the
+//     engine costs each turn (#7654, #8168);
 //   - DeathPayoff anywhere but a triggered row;
 //   - a DiscardPayoff anywhere but a triggered row, or one that names
 //     no cards, names them two ways, or pays nothing (ADR 0126's
@@ -338,8 +340,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
 	}
-	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresYourFirstMain) {
-		fail("names ControllerLosesLife off an any-player activated row or a your_first_main trigger — elsewhere the activator and the controller are one player")
+	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep)) {
+		fail("names ControllerLosesLife off an any-player activated row or a your_first_main or your_upkeep trigger — elsewhere the activator and the controller are one player (#7654, #8168)")
 	}
 	if (p.ExtraTurns != 0 || p.SkipsTurns != 0) && slot == PurposeOnAnyPlayerActivated {
 		fail("sets ExtraTurns or SkipsTurns on an any-player activated row — the activator is not the controller, so the caster's own turns would be the wrong player's, and a bot must never activate another player's copy (ADR 0106 decision 2, ADR 0188 Decision 10)")

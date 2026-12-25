@@ -105,7 +105,8 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 	}
 	switch pp.Fires {
 	case "your_upkeep":
-		return once * engineTurns
+		// #8168 (upkeep_row_life.go): less the life it costs.
+		return st.upkeepRowYield(cfg, pp, once, st.me)
 	case "your_end_step":
 		// #8070 (end_step_tokens.go): Demonic Covenant's 5/5 flier.
 		return st.endStepTokensYield(cfg, pp, once)

@@ -1126,6 +1126,12 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-entombhand`.
 	GraveyardPickByUse bool
+	// GraveyardPickReturnedWorth prices a creature card GraveyardPickByUse
+	// puts into the graveyard, and the best one already there, as the
+	// reanimation that returns it will: its enters effect, static sweep,
+	// engine and drain, not its body alone (graveyard_pick_worth.go). On in
+	// DefaultConfig; off in BaselineConfig.
+	GraveyardPickReturnedWorth bool
 	// LookBinsByUse prices a look that puts one card into the hand and
 	// the rest into the graveyard (Forbidden Alchemy, Professor Onyx's
 	// +1) by what the binned cards do there too, with GraveyardPickByUse's
@@ -2499,6 +2505,15 @@ type Config struct {
 	// (#7011, token_body.go). Off (BaselineConfig and the arena's
 	// `heuristic-flattokens`) prices it at the flat TokenWeight.
 	PriceTokenBodies bool
+	// PriceHandAnthems prices the cast of a permanent with a declared
+	// anthem (CardView.Anthems on a hand card: the creatures it would
+	// reach now) by what it adds to them: each creature's value pumped
+	// less its value now, the bot's own counted up and an opponent's
+	// down (hand_anthem.go, #8173, bot111: Glorious Anthem was +0.80
+	// beside 0 or 8 creatures, Legion Lieutenant +1.86 beside 10 Vampire
+	// tokens). Off (the baseline and `heuristic-without:PriceHandAnthems`)
+	// the cast keeps its flat price.
+	PriceHandAnthems bool
 	// PriceFaceDownBodies prices each face-down 2/2 a purpose declares
 	// its row puts onto the battlefield under the bot's control
 	// (Purpose.FaceDown: Mastery of the Unseen's and Scroll of Fate's
@@ -3467,6 +3482,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceFirstMainRows`.
 	PriceFirstMainRows bool
+	// PriceUpkeepLifeRows reads a your_upkeep row that costs its
+	// controller life (Phyrexian Arena) as an engine row, less that life
+	// over the window, as PriceFirstMainRows does a first-main row
+	// (upkeep_row_life.go, #8168). Off, such a row yields nothing. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceUpkeepLifeRows`.
+	PriceUpkeepLifeRows bool
 	// PriceTokenDoublers prices a card that doubles its controller's tokens
 	// (Parallel Lives) by the tokens the bot expects to make
 	// (token_doubling.go, #7654). On in DefaultConfig; off in
@@ -8593,6 +8615,8 @@ func DefaultConfig() Config {
 		SourceCounterSkipsSacrificedSource: true,
 		// #7011: a creature token priced by its declared body.
 		PriceTokenBodies: true,
+		// #8173: an anthem in hand by the creatures it would pump.
+		PriceHandAnthems: true,
 		TokenBodyShare:   0.80,
 		// #7916: and a face-down 2/2 a row declares it puts down.
 		PriceFaceDownBodies: true,
@@ -8842,6 +8866,8 @@ func DefaultConfig() Config {
 		PriceEnterSteals:   true,
 		PriceFirstMainRows: true,
 		PriceTokenDoublers: true,
+		// #8168: and an upkeep row's life (upkeep_row_life.go).
+		PriceUpkeepLifeRows: true,
 		// #7986: and a per-opponent enters exile (enter_exile_each.go).
 		PriceEnterExileEach: true,
 		// #8104: a cast that takes the crown.
@@ -9669,6 +9695,8 @@ func DefaultConfig() Config {
 		PriceGraveyardSearch: true,
 		// #7566: and by its graveyard plans.
 		GraveyardPickByUse: true,
+		// bot108: and a creature is priced as its reanimation will price it.
+		GraveyardPickReturnedWorth: true,
 		// #7643's audit: and so are the cards a look bins.
 		LookBinsByUse: true,
 		// #7643's audit: Worldspine Wurm doesn't stay there.
@@ -10874,6 +10902,7 @@ func BaselineConfig() Config {
 	c.SourceCounterSkipsSacrificedSource = false
 	c.PurposedRowsKeepBlocker = false
 	c.PriceTokenBodies = false
+	c.PriceHandAnthems = false
 	c.TokenBodyShare = 0
 	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false
@@ -11011,6 +11040,7 @@ func BaselineConfig() Config {
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
 	c.PriceFirstMainRows = false
+	c.PriceUpkeepLifeRows = false
 	c.PriceTokenDoublers = false
 	c.PriceEnterExileEach = false
 	c.PriceCrownCasts = false
@@ -11450,6 +11480,7 @@ func BaselineConfig() Config {
 	c.ReadLookPurposes = false
 	c.PriceGraveyardSearch = false
 	c.GraveyardPickByUse = false
+	c.GraveyardPickReturnedWorth = false
 	c.LookBinsByUse = false
 	c.GraveyardLeaversWorthless = false
 	c.FuelKeepsReanimationTargets = false

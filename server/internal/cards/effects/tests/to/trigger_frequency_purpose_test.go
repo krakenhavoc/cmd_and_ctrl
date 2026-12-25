@@ -41,6 +41,11 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"6af71c5a-2c1b-4120-b3c9-c3c70d94a5c9", "Sephiroth, Planet's Heir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1}}},
 		{"5e277de5-793a-4364-923a-a55b53c0fa85", "Istvan, Butcher of Eln", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 2}}},
 		{"f1acb469-9d02-44e6-8c09-8b4157551b2c#1", "Grandmother Ravi Sengir", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, SourceCounters: 1, LifeGain: 1}}},
+		// #8168: a card each upkeep for 1 life, and a card for a creature
+		// that connects (the floor of one a turn).
+		{"ee579a32-a048-4335-b966-231ba731cdea", "Phyrexian Arena", []game.Purpose{{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 1}}},
+		{"276dc5c8-c8cf-4b9c-ad75-31876e6e040a", "The Indomitable", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, Draws: 1}}},
+		{"e1afaef7-9fa3-4662-a95f-adfb0da9fd11", "Bident of Thassa", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, Draws: 1}}},
 		// #7654: once each of its controller's first main phases.
 		{"d2664f28-49e1-46f8-a863-b217e961a57c", "Black Market Connections", []game.Purpose{{Fires: game.FiresYourFirstMain, Draws: 1, Tokens: 2, CreatureTokens: 1,
 			CreatureTokenPower: 3, CreatureTokenToughness: 2, ControllerLosesLife: 6}}},
@@ -292,7 +297,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"its power beside a printed amount", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, DamageEachOpponentPower: true}, "beside a printed"},
 		{"a count not in lowercase", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "Dwarf"}, "not one lowercase word"},
 		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
-		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
+		// #8168: Phyrexian Arena's 1 life each upkeep.
+		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, ""},
+		{"life lost each end step", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
 		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
 		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
 		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},

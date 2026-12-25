@@ -1046,6 +1046,19 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**A reanimation target is priced as its reanimation will price it**
+(#8158, `GraveyardPickReturnedWorth`, `graveyard_pick_worth.go`). The
+creature's worth above was its body (`CreatureValue`), but the reanimation
+that returns it prices the same card with `returnedPermanentValue`: its
+enters effect, its drain, its engine and its landing ability. So Vile
+Entomber, shown the whole library (#8154), ranked Ghalta over Gray Merchant
+with Exhume in hand, and Gray Merchant's devotion drain (33.42 against a body
+of 3.80 in that window) was only paid for once it was back. Both the candidate and the best creature
+already in the graveyard are now read that way, through a worth function on
+`graveyardPlan`, in a search and in a look that bins the rest. A static
+ability is still priced at the body (Elesh Norn's −2/−2), as it is on a
+reanimation. Off is `heuristic-without:GraveyardPickReturnedWorth`.
+
 **An escape keeps the creature cards it can bring back**
 (#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
 priced every graveyard card the bot can't cast from there at `FuelIdle`, so
@@ -3334,7 +3347,12 @@ power", Maester Seymour's "equal to his power" and Fang's "where X is
 Fang's power": Luminarch Aspirant's or Citadel Siege's counter goes first,
 since it may land on that source. "That creature's power" is the creature
 the event named, read as it last existed, and no counter reaches it
-(#8123). Morbid's "if a creature died this turn" right after the
+(#8123). A doubling of power reads it too: the creature gets +X/+0
+where X is its power as the doubling resolves, so Bristly Bill's or
+Ouroboroid's counter, or Glacier Godmaw's +1/+1, goes before Mightform
+Harmonizer's, Tifa Lockhart's, Neyith of the Dire Hunt's or Unnatural
+Growth's doubling. Tifa's "double Tifa Lockhart's power" reads only her
+own, so another creature's self pump keeps its place (#8150). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
 goes before Muster the Departed's populate (#7402). A return of your exiled
@@ -16774,6 +16792,12 @@ switch that prices it. `BaselineConfig()` turns all three off, and
   row that fires on each of the next two turns, less its
   `controller_loses_life` over both. It is never worth less than nothing, since
   the Connections let their controller choose fewer bullets.
+- `Config.PriceUpkeepLifeRows` (`upkeep_row_life.go`, #8168): a `your_upkeep`
+  row that declares `controller_loses_life` (Phyrexian Arena) is an engine row
+  over the same two turns, less that life on `LifeCostValue`'s curve, and never
+  worth less than nothing. Off, such a row yields nothing, as before Arena
+  declared it. The Indomitable and Bident of Thassa now declare their
+  `combat_damage_to_player` draw.
 - `Config.PriceEnterSteals` (`enter_steal.go`): a permanent whose enters trigger
   takes a target (`enters_steals`; Thieving Skydiver only when kicked, up to
   mana value X) is worth the best opposing pick, as removal and as the bot's own
