@@ -90,16 +90,17 @@ func realmbreakerMillAndSteal(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    item.Controller,
-		FromPlayer: victim,
-		Source:     item.SourceCardID,
-		Question:   "Realmbreaker — put a land card from their graveyard onto the battlefield tapped under your control",
-		Cards:      candidates,
-		Min:        1,
-		Max:        1,
-		LiveZone:   game.ZoneGraveyard,
-		ThenKey:    realmbreakerSteal,
-		Asked:      game.NewAskedItem(item),
+		Chooser:     item.Controller,
+		FromPlayer:  victim,
+		Source:      item.SourceCardID,
+		Question:    "Realmbreaker — put a land card from their graveyard onto the battlefield tapped under your control",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       candidates,
+		Min:         1,
+		Max:         1,
+		LiveZone:    game.ZoneGraveyard,
+		ThenKey:     realmbreakerSteal,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

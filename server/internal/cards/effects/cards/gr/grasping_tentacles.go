@@ -72,17 +72,18 @@ func graspingTentaclesOffer(g *game.Game, item *game.StackItem, opp uuid.UUID) e
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    item.Controller,
-		FromPlayer: opp,
-		Source:     item.SourceCardID,
-		Question:   "Grasping Tentacles — you may put an artifact card from that player's graveyard onto the battlefield under your control",
-		Cards:      candidates,
-		Min:        0,
-		Max:        1,
-		Zone:       game.ZoneGraveyard,
-		ThenKey:    graspingTentaclesPicked,
-		Asked:      game.NewAskedItem(item),
-		LiveZone:   game.ZoneGraveyard,
+		Chooser:     item.Controller,
+		FromPlayer:  opp,
+		Source:      item.SourceCardID,
+		Question:    "Grasping Tentacles — you may put an artifact card from that player's graveyard onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         1,
+		Zone:        game.ZoneGraveyard,
+		ThenKey:     graspingTentaclesPicked,
+		Asked:       game.NewAskedItem(item),
+		LiveZone:    game.ZoneGraveyard,
 	})
 	return nil
 }

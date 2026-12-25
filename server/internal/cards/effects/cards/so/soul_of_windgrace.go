@@ -69,14 +69,15 @@ func soulOfWindgraceTrigger(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  item.Controller,
-		Source:   item.SourceCardID,
-		Question: "Soul of Windgrace — you may put a land card from a graveyard onto the battlefield tapped under your control",
-		Cards:    candidates,
-		Min:      0,
-		Max:      1,
-		ThenKey:  soulOfWindgracePicked,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     item.Controller,
+		Source:      item.SourceCardID,
+		Question:    "Soul of Windgrace — you may put a land card from a graveyard onto the battlefield tapped under your control",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         1,
+		ThenKey:     soulOfWindgracePicked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

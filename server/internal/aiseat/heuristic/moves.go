@@ -1948,6 +1948,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
+		// opponent the tokens that kill the bot next.
+		if p.cfg.PriceSweeps && p.sweepTokensKill(st, card, ps.sweeps, cp.XValue, ps.sweepSpares) {
+			return suicideValue, "cast declined: the tokens its deaths give an opponent would deal the bot its last life"
+		}
 		// #8077 (sweep_stops_kill.go): at low life, the wipe that stops
 		// the attack that kills the bot next.
 		if sv, why := p.sweepStopsKillValue(st, card, ps.sweeps, cp.XValue, ps.sweepSpares); sv > 0 {

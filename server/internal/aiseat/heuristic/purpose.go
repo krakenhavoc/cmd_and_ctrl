@@ -656,6 +656,13 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 			loss[id] += a
 		}
 	}
+	// #8305 (sweep_opposing_tokens.go): the tokens other seats make from
+	// their opponents' deaths.
+	if cfg.PriceSweepOpposingDeathTokens {
+		for id, a := range st.sweepOpposingTokensLoss(sweeps, x, spares) {
+			loss[id] += a
+		}
+	}
 	// #7682 (sweep_returns.go): and what the sweep itself gives back.
 	for id, g := range st.sweepReturns(cfg, sweeps, takes) {
 		loss[id] -= g.value

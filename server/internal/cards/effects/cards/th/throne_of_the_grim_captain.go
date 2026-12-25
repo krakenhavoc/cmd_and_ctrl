@@ -94,15 +94,16 @@ func grimCaptainMayPut(ctx *effects.Context) error {
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "The Grim Captain — you may put an exiled creature card used to craft it onto the battlefield tapped and attacking",
-		Cards:    creatures,
-		Min:      0,
-		Max:      1,
-		ThenKey:  GrimCaptainPut,
-		LiveZone: game.ZoneExile,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "The Grim Captain — you may put an exiled creature card used to craft it onto the battlefield tapped and attacking",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       creatures,
+		Min:         0,
+		Max:         1,
+		ThenKey:     GrimCaptainPut,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

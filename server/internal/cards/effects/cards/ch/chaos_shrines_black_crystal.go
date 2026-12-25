@@ -100,14 +100,15 @@ func blackCrystalOffer(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  item.Controller,
-		Source:   item.SourceCardID,
-		Question: "Chaos Shrine's Black Crystal — you may put a creature card exiled with it onto the battlefield under your control with a finality counter on it",
-		Cards:    cands,
-		Min:      0,
-		Max:      1,
-		ThenKey:  blackCrystalPick,
-		LiveZone: game.ZoneExile,
+		Chooser:     item.Controller,
+		Source:      item.SourceCardID,
+		Question:    "Chaos Shrine's Black Crystal — you may put a creature card exiled with it onto the battlefield under your control with a finality counter on it",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       cands,
+		Min:         0,
+		Max:         1,
+		ThenKey:     blackCrystalPick,
+		LiveZone:    game.ZoneExile,
 	})
 	return nil
 }

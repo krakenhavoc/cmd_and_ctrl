@@ -110,6 +110,10 @@ func TestThievesAuctionWalksTheTableUntilEveryExiledCardIsChosen(t *testing.T) {
 		if want := 5 - i; len(p.ChooseCards) != want {
 			t.Fatalf("pick %d (%s): %d cards offered, want %d", i, pk.name, len(p.ChooseCards), want)
 		}
+		// #8329: each pick enters tapped under its chooser's control.
+		if p.ChooseDestination != game.ChooseOntoBattlefieldTapped {
+			t.Errorf("pick %d: destination %q, want %q", i, p.ChooseDestination, game.ChooseOntoBattlefieldTapped)
+		}
 		c := thievesAuctionOnBattlefield(g, pk.name)
 		if c == nil {
 			t.Fatalf("%s is not on the battlefield after it was chosen", pk.name)

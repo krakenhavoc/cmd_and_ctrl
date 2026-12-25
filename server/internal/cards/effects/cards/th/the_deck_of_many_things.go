@@ -80,14 +80,15 @@ var deckOfManyThingsResult = effects.CardTail("dice/the-deck-of-many-things-resu
 			return nil
 		}
 		ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  you,
-			Source:   ctx.Source(),
-			Question: "The Deck of Many Things — put a creature card from any graveyard onto the battlefield under your control (when it dies, its owner loses the game)",
-			Cards:    candidates,
-			Min:      1,
-			Max:      1,
-			ThenKey:  deckOfManyThingsPicked,
-			Asked:    game.NewAskedItem(ctx.Item),
+			Chooser:     you,
+			Source:      ctx.Source(),
+			Question:    "The Deck of Many Things — put a creature card from any graveyard onto the battlefield under your control (when it dies, its owner loses the game)",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         1,
+			Max:         1,
+			ThenKey:     deckOfManyThingsPicked,
+			Asked:       game.NewAskedItem(ctx.Item),
 		})
 	}
 	return nil

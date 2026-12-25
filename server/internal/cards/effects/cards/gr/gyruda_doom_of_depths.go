@@ -64,14 +64,15 @@ var gyrudaMilled = effects.CardTail("gyruda/even-creature-among-milled", func(ct
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Gyruda, Doom of Depths — put a creature card with an even mana value from among the milled cards onto the battlefield under your control",
-		Cards:    candidates,
-		Min:      1,
-		Max:      1,
-		ThenKey:  gyrudaPicked,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Gyruda, Doom of Depths — put a creature card with an even mana value from among the milled cards onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         1,
+		Max:         1,
+		ThenKey:     gyrudaPicked,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

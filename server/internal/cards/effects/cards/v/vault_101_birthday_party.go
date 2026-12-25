@@ -50,14 +50,15 @@ func init() {
 			return nil
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  ctx.Controller(),
-			Source:   ctx.Source(),
-			Question: name + " — you may put an Aura or Equipment card from your hand or graveyard onto the battlefield",
-			Cards:    cards,
-			Min:      0,
-			Max:      1,
-			ThenKey:  vault101Put,
-			Asked:    game.NewAskedItem(ctx.Item),
+			Chooser:     ctx.Controller(),
+			Source:      ctx.Source(),
+			Question:    name + " — you may put an Aura or Equipment card from your hand or graveyard onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       cards,
+			Min:         0,
+			Max:         1,
+			ThenKey:     vault101Put,
+			Asked:       game.NewAskedItem(ctx.Item),
 		})
 		return nil
 	}

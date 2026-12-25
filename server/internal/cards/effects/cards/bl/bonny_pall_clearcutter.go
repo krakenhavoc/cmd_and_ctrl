@@ -66,13 +66,14 @@ var bonnyPallPutLand = game.RegisterDrawThen("bonny-pall-clearcutter/put-land", 
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  d.Player,
-		Source:   d.Source,
-		Question: "Bonny Pall, Clearcutter — you may put a land card from your hand or graveyard onto the battlefield",
-		Cards:    ids,
-		Min:      0,
-		Max:      1,
-		ThenKey:  bonnyPallLandPicked,
+		Chooser:     d.Player,
+		Source:      d.Source,
+		Question:    "Bonny Pall, Clearcutter — you may put a land card from your hand or graveyard onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         0,
+		Max:         1,
+		ThenKey:     bonnyPallLandPicked,
 	})
 	return nil
 })

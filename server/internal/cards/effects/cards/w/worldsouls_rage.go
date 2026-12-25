@@ -57,13 +57,14 @@ func init() {
 				return nil
 			}
 			ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-				Chooser:  ctx.Controller(),
-				Source:   ctx.Source(),
-				Question: "Worldsoul's Rage — put up to X land cards from your hand and/or graveyard onto the battlefield tapped",
-				Cards:    lands,
-				Min:      0,
-				Max:      x,
-				ThenKey:  worldsoulsRageLands,
+				Chooser:     ctx.Controller(),
+				Source:      ctx.Source(),
+				Question:    "Worldsoul's Rage — put up to X land cards from your hand and/or graveyard onto the battlefield tapped",
+				Destination: game.ChooseOntoBattlefieldTapped, // #8329
+				Cards:       lands,
+				Min:         0,
+				Max:         x,
+				ThenKey:     worldsoulsRageLands,
 			})
 			return nil
 		},

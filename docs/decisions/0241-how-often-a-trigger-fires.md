@@ -357,3 +357,13 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 1. **`ControllerLosesLife` on a `your_upkeep` row** is what one firing costs its controller, as on a `your_first_main` row. Phyrexian Arena declares `{fires: your_upkeep, draws: 1, controller_loses_life: 1}`. The Indomitable and Bident of Thassa declare `{fires: combat_damage_to_player, draws: 1}`. That is a floor, since each draws for every creature that connects.
 2. **The heuristic** (`Config.PriceUpkeepLifeRows`, `aiseat/heuristic/upkeep_row_life.go`; arena `heuristic-without:PriceUpkeepLifeRows`) prices such a row over the engine window, less its life on `LifeCostValue`'s curve, and never below nothing. Off, such a row yields nothing, as before it was declared. An upkeep row that costs no life is priced as before.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-25: an opponent's nontoken creature dying
+
+**Context.** Overseer of the Damned's "whenever a nontoken creature an opponent controls dies, create a tapped 2/2 black Zombie" declared nothing, and `opponent_creature_dies` would count a token's death too. In data96's games (#8305, seed 9696403, round 12) the bot cast Toxic Deluge for 6 at 9 life into it. Heuristic2 got four Zombies from the deaths of its opponents' nontoken creatures, and they killed the bot on 3 the next round.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_nontoken_creature_dies`** (`game.FiresOpponentNontokenCreatureDies`): once for each nontoken creature an opponent of its controller controls that dies. It is `opponent_creature_dies` without the tokens, as `your_nontoken_creature_dies` is for its controller's side. Overseer of the Damned declares `{fires: opponent_nontoken_creature_dies, tokens: 1, creature_tokens: 1, creature_token_power: 2, creature_token_toughness: 2}`.
+2. **The heuristic** (`Config.PriceSweepOpposingDeathTokens`, `aiseat/heuristic/sweep_opposing_tokens.go`; arena `heuristic-without:PriceSweepOpposingDeathTokens`) gives each seat a sweep's price the creature tokens its `opponent_creature_dies` and `opponent_nontoken_creature_dies` rows make from the sweep's deaths, times its `death_extra_triggers`. It refuses a sweep that leaves the bot no creature when one live opponent's new tokens, with that seat's survivors, have the power to deal the bot the life it has left. The combat readers of `opponent_creature_dies` don't read the new frequency.
+3. As decision 7: nothing here is game state.

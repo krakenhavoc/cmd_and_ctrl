@@ -131,13 +131,14 @@ func nahiriPutEquipment(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  item.Controller,
-		Source:   item.SourceCardID,
-		Question: "Nahiri, the Lithomancer — you may put an Equipment card from your hand or graveyard onto the battlefield",
-		Cards:    ids,
-		Min:      0,
-		Max:      1,
-		ThenKey:  nahiriEquipmentPicked,
+		Chooser:     item.Controller,
+		Source:      item.SourceCardID,
+		Question:    "Nahiri, the Lithomancer — you may put an Equipment card from your hand or graveyard onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         0,
+		Max:         1,
+		ThenKey:     nahiriEquipmentPicked,
 	})
 	return nil
 }

@@ -49,15 +49,16 @@ func init() {
 				return effects.ReturnLegalGraveyardTargetsToHand(ctx)
 			}
 			ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-				Chooser:  ctx.Controller(),
-				Source:   ctx.Source(),
-				Question: "Back for Seconds — you may put one of those cards with mana value 4 or less onto the battlefield instead of into your hand",
-				Cards:    candidates,
-				Min:      0,
-				Max:      1,
-				LiveZone: game.ZoneGraveyard,
-				ThenKey:  backForSecondsPick,
-				Asked:    game.NewAskedItem(ctx.Item),
+				Chooser:     ctx.Controller(),
+				Source:      ctx.Source(),
+				Question:    "Back for Seconds — you may put one of those cards with mana value 4 or less onto the battlefield instead of into your hand",
+				Destination: game.ChooseOntoBattlefield, // #8329
+				Cards:       candidates,
+				Min:         0,
+				Max:         1,
+				LiveZone:    game.ZoneGraveyard,
+				ThenKey:     backForSecondsPick,
+				Asked:       game.NewAskedItem(ctx.Item),
 			})
 			return nil
 		},

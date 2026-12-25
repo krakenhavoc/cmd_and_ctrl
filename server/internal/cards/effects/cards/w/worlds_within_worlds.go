@@ -83,16 +83,17 @@ func worldsAskNext(ctx *effects.Context, order, picks, exiled []uuid.UUID) error
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   item.SourceCardID,
-			Question: "Worlds Within Worlds — put any number of creature cards from your hand onto the battlefield",
-			Cards:    candidates,
-			Min:      0,
-			Max:      len(candidates),
-			ThenKey:  worldsWithinWorldsPick,
-			LiveZone: game.ZoneHand,
-			Carry:    effects.PackIDLists(order[i+1:], picks, exiled),
-			Asked:    game.NewAskedItem(item),
+			Chooser:     player,
+			Source:      item.SourceCardID,
+			Question:    "Worlds Within Worlds — put any number of creature cards from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         0,
+			Max:         len(candidates),
+			ThenKey:     worldsWithinWorldsPick,
+			LiveZone:    game.ZoneHand,
+			Carry:       effects.PackIDLists(order[i+1:], picks, exiled),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}

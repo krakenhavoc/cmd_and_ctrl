@@ -42,14 +42,15 @@ func init() {
 					return nil
 				}
 				ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-					Chooser:  controller,
-					Source:   item.SourceCardID,
-					Question: "Extract from Darkness — put a creature card from a graveyard onto the battlefield under your control",
-					Cards:    candidates,
-					Min:      1,
-					Max:      1,
-					ThenKey:  extractFromDarknessPicked,
-					Asked:    game.NewAskedItem(item),
+					Chooser:     controller,
+					Source:      item.SourceCardID,
+					Question:    "Extract from Darkness — put a creature card from a graveyard onto the battlefield under your control",
+					Destination: game.ChooseOntoBattlefield, // #8329
+					Cards:       candidates,
+					Min:         1,
+					Max:         1,
+					ThenKey:     extractFromDarknessPicked,
+					Asked:       game.NewAskedItem(item),
 				})
 				return nil
 			}),

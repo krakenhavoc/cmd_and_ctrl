@@ -71,14 +71,15 @@ func nautiloidShipReturnACreature(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  item.Controller,
-		Source:   item.SourceCardID,
-		Question: "Nautiloid Ship — you may put a creature card exiled with it onto the battlefield under your control",
-		Cards:    creatures,
-		LiveZone: game.ZoneExile,
-		Min:      0,
-		Max:      1,
-		ThenKey:  nautiloidShipReturn,
+		Chooser:     item.Controller,
+		Source:      item.SourceCardID,
+		Question:    "Nautiloid Ship — you may put a creature card exiled with it onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       creatures,
+		LiveZone:    game.ZoneExile,
+		Min:         0,
+		Max:         1,
+		ThenKey:     nautiloidShipReturn,
 	})
 	return nil
 }

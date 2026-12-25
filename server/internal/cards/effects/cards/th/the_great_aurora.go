@@ -94,14 +94,15 @@ var greatAuroraShuffled = effects.CardTail("tail/the-great-aurora-shuffled", fun
 		}
 		asked = append(asked, p)
 		legs = append(legs, game.ChooseCardsPrompt{
-			Chooser:    p,
-			FromPlayer: p,
-			Source:     ctx.Source(),
-			Question:   "The Great Aurora — put any number of land cards from your hand onto the battlefield",
-			Cards:      lands,
-			Min:        0,
-			Max:        len(lands),
-			Zone:       game.ZoneHand,
+			Chooser:     p,
+			FromPlayer:  p,
+			Source:      ctx.Source(),
+			Question:    "The Great Aurora — put any number of land cards from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       lands,
+			Min:         0,
+			Max:         len(lands),
+			Zone:        game.ZoneHand,
 		})
 	}
 	if len(legs) == 0 {

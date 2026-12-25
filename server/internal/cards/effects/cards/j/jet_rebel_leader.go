@@ -61,15 +61,16 @@ func avB30dJetLook(g *game.Game, item *game.StackItem) error {
 		return avB30dJetFinish(g, you, source, looked, uuid.Nil)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  you,
-		Source:   source,
-		Question: "Jet — put a creature card with mana value 3 or less onto the battlefield tapped and attacking?",
-		Cards:    eligible,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  avB30dJetPicked,
-		Carry:    looked,
+		Chooser:     you,
+		Source:      source,
+		Question:    "Jet — put a creature card with mana value 3 or less onto the battlefield tapped and attacking?",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       eligible,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     avB30dJetPicked,
+		Carry:       looked,
 	})
 	return nil
 }

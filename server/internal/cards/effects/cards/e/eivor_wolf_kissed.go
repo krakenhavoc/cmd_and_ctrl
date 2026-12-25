@@ -63,14 +63,15 @@ var eivorMilled = effects.CardTail("eivor-wolf-kissed/after-mill", func(ctx *eff
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Eivor, Wolf-Kissed — you may put a Saga card and/or a land card from among the milled cards onto the battlefield",
-		Cards:    candidates,
-		Min:      0,
-		Max:      2,
-		ThenKey:  eivorPicked,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Eivor, Wolf-Kissed — you may put a Saga card and/or a land card from among the milled cards onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         2,
+		ThenKey:     eivorPicked,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

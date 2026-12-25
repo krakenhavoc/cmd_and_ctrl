@@ -130,15 +130,16 @@ func smugglersSurprisePut(g *game.Game, item *game.StackItem) error {
 		return smugglersSurpriseProtect(g, item)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   item.SourceCardID,
-		Question: "Smuggler's Surprise — put up to two creature cards from your hand onto the battlefield",
-		Cards:    candidates,
-		Min:      0,
-		Max:      2,
-		LiveZone: game.ZoneHand,
-		ThenKey:  smugglersSurpriseEntered,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      item.SourceCardID,
+		Question:    "Smuggler's Surprise — put up to two creature cards from your hand onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         2,
+		LiveZone:    game.ZoneHand,
+		ThenKey:     smugglersSurpriseEntered,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

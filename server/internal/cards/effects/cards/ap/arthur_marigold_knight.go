@@ -55,16 +55,17 @@ func arthurLook(g *game.Game, item *game.StackItem) error {
 		return g.PutOnBottomInRandomOrderForEffect(player, game.ZoneLibrary, looked)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   ctx.Source(),
-		Question: "Arthur, Marigold Knight — you may put a creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
-		Cards:    creatures,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  arthurPicked,
-		Carry:    looked,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      ctx.Source(),
+		Question:    "Arthur, Marigold Knight — you may put a creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       creatures,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     arthurPicked,
+		Carry:       looked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

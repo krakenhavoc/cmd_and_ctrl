@@ -99,15 +99,16 @@ func tombOfTheDuskRoseOffer(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Tomb of the Dusk Rose — put a creature card exiled with it onto the battlefield under your control",
-		Cards:    cands,
-		Min:      1,
-		Max:      1,
-		ThenKey:  tombOfTheDuskRosePicked,
-		LiveZone: game.ZoneExile,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Tomb of the Dusk Rose — put a creature card exiled with it onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       cands,
+		Min:         1,
+		Max:         1,
+		ThenKey:     tombOfTheDuskRosePicked,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

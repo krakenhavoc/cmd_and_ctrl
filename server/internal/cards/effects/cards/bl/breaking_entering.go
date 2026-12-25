@@ -47,14 +47,15 @@ func init() {
 				return nil
 			}
 			ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-				Chooser:  item.Controller,
-				Source:   item.SourceCardID,
-				Question: "Entering — put a creature card from a graveyard onto the battlefield under your control",
-				Cards:    candidates,
-				Min:      1,
-				Max:      1,
-				ThenKey:  enteringPicked,
-				Asked:    game.NewAskedItem(item),
+				Chooser:     item.Controller,
+				Source:      item.SourceCardID,
+				Question:    "Entering — put a creature card from a graveyard onto the battlefield under your control",
+				Destination: game.ChooseOntoBattlefield, // #8329
+				Cards:       candidates,
+				Min:         1,
+				Max:         1,
+				ThenKey:     enteringPicked,
+				Asked:       game.NewAskedItem(item),
 			})
 			return nil
 		},
