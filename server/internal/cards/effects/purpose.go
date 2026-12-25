@@ -142,7 +142,8 @@ import (
 //   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
-//   - SearchesLibrary anywhere but the card (#6696);
+//   - SearchesLibrary or SearchesForX anywhere but the card (#6696,
+//     #8076);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
 //   - NextSpellReduces or NextSpellReducesPer anywhere but an activated
@@ -425,6 +426,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.SearchesLibrary && slot != PurposeOnCard {
 		fail("sets SearchesLibrary off the card — it is an instant's or sorcery's own instruction (#6696)")
+	}
+	if p.SearchesForX && slot != PurposeOnCard {
+		fail("sets SearchesForX off the card — it is a spell's own X search (#8076)")
 	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")

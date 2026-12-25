@@ -218,3 +218,62 @@ func TestOpponentSearchRowsMatchThePrintedCard(t *testing.T) {
 		t.Errorf("found %v of the %d cards", found, len(want))
 	}
 }
+
+// searchForXSentence is a spell's own search for a card "with mana value
+// X or less", in the library or the library and/or the graveyard (#8076:
+// Green Sun's Zenith, Finale of Devastation, Chord of Calling).
+var searchForXSentence = regexp.MustCompile(`(?:^|\. )Search your library\b[^.]*\bmana value X or less\b`)
+
+// printsSearchForX reports whether a face's own text searches for a card
+// of mana value X or less.
+func printsSearchForX(text string) bool {
+	for _, c := range oracletext.Clauses(text, nil) {
+		line := oracletext.StripReminder(c.Text)
+		if c.Kind != oracletext.ClauseOther || strings.HasPrefix(line, "•") {
+			continue
+		}
+		// "mana value X or less, where X is ..." is a count, not the
+		// spell's X (Eldritch Evolution).
+		if searchForXSentence.MatchString(line) && !strings.Contains(line, "X or less, where X is") {
+			return true
+		}
+	}
+	return false
+}
+
+func TestSearchesForXMatchesThePrintedCard(t *testing.T) {
+	fx := loadOracleFixture(t)
+	declared := 0
+	for _, spec := range effects.All() {
+		base, face, split := strings.Cut(spec.OracleID, "#")
+		got := spec.Purpose.SearchesForX
+		if got {
+			declared++
+		}
+		card, ok := fx[base]
+		if !ok {
+			if got {
+				t.Errorf("%s declares SearchesForX and has no oracle fixture", spec.Name)
+			}
+			continue
+		}
+		faces := card.AllFaces()
+		i := 0
+		if split {
+			n, err := strconv.Atoi(face)
+			if err != nil {
+				continue
+			}
+			i = n
+		}
+		if i >= len(faces) {
+			continue
+		}
+		if want := printsSearchForX(faces[i].Text); got != want {
+			t.Errorf("%s declares SearchesForX %v, its printed text gives %v", spec.Name, got, want)
+		}
+	}
+	if declared == 0 {
+		t.Error("no card declares SearchesForX")
+	}
+}
