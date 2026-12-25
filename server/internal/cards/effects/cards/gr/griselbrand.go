@@ -34,7 +34,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Pay 7 life: Draw seven cards",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 7, Answers: game.AnswerValue},
 			Cost:    effects.PayLife(7),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DrawCards{Player: item.Controller, N: 7}.Apply(effects.NewContext(g, item))
