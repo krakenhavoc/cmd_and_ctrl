@@ -56,6 +56,7 @@ func init() {
 			},
 			{
 				Label:   "−3: Return target creature card from your graveyard to the battlefield. That creature is a black Zombie in addition to its other colors and types.",
+				Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 				Cost:    effects.LoyaltyCost(-3),
 				Targets: effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature()),
 				Effect:  lilianaDeathsMajestyReanimate,

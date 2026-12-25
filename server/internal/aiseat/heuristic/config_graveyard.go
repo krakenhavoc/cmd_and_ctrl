@@ -363,6 +363,12 @@ type GraveyardConfig struct {
 	// arena's `heuristic-takesreanimationtarget`) the return ignores the
 	// spell.
 	KeepReanimationTarget bool
+	// KeepBoardReanimationTarget charges it, too, what it was worth as the
+	// target of a reanimation ability of the bot's own permanents, ready
+	// next turn: Liliana, Death's Majesty's −3 (board_reanimator.go,
+	// #7625). It needs KeepReanimationTarget. Off (the baseline) the
+	// return counts only the spells in hand.
+	KeepBoardReanimationTarget bool
 	// PriceFaceUpReturns prices the turn_face_up special action of a
 	// permanent whose Purpose.FaceUp declares a graveyard return to hand
 	// by what the bot's graveyard holds of that kind, at Weights.Hand a
@@ -474,6 +480,7 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.FuelReadsAltCosts = true
 	c.PriceReturnLifeLoss = true
 	c.KeepReanimationTarget = true
+	c.KeepBoardReanimationTarget = true
 	// #7975: Den Protector's flip is priced by the card it returns.
 	c.PriceFaceUpReturns = true
 }
@@ -530,5 +537,6 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.FuelReadsAltCosts = false
 	c.PriceReturnLifeLoss = false
 	c.KeepReanimationTarget = false
+	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 }

@@ -49,9 +49,11 @@ func tappedRockSac() *heuristic.Policy {
 // judged-c996218c-1466-s2: six lands and a seven-drop in hand. The
 // tapped Sphere is the seventh mana next turn; it is kept. With the
 // switch off its tapped value (0.55) let the card (1.20) clear the bar.
+// The seven-drop's pips are ones the Mountains and the Sphere pay
+// (Config.SpareRockWantsOnColor).
 func TestTappedSphereKeptWhileTheHandWantsItsMana(t *testing.T) {
 	seven := creature(cardID(50), 0, "Seven Drop", 7, 7)
-	seven.ManaCost = "{4}{B}{R}{G}"
+	seven.ManaCost = "{4}{R}{R}{G}"
 	in := sphereBoard(t, 6, seven)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
 		t.Errorf("the heuristic chose %q, want the Sphere kept for the seventh mana", got)

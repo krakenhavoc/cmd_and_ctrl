@@ -266,6 +266,11 @@ func (p *Policy) costsOnlyManaAndTaps(st *state, m legal.Move) bool {
 			// (discardCost, ADR 0126 §7) spends nothing the price leaves out.
 			return true
 		}
+		if p.leftoverSpareRockCast(st, m) {
+			// #8225 (spare_rock_on_color.go): so does a spare rock's
+			// sacrifice, charged by sacrificeCost.
+			return true
+		}
 		return p.landSacrificeIsNetMana(st, m)
 	case legal.KindActivate:
 		if paramsSet(m.Params, nonManaActivateKeys) {

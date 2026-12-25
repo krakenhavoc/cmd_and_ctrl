@@ -36,6 +36,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}, {T}: Return target legendary creature card from your graveyard to the battlefield.",
+				Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 				Targets: effects.TargetCardInGraveyard("target legendary creature card in your graveyard", effects.Creature(), effects.Legendary(), effects.YouOwn()),
 				Effect:  effects.S82Mom16PutTargetOntoTheBattlefield,

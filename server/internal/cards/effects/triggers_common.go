@@ -764,6 +764,19 @@ func Landfall(label string, effect Effect) game.TriggeredAbility {
 	return t
 }
 
+// WithEntrySubtypes declares t's entry filter as data (game.EntryWatch,
+// #8203): t triggers only as a permanent with at least one of subtypes
+// enters, under its controller's control when yourControl is set
+// ("whenever a Dragon you control enters"). The trigger-order check then
+// reads that t does not react to a batch whose footprints put no such
+// permanent onto the battlefield. TestEntryWatchRowsMatchOnlyTheirFilter
+// holds every declared row to it.
+func WithEntrySubtypes(t game.TriggeredAbility, yourControl bool, subtypes ...string) game.TriggeredAbility {
+	t.EntryWatch.YourControl = yourControl
+	t.EntryWatch.Subtypes = append([]string(nil), subtypes...)
+	return t
+}
+
 // WheneverAnotherCreatureEntersUnderYourControl — "Whenever another
 // creature you control enters".
 func WheneverAnotherCreatureEntersUnderYourControl(label string, effect Effect) game.TriggeredAbility {

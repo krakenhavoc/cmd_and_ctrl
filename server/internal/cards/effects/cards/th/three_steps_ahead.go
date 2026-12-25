@@ -43,10 +43,12 @@ func init() {
 				effects.TargetSpell("target spell"),
 				effects.CounterTheModesTarget), game.Purpose{Answers: game.AnswerRemove}),
 			// #8074: the copy and the draw declare their own kinds, so a
-			// cast of only them carries no `remove`.
+			// cast of only them carries no `remove`. #8198: the copy declares
+			// its pick a token copy, so a copy of a legend the caster
+			// already controls is read as the legend rule leaves it.
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Create a token that's a copy of target artifact or creature you control.", "{3}",
 				effects.TargetPermanent("target artifact or creature you control", effects.And(effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl())),
-				effects.TokenCopyTheModesTarget), game.Purpose{Answers: game.AnswerMakesBlocker}),
+				effects.TokenCopyTheModesTarget), game.Purpose{Targets: game.ForTargets(effects.TokenCopyTarget(0)), Answers: game.AnswerMakesBlocker}),
 			effects.ModeWithPurpose(effects.SpreeModeDoing("Draw two cards, then discard a card.", "{2}", nil, effects.DrawTwoThenDiscardOne),
 				game.Purpose{Draws: 2, Answers: game.AnswerValue}),
 		),

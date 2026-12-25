@@ -32,6 +32,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{3}{B}{G}, Sacrifice this creature: Return target creature or Spacecraft card from your graveyard to the battlefield. Activate only as a sorcery.",
+			Purpose:      effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:         effects.Plus(effects.ManaCost("{3}{B}{G}"), effects.SacrificeThis()),
 			SorcerySpeed: true,
 			Targets: effects.TargetCardInGraveyard("target creature or Spacecraft card from your graveyard",

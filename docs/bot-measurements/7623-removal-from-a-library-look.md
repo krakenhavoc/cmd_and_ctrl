@@ -30,3 +30,34 @@ the weakest case of the batch.
 seatings. **Known limits.** A narrow spell (Doom Blade) is priced as if it could
 remove what it cannot. "Permanent" removal still goes by its mana value, because
 the view does not say which permanents it hits, so creature removal outranks it.
+
+## Later: the six positions settled
+
+**The two known limits are gone.** A look's options carry `legal_targets`
+(#7147, merged beside this change), and both prices read them. Doom Blade is
+not priced at a black creature, and `LookWantsAnswer` prices Stroke of Midnight
+at the best nonland permanent it can hit. No new wire field was needed.
+`TestLookOptionTargetsFollowTheSpellsFilter` guards it.
+
+**The frozen views were stale.** All six were captured before a look's options
+carried `purpose`, `ability_rows` and `legal_targets`. Each was given what the
+server sends today: its battlefield and its looked-at cards were rebuilt in a
+game from the card data, and the projected options were copied. Only the
+options gained fields; everything else is as captured. All six now pass, with
+no change to the bot.
+
+| window | takes | switch that fixes it |
+|---|---|---|
+| `judged-07d9ad78-896-s1` | Swords to Plowshares | `ReadLookPurposes`, `TutorReadsBoard` |
+| `judged-b99ff3f4-1464-s2` | Scrawling Crawler | `ReadLookPurposes` |
+| `judged-8faad35d-1174-s1` | Thermo-Alchemist and Thousand-Year Storm | `ReadLookPurposes`, `TutorReadsBoard` |
+| `judged-391e1346-1611-s3` | Pongify | `LookPicksPriceAnswers` |
+| `judged-879cd731-1569-s1` | Stroke of Midnight | `LookWantsAnswer` |
+| `judged-85ef7b58-1866-s3` | Rapid Hybridization and Negate | either of the last two |
+
+**Two passes lean on the move list.** Dig Through Time offers 21 pairs and the
+bot is shown the first 12, today as when captured. With all 21 it takes Pongify
+over Thermo-Alchemist in `judged-8faad35d`, and Treasure Cruise over Negate in
+`judged-85ef7b58`. In the second, Rapid Hybridization is priced by the Sheoldred
+it removes, which is the judge's main point, so it was not only a miss of
+planning. The bot still does not see that Sheoldred makes each draw cost 2 life.

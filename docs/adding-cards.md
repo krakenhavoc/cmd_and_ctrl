@@ -3548,6 +3548,17 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
+  The trigger-order check reads it too: a `FiresOpponentDraw` row without
+  `DrawerAnyPlayer` is no reactor to a batch whose only drawer is its
+  controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
+  so its `AppliesTo` must match no draw of its controller's
+  (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
+  counters are put on this creature", Exemplar of Light) is no reactor to
+  a batch that puts counters only on other permanents
+  ([#8208](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8208)), so its
+  `AppliesTo` must match no counter put on another permanent
+  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its
@@ -9445,6 +9456,17 @@ is wrapped in `CombatDamageOnly(row)`, or sets
 then knows no batch item can trigger it (CR 510.2).
 `TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
 it and matches noncombat damage. Don't declare it on "deals damage" rows.
+
+A watcher of permanents entering is read as reacting to every batch
+that puts something onto the battlefield, unless it declares its filter
+as data in `TriggeredAbility.EntryWatch`. `effects.Landfall` declares
+`Land` for you. A row that sees only some subtypes ("whenever a Dragon
+you control enters") wraps itself in `effects.WithEntrySubtypes(row,
+yourControl, "Dragon")` (#8203; Sword of the Squeak, Dragon's Hoard,
+Puresteel Paladin). The check then sets it aside beside tokens whose
+template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
+(`effects/tests/to`) probes every declared row against its
+`AppliesTo`.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of

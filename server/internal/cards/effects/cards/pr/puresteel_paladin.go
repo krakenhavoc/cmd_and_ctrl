@@ -40,9 +40,9 @@ func init() {
 			effects.GrantAbilities(puresteelPaladinMetalcraft, puresteelPaladinEquipGrant),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventETB, puresteelPaladinEquipmentEntered,
+			effects.WithEntrySubtypes(effects.OptionalDraw(effects.On(game.EventETB, puresteelPaladinEquipmentEntered,
 				"Puresteel Paladin — draw a card", effects.Do(effects.DrawCards{N: 1})),
-				"Draw a card?", 1),
+				"Draw a card?", 1), true, "Equipment"),
 		},
 	})
 }

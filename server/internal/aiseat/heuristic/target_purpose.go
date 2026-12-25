@@ -261,6 +261,7 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	var cards float64
 	priced := false
 	var noBlock []*protocol.CardView // #4977: can't-block picks, priced together
+	var tapped []*protocol.CardView  // #7627: and the picks only tapped
 	biter := p.biterOf(st, targets, entryOf)
 	// #7086: shrinks on one creature add up (stacked_shrinks.go).
 	stacked := p.stackedShrinks(st, targets, entryOf)
@@ -346,6 +347,17 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// with the move's other such picks (cant_block.go).
 			if c, ok := p.cantBlockPick(st, t, e); ok {
 				noBlock = append(noBlock, c)
+				priced = true
+				continue
+			}
+			// #7627: a pick the clause only taps, by what the tap stops
+			// with the move's other tapped picks (tap_entries.go).
+			if p.tapsEntry(e) {
+				c, v := p.tapEntryPick(st, t, e)
+				if c != nil {
+					tapped = append(tapped, c)
+				}
+				cards += v
 				priced = true
 				continue
 			}
@@ -435,7 +447,8 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	if !priced {
 		return st.targetsValue(p.cfg, targets), false
 	}
-	cards += p.cantBlockValue(st, noBlock) // #4977
+	cards += p.openedAttack(st, noBlock, true) // #4977
+	cards += p.freeTapValue(st, tapped)        // #7627
 	return st.targetsValue(p.cfg, rest) + cards + p.giftsValue(st, gifts, self), true
 }
 

@@ -158,6 +158,15 @@ type ManaConfig struct {
 	// and three four-drops in hand. Off (the baseline and the arena's
 	// `heuristic-sparerockdearest`) only the dearest card is counted.
 	SpareRockHandNeed bool
+	// SpareRockWantsOnColor leaves out of the mana a spare rock must
+	// leave covered (spareManaBar) every card in hand or the command zone
+	// whose coloured pips the bot's sources and the lands in its hand
+	// can't pay, the rock included: its mana is not what such a card waits
+	// for (spare_rock_on_color.go, #8225). Off (the baseline and
+	// `heuristic-without:SpareRockWantsOnColor`) every card counts, and
+	// Deadly Dispute kept Mind Stone for two white cards and no white
+	// source for three turns.
+	SpareRockWantsOnColor bool
 	// HandRockMatchesMana counts a castable mana rock in hand against a
 	// rock a cost gives up (SpareRockHandNeed) only when it makes at
 	// least as much mana a turn, so it can take that rock's place
@@ -507,6 +516,7 @@ func manaDefaults(c *ManaConfig) {
 	c.PaymentKeepsTarget = true
 	c.SpareRockFullWant = true
 	c.SpareRockHandNeed = true
+	c.SpareRockWantsOnColor = true
 	c.HandRockMatchesMana = true
 	c.HandRockNextTurn = true
 	c.ManaSourceWaitsForUse = true
@@ -618,6 +628,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PaymentKeepsTarget = false
 	c.SpareRockFullWant = false
 	c.SpareRockHandNeed = false
+	c.SpareRockWantsOnColor = false
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
 	c.ManaSourceWaitsForUse = false

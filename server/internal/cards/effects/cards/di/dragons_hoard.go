@@ -32,13 +32,13 @@ func init() {
 		Name:         "Dragon's Hoard",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntrySubtypes(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				// "Dragon" is a word of the source's text (CR 612.2, #3984).
 				return ok && c.HasSubtype(source.TextSubtype("Dragon"))
 			}, "Dragon's Hoard — put a gold counter on it", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "gold", N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			}), true, "Dragon"),
 		},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},

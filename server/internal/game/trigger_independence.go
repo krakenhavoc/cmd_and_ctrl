@@ -418,6 +418,13 @@ type FootprintStep struct {
 	// (TriggeredAbility.EntryWatch) does not react to such a token
 	// (ADR 0018's amendment of 2026-12-11, #3556).
 	TokenNonland bool
+	// TokenTypeLine is a FootprintCreateToken step's template type line,
+	// and TokenChangeling whether the template has changeling. Empty is
+	// the conservative value: the token might have any subtype. A watcher
+	// that declares the subtypes it sees entering (EntryWatch.Subtypes)
+	// does not react to a token with none of them (#8203).
+	TokenTypeLine   string
+	TokenChangeling bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -439,8 +446,20 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 	key, manual, keywords := FootprintTokenOf(tmpl)
 	return FootprintStep{
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
-		TokenNonland: footprintTemplateNonland(tmpl),
+		TokenNonland:  footprintTemplateNonland(tmpl),
+		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 	}
+}
+
+// templateHasChangeling reports whether a token template has changeling
+// (CR 702.73a): every creature type, whatever its type line says.
+func templateHasChangeling(tmpl Card) bool {
+	for _, k := range tmpl.Keywords {
+		if equalFoldASCII(k, "changeling") {
+			return true
+		}
+	}
+	return false
 }
 
 // footprintTemplateNonland reports whether a token template is known not
@@ -474,6 +493,8 @@ type triggerAccess struct {
 	// into writes; one the item changes in no other way sets pumpRules
 	// rather than rules when it bears rules (#3013).
 	pumped map[uuid.UUID]bool
+	// countersOn are the objects the item puts counters on (#8208).
+	countersOn map[uuid.UUID]bool
 	// Players.
 	life     map[uuid.UUID]lifeDirection
 	lifeLoss map[uuid.UUID]int
@@ -564,6 +585,27 @@ type triggerAccess struct {
 type footprintEntry struct {
 	controller uuid.UUID
 	nonland    bool
+	// typeLine is the entering token's template type line, and
+	// changeling whether it has changeling. Empty for a permanent the
+	// footprint doesn't type: it might have any subtype (#8203).
+	typeLine   string
+	changeling bool
+}
+
+// mayHaveSubtype reports whether the entering permanent might have one
+// of subtypes. typesChange is whether a static on the board could give
+// an entering token a type it was not printed with.
+func (e footprintEntry) mayHaveSubtype(subtypes []string, typesChange bool) bool {
+	if e.typeLine == "" || e.changeling || typesChange {
+		return true
+	}
+	tmpl := Card{TypeLine: e.typeLine}
+	for _, s := range subtypes {
+		if tmpl.HasSubtype(s) {
+			return true
+		}
+	}
+	return false
 }
 
 // batchEntries is what a batch's footprints say about the permanents
@@ -588,16 +630,28 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange)
+}
+
+// mayMatch reports whether the batch could put onto the battlefield a
+// permanent that the entry filter w of a row controlled by controller
+// sees: under controller when w.YourControl is set, a land when w.Land
+// is, and one with a subtype of w.Subtypes when it lists any (#8203).
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange bool) bool {
 	if b.unknown {
 		return true
 	}
 	for _, e := range b.entries {
-		if underOnly && e.controller != controller {
+		if w.YourControl && e.controller != controller {
 			continue
 		}
-		if !e.nonland || typesChange {
-			return true
+		if w.Land && e.nonland && !typesChange {
+			continue
 		}
+		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+			continue
+		}
+		return true
 	}
 	return false
 }
@@ -713,6 +767,7 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		reads:        map[uuid.UUID]bool{},
 		writes:       map[uuid.UUID]bool{},
 		pumped:       map[uuid.UUID]bool{},
+		countersOn:   map[uuid.UUID]bool{},
 		tokenWatches: map[EventKind]bool{},
 		life:         map[uuid.UUID]lifeDirection{},
 		lifeLoss:     map[uuid.UUID]int{},
@@ -897,15 +952,19 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	var entries batchEntries
 	var lives batchLives
+	var drawers batchDraws
+	var counters batchCounters
 	for _, a := range accs {
 		lives.add(&a)
+		drawers.add(&a)
+		counters.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -1796,6 +1855,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
 	case FootprintCounterOnSource:
+		a.countersOn[t.SourceCardID] = true
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.writes[t.SourceCardID] = true
@@ -1924,7 +1984,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// A token enters under the control of the player who created
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
-		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland})
+		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling})
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
@@ -2457,7 +2517,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -2499,6 +2559,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if damageWatchSetAside(t, emits) {
+						continue
+					}
+					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
+						continue
+					}
+					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2629,14 +2695,21 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
 // entryWatchSetAsideLocked reports whether the trigger row t of the
 // object c, which watches an event kind the batch causes, can be set
 // aside for its declared entry filter (#3556): it declares that it sees
-// only lands entering (EntryWatch.Land), every kind it watches that the
-// batch causes is EventETB, and the batch's footprints put no land onto
-// the battlefield, under c's controller when the filter says "you
-// control". typesChange caches boardChangesTypesLocked.
+// only lands entering (EntryWatch.Land) or only permanents with one of
+// its subtypes (EntryWatch.Subtypes, #8203), every kind it watches that
+// the batch causes is EventETB, and the batch's footprints put no such
+// permanent onto the battlefield, under c's controller when the filter
+// says "you control". A subtype filter is not read through a text
+// change. typesChange caches boardChangesTypesLocked.
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 {
+		return false
+	}
+	// A subtype filter reads the row's words, which a text change can
+	// swap (Artificial Evolution): its filter is no longer the declared one.
+	if len(t.EntryWatch.Subtypes) > 0 && c.TextWords != nil {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -2648,7 +2721,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		v := g.boardChangesTypesLocked()
 		*typesChange = &v
 	}
-	return !entries.mayLetALandEnter(c.Controller, t.EntryWatch.YourControl, **typesChange)
+	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange)
 }
 
 // ownEntrySetAside reports whether the trigger row t of a permanent on
@@ -2748,6 +2821,102 @@ func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventDealDamage {
+			return false
+		}
+	}
+	return true
+}
+
+// batchDraws is who a batch makes draw, as its footprints describe it
+// (#8206).
+type batchDraws struct {
+	// unknown is set when an item emits EventDrawCard without saying who
+	// draws.
+	unknown bool
+	drawers map[uuid.UUID]bool
+}
+
+// add records who one item makes draw.
+func (b *batchDraws) add(a *triggerAccess) {
+	n := 0
+	for p, k := range a.draws {
+		if k <= 0 {
+			continue
+		}
+		n++
+		if b.drawers == nil {
+			b.drawers = map[uuid.UUID]bool{}
+		}
+		b.drawers[p] = true
+	}
+	if a.emits[EventDrawCard] && n == 0 {
+		b.unknown = true
+	}
+}
+
+// opponentDrawSetAside reports whether the trigger row t of an object
+// controlled by controller, which watches an event kind the batch causes,
+// can be set aside because it sees only an opponent of its controller
+// drawing (Purpose.Fires is FiresOpponentDraw and not DrawerAnyPlayer:
+// Underworld Dreams, Smothering Tithe, Scrawling Crawler; #8206). Spiteful
+// Visions' "a player draws" declares DrawerAnyPlayer. A card being drawn is the
+// only kind it watches that the batch causes, every item that draws says
+// who draws, and nobody but controller does. A replacement effect on
+// draws watches the draw itself, so reactorLocked finds it.
+// TestOpponentDrawRowsMatchOnlyTheirFilter holds every such row to it.
+func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[EventKind]bool, drawers batchDraws) bool {
+	if t.Purpose.Fires != FiresOpponentDraw || t.Purpose.DrawerAnyPlayer || drawers.unknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDrawCard {
+			return false
+		}
+	}
+	for p := range drawers.drawers {
+		if p != controller {
+			return false
+		}
+	}
+	return true
+}
+
+// batchCounters is which objects a batch puts counters on, as its
+// footprints describe it (#8208).
+type batchCounters struct {
+	// unknown is set when an item emits EventCounterPlaced without saying
+	// what it puts counters on.
+	unknown bool
+	on      map[uuid.UUID]bool
+}
+
+// add records what one item puts counters on.
+func (b *batchCounters) add(a *triggerAccess) {
+	if a.emits[EventCounterPlaced] && len(a.countersOn) == 0 {
+		b.unknown = true
+	}
+	for id := range a.countersOn {
+		if b.on == nil {
+			b.on = map[uuid.UUID]bool{}
+		}
+		b.on[id] = true
+	}
+}
+
+// countersOnSelfSetAside reports whether the trigger row t of the
+// permanent self, which watches an event kind the batch causes, can be
+// set aside because it sees only counters put on self (Purpose.Fires is
+// FiresCountersOnSelf: Exemplar of Light's "whenever you put one or more
+// +1/+1 counters on this creature"; #8208): a counter being put is the
+// only kind it watches that the batch causes, every item that puts
+// counters says on what, and none is self.
+// TestCountersOnSelfRowsMatchOnlyTheirFilter holds every such row to it.
+func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, counters batchCounters) bool {
+	if t.Purpose.Fires != FiresCountersOnSelf || counters.unknown || counters.on[self] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventCounterPlaced {
 			return false
 		}
 	}

@@ -2,6 +2,7 @@ package teststo
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -31,7 +32,7 @@ func TestTirelessProvisionerDeclaresACreateOneOfTokensFootprint(t *testing.T) {
 	if len(rows) != 1 {
 		t.Fatalf("%d rows, want 1", len(rows))
 	}
-	if rows[0].EntryWatch != (game.EntryWatch{Land: true, YourControl: true}) {
+	if !reflect.DeepEqual(rows[0].EntryWatch, game.EntryWatch{Land: true, YourControl: true}) {
 		t.Errorf("entry watch %+v, want a land under your control", rows[0].EntryWatch)
 	}
 	fp := rows[0].Footprint
@@ -49,7 +50,7 @@ func TestTirelessProvisionerDeclaresACreateOneOfTokensFootprint(t *testing.T) {
 // too, and declares the same filter.
 func TestTatyovaDeclaresItsLandfallFilter(t *testing.T) {
 	rows := game.CatalogTriggers(effectstest.TatyovaOracle)
-	if len(rows) != 1 || rows[0].EntryWatch != (game.EntryWatch{Land: true, YourControl: true}) {
+	if len(rows) != 1 || !reflect.DeepEqual(rows[0].EntryWatch, game.EntryWatch{Land: true, YourControl: true}) {
 		t.Fatalf("rows %+v, want one landfall row with its filter declared", rows)
 	}
 }
@@ -76,12 +77,19 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 			continue
 		}
 		for i, r := range d.Triggered {
-			if r.EntryWatch == (game.EntryWatch{}) {
+			if !r.EntryWatch.Declared() {
+				continue
+			}
+			if len(r.EntryWatch.Subtypes) > 0 {
+				// #8203: a subtype filter is probed by TestEntryWatchSubtypeRowsMatchOnlyTheirFilter.
+				if r.EntryWatch.Land {
+					t.Errorf("%s row %d declares Land and Subtypes, which the probes do not read together", key, i)
+				}
 				continue
 			}
 			seen++
 			if !r.EntryWatch.Land {
-				t.Errorf("%s row %d declares an entry watch without Land, which the check does not read", key, i)
+				t.Errorf("%s row %d declares an entry watch without Land or Subtypes, which the check does not read", key, i)
 			}
 			if r.AppliesTo == nil {
 				t.Errorf("%s row %d: an entry watch with no AppliesTo matches everything", key, i)

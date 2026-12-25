@@ -1,1 +1,1 @@
-judged (target): Didn't value an edict against a player whose only creature is their commander. [#7148]; chose "target opponent targeting heuristic3"
+judged (target): Didn't value an edict against a player whose only creature is their commander. [#7148]; live rows declare the edict (#7629) and aim it at the lone commander; this frozen view predates the declaration (issue7627_test.go); chose "target opponent targeting heuristic3"

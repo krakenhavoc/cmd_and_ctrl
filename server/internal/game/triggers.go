@@ -93,6 +93,16 @@ type EntryWatch struct {
 	// YourControl: only a permanent entering under the row's
 	// controller's control ("a land you control").
 	YourControl bool
+	// Subtypes: only a permanent with at least one of these subtypes
+	// entering ("whenever a Dragon you control enters", Sword of the
+	// Squeak's "a Hamster, Mouse, Rat, or Squirrel you control", #8203).
+	// Empty: no subtype filter.
+	Subtypes []string
+}
+
+// Declared reports whether the row declares any entry filter.
+func (w EntryWatch) Declared() bool {
+	return w.Land || w.YourControl || len(w.Subtypes) > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

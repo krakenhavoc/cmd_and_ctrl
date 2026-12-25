@@ -5888,6 +5888,12 @@ export interface TargetPurposeView {
   // #7575: the clause makes its caster a token that is a plain copy of the
   // picked permanent, legendary when it is (Stolen Identity).
   makes_token_copy?: boolean;
+  // #7627: all the clause does to the picked permanent is tap it, or tap
+  // or untap it (Merrow Reejerey).
+  taps?: "tap" | "tap_or_untap";
+  // #7629: the picked player sacrifices one permanent of this kind, of
+  // their choice (Archon of Cruelty: "creature or planeswalker").
+  sacrifices?: string;
 }
 
 // TargetReturnView is what a removal spell hands the controller of the
