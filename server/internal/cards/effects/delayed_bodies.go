@@ -38,18 +38,21 @@ var (
 	// Return the listed cards from exile to the battlefield under their
 	// owners' control (flicker's "at the beginning of the next end
 	// step" half; Cosmic Intervention).
-	ReturnExiledToOwnersBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners", ReturnExiledCardsToOwners)
+	ReturnExiledToOwnersBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners", ReturnExiledCardsToOwners).
+					Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled})
 
 	// The same return, with "each of them enters with an additional
 	// +1/+1 counter on it if it's a creature and an additional loyalty
 	// counter on it if it's a planeswalker" (Semester's End, #4193).
 	ReturnExiledWithAdditionalCountersBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-with-additional-counters", returnExiledCardsWithAdditionalCounters)
+		"flicker/return-exiled-with-additional-counters", returnExiledCardsWithAdditionalCounters).
+		Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled, WithCounters: true})
 
 	// The same return, with "if a land enters this way, it enters
 	// tapped" (Silver Surfer, Cosmic Voyager).
 	ReturnExiledLandsTappedBody = game.SimpleDelayedBody(
-		"flicker/return-exiled-lands-tapped", returnExiledCardsLandsTapped)
+		"flicker/return-exiled-lands-tapped", returnExiledCardsLandsTapped).
+		Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled})
 
 	// Exile the listed cards (unearth, Whip of Erebos, Saheeli Rai and
 	// friends: "exile it at the beginning of the next end step").

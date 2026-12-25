@@ -6150,3 +6150,44 @@ Cutthroat). Every row that drains through `effects.B21DrainEachOpponentAndGainTh
   at 5 it still asks.
 
 **Back-out.** Pointing the rows back at their closures brings every prompt back.
+
+## Amendment 2026-12-25 (eighteenth) — a flicker's delayed return declares an entry footprint (#8039) · Accepted · S75
+
+The trig43 audit found a flicker's end-step return ("return the exiled card to the battlefield under its owner's control
+at the beginning of the next end step": Flickerwisp, Ghostway, Eerie Interlude, Yorion, Vizier of Deferment) asking
+beside every other trigger. The thirteenth amendment gave delayed bodies a footprint and left this one out: a return is
+an entry, not a removal.
+
+1. **One new step.** `FootprintReturnExiled` (`game/delayed_footprint_return.go`), declared by the four return bodies
+   (`flicker/return-exiled-to-owners`, `-to-owners-tapped`, `-with-additional-counters`, `-lands-tapped`;
+   `WithCounters` on Semester's End's). Each listed card still in exile is written and recorded as an entry under its
+   **owner**, known not to be a land when its type line says so, the facts the landfall filter (#3556) reads. The step
+   emits a zone move and an entry, and a counter placement when a card enters with counters (the additional counter, a
+   planeswalker's loyalty, or a card's own "enters with N counters"). A card no longer in exile is skipped, as the body
+   skips it, and stays a read.
+2. **What the card brings.** The step describes a card only when it brings nothing another item can feel: no triggered
+   ability, no static, replacement or rules-bearing slot beyond an unconditional "enters tapped" or "enters with N
+   counters" of its own (`SelfEntersTapped`, `SelfEntryCounters`), no text left to the table, not face down, not an
+   Aura (CR 303.4f attaches it as it enters), not a battle, not a creature with toughness 0 or less, and not a legend
+   whose owner already controls one of that name (CR 704.5j). Any other card leaves the item undescribed, so it asks.
+   A card with a "when this enters" trigger (Mulldrifter) still asks: describing its trigger is not part of this step.
+3. **The argument** is the thirteenth amendment's. The listed cards were fixed when the trigger was created. Whatever
+   can make the order show is already the check's: a watcher of the entry (Soul Warden, the reactor rule), a landfall
+   watcher when a land may enter under its controller, an intervening "if" that reads the board (Platoon Dispenser),
+   a static that could change an entering card's types, and two items on one card.
+
+No snapshot, wire or closure-field change. The conformance test's declaration now carries the step's entries
+(`FootprintDeclaration.Entries`), and a new permanent on the battlefield must match one.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: each return body resolves its real item over a creature
+  card, a planeswalker card, an opponent's land card and a card that left exile, and fails on anything outside the
+  declaration.
+- `effects/tests/to/trigger_independence_8039_test.go`: Flickerwisp's return of a vanilla creature beside
+  God-Pharaoh's Statue resolves with no prompt and the creature comes back under its owner; the opponent's creature, the
+  counters, tapped and lands-tapped returns, Tatyova beside an opponent's land and a return beside a token's sacrifice
+  don't ask. Soul Warden, Tatyova beside my land, Platoon Dispenser, a returning card with a trigger and a duplicate
+  legend still ask.
+
+**Back-out.** Dropping the four `.Footprint` declarations brings every prompt back.

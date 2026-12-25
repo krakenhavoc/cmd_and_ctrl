@@ -635,6 +635,7 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 			out.Emits[k] = true
 		}
 		out.Monarch = out.Monarch || d.Monarch
+		out.Entries = append(out.Entries, d.Entries...)
 	}
 	return out, true
 }

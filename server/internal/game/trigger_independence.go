@@ -98,6 +98,13 @@ const (
 	// the beginning of the next end step", #8038). A nontoken card goes to
 	// its owner's graveyard, so the step touches that player's cards.
 	FootprintSacrificeTargets FootprintKind = "sacrifice_targets"
+	// FootprintReturnExiled: each card the item lists that is still in
+	// exile returns to the battlefield under its owner's control, all of
+	// them as one entry (a flicker's delayed "return the exiled card at
+	// the beginning of the next end step", CR 603.7, #8039).
+	// WithCounters marks the return that gives each creature or
+	// planeswalker an additional counter (Semester's End).
+	FootprintReturnExiled FootprintKind = "return_exiled"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -364,6 +371,9 @@ type FootprintStep struct {
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
+	// WithCounters marks a FootprintReturnExiled step whose cards enter
+	// with an additional counter each.
+	WithCounters bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1713,6 +1723,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+	case FootprintReturnExiled:
+		return g.addReturnExiledStepLocked(a, s, targets)
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N
@@ -1851,6 +1863,17 @@ type FootprintDeclaration struct {
 	Cards            map[uuid.UUID]bool
 	Monarch          bool
 	Emits            map[EventKind]bool
+	// Entries are the permanents the step puts onto the battlefield, as
+	// far as it says: the player each enters under, and whether it is
+	// known not to be a land.
+	Entries []FootprintEntryDeclaration
+}
+
+// FootprintEntryDeclaration is one footprintEntry, for the conformance
+// test.
+type FootprintEntryDeclaration struct {
+	Controller uuid.UUID
+	Nonland    bool
 }
 
 // FootprintDeclarationForTest describes one step the way
@@ -1877,6 +1900,9 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	d := FootprintDeclaration{
 		Reads: a.reads, Writes: a.writes, Cards: a.cards, Monarch: a.monarch, Emits: a.emits,
 		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{},
+	}
+	for _, e := range a.entries {
+		d.Entries = append(d.Entries, FootprintEntryDeclaration{Controller: e.controller, Nonland: e.nonland})
 	}
 	for p, dir := range a.life {
 		if dir&lifeUp != 0 {

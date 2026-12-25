@@ -9364,7 +9364,8 @@ keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
 needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
 trigger's body declares its footprint beside its registration with
-`.Footprint(...)` (`SacrificeListedCardsBody`, #8038), and each one needs
+`.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
+declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
 
