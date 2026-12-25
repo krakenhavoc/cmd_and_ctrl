@@ -80,7 +80,7 @@ func (p *Policy) tapPicksValue(st *state, picks []*protocol.CardView) float64 {
 	if st.myTurn {
 		// A blocker the bot's attack no longer meets. cantBlockValue is
 		// zero once blocks are declared or outside the bot's combat.
-		return p.cantBlockValue(st, untapped)
+		return p.openedAttack(st, untapped, true)
 	}
 	switch st.step {
 	case "untap", "upkeep", "draw", "precombat_main", "begin_combat":
