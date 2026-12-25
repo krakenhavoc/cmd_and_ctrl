@@ -1,6 +1,8 @@
 # Judged positions, judged81 (#3615, S75)
 
-judged79's method on develop `f7b774095` (roll-up 94 and #8296). 24
+judged79's method on develop `f7b774095` (roll-up 94 and #8296); the
+measurements below were played there, and both branches are rebased on
+`d527200c3` (roll-up 95 and #8322), where their tests pass. 24
 all-heuristic four-seat games on 3 new lineups of four precons, each from
 four different Commander sets, with no deck on two tables. Table *t* (1–3)
 played 8 games at seeds 8181000 + 100·*t* + *g*, *g* = 0–7 (`--rotate
@@ -17,10 +19,10 @@ art-series rows dropped. There were 0 stalls and 0 draws; games ran 8 to
 | T2 | blc-squirreled-away, mkc-deep-clue-sea, otc-desert-bloom, lcc-veloci-ramp-tor |
 | T3 | m3c-creative-energy, blc-peace-offering, dsc-death-toll, mkc-blame-game |
 
-`dsc-endless-punishment`, `otc-desert-bloom` and `dsc-death-toll` don't
-load on develop (#8261, #8271). They were dealt with
-`feat/bot-r11-bot127-2`'s fix (`381118d7c`) applied locally, uncommitted.
-It changes only the deck check.
+`dsc-endless-punishment`, `otc-desert-bloom` and `dsc-death-toll` didn't
+load on `f7b774095` (#8261, #8271). They were dealt with
+`feat/bot-r11-bot127-2`'s fix (`381118d7c`, since merged in roll-up 95)
+applied locally. It changes only the deck check.
 
 **The sample.** judged46's weights and quota, drawn with
 `random.Random(8181022 + t)`: 48 windows, 16 per table (3 target, 3
@@ -114,14 +116,18 @@ and never used.
 `heuristic-without:TakeKeepsCrackMana`). In the bot's own turn, outside a
 leftover window, an activation priced below the best waiting one-shot
 crack's leftover price waits when paying it leaves the crack unpayable.
-A cast keeps its price, and so does another one-shot crack.
+A cast keeps its price. So do a row with a target or a sacrifice, a
+creature's own row and another one-shot crack: an equip or a pump counts
+in this turn's combat, which its flat price doesn't show. A first cut
+that also held those back made Sword of the Animist's lethal equip
+(+0.90) wait (`attach_pick_test.go`).
 
 | measurement | result |
 |---|---|
 | `judged-fbb15987-2479-s0` | the bot keeps the mana; with the switch off it activates the Dig Site, as in the game (`suite/issue8312_test.go`) |
-| head to head, on vs off: mkc-deep-clue-sea, lcc-veloci-ramp-tor, blc-squirreled-away, otc-quick-draw at seeds 8181500–515; mkc-deep-clue-sea, m3c-creative-energy, blc-peace-offering, lcc-blood-rites at 8181600–615; both seatings, rotation, lockstep, `--block-grace 0`, turn budget 40, `GOMAXPROCS=1` | on 33 / 64, 51.6% (Wilson 39.6–63.4). Deals the same policy won in both seatings: on 1, off 0. 30 of 32 deals played the same game in both seatings. 0 draws, 0 stalls. Noise |
-| `boteval strength --seeds 4` (curated tables) against the pin | 15 / 24 (62.5%, Wilson 42.7–78.8%), Elo +89; pairs: the same policy won both seatings 5 times (current 4, pin 1), 7 split. 0 stalls. With the switch off: 15 / 24, Elo +89, the same winner in every game (one game ended a round earlier with it on). Develop scored 15 / 24, Elo +89 in judged77–79. Noise: 24 games |
-| strength suite | 2874 positions on `-1`, 2669 pass, 205 known misses, 0 new misses; the pin passes 879. Develop: 2665 / 2870 |
+| head to head, on vs off: mkc-deep-clue-sea, lcc-veloci-ramp-tor, blc-squirreled-away, otc-quick-draw at seeds 8181500–515; mkc-deep-clue-sea, m3c-creative-energy, blc-peace-offering, lcc-blood-rites at 8181600–615; both seatings, rotation, lockstep, `--block-grace 0`, turn budget 40, `GOMAXPROCS=1` | on 33 / 64, 51.6% (Wilson 39.6–63.4). Deals the same policy won in both seatings: on 1, off 0. 31 of 32 deals played the same game in both seatings. 0 draws, 0 stalls. Noise |
+| `boteval strength --seeds 4` (curated tables) against the pin | 15 / 24 (62.5%, Wilson 42.7–78.8%), Elo +89; pairs: the same policy won both seatings 5 times (current 4, pin 1), 7 split. 0 stalls. With the switch off: the same, game for game. Develop scored 15 / 24, Elo +89 in judged77–79. Noise: 24 games |
+| strength suite | rebased on develop `d527200c3` (roll-up 95 and #8322): 2875 positions on `-1`, 2671 pass, 0 new misses; the pin passes 880. Develop: 2667 / 2871 |
 
 ## The fix on `-2`: #8315
 
@@ -139,4 +145,4 @@ more than `holdRemovalShare` of the take.
 | `judged-94ab2900-1205-s1` | the bot casts the Sphere; with the switch off it casts the Disk, as in the game (`suite/issue8315_test.go`) |
 | head to head, on vs off: otc-quick-draw, mkc-revenant-recon, lcc-ahoy-mateys, blc-family-matters at seeds 8181700–715; otc-grand-larceny, m3c-eldrazi-incursion, lcc-blood-rites, blc-squirreled-away at 8181800–815; both seatings, rotation, lockstep, `--block-grace 0`, turn budget 40, `GOMAXPROCS=1` | on 33 / 64, 51.6% (Wilson 39.6–63.4). Deals the same policy won in both seatings: on 1, off 0. 31 of 32 deals played the same game in both seatings. 0 draws, 0 stalls. Noise |
 | `boteval strength --seeds 4` (curated tables) against the pin | 15 / 24 (62.5%, Wilson 42.7–78.8%), Elo +89; pairs: the same policy won both seatings 5 times (current 4, pin 1), 7 split. 0 stalls. With the switch off: 15 / 24, Elo +89, the same winner in every game, game for game. Noise: 24 games |
-| strength suite | 2871 positions on `-2`, 2666 pass, 205 known misses, 0 new misses; the pin passes 877. Develop: 2665 / 2870 |
+| strength suite | rebased on develop `d527200c3`: 2872 positions on `-2`, 2668 pass, 0 new misses; the pin passes 878. Develop: 2667 / 2871 |
