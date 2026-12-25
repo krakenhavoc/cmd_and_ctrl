@@ -596,6 +596,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if p.cfg.RefuseEmptyCopyRows && !across && st.copiesNothingExiled(src, rowAt(src, cp.AbilityIndex)) {
 			return emptyActivation, "activate: nothing is exiled with it"
 		}
+		// #8255 (maze_pick.go): a Maze at an attacker aimed at someone else.
+		if p.cfg.MazeAimsAtMe && !across && src != nil && st.mazeAimedElsewhere(rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "activate: that attacker is not attacking me"
+		}
 		// #7613: a row that declares it does nothing on this board
 		// (empty_when.go), and mana for a mill nothing here wants
 		// (mill_plan.go).

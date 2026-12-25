@@ -5637,6 +5637,9 @@ export interface PurposeView {
   extra_turns?: number;
   skips_turns?: number;
   prevent_combat_damage_to_self?: boolean;
+  // #8255: it untaps its target attacking creature and prevents the combat
+  // damage dealt to and by it (Maze of Ith).
+  shields_attacker?: boolean;
   damage_to_creature?: number;
   damage_each_opponent?: number;
   life_gain?: number;

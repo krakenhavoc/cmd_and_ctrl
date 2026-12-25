@@ -613,6 +613,10 @@ type PurposeView struct {
 	// PreventCombatDamageToSelf: it prevents all combat damage that
 	// would be dealt to its source this turn.
 	PreventCombatDamageToSelf bool `json:"prevent_combat_damage_to_self,omitempty"`
+	// ShieldsAttacker: it untaps its target attacking creature and
+	// prevents all combat damage dealt to and by it this turn (Maze of
+	// Ith, #8255).
+	ShieldsAttacker bool `json:"shields_attacker,omitempty"`
 	// DamageToCreature is the damage it deals to one target creature.
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
@@ -1904,6 +1908,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
+		ShieldsAttacker:             p.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
