@@ -1617,6 +1617,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				case nextLethal && p.chumpsNowNotNext(st, atk, adding, life, through, saved):
 					sv = p.desperateSaved(st, life, through, saved)
 					reason = "chump now, not next turn"
+				case nextLethal && p.chumpsBeforeUntap(st, adding, life, through, saved):
+					sv = p.desperateSaved(st, life, through, saved)
+					reason = "chump now: the seats before my untap swing next"
 				case !nextLethal && p.spareTokenBlock(st, atk, adding, incoming, life, saved):
 					sv = p.spareTokenSaved(saved)
 					reason = "chump with a spare token"

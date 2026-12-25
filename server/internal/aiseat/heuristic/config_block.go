@@ -69,6 +69,12 @@ type BlockConfig struct {
 	// life now (block_next_attack.go, #6791). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpnextturn`.
 	BlockChumpNow bool
+	// BlockChumpBeforeUntap is BlockChumpNow with two or more opponents left:
+	// the next swing is the swings of the seats that take a turn before the
+	// bot untaps, each at its #8135 chance of attacking the bot
+	// (block_chump_before_untap.go, #8175). On in DefaultConfig; off in
+	// BaselineConfig.
+	BlockChumpBeforeUntap bool
 	// BlockEvasiveSwing reads the next swing's evasion before a creature card
 	// is kept home from a chump: a body that can't block a flier does not stop
 	// one (block_evasive_swing.go, #6791). On in DefaultConfig; off in
@@ -729,6 +735,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockDeathTriggers = true
 	// #6791: a card that must chump next turn chumps now for more.
 	c.BlockChumpNow = true
+	// #8175: and with two or more opponents, the seats before my untap.
+	c.BlockChumpBeforeUntap = true
 	// #6791: ground bodies do not stop the next swing's fliers.
 	c.BlockEvasiveSwing = true
 	// #6791: a spare token chumps a hit that kills in three.
@@ -953,6 +961,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockDeadEitherWay = false
 	c.BlockDeathTriggers = false
 	c.BlockChumpNow = false
+	c.BlockChumpBeforeUntap = false
 	c.BlockEvasiveSwing = false
 	c.BlockSpareToken = false
 	c.BlockCalmTrade = false
