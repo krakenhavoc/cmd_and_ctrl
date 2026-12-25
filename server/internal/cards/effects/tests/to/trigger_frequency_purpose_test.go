@@ -53,6 +53,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		// #7692: life for each opposing creature that dies.
 		{"920445ab-0ac2-4de7-bc1c-f5e58eb4424c", "Sangromancer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 3}}},
 		{"0b620775-70a5-4423-8453-e403a5b79554", "Kamber, the Plunderer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}}},
+		// #8305: a 2/2 Zombie for each opposing nontoken creature that dies.
+		{"c1f085ce-5b52-45b3-aef0-f77f36b3da36", "Overseer of the Damned", []game.Purpose{{Fires: game.FiresOpponentNontokenCreatureDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2}}},
 		{"127de52b-df75-4342-95a0-20d84c5bf916", "The Meathook Massacre", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
@@ -277,6 +279,7 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"the sacrificer's poison without fires", effects.PurposeOnTriggered, game.Purpose{SacrificerPoison: 2}, "without Fires opponent_sacrifice"},
 		{"a sacrifice that does nothing", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentSacrifice, SacrificedNoncreatureToken: true}, "declares nothing one firing does"},
 		{"a nontoken creature's death (#7952)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourNontokenCreatureDies, Tokens: 1}, ""},
+		{"an opposing nontoken creature's death (#8305)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentNontokenCreatureDies, Tokens: 1, CreatureTokens: 1}, ""},
 		{"a nontoken creature's death beside a death payoff", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourNontokenCreatureDies, DeathPayoff: true}, "already says when"},
 		{"a return that draws (#7952)", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, OwnReturnDraws: 1}, ""},
 		{"a return that draws without fires", effects.PurposeOnTriggered, game.Purpose{OwnReturnDraws: 1}, "OwnReturnDraws without Fires"},

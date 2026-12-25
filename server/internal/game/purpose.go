@@ -1996,6 +1996,13 @@ const (
 	// fires too: every reader of one would count the tokens. The row's
 	// amounts are what one firing does.
 	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
+	// FiresOpponentNontokenCreatureDies: once for each nontoken creature an
+	// opponent of its controller controls that dies (#8305; Overseer of the
+	// Damned's "whenever a nontoken creature an opponent controls dies,
+	// create a tapped 2/2 black Zombie"). FiresOpponentCreatureDies with the
+	// tokens left out, so a reader never counts a token's death. The row's
+	// amounts are what one firing does.
+	FiresOpponentNontokenCreatureDies TriggerFrequency = "opponent_nontoken_creature_dies"
 	// FiresOpponentLosesLife: once for each life-loss event of an
 	// opponent of its controller, damage included (#8011; Exquisite
 	// Blood's "whenever an opponent loses life, you gain that much
@@ -2012,7 +2019,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies:
 		return true
 	}
 	return false

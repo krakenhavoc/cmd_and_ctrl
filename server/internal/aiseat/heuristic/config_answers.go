@@ -629,6 +629,14 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosweepaftermath`.
 	PriceSweepAftermath bool
+	// PriceSweepOpposingDeathTokens gives each seat a sweep's price the
+	// creature tokens its opponent_creature_dies and
+	// opponent_nontoken_creature_dies rows make from the sweep's deaths of
+	// its opponents' creatures, times its death_extra_triggers (Overseer of
+	// the Damned's Zombies; sweep_opposing_tokens.go, #8305). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceSweepOpposingDeathTokens`.
+	PriceSweepOpposingDeathTokens bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -1110,6 +1118,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceActivatedSweepDrains = true
 	// #7090: a sweep's deaths make tokens and edicts.
 	c.PriceSweepAftermath = true
+	// #8305: and the tokens other seats make from their opponents' deaths.
+	c.PriceSweepOpposingDeathTokens = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
 	// #7781: a removal cast's own picks come after opponents'.
@@ -1359,6 +1369,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
 	c.PriceSweepAftermath = false
+	c.PriceSweepOpposingDeathTokens = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false

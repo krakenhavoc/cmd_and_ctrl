@@ -494,7 +494,9 @@ type PurposeView struct {
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
 	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
-	// (#7952, a nontoken creature its controller controls), "you_surveil"
+	// (#7952, a nontoken creature its controller controls),
+	// "opponent_nontoken_creature_dies" (#8305, a nontoken creature an
+	// opponent of its controller controls), "you_surveil"
 	// (#7150), "opponent_upkeep" or "each_upkeep" (#7617),
 	// "opponent_loses_life" (#8011, each life loss of an opponent of its
 	// controller's), once per event. The row's other amounts are what one
