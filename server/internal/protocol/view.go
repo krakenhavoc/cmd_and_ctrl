@@ -4968,6 +4968,14 @@ type CardView struct {
 	// Absent at zero, and cleared by the non-knower redaction for the
 	// reasons above.
 	ChosenNumber int `json:"chosen_number,omitempty"`
+	// ChosenPlayerID is the family's player answer (#8217): the seat
+	// chosen as this permanent entered (game.Card.ChosenPlayer, CR
+	// 614.12) — Sawhorn Nemesis's doubled player, True-Name Nemesis's
+	// protection. Public: the choice is made aloud as the permanent
+	// enters. Absent when none was chosen, and cleared by the non-knower
+	// redaction for the reasons above. Not ActivatedAbilityView's
+	// chosen_player, which flags a mana ability's chooser.
+	ChosenPlayerID string `json:"chosen_player_id,omitempty"`
 	// Notes are what this permanent's abilities have noted for it, in
 	// order (game.Card.Notes, #6097): Long List of the Ents' creature
 	// types, The Toymaker's Trap's numbers already chosen, the number
@@ -15813,6 +15821,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenName = ""
 	out.ChosenOption = ""
 	out.ChosenNumber = 0
+	out.ChosenPlayerID = ""
 	out.Notes = nil
 	out.StoredDice = nil
 	out.CommanderColor = ""
@@ -16163,8 +16172,10 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		ChosenName:   c.ChosenName,
 		ChosenOption: c.ChosenOption,
 		ChosenNumber: c.ChosenNumber,
-		Notes:        append([]string(nil), c.Notes...),
-		StoredDice:   append([]int(nil), c.StoredDice...),
+		// #8217: the chosen player, beside the family's other answers.
+		ChosenPlayerID: chosenPlayerID(c.ChosenPlayer),
+		Notes:          append([]string(nil), c.Notes...),
+		StoredDice:     append([]int(nil), c.StoredDice...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
 		// S7-14: an attribute of the card, kept in every zone.
@@ -18820,4 +18831,13 @@ func stampBattlefieldCasts(g *game.Game, bf *ZoneView) {
 		f := castFace{index: 0, key: game.CatalogKey(up), manaCost: up.ManaCost}
 		cv.stampsFor(live.Controller, castStampsFor(g, live.Controller, cv, f, game.ZoneBattlefield, nil))
 	}
+}
+
+// chosenPlayerID is CardView.ChosenPlayerID: the chosen seat's id, or
+// empty when none was chosen (#8217).
+func chosenPlayerID(id uuid.UUID) string {
+	if id == uuid.Nil {
+		return ""
+	}
+	return id.String()
 }

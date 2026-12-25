@@ -98,7 +98,8 @@ func (p *Policy) attackReach(st *state) int {
 		}
 		most = max(most, reach)
 	}
-	return most
+	// #8217 (damage_doubler.go): a Sawhorn Nemesis that chose the bot.
+	return most * st.damageToMeFactor()
 }
 
 // riderRowPaysLife reports whether a row that prices nothing else declares

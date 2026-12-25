@@ -207,6 +207,8 @@ func (st *state) combatDamageComing() (int, bool) {
 	}
 	dmg := 0
 	lethal := false
+	// #8217 (damage_doubler.go): a Sawhorn Nemesis that chose the bot.
+	twice := st.damageToMeFactor()
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
 		if a.AttackingTarget != st.me {
@@ -224,6 +226,7 @@ func (st *state) combatDamageComing() (int, bool) {
 		if through <= 0 {
 			continue
 		}
+		through *= twice
 		dmg += through
 		if a.IsCommander && st.seat != nil && st.seat.CommanderDamage[a.InstanceID]+through >= cmdrLethal {
 			lethal = true

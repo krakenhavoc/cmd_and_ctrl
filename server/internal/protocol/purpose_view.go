@@ -591,6 +591,10 @@ type PurposeView struct {
 	// DoublesTokens: on a card, tokens created under its controller's
 	// control are doubled (#7654, Parallel Lives).
 	DoublesTokens bool `json:"doubles_tokens,omitempty"`
+	// DoublesDamageToChosen: on a card, a source's damage to the player
+	// named by its chosen_player_id, or to a permanent that player
+	// controls, is doubled (#8217): Sawhorn Nemesis.
+	DoublesDamageToChosen bool `json:"doubles_damage_to_chosen,omitempty"`
 	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's permanents are that many plus this many (#7736):
 	// Kami of Whispered Hopes' 1.
@@ -1062,6 +1066,8 @@ func (p *PurposeView) Priced() bool {
 	// Or its steal, or a token doubling (#7654, enter_steal.go,
 	// token_doubling.go).
 	q.EntersSteals, q.EntersStealsUpToX, q.DoublesTokens = "", false, false
+	// Nor does a damage doubler's chosen player (#8217, damage_doubler.go).
+	q.DoublesDamageToChosen = false
 	// And one that exiles a permanent of each opponent (#7986,
 	// enter_exile_each.go).
 	q.EntersExilesEachOpponent = false
@@ -1995,6 +2001,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		DoublesTokens:               p.DoublesTokens,
+		DoublesDamageToChosen:       p.DoublesDamageToChosen,
 		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 

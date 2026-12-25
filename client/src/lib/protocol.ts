@@ -5793,6 +5793,9 @@ export interface PurposeView {
   enters_steals?: string;
   enters_steals_up_to_x?: boolean;
   doubles_tokens?: boolean;
+  // #8217: on a card, damage to the player its chosen_player_id names, or
+  // to a permanent that player controls, is doubled (Sawhorn Nemesis).
+  doubles_damage_to_chosen?: boolean;
   // #6767: on a row that hurts each opponent whenever cards leave its
   // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
   graveyard_leave_payoff?: GraveyardLeavePayoffView;
@@ -7151,6 +7154,9 @@ export interface CardView extends CastSurfaceView {
   // Absent at zero. Same lifecycle, PUBLIC/redaction and rendering
   // module as chosen_color above.
   chosen_number?: number;
+  // #8217: the player chosen as this permanent entered (Sawhorn Nemesis,
+  // True-Name Nemesis). Public; absent when none was chosen.
+  chosen_player_id?: string;
   // #6097, #5948: what this permanent's abilities have noted for it, in
   // order — Long List of the Ents' creature types, The Toymaker's Trap's
   // numbers already chosen, the number Duelists' Convocation

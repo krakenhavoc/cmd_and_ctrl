@@ -1348,6 +1348,12 @@ type Purpose struct {
 	// Replacement. A card that doubles every player's tokens (Primal
 	// Vigor) declares none.
 	DoublesTokens bool
+	// DoublesDamageToChosen: a source's damage to the player chosen as
+	// this permanent entered, or to a permanent that player controls, is
+	// doubled (#8217): Sawhorn Nemesis. The player is the card's
+	// CardView.chosen_player_id. Declared on the card slot only, of a card
+	// whose Spec has a Replacement, as DoublesTokens.
+	DoublesDamageToChosen bool
 	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
 	// put on a permanent its controller controls, that many plus this
 	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
@@ -3614,6 +3620,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.DoublesTokens = p.DoublesTokens || o.DoublesTokens
+	out.DoublesDamageToChosen = p.DoublesDamageToChosen || o.DoublesDamageToChosen
 	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {

@@ -45,6 +45,9 @@ func init() {
 		Name:         "Sawhorn Nemesis",
 		Completeness: effects.CompletenessFull,
 		AsEnters:     effects.ChoosePlayerAsEntersFor("Sawhorn Nemesis", effects.Players, game.ControlForHarm),
+		// #8217: the bot doubles the damage coming at the player its
+		// card's chosen_player_id names.
+		Purpose: game.Purpose{DoublesDamageToChosen: true},
 		Replacements: []game.ReplacementEffect{
 			doubleDamageToTheChosenPlayer("Sawhorn Nemesis: double damage to the chosen player"),
 		},

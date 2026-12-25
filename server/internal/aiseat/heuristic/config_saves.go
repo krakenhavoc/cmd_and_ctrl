@@ -21,6 +21,13 @@ type SaveConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ShieldsTakeTeamTricks`.
 	ShieldsTakeTeamTricks bool
+	// CountsDamageDoublers doubles the combat damage coming at the bot for
+	// each permanent that declares DoublesDamageToChosen with the bot as
+	// its chosen player (damage_doubler.go, #8217): Sawhorn Nemesis. It is
+	// read by combatDamageComing (a shield's save) and attackReach (a life
+	// payment's price). Off (the baseline and
+	// `heuristic-without:CountsDamageDoublers`) the damage is read undoubled.
+	CountsDamageDoublers bool
 	// ShieldsWithExtras prices a spell that declares `prevent` and
 	// ShieldsController as a shield against the combat damage coming at
 	// the bot, whatever else it declares (shield_save.go, #7169): Take the
@@ -311,6 +318,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldSavesCombatDeaths = true
 	// #8205: Make a Stand is such a shield.
 	c.ShieldsTakeTeamTricks = true
+	// #8217: and a Sawhorn Nemesis that chose the bot.
+	c.CountsDamageDoublers = true
 	// #7169: a fog that does something else too.
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
@@ -365,6 +374,7 @@ func saveBaseline(c *SaveConfig) {
 	c.PriceShieldSaves = false
 	c.ShieldSavesCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
+	c.CountsDamageDoublers = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
