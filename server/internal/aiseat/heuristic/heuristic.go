@@ -7805,6 +7805,14 @@ type Config struct {
 	// `heuristic-clashtop`, every answer is unrecognised and the card is
 	// always left on top. On in DefaultConfig; off in BaselineConfig.
 	PriceClashKeep bool
+	// PriceDiceIgnore answers the roller's own "choose one of those rolls
+	// to ignore" (Probability Flux, Ichor Elixir) by ignoring the worst
+	// roll: a numbered die's lowest, and on the planar die anything before
+	// a chaos (dice_ignore.go, #8112). Off
+	// (`heuristic-without:PriceDiceIgnore`), every answer is unrecognised
+	// and die 1 is always ignored. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceDiceIgnore bool
 	// DestroyRestKeepsBest prices the bot's own "choose up to one
 	// creature; destroy the rest" (Duneblast) by what each answer spares
 	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
@@ -10196,6 +10204,8 @@ func DefaultConfig() Config {
 		PriceColorKeep: true,
 		// data51: a clash's "where do you put it?" is priced as a scry.
 		PriceClashKeep: true,
+		// #8112: the roller ignores its worst die.
+		PriceDiceIgnore: true,
 		// data51: Duneblast keeps the bot's best creature.
 		DestroyRestKeepsBest: true,
 		// #7594: the legend rule keeps the one worth the most.
@@ -11470,6 +11480,7 @@ func BaselineConfig() Config {
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.PriceClashKeep = false
+	c.PriceDiceIgnore = false
 	c.DestroyRestKeepsBest = false
 	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false
