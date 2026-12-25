@@ -242,6 +242,14 @@ type Config struct {
 	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
 	// before.
 	WaitPastTriggers bool
+	// WaitPastGoadEnds reads the legacy "goad — the goad ends" trigger
+	// (goad_ends.go, #7535) as a trigger that targets nothing for
+	// WaitPastTriggers (waitmain.go, #8147): it does nothing, and the
+	// creatures it lists are no targets (CR 115.1). Laser Screwdriver
+	// paid {3} to goad in the bot's own upkeep above two of them and
+	// stranded Gisela in the main phase. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:WaitPastGoadEnds`.
+	WaitPastGoadEnds bool
 	// PunisherPickAtBest moves #6626's upkeep removal of a draw punisher
 	// to the same card's best pick when that pick is priced more than
 	// HeldPickMargin above the punisher's plus the life the draw step
@@ -9695,6 +9703,8 @@ func DefaultConfig() Config {
 		CountActivationsWaitForMain: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
+		// #8147: and so does "the goad ends", which does nothing.
+		WaitPastGoadEnds: true,
 		// #7828: the upkeep's punisher cast goes at a far better pick.
 		PunisherPickAtBest: true,
 		// #6615: a crew that can neither attack nor block is not taken.
@@ -11432,6 +11442,7 @@ func BaselineConfig() Config {
 	c.WaitForMainFromHand = false
 	c.CountActivationsWaitForMain = false
 	c.WaitPastTriggers = false
+	c.WaitPastGoadEnds = false
 	c.PunisherPickAtBest = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
@@ -12296,7 +12307,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	// live upkeep or draw step always has steps still to come.
 	st.beforeMyMain = stackEmpty && st.myTurn && (st.step == "upkeep" || st.step == "draw") &&
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
-	st.pastTriggers = pastTriggers(v, st.myTurn, st.step)
+	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
