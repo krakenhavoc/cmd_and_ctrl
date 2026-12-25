@@ -651,6 +651,10 @@ type PurposeView struct {
 	// Dusk Rose's 1. On an opponent_creature_dies row, the same for one
 	// such death (#7477): Yahenni, Undying Partisan's 1.
 	SourceCounters int `json:"source_counters,omitempty"`
+	// Adapt is the N of an activated row's "Adapt N" (CR 701.46a),
+	// declared where the label goes on after the keyword (#8001):
+	// Pteramander's 4.
+	Adapt int `json:"adapt,omitempty"`
 	// DoublesTeamCounters: an activated row of the controller's own
 	// doubles the +1/+1 counters on each creature its controller
 	// controls, once (#6595): Bristly Bill, Spine Sower.
@@ -1810,6 +1814,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
+		Adapt:                       p.Adapt,
 		DoublesTeamCounters:         p.DoublesTeamCounters,
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,

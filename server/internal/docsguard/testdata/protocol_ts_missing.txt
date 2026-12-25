@@ -73,6 +73,7 @@ PendingChoiceView.search_dest
 PendingChoiceView.search_enters_tapped
 PickedRemovalView
 PumpView
+PurposeView.adapt
 PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least

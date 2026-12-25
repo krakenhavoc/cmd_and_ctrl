@@ -1417,6 +1417,13 @@ type Purpose struct {
 	// activator.
 	SourceCounters int
 
+	// Adapt is the N of an activated row's "Adapt N" (CR 701.46a: if the
+	// source has no +1/+1 counters on it, put N on it), declared where the
+	// row's label goes on after the keyword (#8001): Pteramander's and
+	// Etherium Pteramander's "Adapt 4. This ability costs {1} less…" 4. A
+	// reader prices the row as nothing once the source has a counter.
+	Adapt int
+
 	// TeamPump is what an activated row gives each creature its
 	// controller controls until end of turn, with no target (#4320):
 	// Purphoros, God of the Forge's "{2}{R}: Creatures you control get
