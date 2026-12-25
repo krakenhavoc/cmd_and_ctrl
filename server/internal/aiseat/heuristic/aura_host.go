@@ -132,5 +132,9 @@ func (st *state) auraHostValue(cfg Config, purpose string, t *targetRef) (float6
 			return v, "enchant our best permanent"
 		}
 	}
+	// bot132 (curse_player.go): an Aura on a player is a Curse.
+	if cfg.CursePicksLastingSeat && t.Kind == "player" {
+		return st.cursedSeatValue(cfg, t.ID), "curse the seat that keeps it"
+	}
 	return st.targetsValue(cfg, []targetRef{*t}), "enchant the best host"
 }

@@ -60,7 +60,9 @@ func (p *Policy) massGoadValue(st *state, c *protocol.CardView) (v float64, why 
 		body := *o
 		body.Tapped, body.SummoningSick = false, false
 		cv := st.w.CreatureValue(&body)
-		if !hasKeyword(o, "vigilance") {
+		// bot132 (goad_heads_up.go): heads-up, only an attack the bot
+		// holds is worth forcing.
+		if !hasKeyword(o, "vigilance") && (live >= 2 || !p.cfg.HeadsUpGoadNeedsHold || st.holdsAttack(o)) {
 			v += share * cv
 		}
 		if live >= 2 {

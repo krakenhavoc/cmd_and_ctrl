@@ -143,6 +143,12 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
 	// priced as removal.
 	PriceTapEntries bool
+	// HeadsUpGoadNeedsHold prices a goad, heads-up, at nothing on a
+	// creature none of the bot's untapped creatures holds: with nobody
+	// else to attack, its attack comes at the bot (goad_heads_up.go,
+	// bot132). Off (the baseline and `heuristic-without:HeadsUpGoadNeedsHold`),
+	// such a goad keeps the tap share of the blocker it taps.
+	HeadsUpGoadNeedsHold bool
 	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
 	// only for what the attack it opens is worth over the best attack the
 	// bot already has at another player (cant_block.go, #7627). Off (the
@@ -1195,6 +1201,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
 	// a Seal kept for a creature.
 	c.PriceTapEntries = true
+	// bot132: heads-up, a goad only of an attack the bot holds.
+	c.HeadsUpGoadNeedsHold = true
 	c.OpenedAttackBeatsOthers = true
 	c.PriceEdictEntries = true
 	c.SealsKeepForCreatures = true
@@ -1393,6 +1401,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ThreatenBoardOutlets = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
+	c.HeadsUpGoadNeedsHold = false
 	c.OpenedAttackBeatsOthers = false
 	c.PriceEdictEntries = false
 	c.SealsKeepForCreatures = false

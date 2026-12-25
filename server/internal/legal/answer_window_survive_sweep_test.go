@@ -19,10 +19,13 @@ const (
 	oracleToxicDelugeSS    = "afaef788-34d1-460b-b884-9d7ae6ddeb18"
 	oracleEvacuationSS     = "fdd94383-b573-439a-8e1c-925af887c5a6"
 	oracleAustereCommandSS = "09cc8709-fe10-472a-b05c-e89f3523018d"
+	oracleBlasphemousActSS = "7a2484a9-04fd-41a0-8224-610c1c07ed10"
 )
 
 func TestAnswersNowSurviveReadsWhatASweepDoes(t *testing.T) {
 	saving := game.AnswerProtect | game.AnswerSurvive | game.AnswerPump | game.AnswerPrevent | game.AnswerSacOutlet
+	// #8281: an exile or a bounce leaves survive, pump and prevent out.
+	noToughness := game.AnswerSurvive | game.AnswerPump | game.AnswerPrevent
 	spell := func(name, typeLine, cost, oracle string, modes ...int) func(b *kindBoard) {
 		return func(b *kindBoard) {
 			id := pushSpellAW(b.g, b.active, game.Card{Name: name, TypeLine: typeLine, ManaCost: cost, OracleID: oracle})
@@ -36,13 +39,16 @@ func TestAnswersNowSurviveReadsWhatASweepDoes(t *testing.T) {
 		push func(b *kindBoard)
 		want game.Answers
 	}{
-		{"Farewell exiling creatures", spell("Farewell", "Sorcery", "{4}{W}{W}", oracleFarewellSS, 1), saving &^ game.AnswerSurvive},
-		{"Farewell exiling artifacts, creatures and enchantments", spell("Farewell", "Sorcery", "{4}{W}{W}", oracleFarewellSS, 0, 1, 2), saving &^ game.AnswerSurvive},
-		{"Toxic Deluge's -X/-X", spell("Toxic Deluge", "Sorcery", "{2}{B}", oracleToxicDelugeSS), saving &^ game.AnswerSurvive},
-		{"Evacuation's bounce", spell("Evacuation", "Instant", "{3}{U}{U}", oracleEvacuationSS), saving &^ game.AnswerSurvive},
-		// Unchanged: a destroy keeps survive.
-		{"Damnation", spell("Damnation", "Sorcery", "{2}{B}{B}", oracleDamnationSS), saving},
-		{"Austere Command destroying creatures", spell("Austere Command", "Sorcery", "{4}{W}{W}", oracleAustereCommandSS, 2, 3), saving},
+		{"Farewell exiling creatures", spell("Farewell", "Sorcery", "{4}{W}{W}", oracleFarewellSS, 1), saving &^ noToughness},
+		{"Farewell exiling artifacts, creatures and enchantments", spell("Farewell", "Sorcery", "{4}{W}{W}", oracleFarewellSS, 0, 1, 2), saving &^ noToughness},
+		{"Toxic Deluge's -X/-X", spell("Toxic Deluge", "Sorcery", "{2}{B}", oracleToxicDelugeSS), saving &^ (game.AnswerSurvive | game.AnswerPrevent)},
+		{"Evacuation's bounce", spell("Evacuation", "Instant", "{3}{U}{U}", oracleEvacuationSS), saving &^ noToughness},
+		// A destroy keeps survive; since #8281 it leaves pump and prevent
+		// out, which save nothing from a destruction.
+		{"Damnation", spell("Damnation", "Sorcery", "{2}{B}{B}", oracleDamnationSS), saving &^ (game.AnswerPump | game.AnswerPrevent)},
+		{"Austere Command destroying creatures", spell("Austere Command", "Sorcery", "{4}{W}{W}", oracleAustereCommandSS, 2, 3), saving &^ (game.AnswerPump | game.AnswerPrevent)},
+		// Unchanged: damage keeps every saving kind (#8281).
+		{"Blasphemous Act's damage", spell("Blasphemous Act", "Sorcery", "{8}{R}", oracleBlasphemousActSS), saving},
 		// Unchanged: a chosen mode that declares no sweep keeps it.
 		{"Farewell exiling creatures and graveyards", spell("Farewell", "Sorcery", "{4}{W}{W}", oracleFarewellSS, 1, 3), saving},
 		// Unchanged: an undeclared untargeted sorcery could be anything.

@@ -62,6 +62,10 @@ func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip 
 // crackBackRead is crackBackThreatSkip's read, with each opponent's own
 // swing kept for Config.CrackBackFocus (crack_focus.go, #8135).
 func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[string]bool) crackRead {
+	if p.ownTurnNext(st) {
+		// #8283 (extra_turn_crack.go): no opponent swings before the bot untaps.
+		return crackRead{}
+	}
 	r, pool, weight := p.crackBackSwings(st, home, skip)
 	share := 1 / float64(max(len(st.opps), 1))
 	if p.cfg.CrackBackTrample {
@@ -77,6 +81,9 @@ func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[st
 // crackBackKillers is crackBackThreat's killers alone, without the
 // matching over the whole pool that only eq needs (#7962).
 func (p *Policy) crackBackKillers(st *state, home []*protocol.CardView) int {
+	if p.ownTurnNext(st) {
+		return 0 // #8283
+	}
 	r, _, _ := p.crackBackSwings(st, home, nil)
 	return r.killers
 }
@@ -359,6 +366,10 @@ func homeBlockers(st *state) []*protocol.CardView {
 // for one that is not home now.
 func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.CardView) float64 {
 	if !p.cfg.AttackKeepsBlockers || hasKeyword(atk, "vigilance") || len(st.opps) == 0 {
+		return 0
+	}
+	// #8283 (extra_turn_crack.go): the bot's own turn is next.
+	if p.ownTurnNext(st) {
 		return 0
 	}
 	// #8010 (Config.TapUntapsOnOthersTurns): it untaps in the next

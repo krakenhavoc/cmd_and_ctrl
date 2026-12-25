@@ -341,6 +341,12 @@ type AttackConfig struct {
 	// from 9 power on three boards. Off (the baseline) the reserve holds
 	// whatever the boards show.
 	ReserveYieldsToCrackBack bool
+	// ExtraTurnSkipsCrackBack reads no crack-back on the bot's own turn when
+	// the next turn is its own too (an extra turn: Temporal Manipulation,
+	// Time Stretch): no opponent swings before it untaps, so keepValue is 0
+	// and the flat reserve keeps nobody home (extra_turn_crack.go, #8283).
+	// Off (the baseline) the crack-back is read as if an opponent were next.
+	ExtraTurnSkipsCrackBack bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -964,6 +970,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackGangFullWorth = true
 	// #7284: and yields while no crack-back comes near a kill.
 	c.ReserveYieldsToCrackBack = true
+	// #8283: and reads none before the bot's own extra turn.
+	c.ExtraTurnSkipsCrackBack = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1215,6 +1223,7 @@ func attackBaseline(c *AttackConfig) {
 	c.WideSwingTakesCrown = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false
+	c.ExtraTurnSkipsCrackBack = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false

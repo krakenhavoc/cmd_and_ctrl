@@ -192,7 +192,6 @@ func controllerDiesChecks(t *testing.T) []controllerDiesCheck {
 		applies := ltbTriggerOf(t, oracle).AppliesTo
 		return func(ev game.Event, s *game.Card, g *game.Game) bool { return applies(ev, s, none, g) }
 	}
-	massacreBuild := ltbTriggerOf(t, "93cf50cf-0ecc-4d3e-abea-778c1ebacec4").Build
 	return []controllerDiesCheck{
 		{"ACreatureYouControlDied (Zulaport Cutthroat)", subjectSacrificed, false, when(effects.ACreatureYouControlDied)},
 		{"anEggYouControlDied (Atla Palani)", subjectSacrificed, false, when(cardsap.AnEggYouControlDied)},
@@ -225,9 +224,11 @@ func controllerDiesChecks(t *testing.T) []controllerDiesCheck {
 		{"Massacre Wurm's condition", subjectSacrificed, true, inline("93cf50cf-0ecc-4d3e-abea-778c1ebacec4")},
 		// "That player" is the dead creature's controller: an opponent
 		// of the Wurm's controller exactly when the condition holds.
+		// Since #8295 the row reads it off the exit's stamp, as
+		// effects.TheLeaverControllerLosesLife does.
 		{"Massacre Wurm's \"that player\"", subjectSacrificed, true, func(ev game.Event, s *game.Card, g *game.Game) bool {
-			item := massacreBuild(ev, s, none, g)
-			return item != nil && item.Params.Player != s.Controller
+			who, stamped := ev.LeftUnderControlOf()
+			return stamped && who != s.Controller
 		}},
 		{"Midnight Reaper", subjectSacrificed, false, inline("e8c7566d-7cc0-48af-a986-83223ec7e06c")},
 		{"Omnath, Locus of Rage", subjectSacrificed, false, inline("1816eede-c5bd-49df-958f-a3af64cb2932")},

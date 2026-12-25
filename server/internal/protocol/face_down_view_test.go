@@ -380,11 +380,13 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// from one they cannot, because "Elf" names Cavern of Souls
 		// and "G" names Coldsteel Heart. They are here so this table
 		// is the thing that proves it.
-		ChosenColor:    "G",
-		NamedTribe:     "Elf",
-		ChosenName:     "Sol Ring",
-		ChosenOption:   "Khans",
-		ChosenNumber:   7,
+		ChosenColor:  "G",
+		NamedTribe:   "Elf",
+		ChosenName:   "Sol Ring",
+		ChosenOption: "Khans",
+		ChosenNumber: 7,
+		// #8217: the chosen player, stripped with the family.
+		ChosenPlayerID: "chosen-seat",
 		Notes:          []string{"Number 3141592653"},
 		StoredDice:     []int{3, 3, 6},
 		CommanderColor: "R",

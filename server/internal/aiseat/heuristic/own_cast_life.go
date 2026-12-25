@@ -57,6 +57,7 @@ func (p *Policy) chargeOwnCastLife(st *state, m legal.Move, v float64, reason st
 // board leaves it in the danger zone. A cast made only because its mana or
 // its card would go to waste is not worth that.
 func (p *Policy) dearOwnCastLife(st *state, m legal.Move) bool {
-	n := p.ownCastLifeLoss(st, m)
+	// #8273: with what an opponent's Kaervek may take (cast_punisher.go).
+	n := p.ownCastLifeLoss(st, m) + p.castPunishLoss(st, m)
 	return n > 0 && (st.myEval == nil || st.myEval.Life-n <= st.w.DangerLife)
 }

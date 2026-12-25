@@ -1348,6 +1348,12 @@ type Purpose struct {
 	// Replacement. A card that doubles every player's tokens (Primal
 	// Vigor) declares none.
 	DoublesTokens bool
+	// DoublesDamageToChosen: a source's damage to the player chosen as
+	// this permanent entered, or to a permanent that player controls, is
+	// doubled (#8217): Sawhorn Nemesis. The player is the card's
+	// CardView.chosen_player_id. Declared on the card slot only, of a card
+	// whose Spec has a Replacement, as DoublesTokens.
+	DoublesDamageToChosen bool
 	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
 	// put on a permanent its controller controls, that many plus this
 	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
@@ -1656,6 +1662,17 @@ type Purpose struct {
 	// Refused off an activated row, and on one that declares neither
 	// answer.
 	Saves *Saves
+	// SurvivesSourceOnly is set on an activated `survive` row whose
+	// indestructible or regeneration is of its own source and nothing
+	// else (#8243): Mondrak, Glory Dominus's "Put an indestructible
+	// counter on Mondrak." A nil Saves promises the same, but about 129
+	// catalog rows cover more without declaring Saves, so smart auto-pass
+	// narrows only the rows that say so: under an opponent's item aimed at
+	// another permanent of yours, `survive` matches nothing. A sweep, an
+	// edict or a combat that involves the seat still matches, as for
+	// Saves (#7396). Server-side only: internal/legal reads it; it is not
+	// on the wire. Only beside AnswerSurvive, without Saves.
+	SurvivesSourceOnly bool
 
 	// Aura says which way an Aura cuts for the permanent it enchants
 	// (#3309): a buff helps its host (Rancor), a curse hurts it
@@ -1873,7 +1890,10 @@ const (
 	// FiresOpponentCast: once for each spell an opponent of its
 	// controller casts (#6719; Rhystic Study's "whenever an opponent
 	// casts a spell"). The row's amounts are what one firing gives its
-	// controller when the caster does not pay.
+	// controller when the caster does not pay. A row may declare only a
+	// target that takes the cast spell's mana value (#8273; Kaervek the
+	// Merciless's TargetPurpose.DamageIsCastMV), which the caster reads
+	// as damage its cast may take.
 	FiresOpponentCast TriggerFrequency = "opponent_cast"
 	// FiresBecomesLevel: once, when its Class becomes the level that
 	// gates it (#7080; Wizard Class's "When this Class becomes level 2,
@@ -3600,6 +3620,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.DoublesTokens = p.DoublesTokens || o.DoublesTokens
+	out.DoublesDamageToChosen = p.DoublesDamageToChosen || o.DoublesDamageToChosen
 	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {

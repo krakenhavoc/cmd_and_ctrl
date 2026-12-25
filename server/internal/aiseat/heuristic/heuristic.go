@@ -502,6 +502,9 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
+	// (#8217).
+	damageDoublers bool
 	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
 	// (self_sacrifice_doom.go, #7963).
 	stackSelfSacrifice bool
@@ -676,6 +679,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.damageDoublers = p.cfg.CountsDamageDoublers
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
 	st.leftover = stackEmpty &&

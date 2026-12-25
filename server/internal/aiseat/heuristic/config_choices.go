@@ -146,6 +146,13 @@ type ChoiceConfig struct {
 	// the arena's `heuristic-playerbulletdamage`) such a pick is priced as
 	// damage at that player.
 	PlayerBulletHelpsPick bool
+	// CursePicksLastingSeat prices an Aura cast at a player (a Curse) by
+	// the seat's leader premium and how much of a lasting life total it
+	// has, not as damage at that player, and declines one at the bot
+	// itself (curse_player.go, bot132). Off (the baseline and
+	// `heuristic-without:CursePicksLastingSeat`), the pick is priced as
+	// burn: the finishing bonus at a seat on 3.
+	CursePicksLastingSeat bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -278,6 +285,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PriceOpponentGifts = true
 	// #7451: a modal bullet's helping player pick is priced as help.
 	c.PlayerBulletHelpsPick = true
+	// bot132: a Curse goes on a seat that keeps it.
+	c.CursePicksLastingSeat = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -329,6 +338,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PriceSwitchPicks = false
 	c.PriceOpponentGifts = false
 	c.PlayerBulletHelpsPick = false
+	c.CursePicksLastingSeat = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false

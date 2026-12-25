@@ -61,7 +61,8 @@ func TestAnswersNowYouOnlyPreventMatchesOnlyAThreatToYou(t *testing.T) {
 		id := pushSpellAW(b.g, b.active, confluence, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
 		b.g.WithWriteLock(func() { b.g.StackMeta[id].Modes = modes })
 	}
-	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
+	// #8281: a damage sweep; a destroy sweep is nothing a prevention answers.
+	pyroclasm := game.Card{Name: "Pyroclasm", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: oraclePyroclasmPS}
 	onTheirMain := func(push func(b *kindBoard)) func(t *testing.T, b *kindBoard) {
 		return func(t *testing.T, b *kindBoard) {
 			advanceTo(t, b.g, game.StepPrecombatMain)
@@ -82,7 +83,7 @@ func TestAnswersNowYouOnlyPreventMatchesOnlyAThreatToYou(t *testing.T) {
 			pushSpellAW(b.g, b.active, bolt, game.TargetRef{Kind: game.TargetPlayer, ID: b.seat.ID})
 		}), true, true},
 		{"an opponent's untargeted sweep", 1, onTheirMain(func(b *kindBoard) {
-			pushSpellAW(b.g, b.active, wrath)
+			pushSpellAW(b.g, b.active, pyroclasm)
 		}), true, true},
 		{"an opponent attacks you, your bear blocks", 1, func(t *testing.T, b *kindBoard) {
 			atk := battlefieldCard(b.g, b.active, creature("Attacker", "{2}{G}", 3, 3))

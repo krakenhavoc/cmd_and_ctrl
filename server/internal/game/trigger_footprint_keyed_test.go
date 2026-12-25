@@ -24,9 +24,17 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	},
 }
 
+// keyedFootprintCasesElsewhere are the bodies whose conformance case
+// needs the catalog: undying's, persist's and oildying's return resolve
+// from a graveyard after a real death (#8284), in
+// cards/effects/tests/ex/footprint_conformance_dies_returns_8284_test.go.
+var keyedFootprintCasesElsewhere = map[string]bool{
+	"undying/return": true, "persist/return": true, "oildying/return": true,
+}
+
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {
 	for _, body := range KeyedFootprintBodies() {
-		if _, ok := keyedFootprintCases[body]; !ok {
+		if _, ok := keyedFootprintCases[body]; !ok && !keyedFootprintCasesElsewhere[body] {
 			t.Errorf("keyedBodyFootprints declares %q and keyedFootprintCases has no case for it", body)
 		}
 	}
@@ -84,7 +92,7 @@ func TestKeyedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 	for _, body := range bodies {
 		build := keyedFootprintCases[body]
 		if build == nil {
-			continue // reported by TestEveryKeyedFootprintBodyHasAConformanceCase
+			continue // elsewhere, or reported by TestEveryKeyedFootprintBodyHasAConformanceCase
 		}
 		t.Run(body, func(t *testing.T) {
 			g := newActiveGame(t)

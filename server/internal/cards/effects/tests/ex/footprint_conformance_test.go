@@ -72,6 +72,9 @@ type conformanceCase struct {
 	// needs subject, the probe proves it did something by the subject's
 	// keywords, and holds it to declaring the subject written.
 	grants bool
+	// board seeds permanents before the probe, outside the write lock
+	// (the seeding helpers take it): Cordial Vampire's Vampires (#8298).
+	board func(g *game.Game, me *game.Player)
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -157,6 +160,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
 	// #8089: Takenuma's "its controller draws a card".
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
+	// #8295: Massacre Wurm's "that player loses 2 life".
+	"TheLeaverControllerLosesLife": {step: effects.TheLeaverControllerLosesLife{N: 2}, left: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
@@ -166,9 +171,19 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
 	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
 	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
-	"TargetPlayerLosesItemAmount":    {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
-	"DrainEachOpponentGainTheTotal":  {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
-	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
+	// #8298: Elenda's "X 1/1 Vampire tokens", X frozen on the item.
+	"CreateTokensForItemAmount": {step: effects.CreateTokensForItemAmount{Template: effects.TokenCard("1/1 white Vampire with lifelink")}, amount: 2},
+	// #8298: Cordial Vampire's counters, on two of the controller's
+	// Vampires and not on an opponent's.
+	"CounterOnEachOfTypeYouControl": {step: effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Vampire A", "Creature — Vampire", "", 1, 1)
+			effectstest.B21Push(g, me.ID, "Conformance Vampire B", "Creature — Vampire Knight", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Vampire C", "Creature — Vampire", "", 1, 1)
+		}},
+	"TargetPlayerLosesItemAmount":   {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
+	"DrainEachOpponentGainTheTotal": {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
+	"ExileChosenTarget":             {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -570,6 +585,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			}
 			var powerBefore, powerAfter int
 			var delayed int
+			if c.board != nil {
+				c.board(g, me)
+			}
 			g.WithWriteLock(func() {
 				if c.setup != nil {
 					c.setup(t, g, me, src)

@@ -68,24 +68,14 @@ func init() {
 					return ok && effects.LeftUnderControlOf(ev, dead) != source.Controller
 				},
 				Key: "Massacre Wurm — that player loses 2 life",
-				// The dying creature's controller is read when the
-				// trigger is BUILT, off the controller the exit
-				// stamped on the event (#1682), because by the
-				// time the trigger resolves that card may have
-				// moved again (CR 603.10 — the ability uses
-				// last-known information about the permanent).
-				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-					dead, ok := effects.DiedCreature(ev, g)
-					if !ok {
-						return nil
-					}
-					item := game.NewTriggeredItem(source, "Massacre Wurm — that player loses 2 life")
-					item.Params.Player = effects.LeftUnderControlOf(ev, dead)
-					return item
-				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Params.Player, -2)
-				},
+				// The dying creature's controller is the one the exit
+				// stamped on the triggering event (#1682), fixed as it
+				// died, because by the time the trigger resolves that
+				// card may have moved again (CR 603.10 — the ability
+				// uses last-known information about the permanent).
+				// Read through TheLeaverControllerLosesLife, so the row
+				// declares a footprint (#8295).
+				Effect: effects.Do(effects.TheLeaverControllerLosesLife{N: 2}),
 			},
 		},
 	})

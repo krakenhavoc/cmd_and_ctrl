@@ -4978,3 +4978,29 @@ trigger, a face-down permanent's ward {2} and Vexing Bauble's trigger at
 your spell, and `false` under a ward trigger at another opponent's spell. Teferi's Protection and Heroic
 Intervention read `false` throughout. Server-side only; no wire or snapshot
 change.
+
+### Amendment of 2026-12-25 (#8281): a pump or a fog answers only a sweep that deals damage or cuts toughness
+
+**Context.** #7704 narrowed `survive` by what a sweep does (`Sweep.How`), but
+`pump` and `prevent` still matched under every sweep. Power and toughness save
+a creature only from damage or a toughness cut (CR 704.5f, 704.5g), and a
+prevention effect stops only damage (CR 615). pass54's audit saw Steel
+Overseer's +1/+1 counters held at `answers_now: true` under an opponent's
+Elspeth, Sun's Champion −3, "Destroy all creatures with power 4 or greater",
+where a counter can only push your creatures into the sweep.
+
+**Decision.** `sweepSavingKinds` leaves `pump` out of the saving kinds for a
+sweep whose every declared `How` is destroy, exile or bounce. It leaves
+`prevent` out for one whose every `How` is destroy, exile, bounce or a -X/-X
+cut. `sweepReach`, which lets a self-counters row (#7227) match under a
+sweep, is set only by a sweep that keeps `pump`. Damage sweeps, undeclared
+sweeps and untargeted spells that declare no sweep are unchanged. A sacrifice
+sweep (an edict) is unchanged too, because what answers an edict waits on
+#7915. The hold-priority toggle, the stops grid and manual priority are
+unchanged.
+
+**Tests.** `TestAnswersNowPumpReadsWhatASweepDoes` (internal/legal) fails on
+develop: Steel Overseer and Evolution Witness's adapt are `false` under Day of
+Judgment and `true` under Pyroclasm. #7704's table
+(`TestAnswersNowSurviveReadsWhatASweepDoes`) now expects the new kinds. The
+change is server-side only, with no wire or snapshot change.

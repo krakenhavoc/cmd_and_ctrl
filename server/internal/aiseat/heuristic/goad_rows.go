@@ -66,15 +66,20 @@ func (p *Policy) goadPickValue(st *state, c *protocol.CardView) float64 {
 			held = true
 		}
 	}
-	v := 0.0
-	if blocks && !hasKeyword(c, "vigilance") {
-		v += share
-	}
 	others := 0
 	for _, s := range st.view.Seats {
 		if s.ID != st.me && s.ID != c.Controller && !s.Eliminated && s.Life > 0 {
 			others++
 		}
+	}
+	// bot132 (goad_heads_up.go): with nobody else to attack, an attack
+	// none of the bot's creatures holds comes at the bot.
+	if p.cfg.HeadsUpGoadNeedsHold && others == 0 && !st.holdsAttack(c) {
+		return 0
+	}
+	v := 0.0
+	if blocks && !hasKeyword(c, "vigilance") {
+		v += share
 	}
 	if power := combatPower(c); others > 0 && !held && power > 0 {
 		v += share * float64(min(power, goadFullPower)) / goadFullPower

@@ -209,10 +209,11 @@ func TestAnswersNowSelfSacrificeUnderHarmlessTrigger(t *testing.T) {
 
 // TestAnswersNowOwnPumpUnderHarmlessTrigger: a pump that counts only
 // while its own creature is targeted (#7194) or could be swept (#7227)
-// waits for that threat to be on top as well.
+// waits for that threat to be on top as well. The sweep deals damage,
+// which toughness answers (#8281).
 func TestAnswersNowOwnPumpUnderHarmlessTrigger(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
-	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
+	pyroclasm := game.Card{Name: "Pyroclasm", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: oraclePyroclasmPS}
 	for _, buried := range []bool{false, true} {
 		name := "on top"
 		if buried {
@@ -223,7 +224,7 @@ func TestAnswersNowOwnPumpUnderHarmlessTrigger(t *testing.T) {
 				row     game.Card
 				threat  game.Card
 				targets bool
-			}{{firebreather(), murder, true}, {adapter(), wrath, false}} {
+			}{{firebreather(), murder, true}, {adapter(), pyroclasm, false}} {
 				b := newKindBoard(t, 1, false)
 				row := battlefieldCard(b.g, b.seat, c.row)
 				advanceTo(t, b.g, game.StepPrecombatMain)

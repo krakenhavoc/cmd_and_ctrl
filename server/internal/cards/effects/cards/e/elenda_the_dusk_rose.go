@@ -58,12 +58,10 @@ func init() {
 					item.Params.Amount = effects.B13LastKnownPower(g, source.InstanceID, lki)
 					return item
 				},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					if item.Params.Amount <= 0 {
-						return nil
-					}
-					return effects.CreateToken{Controller: item.Controller, Template: effects.B36WhiteVampireLifelinkToken(), N: item.Params.Amount}.Apply(effects.NewContext(g, item))
-				},
+				// #8298: a Do, so the row declares its footprint: Vampire
+				// tokens counted off the item, which no other item of a
+				// batch can change.
+				Effect: effects.Do(effects.CreateTokensForItemAmount{Template: effects.B36WhiteVampireLifelinkToken()}),
 			},
 		},
 	})

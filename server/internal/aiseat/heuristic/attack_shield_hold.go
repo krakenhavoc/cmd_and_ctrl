@@ -35,9 +35,11 @@ import (
 // moved to the Colossus (+13.47), whose pick stays held for a later
 // window.
 //
-// The seed itself still casts the Gift: its attackers show 9 damage, not
-// the 26 they dealt. The Colossus's +2/+2 was on the stack and Sawhorn's
-// doubling isn't on the view (#8197's follow-up).
+// The seed's attackers show 9 damage, not the 26 they dealt: the
+// Colossus's +2/+2 was on the stack, and Sawhorn Nemesis doubled the
+// damage to its chosen player. #8217 (damage_doubler.go) reads the
+// doubling, so the seed's attack reads 18, half of the bot's 35, and the
+// Gift waits. The pump on the stack is still not read.
 //
 // Off (BaselineConfig and the arena's `heuristic-without:AttackKeepsShield`)
 // the fog's mana is spent as before.
@@ -55,12 +57,14 @@ func (p *Policy) attackShieldSave(st *state, card *protocol.CardView) float64 {
 		cmdrLethal = s.CommanderDamage
 	}
 	dmg, lethal := 0, false
+	// #8217 (damage_doubler.go): a Sawhorn Nemesis that chose the bot.
+	twice := st.damageToMeFactor()
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
 		if a.AttackingTarget != st.me {
 			continue
 		}
-		d := combatDamage(a)
+		d := combatDamage(a) * twice
 		if d <= 0 {
 			continue
 		}
