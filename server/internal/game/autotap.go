@@ -2696,6 +2696,16 @@ func autoTapFreeOncePerTurn(a ManaAbilityShape) bool {
 // an opaque closure and keeps its source out of every plan. Written once
 // so the picker and the tier bit below cannot disagree about which
 // riders are declared.
+// OpaqueRider reports whether the auto-tapper leaves this row out for
+// its Rider alone (autoTapAcceptsBesidesManaCost): a Rider that declares
+// nothing the planner can read, Hourglass of the Lost's time counter or
+// Gemstone Mine's removed counter. The view sends it as
+// ManaAbilityView.AutoTapSkips (#8121), so a bot's mana model counts no
+// mana the cast gate and the auto-tapper won't spend.
+func (a ManaAbilityShape) OpaqueRider() bool {
+	return a.Rider != nil && !a.riderDeclared()
+}
+
 func (a ManaAbilityShape) riderDeclared() bool {
 	return a.RiderSelfDamage > 0 || a.RiderSelfLifeGain > 0 || a.RiderOpponentLifeGain > 0
 }

@@ -7199,6 +7199,14 @@ type ManaAbilityView struct {
 	// nothing now (AddsNoMana). Describes the board as it is now.
 	// Stamped by stampManaIdentity, the pass with a game handle.
 	ProducesNow string `json:"produces_now,omitempty"`
+	// AutoTapSkips is set on a row the auto-tapper never plans because of
+	// its rider: a closure that declares nothing the planner can read
+	// (game.ManaAbilityShape.OpaqueRider). Hourglass of the Lost's
+	// "{T}: Add {W}. Put a time counter on this artifact." and Gemstone
+	// Mine's are two of them. The cast gate counts no mana from such a
+	// row, so a cast it alone would fund is not offered (#8121). Absent
+	// for every other row. From the catalog, in every zone.
+	AutoTapSkips bool `json:"auto_tap_skips,omitempty"`
 }
 
 // TurnView is the wire representation of the turn cursor. PriorityHolder
@@ -17995,6 +18003,8 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			Produced:        a.Produced,
 			AnyPlayer:       a.AnyPlayer,
 			ChosenPlayer:    a.ChosenPlayerAdds,
+			// #8121: a row the auto-tapper leaves out for its rider.
+			AutoTapSkips: a.OpaqueRider(),
 		})
 	}
 	return out

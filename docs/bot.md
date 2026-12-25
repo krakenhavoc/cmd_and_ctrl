@@ -4689,6 +4689,22 @@ server stamps `produces_now` only for a row the catalog declares reads
 the board alone (`ProducedReadsBoard`, the Tron lands today).
 `heuristic-computedmanablind` seats today's heuristic without it.
 
+A mana row whose rider the engine's auto-tapper cannot read is one the
+auto-tapper never plans (`autotap.go`'s opaque rider). Hourglass of the
+Lost's "{T}: Add {W}. Put a time counter on this artifact." and Gemstone
+Mine's are two of them. The cast gate counts no mana from such a row,
+so a cast it alone would fund is never offered. The server marks the
+row `auto_tap_skips` (`game.ManaAbilityShape.OpaqueRider`, #8121). With
+`Config.DropOpaqueRiderMana` (on, `opaque_rider_mana.go`) the policy
+reads the view without those rows: on the battlefield, in every hand
+and command zone it sees, and on the pending choices' options. So the
+turn plan, the mulligan's ramp count and the mana keep count only mana
+the engine will spend. Before this, seed 10010503 planned Hourglass of
+the Lost → Aethersphere Harvester with the Hourglass's {W} as the
+Harvester's third mana. The Harvester was never offered, and the bot
+passed with two lands untapped. `heuristic-without:DropOpaqueRiderMana`
+turns it off.
+
 A land the bot gives up is priced by the colours it makes as well as its
 mana, with `Config.LandGiveUpColors` (on, `land_give_up.go`, #7258). That
 covers a sacrifice for a payoff (Yuma, Proud Protector's draw), a pick

@@ -1961,6 +1961,14 @@ type Config struct {
 	// and the arena's `heuristic-computedmanablind`) such a row reads as
 	// one mana of no colour.
 	ReadComputedMana bool
+	// DropOpaqueRiderMana (#8121, opaque_rider_mana.go) reads the view
+	// without the mana rows the server marks `auto_tap_skips`: a row whose
+	// rider the engine's auto-tapper cannot read, which it never plans and
+	// the cast gate never counts (Hourglass of the Lost, Gemstone Mine).
+	// Off, the turn plan counted Hourglass's {W} for an Aethersphere
+	// Harvester that was never offered. On in DefaultConfig; off in
+	// BaselineConfig.
+	DropOpaqueRiderMana bool
 	// LandGiveUpColors (#7258, land_give_up.go) prices a land the bot
 	// gives up (a sacrifice for a payoff such as Yuma's draw, an
 	// Annihilator or karoo pick among its own permanents, and since #7496
@@ -8904,6 +8912,8 @@ func DefaultConfig() Config {
 		SearchNextTurnAnyEntry: true,
 		// #7249: a computed mana row reads as what it adds now.
 		ReadComputedMana: true,
+		// #8121: and a row the auto-tapper never plans is no mana.
+		DropOpaqueRiderMana: true,
 		// #7258: a land given up by the colours it makes.
 		LandGiveUpColors:        true,
 		CostSacrificeLandColors: true,
@@ -10899,6 +10909,7 @@ func BaselineConfig() Config {
 	c.PriceLandWorth = false
 	c.SearchNextTurnAnyEntry = false
 	c.ReadComputedMana = false
+	c.DropOpaqueRiderMana = false
 	c.LandGiveUpColors = false
 	c.LandGiveUpKeepsEntry = false
 	c.CostSacrificeLandColors = false
@@ -11890,6 +11901,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
+	}
+	if p.cfg.DropOpaqueRiderMana {
+		// #8121: a mana row the auto-tapper never plans is no mana.
+		in.View = withoutOpaqueRiderMana(in.View)
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)

@@ -203,7 +203,9 @@ var manaRowScopes = map[string]rowScope{
 	"TriggerAdds": rowPublic,
 	// #7249: a computed output reads the battlefield; a search option
 	// carrying it goes to the searcher alone with the option.
-	"ProducesNow":  rowPublic,
+	"ProducesNow": rowPublic,
+	// #8121: from the catalog's row shape alone, in every zone.
+	"AutoTapSkips": rowPublic,
 	"DiscardCostN": rowPublic, "DiscardCostLabel": rowPublic,
 	"ExileCostN": rowPublic, "ExileCostLabel": rowPublic, "ExileCostZone": rowPublic,
 	"ExileCostAnyNumber": rowPublic, "ExileCostManaValueMin": rowPublic,
