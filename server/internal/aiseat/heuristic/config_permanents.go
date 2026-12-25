@@ -20,6 +20,15 @@ type PermanentConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceLandingSweep`.
 	PriceLandingSweep bool
+	// PriceVentures adds to a cast or an activated row that ventures into
+	// the dungeon (Purpose.Ventures: Bar the Gate, Veteran Dungeoneer,
+	// Dungeon Map) VentureWeight of the room it would enter, read off the
+	// bot's dungeon (venture_value.go, #8338). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceVentures`.
+	PriceVentures bool
+	// VentureWeight is the share of a room's venture.go price one venture
+	// is worth on a cast or a row (venture_value.go).
+	VentureWeight float64
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -401,6 +410,9 @@ type PermanentConfig struct {
 
 // permanentDefaults sets the shipped values.
 func permanentDefaults(c *PermanentConfig) {
+	// #8338: a venture is worth half the room it would enter.
+	c.PriceVentures = true
+	c.VentureWeight = 0.5
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
@@ -497,6 +509,8 @@ func permanentDefaults(c *PermanentConfig) {
 
 // permanentBaseline turns off what BaselineConfig leaves out.
 func permanentBaseline(c *PermanentConfig) {
+	c.PriceVentures = false
+	c.VentureWeight = 0
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false

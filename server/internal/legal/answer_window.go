@@ -131,8 +131,12 @@ import (
 //     creature of yours counts for the saving kinds only while one it
 //     fights is still to deal damage, an unblocked attacker at you
 //     counts only while it is, and pump and combat_grant need a
-//     creature of yours still in danger or still to deal damage
-//     (secondStrike).
+//     creature of yours still in danger or still to deal damage.
+//     In both steps a creature of yours is in danger only while the
+//     creatures it fights could deal it lethal damage (#8356,
+//     Game.CombatCouldBeLethalForEffect), so a save, a sacrifice outlet
+//     or a fog waits for one that could die. Owner answer 4 reads every
+//     blocked or blocking creature, as before.
 //
 // An activated row whose pump raises only power (powerOnlyPump, #7077)
 // matches `pump` only where power counts: a creature of yours attacking,
@@ -1322,8 +1326,9 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		// #8347: after first-strike damage, only a creature still to deal
 		// regular damage can hurt anything (CR 510.4), so a creature of
 		// the seat's counts below only while it is in danger or can still
-		// deal damage itself (secondStrike). In declare blockers every
-		// combatant counts, as before.
+		// deal damage itself. #8356: in either step, a creature is in
+		// danger only while what it fights could deal it lethal damage
+		// (Game.CombatCouldBeLethalForEffect).
 		fs := g.Turn.Step == game.StepFirstStrikeDamage
 		// fighting is set by a creature of the seat's a pump or a combat
 		// grant still changes something for: every one blocking or
@@ -1333,8 +1338,13 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
 			risk, live := true, true
-			if fs && c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) {
-				risk, live = secondStrike(g, c)
+			if c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) {
+				// #8356: in danger only while what it fights could deal it
+				// lethal damage, in either step.
+				risk = g.CombatCouldBeLethalForEffect(c.InstanceID)
+				if fs {
+					live = g.DealsRegularCombatDamageForEffect(c.InstanceID)
+				}
 			}
 			if c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) && (risk || live) {
 				fighting = true
@@ -1405,29 +1415,6 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 		}
 	}
-}
-
-// secondStrike reads a creature of the seat's in the first-strike damage
-// step (#8347, CR 510.4): risk is whether a creature it fights is still
-// to deal regular combat damage (an attacker it blocks, or a creature
-// blocking it), and live whether it is still to deal some itself. A
-// blocked attacker whose blockers have all left stays live: a trample
-// grant lets it assign its damage to the player (CR 702.19e).
-func secondStrike(g *game.Game, c *game.Card) (risk, live bool) {
-	live = g.DealsRegularCombatDamageForEffect(c.InstanceID)
-	for _, a := range c.BlockedAttackers() {
-		if g.DealsRegularCombatDamageForEffect(a) {
-			risk = true
-		}
-	}
-	if c.AttackingTarget != uuid.Nil {
-		for i := range g.Battlefield.Cards {
-			if b := &g.Battlefield.Cards[i]; b.IsBlockingAttacker(c.InstanceID) && g.DealsRegularCombatDamageForEffect(b.InstanceID) {
-				risk = true
-			}
-		}
-	}
-	return risk, live
 }
 
 // seatFight is answerWindow.seatFight for `seat`: the creatures in a

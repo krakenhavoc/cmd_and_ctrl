@@ -261,6 +261,11 @@ type PurposeView struct {
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
+	// Storm: how many storm triggers the spell has (CR 702.40, #8330),
+	// each a copy for every other spell cast before it this turn. Read
+	// off the card's rows, never declared. Not an amount of this purpose,
+	// so Priced does not count it.
+	Storm int `json:"storm,omitempty"`
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
@@ -837,10 +842,17 @@ type PurposeView struct {
 	// HalvesX: its draws_is_x and gain_life_x amounts are half the
 	// announced X, rounded down (#7138): Hydroid Krasis.
 	HalvesX bool `json:"halves_x,omitempty"`
+	// Ventures: how many times it ventures into the dungeon as it
+	// resolves (#8338): Bar the Gate's 1, Dungeon Map's row's 1.
+	Ventures int `json:"ventures,omitempty"`
 	// DevotionDrain: as it enters, each opponent loses X life, X its
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// EachPlayerLosesLifeShare: as it enters, each player, its controller
+	// among them, loses 1/N of their life, rounded up, N this number
+	// (#8333): Dire Fleet Ravager's 3.
+	EachPlayerLosesLifeShare int `json:"each_player_loses_life_share,omitempty"`
 	// DamageBonus: while it is on the battlefield, the damage its
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
@@ -1120,6 +1132,8 @@ func (p *PurposeView) Priced() bool {
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
+	// Nor storm, which orders the turn plan's casts (#8330, plan_storm.go).
+	q.Storm = 0
 	// Nor does what a spell needs to do anything (#7442).
 	q.NeedsLandTypes = ""
 	// Nor does a whole-hand discard, which only orders casts (#7634).
@@ -1171,9 +1185,15 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
+	// And a share of each player's life, by its own price (#8333,
+	// life_share_loss.go): the card's cast is priced as before.
+	q.EachPlayerLosesLifeShare = 0
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// And a venture, by its own price (#8338, venture_value.go): the
+	// cast or the row keeps the price it had, and the room is added.
+	q.Ventures = 0
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
@@ -1886,6 +1906,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
+		Storm:                       p.Storm,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
 		StunsTarget:                 p.StunsTarget,
@@ -1956,7 +1977,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
+		Ventures:                    p.Ventures,
 		DevotionDrain:               p.DevotionDrain,
+		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,

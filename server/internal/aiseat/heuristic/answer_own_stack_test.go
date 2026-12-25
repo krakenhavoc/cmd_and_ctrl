@@ -70,6 +70,9 @@ func hydraTable(t *testing.T, resolved bool, stackRow string, opts ...viewOpt) a
 func TestAnswerWaitsForItsCheaperCopyOnTheStack(t *testing.T) {
 	cfg := heuristic.DefaultConfig()
 	cfg.AnswerWaitsForOwnCopy = false
+	// #8350's ActivationWaitsForOwnPermanent holds any paid activation under
+	// the bot's own permanent spell; off, so this switch is the one tested.
+	cfg.ActivationWaitsForOwnPermanent = false
 	off := heuristic.NewWithConfig(cfg)
 
 	in := hydraTable(t, false, elderRow)
@@ -88,9 +91,17 @@ func TestAnswerWaitsForItsCheaperCopyOnTheStack(t *testing.T) {
 }
 
 func TestAnswerDoesNotWaitForAnythingElse(t *testing.T) {
+	// AnswerWaitsForOwnCopy alone: #8350's ActivationWaitsForOwnPermanent
+	// holds the Hydra under any permanent spell of the bot's, so it is off.
+	cfg := heuristic.DefaultConfig()
+	cfg.ActivationWaitsForOwnPermanent = false
+	only := heuristic.NewWithConfig(cfg)
 	in := hydraTable(t, false, "{G}: Destroy target artifact.")
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Steelbane Hydra" {
+	if got := chose(t, in, decide(t, only, in)); got != "Steelbane Hydra" {
 		t.Errorf("with a different ability on the way chose %q, want the Hydra's", got)
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("with #8350's switch on chose %q, want the Elder spell to resolve first", got)
 	}
 	// An opponent's item on the stack: the activation may be an answer.
 	in = hydraTable(t, false, elderRow, func(v *protocol.GameView) {

@@ -66,6 +66,12 @@ type PlanConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:PlanHandDiscardsLast`.
 	PlanHandDiscardsLast bool
+	// PlanStormLast puts a spell with storm (Purpose.Storm) after the
+	// turn plan's other casts, so each one cast before it is a copy
+	// (plan_storm.go, #8330: Elemental Eruption cast before Winged Boots
+	// made one Dragon, not two). Off (BaselineConfig and
+	// `heuristic-without:PlanStormLast`) §4's order takes it by value.
+	PlanStormLast bool
 	// FlashBeforeSearch casts a flash permanent that pays out whenever an
 	// opponent searches their library (Archivist of Oghma) in response to
 	// an opponent's search on the stack, priced with what it gives, rather
@@ -353,6 +359,7 @@ func planDefaults(c *PlanConfig) {
 	c.PriceFirstMainRows = true
 	// #7634: the rest of the hand before Windfall.
 	c.PlanHandDiscardsLast = true
+	c.PlanStormLast = true
 	// #6696: Archivist of Oghma in response to a search.
 	c.FlashBeforeSearch = true
 	c.DeckingMillBeforeMain = true
@@ -416,6 +423,7 @@ func planBaseline(c *PlanConfig) {
 	c.LoyaltyBeforeCast = false
 	c.PriceFirstMainRows = false
 	c.PlanHandDiscardsLast = false
+	c.PlanStormLast = false
 	c.FlashBeforeSearch = false
 	c.DeckingMillBeforeMain = false
 	c.RampCreatureWaits = false

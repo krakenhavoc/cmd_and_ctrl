@@ -375,6 +375,13 @@ type TimingConfig struct {
 	// cards in its own graveyard, or makes creature tokens while an
 	// item adds mana or cards (activation_own_stack.go, #7671).
 	ActivationWaitsForOwnStack bool
+	// ActivationWaitsForOwnPermanent holds, on the bot's own turn with only
+	// its own items on the stack and one of them a permanent spell, an
+	// activation costing mana: the spell's casts after it are sorcery-speed
+	// and not on offer until it resolves (activation_own_permanent.go,
+	// #8350). Off in BaselineConfig and
+	// `heuristic-without:ActivationWaitsForOwnPermanent`.
+	ActivationWaitsForOwnPermanent bool
 }
 
 // timingDefaults sets the shipped values.
@@ -475,6 +482,8 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
 	c.ActivationWaitsForOwnStack = true
+	// #8350: and one that spends a planned cast's mana under its own spell.
+	c.ActivationWaitsForOwnPermanent = true
 }
 
 // timingBaseline turns off what BaselineConfig leaves out.
@@ -534,4 +543,5 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldOnLastingMana = false
 	c.SinkWaitsOnOwnStack = false
 	c.ActivationWaitsForOwnStack = false
+	c.ActivationWaitsForOwnPermanent = false
 }

@@ -1055,6 +1055,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #4320: a pump of every creature the bot controls until end
 			// of turn (team_pump.go), worth the attack it adds this turn,
 			// in place of the flat ActivateBase.
+			// #8338: a row that ventures, at the room it would enter
+			// (venture_value.go), in place of the flat ActivateBase.
+			if row != nil && row.Purpose != nil {
+				if vv := p.ventureValue(st, row.Purpose.Ventures); vv > 0 {
+					if !purposed {
+						v, reason, purposed = 0, "activate (venture)", true
+					}
+					v += vv
+				}
+			}
 			if tv, ok := p.teamPumpValue(st, src, row); ok {
 				if !purposed {
 					v, reason, purposed = 0, "activate (team pump)", true
@@ -1093,6 +1103,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// (class_level.go), in place of ActivateBase.
 			if lv, ok := p.classLevelValue(st, src, row); ok {
 				v, reason, purposed = lv, "activate (Class level: what it adds)", true
+			}
+			// #8351, #8352: a creature land's own animation is worth its
+			// attack, or a block that stops lethal damage (land_animate.go),
+			// in place of ActivateBase.
+			if lv, why, ok := p.landAnimateValue(st, src, row, len(cp.Targets)); ok {
+				v, reason, purposed = lv, why, true
 			}
 			// A crew before attackers is worth the crewed Vehicle's
 			// attack (crew_attack.go), in place of ActivateBase.
@@ -1819,10 +1835,17 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV
 		finisherWhy += drainWhy
+		// #8333: and a share of each player's life (life_share_loss.go).
+		shareV, shareWhy := p.lifeShareLossValue(st, card, 1)
+		v += shareV
+		finisherWhy += shareWhy
 		// #7655: a mill that takes an opponent's last card (decking_mill.go).
 		deckV, deckWhy := p.castDecks(st, card, cp)
 		v += deckV
 		finisherWhy += deckWhy
+		// #8338: and each venture, at the room it would enter
+		// (venture_value.go).
+		v += p.ventureCastValue(st, card)
 		// #6921: an untargeted pick is removal at the pick the bot
 		// votes for (picked_removal.go).
 		if pv, pick := p.pickedRemovalValue(st, card); pick != nil {

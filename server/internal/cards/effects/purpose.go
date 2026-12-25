@@ -165,11 +165,14 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
+//   - Ventures below zero or anywhere but the card and its activated
+//     rows (#8338);
 //   - LoseLifeEachOpponentX anywhere but the card (#6594), GainLifeX
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
+//     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
+//     anywhere but the card or below 2 (#8333), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCreaturesShrink anywhere but the card, below
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
@@ -682,6 +685,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
+		fail("sets Ventures below zero or off the card and its activated rows — it is what the spell, the enters effect or the row does as it resolves (#8338)")
+	}
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
 	}
@@ -701,6 +707,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if p.LoseLifeEachOpponentX {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
 		}
+	}
+	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
+		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
 	}
 	if db := p.DamageBonus; db != nil {
 		if slot != PurposeOnCard {

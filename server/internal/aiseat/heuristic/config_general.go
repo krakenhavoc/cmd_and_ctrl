@@ -277,6 +277,15 @@ type GeneralConfig struct {
 	// and `heuristic-without:PriceNamedOptions`) the first word is always
 	// taken and nothing is returned.
 	PriceNamedOptions bool
+	// PriceBlackMarketModes, PriceTwoStreamsChoice and PriceCircusReturns
+	// answer three planar prompts by what each answer makes
+	// (planar_prompts.go, #8336): High and Dry Black Market's modes, Two
+	// Streams Facility's green anchor or red waterfall, and Circus of the
+	// Sun's return for cards. Off (the baseline and the arena's
+	// `heuristic-without:<field>`) each keeps the enumerator's first answer.
+	PriceBlackMarketModes bool
+	PriceTwoStreamsChoice bool
+	PriceCircusReturns    bool
 	// RareCastEngines prices a noncreature "whenever you cast a <kind>
 	// spell" permanent a surveil looks at by what its trigger is expected
 	// to give, when the bot's own cards are seldom of the kind
@@ -479,6 +488,10 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceCastLockout = true
 	c.IdleCombatRows = true
 	c.PriceNamedOptions = true
+	// #8336: three planar prompts.
+	c.PriceBlackMarketModes = true
+	c.PriceTwoStreamsChoice = true
+	c.PriceCircusReturns = true
 	// #7073: an opponent's damage amplifier is priced by its damage.
 	c.PriceOpponentAmps = true
 	// #7331: nor is an engine nothing fires worth a draw.
@@ -585,6 +598,9 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceCastLockout = false
 	c.IdleCombatRows = false
 	c.PriceNamedOptions = false
+	c.PriceBlackMarketModes = false
+	c.PriceTwoStreamsChoice = false
+	c.PriceCircusReturns = false
 	c.PriceOpponentAmps = false
 	c.RareCastEngines = false
 	c.BenefitsNoThreat = false

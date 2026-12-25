@@ -33,6 +33,15 @@ func (p *Policy) DiscardPrice(in aiseat.Input) legal.DiscardOrder {
 	p.mu.Lock()
 	st := p.newState(in)
 	p.mu.Unlock()
+	// #8314 (cleanup_kept_hand.go): greedy elimination against the kept hand.
+	if order := p.keptHandOrder(st); order != nil {
+		return func(c legal.TargetCandidate) float64 {
+			if v, ok := order[c.ID.String()]; ok {
+				return v
+			}
+			return p.cleanupPrice(st, c.ID.String())
+		}
+	}
 	return func(c legal.TargetCandidate) float64 {
 		return p.cleanupPrice(st, c.ID.String())
 	}

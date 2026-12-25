@@ -118,6 +118,15 @@ type LifeConfig struct {
 	// Off (the baseline and the arena's `heuristic-nodevotiondrains`)
 	// the drain is not seen, as before.
 	DevotionDrains bool
+	// PriceLifeShareLoss prices a permanent whose enters effect makes
+	// each player lose a share of their life (Purpose.EachPlayerLosesLifeShare,
+	// Dire Fleet Ravager's third, #8333): each opponent's loss at
+	// DamageToOpponent and any kill, less the bot's own loss on its life
+	// curve, on a cast, a return and each encore copy
+	// (life_share_loss.go). Off (the baseline and
+	// `heuristic-without:PriceLifeShareLoss`) the enters loss is not
+	// seen, as before.
+	PriceLifeShareLoss bool
 	// PunisherKillsSeat sends no attacker at a seat an attack-count
 	// trigger (Aurelia, the Law Above) kills before blocks, when the
 	// attack reaches the trigger's count without it
@@ -317,6 +326,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.NextSpellLifeShare = 0.5
 	// #6724: Gray Merchant's drain is a kill on board.
 	c.DevotionDrains = true
+	// #8333: Dire Fleet Ravager's third of each player's life.
+	c.PriceLifeShareLoss = true
 	// #6762: a locked life total and protection from everything.
 	c.ReadLockedLife = true
 	c.PunisherKillsSeat = true
@@ -401,6 +412,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PriceNextSpellLife = false
 	c.NextSpellLifeShare = 0
 	c.DevotionDrains = false
+	c.PriceLifeShareLoss = false
 	c.PunisherKillsSeat = false
 	c.LifeGainReadsLock = false
 	c.ReadLockedLife = false

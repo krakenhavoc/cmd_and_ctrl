@@ -181,6 +181,14 @@ var footprintConformanceCases = map[string]conformanceCase{
 			effectstest.B21Push(g, me.ID, "Conformance Vampire B", "Creature — Vampire Knight", "", 2, 2)
 			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Vampire C", "Creature — Vampire", "", 1, 1)
 		}},
+	// #8341: Cathars' Crusade's counters, on each of the controller's
+	// creatures and not on an opponent's.
+	"CounterOnEachCreatureYouControl": {step: effects.CounterOnEachCreatureYouControl{N: 1},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.B21Push(g, me.ID, "Conformance Bear A", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, me.ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
+			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear C", "Creature — Bear", "", 2, 2)
+		}},
 	"TargetPlayerLosesItemAmount":   {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
 	"DrainEachOpponentGainTheTotal": {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
 	"ExileChosenTarget":             {step: effects.ExileChosenTarget{}, target: true},

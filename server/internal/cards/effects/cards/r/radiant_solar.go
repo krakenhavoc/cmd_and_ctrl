@@ -20,9 +20,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "21a86dcd-03e3-409b-b214-5feed07db584",
-		Name:            "Radiant Solar",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "21a86dcd-03e3-409b-b214-5feed07db584",
+		Name:         "Radiant Solar",
+		Completeness: effects.CompletenessFull,
+		// #8338: it ventures into the dungeon once.
+		Purpose:         game.Purpose{Ventures: 1},
 		PrintedKeywords: []string{"flying", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, radiantSolarEntered, effects.VentureLabel("Radiant Solar"), effects.Venture),

@@ -307,6 +307,16 @@ func TestF002KetriaPutsTheChosenKeywordCounter(t *testing.T) {
 	}
 	effectstest.AnswerPickTarget(t, g, bear)
 	effectstest.PassPriorityAroundTable(t, g)
+	// #8336: each option names the keyword it puts on the creature, so a
+	// bot can price it (effects.PutChosenCounterOn).
+	if c := effectstest.LatestOptionPickFor(g, me.ID); c != nil {
+		for i, kind := range []string{game.CounterVigilance, game.CounterMenace, game.CounterTrample} {
+			if i >= len(c.PickOptions) || c.PickOptions[i].Grants != kind || !c.PickOptions[i].GrantsStays ||
+				len(c.PickOptions[i].GrantsTo) != 1 || c.PickOptions[i].GrantsTo[0] != bear {
+				t.Errorf("option %d is %+v, want it to grant %s to the creature", i, c.PickOptions, kind)
+			}
+		}
+	}
 	effectstest.AnswerOptionPick(t, g, me.ID, 1)
 	effectstest.PassPriorityAroundTable(t, g)
 	if effectstest.CounterOn(g, bear, game.CounterMenace) != 1 || !effectstest.HasEffectiveKeyword(t, g, bear, "menace") {

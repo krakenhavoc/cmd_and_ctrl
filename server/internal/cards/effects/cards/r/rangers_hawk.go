@@ -2,6 +2,7 @@ package cardsr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Ranger's Hawk — Creature — Bird {W}, 1/1:
@@ -25,6 +26,7 @@ func init() {
 			Label:        "{3}, {T}, Tap another untapped creature you control: Venture into the dungeon. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{3}"), effects.TapCost(), effects.TapAnotherUntapped("another untapped creature you control", effects.Creature())),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{Ventures: 1}, // #8338
 			Effect:       effects.Venture,
 		}},
 	})

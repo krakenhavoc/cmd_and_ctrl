@@ -22,7 +22,9 @@ func init() {
 		OracleID:     "e1e84b14-c521-4eb7-92ed-bde1131e8662",
 		Name:         "Cloister Gargoyle",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{effects.WhenThisEntersVenture("Cloister Gargoyle")},
+		// #8338: it ventures into the dungeon once.
+		Purpose:   game.Purpose{Ventures: 1},
+		Triggered: []game.TriggeredAbility{effects.WhenThisEntersVenture("Cloister Gargoyle")},
 		Static: []game.StaticAbility{
 			effects.PumpWhileCompletedADungeon(effects.ThisPermanent, 3, 0),
 			effects.KeywordWhileCompletedADungeon(effects.ThisPermanent, "flying"),

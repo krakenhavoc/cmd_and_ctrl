@@ -534,6 +534,12 @@ type Purpose struct {
 	// at. Read off the card's target statement by CardPurposeOf, never
 	// declared.
 	TargetsSpell bool
+	// Storm is how many storm triggers the spell has (CR 702.40a; two
+	// are two separate counts, CR 702.40b): each copies it once for every
+	// other spell cast before it this turn (#8330). A reader that orders
+	// a turn's casts now knows to cast it after the rest. Read off the
+	// card's triggered rows by CardPurposeOf, never declared.
+	Storm int
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
@@ -1227,6 +1233,14 @@ type Purpose struct {
 	// takes X/2 where it would take X. Refused without one of them, and
 	// off the card.
 	HalvesX bool
+	// Ventures is how many times it ventures into the dungeon (CR
+	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
+	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
+	// an activated row of the controller's own does (Dungeon Map's 1).
+	// A reader prices each at the room it would enter, from the
+	// controller's dungeon on the board. Refused below zero and on
+	// every other slot.
+	Ventures int
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the
@@ -1236,6 +1250,13 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// EachPlayerLosesLifeShare is set on a permanent whose enters effect
+	// makes each player, its controller among them, lose 1/N of their
+	// life, rounded up, N this number (#8333): Dire Fleet Ravager's 3.
+	// The amounts are read off every life total before any is lost (CR
+	// 608.2c), so a reader counts each seat's from its own total.
+	// Refused off the card and below 2.
+	EachPlayerLosesLifeShare int
 	// DamageBonus is set on a permanent that makes the damage its
 	// controller's sources deal to opponents bigger while it is on the
 	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a
@@ -3353,6 +3374,18 @@ func picksOnlyTheStack(ts *TargetSpec) bool {
 	return ts.ClauseCount() > 0
 }
 
+// stormRowsOf counts d's storm triggers (Purpose.Storm): the rows
+// effects.Storm builds, which fire from the stack as the spell is cast.
+func stormRowsOf(d *CardDef) int {
+	n := 0
+	for i := range d.Triggered {
+		if d.Triggered[i].Key == stormRowKey && d.Triggered[i].FromStack {
+			n++
+		}
+	}
+	return n
+}
+
 // declaredPurpose is the definition's own Purpose, zero when it declares
 // none.
 func (d *CardDef) declaredPurpose() Purpose {
@@ -3405,6 +3438,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	p.FaceUp = d.faceUpPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
+	p.Storm = stormRowsOf(d)
 	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {
 		// #7150: a permanent that lost its abilities (CR 613.1f) shrinks
 		// nothing, and lists no static row either.
@@ -3548,6 +3582,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
+		Storm:                       max(p.Storm, o.Storm),
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
 		StunsTarget:                 p.StunsTarget + o.StunsTarget,

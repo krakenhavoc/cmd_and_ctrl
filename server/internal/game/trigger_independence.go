@@ -119,6 +119,14 @@ const (
 	// the set changes with any permanent another item puts onto the
 	// battlefield under that player.
 	FootprintCounterOnEachSubtype FootprintKind = "counter_on_each_subtype"
+	// FootprintCounterOnEachCreature: N counters of kind Counter on each
+	// creature the item's controller controls, read as the item resolves
+	// (Cathars' Crusade's "put a +1/+1 counter on each creature you
+	// control", #8341). FootprintCounterOnEachSubtype without the subtype:
+	// the creatures are read through the layers, and the set changes with
+	// any permanent another item puts onto the battlefield under that
+	// player.
+	FootprintCounterOnEachCreature FootprintKind = "counter_on_each_creature"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintSacrificeTargets: its controller sacrifices each permanent
@@ -598,6 +606,10 @@ type triggerAccess struct {
 	// another item that puts a permanent onto the battlefield under that
 	// player can add one.
 	subtypeReads []string
+	// creatureSetReads is set when a FootprintCounterOnEachCreature step
+	// counts every creature under the item's controller as it resolves
+	// (#8341): subtypeReads with no subtype.
+	creatureSetReads bool
 	// tokenWatches are the event kinds the keyword triggers of a token
 	// the item creates watch. Such a token enters partway through the
 	// batch, so it sees the events of the items after it and not of
@@ -680,6 +692,18 @@ func (e footprintEntry) mayHaveSubtype(subtypes []string, typesChange bool) bool
 	return false
 }
 
+// mayBeCreature reports whether the entering permanent might be a
+// creature (#8340): a token whose template is typed and names no
+// creature type is not one, unless a static on the board could give it
+// a type (typesChange). An entry the footprint doesn't type might be
+// anything.
+func (e footprintEntry) mayBeCreature(typesChange bool) bool {
+	if e.typeLine == "" || typesChange {
+		return true
+	}
+	return Card{TypeLine: e.typeLine}.IsCreature()
+}
+
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
 // filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
@@ -721,6 +745,9 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange b
 			continue
 		}
 		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+			continue
+		}
+		if w.Creature && !e.mayBeCreature(typesChange) {
 			continue
 		}
 		return true
@@ -1153,7 +1180,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// resolves (#8298), and a puts a permanent onto the battlefield
 	// under that player: one entering before b is counted, one after is
 	// not. An entry the footprint does not place is read as anyone's.
-	if len(b.subtypeReads) > 0 && a.entersUnder(b.controller) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads) && a.entersUnder(b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -1705,7 +1732,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
-			FootprintCounterOnEachSubtype, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
+			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
@@ -1724,7 +1751,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
@@ -2012,6 +2039,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.traitReads = true
 		a.subtypeReads = append(a.subtypeReads, word)
+		a.emit(EventCounterPlaced)
+	case FootprintCounterOnEachCreature:
+		// B11PutCountersOnEachCreatureYouControl's read: every creature
+		// the controller controls, through the layers. Each is written;
+		// the set itself is read.
+		if s.N <= 0 || s.Counter == "" {
+			return false
+		}
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller == you && c.IsCreature() {
+				a.reads[c.InstanceID] = true
+				a.writes[c.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.creatureSetReads = true
 		a.emit(EventCounterPlaced)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
@@ -2912,7 +2956,7 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
