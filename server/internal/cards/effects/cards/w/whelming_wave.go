@@ -36,7 +36,7 @@ func init() {
 		Name:         "Whelming Wave",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: Krakens, Leviathans, Octopuses and Serpents stay.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Kraken,Leviathan,Octopus,Serpent"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BounceAllMatching{
 				Match: effects.Except(effects.Creature(), effects.AnySubtype("Kraken", "Leviathan", "Octopus", "Serpent")),

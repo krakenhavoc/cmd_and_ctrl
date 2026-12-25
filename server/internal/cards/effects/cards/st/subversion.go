@@ -22,9 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Subversion — each opponent loses 1 life; you gain life equal to the life lost this way",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.B21DrainEachOpponentAndGainTheTotal(g, item, 1)
-				}),
+				effects.Do(effects.DrainEachOpponentGainTheTotal{N: 1})),
 		},
 	})
 }

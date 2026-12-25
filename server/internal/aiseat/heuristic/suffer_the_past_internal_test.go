@@ -40,6 +40,10 @@ func withSufferDeclared(in aiseat.Input) aiseat.Input {
 func TestSufferThePastIsNotAimedAtItsOwnGraveyard(t *testing.T) {
 	const self = "targeting heuristic0 "
 	pick := func(cfg Config, in aiseat.Input) string {
+		// #8035: the bot's own Llanowar Elves is on the stack, and since
+		// CastWaitsForOwnManaSpell every cast waits for it. Off here, so
+		// the test still reads the cast's own price.
+		cfg.CastWaitsForOwnManaSpell = false
 		d, err := NewWithConfig(cfg).Decide(context.Background(), in)
 		if err != nil {
 			t.Fatal(err)

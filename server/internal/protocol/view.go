@@ -158,9 +158,11 @@ type GameView struct {
 	// when the stack is empty. Added in S13.1.
 	StackItems []StackItemView `json:"stack_items,omitempty"`
 	// PendingTriggers is the APNAP-ordered queue of triggered
-	// abilities waiting to hit the stack (CR 603.3b). Drained on
-	// next priority-grant boundary. Empty when no triggers are
-	// pending. Added in S13.1.
+	// abilities waiting to hit the stack (CR 603.3b): the active
+	// player's first, then each other player's in turn order, the
+	// order the drain puts them on the stack, each player's own in
+	// the order they triggered (#7990). Drained on next priority-grant
+	// boundary. Empty when no triggers are pending. Added in S13.1.
 	PendingTriggers []StackItemView `json:"pending_triggers,omitempty"`
 	// DelayedTriggers is the queue of CR 603.7 delayed triggered
 	// abilities still owed — "at the beginning of the next end step,
@@ -197,6 +199,15 @@ type GameView struct {
 	// chosen source is announced as the shield is made. Empty on nearly
 	// every turn.
 	DamageShields []string `json:"damage_shields,omitempty"`
+	// PlayerShields is what the shields that prevent ALL damage, or all
+	// combat damage, that would be dealt to a player this turn from any
+	// source decide (#7728): the protected player's id ("" for every
+	// player, a cast Fog) and whether only combat damage is prevented.
+	// DamageShields is the banner's text; this is for a seat that has to
+	// know whether the damage pointed at it is already prevented
+	// (Selfless Squire). A shield against one source, a charged one or
+	// one on permanents is not here. Public, oldest first.
+	PlayerShields []PlayerShieldView `json:"player_shields,omitempty"`
 	// DamageMultipliers is one line per live "it deals double (triple)
 	// that damage instead" effect a resolved spell or ability made (ADR
 	// 0108 §3 decision 4), oldest first — the game banner's lines:
@@ -1443,6 +1454,14 @@ type PickOptionView struct {
 	// GrantsStays: the keyword stays rather than ending with the turn,
 	// a keyword counter (CR 122.1b, #7834).
 	GrantsStays bool `json:"grants_stays,omitempty"`
+	// AbilityRows is, on an "as this enters, choose A or B" prompt whose
+	// words gate the permanent's own abilities (the Sieges, #7952, ADR
+	// 0245), the abilities it will have with this word and does not have
+	// without it, as its own ability_rows would list them. Read off the
+	// gates, so a card declares nothing. Public: the permanent is face up
+	// on the battlefield and prints them. Absent on every other option,
+	// and on a word that only gates keywords or nothing.
+	AbilityRows []AbilityRowView `json:"ability_rows,omitempty"`
 }
 
 // LegalTargetsView is the wire shape of game.LegalTargets: player
@@ -4164,6 +4183,14 @@ type CardView struct {
 	NoUntap     *NoUntapView   `json:"no_untap,omitempty"`
 	Counters    map[string]int `json:"counters,omitempty"`
 	IsCommander bool           `json:"is_commander,omitempty"`
+
+	// UntapsOnOthersTurns (#8010) is set on a battlefield permanent that
+	// an untap-step permission untaps during the untap step of every
+	// other live player (Endbringer's "during each other player's untap
+	// step", Seedborn Muse's permanents): tapping it costs no block on
+	// the next player's turn. Public, from the permanents' printed text.
+	UntapsOnOthersTurns bool `json:"untaps_on_others_turns,omitempty"`
+
 	// IsCompanion marks a deck's revealed companion (ADR 0172 §3),
 	// outside the game or after it has come into the game. Public: the
 	// card was revealed to the table. The client's "Companion" badge.
@@ -4244,8 +4271,10 @@ type CardView struct {
 	LandTypeEffects []LandTypeEffectView `json:"land_type_effects,omitempty"`
 	// Anthems are this permanent's declared "+N/+N" statics with the
 	// creatures each reaches now (#7214, ADR 0242, anthem_view.go):
-	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
-	// battlefield only; omitted when empty.
+	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public on
+	// the battlefield; omitted when empty. On a hand card (#8173,
+	// stampHandAnthems) the creatures it would reach if its owner cast
+	// it now, cleared with the card for a seat that can't see it.
 	Anthems []AnthemView `json:"anthems,omitempty"`
 	// KeywordGrants are the keywords this permanent's declared statics
 	// give other creatures now (#7498, ADR 0242's amendment): Ainok
@@ -5736,6 +5765,14 @@ type CardFaceView struct {
 	// another card (S82 GAP12, Werewhat). Omitted for every printed face,
 	// whose art is the card's scryfall_id at this face's index.
 	ScryfallID string `json:"scryfall_id,omitempty"`
+	// Purpose is what a cast of THIS face does (ADR 0126), read off the
+	// face's own catalog key (#8034): Earth, Heaven // Earth's aftermath
+	// half, sweeps the creatures without flying, which CardView.Purpose,
+	// the front face's, does not say. Stamped beside the cast surface, on
+	// a face the card offers a cast of other than the one that is up, and
+	// absent on every other face and on a face whose catalog entry
+	// declares nothing.
+	Purpose *PurposeView `json:"purpose,omitempty"`
 
 	// CastSurfaceView is the announce surface of a cast of THIS face
 	// out of the zone the card is sitting in (#992) — the same field
@@ -7592,12 +7629,13 @@ func viewOfGameLocked(g *game.Game) GameView {
 			Match:                 viewOfMatch(g, ids),
 			NoCommanders:          !g.HasCommanderLocked(),
 			StackItems:            viewOfStackItemsInStackOrder(g),
-			PendingTriggers:       viewOfStackItemSlice(g, g.PendingTriggers),
+			PendingTriggers:       viewOfStackItemSlice(g, pendingTriggersInAPNAPOrder(g)),
 			DelayedTriggers:       viewOfDelayedTriggers(g),
 			SplitSecondActive:     g.SplitSecondActive,
 			DamageCantBePrevented: g.DamageCantBePreventedThisTurnLabels(),
 			ExileIfCreaturesDie:   g.ExileIfCreaturesWouldDieThisTurnLabels(),
 			DamageShields:         g.DamageShieldLabels(),
+			PlayerShields:         viewOfPlayerShields(g.PlayerDamageShields()),
 			DamageMultipliers:     g.DamageMultiplierLines(),
 			DamageRedirections:    g.DamageRedirectionLines(),
 			AttackDirections:      viewOfAttackDirections(g.AttackDirectionsInForceForView()),
@@ -7663,6 +7701,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
+		stampHandAnthems(g, view.Seats)
 		stampKeywordGrants(g, &view.Battlefield)
 		stampBlockerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
@@ -8945,6 +8984,13 @@ func stampCastableFaces(g *game.Game, caster uuid.UUID, c *CardView, kind game.Z
 			s.applyPublicToFace(&c.Faces[i], kind)
 		}
 		c.Faces[i].stampsFor(caster, s)
+		// #8034: what another face's cast does, from its own catalog key
+		// (the face that is up is CardView.Purpose).
+		if i != c.ActiveFace && c.Faces[i].Purpose == nil {
+			face := live
+			face.SetFace(i)
+			c.Faces[i].Purpose = viewOfPurpose(game.CardPurposeOfPtr(&face))
+		}
 	}
 	// ADR 0103, CR 702.102a: a split card with fuse in its owner's hand
 	// also offers the fused cast of both halves.
@@ -12376,11 +12422,16 @@ func stampNoUntap(g *game.Game, view *ZoneView) {
 	// battlefield, not once per permanent.
 	restricted := g.UntapStepRestrictedCheckerLocked()
 	cant := g.CantBecomeUntappedCheckerLocked()
+	others := g.OtherUntapStepCheckerLocked()
 	for i := range view.Cards {
 		if i >= len(g.Battlefield.Cards) {
 			break
 		}
 		card := &g.Battlefield.Cards[i]
+		// #8010: untapped on other players' turns too.
+		if others(card) {
+			view.Cards[i].UntapsOnOthersTurns = true
+		}
 		// A face-down permanent has no abilities, so its own static
 		// restriction reads false — but a hold (#1313) comes from
 		// ANOTHER object's resolved ability and applies face-down or
@@ -13170,8 +13221,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget ||
 			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
-			for _, opt := range c.PickOptions {
+			gated := g.AsEntersOptionRows(c)
+			for i, opt := range c.PickOptions {
 				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Sacrifices: opt.Sacrifices, Dungeon: opt.Dungeon, Room: opt.Room, Grants: opt.Grants, GrantsStays: opt.GrantsStays}
+				if i < len(gated) {
+					out.AbilityRows = viewOfAbilityRowList(gated[i])
+				}
 				if opt.GivesSourceTo != uuid.Nil {
 					out.GivesSourceTo = opt.GivesSourceTo.String()
 				}
@@ -13652,6 +13707,38 @@ func viewOfStackItemSlice(g *game.Game, items []*game.StackItem) []StackItemView
 	if len(out) == 0 {
 		return nil
 	}
+	return out
+}
+
+// pendingTriggersInAPNAPOrder is g.PendingTriggers in the order the
+// APNAP drain places them (CR 603.3b, drainPendingTriggersAPNAPLocked):
+// the active player's first, then each other seat's in turn order
+// (reversed turn order included), and within one controller the queue
+// order. A controller with no seat sorts last, in queue order. The
+// queue itself is in the order things triggered, which interleaves the
+// seats (#7990).
+func pendingTriggersInAPNAPOrder(g *game.Game) []*game.StackItem {
+	items := g.PendingTriggers
+	n := len(g.Seats)
+	if len(items) < 2 || n == 0 || g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= n {
+		return items
+	}
+	rank := make(map[uuid.UUID]int, n)
+	for off := 0; off < n; off++ {
+		if s := g.SeatInTurnOrderForEffect(g.Turn.ActiveSeat, off); s >= 0 && s < n && g.Seats[s] != nil {
+			rank[g.Seats[s].ID] = off
+		}
+	}
+	rankOf := func(it *game.StackItem) int {
+		if it != nil {
+			if r, ok := rank[it.Controller]; ok {
+				return r
+			}
+		}
+		return n
+	}
+	out := slices.Clone(items)
+	sort.SliceStable(out, func(i, j int) bool { return rankOf(out[i]) < rankOf(out[j]) })
 	return out
 }
 
@@ -14689,6 +14776,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		DamageCantBePrevented: v.DamageCantBePrevented,
 		ExileIfCreaturesDie:   v.ExileIfCreaturesDie,
 		DamageShields:         v.DamageShields,
+		PlayerShields:         v.PlayerShields,
 		DamageMultipliers:     v.DamageMultipliers,
 		DamageRedirections:    v.DamageRedirections,
 		AttackDirections:      v.AttackDirections,

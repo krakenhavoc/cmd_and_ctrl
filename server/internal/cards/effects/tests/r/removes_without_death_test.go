@@ -67,3 +67,15 @@ func TestStealsDeclareRemovesByExile(t *testing.T) {
 		t.Errorf("Act of Treason declares RemovesByExile; its steal ends at end of turn")
 	}
 }
+
+// #8046: Ashes to Ashes exiles both its targets, so it declares
+// RemovesByExile and Selfless Spirit's indestructible is no answer to it.
+func TestAshesToAshesDeclaresItsExile(t *testing.T) {
+	spec, ok := effects.Lookup("944a52d9-bb14-43c5-8d05-2afaf023dc9f")
+	if !ok || spec.Name != "Ashes to Ashes" {
+		t.Fatalf("Ashes to Ashes is not registered under its oracle id")
+	}
+	if !spec.Purpose.RemovesByExile {
+		t.Errorf("Ashes to Ashes does not declare RemovesByExile")
+	}
+}

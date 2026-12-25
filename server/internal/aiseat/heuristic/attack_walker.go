@@ -139,6 +139,11 @@ func (p *Policy) walkerAttack(st *state, m legal.Move, atk *protocol.CardView, h
 	if !ok || push[w.Controller] || secured[w.Controller] {
 		return 0, "", false
 	}
+	// #7611: a vigilant bounce-off (attack_walker_bounce.go).
+	if bv, bounce := p.walkerBounceOff(st, m, atk, w); bounce && bv > v {
+		v = bv
+		reason += " (bounces off, vigilant)"
+	}
 	// #7284: the reserve yields to a certain kill (attack_reserve_walker.go).
 	if keepHome > 0 && available <= keepHome && !hasKeyword(atk, "vigilance") && !p.reserveYieldsToWalkerKill(st, atk, w, home) {
 		return 0, "", false

@@ -165,6 +165,18 @@ type UntapPricer interface {
 	UntapPrice(in Input) legal.UntapOrder
 }
 
+// SearchOrderer is an optional Policy extension (#8154). A policy that
+// implements it ranks the candidates of its own library search, and the
+// enumerator, which caps the picks it offers, offers the best first; one
+// that does not gets the library's order, exactly as before.
+//
+// `in` carries the View and the Seat and NOT the moves: it is called to
+// build the move list. The returned function is called once per card
+// during that one enumeration and must not retain anything.
+type SearchOrderer interface {
+	SearchOrder(in Input) legal.SearchOrder
+}
+
 // ManaKeeper is an optional Policy extension (#6677, #6678). A policy
 // that implements it prices its own untapped mana sources by what
 // leaving each one untapped is worth, and the enumerator names the ones

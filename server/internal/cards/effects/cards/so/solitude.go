@@ -43,10 +43,8 @@ func init() {
 			),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
 			// "OTHER target creature": the clause is built per source so
 			// Solitude itself is never a legal pick (a static Targets
 			// clause is not handed the source).

@@ -238,6 +238,21 @@ func (c CondFewerCountersOnThis) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondSource, c.N), c.Kind != "" && c.N > 0
 }
 
+// CondThisUntapped is "if this permanent is untapped" (Howling Mine,
+// #7984), read off the source as it resolves: a source that has left
+// the battlefield answers with the card wherever it went, as Howling
+// Mine always has, and a card the game can no longer find does not hold.
+type CondThisUntapped struct{}
+
+func (CondThisUntapped) Holds(ctx *Context) bool {
+	card, ok := ctx.Game.LookupCardForEffect(ctx.Source())
+	return ok && !card.Tapped
+}
+
+func (CondThisUntapped) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondSource, 0), true
+}
+
 // CondManaSpentExceedsThis is increment's "if this permanent is a creature
 // and the amount of mana spent to cast that spell is greater than this
 // creature's power or this creature's toughness" (CR 702.191a): the mana

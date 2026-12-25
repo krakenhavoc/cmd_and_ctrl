@@ -106,7 +106,9 @@ func smartPassApplies(v *protocol.GameView, me string, moves []legal.Move) (int,
 		// opponent's item can't resolve until every player has passed with
 		// it on top (CR 117.4, 608.1), so the stop for it comes then. The
 		// seat's own spell or activated ability on top of an opponent's
-		// item is not covered.
+		// item is not covered here: the server marks a move aimed only at
+		// the opponent's item below answers_now false (#7992), so it is no
+		// response, and any other move is read as usual.
 		ownTrigger := topIsOwnTrigger(v, me)
 		if ownTrigger || ownsEveryStackItem(v, me) {
 			if ownTrigger {
@@ -280,6 +282,12 @@ func moveIsResponse(m legal.Move, sorcery, onStack, combat, defending bool) bool
 		// response whatever its kind, as the mark replaces the flags above.
 		if answersNow(m) {
 			return !sorcery
+		}
+		// #8108: a false one is no response, as on a cast (#4734):
+		// turning face up in the seat's own declare step with nothing
+		// attacking (#7991).
+		if m.AnswersNow != nil {
+			return false
 		}
 		return specialActionKind(m) == specialTurnFaceUp
 	}

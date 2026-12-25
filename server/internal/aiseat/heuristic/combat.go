@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -35,7 +36,97 @@ func hasKeyword(c *protocol.CardView, kw string) bool {
 		return false
 	}
 	for _, a := range c.Abilities {
-		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)), kw) {
+		if keywordPrefix(a, kw) {
+			return true
+		}
+	}
+	return false
+}
+
+// keywordPrefix is strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)),
+// kw), without the allocation (#7962). The crack-back's matchings ask
+// couldBlock, and so this, millions of times on a crowded board, and the
+// lowered copies were most of a slow decision's time. An all-ASCII a is
+// trimmed and folded in place, which is exactly what TrimSpace and
+// ToLower do to it; anything else takes the original path.
+func keywordPrefix(a, kw string) bool {
+	// The common case first: a first byte that is ASCII and no space is
+	// neither trimmed nor changed by ToLower except to lowerASCII, whatever
+	// follows it, so a kw that starts otherwise is no prefix.
+	if len(a) > 0 && len(kw) > 0 && a[0] < utf8.RuneSelf && !asciiSpace(a[0]) && lowerASCII(a[0]) != kw[0] {
+		return false
+	}
+	if !ascii(a) {
+		return strings.HasPrefix(strings.ToLower(strings.TrimSpace(a)), kw)
+	}
+	s, e := 0, len(a)
+	for s < e && asciiSpace(a[s]) {
+		s++
+	}
+	for e > s && asciiSpace(a[e-1]) {
+		e--
+	}
+	if e-s < len(kw) {
+		return false
+	}
+	for i := 0; i < len(kw); i++ {
+		if lowerASCII(a[s+i]) != kw[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// ascii reports whether a is all ASCII.
+func ascii(a string) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
+// asciiSpace is the ASCII part of unicode.IsSpace, which TrimSpace trims.
+func asciiSpace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\v' || b == '\f' || b == '\r'
+}
+
+// lowerASCII is b as strings.ToLower maps an ASCII byte.
+func lowerASCII(b byte) byte {
+	if 'A' <= b && b <= 'Z' {
+		return b + 'a' - 'A'
+	}
+	return b
+}
+
+// mayLandwalk reports whether some ability of c could be a landwalk
+// keyword: every one names "walk", so an all-ASCII ability without it,
+// in any case, is none (#7962: landwalkBites asks fourteen keywords of
+// every attacker in every couldBlock). An ability that is not all ASCII
+// is always a maybe.
+func mayLandwalk(c *protocol.CardView) bool {
+	if c == nil {
+		return false
+	}
+	for _, a := range c.Abilities {
+		if containsWalk(a) {
+			return true
+		}
+	}
+	return false
+}
+
+// containsWalk reports whether a holds "walk" in any ASCII case, or is
+// not all ASCII.
+func containsWalk(a string) bool {
+	for i := 0; i < len(a); i++ {
+		if a[i] >= utf8.RuneSelf {
+			return true
+		}
+	}
+	for i := 0; i+4 <= len(a); i++ {
+		if lowerASCII(a[i]) == 'w' && lowerASCII(a[i+1]) == 'a' && lowerASCII(a[i+2]) == 'l' && lowerASCII(a[i+3]) == 'k' {
 			return true
 		}
 	}
@@ -482,8 +573,15 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		def := st.evals[ap.Target]
 		if atk != nil && def == nil {
 			// An opponent's planeswalker (attack_walker.go).
-			if v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies); ok && (best < 0 || v > bestVal) {
+			v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies)
+			if ok && (best < 0 || v > bestVal) {
 				best, bestVal, bestReason = i, v, reason
+			}
+			// #7611: sent as a bounce-off is (attack_walker_bounce.go).
+			if ok && v > 0 && (free < 0 || v > freeVal) {
+				if _, bounce := p.walkerBounceOff(st, moves[i], atk, st.bf[ap.Target]); bounce {
+					free, freeVal, freeReason = i, v, reason+", nothing to lose"
+				}
 			}
 			continue
 		}
@@ -528,6 +626,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if tax := attackTaxValue(moves[i]); tax > 0 {
 			v -= float64(tax) * p.cfg.AttackTaxPenalty
 			reason += fmt.Sprintf(" (pays %d)", tax)
+			// #8101: and the held removal the tax strands
+			// (attack_tax_held.go).
+			if !push[ap.Target] {
+				if k, name := p.attackTaxHeldCost(st, moves[i]); k > 0 {
+					v -= k
+					reason += fmt.Sprintf(" (spends the mana held for %s −%.2f)", name, k)
+				}
+			}
 		}
 		if push[ap.Target] && p.cfg.PushByKill {
 			// #6726: priced by what it adds to the kill (push_value.go).
@@ -898,8 +1004,10 @@ func matchBlocks(menace bool, attackers, blockers []*protocol.CardView, can func
 		return false
 	}
 	through := 0
+	seen := make([]bool, len(blockers))
 	for _, ai := range byPower(attackers) {
-		if !augment(ai, make([]bool, len(blockers))) {
+		clear(seen)
+		if !augment(ai, seen) {
 			through += combatPower(attackers[ai])
 		}
 	}
@@ -1217,6 +1325,9 @@ var landwalkLand = []struct {
 // land `defender` controls switches on, reading each land's effective
 // type line from the view ("Snow Land — Island").
 func landwalkBites(st *state, defender string, atk *protocol.CardView) bool {
+	if !mayLandwalk(atk) {
+		return false
+	}
 	for _, lw := range landwalkLand {
 		if !hasKeyword(atk, lw.keyword) {
 			continue
@@ -1302,6 +1413,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// damage leaves (block_halving.go).
 	hv := p.halvingHits(st, incoming, life, through)
 	through = hv.loss(0, 0)
+	// #7728 (Config.BlockReadsPlayerShields): a shield already up that
+	// prevents all combat damage to the bot leaves none to block for
+	// (block_player_shield.go).
+	shielded := p.combatShielded(st)
+	if shielded {
+		through = 0
+	}
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
@@ -1405,7 +1523,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					walker = true
 					reason = "block for my planeswalker"
 				}
-			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 {
+			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 && !shielded {
 				deathCost = 0
 				if fogCovers {
 					// The Fog comes only while the damage left is
@@ -1467,7 +1585,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.
-			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 {
+			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 && !shielded {
 				v += pv
 				chump = false
 				if reason == "trade" || reason == "menace block" {
@@ -1476,7 +1594,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 			// #7226 (Config.BlockForCrown): the monarch or the
 			// initiative this block keeps (crown_block.go).
-			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 {
+			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 && !shielded {
 				v += cv
 				chump = false
 				reason += ", keeps the crown"
@@ -1555,6 +1673,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if bandSaved == 0 {
 				left := through - max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
 				v -= p.neededElsewhere(st, moves, atk, adding, gang, func(s int) float64 {
+					if shielded {
+						return 0
+					}
 					if desperate || nextLethal {
 						return p.desperateSaved(st, life, left, s)
 					}
@@ -1580,6 +1701,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// that join a block and complete its kill together.
 			if !record && p.cfg.BlockPairKills && (len(have) == 0 || p.cfg.BlockGangPairKills) && len(adding) == 1 && bandSaved == 0 {
 				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], func(s int) float64 {
+					if shielded {
+						return 0
+					}
 					if fogCovers {
 						// A pair that ends the lethal sends the Fog home.
 						if life-(through-s) > 0 {

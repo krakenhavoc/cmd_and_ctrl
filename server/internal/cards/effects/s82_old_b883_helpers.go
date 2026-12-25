@@ -60,8 +60,9 @@ func OldB883CounterActivatedAbilityUnlessItsControllerPays(cost, name string) Ef
 // would be dealt.
 func OldB883BronzeHorseGuard() game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventDamage || ev.DamageTarget != src.InstanceID {
 				return false

@@ -20,8 +20,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkAwayFromThis("Sanctum of Serra — destroy all nonland permanents",
-				effects.Do(effects.DestroyAllMatching{Match: effects.Nonland()})),
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkAwayFromThis("Sanctum of Serra — destroy all nonland permanents",
+				effects.Do(effects.DestroyAllMatching{Match: effects.Nonland()})), game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy}),
 			effects.WheneverChaosEnsues("Sanctum of Serra — you may have your life total become 20",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayChoice{

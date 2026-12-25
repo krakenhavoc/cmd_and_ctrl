@@ -75,7 +75,10 @@ func TestDuelDoesNotBurnTheFaceOverAManaCreature(t *testing.T) {
 	elves.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{G}"}}
 	in := duelTurnOne(t, 20, nil, nil, []protocol.CardView{elves},
 		castMove(t, 0, cardID(20), "Burst Lightning at the Elves", cardTarget(elves.InstanceID)))
-	if got := chose(t, in, decide(t, earlyFaceBurn(), in)); got != "Burst Lightning at the face" {
+	// #8055 (duel_dork_kill.go) prices the turn-one Elves above the face on
+	// its own, so the guard turns it off too.
+	guard := withConfig(func(c *heuristic.Config) { c.DuelFaceBurnReach, c.DuelOpeningDorkKill = false, false })
+	if got := chose(t, in, decide(t, guard, in)); got != "Burst Lightning at the face" {
 		t.Fatalf("with the switch off chose %q; the test no longer shows the face burn", got)
 	}
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Burst Lightning at the face" {

@@ -45,12 +45,10 @@ func init() {
 			Label: "Rest in Peace: exile instead of a graveyard",
 		}.Build()},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Key:    "Rest in Peace — exile all graveyards",
-			Effect: effects.B02ExileAllGraveyards,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Key:       "Rest in Peace — exile all graveyards",
+			Effect:    effects.B02ExileAllGraveyards,
 		}},
 	})
 }

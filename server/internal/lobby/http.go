@@ -1405,6 +1405,11 @@ type createGameRequest struct {
 	// /games/{id}/settings would apply it. The host can still change it
 	// there while the table is in the lobby.
 	Planechase bool `json:"planechase,omitempty"`
+	// Casual turns on the "Casual: any card" option (seam S7-32,
+	// #8042), applied through the engine's UpdateSettings exactly as
+	// PATCH /games/{id}/settings with {"casual": true} would. A refusal
+	// deletes the table, as a refused best_of does.
+	Casual bool `json:"casual,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "commander" (the
 	// default when empty) or "standard". Applied through the engine's
 	// UpdateSettings as soon as the creator has sat down, before any bot
@@ -1602,12 +1607,6 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 		if from != "" && from != setupFromLast {
 			return httpError(http.StatusBadRequest, fmt.Sprintf("unknown setup %q (want %q)", body.Setup, setupFromLast))
 		}
-		// ADR 0216 owner answer 3: refused before a table exists, so a
-		// server that does not offer Planechase never makes a table
-		// the creator did not ask for.
-		if body.Planechase && !c.Lobby.PlanechaseOffered() {
-			return game.ErrPlanechaseNotOffered
-		}
 
 		format := game.Format(strings.ToLower(strings.TrimSpace(body.Format)))
 		formatSpec, known := game.LookupFormat(format)
@@ -1709,6 +1708,19 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			on := true
 			if _, perr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Planechase: &on}); perr != nil && c.Log != nil {
 				c.Log.Warn("planechase on create failed", "game_id", meta.ID.String(), "err", perr)
+			}
+		}
+		if body.Casual {
+			// Seam S7-32 (#8042): before any deck is uploaded, so the
+			// option is on for every deck check the table makes.
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			on := true
+			if _, cerr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Casual: &on}); cerr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return cerr
 			}
 		}
 		if body.VoiceRoom {
@@ -2966,6 +2978,8 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		spend.ClassLevel = price.Ability.ClassLevel
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
+		// #8166: the card cycling or ninjutsu moves is not held.
+		spend = spend.WithSourceLeaving(price.Ability, price.Zone)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
 		// #1212: no source wish for an ability. "If mana from a
 		// Treasure was spent to activate this ability" (Forsworn
@@ -5364,7 +5378,7 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// game's state cannot satisfy (422), which is the documented
 	// rejection and the one a client is expected to pre-empt by
 	// disabling the control.
-	case errors.Is(err, game.ErrInvalidSetting), errors.Is(err, game.ErrPlanechaseNotOffered),
+	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),

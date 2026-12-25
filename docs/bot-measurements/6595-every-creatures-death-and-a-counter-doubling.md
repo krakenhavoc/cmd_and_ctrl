@@ -9,7 +9,7 @@ declares `doubles_team_counters` and is priced by the counters it puts
 Konrad declare `death_payoff_any_creature`, and their drain yields and
 Sanguine Bond's count the opponents' creatures expected to die
 (`Config.DeathsAnyCreature`). `heuristic-noengines6` seats both off.
-See [bot.md](../bot.md#every-creatures-death-and-a-counter-doubling-6595-s75).
+See [bot.md](../bot/6595-every-creatures-death-and-a-counter-doubling.md).
 
 Measured on develop `3b2996c94` plus this change, 2026-12-16 UTC, decks
 from the `work/s82-cards` dump with its 35 `reversible_card` printings

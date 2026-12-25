@@ -193,6 +193,11 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 					if it.Kind == "spell" && card != nil && card.Purpose != nil && card.Purpose.RemovesByExile && st.exileRemovalKnown {
 						t.beyondDestroy = true
 					}
+					if st.itemBeyondDestroy(it, ref.Slot, ref.Mode, card) {
+						// #8196 (item_beyond_destroy.go): a trigger's, an
+						// activation's or a mode's exile or bounce.
+						t.beyondDestroy = true
+					}
 					add(i, threatRemoval, conf, 0, nil, false)
 				}
 			}

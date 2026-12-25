@@ -2,7 +2,7 @@
 
 `Config.SearchUntappedLands` prices a searched land by how it enters, and
 a search prompt's options now carry each card's `purpose`
-([bot.md](../bot.md#how-a-searched-land-enters-6634-s75)). It passes
+([bot.md](../bot/6634-how-a-searched-land-enters.md)). It passes
 `judged-7d148c25-702-s1` (Polluted Delta takes Underground Sea, which
 casts the Infernal Grasp in hand, not Raffine's Tower), whose line left
 `known-misses.txt`, and changes no other suite position. That position's

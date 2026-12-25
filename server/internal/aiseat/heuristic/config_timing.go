@@ -1,0 +1,462 @@
+package heuristic
+
+// TimingConfig holds the switches and numbers for which window a play
+// waits for, and what is held up. Config embeds it.
+type TimingConfig struct {
+	// LeftoverWindows turns on ADR 0126 §5's two windows: the bot's
+	// own last main phase and the end step of the seat whose turn
+	// comes just before the bot's, each with an empty stack. Mana
+	// empties between steps and a tapped permanent untaps in its
+	// controller's untap step, so in those windows a move that costs
+	// only mana and taps spends nothing the bot would otherwise keep,
+	// and it needs to clear only LeftoverThreshold. Off (the zero
+	// value) is the pre-S66 heuristic.
+	LeftoverWindows bool
+	// LeftoverThreshold is the bar a mana-and-taps move clears in one
+	// of the two windows (ADR 0126 §5), in place of PassThreshold or
+	// InstantThreshold. A move that also costs life, a sacrifice, a
+	// discard, another card or a counter keeps the normal bar. Read
+	// only while LeftoverWindows is on, and only when it is LOWER than
+	// the normal bar.
+	LeftoverThreshold float64
+	// TapByTiming prices tapping one of the bot's untapped creatures by
+	// when it happens (ADR 0126 §5): nothing in the end step just before
+	// the bot's turn, because the creature untaps before any opponent
+	// attacks; the blocker plus the attack it gives up in the bot's own
+	// first main phase, for a creature that could attack, priced as
+	// station already prices it; and the flat blocker price elsewhere.
+	// Off (the zero value) is the pre-S66 flat price everywhere.
+	TapByTiming bool
+	// WaitForMain holds an instant-speed cast in the bot's own upkeep and
+	// draw step, with an empty stack, for its first main phase (ADR 0126's
+	// amendment of 2026-10-12, the owner's gate on #2457, waitmain.go).
+	// Mana tapped there is the mana the main phases would have had, and
+	// the same cast is still on offer in the main phase, beside every
+	// sorcery-speed use of that mana. Off (the zero value) casts it there
+	// whenever it clears InstantThreshold.
+	WaitForMain bool
+	// ActivationsWaitForMain extends WaitForMain to an activated ability
+	// that costs mana (waitmain.go, #6700): Treasure Vault and Academy
+	// Ruins in the bot's own upkeep spent the main phase's mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-upkeepactivations`.
+	ActivationsWaitForMain bool
+	// WaitForMainFromHand extends WaitForMain to the plays from hand that
+	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
+	// another permanent lets the bot make at instant speed, and cycling
+	// or channel. It also lets go of a miracle cast and an upkeep-only
+	// activation, which the main phase would not offer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:WaitForMainFromHand`.
+	WaitForMainFromHand bool
+	// WaitPastTriggers holds WaitForMain's casts and activations in the
+	// bot's own upkeep and draw step when the stack holds only triggered
+	// abilities that target nothing, as with an empty stack (waitmain.go,
+	// #6719). Off (BaselineConfig and the arena's
+	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
+	// before.
+	WaitPastTriggers bool
+	// OnceOfferedCastsSkipHolds keeps every hold rule (held removal,
+	// draws, flash, Ninjas, the main-phase and own-stack waits) off a cast
+	// the window offers once: a resolution_cast prompt's cast (suspend,
+	// discover, Finale of Promise) or an exile play that closes on pass
+	// (once_offered.go, #7269: Suspended Sentence declined off suspend).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-holdsonceoffered`.
+	OnceOfferedCastsSkipHolds bool
+	// HoldThroughEquip keeps it held through an opponent's Equip at its
+	// pick as well, unless the Equipment shields the pick or has a
+	// triggered ability a death could set off (pick_by_outcome.go, #6719).
+	// Off (the zero value) every Equip at the pick releases it.
+	HoldThroughEquip bool
+	// HoldUpMana keeps mana open in the bot's own main phase for an
+	// instant in hand when what that instant is expected to be worth on
+	// the opponents' turns beats what the mana would develop now
+	// (holdup.go, #6596). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-noholdup`.
+	HoldUpMana bool
+	// HoldDrawsForEndStep casts an instant that draws in the end step
+	// before the bot's turn: its main phase holds one that is the
+	// turn's only cast and taps it out, and the other instant-speed
+	// windows hold it with nothing of an opponent's on the stack
+	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noeotdraws`.
+	HoldDrawsForEndStep bool
+	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
+	// from Tomorrow) weigh each X it could be held at beside the best
+	// development the rest of the mana casts, and develop first when
+	// that is worth more than the draw at its largest X alone
+	// (eot_draws.go, #6770). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nodrawladder`.
+	EndStepDrawLadder bool
+	// EndStepDrawRoom prices a draw instant the main phase holds for
+	// the end step before the bot's turn (HoldUpMana's draw hold, the
+	// ladder above) by the room its hand has through the bot's next
+	// turn, not this turn's cleanup (draw_value.go, #6770). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noeotdrawroom`.
+	EndStepDrawRoom bool
+	// HoldSelectionForEndStep extends HoldDrawsForEndStep to an instant
+	// that puts chosen cards into the bot's hand (a declared Tutors: Dig
+	// Through Time, Mystical Teachings), delve paid or not (eot_draws.go,
+	// #6593 round 13). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-noselection`.
+	HoldSelectionForEndStep bool
+	// EndStepDrawEdge is the share of a draw instant's cast price that
+	// holding it for the end step before the bot's turn adds, when
+	// HoldUpMana weighs keeping its mana open against this turn's
+	// development (holdup.go, #6593's last slice). Cast there, the draw
+	// sees the opponents' turns before it chooses and its open mana
+	// threatens an answer through them; priced at exactly its main-phase
+	// cast, the hold lost every tie to a land-drop turn's creature, and
+	// Fact or Fiction and Pull from Tomorrow were cast in under half of
+	// their games. 0 prices the hold at the cast, as before; 0 in
+	// BaselineConfig and the arena's `heuristic-noeotedge`.
+	EndStepDrawEdge float64
+	// HoldFlashCreatures casts a creature with flash, or an instant that
+	// makes creature tokens, in the end step before the bot's turn or as a
+	// blocker when an opponent attacks it, not in its own main phase
+	// (flash_hold.go, #6680). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noflashhold`.
+	HoldFlashCreatures bool
+	// FlashHoldCastsTheRest casts the best other sorcery-speed cast on
+	// offer, priced above PassThreshold, in place of the pass
+	// HoldFlashCreatures makes of the bot's own main phase: the held card
+	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
+	// On in DefaultConfig; off in BaselineConfig.
+	FlashHoldCastsTheRest bool
+	// FlashHoldRestKeepsMana skips, among FlashHoldCastsTheRest's casts,
+	// one that leaves the held card unpayable when half the held card's
+	// price is worth more (flash_hold_rest.go, #8200): Mirko from the command zone at 3
+	// life left 3 of the 10 mana a held Ancient Stone Idol needed. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FlashHoldRestKeepsMana`.
+	FlashHoldRestKeepsMana bool
+	// HoldModalInstants holds a modal instant whose chosen modes only hit
+	// players (Kolaghan's Command's discard and 2 damage to a player) in
+	// the bot's own main phase when it is the line's only cast, for the
+	// opponents' turns (modal_hold.go, #7718). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:HoldModalInstants`.
+	HoldModalInstants bool
+	// SinkWaitsForStack holds an untargeted mana sink while anything is
+	// on the stack and nothing there threatens the bot's permanents
+	// (sink_stack.go, #6692). Off takes it whenever nothing else clears
+	// the bar, as #4559 did. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-sinkonstack`.
+	SinkWaitsForStack bool
+	// SinkKeepsHeldMana leaves a mana sink unpaid when its mana is what a
+	// card held for a later window still needs: instant removal held for
+	// an opponent's turn, a draw held for the end step before the bot's
+	// turn, a held flash creature (sink_hold.go, #6770). Off, the sink
+	// spends what nothing else wanted this window, as #4559 did. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sinkspendsheld`.
+	SinkKeepsHeldMana bool
+	// HoldUpChargesRows charges an activation with no stamped cost its
+	// row's mana in holdUp's line, and keeps a held shield's or
+	// counterspell's mana from a cheaper mana sink (held_spend.go, #7083).
+	// Off, such an activation is free to holdUp and the sink guard keeps
+	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-freerowsinks`.
+	HoldUpChargesRows bool
+	// InstantKeepsHeldMana makes an instant-speed cast or activation,
+	// and an opponent's mana tax on its own turn, wait or decline when it
+	// would leave held instant removal uncastable that is worth more
+	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-instantspendsheld`.
+	InstantKeepsHeldMana bool
+	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
+	// sink wait when it would shrink the X of a draw held for the end step
+	// before the bot's turn (Pull from Tomorrow) by more than it is worth
+	// (held_xdraw.go, #6770). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-instantshrinksx`.
+	InstantKeepsHeldX bool
+	// HoldUpChargesSpecials charges a CR 116.2 special action (foretell, turn
+	// face up) its mana in holdUp's line and against held removal. Off, a
+	// special action taps out under a held answer (hold_specials.go, #7115).
+	// On in DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// freespecials`.
+	HoldUpChargesSpecials bool
+	// FetchForEndStepDraw prices a fetch cracked in the end step before the
+	// bot's turn at the held draw its untapped land pays for
+	// (fetch_for_draw.go, #7150: Flooded Strand for Fact or Fiction). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FetchForEndStepDraw`.
+	FetchForEndStepDraw bool
+	// CastWaitsForOwnStack holds a cast while the stack holds only the
+	// bot's own items (cast_own_stack.go, #6696): priority comes back
+	// once they resolve, with what they add. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-castonownstack`.
+	CastWaitsForOwnStack bool
+	// CastWaitsForOwnManaSpell widens CastWaitsForOwnStack to the bot's
+	// own permanent spell with a mana ability, a rock or a dork cast
+	// first (#8035, own_mana_spell.go). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:CastWaitsForOwnManaSpell`.
+	CastWaitsForOwnManaSpell bool
+	// LoyaltyInEndStep lets a plus loyalty ability that costs nothing else
+	// clear LeftoverThreshold in an end step with an empty stack, where
+	// the turn's activation is otherwise lost (loyalty_eot.go, #6681).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noloyaltyeot`.
+	LoyaltyInEndStep bool
+	// HoldFlashSacrifice holds an instant-speed cast of a card that
+	// prints the "flash, but sacrificed at cleanup" rider (Necromancy,
+	// Lightning Reflexes; #3712, flash_sacrifice.go) for the bot's own
+	// main phase unless it earns its keep before cleanup. Off (the
+	// baseline) prices it like any other cast.
+	HoldFlashSacrifice bool
+	// RollDieBeforeHold rolls the free ({0}) planar die before a hold
+	// turns the bot's own main phase into a pass (planar_die_hold.go,
+	// #8102): the roll spends none of the held mana, and the turn's free
+	// roll is not thrown away. On in DefaultConfig; off in BaselineConfig.
+	RollDieBeforeHold bool
+	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
+	// instant-speed activation that costs no mana and gives nothing usable
+	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
+	// to use the card on, or whose sacrifice is an untapped creature, and
+	// a fetch whose land's mana unlocks no card and feeds no landfall
+	// payoff. A waiting fetch is cracked in the end step before the bot's
+	// turn (activation_wait.go, #7217). Off (the baseline and the arena's
+	// `heuristic-activatenow`) they are taken when they clear the bar.
+	ActivationsWaitOffTurn bool
+	// LeftoverKeepsTreasures keeps a move out of the leftover window when
+	// its mana is more than the bot's untapped repeatable sources make,
+	// so paying it cracks a Treasure, a Gold or a Lotus Petal that would
+	// keep to the next turn (leftover_treasure.go, #3615 judged24): three
+	// Treasures went to Tocasia's Dig Site's surveil 1 in the end step
+	// before the bot's turn. Off (the baseline and the arena's
+	// `heuristic-leftovertreasures`) such a move is leftover too.
+	LeftoverKeepsTreasures bool
+	// CombatGrantWindows prices a change until end of turn on the bot's
+	// own creature in combat below passing when all it grants is past its
+	// window: haste or vigilance on a creature already attacking, reach in
+	// combat, evasion on a blocker or once blockers are declared
+	// (combat_grant_window.go, #7761). Off (the baseline and
+	// `heuristic-without:CombatGrantWindows`) it is worth CombatGrant:
+	// Otepec Huntmaster tapped to give an attacker haste.
+	CombatGrantWindows bool
+	// LeftoverTreasureBuysMana lets LeftoverKeepsTreasures' leftover
+	// move crack a Treasure when the move is a cast that makes at least
+	// that much mana every turn after: a mana rock (Arcane Signet,
+	// Perception Bobblehead) or a spell that puts lands onto the
+	// battlefield (Rampant Growth). The one-shot mana becomes a
+	// repeatable source, so nothing keeps to the next turn that the cast
+	// does not replace (leftover_treasure.go, #7360). Off (the
+	// baseline and the arena's `heuristic-treasurekeptfromramp`) every
+	// move that cracks a Treasure keeps the normal threshold.
+	LeftoverTreasureBuysMana bool
+	// LeftoverRampSparesCreatures narrows LeftoverTreasureBuysMana: the
+	// mana past the bot's repeatable sources must come from one-shot
+	// sources that are not creatures (a Treasure, a Gold, Lotus Petal).
+	// A cast that would sacrifice an Eldrazi Scion or Spawn, a body and
+	// a sacrifice outlet's fuel, keeps the normal threshold
+	// (leftover_treasure.go, #7443, #3615 data47). Off (the baseline and
+	// the arena's `heuristic-rampsacscreatures`) any self-sacrificing
+	// source pays.
+	LeftoverRampSparesCreatures bool
+	// PriceEndStepTokens prices a triggered row that fires at the
+	// beginning of its controller's end step and declares creature tokens
+	// (no targets) over PriceEngineYield's window, as a `your_upkeep` row
+	// is, each token at its declared body (end_step_tokens.go, #8070).
+	// Off, the arena's `heuristic-without:PriceEndStepTokens`, such a row
+	// yielded nothing and Demonic Covenant's 5/5 flier each turn was a
+	// bare +3.00 permanent, never cast in 22 offers. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceEndStepTokens bool
+	// HoldKeepsColours reads holdUp's "this turn's line leaves the held
+	// card payable" check with the held card's coloured symbols kept out
+	// of the line's payment, as KeepManaSources and the auto-tapper pay
+	// it, and the mana a rock in the line makes once it resolves
+	// (hold_keeps_colours.go, #7061). Off, the arena's
+	// `heuristic-holdspendscolours`, the line is walked assuming the
+	// worst tap, and Sol Ring was held in hand beside Mortify and
+	// discarded at cleanup. On in DefaultConfig; off in BaselineConfig.
+	HoldKeepsColours bool
+	// RockBeforeAnyHold extends HoldKeepsColours' rockBeforeHold past
+	// the cleanup discard: a hold's pass in the turn's last main phase
+	// casts first a late mana rock whose own mana keeps the held card
+	// payable, whether or not the cleanup would discard it
+	// (hold_keeps_colours.go, #7061; judged17's Talisman of Indulgence
+	// beside a held Ulamog's Nullifier). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-rockwaitsforhold`.
+	RockBeforeAnyHold bool
+	// RampRockBeforeHold extends RockBeforeAnyHold to a rock with a ramp
+	// premium, one the bot needs with its mana deficit open, under the
+	// same checks (ramp_rock_hold.go, #8009): Fellwar Stone kept in hand
+	// on two lands beside a held Swords to Plowshares. On in
+	// DefaultConfig; off in BaselineConfig.
+	RampRockBeforeHold bool
+	// The four switches of #7616 (main_phase_casts.go), each a cast the
+	// bot's holds put off for nothing. On in DefaultConfig; off in
+	// BaselineConfig.
+	//
+	// HoldOnLastingMana holds a card only on mana that outlasts the step:
+	// the mana pool pays for nothing on an opponent's turn, and a hold's
+	// pass that would empty it plays the land drop first.
+	HoldOnLastingMana bool
+	// HoldTeamPumps keeps a team pump that grants no haste or evasion
+	// for after blockers are declared (pump_timing.go, #6598): before
+	// attackers it is worth only the kill it makes, in the declare
+	// attackers step nothing while a block is still possible, and in the
+	// declare blockers step what it changes in the blocks on the table.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-pumpsearly`.
+	HoldTeamPumps bool
+	// HoldInstantPumps keeps a cast of an instant that pumps one of the
+	// bot's own creatures until end of turn, granting no haste, evasion or
+	// protection, for after blockers are declared (instant_pump_timing.go,
+	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
+	HoldInstantPumps bool
+	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
+	// sink while every item on the stack is the bot's own: nothing there
+	// for it to answer, and priority comes back with the same sink once
+	// the items resolve (sink_own_stack.go, #7584, judged50: Ishkanah's
+	// {6}{B} for 1 life with the bot's own Temple scry on the stack, its
+	// sorceries not on offer). Off (the baseline and
+	// `heuristic-without:SinkWaitsOnOwnStack`) a targeted sink never waits.
+	SinkWaitsOnOwnStack bool
+	// ActivationWaitsForOwnStack holds, on the bot's own turn with only
+	// its own items on the stack, an activation costing mana that targets
+	// cards in its own graveyard, or makes creature tokens while an
+	// item adds mana or cards (activation_own_stack.go, #7671).
+	ActivationWaitsForOwnStack bool
+}
+
+// timingDefaults sets the shipped values.
+func timingDefaults(c *TimingConfig) {
+	c.LeftoverWindows = true
+	c.LeftoverThreshold = 0.00
+	c.TapByTiming = true
+	c.WaitForMain = true
+	c.HoldFlashSacrifice = true
+	// #8102: and the free planar die is rolled before a hold.
+	c.RollDieBeforeHold = true
+	// #7217: free activations wait for a later window.
+	c.ActivationsWaitOffTurn = true
+	c.LeftoverKeepsTreasures = true
+	c.LeftoverTreasureBuysMana = true
+	// #7443: not by sacrificing an Eldrazi Scion.
+	c.LeftoverRampSparesCreatures = true
+	c.CombatGrantWindows = true
+	// #8070: an end-step token maker's yield.
+	c.PriceEndStepTokens = true
+	// #7269: a cast offered once is never held.
+	c.OnceOfferedCastsSkipHolds = true
+	// #6719: nor does an Equip that does not shield it.
+	c.HoldThroughEquip = true
+	c.HoldUpMana = true
+	// #6593: a draw instant is cast in the end step before the bot's
+	// turn.
+	c.HoldDrawsForEndStep = true
+	// #6770: the held draw's X leaves room for development.
+	c.EndStepDrawLadder = true
+	// #6593: the end step's cast of a held draw is worth more than
+	// the main phase's.
+	c.EndStepDrawEdge = 1.0
+	c.EndStepDrawRoom = true
+	// #6593 round 13: card selection waits for the end step too, and
+	// Fact or Fiction's kept pile is half of what it reveals.
+	c.HoldSelectionForEndStep = true
+	// #6680: a flash creature waits for the opponents' turns.
+	c.HoldFlashCreatures = true
+	// #7733: and its pass keeps the sorcery-speed casts.
+	c.FlashHoldCastsTheRest = true
+	// #8200: but not with the held card's mana.
+	c.FlashHoldRestKeepsMana = true
+	// #7718: and a modal instant fired at players.
+	c.HoldModalInstants = true
+	// #6692: a mana sink waits for the stack to resolve.
+	c.SinkWaitsForStack = true
+	// #6770: a sink does not spend a held answer's mana.
+	c.SinkKeepsHeldMana = true
+	// #7083: holdUp charges a row's cost; the sink keeps a shield's.
+	c.HoldUpChargesRows = true
+	// #7084: an instant-speed spend keeps a held card's mana.
+	c.InstantKeepsHeldMana = true
+	// #6770: an instant-speed spend keeps a held X draw's X.
+	c.InstantKeepsHeldX = true
+	// #7115: a special action does not spend a held answer's mana.
+	c.HoldUpChargesSpecials = true
+	c.FetchForEndStepDraw = true
+	// #6696: a cast waits for the bot's own stack items.
+	c.CastWaitsForOwnStack = true
+	// #8035: and for its own mana rock or dork spell.
+	c.CastWaitsForOwnManaSpell = true
+	// #6700: an activation that costs mana waits for the main phase.
+	c.ActivationsWaitForMain = true
+	// #6700: so do cycling and a cast another permanent gives flash.
+	c.WaitForMainFromHand = true
+	// #6719: untargeted triggers on the stack leave nothing to answer.
+	c.WaitPastTriggers = true
+	// #6681: a plus loyalty ability is used in the end step.
+	c.LoyaltyInEndStep = true
+	// #7061: a rock beside a held instant, its colours kept.
+	c.HoldKeepsColours = true
+	// #7061: and a rock whose mana keeps the hold payable is cast.
+	c.RockBeforeAnyHold = true
+	// #8009: a rock the bot needs, too.
+	c.RampRockBeforeHold = true
+	// #7616: casts the holds above put off for nothing.
+	c.HoldOnLastingMana = true
+	// #6598: a team pump waits for the blocks.
+	c.HoldTeamPumps = true
+	// #7698: an instant pump of one creature waits for them too.
+	c.HoldInstantPumps = true
+	// #7584: a targeted mana sink waits for the bot's own stack too.
+	c.SinkWaitsOnOwnStack = true
+	// #7671: weak activations made too early or at too high a price.
+	c.ActivationWaitsForOwnStack = true
+}
+
+// timingBaseline turns off what BaselineConfig leaves out.
+func timingBaseline(c *TimingConfig) {
+	// §5, the two windows (PR 5).
+	c.LeftoverWindows = false
+	c.LeftoverThreshold = 0
+	c.TapByTiming = false
+	// ADR 0126's amendment of 2026-10-12 (#2457): wait for the main phase.
+	c.WaitForMain = false
+	// #3712: a flash-with-cleanup-sacrifice card held for the main phase.
+	c.HoldFlashSacrifice = false
+	c.HoldTeamPumps = false
+	c.HoldInstantPumps = false
+	c.RollDieBeforeHold = false
+	c.ActivationsWaitOffTurn = false
+	c.LeftoverKeepsTreasures = false
+	c.LeftoverTreasureBuysMana = false
+	c.LeftoverRampSparesCreatures = false
+	c.CombatGrantWindows = false
+	c.PriceEndStepTokens = false
+	c.OnceOfferedCastsSkipHolds = false
+	c.HoldThroughEquip = false
+	c.HoldUpMana = false
+	c.HoldDrawsForEndStep = false
+	c.EndStepDrawLadder = false
+	c.EndStepDrawRoom = false
+	c.HoldSelectionForEndStep = false
+	c.EndStepDrawEdge = 0
+	c.HoldFlashCreatures = false
+	c.FlashHoldCastsTheRest = false
+	c.FlashHoldRestKeepsMana = false
+	c.HoldModalInstants = false
+	c.SinkWaitsForStack = false
+	c.SinkKeepsHeldMana = false
+	c.HoldUpChargesRows = false
+	c.InstantKeepsHeldMana = false
+	c.InstantKeepsHeldX = false
+	c.HoldUpChargesSpecials = false
+	c.FetchForEndStepDraw = false
+	c.CastWaitsForOwnStack = false
+	c.CastWaitsForOwnManaSpell = false
+	c.ActivationsWaitForMain = false
+	c.WaitForMainFromHand = false
+	c.WaitPastTriggers = false
+	c.LoyaltyInEndStep = false
+	c.HoldKeepsColours = false
+	c.RockBeforeAnyHold = false
+	c.RampRockBeforeHold = false
+	c.HoldOnLastingMana = false
+	c.SinkWaitsOnOwnStack = false
+	c.ActivationWaitsForOwnStack = false
+}

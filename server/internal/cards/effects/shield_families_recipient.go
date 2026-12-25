@@ -226,7 +226,8 @@ func Heroic(label string, effect Effect) game.TriggeredAbility {
 // "At the beginning of the next end step, return those cards to the
 // battlefield tapped under their owners' control" (Morningtide's Light):
 // flicker's return body, with the cards entering tapped, together.
-var ReturnExiledToOwnersTappedBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners-tapped", returnExiledCardsToOwnersTapped)
+var ReturnExiledToOwnersTappedBody = game.SimpleDelayedBody("flicker/return-exiled-to-owners-tapped", returnExiledCardsToOwnersTapped).
+	Footprint(game.FootprintStep{Kind: game.FootprintReturnExiled})
 
 func returnExiledCardsToOwnersTapped(g *game.Game, item *game.StackItem) error {
 	var ids []uuid.UUID

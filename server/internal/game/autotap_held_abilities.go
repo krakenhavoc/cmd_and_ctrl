@@ -59,7 +59,7 @@ func heldAbilitiesFor(g *Game, controller uuid.UUID) []heldCard {
 			if err != nil {
 				continue
 			}
-			h := heldCard{cost: parsed.unfolded(), tapSelf: self}
+			h := heldCard{cost: parsed.unfolded(), tapSelf: self, now: !ab.SorcerySpeed || g.inOwnMainPhaseLocked(controller)}
 			h.cost.XSlots = 0
 			if len(h.cost.Required) == 0 {
 				continue

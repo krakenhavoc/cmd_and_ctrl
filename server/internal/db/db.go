@@ -121,11 +121,19 @@ func Open(ctx context.Context, dataDir string) (*DB, error) {
 // creates nothing and applies no migration, so a one-off tool can look
 // something up beside a running server of another release.
 func OpenReadOnly(ctx context.Context, dataDir string) (*sql.DB, error) {
+	return openExisting(ctx, dataDir, url.Values{"mode": {"ro"}, "_pragma": {"busy_timeout(5000)", "query_only(1)"}})
+}
+
+// OpenUnmigrated is OpenReadOnly for a one-off that also writes.
+func OpenUnmigrated(ctx context.Context, dataDir string) (*sql.DB, error) {
+	return openExisting(ctx, dataDir, url.Values{"mode": {"rw"}, "_txlock": {"immediate"}, "_pragma": {"busy_timeout(5000)", "foreign_keys(1)"}})
+}
+
+func openExisting(ctx context.Context, dataDir string, q url.Values) (*sql.DB, error) {
 	path := filepath.Join(dataDir, dirName, fileName)
 	if _, err := os.Stat(path); err != nil {
 		return nil, fmt.Errorf("db: %w", err)
 	}
-	q := url.Values{"mode": {"ro"}, "_pragma": {"busy_timeout(5000)", "query_only(1)"}}
 	d, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?"+q.Encode())
 	if err != nil {
 		return nil, fmt.Errorf("db: open %s: %w", path, err)

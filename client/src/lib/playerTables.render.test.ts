@@ -99,6 +99,11 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// The new-table form's option boxes, by their text.
+function optionTexts(container: HTMLElement): string[] {
+  return [...container.querySelectorAll(".use-setup")].map((l) => l.textContent ?? "");
+}
+
 describe("the lobby's create flow for a signed-in player", () => {
   // ADR 0222 §1: the format picker. Commander is chosen by default and
   // is not sent; Standard is sent, and a Commander setup is not offered
@@ -139,7 +144,8 @@ describe("the lobby's create flow for a signed-in player", () => {
     click(radios[1]);
     flushSync();
     expect(radios[1].checked).toBe(true);
-    expect(container.querySelector(".use-setup")).toBeNull();
+    // The last setup and Planechase are Commander's; Casual stays (#8042).
+    expect(optionTexts(container)).toEqual([expect.stringMatching(/Casual: any card/)]);
 
     const name = container.querySelector<HTMLInputElement>('input[aria-label="game name"]')!;
     name.value = "FNM";
@@ -264,7 +270,12 @@ describe("the lobby's create flow for a signed-in player", () => {
     click(container.querySelector<HTMLButtonElement>('button[aria-label="new table"]')!);
     flushSync();
     expect(container.querySelector("form.new-table")).not.toBeNull();
-    expect(container.querySelector(".use-setup")).toBeNull();
+    // Planechase on every deployment (ADR 0216 owner answer 3, amended)
+    // and Casual (#8042), and no last-setup box.
+    expect(optionTexts(container)).toEqual([
+      expect.stringMatching(/Planechase/),
+      expect.stringMatching(/Casual: any card/),
+    ]);
 
     // Take a seat is the card's primary (ADR 0212 §2).
     const seat = [...container.querySelectorAll("button")].find((b) =>

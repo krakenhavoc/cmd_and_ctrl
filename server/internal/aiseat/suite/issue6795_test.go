@@ -35,9 +35,19 @@ func loadIssue6795(t *testing.T) []Position {
 	return positions
 }
 
+// issue8030Passes are #6795 windows today's heuristic passes on purpose.
+// Danitha's 2 at a seat far behind was worth +0.02 at threatDamageScale's
+// old 0.5 floor; the owner widened the floor to 0.25 on #8030 so the table
+// sends less damage at a seat that has fallen behind, and the attack now
+// prices under holding Wild Slash. It is a known miss, not a regression.
+var issue8030Passes = map[string]bool{
+	"judged-53b1b4e2-576-s1": true,
+}
+
 // TestFreeDamageAtAnOpenSeatIsSent pins #6795 (Config.AttackOpenFree):
 // each attack is priced above zero and under PassThreshold, so it is sent
-// with the switch and passed without it.
+// with the switch and passed without it, except issue8030Passes, which
+// today's heuristic passes.
 func TestFreeDamageAtAnOpenSeatIsSent(t *testing.T) {
 	positions := loadIssue6795(t)
 	cur, err := tiers.New(tiers.Heuristic, tiers.Options{})
@@ -46,6 +56,12 @@ func TestFreeDamageAtAnOpenSeatIsSent(t *testing.T) {
 	}
 	ctx := context.Background()
 	for _, r := range Run(ctx, positions, cur, RunOptions{}).Results {
+		if issue8030Passes[r.ID] {
+			if r.Outcome == OutcomeAgree {
+				t.Errorf("%s: today's heuristic sent the attack; #8030's threat floor should price it under the pass", r.ID)
+			}
+			continue
+		}
 		if r.Outcome != OutcomeAgree {
 			t.Errorf("%s: today's heuristic chose %q; the attack at the open seat is the move", r.ID, r.Label)
 		}

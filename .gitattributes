@@ -1,3 +1,7 @@
 # Generated schema fixtures remain reviewable when explicitly expanded.
 server/internal/game/testdata/snapshots/** linguist-generated=true
 server/internal/game/testdata/snapshot_shape/*.txt linguist-generated=true
+
+# One list per theme (#8003): keep the lines both sides add. A field that ends up
+# declared or assigned twice fails the build or TestThemeFilesAssignEachFieldOnce.
+server/internal/aiseat/heuristic/config_*.go merge=union

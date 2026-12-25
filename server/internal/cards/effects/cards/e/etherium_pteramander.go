@@ -25,7 +25,7 @@ func init() {
 		BlockRules:      effects.NemBlocksOnlyFlyers(effects.OnSelf()),
 		Activated: []effects.ActivatedAbility{{
 			Label:   label,
-			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 4},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 4, Adapt: 4}, // #8001
 			Cost:    effects.ManaCost("{6}{B}"),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.GapB49OtherArtifactsYouControl,

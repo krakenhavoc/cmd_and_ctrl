@@ -312,7 +312,9 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 			Value:  xv,
 			// #7547: a foretell or a suspend from an over-size hand at
 			// the seat's own empty end step.
-			AnswersNow: e.answerWindow().handSizeSpecialActionVerdict(sa.Kind, card.InstanceID, zone),
+			// #8108: and none, turning face up included, in the seat's
+			// own declare step with nothing attacking (#7991).
+			AnswersNow: e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().handSizeSpecialActionVerdict(sa.Kind, card.InstanceID, zone)),
 		})
 	}
 }

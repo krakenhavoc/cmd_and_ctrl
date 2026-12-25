@@ -27,10 +27,9 @@ func init() {
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil
 			},
-			Key: "Kami of the Crescent Moon — draw an additional card",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Key:     "Kami of the Crescent Moon — draw an additional card",
+			Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
+			Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 		}},
 	})
 }

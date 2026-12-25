@@ -1,21 +1,23 @@
-# A combat saving counts once against the card's best pick (#7808, S75)
+# A combat saving counted once was not kept (#7808, S75)
 
-`Config.BestPickSavingOnce` (`held_pick_saving.go`, described in
-[bot.md](../bot.md)). A removal card leaves a pick in combat with the bot for
-its best held pick when that pick is worth more than
+**Not shipped, by owner decision (2026-12-25):** it cost no measurable strength
+and showed no gain. The code was never merged; it is commit `414bd25a2a`, and
+this file keeps the numbers so the idea is not measured twice. File names,
+switches and tests named below are that commit's.
+
+The rule, `BestPickSavingOnce`: a removal card leaves a pick in combat with the
+bot for its best held pick when that pick is worth more than
 `InCombatPickRatio` (2.0) times the pick's price, plus what removing it saves
-this combat. Before, the ratio doubled the saving as well.
-
-**It is kept because nothing it was measured on got worse, not because it won
-games.** It acts about once in 50 four-bot games, and the head to heads never
-reached a window where it acts.
+this combat. Today the ratio doubles the saving as well. The rule acted about
+once in 50 four-bot games, and the head to heads never reached a window where
+it acts.
 
 ## What kept the weak pick
 
 Every window was replayed on its own commit (`e243a22fb`) and priced again on
 develop `30cde900da`; the prices are the issue's.
 
-| window | price of the pick | saving | best held pick | bar before | what kept the weak pick | now |
+| window | price of the pick | saving | best held pick | bar today | what keeps the weak pick | with the rule |
 |---|---:|---:|---:|---:|---|---|
 | 580012 T7, Infernal Grasp at Nightmare Shepherd | 5.37 | 5.28 (4 life at 9) | Ulamog's Dreadsire 17.39 | 21.30 | the ratio, doubling the saving | goes at the Dreadsire (bar 16.02) |
 | 580020 T7, Terminate at Ms. Bumbleflower | 2.08 | 4.38 (Professional Face-Breaker lives) | Lamentation 6.35 | 12.92 | the saving: price and saving alone are 6.46 | the same |
@@ -53,7 +55,7 @@ The candidates, the seeds and the rule for choosing were written down before
 any candidate had acted in a game:
 
 - A: move when the best pick beats price plus saving by `HeldPickMargin`, no ratio.
-- B: the ratio on the price only (the rule kept).
+- B: the ratio on the price only (the rule measured here).
 - C: A's test, but the card stays in hand.
 
 A game in which a rule never acts is the same game with it off, so the

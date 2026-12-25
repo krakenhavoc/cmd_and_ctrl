@@ -1,8 +1,8 @@
 # Menace past one blocker, and a mana engine kept out of a sacrifice payoff (#6610, #6724, S75)
 
 Two kills the judged study found the bot missing (see
-[Menace past a single blocker](../bot.md#menace-past-a-single-blocker-6610-s75)
-and [A mana engine is dear fodder](../bot.md#a-mana-engine-is-dear-fodder-for-a-sacrifice-payoff-6724-s75)):
+[Menace past a single blocker](../bot/6610-menace-past-a-single-blocker.md)
+and [A mana engine is dear fodder](../bot/6724-a-mana-engine-is-dear-fodder-for-a-sacrifice-payoff.md)):
 an all-in swing at a seat on 4 that opened with a 0/1 because one blocker
 was counted as stopping a menace 5/4 (`judged-2f7be6bc-1300-s2`), and
 Ziatora's end-step fling with a seat at 2 (`judged-2a7bade5-1417-s0`).

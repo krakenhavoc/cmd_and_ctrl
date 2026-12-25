@@ -39,10 +39,8 @@ func init() {
 		PrintedKeywords:  []string{"flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Evoke("{5}{W}")},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventLTB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventLTB},
+			AppliesTo: effects.Self,
 			Targets: effects.TargetCardInGraveyard("up to two target creature cards with power 2 or less from your graveyard",
 				effects.YouOwn(), effects.Creature(), effects.PowerLE(2)).WithCount(0, 2),
 			Key:    "Reveillark — return up to two small creature cards to the battlefield",

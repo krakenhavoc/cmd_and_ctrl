@@ -92,6 +92,9 @@ func (st *state) idleEquip(cfg Config, src *protocol.CardView, cp activateParams
 	if cfg.AttachHostsLastTheTurn && target.CreatureThisTurnOnly && !host.CreatureThisTurnOnly {
 		return true
 	}
+	if st.triggerHoldsHost(cfg, src, host, target) {
+		return true
+	}
 	return st.w.CreatureValue(target) <= st.w.CreatureValue(host)
 }
 
@@ -119,4 +122,58 @@ func (st *state) hostNeedsHaste(src, host, target *protocol.CardView) bool {
 		return false
 	}
 	return couldAttack(host)
+}
+
+// equipRestsOn reports whether idleEquip would leave src on h once a first
+// equip put it there with grant g (#7864, Config.FirstEquipAtRest): no
+// other of hosts is a move it would take. h with the grant is g.with(h),
+// the body the move rule would compare. The haste hold (hostNeedsHaste)
+// is read as idleEquip reads it, with a summoning-sick host taken as one
+// that entered this turn.
+func (st *state) equipRestsOn(cfg Config, src *protocol.CardView, g attachGrant, h *protocol.CardView, hosts []*protocol.CardView) bool {
+	up := g.with(h)
+	if grantsHaste(src) {
+		up.SummoningSick = false
+	}
+	if cfg.EquipKeepsFreshHaste && st.myTurn && (st.step == "precombat_main" || st.step == "begin_combat") &&
+		grantsHaste(src) && (st.enteredThisTurn(h.InstanceID) || h.SummoningSick) && couldAttack(up) {
+		return true
+	}
+	v := st.w.CreatureValue(up)
+	for _, y := range hosts {
+		if y.InstanceID == h.InstanceID {
+			continue
+		}
+		if st.w.CreatureValue(y) > v && !st.triggerHoldsHost(cfg, src, up, g.with(y)) {
+			return false
+		}
+	}
+	return true
+}
+
+// triggerHoldsHost is the host-trigger half of Config.FirstEquipAtRest
+// (#7864; the rows #7669 reads): before the bot's attack,
+// an Equipment whose row waits on its host's attack or combat damage
+// (Mage Slayer, Sword of the Animist) stays on a host that can still fire
+// it this turn rather than move onto one that can't (a creature cast this
+// turn). Without it the first equip, which credits the firing, put Mage
+// Slayer on the 3/3 that can attack and the move rule took it off again
+// onto the summoning-sick 5/5 in the next window, paying the equip twice
+// and losing the trigger. host and target are as they would stand with
+// src on them.
+func (st *state) triggerHoldsHost(cfg Config, src, host, target *protocol.CardView) bool {
+	if !cfg.FirstEquipAtRest || !st.myTurn {
+		return false
+	}
+	for i := range src.AbilityRows {
+		r := &src.AbilityRows[i]
+		if r.Kind != "triggered" || (r.HostTrigger != "attacks" && r.HostTrigger != "combat_damage") {
+			continue
+		}
+		t := hostTrigger{hit: r.HostTrigger == "combat_damage"}
+		if st.firesThisTurn(t, host) && !st.firesThisTurn(t, target) {
+			return true
+		}
+	}
+	return false
 }

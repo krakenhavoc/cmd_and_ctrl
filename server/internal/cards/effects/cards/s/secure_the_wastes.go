@@ -21,7 +21,8 @@ func init() {
 		Name:         "Secure the Wastes",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerMakesBlocker}, // #4734: creature tokens at instant speed
+		// #4734: creature tokens at instant speed; #8015: X of them, 1/1.
+		Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, TokensCounted: game.TokenCountX, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.CreateToken{Controller: ctx.Controller(), Template: effects.TokenCard("1/1 white Warrior"), N: ctx.X()}.Apply(ctx)
 		},

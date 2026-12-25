@@ -22,7 +22,7 @@ func init() {
 		Name:         "Thunder of Hooves",
 		Completeness: effects.CompletenessFull,
 		// A creature with flying is spared (Partial).
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := effects.OldD053CountOnBattlefield(ctx.Game, ctx.TextSubtype("Beast"))
 			if x <= 0 {

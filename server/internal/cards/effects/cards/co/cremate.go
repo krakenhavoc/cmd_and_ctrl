@@ -22,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c6a2e410-b182-48d1-aeb2-bc8de27e9cd2",
 		Name:         "Cremate",
-		Purpose:      game.Purpose{Answers: game.AnswerGraveyard},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerGraveyard},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target card from a graveyard"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -37,7 +37,7 @@ func init() {
 		OracleID:     "62411ced-843e-4b63-bdf6-dafb2ac27047#1",
 		Name:         "Furious",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true, SparesKeyword: "flying"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 3)
 		},

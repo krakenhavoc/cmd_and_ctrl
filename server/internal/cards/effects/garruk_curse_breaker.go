@@ -42,9 +42,10 @@ func init() {
 				Effect:  B22UntapEachLegalTarget,
 			},
 			{
-				Label:  "−3: Create a 4/4 green Beast creature token with trample.",
-				Cost:   LoyaltyCost(-3),
-				Effect: Do(CreateToken{Template: TokenCard("4/4 green Beast with trample"), N: 1}),
+				Label:   "−3: Create a 4/4 green Beast creature token with trample.",
+				Cost:    LoyaltyCost(-3),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "trample"},
+				Effect:  Do(CreateToken{Template: TokenCard("4/4 green Beast with trample"), N: 1}),
 			},
 			{
 				Label:  "−4: Until your next turn, whenever one or more creatures attack one of your opponents, those creatures get +2/+2 and gain trample until end of turn.",

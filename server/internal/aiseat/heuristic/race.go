@@ -1186,15 +1186,22 @@ func cheaperBlocker(st *state, b, than *protocol.CardView) bool {
 // rather than as needing two blockers.
 func crackBackPower(st *state, attackers, blockers []*protocol.CardView) int {
 	through, _ := matchBlocks(st.menaceBlocks, attackers, blockers, func(a, b *protocol.CardView) bool {
-		if !couldBlock(st, st.me, a, b) || hasKeyword(a, "menace") {
-			return false
-		}
-		if hasKeyword(a, "trample") {
-			return !hasKeyword(a, "deathtouch") && effectiveToughness(b) >= combatPower(a)
-		}
-		return true
+		return crackBackBlocks(st, a, b)
 	})
 	return through
+}
+
+// crackBackBlocks is crackBackPower's edge test: whether b holds a in the
+// crack-back. A menace attacker is held by nothing, so the menace rule in
+// matchBlocks never moves an answer here (crack_grid.go relies on it).
+func crackBackBlocks(st *state, a, b *protocol.CardView) bool {
+	if !couldBlock(st, st.me, a, b) || hasKeyword(a, "menace") {
+		return false
+	}
+	if hasKeyword(a, "trample") {
+		return !hasKeyword(a, "deathtouch") && effectiveToughness(b) >= combatPower(a)
+	}
+	return true
 }
 
 // raceAttack declares the next attacker of a committed race, or reports
@@ -1226,6 +1233,11 @@ func (p *Policy) raceAttack(st *state, moves []legal.Move, plan *racePlan) (aise
 		}
 	}
 	if best < 0 {
+		// #8017: a leftover attacker that certainly kills a
+		// planeswalker, while the reserve is spare (race_walker_extra.go).
+		if d, ok := p.raceWalkerExtra(st, moves); ok {
+			return d, true
+		}
 		// #3615 judged40: an attacker outside the swing that is no
 		// reserve and that nothing blocks (race_free_extra.go).
 		if d, ok := p.raceFreeExtra(st, moves, plan); ok {

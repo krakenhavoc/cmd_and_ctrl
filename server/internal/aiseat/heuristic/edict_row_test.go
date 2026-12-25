@@ -76,3 +76,34 @@ func TestOnyxEdictIdleWithNoCreatures(t *testing.T) {
 		t.Errorf("the heuristic chose the −3 with no opposing creature")
 	}
 }
+
+// #8187: seed 11300300 round 14 in small. One opponent holds a 16/16
+// beside 1/1s: the edict takes the 16/16, not a 1/1, so the −3 is used.
+func TestOnyxEdictTakesTheGreatestPower8187(t *testing.T) {
+	in := onyxTable(t,
+		creature(cardID(11), 1, "Bird", 16, 16),
+		creature(cardID(12), 1, "Rabbit", 1, 1),
+		creature(cardID(13), 1, "Rabbit", 1, 1),
+		creature(cardID(14), 1, "Tataru Taru", 0, 3),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != onyxMinus {
+		t.Errorf("the heuristic chose %q, want the −3 at the 16/16", got)
+	}
+	off := heuristic.DefaultConfig()
+	off.PriceGreatestPowerEdict = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got == onyxMinus {
+		t.Errorf("without PriceGreatestPowerEdict the heuristic chose the −3: the test shows nothing")
+	}
+}
+
+// A small greatest power is still a small edict: a 3/3 token is not
+// worth three of Onyx's loyalty.
+func TestOnyxEdictSmallGreatestPowerStaysIdle8187(t *testing.T) {
+	in := onyxTable(t,
+		creature(cardID(11), 1, "Beast", 3, 3, func(c *protocol.CardView) { c.IsToken = true }),
+		creature(cardID(12), 1, "Rabbit", 1, 1),
+	)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == onyxMinus {
+		t.Errorf("the heuristic chose the −3 at a 3/3 token")
+	}
+}

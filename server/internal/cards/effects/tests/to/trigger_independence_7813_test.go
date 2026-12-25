@@ -83,7 +83,6 @@ func TestSolemnInPlayStillAsksBesideARealReactor(t *testing.T) {
 		{"Soul Warden", "Creature — Human Cleric", effectstest.B04SoulWardenOracle, true},
 		{"Reckless Fireweaver", "Creature — Human Artificer", recklessFireweaver, false},
 		{"Academy Manufactor", "Artifact Creature — Assembly-Worker", effectstest.AcademyManufactorOracle, false},
-		{"Doubling Season", "Enchantment", effectstest.DoublingSeasonOracle, false},
 	} {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
@@ -103,6 +102,29 @@ func TestSolemnInPlayStillAsksBesideARealReactor(t *testing.T) {
 		if got := promptsByReason(t, game.TriggerOrderReasonReactor) - before; got != 1 {
 			t.Errorf("%s: counted %v under reactor, want 1", w.name, got)
 		}
+	}
+}
+
+// Doubling Season only doubles the Treasure each death makes, which it
+// does the same way in either order, so it is no reactor (#8095, ADR
+// 0018's twenty-first amendment). It was one in the list above until then.
+func TestDoublingSeasonBesideTheAristocratsDoesNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	bear := aristocratsBoard(g, me)
+	effectstest.PushCatalogPermanent(g, me.ID, "Solemn Simulacrum", "Artifact Creature — Golem", effectstest.B06SolemnSimulacrumOracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Doubling Season", "Enchantment", effectstest.DoublingSeasonOracle, false)
+	oppLife, treasures := opp.Life, treasuresOf(g, me.ID)
+	wipe(g, bear)
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+	}
+	effectstest.SettleWithoutPrompts(t, g)
+	if got := treasuresOf(g, me.ID) - treasures; got != 2 {
+		t.Errorf("%d Treasures, want 2", got)
+	}
+	if oppLife-opp.Life != 1 {
+		t.Errorf("the opponent lost %d, want 1", oppLife-opp.Life)
 	}
 }
 

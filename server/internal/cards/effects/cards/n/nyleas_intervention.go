@@ -44,7 +44,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Nylea's Intervention deals twice X damage to each creature with flying.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.HasKeyword("flying")), 2*ctx.X())
-				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}}),
+				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, OnlyKeyword: "flying"}}),
 		),
 	})
 }

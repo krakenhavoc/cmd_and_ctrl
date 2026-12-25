@@ -2,7 +2,7 @@
 
 `Config.PriceOwnUpkeep` weighs a mana "unless you pay" that the bot's own
 permanent asks in its own upkeep against the turn's casts
-([bot.md](../bot.md#the-bots-own-upkeep-cost-6635-s75)). It passes
+([bot.md](../bot/6635-the-bots-own-upkeep-cost.md)). It passes
 `judged-6a5b4daa-711-s1` (Mystic Remora on four age counters is let go
 rather than tapping every land), whose line left `known-misses.txt`, and
 changes no other suite position. `judged-ebe19919-1252-s0`, an opponent's

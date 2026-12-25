@@ -7,14 +7,32 @@ The commands and the whole-game test gates for the bot seat. The seat itself is 
 - `boteval suite run [--dir DIR] [--policy heuristic|assisted|strong] [--max-think 20s] [--think] [--max-tokens N] [--note text] [--parallel N] [--out report.json] [--md]` — asks a policy every labelled position in `server/internal/aiseat/suite/testdata/positions/` and reports agreement overall and per tag, plus reject-hits, malformed replies, out-of-range indices and timeouts. Exits non-zero on a gated miss. The `heuristic` run is also an ordinary Go test and runs on every CI run.
 - `boteval suite harvest --from 'dir/*.decisions.jsonl' --to inbox/ [--escalated] [--disagree] [--fallback a,b] [--layer A,B,C] [--seat 0,1] [--tag block,attack] [--limit N] [--seed N]` — pulls candidate windows out of decision logs into an inbox of UNLABELLED positions. Deterministic under `--seed`.
 - `boteval suite render --pos path/to/position.json [--deck ID]` — prints the exact prompt a model would see for one position and the move list with `<- accept / reject / heuristic / model@capture` markers. This is the labelling screen. See [docs/bot.md](bot.md#position-suite).
+- `boteval arena … --pressure` and `boteval pressure [--watch K] [--name label] [--json] dir/*/games.jsonl` — per-seat pressure at a four-seat table (#8030). `--pressure` records, per turn, the attackers, damage, drained life, removal and targeting each seat aimed at each other seat, beside TableThreat's leader and each seat's `Weights.Threat` leader (the seat `leaderBoost` and the attack focus aim at) read off the turn's first decision view; it changes no decision. `boteval pressure` sums the records with contestant K as the watched seat (with `--rotate` it sits in every chair): a row per seat by its place after the watched seat, the share of attackers aimed at each threat read's leader, how often the life-lost premium alone made a seat the Threat leader, the leader's harm share by how far it leads, and the dogpile rounds (three or more seats attacking, all at one seat) with their seeds. `pressure.go`, `pressure_report.go` in `internal/botarena`.
 - `boteval strength [--tables curated|wide|precon|all|synthetic|LIST] [--seeds N] [--baseline heuristic-pinned] [--current heuristic] [--fail-elo N] [--no-games] [--out DIR]` — today's heuristic against the one pinned at `pinned.Commit`, and the strength suite's pass rate by area for both. `--current` seats another heuristic arena contestant in today's place (`--current heuristic-lookahead --baseline heuristic` is a head to head of a switch, #6642). See [Strength against the pinned baseline](#strength-against-the-pinned-baseline-3615-s75).
 - `boteval arena --seats a,b,c,d [--decks …] --games N --rotate --out DIR [--think] [--max-tokens N]` — headless bot-vs-bot games with the report block ADR 0052 asks every bot PR to carry: win rate with a **Wilson 95% interval** against the table's null rate (1/seats), per policy and per policy-and-deck, ADR 0126's Cards section (each card's offers and uses, the `never` list, the A2/A3 canaries), the funnel's layer/escalation/timeout counters, and decision + model-call latency tails. Rotation seats contestant `k` at position `(k+i)%n` in game `i`, so turn order cancels. `heuristic-baseline` seats the heuristic frozen before S66 (`heuristic.BaselineConfig`, an arena name only). A model tier with **no endpoint is refused, not downgraded** (an `assisted` seat with no client plays the heuristic under a model tier's name). A stall is **reported, not fatal**. Artifacts land in `<out>/<RFC3339 start>/`: `summary.md`, `summary.json`, `games.jsonl` (streamed per game), `decisions/`, `replays/`. Wall clock: ~0.2 s per two-seat heuristic game, ~3.5 s per four-seat curated-deck game, 5–15 min per game with one local-model seat. See [docs/bot.md](bot.md#arena).
 
 ## Adding a switch, a miss or a measurement
 
 Each of these used to be an edit to one line or one file end that every other
-bot branch edits too. They no longer are (#7514, #7515):
+bot branch edits too. They no longer are (#7514, #7515, #8003):
 
+- **A switch goes in its theme's file**, `config_<theme>.go` in
+  `aiseat/heuristic/`: a field in the struct, a line in the defaults and one in
+  the baseline. Put it beside the switches it is related to, not at the end,
+  where the next branch adds too. `scripts/split-heuristic-config.py --list`
+  prints every theme and its fields. `Config` (`config.go`) embeds the themes, so
+  code still reads `cfg.<Switch>`, and `TestConfigIsItsThemes` fails on a field
+  added to `Config` itself. Git merges these files by keeping the lines both
+  sides added (`.gitattributes`), so two branches that add at one place no longer
+  conflict; if both changed the same switch, the build or
+  `TestThemeFilesAssignEachFieldOnce` fails and says which.
+- **A branch from before the split** that added switches to `heuristic.go` stops
+  there on `git merge origin/develop`, and so does a cherry-pick or rebase of its
+  commits onto develop. Run `scripts/split-heuristic-config.py --carry` at each
+  stop. It moves the branch's switches to their theme files and merges the rest
+  of `heuristic.go`; what it can't decide it prints as `BY HAND`. Resolve any
+  other file as usual, then `git add` and commit, or `--continue`.
+  `--theme <Switch>=<theme>` overrides its choice of theme.
 - **A switch needs no arena variant.** Any bool in `heuristic.Config` is a
   contestant by its field name: `heuristic-without:BlockCalmTrade` is today's
   heuristic with it off, `heuristic-with:PriceRampCurve` with it on, and `+`

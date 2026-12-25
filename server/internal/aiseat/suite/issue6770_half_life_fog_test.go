@@ -23,6 +23,11 @@ func TestMasteryLeavesTakeTheBaitsMana(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.FogSavesHalfLife = false
+	// #8066: with RockFundsPastUnpayableInstants, Laser Screwdriver goes
+	// before Mastery's {3}{W} (Take the Bait's four can't follow the
+	// activation alone), which is this position's answer too. Off here,
+	// so the test still shows what FogSavesHalfLife does on its own.
+	off.RockFundsPastUnpayableInstants = false
 	ctx := context.Background()
 	if r := Run(ctx, positions, heuristic.New(), RunOptions{}).Results[0]; r.Outcome != OutcomeAgree {
 		t.Errorf("today's heuristic chose %q", r.Label)

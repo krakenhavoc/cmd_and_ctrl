@@ -3,7 +3,7 @@
 Four switches, all on in `DefaultConfig()` and off in `BaselineConfig()`:
 `ForcedDrawKills`, `SpellKillFirst`, `ReflectedDamageKills` and
 `PunisherKillsSeat` (see
-[bot.md](../bot.md#kills-that-need-another-cards-trigger-6610-s75)).
+[bot.md](../bot/6610-kills-that-need-another-cards-trigger.md)).
 
 | window | as captured | with its rows stamped as a live view has them |
 |---|---|---|

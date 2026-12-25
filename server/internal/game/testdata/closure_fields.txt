@@ -67,6 +67,7 @@
 # 2026-11-25 (#6123): Player.DepartedPermanents, a departed player's permanents as copy sources, and DepartedPermanent.Source to rebuilt, as Card.MeldedFrom: written through the card snapshot and restored by restoreCard. No counter moves.
 # 2026-12-02 (#6479 S7-08, ADR 0207 amendment): Player.ContraptionDeck and Player.Scrapheap, the Contraption deck and the scrapheap, to census:IntrinsicAbilityCards like Player.AttractionDeck and Player.Junkyard. census:IntrinsicAbilityCards 76 → 78, the +2 GAP7PLAN.md S7-08 names as this seam's one owner decision, approved by the owner on 2026-12-03.
 # 2026-12-03 (#6479 S7-19, ADR 0231): Player.SchemeDeck, an archenemy's scheme deck, to census:IntrinsicAbilityCards like Player.AttractionDeck and Player.ContraptionDeck (a face-up scheme rides Player.Emblems, no new route). census:IntrinsicAbilityCards 78 → 79, the +1 owner answer Q4(e) in GAP7PLAN.md allows (2026-12-02).
+# 2026-12-24 (#7946, ADR 0013 amendment): ReplacementEffect.Modification and ReplacementModification.token, the printed token a declared "plus an additional <token>" adds, to rebuilt: catalog data, as ReplacementEffect.Replace and TokenGroup.Template. No counter moves.
 #
 # Regenerate (keeps classifications, marks new routes unclassified):
 #   go test ./internal/game -run TestClosureFieldsReachableFromGame -args -update-closure-fields
@@ -166,6 +167,7 @@ ReplacementEffect.AppliesTo                  rebuilt                            
 ReplacementEffect.Controller                 rebuilt                            # Game.BuiltinReplacements.Controller
 ReplacementEffect.CopySelector               rebuilt                            # Game.BuiltinReplacements.CopySelector
 ReplacementEffect.EntryCardChoice            rebuilt                            # Game.BuiltinReplacements.EntryCardChoice
+ReplacementEffect.Modification               rebuilt                            # Game.BuiltinReplacements.Modification
 ReplacementEffect.Replace                    rebuilt                            # Game.BuiltinReplacements.Replace
 ReplacementEvent.TokenGroups                 rebuilt                            # Game.frozenEntries.ev.TokenGroups
 ReplacementEvent.entryTail                   keyed                              # Game.frozenEntries.ev.entryTail
@@ -173,6 +175,7 @@ ReplacementEvent.keywordAction               keyed                              
 ReplacementEvent.stackItem                   keyed                              # Game.frozenEntries.ev.stackItem
 ReplacementEvent.tokensAfterMove             rebuilt                            # Game.movesAwaitingTokens.tokensAfterMove
 ReplacementEvent.zoneRoute                   keyed                              # Game.frozenEntries.ev.zoneRoute
+ReplacementModification.token                rebuilt                            # Game.BuiltinReplacements.Modification.token
 ReturnToHandCost.Filter                      census:IntrinsicAbilityCards       # Game.simultaneousExit.ActivatedAbilities.Cost.ReturnToHand.Filter
 StackItem.Effect                             census:IntrinsicAbilityCards       # Game.StackMeta.Effect
 StackItem.modeSpec                           census:IntrinsicAbilityCards       # Game.StackMeta.modeSpec

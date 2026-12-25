@@ -29,9 +29,12 @@ import (
 // Tin Street Kingpin already consume it.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "f3abd4d1-a975-4e85-8684-aa0fce029670",
-		Name:            "Grave Titan",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "f3abd4d1-a975-4e85-8684-aa0fce029670",
+		Name:         "Grave Titan",
+		Completeness: effects.CompletenessFull,
+		// #8111: its enters Zombies, so the cast and a search price them.
+		// The attack's two more are not declared.
+		Purpose:         game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersOrAttacks("Grave Titan — create two 2/2 black Zombies", effects.Do(effects.CreateToken{

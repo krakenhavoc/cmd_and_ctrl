@@ -27,13 +27,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
-			Key:     "Reclamation Sage — destroy target artifact or enchantment",
-			Effect:  effects.DestroyChosenPermanent,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
+			Key:       "Reclamation Sage — destroy target artifact or enchantment",
+			Effect:    effects.DestroyChosenPermanent,
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Reclamation Sage — destroy an artifact or enchantment?",
 			},

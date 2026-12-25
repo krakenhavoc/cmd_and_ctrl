@@ -1,7 +1,7 @@
 # The companion waits for spare mana and hand room (#6768, S75)
 
 `Config.CompanionWaits` (`companion_waits.go`,
-[bot.md](../bot.md#taking-the-companion-adr-0172-7)) is the cause behind
+[bot.md](../bot/taking-the-companion-adr-0172-7.md)) is the cause behind
 `judged-42eb26f1-395-s0`, Path to Exile discarded to hand size with
 Jegantha kept: on round 3 the bot had paid its three lands to take the
 companion into a full hand, so the cleanup owed a discard. Removal's keep

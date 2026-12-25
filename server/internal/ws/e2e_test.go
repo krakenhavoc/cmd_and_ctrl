@@ -198,6 +198,8 @@ func (n *normalizer) game(v protocol.GameView) protocol.GameView {
 	out.DamageCantBePrevented = v.DamageCantBePrevented
 	out.ExileIfCreaturesDie = v.ExileIfCreaturesDie
 	out.DamageShields = v.DamageShields
+	// #7728: the protected player is a player id ("" is every player).
+	out.PlayerShields = n.playerShields(v.PlayerShields)
 	out.DamageMultipliers = v.DamageMultipliers
 	out.DamageRedirections = v.DamageRedirections
 	out.AttackDirections = n.attackDirections(v.AttackDirections)
@@ -331,6 +333,22 @@ func (n *normalizer) idKeyedIntMap(in map[string]int) map[string]int {
 	out := make(map[string]int, len(in))
 	for k, v := range in {
 		out[n.id(k)] = v
+	}
+	return out
+}
+
+// playerShields normalizes GameView.PlayerShields' player ids
+// (viewOfPlayerShields in protocol/player_shields_view.go).
+func (n *normalizer) playerShields(in []protocol.PlayerShieldView) []protocol.PlayerShieldView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]protocol.PlayerShieldView, len(in))
+	for i, s := range in {
+		out[i] = protocol.PlayerShieldView{CombatOnly: s.CombatOnly}
+		if s.Player != "" {
+			out[i].Player = n.id(s.Player)
+		}
 	}
 	return out
 }
@@ -780,6 +798,7 @@ func everyFieldGameViewForNormalizer() protocol.GameView {
 		DamageCantBePrevented: []string{"Skullcrack"},
 		ExileIfCreaturesDie:   []string{"Flaying Tendrils"},
 		DamageShields:         []string{"Pay No Heed (Goblin Guide)"},
+		PlayerShields:         []protocol.PlayerShieldView{{Player: ownerID, CombatOnly: true}},
 		DamageMultipliers:     []string{"P1's sources deal double damage this turn — Insult"},
 		DamageRedirections:    []string{"Damage to P1 is dealt to Beacon of Destiny instead, the next time — Beacon of Destiny"},
 		AttackDirections:      []protocol.AttackDirectionView{{Direction: "left", Source: "Pramikon, Sky Rampart", Nearest: map[string]string{ownerID: ownerID}}},

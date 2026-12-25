@@ -51,9 +51,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "−1: Create a 1/1 colorless Thopter artifact creature token with flying. You gain 1 life.",
-				Cost:   effects.LoyaltyCost(-1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1}, effects.GainLife{Amount: 1}),
+				Label:   "−1: Create a 1/1 colorless Thopter artifact creature token with flying. You gain 1 life.",
+				Cost:    effects.LoyaltyCost(-1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Thopter artifact with flying"), N: 1}, effects.GainLife{Amount: 1}),
 			},
 			{
 				Label:   "−7: Look at the top ten cards of your library. Put three of them into your hand and the rest on the bottom of your library in a random order.",

@@ -37,9 +37,10 @@ func init() {
 				}))),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "−2: Create a 1/1 black Assassin creature token with deathtouch and \"Whenever this token deals damage to a planeswalker, destroy that planeswalker.\"",
-			Cost:   effects.LoyaltyCost(-2),
-			Effect: effects.Do(effects.CreateToken{Template: effects.OldB007AAssassinToken(), N: 1}),
+			Label:   "−2: Create a 1/1 black Assassin creature token with deathtouch and \"Whenever this token deals damage to a planeswalker, destroy that planeswalker.\"",
+			Cost:    effects.LoyaltyCost(-2),
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "deathtouch"},
+			Effect:  effects.Do(effects.CreateToken{Template: effects.OldB007AAssassinToken(), N: 1}),
 		}},
 	})
 }

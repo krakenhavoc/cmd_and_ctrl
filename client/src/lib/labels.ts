@@ -716,14 +716,14 @@ export const LABEL_SPECS = {
     kind: "text",
     role: "checkbox",
     owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
-    doc: "the Planechase table option (ADR 0216 §1): the new-table form's box and the table settings switch, locked once the game starts; offered where the server offers it",
+    doc: "the Planechase table option (ADR 0216 §1): the new-table form's box and the table settings switch, locked once the game starts; offered on every deployment",
   }),
   casualSetting: label({
     name: "Casual: any card",
     kind: "text",
     role: "checkbox",
-    owners: ["lib/components/TableSettingsPanel.svelte"],
-    doc: "the Casual table option (seam S7-32): the table settings switch that lets decks hold cards not legal in the table's format (Un, playtest, Alchemy, banned); locked once the game starts",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "the Casual table option (seam S7-32): the new-table form's box and the table settings switch that lets decks hold cards not legal in the table's format (Un, playtest, Alchemy, banned); locked once the game starts",
   }),
   tableFormat: label({
     name: "Format",

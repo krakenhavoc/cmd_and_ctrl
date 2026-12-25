@@ -41,7 +41,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && !effects.IsActivePlayer(g, source.Controller)
-			}, castLabel, effects.YouGetAnExperienceCounter),
+			}, castLabel, effects.GetAnExperienceCounter),
 			effects.WheneverThisAttacks(attackLabel, kataraMayDrawPerExperience),
 		},
 	})

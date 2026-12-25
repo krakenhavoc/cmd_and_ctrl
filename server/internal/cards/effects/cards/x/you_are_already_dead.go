@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "c1157d79-38ea-4a88-b346-7b12614ff78a",
 		Name:         "You Are Already Dead",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature that was dealt damage this turn", effects.DealtDamageThisTurn()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {

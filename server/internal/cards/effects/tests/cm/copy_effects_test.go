@@ -394,13 +394,13 @@ func TestPhyrexianMetamorphOffersArtifactsToo(t *testing.T) {
 	}
 }
 
-// TestCopyChoiceSurvivesACR616OrderingPrompt — when a second
-// replacement also applies to the same entry, the affected player
-// orders them first (CR 616) and the copy picker has to come AFTER
-// that, not be fired blind. Firing a copy selector blind would mark
-// it applied and drop the copy silently, which is the one failure
-// mode a player could not diagnose.
-func TestCopyChoiceSurvivesACR616OrderingPrompt(t *testing.T) {
+// TestCopyChoiceComesBeforeAnotherEntryReplacement — when a second
+// replacement also applies to the same entry, the copy is applied first
+// with no ordering prompt (CR 616.1c, #8182; this test asserted the prompt
+// until then), and the other replacement is gathered again afterwards and
+// still applies to the copy. The copy picker is never fired blind: a
+// dropped copy is the one failure mode a player could not diagnose.
+func TestCopyChoiceComesBeforeAnotherEntryReplacement(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	active := g.Seats[g.Turn.ActiveSeat]
 	bears := effectstest.SeedCopyableCreature(g, active.ID, "Grizzly Bears", "Creature — Bear", 2, 2)
@@ -421,36 +421,7 @@ func TestCopyChoiceSurvivesACR616OrderingPrompt(t *testing.T) {
 	})
 
 	cloneID := effectstest.CastCatalogSpell(t, g, "Clone", "Creature — Shapeshifter", effectstest.OracleClone, nil)
-
-	// Drain to the ordering prompt and answer it.
-	var order *game.PendingChoice
-	for i := 0; i < 8; i++ {
-		for _, c := range g.PendingChoices {
-			if c != nil && c.Kind == game.PendingChoiceReplacementOrder {
-				order = c
-			}
-		}
-		if order != nil {
-			break
-		}
-		if err := g.PassPriority(); err != nil {
-			t.Fatalf("PassPriority: %v", err)
-		}
-	}
-	if order == nil {
-		t.Fatal("no CR 616 ordering prompt")
-	}
-	if err := g.ResolveReplacementOrder(order.ID, order.Chooser, order.ReplacementEffectIDs); err != nil {
-		t.Fatalf("ResolveReplacementOrder: %v", err)
-	}
-
-	pc := effectstest.CopyPrompt(g)
-	if pc == nil {
-		t.Fatal("the copy picker was never offered after the ordering prompt")
-	}
-	if err := g.ResolveCopyTarget(pc.ID, pc.Chooser, bears); err != nil {
-		t.Fatalf("ResolveCopyTarget: %v", err)
-	}
+	resolveCopyFirst(t, g, bears)
 
 	got := effectstest.CopyBattlefieldCard(t, g, cloneID)
 	if got.Name != "Grizzly Bears" {

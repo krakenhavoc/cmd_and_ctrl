@@ -198,11 +198,15 @@ func TestScrubsWhatAnEarlierDeletionLeft(t *testing.T) {
 	if err := compress(f.files(id)[0]); err != nil {
 		t.Fatal(err)
 	}
+	f.exec(`UPDATE games SET name = 'persephone, Persephone Bell' WHERE id = ?`, id.String())
 	before := f.tree()
 
 	sum, out := f.run(false)
-	if !same(before, f.tree()) {
-		t.Error("a dry run changed a file")
+	if !same(before, f.tree()) || f.table(id) != "persephone, Persephone Bell" {
+		t.Error("a dry run changed something")
+	}
+	if sum.TableNames != 1 {
+		t.Errorf("dry run: %+v", sum)
 	}
 	if sum.Games != 1 || sum.Scrubbed != 1 || sum.Files != 3 || sum.Busy+sum.Failed+sum.NameUnknown+sum.NotShown != 0 {
 		t.Errorf("dry run: %+v\n%s", sum, out)
@@ -215,6 +219,9 @@ func TestScrubsWhatAnEarlierDeletionLeft(t *testing.T) {
 		if strings.Contains(out+out2, name) {
 			t.Errorf("the output names %q:\n%s%s", name, out, out2)
 		}
+	}
+	if got := f.table(id); got != "Deleted player, Persephone Bell" {
+		t.Errorf("the table is called %q", got)
 	}
 	after := f.tree()
 	for _, p := range f.files(kept) {
@@ -241,7 +248,7 @@ func TestScrubsWhatAnEarlierDeletionLeft(t *testing.T) {
 	}
 
 	again, _ := f.run(true)
-	if again.Files != 0 || again.Games != 1 || !same(after, f.tree()) {
+	if again.Files != 0 || again.TableNames != 0 || again.Games != 1 || !same(after, f.tree()) {
 		t.Errorf("a second run found more: %+v", again)
 	}
 }
@@ -277,7 +284,7 @@ func TestLeavesAGameInUseAlone(t *testing.T) {
 	}
 	before := f.tree()
 	sum, out := f.run(true)
-	if sum.Busy != 1 || sum.Files != 0 || !same(before, f.tree()) {
+	if sum.Busy != 1 || sum.Files != 0 || sum.TableNames != 0 || !same(before, f.tree()) {
 		t.Errorf("%+v\n%s", sum, out)
 	}
 }
@@ -317,6 +324,43 @@ func TestNeutralLinesWhenTheNameIsNotFound(t *testing.T) {
 	if again, _ := f.run(true); again.Files != 0 {
 		t.Errorf("a second run found more: %+v", again)
 	}
+}
+
+// A generated name says its creator's, with or without a seat or files, and
+// a rematch may be named after someone who stays.
+func TestTableNamesOfADeletedCreator(t *testing.T) {
+	f := newFixture(t)
+	f.exec(`INSERT INTO users (id, display_name, created_at, last_seen_at, deleted_at) VALUES ('gone', 'Deleted player', 1, 1, 1), ('stays', 'Hades', 1, 1, NULL)`)
+	tables := []struct{ name, by, want string }{
+		{"Persephone's Grumpy Goblin (rematch)", "gone", "Deleted player's Grumpy Goblin (rematch)"},
+		{"Everyone Versus Hades", "gone", "Everyone Versus Hades"},
+		{"Everyone Versus Persephone", "stays", "Everyone Versus Persephone"},
+		{"The Grumpy Goblin Heist", "gone", "The Grumpy Goblin Heist"},
+	}
+	ids := make([]uuid.UUID, len(tables))
+	for i, c := range tables {
+		ids[i] = uuid.New()
+		f.exec(`INSERT INTO games (id, name, created_by, state, created_at) VALUES (?, ?, ?, 'ended', 1)`, ids[i].String(), c.name, c.by)
+		f.exec(`INSERT INTO seats (game_id, seat, player_id, user_id, guest_name) VALUES (?, 0, ?, 'stays', 'Hades')`, ids[i].String(), uuid.NewString())
+	}
+	sum, out := f.run(true)
+	if sum.TableNames != 1 || sum.Games != 3 || sum.Failed != 0 {
+		t.Errorf("%+v\n%s", sum, out)
+	}
+	for i, c := range tables {
+		if got := f.table(ids[i]); got != c.want {
+			t.Errorf("%q became %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
+func (f *fixture) table(id uuid.UUID) string {
+	f.t.Helper()
+	var name string
+	if err := f.db.QueryRow(`SELECT name FROM games WHERE id = ?`, id.String()).Scan(&name); err != nil {
+		f.t.Fatal(err)
+	}
+	return name
 }
 
 func TestNeedsAnExistingDatabase(t *testing.T) {

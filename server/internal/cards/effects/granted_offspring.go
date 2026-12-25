@@ -60,11 +60,9 @@ var grantedOffspringTokenBody = game.SimpleDelayedBody("offspring/granted-token"
 
 func init() {
 	game.RegisterGrantedOptionalEntryTrigger(GrantedOffspringKey, game.TriggeredAbility{
-		Keyword: OffspringKey,
-		Watches: []game.EventKind{game.EventETB},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		Keyword:   OffspringKey,
+		Watches:   []game.EventKind{game.EventETB},
+		AppliesTo: Self,
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — offspring: create a 1/1 token copy of it",
 				grantedOffspringTokenBody, game.EffectParams{})

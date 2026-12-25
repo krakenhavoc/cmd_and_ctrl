@@ -124,7 +124,7 @@ the suite.
 
 `Config.ShrinksAreDeaths` (`killedPicks` in `kill_drains.go`, bot.md [A
 creature a -N/-N kills has
-died](../bot.md#a-creature-a--n-n-kills-has-died-7086-s75)): a declared -N/-N
+died](../bot/7086-a-creature-a-n-n-kills-has-died.md)): a declared -N/-N
 that kills, alone or summed over one move's picks of the creature, pays
 the death drains, is worth less by the victim's own death tokens and saves
 the bot from the attacker it kills. `shrink_deaths_test.go` holds one

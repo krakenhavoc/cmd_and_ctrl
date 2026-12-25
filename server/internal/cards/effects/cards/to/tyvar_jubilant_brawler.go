@@ -33,6 +33,7 @@ func init() {
 			{
 				Label:   "+1: Untap up to one target creature.",
 				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{UntapsTargets: true},
 				Targets: effects.Beneficial(effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

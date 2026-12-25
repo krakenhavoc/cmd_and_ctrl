@@ -68,7 +68,7 @@ the games or the suite.
 
 `Config.PriceClashKeep` (`clash_value.go`) answers the bot's own clash
 question as a scry of the revealed card
-([bot.md](../bot.md#a-clashs-top-or-bottom-7481-s75)). Off, as the arena's
+([bot.md](../bot/7481-a-clashs-top-or-bottom.md)). Off, as the arena's
 `heuristic-clashtop`, every answer is unrecognised and the card stays on
 top: data51's logged replays answered all 12 clash questions "top", Sunken
 Ruins on a ten-land board with seven cards in hand among them (seed

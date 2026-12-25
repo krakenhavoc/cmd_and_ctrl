@@ -398,6 +398,14 @@ export interface SnapshotPayload {
 // table's match and, between two of its games, the sideboarding window.
 // A best-of-one table has one too, with best_of 1; a score is shown
 // only for a longer match.
+// #7728: one whole damage shield on a player (GameView.player_shields).
+export interface PlayerShieldView {
+  // The protected player's id; absent for every player.
+  player?: string;
+  // "All combat damage".
+  combat_only?: boolean;
+}
+
 export interface MatchView {
   best_of: number;
   // The number of the game in play, or of the last game played while
@@ -709,6 +717,10 @@ export interface GameView {
   // "<card> (<source>)" with "— N left" on a charged one, oldest first.
   // Absent on nearly every turn.
   damage_shields?: string[];
+  // #7728: the whole shields on players ("prevent all [combat] damage
+  // that would be dealt to <player> this turn" from any source): the
+  // protected player's id, absent for every player (a cast Fog).
+  player_shields?: PlayerShieldView[];
   // ADR 0108 §3: one line per live "it deals double (triple) that damage
   // instead" effect a resolved spell or ability made (Insult, Isengard
   // Unleashed, Lightning's Stagger), oldest first, already worded for the
@@ -2886,6 +2898,12 @@ export interface PickOptionView {
   grants_to?: string[];
   /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
   grants_stays?: boolean;
+  /**
+   * ADR 0245 (#7952): on "as this enters, choose A or B", the abilities the
+   * permanent has with this word and not without it. For a bot's pricing;
+   * the client shows the label.
+   */
+  ability_rows?: AbilityRowView[];
 }
 
 export interface ReplacementOptionView {
@@ -5384,6 +5402,11 @@ export interface GraveyardLeavePayoffView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /**
+   * #7952: one firing lets its controller return one nonland permanent they
+   * own to their hand, and they draw this many cards only if they do.
+   */
+  own_return_draws?: number;
   /** #7764: each player draws this many cards, a printed number. */
   each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
@@ -5461,6 +5484,12 @@ export interface PurposeView {
   mana_counted?: string;
   mana_count_subtype?: string;
   pile_split?: number;
+  // #7974: the most mana value of the spell it lets its controller cast
+  // free from hand, a cost a commander waives, and the additional cards a
+  // row has each player draw in their draw step. Bot data.
+  free_cast_from_hand_max_mv?: number;
+  free_with_commander?: boolean;
+  draw_step_draws?: number;
   // #7620: the stun counters an activated row that only taps its target
   // puts on it. Bot data.
   stuns_target?: number;
@@ -5476,6 +5505,9 @@ export interface PurposeView {
   // #6696: an instant or sorcery whose own instruction is "Search your
   // library …" (Harrow).
   searches_library?: boolean;
+  // #8076: a spell with {X} in its cost that searches for a card of mana
+  // value X or less (Green Sun's Zenith, Finale of Devastation).
+  searches_for_x?: boolean;
   self_mill_tutor?: number;
   tokens?: number;
   // #3165: how many of `tokens` are creature tokens, and the lowercase
@@ -5486,7 +5518,9 @@ export interface PurposeView {
   // each creature_token_power/creature_token_toughness:
   // "source_plus_one_counters" (Hangarback Walker's dies trigger),
   // "source_counters" (Twitching Doll), "source_power" (Elenda),
-  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912).
+  // "lands_you_control" (Garruk, Primal Hunter's −6, #7912), "x" (the
+  // X its spell was cast with, on the card itself: Secure the Wastes,
+  // #8015).
   tokens_counted?: string;
   // #7638: the power an attacking creature needs to fire a you_attack or
   // you_attack_player row (Bitter Work 4).
@@ -5504,6 +5538,9 @@ export interface PurposeView {
   face_down?: number;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
+  // #8104: the row makes its controller the monarch ("When this enters,
+  // you become the monarch").
+  becomes_monarch?: boolean;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
@@ -5531,9 +5568,17 @@ export interface PurposeView {
   // controller's graveyard to the battlefield (Redress Fate:
   // "artifacts_and_enchantments").
   returns_own_graveyard?: string;
+  // #8012: each creature card it returns enters as this size with these
+  // keywords, its own abilities kept (Storm of Souls: 1, 1, "flying").
+  returned_power?: number;
+  returned_toughness?: number;
+  returned_keywords?: string;
   // #7331: the spell surveils, then returns a creature card its controller
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
+  // #7631: on a `combat_damage_to_player` row, what is counted for the life
+  // each opponent loses (Black Widow, Daring Operative).
+  lose_life_each_opponent_counted?: "creature_cards_in_your_graveyard";
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium), the
   // creature cards in its controller's graveyard (Old Stickfingers), or
@@ -5553,6 +5598,9 @@ export interface PurposeView {
   // #7634: its controller always discards their whole hand as the spell
   // resolves (Windfall), so `discards` is absent.
   discards_hand?: boolean;
+  // #8026: `draws` happen only if its controller discards `discards`,
+  // which it may decline (Thrilling Discovery).
+  draws_if_discards?: boolean;
   // #7381: on a triggered row, whenever a creature it names enters under
   // its controller's control, that creature's power in damage to any target
   // (Terror of the Peaks).
@@ -5597,6 +5645,8 @@ export interface PurposeView {
   discover?: number;
   amass?: number;
   ring_tempts?: number;
+  // #7150: cards an untargeted instant surveils (CR 701.25a). Bot data.
+  surveil?: number;
   // #7041: times it populates (CR 701.36a) and proliferates (CR
   // 701.34a), riders too. Bot data.
   populate?: number;
@@ -5610,6 +5660,10 @@ export interface PurposeView {
   // #3146: on the card of a landfall doubler (Ancient Greenwarden), how
   // many additional times each landfall trigger of its controller's fires.
   landfall_extra_triggers?: number;
+  // #7631: what its controller would have enter tapped that is untapped at
+  // once: every permanent on Amulet of Vigor's triggered row, lands on the
+  // card of a permanent that has them enter untapped (Horizon Explorer).
+  untaps_tapped_entries?: "permanents" | "lands";
   // #6610: on the card of a cast-trigger doubler (Veyran, Voice of
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.
@@ -5645,6 +5699,9 @@ export interface PurposeView {
   // "encore". #7619: or a triggered graveyard row that returns it for good
   // (Bloodghast), always "battlefield".
   returns_source?: string;
+  // #8176: on a triggered row of a permanent, which of its controller's
+  // creatures it returns as they die ("nonflying": Luminous Broodmoth).
+  returns_dying?: string;
   // #7242: a triggered row that exiles each card its controller discards
   // from their graveyard: "may" (Currency Converter) or "always" (Bag of
   // Holding).
@@ -5662,6 +5719,14 @@ export interface PurposeView {
   // #7632: how many of `tutors` can find nothing but a land card, put into
   // the hand (Sylvan Scrying 1).
   tutors_land_to_hand?: number;
+  // #8056: how many cards from the top of the library it reveals, every
+  // land among them put into the hand (Mulch 4). It may find no land.
+  reveals_lands_to_hand?: number;
+  // #8057: the keyword a card's graveyard clause gives (Brawn "trample").
+  graveyard_team_keyword?: string;
+  // #8057: on an activated row, how many cards it discards unless the
+  // land returned for its cost had a nonbasic land type (Wonderscape Sage 1).
+  discards_unless_nonbasic?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
@@ -5752,6 +5817,9 @@ export interface ExileLendsView {
 export interface TargetPurposeView {
   slot: number;
   draws?: number;
+  // #7959: the target player draws the spell's or ability's X; `draws`
+  // is then absent.
+  draws_is_x?: boolean;
   discards?: number;
   // ADR 0188 Decision 10: the target player takes this many extra turns.
   extra_turns?: number;
@@ -5764,6 +5832,9 @@ export interface TargetPurposeView {
   damage?: number;
   // #1944: the damage is the announced X; `damage` is then absent.
   damage_is_x?: boolean;
+  // #7960: beside damage_is_x, the X is divided evenly, rounded down,
+  // among every target the move names (Fireball).
+  damage_divided_evenly?: boolean;
   // #3961: the damage is this many times the number of creatures the
   // cast's "tap any number" cost taps; `damage` is then absent.
   damage_per_tapped?: number;
@@ -5830,6 +5901,9 @@ export interface TargetReturnView {
   lands?: number;
   lands_untapped?: number;
   face_down?: number;
+  // #7977: a counter's payment to the countered spell's controller.
+  draws?: number;
+  treasures?: number;
 }
 
 // EntryPowerDamageView says which entering creatures fire the row (#7381).
@@ -5893,7 +5967,11 @@ export interface SweepView {
   damages_opponents?: boolean;
   defending_player?: boolean;
   spares_keyword?: string;
+  // #8100: only creatures of the class with this keyword are removed.
+  only_keyword?: string;
   opponents_only?: boolean;
+  // #8025: the sweep happens only at an announced X of at least this.
+  min_x?: number;
   partial?: boolean;
   // #7682: what the sweep gives the players whose permanents it takes.
   returns?: SweepReturnView;
@@ -6443,6 +6521,13 @@ export interface CardFaceView extends CastSurfaceView {
    * another card. Its front image (face 0). Absent on every printed face.
    */
   scryfall_id?: string;
+  /**
+   * #8034: what a cast of this face does (ADR 0126), read off the face's
+   * own catalog key. Present on a castable face other than the one that is
+   * up (Earth, Heaven // Earth's aftermath half, in a graveyard). Absent on
+   * every other face, and when the face declares nothing.
+   */
+  purpose?: PurposeView;
 }
 
 export interface NoUntapView {
@@ -6595,6 +6680,9 @@ export interface CardView extends CastSurfaceView {
   // Untap-step restriction / one-shot marker state. `static` is omitted
   // for face-down cards; `next` contains player IDs and is public state.
   no_untap?: NoUntapView;
+  // #8010: an untap-step permission untaps this permanent during every
+  // other player's untap step (Endbringer). Read by the bot seat.
+  untaps_on_others_turns?: boolean;
   counters?: Record<string, number>;
   is_commander?: boolean;
   // ADR 0172 §3: a deck's revealed companion, outside the game or after

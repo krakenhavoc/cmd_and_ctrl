@@ -3,7 +3,7 @@
 `Config.RegrowthSkipsCastable` (`castable_regrowth.go`): the return of one
 of the bot's graveyard cards to its hand is priced at 1 − `FuelRecast` of
 the card when the bot can already cast it from the graveyard (see
-[bot.md](../bot.md#a-regrowth-of-a-card-castable-from-the-graveyard-7579-s75)).
+[bot.md](../bot/7579-a-regrowth-of-a-card-castable-from-the-graveyard.md)).
 
 bot40's graveyard audit found it: 48 all-heuristic four-seat games on
 develop `a5a6f1cf6`, four tables of reanimator, recursion and self-mill

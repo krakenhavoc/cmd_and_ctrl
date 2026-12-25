@@ -39,13 +39,16 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
 		Completeness: effects.CompletenessFull,
 		Modes: effects.Spree(
-			effects.SpreeModeDoing("Counter target spell.", "{1}{U}",
+			effects.ModeWithPurpose(effects.SpreeModeDoing("Counter target spell.", "{1}{U}",
 				effects.TargetSpell("target spell"),
-				effects.CounterTheModesTarget),
-			effects.SpreeModeDoing("Create a token that's a copy of target artifact or creature you control.", "{3}",
+				effects.CounterTheModesTarget), game.Purpose{Answers: game.AnswerRemove}),
+			// #8074: the copy and the draw declare their own kinds, so a
+			// cast of only them carries no `remove`.
+			effects.ModeWithPurpose(effects.SpreeModeDoing("Create a token that's a copy of target artifact or creature you control.", "{3}",
 				effects.TargetPermanent("target artifact or creature you control", effects.And(effects.Or(effects.Artifact(), effects.Creature()), effects.YouControl())),
-				effects.TokenCopyTheModesTarget),
-			effects.SpreeModeDoing("Draw two cards, then discard a card.", "{2}", nil, effects.DrawTwoThenDiscardOne),
+				effects.TokenCopyTheModesTarget), game.Purpose{Answers: game.AnswerMakesBlocker}),
+			effects.ModeWithPurpose(effects.SpreeModeDoing("Draw two cards, then discard a card.", "{2}", nil, effects.DrawTwoThenDiscardOne),
+				game.Purpose{Draws: 2, Answers: game.AnswerValue}),
 		),
 	})
 }

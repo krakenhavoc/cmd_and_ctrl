@@ -4,7 +4,7 @@ Burnished Hart's "{3}, Sacrifice Burnished Hart: Search your library for
 up to two basic land cards" priced its two lands (2.00) plus a ramp
 premium from the hand's deficit alone, against the Hart's board value
 (about 3.30) and, a second time, the flat 0.30 for an untapped creature.
-`PriceRampCurve` ([bot.md](../bot.md#a-land-search-that-sacrifices-its-source-by-the-turn-5084))
+`PriceRampCurve` ([bot.md](../bot/5084-a-land-search-that-sacrifices-its-source-by-the-turn.md))
 prices such a row's lands up to the mana a deck on curve wants two turns
 ahead while the round is below seven, and drops the double charge. It
 **ships off**: the arena below found no gain. `heuristic-rampcurve` seats

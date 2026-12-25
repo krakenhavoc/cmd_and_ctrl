@@ -65,6 +65,7 @@ func zabulousCosplayerEntry() game.ReplacementEffect {
 		EntryOnly:       true,
 		Watches:         []game.EventKind{game.EventZoneMove},
 		SelfReplacement: true,
+		EntersAsCopy:    true, // CR 616.1c (#8182)
 		Label:           "The Zabulous Cosplayer — enters as a copy of a random tournament-legal non-Aura permanent card",
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield || src == nil || ev.CardID != src.InstanceID {

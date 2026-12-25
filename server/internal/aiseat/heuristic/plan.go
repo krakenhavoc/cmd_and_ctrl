@@ -603,7 +603,7 @@ func (p *Policy) rankCandidates(st *state, out []*planCandidate) []*planCandidat
 		if p.cfg.PricePurposes {
 			c.lands = max(0, ps.lands-len(cp.SacrificeIDs))
 		}
-		c.adds = castAddsMana(c.card, ps, p.manaModel(st))
+		c.adds = append(castAddsMana(c.card, ps, p.manaModel(st)), p.untappedEntryMana(st, c.card, ps)...)
 		if n, ok := p.castRockMana(c.card, cp); ok && n == 0 {
 			// #7811 (cast_counter_mana.go): an unkicked Chalice enters with
 			// no counters and taps for nothing, this turn or the next.

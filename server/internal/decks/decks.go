@@ -489,13 +489,24 @@ func (d Deck) checkOracleIDs(list *deck.List) error {
 	}
 
 	var mismatches []string
+	found := make(map[string]bool, len(want))
 	for _, c := range resolved {
-		id, ok := want[frontFace(c.Name)]
+		name := frontFace(c.Name)
+		id, ok := want[name]
 		if !ok {
-			continue // basic land, or a name the index normalised
+			continue // basic land; a card nobody declared shows up as a missing name below
 		}
+		found[name] = true
 		if got := c.OracleID.String(); got != id {
 			mismatches = append(mismatches, fmt.Sprintf("%s (declared %s, index has %s)", c.Name, id, got))
+		}
+	}
+	// A declared name that resolved to a differently named card is the
+	// worst mismatch, and the loop above cannot see it (#7509: the index
+	// once read "Exsanguinate" as Stensian Sanguinist // Exsanguinate).
+	for name, id := range want {
+		if !found[name] {
+			mismatches = append(mismatches, fmt.Sprintf("%s (declared %s, resolved to another card)", name, id))
 		}
 	}
 	if len(mismatches) > 0 {

@@ -14,13 +14,16 @@ import (
 // The counter is looked for as the spell resolves (CR 608.2c), after the
 // creature has gained indestructible.
 //
+// It declares survive and not pump (#7985): indestructible raises no power
+// or toughness, so smart auto-pass waits for blocks with it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "517be4da-9aa0-4a83-a559-962df0450f2c",
 		Name:         "Oblivion's Hunger",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive|game.AnswerPump),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

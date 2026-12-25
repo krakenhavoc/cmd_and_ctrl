@@ -31,7 +31,12 @@ import (
 //     model can't follow: another object as a cost, or a source that
 //     itself makes mana (the model would count its mana twice);
 //   - an instant or flash card in hand could be paid for after the
-//     activation alone and not after both.
+//     activation alone and not after both. With
+//     Config.RockFundsPastUnpayableInstants (#8066) only such a card
+//     counts: in data81's seed 8181300, turn 4, Beast Within ({2}{G})
+//     kept Talisman of Dominance back from Skullclamp's equip {1} off
+//     two mana, though one mana after the equip could not cast it
+//     either, and the Talisman was discarded at cleanup.
 
 // rockFundsActivation returns the rock to cast before the activation d,
 // and true, or d and false.
@@ -46,7 +51,13 @@ func (p *Policy) rockFundsActivation(st *state, moves []legal.Move, d aiseat.Dec
 	mm := p.manaModel(st)
 	base := st.manaAvailable(mm)
 	act := &planCandidate{index: d.Index, move: moves[d.Index], cost: cost}
+	after := len(base) - cost.total()
 	held := st.heldInstantMana(-1)
+	if p.cfg.RockFundsPastUnpayableInstants {
+		// #8066: an instant the activation alone already leaves
+		// unpayable wants none of the mana the rock would take.
+		held = st.heldInstantMana(max(after, 0))
+	}
 	best, bestMana := -1, 0
 	for i, m := range moves {
 		if !p.isIdleRock(st, m) && !(st.generalVals[i] > p.cfg.PassThreshold && p.rampCastAmount(st, m) > 0 && p.leftoverEligible(st, m)) {
@@ -67,7 +78,6 @@ func (p *Policy) rockFundsActivation(st *state, moves []legal.Move, d aiseat.Dec
 		if !planFeasible(base, pair, []int{0, 1}, 3, nil) || planFeasible(base, pair, []int{1, 0}, 3, nil) {
 			continue
 		}
-		after := len(base) - cost.total()
 		if held > 0 && after-rockCost.total()+adds < min(held, after) {
 			continue
 		}

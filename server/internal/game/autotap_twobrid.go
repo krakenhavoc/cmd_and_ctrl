@@ -51,7 +51,7 @@ func (g *Game) lessDearTwobridLocked(controller uuid.UUID, plan tapPlan, short P
 		}
 	}
 	leave = append(leave, uuid.Nil) // and none left out
-	j := &heldJudge{g: g, wish: wish, controller: controller, held: wish.heldCards(g, controller), lands: landDropColors(g, controller), base: excluded,
+	j := &heldJudge{g: g, wish: wish, controller: controller, held: wish.heldCards(g, controller), lands: landDropColors(g, controller), base: excluded, paid: &short,
 		sources: heldSourceMemo(g, wish)}
 	was, spent := j.judge(plan, sources)
 	bound := spent

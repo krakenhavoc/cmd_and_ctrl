@@ -12,9 +12,12 @@ import (
 // crack_back_growth_test.go pins Config.CrackBackTeamGrowth (#7546,
 // crack_back_growth.go).
 
-// growthRowBoard is the bot on 12 with one Bear, seat 1 open, and seat 2
-// with a tapped 4/4 beside Olivia's row on a permanent of its own, twelve
-// lands and `treasures` Treasures.
+// growthRowBoard is the bot on 12 with one Bear, seat 1 open with six
+// lands, and seat 2 with a tapped 4/4 beside Olivia's row on a permanent
+// of its own, twelve lands and `treasures` Treasures. Seat 1's lands keep
+// it from being far behind: with nothing at all its share of the threat
+// priced the Bear's 2 at threatDamageScale's 0.25 floor (#8030), under
+// the pass bar, and the attack these tests weigh was never offered.
 func growthRowBoard(t *testing.T, treasures int) aiseat.Input {
 	src := land(cardID(800), 2)
 	src.Name, src.TypeLine = "Outlaws' Ledger", "Enchantment"
@@ -34,6 +37,7 @@ func growthRowBoard(t *testing.T, treasures int) aiseat.Input {
 	}}
 	cards = append(cards, src)
 	cards = append(cards, manaLands(12, 2, 200)...)
+	cards = append(cards, manaLands(6, 1, 400)...)
 	v := newView([]protocol.PlayerView{newSeat(0, withLife(12)), newSeat(1), newSeat(2)},
 		withBattlefield(cards...), withTurn(21, 0, "declare_attackers"))
 	return input(0, v, passMove(0), attackMove(t, 0, cardID(1), 1))

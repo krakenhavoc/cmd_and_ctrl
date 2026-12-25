@@ -31,7 +31,8 @@ func (p *Policy) rockKeepsHoldColours(st *state, moves []legal.Move, i int) bool
 		return false
 	}
 	rock := line[0]
-	rock.adds = castAddsMana(rock.card, castPurpose(rock.card, decode[castParams](moves[i].Params)), mm)
+	// #8009 (ramp_rock_hold.go): Fellwar Stone's colours, read in hand.
+	rock.adds = castAddsMana(p.rockWithOpponentColours(st, rock.card), castPurpose(rock.card, decode[castParams](moves[i].Params)), mm)
 	for _, h := range p.holdCards(st, moves, vals) {
 		if !canPay(base, h.cost) {
 			continue

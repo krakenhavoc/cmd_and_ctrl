@@ -41,14 +41,12 @@ func init() {
 		}},
 		Replacements: []game.ReplacementEffect{SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: TargetPlayer("target player"),
-			Purpose: game.Purpose{ExilesTargetGraveyard: true},
-			Key:     "Bojuka Bog — exile target player's graveyard",
-			Effect:  ExileTargetPlayersGraveyard,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: Self,
+			Targets:   TargetPlayer("target player"),
+			Purpose:   game.Purpose{ExilesTargetGraveyard: true},
+			Key:       "Bojuka Bog — exile target player's graveyard",
+			Effect:    ExileTargetPlayersGraveyard,
 		}},
 	})
 }

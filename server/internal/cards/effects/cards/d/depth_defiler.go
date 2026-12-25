@@ -34,9 +34,7 @@ func init() {
 	onCast := game.TriggeredAbility{
 		FromStack: true,
 		Watches:   []game.EventKind{game.EventCast},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		AppliesTo: effects.Self,
 		// The CASTER controls the trigger (Desolation Twin's reason).
 		Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			item := game.NewTriggeredItem(source, "Depth Defiler — choose one; both if kicked")

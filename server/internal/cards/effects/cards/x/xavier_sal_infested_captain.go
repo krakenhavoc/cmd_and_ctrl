@@ -35,6 +35,7 @@ func init() {
 				Label:        "{T}, Remove a counter from another permanent you control: Populate. Activate only as a sorcery.",
 				Cost:         effects.Plus(effects.TapCost(), removeCounter),
 				SorcerySpeed: true,
+				Purpose:      game.Purpose{Populate: 1},
 				Effect:       effects.Do(effects.Populate{}),
 			},
 			{

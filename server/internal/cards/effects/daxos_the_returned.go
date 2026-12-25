@@ -24,7 +24,7 @@ func init() {
 		Name:         "Daxos the Returned",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			WheneverYouCast(Enchantment(), "Daxos the Returned — you get an experience counter", YouGetAnExperienceCounter),
+			WheneverYouCast(Enchantment(), "Daxos the Returned — you get an experience counter", GetAnExperienceCounter),
 		},
 		Activated: []ActivatedAbility{{
 			Label:   "{1}{W}{B}: Create a white and black Spirit enchantment creature token. It has \"This creature's power and toughness are each equal to the number of experience counters you have.\"",

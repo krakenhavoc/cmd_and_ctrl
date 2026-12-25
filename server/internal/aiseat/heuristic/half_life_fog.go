@@ -57,10 +57,28 @@ func (st *state) costsHalfLife(dmg int) bool {
 }
 
 // halfLifeFog reports whether card is a spell Config.FogSavesHalfLife
-// prices.
+// prices: a fullShieldSpell, and with Config.HalfLifePlainFogs a plain
+// fog too (plainFog).
 func (p *Policy) halfLifeFog(card *protocol.CardView, cp castParams) bool {
-	return p.cfg.FogSavesHalfLife && p.cfg.PriceShieldSaves && p.shieldSpell(card, cp) && fullShieldSpell(card, cp) &&
-		!card.Purpose.Declares("survive") && !card.Purpose.Declares("protect")
+	if !p.cfg.FogSavesHalfLife || !p.cfg.PriceShieldSaves || !p.shieldSpell(card, cp) ||
+		card.Purpose.Declares("survive") || card.Purpose.Declares("protect") {
+		return false
+	}
+	return fullShieldSpell(card, cp) || p.cfg.HalfLifePlainFogs && plainFog(card, cp)
+}
+
+// plainFog reports whether card is a fog that declares nothing beside its
+// defensive answers (#8145): isShieldSpell's, declaring `prevent`. Fog,
+// Holy Day, Moment's Peace and Riot Control declare `prevent` and no
+// ShieldsController, which the catalog sets only on a fog that also
+// declares something else (Take the Bait's `combat_grant`), so
+// fullShieldSpell turned them away and the owner's half-life price never
+// reached them. In data88's seed 8888100 the bot held Riot Control at 26
+// life against 18 damage (+0.90, under InstantThreshold), at 8 against 7,
+// and died at 1. combatDamageSave already reads such a spell's `prevent`
+// as preventing the combat damage coming at the bot.
+func plainFog(card *protocol.CardView, cp castParams) bool {
+	return isShieldSpell(card, cp) && card.Purpose.Declares("prevent")
 }
 
 // halfLifeFogHold is a fog's hold: its value when cast and the chance it

@@ -39,13 +39,11 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
-			Key:     "Dualcaster Mage — copy target instant or sorcery spell",
-			Effect:  effects.CopyTargetedSpellWithNewTargets,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetInstantOrSorcerySpell("target instant or sorcery spell"),
+			Key:       "Dualcaster Mage — copy target instant or sorcery spell",
+			Effect:    effects.CopyTargetedSpellWithNewTargets,
 		}},
 	})
 }

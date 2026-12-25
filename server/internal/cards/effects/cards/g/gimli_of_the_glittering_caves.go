@@ -34,12 +34,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B29AnotherLegendaryCreatureYouControlEntered(ev, source, g)
-			}, "Gimli of the Glittering Caves — put a +1/+1 counter on Gimli", func(g *game.Game, item *game.StackItem) error {
-				if !effects.OnBattlefield(g, item.SourceCardID) {
-					return nil
-				}
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "+1/+1", N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Gimli of the Glittering Caves — put a +1/+1 counter on Gimli", effects.Do(effects.CounterOnThis{Kind: "+1/+1", N: 1})),
 			effects.WheneverThisDealsCombatDamageToAPlayer("Gimli of the Glittering Caves — create a Treasure", effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
 		},
 	})

@@ -38,10 +38,11 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	bearer, wantsBearer := Capability[RingBearerOrderer](r.policy)
 	discard, wantsDiscard := Capability[DiscardPricer](r.policy)
 	untap, wantsUntap := Capability[UntapPricer](r.policy)
+	search, wantsSearch := Capability[SearchOrderer](r.policy)
 	keeper, wantsKeep := Capability[ManaKeeper](r.policy)
 	xer, wantsX := Capability[XOfferer](r.policy)
 	fullest, wantsFullest := Capability[FullestSetsOfferer](r.policy)
-	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsUntap && !wantsKeep && !wantsX {
+	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsUntap && !wantsSearch && !wantsKeep && !wantsX {
 		return legal.Options{}, Input{}
 	}
 	in := Input{View: r.room.ViewFor(r.seat.String()), Seat: r.seat}
@@ -62,6 +63,9 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	}
 	if wantsUntap {
 		opts.OrderUntap = untap.UntapPrice(in)
+	}
+	if wantsSearch {
+		opts.OrderSearch = search.SearchOrder(in)
 	}
 	if wantsKeep {
 		opts.KeepManaSources = keeper.ManaKeep(in)

@@ -70,6 +70,19 @@ func (l *Lobby) unendedSeat(userID, discordID string) (GameMeta, bool) {
 	return GameMeta{}, false
 }
 
+// renameTables gives the lobby's copy of a table the name the deletion
+// gave its row, so its next save does not write the old one back.
+func (l *Lobby) renameTables(tables []accountdelete.TableRef) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for _, t := range tables {
+		id, err := uuid.Parse(t.GameID)
+		if entry := l.games[id]; err == nil && entry != nil {
+			entry.meta.Name = t.Name
+		}
+	}
+}
+
 // anonymiseDeletedSeats finishes the seats the transaction anonymised
 // in the database: the lobby's in-memory copy, the live game of a table
 // that is still resident, and the engine files on disk. It is for
@@ -223,6 +236,7 @@ func finishAccountDeletion(ctx context.Context, c Config, id uuid.UUID, res acco
 	}
 
 	if c.Lobby != nil {
+		c.Lobby.renameTables(res.Tables)
 		c.Lobby.anonymiseDeletedSeats(res.Seats, res.DiscordSubject)
 		c.Lobby.forgetBlocksOf(id, res.DiscordSubject)
 		// ADR 0215: the plans and RSVPs went in the transaction; the
@@ -272,6 +286,7 @@ func finishAccountDeletion(ctx context.Context, c Config, id uuid.UUID, res acco
 		"decks", res.Counts.Decks,
 		"playmats", res.Counts.Playmats,
 		"seats_anonymised", res.Counts.Seats,
+		"table_names", res.Counts.TableNames,
 		"deck_request_asks", res.Counts.DeckRequestAsks,
 		"settings_rows", res.Counts.SettingsRows,
 		"setup_rows", res.Counts.SetupRows,

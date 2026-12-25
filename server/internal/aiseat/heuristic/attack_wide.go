@@ -182,6 +182,8 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 			v += p.tradedBlockerLoss(st, blockers[bi], st.w.CombatValue(blockers[bi]))
 		}
 	}
+	// attack_wide_gang.go: and the gangs that kill what no one blocker can.
+	v += p.wideGangs(st, def, swing, unpumped, blockers, used, blocked)
 	through := 0
 	for j, a := range swing {
 		if !blocked[j] {
@@ -207,6 +209,10 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	v += dmg + pingV
 	if lethal {
 		v += p.cfg.LethalBonus
+	} else {
+		// #8101 (attack_tax_held.go): the held removal the members' taxes
+		// strand.
+		v -= p.swingTaxHeldCost(st, def.ID, len(members))
 	}
 	// #7191: and the casts the members' mana pays for (attack_cast_mana.go).
 	return v - p.swingHomeCost(st, members) - p.castManaCost(st, members), through
@@ -248,6 +254,10 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 	if len(without) == len(home) || p.doomedAtHome(st) {
 		// #7640 (home_worth.go): nobody leaves, or nobody at home helps.
 		return 0
+	}
+	if p.cfg.CrackBackFocus {
+		// #8135 (crack_focus.go).
+		return max(p.crackFocusCost(st, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, left))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)

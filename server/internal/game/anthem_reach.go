@@ -64,6 +64,22 @@ func (g *Game) ClassLevelAnthems(c *Card, n int) []AnthemReach {
 	return g.anthemReach(c, gated)
 }
 
+// HandAnthems is the declared anthems of c, a card in its owner's hand,
+// with the creatures each would reach now if it were on the battlefield
+// under its owner's control: what casting it adds to the board as it
+// stands (#8173). The anthem's AppliesTo reads its source's controller,
+// so the copy it is asked about is given its owner as controller; a card
+// in hand has none (CR 108.4a). Nil for a card with no declared anthem.
+// Caller holds g's read lock with the layers current.
+func (g *Game) HandAnthems(c *Card) []AnthemReach {
+	if g == nil || g.Battlefield == nil || c == nil {
+		return nil
+	}
+	src := *c
+	src.Controller = src.Owner
+	return g.anthemReach(&src, staticAbilitiesOf(&src))
+}
+
 // anthemReach is the declared anthems among statics of src with the
 // creatures each applies to now.
 func (g *Game) anthemReach(src *Card, statics []StaticAbility) []AnthemReach {

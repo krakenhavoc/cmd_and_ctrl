@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "a151c45f-0b9e-41af-90b3-fafa12e3bbce",
 		Name:          "Canopy Surge",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:       game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, OnlyKeyword: "flying"}},
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 1

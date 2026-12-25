@@ -45,8 +45,9 @@ func init() {
 				While: func(g *game.Game, src *game.Card) bool {
 					return effects.IsEquippedCreature(g, *src)
 				},
-				Then:  jousterSacrificeBody,
-				Label: "Outfitted Jouster — prevent damage to it while it's equipped; sacrifice an Equipment attached to it",
+				Then:        jousterSacrificeBody,
+				ThenIsFixed: true,
+				Label:       "Outfitted Jouster — prevent damage to it while it's equipped; sacrifice an Equipment attached to it",
 			}),
 		},
 	})

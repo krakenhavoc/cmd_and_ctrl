@@ -33,8 +33,13 @@ func init() {
 		Completeness:            effects.CompletenessFull,
 		GrantedAlternativeCosts: []game.GrantedAlternativeCost{effects.MiracleForEachCardInYourHandReducedBy(4)},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkToThis("Terminus, End of the Line — each player puts all creatures they control on the bottom of their deck in a random order",
+			// #8148: the tuck is declared as an exile sweep. Neither
+			// indestructible nor regeneration keeps a creature from the
+			// bottom of its library, and nothing comes back, so a held
+			// phase-out or sacrifice outlet answers it and survive does not.
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkToThis("Terminus, End of the Line — each player puts all creatures they control on the bottom of their deck in a random order",
 				effects.PutEachPlayersCreaturesOnTheBottomInRandomOrder),
+				game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}),
 		},
 	})
 }

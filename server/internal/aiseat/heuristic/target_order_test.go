@@ -127,3 +127,27 @@ func TestHeuristicIsATargetOrderer(t *testing.T) {
 		}
 	}
 }
+
+// #8024: a card in a graveyard is ranked by its mana value, a creature
+// card half a point ahead of a noncreature card of the same value and a
+// land after both, whoever owns it, so the cap keeps the biggest
+// reanimation targets. Off, every graveyard card scores zero.
+func TestTargetOrderRanksGraveyardCardsByManaValue(t *testing.T) {
+	sheoldred := graveyardCardView(cardID(1), 1, "Sheoldred, Whispering One", "Legendary Creature — Phyrexian Praetor", "{5}{B}{B}")
+	seer := graveyardCardView(cardID(2), 1, "Viscera Seer", "Creature — Vampire Wizard", "{B}")
+	rite := graveyardCardView(cardID(3), 1, "Village Rites", "Instant", "{B}")
+	swamp := graveyardCardView(cardID(4), 0, "Swamp", "Basic Land — Swamp", "")
+	v := newView([]protocol.PlayerView{newSeat(0, withGraveyard(swamp)), newSeat(1, withGraveyard(sheoldred, seer, rite))})
+	order := orderOf(t, heuristic.New(), v, 0)
+	at := func(c protocol.CardView) float64 { return order(legal.TargetCandidate{ID: mustUUID(t, c.InstanceID)}) }
+	if !(at(sheoldred) > at(seer) && at(seer) > at(rite) && at(rite) > at(swamp)) {
+		t.Errorf("Sheoldred %v, Viscera Seer %v, Village Rites %v, Swamp %v: want them in that order",
+			at(sheoldred), at(seer), at(rite), at(swamp))
+	}
+	off := heuristic.New().Config()
+	off.GraveyardTargetOrder = false
+	order = orderOf(t, heuristic.NewWithConfig(off), v, 0)
+	if got := order(legal.TargetCandidate{ID: mustUUID(t, sheoldred.InstanceID)}); got != 0 {
+		t.Errorf("with GraveyardTargetOrder off a graveyard card scored %v, want 0", got)
+	}
+}

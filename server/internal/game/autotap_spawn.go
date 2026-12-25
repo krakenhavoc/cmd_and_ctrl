@@ -205,7 +205,7 @@ func (g *Game) carriesAnythingLocked(c *Card) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) keepsColorlessCardsLocked(controller uuid.UUID, plan, alt tapPlan, sources []tapSource, excluded map[uuid.UUID]bool, wish *autoTapWish) bool {
-	held := slices.DeleteFunc(heldCardsFor(g, controller, wish.paidCard()), func(h heldCard) bool {
+	held := slices.DeleteFunc(heldCardsForWish(g, controller, wish), func(h heldCard) bool {
 		return !slices.ContainsFunc(h.cost.Required, func(r ColorRequirement) bool { return slices.Contains(r.Options, "C") })
 	})
 	if len(held) == 0 {

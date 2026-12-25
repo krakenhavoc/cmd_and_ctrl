@@ -2319,7 +2319,13 @@ The trailing tags are the rider's filter — whether it FIRES — and are
 not a spend restriction: Hall's {C} still pays for anything. A card
 whose mana is also restricted (Cavern) declares both. Riders fire only
 on a recorded payment, so every rider card carries the strict-mana
-caveat. See ADR 0040's 2026-09-24 amendment.
+caveat. See ADR 0040's 2026-09-24 amendment. Write a `WhenManaSpent`
+effect as an `effects.Do` of footprinted steps where you can
+(`Do(Scry{N: 1})`, Path of Ancestry): it then declares a footprint, so
+the trigger-order prompt is skipped beside triggers it can't affect
+(ADR 0018, #8157). A closure keeps its batches asking.
+`footprint_conformance_rider_test.go` resolves every rider that declares
+one.
 
 **A permanent's "you may spend mana as though it were mana of any
 color" (#1600)** goes in `Spec.AnyColorSpend`, built with the
@@ -3487,7 +3493,7 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   Walker's "{1}, {T}: Put a +1/+1 counter on this creature." is
   `game.Purpose{Answers: game.AnswerPump, SourceCounters: 1}`
   ([#5083](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5083)).
-  Under `PriceSourceCounters` (off by default, [bot.md](bot.md#a-counter-on-its-own-source-5083))
+  Under `PriceSourceCounters` (off by default, [bot.md](bot/5083-a-counter-on-its-own-source.md))
   the bot prices each counter as a point of power and toughness. A
   counter on a target, an X amount, and an any-player row (Feral Hydra)
   declare none; `effects.Register` refuses it off an activated row.
@@ -3597,6 +3603,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   target" trigger declares `EntryPowerDamage` without `Fires`: Terror of the
   Peaks is `game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others:
   true}}` ([#7381](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7381)).
+  A trigger on "whenever a nontoken creature you control dies" fires
+  `game.FiresYourNontokenCreatureDies`, never `DeathPayoff`, which a token's
+  death fires too. A line behind an anchor word (`WhenChosen`) declares its
+  purpose like any other trigger, and the "choose A or B" prompt then carries
+  it ([ADR 0245](decisions/0245-what-a-named-option-turns-on.md)); a bot
+  prices the word only when every line of both words declares one.
   A permanent whose static abilities pump its controller's team with no
   condition declares `StandingGrant` on the card: Echoing Assault is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
@@ -3607,7 +3619,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
   (Shredder, Shadow Master;
   [#6791](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6791), ADR
-  0241's amendment of 2026-12-21 on halving hits).
+  0241's amendment of 2026-12-21 on halving hits). One that makes each
+  opponent lose life equal to the creature cards in your graveyard declares
+  `LoseLifeEachOpponentCounted:
+  game.LifeLossCountCreatureCardsInYourGraveyard` in place of `HalvesLife`
+  (Black Widow, Daring Operative;
+  [#7631](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7631), ADR
+  0241's amendment on a hit's drain).
 - **`EntersSteals`** goes on a permanent card whose enters trigger takes
   control of one target for good or for as long as you control the card, and
   names the types it can take: Master Thief `"artifact"`. Put it in `Kicked`
@@ -3617,6 +3635,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `TestEntersStealsMatchesThePrintedCard` and
   `TestDoublesTokensMatchesThePrintedCard` hold both to the printed text
   ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)).
+- **`UntapsTappedEntries`** says a permanent its controller has enter tapped
+  is untapped at once, so a bot counts a fetched or played land's mana that
+  turn. A trigger that untaps whatever enters declares
+  `game.TappedEntriesPermanents` on its row (Amulet of Vigor); "Lands you
+  control enter untapped" declares `game.TappedEntriesLands` on the card
+  (Horizon Explorer). Leave it off where the untap depends on a choice or a
+  state: Tiller Engine, Archelos, Spelunking
+  ([#7631](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7631), ADR
+  0241's amendment on a permanent that untaps what enters tapped).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this
@@ -3629,7 +3656,7 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   stamps the row's `resolved_this_turn` from that tally. `Mana` is fixed
   symbols only. `effects.Register` refuses it off an activated row, on a
   resolution before the first, and on a generic, X or hybrid amount.
-  Under `PriceResolutionMana` ([bot.md](bot.md#mana-on-a-counted-resolution-4980))
+  Under `PriceResolutionMana` ([bot.md](bot/4980-mana-on-a-counted-resolution.md))
   the bot prices a run to that resolution by the casts its mana pays for.
 - **An edict on a triggered row** ("each opponent sacrifices a
   creature") is wrapped in `TriggerEdict(...)`, which declares
@@ -5184,13 +5211,39 @@ different multipliers, or different flat adders, on one amount
 ([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
-an order (#7556). Leave it off a "may", an effect a card has on
-its own move, an exile that also puts a counter on the card or links it,
+an order (#7556). Leave it off a "may", an entry effect with a
+condition, an exile that also puts a counter on the card or links it,
 an amount the board decides, and anything else you can't state as exactly
 one of those. Leaving it off only costs a prompt; a wrong one settles a player's
 choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
 every declaration against its `Replace`. See
 [ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
+
+A permanent's own unconditional entry effect declares it too
+([#7931](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7931)):
+`SelfEntersTapped()`, `SelfEntersTappedWithCounters` and
+`B10EntersWithCounters` do it for you, and a row built by hand uses
+`game.ModifyEntersTapped()`, `game.ModifyEntersWithCounters(kind, n)` or
+`game.ModifyEntersTappedWithCounters(kind, n)`. A row with a condition
+("unless", "if you cast it"), a count that isn't printed or two kinds of
+counter declares nothing. If you copy a helper's row and change its
+`Replace`, change or clear its `Modification` as well.
+
+A mandatory "prevent that damage" declares `PreventsAll`
+([#7932](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7932)), and is
+then applied first, without a prompt, beside effects that only change the
+amount. `PreventAllDamageDealtTo` does it for you. For a shield with an
+additional effect, set `PreventionStatic.ThenIsFixed` when that effect is the
+same however much was prevented (Nine Lives' one counter), and never for "that
+many" or "for each 1 damage prevented this way".
+`TestPreventsAllIsWhatTheShieldDoes` lists those cards by name.
+
+**"Those tokens plus an additional <token>" declares `game.ModifyAddTokens(token, n)`**
+([#7946](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7946)): Xorn, Jolene and
+`effects.PlusAnAdditionalTokenReplacement` do. It never skips the prompt, but beside a
+declared doubler the prompt suggests the adder first, for the most tokens. Declare it only
+for a token its controller is plainly better off having more of; "that many" more (Chatterfang)
+is not a fixed adder and stays undeclared.
 
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
@@ -9309,6 +9362,27 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 "to defending player", #7754), `DamageThePlayerWhoDrew` and
 `ThePlayerWhoDrewLosesLife` (a "whenever an opponent draws a card" row's
 "that player", read off the triggering draw, #7824),
+`TheDrawStepPlayerDraws` (an "at the beginning of each player's draw
+step" row's "that player draws N additional cards", read off the
+triggering draw step, #7984),
+`TheLeaverControllerDraws` (a "whenever a creature leaves the
+battlefield" row's "its controller draws N cards", read off the
+triggering exit's controller as the creature last existed, #8089),
+`ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
+the beginning of the next end step" row: one delayed trigger with your
+`Body` for the card the triggering exit moved, if it is still in a
+graveyard and not a token; Agyrem, #8089),
+`TheEnteredGainsUntilEOT` (a "whenever another creature you control
+enters" row's "it gains <keyword> until end of turn", pinned to the
+object that entered; Rapid Augmenter, #8128),
+`ExileTopYouMayPlay` (impulse draw from your own library: "exile the
+top N cards of your library; you may play them this turn" or "until the
+end of your next turn"; Stella Lee, Wild Card, #8129),
+`UntapThis` ("untap this creature" in a triggered row, the item's
+source while it is still the object that triggered; Thermo-Alchemist,
+#8151),
+`MillEachOpponent` ("each opponent mills N cards", each in turn through
+the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
@@ -9352,7 +9426,25 @@ needs a case in `footprint_conformance_test.go`, which resolves it and
 fails on anything it changes or emits beyond its declaration. An engine
 keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
-needs a case in `game/trigger_footprint_keyed_test.go`.
+needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
+trigger's body declares its footprint beside its registration with
+`.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
+declares `FootprintReturnExiled`, #8039), and each one needs
+a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
+body that declares none keeps its batches asking.
+
+**A row that watches only combat damage declares it (#8177).** "Whenever
+~ deals combat damage to a player" and "whenever one or more creatures
+you control deal combat damage to a player" are
+`WheneverThisDealsCombatDamageToAPlayer` and
+`WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`, which
+declare it already. A row you build by hand on `EventDealDamage` whose
+condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
+is wrapped in `CombatDamageOnly(row)`, or sets
+`DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
+then knows no batch item can trigger it (CR 510.2).
+`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
+it and matches noncombat damage. Don't declare it on "deals damage" rows.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
@@ -19353,6 +19445,12 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Counters on the plane itself** go through
   `g.PutCountersOnFaceUpPlanarCardForEffect` (Aplan Mortarium): the planar zones
   are outside the card index, so `AddCounter` never reaches one.
+- **A sweep goes on the row that does it** (#8082):
+  `TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", …),
+  game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})`.
+  A plane is never cast, and smart auto-pass reads an ability's sweep from its
+  row, so a sweep on `Spec.Purpose` alone matches no held answer.
+  `TestPlanarSweepsAreDeclaredOnTheirRows` fails if a planar card does that.
 - **"Then planeswalk"** is `g.PlaneswalkForEffect(item.Controller)`; an effect that
   outlives the plane it came from ("cards can't enter from exile this turn") is a
   stored rule, not a static of the plane (Bad Wolf Bay,

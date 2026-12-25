@@ -1,0 +1,658 @@
+package heuristic
+
+// CardFlowConfig holds the switches and numbers for draws, looks,
+// tutors, impulse exile and the library. Config embeds it.
+type CardFlowConfig struct {
+	// PricePileHalf prices the pile the bot keeps of an opponent's split
+	// of n cards (Fact or Fiction) at n/2 cards: it takes the pile worth
+	// more, so it keeps at least half of what the cards are worth. Off,
+	// it is (n−1)/2 (draw_value.go, #6593 round 13). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noselection`.
+	PricePileHalf bool
+	// PriceClampDraws prices an equip that kills its new host by the cards
+	// the Equipment's death trigger draws, less the creature
+	// (clamp_draws.go, #3615 judged19: Skullclamp). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noclampdraws`.
+	PriceClampDraws bool
+	// PricePlayerDrawPicks reads an undeclared "target player draws N
+	// cards" pick (Dire Undercurrents, Bloodgift Demon) as the bot's own
+	// card draw: its own pick is worth the cards, less the life the clause
+	// costs, an opponent's a little below nothing, and an opponent the
+	// draw or the loss kills is the pick (draw_pick.go, #7472). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-drawpickharm`.
+	PricePlayerDrawPicks bool
+	// PriceFreeCastTopCount prices, with PriceUnusedRows, a row that looks
+	// at a fixed number of top cards and casts one free
+	// (Purpose.FreeCastTopCount, unused_rows.go, #7941, #3615 judged62):
+	// Aetherworks Marvel was activated in 0 of 34 offers, at −1.30. Off
+	// (the baseline and the arena's
+	// `heuristic-without:PriceFreeCastTopCount`) it keeps the flat price.
+	PriceFreeCastTopCount bool
+	// RefundedDrawNow casts a draw instant in the bot's own main phase
+	// when the lands it untaps give back at least its cost and leave mana
+	// for what it finds, and credits it with the bot's own cast triggers
+	// (refunded_draw.go, #7150: Frantic Search with Talrand out). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:RefundedDrawNow`.
+	RefundedDrawNow bool
+	// ImpulsePickPlayable prices the card a "you may play it this turn"
+	// pick exiles (Florian, Voldaren Scion) by whether the bot can play it
+	// before the turn ends (impulse_pick.go, #7294). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-impulsepickraw`.
+	ImpulsePickPlayable bool
+	// PriceDeclineDraws adds the cards a "no" draws to an offer to put a card
+	// from hand onto the battlefield (PendingChoiceView.DeclineDraws: Kynaios
+	// and Tiro of Meletis, Hakbal of the Surging Soul), charged as any draw is
+	// (puts.go, #6764). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-declinedrawsfree`.
+	PriceDeclineDraws bool
+	// ImpulseNeedsMana prices an impulse the bot has no mana to cast as the
+	// chance that it is a land (impulse.go, #7146). On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-impulsenomana`.
+	ImpulseNeedsMana bool
+	// LibraryPicksByHand prices a card taken from a library look into hand as
+	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-librarypickflat`.
+	LibraryPicksByHand bool
+	// TutorPicksByHand prices the pick of a tutor that puts the card it
+	// finds into the bot's hand or on top of its library (Demonic,
+	// Vampiric, Mystical Tutor, transmute) as LibraryPicksByHand prices a
+	// look into hand, not by cardValue (tutor_hand.go, #8068). Needs
+	// LibraryPicksByHand. Off, the arena's
+	// `heuristic-without:TutorPicksByHand`, Personal Tutor took a
+	// seven-mana Kindred Dominance on turn 1 on one land. On in
+	// DefaultConfig; off in BaselineConfig.
+	TutorPicksByHand bool
+	// LookPicksPriceAnswers prices creature removal taken from a look into
+	// hand at what it would remove, not by its mana value
+	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
+	// DefaultConfig; off in BaselineConfig.
+	LookPicksPriceAnswers bool
+	// LookWantsAnswer prices a removal spell taken from a library look into
+	// hand by the best permanent it could remove, while the hand holds no
+	// removal for it (look_answer.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig.
+	LookWantsAnswer bool
+	// TutorReadsBoard prices a card named out of a library look or search
+	// by what the board needs: removal with nothing to hit and spare ramp
+	// are discounted, a removal's returned body is charged, and an X drain
+	// that kills a seat is credited (tutor_board.go, #7411). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-tutorflat`.
+	TutorReadsBoard bool
+	// TutorSeesWipeKills (#6610, tutor_wipe_kill.go) credits a wipe named out
+	// of a library look or search with each seat its deaths kill through the
+	// bot's own death drains, once the bot can pay for it. It needs
+	// TutorReadsBoard. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-tutorwipeblind`.
+	TutorSeesWipeKills bool
+	// TutorIdleRemovalShare, TutorSpareRampShare and TutorLethalShare are
+	// TutorReadsBoard's shares: of an idle removal's price, of a spare mana
+	// source's price, and of LethalBonus per seat a tutored drain kills.
+	TutorIdleRemovalShare float64
+
+	TutorSpareRampShare float64
+
+	TutorLethalShare float64
+	// ReadLookPurposes reads what a card offered by a look at the library
+	// declares it does (its purpose and ability rows), as the bot reads a
+	// hand card's (look_purposes.go, #7411). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-lookpurposeflat`.
+	ReadLookPurposes bool
+	// LookBinsByUse prices a look that puts one card into the hand and
+	// the rest into the graveyard (Forbidden Alchemy, Professor Onyx's
+	// +1) by what the binned cards do there too, with GraveyardPickByUse's
+	// price (look_bin.go, #7643's audit). On in DefaultConfig; off in
+	// BaselineConfig.
+	LookBinsByUse bool
+	// ExilesSetOffNoDeaths prices the pick of a spell declared to remove by
+	// exile as no death: it is charged no death drain and no "when this dies"
+	// (kill_drains.go, #6767). On in DefaultConfig; off in BaselineConfig.
+	ExilesSetOffNoDeaths bool
+	// TutorWeight is a card searched out to hand or the top of the
+	// library, in cards drawn: above one, because the bot picks it.
+	// 1.50 since #3615's pass 5: at 1.00 a tutor was worth exactly the
+	// card it costs, Diabolic Tutor priced at +0.10 and was cast in none
+	// of the six curated-deck seat-games it was offered in, and Dig
+	// Through Time priced at nothing. The arena's
+	// `heuristic-tutorweight1` seats the old 1.00.
+	TutorWeight float64
+	// PriceImpulse prices a declared `impulse` (#2480, impulse.go): a
+	// card exiled that the bot may play this turn is worth Weights.Hand
+	// in its own main phase with an empty stack, when it has a land drop
+	// or two mana left to play it, and nothing elsewhere. Off (the zero
+	// value) leaves such a row at ActivateBase, as before.
+	PriceImpulse bool
+	// PriceLibraryExileCost prices an "Exile the top N cards of your
+	// library" cost (#3966, legal.MoveCost.LibraryExile;
+	// library_exile_cost.go) as a mill without the graveyard fuel: each
+	// card at the Library weight it was, and a move that would leave the
+	// library under DredgeLibraryFloor declined. Off (the zero value)
+	// reads the exile as free, as before.
+	PriceLibraryExileCost bool
+	// PricePutsFromHand prices a choose_cards prompt that puts the card
+	// it names from the bot's hand onto the battlefield (#2680,
+	// puts.go): Uro's land, Eureka Moment, Growth Spiral, the
+	// `choose_destination` the prompt carries. The named card is worth
+	// what it keeps in hand plus what it adds on the battlefield, so a
+	// land is put while lands are wanted (and still put after). Off
+	// (the zero value) prices the prompt as a discard of the named card.
+	PricePutsFromHand bool
+	// SearchEnterPayoffs adds, to a card searched for, what the bot's own
+	// declared creature-enter rows pay for its entry and for the creature
+	// tokens it declares, when it comes soon (search_enter_payoff.go,
+	// #7317): Siege-Gang Commander's four bodies under Purphoros. The
+	// entry is read by PriceCastEnterPayoffs and the tokens by
+	// PriceTokenPayoffs. Off (the baseline and the arena's
+	// `heuristic-without:SearchEnterPayoffs`) the search reads neither.
+	SearchEnterPayoffs bool
+	// PriceExiledCopyTokens prices a row of the bot's own that makes a
+	// token copy of a creature card exiled with its source (Mimic Vat,
+	// Soul Foundry) by that copy: a hasty copy exiled at the next end step
+	// by its attack this turn and its enters effect, as an unearth; a
+	// lasting one as the permanent (exiled_copy_token.go, #8194). Off (the
+	// baseline and the arena's `heuristic-without:PriceExiledCopyTokens`)
+	// the row kept the flat token price whatever was exiled.
+	PriceExiledCopyTokens bool
+	// PriceBattlefieldTutors adds BattlefieldTutorWeight hands for each
+	// card a purpose searches out onto the battlefield rather than into
+	// the hand (`tutors_onto_battlefield`, #6665: Kuldotha Forgemaster),
+	// the cast it skips. Off, the arena's `heuristic-nofieldtutors`, such
+	// a card is priced as a tutor to hand.
+	PriceBattlefieldTutors bool
+	// BattlefieldTutorWeight is that extra, in hands (purpose.go).
+	BattlefieldTutorWeight float64
+	// PriceEnterExileEach prices a permanent whose enters trigger exiles
+	// up to one nonland permanent of each opponent
+	// (Purpose.EntersExilesEachOpponent) with each opponent's best pick
+	// (enter_exile_each.go, #7986). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceEnterExileEach`.
+	PriceEnterExileEach bool
+	// PriceDrawEngines counts what a card-draw engine yields that the
+	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
+	// row (Rhystic Study) for the bot's own cast and as an opponent's
+	// removal target, and an opponent's `creature_enters` row that draws
+	// only for a big creature (Elemental Bond's draws_at_power). Off (the
+	// baseline and the arena's `heuristic-nodrawengines`) neither is
+	// counted, as before.
+	PriceDrawEngines bool
+	// PriceLibraryClock prices the bot's own draws against its library
+	// (library_clock.go, #6790): a draw past the last card is refused,
+	// and a card drawn under a floor of two turns of the table's clock
+	// is worth nothing; the dredge, mill-cost and exile-cost floors rise
+	// to it. Off (the baseline and the arena's
+	// `heuristic-nolibraryclock`) the draws are priced as before.
+	PriceLibraryClock bool
+	// DrawsKeepNextTurn refuses a draw the bot chooses that leaves its
+	// library fewer cards than the next turn of the library clock
+	// (library_next_turn.go, #7174), as a draw past the last
+	// card is. Needs PriceLibraryClock. Off (the baseline and
+	// the arena's `heuristic-drawspastnextturn`) such a draw is priced at
+	// nothing for the cards under the floor, as before.
+	DrawsKeepNextTurn bool
+	// PriceTargetDrawsX reads a target entry's DrawsIsX ("target player
+	// draws X cards": Blue Sun's Zenith, Braingeyser) as a draw of the X
+	// the move announces (target_draws_x.go, #7959), so the bot aims it
+	// at itself. Off, `heuristic-without:PriceTargetDrawsX`, no amount
+	// reads the entry and the target is priced as an undeclared one. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceTargetDrawsX bool
+	// SearchPricesEnters adds to a search pick that puts a permanent onto
+	// the battlefield, or into a hand that casts it by its next main, the
+	// card's declared enters purposes, priced as the cast prices them
+	// (search_enters_purpose.go, #8111): Old One Eye's 5/5 Tyranid, Hornet
+	// Queen's four Insects. Off, `heuristic-without:SearchPricesEnters`,
+	// the pick reads the card's body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	SearchPricesEnters bool
+	// PriceFreeChoiceValue answers three prompts by what they give the
+	// bot (free_value.go, #6764): "you may put two +1/+1 counters on a
+	// creature you control" by the counters, explore's "put it into your
+	// graveyard?" as a scry of the revealed card, and the card a put-back
+	// (Brainstorm) leaves on top by drawValue. Off, the arena's
+	// `heuristic-nofreechoicevalue`, they are answered as before. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceFreeChoiceValue bool
+	// PriceFreeFaceUp prices a free "you may turn a permanent you control
+	// face up" prompt (Zimone, Bustle, Ugin's Mastery) as the turn-face-up
+	// special action without its mana (free_face_up.go, #6764): every
+	// answer scored the same, so Zimone chose nothing 8 of 8 times. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nofreefaceup`.
+	PriceFreeFaceUp bool
+	// PricePlayFreePicks prices a choose_cards pick that plays the named
+	// card for free (`choose_destination: "play_free_exile"`, Evercoat
+	// Ursine's hidden cards) by what the play is worth
+	// (free_play_pick.go, #6764). Off (the baseline and the arena's
+	// `heuristic-noplayfree`) every answer keeps choose_cards' flat
+	// price, and the empty answer, offered first, wins.
+	PricePlayFreePicks bool
+	// PriceHideawayPicks prices a hideaway's face-down exile (Evercoat
+	// Ursine, Windbrisk Heights) by the free play the hidden card will
+	// be: a nonland card at what it resolves into plus SpellPerMana per
+	// mana it saves, a land at the take floor (hideaway_pick.go,
+	// #7147). Off (the baseline and the arena's
+	// `heuristic-hideawaysearch`) the pick keeps the library tutor price,
+	// which hid a Mountain over Kalonian Hydra.
+	PriceHideawayPicks bool
+	// PriceExilePuts prices a pick that puts one of the bot's own exiled
+	// cards onto the battlefield (Winter, Cynical Opportunist) by the
+	// card's cardValue, and a 0/0 with an {X} cost, which enters dead, at
+	// the floor (exile_put.go, #3615 judged21). Off (the baseline and the
+	// arena's `heuristic-exileputflat`) the pick keeps choose_cards' flat
+	// price and the enumerator's order chooses.
+	PriceExilePuts bool
+	// ExileKeepsNextPut credits an answer to Winter's exile pick with what
+	// the same trigger puts next turn out of the cards it leaves
+	// (exile_next_put.go, #7625). Off (the baseline) each card exiled costs
+	// a flat exiledYardCost and the best permanent is worth the whole
+	// graveyard.
+	ExileKeepsNextPut bool
+	// PriceForeignExilePuts lets PriceExilePuts price a put from exile
+	// whose cards another player owns when the put is under the bot's
+	// control (Oblivion Sower's lands, exile_put.go, #6764 judged22).
+	// Off (the baseline and the arena's `heuristic-foreignexileflat`)
+	// such a pick keeps choose_cards' flat price and the bot takes
+	// nothing.
+	PriceForeignExilePuts bool
+	// ExilePutsByBoard prices the card such a put chooses by the
+	// permanent it becomes, not by when the bot could cast it, and in
+	// Winter's exile pick adds the creature its enters trigger returns
+	// from what is left of the graveyard (exile_put_board.go, #7643).
+	// Needs PriceExilePuts. On in DefaultConfig; off in BaselineConfig.
+	ExilePutsByBoard bool
+	// PriceRummageDraws credits a discard prompt that pays for draws
+	// ("you may discard two cards. If you do, draw three cards",
+	// "discard up to two cards, then draw that many") with the cards it
+	// draws, at Weights.Unknown each (rummage.go, #7074). Off, the
+	// arena's `heuristic-norummagedraws`, the prompt is scored by the
+	// cards kept alone and an optional rummage is always declined. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceRummageDraws bool
+	// PricePiles prices a pile split and the pick of a pile (Fact or
+	// Fiction) by what the piles' cards are worth to who gets them
+	// (piles.go, #3615). Before, both prompts kept the enumerator's first
+	// answer: an opponent split five cards into nothing and five, and
+	// the caster took the empty pile. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nopiles`.
+	PricePiles bool
+	// PriceSurveil prices a surveil as a scry into the graveyard
+	// (surveil.go, #3615). Before, it had no rule and kept every card on
+	// top. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nosurveil`.
+	PriceSurveil bool
+	// ScryBySources prices a card a scry or a surveil leaves on top by
+	// the bot's mana sources, tapped or not, rather than its untapped
+	// mana (scry_value.go, #3615): a scry after tapping out bottomed
+	// two-mana removal and kept every land. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noscrysources`.
+	ScryBySources bool
+	// DrawFitsMana has that price read the lands in hand and what the bot
+	// can reach (draw_fit.go, #7331): a land past what the hand needs, a
+	// card three or more mana out of reach and a rock on enough sources
+	// are worth a late land. A surveil kept all of them on top. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-drawfitflat`.
+	DrawFitsMana bool
+	// DrawKeepsInstants has that price give an instant the bot can cast at
+	// least a card (Weights.Hand), as a card picked into hand has
+	// (libraryPickValue, #7331): a one-mana Swords to Plowshares was worth
+	// 0.6, less than an unknown card, and a surveil binned it. Needs
+	// ScryBySources. On in DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:DrawKeepsInstants`.
+	DrawKeepsInstants bool
+	// PriceCountedDraws prices a draw the catalog declares as the
+	// announced X, a count taken at resolution or Fact or Fiction's pile
+	// split by the cards it puts into the hand on this board
+	// (draw_value.go, #6593). Off, such a spell keeps the mana-value
+	// proxy it had when it declared nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nodrawcount`.
+	PriceCountedDraws bool
+	// PriceSymmetricDraws prices a draw each player gets (Folio of
+	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
+	// can use, each opponent's X as a gift at the opposition weights.
+	// Off (the baseline and the arena's `heuristic-freedraws`) the row
+	// keeps the flat activation price, as before.
+	PriceSymmetricDraws bool
+	// PriceFixedSymmetricDraws prices a printed number of cards each
+	// player draws (Purpose.EachPlayerDraws: Temple Bell, Vision Skeins)
+	// as PriceSymmetricDraws prices Folio's X (symmetric_draw.go, #7764).
+	// Off (the baseline and `heuristic-without:PriceFixedSymmetricDraws`)
+	// it keeps the flat activation or spell price: Temple Bell tapped at
+	// 3 life with three opponents.
+	PriceFixedSymmetricDraws bool
+	// PriceHalfXDraws prices the draw Hydroid Krasis's cast trigger
+	// declares, half the announced X rounded down (Purpose.HalvesX,
+	// draw_value.go, #7138), so its cards meet the hand room and the
+	// library horizon. Off (BaselineConfig and the arena's
+	// `heuristic-krasisbody`) the cast is priced by its body alone, as
+	// before the draw was declared.
+	PriceHalfXDraws bool
+	// PriceDrawRoom prices a card drawn past the hand the bot can hold
+	// through its next cleanup at a quarter of a card (draw_value.go,
+	// #6593). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodrawcount`.
+	PriceDrawRoom bool
+	// DrawsKeepHorizon prices a card the bot draws past its hand room as
+	// a card of its library, not a quarter of a card, once the library
+	// left would last fewer than libraryHorizonTurns turns of the
+	// library clock; a land it puts onto the battlefield is charged the
+	// same for its declared landfall draws (library_horizon.go, #7124:
+	// Shamanic Revelation for 20 into a 56-card library, Tatyova's draws
+	// on every extra land). Needs PriceLibraryClock and PriceDrawRoom.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-drawspasthorizon`.
+	DrawsKeepHorizon bool
+	// PriceUpkeepDraws weighs the bot's own "pay {2} to draw a card?"
+	// before its main phase against the casts the mana makes, the commander
+	// included (may_pay_draw.go, #7617). Off, it is read as an upkeep cost.
+	PriceUpkeepDraws bool
+	// GiftDrawPayoffs charges a card given to an opponent what that
+	// opponent's own draw triggers and hand-sized creatures make of it
+	// (gift_draw_payoffs.go, #7617).
+	GiftDrawPayoffs bool
+	// All four are on in DefaultConfig and off in BaselineConfig.
+	// PriceExileTokenCounter adds the +1/+1 counter a graveyard exile
+	// puts on its token for a pick of at least TargetPurpose.ExileCounterAt
+	// mana value (mana_sink.go, #6763: Summoner's Sending's Spirit). Needs
+	// PriceGraveyardExile. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-freefights`.
+	PriceExileTokenCounter bool
+	// SearchKeepsLibrary prices a cast or activation that puts lands
+	// from the library onto the battlefield as a loss when the cards it
+	// searches out, plus the bot's own declared landfall draws and mills
+	// for each of those lands, reach the cards left in its library
+	// (landfall_library.go, #6696): Kodama's Reach or Evolving Wilds
+	// with two cards left under Tatyova and Icetill Explorer. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-searchdecks`.
+	SearchKeepsLibrary bool
+	// FlashForSecondDraws casts a flash creature that pays out on an
+	// opponent's second card in a turn before the opponents' draw steps,
+	// when the board has each player draw an additional card there
+	// (flash_second_draw.go, #7974). On in DefaultConfig; off in
+	// BaselineConfig, as are the next two.
+	FlashForSecondDraws bool
+	// SearchOrderByPick ranks a library search's candidates by the price
+	// the bot gives one take of each, so a search the enumerator caps at
+	// twelve picks offers the bot's twelve best (search_order.go, #8154).
+	// Off (the baseline) the picks are the first twelve in library order.
+	SearchOrderByPick bool
+	// ScryKeep is the indifference point for scry: a card the bot
+	// values below this is worth bottoming.
+	ScryKeep float64
+	// ScryWeight is one card scried, in cards in hand (Weights.Hand),
+	// up to ScryCap cards: a look that fixes the next draws.
+	ScryWeight float64
+
+	ScryCap int
+	// LearnWeight is one learn, in cards in hand: the rummage it may
+	// make, or a Lesson from outside the game.
+	LearnWeight float64
+	// OpponentTopWorst charges an ordered placement on top of an
+	// opponent's library (Portent) for the card it leaves on top, a tenth
+	// of what that card is worth to its owner (opp_library_top.go, #3615
+	// judged38): every order tied at zero and "leave the order alone"
+	// left Flaming Tyrannosaurus on top over a Mountain. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-opptopflat`.
+	OpponentTopWorst bool
+	// KeepOrderedTop answers a "may shuffle" that follows an order the bot
+	// has just set on a library's top (Portent, Ponder) by the card it left
+	// there: kept when that beats a random card of the library, shuffled
+	// away when it is worse (ordered_top_shuffle.go, #7410). Off, the offer
+	// is always taken and the order is lost. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:KeepOrderedTop`.
+	KeepOrderedTop bool
+	// PriceLookAtTop prices a look_at_top prompt ("look at the top N
+	// cards of your library, then put them back in any order": Ponder,
+	// Index, Sensei's Divining Top, Spy Network) by the card each answer
+	// leaves on top, a tenth of its drawValue (look_at_top.go, #3615
+	// data52): no branch read the kind, so "leave the order alone" always
+	// won. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-lookattopflat`.
+	PriceLookAtTop bool
+	// PutSeesZeroBody prices a creature card put from hand onto the
+	// battlefield whose body is all X counters (Walking Ballista) as the
+	// card lost, since it enters as a 0/0 and dies (puts.go, judged32:
+	// Kodama of the East Tree put a Ballista over a land). Off (the
+	// baseline and the arena's `heuristic-putzerobody`) it is priced as
+	// its cast at X=0.
+	PutSeesZeroBody bool
+	// ChargeExileSelf charges a row of the bot's own that exiles its
+	// source from the battlefield as a cost for that source, as a
+	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
+	// (the baseline and the arena's `heuristic-freeexileself`) an
+	// undeclared exile-self row keeps the flat activation price with its
+	// source free, and Enhanced Surveillance was exiled to shuffle three
+	// cards back into a 72-card library.
+	ChargeExileSelf bool
+	// SurveilGrowsBoard adds to an instant that surveils the counters the
+	// bot's own "whenever you surveil" rows put down, in its main phase with
+	// mana nothing else can use (surveil_growth.go, #7150). Off (the
+	// baseline) Mission Briefing is held with Mirko and Dimir Spybug out.
+	SurveilGrowsBoard bool
+	// PriceExileLends adds to a graveyard exile that declares ExileLends
+	// what the pick's activated abilities are worth on the bot's permanents
+	// that gain them (exile_lends.go, #7588: Hazel's Brewmaster's Foods).
+	// Off, the pick is graveyard hate alone. Needs PriceGraveyardExile. On
+	// in DefaultConfig; off in BaselineConfig.
+	PriceExileLends bool
+	// CreditOwnDrawTriggers adds what the bot's own triggers on an
+	// opponent's draw give it (Consecrated Sphinx, Smothering Tithe) to the
+	// price of a card it hands an opponent (own_draw_triggers.go, #7681).
+	// Off (the baseline) the card is only a loss.
+	CreditOwnDrawTriggers bool
+	// PriceExiledCardTokens prices a row that trades a card exiled with its
+	// source for a token by the best token on offer (Currency Converter,
+	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
+	// (the baseline) the row is the flat ActivateBase.
+	PriceExiledCardTokens bool
+}
+
+// cardFlowDefaults sets the shipped values.
+func cardFlowDefaults(c *CardFlowConfig) {
+	c.TutorWeight = 1.50
+	// #2480: Professional Face-Breaker's impulse for a Treasure.
+	c.PriceImpulse = true
+	// #3966: a library exile cost priced like a mill, without the fuel.
+	c.PriceLibraryExileCost = true
+	// #8154: and a capped search offers the cards it wants most.
+	c.SearchOrderByPick = true
+	c.PricePutsFromHand = true
+	c.SearchEnterPayoffs = true
+	// #8194: and a copy of the card exiled with Mimic Vat.
+	c.PriceExiledCopyTokens = true
+	c.PriceBattlefieldTutors = true
+	c.BattlefieldTutorWeight = 1.0
+	// #7986: and a per-opponent enters exile (enter_exile_each.go).
+	c.PriceEnterExileEach = true
+	// #6719: and a draw engine's opponent_cast and draws_at_power rows.
+	c.PriceDrawEngines = true
+	// #6790: the library is a clock.
+	c.PriceLibraryClock = true
+	c.DrawsKeepNextTurn = true
+	// #7959: Blue Sun's Zenith draws the bot its X.
+	c.PriceTargetDrawsX = true
+	// #8111: and a search pick its found card's enters purposes.
+	c.SearchPricesEnters = true
+	// #6764: counters, explore and Brainstorm's top card.
+	c.PriceFreeChoiceValue = true
+	// #6764: a free turn face up is taken.
+	c.PriceFreeFaceUp = true
+	// #6764: Evercoat Ursine's free play.
+	c.PricePlayFreePicks = true
+	// #7147: a hideaway hides its best free play.
+	c.PriceHideawayPicks = true
+	// #7625: Winter exiles a set that leaves another put.
+	c.ExileKeepsNextPut = true
+	c.PriceExilePuts = true
+	// #7643: an exiled card put in is the permanent it becomes.
+	c.ExilePutsByBoard = true
+	// #6764: Oblivion Sower's lands from an opponent's exile.
+	c.PriceForeignExilePuts = true
+	// #7074: a rummage's discard buys its draws.
+	c.PriceRummageDraws = true
+	// #3615: Fact or Fiction's piles, split and picked.
+	c.PricePiles = true
+	// #3615: a surveil bins what a scry would bottom.
+	c.PriceSurveil = true
+	// #3615: a scry reads the mana the bot will have when it draws.
+	c.ScryBySources = true
+	// #7331: the next draw reads the lands in hand and the reach.
+	c.DrawFitsMana = true
+	// #7331: an instant it can cast is worth a card.
+	c.DrawKeepsInstants = true
+	// #6593: a draw of X, of a count or of a pile is priced by its
+	// cards, and a card past the hand-size room by a quarter.
+	c.PriceCountedDraws = true
+	c.PriceDrawRoom = true
+	// #6714: a symmetric draw gives the opponents their cards too.
+	c.PriceSymmetricDraws = true
+	c.PriceFixedSymmetricDraws = true
+	// #7138: Hydroid Krasis's half-X draw.
+	c.PriceHalfXDraws = true
+	// #7124: a draw past the hand under the library horizon.
+	c.DrawsKeepHorizon = true
+	c.PriceUpkeepDraws = true
+	c.GiftDrawPayoffs = true
+	c.PriceExileTokenCounter = true
+	// #7588: what an exiled card lends the bot's permanents.
+	c.PriceExileLends = true
+	// #6696: a search for lands that decks the bot.
+	c.SearchKeepsLibrary = true
+	c.PricePileHalf = true
+	// #3615 judged19: Skullclamp's equip is priced by its draws.
+	c.PriceClampDraws = true
+	// #7472: a "target player draws" pick is our own draw.
+	c.PricePlayerDrawPicks = true
+	// judged62: Aetherworks Marvel's free cast off the top six.
+	c.PriceFreeCastTopCount = true
+	// #7150: a draw that untaps the lands it costs, and a fetch for the
+	// end step's draw.
+	c.RefundedDrawNow = true
+	// #7294: an impulse pick takes a card the bot can play this turn.
+	c.ImpulsePickPlayable = true
+	// #6764: a declined put that draws is worth the card.
+	c.PriceDeclineDraws = true
+	// #7146: an impulse with no mana left plays only a land.
+	c.ImpulseNeedsMana = true
+	// #7147: a pick into hand is priced as a card in hand.
+	c.LibraryPicksByHand = true
+	// #8068: and a tutor's pick to hand or top.
+	c.TutorPicksByHand = true
+	// #7623: removal picked into hand is worth what it removes.
+	c.LookPicksPriceAnswers = true
+	// #7147: a looked-at removal is worth what it would remove.
+	c.LookWantsAnswer = true
+	// #7411: a tutor's pick reads the board.
+	c.TutorReadsBoard = true
+	// #6610: and a wipe that kills through the bot's death drains.
+	c.TutorSeesWipeKills = true
+	c.TutorIdleRemovalShare = tutorIdleRemovalShare
+	c.TutorSpareRampShare = tutorSpareRampShare
+	c.TutorLethalShare = tutorLethalShare
+	// #7411: a looked-at card says what it does.
+	c.ReadLookPurposes = true
+	// #7643's audit: and so are the cards a look bins.
+	c.LookBinsByUse = true
+	// #6767: Utter End at a Blood Artist sets off no death drain.
+	c.ExilesSetOffNoDeaths = true
+	// #7974.
+	c.FlashForSecondDraws = true
+	c.ScryKeep = 1.00
+	c.ScryWeight = 0.25
+	c.ScryCap = 3
+	c.LearnWeight = 0.30
+	// judged38: an opponent's library top is its weakest card.
+	c.OpponentTopWorst = true
+	// #7410: a good order is not shuffled away.
+	c.KeepOrderedTop = true
+	// #3615 data52: a look_at_top order puts the best draw on top.
+	c.PriceLookAtTop = true
+	// judged32: a Ballista put from hand dies as a 0/0 (puts.go).
+	c.PutSeesZeroBody = true
+	// judged44: a row that exiles its own source pays for it.
+	c.ChargeExileSelf = true
+	// #7150: what a surveil grows.
+	c.SurveilGrowsBoard = true
+	// #7681: an opponent's draw sets off the bot's own triggers.
+	c.CreditOwnDrawTriggers = true
+	// #6665: a card exiled with its source, traded for a token.
+	c.PriceExiledCardTokens = true
+}
+
+// cardFlowBaseline turns off what BaselineConfig leaves out.
+func cardFlowBaseline(c *CardFlowConfig) {
+	c.TutorWeight = 0
+	// #2480: an impulse priced, and a Treasure given up priced as a token.
+	c.PriceImpulse = false
+	// #3966: a library exile cost, read as free before it.
+	c.PriceLibraryExileCost = false
+	c.SearchOrderByPick = false
+	// #2680 and #2678: puts from hand, own-permanent picks and extra
+	// land drops.
+	c.PricePutsFromHand = false
+	c.SearchEnterPayoffs = false
+	c.PriceExiledCopyTokens = false
+	c.PriceBattlefieldTutors = false
+	c.BattlefieldTutorWeight = 0
+	c.PriceEnterExileEach = false
+	c.PriceDrawEngines = false
+	c.PriceLibraryClock = false
+	c.DrawsKeepNextTurn = false
+	c.PriceTargetDrawsX = false
+	c.SearchPricesEnters = false
+	c.PriceFreeChoiceValue = false
+	c.PriceFreeFaceUp = false
+	c.PricePlayFreePicks = false
+	c.PriceHideawayPicks = false
+	c.PriceExilePuts = false
+	c.ExileKeepsNextPut = false
+	c.ExilePutsByBoard = false
+	c.PriceForeignExilePuts = false
+	c.PriceRummageDraws = false
+	c.PricePiles = false
+	c.PriceSurveil = false
+	c.ScryBySources = false
+	c.DrawFitsMana = false
+	c.DrawKeepsInstants = false
+	c.PriceCountedDraws = false
+	c.PriceSymmetricDraws = false
+	c.PriceFixedSymmetricDraws = false
+	c.PriceHalfXDraws = false
+	c.PriceDrawRoom = false
+	c.DrawsKeepHorizon = false
+	c.PriceUpkeepDraws = false
+	c.GiftDrawPayoffs = false
+	c.PriceExileTokenCounter = false
+	c.PriceExileLends = false
+	c.SearchKeepsLibrary = false
+	c.PricePileHalf = false
+	c.PriceClampDraws = false
+	c.PricePlayerDrawPicks = false
+	c.PriceFreeCastTopCount = false
+	c.RefundedDrawNow = false
+	c.ImpulsePickPlayable = false
+	c.PriceDeclineDraws = false
+	c.ImpulseNeedsMana = false
+	c.LibraryPicksByHand = false
+	c.TutorPicksByHand = false
+	c.LookPicksPriceAnswers = false
+	c.LookWantsAnswer = false
+	c.TutorReadsBoard = false
+	c.TutorSeesWipeKills = false
+	c.ReadLookPurposes = false
+	c.LookBinsByUse = false
+	c.ExilesSetOffNoDeaths = false
+	c.FlashForSecondDraws = false
+	c.OpponentTopWorst = false
+	c.KeepOrderedTop = false
+	c.PriceLookAtTop = false
+	c.PutSeesZeroBody = false
+	c.ChargeExileSelf = false
+	c.SurveilGrowsBoard = false
+	c.CreditOwnDrawTriggers = false
+	c.PriceExiledCardTokens = false
+}

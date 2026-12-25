@@ -31,12 +31,10 @@ func init() {
 		Name:         "Contagion Clasp",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCreature("target creature"),
-			Key:     "Contagion Clasp — put a -1/-1 counter on target creature",
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCreature("target creature"),
+			Key:       "Contagion Clasp — put a -1/-1 counter on target creature",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {

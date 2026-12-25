@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "411484ac-a87d-49e8-a7ef-0cd055a872b6",
 		Name:            "Filth",
-		Purpose:         game.Purpose{GraveyardTeamWith: "swamp"},
+		Purpose:         game.Purpose{GraveyardTeamWith: "swamp", GraveyardTeamKeyword: "swampwalk"},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"swampwalk"},
 		Static:          []game.StaticAbility{effects.IncarnationAnthem("swampwalk", "Swamp")},

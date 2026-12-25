@@ -33,6 +33,9 @@ func init() {
 				return ok && c.Tapped
 			},
 			Key: "Amulet of Vigor — untap it",
+			// #7631: declared, so a bot counts the mana of a land that
+			// enters tapped this turn.
+			Purpose: game.Purpose{UntapsTappedEntries: game.TappedEntriesPermanents},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil {
 					return nil

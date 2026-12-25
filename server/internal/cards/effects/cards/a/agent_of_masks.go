@@ -25,9 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Agent of Masks — each opponent loses 1 life and you gain the life lost",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.B21DrainEachOpponentAndGainTheTotal(g, item, 1)
-				}),
+				effects.Do(effects.DrainEachOpponentGainTheTotal{N: 1})),
 		},
 	})
 }

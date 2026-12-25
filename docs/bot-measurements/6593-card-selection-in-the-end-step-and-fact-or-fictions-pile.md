@@ -1,7 +1,7 @@
 # Card selection in the end step, and Fact or Fiction's pile (#6593, round 13, S75)
 
 `Config.HoldSelectionForEndStep` and `Config.PricePileHalf`
-([bot.md](../bot.md#draw-instants-in-the-end-step-before-the-bots-turn-6593-s75)),
+([bot.md](../bot/6593-draw-instants-in-the-end-step-before-the-bots-turn.md)),
 both off in `heuristic-noselection`. Develop `2c5df9b77` plus the change,
 decks from the `work/s82-cards` dump with its 35 `reversible_card`
 printings flattened, `--rotate --lockstep --block-grace 0`, turn budget

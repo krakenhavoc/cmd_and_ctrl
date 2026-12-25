@@ -19,7 +19,7 @@ func (st *state) castCard(cp castParams) *protocol.CardView {
 	if st.splitHalfCasts && cp.Face == 0 && !cp.Fuse {
 		return frontHalfOf(card)
 	}
-	return castFaceOf(card, cp.Face)
+	return st.withFacePurpose(card, castFaceOf(card, cp.Face), cp.Face)
 }
 
 // frontHalfOf is a split card as its front half alone. Off the stack and

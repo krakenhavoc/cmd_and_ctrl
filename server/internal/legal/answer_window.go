@@ -179,7 +179,8 @@ import (
 // phase", #7311) matches `combat_grant` only on the seat's own turn. Only
 // the active player's creatures attack (CR 506.2), so in an opponent's
 // combat it untaps that opponent's attackers and gives that opponent the
-// extra combat.
+// extra combat. A cast declaring both (Take the Bait, #7705) is read the
+// same way (ownCombatGrantsOnly).
 //
 // The regular combat damage step and end of combat match nothing for
 // combat: the damage is dealt and state-based actions are checked before
@@ -397,12 +398,27 @@ type answerWindow struct {
 	// seat, or a combat that involves it. A row's Saves class is not read
 	// against the targets then.
 	surviveWide bool
+	// sacTargets holds the seat's permanents that an opponent's item on
+	// the stack targets (#7925), and sacOnlyTargets is set when
+	// `sac_outlet` matches only through them: no sweep, edict, target on
+	// the seat itself or combat matches it too. A sacrifice outlet's move
+	// answers then only if its payment gives up one of them
+	// (sacPaymentNarrow).
+	sacTargets     map[uuid.UUID]bool
+	sacOnlyTargets bool
 	// protectOnlyYou is set when `protect` matches only because an
 	// opponent's item targets the seat itself and harms it (#7334's
 	// targetOnYouKinds), and nothing else on the stack or in combat
 	// matches it (#7540). A row that protects only permanents (Heroic
 	// Intervention) does nothing for it (playerProtectNarrow).
 	protectOnlyYou bool
+	// protectOnlyStack is set when `protect` matches only because an
+	// opponent's item targets one of the seat's own spells or abilities on
+	// the stack (a Counterspell at its spell), and nothing else on the
+	// stack or in combat matches it (#8126). Only a row that makes spells
+	// uncounterable (Veil of Summer) does anything for it
+	// (playerProtectNarrow).
+	protectOnlyStack bool
 	// protectUnblocked is set when the combat matches `protect` only
 	// because of unblocked attackers at the seat, or at a permanent it
 	// defends (#7702): only a row that could stop their damage does
@@ -422,6 +438,11 @@ type answerWindow struct {
 	// stack and a main phase still to come (#7816, own_combat_value.go): a
 	// value cast can wait for it.
 	ownCombatIdle bool
+	// ownDeclareIdle is set in the seat's own declare attackers step, or
+	// its declare blockers step (#8109), with nothing attacking, nothing on
+	// the stack and a main phase still to come (#7991, own_declare_idle.go):
+	// no move with no verdict answers anything there.
+	ownDeclareIdle bool
 	// drawPunishers holds, in the seat's own upkeep, the permanents its
 	// opponents control with a triggered row declared to fire on each
 	// card an opponent of theirs draws (#7590, drawPunisherVerdict):
@@ -435,6 +456,10 @@ type answerWindow struct {
 	// threats are the stack items whose threat counts now (readStack,
 	// #7173), for readYouThreat.
 	threats []stackEntry
+	// buriedTargets holds the opponents' items with only their harmless
+	// items above them (#7906, buried_counter.go): a move aimed only at
+	// them waits until one is on top.
+	buriedTargets map[uuid.UUID]bool
 }
 
 // answerWindow is the enumerator's window, read on first use.
@@ -444,6 +469,22 @@ func (e *enumerator) answerWindow() *answerWindow {
 		e.window = &w
 	}
 	return e.window
+}
+
+// ownCombatGrantsOnly narrows the enumerator's window for one move whose
+// combat grant adds a combat phase, until the returned func puts it back:
+// on another player's turn the window no longer matches `combat_grant`,
+// #7311's rule for an activated row (activationVerdict), extended to a
+// cast by #7705.
+func (e *enumerator) ownCombatGrantsOnly() (restore func()) {
+	w := e.answerWindow()
+	if w.active {
+		return func() {}
+	}
+	narrowed := *w
+	narrowed.matched &^= game.AnswerCombatGrant
+	e.window = &narrowed
+	return func() { e.window = w }
 }
 
 // readAnswerWindow reads the window `seat` is in.
@@ -465,11 +506,15 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if w.matched.Has(game.AnswerSurvive) {
 		w.surviveWide = true
 	}
-	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou {
+	if w.matched.Has(game.AnswerSacOutlet) {
+		w.sacOnlyTargets = false
+	}
+	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou && !w.protectOnlyStack {
 		w.protectUnblocked = false
 	}
 	if w.matched.Has(game.AnswerProtect) && !w.protectUnblocked {
 		w.protectOnlyYou = false
+		w.protectOnlyStack = false
 	}
 	w.matched |= fromStack
 	w.readYouThreat(g, seat)
@@ -489,6 +534,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	mainPhase := g.Turn.Step == game.StepPrecombatMain || g.Turn.Step == game.StepPostcombatMain
 	w.manaIdle = !(active && mainPhase) && len(stackEntries(g)) == 0 && !g.KeepsUnspentMana(seat)
 	w.ownCombatIdle = ownCombatIdle(g, seat)
+	w.ownDeclareIdle = ownDeclareIdle(g, seat)
 	if active && g.Turn.Step == game.StepUpkeep {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
@@ -508,6 +554,19 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
 	w.ownTopInert = top.EndsOnlyExpiredGoads()
 	w.ownTopThreatens = !w.ownTopInert && ownTriggerThreatens(g, seat, top)
+	// #8155: the seat's own untargeted trigger that sweeps or edicts
+	// what the seat controls matches the saving kinds, as an opponent's
+	// does (readStackEntries). Nobody chose to put a trigger on the stack
+	// (#6523), and a save is a play it would lose (#7434): the planar
+	// controller's own Astral Arena chaos or Planewide Disaster encounter
+	// takes their creatures too. Without this, ownTopThreatens kept
+	// verdicts that nothing had matched.
+	if !w.ownTopInert && ownTriggerSweepsYou(g, seat, top) {
+		kinds := sweepSavingKinds(abilitySweeps(g, top))
+		w.matched |= kinds
+		w.sweepReach = true
+		w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
+	}
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -774,6 +833,22 @@ func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool
 	return !targetsCard && abilityReaches(g, seat, top)
 }
 
+// ownTriggerSweepsYou reports whether the seat's own trigger `top`,
+// targeting no permanent or player, declares a sweep or an edict that
+// reaches what the seat controls (abilityReaches). A sweep of only its
+// controller's opponents' permanents (Sweep.OpponentsOnly: Prime
+// Minister's Cabinet Room's vote exiles a creature "you don't control")
+// never reaches its controller, as an EdictOpponents edict doesn't.
+func ownTriggerSweepsYou(g *game.Game, seat uuid.UUID, top *game.StackItem) bool {
+	if top == nil || top.Controller != seat || targetsPermanentOrPlayer(top) {
+		return false
+	}
+	if p, ok := top.AbilityPurpose(battlefieldCardByID(g, top.SourceCardID)); ok && p.Sweep.OpponentsOnly {
+		return false
+	}
+	return abilityReaches(g, seat, top)
+}
+
 // slotOnlyRedirects reports whether target slot `slot` is declared to
 // change the targets of its pick and nothing else (TargetPurpose.Redirects
 // with no copy): Deflecting Swat, Bolt Bend.
@@ -940,16 +1015,23 @@ func (w *answerWindow) readStack(g *game.Game, seat uuid.UUID) {
 	// topHarmless is the Seq of the highest opponent's item that threatens
 	// nothing (CR 405.2).
 	var topHarmless uint64
+	harmless := map[uuid.UUID]bool{}
 	for _, e := range entries {
-		if e.item == nil || e.controller == seat || e.item.EndsOnlyExpiredGoads() {
+		if e.item == nil || e.controller == seat {
+			continue
+		}
+		if e.item.EndsOnlyExpiredGoads() {
+			harmless[e.id] = true
 			continue
 		}
 		var alone answerWindow
 		alone.readStackEntries(g, seat, []stackEntry{e})
 		if !alone.matched.HasAny(savingAnswers) {
 			topHarmless = max(topHarmless, e.item.Seq)
+			harmless[e.id] = true
 		}
 	}
+	w.readBuriedTargets(seat, entries, harmless)
 	read := entries[:0:0]
 	for _, e := range entries {
 		if e.controller != seat && e.item != nil && e.item.Seq != 0 && e.item.Seq < topHarmless {
@@ -970,9 +1052,21 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 	// onYou is what the items aimed at the seat itself match, kept apart
 	// so protectOnlyYou can tell it from every other match (#7540).
 	var onYou game.Answers
+	// onPerms is what the items aimed at the seat's permanents match,
+	// kept apart so sacOnlyTargets can tell it from every other match
+	// (#7925).
+	var onPerms game.Answers
+	// onStack is what the items aimed at the seat's own stack items match,
+	// kept apart so protectOnlyStack can tell it from every other match
+	// (#8126).
+	var onStack game.Answers
 	defer func() {
-		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !w.matched.Has(game.AnswerProtect)
-		w.matched |= onYou
+		w.sacOnlyTargets = onPerms.Has(game.AnswerSacOutlet) && !w.matched.Has(game.AnswerSacOutlet) && !onYou.Has(game.AnswerSacOutlet)
+		w.matched |= onPerms
+		elsewhere := w.matched.Has(game.AnswerProtect)
+		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !elsewhere && !onStack.Has(game.AnswerProtect)
+		w.protectOnlyStack = onStack.Has(game.AnswerProtect) && !elsewhere && !onYou.Has(game.AnswerProtect)
+		w.matched |= onYou | onStack
 	}()
 	for _, e := range entries {
 		if e.controller == seat {
@@ -1038,14 +1132,18 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 				w.targetedByOpp[r.ID] = true
 				if c != nil {
 					if c.Controller == seat {
-						w.matched |= w.targetSavingKinds(g, e, c)
+						onPerms |= w.targetSavingKinds(g, e, c)
+						if w.sacTargets == nil {
+							w.sacTargets = map[uuid.UUID]bool{}
+						}
+						w.sacTargets[c.InstanceID] = true
 						yours = true
 						if c.IsCreature() {
 							w.powerPump = true
 						}
 					}
 				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
-					w.matched |= game.AnswerProtect
+					onStack |= game.AnswerProtect
 					yours = true
 				} else if inAGraveyard(g, r.ID) {
 					w.matched |= game.AnswerGraveyard
@@ -1122,6 +1220,11 @@ func untargetedSpellReaches(g *game.Game, seat uuid.UUID, e stackEntry) bool {
 	}
 	if !p.Sweep.IsZero() {
 		return sweepReaches(g, seat, p.Sweep.Matches)
+	}
+	// #8171: a declared body with no answers, whose text names no harm,
+	// is the value it declares (Demonic Tutor, Harmonize, Explore).
+	if answers == 0 && bodyOnlySpell(g, e, p) {
+		return false
 	}
 	return answers == 0 || answers&^ownSideAnswers != 0
 }
@@ -1414,14 +1517,16 @@ func damageOnlyRow(p game.Purpose) bool {
 // of its answers matches the window. targetsStack is the announcement's
 // counter half; self is owner answer 4's creature, nil when the move
 // does not sacrifice a creature on the battlefield as its own cost.
+// gaveUp is the permanents the move's payment gives up, for
+// sacPaymentNarrow (#7925).
 //
 // At the seat's own beginning of combat with no opponent's item on the
 // stack, a move that declares animate or combat_grant and matches nothing
 // else carries no verdict (ownBeginCombat), not false: false would end a
 // ticked step's stop under "only when I can do something", which the
 // owner kept (2026-10-31, #4734).
-func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *game.Card) *bool {
-	return w.verdictMatching(w.matched, answers, targetsStack, self)
+func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *game.Card, gaveUp ...[]uuid.UUID) *bool {
+	return w.verdictMatching(w.sacPaymentNarrow(w.matched, gaveUp...), answers, targetsStack, self)
 }
 
 // activationVerdict is verdict for an activated row, which narrows the
@@ -1450,9 +1555,10 @@ func (w *answerWindow) verdict(answers game.Answers, targetsStack bool, self *ga
 // adapt, monstrosity) matches only while that creature fights, or while
 // an opponent's item could sweep it (sweepReach). Every other row is
 // verdict's. source is the row's card, and printer the card whose text
-// prints the row (rowPrinter), nil when that isn't known.
-func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, printer, self *game.Card) *bool {
-	matched := w.playerProtectNarrow(w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou), printer)
+// prints the row (rowPrinter), nil when that isn't known. gaveUp is the
+// permanents the move's payment gives up (sacPaymentNarrow, #7925).
+func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, source, printer, self *game.Card, gaveUp ...[]uuid.UUID) *bool {
+	matched := w.sacPaymentNarrow(w.playerProtectNarrow(w.narrowPrevent(w.matched, p.PreventsCombatDamageOnly, p.PreventsOnlyDamageToYou), printer), gaveUp...)
 	if p.Answers.Has(game.AnswerPump) && (powerOnlyPump(p) || selfFightPump(p, source)) {
 		matched &^= game.AnswerPump
 		if w.powerPump && (!selfCreaturePump(p, source) || w.powerCounts(source)) {
@@ -1884,6 +1990,11 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // (castDraws): at an opponent's empty end step such a cast matches
 // whatever else it declares (#6965).
 //
+// blockersFromCombat is whether every creature token the announcement
+// declares is counted by a combat (castBlockersFromCombat, #8052): such
+// a cast makes nothing at an empty end step, so #6860's match there is
+// not its.
+//
 // combatOnly is whether every prevention the announcement declares is of
 // combat damage alone (castPreventsCombatOnly, #7251), and youOnly
 // whether every one is of damage to its caster (castPreventsYouOnly,
@@ -1892,7 +2003,7 @@ func selfSacrificed(source *game.Card, zone game.ZoneKind, sacrificesSelf bool) 
 // manaOnly is whether the announcement does nothing but add mana
 // (castManaOnly, #7417): false where that mana is lost unused (manaIdle).
 // It and ownCombatValueVerdict are the only verdicts a `value` cast gets.
-func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
+func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers game.Answers, targetsStack, draws, blockersFromCombat, combatOnly, youOnly, manaOnly bool, costIDs ...[]uuid.UUID) *bool {
 	if manaOnly && w.manaIdle && !givesUpCreature(g, costIDs...) {
 		now := false
 		return &now
@@ -1908,7 +2019,11 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 	// where a careful player casts a draw spell they held up. A
 	// value-only or undeclared cast already stops there (#2877), so this
 	// only reaches a draw that also declares another kind.
-	if w.oppEndEmpty && (answers.HasAny(game.AnswerMakesBlocker) || (draws && answers != 0 && answers != game.AnswerValue)) {
+	// #8052: not a token maker whose tokens are counted by a combat
+	// (Arachnogenesis, Galadhrim Ambush): nothing attacks in an end step
+	// and no combat damage is left in the turn (CR 511.1, 513.1), so it
+	// makes none there, and its other kinds decide.
+	if w.oppEndEmpty && ((answers.HasAny(game.AnswerMakesBlocker) && !blockersFromCombat) || (draws && answers != 0 && answers != game.AnswerValue)) {
 		now := true
 		return &now
 	}

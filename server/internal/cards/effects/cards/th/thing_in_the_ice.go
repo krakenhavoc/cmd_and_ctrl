@@ -57,7 +57,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.On(game.EventTransform, effects.ThisTransformedInto(1),
 				"Awoken Horror — return all non-Horror creatures to their owners' hands",
 				effects.Do(effects.BounceAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Horror")))})),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Horror"}}),
 		},
 	})
 }

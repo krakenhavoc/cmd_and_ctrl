@@ -23,6 +23,10 @@ import (
 //     from what targets it. Only creatures: a shield declares no scope,
 //     and Flawless Maneuver's indestructible is for creatures alone (it
 //     was cast against an ability that destroys an artifact).
+//     With Config.ShieldSkipsExile (#8046) a shield that declares
+//     `survive` and not `protect` saves nothing from a threat that
+//     exiles, bounces or shrinks (threats.beyondDestroy): a free
+//     Flawless Maneuver was cast under Utter End and Path to Exile.
 //   - COMBAT DAMAGE AT THE BOT. After blockers are declared, a spell that
 //     declares `prevent` prevents the combat damage the unblocked
 //     attackers would deal the bot. When that damage, or one commander's,
@@ -122,6 +126,11 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 			}
 			t, ok := st.threatsTo(c, p.cfg.RemovalConfidence)
 			if !ok || (!survive && t.sweep) {
+				continue
+			}
+			if p.cfg.ShieldSkipsExile && !protect && t.beyondDestroy {
+				// #8046: indestructible doesn't stop an exile, a bounce
+				// or −N/−N.
 				continue
 			}
 			saved += t.chance * st.permanentValue(c)

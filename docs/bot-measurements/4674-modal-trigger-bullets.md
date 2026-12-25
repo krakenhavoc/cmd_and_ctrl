@@ -3,7 +3,7 @@
 `heuristic-nomodepicks` is today's heuristic with `PriceModePicks` off: every
 `mode_pick` answer scores 0 again, so an "up to" prompt is answered with none.
 The fixed policy prices each answer by its bullets' purposes and best legal
-targets (`mode_bullets`, [bot.md](../bot.md#enumerating-a-modal-announcement-764)).
+targets (`mode_bullets`, [bot.md](../bot/764-enumerating-a-modal-announcement.md)).
 The cards it changes (Ertai Resurrected, Hullbreaker Horror, Ravager Wurm, The
 Ruinous Wrecking Crew) are in no curated deck, so the evidence is the
 position tests (`heuristic/mode_pick_test.go`) and the real-engine

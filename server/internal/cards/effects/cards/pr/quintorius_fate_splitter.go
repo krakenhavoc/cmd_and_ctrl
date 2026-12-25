@@ -50,8 +50,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−3: Create a 2/2 colorless Wizard Soldier creature token named Cadet. Then put a +1/+1 counter on each creature you control.",
-				Cost:  effects.LoyaltyCost(-3),
+				Label:   "−3: Create a 2/2 colorless Wizard Soldier creature token named Cadet. Then put a +1/+1 counter on each creature you control.",
+				Cost:    effects.LoyaltyCost(-3),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: effects.Do(
 					effects.CreateToken{Template: effects.TokenCard("2/2 colorless Wizard Soldier named Cadet"), N: 1},
 					effects.PutCounterOnEachMatching{Match: effects.And(effects.Creature(), effects.YouControl()), Kind: game.CounterPlusOne, N: 1},

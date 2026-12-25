@@ -55,8 +55,7 @@ func TestCommutingEntryEffectsAreNotAPrompt(t *testing.T) {
 
 // An entry effect that isn't one plain change still asks: Master
 // Biomancer's counters are its power, and it makes the creature a Mutant.
-// A tapland's own "enters tapped" under Kismet still asking is
-// TestAFetchedLandsOwnRowIsTheChoosersAlone.
+// A permanent's own entry effects are in replacement_own_entry_test.go.
 func TestAnUndeclaredEntryEffectStillPrompts(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0].ID, g.Seats[1].ID

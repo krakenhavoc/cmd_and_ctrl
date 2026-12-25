@@ -122,6 +122,8 @@ func (st *state) damageSourceThreat(id string, c *protocol.CardView) float64 {
 // decideChoice takes the highest-valued answer. Ties go to the lowest
 // index, which is the enumerator's own preference order.
 func (p *Policy) decideChoice(ctx context.Context, st *state, moves []legal.Move) aiseat.Decision {
+	// #8103 (rock_removal_turns.go): the answer is a pick, not a hold.
+	st.choiceWindow = true
 	best, bestVal, bestReason := 0, 0.0, "first offered answer"
 	for i := range moves {
 		if i%16 == 0 && ctx.Err() != nil {
@@ -210,6 +212,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.clashKeepValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8112: "choose one of those rolls to ignore" (dice_ignore.go).
+		if v, why, ok := st.diceIgnoreValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: the pick of a pile (piles.go).
 		if v, why, ok := st.pilePickValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
@@ -275,6 +281,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #6764: "tap or untap that permanent" by whose it is
 		// (redirect_choices.go).
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
+		// #7952: "choose Believe or Doubt" by what each word turns on
+		// (named_option.go).
+		if v, why, ok := p.namedOptionValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 	case choiceCreatureType:
@@ -446,6 +457,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				return v, "pick the creature the counters cost least"
 			}
 			return st.opponentsChoiceValue(p.cfg, st.me, targets), "pick the permanent to lose"
+		}
+		// #8113: a clause that doubles the counters on its picks, by the
+		// counters there (double_counter_pick.go).
+		if v, ok := p.doubleCounterPickValue(st, ch, targets); ok {
+			return v, "pick target: where doubling the counters adds the most"
 		}
 		// #7577: a trigger that exiles its own source before it returns
 		// the pick gets nothing back for the source (self_exile_pick.go).
@@ -663,12 +679,26 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		var v float64
 		var plan *graveyardPlan
+		// #8068 (tutor_hand.go): a tutor to hand or top prices its pick
+		// as a card in hand.
+		byHand := st.tutorPicksByHand(p.cfg, ch)
+		answers := 0
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			// #8079 (enters_land_tokens.go): the tokens its enters effect
+			// makes, one for each land the bot controls.
+			v += p.searchLandTokensValue(st, ch, c)
+			// #8111 (search_enters_purpose.go): and its other declared
+			// enters purposes (Old One Eye's Tyranid).
+			v += p.searchEntersValue(st, ch, c)
+			if byHand {
+				v += st.tutorHandValue(p.cfg, ch, c, &answers)
+				continue
+			}
 			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {
 				// #7566 (graveyard_pick.go): what it does once it is there.
 				if plan == nil {
-					pl := st.graveyardPlanFor(p.cfg, ch)
+					pl := p.graveyardPlanOf(st, ch)
 					plan = &pl
 				}
 				v += st.graveyardPickValue(p.cfg, *plan, c)
@@ -814,6 +844,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 				// card (opp_library_top.go).
 				v -= 0.1 * st.opponentTopCost(p.cfg, c)
 			}
+			// #7953: the second card is the one the bot's reveal and
+			// drain takes after the next draw (reveal_drain_top.go).
+			v += p.revealDrainOrderValue(st, cp.TopOrder, lookup)
 		}
 		for _, id := range cp.Bottom {
 			if ch == nil || ch.Placement != "top_or_bottom" {
@@ -899,6 +932,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if ch != nil && ch.ChooseDestination == chooseUntap && p.cfg.PriceUntapPicks {
 			return st.untapPickValue(cp.CardIDs, lookup) + p.untapForHandBonus(st, ch, cp.CardIDs), "untap our own lands"
 		}
+		// #7150: a populate copies the token whose copy is worth the most
+		// (populate_new_token.go).
+		if v, ok := p.populatePickValue(st, ch, cp.CardIDs); ok {
+			return v, "populate the best token"
+		}
 		// #6764: a pick played for free (Evercoat Ursine,
 		// free_play_pick.go).
 		if v, ok := p.valuePlayFree(st, ch, cp.CardIDs); ok {
@@ -939,6 +977,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7652: a land thrown to a loot that draws one more for it
 			// (land_loot.go).
 			v += p.landLootCredit(st, ch, cp.CardIDs)
+			// #7953: the card a reveal-and-drain trigger takes
+			// (reveal_drain_top.go).
+			v += p.revealDrainPutBackValue(st, ch, cp.CardIDs)
 			// #7074: a rummage's draws (rummage.go).
 			if d := p.rummageDrawValue(st, ch, cp.CardIDs); d != 0 {
 				return v + d, "discard the worst for the draws"
@@ -1600,6 +1641,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// payoff less X (sacrifice_payoff.go).
 		if v, ok := p.sacrificePayoffValue(st, ch, cp.CardIDs); ok {
 			return v, "sacrifice for its payoff"
+		}
+		// #7952: "you may return a nonland permanent you own; if you do,
+		// draw a card" (named_option.go).
+		if v, ok := p.ownReturnValue(st, ch, cp.CardIDs); ok {
+			return v, "return our own for a card, less its replay"
 		}
 		// #7085: Benthic Anomaly's "choose one of those creatures to
 		// copy" copies the best (foreign_picks.go).

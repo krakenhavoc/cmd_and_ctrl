@@ -1,1 +1,1 @@
-judged (cast): Adeline precombat makes a token this attack, grows with the board and makes Flawless Maneuver free; holding Teferi's Protection alone wastes the turn. [#3615]; chose "Pass priority"
+judged (cast): Adeline precombat makes a token this attack, grows with the board and makes Flawless Maneuver free; holding Teferi's Protection alone wastes the turn. [#3615] [#7974: the frozen view predates free_with_commander; with it stamped the bot casts Adeline (TestDeclaredCastsAreMade)]; chose "Pass priority"

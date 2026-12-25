@@ -5,7 +5,7 @@ the last opponent was on 3 and the bot held Gray Merchant of Asphodel
 beside Vindictive Vampire: a drain of 4. It recast Syr Konrad and lost.
 The drain was declared nowhere, so the kill search counted nothing.
 Gray Merchant now declares `DevotionDrain` and
-`Config.DevotionDrains` counts it (bot.md [A drain by devotion](../bot.md#a-drain-by-devotion-6724-s75)).
+`Config.DevotionDrains` counts it (bot.md [A drain by devotion](../bot/6724-a-drain-by-devotion.md)).
 The judged position's view was frozen without the declaration, so it was
 dropped (owner decision 2026-12-22); `devotion-drain-93bbde3d-1553-s3` is
 the same board with today's view of the card, and passes (the pin misses it).

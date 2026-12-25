@@ -27,11 +27,13 @@ func init() {
 		Completeness: CompletenessFull,
 		AsEnters:     ChooseOptionAsEnters("Palace Siege", "Khans", "Dragons"),
 		Triggered: []game.TriggeredAbility{
-			WhenChosen("Khans", Targeting(
+			WhenChosen("Khans", TriggerWithPurpose(Targeting(
 				AtYourUpkeep("Palace Siege — return target creature card to your hand", PalaceSiegeReturn),
-				TargetCardInGraveyard("target creature card from your graveyard", YouOwn(), Creature()))),
-			WhenChosen("Dragons", AtYourUpkeep("Palace Siege — each opponent loses 2 life and you gain 2 life",
-				PalaceSiegeDrain)),
+				TargetCardInGraveyard("target creature card from your graveyard", YouOwn(), Creature())),
+				game.Purpose{Fires: game.FiresYourUpkeep, Targets: game.ForTargets(ToHandTarget(0))})),
+			WhenChosen("Dragons", TriggerWithPurpose(AtYourUpkeep("Palace Siege — each opponent loses 2 life and you gain 2 life",
+				PalaceSiegeDrain),
+				game.Purpose{Fires: game.FiresYourUpkeep, LoseLifeEachOpponent: 2, LifeGain: 2})),
 		},
 	})
 }

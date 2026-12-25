@@ -31,8 +31,9 @@ func init() {
 		StartingLoyalty: 4,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Create a 1/1 white Soldier creature token with lifelink.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Create a 1/1 white Soldier creature token with lifelink.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{
 						Controller: item.Controller,

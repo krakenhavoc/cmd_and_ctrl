@@ -98,8 +98,19 @@ type attachGrant struct {
 	triggers []hostTrigger
 }
 
-// readAttachGrant reads c's static rows. False when no row reads.
+// readAttachGrant is readAttachRows for a buff: false also for a grant that
+// lowers toughness (Skullclamp's +1/-1), whose equip is priced by its draws
+// (#7146).
 func readAttachGrant(c *protocol.CardView) (attachGrant, bool) {
+	g, ok := readAttachRows(c)
+	if g.pump.Toughness < 0 {
+		return attachGrant{}, false
+	}
+	return g, ok
+}
+
+// readAttachRows reads c's static rows. False when no row reads.
+func readAttachRows(c *protocol.CardView) (attachGrant, bool) {
 	var g attachGrant
 	found := false
 	for i := range c.AbilityRows {
@@ -136,11 +147,6 @@ func readAttachGrant(c *protocol.CardView) (attachGrant, bool) {
 				g.pump.Keywords = append(g.pump.Keywords, kw)
 			}
 		}
-	}
-	// A grant that lowers toughness (Skullclamp's +1/-1) is not a buff
-	// read here: the clamp's equip is priced by its draws (#7146).
-	if g.pump.Toughness < 0 {
-		return attachGrant{}, false
 	}
 	return g, found
 }
@@ -319,7 +325,57 @@ func (p *Policy) firstEquipShortfall(st *state, src *protocol.CardView, cp activ
 	if !slices.ContainsFunc(hosts, func(c *protocol.CardView) bool { return c.InstanceID == target.InstanceID }) {
 		hosts = append(hosts, target)
 	}
+	if p.cfg.FirstEquipAtRest {
+		if short, ok := p.attachRestShortfall(st, src, row, g, target, hosts); ok {
+			return short, true
+		}
+	}
 	return p.attachHostShortfall(st, g, target, hosts), true
+}
+
+// attachRestMargin and attachRestPerMana price the second equip a first
+// equip onto a host the move rule would take the Equipment off again costs:
+// the margin, so a host it stays on wins a tie, and a share per mana of the
+// equip cost. Sword of Feast and Famine's {2} is 0.50, above the 0.32 by
+// which a Monk outranked Loyal Warhound (seed 7863004, turn 8), and far
+// below a kill this turn's attack makes.
+const (
+	attachRestMargin  = 0.1
+	attachRestPerMana = 0.2
+)
+
+// attachRestShortfall is Config.FirstEquipAtRest's charge on a first equip
+// of src onto target (#7864). The first equip ranked hosts by what the
+// grant adds (attachHostGain) and the #2449 move rule by the hosts'
+// bodies, so when the two disagreed the bot equipped one creature and paid
+// the equip again in the next window: Sword of Fire and Ice onto Inspiring
+// Overseer, then onto Aurelia (seed 7862000, turn 6). Here a host the move
+// rule would not leave the Equipment on (equipRestsOn) has the second
+// equip taken off its gain, and the shortfall is measured against the best
+// host so priced. False when no host is a rest point, which keeps
+// attachHostShortfall's price.
+func (p *Policy) attachRestShortfall(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, g attachGrant, target *protocol.CardView, hosts []*protocol.CardView) (float64, bool) {
+	again := attachRestMargin + attachRestPerMana*float64(manaValue(row.ManaCost, 0))
+	net := func(h *protocol.CardView) (float64, bool) {
+		gain := p.attachHostGain(st, g, h)
+		if st.equipRestsOn(p.cfg, src, g, h, hosts) {
+			return gain, true
+		}
+		return gain - again, false
+	}
+	best, rests := 0.0, false
+	for i, h := range hosts {
+		v, ok := net(h)
+		if i == 0 || v > best {
+			best = v
+		}
+		rests = rests || ok
+	}
+	if !rests {
+		return 0, false
+	}
+	mine, _ := net(target)
+	return max(best-mine, 0), true
 }
 
 // equipTarget is the creature an equip move points at.

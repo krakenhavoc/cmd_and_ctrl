@@ -49,7 +49,7 @@ func init() {
 						ThenKey:  seasonOfGatheringTypeChosen,
 					}.Apply(ctx)
 				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepArtifactsAndEnchantments, How: game.SweepDestroy, Partial: true}})),
-			effects.Pawprint(3, effects.ModeDoing("Draw cards equal to the greatest power among creatures you control.", nil,
+			effects.Pawprint(3, effects.ModeWithPurpose(effects.ModeDoing("Draw cards equal to the greatest power among creatures you control.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					best := 0
 					for _, c := range ctx.Game.BattlefieldCardsForEffect() {
@@ -58,7 +58,7 @@ func init() {
 						}
 					}
 					return effects.DrawCards{N: best}.Apply(ctx)
-				})),
+				}), game.Purpose{DrawsCounted: game.DrawCountGreatestPower})),
 		),
 	})
 }

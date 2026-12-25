@@ -843,7 +843,7 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_over_opponent_spell",
 			"an opponent's Divination under the seat's own Rhystic Study trigger; the seat holds Counterspell and two Islands",
-			declared{cs: {nil, "Counterspell declares remove: classed as before, and it answers Divination, not the trigger"}},
+			declared{cs: {verdict(false), "Counterspell answers Divination, not the trigger, and Divination waits under the seat's own trigger (#7992)"}},
 			false, "the seat's own trigger on top passes, as an all-own stack does: Divination stops the seat once it is on top (#7859)"))
 		resolveRhystic(t, s.g, s.active, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, "own_trigger_resolved_opponent_spell_on_top",
@@ -851,6 +851,10 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 			declared{cs: {nil, "Counterspell declares remove: classed as before"}},
 			true, "an opponent's spell on top and a counterspell held: a response (rule 6)"))
 	}
+	// #7906, #7992: Counterspell's only target is the opponent's spell at
+	// the bottom, under the seat's own items or an opponent's harmless one,
+	// so it waits until that spell is on top.
+	waits := "Counterspell's only target is the opponent's spell below, under the seat's own items and harmless ones: it waits until that spell is on top (#7906, #7992)"
 	for _, tc := range []struct {
 		name, note string
 		push       func(s *small, src uuid.UUID)
@@ -862,16 +866,16 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 			}, false, "each of the seat's own triggers resolves before the opponent's spell is on top (#7859)"},
-		{"opponent_trigger_over_own_trigger", "an opponent's trigger above the seat's own trigger above an opponent's spell",
+		{"opponent_trigger_over_own_trigger", "an opponent's harmless trigger above the seat's own trigger above an opponent's spell",
 			func(s *small, src uuid.UUID) {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemTriggered, "your trigger", nil)
 				theirs := battlefieldCard(s.g, s.active, game.Card{Name: "Their Source", TypeLine: "Artifact"})
 				pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
-			}, true, "the top item is an opponent's, so a held response stops as before (rule 6)"},
+			}, false, "the counter waits for the spell, and nothing else held answers anything (#7906, #7992)"},
 		{"own_activation_over_opponent_spell", "the seat's own activated ability above an opponent's spell",
 			func(s *small, src uuid.UUID) {
 				pushAbilityAW(s.g, s.seat, src, game.StackItemActivated, "your ability", nil)
-			}, true, "#7859 covers the seat's own trigger on top, not its own activated ability (or spell): a held response stops as before (rule 6)"},
+			}, false, "the seat's own ability resolves first and the spell gives another window once it is on top (#7992)"},
 	} {
 		s := newSmall("krakenhavoc")
 		cs := counterspellAndIslands(s.g, s.seat)
@@ -881,7 +885,7 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		tc.push(s, src)
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, tc.name, tc.note+"; the seat holds Counterspell and two Islands",
-			declared{cs: {nil, "Counterspell declares remove: classed as before"}}, tc.stop, tc.why))
+			declared{cs: {verdict(false), waits}}, tc.stop, tc.why))
 	}
 	// A move that answers the trigger itself still stops (#6523).
 	{
@@ -937,6 +941,147 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		out = append(out, frameOf(t, s.g, s.seat, name,
 			whose+" declare blockers step with an unblocked attacker, the stack empty; the seat holds Brainstorm and an Island",
 			declared{brainstorm: want}, !own, why))
+	}
+	// #7991: the seat's own declare attackers step with nothing attacking
+	// (its creature is tapped, so no attack is offered) and the stack
+	// empty. Lightning Bolt's cast has no verdict of its own, so it carries
+	// false: the postcombat main phase comes next (CR 508.8), and the
+	// ticked step reads nothing to play.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		bolt := handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				if s.g.Battlefield.Cards[i].InstanceID == s.bear {
+					s.g.Battlefield.Cards[i].Tapped = true
+				}
+			}
+		})
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_attackers_nothing_attacking",
+			"the seat's own declare attackers step with no creature attacking (its only one tapped) and the stack empty; the seat holds Lightning Bolt and a Mountain",
+			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare attackers step with nothing attacking answers nothing: its postcombat main phase comes next (#7991)"}},
+			false, "nothing the seat holds answers anything, so the ticked step has nothing to play (rule 8, #7991)"))
+	}
+	// #7906: an opponent's spell under that opponent's trigger that
+	// threatens nothing. Counterspell, which can target only the spell,
+	// waits until the spell is on top; with the spell on top it stops.
+	for _, buried := range []bool{true, false} {
+		s := newSmall("krakenhavoc")
+		cs := counterspellAndIslands(s.g, s.seat)
+		theirs := battlefieldCard(s.g, s.active, game.Card{Name: "Their Source", TypeLine: "Artifact"})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		name, note := "counterspell_under_harmless_trigger", "an opponent's Divination under that opponent's trigger that threatens nothing"
+		want := struct {
+			v   *bool
+			why string
+		}{verdict(false), "Counterspell's only target is under a harmless item of an opponent's: it waits until that spell is on top (#7906)"}
+		stop, why := false, "nothing the seat holds answers anything now: the spell gives another window once it is on top (CR 117.4, #7906)"
+		if !buried {
+			pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
+		}
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		if buried {
+			pushAbilityAW(s.g, s.active, theirs, game.StackItemTriggered, "their trigger", nil)
+		} else {
+			name, note = "counterspell_over_harmless_trigger", "an opponent's Divination on top, over that opponent's trigger that threatens nothing"
+			want.v, want.why = nil, "Counterspell declares remove: classed as before"
+			stop, why = true, "the spell is on top, so the counter that can target it stops as before (rule 6)"
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name, note+"; the seat holds Counterspell and two Islands",
+			declared{cs: want}, stop, why))
+	}
+	// #7992's own frame, with Ian's caveat: the seat's Swords to Plowshares
+	// on top of an opponent's spell. Counterspell held waits for the spell
+	// (pass). Lightning Bolt held is a follow-up the seat could put on top
+	// of its own now, so it stops.
+	for _, follow := range []bool{false, true} {
+		s := newSmall("krakenhavoc")
+		clearHand(s.seat)
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		pushSpellAW(s.g, s.active, game.Card{Name: "Divination", TypeLine: "Sorcery", ManaCost: "{2}{U}"})
+		pushSpellAW(s.g, s.seat, game.Card{Name: "Swords to Plowshares", TypeLine: "Instant", ManaCost: "{W}"},
+			game.TargetRef{Kind: game.TargetCard, ID: s.otherBear})
+		name, note := "own_spell_over_opponent_spell_counter", "the seat's Swords to Plowshares above an opponent's Divination; the seat holds Counterspell and two Islands"
+		var held uuid.UUID
+		want := struct {
+			v   *bool
+			why string
+		}{verdict(false), "Counterspell's only target is the opponent's spell under the seat's own: it waits until that spell is on top (#7992)"}
+		stop, why := false, "the seat's own spell resolves first, and the spell below gives another window once it is on top (CR 117.4, #7992)"
+		if follow {
+			lands(s.g, s.seat, "Mountain", "Mountain", 1)
+			held = handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+			name, note = "own_spell_over_opponent_spell_follow_up", "the seat's Swords to Plowshares above an opponent's Divination; the seat holds Lightning Bolt and a Mountain"
+			want.v, want.why = nil, "Lightning Bolt aims at a creature or a player, not at the spell below: a follow-up, classed as before"
+			stop, why = true, "a follow-up the seat could put on top of its own spell now keeps the stop (Ian's caveat on #7992, rule 6)"
+		} else {
+			held = counterspellAndIslands(s.g, s.seat)
+		}
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, name, note, declared{held: want}, stop, why))
+	}
+	// #8108: a face-down creature's turn-face-up in the same step reads
+	// #7991's verdict, as a cast does.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		withMorphCast(t, "{R}")
+		down := battlefieldCard(s.g, s.seat, morphCreature())
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				switch s.g.Battlefield.Cards[i].InstanceID {
+				case s.bear:
+					s.g.Battlefield.Cards[i].Tapped = true
+				case down:
+					// Tapped too, so nothing can attack and no
+					// declaration is on offer (#7991's frame).
+					s.g.Battlefield.Cards[i].SetFaceDown(game.FaceDownMorphed)
+					s.g.Battlefield.Cards[i].Tapped = true
+				}
+			}
+		})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		s.g.WithWriteLock(func() {
+			s.g.Turn.Step, s.g.Turn.Phase = game.StepDeclareAttackers, game.PhaseOf(game.StepDeclareAttackers)
+		})
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_attackers_nothing_attacking_turn_face_up",
+			"the seat's own declare attackers step with no creature attacking (both tapped) and the stack empty; the seat can turn its tapped face-down creature face up for {R}",
+			declared{down: {verdict(false), "a special action with no verdict in the seat's own declare attackers step with nothing attacking answers nothing (#7991, #8108)"}},
+			false, "turning face up waits for the postcombat main phase: the ticked step has nothing to play (rule 8, #8108)"))
+	}
+	// #8109: the seat's own declare blockers step after its only attacker
+	// left combat. Attackers were declared, so the step happens (CR
+	// 508.8), with nothing attacking (CR 506.4).
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		bolt := handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		if err := s.g.DeclareAttacker(s.bear, s.other.ID); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+		if err := s.g.PassPriority(); err != nil {
+			t.Fatalf("PassPriority: %v", err)
+		}
+		var err error
+		s.g.WithWriteLock(func() { err = s.g.ExileCardForEffect(s.bear) })
+		if err != nil {
+			t.Fatalf("exile the attacker: %v", err)
+		}
+		advanceTo(t, s.g, game.StepDeclareBlockers)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_blockers_every_attacker_left",
+			"the seat's own declare blockers step after its only attacker was exiled in the declare attackers step, the stack empty; the seat holds Lightning Bolt and a Mountain",
+			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare blockers step with nothing attacking answers nothing: its postcombat main phase comes next (#8109)"}},
+			false, "nothing is attacking, so nothing the seat holds answers anything and the ticked step has nothing to play (rule 8, #8109)"))
 	}
 	return out
 }

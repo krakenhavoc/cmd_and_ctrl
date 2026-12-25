@@ -39,8 +39,8 @@ func init() {
 					return nil
 				}),
 				effects.TargetPermanent("up to one target nonland permanent", effects.Nonland()).WithCount(0, 1)),
-			effects.WhenYouPlaneswalkAwayFromThis("Sky Deck — destroy all permanents with glass counters on them",
-				effects.Do(effects.DestroyAllMatching{Match: effects.WithCounterOnIt("glass")})),
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkAwayFromThis("Sky Deck — destroy all permanents with glass counters on them",
+				effects.Do(effects.DestroyAllMatching{Match: effects.WithCounterOnIt("glass")})), game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepDestroy, Partial: true}),
 		},
 	})
 }

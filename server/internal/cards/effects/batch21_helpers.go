@@ -174,6 +174,29 @@ func B21DrainEachOpponentAndGainTheTotal(g *game.Game, item *game.StackItem, n i
 		game.KeyedTail{Ref: drainGainTheTotal, Player: controller, Source: source})
 }
 
+// DrainEachOpponentGainTheTotal is B21DrainEachOpponentAndGainTheTotal as
+// a declared step: "each opponent loses N life and you gain life equal to
+// the life lost this way" (Kokusho, Agent of Masks). Its footprint is each
+// opponent's loss of N and then the controller's gain (#8080), the shape
+// Cruel Celebrant's drain declares. The gain is the losses' sum, which
+// another item in the batch can change only by taking an opponent out of
+// the game first, and the elimination rule asks there.
+type DrainEachOpponentGainTheTotal struct{ N int }
+
+func (s DrainEachOpponentGainTheTotal) Apply(ctx *Context) error {
+	return B21DrainEachOpponentAndGainTheTotal(ctx.Game, ctx.Item, s.N)
+}
+
+func (s DrainEachOpponentGainTheTotal) footprints() ([]game.FootprintStep, bool) {
+	if s.N <= 0 {
+		return nil, false
+	}
+	return []game.FootprintStep{
+		{Kind: game.FootprintLoseLifeEachOpponent, N: s.N},
+		{Kind: game.FootprintGainLife},
+	}, true
+}
+
 // drainGainTheTotal is "you gain life equal to the life lost this way",
 // told the total once every opponent's loss has settled. An on-disk key.
 var drainGainTheTotal = game.RegisterTail("drain/gain-the-life-lost", func(g *game.Game, o game.TailOutcome) error {

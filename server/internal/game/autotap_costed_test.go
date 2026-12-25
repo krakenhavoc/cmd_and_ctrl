@@ -25,7 +25,7 @@ func costedHook(oracleID string) []ManaAbilityShape {
 			{TapCost: true, Produced: "{C}", Label: "Add {C}"},
 			{TapCost: true, ManaCost: "{W/U}", Produced: "{W|U}{W|U}", Label: "{W/U}, {T}: Add {W}{W}, {W}{U}, or {U}{U}"},
 		}
-	case "zz-cube": // Doubling Cube: a computed output, never planned
+	case "zz-cube": // a computed output: planned only with an empty pool (#8133)
 		return []ManaAbilityShape{{TapCost: true, ManaCost: "{1}", Label: "{1}, {T}: Double",
 			ProducedFunc: func(*Game, uuid.UUID, uuid.UUID) ManaOutput { return ManaOutput{Text: "{C}{C}{C}"} }}}
 	case "zz-plains":
@@ -229,12 +229,27 @@ func TestFilterLandIsFunded(t *testing.T) {
 	}
 }
 
-// TestComputedOutputIsNotPlanned: Doubling Cube's output reads the pool
-// the plan is filling, so it is left to the player.
-func TestComputedOutputIsNotPlanned(t *testing.T) {
-	g, p, _ := costedTable(t, "zz-wastes", "zz-cube")
+// TestComputedOutputIsPlannedOnlyWithAnEmptyPool (#8133): a computed
+// output is read when the plan is made, so it is planned while the
+// payer's pool is empty (Cabal Coffers' Swamps, Nykthos's devotion) and
+// left to the player while mana floats, where an output that reads the
+// pool (Doubling Cube's) would read what the plan is filling.
+func TestComputedOutputIsPlannedOnlyWithAnEmptyPool(t *testing.T) {
+	g, p, ids := costedTable(t, "zz-wastes", "zz-cube")
+	if !topUpPays(g, p.ID, costFor(t, "{3}")) {
+		t.Fatal("planner: the Wastes funding the computed {C}{C}{C} should pay {3}")
+	}
+	if err := castAutoTapped(g, p, "{3}"); err != nil {
+		t.Fatalf("cast refused: %v", err)
+	}
+	if !tappedForTest(g, ids["zz-cube"][0]) {
+		t.Error("the computed-output source was not tapped")
+	}
+
+	g, p, _ = costedTable(t, "zz-wastes", "zz-cube")
+	p.ManaPool = ManaPool{{Color: "C"}}
 	if topUpPays(g, p.ID, costFor(t, "{3}")) {
-		t.Fatal("planner: a computed-output source was planned")
+		t.Fatal("planner: a computed-output source was planned with mana floating")
 	}
 }
 

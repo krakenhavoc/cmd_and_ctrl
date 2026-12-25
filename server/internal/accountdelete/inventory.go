@@ -54,8 +54,10 @@ func join(parts ...[]Entry) []Entry {
 var Inventory = join(
 	cols("schema_migrations", NotPersonal, "", "version", "name", "applied_at"),
 
-	cols("games", Kept, "the table's name and clock are part of the record the other players keep",
-		"id", "name", "state", "created_at", "started_at", "ended_at", "archived_at", "winner_seat", "outcome", "host_player_id"),
+	cols("games", Kept, "the table and its clock are part of the record the other players keep",
+		"id", "state", "created_at", "started_at", "ended_at", "archived_at", "winner_seat", "outcome", "host_player_id"),
+	cols("games", Anonymised, "the person's name in a table's name becomes \"Deleted player\" (#8242)",
+		"name"),
 	cols("games", Anonymised, "points at the tombstone, which carries no identity",
 		"created_by"),
 	cols("games", Deleted, "set to NULL when it was the deleted person's Discord id",
@@ -188,8 +190,10 @@ var Inventory = join(
 		"reported_player_id", "reported_user_id", "reported_name", "reason"),
 	cols("player_reports", Kept, "a recent-chat excerpt carries other players' lines under their seat names; it goes with its report at 90 days, and a report that names neither the deleted person as reporter nor as subject keeps its excerpt as it was",
 		"excerpt"),
-	cols("player_reports", NotPersonal, "when and where; the table's name is already part of the game record",
-		"created_at", "game_id", "game_name"),
+	cols("player_reports", NotPersonal, "when and where",
+		"created_at", "game_id"),
+	cols("player_reports", Anonymised, "follows the table's name",
+		"game_name"),
 
 	cols("game_stats", Kept, "a finished game's statistics (ADR 0165) are part of the record the other players keep; they hold no name or user id",
 		"game_id", "stats_version", "source", "log_complete", "turns", "rounds", "starting_seat", "computed_at"),

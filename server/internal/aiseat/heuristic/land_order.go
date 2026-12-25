@@ -30,12 +30,20 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
+			// #8031 (exile_land_hold.go): and kept while nothing is worth it.
+			v -= p.exileLandHold(st, c)
 			if p.fastlandWhileUntapped(st, c) {
 				v += fastlandFirst
 			}
 			// #6765 (land_choice.go): a landfall subtype, a spare ability.
 			v += p.landDropExtras(st, c)
 		}
+	}
+	// #7989 (land_library_top.go): the free land on top of the library
+	// before the one in hand.
+	if lv := p.libraryTopLandValue(st, m, st.castSource(decode[castParams](m.Params).InstanceID), v); lv > 0 {
+		v += lv
+		why += ": the land on top of the library before the one in hand"
 	}
 	return v, why
 }
@@ -287,7 +295,18 @@ func colouredManaCostsLife(c *protocol.CardView) bool {
 // purpose's land_entry, or for a fastland (land_entry_other_lands_at_most
 // N, #6654) "untapped" while the bot controls N or fewer lands and
 // "tapped" after, with Config.LandDropColours on. Empty when unknown.
+// "untapped" for a tapped one the bot's Amulet of Vigor untaps at once
+// (tapped_entries.go, #7631).
 func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
+	e := p.ownLandEntry(st, c)
+	if e == "tapped" && p.untapsEnteringLands(st) {
+		return "untapped"
+	}
+	return e
+}
+
+// ownLandEntry is landEntry on the land's own text alone.
+func (p *Policy) ownLandEntry(st *state, c *protocol.CardView) string {
 	if c == nil || c.Purpose == nil {
 		return ""
 	}

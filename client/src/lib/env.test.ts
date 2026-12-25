@@ -28,14 +28,12 @@ describe("parseConfig", () => {
     expect(got.features.frame_inspector).toBe(false);
   });
 
-  // ADR 0216 owner answer 3: Planechase is offered on cmd-dev only, so a
-  // production body never offers it whatever it says.
-  it("reads the Planechase option on dev only", () => {
-    expect(parseConfig({ env: "dev", features: { planechase: true } }).features.planechase).toBe(
-      true,
-    );
-    expect(parseConfig({ env: "prod", features: { planechase: true } }).features.planechase).toBe(
-      false,
+  // ADR 0216 owner answer 3, amended 2026-12-24 (#8042): Planechase is
+  // offered everywhere, so it is no dev feature; the server's
+  // compatibility key is read as nothing.
+  it("does not read Planechase as a dev feature", () => {
+    expect(parseConfig({ env: "dev", features: { planechase: true } }).features).not.toHaveProperty(
+      "planechase",
     );
   });
 

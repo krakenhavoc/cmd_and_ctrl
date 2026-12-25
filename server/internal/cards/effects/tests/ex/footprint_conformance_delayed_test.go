@@ -1,0 +1,236 @@
+package testsex
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// footprint_conformance_delayed_test.go — #8038: a delayed trigger's
+// body declares its footprint beside its registration (BodyRef.Footprint,
+// game/delayed_footprint.go). This is the declarations' conformance test,
+// the delayed-body half of footprint_conformance_test.go: each body's
+// real item, made by the engine as the trigger fires at the end step,
+// is resolved on a board, and the test fails on anything it changes or
+// emits outside what the trigger-order check reads off the declaration.
+
+// delayedLists is what a body's trigger is created about in its case.
+type delayedLists int
+
+const (
+	// listsNothing: the body lists no card.
+	listsNothing delayedLists = iota
+	// listsPermanents: one of the controller's tokens, one of their
+	// nontoken creatures and an opponent's creature.
+	listsPermanents
+	// listsExiled: cards in exile, as a flicker leaves them (#8039): the
+	// controller's creature card, a planeswalker card of theirs, an
+	// opponent's land card (it returns under its owner) and a creature
+	// card that has left exile since.
+	listsExiled
+)
+
+// delayedConformanceCases lists, for each body that declares a footprint,
+// the cards its trigger is created about.
+var delayedConformanceCases = map[string]delayedLists{
+	effects.SacrificeListedCardsBody.Key():               listsPermanents,
+	effects.ExileListedCardsBody.Key():                   listsPermanents,
+	effects.DrawOneBody.Key():                            listsNothing,
+	effects.ReturnExiledToOwnersBody.Key():               listsExiled,
+	effects.ReturnExiledToOwnersTappedBody.Key():         listsExiled,
+	effects.ReturnExiledWithAdditionalCountersBody.Key(): listsExiled,
+	effects.ReturnExiledLandsTappedBody.Key():            listsExiled,
+}
+
+func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
+	bodies := game.DelayedFootprintBodies()
+	if len(bodies) < len(delayedConformanceCases) {
+		t.Fatalf("only %d bodies declare a footprint: %v", len(bodies), bodies)
+	}
+	for _, key := range bodies {
+		if _, ok := delayedConformanceCases[key]; !ok {
+			t.Errorf("%q declares a footprint and has no conformance case", key)
+		}
+	}
+}
+
+func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
+	for _, key := range game.DelayedFootprintBodies() {
+		lists, ok := delayedConformanceCases[key]
+		if !ok {
+			continue // reported by TestEveryDelayedFootprintBodyHasAConformanceCase
+		}
+		t.Run(key, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := g.Seats[0], g.Seats[1]
+			effectstest.AdvanceToMain(t, g)
+			var cards []uuid.UUID
+			switch lists {
+			case listsPermanents:
+				cards = []uuid.UUID{
+					effectstest.PushToken(g, me.ID, game.Card{Name: "Copy", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}),
+					effectstest.PushBattlefieldCreature(g, me.ID),
+					effectstest.PushBattlefieldCreature(g, opp.ID),
+				}
+			case listsExiled:
+				gone := effectstest.CoaxExile(g, me.ID, "Gone Bear", "Creature — Bear", false)
+				cards = []uuid.UUID{
+					exiledCard(g, me.ID, game.Card{Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2}),
+					exiledCard(g, me.ID, game.Card{Name: "Walker", TypeLine: "Planeswalker — Test", StartingLoyalty: 3}),
+					exiledCard(g, opp.ID, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"}),
+					gone,
+				}
+				if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneExile}, game.ZoneRef{Kind: game.ZoneGraveyard, Owner: me.ID}, gone); err != nil {
+					t.Fatalf("move the gone card out of exile: %v", err)
+				}
+			}
+			steps, _ := game.DelayedBodyFootprint(key)
+			body := bodyRefOf(t, key)
+			g.WithWriteLock(func() {
+				g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{
+					At: game.StepEnd, Controller: me.ID, Label: "Delayed conformance probe", Cards: cards, Body: body,
+				})
+			})
+			effectstest.AdvanceTo(t, g, game.StepEnd)
+			var item *game.StackItem
+			for _, it := range g.StackMeta {
+				if it != nil && it.Body == key {
+					item = it
+				}
+			}
+			if item == nil {
+				t.Fatal("the delayed trigger is not on the stack at the end step")
+			}
+
+			resolveWithinDeclaration(t, g, item, steps)
+		})
+	}
+}
+
+// resolveWithinDeclaration resolves an engine-made item on its board and
+// fails on anything it changes or emits outside what the trigger-order
+// check reads off steps, the item's declared footprint.
+func resolveWithinDeclaration(t *testing.T, g *game.Game, item *game.StackItem, steps []game.FootprintStep) {
+	t.Helper()
+	ok := false
+	var decl game.FootprintDeclaration
+	var before confState
+	var events int
+	var applyErr error
+	g.WithWriteLock(func() {
+		decl, ok = footprintDeclarationOfSteps(g, item, steps)
+		before = captureConformance(g)
+		events = len(g.Events)
+		applyErr = item.Effect(g, item)
+	})
+	if !ok {
+		t.Fatal("the check refuses the body's own item")
+	}
+	if applyErr != nil {
+		t.Fatalf("Effect: %v", applyErr)
+	}
+	answerConformancePrompts(t, g)
+	after := captureConformance(g)
+
+	emitted := 0
+	for _, ev := range g.Events[events:] {
+		emitted++
+		if !decl.Emits[ev.Kind] {
+			t.Errorf("emitted %q, which the footprint does not declare (declared %v)", ev.Kind, decl.Emits)
+		}
+	}
+	if emitted == 0 {
+		t.Error("emitted no event: the probe did nothing, so it proves nothing")
+	}
+	for id, b := range before.players {
+		a := after.players[id]
+		if a.life != b.life && !decl.LifeUp[id] && !decl.LifeDown[id] {
+			t.Errorf("player %s's life changed (%d → %d) undeclared", id, b.life, a.life)
+		}
+		if (!equalIDs(a.library, b.library) || !equalIDs(a.hand, b.hand) || !equalIDs(a.graveyard, b.graveyard)) &&
+			!decl.Cards[id] && !touchesOnlyWrites(b, a, decl) {
+			t.Errorf("player %s's library, hand or graveyard changed undeclared", id)
+		}
+		if a.energy != b.energy || a.counters != b.counters {
+			t.Errorf("player %s's counters changed undeclared", id)
+		}
+	}
+	if before.monarch != after.monarch {
+		t.Error("the monarch changed undeclared")
+	}
+	for id, b := range before.objects {
+		a, still := after.objects[id]
+		if still && a == b || decl.Writes[id] {
+			continue
+		}
+		if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
+			continue
+		}
+		t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
+	}
+	entries := append([]game.FootprintEntryDeclaration(nil), decl.Entries...)
+	for id, a := range after.objects {
+		if _, was := before.objects[id]; was || confZoneOf(a) == "exile" && len(decl.Writes) > 0 {
+			continue
+		}
+		if confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] && takeEntry(g, id, &entries) {
+			continue
+		}
+		t.Errorf("new object %s undeclared: %q", id, a)
+	}
+}
+
+// bodyRefOf is the registered body for a key.
+func bodyRefOf(t *testing.T, key string) game.BodyRef {
+	for _, b := range []game.BodyRef{
+		effects.SacrificeListedCardsBody, effects.ExileListedCardsBody, effects.DrawOneBody,
+		effects.ReturnExiledToOwnersBody, effects.ReturnExiledToOwnersTappedBody,
+		effects.ReturnExiledWithAdditionalCountersBody, effects.ReturnExiledLandsTappedBody,
+	} {
+		if b.Key() == key {
+			return b
+		}
+	}
+	t.Fatalf("no BodyRef for %q in bodyRefOf", key)
+	return game.BodyRef{}
+}
+
+func equalIDs(a, b []uuid.UUID) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// exiledCard puts a card owned by owner into exile.
+func exiledCard(g *game.Game, owner uuid.UUID, c game.Card) uuid.UUID {
+	c.InstanceID, c.Owner, c.Controller = uuid.New(), owner, owner
+	g.Exile.PushTop(c)
+	return c.InstanceID
+}
+
+// takeEntry matches a permanent that entered against a declared entry:
+// one under the same player that may be a land, if it is one. It uses
+// the entry up.
+func takeEntry(g *game.Game, id uuid.UUID, entries *[]game.FootprintEntryDeclaration) bool {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok {
+		return false
+	}
+	for i, e := range *entries {
+		if e.Controller == c.Controller && (!e.Nonland || !c.IsLand()) {
+			*entries = append((*entries)[:i], (*entries)[i+1:]...)
+			return true
+		}
+	}
+	return false
+}

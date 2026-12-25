@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "50b14338-9318-4327-a1dd-c0ef38903cc4",
 		Name:            "Skysovereign, Consul Flagship",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDamagesCreature: 3},
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 3",
@@ -36,10 +37,8 @@ func init() {
 			Effect:  effects.CrewEffect("Skysovereign, Consul Flagship"),
 		}},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB, game.EventAttack},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventETB, game.EventAttack},
+			AppliesTo: effects.Self,
 			Targets: effects.TargetPermanent("target creature or planeswalker an opponent controls",
 				effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),
 			Key:     "Skysovereign — 3 damage",

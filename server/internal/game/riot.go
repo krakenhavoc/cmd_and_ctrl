@@ -222,6 +222,8 @@ func unleashReplacement(name string) ReplacementEffect {
 		PromptQuestion:  "Unleash — have " + name + " enter with a +1/+1 counter? It can't block while it has one.",
 		Label:           "Unleash",
 		entryKeyword:    KeywordUnleash,
+		// #7931: beside "enters tapped" only the "may" is asked.
+		Modification: ModifyEntersWithCounters(CounterPlusOne, 1),
 	}
 }
 

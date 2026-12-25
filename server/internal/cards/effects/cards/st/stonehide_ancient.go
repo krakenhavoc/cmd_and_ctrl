@@ -31,7 +31,7 @@ func init() {
 		Name:            "Stonehide Ancient",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance"},
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Dragon"}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Stonehide Ancient — return all non-Dragon creatures to their owners' hands",
 				effects.Do(effects.BounceAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Dragon")))})),

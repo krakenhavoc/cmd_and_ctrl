@@ -36,6 +36,9 @@ func SelfEntersTapped() game.ReplacementEffect {
 			ev.EntersTapped = true
 			return nil
 		},
+		// Unconditional: beside Kismet or Thalia the order is not asked
+		// (#7931). A land with a condition is another constructor's.
+		Modification: game.ModifyEntersTapped(),
 	}
 }
 
@@ -70,5 +73,6 @@ func SelfEntersTappedWithCounters(kind string, n int) game.ReplacementEffect {
 			ev.AddCounterAtETB(kind, n)
 			return nil
 		},
+		Modification: game.ModifyEntersTappedWithCounters(kind, n),
 	}
 }

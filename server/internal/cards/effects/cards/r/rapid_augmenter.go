@@ -20,7 +20,10 @@ import (
 // after layer 7b as the creature enters (CR 208.4b). "Wasn't cast" is the
 // entry's own history (cmdr2B21EnteredWithoutBeingCast): any entry that did not
 // come from the stack, a token, a reanimated or fetched creature or a flicker
-// included. Both ask once per entering creature.
+// included. Both ask once per entering creature. The haste is
+// effects.TheEnteredGainsUntilEOT, pinned to the object that entered, whose
+// footprint lets it go on beside another trigger with no order prompt
+// (#8128).
 //
 // No simplification.
 func init() {
@@ -34,10 +37,7 @@ func init() {
 				c, ok := effects.Cmdr2B21AnotherCreatureYouControlEntered(ev, source, g)
 				return ok && c.BasePower() == 1
 			}, "Rapid Augmenter — the creature gains haste until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.GrantKeywordUntilEOT{Target: item.Trigger.Event.CardID, Keywords: []string{"haste"},
-						Label: "Rapid Augmenter — haste until end of turn"}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "Rapid Augmenter — haste until end of turn"})),
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.Cmdr2B21AnotherCreatureYouControlEntered(ev, source, g)
 				return ok && effects.Cmdr2B21EnteredWithoutBeingCast(g, ev.CardID)

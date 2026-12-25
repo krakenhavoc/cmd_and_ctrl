@@ -5,7 +5,7 @@ keeps triggered mana out of, so a Swamp under Crypt Ghast counted as one
 {B} and the bot under-planned turns with two spells. The view now names
 that mana on each mana row as `trigger_adds` ([protocol.md](../protocol.md)),
 from the auto-tap planner's own judge, and `PlanTriggerMana` counts it
-([bot.md](../bot.md#the-mana-model)). It **ships off**: the arena below
+([bot.md](../bot/the-mana-model.md)). It **ships off**: the arena below
 found no gain. `heuristic-triggermana` seats today's heuristic with it
 on. The view tests (`game/trigger_mana_view_test.go`,
 `protocol/trigger_mana_view_test.go`) and the model tests

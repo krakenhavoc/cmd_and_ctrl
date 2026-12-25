@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "692babfa-9b74-415e-a560-abae4ccb006b",
 		Name:         "Yahenni's Expertise",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3}, FreeCastFromHandMaxMV: 3},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.BoostUntilEOT{Match: effects.Creature(), Power: -3, Toughness: -3, Label: "Yahenni's Expertise — -3/-3"}.Apply(ctx)

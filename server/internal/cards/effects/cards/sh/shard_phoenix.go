@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Sacrifice this creature: It deals 2 damage to each creature without flying.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, SparesKeyword: "flying"}},
 				Cost:    effects.SacrificeThis(),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 2)

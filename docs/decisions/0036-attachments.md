@@ -685,7 +685,7 @@ before). The role is derived from what the attachment's statics have
 already DONE to its host — the host's controller, owner and
 `restrictions` on the wire — and never from a card name, because a
 policy may not hold a `*game.Game` to read a `CardDef` (ADR 0033 §3).
-Documented in [docs/bot.md](../bot.md#an-attached-permanent-is-priced-once-by-its-role-727).)*
+Documented in [docs/bot.md](../bot/727-an-attached-permanent-is-priced-once-by-its-role.md).)*
 
 **Beyond bots.** ~30 cards per #76, the top-100 triage's fourth
 build-order item cleared, the `Enchantment — Aura` type made functional

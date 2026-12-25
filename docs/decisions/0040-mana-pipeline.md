@@ -1687,3 +1687,37 @@ a Signet, channel, and a sweep of random boards that dispatches every offered mo
 `game/autotap_restricted_test.go`, `game/autotap_source_memo_test.go` and
 `lobby/auto_tap_preview_restricted_ability_test.go`. Back-out: refuse `SpendPurposeActivate` in `plansRestricted` and the
 boards fail.
+
+## Amendment 2026-12-25 — a computed output is planned in a costed plan while the pool is empty (#8133)
+
+**The gap.** #2455's costed planner funds a mana ability's own mana cost (a Signet's {1}) from the plan's other
+sources, but it refused every computed output (`ProducedFunc`), because Doubling Cube's reads the very pool the plan
+fills. That refusal also took Cabal Coffers, Magus of the Coffers, Cabal Stronghold, Nykthos, Crypt of Agadeem and 11
+more rows of the shape "{N}, {T}: Add an amount the board decides". A cast only they make payable was refused as unpaid,
+and the preview and the move list called it unpayable: Coffers and five Swamps make eight mana and could not pay
+{4}{B}{B}. The player had to float the {2} and click the land.
+
+**The decision.** `autoTapCostedPrice` admits a computed output. The gather plans one only while the payer's own pool is
+empty (`costedComputedOutputOK`, asked in `gatherSourcesRaw`'s costed pass and in the zone pass). The output is read
+when the plan is made. With the pool empty, an output that reads the pool (the Cube) makes nothing and is no source. One
+that reads the board reads what the activation will: the Swamp count and devotion count permanents, and no tap changes
+them. The executor re-finds the planned ability without the test, once the plan's own mana is in the pool. A plan whose
+output changes in between (a counted permanent the same plan sacrifices) fails the clone check every auto-tapped
+payment already runs (`planFundsLocked`), so it is refused with nothing tapped rather than paid wrong.
+
+**Never stronger.** The candidates are rows a player may activate by hand, the cost is the same, and the costed
+planner's other refusals stand: a derived or paid-for output, a rider, restricted output, a CR 614 mana replacement on
+the board, and mana floating while a computed output would be read. A cost the plain sources pay is planned as before,
+because the costed planner runs only when they find no plan or a payment that #6779's retries improve on. So Coffers
+and two Swamps now pay {5} where five Swamps did, which keeps three Swamps up.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+The held cards' judge (ADR 0136) asks the same planner, so it now sees the big rows too. A {1} beside Nykthos, three
+Islands and devotion 4 is paid with an Island, not Nykthos's {C}, and a held {3}{U} stays castable. The same goes for Cabal
+Stronghold's {C} beside five Swamps, with a held {4}{B}{B}.
+
+Tests: `cards/effects/tests/cm/costed_computed_output_test.go` has the Coffers, Nykthos and held-card boards, which fail on
+develop. Its guards are Coffers left untapped for a {1}{B}, and Doubling Cube never planned, with or without mana
+floating. `game/autotap_costed_test.go`'s `TestComputedOutputIsPlannedOnlyWithAnEmptyPool` replaces
+`TestComputedOutputIsNotPlanned`.

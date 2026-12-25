@@ -265,6 +265,9 @@ func (p *Policy) nextTurnBest(ctx context.Context, st *state, moves []legal.Move
 	p.discountedBy(now, pool)
 	for _, c := range pool {
 		c.value -= p.landfallThisTurn(st, c.card)
+		// #8079 (enters_land_tokens.go): and Avenger's Plants for the
+		// lands this turn's plan puts out.
+		c.value += p.plannedLandTokens(st, c.card, now)
 	}
 	// eligibleCasts made fresh candidates, so annotating them leaves
 	// this turn's plan alone.
@@ -424,5 +427,6 @@ func (p *Policy) isIdleRock(st *state, m legal.Move) bool {
 		// #7632 (idle_rock_doomed.go): a dead creature makes no mana.
 		return false
 	}
-	return p.rampPremiumCast(st, c, cp) <= 0 && p.leftoverEligible(st, m)
+	// #8016 (idle_rock_kicker.go): a kicker that is only mana.
+	return p.rampPremiumCast(st, c, cp) <= 0 && (p.leftoverEligible(st, m) || p.idleRockKickEligible(st, c, m))
 }

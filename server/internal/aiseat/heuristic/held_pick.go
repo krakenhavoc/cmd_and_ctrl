@@ -42,8 +42,7 @@ const HeldPickMargin = 1.0
 // life its damage costs, the card's best held pick must be worth before
 // the card leaves the attacker for it (Config.BestPickInCombat). Every
 // judged16 window was at least twice; a 6/6 attacker beside a 6/6 flier
-// at home is not moved. With Config.BestPickSavingOnce the ratio is on the
-// price alone (held_pick_saving.go).
+// at home is not moved.
 const InCombatPickRatio = 2.0
 
 // heldPick is one held cast's price, kept so decideGeneral does not
@@ -110,7 +109,7 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 		if !ok {
 			saved, ok = p.blockerSaved(st, t.ID)
 		}
-		if !ok || best.value <= v+saved+HeldPickMargin || best.value <= p.inCombatBar(st, t.ID, v, saved) {
+		if w := v + saved; !ok || best.value <= w+HeldPickMargin || best.value <= InCombatPickRatio*w {
 			return 0, false
 		}
 	}

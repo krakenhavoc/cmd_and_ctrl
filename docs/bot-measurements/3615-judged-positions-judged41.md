@@ -64,7 +64,7 @@ today's heuristic passes 1790 of 2137 and the pin 670.
 ## Carpet of Flowers at the seat with the Islands (#7430)
 
 `Config.PickCountsTargetsPermanents` (bot.md [A count of what the
-target opponent controls](../bot.md#a-count-of-what-the-target-opponent-controls-7430-s75)).
+target opponent controls](../bot/7430-a-count-of-what-the-target-opponent-controls.md)).
 Off, as the arena's `heuristic-countpickflat`, Carpet of Flowers went
 at heuristic2 (Sol Ring and a Raven, no Island) with only heuristic3
 holding one (`judged-7ea0c192-313-s0`), and at heuristic2's one Island
@@ -110,7 +110,7 @@ for game, and the two cube tables against the pin are within noise.
 `Config.UndeclaredModePicks` (`mode_player_pick.go`) prices a pick of
 another player by an undeclared bullet of a modal row declared `value` at
 nothing, and charges such a bullet that sacrifices its own source for it
-([bot.md](../bot.md#an-undeclared-bullets-player-pick-on-a-value-row-7421-s75)).
+([bot.md](../bot/7421-an-undeclared-bullets-player-pick-on-a-value-row.md)).
 Off, as the arena's `heuristic-modepickdamage`, Survivor's Med Kit's
 RadAway was priced +2.30 at the leader over Stimpak's +0.50 with no rad
 counter anywhere (`judged-58d72452-925-s2`). With it RadAway is −1.10 at
@@ -159,7 +159,7 @@ removes a clearly wrong decision with no regression.
 
 `Config.IdleUntapPayments` (`untap_payment.go`) declines a "you may pay …
 to untap it?" of the bot's own permanent while it is already untapped
-([bot.md](../bot.md#an-untap-paid-for-a-permanent-already-untapped-7425-s75)).
+([bot.md](../bot/7425-an-untap-paid-for-a-permanent-already-untapped.md)).
 Off, as the arena's `heuristic-payuntapped`, the bot paid Mana Vault's
 upkeep {4} with the Vault untapped (tapaudit18: 6 upkeeps in 64 games).
 `TestManaVaultUpkeepIsDeclinedWhileTheVaultIsUntapped` is the 103300 round
