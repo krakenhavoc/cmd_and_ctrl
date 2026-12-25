@@ -1,7 +1,7 @@
 # A counter priced by what it saves (#6717, S75)
 
 `Config.PriceCounterSaves` is described in
-[bot.md](../bot.md#a-counter-priced-by-what-it-saves-6717-s75). Found by
+[bot.md](../bot/6717-a-counter-priced-by-what-it-saves.md). Found by
 #3615's round 9 lost games: three counterspell windows judged blind.
 
 | window | before | after |

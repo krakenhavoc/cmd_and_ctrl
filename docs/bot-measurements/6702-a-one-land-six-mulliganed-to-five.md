@@ -1,6 +1,6 @@
 # A one-land six mulliganed to five (#6702, S75)
 
-`Config.MulliganOneLandTo` ([bot.md](../bot.md#the-mulligan-checks-for-something-to-cast-2693)). Round 11's
+`Config.MulliganOneLandTo` ([bot.md](../bot/2693-the-mulligan-checks-for-something-to-cast.md)). Round 11's
 wide-table losses kept two one-land sixes after the free mulligan and a
 second one: `judged-d9da91c1-6-s2` (Forest, Llanowar Elves and five
 spells) and `judged-db20d5e1-6-s2` (a lone Swamp), both judged a

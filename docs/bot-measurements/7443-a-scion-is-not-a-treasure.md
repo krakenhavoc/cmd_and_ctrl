@@ -45,7 +45,7 @@ one mana a turn. Suite: 1770 of 2107 against develop's 1768 of 2105 (pin
 `Config.DoomedCastBodies` (`doomed_cast_body.go`): a nontoken creature
 cast whose toughness the bot's own declared entering damage reaches
 (Marauding Raptor's 2) is priced without its lasting body (see
-[bot.md](../bot.md#a-creature-cast-into-the-bots-own-entering-damage-7461-s75)).
+[bot.md](../bot/7461-a-creature-cast-into-the-bots-own-entering-damage.md)).
 Develop `4050abe0a` (roll-up 50), decks from the `work/s82-cards` dump
 with its 35 `reversible_card` printings flattened, lockstep, rotation,
 `--block-grace 0`, turn budget 60.

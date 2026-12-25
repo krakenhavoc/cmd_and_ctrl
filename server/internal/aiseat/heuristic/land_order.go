@@ -295,7 +295,18 @@ func colouredManaCostsLife(c *protocol.CardView) bool {
 // purpose's land_entry, or for a fastland (land_entry_other_lands_at_most
 // N, #6654) "untapped" while the bot controls N or fewer lands and
 // "tapped" after, with Config.LandDropColours on. Empty when unknown.
+// "untapped" for a tapped one the bot's Amulet of Vigor untaps at once
+// (tapped_entries.go, #7631).
 func (p *Policy) landEntry(st *state, c *protocol.CardView) string {
+	e := p.ownLandEntry(st, c)
+	if e == "tapped" && p.untapsEnteringLands(st) {
+		return "untapped"
+	}
+	return e
+}
+
+// ownLandEntry is landEntry on the land's own text alone.
+func (p *Policy) ownLandEntry(st *state, c *protocol.CardView) string {
 	if c == nil || c.Purpose == nil {
 		return ""
 	}

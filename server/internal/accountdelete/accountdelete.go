@@ -24,7 +24,9 @@
 //     keyed on their account or Discord id (#2984).
 //  3. Anonymise: the person's seats keep their place in the game but
 //     take the name DeletedPlayerName and lose any pending Discord id;
-//     games.host_discord_id is cleared if it was theirs.
+//     games.host_discord_id is cleared if it was theirs. Their name is
+//     taken out of the names of the tables they sat at, created or
+//     hosted (tablename.go).
 //  4. Scrub the users row to a tombstone and stamp deleted_at and the
 //     session watermark. The row is NOT deleted: seats, games and
 //     invites keep their foreign keys, and the watermark keeps every
@@ -108,6 +110,7 @@ type Counts struct {
 	Playmats        int
 	DeckRequestAsks int
 	Seats           int
+	TableNames      int
 	SettingsRows    int
 	SetupRows       int
 	NotifyPrefRows  int
@@ -148,6 +151,9 @@ type Counts struct {
 type Result struct {
 	// Seats are the seats that were anonymised, one per (game, seat).
 	Seats []SeatRef
+	// Tables are the tables whose name had the person's in it. The caller
+	// renames the copies in memory.
+	Tables []TableRef
 	// PlaymatIDs are the image files (<data dir>/playmats/<id>.jpg)
 	// whose rows were removed.
 	PlaymatIDs []string
@@ -318,7 +324,12 @@ func (s *SQLStore) delete(ctx context.Context, id uuid.UUID, reapply bool) (Resu
 		return nil
 	}
 
-	// 3. Anonymise the seats and the pending host pointer.
+	// 3. Anonymise the table names first, while the rows still say what the
+	// person was called, then the seats and the pending host pointer.
+	if res.Tables, err = cleanTables(ctx, tx, uid, res.DiscordSubject); err != nil {
+		return Result{}, err
+	}
+	res.Counts.TableNames = len(res.Tables)
 	if err := exec(&res.Counts.Seats,
 		`UPDATE seats SET guest_name = ?, pending_discord_id = NULL
 		 WHERE user_id = ? OR (? <> '' AND pending_discord_id = ?)`,

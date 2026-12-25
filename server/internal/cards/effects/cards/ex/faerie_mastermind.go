@@ -29,9 +29,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentDrewTheirSecondCardThisTurn(ev, source, g)
-			}, "Faerie Mastermind — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Faerie Mastermind — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{Fires: game.FiresOpponentSecondDraw, Draws: 1}), // #7974
 		},
 		Activated: []effects.ActivatedAbility{
 			{

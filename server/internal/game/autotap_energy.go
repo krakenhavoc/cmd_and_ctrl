@@ -36,6 +36,9 @@ func autoTapSpendBudget(g *Game, controller uuid.UUID, wish *autoTapWish) spendB
 	life := painBudgetFor(g, controller)
 	if wish != nil {
 		life = max(0, life-wish.spend.lifeOwed)
+		if wish.painless {
+			life = 0
+		}
 	}
 	return spendBudget{
 		life:   life,

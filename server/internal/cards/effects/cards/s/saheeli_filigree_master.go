@@ -60,8 +60,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−2: Create two 1/1 colorless Thopter artifact creature tokens with flying. They gain haste until end of turn.",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Create two 1/1 colorless Thopter artifact creature tokens with flying. They gain haste until end of turn.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return g.CreateTokensKeyedForEffect(game.TokenCreation{

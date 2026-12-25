@@ -30,7 +30,7 @@ func init() {
 				effects.TargetCreature("target creature with flying", effects.HasKeyword("flying")), takeDownSingle),
 			effects.ModeWithPurpose(effects.ModeDoing("Take Down deals 1 damage to each creature with flying.", nil, takeDownEach),
 				// A creature without flying is spared.
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, OnlyKeyword: "flying"}}),
 		),
 	})
 }

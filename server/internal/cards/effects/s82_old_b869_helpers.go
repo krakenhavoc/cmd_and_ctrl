@@ -15,8 +15,9 @@ import (
 // matching combat damage whose source is the permanent the Aura is attached to.
 func OldB869PreventCombatDamageDealtByAttached(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true,
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return src != nil && ev.Kind == game.RepEventDamage && ev.IsCombatDamage &&
 				ev.DamageAmount > 0 && src.IsAttachedTo(ev.DamageSource)

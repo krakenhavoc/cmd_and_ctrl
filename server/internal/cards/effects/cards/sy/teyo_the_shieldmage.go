@@ -2,6 +2,7 @@ package cardssy
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Teyo, the Shieldmage — Legendary Planeswalker — Teyo {2}{W}, loyalty 5 (War of the Spark, #5520):
@@ -20,9 +21,10 @@ func init() {
 		Completeness:   effects.CompletenessFull,
 		PlayerKeywords: []string{effects.KeywordHexproof},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "−2: Create a 0/3 white Wall creature token with defender.",
-			Cost:   effects.LoyaltyCost(-2),
-			Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("0/3 white Wall with defender"), N: 1}),
+			Label:   "−2: Create a 0/3 white Wall creature token with defender.",
+			Cost:    effects.LoyaltyCost(-2),
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 3, CreatureTokenKeywords: "defender"},
+			Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("0/3 white Wall with defender"), N: 1}),
 		}},
 	})
 }

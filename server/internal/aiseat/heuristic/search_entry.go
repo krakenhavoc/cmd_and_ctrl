@@ -217,6 +217,10 @@ func (p *Policy) searchDestEntryValue(st *state, c *protocol.CardView, ch *proto
 		if !ch.SearchEntersTapped {
 			return 0, false
 		}
+		if p.untapsEnteringLands(st) && p.ownLandEntry(st, c) != "tapped" && p.landUnlocksSpell(st, c) {
+			// #7631: it is untapped at once, so what it casts is cast now.
+			return landUnlockBonus, true
+		}
 		return next, true
 	case "hand":
 		if st.seat.LandsPlayedThisTurn < st.seat.LandDropsPerTurn {

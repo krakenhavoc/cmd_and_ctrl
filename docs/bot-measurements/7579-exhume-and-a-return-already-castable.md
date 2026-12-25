@@ -2,9 +2,9 @@
 
 What `feat/bot-r11-bot40-2` left of bot40's audit. Two switches (bot.md
 [Exhume by the creatures it
-returns](../bot.md#exhume-by-the-creatures-it-returns-7579-s75), [No mana to
+returns](../bot/7579-exhume-by-the-creatures-it-returns.md), [No mana to
 return a card castable from the
-graveyard](../bot.md#no-mana-to-return-a-card-castable-from-the-graveyard-7579-s75)):
+graveyard](../bot/7579-no-mana-to-return-a-card-castable-from-the-graveyard.md)):
 
 - `Config.PriceEachPlayerReanimation`: Exhume declares
   `each_player_reanimates` and is worth each seat's best creature back.

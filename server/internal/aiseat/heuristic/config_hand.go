@@ -1,0 +1,522 @@
+package heuristic
+
+// HandConfig holds the switches and numbers for mulligans, discards
+// and which cards are kept. Config embeds it.
+type HandConfig struct {
+	// DiscardWeight is one card discarded on resolution (a loot's
+	// second half). Below Weights.Hand: the bot discards its worst card.
+	DiscardWeight float64
+	// DiscardCostByCard turns on the discard half of ADR 0126 §7: a
+	// card discarded to pay a spell's additional cost costs what it is
+	// worth to the bot (cardValue), not a flat Weights.Hand. Off (the
+	// zero value) is the pre-S66 flat price.
+	DiscardCostByCard bool
+	// AltDiscardByCard prices a land an alternative cost discards from
+	// hand (jump-start, retrace, Snag's Forest) as DiscardCostByCard
+	// prices an additional cost's discard (alt_cost_discard.go, #7983).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:AltDiscardByCard`, where it is fuelValue, a card
+	// in hand on top.
+	AltDiscardByCard bool
+	// LastLandDiscard is what discarding the last land in hand costs on
+	// top of its cardValue while the bot is short of LandsWanted: the
+	// land drop it may miss (discardCost).
+	LastLandDiscard float64
+	// DiscardCountsAllSources prices a discarded card against the mana
+	// sources the bot controls, tapped or not (manaSources), rather than
+	// the mana it has untapped right now (discard_cost_sources.go, #7814). A
+	// bot that tapped out in its main phase keeps its lands tapped
+	// through every opponent's turn, so read off the untapped count a
+	// ninth land is "wanted" and the last land in hand pays
+	// LastLandDiscard: Thrill of Possibility pitching a spare Swamp with
+	// eight lands out was priced −1.30. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:DiscardCountsAllSources`.
+	DiscardCountsAllSources bool
+	// PriceDiscardPayoffs turns on ADR 0126's amendment of 2026-10-06:
+	// discarding a card that one of the bot's own triggered rows
+	// declares a discard_payoff for (Mary Read's Treasure for an
+	// Island, Marauding Mako's counter for any card) costs what that
+	// payoff pays less (discard_payoff.go). Off (the zero value) prices
+	// a discard by the card alone.
+	PriceDiscardPayoffs bool
+	// SelfReplacingDiscards turns on ADR 0126's amendment of 2026-10-12
+	// (#2457, self_replacing.go): discarding a nonland card whose hand row
+	// turns it into a card (cycling's declared draw, typecycling's or
+	// transmute's tutor) costs SpellPerMana per mana of that row less, the
+	// mana a discard spares cycling it, and never less than the card
+	// cycling would find. Off (the zero value) prices it by the card alone.
+	SelfReplacingDiscards bool
+	// DiscardByDistance prices a card the bot discards from its own
+	// hand by how far it is from castable (#2691, card_choices.go
+	// handKeepValue): DistanceDiscount per mana it is short, counting
+	// lands in hand and colours, with spells at DiscardSpellPerMana so
+	// spells and permanents share a scale, and a land at what it brings
+	// the rest of the hand closer to castable. Off (the zero value) is
+	// cardValue's flat x0.6, which keeps a 7-drop on two lands and
+	// pitches the cheap spell.
+	DiscardByDistance bool
+	// DeadWipeKeepShare is the share of its keep value a wipe in hand
+	// (a card whose purpose declares a sweep) keeps in a discard while
+	// the sweep would cost the bot more than its opponents on today's
+	// board (card_choices.go deadWipeShare, #6636). Zero (the
+	// baseline and the arena's `heuristic-keepwipes`) keeps it at its
+	// mana value like any other spell.
+	DeadWipeKeepShare float64
+	// PriceOwnUpkeep weighs a mana "unless you pay" that the bot's own
+	// permanent asks in the bot's own upkeep (cumulative upkeep, echo)
+	// against the casts the mana buys this turn, and declines when they
+	// are worth more than the permanent (upkeep_cost.go, #6635).
+	// Off (the zero value, the baseline and the arena's
+	// `heuristic-paysupkeep`) pays every such cost it can.
+	PriceOwnUpkeep bool
+	// DistanceDiscount is the factor a discard candidate is multiplied
+	// by for each mana it is short of castable.
+	DistanceDiscount float64
+	// DiscardSpellPerMana is an instant's or a sorcery's worth per mana
+	// value in a discard: about what a creature's body prices per mana,
+	// where SpellPerMana is the cast-time proxy.
+	DiscardSpellPerMana float64
+	// DiscardLandFloor is the least a land in hand is worth in such a
+	// discard while the bot has fewer than RampWantCap mana sources: the
+	// land drop it will want later, whatever the hand holds now. At the
+	// default it keeps the pre-#2691 order between a land and a spell,
+	// with both on the new scale: a land beats a two-mana spell and loses
+	// to a three-mana one (1.5 against 0.6 per mana before, 2.5 against
+	// 1.0 now).
+	DiscardLandFloor float64
+	// LandFloorCountsHand gives a land in hand DiscardLandFloor only while
+	// the bot's sources and the other lands in its hand stay below
+	// RampWantCap without it (surplus_land.go, #6768). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-landfloorall`, which give every land the floor below
+	// seven sources.
+	LandFloorCountsHand bool
+	// DiscardSeesGraveyard prices a discard the bot picks by what the
+	// card still does (#7242, discard_graveyard.go): a hand card with
+	// flashback the bot can pay (CardView.FlashbackCost, FlashbackLife)
+	// keeps 1 − FuelRecast of its keep value, since it is cast again
+	// from the graveyard, and a spell whose own declared life loss
+	// (Purpose.DamagesController: Anguished Unmaking's 3) is at least the
+	// bot's life is a dead card, kept at nothing. It also stops a hand
+	// cast crediting a flashback whose life the bot can't pay. Off (the
+	// zero value) prices both by mana value, and a flashback that pays
+	// life is not credited at all.
+	DiscardSeesGraveyard bool
+	// DiscardSeesUncastable prices a card the bot weighs in hand by two
+	// more ways it can't be cast to any use (#7242,
+	// discard_uncastable.go): a {C} pip counts toward the mana it is short
+	// (CR 107.4c), so Eldrazi Confluence on Islands and Swamps is two
+	// short, and an instant or sorcery whose own draw is more cards than
+	// the bot's library holds keeps nothing (CR 704.5b). Off (the zero
+	// value) prices {C} as generic mana and never counts the library.
+	DiscardSeesUncastable bool
+	// DiscardKeepsAnswers charges answerInHandKeep more for discarding a
+	// card that declares it removes something or counters a spell (#7242,
+	// discard_answers.go), discounted for the mana the bot is short of it.
+	// Off (the zero value) prices it by mana value or body alone.
+	DiscardKeepsAnswers bool
+	// DiscardSeesReturn credits FuelRecast of a card's keep value to its
+	// discard when it declares that it returns itself from the graveyard
+	// (Purpose.SelfReturn) for a price the bot can pay (#7242,
+	// discard_return.go): Bloodghast, Master of Death. Off (the zero
+	// value) charges the whole card.
+	DiscardSeesReturn bool
+	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
+	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
+	// value (discard_board.go, #7615): a creature card adds the
+	// creature-enter payoffs the bot controls (Purphoros), a Vehicle is
+	// worth at least half its crewed body while the bot has a creature,
+	// and between two lands of one price the colour with fewer sources is
+	// kept. Off (the baseline) a card is kept at its body or mana value,
+	// and equal lands in hand order.
+	DiscardKeepsEntryPayoffs bool
+
+	DiscardKeepsVehicles bool
+
+	DiscardKeepsScarceColor bool
+	// ShortPaysPipsOnce counts how far a hand card is from its coloured
+	// pips with each source paying at most the mana it makes, so one {R/W}
+	// land does not cover {R}{W} (color_short.go, #7615). Off (the
+	// baseline), a source counts once for every colour it can make.
+	ShortPaysPipsOnce bool
+	// DiscardKeepsLastLand keeps the only land in hand at LastLandDiscard
+	// more while the bot has fewer than LandsWanted sources, in a discard
+	// it is told to make as in one that pays a cost (color_short.go,
+	// #7615). Off (the baseline), only the cost charges it.
+	DiscardKeepsLastLand bool
+	// DiscardSeesDeadCards prices four more cards the bot has no use for
+	// (#7242, discard_dead_cards.go). A spell whose cast an opponent's
+	// punisher (TargetPurpose.DamageIsCastMV: Kaervek the Merciless) turns
+	// into lethal damage, and one that adds mana for each of something
+	// nobody has (Purpose.ManaCounted: Brightstone Ritual), keep nothing.
+	// A spell that only fetches lands is spare once the bot wants no more
+	// mana, kept just over a surplus land. A land behind the ones the bot
+	// plays by the end of its next turn loses DiscardLandFloor when those
+	// cast everything it holds. Off (the zero value) reads none of them.
+	DiscardSeesDeadCards bool
+	// DiscardSeesGains prices a discard the bot picks by what it gets
+	// (#7242, discard_gains.go): the extra card Lord Windgrace's +2 draws
+	// for a land, a land it can still play or return from its graveyard,
+	// and the creature a reanimation it can use would bring back. It also
+	// declines to exile that creature (Currency Converter). Off (the zero
+	// value) prices a discard by what the card is worth in hand.
+	DiscardSeesGains bool
+	// DiscardSeesCheapFlashback adds to the flashback DiscardSeesGraveyard
+	// credits the mana it saves over the hand cast, less the life it pays
+	// (#6768, discard_graveyard.go): at seven sources Deep Analysis
+	// ({3}{U}, flashback {1}{U} and 3 life) goes before Rapid
+	// Hybridization. Off (the zero value) credits every flashback the
+	// same share of its card.
+	DiscardSeesCheapFlashback bool
+	// PriceOpponentDiscards prices a row whose opponents each discard
+	// (Purpose.EachOpponentDiscards) by what the discards take from each
+	// opponent with a card in hand (#6665, opponent_discard.go). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines8`.
+	PriceOpponentDiscards bool
+	// CastBeforeLoot charges an activation that discards on resolution
+	// (Lord Windgrace's +2) what each card it must discard is worth to
+	// keep, when the window also offers that card's cast
+	// (cast_before_loot.go, #6788). Off, the arena's
+	// `heuristic-walkermisuse`, the discard is the flat DiscardWeight and
+	// the loot can throw away the creature the bot could have cast first.
+	// On in DefaultConfig; off in BaselineConfig.
+	CastBeforeLoot bool
+	// DiscardKeepsHeldPick charges a spell's additional-cost discard of
+	// an instant removal card the window holds for an opponent's turn
+	// what its best held cast is worth, not its flat card value
+	// (discard_held.go, #7177). On in DefaultConfig (it needs
+	// KeepBestPick, which notes the held casts); off in BaselineConfig
+	// and the arena's `heuristic-discardsheld`.
+	DiscardKeepsHeldPick bool
+	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
+	// instant (removal, a flash creature) that the cleanup's discard to
+	// hand size would throw away, at LeftoverThreshold
+	// (cleanup_release.go, #6969). Off, the arena's
+	// `heuristic-holdthroughcleanup`, it is held and discarded. On in
+	// DefaultConfig; off in BaselineConfig.
+	ReleaseBeforeCleanup bool
+	// CleanupKeepsAnswer holds instant removal ReleaseBeforeCleanup would
+	// cast when the hand is one card over its maximum and another card's
+	// keep price is under InstantThreshold: the cleanup discards that card
+	// (cleanup_keeps_answer.go, #7608). Off, the removal is cast. On in
+	// DefaultConfig; off in BaselineConfig.
+	CleanupKeepsAnswer bool
+	// LeftoverDiscardCasts lets a cast whose only cost besides mana is a
+	// discard take LeftoverThreshold in a leftover window (ADR 0126 §5)
+	// when DiscardCostByCard already charges the discarded card in its
+	// price (#6756): Thrill of Possibility in the end step before the
+	// bot's turn, discarding a spare land. Off is the arena's
+	// `heuristic-noleftoverdiscards`.
+	LeftoverDiscardCasts bool
+	// OrderDiscards prices the hand for the cleanup discard to hand size
+	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
+	// twelve subsets start with the cards the bot would miss least. Off,
+	// the subsets came in hand order and a discard of three from ten held
+	// the hand's first two cards whatever they were. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nodiscardorder`.
+	OrderDiscards bool
+	// DiscardBySources prices a land the bot might discard (the cleanup
+	// discard, a loot, a rummage) by its mana sources, tapped or not,
+	// rather than its untapped mana (card_choices.go, #3615): tapped out
+	// at the end of its turn, it discarded Swan Song to keep a 25th land.
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nodiscardsources`.
+	DiscardBySources bool
+	// OpeningBottom prices the London mulligan's bottom pick (CR 103.5)
+	// by the hand it keeps as a whole: the lands it wants, the colours
+	// its spells need, and its ramp kept as a land drop
+	// (opening_bottom.go). Off, each card keeps the discard's price, and
+	// the bot put its mana rocks and land searches on the bottom. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-oldbottoms`.
+	OpeningBottom bool
+	// OpeningBottomSpells changes two of OpeningBottom's prices so a
+	// keep after a mulligan holds spells (opening_bottom.go, #3615
+	// mull1): a land past the wanted count keeps nothing beside fewer
+	// than two spells, with no discount for bottomed lands once the
+	// wanted ones are kept (seeds 155006 and 160005 kept five lands and
+	// one spell in six cards, 155019 four and one in five); and a colour
+	// the kept spells need that nothing kept makes costs the colour
+	// cover, where before each covered colour earned it (160008 kept an
+	// off-colour seven-drop over Talisman of Hierarchy). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-floodbottoms`.
+	OpeningBottomSpells bool
+	// OpeningRampCoversLand counts the ramp a keep of six or more holds
+	// (a mana rock or land search its lands cast early) as the last of
+	// its wanted lands, so a fourth land beside Sol Ring is a surplus
+	// land, not a land drop (opening_bottom.go, #6768): seed 123048
+	// bottoms a Mountain, not Swords to Plowshares. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-rampnocover`.
+	OpeningRampCoversLand bool
+	// OpeningRampByMana prices kept ramp in the London mulligan's bottom
+	// pick by the mana it makes each turn (opening_ramp_mana.go, #3615
+	// bot28): Sol Ring keeps two land drops' price where a Talisman keeps
+	// one, and the piece that makes the most keeps the full price. Off,
+	// every rock kept the same floor, and seed 7561006 (simic-ramp)
+	// bottomed Sol Ring to keep Talisman of Curiosity on a tie. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-rampflatfloor`.
+	OpeningRampByMana bool
+	// IncarnationDiscardKill discards an incarnation in hand (Brawn) through
+	// an outlet on the bot's board when the keyword it gives from the
+	// graveyard makes this turn's attack lethal, and keeps it at nothing in
+	// that discard (incarnation_discard.go, #8057). Off (the baseline and
+	// the arena's `heuristic-without:IncarnationDiscardKill`) it is cast and
+	// kept as any creature.
+	IncarnationDiscardKill bool
+	// PriceHandRecastDiscard is PriceHandFlashback for jump-start and
+	// retrace (#6639): a cast from hand is credited FuelRecast of what
+	// the spell does, not of the card, because the graveyard cast
+	// discards another card. Off is the arena's
+	// `heuristic-nohandrecast`.
+	PriceHandRecastDiscard bool
+	// LandsWanted is how many mana sources the bot wants before it
+	// stops valuing lands highly (for mulligans, scry and discard).
+	LandsWanted int
+	// KeepMinLands / KeepMaxLands bound a keepable opening hand.
+	KeepMinLands int
+
+	KeepMaxLands int
+	// KeepNeedsCast checks a hand at the KeepMinLands floor for a spell
+	// it can cast soon (#2693, mulligan.go): one whose mana value is at
+	// most the lands in hand plus KeepCastReach, with its coloured pips
+	// covered by those lands. A hand without one is mulliganed when the
+	// mulligan is free (the first one), and kept as before when
+	// it would cost a card. Off (the zero value) counts lands only, and
+	// a two-land hand of five-drops is kept.
+	KeepNeedsCast bool
+	// KeepCastReach is how far past the lands in hand a spell may cost
+	// and still count as castable soon: the land drops the hand is
+	// relying on drawing.
+	KeepCastReach int
+	// KeepFloodNeedsCast checks a hand at the KeepMaxLands ceiling for a
+	// spell its lands cast by turn four (#7480, mulligan.go). A hand
+	// without one (five Forests, a five-drop and a seven-drop) is
+	// mulliganed when the mulligan is free, and kept as before when it
+	// would cost a card. Off keeps it on its land count. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-keepflood`.
+	KeepFloodNeedsCast bool
+	// KeepNeedsColour mulligans a hand in the land range whose lands
+	// cannot pay the coloured pips of any spell in it (#6653,
+	// mulligan.go), when the mulligan leads to six cards or more, free
+	// or not. Off, such a hand was mulliganed only when the mulligan
+	// was free and the hand sat at the land floor (KeepNeedsCast).
+	// Off is the arena's `heuristic-keepscrewed`.
+	KeepNeedsColour bool
+	// KeepCountsManaLands counts, for the land floor and the colour and
+	// cast checks, only the lands that make mana by themselves (#6702,
+	// mulligan.go's makesManaAlone): Cabal Coffers and a filter land do
+	// not. Off counts every land, as before.
+	KeepCountsManaLands bool
+	// KeepCountsFilterLands counts, under KeepCountsManaLands, a filter
+	// land ("{1}, {T}: Add {G}{W}", mana in, more mana out) as a land
+	// that makes mana once the hand holds a land that makes mana alone
+	// to pay it (filter_lands.go, #7344): Plains, Forest and
+	// Sungrass Prairie are three lands' mana, not two. Off counts only
+	// the lands that make mana alone, as #6702 did; the arena's
+	// `heuristic-filterlandsnone`.
+	KeepCountsFilterLands bool
+	// MulliganNoLandTo mulligans a hand with no land that makes mana
+	// while the hand the mulligan leads to holds at least this many
+	// cards, past MaxMulligans and the stop at six (#6702): a seven
+	// with no land casts nothing, and any five is better. 0 keeps such
+	// a hand by those stops, as before.
+	MulliganNoLandTo int
+	// MulliganOneLandTo mulligans a hand with exactly one land that
+	// makes mana while the hand the mulligan leads to holds at least
+	// this many cards, past MaxMulligans (the free mulligan counts
+	// toward it) and the stop at six (#6702): a six-card keep with one land casts one-drops and waits
+	// on the draws, and a five is better (round 11's wide-table losses,
+	// judged-d9da91c1-6-s2 and judged-db20d5e1-6-s2). 0 keeps it by the
+	// stop at six, as before; off is the arena's `heuristic-keeponeland`.
+	MulliganOneLandTo int
+	// KeepTwoLandsNeedRamp ships, on a free mulligan, a hand at the
+	// KeepMinLands floor with no ramp its lands can cast (a rock, a
+	// dork or a land search; mulligan.go's hasRamp), whatever else it
+	// can cast (#6702's third bullet). Off is the default: see
+	// docs/bot-testing.md for the measurement.
+	KeepTwoLandsNeedRamp bool
+	// KeepCountsFastMana counts, once a mulligan costs a card, a one-land
+	// hand's Sol Ring (a rock of mana value one or less that nets two)
+	// as its second land when the hand also holds a second mana source
+	// those two cast by turn two (mulligan_fast_mana.go, #3615 bot28):
+	// seeds 7557000, 7560000 and 7556009 shipped Forest, Sol Ring and
+	// Arcane Signet and kept six or five cards. The free mulligan is
+	// unchanged. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-shipfastmana`.
+	KeepCountsFastMana bool
+	// MaxMulligans caps how far the bot will dig. London mulligans
+	// cost a card each; three is already a losing hand.
+	MaxMulligans int
+	// PriceHandSwaps answers a "you may exile your hand and draw N"
+	// prompt (Wheel of Potential, Herigast, Erupting Nullkite) by
+	// weighing the hand it gives up against the draw (hand_swap.go,
+	// #7530). Off (the baseline and the arena's
+	// `heuristic-handswapblind`) the accept branch wins at its flat
+	// price, whatever the hand holds.
+	PriceHandSwaps bool
+	// DiscardLandBeforeDrop makes a free loyalty ability that discards a
+	// card and draws before the land drop, when the land is the discard
+	// and the bot plays lands from its graveyard (discard_land_first.go,
+	// #6765: Lord Windgrace's +2 with Icetill Explorer). It also prices such a replayable land as the
+	// discard. Off in BaselineConfig and the arena's
+	// `heuristic-landbeforediscard`.
+	DiscardLandBeforeDrop bool
+}
+
+// handDefaults sets the shipped values.
+func handDefaults(c *HandConfig) {
+	c.DiscardWeight = 0.60
+	c.DiscardCostByCard = true
+	c.LastLandDiscard = 1.00
+	// #7983: and an alternative cost's discard alike.
+	c.AltDiscardByCard = true
+	// #7814: a discard is priced against every source, tapped or not.
+	c.DiscardCountsAllSources = true
+	// #4977: PriceCantBlock stays off (the price lost in the
+	// arena); `heuristic-cantblock` turns it on.
+	c.PriceDiscardPayoffs = true
+	c.SelfReplacingDiscards = true
+	c.DiscardByDistance = true
+	c.DistanceDiscount = 0.60
+	c.DiscardSpellPerMana = 1.00
+	c.DeadWipeKeepShare = 0.25
+	c.PriceOwnUpkeep = true
+	c.DiscardLandFloor = 2.50
+	// #6768: a surplus land is not kept over a spell.
+	c.LandFloorCountsHand = true
+	// #7242: a discard sees flashback and a lethal life loss.
+	c.DiscardSeesGraveyard = true
+	// #7242: and a {C} cost, and a draw that would deck the bot.
+	c.DiscardSeesUncastable = true
+	// #7242: and removal or a counter is worth more than its size.
+	c.DiscardKeepsAnswers = true
+	// #7242: and a card that returns itself costs little.
+	c.DiscardSeesReturn = true
+	// #7615: and what the bot's own board makes of the card.
+	c.DiscardKeepsEntryPayoffs = true
+	c.DiscardKeepsVehicles = true
+	c.DiscardKeepsScarceColor = true
+	// #7615: one source, one pip; and the last land in hand.
+	c.ShortPaysPipsOnce = true
+	c.DiscardKeepsLastLand = true
+	// #7242: and a dead spell, spare ramp and a land with no drop.
+	c.DiscardSeesDeadCards = true
+	// #6768: a flashback cheaper than the hand cast saves its mana.
+	c.DiscardSeesCheapFlashback = true
+	// #7242: and what the discard gets.
+	c.DiscardSeesGains = true
+	// #6665: Tinybones' discard.
+	c.PriceOpponentDiscards = true
+	// #6788: cast before a loot, and a phase-out is not removal.
+	c.CastBeforeLoot = true
+	// #7177: a held removal card is no free discard.
+	c.DiscardKeepsHeldPick = true
+	// #6969: no instant held into the cleanup's discard.
+	c.ReleaseBeforeCleanup = true
+	// #7608: a spare card is discarded before held removal.
+	c.CleanupKeepsAnswer = true
+	// #6756.
+	c.LeftoverDiscardCasts = true
+	// #6592: the cleanup discard is offered cheapest-to-keep first.
+	c.OrderDiscards = true
+	// The London mulligan's bottom keeps the opening's ramp.
+	c.OpeningBottom = true
+	c.OpeningBottomSpells = true
+	c.OpeningRampCoversLand = true
+	// bot28: Sol Ring over a Talisman in the bottom pick.
+	c.OpeningRampByMana = true
+	// #3615: a dead extra land is discarded before a spell.
+	c.DiscardBySources = true
+	c.IncarnationDiscardKill = true
+	// #6639: and a jump-start or retrace card keeps its spell.
+	c.PriceHandRecastDiscard = true
+	c.LandsWanted = 5
+	c.KeepMinLands = 2
+	c.KeepMaxLands = 5
+	c.MaxMulligans = 2
+	// The lands in hand only: a two-land hand keeps a two-drop.
+	c.KeepNeedsCast = true
+	c.KeepCastReach = 0
+	// #7480: and five lands keep only beside a spell for turn four.
+	c.KeepFloodNeedsCast = true
+	// #6653: and a hand whose lands cast nothing is mulliganed.
+	c.KeepNeedsColour = true
+	// #6702: a land that makes no mana alone is no land drop, and a
+	// hand with none is mulliganed down to five.
+	c.KeepCountsManaLands = true
+	// #7344: a filter land beside a land that pays it is a land.
+	c.KeepCountsFilterLands = true
+	c.MulliganNoLandTo = 5
+	// #6702: a one-land six is mulliganed to five.
+	c.MulliganOneLandTo = 5
+	// bot28: one land, Sol Ring and a Signet is a keep at six.
+	c.KeepCountsFastMana = true
+	// #7530: a hand is kept when it is worth more than the draw.
+	c.PriceHandSwaps = true
+	// #6765: a spare land is discarded to Lord Windgrace, not played.
+	c.DiscardLandBeforeDrop = true
+}
+
+// handBaseline turns off what BaselineConfig leaves out.
+func handBaseline(c *HandConfig) {
+	c.PriceHandRecastDiscard = false
+	c.DiscardWeight = 0
+	c.DiscardCostByCard = false
+	c.AltDiscardByCard = false
+	c.LastLandDiscard = 0
+	c.DiscardCountsAllSources = false
+	// ADR 0126's amendment of 2026-10-06: discard payoffs.
+	c.PriceDiscardPayoffs = false
+	// ADR 0126's amendment of 2026-10-12 (#2457): self-replacing discards.
+	c.SelfReplacingDiscards = false
+	c.DiscardByDistance = false
+	c.DeadWipeKeepShare = 0
+	c.PriceOwnUpkeep = false
+	c.DistanceDiscount = 0
+	c.DiscardSpellPerMana = 0
+	c.DiscardLandFloor = 0
+	c.DiscardSeesGraveyard = false
+	c.DiscardSeesUncastable = false
+	c.DiscardKeepsAnswers = false
+	c.DiscardSeesReturn = false
+	c.DiscardKeepsEntryPayoffs = false
+	c.DiscardKeepsVehicles = false
+	c.DiscardKeepsScarceColor = false
+	c.ShortPaysPipsOnce = false
+	c.DiscardKeepsLastLand = false
+	c.DiscardSeesDeadCards = false
+	c.DiscardSeesGains = false
+	c.DiscardSeesCheapFlashback = false
+	c.PriceOpponentDiscards = false
+	c.LandFloorCountsHand = false
+	c.CastBeforeLoot = false
+	c.DiscardKeepsHeldPick = false
+	c.ReleaseBeforeCleanup = false
+	c.CleanupKeepsAnswer = false
+	c.LeftoverDiscardCasts = false
+	c.OrderDiscards = false
+	c.DiscardBySources = false
+	c.OpeningBottom = false
+	c.OpeningBottomSpells = false
+	c.OpeningRampCoversLand = false
+	c.OpeningRampByMana = false
+	c.IncarnationDiscardKill = false
+	// #2693: the mulligan counted lands only.
+	c.KeepNeedsCast = false
+	c.KeepCastReach = 0
+	// #7480: five lands were kept whatever the spells cost.
+	c.KeepFloodNeedsCast = false
+	// #6653: a colour-screwed hand was kept when its mulligan cost a card.
+	c.KeepNeedsColour = false
+	// #6702: every land counted, and a no-land hand kept at six.
+	c.KeepCountsManaLands = false
+	c.KeepCountsFilterLands = false
+	c.MulliganNoLandTo = 0
+	c.MulliganOneLandTo = 0
+	c.KeepCountsFastMana = false
+	c.PriceHandSwaps = false
+	c.DiscardLandBeforeDrop = false
+}

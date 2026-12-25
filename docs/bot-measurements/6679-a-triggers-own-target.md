@@ -1,7 +1,7 @@
 # A trigger's own target (#6679, S75)
 
 `Config.PriceTriggerTargets`, described in
-[bot.md](../bot.md#its-own-triggers-target-6679-s75). Found by #3615's
+[bot.md](../bot/6679-its-own-triggers-target.md). Found by #3615's
 round-8 pass over the bot's own triggers: 56 all-heuristic four-seat
 games with decision logs on develop `c988e7176`, the five strength
 tables (seeds 20000–20411, `--rotate --lockstep --block-grace 0`, no

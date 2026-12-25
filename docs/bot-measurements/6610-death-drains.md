@@ -4,7 +4,7 @@
 Carrion Feeder with Teysa out; the bot cast Sorin) is the last
 drain-shaped window of #6610. Its flyers already kill the seat at 5, so
 the search left it to the attack; the drain line ends that seat and
-the one at 11. `Config.DeathDrains` (see [bot.md](../bot.md#death-drains-6610-6595-s75))
+the one at 11. `Config.DeathDrains` (see [bot.md](../bot/6610-death-drains.md))
 counts it, and the position passes. The strength suite's frozen views
 carry the new fields (`lose_life_each_opponent`, a drain's target entry,
 `death_extra_triggers`, `sacrifice_outlet`) as a live view of the same

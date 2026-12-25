@@ -52,9 +52,9 @@ func init() {
 			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentAttackedYouWithAtLeast(ev, source, g, 2, troubleInPairsAttackLabel)
 			}, troubleInPairsAttackLabel, effects.Do(effects.DrawCards{N: 1}))),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentDrewTheirSecondCardThisTurn(ev, source, g)
-			}, troubleInPairsDrawLabel, effects.Do(effects.DrawCards{N: 1})),
+			}, troubleInPairsDrawLabel, effects.Do(effects.DrawCards{N: 1})), game.Purpose{Fires: game.FiresOpponentSecondDraw, Draws: 1}), // #7974
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentCastTheirSecondSpellThisTurn(ev, source, g)
 			}, troubleInPairsCastLabel, effects.Do(effects.DrawCards{N: 1})),

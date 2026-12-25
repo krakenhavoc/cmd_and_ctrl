@@ -43,9 +43,10 @@ func init() {
 				Label: "Unbreathing Horde: enters with a +1/+1 counter for each other Zombie you control and Zombie card in your graveyard",
 			},
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
-				To:    effects.ToThisCreature,
-				Then:  effects.RemoveACounterFromThisBody,
-				Label: "Unbreathing Horde — prevent damage to it and remove a +1/+1 counter",
+				To:          effects.ToThisCreature,
+				Then:        effects.RemoveACounterFromThisBody,
+				ThenIsFixed: true,
+				Label:       "Unbreathing Horde — prevent damage to it and remove a +1/+1 counter",
 			}),
 		},
 	})

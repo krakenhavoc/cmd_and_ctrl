@@ -11,7 +11,7 @@ declare their biter (`bites`, ADR 0126's amendment of 2026-12-18 for
 #6700), and with `PriceBites` the other pick is priced as the biter's
 damage from the biter: removal if it kills, a chip if not, nothing
 through protection (bot.md
-[Declared answers](../bot.md#declared-answers-adr-0142)). The judged
+[Declared answers](../bot/declared-answers-adr-0142.md)). The judged
 position's view is frozen without the declaration, so it stays a known
 miss; `bite-a8d07aa9-807-s2` (area `targeting`) is the same board with
 today's view of Bite Down. Today's heuristic passes it; with the switch

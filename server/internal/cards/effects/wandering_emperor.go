@@ -109,7 +109,7 @@ func init() {
 			{
 				Label:   "−1: Create a 2/2 white Samurai creature token with vigilance.",
 				Cost:    LoyaltyCost(-1),
-				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "vigilance", Answers: game.AnswerMakesBlocker},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)
 					return CreateToken{

@@ -1922,6 +1922,15 @@ type ReplacementEffect struct {
 	// it too.
 	ChangesEntryController bool
 
+	// EntersAsCopy declares CR 616.1c's tier: this effect would make the
+	// object enter as a copy of another object, so it is applied after
+	// CR 616.1b's tier and before every other effect in the window, and
+	// when several apply only they are ordered (entryCopyTier, #8182).
+	// A CopySelector is always in the tier and needn't set it; a static
+	// or one-shot copy whose Replace sets EntersAsCopyOf (Essence of the
+	// Wild, Mystic Reflection's record, The Inspector Inspector) does.
+	EntersAsCopy bool
+
 	// Preemptive declares a RULES-LEVEL shield that applies before
 	// any other applicable replacement, with no CR 616 ordering
 	// prompt. Exactly one effect sets it: protection's damage
@@ -1980,10 +1989,25 @@ type ReplacementEffect struct {
 	// PureCancel's rule holds here too: leaving it unset is always safe
 	// and costs a prompt, and setting it on an effect that does anything
 	// more (a counter on the exiled card, a token, life) is not. Leave it
-	// unset on a "may", and on an effect a card has on its own move.
+	// unset on a "may". An effect a card has on its own ENTRY may declare
+	// it when it is unconditional: "enters tapped", "enters with N
+	// counters", or both (#7931); no other effect on its own move may.
 	// TestReplacementModificationsAreWhatReplaceDoes (cards/effects)
 	// checks every declaration. See replacement_modification.go.
 	Modification ReplacementModification
+
+	// PreventsAll declares that this Prevention effect is mandatory, that
+	// its Replace prevents ALL of the damage of any event it applies to and
+	// does nothing else, and that its additional effect (Then), if it has
+	// one, does the same thing however much was prevented: "prevent that
+	// damage and put an incarnation counter on this" (Nine Lives), and never
+	// "for each 1 damage prevented this way" (Immortal Coil). Beside effects
+	// that only change the amount it is applied first, without a CR 616
+	// prompt (preventAllShieldLocked, #7932). Never set for a shield with a
+	// charge, a budget or a next-time limit. Leaving it unset is always safe
+	// and costs a prompt. TestPreventsAllIsWhatTheShieldDoes (cards/effects)
+	// checks every declaration.
+	PreventsAll bool
 
 	// ScalesOnly declares that this effect only scales the amount of one
 	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
@@ -2528,6 +2552,9 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		// only those are candidates on this pass. The rest are gathered
 		// again afterwards, against the new controller (CR 616.1f).
 		applicable = entryControlTier(applicable)
+		// CR 616.1c (#8182): then an effect that makes the object enter
+		// as a copy. The rest are gathered again against the copy.
+		applicable = entryCopyTier(applicable)
 		// CR 702.43a (#2012): a modular instance only adds counters to
 		// the entry, so it commutes with every other entry replacement
 		// and is applied alone rather than ordered.
@@ -2554,7 +2581,7 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		if len(applicable) > 1 {
 			// CR 616: affected player picks order. Queue a prompt
 			// and stash the resume frame; caller returns without
-			// applying — with six exceptions, all of which apply
+			// applying — with the exceptions below, all of which apply
 			// the gathered order inline instead, one effect per pass
 			// round this loop (CR 616.1f; applyFirstGatheredLocked).
 			//
@@ -2586,9 +2613,10 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// #7745: every applicable effect is a declared change to an
 			// entry that commutes with the others — Authority of the
 			// Consuls' "enters tapped" and Bramblewood Paragon's extra
-			// counter. One answer again.
+			// counter. One answer again. So it is for a permanent's own
+			// plain entry effect, a tapland's under Kismet (#7931).
 			if g.commutingEntryModificationsLocked(ev, applicable) {
-				g.applyFirstGatheredLocked(ev, applicable)
+				g.applyFirstGatheredLocked(ev, commutingEntryOrder(applicable))
 				continue
 			}
 			// #7929: every applicable effect is a declared multiplier, or
@@ -2597,6 +2625,14 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 			// Multiplying (or adding) commutes, so one answer again.
 			if g.commutingAmountModificationsLocked(ev, applicable) {
 				g.applyFirstGatheredLocked(ev, applicable)
+				continue
+			}
+			// #7932: one shield prevents all of the damage and every other
+			// effect only changes how much there is — Nine Lives and
+			// Furnace of Rath. None is left in every order, so the shield
+			// goes first.
+			if shield := g.preventAllShieldLocked(ev, applicable); shield != nil {
+				g.applyFirstGatheredLocked(ev, shield)
 				continue
 			}
 			// Nobody is left to answer the prompt: the gathered

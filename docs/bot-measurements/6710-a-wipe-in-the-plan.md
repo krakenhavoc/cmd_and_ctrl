@@ -6,7 +6,7 @@ turned on a turn plan that lost its wipe. In A 5015, Mulldrifter was cast
 before its own Damnation. In A 5020, the two-turn rock comparison put
 Damnation off a turn for Solemn Simulacrum, against six Goblins and
 Purphoros. `Config.PlanKeepsSweeps` (bot.md [A wipe in the
-plan](../bot.md#a-wipe-in-the-plan-6710-s75)) fixes both. The two windows are
+plan](../bot/6710-a-wipe-in-the-plan.md)) fixes both. The two windows are
 judged positions `judged-0e2bbafc-2463-s1` and `judged-9a2bf9a0-1374-s3`:
 develop misses both, and the change passes both. The suite goes from 518 of
 566 to 520 of 568, with no new miss.

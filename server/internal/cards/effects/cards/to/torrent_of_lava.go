@@ -25,7 +25,7 @@ func init() {
 		Name:         "Torrent of Lava",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Activated: []effects.ActivatedAbility{{

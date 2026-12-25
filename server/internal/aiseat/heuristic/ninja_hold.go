@@ -223,3 +223,36 @@ func (p *Policy) heldNinjutsuCost(st *state) (manaCost, bool) {
 	}
 	return best, true
 }
+
+// activationSpendsNinjaHold is #8190's Config.NinjaHoldKeepsActivations.
+// spendsNinjutsuMana holds the other casts that would spend a held
+// Ninja's ninjutsu mana, but an activation was never held: with every
+// cast set aside, the window's take was the best activation, and a mana
+// sink came once nothing else cleared its bar. data90's seed 9090102,
+// round 9: at 10 life, with Gonti in the command zone and Diluvian
+// Primordial, Fallen Shinobi and Orochi Soul-Reaver in hand, the bot
+// equipped Winged Boots (+0.90) and animated Cactus Preserve twice
+// (+0.50). It then declined to attack, and had one mana left for its
+// second main phase. In 8 such seat-turns of data90's 24 games, 6 ended
+// with neither the ninjutsu nor the held casts.
+//
+// So, in the window where holdsNinja held a cast (held is the best one,
+// priced heldVal), an activation i that costs mana waits when what it
+// leaves no longer pays the cheapest held ninjutsu, or no longer pays the
+// held cast and that cast is worth more than v. The second main phase
+// holds nothing, so the activation is offered there with what is left.
+func (p *Policy) activationSpendsNinjaHold(st *state, moves []legal.Move, i int, v float64, held int, heldVal float64) bool {
+	if !p.cfg.NinjaHoldKeepsActivations || i < 0 || held < 0 || i >= len(moves) || moves[i].Kind != legal.KindActivate {
+		return false
+	}
+	cost, ok := p.moveCost(st, moves[i])
+	if !ok || cost.total() == 0 {
+		return false
+	}
+	base := st.manaAvailable(p.manaModel(st))
+	if need, ok := p.heldNinjutsuCost(st); ok && costLeavesHeld(base, cost, need) {
+		return true
+	}
+	hc, ok := p.heldCastOf(st, moves, held, heldVal)
+	return ok && heldVal > v && costLeavesHeld(base, cost, hc.cost)
+}

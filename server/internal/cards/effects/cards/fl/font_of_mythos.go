@@ -30,8 +30,9 @@ func init() {
 			AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return ev.Actor != uuid.Nil
 			},
-			Key:    "Font of Mythos — draw two additional cards",
-			Effect: effects.Do(effects.TheDrawStepPlayerDraws{N: 2}),
+			Key:     "Font of Mythos — draw two additional cards",
+			Purpose: game.Purpose{DrawStepDraws: 2}, // #7974
+			Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 2}),
 		}},
 	})
 }

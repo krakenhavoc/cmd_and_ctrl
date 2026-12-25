@@ -2,7 +2,7 @@
 
 Six judged windows (#3615) showed the heuristic missing kills no single
 card makes. `Config.SearchLethal` (`heuristic/lethal_search.go`, the rule
-in [bot.md](../bot.md#a-kill-this-turn-across-several-cards-6610-s75))
+in [bot.md](../bot/6610-a-kill-this-turn-across-several-cards.md))
 searches the bot's own main phase for a set of casts whose burn, drains,
 cast triggers and team pumps kill an opponent with an all-in attack,
 within its mana, and sends spare attackers when the declared swing

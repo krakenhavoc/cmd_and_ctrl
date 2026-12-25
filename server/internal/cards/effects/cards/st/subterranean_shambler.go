@@ -21,7 +21,7 @@ func init() {
 		OracleID: "d06be0a6-0d45-4e95-b132-88ce80dd7cb6",
 		Name:     "Subterranean Shambler",
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, SparesKeyword: "flying"}},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Echo("Subterranean Shambler", "{3}{R}"),

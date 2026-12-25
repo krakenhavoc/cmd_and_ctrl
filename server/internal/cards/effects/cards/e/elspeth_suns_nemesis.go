@@ -40,9 +40,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "−2: Create two 1/1 white Human Soldier creature tokens.",
-				Cost:   effects.LoyaltyCost(-2),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 2}),
+				Label:   "−2: Create two 1/1 white Human Soldier creature tokens.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Human Soldier"), N: 2}),
 			},
 			{
 				Label:  "−3: You gain 5 life.",

@@ -1,6 +1,6 @@
 # A tapped land weighed over two turns (#6765, S75)
 
-`Config.LandDropTwoTurns` ([bot.md](../bot.md#the-land-drop-priced-against-the-turns-mana-6625-s75)).
+`Config.LandDropTwoTurns` ([bot.md](../bot/6625-the-land-drop-priced-against-the-turns-mana.md)).
 Two of #6765's land windows were left for a plan that looks ahead: the
 one-turn spend search played the untapped land whenever it made this
 turn's plays bigger. That pushed the tapped land onto a later turn that

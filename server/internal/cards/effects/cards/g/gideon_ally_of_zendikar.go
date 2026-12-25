@@ -62,8 +62,9 @@ func init() {
 				},
 			},
 			{
-				Label: "0: Create a 2/2 white Knight Ally creature token.",
-				Cost:  effects.LoyaltyCost(0),
+				Label:   "0: Create a 2/2 white Knight Ally creature token.",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{
 						Controller: item.Controller,

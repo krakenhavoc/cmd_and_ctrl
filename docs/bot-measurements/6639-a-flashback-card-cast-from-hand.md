@@ -1,6 +1,6 @@
 # A flashback card cast from hand (#6639, S75)
 
-`Config.PriceHandFlashback` ([bot.md](../bot.md#a-flashback-card-cast-from-hand-6639-s75))
+`Config.PriceHandFlashback` ([bot.md](../bot/6639-a-flashback-card-cast-from-hand.md))
 reads the new `flashback_cost` on a hand card
 ([protocol.md](../protocol.md#a-hand-cards-flashback-cost-6639)). The judged
 window `judged-7f1eb202-49-s2` (turn 1, Strike It Rich the only cast,

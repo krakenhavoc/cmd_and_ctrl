@@ -27,7 +27,7 @@ func init() {
 		Name:            "Rakdos, the Showstopper",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
-		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, SparesSubtype: "Demon,Devil,Imp"}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Rakdos, the Showstopper — flip a coin for each creature that isn't a Demon, Devil, or Imp; destroy each creature whose coin comes up tails",
 				func(g *game.Game, item *game.StackItem) error {

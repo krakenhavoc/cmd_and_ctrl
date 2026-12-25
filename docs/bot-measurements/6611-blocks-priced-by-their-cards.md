@@ -1,7 +1,7 @@
 # Blocks priced by their cards (#6611, S75)
 
 `Config.BlockTradesByCard` (see
-[bot.md](../bot.md#a-block-priced-by-what-its-cards-are-worth-6611-s75)).
+[bot.md](../bot/6611-a-block-priced-by-what-its-cards-are-worth.md)).
 All runs: develop `43f689f79` plus the change, four seats, `--rotate
 --lockstep`, turn budget 60, 2026-12-15 UTC, the dump from
 `work/s82-cards` with its 35 `reversible_card` printings flattened.

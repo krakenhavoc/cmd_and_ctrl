@@ -80,7 +80,7 @@ today's heuristic passes 1777 and the pin 669.
 or attrition plan has declared its swing, an attacker that can't block or
 has vigilance, and that no creature at the defending seat can block,
 attacks too (see
-[bot.md](../bot.md#a-race-still-sends-a-free-attacker-that-is-no-reserve-7413-s75)).
+[bot.md](../bot/7413-a-race-still-sends-a-free-attacker-that-is-no-reserve.md)).
 
 | run | games | result |
 |---|---:|---|
@@ -97,7 +97,7 @@ guard (#7413's second window stays open).
 `Config.ZeroXDamageIsEmpty` (`empty_activations.go`): a row of the bot's
 own that only deals X damage, with X paid by removing counters its source
 holds none of, is an empty activation (see
-[bot.md](../bot.md#an-x-damage-row-with-no-counters-to-pay-x-7099-s75)).
+[bot.md](../bot/7099-an-x-damage-row-with-no-counters-to-pay-x.md)).
 
 | run | games | result |
 |---|---:|---|

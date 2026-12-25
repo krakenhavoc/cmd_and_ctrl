@@ -1,6 +1,6 @@
 # A tapland before a shockland on an idle turn (#6776)
 
-`Config.IdleTaplandBeforeShock` ([bot.md](../bot.md#the-land-drop-priced-against-the-turns-mana-6625-s75)).
+`Config.IdleTaplandBeforeShock` ([bot.md](../bot/6625-the-land-drop-priced-against-the-turns-mana.md)).
 Found in round 11's opening pass: seeds 15002 and 15004 (esper-control,
 turn 1, nothing castable) played Hallowed Fountain tapped and kept
 Bojuka Bog, which then entered tapped on turn 2. Develop `98c3df32e`

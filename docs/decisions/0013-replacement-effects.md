@@ -7,6 +7,8 @@
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5a's "never collapsed" limit now holds on the multi-effect order paths too, see [§5h](#5h-amendment-2026-09-17-a-may-inside-a-chosen-order-is-still-a-question)
 **Amended:** 2026-09-17 · Branch `fix/815-847-replacement-outcomes` — §5d's landed-outcome rule now decides the destruction COUNT as well, see [§5i](#5i-amendment-2026-09-17-destroyed-this-way-counts-what-was-destroyed)
 **Amended:** 2026-09-19 · Branch `feat/1027-1026-discard-continuation-and-springbloom` — §5x's run is shared with the prompted DISCARD, and §5g's "no continuation form" note is closed, see [§5y](#5y-amendment-2026-09-19-a-prompted-discard-is-the-same-run-and-both-verbs-share-one-body)
+**Amended:** 2026-12-24 · #7931 — a permanent's own plain entry effect no longer makes an order prompt, see its amendment near the end
+**Amended:** 2026-12-24 · #7932 — one shield that prevents all of the damage is applied first when the other effects only change the amount, see the last amendment
 **Amended:** 2026-12-23 · #7556 — the prompt suggests an order for the player asked, see the last amendment
 **Amended:** 2026-12-23 · #7549 — §5a gains a third exception, different cards that declare the same modification, see the amendment at the end
 **Amended:** 2026-12-24 · #7929 — different multipliers, or different flat adders, commute and apply without a prompt, see the #7549 amendment
@@ -5766,7 +5768,7 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 - **A mixed window still prompts with everything listed.** A +1 beside a doubler, or one undeclared effect. (Two different factors prompted here too until #7929; see below.)
 - **A "may" is never skipped** (`asksItsOwnQuestion`), nor is an effect with a `Then`, an `EntryController`, `Prevention`, `RedirectsDamage`, `ActsOnItsSource` or `Preemptive`, whatever it declares.
-- **A self-replacement is never skipped**: one flagged `SelfReplacement`, or one a card has on its own entry. A tapland under Kismet still asks.
+- **A self-replacement is never skipped**: one flagged `SelfReplacement`, or one a card has on its own entry. (Its own plain entry effect joined the #7745 skip in #7931: see the amendment at the end. A tapland under Kismet no longer asks.)
 - **An effect that reads the amount is asked again.** Mijo, the Bull doubles damage only when a source would deal exactly 2, so beside another doubler the order decides whether it applies. The engine re-asks every effect's `AppliesTo` on a copy of the event as 1, 2, … of the others would leave it, and prompts if one would drop out.
 - **Exile with anything attached is not a plain exile**: a counter (Dauthi Voidwalker), a link to the exiling card, a token (Kalitas, Traitor of Ghet). Neither is a creation that adds a token of its own.
 
@@ -5774,7 +5776,7 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 **Left out.** Draw and mill multipliers are not declared: the issue's families don't include them, and they keep prompting. Life was left out here too until #7930: see "Life" below.
 
-**Changes to an entry that commute (#7745, 2026-12-24).** `ModifyEntersWithCounters(kind, n)` declares "enters with N additional counters of that kind" (Bramblewood Paragon, Metallic Mimic, Grumgully, Tayam's vigilance counter). Entering tapped and adding counters to an entry don't affect each other, so a window that holds only those two changes, in any mix, gives one entry in every order. Authority of the Consuls beside Bramblewood Paragon is the case. `commutingEntryModificationsLocked` is a fourth skip, with the same limits as the third: every effect is declared and `interchangeable`, and none is a card's own entry effect. Because an effect can stop applying once another has changed the entry (CR 616.1f), every order of at most six effects is played on a copy of the event, with each `AppliesTo` asked as that order reaches it. If one would be skipped in some order, the prompt is asked. A card's own "enters with counters" is left undeclared and keeps its row.
+**Changes to an entry that commute (#7745, 2026-12-24).** `ModifyEntersWithCounters(kind, n)` declares "enters with N additional counters of that kind" (Bramblewood Paragon, Metallic Mimic, Grumgully, Tayam's vigilance counter). Entering tapped and adding counters to an entry don't affect each other, so a window that holds only those two changes, in any mix, gives one entry in every order. Authority of the Consuls beside Bramblewood Paragon is the case. `commutingEntryModificationsLocked` is a fourth skip, with the same limits as the third: every effect is declared and `interchangeable`, and none is a card's own entry effect. Because an effect can stop applying once another has changed the entry (CR 616.1f), every order of at most six effects is played on a copy of the event, with each `AppliesTo` asked as that order reaches it. If one would be skipped in some order, the prompt is asked. (A card's own "enters with counters" was left undeclared until #7931.)
 
 **Multipliers that commute, and adders that commute (#7929, 2026-12-24).** Multiplying commutes, and so does adding, so a window whose effects are all declared multipliers (`ModifyMultiply`, any factors), or all declared flat adders (`ModifyAdd`, any amounts), gives one amount in every order. Twinflame Tyrant's double beside Fiery Emancipation's triple is six times the damage whichever goes first; Torbran's +2 beside Tor Wauki's +1 is three more. The audit on #7929 found 9 such prompts in 24 games, each with the suggestion "every order gives the same result". `commutingAmountModificationsLocked` is a fifth skip, with #7745's limits: every effect is `interchangeable` (no prevention, redirection, rider, question or card's own entry effect), at most six effects, and every order is played on a copy of the event with each `AppliesTo` asked as the order reaches it, so Mijo, the Bull ("exactly 2") beside Tor Wauki still prompts. A multiplier beside an adder, or a multiplier beside Gisela's halving, still prompts.
 
@@ -5799,7 +5801,7 @@ Leaving it unset is always safe and costs a prompt. Setting it on an effect that
 
 Anything else gets no suggestion: another counter, an effect that isn't declared (a gain turned into a loss), more than six effects, or redirections that would deal the damage to different recipients. No rule here guesses.
 
-**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A prevention or a redirection still never counts toward skipping the prompt. The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
+**New declarations.** `ModifyHalve()`, `ModifyPrevent(n)` and `ModifyRedirect()` join the #7549 values, so Gisela, Ghosts of the Innocent, "prevent 1 of that damage" and Palisade Giant can be played out. A partial prevention or a redirection still never counts toward skipping the prompt (a shield that prevents all of the damage does since #7932). The catalog test covers the first two; a redirection finds its recipient on the board, so Palisade Giant's is played in `replacement_order_suggest_test.go`.
 
 **The bot.** `Config.OrderDamageReplacements` (#7460) reads the option labels and takes the least damage summed over amounts 1 to 10. It isn't changed. The suggestion has the same direction on the event's real amount.
 
@@ -5814,6 +5816,44 @@ Anything else gets no suggestion: another counter, an effect that isn't declared
 If the chooser leaves the game, their prompt goes with them and `concedeLocked` runs the boundary it was holding.
 
 **Snapshot impact.** None. The hold is read off the open prompts, so a restore and an undo have it too.
+
+## Amendment 2026-12-24 (S75, #7931): a permanent's own plain entry effect
+
+**The problem.** The #7549 and #7745 skips refused any effect a permanent has on its own entry. So Orzhov Basilica under Thalia, Kalonian Hydra under Blind Obedience and every other tapland under Kismet asked for an order, although the permanent enters the same way whichever goes first. The owner decided that the prompt is skipped when the own effect is plain.
+
+**Decision.** An own entry effect may declare its `Modification` and joins `commutingEntryModificationsLocked`. The helpers declare it: `SelfEntersTapped()`, `SelfEntersTappedWithCounters` (a new value, `ModifyEntersTappedWithCounters(kind, n)`), `B10EntersWithCounters`, `OldB031SelfEntersWithCounters` and `FadingEntersTapped`, and so do Arixmethes, Mossborn Hydra, Reyhan and unleash.
+
+- **Plain means unconditional, mandatory and printed.** Check lands, reveal lands, shock lands, "if you played it from your hand", counts from X or from the board, two kinds of counter in one effect, and every "may" stay undeclared and still ask.
+- **Unleash keeps its question.** The other effects are applied first, so its "may" is asked by itself and no order is.
+- **An effect that appears or drops out still prompts.** With an own effect in the window, every set of effects that could already have been applied is tried on a copy of the event and the replacements are gathered again. If one is gone, or a new one applies, the prompt is asked: Gond Gate untaps a Guildgate that Kismet taps, so there the order matters.
+- **Counter doublers are not in this window.** Counters an entry carries are placed after it, in a window of their own (Doubling Season), and the doubler counts all of them in any order.
+
+**What holds it true.** The catalog test also requires a declared own effect to apply to every entry of its own permanent, tapped or not and from any zone, and to no other permanent's. `replacement_own_entry_test.go` (`effects/tests/r`) enters the cards of the issue's table without a prompt, then takes the declaration away and answers the prompt in every order: each gives the same permanent.
+
+**Snapshot impact.** None. A table saved at a prompt that would no longer open restores with it open.
+
+## Amendment 2026-12-24 (S75, #7932): one shield that prevents all of the damage
+
+**The problem.** Nine Lives beside Angrath's Marauders asked its controller for an order once per attacker. The damage is all prevented whichever goes first, and Nine Lives gets one counter per source either way. Take the Bait beside Torbran is the same. The owner decided that the shield is applied first and no prompt is asked.
+
+**Decision.** `ReplacementEffect.PreventsAll` declares a mandatory "prevent that damage" whose additional effect (CR 615.5), if it has one, does the same thing however much was prevented. `preventAllShieldLocked` skips the prompt when exactly one effect in a damage window declares it and every other one is a declared, `interchangeable` change of the amount (`ModifyAdd`, `ModifyMultiply`, a halving that isn't a prevention).
+
+What still asks:
+
+- **A second prevention effect**, whole or partial. Gisela's "prevent half, rounded up" takes all of 1 damage, and then Nine Lives gets no counter. Two whole shields differ in whose additional effect runs.
+- **A charged, budgeted, optional or next-time shield**, and a shield counter: using one up is a choice.
+- **A redirection** (Palisade Giant), or any effect that isn't declared.
+- **An additional effect that reads the amount.** Immortal Coil exiles a card for each 1 damage prevented.
+- **A trigger that reads the amount.** While something on the battlefield watches damage being prevented (CR 615.13; Selfless Squire), doubling first is worth more.
+- **An amount that changes the window.** Every order the other effects could be applied in before the shield is played on a copy of the event, at most six effects in all, and the replacements are gathered again each time. If the shield stops applying (one for "3 or less" damage), or another effect starts to, the prompt is asked.
+
+Damage that can't be prevented (CR 615.12) needs no case: the shield is applied and prevents nothing, its additional effect happens, and the rest of the window goes on.
+
+**Where it is declared.** `PreventAllDamageDealtTo`, the statics whose `Replace` only cancels the damage (Fog Bank, General's Kabuto), and the standing "prevent all" records a spell makes (Fog, Take the Bait). `PreventionStatic.ThenIsFixed` declares it for a shield with an additional effect: Nine Lives, the Phantoms, Oathsworn Knight, Unbreathing Horde, Undergrowth Champion, Ironscale Hydra, Weeping Angel, Outfitted Jouster and Khârn the Betrayer.
+
+**What holds it true.** `TestPreventsAllIsWhatTheShieldDoes` (`effects/tests/r/replacement_prevent_all_test.go`) runs every declared `Replace` over amounts from 1 to 23 with no game and expects no damage left. It also lists by name the cards that declare it beside an additional effect, so a new one is read by a person. The same file plays the issue's pairs without a prompt, then takes the declaration away and answers the prompt in every order.
+
+**Snapshot impact.** None. The declaration is catalog data, or is worked out from the shield's record as it is gathered.
 
 ## Amendment 2026-12-24 (S75, #7946): a token creation suggests the most tokens
 
@@ -5830,3 +5870,13 @@ If the chooser leaves the game, their prompt goes with them and `concedeLocked` 
 A token adder never counts toward skipping the prompt (`interchangeable`).
 
 **Snapshot impact.** None. The declaration is catalog data, and the suggestion is worked out again when a restore rebuilds the prompt.
+
+## Amendment 2026-12-25 (S75, #8182, #8183): CR 616.1c, a copy is applied before the window's other effects
+
+**The problem.** ADR 0102 added CR 616.1b's tier (a change of the entering controller goes first), but nothing did CR 616.1c: "If any of the replacement and/or prevention effects would cause an object to become a copy of another object as it enters the battlefield, one of them must be chosen." A Clone or Phyrexian Metamorph beside Kismet or Authority of the Consuls opened a CR 616.1 order prompt with no suggestion, and it listed the other effect first, so taking the listed order applied it before the copy.
+
+**Decision.** `entryCopyTier` runs after `entryControlTier`. When any gathered effect makes the object enter as a copy, only those are candidates on that pass, and the rest are gathered again against the copy (CR 614.12, 616.1f). Two or more copies (a Clone under Essence of the Wild) are still ordered by the affected player. A `CopySelector` is always in the tier. A copy whose `Replace` sets `EntersAsCopyOf` declares `ReplacementEffect.EntersAsCopy`: Essence of the Wild and Infinite Reflection (`effects.enterAsCopyOf`), Mystic Reflection's record (`ModNextEntersAsCopies`), The Inspector Inspector and The Zabulous Cosplayer.
+
+**The filters read the copy (#8183).** Once the copy is chosen, `entryOverwriteViewLocked` (ADR 0210's CR 614.12 view) covers the entry too, so `LookupCardForEffect` answers every later filter with the permanent as the copy it will be. Before this, a Phyrexian Metamorph copying Sol Ring entered tapped under Authority of the Consuls in either order, because Authority read the artifact creature on the stack. About 30 catalog filters read the entering card that way, and none of them changes.
+
+**Snapshot impact.** None. The tier is decided on each pass, and `EntersAsCopy` is catalog data.

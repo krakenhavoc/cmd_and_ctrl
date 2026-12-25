@@ -25,7 +25,7 @@ on develop `c988e7176`, the five strength tables (seeds 20000–20411,
 ## The order of the bot's own triggers (#6676)
 
 `Config.OrderTriggers`, described in
-[bot.md](../bot.md#the-order-of-its-own-triggers-6676-s75). Three
+[bot.md](../bot/6676-the-order-of-its-own-triggers.md). Three
 strength-suite positions from the logged windows, gated on the heuristic
 (`trigger-order-*`, area `choice`): Temple of Mystery's scry against
 Tatyova's landfall draw, alone, with two token makers, and twice over.

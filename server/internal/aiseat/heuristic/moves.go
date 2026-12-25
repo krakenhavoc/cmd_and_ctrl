@@ -1133,6 +1133,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if tv, ok := p.exiledCardTokenValue(st, src, row); ok {
 				v, reason, purposed = tv, "activate (a token for an exiled card)", true
 			}
+			// #8194: a token copy of a creature card exiled with its
+			// source, worth that copy (exiled_copy_token.go).
+			if cv, why, ok := p.exiledCopyTokenValue(st, src, row); ok {
+				v, reason, purposed = cv, why, true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {
@@ -1167,11 +1172,15 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			}
 			// #7080 (food_life.go): what eating a Food pays the bot's
 			// life-gain payoffs, or the wait for the next once-a-turn one.
-			if fv, waits := p.foodPayoff(st, src, row); waits {
+			fv, waits := p.foodPayoff(st, src, row)
+			if waits {
 				return valueInResponse, "food: its payoff has fired this turn"
 			} else if fv > 0 {
 				v += fv
 				reason = "activate (food for a life-gain payoff)"
+			} else if p.foodKeptAsFuel(st, src, row) {
+				// #8193 (food_fuel.go): a Food another row's cost sacrifices.
+				return valueInResponse, "food: fuel for another row's sacrifice cost"
 			}
 			// #3027: a targeted row also pays for sacrificing its source.
 			// Its target value cannot justify treating the source as free:
@@ -2482,6 +2491,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.engineGrowth(cfg, c)
 		// #6719 (opposing_yield.go): what its declared firing rows yield.
 		base += st.opposingYield(cfg, c)
+		// #7717 (shared_draw_engines.go): less the cards it gives the bot.
+		if loss := st.sharedDrawLoss(cfg, c); loss > 0 {
+			base = max(base-loss, 0)
+		}
 		// #6767 (attack_tax_relief.go): the attacks a tax stops.
 		base += st.attackTaxRelief(cfg, c)
 		// #7073 (opponent_amps.go): the damage an amplifier adds.

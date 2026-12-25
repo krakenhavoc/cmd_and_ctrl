@@ -50,7 +50,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		// ADR 0126 §6: its attack trigger hits only the creatures without flying
 		// of the player it attacks.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, OpponentsOnly: true, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, OpponentsOnly: true, Partial: true, SparesKeyword: "flying"}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Siege Dragon — destroy all Walls your opponents control",
 				effects.Do(effects.DestroyAllMatching{Match: effects.And(effects.HasSubtype("Wall"), effects.OpponentControls())})),

@@ -56,8 +56,9 @@ func init() {
 				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			},
 			{
-				Label: "−2: Create a 2/2 colorless Drone artifact creature token with deathtouch and \"When this token leaves the battlefield, each opponent loses 2 life and you gain 2 life.\"",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Create a 2/2 colorless Drone artifact creature token with deathtouch and \"When this token leaves the battlefield, each opponent loses 2 life and you gain 2 life.\"",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "deathtouch"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Controller: item.Controller, Template: effects.S82OneB20DroneToken(), N: 1}.Apply(effects.NewContext(g, item))
 				},

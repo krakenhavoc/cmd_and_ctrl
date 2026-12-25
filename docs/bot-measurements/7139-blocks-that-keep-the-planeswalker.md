@@ -8,7 +8,7 @@ hand from the issue's table. The Windgrace board already passed before
 this change, on `BlockSavesWalkers`: nothing here shows what made the real
 one fail. The other three fail with `Config.BlockKeepsWalkerAlive` off
 (`TestBlocks7139Positions`). The rule is in
-[bot.md](../bot.md#a-block-keeps-the-planeswalker-alive-7139-s75).
+[bot.md](../bot/7139-a-block-keeps-the-planeswalker-alive.md).
 
 Measured 2026-12-22 on develop `a6a5d431e` plus the change, the precon
 tables, lockstep, both seatings:

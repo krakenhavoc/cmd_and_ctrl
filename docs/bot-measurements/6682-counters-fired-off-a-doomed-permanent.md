@@ -1,6 +1,6 @@
 # Counters fired off a doomed permanent (#6682, S75)
 
-`DoomedCounters` (`doomed_counters.go`, [bot.md](../bot.md#sacrifices)):
+`DoomedCounters` (`doomed_counters.go`, [bot.md](../bot/sacrifices.md)):
 counters a cost removes from a permanent the bot is about to lose cost
 their price times the chance of keeping it, and a row that fires them off
 its own doomed source at nothing of the bot's own clears

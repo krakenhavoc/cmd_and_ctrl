@@ -6,10 +6,10 @@ Two of #7150's judged windows, each behind a switch that is on in
 - `RefundedDrawNow` (`refunded_draw.go`): a draw instant whose untapped lands
   cover its cost is cast in the bot's own main phase and counts its cast
   triggers (Frantic Search with Talrand and Veyran out).
-  `judged-f4392d75-2282-s3` stays a known miss: its frozen view declares
-  neither `refunds_lands` nor Talrand's `you_cast` row. On a copy that carries
-  both, the bot casts Frantic Search with the switch on and passes with it off
-  (`TestFranticSearchForTalrandsDrakes7150`).
+  `judged-f4392d75-2282-s3` was a known miss until its frozen view gained
+  `refunds_lands` and Talrand's `you_cast` row (2026-12-25). With both, the bot
+  casts Frantic Search with the switch on and passes with it off
+  (`TestRefreshedPositions7150`).
 - `FetchForEndStepDraw` (`fetch_for_draw.go`): in the end step before the bot's
   turn, a fetch is worth the held draw its untapped land pays for.
   `judged-bf0ae8c7-1323-s3` (Flooded Strand for Fact or Fiction) now passes. The

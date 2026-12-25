@@ -24,7 +24,7 @@ func init() {
 		OracleID: "9e608ace-2844-419b-9204-9054127557b2",
 		Name:     "Flamebreak",
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true, SparesKeyword: "flying"}},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatchingAndEachPlayerThen(ctx, effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 3,

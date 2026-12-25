@@ -2,7 +2,7 @@
 
 `PriceLifeGainPayoffs` adds Heliod's and Ajani's Pridemate's declared
 `life_gain_payoff` to a lifelink grant on the bot's creature in combat
-made with spare mana ([bot.md](../bot.md#purposes-what-a-spell-or-an-ability-does)). There is no
+made with spare mana ([bot.md](../bot/purposes-what-a-spell-or-an-ability-does.md)). There is no
 arena variant: compare one tree built twice, with the switch on and off
 in `DefaultConfig()`. The position tests
 (`heuristic/lifegain_payoff_test.go`) hold the price (a counter over a

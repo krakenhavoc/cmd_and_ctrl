@@ -32,8 +32,9 @@ func init() {
 		Name:         "The Inspector Inspector",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Label:   "Other creatures you control enter the battlefield as a copy of Thraben Inspector.",
-			Watches: []game.EventKind{game.EventZoneMove},
+			Label:        "Other creatures you control enter the battlefield as a copy of Thraben Inspector.",
+			Watches:      []game.EventKind{game.EventZoneMove},
+			EntersAsCopy: true, // CR 616.1c (#8182)
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if src == nil || ev.CardID == src.InstanceID || !ev.EnteringAsCreatureForEffect(g) {
 					return false

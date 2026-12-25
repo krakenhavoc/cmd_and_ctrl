@@ -2,7 +2,7 @@
 
 Hellrider deals 1 damage to the player each attacker attacks, before
 blocks; `Config.AttackPings` (bot.md
-[Hellrider's pings in the bot's own swing](../bot.md#hellriders-pings-in-the-bots-own-swing-6724-s75))
+[Hellrider's pings in the bot's own swing](../bot/6724-hellriders-pings-in-the-bots-own-swing.md))
 counts it in the bot's swing. `attack-pings-1a64776a-1546-s0` is the
 logged window from the head to head below: Hellrider's five pings and
 the 5 that two blockers cannot stop kill a seat at 7, where the bot

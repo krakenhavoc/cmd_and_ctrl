@@ -310,7 +310,7 @@ The floating pool is unchanged: a pool run on the wire has no restriction, so re
 
 ### Amendment 2026-12-17: a plain source pays before a utility source or a mana creature ([#6690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6690))
 
-**Why.** The amendment of 2026-10-14 ranks generic payment by colour count, so colourless comes first. A Strip Mine, a Rogue's Passage or a Mind Stone makes only {C}, so the auto-tapper tapped it ahead of the basic beside it. It also had no key for a creature's own mana ability: Llanowar Elves and a Forest tied, and board order decided. A player who clicks "Auto-tap & cast" lost a land's ability for the turn, or a blocker, when a plain land would have paid. The bot works around this with `locked_sources` ([bot.md](../bot.md#which-sources-pay-for-a-cast-6677-6678-s75)). Players had only the preview's lock.
+**Why.** The amendment of 2026-10-14 ranks generic payment by colour count, so colourless comes first. A Strip Mine, a Rogue's Passage or a Mind Stone makes only {C}, so the auto-tapper tapped it ahead of the basic beside it. It also had no key for a creature's own mana ability: Llanowar Elves and a Forest tied, and board order decided. A player who clicks "Auto-tap & cast" lost a land's ability for the turn, or a blocker, when a plain land would have paid. The bot works around this with `locked_sources` ([bot.md](../bot/6677-which-sources-pay-for-a-cast.md)). Players had only the preview's lock.
 
 **What changes.** As before, only the order of the engine's payment planner changes, never what it can pay. Each candidate carries `Keep` (`game/autotap_keep.go`), read off the permanent as it is now:
 
@@ -1199,6 +1199,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 **Never weaker or stronger.** Ordering only. A battlefield ability and a cast are never marked, and their held cards are exactly as before.
 
 **Back-out** is in `autotap_tap47_leaving_test.go`. Dropping the mark fails `TestAutoTapCyclingDoesNotHoldTheCycledCard`. `TestWithSourceLeavingMarksOnlyAbilitiesThatMoveTheirCard` is the guard.
+
+### Amendment 2026-12-25: a held card payable without life outranks one payable only with it ([#8184](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8184))
+
+**Why.** The held-cards judge asks whether each held card could still be paid for, not what paying for it would then cost. With an Island, Underground River, Fetid Heath and a Swamp, a `{1}` was paid with Fetid Heath's `{C}`. A held `{B}{B}` was then "payable" from the Swamp and the River's `{B}`, for 1 life, where the Island pays the `{1}` and the Swamp funds Fetid Heath's `{B}{B}` for none. The first plan left every held card payable with no Keep source tapped, so `keepHeldCardsLocked` returned it without looking further.
+
+**What changes.** `heldScore` gains `painless`: how many of the payable held cards the sources left could pay for with the planner's life budget at 0 (`autoTapWish.painless`, `heldPainlessCount` in `autotap_held_painless.go`). It ranks after `keep` and before `left`. The first plan is returned at once only when `painless` equals the held count, and the swap step also runs when it is short. On a board with no source that costs life, the count costs no solve.
+
+**Never weaker or stronger.** Ordering only. It ranks below every count of what stays payable, so no held card is stranded to save life. Every comparison still asks `heldThrift.noDearerThan`, so no life, Treasure, card or extra tap is spent now to save life later (that question is #8138's). It ranks below `keep`, so a utility land or a mana creature is not tapped now to spare life on a held card that may never be cast. Noble Hierarch beside City of Brass and a Mountain stays untapped, and a held `{R}` then costs a point of life. Whether that should change is the owner's question on #8184. Manual tapping is unchanged.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
 
 ## Measurements
 

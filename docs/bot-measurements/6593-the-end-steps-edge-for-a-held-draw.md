@@ -1,7 +1,7 @@
 # The end step's edge for a held draw (#6593, last slice, S75)
 
 `Config.EndStepDrawEdge`
-([bot.md](../bot.md#draw-instants-in-the-end-step-before-the-bots-turn-6593-s75)),
+([bot.md](../bot/6593-draw-instants-in-the-end-step-before-the-bots-turn.md)),
 off in `heuristic-noeotedge`. Decks from the `work/s82-cards` dump with
 its 35 `reversible_card` printings flattened, `--rotate --lockstep
 --block-grace 0`, turn budget 60, 2026-12-18 UTC, no stalls. Intervals

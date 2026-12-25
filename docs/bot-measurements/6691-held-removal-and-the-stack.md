@@ -1,7 +1,7 @@
 # Held removal and the stack (#6691, S75)
 
 `Config.HoldRemovalThroughStack` is described in
-[bot.md](../bot.md#held-removal-and-the-stack-6691-s75). Found by #3615's round-9
+[bot.md](../bot/6691-held-removal-and-the-stack.md). Found by #3615's round-9
 pass on when the heuristic passes priority and when it acts: 48 all-heuristic
 four-seat games with decision logs on develop `800e46342` (curated tables A,
 B and C, 10 games each, seeds 12000, 12100, 12200; wide tables D and E,

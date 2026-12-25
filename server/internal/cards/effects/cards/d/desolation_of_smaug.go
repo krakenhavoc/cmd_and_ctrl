@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "c9634afc-4a5b-4cf6-b63d-0ff9909dd5a7",
 		Name:         "Desolation of Smaug",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, SparesSubtype: "Dragon"}},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.Not(effects.Subtype("Dragon"))), 3)

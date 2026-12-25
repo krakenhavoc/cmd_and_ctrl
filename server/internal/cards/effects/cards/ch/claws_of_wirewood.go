@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4ef6ec4a-bbd2-487f-98c2-c0e78aebb550",
 		Name:         "Claws of Wirewood",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true, OnlyKeyword: "flying"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatchingAndEachPlayerThen(ctx, effects.And(effects.Creature(), effects.HasKeyword("flying")), 3, effects.RecipientThen{})
 		},

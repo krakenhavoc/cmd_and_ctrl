@@ -1,0 +1,556 @@
+package heuristic
+
+// PermanentConfig holds the switches and numbers for enter effects,
+// engines, sacrifices, planeswalkers and other permanents. Config
+// embeds it.
+type PermanentConfig struct {
+	// ChargeIdleEnters charges a permanent's cast for an enters effect
+	// that does nothing now and would later: Garruk's Uprising with no
+	// creature of power 4 or greater, an {X} permanent at X=0. A mana
+	// rock on offer goes before such a cast (idle_enters.go, #6655). On
+	// in DefaultConfig; off in BaselineConfig.
+	ChargeIdleEnters bool
+	// PriceLandingAbility adds to a planeswalker's cast the best removal it
+	// can use the turn it lands (landing_ability.go, #6715). On in
+	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
+	// walkerlandsflat`.
+	PriceLandingAbility bool
+	// PriceLandingSweep lets that ability be a sweep the walker survives
+	// (landing_sweep.go, #7633). Needs PriceLandingAbility. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceLandingSweep`.
+	PriceLandingSweep bool
+	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
+	// can pay off nothing this turn: the Vehicle is already a creature,
+	// or no attack (the bot's turn) or block (an opponent's) is left
+	// before cleanup ends it (idle_crew.go, #6615). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noidlecrew`.
+	PriceIdleCrew bool
+	// PriceGodDevotion prices the cast of a God whose devotion gate is
+	// not met as the enchantment it enters as, not the creature its
+	// printed type line names (#6659, god_devotion.go): Heliod,
+	// Sun-Crowned with three white pips out is no 5/5. Off (the arena's
+	// `heuristic-nogoddevotion`) the printed body is priced.
+	PriceGodDevotion bool
+	// SacrificeDyingAnyway prices a permanent sacrificed to pay a cost
+	// by the chance the bot would have kept it (ADR 0126 §7,
+	// sacrifice.go): a target of an opponent's spell or ability on the
+	// stack is kept with 1 − RemovalConfidence, one a declared sweep on
+	// the stack would remove is not kept, and so is a creature losing
+	// its combat once blockers are declared. A move whose only non-mana
+	// cost is such a sacrifice clears LeftoverThreshold, because it
+	// spends nothing the bot would otherwise keep. Off (the zero value)
+	// charges the whole board value, the pre-S66 price.
+	SacrificeDyingAnyway bool
+	// SacrificeExiledAnyway prices sacrificing a permanent an opponent's
+	// item on the stack is about to exile (RemovesByExile) at nothing, and
+	// credits its own death triggers at DeathPayoff; a mana ability that
+	// sacrifices it (Ashnod's Altar) is priced as that sacrifice, and
+	// Layer A lets such a window through (sacrifice_exiled.go, #6850).
+	// Off (the baseline and the arena's `heuristic-noexiledsacrifice`)
+	// an exile is read as any removal.
+	SacrificeExiledAnyway bool
+	// SacrificeExiledTriggers reads a triggered item on the stack for
+	// SacrificeExiledAnyway by its source's row: Oblivion Ring's exile,
+	// Agent of Treachery's steal (sacrifice_exiled.go, #6850). Off (the
+	// baseline and the arena's `heuristic-noexiledtriggers`) only spells
+	// and activations count.
+	SacrificeExiledTriggers bool
+	// DeathPayoff is what each `death_payoff` row on a permanent the bot
+	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
+	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
+	// Zero is the pre-S66 price.
+	DeathPayoff float64
+	// PriceTokenPayoffs adds, to every creature token a declared purpose
+	// makes, what the bot's own creature-enter payoffs pay for it
+	// (#3165, token_payoff.go): Purphoros's 2 damage, Impact Tremors's 1.
+	// It also prices a token maker whose count is read from the board
+	// (Krenko, Mob Boss: X Goblins) at TokenWeight per token. Off (the
+	// zero value) prices a token by TokenWeight alone, and Krenko's
+	// activation at the flat ActivateBase.
+	PriceTokenPayoffs bool
+	// PriceCastEnterPayoffs adds, to a creature cast, what the bot's own
+	// declared creature-enter rows pay as the creature enters: Purphoros's
+	// damage, Guardian Project's card, Tribute to the World Tree's card or
+	// counters (cast_enter_payoff.go, #7317's first step). Off (the
+	// baseline and the arena's `heuristic-castenterflat`) a creature spell
+	// is priced by its own body and rows alone.
+	PriceCastEnterPayoffs bool
+	// PriceSacrificePayoffs prices an optional "you may sacrifice X.
+	// When you do, <payoff>" prompt whose trigger row declares the payoff
+	// (Purpose.SacrificePayoff, #6984, sacrifice_payoff.go) as the payoff
+	// less X's sacrifice cost: Ziatora, Skyfisher Spider, Chitterspitter,
+	// Promise of Aclazotz. Off (the zero value) leaves every answer at 0,
+	// so "choose nothing" wins.
+	PriceSacrificePayoffs bool
+	// PriceNamedSacrificePayoffs also prices the payoffs #7668 declares
+	// (named_sacrifice_payoff.go): fixed damage, damage only a creature
+	// or only an opponent or planeswalker can take, "destroy target
+	// creature", +1/+1 counters on the source. It also leaves out of
+	// every sacrifice payoff a permanent that can't be its target
+	// (hexproof, shroud, protection). Needs PriceSacrificePayoffs. Off
+	// (BaselineConfig and the arena's
+	// `heuristic-without:PriceNamedSacrificePayoffs`) such a payoff is
+	// worth nothing, so Bolg of the North's prompt is declined. On in
+	// DefaultConfig.
+	PriceNamedSacrificePayoffs bool
+	// SacrificePickReadsPayoff adds, to each answer of a sacrifice_choice
+	// that the bot's own triggered row asks, the payoff that row declares
+	// (Purpose.SacrificePayoff) for the permanent named, and prices
+	// SacrificePayoff.DrawsAtPower at the sacrificed creature's power in
+	// cards (#7804, sacrifice_power_payoff.go): Altar of the Wretched gives
+	// up a 2-power creature, not a 0-power one. Off (the zero value)
+	// prices the pick as the sacrifice alone, as before.
+	SacrificePickReadsPayoff bool
+	// PriceClassLevels prices a Class's "{cost}: Level N" row by what
+	// the level adds (the row's level_adds, read as an engine's yield)
+	// in place of the flat ActivateBase, never below it
+	// (class_level.go, #7080). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-flatclasslevels`.
+	PriceClassLevels bool
+	// PriceClassLevelEffects adds to a level-up's price what
+	// PriceClassLevels' yield leaves out: a "becomes level N" trigger's
+	// one firing (Fires becomes_level) and a repeating row's +1/+1
+	// counters on each of the bot's creatures (class_level.go, #7080).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasseffects`.
+	PriceClassLevelEffects bool
+	// PriceClassLevelCasts adds to a level-up's price a level row that
+	// fires on each spell the bot casts (Fires you_cast: Stormchaser's
+	// Talent 3's Otters, Sorcerer Class 3's damage, Leader's Talent 3's
+	// team counters, Bard Class 3's impulse), once per qualifying spell
+	// in hand over engineTurns (class_level_casts.go, #7080). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasscasts`.
+	PriceClassLevelCasts bool
+	// PriceClassLevelBoard prices the level-ups whose worth is counted
+	// from the bot's board, hand and graveyard (class_level_board.go,
+	// #7080): Alchemist's Talent 3 by the spells its Treasures will pay
+	// for, Wizard Class 3 by its draw steps, a gated anthem by the
+	// creatures it reaches, a graveyard return by the best card there. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceClassLevelBoard`.
+	PriceClassLevelBoard bool
+	// ClassLevelsNotSinks keeps a Class's level-up row whose level_adds
+	// declare what it buys from being taken last as SinkManaLast takes
+	// a mana sink (class_level.go, classLevelOneShot): each level is
+	// gained once, so it competes with the turn's casts on its price,
+	// as OneShotCountersNotSinks lets monstrosity. It still waits for
+	// the main phase and the stack as a sink does (#7080). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noclasseffects`.
+	ClassLevelsNotSinks bool
+	// BeforeCastYieldsToOwnLoyalty keeps LoyaltyBeforeCast from firing a
+	// plus ability when another loyalty ability of the same planeswalker
+	// is priced higher (loyalty_before_cast.go, #8186): the plus spends
+	// the walker's one activation this turn, and Grist's +1 Insect
+	// (+1.44) went before a sorcery over its own −2 kill (+5.31). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BeforeCastYieldsToOwnLoyalty`.
+	BeforeCastYieldsToOwnLoyalty bool
+	// PriceEnterDamage prices a permanent whose enters trigger deals
+	// damage to a creature an opponent controls (Purpose.EntersDamagesCreature)
+	// by the best opposing creature that damage kills (enter_damage.go,
+	// #8051: Skysovereign, Consul Flagship). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceEnterDamage`.
+	PriceEnterDamage bool
+	// PriceOpposingYield prices an opposing engine, as a removal target,
+	// with what its declared firing rows (ADR 0241's `fires`: Smothering
+	// Tithe, Rhystic Study, Sheoldred, the Apocalypse) will yield its
+	// controller over engineTurns turns (opposing_yield.go, #6719). Off
+	// (the baseline and the arena's `heuristic-noopposingyield`) it is
+	// priced as its body, as before.
+	PriceOpposingYield bool
+	// VoidSelfTargetSacrifice prices an activation whose cost sacrifices
+	// its source, with that source as its only pick, at minus the
+	// source: the ability cannot resolve (self_target_sacrifice.go,
+	// #7182). On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-selftargetsac`.
+	VoidSelfTargetSacrifice bool
+	// PriceFlickers prices an opposing pick a clause exiles and returns to
+	// the battlefield (TargetPurpose.Flickers, Eldrazi Confluence) as
+	// removal only on a token, and at nothing otherwise (flicker_picks.go,
+	// #7086). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noflickers`.
+	PriceFlickers bool
+	// PriceDelayedFlickers prices an opposing pick a clause exiles and
+	// returns at a later step (TargetPurpose.FlickersLater, The Eternal
+	// Wanderer's +1) as phaseOutShare of removal, and a token as removal
+	// (flicker_later.go, #7877). Off, the pick is priced as removed for
+	// good. On in DefaultConfig; off in BaselineConfig.
+	PriceDelayedFlickers bool
+	// FlickerSparesEntersPicks prices a declared flicker, at once or
+	// later, of an opponent's nontoken permanent with a "when this
+	// enters" row at no more than taking it out of combat: it comes back
+	// and its enters trigger fires again for its controller
+	// (flicker_enters_pick.go, #8028). Off (the baseline and
+	// `heuristic-without:FlickerSparesEntersPicks`) a delayed flicker's
+	// pick keeps phaseOutShare of its removal price, and Roon's exile of
+	// Avenger of Zendikar is still among the bot's best moves.
+	FlickerSparesEntersPicks bool
+	// PriceSagaChapters prices removal at an opposing noncreature Saga by
+	// the share of its chapters still to come (saga_chapters.go, #6719):
+	// The Mending of Dominaria at lore 1 of 3 at two thirds. Off, the
+	// arena's `heuristic-wholesagas`, it is priced as a whole permanent,
+	// as before. On in DefaultConfig; off in BaselineConfig.
+	PriceSagaChapters bool
+	// PriceOpposingPayoffs adds to PriceOpposingYield an opposing
+	// permanent's creature-enter and cast payoff rows, which say what
+	// they pay but not how often (opposing_payoffs.go, #7211): Purphoros,
+	// God of the Forge's 2 damage to each opponent per creature, and
+	// Guttersnipe's per instant or sorcery. Off, the arena's
+	// `heuristic-nopayoffengines`, they are priced as the body, as before.
+	// On in DefaultConfig; off in BaselineConfig.
+	PriceOpposingPayoffs bool
+	// SacrificeDiesCredit prices a sacrificed creature with a dies row
+	// at its body less what the row pays, and a land at a mana source
+	// more while the hand or command zone waits on mana
+	// (sacrifice_dies.go, #6901): Solemn Simulacrum over a land for
+	// Korvold. DamageByKills prices a
+	// combat damage assignment by what each blocker it kills is worth,
+	// an anthem lord with the bonus it gives (damage_kills.go).
+	// FoodByLife answers "a Food or a Treasure" by the life the Food
+	// buys against the mana the Treasure adds (food_treasure.go). Off,
+	// the arena's `heuristic-flatchoices`, all three are as before. On
+	// in DefaultConfig; off in BaselineConfig.
+	SacrificeDiesCredit bool
+	// PriceConvertPicks prices a choose_cards pick that sends an exiled
+	// card to its owner's graveyard for a token (Currency Converter's
+	// Treasure or 2/2 Rogue) by the token it makes (convert_pick.go,
+	// #6764 judged22). Off (the baseline and the arena's
+	// `heuristic-convertflat`) every answer keeps choose_cards' flat
+	// price and the bot chooses nothing after paying the activation.
+	PriceConvertPicks bool
+	// SacrificePickPayoffs credits a sacrifice the bot chooses among its
+	// own creatures (an edict, Fleshbag Marauder) with the death_payoff
+	// rows it keeps, as sacrificeCost does for a sacrifice paid as a
+	// cost (sacrifice_pick.go, #7241, #3615 judged24): its own Fleshbag
+	// Marauder took Vindictive Vampire over the spent Marauder. Off (the
+	// baseline and the arena's `heuristic-sacpickflat`) a pick is
+	// sacrificeLoss alone.
+	SacrificePickPayoffs bool
+	// SacrificeKeepsEngines prices a keep pick ("choose a creature you
+	// control to keep; you sacrifice the rest", Promise of Loyalty) by
+	// what it sacrifices, and adds to a sacrifice of the bot's own
+	// permanent what its declared anthems, landfall rows and yield make
+	// (sacrifice_engine.go, #7401, #3615 judged37): it kept a Bird token
+	// over Emeria Angel and gave The Eldest Reborn its Stridehangar
+	// Automaton over the Thopter it pumps. Off (the baseline and the
+	// arena's `heuristic-sacengineflat`) a keep pick is priced as a
+	// give-up and a sacrifice by sacrificeLoss alone.
+	SacrificeKeepsEngines bool
+	// SacrificePicksReadBoard prices an edict's pick (a choose_cards
+	// prompt that sacrifices) from the battlefield's copy of each
+	// permanent, its landfall payoffs and yield included, as a
+	// sacrifice_choice is priced (sacrifice_board.go, #7615). Off (the baseline), the prompt's own
+	// copy is priced, which carries no ability rows, anthems or grants, so
+	// an engine costs its body alone.
+	SacrificePicksReadBoard bool
+	// OwnFlickersPriced prices a declared flicker of the bot's own
+	// permanent (TargetPurpose.Flickers, Eldrazi Confluence's second
+	// mode) by what it does to it: a token is gone, and a nontoken
+	// permanent with no enters trigger, out of combat and with nothing
+	// on the stack at it, gains nothing (flicker_picks.go, #7274). Off
+	// (the baseline and `heuristic-ownflickerflat`) such a pick keeps
+	// the flat OwnPermanentTarget.
+	OwnFlickersPriced bool
+	// RememberEnterPayoffs reads a returning graveyard creature's
+	// declared creature_enters damage (Witty Roastmaster, #6923) from
+	// the rows the policy saw on a card of the same name earlier in the
+	// game, on the battlefield, in a hand or on the stack. Since
+	// #6699 a face-up graveyard card carries its own rows, read first. Read only with
+	// PriceMassReturns. Off (the zero value) counts only the payoffs
+	// that survive on the battlefield (Purphoros).
+	RememberEnterPayoffs bool
+	// PriceRowSacrificePayoffs prices an activated row of the bot's own
+	// that declares a SacrificePayoff ("you may sacrifice a creature.
+	// When you do, …") at the best creature to give up for it, and
+	// answers the prompt it asks as a triggered row's is answered
+	// (row_sacrifice_payoff.go, #7081): Grist, the Hunger Tide's −2.
+	// Off, the arena's `heuristic-norowsacpayoffs`, the row keeps the
+	// flat activation price and its prompt is declined. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceRowSacrificePayoffs bool
+	// SacrificePayoffReadsLeftSource answers a "you may sacrifice …
+	// When you do, …" prompt whose source has left the battlefield
+	// before its own ability resolved from that source's last known
+	// information: the bot's graveyard or exile view of it, while its
+	// ability from it is on the stack (left_source_payoff.go, #7771).
+	// Grist, the Hunger Tide's −2 from 2 loyalty. Off, every answer is
+	// "unrecognised choice" and "choose nothing" wins. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificePayoffReadsLeftSource bool
+	// PriceSacrificeLoss prices a permanent the bot must sacrifice by
+	// what losing it for good costs: no discount for being tapped or
+	// summoning sick this turn, a card more than a token, and its own
+	// commander's recast (sacrifice_loss.go, #3615). Off, it is the board
+	// value, and the bot gave up a commander or a creature it had just
+	// cast to keep a token. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-nosacrificeloss`.
+	PriceSacrificeLoss bool
+	// AltCostSacrificeLoss prices a permanent an alternative cost
+	// sacrifices (Flare of Denial's nontoken blue creature) as the
+	// sacrifice it is (alt_cost_sacrifice.go, #7976): sacrificeLoss, not
+	// its board price, less the chance it dies anyway; a counter credits
+	// no save of a permanent its own cost sacrifices; and keepsCounter
+	// counts that permanent as a second card spent, as Force of
+	// Negation's pitched card. Off (the baseline and
+	// `heuristic-without:AltCostSacrificeLoss`) the bot sacrificed
+	// Faerie Mastermind to counter the Infernal Grasp aimed at it, and
+	// its tapped commander Dragonlord Ojutai to counter an Imperiosaur.
+	AltCostSacrificeLoss bool
+	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
+	// printed loyalty as counters, as the board prices it once it
+	// resolves (engine_value.go, #6595). Off, the card in hand had no
+	// loyalty. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noengines`.
+	PricePlaneswalkerLoyalty bool
+	// PriceExposedLoyalty charges a minus loyalty ability for the
+	// planeswalker it leaves within one opposing attacker's reach, where
+	// its loyalty now is out of that reach (exposed_loyalty.go, #7720).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceExposedLoyalty`.
+	PriceExposedLoyalty bool
+	// PriceSacOutlets prices a permanent whose only mana abilities
+	// sacrifice another permanent (Ashnod's Altar) as a utility permanent
+	// and a sacrifice outlet for the bot's death payoffs, not as a mana
+	// source (engine_value.go, #6595). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noengines`.
+	PriceSacOutlets bool
+	// PriceEngineYield prices an engine permanent's cast by what its
+	// declared rows yield over the bot's next turns: a row's `fires`
+	// times what one firing does, a +1/+1 counter doubler and a riot
+	// grant by the counters the bot expects to put (engine_yield.go,
+	// #6595). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noyield`.
+	PriceEngineYield bool
+	// DeathsAnyCreature counts, for a death payoff that also fires on
+	// another player's creature's death (Blood Artist, Falkenrath Noble,
+	// Syr Konrad), the opponents' creatures the bot expects to die over
+	// its next turns in that payoff's yield and in Sanguine Bond's
+	// (death_drain.go, #6595). Needs DeathDrains. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noengines6`.
+	DeathsAnyCreature bool
+	// DevourCommander is what eating the bot's own commander costs on
+	// top of its board value (#2419, devour.go): a commander is the
+	// win condition and a recurring cast, never fodder.
+	DevourCommander float64
+	// DevourPermanent is the flat premium on eating a nontoken
+	// creature, over and above its stats: a card on the board is an
+	// ability the stat line does not show, where a token is just a body.
+	DevourPermanent float64
+	// SpendDoomedLoyalty gives a minus ability back the share of its
+	// loyalty cost that the opponents' next swing would take with the game
+	// (doomed_loyalty.go, #7620). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpendDoomedLoyalty bool
+	// ChargeCreatureSelfSacrifice charges an unpriced, untargeted row of a
+	// nontoken creature's own that sacrifices it for the creature, scaled by
+	// the chance it is dying anyway (creature_self_sacrifice.go, #3615
+	// judged42). Off (the baseline and the arena's
+	// `heuristic-freecreaturesac`) such a row keeps the flat activation price
+	// with the creature free, and Whisperwood Elemental was sacrificed with
+	// no sweep in sight.
+	ChargeCreatureSelfSacrifice bool
+	// OutletFeedsPayoffs prices a permanent that is the bot's first free
+	// sacrifice outlet by the death payoffs it feeds (outlet_payoffs.go,
+	// #6699).
+	OutletFeedsPayoffs bool
+	// PriceLegendKeep prices the legend rule's "keep one" prompt
+	// (CR 704.5j) by what the permanents that go are worth at
+	// sacrificeLoss, so the card stays over its token and an untapped
+	// copy over a tapped one (legend_keep.go, #7594). Off, the arena's
+	// `heuristic-without:PriceLegendKeep`, the first listed is kept, as
+	// before. On in DefaultConfig; off in BaselineConfig.
+	PriceLegendKeep bool
+	// PriceLandingSacrifice adds to a planeswalker's cast the "you may
+	// sacrifice a creature. When you do, …" ability it can use the turn it
+	// lands (Grist, the Hunger Tide's −2; landing_sacrifice.go, #7652).
+	// Off (the baseline) such a walker is cast at its body alone.
+	PriceLandingSacrifice bool
+	// PriceTypedEnterTriggers adds, to a creature cast, the bot's own
+	// creature-enter rows that need a creature subtype the card has: their
+	// printed amounts, and the best steal of one that threatens its target
+	// (typed_enter_triggers.go, #7317). PriceCastEnterPayoffs prices the
+	// rows any creature fires. Off (the baseline and
+	// `heuristic-without:PriceTypedEnterTriggers`) Gemcutter Buccaneer
+	// beside Coercive Recruiter is a 1/3.
+	PriceTypedEnterTriggers bool
+	// PriceKeepLegs prices each leg of The Eternal Wanderer's "choose
+	// the creature that player keeps" by what is kept: an opponent's at
+	// minus its value, the bot's own at what losing it would cost
+	// (keep_leg.go, #7768, judged54: Mondrak and Purphoros kept over 1/1
+	// tokens). Off (the baseline and the arena's
+	// `heuristic-without:PriceKeepLegs`) the first listed is named.
+	PriceKeepLegs bool
+	// OutletSacrificesLast prices an outlet's sacrifice of itself, in a
+	// dying-anyway window where the same row offers other doomed
+	// sacrifices, just under the cheapest of them, so the outlet goes
+	// last. Off (the baseline) Viscera Seer scried off itself under its
+	// own wipe while Skeleton Pirate and Cordial Vampire died for nothing
+	// (outlet_last.go, #7853, judged59).
+	OutletSacrificesLast bool
+	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
+	// nontoken permanent with an enters trigger by what that trigger
+	// does again (entersValue of its declared purpose), so Ghostly
+	// Flicker picks Cloudblazer over a Forest (flicker_picks.go, #8029).
+	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
+	// such a pick keeps the flat own-permanent price.
+	OwnFlickerRepeatsEnters bool
+}
+
+// permanentDefaults sets the shipped values.
+func permanentDefaults(c *PermanentConfig) {
+	c.PriceGodDevotion = true
+	c.PriceTokenPayoffs = true
+	c.PriceCastEnterPayoffs = true
+	// #6984: an optional sacrifice is worth its payoff.
+	c.PriceSacrificePayoffs = true
+	// #7668: Bolg of the North, Cavalier of Night, Cornered Crook.
+	c.PriceNamedSacrificePayoffs = true
+	// #7804: Altar of the Wretched's pick reads its draw.
+	c.SacrificePickReadsPayoff = true
+	// #7080: a Class's level is priced by what it adds.
+	c.PriceClassLevels = true
+	c.PriceClassLevelEffects = true
+	c.PriceClassLevelCasts = true
+	c.PriceClassLevelBoard = true
+	c.ClassLevelsNotSinks = true
+	// #8186: but not over the same walker's dearer ability.
+	c.BeforeCastYieldsToOwnLoyalty = true
+	// #8051: and one that damages an opposing creature.
+	c.PriceEnterDamage = true
+	// #6719: and an opposing engine's yield.
+	c.PriceOpposingYield = true
+	// #7182: Seal of Cleansing is not sacrificed at itself.
+	c.VoidSelfTargetSacrifice = true
+	// #7086: a flicker removes only a token.
+	c.PriceFlickers = true
+	// #6719: a Saga is worth the chapters it has left.
+	c.PriceSagaChapters = true
+	// #7211: an opposing damage payoff, Purphoros, is an engine.
+	c.PriceOpposingPayoffs = true
+	// #6901: Solemn's draw, the lord's kill, Food at low life.
+	c.SacrificeDiesCredit = true
+	// #6764: Currency Converter's pick by the token it makes.
+	c.PriceConvertPicks = true
+	c.SacrificePickPayoffs = true
+	// #7401: a keep pick and an engine's sacrifice.
+	c.SacrificeKeepsEngines = true
+	// #7615: an edict's pick reads the battlefield.
+	c.SacrificePicksReadBoard = true
+	c.OwnFlickersPriced = true
+	c.RememberEnterPayoffs = true
+	// #7081: Grist's −2 by what it destroys less what it sacrifices.
+	c.PriceRowSacrificePayoffs = true
+	// #7771: its prompt after Grist has left the battlefield.
+	c.SacrificePayoffReadsLeftSource = true
+	// #3615: a sacrifice gives up the token, not the commander.
+	c.PriceSacrificeLoss = true
+	// #7976: an alternative cost's sacrifice is a sacrifice.
+	c.AltCostSacrificeLoss = true
+	// #6595: a planeswalker's loyalty and an Altar's outlet.
+	c.PricePlaneswalkerLoyalty = true
+	c.PriceSacOutlets = true
+	c.PriceEngineYield = true
+	// #7720: a minus ability that leaves the walker in reach.
+	c.PriceExposedLoyalty = true
+	c.DeathsAnyCreature = true
+	// #6655: an enters effect that does nothing now.
+	c.ChargeIdleEnters = true
+	// #6715: a walker's cast counts the removal it lands with.
+	c.PriceLandingAbility = true
+	// #7633: or the sweep.
+	c.PriceLandingSweep = true
+	// #6615: a crew that can neither attack nor block is not taken.
+	c.PriceIdleCrew = true
+	c.DevourCommander = 10.0
+	c.DevourPermanent = 0.25
+	c.SacrificeDyingAnyway = true
+	// #6850: and certainly when an exile is taking it.
+	c.SacrificeExiledAnyway = true
+	// #6850: Oblivion Ring's trigger too.
+	c.SacrificeExiledTriggers = true
+	c.DeathPayoff = 0.60
+	c.SpendDoomedLoyalty = true
+	// judged42: a creature's own undeclared sacrifice row pays for it.
+	c.ChargeCreatureSelfSacrifice = true
+	c.OutletFeedsPayoffs = true
+	// #7594: the legend rule keeps the one worth the most.
+	c.PriceLegendKeep = true
+	// #7652: a walker's removal behind a sacrifice counts at its cast.
+	c.PriceLandingSacrifice = true
+	// #7317: a Pirate cast fires the bot's own "another Pirate" rows.
+	c.PriceTypedEnterTriggers = true
+	// judged54: The Eternal Wanderer's keep legs keep the opponents' least.
+	c.PriceKeepLegs = true
+	// #7853: under a wipe, an outlet sacrifices itself last.
+	c.OutletSacrificesLast = true
+	// #8028: a flicker that hands its pick's enters trigger back is no
+	// removal.
+	c.FlickerSparesEntersPicks = true
+	// #7877: a flicker that returns later is not removal for good.
+	c.PriceDelayedFlickers = true
+	// #8029: and repeats its enters trigger.
+	c.OwnFlickerRepeatsEnters = true
+}
+
+// permanentBaseline turns off what BaselineConfig leaves out.
+func permanentBaseline(c *PermanentConfig) {
+	c.PriceGodDevotion = false
+	// §7, sacrifice outlets (PR 8).
+	c.SacrificeDyingAnyway = false
+	c.SacrificeExiledAnyway = false
+	c.SacrificeExiledTriggers = false
+	c.DeathPayoff = 0
+	c.SpendDoomedLoyalty = false
+	// #3165: creature-enter payoffs on tokens.
+	c.PriceTokenPayoffs = false
+	// #7317: and on creature spells.
+	c.PriceCastEnterPayoffs = false
+	c.PriceSacrificePayoffs = false
+	c.PriceNamedSacrificePayoffs = false
+	c.SacrificePickReadsPayoff = false
+	c.PriceClassLevels = false
+	c.PriceClassLevelEffects = false
+	c.PriceClassLevelCasts = false
+	c.PriceClassLevelBoard = false
+	c.ClassLevelsNotSinks = false
+	c.BeforeCastYieldsToOwnLoyalty = false
+	c.PriceEnterDamage = false
+	c.PriceOpposingYield = false
+	c.VoidSelfTargetSacrifice = false
+	c.PriceFlickers = false
+	c.PriceSagaChapters = false
+	c.PriceOpposingPayoffs = false
+	c.SacrificeDiesCredit = false
+	c.PriceConvertPicks = false
+	c.SacrificePickPayoffs = false
+	c.SacrificeKeepsEngines = false
+	c.SacrificePicksReadBoard = false
+	c.OwnFlickersPriced = false
+	c.RememberEnterPayoffs = false
+	c.PriceRowSacrificePayoffs = false
+	c.SacrificePayoffReadsLeftSource = false
+	c.PriceSacrificeLoss = false
+	c.AltCostSacrificeLoss = false
+	c.PricePlaneswalkerLoyalty = false
+	c.PriceExposedLoyalty = false
+	c.PriceSacOutlets = false
+	c.PriceEngineYield = false
+	c.DeathsAnyCreature = false
+	c.ChargeIdleEnters = false
+	c.PriceLandingAbility = false
+	c.PriceLandingSweep = false
+	c.PriceIdleCrew = false
+	c.ChargeCreatureSelfSacrifice = false
+	c.OutletFeedsPayoffs = false
+	c.PriceLegendKeep = false
+	c.PriceLandingSacrifice = false
+	c.PriceTypedEnterTriggers = false
+	c.PriceKeepLegs = false
+	c.OutletSacrificesLast = false
+	c.FlickerSparesEntersPicks = false
+	c.PriceDelayedFlickers = false
+	c.OwnFlickerRepeatsEnters = false
+}

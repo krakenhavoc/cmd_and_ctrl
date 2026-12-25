@@ -3,6 +3,7 @@ package cardsri
 import (
 	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Rishkar's Expertise — Sorcery {4}{G}{G} (EDHREC rank 243):
@@ -30,6 +31,7 @@ func init() {
 		OracleID:     "97407cd0-2bd2-4074-94d3-4ec3d243fa78",
 		Name:         "Rishkar's Expertise",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DrawsCounted: game.DrawCountGreatestPower, FreeCastFromHandMaxMV: 5}, // #7974
 		OnResolve: effects.ResolveSteps(
 			// The free cast waits for a prompt the draw asks (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error {

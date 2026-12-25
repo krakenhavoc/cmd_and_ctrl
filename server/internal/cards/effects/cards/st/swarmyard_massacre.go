@@ -27,7 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose: game.Purpose{
 			Tokens: 2, CreatureTokens: 2,
-			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 1, Partial: true},
+			// Amount 2 is the two Squirrels it makes before it counts (#7974).
+			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2,
+				AmountCounted: game.SweepCountSubtypeYouControl, CountSubtype: "Insect,Rat,Spider,Squirrel", SparesSubtype: "Insect,Rat,Spider,Squirrel"},
 		},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.CreateToken{Template: effects.TokenCard("1/1 green Squirrel"), N: 2}).Apply(ctx); err != nil {

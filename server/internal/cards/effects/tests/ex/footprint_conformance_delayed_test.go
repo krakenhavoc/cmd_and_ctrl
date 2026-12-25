@@ -106,72 +106,81 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatal("the delayed trigger is not on the stack at the end step")
 			}
 
-			var decl game.FootprintDeclaration
-			var before confState
-			var events int
-			var applyErr error
-			g.WithWriteLock(func() {
-				decl, ok = footprintDeclarationOfSteps(g, item, steps)
-				before = captureConformance(g)
-				events = len(g.Events)
-				applyErr = item.Effect(g, item)
-			})
-			if !ok {
-				t.Fatal("the check refuses the body's own item")
-			}
-			if applyErr != nil {
-				t.Fatalf("Effect: %v", applyErr)
-			}
-			answerConformancePrompts(t, g)
-			after := captureConformance(g)
-
-			emitted := 0
-			for _, ev := range g.Events[events:] {
-				emitted++
-				if !decl.Emits[ev.Kind] {
-					t.Errorf("emitted %q, which the footprint does not declare (declared %v)", ev.Kind, decl.Emits)
-				}
-			}
-			if emitted == 0 {
-				t.Error("emitted no event: the probe did nothing, so it proves nothing")
-			}
-			for id, b := range before.players {
-				a := after.players[id]
-				if a.life != b.life && !decl.LifeUp[id] && !decl.LifeDown[id] {
-					t.Errorf("player %s's life changed (%d → %d) undeclared", id, b.life, a.life)
-				}
-				if (!equalIDs(a.library, b.library) || !equalIDs(a.hand, b.hand) || !equalIDs(a.graveyard, b.graveyard)) &&
-					!decl.Cards[id] && !touchesOnlyWrites(b, a, decl) {
-					t.Errorf("player %s's library, hand or graveyard changed undeclared", id)
-				}
-				if a.energy != b.energy || a.counters != b.counters {
-					t.Errorf("player %s's counters changed undeclared", id)
-				}
-			}
-			if before.monarch != after.monarch {
-				t.Error("the monarch changed undeclared")
-			}
-			for id, b := range before.objects {
-				a, still := after.objects[id]
-				if still && a == b || decl.Writes[id] {
-					continue
-				}
-				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
-					continue
-				}
-				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
-			}
-			entries := append([]game.FootprintEntryDeclaration(nil), decl.Entries...)
-			for id, a := range after.objects {
-				if _, was := before.objects[id]; was || confZoneOf(a) == "exile" && len(decl.Writes) > 0 {
-					continue
-				}
-				if confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] && takeEntry(g, id, &entries) {
-					continue
-				}
-				t.Errorf("new object %s undeclared: %q", id, a)
-			}
+			resolveWithinDeclaration(t, g, item, steps)
 		})
+	}
+}
+
+// resolveWithinDeclaration resolves an engine-made item on its board and
+// fails on anything it changes or emits outside what the trigger-order
+// check reads off steps, the item's declared footprint.
+func resolveWithinDeclaration(t *testing.T, g *game.Game, item *game.StackItem, steps []game.FootprintStep) {
+	t.Helper()
+	ok := false
+	var decl game.FootprintDeclaration
+	var before confState
+	var events int
+	var applyErr error
+	g.WithWriteLock(func() {
+		decl, ok = footprintDeclarationOfSteps(g, item, steps)
+		before = captureConformance(g)
+		events = len(g.Events)
+		applyErr = item.Effect(g, item)
+	})
+	if !ok {
+		t.Fatal("the check refuses the body's own item")
+	}
+	if applyErr != nil {
+		t.Fatalf("Effect: %v", applyErr)
+	}
+	answerConformancePrompts(t, g)
+	after := captureConformance(g)
+
+	emitted := 0
+	for _, ev := range g.Events[events:] {
+		emitted++
+		if !decl.Emits[ev.Kind] {
+			t.Errorf("emitted %q, which the footprint does not declare (declared %v)", ev.Kind, decl.Emits)
+		}
+	}
+	if emitted == 0 {
+		t.Error("emitted no event: the probe did nothing, so it proves nothing")
+	}
+	for id, b := range before.players {
+		a := after.players[id]
+		if a.life != b.life && !decl.LifeUp[id] && !decl.LifeDown[id] {
+			t.Errorf("player %s's life changed (%d → %d) undeclared", id, b.life, a.life)
+		}
+		if (!equalIDs(a.library, b.library) || !equalIDs(a.hand, b.hand) || !equalIDs(a.graveyard, b.graveyard)) &&
+			!decl.Cards[id] && !touchesOnlyWrites(b, a, decl) {
+			t.Errorf("player %s's library, hand or graveyard changed undeclared", id)
+		}
+		if a.energy != b.energy || a.counters != b.counters {
+			t.Errorf("player %s's counters changed undeclared", id)
+		}
+	}
+	if before.monarch != after.monarch {
+		t.Error("the monarch changed undeclared")
+	}
+	for id, b := range before.objects {
+		a, still := after.objects[id]
+		if still && a == b || decl.Writes[id] {
+			continue
+		}
+		if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
+			continue
+		}
+		t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
+	}
+	entries := append([]game.FootprintEntryDeclaration(nil), decl.Entries...)
+	for id, a := range after.objects {
+		if _, was := before.objects[id]; was || confZoneOf(a) == "exile" && len(decl.Writes) > 0 {
+			continue
+		}
+		if confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] && takeEntry(g, id, &entries) {
+			continue
+		}
+		t.Errorf("new object %s undeclared: %q", id, a)
 	}
 }
 

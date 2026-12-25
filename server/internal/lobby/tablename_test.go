@@ -209,3 +209,23 @@ func TestNameSuggestionRoute(t *testing.T) {
 		}
 	}
 }
+
+// CreatorInTableName reads every generated personal name back, and no other.
+func TestCreatorInTableNameReadsTheGenerator(t *testing.T) {
+	g := NewTableNameGenerator(rand.New(rand.NewPCG(7, 7)))
+	const who = "Zo\u00eb O'Neil and the Elves"
+	found := 0
+	for range 3000 {
+		name := g.Generate(who)
+		got, ok := CreatorInTableName(rematchTableName(name))
+		if personal := strings.Contains(name, who); ok != personal || personal && got != who {
+			t.Fatalf("CreatorInTableName(%q) = %q, %v", name, got, ok)
+		}
+		if ok {
+			found++
+		}
+	}
+	if found == 0 {
+		t.Error("no personal name was generated")
+	}
+}

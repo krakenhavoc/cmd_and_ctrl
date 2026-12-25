@@ -18,15 +18,37 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Partial share no longer applies to it. Off, OnlyKeyword is ignored
 // and the sweep reads as Partial alone, as before.
 
+//
+// #8191's Config.SweepSparesKeyword reads the other side, a sweep that
+// spares the creatures with a keyword (Sweep.SparesKeyword): Earthquake's
+// and Earth's "each creature without flying". Only attack_sweep.go read
+// SparesKeyword, for a defending_player sweep (Scalding Salamander,
+// #7499), so every other such sweep read as Partial alone: the bot's own
+// Earthquake was priced as killing the fliers too. With the switch on, a
+// creature with the keyword is not in the sweep, and one without it is in
+// the whole printed set. Off, SparesKeyword is read only where it was.
+//
+// #8191 also declared OnlyKeyword on the "with flying" sweeps #8100 left
+// bare. Heaven (Heaven // Earth) was one: it was cast twice at an end
+// step as a "wipe" with no flier on the battlefield (seeds 11500305 r8,
+// 11500300 r10).
+
 // onlyKeywordSpares reports whether sweep s spares permanent c because c
-// lacks the keyword the sweep's class must have (spared), and whether s
-// names its whole set, so its Partial share no longer applies (exact).
+// lacks the keyword the sweep's class must have, or has the keyword the
+// sweep spares (spared), and whether s names its whole set, so its
+// Partial share no longer applies (exact).
 func (st *state) onlyKeywordSpares(c *protocol.CardView, s *protocol.SweepView) (spared, exact bool) {
-	if !st.sweepOnlyKeyword || s.OnlyKeyword == "" {
-		return false, false
+	if st.sweepOnlyKeyword && s.OnlyKeyword != "" {
+		if !hasKeyword(c, s.OnlyKeyword) {
+			return true, false
+		}
+		exact = true
 	}
-	if !hasKeyword(c, s.OnlyKeyword) {
-		return true, false
+	if st.sweepSparesKeyword && s.SparesKeyword != "" {
+		if hasKeyword(c, s.SparesKeyword) {
+			return true, false
+		}
+		exact = true
 	}
-	return false, true
+	return false, exact
 }

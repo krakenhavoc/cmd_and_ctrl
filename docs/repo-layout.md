@@ -36,7 +36,7 @@ cmd_and_ctrl/
 │   │   │   ├── boardtext/ # the board half of the bot prompt as a pure Render(view, seat, opts): shared with the MCP seat (ADR 0122 §5)
 │   │   │   ├── rules/     # Layer A: resolves a decision window outright when the rules already settle it (ADR 0033 §5)
 │   │   │   ├── pinned/    # the heuristic and Layer A frozen at one commit (scripts/pin-heuristic.sh), the fixed opponent of `boteval strength` (#3615); generated, never edited by hand
-│   │   │   ├── heuristic/ # Layer B: the rule-based policy, the `heuristic` tier and the fallback under every model failure; no network, no randomness
+│   │   │   ├── heuristic/ # Layer B: the rule-based policy, the `heuristic` tier and the fallback under every model failure; no network, no randomness; its switches are in config_<theme>.go
 │   │   │   ├── model/     # Layer C: the model-backed policy and the funnel that keeps most windows away from it (ADR 0033 §5)
 │   │   │   ├── deckprofile/ # the model tiers' prompt-cached view of a pre-built deck: decklist with oracle text and archetype plan
 │   │   │   ├── tiers/     # builds the four difficulties (random, heuristic, assisted, strong) and their runner pacing (ADR 0033 §6)
@@ -137,6 +137,7 @@ cmd_and_ctrl/
     ├── protocol.md      # v0 wire format spec
     ├── lobby.md         # lobby HTTP API reference
     ├── bot.md           # AI bot seat — user-facing guide (S31)
+    ├── bot/             # how the heuristic decides, one file per entry (#8235)
     ├── labels.md        # the contract labels, generated from client/src/lib/labels.ts (ADR 0125 §2)
     ├── engine-seams/closed/ # one fragment per closed seam; CI generates engine-seams.md's Closed list from them (#1461)
     ├── adding-cards.md  # the catalog card guide: recipes for cards, mechanics and engine seams (moved out of AGENTS.md §7, #1747)

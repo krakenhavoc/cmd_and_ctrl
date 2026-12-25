@@ -84,8 +84,9 @@ func init() {
 				),
 			},
 			{
-				Label: "0: Create a 1/1 green Elf Warrior creature token.",
-				Cost:  effects.LoyaltyCost(0),
+				Label:   "0: Create a 1/1 green Elf Warrior creature token.",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1}.Apply(effects.NewContext(g, item))
 				},

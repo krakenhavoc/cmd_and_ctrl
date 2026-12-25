@@ -52,8 +52,9 @@ func init() {
 				})),
 			},
 			{
-				Label: "+1: Create a 1/1 white and black Spirit creature token with flying.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Create a 1/1 white and black Spirit creature token with flying.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Controller: item.Controller, Template: effects.KayasGuileSpirit(), N: 1}.Apply(effects.NewContext(g, item))
 				},

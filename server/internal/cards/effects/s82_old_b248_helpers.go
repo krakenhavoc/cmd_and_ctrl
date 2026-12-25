@@ -52,8 +52,9 @@ func OldB248PreventOneFromOpponentsToYou() game.ReplacementEffect {
 // recipient is you or a permanent you control on the battlefield.
 func OldB248PreventDamageBySourcesNamedChosen() game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 {
 				return false

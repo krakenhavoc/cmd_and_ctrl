@@ -50,9 +50,10 @@ func init() {
 		},
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
-				To:    effects.ToThisCreature,
-				Then:  kharnBetrayerBody,
-				Label: "Khârn the Betrayer — prevent the damage and an opponent of your choice gains control of it",
+				To:          effects.ToThisCreature,
+				Then:        kharnBetrayerBody,
+				ThenIsFixed: true,
+				Label:       "Khârn the Betrayer — prevent the damage and an opponent of your choice gains control of it",
 			}),
 		},
 		Triggered: []game.TriggeredAbility{

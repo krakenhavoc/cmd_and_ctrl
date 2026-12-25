@@ -1,7 +1,7 @@
 # A spare reserve on a kill one removal can't stop (#7413, S75)
 
 `Config.RaceSpendsSpareReserve` (`race_spare_reserve.go`; see
-[bot.md](../bot.md#a-spare-reserve-goes-when-a-kill-rests-on-one-attacker-7413-s75)),
+[bot.md](../bot/7413-a-spare-reserve-goes-when-a-kill-rests-on-one-attacker.md)),
 for #7413's second judged40 window, `judged-ed97f330-1181-s2`: a race of
 a goaded Bird alone at a seat on 3 kept Rendmaw and Bolg home at 33 life.
 Built on `feat/bot-r11-judged40-1` (its 13 positions and

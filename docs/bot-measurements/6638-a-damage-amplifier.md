@@ -6,7 +6,7 @@ bot cast Hellrider. Torbran now declares `DamageBonus` (and Fiery
 Emancipation, City on Fire, Twinflame Tyrant, Angrath's Marauders and
 Gisela, Blade of Goldnight their multipliers), and `Config.DamageAmplifiers`
 counts it in combat, the kill search and the cast price (bot.md
-[A damage amplifier](../bot.md#a-damage-amplifier-6638-s75)). The judged
+[A damage amplifier](../bot/6638-a-damage-amplifier.md)). The judged
 position's view is frozen without the declaration, so it stays a known
 miss; `damage-amplifier-57d52b68-1157-s2` is the same board with
 today's view of the card, and passes (the pin misses it).
