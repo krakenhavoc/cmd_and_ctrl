@@ -175,3 +175,22 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 	a.steps = steps
 	return a, true
 }
+
+// delayedItemsListDifferentCards reports whether every item is a delayed
+// trigger whose body declares a footprint, and two of them differ in the
+// cards they list or the params they carry (#8215). Such items share a
+// source and a label without being copies of one trigger, so the sub-PR 8
+// skip (identicalItems) does not speak for them.
+func delayedItemsListDifferentCards(items []*StackItem) bool {
+	for _, t := range items {
+		if _, ok := delayedBodyFootprintOf(t.Body); !ok {
+			return false
+		}
+	}
+	for _, t := range items[1:] {
+		if t.Body != items[0].Body || !reflect.DeepEqual(t.Targets, items[0].Targets) || !reflect.DeepEqual(t.Params, items[0].Params) {
+			return true
+		}
+	}
+	return false
+}

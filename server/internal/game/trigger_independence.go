@@ -1369,6 +1369,18 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 		accs[i] = a
 		reads = reads || a.charReads
 	}
+	// #8215: delayed triggers from one source share its label, but each
+	// lists the cards it was created about (Kiki-Jiki twice, Sneak Attack
+	// twice), so they are not copies of one trigger. When every item's
+	// body declares its footprint and they don't all list the same cards,
+	// the batch gets the check any other batch gets: Zulaport Cutthroat's
+	// token sacrificed before or after the other token is one drain or two.
+	if delayedItemsListDifferentCards(items) {
+		if w := g.triggerOrderConflictLocked(items); w.reason != "" {
+			return w, true
+		}
+		return triggerOrderWhy{}, false
+	}
 	if !reads {
 		return triggerOrderWhy{}, false
 	}

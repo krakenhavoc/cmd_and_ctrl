@@ -6700,3 +6700,31 @@ No snapshot, wire or closure-field change: the item is unchanged, and the declar
   `Params` still ask.
 
 **Back-out.** Dropping the two `FootprintOfObject` declarations brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-third) — delayed triggers from one source that list different cards aren't copies (#8215) · Accepted · S75
+
+The sub-PR 8 skip (`identicalItems`) reads a batch as interchangeable when every item has one source card and one
+label, and #3021 asks again only when the copies read their subjects through a static. The trig56 audit found that
+delayed triggers break that reading. Two activations of Kiki-Jiki, or of Sneak Attack, schedule two "sacrifice the
+creature" items. They share the source and the label, but each lists its own creature. When one of the creatures
+watches the other die, the order shows, and the player was never asked (CR 603.3b). Kiki-Jiki's copy of Zulaport
+Cutthroat sacrificed after the other token drains twice, and sacrificed before it drains once.
+
+1. **The rule.** `identicalBatchOrderShowsLocked` already describes every item of an identical batch. If every item's
+   body declares a delayed footprint (the thirteenth and thirty-second amendments) and two items differ in their body,
+   their card list or their `Params` (`delayedItemsListDifferentCards`), the batch gets the check any other batch gets:
+   `triggerOrderConflictLocked`, and it asks for the reason that check finds.
+2. **What doesn't change.** Catalog triggers keep the sub-PR 8 skip and #3021 exactly as before. An identical batch
+   with an item the check can't describe stays skipped, as #3021 decided. So this adds no prompt the footprint check
+   wouldn't give, and two sacrifices of two vanilla tokens still give none.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_delayed_same_source_8215_test.go`: two same-source sacrifices, one of
+  Zulaport Cutthroat and one of a vanilla token, as Kiki-Jiki's card list and as Sneak Attack's object. Each asks, and
+  answering token first drains 2 while Zulaport first drains 1. On the base there was no prompt. Two vanilla tokens, two
+  vanilla Sneak Attack creatures and two undescribed same-source returns give none.
+
+**Back-out.** Dropping the `delayedItemsListDifferentCards` branch restores the silent skip.
