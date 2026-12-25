@@ -75,16 +75,17 @@ func weaverKingAsk(g *game.Game, me, source uuid.UUID, opps []uuid.UUID) error {
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:    me,
-			FromPlayer: opp,
-			Source:     source,
-			Question:   "The Weaver King — put a creature card from this graveyard that was put there from their library this turn onto the battlefield under your control",
-			Cards:      cands,
-			Min:        1,
-			Max:        1,
-			ThenKey:    weaverKingPicked,
-			LiveZone:   game.ZoneGraveyard,
-			Carry:      opps[i+1:],
+			Chooser:     me,
+			FromPlayer:  opp,
+			Source:      source,
+			Question:    "The Weaver King — put a creature card from this graveyard that was put there from their library this turn onto the battlefield under your control",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       cands,
+			Min:         1,
+			Max:         1,
+			ThenKey:     weaverKingPicked,
+			LiveZone:    game.ZoneGraveyard,
+			Carry:       opps[i+1:],
 		})
 		return nil
 	}

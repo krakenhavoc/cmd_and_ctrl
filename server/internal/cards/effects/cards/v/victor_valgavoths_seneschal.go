@@ -73,14 +73,15 @@ func victorReanimate(ctx *effects.Context) error {
 		return victorPut(ctx, candidates[0])
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  me,
-		Source:   ctx.Source(),
-		Question: "Put a creature card from a graveyard onto the battlefield under your control",
-		Cards:    candidates,
-		Min:      1,
-		Max:      1,
-		ThenKey:  victorPicked,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     me,
+		Source:      ctx.Source(),
+		Question:    "Put a creature card from a graveyard onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         1,
+		Max:         1,
+		ThenKey:     victorPicked,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

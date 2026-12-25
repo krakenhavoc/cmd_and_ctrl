@@ -86,16 +86,17 @@ func thievesAuctionAsk(ctx *effects.Context, order, pool []uuid.UUID) error {
 		}
 		next := append(slices.Clone(order[i+1:]), player)
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   ctx.Source(),
-			Question: "Thieves' Auction — choose one of the exiled cards to put onto the battlefield tapped under your control",
-			Cards:    pool,
-			Min:      1,
-			Max:      1,
-			ThenKey:  thievesAuctionPick,
-			LiveZone: game.ZoneExile,
-			Carry:    effects.PackIDLists(next, pool),
-			Asked:    game.NewAskedItem(ctx.Item),
+			Chooser:     player,
+			Source:      ctx.Source(),
+			Question:    "Thieves' Auction — choose one of the exiled cards to put onto the battlefield tapped under your control",
+			Destination: game.ChooseOntoBattlefieldTapped, // #8329
+			Cards:       pool,
+			Min:         1,
+			Max:         1,
+			ThenKey:     thievesAuctionPick,
+			LiveZone:    game.ZoneExile,
+			Carry:       effects.PackIDLists(next, pool),
+			Asked:       game.NewAskedItem(ctx.Item),
 		})
 		return nil
 	}

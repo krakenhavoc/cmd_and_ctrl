@@ -116,16 +116,17 @@ func elspethResplendentDig(g *game.Game, item *game.StackItem) error {
 		return g.PutOnBottomInRandomOrderForEffect(player, game.ZoneLibrary, looked)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   ctx.Source(),
-		Question: "Elspeth Resplendent — you may put a permanent card with mana value 3 or less onto the battlefield with a shield counter (the rest go to the bottom in a random order)",
-		Cards:    eligible,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  elspethResplendentDigPicked,
-		Carry:    looked,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      ctx.Source(),
+		Question:    "Elspeth Resplendent — you may put a permanent card with mana value 3 or less onto the battlefield with a shield counter (the rest go to the bottom in a random order)",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       eligible,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     elspethResplendentDigPicked,
+		Carry:       looked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

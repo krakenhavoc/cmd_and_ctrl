@@ -80,14 +80,15 @@ var anzragsRampageExiled = effects.CardTail("tail/anzrags-rampage-exiled", func(
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Anzrag's Rampage — you may put a creature card exiled this way onto the battlefield",
-		Cards:    creatures,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneExile,
-		ThenKey:  anzragsRampagePicked,
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Anzrag's Rampage — you may put a creature card exiled this way onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       creatures,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneExile,
+		ThenKey:     anzragsRampagePicked,
 	})
 	return nil
 })

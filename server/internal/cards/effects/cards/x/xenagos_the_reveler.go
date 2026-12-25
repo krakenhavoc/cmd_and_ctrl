@@ -82,16 +82,17 @@ var xenagosTheRevelerExiled = effects.CardTail("then/xenagos-the-reveler-exiled"
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    you,
-		FromPlayer: you,
-		Source:     ctx.Source(),
-		Question:   "Xenagos, the Reveler — you may put any number of creature and/or land cards from among them onto the battlefield",
-		Cards:      picks,
-		Min:        0,
-		Max:        len(picks),
-		ThenKey:    xenagosTheRevelerPut,
-		LiveZone:   game.ZoneExile,
-		Asked:      game.NewAskedItem(ctx.Item),
+		Chooser:     you,
+		FromPlayer:  you,
+		Source:      ctx.Source(),
+		Question:    "Xenagos, the Reveler — you may put any number of creature and/or land cards from among them onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       picks,
+		Min:         0,
+		Max:         len(picks),
+		ThenKey:     xenagosTheRevelerPut,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

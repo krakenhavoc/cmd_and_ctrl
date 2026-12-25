@@ -159,15 +159,16 @@ var sotheraPut = effects.CardTail("sothera-the-supervoid/put-exiled-creature", f
 		return sotheraEnter(ctx, ids[0])
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Sothera, the Supervoid — choose a creature card exiled with it to put onto the battlefield",
-		Cards:    ids,
-		Min:      1,
-		Max:      1,
-		LiveZone: game.ZoneExile,
-		ThenKey:  sotheraChoose,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Sothera, the Supervoid — choose a creature card exiled with it to put onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         1,
+		Max:         1,
+		LiveZone:    game.ZoneExile,
+		ThenKey:     sotheraChoose,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

@@ -55,16 +55,17 @@ func hellkiteCourserAsk(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    item.Controller,
-		FromPlayer: item.Controller,
-		Source:     item.SourceCardID,
-		Question:   "Hellkite Courser — you may put a commander you own from the command zone onto the battlefield",
-		Cards:      candidates,
-		Min:        0,
-		Max:        1,
-		LiveZone:   game.ZoneCommand,
-		ThenKey:    hellkiteCourserPicked,
-		Asked:      game.NewAskedItem(item),
+		Chooser:     item.Controller,
+		FromPlayer:  item.Controller,
+		Source:      item.SourceCardID,
+		Question:    "Hellkite Courser — you may put a commander you own from the command zone onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneCommand,
+		ThenKey:     hellkiteCourserPicked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

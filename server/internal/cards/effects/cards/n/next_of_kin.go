@@ -81,15 +81,16 @@ func nextOfKinAsk(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:   ctx.Controller(),
-		Source:    ctx.Source(),
-		Question:  "Next of Kin — put a creature card you own with lesser mana value onto the battlefield",
-		Cards:     candidates,
-		Min:       0,
-		Max:       1,
-		ThenKey:   nextOfKinPicked,
-		CarryNums: []int{info.ManaValue},
-		Asked:     game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Next of Kin — put a creature card you own with lesser mana value onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         1,
+		ThenKey:     nextOfKinPicked,
+		CarryNums:   []int{info.ManaValue},
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

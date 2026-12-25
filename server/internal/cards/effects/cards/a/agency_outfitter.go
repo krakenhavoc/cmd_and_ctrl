@@ -50,15 +50,16 @@ var agencyOutfitterLibrary = effects.MayAnswer("confirm/agency-outfitter-library
 		return effects.SearchAllZonesPut(ctx, nil, r.Accepted)
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:   ctx.Controller(),
-		Source:    ctx.Source(),
-		Question:  "Agency Outfitter — choose a card named Magnifying Glass and/or a card named Thinking Cap to put onto the battlefield",
-		Cards:     cands,
-		Min:       0,
-		Max:       2,
-		ThenKey:   agencyOutfitterPick,
-		CarryWord: word,
-		Asked:     game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Agency Outfitter — choose a card named Magnifying Glass and/or a card named Thinking Cap to put onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       cands,
+		Min:         0,
+		Max:         2,
+		ThenKey:     agencyOutfitterPick,
+		CarryWord:   word,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

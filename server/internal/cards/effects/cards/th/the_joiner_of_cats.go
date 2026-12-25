@@ -59,16 +59,17 @@ func theJoinerOfCatsLook(g *game.Game, item *game.StackItem) error {
 		return theJoinerOfCatsLurrusToken(ctx)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   ctx.Source(),
-		Question: "The Joiner of Cats — you may put a Cat creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
-		Cards:    cats,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  theJoinerOfCatsPicked,
-		Carry:    looked,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      ctx.Source(),
+		Question:    "The Joiner of Cats — you may put a Cat creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       cats,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     theJoinerOfCatsPicked,
+		Carry:       looked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

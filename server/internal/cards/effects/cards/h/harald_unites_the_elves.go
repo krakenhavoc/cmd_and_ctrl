@@ -72,15 +72,16 @@ var haraldUnitesTheElvesMilled = effects.CardTail("harald-unites-the-elves/after
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Harald Unites the Elves — you may put an Elf or Tyvar card from your graveyard onto the battlefield",
-		Cards:    ids,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneGraveyard,
-		ThenKey:  haraldUnitesTheElvesPick,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Harald Unites the Elves — you may put an Elf or Tyvar card from your graveyard onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneGraveyard,
+		ThenKey:     haraldUnitesTheElvesPick,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

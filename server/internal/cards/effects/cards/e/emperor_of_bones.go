@@ -76,15 +76,16 @@ func gapB49EmperorReanimate(g *game.Game, item *game.StackItem) error {
 		return gapB49EmperorPut(ctx, cands)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Emperor of Bones — put a creature card exiled with it onto the battlefield",
-		Cards:    cands,
-		Min:      1,
-		Max:      1,
-		LiveZone: game.ZoneExile,
-		ThenKey:  gapB49EmperorPick,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Emperor of Bones — put a creature card exiled with it onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       cands,
+		Min:         1,
+		Max:         1,
+		LiveZone:    game.ZoneExile,
+		ThenKey:     gapB49EmperorPick,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

@@ -1282,6 +1282,10 @@ func TestCmdrB9SoulOfWindgraceFetchesALandFromAnyGraveyardAndHasLandDiscardAbili
 	if pick == nil || pick.ChooseMin != 0 {
 		t.Fatalf("want an optional pick, got %+v", pick)
 	}
+	// #8329: the land enters tapped, and the pick says so.
+	if pick.ChooseDestination != game.ChooseOntoBattlefieldTapped {
+		t.Errorf("destination %q, want %q", pick.ChooseDestination, game.ChooseOntoBattlefieldTapped)
+	}
 	effectstest.AnswerChooseCards(t, g, me.ID, theirs)
 	effectstest.PassPriorityAroundTable(t, g)
 	c, ok := effectstest.BattlefieldCard(g, theirs)

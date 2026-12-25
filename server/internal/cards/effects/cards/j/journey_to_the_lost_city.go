@@ -80,15 +80,16 @@ var journeyTable = effects.CardTail("journey-to-the-lost-city/table", func(ctx *
 			return nil
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  you,
-			Source:   ctx.Source(),
-			Question: "Journey to the Lost City — you may put a land card from among those cards onto the battlefield",
-			Cards:    lands,
-			Min:      0,
-			Max:      1,
-			LiveZone: game.ZoneExile,
-			ThenKey:  journeyLandPick,
-			Asked:    game.NewAskedItem(ctx.Item),
+			Chooser:     you,
+			Source:      ctx.Source(),
+			Question:    "Journey to the Lost City — you may put a land card from among those cards onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       lands,
+			Min:         0,
+			Max:         1,
+			LiveZone:    game.ZoneExile,
+			ThenKey:     journeyLandPick,
+			Asked:       game.NewAskedItem(ctx.Item),
 		})
 		return nil
 	case roll >= 10 && roll <= 19:

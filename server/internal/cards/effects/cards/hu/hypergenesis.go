@@ -66,16 +66,17 @@ func hypergenesisAskNext(ctx *effects.Context, order []uuid.UUID, put bool) erro
 			flag = []uuid.UUID{item.SourceCardID}
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   item.SourceCardID,
-			Question: "Hypergenesis — you may put an artifact, creature, enchantment, or land card from your hand onto the battlefield",
-			Cards:    candidates,
-			Min:      0,
-			Max:      1,
-			ThenKey:  hypergenesisPick,
-			LiveZone: game.ZoneHand,
-			Carry:    effects.PackIDLists(order[i+1:], flag),
-			Asked:    game.NewAskedItem(item),
+			Chooser:     player,
+			Source:      item.SourceCardID,
+			Question:    "Hypergenesis — you may put an artifact, creature, enchantment, or land card from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         0,
+			Max:         1,
+			ThenKey:     hypergenesisPick,
+			LiveZone:    game.ZoneHand,
+			Carry:       effects.PackIDLists(order[i+1:], flag),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}

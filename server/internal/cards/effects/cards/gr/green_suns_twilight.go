@@ -104,15 +104,16 @@ var greenSunsTwilightPicked = game.RegisterChooseCardsThenRule("choose-cards/gre
 
 func greenSunsTwilightAskPlacement(g *game.Game, player, source uuid.UUID, picked, revealed []uuid.UUID) {
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   source,
-		Question: "Green Sun's Twilight — choose the cards to put onto the battlefield (the others go into your hand)",
-		Cards:    picked,
-		Min:      0,
-		Max:      len(picked),
-		Zone:     game.ZoneLibrary,
-		ThenKey:  greenSunsTwilightPlaced,
-		Carry:    revealed,
+		Chooser:     player,
+		Source:      source,
+		Question:    "Green Sun's Twilight — choose the cards to put onto the battlefield (the others go into your hand)",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       picked,
+		Min:         0,
+		Max:         len(picked),
+		Zone:        game.ZoneLibrary,
+		ThenKey:     greenSunsTwilightPlaced,
+		Carry:       revealed,
 	})
 }
 

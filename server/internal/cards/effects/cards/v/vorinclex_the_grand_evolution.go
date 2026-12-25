@@ -149,16 +149,17 @@ var grandEvolutionMilled = effects.CardTail("the-grand-evolution/after-mill", fu
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    you,
-		FromPlayer: you,
-		Source:     ctx.Source(),
-		Question:   "The Grand Evolution — put up to two creature cards from among the milled cards onto the battlefield",
-		Cards:      candidates,
-		Min:        0,
-		Max:        2,
-		LiveZone:   game.ZoneGraveyard,
-		ThenKey:    grandEvolutionPut,
-		Asked:      game.NewAskedItem(ctx.Item),
+		Chooser:     you,
+		FromPlayer:  you,
+		Source:      ctx.Source(),
+		Question:    "The Grand Evolution — put up to two creature cards from among the milled cards onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         2,
+		LiveZone:    game.ZoneGraveyard,
+		ThenKey:     grandEvolutionPut,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

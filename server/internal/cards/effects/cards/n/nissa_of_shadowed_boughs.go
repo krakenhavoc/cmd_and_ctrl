@@ -109,13 +109,14 @@ func nissaShadowedReanimate(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  you,
-		Source:   item.SourceCardID,
-		Question: "Nissa of Shadowed Boughs — you may put a creature card with mana value at most the number of lands you control onto the battlefield from your hand or graveyard with two +1/+1 counters on it",
-		Cards:    ids,
-		Min:      0,
-		Max:      1,
-		ThenKey:  nissaShadowedPut,
+		Chooser:     you,
+		Source:      item.SourceCardID,
+		Question:    "Nissa of Shadowed Boughs — you may put a creature card with mana value at most the number of lands you control onto the battlefield from your hand or graveyard with two +1/+1 counters on it",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         0,
+		Max:         1,
+		ThenKey:     nissaShadowedPut,
 	})
 	return nil
 }

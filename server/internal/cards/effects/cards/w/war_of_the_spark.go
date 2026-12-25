@@ -86,15 +86,16 @@ func warOfTheSparkAskNext(ctx *effects.Context, order, picks []uuid.UUID) error 
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   item.SourceCardID,
-			Question: "War of the Spark — you may put a planeswalker or Zombie card from War of the Spark from your hand or graveyard onto the battlefield",
-			Cards:    candidates,
-			Min:      0,
-			Max:      1,
-			ThenKey:  warOfTheSparkPick,
-			Carry:    effects.PackIDLists(order[i+1:], picks),
-			Asked:    game.NewAskedItem(item),
+			Chooser:     player,
+			Source:      item.SourceCardID,
+			Question:    "War of the Spark — you may put a planeswalker or Zombie card from War of the Spark from your hand or graveyard onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         0,
+			Max:         1,
+			ThenKey:     warOfTheSparkPick,
+			Carry:       effects.PackIDLists(order[i+1:], picks),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}

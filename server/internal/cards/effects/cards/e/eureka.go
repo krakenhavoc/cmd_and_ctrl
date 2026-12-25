@@ -68,16 +68,17 @@ func eurekaAskNext(ctx *effects.Context, order []uuid.UUID, put bool) error {
 			flag = []uuid.UUID{item.SourceCardID}
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   item.SourceCardID,
-			Question: "Eureka — you may put a permanent card from your hand onto the battlefield",
-			Cards:    candidates,
-			Min:      0,
-			Max:      1,
-			ThenKey:  eurekaPick,
-			LiveZone: game.ZoneHand,
-			Carry:    effects.PackIDLists(order[i+1:], flag),
-			Asked:    game.NewAskedItem(item),
+			Chooser:     player,
+			Source:      item.SourceCardID,
+			Question:    "Eureka — you may put a permanent card from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         0,
+			Max:         1,
+			ThenKey:     eurekaPick,
+			LiveZone:    game.ZoneHand,
+			Carry:       effects.PackIDLists(order[i+1:], flag),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}
