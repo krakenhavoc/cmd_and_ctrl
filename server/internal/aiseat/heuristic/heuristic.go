@@ -7267,6 +7267,14 @@ type Config struct {
 	// sacrifices, and Go for the Throat was held with Questing Beast,
 	// Titania and Goreclaw in reach.
 	PriceCasualtyCopy bool
+	// TrinketSkipsSpentRows reads the view's spent mark on triggered rows
+	// (ramp_first_minor.go's trinket, #7711): a spent row (rowSpent) on a
+	// noncreature permanent does not make it an engine, so removal at a
+	// Clue whose enters trigger has fired waits behind ramp on turns 2 and
+	// 3. Off (the baseline and the arena's
+	// `heuristic-without:TrinketSkipsSpentRows`) every triggered row makes
+	// an engine.
+	TrinketSkipsSpentRows bool
 	// ChargeExileSelf charges a row of the bot's own that exiles its
 	// source from the battlefield as a cost for that source, as a
 	// sacrifice of it is charged (exile_self_cost.go, #3615 judged44). Off
@@ -9994,6 +10002,8 @@ func DefaultConfig() Config {
 		PreventShieldsHelpPick: true,
 		// #7719: casualty's copy is priced.
 		PriceCasualtyCopy: true,
+		// #7711: a spent enters row does not make an engine.
+		TrinketSkipsSpentRows: true,
 		// judged44: a row that exiles its own source pays for it.
 		ChargeExileSelf: true,
 		// #7450: a lone attacker's exalted and double strike in the kill.
@@ -11324,6 +11334,7 @@ func BaselineConfig() Config {
 	c.ChargeCreatureSelfSacrifice = false
 	c.PreventShieldsHelpPick = false
 	c.PriceCasualtyCopy = false
+	c.TrinketSkipsSpentRows = false
 	c.ChargeExileSelf = false
 	c.LoneAttackGrants = false
 	c.AmassedArmyDamagePicks = false
