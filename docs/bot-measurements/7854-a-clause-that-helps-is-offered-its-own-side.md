@@ -9,8 +9,8 @@ Squirrel clauses now declare it.
 
 Found by judged59 (#3615), seed 7990307, round 11: the bot cast Rootcast with
 three artifact sacrifices at a player with no artifact (+1.20). All 12 offers
-put every counter on that player's Hydra Broodmaster. The run's decision log
-was not at hand, so the window is not in the strength suite.
+put every counter on that player's Hydra Broodmaster. The window was
+replayed later and is in the strength suite ([below](#the-judged-window)).
 `TestRootcastHelpsTheBotsOwnSide` rebuilds a board like it on the real engine.
 
 ## What else is reordered
@@ -58,3 +58,14 @@ changes few games.
 
 2391 / 2751 before and after, with the same misses. A position freezes its
 move list, so the suite cannot show a change of order.
+
+## The judged window
+
+`judged-62fa583e-1706-s2` joined the suite afterwards. The original log was gone,
+so judged59's table T3 (seeds 7990300–307, `f3af525c1`, the settings in #7854)
+was played again, and seed 7990307 reached the same window: move 1706, turn 11,
+three artifact sacrifices at +1.20. Its frozen list held no offer that helps the
+bot. The same games with only `6937654e7e`'s change on top make every move the
+same up to this one, and there the bot is offered six counters on its own
+creatures and three Squirrels for itself, and casts the counters at +9.90. The
+suite holds that second window.
