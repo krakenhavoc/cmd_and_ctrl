@@ -32,6 +32,11 @@ const (
 	// opponent's land card (it returns under its owner) and a creature
 	// card that has left exile since.
 	listsExiled
+	// listsObject: the body names one object in Params.Object
+	// (BodyRef.FootprintOfObject, #8214): one of the controller's
+	// nontoken creatures, as Sneak Attack names the creature it put
+	// onto the battlefield.
+	listsObject
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -44,6 +49,8 @@ var delayedConformanceCases = map[string]delayedLists{
 	effects.ReturnExiledToOwnersTappedBody.Key():         listsExiled,
 	effects.ReturnExiledWithAdditionalCountersBody.Key(): listsExiled,
 	effects.ReturnExiledLandsTappedBody.Key():            listsExiled,
+	effects.StdB66MeekAttackSacrifice.Key():              listsObject,
+	effects.Cmdr2S12SoulstokeSacrifice.Key():             listsObject,
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -69,7 +76,12 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			me, opp := g.Seats[0], g.Seats[1]
 			effectstest.AdvanceToMain(t, g)
 			var cards []uuid.UUID
+			var params game.EffectParams
 			switch lists {
+			case listsObject:
+				id := effectstest.PushBattlefieldCreature(g, me.ID)
+				c, _ := g.LookupCardForEffect(id)
+				params.Object = game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}
 			case listsPermanents:
 				cards = []uuid.UUID{
 					effectstest.PushToken(g, me.ID, game.Card{Name: "Copy", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1}),
@@ -92,7 +104,7 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			body := bodyRefOf(t, key)
 			g.WithWriteLock(func() {
 				g.ScheduleDelayedTriggerForEffect(game.DelayedTrigger{
-					At: game.StepEnd, Controller: me.ID, Label: "Delayed conformance probe", Cards: cards, Body: body,
+					At: game.StepEnd, Controller: me.ID, Label: "Delayed conformance probe", Cards: cards, Body: body, Params: params,
 				})
 			})
 			effectstest.AdvanceTo(t, g, game.StepEnd)
@@ -106,6 +118,17 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatal("the delayed trigger is not on the stack at the end step")
 			}
 
+			if (lists == listsObject) != game.DelayedBodyIsObjectKeyed(key) {
+				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", lists == listsObject, game.DelayedBodyIsObjectKeyed(key))
+			}
+			// The steps' listed card is the object for an object-keyed
+			// body, as delayedTriggerAccessLocked reads it. The body reads
+			// only Params, so the probe resolves as the item does.
+			if lists == listsObject {
+				cp := *item
+				cp.Targets = append(append([]game.TargetRef(nil), item.Targets...), game.TargetRef{Kind: game.TargetCard, ID: params.Object.ID})
+				item = &cp
+			}
 			resolveWithinDeclaration(t, g, item, steps)
 		})
 	}
@@ -190,6 +213,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.SacrificeListedCardsBody, effects.ExileListedCardsBody, effects.DrawOneBody,
 		effects.ReturnExiledToOwnersBody, effects.ReturnExiledToOwnersTappedBody,
 		effects.ReturnExiledWithAdditionalCountersBody, effects.ReturnExiledLandsTappedBody,
+		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 	} {
 		if b.Key() == key {
 			return b

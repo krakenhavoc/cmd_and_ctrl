@@ -49,6 +49,39 @@ func (r BodyRef) Footprint(steps ...FootprintStep) BodyRef {
 	return r
 }
 
+// delayedBodyObjectKeyed holds the bodies whose declaration is read off
+// the one object the trigger names in Params.Object rather than off a
+// card list (#8214): Sneak Attack's "sacrifice the creature at the
+// beginning of the next end step", which reads that object only while it
+// is still the same object (CR 400.7). Filled at init beside
+// delayedBodyFootprints and never reached from a Game.
+var delayedBodyObjectKeyed = map[string]bool{}
+
+// FootprintOfObject is Footprint for a body that acts on the object its
+// trigger names in Params.Object and reads no other param. The check
+// reads that object as the steps' one listed card, and refuses an item
+// whose Params carry anything else.
+func (r BodyRef) FootprintOfObject(steps ...FootprintStep) BodyRef {
+	r = r.Footprint(steps...)
+	effectRegistryMu.Lock()
+	defer effectRegistryMu.Unlock()
+	delayedBodyObjectKeyed[r.key] = true
+	return r
+}
+
+// delayedBodyIsObjectKeyed reports whether a body's declaration is read
+// off Params.Object, through its alias.
+func delayedBodyIsObjectKeyed(key string) bool {
+	effectRegistryMu.RLock()
+	defer effectRegistryMu.RUnlock()
+	return delayedBodyObjectKeyed[resolveEffectAlias(key)]
+}
+
+// DelayedBodyIsObjectKeyed is delayedBodyIsObjectKeyed, for tests.
+func DelayedBodyIsObjectKeyed(key string) bool {
+	return delayedBodyIsObjectKeyed(key)
+}
+
 // delayedBodyFootprintOf is the declaration for a body key, through its
 // alias.
 func delayedBodyFootprintOf(key string) ([]FootprintStep, bool) {
@@ -94,13 +127,25 @@ var delayedItemPlainFields = map[string]bool{
 // delayedTriggerAccessLocked describes a delayed trigger's item by its
 // body's declaration, with the cards it lists as the steps' targets.
 func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (triggerAccess, bool) {
-	if !reflect.ValueOf(t.Params).IsZero() {
+	var object uuid.UUID
+	if delayedBodyIsObjectKeyed(t.Body) {
+		// The object the body acts on, and nothing else in Params.
+		o := t.Params.Object
+		if o.ID == uuid.Nil || !reflect.DeepEqual(t.Params, EffectParams{Object: o}) {
+			return triggerAccess{}, false
+		}
+		object = o.ID
+	} else if !reflect.ValueOf(t.Params).IsZero() {
 		return triggerAccess{}, false
 	}
 	v := reflect.ValueOf(t).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !delayedItemPlainFields[ty.Field(i).Name] && !v.Field(i).IsZero() {
+		name := ty.Field(i).Name
+		if name == "Params" && object != uuid.Nil {
+			continue // checked above
+		}
+		if !delayedItemPlainFields[name] && !v.Field(i).IsZero() {
 			return triggerAccess{}, false
 		}
 	}
@@ -113,6 +158,13 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 		// The body reads each listed card as it resolves.
 		a.reads[ref.ID] = true
 		cards = append(cards, ref.ID)
+	}
+	if object != uuid.Nil {
+		// Read whether or not it is still that object: if it has left and
+		// come back, the body does nothing to it, and the steps describe
+		// more than it does.
+		a.reads[object] = true
+		cards = append(cards, object)
 	}
 	for _, s := range steps {
 		if !g.addFootprintStepLocked(&a, t, s, cards) {

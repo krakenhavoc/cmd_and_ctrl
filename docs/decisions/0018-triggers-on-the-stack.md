@@ -6661,3 +6661,42 @@ the item is built as before.
 
 **Back-out.** Dropping the `mana-rider/dispatch` branch of `triggerAccessLocked` (or Path's `Do`) brings the prompts
 back.
+
+## Amendment 2026-12-25 (thirty-second) — a delayed body keyed by its object declares its footprint (#8214) · Accepted · S75
+
+The trig56 audit looked at delayed and end-step trigger ordering. It found that the thirteenth amendment (#8038) reads a
+delayed body's declaration only for an item whose `Params` are empty. Some sacrifice bodies name their creature in
+`Params.Object` instead of the card list, so they can act on it only while it is still that object (CR 400.7,
+603.7c). So they were never described, and every batch they joined asked "The game can't tell whether the order of
+these triggers matters". There are two such bodies. `meek-attack/sacrifice` serves Sneak Attack, Through the Breach,
+Treacherous Urge, Cauldron Dance, Apprentice Necromancer, Arms Race, Meek Attack and Planebound Accomplice.
+`incandescent-soulstoke/sacrifice` serves Incandescent Soulstoke, Wake the Dead, Wings of Hubris, In Thrall to the Pit,
+Fatal Frenzy and Macabre Mockery. Shared helpers' "it gains haste, sacrifice it at the beginning of the next end step"
+reach more cards through both bodies.
+
+1. **The seam, extended.** `BodyRef.FootprintOfObject(steps...)` is `Footprint` for a body that acts on the object its
+   trigger names in `Params.Object` and reads no other param. `delayedTriggerAccessLocked` reads that object as the
+   steps' one listed card, after any card targets. It refuses an item whose `Params` carry anything besides the object,
+   or name no object. The item is otherwise checked against `delayedItemPlainFields`, as before. The opt-in is filled at
+   init beside the declarations, and no `Game` reaches it, so the closure ratchet is unchanged.
+2. **Both bodies declare `FootprintSacrificeTargets`.** The step is what the body does: the controller sacrifices the
+   object if they still control it on the battlefield (CR 701.21a). The body also checks the object's epoch. The step
+   doesn't, so if the creature has left and come back, the step describes more than the body does, which never hides an
+   order.
+3. **The argument** is the thirteenth amendment's. The object is fixed when the trigger is created. A death watcher is
+   the reactor rule's (Zulaport Cutthroat beside the Statue still asks), and a second removal of the same creature is an
+   object tie. A creature that bears rules is `markRulesLocked`'s.
+
+No snapshot, wire or closure-field change: the item is unchanged, and the declaration is read off its body key.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: both bodies have a `listsObject` case. Each resolves its
+  real item over one of the controller's nontoken creatures, and the case fails on anything outside the declaration.
+- `effects/tests/to/trigger_independence_object_delayed_8214_test.go`: Sneak Attack end to end beside God-Pharaoh's
+  Statue gives no prompt, the creature is sacrificed and the opponent loses 1. On the base it asked "The game can't yet
+  compare Sneak Attack's trigger with the others". So do Soulstoke's sacrifice beside the Statue and a Sneak Attack
+  sacrifice beside an unearth exile. Zulaport Cutthroat, a second removal of the same creature and an item with more
+  `Params` still ask.
+
+**Back-out.** Dropping the two `FootprintOfObject` declarations brings the prompts back.
