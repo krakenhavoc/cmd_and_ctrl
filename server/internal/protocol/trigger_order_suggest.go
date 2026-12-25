@@ -135,6 +135,11 @@ import (
 // Hordecaller's Gremlin), not a sweep that exiles, returns, shrinks or
 // makes players sacrifice.
 //
+// A doubling of power, "double the power of target creature you control"
+// or "double Tifa Lockhart's power", reads the power it doubles (CR
+// 701.10b), so counters and pumps go before it (#8150: Bristly Bill
+// before Mightform Harmonizer, Ouroboroid before Neyith of the Dire Hunt).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -642,7 +647,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// power" and Maester Seymour's "+1/+1 counters equal to his power"
 		// read their source's power as they resolve (CR 608.2h), so
 		// Luminarch Aspirant's counter on them first adds to X.
-		readsNamedPower(text) {
+		readsNamedPower(text) ||
+		// #8150: a doubling of power reads it as it resolves: the
+		// creature gets +X/+0 where X is its power then (CR 701.10b), so
+		// a counter or pump on it first is doubled too (Scythecat Cub's
+		// counter before Mightform Harmonizer's, Unnatural Growth's or
+		// Tifa Lockhart's doubling).
+		doublesPower(withoutReminder(text)) {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -2109,6 +2120,35 @@ func readsNamedPower(text string) bool {
 	}
 }
 
+// doublesPower reports a doubling of a creature's power, "double its
+// power", "double Tifa Lockhart's power", "double target creature's
+// power", "double the power of target creature you control", "double the
+// power and toughness of each creature you control" (#8150). A doubling
+// of +1/+1 counters is not one, and the owner is at most four words, so
+// "double strike until end of turn and deals damage equal to that
+// creature's power" is not one either.
+func doublesPower(text string) bool {
+	for rest := text; ; {
+		i := strings.Index(rest, "double ")
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len("double "):]
+		if strings.HasPrefix(rest, "the power of ") || strings.HasPrefix(rest, "the power and toughness of ") ||
+			strings.HasPrefix(rest, "its power") {
+			return true
+		}
+		j := strings.Index(rest, "'s power")
+		if j <= 0 {
+			continue
+		}
+		owner := rest[:j]
+		if len(strings.Fields(owner)) <= 4 && !strings.ContainsAny(owner, ".;:+/()0123456789") {
+			return true
+		}
+	}
+}
+
 var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z ,'-]*?'s power\b`)
 
 // dyingCardExile matches a dies trigger's plain exile of the dying card,
@@ -2280,7 +2320,10 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 			"its power is less than " + owner + " power", "less than or equal to " + owner + " power",
 			// #7428: Viv Vision's "draw a card if her power is 4 or
 			// greater", Cloud's "then if Cloud has power 7 or greater".
-			"if " + owner + " power is", "if " + s + " has power"} {
+			"if " + owner + " power is", "if " + s + " has power",
+			// #8150: Tifa Lockhart's "double Tifa Lockhart's power",
+			// Overclocked Electromancer's "double its power" (CR 701.10b).
+			"double " + owner + " power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}

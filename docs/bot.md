@@ -3347,7 +3347,12 @@ power", Maester Seymour's "equal to his power" and Fang's "where X is
 Fang's power": Luminarch Aspirant's or Citadel Siege's counter goes first,
 since it may land on that source. "That creature's power" is the creature
 the event named, read as it last existed, and no counter reaches it
-(#8123). Morbid's "if a creature died this turn" right after the
+(#8123). A doubling of power reads it too: the creature gets +X/+0
+where X is its power as the doubling resolves, so Bristly Bill's or
+Ouroboroid's counter, or Glacier Godmaw's +1/+1, goes before Mightform
+Harmonizer's, Tifa Lockhart's, Neyith of the Dire Hunt's or Unnatural
+Growth's doubling. Tifa's "double Tifa Lockhart's power" reads only her
+own, so another creature's self pump keeps its place (#8150). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
 goes before Muster the Departed's populate (#7402). A return of your exiled
