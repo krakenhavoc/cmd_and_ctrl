@@ -3151,6 +3151,15 @@ is left out. So is Anger, which works from the graveyard without returning
 (`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
 `heuristic-without:DiscardSeesReturn` turns it off.
 
+`Config.SacrificeSeesReturn` (on, #8144, `sacrifice_self_return.go`)
+gives a sacrifice the same credit. A nontoken permanent the bot owns and
+controls, whose row returns it for a price the bot can pay, costs
+`1 − FuelRecast` of its price to sacrifice. That covers an edict's pick and
+a sacrifice choice (`sacrificeLoss`), an outlet's payment (`sacrificeCost`)
+and a payoff's own sacrifice. Before it, under The Eldest Reborn the bot
+gave up Viscera Seer, its only outlet, and kept Bloodghast (seed 10630002,
+turn 7). `heuristic-without:SacrificeSeesReturn` turns it off.
+
 Three more switches (`discard_board.go`, #7615), on by default and off in
 `BaselineConfig`, read the bot's battlefield for what a hand card is worth to
 keep. `DiscardKeepsEntryPayoffs` adds the creature-enter payoffs the bot

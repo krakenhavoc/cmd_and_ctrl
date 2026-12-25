@@ -2318,6 +2318,14 @@ type Config struct {
 	// discard_return.go): Bloodghast, Master of Death. Off (the zero
 	// value) charges the whole card.
 	DiscardSeesReturn bool
+	// SacrificeSeesReturn charges a sacrifice of a nontoken permanent the
+	// bot owns, whose row returns it from the graveyard for a price the
+	// bot can pay, 1 − FuelRecast of its price, as DiscardSeesReturn
+	// credits its discard: an edict's pick, a sacrifice choice and an
+	// outlet's payment (sacrifice_self_return.go, #8144, bot106). Off
+	// (the baseline and `heuristic-without:SacrificeSeesReturn`)
+	// Bloodghast costs its whole body.
+	SacrificeSeesReturn bool
 	// DiscardKeepsEntryPayoffs, DiscardKeepsVehicles and
 	// DiscardKeepsScarceColor read the bot's board in a hand card's keep
 	// value (discard_board.go, #7615): a creature card adds the
@@ -8529,6 +8537,8 @@ func DefaultConfig() Config {
 		DiscardKeepsAnswers: true,
 		// #7242: and a card that returns itself costs little.
 		DiscardSeesReturn: true,
+		// #8144: and so does sacrificing it.
+		SacrificeSeesReturn: true,
 		// #7615: and what the bot's own board makes of the card.
 		DiscardKeepsEntryPayoffs: true,
 		DiscardKeepsVehicles:     true,
@@ -10820,6 +10830,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesUncastable = false
 	c.DiscardKeepsAnswers = false
 	c.DiscardSeesReturn = false
+	c.SacrificeSeesReturn = false
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
