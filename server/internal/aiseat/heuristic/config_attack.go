@@ -254,6 +254,13 @@ type AttackConfig struct {
 	// `heuristic-without:PriceCrownCasts`, Court of Locthwain was a flat
 	// +2.00 and never cast. On in DefaultConfig; off in BaselineConfig.
 	PriceCrownCasts bool
+	// PriceInitiativeCasts prices a permanent whose enters row makes the
+	// bot take the initiative (Purpose.TakesInitiative, crown_cast.go,
+	// #8332) the same way, at CrownCards cards while the bot doesn't hold
+	// it. Off, the arena's `heuristic-without:PriceInitiativeCasts`,
+	// Undermountain Adventurer is priced as its body. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceInitiativeCasts bool
 	// AttackDrawsCheckLibrary keeps home an attacker whose own
 	// mandatory attack trigger (a declared self_attacks row's Draws)
 	// draws the bot more cards than its library holds
@@ -979,6 +986,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceAttackDoubling = true
 	// #8104: a cast that takes the crown.
 	c.PriceCrownCasts = true
+	// #8332: and the initiative's.
+	c.PriceInitiativeCasts = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -1249,6 +1258,7 @@ func attackBaseline(c *AttackConfig) {
 	c.GradeLeaderBoost = false
 	c.PriceAttackDoubling = false
 	c.PriceCrownCasts = false
+	c.PriceInitiativeCasts = false
 	c.AttackDrawsCheckLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false

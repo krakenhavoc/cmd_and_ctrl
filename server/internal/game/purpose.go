@@ -779,6 +779,14 @@ type Purpose struct {
 	// reads it. The bot casts the spell at N or less life while an
 	// opponent can still make it lose life this turn.
 	CantLoseAtLife int
+	// TakesInitiative is set on a row that makes its controller take the
+	// initiative (CR 726): "When this enters, you take the initiative" on
+	// Undermountain Adventurer, Seasoned Dungeoneer and the rest
+	// (#8332). Taking it ventures into Undercity, even for a player who
+	// already has it (CR 726.5), and its holder ventures again at each of
+	// their upkeeps until combat damage takes it.
+	// effects.WhenThisEntersYouTakeTheInitiative declares it.
+	TakesInitiative bool
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep

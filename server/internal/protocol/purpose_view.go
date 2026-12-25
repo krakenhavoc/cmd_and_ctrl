@@ -395,6 +395,9 @@ type PurposeView struct {
 	// the game this turn at this life or less (Courageous Resolve 5,
 	// #8286). Declared on the card.
 	CantLoseAtLife int `json:"cant_lose_at_life,omitempty"`
+	// TakesInitiative: the row makes its controller take the initiative
+	// ("When this enters, you take the initiative").
+	TakesInitiative bool `json:"takes_initiative,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -1010,6 +1013,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor a fateful hour's can't-lose, which the cast reads
 	// (fateful_hour.go, #8286).
 	q.CantLoseAtLife = 0
+	// Nor the initiative it takes (crown_cast.go).
+	q.TakesInitiative = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -1921,6 +1926,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Energy:                      p.Energy,
 		BecomesMonarch:              p.BecomesMonarch,
 		CantLoseAtLife:              p.CantLoseAtLife,
+		TakesInitiative:             p.TakesInitiative,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
