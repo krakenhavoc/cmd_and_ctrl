@@ -5044,3 +5044,43 @@ only. The smart-pass agreement fixture gains
 `first_strike_step_your_blocker_survive_done` (pass), and its blocker
 frame now faces a double striker. Server-side only; no wire or snapshot
 change.
+
+### Amendment of 2026-12-25 (#8356): a blocked or blocking creature is in danger only while its fight could kill it
+
+**Problem.** In declare blockers and the first-strike damage step, a
+creature of yours that was blocking or blocked matched `protect`,
+`survive`, `sac_outlet` and `prevent`, whatever it fought. Edgar Markov
+(8/8) blocked by a 1/1 held Viscera Seer, and an Archangel of Thune blocked
+by a 2/2 Wolf held Teferi's Protection. A save, a sacrifice outlet or a fog
+for a creature the fight can't kill answers nothing in that combat.
+
+**Decision.** In both steps, a creature of the seat's that is blocking or
+blocked counts for those four kinds only while the creatures it fights
+could deal it lethal combat damage (`Game.CombatCouldBeLethalForEffect`).
+Those creatures are the attackers it blocks, or the creatures blocking
+it. Each one counts at its full combat damage, as if it assigned all of
+it to this creature, so a split among blockers (CR 510.1c) never
+undercounts. It counts once per damage step still to come: twice for
+double strike and three times for triple strike in declare blockers, and
+after first-strike damage only for a creature still to deal regular
+damage (#8347). Any damage from a deathtouch source is lethal
+(CR 702.2c). Damage already marked counts against the threshold
+(CR 704.5g). Prevention and protection aren't read, so a creature they
+would save still keeps the stop. The board is read as it is: a pump or a
+keyword an opponent gives one of those creatures goes on the stack, and
+the seat gets priority again in the same step once it resolves
+(CR 117.3b, 117.4), so the read is made again then. Unchanged: `pump` and
+`combat_grant`, the unblocked-attacker reads (#7261, #7702), owner
+answer 4 (ADR 0142; `ownBlocked` still holds every blocked attacker,
+#7300), the Ballista rule (#7457), an opponent's item on the stack, the
+hold-priority toggle, the stops grid and manual priority.
+
+**Tests.** `TestAnswersNowCombatLethal` (internal/legal) fails on
+develop: your 5/5 blocking a 2/2, your 5/5 blocked by a 2/2 and by a 0/4
+wall match only `pump` and `combat_grant`. An even trade, a deathtoucher,
+a double striker and a bigger blocker keep every kind.
+`TestAnswersNowCombatLethalTwoBlockers` adds two blockers' damage, and
+`TestAnswersNowCombatLethalKeepsOwnerAnswer4` keeps Ranger-Captain's
+self-sacrifice. `TestAnswersNowProtectWithABlockToo`'s attacker gains
+deathtouch so its blocker is still in danger. Server-side only; no wire or
+snapshot change.

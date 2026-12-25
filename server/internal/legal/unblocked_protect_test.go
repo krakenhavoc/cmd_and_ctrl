@@ -141,6 +141,14 @@ func TestAnswersNowProtectAgainstAnUnblockedAttackerAtYou(t *testing.T) {
 // that saves permanents is a play again.
 func TestAnswersNowProtectWithABlockToo(t *testing.T) {
 	b := newUnblockedBoard(t)
+	// #8356: with deathtouch, the blocked 1/1 can kill the Bear.
+	b.g.WithWriteLock(func() {
+		for i := range b.g.Battlefield.Cards {
+			if c := &b.g.Battlefield.Cards[i]; c.InstanceID == b.attackers[0] {
+				c.Keywords = append(c.Keywords, "deathtouch")
+			}
+		}
+	})
 	b.fight(t, b.me.ID, true, game.StepDeclareBlockers)
 	b.check(t, map[string]string{"Heroic Intervention": "true", "Dawn's Truce": "true", "Mother of Runes": "true", "Whisperwood Elemental": "true"})
 }

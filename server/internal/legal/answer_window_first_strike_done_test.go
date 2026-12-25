@@ -50,7 +50,7 @@ func TestAnswersNowFirstStrikeDone(t *testing.T) {
 		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"your first striker, blocked by a creature that survived it", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 0, false)
-			a := battlefieldCard(b.g, b.seat, fsCreature("Your First Striker", "first strike", 1, 3))
+			a := battlefieldCard(b.g, b.seat, fsCreature("Your First Striker", "first strike", 1, 2))
 			b.attack(t, a, b.other.ID)
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.otherBear: a}, b.other)
 			advanceTo(t, b.g, game.StepFirstStrikeDamage)
