@@ -59,9 +59,11 @@ against the rest of the turn's log.
 
 **Off the sample.** The scan covered every card offered 10 or more times
 and never used.
-- **Demonic Covenant: #8070**, 22 offers in 2 games, never cast. Its
-  end-step 5/5 flier declares nothing, and a `your_end_step` firing row was
-  never priced. Fixed on `feat/bot-r11-judged71-2`.
+- **Demonic Covenant: #8070**, 41 offers in 5 seat-games, cast once.
+  That is 22 offers in 2 games for `dsc-endless-punishment` and 19 in 3 for
+  `dsc-miracle-worker`. Its end-step 5/5 flier declares nothing, and a
+  `your_end_step` firing row was never priced. Fixed on
+  `feat/bot-r11-judged71-2`.
 - **Arguable, kept:**
   - Ghostly Prison and Propaganda (40 offers in 3 games) were priced
     +0.80 to +1.85. They lost to casts that were as good on those boards,
