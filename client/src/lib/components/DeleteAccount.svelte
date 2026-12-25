@@ -68,7 +68,8 @@
       </li>
       <li>
         <strong>Anonymised:</strong> your seat in every table that has ended becomes “Deleted player”,
-        in the game list, the replay and the saved game. The other players keep the game and its result.
+        in the game list, the replay, its log and the saved game, and your name goes from the table’s
+        name. The other players keep the game and its result.
       </li>
       <li>
         <strong>Not deletable by us:</strong> issues you already filed on GitHub, which are public. Screenshots

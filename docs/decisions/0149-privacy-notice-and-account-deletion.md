@@ -60,10 +60,13 @@ Signing in with the same Discord account afterwards finds no identity row and mi
 | `seats.pending_discord_id`, `games.host_discord_id` equal to the person's Discord id | **cleared** |
 | `seats.deck_id` | cleared by the existing `ON DELETE SET NULL` |
 | `seats.user_id`, `games.created_by`, `invites.created_by` | kept, pointing at the tombstone |
-| `seats.deck_name`, the games' names, clocks, winner and outcome | kept: part of the record the other players keep |
+| `games.name`, `player_reports.game_name` | the person's name in it is **anonymised** to `Deleted player` (amended 2026-12-25, #8242; see below) |
+| `seats.deck_name`, the games' clocks, winner and outcome | kept: part of the record the other players keep |
 | `users` row | **tombstone** (§2) |
 
 A Discord seat claimed before any `users` row existed (`pending_discord_id`) is found by the person's Discord id and treated as theirs.
+
+**Amendment (2026-12-25, #8242, owner decision):** the games' names were kept, but four of the generated ones hold the creator's name ("X's Grumpy Goblins") and a host can type one. `cleanTables` now takes the person's name out of the name of every table they sat at, created or hosted (`CleanTableName`): as a whole word in any case, but not where it is part of a longer name of a player who stays, and a one-letter name only where a generated name puts its creator. The lobby's copy changes with the row. A rematch table the person neither sat at nor created keeps the old table's name, and so does a Discord post already made.
 
 ### 4. The active-table rule: refuse
 

@@ -186,7 +186,7 @@ func seed(t *testing.T) fixture {
 	exec(t, d, `INSERT INTO stats_settings (id, advanced_default, updated_at) VALUES (1, 1, 1)`)
 
 	exec(t, d, `INSERT INTO games (id, name, created_by, state, created_at, ended_at, winner_seat, outcome, host_player_id, host_discord_id)
-		VALUES (?, 'Friday pod', ?, 'ended', 1, 2, 0, 'win', ?, ?)`, f.endedGame.String(), f.user.String(), f.endedPlayer.String(), userSubject)
+		VALUES (?, 'Ian''s Friday pod', ?, 'ended', 1, 2, 0, 'win', ?, ?)`, f.endedGame.String(), f.user.String(), f.endedPlayer.String(), userSubject)
 	exec(t, d, `INSERT INTO seats (game_id, seat, player_id, user_id, guest_name, deck_id, deck_name) VALUES (?, 0, ?, ?, 'Ian', ?, 'Deck')`,
 		f.endedGame.String(), f.endedPlayer.String(), f.user.String(), f.deckID.String())
 	exec(t, d, `INSERT INTO seats (game_id, seat, player_id, user_id, guest_name, deck_id, deck_name) VALUES (?, 1, ?, ?, 'Bea', ?, 'Deck')`,
@@ -197,8 +197,15 @@ func seed(t *testing.T) fixture {
 	exec(t, d, `INSERT INTO seats (game_id, seat, player_id, guest_name, bot_tier, bot_key_user_id, bot_key_model) VALUES (?, 3, ?, 'Bot 1', 'assisted', ?, 'm')`,
 		f.endedGame.String(), uuid.NewString(), f.user.String())
 
+	// Tables the person made or hosted without a seat; one uses the name
+	// their Discord account had.
+	exec(t, d, `INSERT INTO games (id, name, created_by, state, created_at, ended_at) VALUES ('g-created', 'Everyone Versus Ian', ?, 'ended', 1, 2)`,
+		f.user.String())
+	exec(t, d, `INSERT INTO games (id, name, state, created_at, ended_at, host_discord_id) VALUES ('g-hosted', 'deleted by IAN#1, Bea', 'ended', 1, 2, ?)`,
+		userSubject)
+
 	// An ended table only the other person sat at, to prove it is untouched.
-	exec(t, d, `INSERT INTO games (id, name, created_by, state, created_at, ended_at) VALUES (?, 'Other pod', ?, 'ended', 1, 2)`,
+	exec(t, d, `INSERT INTO games (id, name, created_by, state, created_at, ended_at) VALUES (?, 'Ian and the Other Pods', ?, 'ended', 1, 2)`,
 		f.otherGame.String(), f.other.String())
 	exec(t, d, `INSERT INTO seats (game_id, seat, player_id, user_id, guest_name) VALUES (?, 0, ?, ?, 'Bea')`,
 		f.otherGame.String(), uuid.NewString(), f.other.String())
@@ -214,7 +221,7 @@ func seed(t *testing.T) fixture {
 	} {
 		exec(t, d, `INSERT INTO player_reports (id, created_at, game_id, game_name, reporter_player_id, reporter_user_id, reporter_name,
 			reported_player_id, reported_user_id, reported_name, reason, excerpt)
-			VALUES (?, 1, ?, 'Friday pod', ?, ?, 'A', ?, ?, 'B', 'rude', '[]')`,
+			VALUES (?, 1, ?, 'Ian''s Friday pod', ?, ?, 'A', ?, ?, 'B', 'rude', '[]')`,
 			r.id, f.endedGame.String(), uuid.NewString(), r.by, uuid.NewString(), r.about)
 	}
 	// One removal is one entry (migration 0017): the deleted person's
@@ -284,6 +291,25 @@ func TestDeleteRemovesOrAnonymisesEveryTable(t *testing.T) {
 	if len(res.Seats) != 1 || res.Seats[0].GameID != f.endedGame || res.Seats[0].PlayerID != f.endedPlayer {
 		t.Errorf("Seats = %+v", res.Seats)
 	}
+	// Table names: every way the person can be tied to a table, and the
+	// report filed at one. A stranger's table keeps its name, theirs or not.
+	for id, want := range map[string]string{
+		f.endedGame.String(): "Deleted player's Friday pod",
+		"g-created":          "Everyone Versus Deleted player",
+		"g-hosted":           "deleted by Deleted player, Bea",
+		f.otherGame.String(): "Ian and the Other Pods",
+	} {
+		var got string
+		if err := f.d.QueryRow(`SELECT name FROM games WHERE id = ?`, id).Scan(&got); err != nil || got != want {
+			t.Errorf("table %s is called %q (%v), want %q", id, got, err, want)
+		}
+	}
+	if len(res.Tables) != 3 || res.Counts.TableNames != 3 {
+		t.Errorf("Tables = %+v, count %d, want 3", res.Tables, res.Counts.TableNames)
+	}
+	if n := count(t, f.d, `SELECT COUNT(*) FROM player_reports WHERE game_name = ?`, "Deleted player's Friday pod"); n != 1 {
+		t.Errorf("%d reports follow the table's new name, want the 1 that stays", n)
+	}
 	var hostDiscord sql.NullString
 	if err := f.d.QueryRow(`SELECT host_discord_id FROM games WHERE id = ?`, f.endedGame.String()).Scan(&hostDiscord); err != nil || hostDiscord.Valid {
 		t.Errorf("host_discord_id = %v, %v: want NULL", hostDiscord, err)
@@ -352,8 +378,8 @@ func TestDeleteRemovesOrAnonymisesEveryTable(t *testing.T) {
 	if n := count(t, f.d, `SELECT COUNT(*) FROM invites WHERE created_by = ?`, u); n != 1 {
 		t.Errorf("the invite must stay, got %d", n)
 	}
-	if n := count(t, f.d, `SELECT COUNT(*) FROM games WHERE created_by = ?`, u); n != 1 {
-		t.Errorf("the game must stay, got %d", n)
+	if n := count(t, f.d, `SELECT COUNT(*) FROM games WHERE created_by = ?`, u); n != 2 {
+		t.Errorf("both games they created must stay, got %d", n)
 	}
 	if n := count(t, f.d, `SELECT COUNT(*) FROM deck_requests`); n != 1 {
 		t.Errorf("deck_requests are not personal and stay, got %d", n)
