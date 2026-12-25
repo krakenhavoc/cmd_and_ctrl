@@ -326,6 +326,14 @@ type AttackConfig struct {
 	// from 9 power on three boards. Off (the baseline) the reserve holds
 	// whatever the boards show.
 	ReserveYieldsToCrackBack bool
+	// PriceExtraCombatCasts prices an instant's or a sorcery's added combat
+	// phases by the attacks they add, when the card declares who attacks in
+	// them (Purpose.ExtraCombatAttackers): the creatures that attacked this
+	// turn (Overpowering Attack, worth nothing before combat), or the
+	// untapped ones given vigilance (Resurgence), with LethalBonus when they
+	// kill a seat (extra_combat_cast.go, #8287). Off (the baseline) the cast
+	// keeps the mana-value proxy and SpellFloor.
+	PriceExtraCombatCasts bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -945,6 +953,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackGangFullWorth = true
 	// #7284: and yields while no crack-back comes near a kill.
 	c.ReserveYieldsToCrackBack = true
+	// #8287: a spell's added combat is worth the attacks in it.
+	c.PriceExtraCombatCasts = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1194,6 +1204,7 @@ func attackBaseline(c *AttackConfig) {
 	c.WideKeepsOpenSeats = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false
+	c.PriceExtraCombatCasts = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false
