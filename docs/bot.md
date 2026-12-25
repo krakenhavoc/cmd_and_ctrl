@@ -1286,6 +1286,18 @@ Razorkin Needlehead declare their `drawer_loses_life: 1`.
 `BaselineConfig()` turns it off; `heuristic-counterbodyonly` seats today's
 heuristic without it.
 
+**A counter reads the life a spell takes** (#8141, `CounterPricesLifeLoss`,
+`counter_life_loss.go`). A spell with no sweep and no target of the bot's
+was priced at half `SpellPerMana` a mana of its mana value, so Force of
+Negation was held under an Exsanguinate for 14 at 8 life (seed 10702002,
+bot107) and the bot lost to it. The counter now adds the life the spell
+declares the bot loses, read as `stackLossAtMe` reads it one item at a time
+(`itemLossAtMe`): damage or life loss to each opponent, or at the bot, at
+the item's X. The loss is priced on the `lifeLossCost` curve, with
+`CrackBackDeath` added when it kills the bot, and a counter at such a spell
+is never kept. `BaselineConfig()` turns it off;
+`heuristic-without:CounterPricesLifeLoss` seats today's heuristic without it.
+
 **A Food feeds a life-gain payoff** (#7080, `FoodFeedsLifePayoffs`,
 `food_life.go`). A Food's "{2}, {T}, Sacrifice this artifact: You gain 3
 life" declares `life_gain: 3` (owner decision, 2026-12-23), on the token, on
