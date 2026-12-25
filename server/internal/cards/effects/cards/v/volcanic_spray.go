@@ -21,7 +21,7 @@ func init() {
 		OracleID:         "dcf3cd72-3c3d-4847-83be-105966b0cd6a",
 		Name:             "Volcanic Spray",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, SparesKeyword: "flying"}},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{1}{R}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

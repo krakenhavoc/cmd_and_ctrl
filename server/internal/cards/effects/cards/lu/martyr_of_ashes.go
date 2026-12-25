@@ -27,7 +27,7 @@ func init() {
 		Name:         "Martyr of Ashes",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Reveal X red cards from your hand, Sacrifice this creature: This creature deals X damage to each creature without flying.",
 			Purpose: game.Purpose{Answers: game.AnswerRemove},

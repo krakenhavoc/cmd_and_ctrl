@@ -24,7 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose: game.Purpose{
 			Answers: game.AnswerRemove,
-			Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true},
+			Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"},
 		},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.OldB678Rupture(ctx.Game, item)

@@ -43,7 +43,7 @@ func init() {
 				Label: "Sacrifice this enchantment: It deals 2 damage to each creature with flying.",
 				Purpose: game.Purpose{
 					Answers: game.AnswerRemove,
-					Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true},
+					Sweep:   game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, OnlyKeyword: "flying"},
 				},
 				Cost: effects.SacrificeThis(),
 				Effect: func(g *game.Game, item *game.StackItem) error {

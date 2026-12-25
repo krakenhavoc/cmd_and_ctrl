@@ -202,6 +202,9 @@ type state struct {
 	// sweepOnlyKeyword is Config.SweepOnlyKeyword, for sweepRemoves and
 	// sweepShare (only_keyword_sweep.go, #8100).
 	sweepOnlyKeyword bool
+	// sweepSparesKeyword is Config.SweepSparesKeyword, for the same two
+	// (only_keyword_sweep.go, #8191).
+	sweepSparesKeyword bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -500,10 +503,11 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	v := &in.View
 	st := &state{
-		landChoices:      in.Moves,
-		menaceBlocks:     p.cfg.MenaceBlocks,
-		sweepOnlyKeyword: p.cfg.SweepOnlyKeyword,
-		menaceTwo:        p.cfg.MenaceNeedsTwo,
+		landChoices:        in.Moves,
+		menaceBlocks:       p.cfg.MenaceBlocks,
+		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
+		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
+		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
 		pendingBatch: p.cfg.SpreadTriggerPicks,

@@ -31,7 +31,7 @@ func init() {
 		OracleID:     "df7a3868-4f03-452c-8307-1493977d42ef",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true, SparesKeyword: "flying"}},
 		Triggered: []game.TriggeredAbility{
 			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "this Saga deals 1 damage to each creature without flying"),
 				func(g *game.Game, item *game.StackItem) error {

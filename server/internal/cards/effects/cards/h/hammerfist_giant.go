@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "{T}: This creature deals 4 damage to each creature without flying and each player.",
 			// ADR 0126 §6: only creatures without flying.
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, Partial: true, SparesKeyword: "flying"}},
 			Cost:    effects.TapCost(),
 			Effect:  effects.ThisDealsDamageToEachCreatureMatchingAndEachPlayer(effects.WithoutKeyword("flying"), 4),
 		}},

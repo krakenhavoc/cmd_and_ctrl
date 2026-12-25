@@ -31,7 +31,7 @@ func init() {
 		OptionalCosts:       []game.AdditionalCost{effects.Kicker("{R}")},
 		SplitSecondIfKicked: true,
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatchingAndEachPlayerThen(ctx, effects.And(effects.Creature(), effects.WithoutKeyword("flying")), ctx.X(), effects.RecipientThen{})
 		},

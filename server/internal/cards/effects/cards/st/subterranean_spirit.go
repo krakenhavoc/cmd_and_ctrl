@@ -25,7 +25,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: This creature deals 1 damage to each creature without flying.",
 			Cost:    effects.TapCost(),
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, SparesKeyword: "flying"}},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 1)
 			},

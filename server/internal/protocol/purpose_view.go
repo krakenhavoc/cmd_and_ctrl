@@ -1645,7 +1645,10 @@ type SweepView struct {
 	// defending player controls is removed, and SparesKeyword is all of
 	// the class it spares (#7499).
 	DefendingPlayer bool `json:"defending_player,omitempty"`
-	// SparesKeyword: a defending_player sweep spares creatures with it.
+	// SparesKeyword: the sweep spares creatures with it: a
+	// defending_player sweep (#7499), and any other ("each creature
+	// without flying", #8191). Sent with partial; with it, the class less
+	// the keyword's holders is the whole set.
 	SparesKeyword string `json:"spares_keyword,omitempty"`
 	// OnlyKeyword: only permanents of the class with this keyword are
 	// removed ("destroy all creatures with flying", #8100). Sent with

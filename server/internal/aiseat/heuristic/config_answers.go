@@ -185,6 +185,14 @@ type AnswerConfig struct {
 	// as Partial alone, and Walking Ballista fired its counters into the
 	// Hydra as dying anyway. On in DefaultConfig; off in BaselineConfig.
 	SweepOnlyKeyword bool
+	// SweepSparesKeyword reads a sweep's declared SparesKeyword on any
+	// sweep, not only a defending_player one (only_keyword_sweep.go,
+	// #8191): Earthquake's "each creature without flying" removes no
+	// creature with flying, and takes every other creature whole. Off,
+	// the arena's `heuristic-without:SweepSparesKeyword`, only
+	// attack_sweep.go reads it and such a sweep reads as Partial alone.
+	// On in DefaultConfig; off in BaselineConfig.
+	SweepSparesKeyword bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -1105,6 +1113,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DeclaredRemovalDooms = true
 	// #8100: "destroy all creatures with flying" spares the rest.
 	c.SweepOnlyKeyword = true
+	// #8191: "each creature without flying" spares the fliers.
+	c.SweepSparesKeyword = true
 	// The mixed-table study (#3615): Warren Soultrader's 1 life.
 	c.DoomedLifeOutlets = true
 	// #7372: no dying-anyway bar for a token made in response.
@@ -1164,6 +1174,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweeps = false
 	c.DeclaredRemovalDooms = false
 	c.SweepOnlyKeyword = false
+	c.SweepSparesKeyword = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false

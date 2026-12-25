@@ -5010,8 +5010,12 @@ into another card from its owner's hand.
   `opponents_only` comes with it. The class and `spares_keyword` are then
   the whole set, even with `partial`, which stays for a reader that knows
   neither field.
-- `spares_keyword`: creatures with this keyword are spared by a
-  `defending_player` sweep (Scalding Salamander's "without flying").
+- `spares_keyword`: creatures with this keyword are spared by the
+  sweep: Scalding Salamander's `defending_player` sweep, and since #8191
+  any sweep, such as Earthquake's and Earth's "each creature without
+  flying". Sent with `partial`, which stays for a reader that doesn't know
+  the field. With it, the class less the keyword's holders is the whole
+  set.
 - `only_keyword` (#8100): only permanents of the class with this keyword
   are removed (Whiptongue Hydra's and Whirlwind's "destroy all creatures
   with flying"). Sent with `partial`, which stays for a reader that

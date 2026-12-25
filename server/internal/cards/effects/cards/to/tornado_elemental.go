@@ -37,7 +37,7 @@ func init() {
 				effects.WhenThisEnters("Tornado Elemental — it deals 6 damage to each creature with flying", func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.HasKeyword("flying")), 6)
 				}),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true, OnlyKeyword: "flying"}}),
 		},
 	})
 }

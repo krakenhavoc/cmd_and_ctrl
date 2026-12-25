@@ -2912,9 +2912,12 @@ type Sweep struct {
 	// and SparesKeyword are the whole printed set, whatever Partial says:
 	// Partial stays for a reader that knows neither.
 	DefendingPlayer bool
-	// SparesKeyword is a keyword whose holders a DefendingPlayer sweep
-	// spares: Scalding Salamander's "each creature without flying"
-	// (#7499). Declared with Partial.
+	// SparesKeyword is a keyword whose holders the sweep spares: Scalding
+	// Salamander's DefendingPlayer "each creature without flying" (#7499),
+	// and since #8191 any sweep's, such as Earthquake's. Declared with
+	// Partial, which a reader that does not know it still prices as an
+	// upper bound; with it, Matches less the keyword's holders is the
+	// whole printed set.
 	SparesKeyword string
 	// OnlyKeyword is a keyword the sweep's class must also have: it
 	// removes only the permanents of Matches with it. Whiptongue

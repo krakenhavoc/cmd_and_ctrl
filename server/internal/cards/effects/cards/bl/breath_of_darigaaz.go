@@ -24,7 +24,7 @@ func init() {
 		Name:          "Breath of Darigaaz",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Kicker("{2}")},
-		Purpose:       game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:       game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := 1
 			if ctx.WasKicked() {
