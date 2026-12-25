@@ -3546,7 +3546,10 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its
   bullets and their 6 life, Four Knocks `Draws: 1`
-  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)). A row
+  ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)). A
+  `game.FiresYourUpkeep` row may declare `ControllerLosesLife` the same way:
+  Phyrexian Arena is `Draws: 1, ControllerLosesLife: 1`
+  ([#8169](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8169)). A row
   that makes mana, or whose amount the board decides, declares none.
   A trigger on "whenever you attack" (any attacker, not only the source)
   fires `game.FiresYouAttack`, and `PerOpponent` says one firing repeats
@@ -3644,7 +3647,7 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   declares either and reaches something they control (ADR 0009, #3882).
   A permanent whose enters effect is a wipe keeps its `Sweep` on the card.
 - `effects.Register` refuses a negative amount, `ControllerLosesLife` off
-  an any-player row, `DeathPayoff` or `LandfallPayoff` off a triggered
+  an any-player row or a `your_first_main` or `your_upkeep` trigger, `DeathPayoff` or `LandfallPayoff` off a triggered
   row, a `LandfallPayoff` that pays nothing, and a malformed `Sweep`.
 - After declaring a wipe, run the manual dump audit
   (`go test ./internal/decks/ -run RealDumpPurpose -v` with

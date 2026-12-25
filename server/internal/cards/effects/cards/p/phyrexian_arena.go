@@ -29,10 +29,13 @@ func init() {
 		Name:         "Phyrexian Arena",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.Do(
+			// #8169: the row declares its card and its life, so the bot
+			// prices the cast as the engine it is (Fires your_upkeep, one
+			// draw, 1 life a firing) instead of a bare enchantment.
+			effects.TriggerWithPurpose(effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.Do(
 				effects.DrawCards{N: 1},
 				effects.GainLife{Amount: -1},
-			)),
+			)), game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 1}),
 		},
 	})
 }

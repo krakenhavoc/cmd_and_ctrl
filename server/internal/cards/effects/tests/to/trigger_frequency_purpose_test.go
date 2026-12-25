@@ -50,6 +50,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"0b620775-70a5-4423-8453-e403a5b79554", "Kamber, the Plunderer", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1, Tokens: 1}}},
 		{"127de52b-df75-4342-95a0-20d84c5bf916", "The Meathook Massacre", []game.Purpose{{Fires: game.FiresOpponentCreatureDies, LifeGain: 1}}},
 		{"153376c9-dffd-458c-8ce3-a4c8269bc4e9", "Smothering Tithe", []game.Purpose{{Fires: game.FiresOpponentDraw, Tokens: 1}}},
+		// #8169: a card each upkeep, and the life it costs.
+		{"ee579a32-a048-4335-b966-231ba731cdea", "Phyrexian Arena", []game.Purpose{{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 1}}},
 		{"49be65fd-3755-410d-b0dc-2e5861ea2552", "Thopter Spy Network", []game.Purpose{
 			{Fires: game.FiresYourUpkeep, Tokens: 1, CreatureTokens: 1},
 			{Fires: game.FiresCombatDamageToPlayer, Draws: 1},
@@ -292,7 +294,9 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"its power beside a printed amount", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, DamageEachOpponentPower: true}, "beside a printed"},
 		{"a count not in lowercase", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "Dwarf"}, "not one lowercase word"},
 		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
-		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
+		// #8169: Phyrexian Arena's 1 life a firing.
+		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, ""},
+		{"life lost each opponent's upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresOpponentUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
 		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
 		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
 		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},

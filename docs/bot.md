@@ -16740,6 +16740,11 @@ switch that prices it. `BaselineConfig()` turns all three off, and
   row that fires on each of the next two turns, less its
   `controller_loses_life` over both. It is never worth less than nothing, since
   the Connections let their controller choose fewer bullets.
+- `Config.PriceUpkeepRowLife` (`upkeep_row_life.go`, #8169): a `fires:
+  your_upkeep` row may declare `controller_loses_life` too (Phyrexian Arena's
+  draw and 1 life). It is charged the same way, over both turns, and a yield
+  below nothing counts as none. Off, such a row isn't read, as before Phyrexian
+  Arena declared it. [Measurement](bot-measurements/8169-an-upkeep-draw-that-costs-life.md).
 - `Config.PriceEnterSteals` (`enter_steal.go`): a permanent whose enters trigger
   takes a target (`enters_steals`; Thieving Skydiver only when kicked, up to
   mana value X) is worth the best opposing pick, as removal and as the bot's own

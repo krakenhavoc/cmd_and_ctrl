@@ -92,7 +92,8 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 		}
 		switch pp.Fires {
 		case "your_upkeep":
-			v += once * engineTurns
+			// #8169 (upkeep_row_life.go).
+			v += st.upkeepRowYield(cfg, pp, once, seat)
 		case "your_first_main":
 			// #7654 (first_main_rows.go).
 			v += st.firstMainYield(cfg, pp, once, seat)
