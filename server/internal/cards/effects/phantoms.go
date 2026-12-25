@@ -24,9 +24,10 @@ func PhantomReplacements(name string, n int) []game.ReplacementEffect {
 	return []game.ReplacementEffect{
 		B10EntersWithCounters(game.CounterPlusOne, n, fmt.Sprintf("%s: enters with %d +1/+1 counters", name, n)),
 		PreventDamageDealtTo(PreventionStatic{
-			To:    ToThisCreature,
-			Then:  RemoveACounterFromThisBody,
-			Label: name + " — prevent damage to it and remove a +1/+1 counter",
+			To:          ToThisCreature,
+			Then:        RemoveACounterFromThisBody,
+			ThenIsFixed: true,
+			Label:       name + " — prevent damage to it and remove a +1/+1 counter",
 		}),
 	}
 }

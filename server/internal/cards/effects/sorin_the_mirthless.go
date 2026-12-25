@@ -54,8 +54,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−2: Create a 2/3 black Vampire creature token with flying and lifelink.",
-				Cost:  LoyaltyCost(-2),
+				Label:   "−2: Create a 2/3 black Vampire creature token with flying and lifelink.",
+				Cost:    LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 3, CreatureTokenKeywords: "flying,lifelink"},
 				Effect: Do(CreateToken{
 					Template: TokenCard("2/3 black Vampire with flying and lifelink"),
 					N:        1,

@@ -3,6 +3,13 @@ package heuristic
 // ManaConfig holds the switches and numbers for rocks, ramp,
 // treasures, taxes and what spare mana is spent on. Config embeds it.
 type ManaConfig struct {
+	// CountUntappedEntries counts the mana of a land that would enter
+	// tapped while a permanent of the bot's untaps it at once
+	// (tapped_entries.go, #7631: Cultivate's land under Amulet of Vigor),
+	// in the turn plan, the land drop and the search. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CountUntappedEntries`.
+	CountUntappedEntries bool
 	// SacrificedRockUntaps charges a tapped mana rock that a row
 	// sacrifices for its own effect its untapped value: the tapped
 	// discount is for this turn only (sacrificed_rock.go, #7149:
@@ -520,6 +527,8 @@ func manaDefaults(c *ManaConfig) {
 	// #7574: Academy Loremaster's draw against its spell tax.
 	c.PriceDrawTax = true
 	c.TaxKeepsRemoval = true
+	// #7631: Amulet of Vigor's lands are mana this turn.
+	c.CountUntappedEntries = true
 	// #7149: a sacrificed rock costs its untapped value.
 	c.SacrificedRockUntaps = true
 	// #6655: Dockside Extortionist's Treasures.
@@ -622,6 +631,7 @@ func manaBaseline(c *ManaConfig) {
 	c.TaxReadsMainPhase = false
 	c.PriceDrawTax = false
 	c.TaxKeepsRemoval = false
+	c.CountUntappedEntries = false
 	c.SacrificedRockUntaps = false
 	c.PriceCountedTreasures = false
 	c.LookPickFarDiscount = false

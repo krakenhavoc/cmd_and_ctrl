@@ -22,7 +22,7 @@ func init() {
 		Name:         "Rolling Temblor",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+		Purpose:          game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, SparesKeyword: "flying"}},
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{R}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

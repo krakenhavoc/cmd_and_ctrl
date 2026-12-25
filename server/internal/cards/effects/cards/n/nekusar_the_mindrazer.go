@@ -42,7 +42,7 @@ func init() {
 					return effects.B35DrawStepBegan(ev)
 				},
 				Key:     "Nekusar, the Mindrazer — that player draws an additional card",
-				Purpose: game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1},
+				Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
 				Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 			},
 			{

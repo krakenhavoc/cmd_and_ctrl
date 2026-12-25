@@ -33,7 +33,7 @@ func init() {
 			effects.CostsLessEach(effects.StdB63GreatestElementalManaValue(),
 				"This spell costs {X} less to cast, where X is the greatest mana value among Elementals you control."),
 		},
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Elemental"}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.CrestingMosasaurusYouCastIt),
 				"Sunderflock — return all non-Elemental creatures to their owners' hands",

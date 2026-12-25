@@ -27,7 +27,7 @@ func init() {
 		OracleID: "f0881756-de74-43b1-a9fe-c2fde93faf5a",
 		Name:     "Subterranean Tremors",
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}},
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		OnResolve: effects.ResolveSteps(

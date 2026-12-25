@@ -28,10 +28,11 @@ func init() {
 		Replacements: []game.ReplacementEffect{
 			effects.B10EntersWithCounters(game.CounterPlusOne, 4, "Oathsworn Knight: enters with four +1/+1 counters"),
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
-				To:    effects.ToThisCreature,
-				While: effects.WhileItHasAPlusOneCounter,
-				Then:  effects.RemoveACounterFromThisBody,
-				Label: "Oathsworn Knight — prevent damage to it and remove a +1/+1 counter",
+				To:          effects.ToThisCreature,
+				While:       effects.WhileItHasAPlusOneCounter,
+				Then:        effects.RemoveACounterFromThisBody,
+				ThenIsFixed: true,
+				Label:       "Oathsworn Knight — prevent damage to it and remove a +1/+1 counter",
 			}),
 		},
 	})

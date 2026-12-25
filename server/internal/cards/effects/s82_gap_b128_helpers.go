@@ -15,8 +15,9 @@ import (
 // player (Gideon Blackblade's, on any creature).
 func GapB128PreventDamageToThisOnYourTurn(label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true,
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return ev.Kind == game.RepEventDamage && ev.DamageTarget == src.InstanceID && IsActivePlayer(g, src.Controller)
 		},

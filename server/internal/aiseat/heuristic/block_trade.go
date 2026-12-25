@@ -56,6 +56,9 @@ func (p *Policy) tradeKillBase(st *state, atk *protocol.CardView) float64 {
 	if p.cfg.BlockKillReturns && returnsByItself(atk) {
 		return 0 // #7637 (block_returns.go)
 	}
+	if p.cfg.BlockKillReturnsDying && st.returnedAsItDies(atk) {
+		return 0 // #8176 (block_returns.go)
+	}
 	v := p.blockKillValue(st, atk)
 	if !p.cfg.BlockTradeCosts || atk == nil {
 		return v

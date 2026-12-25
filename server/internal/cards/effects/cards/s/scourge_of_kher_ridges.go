@@ -31,7 +31,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{1}{R}: This creature deals 2 damage to each creature without flying.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, SparesKeyword: "flying"}},
 				Cost:    effects.ManaCost("{1}{R}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 2)
@@ -39,7 +39,7 @@ func init() {
 			},
 			{
 				Label:   "{5}{R}: This creature deals 6 damage to each other creature with flying.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true}},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true, OnlyKeyword: "flying"}},
 				Cost:    effects.ManaCost("{5}{R}"),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					source := item.SourceCardID

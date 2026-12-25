@@ -34,9 +34,10 @@ func init() {
 		StartingLoyalty: 4,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 1/1 colorless Servo artifact creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: saheeliGiftedServo,
+				Label:   "+1: Create a 1/1 colorless Servo artifact creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+				Effect:  saheeliGiftedServo,
 			},
 			{
 				Label:  "+1: The next spell you cast this turn has affinity for artifacts.",

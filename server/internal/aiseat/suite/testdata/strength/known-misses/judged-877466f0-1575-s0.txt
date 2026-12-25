@@ -1,1 +1,0 @@
-judged (attack): The bot passed with Command Tower untapped instead of giving Shifting Ceratops haste for G, leaving 5 power at home. [#7150]

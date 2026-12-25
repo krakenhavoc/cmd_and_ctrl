@@ -125,6 +125,13 @@ type TimingConfig struct {
 	// keeps, the sorcery-speed casts don't (flash_hold_rest.go, #7733).
 	// On in DefaultConfig; off in BaselineConfig.
 	FlashHoldCastsTheRest bool
+	// FlashHoldRestKeepsMana skips, among FlashHoldCastsTheRest's casts,
+	// one that leaves the held card unpayable when half the held card's
+	// price is worth more (flash_hold_rest.go, #8200): Mirko from the command zone at 3
+	// life left 3 of the 10 mana a held Ancient Stone Idol needed. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FlashHoldRestKeepsMana`.
+	FlashHoldRestKeepsMana bool
 	// HoldModalInstants holds a modal instant whose chosen modes only hit
 	// players (Kolaghan's Command's discard and 2 damage to a player) in
 	// the bot's own main phase when it is the line's only cast, for the
@@ -355,6 +362,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldFlashCreatures = true
 	// #7733: and its pass keeps the sorcery-speed casts.
 	c.FlashHoldCastsTheRest = true
+	// #8200: but not with the held card's mana.
+	c.FlashHoldRestKeepsMana = true
 	// #7718: and a modal instant fired at players.
 	c.HoldModalInstants = true
 	// #6692: a mana sink waits for the stack to resolve.
@@ -429,6 +438,7 @@ func timingBaseline(c *TimingConfig) {
 	c.EndStepDrawEdge = 0
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
+	c.FlashHoldRestKeepsMana = false
 	c.HoldModalInstants = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false

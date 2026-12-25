@@ -47,7 +47,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// Chapter I bounces every creature but the five sea types, as
 		// Cresting Mosasaurus does (ADR 0126 owner decision 2).
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Kraken,Leviathan,Merfolk,Octopus,Serpent"}},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{2}"), name+" — ward {2}"),
 			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "return each creature that isn't a Kraken, Leviathan, Merfolk, Octopus, or Serpent to its owner's hand"),

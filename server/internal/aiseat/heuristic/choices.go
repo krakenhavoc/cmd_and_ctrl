@@ -283,6 +283,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.tapOrUntapValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #7952: "choose Believe or Doubt" by what each word turns on
+		// (named_option.go).
+		if v, why, ok := p.namedOptionValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 	case choiceCreatureType:
 		// #7756: Kindred Dominance's type keeps the most
 		// (chosen_type_keep.go).
@@ -1636,6 +1641,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// payoff less X (sacrifice_payoff.go).
 		if v, ok := p.sacrificePayoffValue(st, ch, cp.CardIDs); ok {
 			return v, "sacrifice for its payoff"
+		}
+		// #7952: "you may return a nonland permanent you own; if you do,
+		// draw a card" (named_option.go).
+		if v, ok := p.ownReturnValue(st, ch, cp.CardIDs); ok {
+			return v, "return our own for a card, less its replay"
 		}
 		// #7085: Benthic Anomaly's "choose one of those creatures to
 		// copy" copies the best (foreign_picks.go).

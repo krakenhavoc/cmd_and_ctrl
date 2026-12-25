@@ -25,11 +25,12 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageASourceWouldDeal(effects.PreventionStatic{
-				To:     effects.ToThisCreature,
-				Damage: effects.CombatDamage,
-				From:   effects.FromACreature(),
-				Then:   effects.ACounterOnThisBody,
-				Label:  "Ironscale Hydra — prevent a creature's combat damage to it and put a +1/+1 counter on it",
+				To:          effects.ToThisCreature,
+				Damage:      effects.CombatDamage,
+				From:        effects.FromACreature(),
+				Then:        effects.ACounterOnThisBody,
+				ThenIsFixed: true,
+				Label:       "Ironscale Hydra — prevent a creature's combat damage to it and put a +1/+1 counter on it",
 			}),
 		},
 	})

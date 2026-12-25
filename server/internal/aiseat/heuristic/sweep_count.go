@@ -82,7 +82,7 @@ func (st *state) sweepCount(s *protocol.SweepView, targets []targetRef) (int, bo
 		if sub == "" {
 			return 0, false
 		}
-		return st.countMine(func(c *protocol.CardView) bool { return hasSubtypeWord(c, sub) }), true
+		return st.countMine(func(c *protocol.CardView) bool { return hasAnySubtypeWord(c, sub) }), true
 	case "artifact_creatures_you_control":
 		return st.countMine(func(c *protocol.CardView) bool { return isCreature(c) && isType(c, "artifact") }), true
 	case "domain":
@@ -181,6 +181,17 @@ func (st *state) countMine(keep func(*protocol.CardView) bool) int {
 		}
 	}
 	return n
+}
+
+// hasAnySubtypeWord reports whether the card has one of subs, subtypes
+// joined by commas ("Insect,Rat,Spider,Squirrel", #7974).
+func hasAnySubtypeWord(c *protocol.CardView, subs string) bool {
+	for sub := range strings.SplitSeq(strings.ToLower(subs), ",") {
+		if hasSubtypeWord(c, sub) {
+			return true
+		}
+	}
+	return false
 }
 
 // hasSubtypeWord reports whether the card's type line names subtype

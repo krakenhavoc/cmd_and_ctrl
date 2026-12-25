@@ -58,8 +58,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Create a 1/1 black Vampire creature token with lifelink.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Create a 1/1 black Vampire creature token with lifelink.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"},
 				Effect: effects.Do(effects.CreateToken{
 					Template: effects.TokenCard("1/1 black Vampire with lifelink"),
 					N:        1,

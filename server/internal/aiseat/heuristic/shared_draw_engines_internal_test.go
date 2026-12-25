@@ -82,6 +82,19 @@ func TestSharedDrawEnginePrice(t *testing.T) {
 	if got := price(on, tapped); got <= untapped || got >= before {
 		t.Errorf("a tapped Howling Mine is priced %.3f, want between %.3f and %.3f: it gives one draw fewer", got, untapped, before)
 	}
+	// Only the Mine's own text stops while it's tapped: an attacking
+	// Nekusar still draws.
+	st := New().newState(in)
+	loss := func(typeLine string, tapped bool) float64 {
+		return st.sharedDrawLoss(on, &protocol.CardView{Controller: "someone else", TypeLine: typeLine, Tapped: tapped,
+			AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Purpose: &protocol.PurposeView{DrawStepDraws: 1}}}})
+	}
+	if up, down := loss("Creature", false), loss("Creature", true); up <= 0 || up != down {
+		t.Errorf("a creature with the row costs the bot %.3f untapped and %.3f tapped, want the same", up, down)
+	}
+	if up, down := loss("Artifact", false), loss("Artifact", true); down <= 0 || down >= up {
+		t.Errorf("an artifact with the row costs the bot %.3f untapped and %.3f tapped, want less tapped", up, down)
+	}
 	// With a library this short the bot wants no more cards.
 	short := func(_ *protocol.CardView, s *protocol.PlayerView) { s.Library.Count = 6 }
 	if got := price(on, short); math.Abs(got-before) > 1e-9 {
@@ -98,7 +111,7 @@ func TestSharedDrawEnginePrice(t *testing.T) {
 		t.Errorf("a one-sided draw engine is priced %.3f, want more than the Mine's old %.3f", got, before)
 	}
 	// Two cards each never take the price below nothing.
-	if got := price(on, row(protocol.PurposeView{Fires: "each_draw_step", Draws: 2})); got != 0 {
+	if got := price(on, row(protocol.PurposeView{DrawStepDraws: 2})); got != 0 {
 		t.Errorf("a permanent that gives the bot two cards a turn is priced %.3f, want 0", got)
 	}
 }

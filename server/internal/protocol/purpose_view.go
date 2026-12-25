@@ -276,6 +276,17 @@ type PurposeView struct {
 	// one of them (of mana value FreeCastMaxManaValue or less, when that
 	// is set) may be cast free (#7941, Aetherworks Marvel's 6).
 	FreeCastTopCount int `json:"free_cast_top_count,omitempty"`
+	// FreeCastFromHandMaxMV: as the spell resolves its controller may cast
+	// one spell of at most this mana value free from their hand (#7974,
+	// Rishkar's Expertise 5). Not an amount: Priced ignores it.
+	FreeCastFromHandMaxMV int `json:"free_cast_from_hand_max_mv,omitempty"`
+	// FreeWithCommander: the spell costs no mana while its controller
+	// controls a commander (#7974, Flawless Maneuver). Priced ignores it.
+	FreeWithCommander bool `json:"free_with_commander,omitempty"`
+	// DrawStepDraws: a triggered row has each player draw this many
+	// additional cards in their own draw step (#7974, Howling Mine 1).
+	// Priced ignores it.
+	DrawStepDraws int `json:"draw_step_draws,omitempty"`
 	// RevealsTopDrains: a triggered row that reveals the top card of its
 	// controller's library, puts it into their hand, and makes each
 	// opponent lose life equal to its mana value (#7953, Yuriko).
@@ -445,7 +456,8 @@ type PurposeView struct {
 	// (#6610).
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
-	// "your_first_main" (#7654), "opponent_draw", "combat_damage_to_player", "creature_enters",
+	// "your_first_main" (#7654), "opponent_draw", "opponent_second_draw" (#7974, each opponent's
+	// second card in a turn), "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "you_attack_player" (#7638, once for each player attacked),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
@@ -455,13 +467,12 @@ type PurposeView struct {
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
-	// +1/+1 counters put on its source), "you_surveil" (#7150),
-	// "opponent_upkeep" or "each_upkeep" (#7617), "opponent_loses_life"
-	// (#8011, each life loss of an opponent of its controller's),
-	// "each_draw_step" (#7717, every player's draw step, for that
-	// player: its draws are theirs, not its controller's), once per
-	// event. The row's other
-	// amounts are what one firing does. Not an amount: Priced ignores it.
+	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
+	// (#7952, a nontoken creature its controller controls), "you_surveil"
+	// (#7150), "opponent_upkeep" or "each_upkeep" (#7617),
+	// "opponent_loses_life" (#8011, each life loss of an opponent of its
+	// controller's), once per event. The row's other amounts are what one
+	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
 	// attacks with at least this many creatures (#6922): Aurelia, the
@@ -479,9 +490,6 @@ type PurposeView struct {
 	// event (#7080): Gourmand's Talent's "for the first time each turn".
 	// Not an amount: Priced ignores it.
 	OncePerTurn bool `json:"once_per_turn,omitempty"`
-	// WhileUntapped: the each_draw_step row does nothing while its source
-	// is tapped (#7717): Howling Mine. Not an amount: Priced ignores it.
-	WhileUntapped bool `json:"while_untapped,omitempty"`
 	// EnteringCounters is the +1/+1 counters a creature_enters row puts
 	// on the creature that fired it (#6595).
 	EnteringCounters int `json:"entering_counters,omitempty"`
@@ -528,6 +536,10 @@ type PurposeView struct {
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
 	SacrificedWithout string `json:"sacrificed_without,omitempty"`
+	// OwnReturnDraws: one firing lets its controller return one nonland
+	// permanent they own to their hand, and they draw this many cards only
+	// if they do (#7952). Priced ignores it: named_option.go reads it.
+	OwnReturnDraws int `json:"own_return_draws,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -624,6 +636,10 @@ type PurposeView struct {
 	// counters one firing puts on each attacking creature its controller
 	// controls (#6724): Drana, Liberator of Malakir's 1.
 	AttackerCounters int `json:"attacker_counters,omitempty"`
+	// LoseLifeEachOpponentCounted: on a combat_damage_to_player row, what
+	// is counted for the life each opponent loses (#7631):
+	// "creature_cards_in_your_graveyard" for Black Widow, Daring Operative.
+	LoseLifeEachOpponentCounted string `json:"lose_life_each_opponent_counted,omitempty"`
 	// LifeGain is the life its controller gains.
 	LifeGain int `json:"life_gain,omitempty"`
 	// AwakenLand is the N of "Awaken N—[cost]": the +1/+1 counters put
@@ -639,6 +655,11 @@ type PurposeView struct {
 	// card of a permanent that doubles them (#3146): Ancient
 	// Greenwarden 1.
 	LandfallExtraTriggers int `json:"landfall_extra_triggers,omitempty"`
+	// UntapsTappedEntries names what its controller would have enter tapped
+	// that is untapped at once (#7631): "permanents" on Amulet of Vigor's
+	// triggered row, "lands" on the card of a permanent that has them enter
+	// untapped (Horizon Explorer).
+	UntapsTappedEntries string `json:"untaps_tapped_entries,omitempty"`
 	// InstantSorceryExtraTriggers is how many additional times a
 	// triggered ability of a permanent its controller controls
 	// triggers when an instant or sorcery cast causes it to, on the
@@ -705,6 +726,11 @@ type PurposeView struct {
 	// death puts back onto the battlefield as a noncreature permanent
 	// (Enduring Curiosity).
 	ReturnsSource string `json:"returns_source,omitempty"`
+	// ReturnsDying: on a triggered row of a permanent, which of its
+	// controller's creatures it returns to the battlefield as they die
+	// (#8176): "nonflying", each nontoken creature without flying
+	// (Luminous Broodmoth).
+	ReturnsDying string `json:"returns_dying,omitempty"`
 	// GraveyardTeamWith: while this card is in its controller's graveyard
 	// and they control a land of this type (lower case), creatures they
 	// control have a keyword (#7141): Brawn "forest". On the card.
@@ -900,7 +926,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
-	q.AttackersAtLeast, q.OncePerTurn, q.WhileUntapped, q.CastSpells = 0, false, false, ""
+	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
 	q.AttackerMinPower = 0
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
@@ -908,6 +934,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
 	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
+	q.OwnReturnDraws = 0
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
@@ -946,6 +973,9 @@ func (p *PurposeView) Priced() bool {
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
+	// And a permanent that returns its controller's dying creatures,
+	// which the blocks read (block_returns.go, #8176).
+	q.ReturnsDying = ""
 	// And what a death does by its source's power, and a clause that works
 	// from the graveyard, which the drains and the blocks read (#7141).
 	q.DamageEachOpponentPower, q.GraveyardTeamWith = false, ""
@@ -1071,6 +1101,9 @@ func (p *PurposeView) Priced() bool {
 	// battlefield free (#7041, #6665, unused_rows.go).
 	q.FreeCastTop, q.FreeCastMaxManaValue, q.FreePlayExiled, q.PutsCreatureFromHandOrTop = "", 0, "", false
 	q.FreeCastTopCount = 0
+	// Nor a free cast from hand, a cost a commander waives, or what each
+	// draw step adds (#7974): each is read by its own rule.
+	q.FreeCastFromHandMaxMV, q.FreeWithCommander, q.DrawStepDraws = 0, false, 0
 	// What a reveal off the top drains is read by the put-back's price
 	// alone (#7953, reveal_drain_top.go).
 	q.RevealsTopDrains = false
@@ -1089,6 +1122,12 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// And a hit's counted drain, by the casts that wait for it (#7631,
+	// graveyard_drain_first.go).
+	q.LoseLifeEachOpponentCounted = ""
+	// And what untaps a land that enters tapped, by the mana the turn plan
+	// counts (#7631, tapped_entries.go).
+	q.UntapsTappedEntries = ""
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
@@ -1629,9 +1668,11 @@ type SweepView struct {
 	// AmountCounted names what a counted amount counts as it resolves
 	// (game.SweepCounts, #6703); Amount is then added to the count.
 	AmountCounted string `json:"amount_counted,omitempty"`
-	// CountSubtype is the subtype a subtype_you_control count counts.
+	// CountSubtype is the subtype a subtype_you_control count counts, or
+	// several joined by commas (#7974).
 	CountSubtype string `json:"count_subtype,omitempty"`
-	// SparesSubtype: permanents with this subtype are spared.
+	// SparesSubtype: permanents with this subtype, or any of several
+	// joined by commas, are spared.
 	SparesSubtype string `json:"spares_subtype,omitempty"`
 	// SparesChosenType: creatures of the type chosen as it resolves are
 	// spared (Kindred Dominance, #7756).
@@ -1650,7 +1691,10 @@ type SweepView struct {
 	// defending player controls is removed, and SparesKeyword is all of
 	// the class it spares (#7499).
 	DefendingPlayer bool `json:"defending_player,omitempty"`
-	// SparesKeyword: a defending_player sweep spares creatures with it.
+	// SparesKeyword: the sweep spares creatures with it: a
+	// defending_player sweep (#7499), and any other ("each creature
+	// without flying", #8191). Sent with partial; with it, the class less
+	// the keyword's holders is the whole set.
 	SparesKeyword string `json:"spares_keyword,omitempty"`
 	// OnlyKeyword: only permanents of the class with this keyword are
 	// removed ("destroy all creatures with flying", #8100). Sent with
@@ -1773,6 +1817,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FreeCastTop:                 p.FreeCastTop,
 		FreeCastMaxManaValue:        p.FreeCastMaxManaValue,
 		FreeCastTopCount:            p.FreeCastTopCount,
+		FreeCastFromHandMaxMV:       p.FreeCastFromHandMaxMV,
+		FreeWithCommander:           p.FreeWithCommander,
+		DrawStepDraws:               p.DrawStepDraws,
 		RevealsTopDrains:            p.RevealsTopDrains,
 		FreePlayExiled:              p.FreePlayExiled,
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
@@ -1821,6 +1868,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageDefender:              p.DamageDefender,
 		DamageEachOpponentPerType:   p.DamageEachOpponentPerType,
 		HalvesLife:                  p.HalvesLife,
+		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
@@ -1837,6 +1885,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		AwakenLand:                  p.AwakenLand,
 		ExtraLandDrops:              p.ExtraLandDrops,
 		LandfallExtraTriggers:       p.LandfallExtraTriggers,
+		UntapsTappedEntries:         string(p.UntapsTappedEntries),
 		InstantSorceryExtraTriggers: p.InstantSorceryExtraTriggers,
 		DeathExtraTriggers:          p.DeathExtraTriggers,
 		ControlPassesEachUpkeep:     p.ControlPassesEachUpkeep,
@@ -1852,6 +1901,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
+		ReturnsDying:                p.ReturnsDying,
 		GraveyardTeamWith:           p.GraveyardTeamWith,
 		GraveyardTeamKeyword:        p.GraveyardTeamKeyword,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic,
@@ -1875,7 +1925,6 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		AttackerMinPower:            p.AttackerMinPower,
 		PerOpponent:                 p.PerOpponent,
 		OncePerTurn:                 p.OncePerTurn,
-		WhileUntapped:               p.WhileUntapped,
 		EnteringCounters:            p.EnteringCounters,
 		EnteringDamage:              p.EnteringDamage,
 		DrawsAtPower:                p.DrawsAtPower,
@@ -1888,6 +1937,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PlayerSacrifices:            p.PlayerSacrifices,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
+		OwnReturnDraws:              p.OwnReturnDraws,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
 		Manifests:                   p.Manifests,

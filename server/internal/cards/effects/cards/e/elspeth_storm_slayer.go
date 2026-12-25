@@ -49,9 +49,10 @@ func init() {
 		Replacements:    []game.ReplacementEffect{effects.TokensDoubled("Elspeth, Storm Slayer: double tokens")},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 1/1 white Soldier creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1}),
+				Label:   "+1: Create a 1/1 white Soldier creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Soldier"), N: 1}),
 			},
 			{
 				Label: "0: Put a +1/+1 counter on each creature you control. Those creatures gain flying until your next turn.",

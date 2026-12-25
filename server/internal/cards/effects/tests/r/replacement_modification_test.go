@@ -118,9 +118,12 @@ func modificationProblems(r game.ReplacementEffect) (problems []string) {
 		}
 		return nil
 	}
-	if r.Replace == nil || r.Optional || r.SelfReplacement || r.EntryOnly ||
+	if r.Replace == nil || r.Optional || r.SelfReplacement ||
 		r.RedirectsDamage || r.ActsOnItsSource || r.ThenInstead || r.Then.Key() != "" {
 		return []string{"it is declared beside a question, a rider or the card's own move"}
+	}
+	if ownEntryRow(r) {
+		problems = append(problems, ownEntryProblems(r)...)
 	}
 	// Two sources that differ in everything a Replace has read off one: a
 	// fixed modification reads nothing from either.
@@ -158,13 +161,64 @@ func modificationProblems(r game.ReplacementEffect) (problems []string) {
 	return problems
 }
 
+// ownEntryRow is a row a permanent has on its own entry: one marked so, or
+// one that applies to its own object entering without asking the game.
+func ownEntryRow(r game.ReplacementEffect) (own bool) {
+	if r.EntryOnly || r.SelfEntersTapped || r.SelfEntryCounters != nil {
+		return true
+	}
+	defer func() {
+		if recover() != nil {
+			own = false
+		}
+	}()
+	me := &game.Card{InstanceID: uuid.New()}
+	entry := game.ReplacementEvent{Kind: game.RepEventMove, CardID: me.InstanceID, OldZone: game.ZoneStack, NewZone: game.ZoneBattlefield}
+	if r.AppliesTo == nil || !r.AppliesTo(&entry, nil, me) {
+		return false
+	}
+	entry.CardID = uuid.New()
+	return !r.AppliesTo(&entry, nil, me) // Orb of Dreams' reaches every permanent
+}
+
+// ownEntryProblems is what is wrong with an own entry row's declaration
+// (#7931): it must be an entry change, and the row must apply to every
+// entry of its permanent and to nothing else. A row with a condition (a
+// check land, "if you played it from your hand") stays undeclared. The
+// condition may read the game, so a nil one panics into the caller's
+// recover; one that reads the event is met by the variants.
+func ownEntryProblems(r game.ReplacementEffect) (problems []string) {
+	me := &game.Card{InstanceID: uuid.New(), Controller: uuid.New(), Owner: uuid.New()}
+	for _, from := range []game.ZoneKind{game.ZoneStack, game.ZoneHand, game.ZoneLibrary, game.ZoneGraveyard, game.ZoneExile, game.ZoneCommand, ""} {
+		for _, tapped := range []bool{false, true} {
+			ev := game.ReplacementEvent{ID: 7, Kind: game.RepEventMove, Actor: uuid.New(), CardID: me.InstanceID,
+				OldZone: from, NewZone: game.ZoneBattlefield, NewZoneOwner: me.Owner, EntersTapped: tapped}
+			if r.AppliesTo == nil || !r.AppliesTo(&ev, nil, me) {
+				problems = append(problems, fmt.Sprintf("its own entry from %q (tapped %v) isn't changed", from, tapped))
+			}
+			ev.CardID = uuid.New()
+			if r.AppliesTo != nil && r.AppliesTo(&ev, nil, me) {
+				problems = append(problems, "it changes another permanent's entry")
+			}
+		}
+	}
+	entry := &game.ReplacementEvent{Kind: game.RepEventMove, NewZone: game.ZoneBattlefield}
+	if !r.Modification.Apply(entry) || entry.NewZone != game.ZoneBattlefield || !entry.EntersTapped && len(entry.EntersWithCounters) == 0 {
+		problems = append(problems, "it is no entry change")
+	}
+	return problems
+}
+
 func TestReplacementModificationsAreWhatReplaceDoes(t *testing.T) {
-	declared := 0
+	declared, own := 0, 0
 	check := func(name string, slot int, r game.ReplacementEffect) {
 		if !r.Modification.Declared() {
 			return
 		}
 		declared++
+		if ownEntryRow(r) {
+			own++
+		}
 		for _, p := range modificationProblems(r) {
 			t.Errorf("%s replacement %d (%q) declares a modification, but %s", name, slot, r.Label, p)
 		}
@@ -179,8 +233,8 @@ func TestReplacementModificationsAreWhatReplaceDoes(t *testing.T) {
 			}
 		}
 	}
-	if declared < 140 {
-		t.Errorf("%d declared modifications found, want at least 140: the test has lost sight of the catalog", declared)
+	if declared-own < 140 || own < 800 {
+		t.Errorf("%d declared modifications and %d of a card's own entry found, want at least 140 and 800: the test has lost sight of the catalog", declared-own, own)
 	}
 }
 
@@ -201,8 +255,30 @@ func TestAWrongModificationIsCaught(t *testing.T) {
 		t.Fatalf("a plain doubler is refused: %v", p)
 	}
 	may.Optional = true
+	guildgate := effects.SelfEntersTapped()
+	if p := modificationProblems(guildgate); len(p) != 0 {
+		t.Fatalf("a plain tapland is refused: %v", p)
+	}
+	fromHand := guildgate
+	fromHand.AppliesTo = func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
+		return guildgate.AppliesTo(ev, nil, src) && ev.OldZone == game.ZoneHand
+	}
+	checkLand := guildgate
+	checkLand.AppliesTo = func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
+		return guildgate.AppliesTo(ev, g, src) && len(g.Seats) > 0
+	}
+	twoKinds := effects.SelfEntersTappedWithCounters("charge", 1)
+	twoKinds.Replace = func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
+		ev.EntersTapped = true
+		ev.AddCounterAtETB("charge", 1)
+		ev.AddCounterAtETB("stun", 1)
+		return nil
+	}
 	for name, r := range map[string]game.ReplacementEffect{
-		"a may": may,
+		"a may":                          may,
+		"an own entry from hand only":    fromHand,
+		"an own entry with a condition":  checkLand,
+		"an own entry with two counters": twoKinds,
 		"a wrong factor": effect(game.EventDealDamage, game.ModifyMultiply(3), func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 			ev.DamageAmount *= 2
 			return nil

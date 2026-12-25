@@ -2898,6 +2898,12 @@ export interface PickOptionView {
   grants_to?: string[];
   /** The keyword stays rather than ending with the turn: a keyword counter (#7834). */
   grants_stays?: boolean;
+  /**
+   * ADR 0245 (#7952): on "as this enters, choose A or B", the abilities the
+   * permanent has with this word and not without it. For a bot's pricing;
+   * the client shows the label.
+   */
+  ability_rows?: AbilityRowView[];
 }
 
 export interface ReplacementOptionView {
@@ -5396,6 +5402,11 @@ export interface GraveyardLeavePayoffView {
 // docs/protocol.md "Declared purpose"). Bot data; the client does not
 // read it. Every field is absent when zero.
 export interface PurposeView {
+  /**
+   * #7952: one firing lets its controller return one nonland permanent they
+   * own to their hand, and they draw this many cards only if they do.
+   */
+  own_return_draws?: number;
   /** #7764: each player draws this many cards, a printed number. */
   each_player_draws?: number;
   /** Reliable fixed/X own-entry clauses; other replacements are not predicted. */
@@ -5473,6 +5484,12 @@ export interface PurposeView {
   mana_counted?: string;
   mana_count_subtype?: string;
   pile_split?: number;
+  // #7974: the most mana value of the spell it lets its controller cast
+  // free from hand, a cost a commander waives, and the additional cards a
+  // row has each player draw in their draw step. Bot data.
+  free_cast_from_hand_max_mv?: number;
+  free_with_commander?: boolean;
+  draw_step_draws?: number;
   // #7620: the stun counters an activated row that only taps its target
   // puts on it. Bot data.
   stuns_target?: number;
@@ -5559,6 +5576,9 @@ export interface PurposeView {
   // #7331: the spell surveils, then returns a creature card its controller
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
+  // #7631: on a `combat_damage_to_player` row, what is counted for the life
+  // each opponent loses (Black Widow, Daring Operative).
+  lose_life_each_opponent_counted?: "creature_cards_in_your_graveyard";
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium), the
   // creature cards in its controller's graveyard (Old Stickfingers), or
@@ -5640,6 +5660,10 @@ export interface PurposeView {
   // #3146: on the card of a landfall doubler (Ancient Greenwarden), how
   // many additional times each landfall trigger of its controller's fires.
   landfall_extra_triggers?: number;
+  // #7631: what its controller would have enter tapped that is untapped at
+  // once: every permanent on Amulet of Vigor's triggered row, lands on the
+  // card of a permanent that has them enter untapped (Horizon Explorer).
+  untaps_tapped_entries?: "permanents" | "lands";
   // #6610: on the card of a cast-trigger doubler (Veyran, Voice of
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.
@@ -5675,6 +5699,9 @@ export interface PurposeView {
   // "encore". #7619: or a triggered graveyard row that returns it for good
   // (Bloodghast), always "battlefield".
   returns_source?: string;
+  // #8176: on a triggered row of a permanent, which of its controller's
+  // creatures it returns as they die ("nonflying": Luminous Broodmoth).
+  returns_dying?: string;
   // #7242: a triggered row that exiles each card its controller discards
   // from their graveyard: "may" (Currency Converter) or "always" (Bag of
   // Holding).

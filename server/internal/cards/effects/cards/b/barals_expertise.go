@@ -28,6 +28,7 @@ func init() {
 		OracleID:     "a1cdcb8c-1e12-4d39-aa4a-db678a80df9c",
 		Name:         "Baral's Expertise",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{FreeCastFromHandMaxMV: 4}, // #7974
 		Targets:      effects.TargetPermanent("up to three target artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 3),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return ctx.Game.BounceCardsToHandKeyedForEffect(effects.LegalTargetIDs(ctx), ctx.ItemTail(baralsExpertiseFreeCastTail))

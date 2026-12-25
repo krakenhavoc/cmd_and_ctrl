@@ -40,7 +40,11 @@ type PastScrub struct {
 // It is for a process other than the server, so it takes no lock: it
 // refuses a game that is not quiet, and a file that changes under it is
 // left alone (replayfile.ErrChanged). dryRun writes nothing.
-func ScrubPastDeletion(dir string, gameID uuid.UUID, players []uuid.UUID, name string, dryRun bool, now time.Time) (PastScrub, error) {
+//
+// learned, if set, gets the names the files gave before any file changes:
+// afterwards nothing says them any more. It is not called for a game with
+// no files, and its error leaves the files alone.
+func ScrubPastDeletion(dir string, gameID uuid.UUID, players []uuid.UUID, name string, dryRun bool, now time.Time, learned func(names []string) error) (PastScrub, error) {
 	replay, rest := gameFiles(dir, gameID)
 	paths := append([]string{replay}, rest...)
 	found := false
@@ -64,6 +68,11 @@ func ScrubPastDeletion(dir string, gameID uuid.UUID, players []uuid.UUID, name s
 	s := newScrubber(players, name)
 	for _, p := range paths[:2] { // the restore point has no finished lines
 		if err := s.recoverNames(p); err != nil {
+			return PastScrub{}, err
+		}
+	}
+	if learned != nil {
+		if err := learned(slices.Clone(s.names)); err != nil {
 			return PastScrub{}, err
 		}
 	}

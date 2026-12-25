@@ -163,7 +163,6 @@ PurposeView.untaps_lands
 PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
 PurposeView.upkeep_sacrifices_self_without_creature
-PurposeView.while_untapped
 RematchView.accepted
 RematchView.left
 ReplayAnnotation

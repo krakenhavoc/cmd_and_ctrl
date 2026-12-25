@@ -57,9 +57,10 @@ func init() {
 				Effect:  effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}),
 			},
 			{
-				Label:  "−3: Create two 2/1 black Spider creature tokens with reach and menace.",
-				Cost:   effects.LoyaltyCost(-3),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.AfrB15SpiderToken), N: 2}),
+				Label:   "−3: Create two 2/1 black Spider creature tokens with reach and menace.",
+				Cost:    effects.LoyaltyCost(-3),
+				Purpose: game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 1, CreatureTokenKeywords: "reach,menace"},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.AfrB15SpiderToken), N: 2}),
 			},
 			{
 				Label:  "−8: You get an emblem with \"Whenever an opponent is dealt combat damage by one or more creatures you control, if that player lost less than 8 life this turn, they lose life equal to the difference.\"",

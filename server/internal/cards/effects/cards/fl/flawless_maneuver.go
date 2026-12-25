@@ -40,7 +40,7 @@ func init() {
 		OracleID:     "4e183439-17d2-47ff-9d99-5e22821d91e3",
 		Name:         "Flawless Maneuver",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive}, // #4734: indestructible for the team
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, FreeWithCommander: true}, // #4734: indestructible for the team
 		AlternativeCosts: []game.AlternativeCost{
 			effects.FreeIfYouControlCommander("Cast without paying its mana cost (you control a commander)"),
 		},

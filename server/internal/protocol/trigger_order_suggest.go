@@ -545,9 +545,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.MakesCounters = pu.SourceCounters > 0 || pu.EnteringCounters > 0
 		t.CountsBoard = pu.TeamPump != nil || pu.TokensPerControlled != "" || pu.DrawsCounted != ""
 		t.ReadsPower = pu.DrawsAtPower > 0
-		// #7717: an each_draw_step row's cards are the player's whose draw
-		// step it is, so its own text says whether its controller draws.
-		t.Draws = pu.Draws > 0 && pu.Fires != string(game.FiresEachDrawStep)
+		t.Draws = pu.Draws > 0
 		t.Discards = pu.Discards > 0
 		t.Filters = pu.Scry > 0
 		t.GainsLife = pu.LifeGain

@@ -50,7 +50,7 @@ func init() {
 						Toughness: -2,
 						Label:     "Inner Demon — non-Demons get -2/-2",
 					}.Apply(ctx)
-				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2, Partial: true}}),
+				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 2, SparesSubtype: "Demon"}}),
 		},
 	})
 }

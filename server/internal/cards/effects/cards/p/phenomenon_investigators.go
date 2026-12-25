@@ -39,14 +39,16 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		AsEnters:     effects.ChooseOptionAsEnters("Phenomenon Investigators", "Believe", "Doubt"),
 		Triggered: []game.TriggeredAbility{
-			effects.WhenChosen("Believe", effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenChosen("Believe", effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && !effects.IsToken(dead)
 			}, "Phenomenon Investigators — create a 2/2 black Horror enchantment creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Horror enchantment"), N: 1}))),
-			effects.WhenChosen("Doubt", effects.AtYourEndStep(
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Horror enchantment"), N: 1})),
+				game.Purpose{Fires: game.FiresYourNontokenCreatureDies, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2})),
+			effects.WhenChosen("Doubt", effects.TriggerWithPurpose(effects.AtYourEndStep(
 				"Phenomenon Investigators — you may return a nonland permanent you own to your hand; if you do, draw a card",
-				phenomenonInvestigatorsDoubt)),
+				phenomenonInvestigatorsDoubt),
+				game.Purpose{Fires: game.FiresYourEndStep, OwnReturnDraws: 1})),
 		},
 	})
 }

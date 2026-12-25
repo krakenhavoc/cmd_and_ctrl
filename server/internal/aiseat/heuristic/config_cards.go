@@ -171,9 +171,8 @@ type CardFlowConfig struct {
 	PriceEnterExileEach bool
 	// PriceSharedDrawEngines takes, off an opposing permanent's price as a
 	// removal target, the cards the bot itself draws from it over
-	// engineTurns turns (Fires each_draw_step: Howling Mine, Dictate of
-	// Kruphix; shared_draw_engines.go, #7717), and reads a copy of that
-	// trigger by whose draw step it is. Off (BaselineConfig and
+	// engineTurns turns (DrawStepDraws rows: Howling Mine, Dictate of
+	// Kruphix; shared_draw_engines.go, #7717). Off (BaselineConfig and
 	// `heuristic-without:PriceSharedDrawEngines`) it is priced as before,
 	// as its controller's alone.
 	PriceSharedDrawEngines bool
@@ -376,6 +375,12 @@ type CardFlowConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-searchdecks`.
 	SearchKeepsLibrary bool
+	// FlashForSecondDraws casts a flash creature that pays out on an
+	// opponent's second card in a turn before the opponents' draw steps,
+	// when the board has each player draw an additional card there
+	// (flash_second_draw.go, #7974). On in DefaultConfig; off in
+	// BaselineConfig, as are the next two.
+	FlashForSecondDraws bool
 	// SearchOrderByPick ranks a library search's candidates by the price
 	// the bot gives one take of each, so a search the enumerator caps at
 	// twelve picks offers the bot's twelve best (search_order.go, #8154).
@@ -563,6 +568,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LookBinsByUse = true
 	// #6767: Utter End at a Blood Artist sets off no death drain.
 	c.ExilesSetOffNoDeaths = true
+	// #7974.
+	c.FlashForSecondDraws = true
 	c.ScryKeep = 1.00
 	c.ScryWeight = 0.25
 	c.ScryCap = 3
@@ -649,6 +656,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.ReadLookPurposes = false
 	c.LookBinsByUse = false
 	c.ExilesSetOffNoDeaths = false
+	c.FlashForSecondDraws = false
 	c.OpponentTopWorst = false
 	c.KeepOrderedTop = false
 	c.PriceLookAtTop = false

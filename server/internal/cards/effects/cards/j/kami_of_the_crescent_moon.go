@@ -28,7 +28,7 @@ func init() {
 				return ev.Actor != uuid.Nil
 			},
 			Key:     "Kami of the Crescent Moon — draw an additional card",
-			Purpose: game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1},
+			Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
 			Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 		}},
 	})

@@ -41,7 +41,8 @@ func init() {
 				ev.AddCounterAtETB(game.CounterPlusOne, 3)
 				return nil
 			},
-			Label: "Reyhan, Last of the Abzan: enters with three +1/+1 counters",
+			Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 3),
+			Label:        "Reyhan, Last of the Abzan: enters with three +1/+1 counters",
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventLTB},

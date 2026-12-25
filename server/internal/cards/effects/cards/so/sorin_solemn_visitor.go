@@ -53,8 +53,9 @@ func init() {
 				Effect: sorinSolemnAnthem,
 			},
 			{
-				Label: "−2: Create a 2/2 black Vampire creature token with flying.",
-				Cost:  effects.LoyaltyCost(-2),
+				Label:   "−2: Create a 2/2 black Vampire creature token with flying.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "flying"},
 				Effect: effects.Do(effects.CreateToken{
 					Template: effects.TokenCard("2/2 black Vampire with flying"),
 					N:        1,

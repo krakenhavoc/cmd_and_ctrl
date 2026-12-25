@@ -31,7 +31,7 @@ func init() {
 		OracleID:     oracle + "#1",
 		Name:         "Cast Off",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Giant"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Giant")))}.Apply(ctx)
 		},

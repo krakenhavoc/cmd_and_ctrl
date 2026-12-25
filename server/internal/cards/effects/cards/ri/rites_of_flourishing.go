@@ -31,7 +31,7 @@ func init() {
 		AdditionalLandPlaysForEachPlayer: true,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventBeginDrawStep, effects.AnyPlayer, "Rites of Flourishing — that player draws an additional card",
-				effects.Do(effects.TheDrawStepPlayerDraws{N: 1})), game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1}),
+				effects.Do(effects.TheDrawStepPlayerDraws{N: 1})), game.Purpose{DrawStepDraws: 1}), // #7974
 		},
 	})
 }

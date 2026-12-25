@@ -82,6 +82,8 @@ func init() {
 		ev.AddCounterAtETB(fallenApartLeg, 2)
 		return nil
 	}
+	// Two kinds of counter are no one declared change.
+	enters.Modification = game.ReplacementModification{}
 	effects.Register(effects.Spec{
 		OracleID:     "bf622291-d6c5-4a8c-b3c3-81d73b6306f7",
 		Name:         "The Fallen Apart",
