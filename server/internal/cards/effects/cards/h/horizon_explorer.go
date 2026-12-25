@@ -42,6 +42,7 @@ func init() {
 		OracleID:     "e8d20361-d9b7-4f9c-8ec5-3ac7c460dcb2",
 		Name:         "Horizon Explorer",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{UntapsTappedEntries: game.TappedEntriesLands},
 		Replacements: []game.ReplacementEffect{effects.B16LandsYouControlEnterUntapped()},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

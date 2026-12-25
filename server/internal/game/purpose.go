@@ -1129,6 +1129,13 @@ type Purpose struct {
 	// strike they land before the regular damage step (CR 510.4). Refused
 	// on any other row.
 	AttackerCounters int
+	// LoseLifeEachOpponentCounted: on a combat_damage_to_player row, the
+	// life each opponent loses when it is counted as the row resolves, and
+	// what is counted (#7631), as DrawsCounted does for a draw: Black Widow,
+	// Daring Operative's creature cards in her controller's graveyard.
+	// LoseLifeEachOpponent is then zero, and a reader counts from the view.
+	// Refused on any other row.
+	LoseLifeEachOpponentCounted LifeLossCount
 	// LifeGain is the life its controller gains: Resolute Survivors' 1.
 	LifeGain int
 	// LoseLifeEachOpponent is the life each opponent loses, on a
@@ -1253,6 +1260,16 @@ type Purpose struct {
 	// field for the static; the heuristic multiplies the bot's landfall
 	// payoffs by it.
 	LandfallExtraTriggers int
+
+	// UntapsTappedEntries names what its controller would have enter
+	// tapped that is untapped at once instead, so its mana can be spent
+	// that turn (#7631). "permanents" on a triggered row that untaps each
+	// one as it enters (Amulet of Vigor); "lands" on the card of a
+	// permanent whose replacement has them enter untapped (Horizon
+	// Explorer). Not declared where it depends on a choice or a state:
+	// Tiller Engine's mode, Archelos's own tapped state, Spelunking's
+	// CR 616.1 order.
+	UntapsTappedEntries TappedEntries
 
 	// InstantSorceryExtraTriggers is how many additional times a
 	// triggered ability of a permanent its controller controls triggers
@@ -1989,6 +2006,30 @@ const (
 	// ManaCountSubtype on the battlefield, whoever controls them.
 	ManaCountCreaturesOfSubtype ManaCount = "creatures_of_subtype"
 )
+
+// TappedEntries is Purpose.UntapsTappedEntries: which of its controller's
+// permanents entering tapped are untapped at once (#7631).
+type TappedEntries string
+
+const (
+	// TappedEntriesPermanents is every permanent (Amulet of Vigor).
+	TappedEntriesPermanents TappedEntries = "permanents"
+	// TappedEntriesLands is lands only (Horizon Explorer).
+	TappedEntriesLands TappedEntries = "lands"
+)
+
+// LifeLossCount is Purpose.LoseLifeEachOpponentCounted: what a counted
+// life loss counts (#7631).
+type LifeLossCount string
+
+const (
+	// LifeLossCountCreatureCardsInYourGraveyard counts the creature cards
+	// in its controller's graveyard (Black Widow, Daring Operative).
+	LifeLossCountCreatureCardsInYourGraveyard LifeLossCount = "creature_cards_in_your_graveyard"
+)
+
+// Known reports whether c is one of the declared counts.
+func (c LifeLossCount) Known() bool { return c == LifeLossCountCreatureCardsInYourGraveyard }
 
 // AuraPurpose is Purpose.Aura: what an Aura does to what it enchants.
 type AuraPurpose string

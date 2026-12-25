@@ -28,12 +28,14 @@ func init() {
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Black Widow, Daring Operative — mill three cards", effects.Do(effects.MillCards{N: 3})),
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #7631: declared, so a bot counts the graveyard before it takes
+			// a creature card out of it.
+			effects.TriggerWithPurpose(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B36SelfDealtCombatDamageToPlayer(ev, source, g)
 			}, "Black Widow, Daring Operative — each opponent loses life equal to the number of creature cards in your graveyard",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachOpponentLosesLifeNow(g, item, effects.B11CreatureCardsInGraveyard(g, item.Controller))
-				}),
+				}), game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}),
 		},
 	})
 }

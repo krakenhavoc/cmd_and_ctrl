@@ -5576,6 +5576,9 @@ export interface PurposeView {
   // #7331: the spell surveils, then returns a creature card its controller
   // picks from their own graveyard to the battlefield (Charnel Serenade).
   surveils_then_returns_creature?: boolean;
+  // #7631: on a `combat_damage_to_player` row, what is counted for the life
+  // each opponent loses (Black Widow, Daring Operative).
+  lose_life_each_opponent_counted?: "creature_cards_in_your_graveyard";
   // #6699: a creature whose power and toughness each count these
   // permanents its controller controls (Lumra, Master of Etherium), the
   // creature cards in its controller's graveyard (Old Stickfingers), or
@@ -5657,6 +5660,10 @@ export interface PurposeView {
   // #3146: on the card of a landfall doubler (Ancient Greenwarden), how
   // many additional times each landfall trigger of its controller's fires.
   landfall_extra_triggers?: number;
+  // #7631: what its controller would have enter tapped that is untapped at
+  // once: every permanent on Amulet of Vigor's triggered row, lands on the
+  // card of a permanent that has them enter untapped (Horizon Explorer).
+  untaps_tapped_entries?: "permanents" | "lands";
   // #6610: on the card of a cast-trigger doubler (Veyran, Voice of
   // Duality), how many additional times each trigger of its controller's
   // permanents fires when an instant or sorcery cast causes it to.

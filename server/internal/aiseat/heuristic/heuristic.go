@@ -925,6 +925,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7210 (taxed_swing_hold.go): or, heads-up, one worth less than
 		// the taxed attack it prevents.
 		d, plan = d2, nil
+	} else if d2, ok := p.graveyardDrainFirst(st, in.Moves, d, plan); ok {
+		// #7631 (graveyard_drain_first.go): before a cast that takes a
+		// creature card this turn's hit counts.
+		d, plan = d2, nil
 	}
 	if d2, ok := p.landBeforeHold(st, in.Moves, d); ok {
 		// #6787 (land_hold.go): the turn's land drop is not held.

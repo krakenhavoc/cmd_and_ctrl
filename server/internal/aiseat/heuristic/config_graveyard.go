@@ -3,6 +3,13 @@ package heuristic
 // GraveyardConfig holds the switches and numbers for reanimation,
 // returns, mills, dredge and fuel. Config embeds it.
 type GraveyardConfig struct {
+	// GraveyardDrainFirst makes a cast that takes a creature card out of
+	// the bot's graveyard wait for the second main phase while an attacker
+	// that will connect counts those cards (graveyard_drain_first.go,
+	// #7631: Black Widow, Daring Operative's drain). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:GraveyardDrainFirst`.
+	GraveyardDrainFirst bool
 	// MillsKeepLibrary refuses an optional mill of the bot's own library, a
 	// "you may mill" confirm (PendingChoiceView.AcceptMills) or a row whose
 	// effect mills it (Purpose.SelfMills), that would leave the library
@@ -411,6 +418,9 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.BinnedCardsReturn = true
 	// #7331: nor is a card that returns itself.
 	c.BinnedCardReturnsItself = true
+	// #7631: the graveyard's creature cards count for this turn's hit
+	// before a cast takes one.
+	c.GraveyardDrainFirst = true
 	// #7175: an optional self-mill keeps the library's floor.
 	c.MillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
@@ -499,6 +509,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceReanimatingEngines = false
 	c.BinnedCardsReturn = false
 	c.BinnedCardReturnsItself = false
+	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
 	c.ChargeIdleReturns = false
 	c.SacrificesRecur = false

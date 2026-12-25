@@ -3619,7 +3619,13 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}`
   (Shredder, Shadow Master;
   [#6791](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6791), ADR
-  0241's amendment of 2026-12-21 on halving hits).
+  0241's amendment of 2026-12-21 on halving hits). One that makes each
+  opponent lose life equal to the creature cards in your graveyard declares
+  `LoseLifeEachOpponentCounted:
+  game.LifeLossCountCreatureCardsInYourGraveyard` in place of `HalvesLife`
+  (Black Widow, Daring Operative;
+  [#7631](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7631), ADR
+  0241's amendment on a hit's drain).
 - **`EntersSteals`** goes on a permanent card whose enters trigger takes
   control of one target for good or for as long as you control the card, and
   names the types it can take: Master Thief `"artifact"`. Put it in `Kicked`
@@ -3629,6 +3635,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `TestEntersStealsMatchesThePrintedCard` and
   `TestDoublesTokensMatchesThePrintedCard` hold both to the printed text
   ([#7654](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7654)).
+- **`UntapsTappedEntries`** says a permanent its controller has enter tapped
+  is untapped at once, so a bot counts a fetched or played land's mana that
+  turn. A trigger that untaps whatever enters declares
+  `game.TappedEntriesPermanents` on its row (Amulet of Vigor); "Lands you
+  control enter untapped" declares `game.TappedEntriesLands` on the card
+  (Horizon Explorer). Leave it off where the untap depends on a choice or a
+  state: Tiller Engine, Archelos, Spelunking
+  ([#7631](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7631), ADR
+  0241's amendment on a permanent that untaps what enters tapped).
 - **`ResolutionMana`** goes on an activated row of the controller's own
   that adds mana on one numbered resolution of it in a turn: Soulbright
   Seeker's "If this is the third time this ability has resolved this

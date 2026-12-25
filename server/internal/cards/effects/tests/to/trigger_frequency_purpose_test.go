@@ -139,6 +139,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"a7c69802-99c4-4778-934e-cc09ba58c267", "Basking Broodscale", []game.Purpose{{Fires: game.FiresCountersOnSelf, Tokens: 1, CreatureTokens: 1, CreatureTokenToughness: 1}}},
 		// #6791: the player its hit damages loses half their life.
 		{"ee82947d-1cf0-4c53-84d4-81f81c6201ee", "Shredder, Shadow Master", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}}},
+		// #7631: the creature cards in its controller's graveyard.
+		{"e8815686-8c47-4067-9dfa-744b2f5c1ba2", "Black Widow, Daring Operative", []game.Purpose{{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}}},
 		// #7023: two poison to the opponent who sacrificed a noncreature token.
 		{"09ecb8df-2a17-4e5a-814c-474bce54794d", "Bloodroot Apothecary", []game.Purpose{
 			{Fires: game.FiresOpponentSacrifice, SacrificerPoison: 2, SacrificedNoncreatureToken: true},
@@ -291,6 +293,16 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a hit that halves", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, HalvesLife: true}, ""},
 		{"a halving on its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, HalvesLife: true}, "does not fire on its source dealing combat damage"},
 		{"a halving without fires", effects.PurposeOnTriggered, game.Purpose{HalvesLife: true}, "without Fires"},
+		{"a counted drain on a hit", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, ""},
+		{"a counted drain on its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "does not fire on its source dealing combat damage"},
+		{"a counted drain without fires", effects.PurposeOnTriggered, game.Purpose{LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "without Fires"},
+		{"a drain of an unknown count", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponentCounted: "lands"}, "not a known count"},
+		{"a counted drain beside a printed one", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresCombatDamageToPlayer, LoseLifeEachOpponent: 1, LoseLifeEachOpponentCounted: game.LifeLossCountCreatureCardsInYourGraveyard}, "beside a printed"},
+		{"an untap of what enters tapped", effects.PurposeOnTriggered, game.Purpose{UntapsTappedEntries: game.TappedEntriesPermanents}, ""},
+		{"an untap of what enters tapped on the card", effects.PurposeOnCard, game.Purpose{UntapsTappedEntries: game.TappedEntriesPermanents}, "off a triggered row"},
+		{"lands that enter untapped", effects.PurposeOnCard, game.Purpose{UntapsTappedEntries: game.TappedEntriesLands}, ""},
+		{"lands that enter untapped on a row", effects.PurposeOnTriggered, game.Purpose{UntapsTappedEntries: game.TappedEntriesLands}, "off the card"},
+		{"an untap of an unknown kind", effects.PurposeOnTriggered, game.Purpose{UntapsTappedEntries: "creatures"}, "other than permanents or lands"},
 		{"per opponent", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1, PerOpponent: true}, ""},
 		{"per opponent without fires", effects.PurposeOnTriggered, game.Purpose{Tokens: 1, PerOpponent: true}, "without Fires"},
 		{"per opponent alone", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, PerOpponent: true}, "declares nothing one firing does"},
@@ -423,5 +435,39 @@ func TestHandSizedDeclarations(t *testing.T) {
 	slices.Sort(got)
 	if !slices.Equal(got, want) {
 		t.Errorf("declared %v, want %v", got, want)
+	}
+}
+
+// #7631: the cards that untap at once what their controller has enter
+// tapped. Tiller Engine (a mode), Archelos (while it is untapped) and
+// Spelunking (its CR 616.1 order) depend on more, and say nothing.
+func TestUntapsTappedEntriesDeclarations(t *testing.T) {
+	for _, tc := range []struct {
+		oracle, name string
+		card, row    game.TappedEntries
+	}{
+		{"dba16032-66c1-4ccb-9d65-d41ac550d182", "Amulet of Vigor", "", game.TappedEntriesPermanents},
+		{"e8d20361-d9b7-4f9c-8ec5-3ac7c460dcb2", "Horizon Explorer", game.TappedEntriesLands, ""},
+		{"e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc", "The Wandering Minstrel", game.TappedEntriesLands, ""},
+		{"4c3ff272-5b0b-40dc-a585-9d52598c1e1b", "Vigorous Farming", game.TappedEntriesLands, ""},
+		{"5a824931-2b65-42b1-8653-d4313a6693d2", "Warp Speed", game.TappedEntriesLands, ""},
+		{"62f6baba-da3b-45b8-a3c1-efb75763cca8", "Tiller Engine", "", ""},
+		{"fd19a009-d1ab-4148-a829-3d4c3af1b0b2", "Archelos, Lagoon Mystic", "", ""},
+		{"2962fe4c-bf48-454b-8a6b-0f8253352ae8", "Spelunking", "", ""},
+	} {
+		spec, ok := effects.Lookup(tc.oracle)
+		if !ok || spec.Name != tc.name {
+			t.Errorf("%s is not registered under %s", tc.name, tc.oracle)
+			continue
+		}
+		var row game.TappedEntries
+		for _, tr := range spec.Triggered {
+			if tr.Purpose.UntapsTappedEntries != "" {
+				row = tr.Purpose.UntapsTappedEntries
+			}
+		}
+		if spec.Purpose.UntapsTappedEntries != tc.card || row != tc.row {
+			t.Errorf("%s declares card %q, row %q; want %q, %q", tc.name, spec.Purpose.UntapsTappedEntries, row, tc.card, tc.row)
+		}
 	}
 }
