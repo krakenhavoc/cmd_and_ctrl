@@ -791,8 +791,11 @@ func (e *enumerator) choiceMoves() bool {
 			p := base()
 			p.CardIDs = []string{}
 			e.addChoice(c, reason+": don't copy anything", p)
+			// A candidate is on the battlefield, or a creature card in
+			// a graveyard (Body Double, Superior Spider-Man, Voq; #4797).
+			// One that has since left both is not offered.
 			for _, id := range c.CopyOptions {
-				if card := findBattlefield(g, id); card == nil {
+				if findBattlefield(g, id) == nil && findGraveyard(g, id) == nil {
 					continue
 				}
 				p := base()

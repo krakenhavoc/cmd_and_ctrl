@@ -1369,6 +1369,22 @@ func findBattlefield(g *game.Game, id uuid.UUID) *game.Card {
 	return nil
 }
 
+// findGraveyard returns the card with this instance ID from any seat's
+// graveyard, or nil.
+func findGraveyard(g *game.Game, id uuid.UUID) *game.Card {
+	for _, p := range g.Seats {
+		if p == nil || p.Graveyard == nil {
+			continue
+		}
+		for i := range p.Graveyard.Cards {
+			if p.Graveyard.Cards[i].InstanceID == id {
+				return &p.Graveyard.Cards[i]
+			}
+		}
+	}
+	return nil
+}
+
 func cardName(g *game.Game, id uuid.UUID) string {
 	if c := findBattlefield(g, id); c != nil {
 		return c.Name
