@@ -1,0 +1,670 @@
+package heuristic
+
+// LethalConfig holds the switches and numbers for finding a kill and
+// playing up to it. Config embeds it.
+type LethalConfig struct {
+	// DuelFaceBurnReach prices a burn spell that could hit a creature at
+	// nothing for its picks when they are all the one live opponent's face
+	// and the damage neither kills nor brings that opponent within the
+	// bot's board's combat power. Off, the face is priced at
+	// DamageToOpponent a point however far from dead it is (duel_burn.go,
+	// #7186). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-earlyfaceburn`.
+	DuelFaceBurnReach bool
+	// DuelOpeningDorkKill prices removal at the one live opponent's mana
+	// creature, while that opponent has at most duelOpeningSources mana
+	// sources, with the land drop's worth of tempo the creature adds on
+	// top of its body (duel_dork_kill.go, #8055). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:DuelOpeningDorkKill`.
+	DuelOpeningDorkKill bool
+	// EquipSplitsKill judges a precombat move of an Equipment between two
+	// of the bot's creatures by the seats its planned attack kills and the
+	// damage it lands, when it kills one (equip_split.go, #7150). Off, it
+	// moves only to a better body. On in DefaultConfig; off in
+	// BaselineConfig.
+	EquipSplitsKill bool
+	// TrimCountsLethalCombat counts the damage the declared attackers
+	// already deal a seat as the kill check does (lethalCombat: double
+	// strike twice, protection, attack triggers), so TrimLethalPush stops
+	// once they kill it (lethal_push.go, #7150). Needs SearchLethal. Off, a
+	// double striker counted once and the rest of the team piled on. On in
+	// DefaultConfig; off in BaselineConfig.
+	TrimCountsLethalCombat bool
+	// SacrificeKills (#6610, sac_kill.go) makes death_drain.go's drain kill
+	// count the creature tokens its deaths make (Elenda, the Dusk Rose), and
+	// refuses it where the drains don't reach a seat, the creatures would not
+	// die, or the deaths would kill the bot. DrainWinsNow is the kill of
+	// every opponent left, in any window. It
+	// needs SearchLethal and DeathDrains. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nosacrificekills`.
+	SacrificeKills bool
+	// PriceCommanderClock prices an opposing commander's removal, and what
+	// shields it, by the hits it needs to kill the bot by commander damage
+	// (commander_clock.go, #6719). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-clockflat`.
+	PriceCommanderClock bool
+	// DamageByLethality prices a declared damage entry by what the
+	// damage does (ADR 0126's amendment of 2026-10-08, C1 and D1;
+	// target_purpose.go). At a creature: removal if it dies (CR 120.6,
+	// 702.2b, 702.12b, 702.16e), DamageChip of removal if it survives,
+	// since marked damage goes in cleanup (CR 514.2). At a planeswalker:
+	// the share of its loyalty removed (CR 120.3c, 704.5i). At a player:
+	// DamageToOpponent per point through the opposition weights, with
+	// LethalBonus when it reaches their life (CR 704.5a). It needs
+	// PriceTargetPurposes. Off (the zero value) prices a damage entry as
+	// targetsValue does: every creature as removed, every player as hit.
+	DamageByLethality bool
+	// SweepFinishesDamage counts a -N/-N or damage sweep already on the
+	// stack toward a declared damage pick's kill, after the +1/+1 counters
+	// the triggers above it put on the creature first (sweep_finish.go,
+	// judged58): Walking Ballista's last ping at Valgavoth, an 8/8 by the
+	// time Toxic Deluge's -7/-7 resolves, is the kill a 1/1 left over
+	// makes it. Off (the baseline) the ping is chip damage at a 7/7, and
+	// what the sweep already kills is priced as if it lived.
+	SweepFinishesDamage bool
+	// PunisherKill makes an all-in kill with attackers that stay under
+	// an opponent's attack-count trigger when such a kill exists (#6922,
+	// attack_punisher_kill.go): four 3/3s at a seat on 9, not a 1/1
+	// first and a fifth attacker that sets off Aurelia, the Law Above.
+	// Needs AttackPunishers. Off (the zero value) declares the kill's
+	// attackers in the push's own order.
+	PunisherKill bool
+	// PriceFinishers prices a cast whose card declares a team pump
+	// (Overrun, Craterhoof Behemoth's enters effect) by the attack it
+	// makes this turn and by LethalBonus when the whole team pumped makes
+	// an all-in swing lethal, and an X drain (Exsanguinate) by the life
+	// it drains and LethalBonus for each seat it kills (finisher.go,
+	// #6594). Off, Overrun and Exsanguinate were the mana-value proxy and
+	// Craterhoof a 5/5 body. On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-nofinishers`.
+	PriceFinishers bool
+	// FinishersCountPayment prices a team pump cast once it is paid for
+	// (#7697, finisher_payment.go): the mana creatures that must tap to
+	// pay it, when the other untapped sources can't, are left out of the
+	// attack it adds and of its lethal check, and a team-pump instant or
+	// sorcery declaring nothing else whose pump adds no attack and no kill
+	// is worth nothing in place of the mana-value proxy. Overrun was cast with no attack
+	// after it in 7 of 29 casts in data59's Standard games. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:FinishersCountPayment`.
+	FinishersCountPayment bool
+	// PriceKickedDamage prices a kicked cast's pick by the damage its
+	// target entry declares for the kicker (#7780, kicked_damage.go):
+	// Burst Lightning kicked deals 4, so its kicker is paid for a pick
+	// that needs the 4. Off, a kicked cast is priced at the unkicked
+	// damage and the kicker is never worth its mana. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceKickedDamage`.
+	PriceKickedDamage bool
+	// SearchLethal looks, in the bot's own main phase before combat (or
+	// after it, for burn alone), for a set of its castable spells whose
+	// burn, drains, cast triggers and team pumps kill an opponent this
+	// turn together with an all-in attack, within its mana, and casts
+	// that line's first spell; and sends the spare attackers at a seat
+	// already dead when the swing kills every opponent left
+	// (lethal_search.go, #6610). Combat counts double strike and
+	// protection from a blocker's colours. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nolethalsearch`.
+	SearchLethal bool
+	// KillPaysAttackTax counts, in an all-in swing at a seat with an
+	// attack tax (Propaganda, Ghostly Prison, Sphere of Safety), only the
+	// attackers the bot's mana pays the tax for: lethalPush and the kill
+	// search's swing, which counts the mana its line leaves (kill_tax.go,
+	// #7121). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-killfreetax`.
+	KillPaysAttackTax bool
+	// PingKills counts the bot's free ping rows (Walking Ballista's
+	// counters, a tap pinger, an outlet that pings) as damage toward a
+	// kill: it pings an opponent its pings finish now, the kill search
+	// counts them for the seat closest to dead, and a drain line counts
+	// a pinging outlet's damage per sacrifice (pinger.go, #6610). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nopings`.
+	PingKills bool
+	// PingsKeepTheBody holds a ping at a player paid with the +1/+1
+	// counters of the bot's own creature unless it is part of a kill
+	// (PingKills' pingFinish) or the creature is dying anyway
+	// (DoomedCounters): Walking Ballista's seven counters are not fired
+	// at a seat on 8 (ping_body.go, #7362). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-pingsspendbody`.
+	PingsKeepTheBody bool
+	// DamageAmplifiers counts a damage amplifier's declared bonus
+	// (Purpose.DamageBonus: Torbran's +2 for a red source, Fiery
+	// Emancipation's triple) in every check that asks what a swing or a
+	// kill line deals, and prices its cast by the bot's damage sources it
+	// adds to (damage_bonus.go, #6638). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noamplifiers`, where the
+	// bonus is unseen as before.
+	DamageAmplifiers bool
+	// CantBlockSpells makes a spell that leaves the opponents no blockers
+	// this turn (Purpose.OpponentsCantBlock: Taunt from the Rampart) a
+	// piece of the kill search, its line's attack meeting no blocks
+	// (lethal_search.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nocantblock`.
+	CantBlockSpells bool
+	// KillRemovesBlockers makes a cast that removes an opposing
+	// creature (removalPick: damage that kills it, an exile, a declared
+	// removal; never an indestructible one) a piece of the kill search
+	// before combat: the line's attack meets the defender's blockers
+	// without it (lethal_search.go, #6699: Withering Torment on
+	// Trostani leaves one blocker against a lethal swing). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noblockerremoval`.
+	KillRemovesBlockers bool
+	// KillCountsRemovalLife adds the life a blocker's removal hands its
+	// controller (Swords to Plowshares: life equal to the creature's
+	// power) to what the kill search's line must deal that seat
+	// (lethal_search.go, #7059, #7062). On in DefaultConfig; off in
+	// BaselineConfig.
+	KillCountsRemovalLife bool
+	// KillEquipsHaste lets the kill search give haste from an Equipment
+	// (Swiftfoot Boots, Lightning Greaves): cast from hand and equipped,
+	// or equipped from the battlefield, onto a creature that cannot
+	// attack yet, which then joins the line's attack at the size its
+	// entry counters make it (lethal_equip_haste.go, #7736,
+	// judged-bbcc57bb-1742-s3). On in DefaultConfig; off in
+	// BaselineConfig.
+	KillEquipsHaste bool
+	// KillCountsFaceDown keeps a blocker in the kill search's count when
+	// its removal hands its controller a face-down 2/2 (Returns.FaceDown:
+	// Reality Shift's manifest, Unwanted Remake's manifest dread), as
+	// Pongify's Ape already is (lethal_search.go, #6724,
+	// judged-554ab998-1244-s0). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nofacedownblocker`.
+	KillCountsFaceDown bool
+	// SweepAfterKill keeps a sweep for the second main phase when the
+	// bot's all-in swing already kills a seat this turn and the sweep's
+	// line kills no more (sweep_after_kill.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-sweepfirst`.
+	SweepAfterKill bool
+	// SweepAfterKillTokens has SweepAfterKill's after-the-sweep swing
+	// meet the creature tokens the sweep's deaths make for each defender
+	// (a Hangarback Walker's Thopters, Wurmcoil's Wurms) as blockers
+	// (sweep_after_kill.go, #7738). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:SweepAfterKillTokens`.
+	SweepAfterKillTokens bool
+	// OpensCommanderTrack has a removal or can't-block pick that leaves
+	// the bot's commander with no blocker at a seat open the hit a chump
+	// would have stopped, priced on the commander-damage track
+	// (cmdr_track_opened.go, #7715). On in DefaultConfig; off in
+	// BaselineConfig and as the arena's
+	// `heuristic-without:OpensCommanderTrack`.
+	OpensCommanderTrack bool
+	// KillWipeLast casts a kill line's sweep of the bot's own creatures
+	// after its other spells, and counts no cast payoff of a creature it
+	// removes for a spell after it (lethal_search.go, #6610: closeout1's
+	// seed 124402, "Damnation, then Austere Command" counted Y'shtola's
+	// trigger for both, and Damnation killed Y'shtola first). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-killwipefirst`.
+	KillWipeLast bool
+	// ForcedDrawKills counts, in a kill line, the life the draw punishers
+	// on the battlefield take from an opponent a cast makes draw
+	// (forced_draw_kill.go, #6610: Blood Pact at 4 life under Spiteful
+	// Visions). On in DefaultConfig; off in BaselineConfig.
+	ForcedDrawKills bool
+	// SpellKillFirst ranks, among kill lines that kill as many seats, one
+	// whose cards kill without the attack above one that needs it
+	// (forced_draw_kill.go, #6610). On in DefaultConfig; off in
+	// BaselineConfig.
+	SpellKillFirst bool
+	// ReflectedDamageKills counts, in what the bot's swing deals, the
+	// damage its blocked creatures are dealt and deal on (Wrathful
+	// Raptors), and aims it at the seat it finishes (reflected_damage.go,
+	// #6610). On in DefaultConfig; off in BaselineConfig.
+	ReflectedDamageKills bool
+	// KillKeepsSpareInstants leaves an instant the kill does not need out
+	// of a kill line (lethal_spare.go, #7631: Boros Charm at the face of a
+	// seat Akroma's Will already kills). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:KillKeepsSpareInstants`.
+	KillKeepsSpareInstants bool
+	// DevelopAfterKill keeps a cast that is no piece of any kill line
+	// (killPieceOf nil: a creature without haste, a draw or ramp spell)
+	// for the second main phase when the bot's all-in swing already
+	// kills a seat this turn (develop_after_kill.go, #6724). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokillorder`.
+	DevelopAfterKill bool
+	// DeferCastsKillPiece makes, when DevelopAfterKill defers the
+	// window's cast, the best other cast on offer that is a piece of a
+	// kill line (killPieceOf: a haste body, burn, a pump) instead of the
+	// land or the pass, when the deferred card can still be paid for
+	// after it (kill_piece_first.go, #7576: Thundermaw Hellkite waited
+	// behind Disrupt Decorum). On in DefaultConfig; off in BaselineConfig
+	// (`heuristic-without:DeferCastsKillPiece`).
+	DeferCastsKillPiece bool
+	// KillCountsEnterTokens counts a cast's creature tokens against the
+	// bot's own creature-enter damage payoffs (Purphoros, Impact
+	// Tremors) in the kill search, each token as a creature cast's body
+	// is counted, and makes such a cast a kill piece (lethal_search.go,
+	// #7576: Krenko's Command under Purphoros). On in DefaultConfig; off
+	// in BaselineConfig (`heuristic-without:KillCountsEnterTokens`).
+	KillCountsEnterTokens bool
+	// HoldTaxedKillMana keeps, in the bot's precombat main phase, a cast
+	// or activation whose mana would leave too little to pay the attack
+	// tax of a swing that kills the taxed seat this turn
+	// (taxed_kill_hold.go, #7210). Needs KillPaysAttackTax. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-spendsbeforetax`.
+	HoldTaxedKillMana bool
+	// HoldTaxedSwingMana keeps, in the bot's precombat main phase, a cast
+	// or activation whose mana pays the attack tax of the last opponent
+	// left, when attacking first and casting with what is left is worth
+	// more than spending first, though the swing does not kill
+	// (taxed_swing_hold.go, #7210). Needs KillPaysAttackTax. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-spendsbeforeswing`.
+	HoldTaxedSwingMana bool
+	// LandBeforeKill plays the turn's untapped land drop before a kill
+	// line's cast (develop_after_kill.go, #6724): the line made its
+	// first move before any land-drop rule ran. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-nokillorder`.
+	LandBeforeKill bool
+	// ActivatedPumpsInKill counts the bot's own repeatable activated
+	// team pump (Purphoros, God of the Forge's {2}{R}: +1/+0), as many
+	// times as its untapped mana pays for it, in the all-in kill check
+	// and the declared attackers' kill, from the beginning of combat to
+	// the declare-blockers step (activated_pumps_kill.go, #7058). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noactivatedpumps`.
+	ActivatedPumpsInKill bool
+	// KillTracksNow counts a kill this turn by commander damage or
+	// poison in the all-in push, the trim and the winning swing
+	// (kill_tracks.go, #6728). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nokilltracks`.
+	KillTracksNow bool
+	// AttackTokensInKill counts the creature tokens a "whenever you
+	// attack" row makes attacking each opponent (Adeline's) in the
+	// all-in kill check (attack_tokens.go, #6723). On in DefaultConfig;
+	// off in BaselineConfig and the arena's `heuristic-noattacktokens`.
+	AttackTokensInKill bool
+	// SelfAttackTokensInKill counts the creature tokens a creature's own
+	// attack makes attacking each opponent (Fires "self_attacks" with
+	// CreatureTokens and PerOpponent: Ainok Strike Leader's Goblins) in
+	// the all-in kill check, when that creature is in the swing
+	// (self_attack_tokens.go, #7205). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-noselfattacktokens`.
+	SelfAttackTokensInKill bool
+	// PushByKill prices an attacker at a seat in the all-in push by
+	// LethalBonus and the damage it adds past the seat's blocks, not by
+	// what blocking it saves a seat that dies anyway (push_value.go,
+	// #6726). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-nopushbykill`.
+	PushByKill bool
+	// LethalHitByLife counts an opposing commander whose combat power
+	// reaches the bot's life total as one hit from lethal, as
+	// RemovalByThreat counts commander damage (removal_threat.go,
+	// #6771). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolifelethal`.
+	LethalHitByLife bool
+	// CommanderSwingLethal counts an opposing commander as one hit from
+	// lethal when its controller's next all-in swing at the bot (every
+	// creature it has and its declared attack tokens, against the bot's
+	// blockers, crackBackPower) reaches the bot's life with the
+	// commander and not without it:
+	// Adeline, 19/4 beside fifteen Humans at a bot on 32
+	// (judged-c3ad5edc-1189-s2, removal_threat.go, #6660). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-noswinglethal`.
+	CommanderSwingLethal bool
+	// LethalClockFloor is the least a removal pick of an opposing
+	// commander one hit from lethal commander damage is worth
+	// (RemovalByThreat).
+	LethalClockFloor float64
+	// TrimLethalPush aims an all-in swing at one seat and stops adding
+	// attackers once the ones declared at it kill it on their own
+	// (lethal_push.go, #3615): the bot sent its whole team at a seat
+	// its fliers already killed, and died to the crack-back. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nolethaltrim`.
+	TrimLethalPush bool
+	// PushLeastPower credits an attacker in the push only with the
+	// damage the seat still needs, less PushOverkill per point past it,
+	// and gives it no focus bonus, so the smallest attacker that makes
+	// the kill goes and the bigger ones are left for a second kill this
+	// turn (push_least.go, #6773). Needs PushByKill. Off sent a 15/13 at
+	// a seat on 2 that a 2/2 killed, and the open seat on 24 the rest
+	// would have killed lived. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-pushbiggest`.
+	PushLeastPower bool
+	// PushOverkill is what PushLeastPower charges per point of an
+	// attacker's damage past what the seat still needs.
+	PushOverkill float64
+	// PushOverkillCapped caps PushLeastPower's overkill charge at half of
+	// LethalBonus (push_value.go, #3615 judged38), so an attacker that
+	// makes the kill is still priced well above passing however far past
+	// the kill it hits. Uncapped, a 1535/1535 trample menace Mossborn
+	// Hydra, the only attacker that got through a seat's four blockers on
+	// 26, was charged 1509 points × 0.05 and priced below passing, and
+	// the bot declared three non-trample attackers into the blockers and
+	// kept the Hydra home. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-overkilluncapped`.
+	PushOverkillCapped bool
+	// DrainLoopLethal reads an opponent holding both halves of a life
+	// drain loop (Sanguine Bond and Exquisite Blood, drain_loop.go,
+	// #8011): a sweep whose deaths make anyone but that seat lose life
+	// is refused, and removal at a half, or a counter at the second, is
+	// priced at least LethalClockFloor. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
+	DrainLoopLethal bool
+	// SweepStopsNextKill gives a cast sweep LethalBonus at
+	// Weights.DangerLife or less when the creatures it removes are what
+	// makes the next opponent's lethal attack lethal (sweep_stops_kill.go,
+	// #8077, bot88). Off (the baseline and
+	// `heuristic-without:SweepStopsNextKill`) a wipe at low life is priced
+	// by the board it takes, as at any life.
+	SweepStopsNextKill bool
+	// DrainBeforeSwing starts a drain kill from the fodder's deaths
+	// alone (creatures with no drain row, not the commander) when it
+	// kills at least one seat and as many as the all-in swing alone,
+	// rather than only when it kills more (death_drain.go,
+	// fodderDrainKill, #6724). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-swingbeforedrain`.
+	DrainBeforeSwing bool
+	// DrainWinsNow sacrifices to a free outlet at any priority window,
+	// not only in the bot's empty-stack main phase, when the deaths
+	// drain out every opponent left, counting the creature tokens those
+	// deaths make and the counters they add (Elenda, the Dusk Rose:
+	// drain_win.go, #6610). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:DrainWinsNow`.
+	DrainWinsNow bool
+
+	DamageByKills bool
+	// KillReadsAbilityThreat adds, to a blocker a division of the bot's
+	// combat damage kills, part of the best permanent of the bot's its own
+	// activated ability could destroy (kill_ability_threat.go, #7641). Off
+	// (the baseline) Cathar Commando is worth no more than another 3/1.
+	KillReadsAbilityThreat bool
+	// PriceKillDrains charges a kill of one opposing creature (a removal
+	// or damage pick, a fight, a trigger's ping) what the opponents'
+	// declared death drains take from the bot when it dies, and refuses
+	// the pick when that is the bot's life (kill_drains.go, #6917): #6712's
+	// sweep price for one death. Off, the arena's `heuristic-nokilldrains`,
+	// a kill is priced as before. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceKillDrains bool
+	// ReserveYieldsToWalkerKill lets the attack reserve's last body attack
+	// an opponent's planeswalker it certainly kills
+	// (attack_reserve_walker.go, #7284, #3615 judged32): its power is the
+	// planeswalker's whole loyalty, nothing untapped there could block it,
+	// and no opponent comes close to killing the bot without it at home.
+	// Needs AttackKeepsBlockers. At 11 life Malcolm, the bot's only
+	// creature, left Elspeth, Sun's Champion alive on 1 loyalty behind a
+	// tapped board. Off (the baseline and the arena's
+	// `heuristic-reserveoverwalkerkill`) the reserve comes first.
+	ReserveYieldsToWalkerKill bool
+	// KillPricesManaCreatures adds a mana creature's mana to the price
+	// of killing it in a fight (kill_mana_creature.go,
+	// #6763): a fight took a tapped 1/1 Thopter over Palladium Myr. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-nokillmana`.
+	KillPricesManaCreatures bool
+	// MarginAtAnswerableKill sends the spare attackers of a swing at the
+	// seat it already kills, for margin, when that seat has open mana and
+	// a card in hand and less damage to spare than one attacker carries
+	// (lethal_push.go, #6970). Off, the arena's `heuristic-nokillmargin`,
+	// they are priced on their own and may go at another seat. On in
+	// DefaultConfig; off in BaselineConfig.
+	MarginAtAnswerableKill bool
+	// OwedJoinsKill sends an attacker a requirement forces into combat
+	// (Goblin Rabblemaster's Goblins) at a seat the bot has already
+	// declared a killing swing at, before the seat its ordinary price
+	// prefers (attack_open_seat.go's killUnderway, #7176). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-owedelsewhere`.
+	OwedJoinsKill bool
+	// WideFindsGangKill lets AttackWide's model of the defender block an
+	// attacker it leaves unblocked with a gang of the blockers still free
+	// that kills it, as RaceFindsGangKill's does (attack_wide_gang.go):
+	// two first-strike Golems that kill Yuma, Proud Protector for nothing.
+	// On in DefaultConfig; off (the baseline and
+	// `heuristic-without:WideFindsGangKill`) one blocker answers one
+	// attacker.
+	WideFindsGangKill bool
+	// AttackCopyKill sends a creature whose attack trigger makes a token
+	// copy (Satya, Aetherflux Genius) when the copy's entry deals its power
+	// to any target and that kills an opponent (Pyrogoyf's 6 at a seat on
+	// 3): attack_copy_kill.go, #7381. Off in BaselineConfig.
+	AttackCopyKill bool
+	// AttackTowardKill adds NextKillBonus, shared by the gap each
+	// attacker closes, to an attack nothing at its seat can block when
+	// the attacks on offer bring that seat within what the bot can deal
+	// it on its next turn, by life, poison or one commander's damage
+	// (attack_next_kill.go, #6609). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nonextkill`.
+	AttackTowardKill bool
+	// NextKillBonus is what setting up next turn's kill is worth.
+	NextKillBonus float64
+	// SwingAtLethalBurn swings at an opponent whose token makers and
+	// creature-enter damage kill the bot next turn, when the swing kills
+	// that opponent or makes it block with the creatures the tokens are
+	// counted by (attack_enter_burn.go, #7640). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:SwingAtLethalBurn`.
+	SwingAtLethalBurn bool
+	// LethalBonus is the value of a line that would finish a seat
+	// outright — an alpha strike the defender cannot absorb, or a
+	// spell pointed at a player already inside FinishLife.
+	LethalBonus float64
+	// FinishLife is the life total at or below which the bot treats
+	// "point something at that player" as a kill attempt.
+	FinishLife int
+	// PriceTapXHits prices Myr Battlesphere's "tap X untapped Myr you
+	// control" attack pick by the damage and power each tapped Myr adds,
+	// less the blocker it costs (tap_x_hit.go, #7365). Off (the baseline and
+	// the arena's `heuristic-tapxflat`) every answer is the flat 0.50 and
+	// the bot taps none.
+	PriceTapXHits bool
+	// KillCountsStandingGrants makes a permanent whose static row pumps
+	// the bot's team a piece of the kill search (standing_grants.go,
+	// #6724): Echoing Assault's "Creature tokens you control have
+	// menace", Archetype of Imagination, an anthem. Off (the baseline)
+	// only a declared team pump (Overrun, Craterhoof) is read.
+	KillCountsStandingGrants bool
+	// KillLineTracks lets the kill search count a kill by poison or
+	// commander damage (kill_line_tracks.go, #6724): Overrun on an infect
+	// creature at an open seat. Off (the baseline) only a life total
+	// brought to zero is a kill there.
+	KillLineTracks bool
+}
+
+// lethalDefaults sets the shipped values.
+func lethalDefaults(c *LethalConfig) {
+	c.DamageByLethality = true
+	c.SweepFinishesDamage = true
+	c.PunisherKill = true
+	// #6594: Overrun and Craterhoof are priced by the kill they make.
+	c.PriceFinishers = true
+	// #7697: a team pump is priced once it is paid for.
+	c.FinishersCountPayment = true
+	c.PriceKickedDamage = true
+	// #6610: a kill this turn across several cards and combat.
+	c.SearchLethal = true
+	// #7121: the swing at a taxed seat is what the mana pays for.
+	c.KillPaysAttackTax = true
+	c.PingKills = true
+	// #7362: no counter pings at a player short of a kill.
+	c.PingsKeepTheBody = true
+	// #6638: Torbran's bonus counts in the swing and the kill.
+	c.DamageAmplifiers = true
+	// #6610: Taunt from the Rampart opens a kill.
+	c.CantBlockSpells = true
+	// #6699: removing a blocker opens a kill.
+	c.KillRemovesBlockers = true
+	c.KillCountsRemovalLife = true
+	// #7736: Swiftfoot Boots hastes the Kami that makes the kill.
+	c.KillEquipsHaste = true
+	// #6724: Reality Shift's manifest blocks in its place.
+	c.KillCountsFaceDown = true
+	// #6724: the swing that kills goes before a sweep.
+	c.SweepAfterKill = true
+	// #7738: a Hangarback's Thopters block the swing the sweep left.
+	c.SweepAfterKillTokens = true
+	// #7715: removing Aurelia opens Valgavoth's commander hit.
+	c.OpensCommanderTrack = true
+	// #6610: a kill line's own wipe goes last.
+	c.KillWipeLast = true
+	// #6610: a forced draw's punishers, a blocked team's reflected
+	// damage, and the seat an attack-count trigger kills.
+	c.ForcedDrawKills = true
+	c.SpellKillFirst = true
+	c.ReflectedDamageKills = true
+	// #7631: an instant past the kill stays in hand.
+	c.KillKeepsSpareInstants = true
+	// #6724: so does a cast that adds nothing to it.
+	c.DevelopAfterKill = true
+	// #7576: but a kill piece on offer is cast before combat.
+	c.DeferCastsKillPiece = true
+	// #7576: tokens entering under Purphoros count toward the kill.
+	c.KillCountsEnterTokens = true
+	// #7210: and so does a spend that leaves the attack tax unpaid.
+	c.HoldTaxedKillMana = true
+	// #7210: heads-up, though the swing does not kill, when it is
+	// worth more than the spend.
+	c.HoldTaxedSwingMana = true
+	// #6724: and the land drop goes before a kill line's cast.
+	c.LandBeforeKill = true
+	// #7058: and its activated team pumps its open mana pays for.
+	c.ActivatedPumpsInKill = true
+	// #6728, #6726: the all-in push.
+	c.KillTracksNow = true
+	// #6723: Adeline's Humans count toward an all-in kill.
+	c.AttackTokensInKill = true
+	// #7205: and so do an attacker's own.
+	c.SelfAttackTokensInKill = true
+	c.PushByKill = true
+	c.LethalClockFloor = lethalClockFloor
+	// #6771: a commander whose hit takes the bot's last life.
+	c.LethalHitByLife = true
+	// #6660: a commander that makes its seat's swing lethal.
+	c.CommanderSwingLethal = true
+	// #6773: the least power that makes the kill.
+	c.PushLeastPower = true
+	c.PushOverkill = 0.05
+	// judged38: the overkill charge never sinks a kill below a pass.
+	c.PushOverkillCapped = true
+	// #3615: one all-in kill at a time, and no overkill.
+	c.TrimLethalPush = true
+	// #8011: an assembled Sanguine Bond loop is the game.
+	c.DrainLoopLethal = true
+	// #8077: at low life, the wipe that stops the next lethal attack.
+	c.SweepStopsNextKill = true
+	// #6724: a fodder drain kill comes before the swing.
+	c.DrainBeforeSwing = true
+	// #6610: a drain that wins the game starts at any window.
+	c.DrainWinsNow = true
+	c.DamageByKills = true
+	// #7641: combat choices read the opposing board.
+	c.KillReadsAbilityThreat = true
+	// #6917: a kill pays the death drains it sets off.
+	c.PriceKillDrains = true
+	// #7284: but not over a certain planeswalker kill.
+	c.ReserveYieldsToWalkerKill = true
+	// #6763: a kill takes a mana creature's mana too.
+	c.KillPricesManaCreatures = true
+	// #6970: an answerable kill keeps its spare attackers.
+	c.MarginAtAnswerableKill = true
+	// #7186: a duel's face burn waits for reach.
+	c.DuelFaceBurnReach = true
+	// #8055: and its opening removal takes the mana creature.
+	c.DuelOpeningDorkKill = true
+	// #7150: an equip that frees an attacker from a kill, and a counter
+	// moved to where it grows.
+	c.EquipSplitsKill = true
+	// #7150: a double striker's kill is counted when the push is trimmed.
+	c.TrimCountsLethalCombat = true
+	c.SacrificeKills = true
+	// #6719: a commander two or three hits from killing the bot is priced
+	// nearer its full value.
+	c.PriceCommanderClock = true
+	c.OwedJoinsKill = true
+	// attack_wide_gang.go: and the defender's gang blocks.
+	c.WideFindsGangKill = true
+	// #7381: an attack trigger's token copy whose entry kills a seat.
+	c.AttackCopyKill = true
+	c.SwingAtLethalBurn = true
+	// #6609: damage that sets up next turn's kill.
+	c.AttackTowardKill = true
+	c.NextKillBonus = 3.0
+	c.LethalBonus = 25.00
+	c.FinishLife = 3
+	// #7365: Myr Battlesphere taps its Myr for the damage.
+	c.PriceTapXHits = true
+	// #6724: an enchantment that gives the team menace makes the kill.
+	c.KillCountsStandingGrants = true
+	// #6724: Overrun on an infect creature is a kill.
+	c.KillLineTracks = true
+}
+
+// lethalBaseline turns off what BaselineConfig leaves out.
+func lethalBaseline(c *LethalConfig) {
+	c.DamageByLethality = false
+	c.SweepFinishesDamage = false
+	c.OwedJoinsKill = false
+	c.WideFindsGangKill = false
+	c.AttackCopyKill = false
+	c.SwingAtLethalBurn = false
+	c.AttackTowardKill = false
+	c.PunisherKill = false
+	c.PriceFinishers = false
+	// #7697: a team pump counted the creatures that paid for it.
+	c.FinishersCountPayment = false
+	c.PriceKickedDamage = false
+	c.SearchLethal = false
+	c.KillPaysAttackTax = false
+	c.PingKills = false
+	c.PingsKeepTheBody = false
+	c.DamageAmplifiers = false
+	c.CantBlockSpells = false
+	c.KillRemovesBlockers = false
+	c.KillCountsRemovalLife = false
+	c.KillEquipsHaste = false
+	c.KillCountsFaceDown = false
+	c.SweepAfterKill = false
+	c.SweepAfterKillTokens = false
+	c.OpensCommanderTrack = false
+	c.KillWipeLast = false
+	c.ForcedDrawKills = false
+	c.SpellKillFirst = false
+	c.ReflectedDamageKills = false
+	c.KillKeepsSpareInstants = false
+	c.DevelopAfterKill = false
+	c.DeferCastsKillPiece = false
+	c.KillCountsEnterTokens = false
+	c.HoldTaxedKillMana = false
+	c.HoldTaxedSwingMana = false
+	c.LandBeforeKill = false
+	c.ActivatedPumpsInKill = false
+	c.KillTracksNow = false
+	c.AttackTokensInKill = false
+	c.SelfAttackTokensInKill = false
+	c.PushByKill = false
+	c.LethalHitByLife = false
+	c.CommanderSwingLethal = false
+	c.TrimLethalPush = false
+	c.PushLeastPower = false
+	c.PushOverkill = 0
+	c.PushOverkillCapped = false
+	c.DrainLoopLethal = false
+	c.SweepStopsNextKill = false
+	c.DrainBeforeSwing = false
+	c.DrainWinsNow = false
+	c.DamageByKills = false
+	c.KillReadsAbilityThreat = false
+	c.PriceKillDrains = false
+	c.ReserveYieldsToWalkerKill = false
+	c.KillPricesManaCreatures = false
+	c.MarginAtAnswerableKill = false
+	c.DuelFaceBurnReach = false
+	c.DuelOpeningDorkKill = false
+	c.EquipSplitsKill = false
+	c.TrimCountsLethalCombat = false
+	c.SacrificeKills = false
+	c.PriceCommanderClock = false
+	c.PriceTapXHits = false
+	c.KillCountsStandingGrants = false
+	c.KillLineTracks = false
+}

@@ -12,18 +12,25 @@ import (
 // or off, alone or with others, and changes nothing else.
 func TestSwitchContestants(t *testing.T) {
 	def := reflect.ValueOf(heuristic.DefaultConfig())
-	on, off := "", ""
-	for i := range def.NumField() {
-		if def.Field(i).Kind() != reflect.Bool {
-			continue
+	// The switches are fields of the theme structs Config embeds.
+	var switches []reflect.StructField
+	for _, f := range reflect.VisibleFields(def.Type()) {
+		if f.Type.Kind() == reflect.Bool {
+			switches = append(switches, f)
 		}
-		name := def.Type().Field(i).Name
-		if def.Field(i).Bool() {
+	}
+	if len(switches) < 1000 {
+		t.Fatalf("found %d switches; there were 1,001 when they moved to theme files", len(switches))
+	}
+	on, off := "", ""
+	for i, f := range switches {
+		name, set := f.Name, def.FieldByIndex(f.Index).Bool()
+		if set {
 			on = name
 		} else {
 			off = name
 		}
-		word := map[bool]string{true: "without:", false: "with:"}[def.Field(i).Bool()]
+		word := map[bool]string{true: "without:", false: "with:"}[set]
 		spec, err := ParseContestant("heuristic-" + word + name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
@@ -37,9 +44,10 @@ func TestSwitchContestants(t *testing.T) {
 		}
 		got, _, _ := switchVariant(spec.Variant)
 		gv := reflect.ValueOf(got)
-		for j := range gv.NumField() {
-			if gv.Field(j).Kind() == reflect.Bool && (gv.Field(j).Bool() != def.Field(j).Bool()) != (i == j) {
-				t.Fatalf("%s: field %s = %t", spec.Contestant(), def.Type().Field(j).Name, gv.Field(j).Bool())
+		for j, g := range switches {
+			now := gv.FieldByIndex(g.Index).Bool()
+			if (now != def.FieldByIndex(g.Index).Bool()) != (i == j) {
+				t.Fatalf("%s: field %s = %t", spec.Contestant(), g.Name, now)
 			}
 		}
 	}
