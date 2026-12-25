@@ -134,6 +134,15 @@ type HandConfig struct {
 	DiscardKeepsVehicles bool
 
 	DiscardKeepsScarceColor bool
+	// DiscardKeepsWantedRocks keeps a mana rock in the bot's own
+	// discard at 0.8 of DiscardLandFloor while it has fewer than
+	// LandsWanted sources, can cast the rock by its next land drop, and
+	// holds a card the rock brings closer (discard_rock.go, #8224, data92:
+	// at one land the cleanup threw away Orzhov Signet and Talisman of
+	// Hierarchy beside Metamorphosis Fanatic). Off (the baseline and
+	// `heuristic-without:DiscardKeepsWantedRocks`) a rock keeps its board
+	// price.
+	DiscardKeepsWantedRocks bool
 	// ShortPaysPipsOnce counts how far a hand card is from its coloured
 	// pips with each source paying at most the mana it makes, so one {R/W}
 	// land does not cover {R}{W} (color_short.go, #7615). Off (the
@@ -399,6 +408,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
 	c.DiscardKeepsScarceColor = true
+	// #8224: and a rock it still wants.
+	c.DiscardKeepsWantedRocks = true
 	// #7615: one source, one pip; and the last land in hand.
 	c.ShortPaysPipsOnce = true
 	c.DiscardKeepsLastLand = true
@@ -485,6 +496,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
+	c.DiscardKeepsWantedRocks = false
 	c.ShortPaysPipsOnce = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
