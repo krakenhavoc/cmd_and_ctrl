@@ -1,4 +1,4 @@
-package testsav
+package testsi
 
 import (
 	"testing"
