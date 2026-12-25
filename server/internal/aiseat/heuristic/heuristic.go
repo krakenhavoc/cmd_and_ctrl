@@ -3310,6 +3310,11 @@ type Config struct {
 	// mana and the walker is not skipped for the turn. Off (the baseline
 	// and the arena's `heuristic-nofreebeforehold`) the pass stands.
 	FreeBeforeHold bool
+	// RollDieBeforeHold rolls the free ({0}) planar die before a hold
+	// turns the bot's own main phase into a pass (planar_die_hold.go,
+	// #8102): the roll spends none of the held mana, and the turn's free
+	// roll is not thrown away. On in DefaultConfig; off in BaselineConfig.
+	RollDieBeforeHold bool
 	// LoyaltyBeforeCast activates the best free plus loyalty ability
 	// before an instant or a sorcery that declares no sweep in the bot's
 	// own sorcery-speed window (loyalty_before_cast.go, #7088): Elspeth's
@@ -8572,6 +8577,8 @@ func DefaultConfig() Config {
 		PriceResolutionLife: true,
 		// #7060: a loyalty ability is not skipped for a hold.
 		FreeBeforeHold: true,
+		// #8102: and the free planar die is rolled before a hold.
+		RollDieBeforeHold: true,
 		// #7088: a free plus ability before a cast.
 		LoyaltyBeforeCast: true,
 		// #7040: and a creature's enters removal is priced.
@@ -10686,6 +10693,7 @@ func BaselineConfig() Config {
 	c.PriceLifeBuys = false
 	c.PriceResolutionLife = false
 	c.FreeBeforeHold = false
+	c.RollDieBeforeHold = false
 	c.LoyaltyBeforeCast = false
 	c.PriceEnterRemoval = false
 	c.PriceEnterEdicts = false
@@ -12293,6 +12301,9 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if d2, ok := p.freeBeforeHold(st, in.Moves, d); ok {
 		// #7060 (free_before_hold.go): a loyalty ability spends none of
 		// the held mana, so it is made before the hold's pass.
+		d, plan = d2, nil
+	} else if d2, ok := p.rollDieBeforeHold(st, in.Moves, d); ok {
+		// #8102 (planar_die_hold.go): and so does the free planar die.
 		d, plan = d2, nil
 	} else if d2, ok := p.loyaltyBeforeCast(st, in.Moves, d); ok {
 		// #7088 (loyalty_before_cast.go): a free plus ability before a

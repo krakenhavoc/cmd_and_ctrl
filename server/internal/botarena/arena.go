@@ -6454,6 +6454,10 @@ type Config struct {
 	// reads' leader (pressure.go, #8030); GameResult.Pressure carries it
 	// and `boteval pressure` sums it. Off by default.
 	Pressure bool
+	// Planechase turns the table's Planechase option on before Start
+	// (ADR 0216). The caller installs game.PlanarCards; with none,
+	// Start refuses (game.ErrNoPlanarCards). Off by default.
+	Planechase bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -7385,6 +7389,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		}
 	}
 	if err := setStartingLife(g, cfg.StartingLife); err != nil {
+		return GameResult{}, err
+	}
+	if err := setPlanechase(g, cfg.Planechase); err != nil {
 		return GameResult{}, err
 	}
 	// The same two-stream seeding the whole-game tests use, so an

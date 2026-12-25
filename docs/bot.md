@@ -12440,6 +12440,19 @@ face or a planeswalk is worth and would otherwise tap its lands into the
 die every turn. `aiseat/planar_die_bot_test.go` holds both halves on a
 two-seat Planechase table of blank planes.
 
+The free roll is also taken before a hold (#8102, `RollDieBeforeHold`,
+`planar_die_hold.go`). When the main-phase decision is one of the four
+passes that keep mana up for an instant or a flash card (`hold up: …`,
+`plan: held …`, `hold for an opponent's turn: …`, `hold for the end step
+before my turn: …`), the `{0}` die is rolled first, as `FreeBeforeHold`
+does for a free loyalty ability. The roll spends none of the held mana, and
+the next window makes the hold again. Before it, 19 of the 20 turns in
+data85's 24 Planechase games on which the bot did not roll ended on such a
+pass. `boteval arena --planechase` plays an arena table with the Planechase
+option on and the dump's planes as the communal planar deck, as the live
+server does. Measured in
+[the measurement](bot-measurements/8102-the-free-planar-die-before-a-hold.md).
+
 ## Taking a card from the sideboard (ADR 0191)
 
 A deck's sideboard is the cards the seat owns outside the game
