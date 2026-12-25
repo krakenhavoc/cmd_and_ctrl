@@ -2886,6 +2886,13 @@ type Sweep struct {
 	// spares: Scalding Salamander's "each creature without flying"
 	// (#7499). Declared with Partial.
 	SparesKeyword string
+	// OnlyKeyword is a keyword the sweep's class must also have: it
+	// removes only the permanents of Matches with it. Whiptongue
+	// Hydra's and Whirlwind's "destroy all creatures with flying" are
+	// creatures, OnlyKeyword "flying" (#8100). Declared with Partial,
+	// which a reader that does not know it still prices as an upper
+	// bound; with it, Matches and OnlyKeyword are the whole printed set.
+	OnlyKeyword string
 	// OpponentsOnly is set when only permanents its controller's
 	// opponents control are removed: "creatures your opponents
 	// control", "you don't control", and "target player controls",

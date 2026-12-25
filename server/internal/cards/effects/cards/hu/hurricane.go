@@ -18,7 +18,7 @@ func init() {
 		Name:         "Hurricane",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: a creature without flying is spared.
-		Purpose:   game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+		Purpose:   game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, OnlyKeyword: "flying"}},
 		XMatters:  true,
 		OnResolve: effects.OldB708DamageEachCreatureAndEachPlayer(effects.HasKeyword("flying")),
 	})

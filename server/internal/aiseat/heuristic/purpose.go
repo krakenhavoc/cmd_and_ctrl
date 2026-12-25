@@ -676,6 +676,10 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	if s.SparesSubtype != "" && hasSubtypeWord(c, strings.ToLower(s.SparesSubtype)) {
 		return 0
 	}
+	spared, exact := st.onlyKeywordSpares(c, s)
+	if spared {
+		return 0
+	}
 	var share float64
 	switch s.How {
 	case "destroy":
@@ -708,7 +712,7 @@ func (st *state) sweepShare(c *protocol.CardView, s *protocol.SweepView, x int) 
 	default:
 		return 0
 	}
-	if s.Partial {
+	if s.Partial && !exact {
 		share *= partialShare
 	}
 	return share

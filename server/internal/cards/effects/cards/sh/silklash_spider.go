@@ -25,7 +25,7 @@ func init() {
 		PrintedKeywords: []string{"reach"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}{G}{G}: This creature deals X damage to each creature with flying.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, OnlyKeyword: "flying"}},
 			Cost:    effects.ManaCost("{X}{G}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

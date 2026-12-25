@@ -33,7 +33,7 @@ func init() {
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.HasKeyword("flying")), 1)
 				}),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, OnlyKeyword: "flying"}}),
 		),
 	})
 }

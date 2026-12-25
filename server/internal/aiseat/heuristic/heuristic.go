@@ -1359,6 +1359,14 @@ type Config struct {
 	// bounced the Forest Dryad token (activation_return_cost.go, #8069).
 	// On in DefaultConfig; off in BaselineConfig.
 	ActivationReturnsTokenCost bool
+	// SweepOnlyKeyword reads a sweep's declared OnlyKeyword
+	// (only_keyword_sweep.go, #8100): Whiptongue Hydra's "destroy all
+	// creatures with flying" removes no creature without flying, and
+	// takes every creature with it whole, not at the Partial share. Off,
+	// the arena's `heuristic-without:SweepOnlyKeyword`, the sweep reads
+	// as Partial alone, and Walking Ballista fired its counters into the
+	// Hydra as dying anyway. On in DefaultConfig; off in BaselineConfig.
+	SweepOnlyKeyword bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -9613,6 +9621,8 @@ func DefaultConfig() Config {
 		DeclaredRemovalDooms: true,
 		// #8069: a token returned to pay an activation is lost.
 		ActivationReturnsTokenCost: true,
+		// #8100: "destroy all creatures with flying" spares the rest.
+		SweepOnlyKeyword: true,
 		// The mixed-table study (#3615): Warren Soultrader's 1 life.
 		DoomedLifeOutlets: true,
 		// #7372: no dying-anyway bar for a token made in response.
@@ -10319,6 +10329,7 @@ func BaselineConfig() Config {
 	c.SacrificeDyingAnyway = false
 	c.DeclaredRemovalDooms = false
 	c.ActivationReturnsTokenCost = false
+	c.SweepOnlyKeyword = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
@@ -11551,6 +11562,9 @@ type state struct {
 	enterSeen map[string]int
 	// menaceBlocks is Config.MenaceBlocks, for matchBlocks (#6610).
 	menaceBlocks bool
+	// sweepOnlyKeyword is Config.SweepOnlyKeyword, for sweepRemoves and
+	// sweepShare (only_keyword_sweep.go, #8100).
+	sweepOnlyKeyword bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -11846,9 +11860,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	v := &in.View
 	st := &state{
-		landChoices:  in.Moves,
-		menaceBlocks: p.cfg.MenaceBlocks,
-		menaceTwo:    p.cfg.MenaceNeedsTwo,
+		landChoices:      in.Moves,
+		menaceBlocks:     p.cfg.MenaceBlocks,
+		sweepOnlyKeyword: p.cfg.SweepOnlyKeyword,
+		menaceTwo:        p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
 		pendingBatch: p.cfg.SpreadTriggerPicks,

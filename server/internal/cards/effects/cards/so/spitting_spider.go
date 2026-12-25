@@ -28,7 +28,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "Sacrifice a land: This creature deals 1 damage to each creature with flying.",
 			// ADR 0126 §6: only creatures with flying.
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, OnlyKeyword: "flying"}},
 			Cost:    effects.B08SacrificeALand(),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.HasKeyword("flying")), 1)

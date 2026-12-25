@@ -5934,6 +5934,8 @@ export interface SweepView {
   damages_opponents?: boolean;
   defending_player?: boolean;
   spares_keyword?: string;
+  // #8100: only creatures of the class with this keyword are removed.
+  only_keyword?: string;
   opponents_only?: boolean;
   // #8025: the sweep happens only at an announced X of at least this.
   min_x?: number;

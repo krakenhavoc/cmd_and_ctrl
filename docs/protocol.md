@@ -5010,6 +5010,11 @@ into another card from its owner's hand.
   neither field.
 - `spares_keyword`: creatures with this keyword are spared by a
   `defending_player` sweep (Scalding Salamander's "without flying").
+- `only_keyword` (#8100): only permanents of the class with this keyword
+  are removed (Whiptongue Hydra's and Whirlwind's "destroy all creatures
+  with flying"). Sent with `partial`, which stays for a reader that
+  doesn't know the field. With it, the class and the keyword are the
+  whole set.
 - `opponents_only`: only permanents its controller's opponents control
   ("creatures your opponents control", "target player controls").
 - `min_x` (#8025): the sweep happens only when the announced X is at

@@ -254,6 +254,10 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	} else if !sweepClassHolds(c, s.Matches) {
 		return 0
 	}
+	spared, exact := st.onlyKeywordSpares(c, s)
+	if spared {
+		return 0
+	}
 	share := 1.0
 	switch s.How {
 	case "destroy":
@@ -279,7 +283,7 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	default:
 		return 0
 	}
-	if s.Partial {
+	if s.Partial && !exact {
 		share *= 0.5
 	}
 	return share
