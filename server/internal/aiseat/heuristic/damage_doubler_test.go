@@ -58,3 +58,26 @@ func TestADamageDoublerOnTheBotIsReadInCombat(t *testing.T) {
 		})
 	}
 }
+
+// The done-when's seq 1903 window (#8197's giftWindow) at the seat's 35
+// life, with the Nemesis that chose it: the attack reads 18, half its
+// life, so Generous Gift waits with Arachnogenesis in hand. With the
+// switch off it reads 9, and the Gift goes to the Colossus, as the seed
+// did.
+func TestSeq1903GiftWaitsForTheDoubledAttack(t *testing.T) {
+	in, _ := giftWindow(t, 35)
+	for i := range in.View.Battlefield.Cards {
+		if c := &in.View.Battlefield.Cards[i]; c.Name == "Sawhorn Nemesis" {
+			c.Purpose = &protocol.PurposeView{DoublesDamageToChosen: true}
+			c.ChosenPlayerID = seatID(0).String()
+		}
+	}
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got == "Gift the Colossus" {
+		logRank(t, heuristic.New(), in)
+		t.Fatalf("at 35 against a doubled 18: spent the fog's mana on the Colossus")
+	}
+	off := withConfig(func(c *heuristic.Config) { c.CountsDamageDoublers = false })
+	if got := chose(t, in, decide(t, off, in)); got != "Gift the Colossus" {
+		t.Errorf("switch off chose %q; the test no longer shows the miss", got)
+	}
+}

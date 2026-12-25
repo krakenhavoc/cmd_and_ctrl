@@ -15,8 +15,10 @@ package heuristic
 // stack is not (it declares no TeamPump).
 //
 // Read by combatDamageComing (shield_save.go: what a fog or a shield
-// saves once blockers are declared) and attackReach (declared_life.go:
-// the life a payment leaves against an attack). Two Nemeses that chose
+// saves once blockers are declared), attackShieldSave
+// (attack_shield_hold.go: the fog kept through the declare attackers
+// step, #8197) and attackReach (declared_life.go: the life a payment
+// leaves against an attack). Two Nemeses that chose
 // the bot are ×4 (CR 616.1: the order of two doublers doesn't matter).
 // The Nemesis also doubles damage to the chosen player's permanents;
 // blocks don't read that yet.
