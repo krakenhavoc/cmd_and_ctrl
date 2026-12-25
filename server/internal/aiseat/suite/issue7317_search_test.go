@@ -18,6 +18,10 @@ func TestSearchSeesEnterPayoffsOnItsWindow(t *testing.T) {
 	const id, name = "judged-e5628af8-1402-s0", "Siege-Gang Commander"
 	off := heuristic.DefaultConfig()
 	off.SearchEnterPayoffs = false
+	// #8111's SearchPricesEnters prices Siege-Gang's three tokens
+	// themselves, which takes it here too; off, so only the triggers its
+	// entry fires are measured.
+	off.SearchPricesEnters = false
 	for _, p := range loadStrength(t) {
 		if p.ID != id {
 			continue

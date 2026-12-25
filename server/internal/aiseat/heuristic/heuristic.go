@@ -4247,6 +4247,14 @@ type Config struct {
 	// is priced by its body alone. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEntersLandTokens bool
+	// SearchPricesEnters adds to a search pick that puts a permanent onto
+	// the battlefield, or into a hand that casts it by its next main, the
+	// card's declared enters purposes, priced as the cast prices them
+	// (search_enters_purpose.go, #8111): Old One Eye's 5/5 Tyranid, Hornet
+	// Queen's four Insects. Off, `heuristic-without:SearchPricesEnters`,
+	// the pick reads the card's body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	SearchPricesEnters bool
 
 	// SacrificeReadsCountedTokens charges a sacrifice paid to another
 	// source's cost the creature tokens the sacrificed permanent's own
@@ -8963,6 +8971,8 @@ func DefaultConfig() Config {
 		PriceLandCountedTokens: true,
 		// #8079: and Avenger of Zendikar's enters Plants.
 		PriceEntersLandTokens: true,
+		// #8111: and a search pick its found card's enters purposes.
+		SearchPricesEnters: true,
 
 		// #8006: and a sacrifice to another cost pays for those tokens.
 		SacrificeReadsCountedTokens: true,
@@ -11013,6 +11023,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
 	c.PriceEntersLandTokens = false
+	c.SearchPricesEnters = false
 	c.SacrificeReadsCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.TopCardsFeedRevealDrain = false
