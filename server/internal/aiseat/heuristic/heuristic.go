@@ -7044,6 +7044,14 @@ type Config struct {
 	// `heuristic-becomecopyflat`) every candidate keeps the flat
 	// OwnPermanentTarget, and the Imitator copied Ripjaw Raptor over a 7/7.
 	PriceBecomeCopyPicks bool
+	// PriceBecomeCopyRows prices an activated row of the bot's own whose
+	// source becomes a copy of its pick until end of turn (Mirage Mirror,
+	// Mirror of the Forebears) by the body it becomes for the combat left
+	// this turn, never at a legend the bot controls and never twice in one
+	// window (become_copy_row.go, #8087). Off (BaselineConfig and the
+	// arena's `heuristic-without:PriceBecomeCopyRows`) its pick is priced
+	// as an undeclared pick: an opponent's permanent as removed.
+	PriceBecomeCopyRows bool
 	// CopyPickReadsSetSize prices a token copy that has the total size of
 	// the creatures on offer (Benthic Anomaly) at that size, whichever one
 	// it copies (copy_set_size.go, #7621). Off (the baseline) each
@@ -9861,6 +9869,8 @@ func DefaultConfig() Config {
 		CounterPickReadsEachOf: true,
 		// #7315: a "becomes a copy of" pick by the body it copies.
 		PriceBecomeCopyPicks: true,
+		// #8087: Mirage Mirror by the body it becomes for the turn.
+		PriceBecomeCopyRows: true,
 		// #7621: a copy with the total size has it whichever it copies.
 		CopyPickReadsSetSize: true,
 		// #7621: and a chosen copy is a new token, legend rule and all.
@@ -11194,6 +11204,7 @@ func BaselineConfig() Config {
 	c.CounterPickReadsSummary = false
 	c.CounterPickReadsEachOf = false
 	c.PriceBecomeCopyPicks = false
+	c.PriceBecomeCopyRows = false
 	c.CopyPickReadsSetSize = false
 	c.ChosenCopyIsNewToken = false
 	c.CopyPickSeesEnterTrigger = false

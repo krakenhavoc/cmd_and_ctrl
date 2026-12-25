@@ -641,6 +641,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if v, why, ok := p.ownFightRowValue(st, cp); ok {
 				return v, why
 			}
+			// #8087: a row whose source becomes a copy of its pick until
+			// end of turn (become_copy_row.go).
+			if v, why, ok := p.becomeCopyRowValue(st, cp); ok {
+				return v, why
+			}
 		}
 		// #4191: one more loyalty activation for each of the bot's
 		// planeswalkers (loyalty_grant.go), worth something only in its
