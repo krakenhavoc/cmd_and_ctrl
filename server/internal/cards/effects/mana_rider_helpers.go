@@ -65,6 +65,21 @@ func EachOpponentGainsLifeRider(n int) func(g *game.Game, controller, source uui
 	}
 }
 
+// SacrificeWhenOutOfRider is the mana-ability rider "If there are no
+// <kind> counters on this land, sacrifice it" (the Mercadian Masques
+// depletion lands, Gemstone Mine), read once the row's cost has removed
+// its counter (CR 605.3b). Declare it with ManaAbility.SacrificeWhenOutOf,
+// which also tells the auto-tapper what it does (#8134).
+func SacrificeWhenOutOfRider(kind string) func(g *game.Game, controller, source uuid.UUID) error {
+	return func(g *game.Game, _ uuid.UUID, source uuid.UUID) error {
+		c, ok := g.LookupCardForEffect(source)
+		if !ok || c.Counters[kind] > 0 {
+			return nil
+		}
+		return g.SacrificePermanentForEffect(source)
+	}
+}
+
 // manaActivationTriggers grows the Triggered rows the mana abilities'
 // PingOpponentsTrigger declarations stand for (#4928), in ability order.
 // Nil when none declares one, which is every card but a handful.
