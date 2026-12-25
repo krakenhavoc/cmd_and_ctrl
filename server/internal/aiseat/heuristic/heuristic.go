@@ -1420,6 +1420,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			return aiseat.Decision{Index: i, Reason: fmt.Sprintf("cast idle mana source, leftover mana (+%.2f)", p.cfg.LeftoverThreshold)}, nil
 		}
 	}
+	if e, eVal, why, ok := p.takeKeepsExpiring(st, moves, vals, threshold, take, takeVal); ok {
+		// judged81 (expiring_cast.go): the take's card waits a turn; the
+		// expiring cast's would be lost.
+		take, takeVal, takeReason = e, eVal, why
+	}
 	// #7084: held removal only. A held draw or flash creature is priced
 	// at its whole cast, which the next window still makes.
 	heldIdx := []int{heldRem}

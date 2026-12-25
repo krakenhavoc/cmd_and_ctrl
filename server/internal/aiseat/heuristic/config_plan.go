@@ -298,6 +298,13 @@ type PlanConfig struct {
 	// the Treasure. Off (the baseline) the plan counts no such mana, and
 	// the bot cast the dearer creature and stranded the Innkeeper.
 	PlanEnterTreasures bool
+	// TakeKeepsExpiringCast (judged81, expiring_cast.go): on the bot's own
+	// turn, a take that would leave a cast whose grant ends this turn
+	// unpayable makes that cast instead, when it is worth more than half
+	// the take. Off (the baseline and
+	// `heuristic-without:TakeKeepsExpiringCast`) Nevinyrral's Disk took
+	// the mana of a Commander's Sphere that left exile at the turn's end.
+	TakeKeepsExpiringCast bool
 }
 
 // planDefaults sets the shipped values.
@@ -373,6 +380,8 @@ func planDefaults(c *PlanConfig) {
 	c.PlanLandfallTwoTurns = true
 	// #7871: Prosperous Innkeeper's Treasure pays for the next cast.
 	c.PlanEnterTreasures = true
+	// judged81: a cast its grant ends this turn goes before one from hand.
+	c.TakeKeepsExpiringCast = true
 }
 
 // planBaseline turns off what BaselineConfig leaves out.
@@ -420,4 +429,5 @@ func planBaseline(c *PlanConfig) {
 	c.PlanDiscountTwoTurns = false
 	c.PlanLandfallTwoTurns = false
 	c.PlanEnterTreasures = false
+	c.TakeKeepsExpiringCast = false
 }
