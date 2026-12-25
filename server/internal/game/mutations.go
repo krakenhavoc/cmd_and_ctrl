@@ -4498,19 +4498,24 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 	// all have to have settled before we know what the tapped
 	// permanents are paying for. A card with no such cost, or a cast
 	// that tapped nothing, gets the cost back unchanged.
-	cost = g.costAfterTapsLocked(cost, p, card, params)
-	// ADR 0100 §1, CR 702.66b: delve applies "only after the total
-	// cost of the spell with delve is determined", and after the taps,
-	// because convoke may pay a coloured symbol and delve only a
-	// generic one. A cast that names no graveyard cards gets the cost
-	// back unchanged.
-	if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
-		cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
-	}
-	// S82 GAP12: loyalty spent as mana of any colour pays what the taps
-	// and delve left (loyalty_as_mana.go). Last, because it is the one
-	// payment that may pay any symbol, so it is measured against the rest.
-	cost = g.costAfterLoyaltyLocked(cost, p, card, params)
+	//
+	// tap42 (#8099): when the creatures could pay another set of
+	// coloured symbols with as many of them, the set whose remainder the
+	// caster's mana pays (tap_cost_remainders.go).
+	cost = g.costAfterTapsChoosingLocked(cost, p, card, params, func(cost ParsedCost) ParsedCost {
+		// ADR 0100 §1, CR 702.66b: delve applies "only after the total
+		// cost of the spell with delve is determined", and after the taps,
+		// because convoke may pay a coloured symbol and delve only a
+		// generic one. A cast that names no graveyard cards gets the cost
+		// back unchanged.
+		if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
+			cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
+		}
+		// S82 GAP12: loyalty spent as mana of any colour pays what the taps
+		// and delve left (loyalty_as_mana.go). Last, because it is the one
+		// payment that may pay any symbol, so it is measured against the rest.
+		return g.costAfterLoyaltyLocked(cost, p, card, params)
+	})
 	return cost, nil
 }
 
