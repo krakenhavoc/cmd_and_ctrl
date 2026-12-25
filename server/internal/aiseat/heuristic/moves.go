@@ -1133,6 +1133,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if tv, ok := p.exiledCardTokenValue(st, src, row); ok {
 				v, reason, purposed = tv, "activate (a token for an exiled card)", true
 			}
+			// #8194: a token copy of a creature card exiled with its
+			// source, worth that copy (exiled_copy_token.go).
+			if cv, why, ok := p.exiledCopyTokenValue(st, src, row); ok {
+				v, reason, purposed = cv, why, true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {

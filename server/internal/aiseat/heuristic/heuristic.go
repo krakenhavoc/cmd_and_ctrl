@@ -2399,6 +2399,14 @@ type Config struct {
 	// (the zero value, and the arena's `heuristic-noanimateattacks`)
 	// keeps ActivateBase.
 	PriceAnimateAttacks bool
+	// PriceExiledCopyTokens prices a row of the bot's own that makes a
+	// token copy of a creature card exiled with its source (Mimic Vat,
+	// Soul Foundry) by that copy: a hasty copy exiled at the next end step
+	// by its attack this turn and its enters effect, as an unearth; a
+	// lasting one as the permanent (exiled_copy_token.go, #8194). Off (the
+	// baseline and the arena's `heuristic-without:PriceExiledCopyTokens`)
+	// the row kept the flat token price whatever was exiled.
+	PriceExiledCopyTokens bool
 	// DelveSavesMana pays a delve spell the bot has decided to cast with as
 	// many graveyard cards as its cost takes, when nothing the bot can see of
 	// its own uses its graveyard and the mana saved has a use this turn
@@ -8589,6 +8597,8 @@ func DefaultConfig() Config {
 		DiscardSeesCheapFlashback: true,
 		PriceSelfEvasion:          true,
 		PriceAnimateAttacks:       true,
+		// #8194: and a copy of the card exiled with Mimic Vat.
+		PriceExiledCopyTokens: true,
 		// #7242: and what the discard gets.
 		DiscardSeesGains: true,
 		// #7318: Treasure Cruise delves seven when the hand can use the mana.
@@ -10887,6 +10897,7 @@ func BaselineConfig() Config {
 	c.DiscardSeesCheapFlashback = false
 	c.PriceSelfEvasion = false
 	c.PriceAnimateAttacks = false
+	c.PriceExiledCopyTokens = false
 	c.DelveSavesMana = false
 	c.PricePlusMinusX = false
 	c.PriceCopiedTeamCounters = false
