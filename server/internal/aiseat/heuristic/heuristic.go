@@ -5310,6 +5310,15 @@ type Config struct {
 	// #6595). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noyield`.
 	PriceEngineYield bool
+	// PriceEndStepTokens prices a triggered row that fires at the
+	// beginning of its controller's end step and declares creature tokens
+	// (no targets) over PriceEngineYield's window, as a `your_upkeep` row
+	// is, each token at its declared body (end_step_tokens.go, #8070).
+	// Off, the arena's `heuristic-without:PriceEndStepTokens`, such a row
+	// yielded nothing and Demonic Covenant's 5/5 flier each turn was a
+	// bare +3.00 permanent, never cast in 22 offers. On in DefaultConfig;
+	// off in BaselineConfig.
+	PriceEndStepTokens bool
 	// PriceTeamCounters prices a row that doubles the +1/+1 counters on
 	// each of the bot's creatures (Bristly Bill, Spine Sower) by the
 	// counters it puts (team_counters.go, #6595), in place of the flat
@@ -9024,6 +9033,8 @@ func DefaultConfig() Config {
 		PricePlaneswalkerLoyalty: true,
 		PriceSacOutlets:          true,
 		PriceEngineYield:         true,
+		// #8070: an end-step token maker's yield.
+		PriceEndStepTokens: true,
 		// #7720: a minus ability that leaves the walker in reach.
 		PriceExposedLoyalty: true,
 		// #6595, round 6: Bristly Bill's doubling and the deaths of the
@@ -10881,6 +10892,7 @@ func BaselineConfig() Config {
 	c.PriceExposedLoyalty = false
 	c.PriceSacOutlets = false
 	c.PriceEngineYield = false
+	c.PriceEndStepTokens = false
 	c.PriceTeamCounters = false
 	c.DeathsAnyCreature = false
 	c.HoldInstantRemoval = false

@@ -106,6 +106,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 	switch pp.Fires {
 	case "your_upkeep":
 		return once * engineTurns
+	case "your_end_step":
+		// #8070 (end_step_tokens.go): Demonic Covenant's 5/5 flier.
+		return st.endStepTokensYield(cfg, pp, once)
 	case "your_first_main":
 		// #7654 (first_main_rows.go): Black Market Connections.
 		return st.firstMainYield(cfg, pp, once, st.me)
