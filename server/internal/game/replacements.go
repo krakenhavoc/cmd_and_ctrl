@@ -1922,6 +1922,15 @@ type ReplacementEffect struct {
 	// it too.
 	ChangesEntryController bool
 
+	// EntersAsCopy declares CR 616.1c's tier: this effect would make the
+	// object enter as a copy of another object, so it is applied after
+	// CR 616.1b's tier and before every other effect in the window, and
+	// when several apply only they are ordered (entryCopyTier, #8182).
+	// A CopySelector is always in the tier and needn't set it; a static
+	// or one-shot copy whose Replace sets EntersAsCopyOf (Essence of the
+	// Wild, Mystic Reflection's record, The Inspector Inspector) does.
+	EntersAsCopy bool
+
 	// Preemptive declares a RULES-LEVEL shield that applies before
 	// any other applicable replacement, with no CR 616 ordering
 	// prompt. Exactly one effect sets it: protection's damage
@@ -2528,6 +2537,9 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		// only those are candidates on this pass. The rest are gathered
 		// again afterwards, against the new controller (CR 616.1f).
 		applicable = entryControlTier(applicable)
+		// CR 616.1c (#8182): then an effect that makes the object enter
+		// as a copy. The rest are gathered again against the copy.
+		applicable = entryCopyTier(applicable)
 		// CR 702.43a (#2012): a modular instance only adds counters to
 		// the entry, so it commutes with every other entry replacement
 		// and is applied alone rather than ordered.

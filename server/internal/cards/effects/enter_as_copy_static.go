@@ -63,6 +63,7 @@ func enterAsCopyOf(nontoken bool, of func(g *game.Game, src *game.Card) uuid.UUI
 			return src.Controller
 		},
 		// The constructors replace it with the card's own wording.
-		Label: "Enters as a copy.",
+		Label:        "Enters as a copy.",
+		EntersAsCopy: true, // CR 616.1c (#8182)
 	}
 }
