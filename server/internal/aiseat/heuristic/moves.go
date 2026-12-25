@@ -663,6 +663,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.returnsOnlyCastable(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
 			return emptyActivation, "return to hand: already castable from the graveyard"
 		}
+		// #8136 (return_hand_room.go): a return to a hand the cleanup
+		// would discard it from.
+		if !across && p.returnPastHandRoom(st, m, src, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "return to hand: no room in hand, the cleanup would discard it"
+		}
 		// #2777: a free activation the bot already made this turn
 		// buys nothing more (free_repeat.go).
 		if !across && p.repeatsFreeActivation(st, m) {

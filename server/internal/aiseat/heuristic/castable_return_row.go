@@ -19,18 +19,8 @@ import (
 // returns the bot's own graveyard cards to its hand, all of them castable
 // from the graveyard now.
 func (p *Policy) returnsOnlyCastable(st *state, row *protocol.ActivatedAbilityView, targets []targetRef) bool {
-	if !p.cfg.ReturnRowSkipsCastable || row == nil || row.Modes != nil || row.Purpose == nil || row.Purpose.Targets == nil || len(targets) == 0 {
+	if !p.cfg.ReturnRowSkipsCastable || !toHandOnlyRow(row) || len(targets) == 0 {
 		return false
-	}
-	rest := *row.Purpose
-	rest.Targets = nil
-	if rest.Priced() {
-		return false // it does something else as well
-	}
-	for _, e := range *row.Purpose.Targets {
-		if e != (protocol.TargetPurposeView{Slot: e.Slot, ToHand: true}) {
-			return false
-		}
 	}
 	for _, t := range targets {
 		c := st.graveyard[t.ID]

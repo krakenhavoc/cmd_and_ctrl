@@ -1161,6 +1161,13 @@ type Config struct {
 	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:ReturnRowSkipsCastable`.
 	ReturnRowSkipsCastable bool
+	// ReturnReadsHandRoom ranks below the pass, on the bot's own turn, an
+	// activation that does nothing but return the bot's graveyard cards to
+	// its hand when the hand has no room for them through the cleanup:
+	// Phyrexian Reclamation paid with the turn's last mana into a hand of
+	// seven (return_hand_room.go, #8136). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ReturnReadsHandRoom`.
+	ReturnReadsHandRoom bool
 	// PriceGraveyardCopyCasts adds to an instant or sorcery's cast the
 	// free copy its own GraveyardCopy cast payoff casts (Arcane
 	// Bombardment's first instant or sorcery each turn): the mean
@@ -9580,6 +9587,8 @@ func DefaultConfig() Config {
 		// return a card castable from the graveyard.
 		PriceEachPlayerReanimation: true,
 		ReturnRowSkipsCastable:     true,
+		// #8136: no regrowth into a hand the cleanup trims.
+		ReturnReadsHandRoom: true,
 		// #7895: Arcane Bombardment's free copy.
 		PriceGraveyardCopyCasts: true,
 		// #7577: a self-exiling trigger is not aimed at its own source.
@@ -11335,6 +11344,7 @@ func BaselineConfig() Config {
 	c.PriceReturnedCards = false
 	c.PriceEachPlayerReanimation = false
 	c.ReturnRowSkipsCastable = false
+	c.ReturnReadsHandRoom = false
 	c.PriceGraveyardCopyCasts = false
 	c.SelfExilePickSkipsSource = false
 	c.RegrowthSkipsCastable = false
