@@ -493,6 +493,8 @@ type triggerAccess struct {
 	// into writes; one the item changes in no other way sets pumpRules
 	// rather than rules when it bears rules (#3013).
 	pumped map[uuid.UUID]bool
+	// countersOn are the objects the item puts counters on (#8208).
+	countersOn map[uuid.UUID]bool
 	// Players.
 	life     map[uuid.UUID]lifeDirection
 	lifeLoss map[uuid.UUID]int
@@ -765,6 +767,7 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		reads:        map[uuid.UUID]bool{},
 		writes:       map[uuid.UUID]bool{},
 		pumped:       map[uuid.UUID]bool{},
+		countersOn:   map[uuid.UUID]bool{},
 		tokenWatches: map[EventKind]bool{},
 		life:         map[uuid.UUID]lifeDirection{},
 		lifeLoss:     map[uuid.UUID]int{},
@@ -950,16 +953,18 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	var entries batchEntries
 	var lives batchLives
 	var drawers batchDraws
+	var counters batchCounters
 	for _, a := range accs {
 		lives.add(&a)
 		drawers.add(&a)
+		counters.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -1850,6 +1855,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
 	case FootprintCounterOnSource:
+		a.countersOn[t.SourceCardID] = true
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
 			a.writes[t.SourceCardID] = true
@@ -2511,7 +2517,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -2556,6 +2562,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
+						continue
+					}
+					if z == g.Battlefield && countersOnSelfSetAside(t, c.InstanceID, emits, counters) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2866,6 +2875,48 @@ func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Ev
 	}
 	for p := range drawers.drawers {
 		if p != controller {
+			return false
+		}
+	}
+	return true
+}
+
+// batchCounters is which objects a batch puts counters on, as its
+// footprints describe it (#8208).
+type batchCounters struct {
+	// unknown is set when an item emits EventCounterPlaced without saying
+	// what it puts counters on.
+	unknown bool
+	on      map[uuid.UUID]bool
+}
+
+// add records what one item puts counters on.
+func (b *batchCounters) add(a *triggerAccess) {
+	if a.emits[EventCounterPlaced] && len(a.countersOn) == 0 {
+		b.unknown = true
+	}
+	for id := range a.countersOn {
+		if b.on == nil {
+			b.on = map[uuid.UUID]bool{}
+		}
+		b.on[id] = true
+	}
+}
+
+// countersOnSelfSetAside reports whether the trigger row t of the
+// permanent self, which watches an event kind the batch causes, can be
+// set aside because it sees only counters put on self (Purpose.Fires is
+// FiresCountersOnSelf: Exemplar of Light's "whenever you put one or more
+// +1/+1 counters on this creature"; #8208): a counter being put is the
+// only kind it watches that the batch causes, every item that puts
+// counters says on what, and none is self.
+// TestCountersOnSelfRowsMatchOnlyTheirFilter holds every such row to it.
+func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, counters batchCounters) bool {
+	if t.Purpose.Fires != FiresCountersOnSelf || counters.unknown || counters.on[self] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventCounterPlaced {
 			return false
 		}
 	}

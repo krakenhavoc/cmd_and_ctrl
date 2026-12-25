@@ -50,6 +50,11 @@ func (g *Game) addReturnExiledStepLocked(a *triggerAccess, s FootprintStep, targ
 			withCounters = true
 		}
 		counters = counters || withCounters
+		if withCounters {
+			// It enters as a new object (CR 400.7), never a permanent
+			// already in play whose row watches its own counters (#8208).
+			a.countersOn[id] = true
+		}
 		a.writes[id] = true
 		a.entries = append(a.entries, footprintEntry{controller: c.Owner, nonland: footprintTemplateNonland(c)})
 		entered = true

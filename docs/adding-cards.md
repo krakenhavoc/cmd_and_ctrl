@@ -3553,6 +3553,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
   so its `AppliesTo` must match no draw of its controller's
   (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
+  Likewise a `FiresCountersOnSelf` row ("whenever one or more +1/+1
+  counters are put on this creature", Exemplar of Light) is no reactor to
+  a batch that puts counters only on other permanents
+  ([#8208](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8208)), so its
+  `AppliesTo` must match no counter put on another permanent
+  (`TestCountersOnSelfRowsMatchOnlyTheirFilter`).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its
