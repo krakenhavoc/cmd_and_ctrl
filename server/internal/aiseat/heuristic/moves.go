@@ -2199,12 +2199,18 @@ func (p *Policy) manaWantFull(st *state, card *protocol.CardView) int {
 // dearestCast is manaWantFull's count: the dearest cost in the bot's hand
 // and command zone, tax included, leaving out `card`.
 func (st *state) dearestCast(card *protocol.CardView) int {
+	return st.dearestCastSkipping(card, nil)
+}
+
+// dearestCastSkipping is dearestCast leaving out, too, every card skip
+// reports (nil skips none).
+func (st *state) dearestCastSkipping(card *protocol.CardView, skip func(*protocol.CardView) bool) int {
 	if st.seat == nil {
 		return 0
 	}
 	want := 0
 	consider := func(c *protocol.CardView, tax int) {
-		if (card != nil && c.InstanceID == card.InstanceID) || isLand(c) {
+		if (card != nil && c.InstanceID == card.InstanceID) || isLand(c) || (skip != nil && skip(c)) {
 			return
 		}
 		if mv := manaValue(c.ManaCost, 0) + tax; mv > want {

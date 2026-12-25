@@ -217,6 +217,15 @@ type HandConfig struct {
 	// bot's turn, discarding a spare land. Off is the arena's
 	// `heuristic-noleftoverdiscards`.
 	LeftoverDiscardCasts bool
+	// LeftoverSpareRockCasts lets a cast whose only cost besides mana is
+	// sacrificing spare mana rocks (spare_mana.go) take LeftoverThreshold
+	// in a leftover window, as LeftoverDiscardCasts does for a discard:
+	// sacrificeCost already charges each rock in the price
+	// (spare_rock_on_color.go, #8225). Deadly Dispute on a spare Mind
+	// Stone in the end step before the bot's turn. Off (the baseline and
+	// `heuristic-without:LeftoverSpareRockCasts`) such a cast keeps
+	// InstantThreshold there.
+	LeftoverSpareRockCasts bool
 	// OrderDiscards prices the hand for the cleanup discard to hand size
 	// (aiseat.DiscardPricer, discard_order.go, #6592), so the enumerator's
 	// twelve subsets start with the cards the bot would miss least. Off,
@@ -431,6 +440,7 @@ func handDefaults(c *HandConfig) {
 	c.CleanupKeepsAnswer = true
 	// #6756.
 	c.LeftoverDiscardCasts = true
+	c.LeftoverSpareRockCasts = true
 	// #6592: the cleanup discard is offered cheapest-to-keep first.
 	c.OrderDiscards = true
 	// The London mulligan's bottom keeps the opening's ramp.
@@ -509,6 +519,7 @@ func handBaseline(c *HandConfig) {
 	c.ReleaseBeforeCleanup = false
 	c.CleanupKeepsAnswer = false
 	c.LeftoverDiscardCasts = false
+	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
 	c.DiscardBySources = false
 	c.OpeningBottom = false
