@@ -122,6 +122,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
+	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.TapTargetForEffect(src); err != nil {
+			t.Fatalf("tapping the source: %v", err)
+		}
+	}},
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},

@@ -141,6 +141,14 @@ const (
 	// permission it stamps names only the cards it exiled, which no other
 	// step reads.
 	FootprintImpulseExile FootprintKind = "impulse_exile"
+	// FootprintUntapSource: the item's source untaps, if it is still on
+	// the battlefield and still the object that triggered (Thermo-
+	// Alchemist's "whenever you cast an instant or sorcery spell, untap
+	// this creature", #8151). It writes the source, as
+	// FootprintCounterOnSource does, and emits EventUntapCard when the
+	// source was tapped (CR 701.26b: an untapped permanent does not
+	// untap).
+	FootprintUntapSource FootprintKind = "untap_source"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1505,7 +1513,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
 		}
@@ -1526,7 +1534,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
-			FootprintImpulseExile, FootprintCondition:
+			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
 		}
@@ -1771,6 +1779,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[t.SourceCardID] = true
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintUntapSource:
+		a.reads[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+		}
+		a.emit(EventUntapCard)
 	case FootprintExileTargets:
 		for _, id := range targets {
 			a.writes[id] = true

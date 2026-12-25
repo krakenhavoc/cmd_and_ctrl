@@ -9332,6 +9332,9 @@ object that entered; Rapid Augmenter, #8128),
 `ExileTopYouMayPlay` (impulse draw from your own library: "exile the
 top N cards of your library; you may play them this turn" or "until the
 end of your next turn"; Stella Lee, Wild Card, #8129),
+`UntapThis` ("untap this creature" in a triggered row, the item's
+source while it is still the object that triggered; Thermo-Alchemist,
+#8151),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is

@@ -6488,3 +6488,36 @@ No snapshot, wire or closure-field change.
   trigger with the others". Beside a second-spell mill of the same library it still asks, counted under `library`.
 
 **Back-out.** Restoring Stella Lee's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-seventh) — "untap this creature", with a footprint (#8151) · Accepted · S75
+
+The trig51 audit of Planechase and Casual-style tables (#8151) found Thermo-Alchemist's "whenever you cast an instant or
+sorcery spell, untap this creature" in 14 prompts in 3 of 48 games: a closure, so every instant or sorcery cast beside
+another cast trigger asked (seed 5151400, T6: 9 prompts beside Archmage Emeritus's draw, Veyran's pump, Third Path
+Iconoclast's Soldier and Kessig Flamebreather's ping).
+
+1. **One step.** `FootprintUntapSource` ("untap_source"): the item's source untaps, if it is still on the battlefield and
+   still the object that triggered (CR 400.7). It reads the source, writes it while it is on the battlefield, and emits
+   `EventUntapCard` (none when the source was already untapped, CR 701.26b, which is less than it declares). The
+   primitive is `effects.UntapThis`, `B31UntapSelf` as a `Do` step. Thermo-Alchemist's row and the four
+   "whenever you cast a noncreature spell, untap this creature" rows (Blisterspit Gremlin, Zephyr Scribe, Kindlespark
+   Duo, Tal Shiar Analyst) are now a `Do` of it in the same slot, keeping their catalog refs.
+2. **The argument.** It is `FootprintCounterOnSource`'s argument with a tap state in place of a counter: a write of the
+   one object, so another item that reads or writes it ties, a rules-bearing source makes it a rules change
+   (`markRulesLocked`), a P/T static on the board is the characteristic rule's (the layer engine re-runs on a tap
+   change), and an untap watcher is the reactor rule's. It reveals nothing and makes no choice as it resolves.
+3. **Not covered.** The optional "you may untap it" rows (Leonin Battlemage, Inspired Sprite) and the untaps written
+   inside activated abilities stay as they are.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `UntapThis` untaps a tapped source, emits only the untap and
+  changes only the source.
+- `effects/tests/to/trigger_independence_untap_8151_test.go`: a tapped Thermo-Alchemist beside a prowess creature, on
+  an instant, resolves with no prompt and the Alchemist is untapped; on the base it asked "The game can't yet compare
+  Thermo-Alchemist's trigger with the others". With an untap watcher on the board it still asks, counted under
+  `reactor`.
+
+**Back-out.** Restoring Thermo-Alchemist's closure body brings the prompt back.
