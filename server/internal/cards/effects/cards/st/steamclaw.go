@@ -22,7 +22,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{3}, {T}: Exile target card from a graveyard.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 				Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 				Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
@@ -31,7 +31,7 @@ func init() {
 			},
 			{
 				Label:   "{1}, Sacrifice this artifact: Exile target card from a graveyard.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove},
+				Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.SacrificeThis()),
 				Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {

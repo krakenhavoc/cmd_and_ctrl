@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Exile target card from a graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Cost:    effects.ManaCost("{1}"),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect:  effects.ExileTheFirstLegalTarget,

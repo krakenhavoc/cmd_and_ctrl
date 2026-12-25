@@ -40,7 +40,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}: Exile target card from a graveyard.",
 			Cost:    effects.ManaCost("{2}"),
-			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.ExilesFromGraveyard(0, "")), game.AnswerGraveyard),
 			Targets: effects.TargetCardInGraveyard("target card from a graveyard"),
 			Effect:  effects.AvB7ExileTargetLinked,
 		}},
