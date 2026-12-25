@@ -161,14 +161,6 @@ test.describe("Planechase table (#4870)", () => {
     request,
     playwright,
   }) => {
-    const cfg = (await (await request.get("/config")).json()) as {
-      features?: { planechase?: boolean };
-    };
-    test.skip(
-      cfg.features?.planechase !== true,
-      "this server does not offer Planechase",
-    );
-
     const adminToken = await adminLogin(request);
     const res = await request.post("/games", {
       data: { name: "Planechase 4870", planechase: true },

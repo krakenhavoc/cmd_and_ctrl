@@ -88,7 +88,16 @@ func playerTapMove(ab game.ActivatedAbilityShape, targets []game.TargetRef) bool
 // is. A row that sacrifices its own creature keeps v while that creature is
 // threatened (owner answer 4 of ADR 0142, which holds whatever a row
 // declares): self is selfSacrificed's.
+//
+// A row that removes only creatures in combat (Sweep.CombatOnly: Brigid,
+// Hero of Kinsbaile) is true while another player's creature is attacking
+// or blocking and false otherwise. Any other `remove` row keeps v (Q1).
 func (w *answerWindow) playerTapVerdict(ab game.ActivatedAbilityShape, targets []game.TargetRef, self *game.Card, v *bool) *bool {
+	if v == nil && ab.Purpose.Answers == game.AnswerRemove && ab.Purpose.Sweep.CombatOnly &&
+		hasTargets(targets) && PlayerTapRow(ab) && !w.selfSacrificeMatches(self) {
+		fight := w.othersInCombat
+		return &fight
+	}
 	if v != nil || !playerTapMove(ab, targets) || w.selfSacrificeMatches(self) {
 		return v
 	}
@@ -118,7 +127,8 @@ func onlyTapsAndMana(c game.AbilityCost, x int) bool {
 func outlastsTurn(p game.Purpose) bool {
 	const lasting = game.AnswerValue | game.AnswerMakesBlocker | game.AnswerPump
 	return p.Answers != 0 && p.Answers&^lasting == 0 && p.Pump == nil && p.TeamPump == nil &&
-		!p.TeamBaseX && !p.StripsProtection && !p.NextSpellForLife && p.ExtraLoyaltyActivations == 0
+		!p.TeamBaseX && !p.StripsProtection && !p.NextSpellForLife && p.ExtraLoyaltyActivations == 0 &&
+		p.NextSpellReduces == 0 && p.NextSpellReducesPer == ""
 }
 
 // doesNothingNow reports whether the row's declaration says it would do

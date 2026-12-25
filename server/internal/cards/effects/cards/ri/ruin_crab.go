@@ -26,10 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Ruin Crab — each opponent mills three (landfall)", game.LandfallPayoff{MillsOthers: 3}, func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(3), game.KeyedTail{})
-			}),
+			effects.LandfallPaying("Ruin Crab — each opponent mills three (landfall)", game.LandfallPayoff{MillsOthers: 3}, effects.Do(effects.MillEachOpponent{N: 3})),
 		},
 	})
 }

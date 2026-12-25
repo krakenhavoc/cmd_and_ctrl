@@ -22,7 +22,11 @@ import (
 // costs the player more than an extra stop.
 //
 // #7702 reads the same row against unblocked attackers in the seat's
-// combat, where only a clause that stops damage counts.
+// combat, where only a clause that stops damage counts. #8126 reads it
+// against an opponent's item aimed at the seat's own spell or ability on
+// the stack, where only a clause that makes spells uncounterable counts
+// (uncounters): hexproof, shroud, protection and phasing reach permanents
+// and players, never a spell on the stack.
 
 // savesPlayer is a clause that can stop an item aimed at the player:
 //
@@ -46,11 +50,12 @@ var savesPlayer = regexp.MustCompile(`(?i)\b(?:you|players?|player\b[^.;]*?\bthe
 
 // playerProtectNarrow drops `protect` from matched for a row of card where
 // the only matches for it are an item aimed at the seat itself
-// (protectOnlyYou) and unblocked attackers (protectUnblocked, #7702), and
-// card's text has no clause that saves the player from the one or stops the
-// damage of the other.
+// (protectOnlyYou), unblocked attackers (protectUnblocked, #7702) and an
+// item aimed at the seat's own stack item (protectOnlyStack, #8126), and
+// card's text has no clause that saves the player from the first, stops
+// the damage of the second or keeps the spell from being countered.
 func (w *answerWindow) playerProtectNarrow(matched game.Answers, card *game.Card) game.Answers {
-	if !(w.protectOnlyYou || w.protectUnblocked) || !matched.Has(game.AnswerProtect) {
+	if !(w.protectOnlyYou || w.protectUnblocked || w.protectOnlyStack) || !matched.Has(game.AnswerProtect) {
 		return matched
 	}
 	if card == nil || card.FaceDown || card.OracleID == "" || game.OracleRulesText == nil {
@@ -59,7 +64,8 @@ func (w *answerWindow) playerProtectNarrow(matched game.Answers, card *game.Card
 	text, ok := game.OracleRulesText(card.OracleID)
 	if !ok || text == "" ||
 		(w.protectOnlyYou && savesPlayer.MatchString(text)) ||
-		(w.protectUnblocked && w.stopsUnblockedDamage(text)) {
+		(w.protectUnblocked && w.stopsUnblockedDamage(text)) ||
+		(w.protectOnlyStack && uncounters(text)) {
 		return matched
 	}
 	return matched &^ game.AnswerProtect
@@ -95,6 +101,16 @@ func (w *answerWindow) stopsUnblockedDamage(text string) bool {
 		}
 	}
 	return false
+}
+
+// uncounters reports whether a card's text has a clause that keeps the
+// seat's spell or ability from being countered (#8126): "Spells you
+// control can't be countered this turn" (Veil of Summer, Autumn's Veil),
+// "target spell can't be countered". Its own "This spell can't be
+// countered" doesn't count.
+func uncounters(text string) bool {
+	lower := strings.ReplaceAll(strings.ToLower(text), "this spell can't be countered", "")
+	return strings.Contains(lower, "can't be countered")
 }
 
 // containsAny reports whether s contains one of the substrings.

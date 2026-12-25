@@ -28,7 +28,7 @@ func init() {
 	food := effects.WhenYouPlaneswalkToThisAndAtYourUpkeep("Cat Café — create a Food token",
 		effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1}))
 	gain := effects.Targeting(
-		effects.On(game.EventChangeLife, effects.YouGainedLife,
+		effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, effects.YouGainedLife,
 			"Cat Café — put that many +1/+1 counters on target creature you control; it gains trample until end of turn",
 			func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
@@ -40,7 +40,7 @@ func init() {
 					return err
 				}
 				return effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"}, Label: "Cat Café — trample"}.Apply(ctx)
-			}),
+			})),
 		effects.TargetCreature("target creature you control", effects.YouControl()))
 	chaos := effects.WheneverChaosEnsues("Cat Café — create an X/X red Cat creature token with haste, where X is the greatest number of counters on a permanent you control",
 		func(g *game.Game, item *game.StackItem) error {

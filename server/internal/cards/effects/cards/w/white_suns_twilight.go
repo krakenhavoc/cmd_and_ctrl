@@ -27,7 +27,8 @@ func init() {
 		Name:         "White Sun's Twilight",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
+		// #8025: the destroy happens only at X of 5 or more.
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, MinX: 5}},
 		OnResolve: effects.ResolveSteps(
 			// The Mites wait for a prompt the life gain asks (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error {

@@ -39,18 +39,25 @@ import (
 // blockLosses is the blockers atk's damage kills, chosen by blockerLoss
 // with the switch on, by combat value (losses) with it off.
 func (p *Policy) blockLosses(st *state, atk *protocol.CardView, blockers []*protocol.CardView) []*protocol.CardView {
-	if !p.cfg.BlockSpendsCheapest || !p.cfg.BlockTradesByCard {
-		return st.losses(atk, blockers)
-	}
-	return st.lossesBy(atk, blockers, func(c *protocol.CardView) float64 {
-		// #7850 (Config.BlockOwnDeathTokensFull): a blocker whose death
-		// pays for all of it still dies to the damage, so what dies
-		// with it (a clamp's draws) is still read.
-		if p.cfg.BlockOwnDeathTokensFull {
-			return max(p.blockerLoss(st, c), freeLossFloor)
+	val := st.w.CombatValue
+	if p.cfg.BlockSpendsCheapest && p.cfg.BlockTradesByCard {
+		val = func(c *protocol.CardView) float64 {
+			// #7850 (Config.BlockOwnDeathTokensFull): a blocker whose death
+			// pays for all of it still dies to the damage, so what dies
+			// with it (a clamp's draws) is still read.
+			if p.cfg.BlockOwnDeathTokensFull {
+				return max(p.blockerLoss(st, c), freeLossFloor)
+			}
+			return p.blockerLoss(st, c)
 		}
-		return p.blockerLoss(st, c)
-	})
+	}
+	lost := st.lossesBy(atk, blockers, val)
+	// #8167 (Config.BlockLordShrink): a lord killed first takes its
+	// bonus off the blockers beside it (block_lord_shrink.go).
+	if p.cfg.BlockLordShrink {
+		lost = st.lordShrunkLosses(atk, blockers, lost, val)
+	}
+	return lost
 }
 
 // freeLossFloor is the least a killable blocker is worth to the attacker

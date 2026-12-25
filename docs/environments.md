@@ -596,7 +596,11 @@ turned **on** in production.
 | Card spawn | `CMDCTRL_DEV_CARD_SPAWN` |
 | Drive all seats from one browser | `CMDCTRL_DEV_SEAT_SWAP` |
 | Replay scrubber | `CMDCTRL_DEV_REPLAY_SCRUBBER` |
-| The Planechase table option ([ADR 0216](decisions/0216-planechase-as-a-table-option.md), owner answer 3: cmd-dev until the plane card batches land) | `CMDCTRL_DEV_PLANECHASE` |
+
+The Planechase table option was a dev feature until 2026-12-24 and is now
+offered on every deployment ([ADR 0216](decisions/0216-planechase-as-a-table-option.md),
+owner answer 3, amended). It has no variable. `GET /config` still lists
+`features.planechase`, always `true`, so an older client draws the option.
 
 `GET /config` reports the live answer:
 
@@ -604,7 +608,7 @@ turned **on** in production.
 $ curl -s https://cmd-dev.labxp.io/config
 {"env":"dev","features":{"card_spawn":true,"seat_swap":true,"frame_inspector":true,"replay_scrubber":true,"planechase":true},"shops":[],"support":{}}
 $ curl -s https://cmd.labxp.io/config
-{"env":"prod","features":{"card_spawn":false,"seat_swap":false,"frame_inspector":false,"replay_scrubber":false,"planechase":false},"shops":[],"support":{}}
+{"env":"prod","features":{"card_spawn":false,"seat_swap":false,"frame_inspector":false,"replay_scrubber":false,"planechase":true},"shops":[],"support":{}}
 ```
 
 `shops` is not a dev feature: it lists the shop link templates set by
@@ -1985,10 +1989,37 @@ deleted before the restore point), removes the playmat files, and is safe
 to run twice. If the database came from an *older* snapshot than the
 ledger, restore the ledger from `latest` and pass it with
 `-ledger /path/to/ledger.jsonl`. Limits: it covers the database and the
-playmat files; the engine files of past games (replays, restore points)
-that name the person are not rewritten, and a deletion in the last hours
-before a total loss is only as safe as the last nightly snapshot (up to
-about 25 hours).
+playmat files, and a deletion in the last hours before a total loss is
+only as safe as the last nightly snapshot (up to about 25 hours). The
+files of past games came from the snapshot too and may still name the
+person: scrub them next, as below.
+
+**Names left in past games' files** (#7969). Account deletions before
+#7969 left the person's name in the log lines of the games they had
+played. `cmd/deletionscrub` finds every seat whose account is deleted and
+scrubs that game's replay, last view and restore point the way a deletion
+does now. Nothing runs it: not the server, not CD. Build it on a
+workstation from the release the server is on and copy it to the host:
+
+```sh
+cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o deletionscrub ./cmd/deletionscrub
+scp deletionscrub <host>:/tmp/
+# on the host, once it runs a release with #7969 in it
+sudo -u cmdctrl /tmp/deletionscrub -data-dir /var/lib/cmd_and_ctrl/data          # counts, changes nothing
+sudo -u cmdctrl /tmp/deletionscrub -data-dir /var/lib/cmd_and_ctrl/data -apply
+```
+
+It prints counts and game ids, never a name. The old name is read back
+from the lines that say nothing else, such as the start of a turn; a line
+that may hold a name it cannot place is replaced by "Not shown: this may
+have named a deleted player", and `log lines not shown` counts those. The
+server can keep running: the database is only read, each file is replaced
+whole or not at all, and a game whose files were written to in the last
+hour is reported as busy and skipped. A server that already holds such a
+game in memory (it ended in the last seven days) can write the name back,
+so run it again after the next restart; a second run changes only what
+still needs it. The exit status is 1 if any game was busy or failed. A
+scrubbed file cannot be put back except from a backup.
 
 ### Restore runbook: production's latest snapshot onto the dev host
 

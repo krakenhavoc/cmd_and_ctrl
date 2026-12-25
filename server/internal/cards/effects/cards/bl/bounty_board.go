@@ -33,7 +33,9 @@ func init() {
 			Cost:         effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
 			SorcerySpeed: true,
 			Targets:      effects.TargetCreature("target creature"),
-			Effect:       effects.S82OldB759PutABountyCounter,
+			// #7635: the counter pays only if the creature dies.
+			Purpose: game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Lasting: game.TargetHarm})},
+			Effect:  effects.S82OldB759PutABountyCounter,
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {

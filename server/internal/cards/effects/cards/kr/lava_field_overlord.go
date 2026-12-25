@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "f19a8c7e-1552-4786-a403-dd51c5cb2a7d",
 		Name:            "Lava-Field Overlord",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDamagesCreature: 4},
 		PrintedKeywords: []string{game.KeywordAssist, "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(

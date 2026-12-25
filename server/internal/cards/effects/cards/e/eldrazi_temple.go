@@ -36,11 +36,9 @@ import (
 // Both tags must hold (AND). A cast of a colorless non-Eldrazi
 // artifact cannot use this mana, and neither can a colored Eldrazi.
 //
-// The first ability is ordinary colourless mana and auto-taps
-// normally; the restricted ability does not (autoTapAbilityFor skips
-// restricted abilities), so a player who wants the second {C} clicks
-// for it. Weaker than printed, declared, and the same arrangement
-// every other "one plain ability plus one costly ability" land has.
+// The first ability is ordinary colourless mana and auto-taps for
+// anything; auto-pay plans the restricted one for the casts and the
+// activations it admits (ADR 0040, #3874, #7847).
 //
 // No other simplification.
 func init() {

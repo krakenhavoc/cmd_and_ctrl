@@ -95,7 +95,7 @@ func (p *Policy) oneShotCounters(st *state, m legal.Move) bool {
 		return false
 	}
 	row := activatedRow(src, ap.AbilityIndex)
-	return monstrosityRow(row) || adaptCount(row) > 0
+	return monstrosityRow(row) || adaptCount(row, p.cfg.AdaptReadsCostClause) > 0
 }
 
 // graveyardExileValue prices a pick its entry declares it exiles from a

@@ -39,7 +39,7 @@ func init() {
 						Key:    effects.TakeRestGraveyard,
 					}.Apply(ctx)
 				}),
-				game.Purpose{Draws: 1}),
+				game.Purpose{Draws: 1, Answers: game.AnswerValue}), // #8074
 			effects.ModeDoing("Counter target spell unless its controller pays {4}.",
 				effects.TargetSpell("target spell"),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

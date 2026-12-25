@@ -42,6 +42,8 @@ func init() {
 		OracleID:     "c5f5a234-c751-4976-a3e1-fbd52b3255c9",
 		Name:         "Thrilling Discovery",
 		Completeness: effects.CompletenessFull,
+		// #8026: the three draws wait on the optional discard of two.
+		Purpose: game.Purpose{LifeGain: 2, Draws: 3, Discards: 2, DrawsIfDiscards: true},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainLife{Player: item.Controller, Amount: 2}).Apply(ctx); err != nil {
 				return err

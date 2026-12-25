@@ -32,6 +32,8 @@ func TestLandfallPayoffDeclarations(t *testing.T) {
 		{"cc0cda37-9fea-48c6-897a-45f6b84e1eae", "Retreat to Emeria", game.LandfallPayoff{Tokens: 1}},
 		// #7632: his 3 life loss, one player's, has no field.
 		{"154104b7-4125-4276-8bc7-9a6edfe48cb9", "Ob Nixilis, the Fallen", game.LandfallPayoff{Counters: 3}},
+		// #8005: a quest counter toward the +1/+1 counter at four.
+		{"f8966fd5-2926-4ba0-b7d6-cfea40cd4e05", "Earthbender Ascension", game.LandfallPayoff{QuestCounters: 1, QuestThreshold: 4}},
 	}
 	for _, c := range cases {
 		spec, ok := effects.Lookup(c.oracle)

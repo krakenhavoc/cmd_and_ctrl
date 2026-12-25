@@ -36,6 +36,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.FlashbackBehold("{1}{R}", 3, "Elemental", "Elementals")},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
+		Purpose:          effects.ForTargets(effects.TokenCopyTarget(0)), // #8072
 		Grants:           []effects.AbilityGrant{effects.SacrificeThisTokenAtEndStepGrant(KindleTheInnerFlameGrant, "Kindle the Inner Flame — sacrifice this token")},
 		OnResolve:        effects.TokenCopyWithHasteAndGrant(KindleTheInnerFlameGrant),
 	})

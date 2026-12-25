@@ -282,6 +282,9 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
   if (g.owesMiracleCast) return "hold";
 
   if (!g.stackEmpty) {
+    // The hold toggle comes first (#7906, #7992, Ian 2026-12-24): while it
+    // is on, smart auto-pass never skips a stack window, under the viewer's
+    // own trigger or spell included, whatever answers_now says.
     if (g.holdPriority) return "hold";
     // #323: a stack that is entirely the viewer's own. Casting during
     // this step already answered the "give me the cursor here"
@@ -299,8 +302,14 @@ export function autopassDecision(g: AutopassGates): AutopassVerdict {
     // trigger on top of an opponent's item the same way. The trigger
     // resolves first (CR 608.1), and the opponent's item can't resolve
     // until every player has passed with it on top (CR 117.4), so the
-    // stop for it comes then. The viewer's own spell or activated ability
-    // on top of an opponent's item is unchanged, and Careful still stops.
+    // stop for it comes then. Careful still stops.
+    //
+    // #7992 (owner decision, 2026-12-24): with the viewer's own spell or
+    // activated ability on top of an opponent's item, the server marks a
+    // move aimed only at that item answers_now false (it is offered again
+    // once the item is on top), so it is no response below. Any other move
+    // keeps its verdict: a follow-up the viewer could put on top of its
+    // own still stops them (Ian's caveat).
     if (g.ownsEveryStackItem || (smart && g.topIsOwnTrigger)) {
       if (!g.autoPassOwnStack) return "hold";
       return g.topIsOwnTrigger && g.matchedResponse ? "hold" : "pass";

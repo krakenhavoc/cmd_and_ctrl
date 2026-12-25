@@ -33,7 +33,6 @@
   } from "../lib/api";
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
   import { L } from "../lib/labels";
-  import { devFeature } from "../lib/env";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
   import { SCHEDULE_NEW_HASH } from "../lib/scheduled";
@@ -320,10 +319,12 @@
   // by default. The post names the seats, not accounts, so a guest host
   // may tick it.
   let wantResults = $state(false);
-  // ADR 0216 §1: a Planechase table, offered where the server offers it
-  // (owner answer 3: cmd-dev until the plane batches land).
+  // ADR 0216 §1: a Planechase table, offered on every deployment (owner
+  // answer 3, amended 2026-12-24).
   let wantPlanechase = $state(false);
-  const planechaseOffered = devFeature("planechase");
+  // Seam S7-32 (#8042): "Casual: any card" from the start, the same
+  // `casual` table setting the Settings panel changes.
+  let wantCasual = $state(false);
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
@@ -707,7 +708,8 @@
         voiceRoom: $community.voice && wantVoiceRoom,
         lfg: $community.lfg === true && !lfgCreateBlocked && wantLFG,
         results: $community.results === true && wantResults,
-        planechase: $planechaseOffered && wantPlanechase && newFormat === "commander",
+        planechase: wantPlanechase && newFormat === "commander",
+        casual: wantCasual,
       });
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
       if (meta.spectator_invite) recentSpectatorInvites.set(meta.id, meta.spectator_invite);
@@ -1726,7 +1728,7 @@
             </span>
           </label>
         {/if}
-        {#if $planechaseOffered && newFormat === "commander"}
+        {#if newFormat === "commander"}
           <label class="use-setup">
             <input type="checkbox" bind:checked={wantPlanechase} />
             <span>
@@ -1735,6 +1737,15 @@
             </span>
           </label>
         {/if}
+        <label class="use-setup">
+          <input type="checkbox" bind:checked={wantCasual} />
+          <span>
+            {L.casualSetting}
+            <span class="setup-sum"
+              >decks may hold cards not legal in the format: Un, playtest, Alchemy and banned cards</span
+            >
+          </span>
+        </label>
         {#if createError}
           <p class="error nt-error" role="alert">{createError}</p>
         {/if}

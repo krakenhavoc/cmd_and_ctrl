@@ -128,6 +128,7 @@ func everyFieldGameView(ownerID, oppID string) GameView {
 		DamageCantBePrevented: []string{"Skullcrack"},
 		ExileIfCreaturesDie:   []string{"Flaying Tendrils"},
 		DamageShields:         []string{"Pay No Heed (Goblin Guide)"},
+		PlayerShields:         []PlayerShieldView{{Player: "p1"}},
 		DamageMultipliers:     []string{"P1's sources deal double damage this turn — Insult"},
 		DamageRedirections:    []string{"Damage to P1 is dealt to Beacon of Destiny instead, the next time — Beacon of Destiny"},
 		AttackDirections:      []AttackDirectionView{{Direction: "left", Source: "Pramikon, Sky Rampart", Nearest: map[string]string{ownerID: oppID}}},

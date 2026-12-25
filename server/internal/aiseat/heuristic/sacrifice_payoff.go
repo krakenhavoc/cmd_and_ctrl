@@ -102,7 +102,8 @@ func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []st
 	}
 	cfg := p.cfg
 	cfg.PriceSacrificeLoss = true
-	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
+	// #8144: both sides by the share a self-returning permanent keeps.
+	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c)*st.sacrificeReturnKeep(cfg, c); extra > 0 {
 		v += keep * extra
 	}
 	return v
@@ -128,7 +129,7 @@ func (p *Policy) sacrificePayoffGain(st *state, sp *protocol.SacrificePayoffView
 		v += p.powerDrawsValue(st, gone, sp.MillsAtPower)
 	}
 	if sp.Populate > 0 {
-		v += float64(sp.Populate) * st.bestPopulateCopy(gone)
+		v += float64(sp.Populate) * p.bestPopulateCopy(st, gone)
 	}
 	if sp.SubtypeAnthemCounters > 0 && sp.AnthemSubtype != "" {
 		// Each counter is +1/+1 to every creature of the subtype the bot
@@ -182,23 +183,6 @@ func (p *Policy) bestDestroyNonland(st *state, src, gone *protocol.CardView) flo
 			continue
 		}
 		if v := st.cardTargetValue(p.cfg, c.InstanceID); v > best {
-			best = v
-		}
-	}
-	return best
-}
-
-// bestPopulateCopy is what one populate is worth: a copy of the best
-// creature token the bot keeps once `gone` is sacrificed.
-func (st *state) bestPopulateCopy(gone *protocol.CardView) float64 {
-	best := 0.0
-	for _, c := range st.bf {
-		if c.Controller != st.me || !c.IsToken || c.InstanceID == gone.InstanceID || !isCreature(c) {
-			continue
-		}
-		whole := *c
-		whole.Tapped, whole.SummoningSick = false, false
-		if v := st.w.CreatureValue(&whole); v > best {
 			best = v
 		}
 	}

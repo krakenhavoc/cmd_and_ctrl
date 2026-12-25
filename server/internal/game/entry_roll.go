@@ -108,6 +108,14 @@ func (g *Game) rollEntryDiceAnyLocked(ev *ReplacementEvent, chosen activeReplace
 	if roller == uuid.Nil {
 		return false
 	}
+	// #8097: the roll's stream is keyed by its source's ordinal
+	// (randForLocked). A created token is given one only when its
+	// creation is announced, after the entry's replacements, so give it
+	// its ordinal here: keyed by the token's fresh random ID, two games
+	// from one seed rolled it differently and an undo re-rolled it. A
+	// card that already has an ordinal keeps it (noteCreatedSourceLocked
+	// is idempotent).
+	g.noteCreatedSourceLocked(ev.CardID)
 	roll := DiceRoll{
 		Player: roller, Source: ev.CardID, Sides: spec.Sides, N: spec.N,
 		Settle: settle || g.chooserGoneLocked(roller),

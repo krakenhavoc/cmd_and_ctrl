@@ -30,8 +30,7 @@ func init() {
 				return source != nil && source.Counters[game.CounterPlusOne] >= 3
 			})},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B27WheneverYouSurveil("Thoughtbound Phantasm — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.GrowsWheneverYouSurveil("Thoughtbound Phantasm — put a +1/+1 counter on this creature"),
 		},
 	})
 }

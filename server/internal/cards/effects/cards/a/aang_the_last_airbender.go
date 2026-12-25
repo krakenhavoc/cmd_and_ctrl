@@ -75,11 +75,9 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			{
-				Watches: []game.EventKind{game.EventETB},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Key: "Aang, the Last Airbender — airbend a nonland permanent",
+				Watches:   []game.EventKind{game.EventETB},
+				AppliesTo: effects.Self,
+				Key:       "Aang, the Last Airbender — airbend a nonland permanent",
 				TargetsFrom: func(_ game.TriggerContext, source *game.Card, _ *game.Game) *game.TargetSpec {
 					return effects.TargetPermanent("another target nonland permanent",
 						effects.Nonland(), effects.NotSelf(source.InstanceID))

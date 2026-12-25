@@ -36,6 +36,9 @@ func TestAFightKillsTheManaCreatureOverAThopter(t *testing.T) {
 	}
 	c := heuristic.DefaultConfig()
 	c.KillPricesManaCreatures = false
+	// #8055 (duel_dork_kill.go): at this two-seat table the Myr is the
+	// opponent's opening mana, priced there as well.
+	c.DuelOpeningDorkKill = false
 	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != "fight Thopter" {
 		t.Errorf("with KillPricesManaCreatures off the heuristic chose %q; the test no longer shows the difference", got)
 	}

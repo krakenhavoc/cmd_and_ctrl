@@ -23,6 +23,9 @@ import (
 // Planet, Power-Plant, Sphere, Tower, Town and Urza's. The card is drawn
 // first, so it is a legal discard.
 //
+// The row declares its discard as DiscardsUnlessNonbasic (#8057): it is
+// not a discard the row always makes, so it stays out of Discards.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -32,7 +35,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Return a land you control to its owner's hand: Draw a card. Then discard a card unless that land had a nonbasic land type.",
-			Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Draws: 1, DiscardsUnlessNonbasic: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.ReturnAPermanentToHand("a land you control", effects.Land())),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

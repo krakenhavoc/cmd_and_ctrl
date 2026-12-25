@@ -30,6 +30,15 @@ import (
 //     Boots for a creature that could not attack, with An Offer You Can't
 //     Refuse in hand.
 //
+// A mana sink has no {T} in its cost (mana_sink.go), so the first rule never
+// read Tocasia's Dig Site's "{3}, {T}: Surveil 1." or Castle Vantress's
+// scry, and each took a held counterspell's mana at the flat ActivateBase.
+// With Config.LaterCardFlowKeepsAnswer an activation that sameInEndStep
+// (activation_answer.go) says the end step before the bot's turn makes as
+// well is read as a sink is. A source that taps for it untaps once either
+// way (CR 502.3), so waiting makes no fewer activations. The mana the
+// source would have made itself is charged with the cost.
+//
 // Config.ActivationsKeepAnswer (activation_answer.go) is the same question on
 // the other turns, and for an activation that loses nothing by waiting.
 //
@@ -76,6 +85,7 @@ func (p *Policy) laterKeepsAnswer(st *state, m legal.Move, v float64, holds []ho
 			return nil
 		}
 		v *= laterEquipShare
+	case p.cfg.LaterCardFlowKeepsAnswer && p.sameInEndStep(st, m, v):
 	case row.SorcerySpeed || !p.manaSink(st, m) || p.oneShotCounters(st, m) || p.classLevelOneShot(st, m):
 		return nil
 	}
@@ -83,11 +93,11 @@ func (p *Policy) laterKeepsAnswer(st *state, m legal.Move, v float64, holds []ho
 	if !ok || cost.total() == 0 {
 		return nil
 	}
-	base := st.manaAvailable(p.manaModel(st))
+	base, rest := p.manaBeside(st, ap)
 	var best *holdCard
 	for i := range holds {
 		h := &holds[i]
-		if w := h.chance * h.value; w > v && (best == nil || w > best.chance*best.value) && costLeavesHeld(base, cost, h.cost) {
+		if w := h.chance * h.value; w > v && (best == nil || w > best.chance*best.value) && spendLeavesHeld(base, rest, cost, h.cost) {
 			best = h
 		}
 	}

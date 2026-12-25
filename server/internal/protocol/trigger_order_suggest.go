@@ -135,6 +135,11 @@ import (
 // Hordecaller's Gremlin), not a sweep that exiles, returns, shrinks or
 // makes players sacrifice.
 //
+// A doubling of power, "double the power of target creature you control"
+// or "double Tifa Lockhart's power", reads the power it doubles (CR
+// 701.10b), so counters and pumps go before it (#8150: Bristly Bill
+// before Mightform Harmonizer, Ouroboroid before Neyith of the Dire Hunt).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -261,6 +266,12 @@ type TriggerTraits struct {
 	// counter on it" is worth something to its controller, so it is not
 	// one.
 	ExilesDyingCard bool
+	// OpponentsDyingCard is a take, exile or move of a card only an
+	// opponent's creature left (Patron of the Vein's "a creature an
+	// opponent controls dies"), and ExilesItself a trigger that exiles
+	// its own card from the graveyard (Skyfisher Spider's "if you do,
+	// exile this card"), trig50.
+	OpponentsDyingCard, ExilesItself bool
 	// CountersOnEntering is a trigger that puts a +1/+1 counter on the
 	// creature whose entering triggered it (Llanowar Reborn's graft,
 	// "move a +1/+1 counter from this land onto it"; The Great Henge),
@@ -565,6 +576,18 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	if t.MakesTokens && !t.MakesCreatures && !has("role") && createsCreatureType(text) {
 		t.MakesCreatures = true
 	}
+	// trig50: a token copy of a creature is a creature (CR 707.2), though
+	// the label names no size: Helm of the Host's "a token that's a copy
+	// of equipped creature", Rionya's "tokens that are copies of another
+	// target creature you control", Mirage Phalanx's "of this creature".
+	// Populate copies a creature token its controller controls (CR
+	// 701.36a). Either goes before Kamahl's or Ouroboroid's team effect.
+	if has("populate") {
+		t.MakesTokens = true
+		t.MakesCreatures = true
+	} else if t.MakesTokens && !t.MakesCreatures && copiesCreature(text) {
+		t.MakesCreatures = true
+	}
 	if has("+1/+1 counter") && !has("remove") &&
 		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
@@ -620,7 +643,19 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// creature's power" and Carmen, Cruel Skymarcher's "mana value
 		// less than or equal to Carmen's power" compare with their
 		// source's power as they resolve (CR 608.2b).
-		powerComparison.MatchString(text) {
+		powerComparison.MatchString(text) ||
+		// trig50: Halana and Alena's "put X +1/+1 counters on another
+		// target creature you control, where X is Halana and Alena's
+		// power" and Maester Seymour's "+1/+1 counters equal to his power"
+		// read their source's power as they resolve (CR 608.2h), so
+		// Luminarch Aspirant's counter on them first adds to X.
+		readsNamedPower(text) ||
+		// #8150: a doubling of power reads it as it resolves: the
+		// creature gets +X/+0 where X is its power then (CR 701.10b), so
+		// a counter or pump on it first is doubled too (Scythecat Cub's
+		// counter before Mightform Harmonizer's, Unnatural Growth's or
+		// Tifa Lockhart's doubling).
+		doublesPower(withoutReminder(text)) {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -830,6 +865,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// whole; its label reads "exile the creature and …".
 	t.ExilesDyingCard = dyingCardExile.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) ||
 		has("— exile the creature and")
+	// The condition names whose creature died; the effect text has none.
+	t.OpponentsDyingCard = strings.Contains(strings.ToLower(item.AbilityText), "opponent controls dies")
+	t.ExilesItself = has("exile this card") || has("exile this creature")
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.SpendsHitCounter = has("remove a hit counter")
 	// Ravenloft Adventurer's "for each card they own in exile with a hit
@@ -1218,6 +1256,35 @@ func createsCreatureType(text string) bool {
 		}
 		if game.IsCreatureType(w) || strings.HasSuffix(w, "s") && game.IsCreatureType(strings.TrimSuffix(w, "s")) {
 			return true
+		}
+	}
+	return false
+}
+
+// copiesCreature reports a token copy of a creature: "a token that's a
+// copy of equipped creature", "tokens that are copies of another target
+// creature you control", "a tapped and attacking token copy of another
+// target attacking creature", "a token that's a copy of this creature"
+// (#8125). "Noncreature" is no creature, and a copy of "it" or of a token
+// names no creature, so neither is read.
+func copiesCreature(text string) bool {
+	for _, p := range []string{"token that's a copy of ", "tokens that are copies of ", "token copy of ", "token copies of "} {
+		for rest := text; ; {
+			i := strings.Index(rest, p)
+			if i < 0 {
+				break
+			}
+			rest = rest[i+len(p):]
+			for _, w := range strings.Fields(rest) {
+				w = strings.TrimRight(w, ",;.")
+				if w == "creature" || w == "creatures" {
+					return true
+				}
+				if !slices.Contains([]string{"equipped", "enchanted", "this", "that", "another", "target", "up", "to", "one",
+					"attacking", "nontoken", "each", "the"}, w) {
+					break
+				}
+			}
 		}
 	}
 	return false
@@ -2016,6 +2083,74 @@ func effectClause(abilityText string) string {
 // powerComparison matches a comparison with a creature's power named by
 // its owner, "if its power is less than this creature's power", "mana
 // value less than or equal to Carmen's power" (#7393).
+// readsNamedPower reports an amount that is a named creature's power, or
+// its source's by pronoun: "where X is Halana and Alena's power", "where
+// X is their power", "equal to his power" (#8123). "That creature's" and
+// "the devoured creature's" power are the creature the event named, read
+// as it last existed when it has left (One with the Kami's dying
+// creature, CR 608.2h), and "equipped creature's" is a static's, so
+// none of those is read.
+func readsNamedPower(text string) bool {
+	for _, p := range []string{"equal to his power", "equal to her power", "equal to their power"} {
+		if strings.Contains(text, p) {
+			return true
+		}
+	}
+	for rest := text; ; {
+		i := strings.Index(rest, "x is ")
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len("x is "):]
+		clause, _, _ := strings.Cut(rest, ".")
+		j := strings.Index(clause, " power")
+		if j < 0 {
+			continue
+		}
+		owner := clause[:j]
+		if owner == "his" || owner == "her" || owner == "their" {
+			return true
+		}
+		if !strings.HasSuffix(owner, "'s") || strings.ContainsAny(owner, ";:") {
+			continue
+		}
+		if !slices.ContainsFunc([]string{"that ", "the ", "equipped ", "enchanted "}, func(p string) bool {
+			return strings.HasPrefix(owner, p)
+		}) {
+			return true
+		}
+	}
+}
+
+// doublesPower reports a doubling of a creature's power, "double its
+// power", "double Tifa Lockhart's power", "double target creature's
+// power", "double the power of target creature you control", "double the
+// power and toughness of each creature you control" (#8150). A doubling
+// of +1/+1 counters is not one, and the owner is at most four words, so
+// "double strike until end of turn and deals damage equal to that
+// creature's power" is not one either.
+func doublesPower(text string) bool {
+	for rest := text; ; {
+		i := strings.Index(rest, "double ")
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len("double "):]
+		if strings.HasPrefix(rest, "the power of ") || strings.HasPrefix(rest, "the power and toughness of ") ||
+			strings.HasPrefix(rest, "its power") {
+			return true
+		}
+		j := strings.Index(rest, "'s power")
+		if j <= 0 {
+			continue
+		}
+		owner := rest[:j]
+		if len(strings.Fields(owner)) <= 4 && !strings.ContainsAny(owner, ".;:+/()0123456789") {
+			return true
+		}
+	}
+}
+
 var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z ,'-]*?'s power\b`)
 
 // dyingCardExile matches a dies trigger's plain exile of the dying card,
@@ -2187,7 +2322,10 @@ func ownPowerSites(item *StackItemView, pu *PurposeView) (boostsSelf, readsOwn b
 			"its power is less than " + owner + " power", "less than or equal to " + owner + " power",
 			// #7428: Viv Vision's "draw a card if her power is 4 or
 			// greater", Cloud's "then if Cloud has power 7 or greater".
-			"if " + owner + " power is", "if " + s + " has power"} {
+			"if " + owner + " power is", "if " + s + " has power",
+			// #8150: Tifa Lockhart's "double Tifa Lockhart's power",
+			// Overclocked Electromancer's "double its power" (CR 701.10b).
+			"double " + owner + " power"} {
 			reads += strings.Count(rest, p)
 			rest = strings.ReplaceAll(rest, p, "")
 		}
@@ -2881,6 +3019,20 @@ var triggerOrderRules = []triggerOrderRule{
 		// library; the Vat's "may" lets the player decline.
 		return b2f(a.TakesDyingCard && !a.MovesDyingCard && b.MovesDyingCard)
 	}},
+	{"a count of your graveyard before a dying card leaves it", func(a, b TriggerTraits, _ int) float64 {
+		// trig50: Hallowed Spiritkeeper's "X is the number of creature
+		// cards in your graveyard" counts itself and the creatures that
+		// died beside it, so it goes before Nightmare Shepherd's or Mimic
+		// Vat's exile of one of them, and before a dying card's own "put
+		// it on the bottom of its owner's library". The count moves no
+		// card, so the take that follows finds the card all the same. A
+		// count that takes or moves a dying card itself keeps its place.
+		// A count that exiles its own card (Skyfisher Spider) would take
+		// it from the Vat, so it keeps its place, and an exile of an
+		// opponent's creature leaves the count alone.
+		return b2f(a.CountsOwnGraveyard && !a.TakesDyingCard && !a.ExilesDyingCard && !a.MovesDyingCard && !a.ExilesItself &&
+			(b.TakesDyingCard || b.ExilesDyingCard || b.MovesDyingCard) && !b.OpponentsDyingCard)
+	}},
 	{"counters on the creature that entered before what reads its size", func(a, b TriggerTraits, _ int) float64 {
 		// #7101: Llanowar Reborn's graft before Pantlaza, Sun-Favored's
 		// "discover X, where X is that creature's toughness" (seed
@@ -3136,6 +3288,24 @@ var triggerOrderRules = []triggerOrderRule{
 		// sacrifice feeds keeps its place.
 		back := a.ReturnsExiled && !a.SacrificesChosen && !a.CountsDeaths && !a.CountsGraveyard
 		return b2f(back && b.SacrificesChosen)
+	}},
+	{"your exiled creatures back before what counts or grows your creatures", func(a, b TriggerTraits, _ int) float64 {
+		// #8040: Flickerwisp's end-step return of your creature before
+		// Brokers Ascendancy's "put a +1/+1 counter on each creature you
+		// control", Dawnstrike Vanguard's counters on each other creature
+		// or Alert Heedbonder's "1 life for each creature you control
+		// with vigilance". The set and the count are read as the trigger
+		// resolves (CR 608.2h), so the creature back first is one more
+		// for them to reach; "tokens before what counts them" for a
+		// creature that returns rather than one that is made. A return
+		// that counts deaths or the graveyard keeps its place, and so
+		// does one beside a trigger that destroys, damages or moves your
+		// creatures, which the creature back first would only feed.
+		back := a.ReturnsExiled && !a.SacrificesChosen && !a.SacrificesOwn && !a.CountsDeaths && !a.CountsGraveyard
+		grows := b.CountsCreatures && b.CountsBoard && !b.ReturnsExiled && !b.CountsDeaths && !b.CountsGraveyard &&
+			b.DestroysEach == "" && !b.DamagesEachCreature && !b.MovesOwnPermanents && !b.ExilesOwnUntil &&
+			!b.SacrificesOwn && !b.SacrificesChosen
+		return b2f(back && grows)
 	}},
 	{"a count of your creatures before your own sacrifice", func(a, b TriggerTraits, _ int) float64 {
 		// #7404: Throne of the God-Pharaoh's "the number of tapped

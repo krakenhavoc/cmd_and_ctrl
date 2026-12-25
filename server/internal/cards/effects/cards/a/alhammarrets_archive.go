@@ -27,13 +27,23 @@ import (
 // is what the printed card does.
 //
 // Only the first completed draw in each own draw step is exempt.
+//
+// Its life half declares no modification (#7930), unlike Rhox
+// Faithmender's: the snapshot corpus's life_order board (#4253) is a gain
+// paused on the order prompt between the two, and a fixture is never
+// edited (#522). Undeclared, it only costs that prompt beside another
+// doubler.
 func init() {
+	gain := effects.YouGainTwiceThatMuchLife("Alhammarret's Archive: gain twice that much life")
+	gain.Modification = game.ReplacementModification{}
+	gain.ScalesOnly = "" // it goes with the modification (#8095)
+
 	effects.Register(effects.Spec{
 		OracleID:     "d5c4d36c-54b3-4149-906b-a57a670260fc",
 		Name:         "Alhammarret's Archive",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
-			effects.YouGainTwiceThatMuchLife("Alhammarret's Archive: gain twice that much life"),
+			gain,
 			effects.YouDrawTwiceInsteadExceptTheFirst("Alhammarret's Archive: draw two cards instead"),
 		},
 	})

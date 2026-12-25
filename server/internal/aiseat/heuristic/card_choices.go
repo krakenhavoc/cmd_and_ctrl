@@ -183,7 +183,9 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		// #7242 (discard_uncastable.go): nor one whose draw would deck it.
 		// #7242 (discard_dead_cards.go): nor one a cast punisher makes
 		// lethal, a ritual with nothing to count, or ramp past the need.
-		if st.decksItsCaster(cfg, c) || st.deadInHand(cfg, c) {
+		// #8057 (incarnation_discard.go): nor an incarnation whose
+		// keyword makes this turn's attack lethal from the graveyard.
+		if st.decksItsCaster(cfg, c) || st.deadInHand(cfg, c) || (&Policy{cfg: cfg}).incarnationKills(st, c, "") {
 			return 0
 		}
 		return st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c))))))

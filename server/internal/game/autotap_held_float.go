@@ -1,0 +1,197 @@
+package game
+
+import (
+	"sort"
+
+	"github.com/google/uuid"
+)
+
+// autotap_held_float.go — #7905 (owner decision, 2026-12-24, ADR 0136's
+// amendment of that date): the held-cards judge counts the mana a payment
+// leaves floating toward a held card the player could cast in the same
+// step.
+//
+// The judge planned each held card from the untapped sources alone ("the
+// floating pool is the payment's"), and #6933 scored a plan that floats
+// mana as worse. So Simic Signet, a Swamp and Sol Ring paying {1}{U} tapped
+// the Swamp into the Signet and stranded a held {1}{G}, where Sol Ring
+// funding the Signet floats the {G} that, with the Swamp, pays it. The pool
+// empties as the step ends (CR 500.4), so the floating mana counts only for
+// a held card that could be cast before then (heldCard.now): any card at
+// instant speed, and a sorcery-speed card in its player's own main phase.
+// A card held for a later step reads the untapped sources alone, as
+// before.
+//
+// ORDERING ONLY, as every held-cards rule: it changes which plan of the
+// same cost a payment picks, never whether the payment is made, and every
+// comparison still asks heldThrift.noDearerThan.
+
+// floatAfter is the mana `plan` leaves in the pool once it has paid
+// `cost`, one entry of options per mana: what its sources make, less the
+// mana that funds a costed entry, less the cost itself. Coloured pips are
+// paid first, each from the mana with the fewest options that pays it,
+// then the generic part, from colourless mana first. Nil when the plan
+// floats nothing, or when it books a source the check can't read (one
+// missing from `sources`, a source that makes several of one pick, a
+// costed plan whose slots are not all booked): such a plan counts no
+// floating mana, as before.
+func floatAfter(plan tapPlan, sources []tapSource, cost ParsedCost) [][]string {
+	costed := false
+	for _, e := range plan {
+		costed = costed || e.Costed
+	}
+	var made [][]string
+	for _, e := range plan {
+		s, ok := sourceFor(sources, e)
+		if !ok {
+			return nil
+		}
+		for _, slot := range s.Slots {
+			if slot.Amounts != nil || slot.Distinct > 0 {
+				return nil
+			}
+		}
+		if len(e.Slots) == len(s.Slots) && len(e.Slots) > 0 {
+			for i, ps := range e.Slots {
+				switch {
+				case ps.Funds:
+				case ps.Color != "":
+					made = append(made, []string{ps.Color})
+				default:
+					made = append(made, s.Slots[i].Options)
+				}
+			}
+			continue
+		}
+		if costed {
+			return nil
+		}
+		if e.OneColor != "" || len(e.DifferentColors) > 0 {
+			return nil
+		}
+		for _, slot := range s.Slots {
+			made = append(made, slot.Options)
+		}
+	}
+	if len(made) <= cost.Generic+len(cost.Required) {
+		return nil
+	}
+	taken := make([]bool, len(made))
+	reqs := append([]ColorRequirement(nil), cost.Required...)
+	sort.SliceStable(reqs, func(a, b int) bool { return len(reqs[a].Options) < len(reqs[b].Options) })
+	for _, r := range reqs {
+		pick := -1
+		for i, opts := range made {
+			if taken[i] || !optionsMeet(opts, r.Options) {
+				continue
+			}
+			if pick < 0 || len(opts) < len(made[pick]) {
+				pick = i
+			}
+		}
+		if pick < 0 {
+			return nil
+		}
+		taken[pick] = true
+	}
+	for n := cost.Generic; n > 0; n-- {
+		pick := -1
+		for i, opts := range made {
+			if taken[i] {
+				continue
+			}
+			if pick < 0 || (len(opts) == 1 && opts[0] == "C") {
+				pick = i
+			}
+			if len(opts) == 1 && opts[0] == "C" {
+				break
+			}
+		}
+		if pick < 0 {
+			return nil
+		}
+		taken[pick] = true
+	}
+	var out [][]string
+	for i, opts := range made {
+		if !taken[i] {
+			out = append(out, opts)
+		}
+	}
+	return out
+}
+
+// optionsMeet reports whether a mana that may be any of `made` can pay a
+// pip that takes any of `want`.
+func optionsMeet(made, want []string) bool {
+	for _, m := range made {
+		for _, w := range want {
+			if m == w {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// heldFloatCap bounds the costs lessFloat returns for one held card.
+const heldFloatCap = 8
+
+// lessFloat is `cost` with the floating mana `float` spent on it, one
+// symbol per mana: a coloured pip it pays, or one generic. Each way to
+// spend it is one cost, with no duplicates, at most heldFloatCap of them;
+// mana that pays nothing in the cost is left unspent.
+func lessFloat(cost ParsedCost, float [][]string) []ParsedCost {
+	var out []ParsedCost
+	seen := map[string]bool{}
+	var walk func(c ParsedCost, rest [][]string)
+	walk = func(c ParsedCost, rest [][]string) {
+		if len(out) >= heldFloatCap {
+			return
+		}
+		if len(rest) == 0 {
+			if key := c.String(); !seen[key] {
+				seen[key] = true
+				out = append(out, c)
+			}
+			return
+		}
+		spent := false
+		for _, next := range lessEachColoredSymbol(c, rest[0]) {
+			spent = true
+			walk(next, rest[1:])
+		}
+		if next, ok := lessOneSymbol(c, rest[0]); ok {
+			spent = true
+			walk(next, rest[1:])
+		}
+		if !spent {
+			walk(c, rest[1:])
+		}
+	}
+	walk(cost, float)
+	return out
+}
+
+// paidWithX is `cost` at X = `x`, for heldJudge.paid.
+func paidWithX(cost ParsedCost, x int) *ParsedCost {
+	c := cost.SettleX(x)
+	return &c
+}
+
+// heldNowLocked reports whether `controller` could cast `c`, held in
+// `zone`, in the current step, before the mana pool empties (CR 500.4):
+// at instant speed (heldInstantSpeedLocked), or in their own main phase.
+//
+// Caller must hold g.mu.
+func (g *Game) heldNowLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool {
+	return g.inOwnMainPhaseLocked(controller) || g.heldInstantSpeedLocked(controller, c, zone)
+}
+
+// inOwnMainPhaseLocked reports whether it is `controller`'s turn and a
+// main phase, an added one included.
+//
+// Caller must hold g.mu.
+func (g *Game) inOwnMainPhaseLocked(controller uuid.UUID) bool {
+	return g.activePlayerIDLocked() == controller && PhaseKindOf(PhaseOf(g.Turn.Step)) == PhaseKindMain
+}

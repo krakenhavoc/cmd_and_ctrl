@@ -54,13 +54,19 @@ func (p *Policy) tapCreatureCost(st *state, c *protocol.CardView) float64 {
 	// the beginning of combat, so a creature tapped there gives up its
 	// attack too (tap_keep.go).
 	beforeAttacks := st.step == "precombat_main" || (p.cfg.TapKeepsBlockers && st.step == "begin_combat")
+	// #8010 (Config.TapUntapsOnOthersTurns): no block is lost by a
+	// creature that untaps before the next one (untap_others.go).
+	blocker := tappedBlocker
+	if p.untapsBeforeNextBlock(st, c) {
+		blocker = 0
+	}
 	if st.myTurn && beforeAttacks && couldAttack(c) {
 		if p.cfg.GangAwareAttacks {
-			return tappedBlocker + p.attackGivenUp(st, c)
+			return blocker + p.attackGivenUp(st, c)
 		}
-		return tappedBlocker + st.w.Power*float64(c.Power)
+		return blocker + st.w.Power*float64(c.Power)
 	}
-	return tappedBlocker
+	return blocker
 }
 
 // attackGivenUp is what tapping c before combat gives up when

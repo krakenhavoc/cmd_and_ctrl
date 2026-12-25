@@ -31,7 +31,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Blisterspit Gremlin — untap", effects.B31UntapSelf),
+			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Blisterspit Gremlin — untap", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

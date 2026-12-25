@@ -34,7 +34,8 @@ func init() {
 		Name:         "Nykthos Paragon",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventChangeLife},
+			Watches:   []game.EventKind{game.EventChangeLife},
+			LifeWatch: game.LifeWatch{YouGain: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B10YouGainedLife(ev, source) &&
 					!effects.B28DoneThisTurn(g, source.InstanceID, b28NykthosParagonDone)

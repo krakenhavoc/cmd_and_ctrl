@@ -46,7 +46,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
 		Name:         "Arcane Denial",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Returns: game.TargetReturn{Draws: 2}})}, // #7977: the countered spell's controller draws two
 		Completeness: CompletenessFull,
 		Targets:      TargetSpell("target spell"),
 		OnResolve: func(item *game.StackItem, ctx *Context) error {

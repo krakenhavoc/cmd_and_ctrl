@@ -1413,6 +1413,8 @@ says so:
    activation's spend context carries no wish to rank by. Eldrazi Temple's
    "activate abilities of colorless Eldrazi" half is still hand-tapped for an
    activation.
+   *Superseded for activated abilities by the
+   [2026-12-24 amendment](#amendment-2026-12-24--restricted-mana-is-planned-for-an-activated-ability-it-admits-7847).*
 2. **The restrictions, resolved for this source as the mint resolves them**
    (`restrictionsFor`, so Cavern's chosen type is read at planning time), **admit
    the spell** under `ManaSpendContext.allows`, the matcher the pool solver spends
@@ -1636,3 +1638,86 @@ no colour for anyone else; nothing on the wire changes.
 **Cards.** Victory Chimes and Valleymaker (Full). Tests: `game/mana_chosen_player_fixed_test.go` (the chosen
 opponent's pool, choosing yourself, refusals before payment, never auto-tapped) and the two cards' tests under
 `cards/effects/tests/u/`.
+
+## Amendment 2026-12-24 — restricted mana is planned for an activated ability it admits (#7847)
+
+**Owner decision (2026-12-24, on [#7847](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7847)):** yes. Auto-pay may
+plan restricted mana for an activated ability when the mana's own restriction admits it, as it does for a cast since
+#3874. This extends the 2026-10-16 amendment, whose first demand was that the payment is a cast.
+
+**The gap.** Walking Ballista's {4} beside two Powerstones and two Islands was not offered, though those four mana pay it.
+With one land to spare the ability was offered and auto-pay tapped the Island a held Opt needed, beside a Powerstone that
+pays an equip and can never pay for Opt. The restriction is as much a filter the payment already passes for an ability
+whose source is known as it is for a spell.
+
+**The decision.** `autoTapAdmitsRestricted` admits a restricted row for a cast, or for an activation whose spend context
+names its source (`ManaSpendContext.plansRestricted`: purpose `activate` with an `Object`). The other two demands stand:
+
+1. **The matcher decides.** `ManaSpendContext.allows` answers from the context the payment is spent under, so mana for
+   casts only (Ancient Ziggurat, Herd Heirloom, Cavern of Souls) is never planned for an ability, whatever its source's
+   types, and Eldrazi Temple's {C}{C} only for a colorless Eldrazi's.
+2. **No symbol-level tag.** `ManaRestrictNoGeneric` (Jegantha) stays hand-tapped.
+
+It covers every activated ability with a mana cost: equip, level up, cycling and channel from the hand, and a mana
+ability's own cost (a Signet's {1}, CR 605.1a), which is planned as its own payment when the player activates it. A
+prompt's cost, a combat tax and the special actions (unlock, turn face up, foretell) plan no restricted mana, as before.
+Another player's land under Piracy stays a source for casts only (#6204). The costed planner still takes none.
+
+**Ranking.** `tapSource.Restricted` as in the 2026-10-16 amendment: among sources the thrift tiers rank equal, mana only
+this ability (and its like) may spend goes before mana any spell could. That is what leaves the Island up for Opt.
+Mana that would also cast a held card (Secluded Courtyard, a creature of its type in hand) is left for it when something
+else pays, by [ADR 0136's #7676 amendment](0136-planning-the-turns-mana.md), which judges the held cards under any payment.
+
+**The bound.** Whether an activation is payable now depends on its source and its row, so all of these ask under one
+context: `payAbilityManaCostLocked`, `ActivateManaAbility`, the enumerator (`abilitySpend`, and its mana-ability arm) and
+the `/autotap` preview. Two gaps closed with it:
+
+- `ActivateManaAbility` carried its plan out with no context, and rebuilt the context to spend under. It now plans, taps
+  and spends under one.
+- The preview built its context without the row's origin. It now uses `ManaSpendForAbilityRow`, as the payer does.
+
+**The enumerator's source memo.** One pass prices many activations through one gather (`ManaSourceMemo`, #6736). An
+activation's gather is now keyed by which of the seat's distinct restriction lists its context satisfies, so activations
+that admit the same mana share a walk, and a board with no restricted source makes the one walk it made before.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+Tests: `legal/restricted_activation_autopay_test.go` (the issue's boards in both battlefield orders, the refusals,
+a Signet, channel, and a sweep of random boards that dispatches every offered move),
+`game/autotap_restricted_test.go`, `game/autotap_source_memo_test.go` and
+`lobby/auto_tap_preview_restricted_ability_test.go`. Back-out: refuse `SpendPurposeActivate` in `plansRestricted` and the
+boards fail.
+
+## Amendment 2026-12-25 — a computed output is planned in a costed plan while the pool is empty (#8133)
+
+**The gap.** #2455's costed planner funds a mana ability's own mana cost (a Signet's {1}) from the plan's other
+sources, but it refused every computed output (`ProducedFunc`), because Doubling Cube's reads the very pool the plan
+fills. That refusal also took Cabal Coffers, Magus of the Coffers, Cabal Stronghold, Nykthos, Crypt of Agadeem and 11
+more rows of the shape "{N}, {T}: Add an amount the board decides". A cast only they make payable was refused as unpaid,
+and the preview and the move list called it unpayable: Coffers and five Swamps make eight mana and could not pay
+{4}{B}{B}. The player had to float the {2} and click the land.
+
+**The decision.** `autoTapCostedPrice` admits a computed output. The gather plans one only while the payer's own pool is
+empty (`costedComputedOutputOK`, asked in `gatherSourcesRaw`'s costed pass and in the zone pass). The output is read
+when the plan is made. With the pool empty, an output that reads the pool (the Cube) makes nothing and is no source. One
+that reads the board reads what the activation will: the Swamp count and devotion count permanents, and no tap changes
+them. The executor re-finds the planned ability without the test, once the plan's own mana is in the pool. A plan whose
+output changes in between (a counted permanent the same plan sacrifices) fails the clone check every auto-tapped
+payment already runs (`planFundsLocked`), so it is refused with nothing tapped rather than paid wrong.
+
+**Never stronger.** The candidates are rows a player may activate by hand, the cost is the same, and the costed
+planner's other refusals stand: a derived or paid-for output, a rider, restricted output, a CR 614 mana replacement on
+the board, and mana floating while a computed output would be read. A cost the plain sources pay is planned as before,
+because the costed planner runs only when they find no plan or a payment that #6779's retries improve on. So Coffers
+and two Swamps now pay {5} where five Swamps did, which keeps three Swamps up.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+The held cards' judge (ADR 0136) asks the same planner, so it now sees the big rows too. A {1} beside Nykthos, three
+Islands and devotion 4 is paid with an Island, not Nykthos's {C}, and a held {3}{U} stays castable. The same goes for Cabal
+Stronghold's {C} beside five Swamps, with a held {4}{B}{B}.
+
+Tests: `cards/effects/tests/cm/costed_computed_output_test.go` has the Coffers, Nykthos and held-card boards, which fail on
+develop. Its guards are Coffers left untapped for a {1}{B}, and Doubling Cube never planned, with or without mana
+floating. `game/autotap_costed_test.go`'s `TestComputedOutputIsPlannedOnlyWithAnEmptyPool` replaces
+`TestComputedOutputIsNotPlanned`.

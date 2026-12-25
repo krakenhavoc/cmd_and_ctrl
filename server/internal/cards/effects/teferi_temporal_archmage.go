@@ -64,6 +64,7 @@ func init() {
 			{
 				Label:   "−1: Untap up to four target permanents.",
 				Cost:    LoyaltyCost(-1),
+				Purpose: game.Purpose{UntapsTargets: true},
 				Targets: TargetPermanent("up to four target permanents").WithCount(0, 4),
 				Effect:  UntapEachStillLegalTarget,
 			},

@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -100,6 +101,31 @@ func (st *state) answeredCrackKills(seat string, attackers, home []*protocol.Car
 	if len(attackers) == 0 || len(home) == 0 {
 		return false
 	}
+	m := st.crackMemo()
+	if m == nil {
+		return st.answeredCrackKillsNow(seat, attackers, home)
+	}
+	key := crackMemoKey(seat, attackers, home)
+	for _, e := range m.seen[key] {
+		if slices.Equal(e.attackers, attackers) && slices.Equal(e.home, home) {
+			return e.kills
+		}
+	}
+	kills := st.answeredCrackKillsNow(seat, attackers, home)
+	m.seen[key] = append(m.seen[key], crackMemoEntry{
+		attackers: slices.Clone(attackers), home: slices.Clone(home), kills: kills,
+	})
+	return kills
+}
+
+// answeredCrackKillsNow is answeredCrackKills, asked afresh.
+func (st *state) answeredCrackKillsNow(seat string, attackers, home []*protocol.CardView) bool {
+	if st.myEval == nil {
+		return false
+	}
+	// #7962: every crackKills below is the same swing and home less a
+	// card or two, so their blocks are read once (crack_grid.go).
+	var g *crackGrid
 	for i := range st.view.Battlefield.Cards {
 		src := &st.view.Battlefield.Cards[i]
 		if src.Controller != seat {
@@ -110,19 +136,105 @@ func (st *state) answeredCrackKills(seat string, attackers, home []*protocol.Car
 			if row.Purpose == nil || row.LegalTargets == nil || !st.payableNextTurn(src, row) {
 				continue
 			}
-			swing := attackers
+			gone := ""
 			if row.TapCost || row.SacrificeSelf {
-				swing = withoutCard(attackers, src)
+				gone = src.InstanceID
 			}
 			for _, b := range home {
-				if contains(row.LegalTargets.Cards, b.InstanceID) && takesBlocker(src, row, b) &&
-					st.crackKills(swing, withoutCard(home, b)) {
+				if !contains(row.LegalTargets.Cards, b.InstanceID) || !takesBlocker(src, row, b) {
+					continue
+				}
+				if g == nil {
+					g = newCrackGrid(st, attackers, home)
+				}
+				if g.kills(gone, b.InstanceID) {
 					return true
 				}
 			}
 		}
 	}
 	return false
+}
+
+// crackMemoState is answeredCrackKills' memory for one state (#7962).
+//
+// The attack planner asks the same question many times over one board:
+// the dry run's attrition prefixes, the race's two answers and the
+// haste moves each rebuild the same home and the same opposing swing,
+// and each ask matched every answerable blocker out of home again. In
+// #7962's repro two thirds of the asks repeated one already answered on
+// the same state.
+//
+// An entry holds the very card pointers it was asked with, so a card a
+// later ask copies and changes (a grown team, a pumped attacker) is a
+// different question, and no pointer it holds is freed and reused. The
+// memory belongs to one state: it is dropped when the state it was made
+// for is not the one asking (a struct copy with another view or another
+// life), or when any field the answer reads has moved. A state whose
+// noBlock is set (cant_block.go sets and clears it in place) is never
+// remembered.
+type crackMemoState struct {
+	in   crackMemoInputs
+	seen map[string][]crackMemoEntry
+}
+
+// crackMemoInputs is what an answer reads besides its cards.
+type crackMemoInputs struct {
+	owner                                 *state
+	view                                  *protocol.GameView
+	board                                 *protocol.CardView // &view.Battlefield.Cards[0]
+	cards                                 int
+	seat                                  *protocol.PlayerView
+	myEval                                *SeatEval
+	life                                  int
+	cantLose                              bool
+	me                                    string
+	cmdr, menace, protection, blockerBars bool
+}
+
+// crackMemoEntry is one remembered answer.
+type crackMemoEntry struct {
+	attackers, home []*protocol.CardView
+	kills           bool
+}
+
+// crackMemo is st's crackMemoState, made afresh when the one it holds
+// was made for another state or other inputs; nil when st must not
+// remember.
+func (st *state) crackMemo() *crackMemoState {
+	if st.noBlock != nil || st.myEval == nil || st.view == nil {
+		return nil
+	}
+	want := crackMemoInputs{
+		owner: st, view: st.view, cards: len(st.view.Battlefield.Cards), seat: st.seat, myEval: st.myEval,
+		life: st.myEval.Life, cantLose: st.myEval.CantLoseLife, me: st.me,
+		cmdr: st.crackCmdr, menace: st.menaceBlocks, protection: st.protectionEvades, blockerBars: st.blockerBars,
+	}
+	if want.cards > 0 {
+		want.board = &st.view.Battlefield.Cards[0]
+	}
+	if m := st.crackMemory; m != nil && m.in == want {
+		return m
+	}
+	st.crackMemory = &crackMemoState{in: want, seen: map[string][]crackMemoEntry{}}
+	return st.crackMemory
+}
+
+// crackMemoKey is the instance ids an ask names, which entries share
+// when one is a copy of the other's card.
+func crackMemoKey(seat string, attackers, home []*protocol.CardView) string {
+	var b strings.Builder
+	b.WriteString(seat)
+	for _, c := range attackers {
+		b.WriteByte(',')
+		b.WriteString(c.InstanceID)
+	}
+	b.WriteByte('|')
+	for _, c := range home {
+		b.WriteByte(',')
+		b.WriteString(c.InstanceID)
+	}
+	return b.String()
 }
 
 // withoutCard is cards less c.

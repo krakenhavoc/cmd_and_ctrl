@@ -132,7 +132,7 @@ func (p *Policy) keywordGain(st *state, c *protocol.CardView, kw string, with *p
 func (p *Policy) attackKeywordGain(st *state, c *protocol.CardView, kw string, grant *protocol.PumpView) float64 {
 	switch kw {
 	case "haste":
-		if c.AttackingTarget != "" || !c.SummoningSick {
+		if c.AttackingTarget != "" || !c.SummoningSick || p.hasteTooLate(st) {
 			return 0
 		}
 	case "vigilance":

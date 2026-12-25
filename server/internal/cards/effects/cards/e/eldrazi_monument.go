@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "c7ee1b21-d02e-49ef-95d6-d6dbf2f886ae",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{UpkeepSacrificesSelfWithoutCreature: true}, // #7963
 		Static: []game.StaticAbility{
 			effects.TribalAnthem(yours, 1, 1),
 			effects.TribalKeywordGrant(yours, "flying"),

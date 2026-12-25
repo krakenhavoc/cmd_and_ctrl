@@ -40,6 +40,13 @@ type LifeGainBecomes struct {
 	Amount func(n int) int
 	Scope  LifeGainScope
 	Label  string
+	// Modification declares Amount as a fixed change (game.ModifyAdd(1) for
+	// "that much life plus 1", game.ModifyMultiply(2) for "twice that
+	// much"), so two cards that make the same one, or an adder beside a
+	// doubler, need no prompt or get a suggested order (#7930, ADR 0013).
+	// Leave it unset when Amount is anything else (a gain turned into a
+	// loss). TestReplacementModificationsAreWhatReplaceDoes checks it.
+	Modification game.ReplacementModification
 }
 
 // LifeGainScope narrows whose life gain a replacement of this family
@@ -64,8 +71,15 @@ const (
 // Build turns the description into the ReplacementEffect a Spec
 // declares.
 func (l LifeGainBecomes) Build() game.ReplacementEffect {
+	// AppliesTo reads only who gains (#8095): a fixed scaling of the gain
+	// declares it.
+	var scales game.ScaledEvent
+	if l.Modification.ScalesAmount() {
+		scales = game.ScaledLifeGain
+	}
 	return game.ReplacementEffect{
-		Watches: []game.EventKind{game.EventChangeLife},
+		ScalesOnly: scales,
+		Watches:    []game.EventKind{game.EventChangeLife},
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventLife || ev.LifeDelta <= 0 {
 				return false
@@ -82,7 +96,8 @@ func (l LifeGainBecomes) Build() game.ReplacementEffect {
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
-		Label: l.Label,
+		Label:        l.Label,
+		Modification: l.Modification,
 	}
 }
 
@@ -103,7 +118,7 @@ func (l LifeGainBecomes) scopeMatches(gainer uuid.UUID, src *game.Card) bool {
 // YouGainTwiceThatMuchLife is "if you would gain life, you gain twice
 // that much life instead" — Rhox Faithmender, Alhammarret's Archive.
 func YouGainTwiceThatMuchLife(label string) game.ReplacementEffect {
-	return LifeGainBecomes{Amount: timesTwo, Scope: LifeGainByController, Label: label}.Build()
+	return LifeGainBecomes{Amount: timesTwo, Scope: LifeGainByController, Label: label, Modification: game.ModifyMultiply(2)}.Build()
 }
 
 // OpponentsLoseTwiceThatMuchLifeDuringYourTurn is "if an opponent would
@@ -137,6 +152,7 @@ func OpponentsLoseTwiceThatMuchLifeDuringYourTurn(label string) game.Replacement
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
-		Label: label,
+		Label:        label,
+		Modification: game.ModifyMultiply(2),
 	}
 }

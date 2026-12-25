@@ -61,6 +61,11 @@ func (p *Policy) ownFlickerValue(st *state, c *protocol.CardView) (float64, bool
 	if c.IsToken {
 		return -st.permanentValue(c), true
 	}
+	// #8027, #8029 (own_flicker_gain.go): a save from the stack, an
+	// enters trigger again.
+	if v, ok := p.ownFlickerGain(st, c); ok {
+		return v, true
+	}
 	if c.AttackingTarget != "" || c.BlockingTarget != "" || entersRow(c) {
 		return 0, false
 	}

@@ -296,7 +296,7 @@ func PerPlayer(ev game.Event, _ *game.Card, g *game.Game) string {
 // non-Human, artifact, Faerie, outlaw — read off the damage SOURCE
 // post-layer. Nil counts every creature they control.
 func WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(creature CardPredicate, label string, effect Effect) game.TriggeredAbility {
-	return OncePerBatchPerPlayer(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return CombatDamageOnly(OncePerBatchPerPlayer(On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 		if !CombatDamageToPlayerBy(ev, source.Controller, g) {
 			return false
 		}
@@ -305,7 +305,7 @@ func WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(creature Card
 		}
 		c, ok := g.LookupCardForEffect(ev.Source)
 		return ok && creature(g, source.Controller, game.ThroughTextOf(source, c))
-	}, label, effect))
+	}, label, effect)))
 }
 
 // Targeting gives a trigger a target clause (CR 603.3d — chosen as
@@ -395,19 +395,23 @@ func ThisTappedToPayTeamwork(ev game.Event, source *game.Card, _ game.Characteri
 	return ev.Kind == game.EventTapCard && ev.CardID == source.InstanceID && ev.TapCause == game.TapCauseTeamwork
 }
 
-// AnAbilityOfEquippedCreatureIsActivated — "whenever an ability of equipped
-// creature is activated, if it isn't a mana ability" (Illusionist's Bracers,
-// Battlemage's Bracers). Watch game.EventActivateAbility, which a mana ability
-// never emits. `source` is the Equipment.
+// AnAbilityOfAttachedPermanentIsActivated — "whenever an ability of equipped
+// creature is activated" (Illusionist's Bracers, Battlemage's Bracers), "whenever
+// a player activates an ability of enchanted creature" (Imprison) or "enchanted
+// artifact" (Artifact Possession). `source` is the Equipment or Aura. A card that
+// says "if it isn't a mana ability" watches game.EventActivateAbility, which a
+// mana ability never emits; one that counts them watches
+// game.EventManaAbilityActivated too.
 //
-// The event comes once the costs are paid (#7665), but the Equipment only comes
-// off with the next state-based check, so a creature its own cost sacrificed,
-// exiled or returned to hand still looks equipped here (#7883). It isn't: "At
+// The event comes once the costs are paid (#7665), but the attachment only comes
+// off with the next state-based check, so a permanent its own cost sacrificed,
+// exiled or returned to hand still looks attached to here (#7883). It isn't: "At
 // the time the ability is considered activated (after all costs are paid),
 // Illusionist's Bracers is no longer equipped to that creature" (its
-// 2013-01-24 ruling). An Equipment that was sacrificed for the cost is already
-// gone and isn't asked.
-func AnAbilityOfEquippedCreatureIsActivated(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+// 2013-01-24 ruling). Neither Aura has a ruling of its own; they follow this one
+// by analogy, by owner decision (#7883). An attachment that was itself
+// sacrificed for the cost is already gone and isn't asked.
+func AnAbilityOfAttachedPermanentIsActivated(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return source.IsAttachedTo(ev.CardID) && OnBattlefield(g, ev.CardID)
 }
 
@@ -789,7 +793,7 @@ func WheneverACreatureYouControlDies(label string, effect Effect) game.Triggered
 // WheneverThisDealsCombatDamageToAPlayer — "Whenever ~ deals combat
 // damage to a player".
 func WheneverThisDealsCombatDamageToAPlayer(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventDealDamage, ThisDealtCombatDamageToAPlayer, label, effect)
+	return CombatDamageOnly(On(game.EventDealDamage, ThisDealtCombatDamageToAPlayer, label, effect))
 }
 
 // WheneverThisDealsDamageToAnOpponent — "Whenever ~ deals damage to an
@@ -854,7 +858,29 @@ func AtEndOfYourCombat(label string, effect Effect) game.TriggeredAbility {
 
 // WheneverYouGainLife — "Whenever you gain life".
 func WheneverYouGainLife(label string, effect Effect) game.TriggeredAbility {
-	return On(game.EventChangeLife, YouGainedLife, label, effect)
+	return WhenYouGainLifeOnly(On(game.EventChangeLife, YouGainedLife, label, effect))
+}
+
+// WhenYouGainLifeOnly declares, as data the trigger-order check reads
+// (game.LifeWatch, #7820), that the row matches no change of a life total
+// but its controller gaining life. For a row whose AppliesTo asks
+// YouGainedLife of every EventChangeLife, with or without more; never one
+// that also fires on losing life.
+func WhenYouGainLifeOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.LifeWatch.YouGain = true
+	return t
+}
+
+// CombatDamageOnly declares that the row t sees only combat damage
+// (game.DamageWatch.CombatOnly, #8177): its AppliesTo matches no
+// EventDealDamage without Combat set, as CombatDamageToPlayerBy and every
+// "deals combat damage" condition read it. The trigger-order check then
+// sets the row aside for a batch, whose items never deal combat damage
+// (CR 510.2). TestDamageWatchRowsMatchOnlyCombatDamage probes every
+// catalog row that declares it.
+func CombatDamageOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.DamageWatch.CombatOnly = true
+	return t
 }
 
 // AnExhaustAbility — the activation event is of an ability that
@@ -1075,11 +1101,20 @@ func InExile(t game.TriggeredAbility) game.TriggeredAbility {
 //
 // The wrapped ability must declare its Effect (On / OnAny with a
 // non-nil effect): the resolution check wraps it.
+//
+// An Effect that is a Do (Edgar Markov's Vampire) is wrapped as
+// InterveningIf(CondEminence{}, t), so the row keeps its steps' footprint
+// behind a read of its source and the trigger-order check can compare it
+// (#8032). A hand-written Effect (Inalla, Sidar Jabari, Sahir, Arahbo)
+// keeps the closure below and declares nothing, as before.
 func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 	if t.Effect == nil {
 		panic("effects.EminenceTrigger: the trigger declares no Effect to check on resolution")
 	}
 	t.Zones = []game.ZoneKind{game.ZoneBattlefield, game.ZoneCommand}
+	if _, ok := DoStepsOf(t.Effect); ok {
+		return InterveningIf(CondEminence{}, t)
+	}
 	inner := t.Effect
 	t.Effect = func(g *game.Game, item *game.StackItem) error {
 		if !eminenceSourceFunctions(g, item.SourceCardID) {
@@ -1088,6 +1123,25 @@ func EminenceTrigger(t game.TriggeredAbility) game.TriggeredAbility {
 		return inner(g, item)
 	}
 	return t
+}
+
+// CondEminence is an eminence trigger's intervening "if [this] is in the
+// command zone or on the battlefield" (CR 603.4), checked as the item
+// resolves (#8032).
+//
+// It reads one fact about the item's source, the zone it is in, so it
+// declares a FootprintCondSource read: the check counts the source as
+// read, and only another item that writes that object (moves, removes or
+// changes it) can change the answer. From the command zone no footprinted
+// step writes it: none moves a card out of a command zone.
+type CondEminence struct{}
+
+func (CondEminence) Holds(ctx *Context) bool {
+	return eminenceSourceFunctions(ctx.Game, ctx.Source())
+}
+
+func (CondEminence) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondSource, 0), true
 }
 
 // eminenceSourceFunctions is the intervening "if [this] is in the

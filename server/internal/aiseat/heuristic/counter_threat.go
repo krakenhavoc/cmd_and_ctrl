@@ -102,6 +102,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					// #6717: other removal on the stack takes it anyway.
 					continue
 				}
+				if st.altPaid[bc.InstanceID] {
+					// #7976 (alt_cost_sacrifice.go): the counter's own
+					// cost sacrifices it.
+					continue
+				}
 				v += st.permanentValue(bc)
 				if cfg.CounterReadsYield {
 					// #7204: Doom Blade at the bot's Consecrated Sphinx
@@ -154,6 +159,15 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 				v += s
 			}
 		}
+		if st.drainLoopCompletes(cfg, c, item.Controller) {
+			// #8011 (drain_loop.go): the half that completes a loop.
+			v = max(v, cfg.LethalClockFloor)
+		}
+	}
+	if lv, _ := st.counterLifeLoss(cfg, item); lv > 0 {
+		// #8141 (counter_life_loss.go): Exsanguinate for more than the
+		// bot's life.
+		v += lv
 	}
 	return v, war, true
 }
@@ -199,6 +213,12 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			}
 		}
 	}
+	// #7976 (alt_cost_sacrifice.go): Flare of Denial's sacrificed creature
+	// is a card spent too, and a save it pays for is no save.
+	paid := p.altSacrificed(st, card, cp)
+	cards += altSacrificedCards(st, paid)
+	st.altPaid = paid
+	defer func() { st.altPaid = nil }()
 	for _, t := range targets {
 		sc := st.stack[t.ID]
 		if t.Kind != "card" || sc == nil || sc.Controller == st.me {
@@ -210,6 +230,13 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
 		if !ok || war || st.takesMyCommander(p.cfg, sc) {
 			return false
+		}
+		if it := st.spellItemOf(sc); it != nil {
+			if _, lethal := st.counterLifeLoss(p.cfg, it); lethal {
+				// #8141: a counter isn't kept through the loss that
+				// ends the game.
+				return false
+			}
 		}
 		if v >= p.cfg.KeepCounterThreat*reserve*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
 			return false

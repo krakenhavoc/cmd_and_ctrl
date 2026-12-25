@@ -2237,6 +2237,10 @@ func (e *enumerator) castMoveEmitter(
 		label += targetLabel(g, targets, e.seat)
 		targetsStack := targetsStackObject(g, targets)
 		answers := castAnswersOf(ownAnswers, modeSpec, modes, offer)
+		// #7705: an extra-combat grant answers no combat of an opponent's.
+		if castExtraCombatGrant(ownPurpose, modeSpec, modes, offer) {
+			defer e.ownCombatGrantsOnly()()
+		}
 		// #6677, #6678: the sources the policy would rather keep, kept
 		// away from the auto-tapper while this payment stays affordable.
 		// The exclusions are CastSpell's own for these payments
@@ -2299,14 +2303,18 @@ func (e *enumerator) castMoveEmitter(
 			// spell or ability, under an opponent's item.
 			// #7816: and a value cast answers nothing in the seat's own
 			// combat, with its postcombat main phase to come.
-			AnswersNow: e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
+			// #7991: nor does any cast with no verdict in the seat's own
+			// declare attackers step with nothing attacking.
+			// #7906: and a cast whose every target is an opponent's item
+			// under their harmless items waits until it is on top.
+			AnswersNow: e.answerWindow().buriedTargetVerdict(targets, e.answerWindow().ownDeclareIdleVerdict(e.answerWindow().ownTriggerVerdict(targets, ownPurpose.Targets, false,
 				e.answerWindow().ownStackOnlyVerdict(targets, ownPurpose.Targets,
 					e.answerWindow().handSizeVerdict(card.InstanceID,
 						e.answerWindow().combatTargetVerdict(targets, ownPurpose.Targets, answers.Has(game.AnswerRemove),
 							e.answerWindow().targetedEvasionVerdict(ownPurpose, targets, len(sacs) > 0,
 								e.answerWindow().redirectVerdict(g, targets, ownPurpose.Targets,
 									e.answerWindow().ownCombatValueVerdict(g, valueOnly, castCombatCounts(ownPurpose, modeSpec, modes, offer), targets,
-										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))),
+										e.answerWindow().castAnswersNow(g, &card, answers, targetsStack, castDraws(ownPurpose, modeSpec, modes, offer), castBlockersFromCombat(ownPurpose, modeSpec, modes, offer), castPreventsCombatOnly(ownPurpose, modeSpec, modes, offer), castPreventsYouOnly(ownPurpose, modeSpec, modes, offer), castManaOnly(ownPurpose, offer), sacs, exileIDs, returnIDs, altPaid)))))))))),
 			IdleHint: idle,
 			Value:    xv,
 			Params: mustJSON(castParams{
@@ -3084,7 +3092,7 @@ func (e *enumerator) legalTargetSetsFrom(spec *game.TargetSpec, budget int, lt g
 	for _, id := range lt.Cards {
 		cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 	}
-	e.orderCandidates(cands)
+	e.orderCandidates(cands, spec.Beneficial)
 	// #1559: a clause with a set rule ("each with a different mana
 	// value") never yields a set two of whose picks share a key — the
 	// engine refuses that set at announce, and offering it is #544.
@@ -3327,8 +3335,9 @@ func leavesSetKey(keys map[uuid.UUID]string, cur []game.TargetRef, cand game.Tar
 //
 // A no-op without Options.OrderTargets, which is every caller but a
 // bot seat. Sorted STABLY, so the engine's order is the tiebreak and
-// two enumerations of one board agree.
-func (e *enumerator) orderCandidates(cands []game.TargetRef) {
+// two enumerations of one board agree. `beneficial` is the clause's own
+// flag, told to the hook (#7854).
+func (e *enumerator) orderCandidates(cands []game.TargetRef, beneficial bool) {
 	if e.opts.OrderTargets == nil || len(cands) < 2 {
 		return
 	}
@@ -3338,9 +3347,10 @@ func (e *enumerator) orderCandidates(cands []game.TargetRef) {
 	score := make(map[uuid.UUID]float64, len(cands))
 	for _, c := range cands {
 		score[c.ID] = e.opts.OrderTargets(TargetCandidate{
-			ID:     c.ID,
-			Player: c.Kind == game.TargetPlayer,
-			Source: e.scope.source,
+			ID:         c.ID,
+			Player:     c.Kind == game.TargetPlayer,
+			Source:     e.scope.source,
+			Beneficial: beneficial,
 		})
 	}
 	sort.SliceStable(cands, func(i, j int) bool {

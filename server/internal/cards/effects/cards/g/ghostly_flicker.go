@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "ad0070db-6454-41cb-861f-8f5b8fc2a3b8",
 		Name:         "Ghostly Flicker",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))}, // #8027, #8029: a flicker of its own pick
 		Targets: effects.TargetPermanent("two target artifacts, creatures, and/or lands you control",
 			effects.Or(effects.Artifact(), effects.Creature(), effects.Land()), effects.YouControl()).WithCount(2, 2),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

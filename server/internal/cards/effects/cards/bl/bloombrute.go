@@ -26,9 +26,9 @@ func init() {
 		Name:         "Bloombrute",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 				return effects.YouGainedLife(ev, source, lki, g) && !effects.B11TriggeredThisTurn(g, source.InstanceID, label)
-			}, label, effects.Do(effects.DrawCards{N: 1})),
+			}, label, effects.Do(effects.DrawCards{N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}{W}: Target creature gains trample and lifelink until end of turn",

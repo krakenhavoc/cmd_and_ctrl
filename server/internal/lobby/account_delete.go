@@ -87,12 +87,14 @@ func (l *Lobby) anonymiseDeletedSeats(refs []accountdelete.SeatRef, discordID st
 
 		l.mu.Lock()
 		entry := l.games[gameID]
+		var former []string
 		if entry != nil {
 			for i := range entry.meta.Players {
 				s := &entry.meta.Players[i]
 				if !want[s.PlayerID] {
 					continue
 				}
+				former = append(former, s.Name, s.DisplayName)
 				s.Name = accountdelete.DeletedPlayerName
 				s.DiscordID, s.DiscordAvatarHash, s.DisplayName = "", "", ""
 			}
@@ -124,7 +126,7 @@ func (l *Lobby) anonymiseDeletedSeats(refs []accountdelete.SeatRef, discordID st
 			}
 		}
 		if l.mgr != nil {
-			if err := l.mgr.ScrubPlayerFiles(gameID, players, accountdelete.DeletedPlayerName); err != nil {
+			if err := l.mgr.ScrubPlayerFiles(gameID, players, accountdelete.DeletedPlayerName, former...); err != nil {
 				slog.Default().Warn("account deletion: scrubbing game files failed", "game_id", gameID, "err", err)
 			}
 		}

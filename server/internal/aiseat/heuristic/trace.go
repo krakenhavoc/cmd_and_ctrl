@@ -34,8 +34,19 @@ var _ aiseat.Tracer = (*Policy)(nil)
 // would deadlock: both are public entry points that lock for
 // themselves.
 func (p *Policy) DecideTraced(ctx context.Context, in aiseat.Input) (aiseat.Decision, aiseat.Trace, error) {
+	// #7962: Rank and decide share their haste-move dry runs
+	// (haste_share.go).
+	share := &hasteShare{seat: in.Seat}
+	p.mu.Lock()
+	p.hasteRuns = share
+	p.mu.Unlock()
 	cands := p.Rank(ctx, in)
 	d, plan, err := p.decideCapped(ctx, in)
+	p.mu.Lock()
+	if p.hasteRuns == share {
+		p.hasteRuns = nil
+	}
+	p.mu.Unlock()
 	tr := aiseat.Trace{Layer: "B", HeuristicIndex: d.Index, Plan: plan}
 	if err != nil {
 		tr.HeuristicIndex = aiseat.Decline

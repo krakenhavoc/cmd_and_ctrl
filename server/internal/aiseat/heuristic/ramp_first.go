@@ -57,7 +57,7 @@ func (p *Policy) rampFirst(st *state, moves []legal.Move, d aiseat.Decision) (ai
 		return d, false
 	}
 	round := st.view.Turn.Number
-	if round < rampFirstFirstRound || round > rampFirstLastRound {
+	if round < p.rampFirstFrom() || round > rampFirstLastRound {
 		return d, false
 	}
 	if !p.rampFirstYields(st, moves[d.Index]) {

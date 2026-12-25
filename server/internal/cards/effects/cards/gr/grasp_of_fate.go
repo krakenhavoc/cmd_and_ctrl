@@ -23,6 +23,9 @@ func init() {
 		OracleID:     "1b26a54f-6c27-4940-b77e-2a66175c5eff",
 		Name:         "Grasp of Fate",
 		Completeness: effects.CompletenessFull,
-		Triggered:    []game.TriggeredAbility{exile},
+		// #7986: the bot prices the exile by each opponent's best
+		// nonland permanent (enter_exile_each.go).
+		Purpose:   game.Purpose{EntersExilesEachOpponent: true},
+		Triggered: []game.TriggeredAbility{exile},
 	})
 }

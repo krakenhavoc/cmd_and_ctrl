@@ -32,7 +32,7 @@ func init() {
 			},
 			{
 				Label:   "{2}{G}{W}: Populate.",
-				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Populate: 1},
 				Cost:    effects.ManaCost("{2}{G}{W}"),
 				Effect:  effects.Do(effects.Populate{}),
 			},

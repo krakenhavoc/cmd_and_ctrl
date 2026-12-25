@@ -55,6 +55,15 @@ func (p *Policy) crackBackThreat(st *state, home []*protocol.CardView) (eq float
 // skip left out of the attack: a tap that stops them this cycle (#7319,
 // tap_stops.go).
 func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip map[string]bool) (eq float64, killers int) {
+	r := p.crackBackRead(st, home, skip)
+	return r.eq, r.killers
+}
+
+// crackBackRead is crackBackThreatSkip's read, with each opponent's own
+// swing kept for Config.CrackBackFocus (crack_focus.go, #8135).
+func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[string]bool) (r crackRead) {
+	var eq float64
+	var killers int
 	life, poison := StartingLife, 0
 	if st.myEval != nil {
 		life = st.myEval.Life
@@ -106,17 +115,24 @@ func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip 
 			}
 			poisoned += toxic(a)
 		}
+		if cantLose {
+			lost = 0
+		}
+		r.swings = append(r.swings, crackSwing{lost: lost, poison: poisoned, commander: cmdrDead})
 		if (!cantLose && lost >= life) || poisoned >= budget || cmdrDead {
 			killers++
 		}
 	}
+	r.killers, r.life, r.budget = killers, life, budget
 	if p.cfg.CrackBackTrample {
-		return crackThrough(st, pool, home, weight) * share, killers
+		r.eq = crackThrough(st, pool, home, weight) * share
+		return r
 	}
 	for _, a := range crackUnblocked(st, pool, home, weight) {
 		eq += weight(a) * share
 	}
-	return eq, killers
+	r.eq = eq
+	return r
 }
 
 // attackPumped is one opponent's attackers as their own attack triggers
@@ -334,6 +350,11 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !p.cfg.AttackKeepsBlockers || hasKeyword(atk, "vigilance") || len(st.opps) == 0 {
 		return 0
 	}
+	// #8010 (Config.TapUntapsOnOthersTurns): it untaps in the next
+	// player's untap step, as good as vigilant (untap_others.go).
+	if p.untapsBeforeNextBlock(st, atk) {
+		return 0
+	}
 	if p.doomedAtHome(st) {
 		// #7640 (home_worth.go): nothing at home stops it.
 		return 0
@@ -349,6 +370,11 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	}
 	if !found {
 		return 0
+	}
+	if p.cfg.CrackBackFocus {
+		// #8135 (crack_focus.go): each opponent by its chance of swinging
+		// at the bot.
+		return max(p.crackFocusCost(st, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
 	eqOut, killOut := p.crackBackThreat(st, without)

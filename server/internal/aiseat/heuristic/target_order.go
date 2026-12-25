@@ -31,21 +31,22 @@ import (
 //
 // Two things it deliberately does NOT do.
 //
-// It does not know what the SPELL is, so it cannot prefer an
-// opponent's creature for a Murder and its own for a Giant Growth.
-// The ordering is by IMPORTANCE — the biggest objects on the table
-// survive the cap, whoever controls them — and choosing among the
-// survivors stays Decide's job, where the spell is known. That is the
+// It does not know what the SPELL does, beyond two declared facts: a cast
+// that declares removal puts the bot's own permanents last (#7781), and a
+// clause that declares itself Beneficial puts the bot's own side first
+// (#7854). For anything else the ordering is by IMPORTANCE — the biggest
+// objects on the table survive the cap, whoever controls them — and
+// choosing among the survivors stays Decide's job, where the spell is known. That is the
 // right split: this function's only power is to stop a target being
 // dropped, and dropping the board's biggest permanent is wrong for
 // every spell.
 //
-// It does not price anything off the battlefield. A spell on the
-// stack, a card in a graveyard and a planeswalker's controller all
-// score zero, which keeps them in the engine's own order. Those
-// clauses have a handful of candidates and the cap never bites on
-// them; the day one does, permanentValue is not the function to reach
-// for.
+// It does not price anything else off the battlefield. A spell on the
+// stack and a planeswalker's controller score zero, which keeps them in
+// the engine's own order. A card in a graveyard did too, until a row
+// that targets a card in any graveyard met forty of them and the cap
+// bit (#8024): with Config.GraveyardTargetOrder it is ranked by its mana
+// value (graveyard_target_order.go), not by permanentValue.
 
 // TargetOrder implements aiseat.TargetOrderer. `in` carries the View
 // and the Seat; Moves is empty, because this is called in order to
@@ -61,7 +62,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	removes := map[uuid.UUID]bool{}
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
+		own := p.cfg.BeneficialOrdersOwnFirst && c.Beneficial
 		if c.Player {
+			if own && id == st.me {
+				return ownSeatFirstOrder
+			}
 			if p.cfg.OwnSeatLast && id == st.me {
 				return ownSeatOrder
 			}
@@ -69,10 +74,18 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 		}
 		if card := st.bf[id]; card != nil {
 			v := st.w.boardValue(card, st.attach)
+			if own && card.Controller == st.me {
+				return v + ownBeneficialOrder
+			}
 			if card.Controller == st.me && p.removalCast(st, c.Source, removes) {
 				return v + ownRemovalOrder
 			}
 			return v
+		}
+		// #8024 (graveyard_target_order.go): a graveyard card by its
+		// mana value, so the cap keeps the biggest.
+		if card := st.graveyard[id]; card != nil && p.cfg.GraveyardTargetOrder {
+			return graveyardTargetOrder(card)
 		}
 		return 0
 	}
@@ -85,6 +98,20 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 // with the bot the table's top threat every Arc Trail "creature and …"
 // pair ended at the bot's own face.
 const ownSeatOrder = -1e9
+
+// ownBeneficialOrder and ownSeatFirstOrder are the bot's own permanent's
+// and its own seat's place in the order of a clause the card declares
+// Beneficial, with Config.BeneficialOrdersOwnFirst (#7854): before every
+// opponent's, the permanents in their own order among themselves. Each of
+// Rootcast Apprenticeship's three-mode selections gets about one offer of
+// the cap, built from the first candidate of every clause, so ranked by
+// boardValue and OwnSeatLast every counter went on the opponent's biggest
+// creature and every Squirrel to an opponent. An opponent's picks stay
+// legal and stay in the list where the cap leaves room.
+const (
+	ownBeneficialOrder = 1e6
+	ownSeatFirstOrder  = 1e9
+)
 
 // ownRemovalOrder is the bot's own permanent's place in a removal cast's
 // order with Config.RemovalOrdersOwnLast (#7781): after every opponent's,

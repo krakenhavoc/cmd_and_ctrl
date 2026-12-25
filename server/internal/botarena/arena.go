@@ -6449,6 +6449,15 @@ type Config struct {
 	// the default settings, and GameResult.Autopass and Summary.Autopass
 	// carry the result. Off by default; it reads every decision twice.
 	Autopass bool
+	// Pressure records, per turn, the attacks, damage, removal and
+	// targeting each seat aimed at each other seat, beside both threat
+	// reads' leader (pressure.go, #8030); GameResult.Pressure carries it
+	// and `boteval pressure` sums it. Off by default.
+	Pressure bool
+	// Planechase turns the table's Planechase option on before Start
+	// (ADR 0216). The caller installs game.PlanarCards; with none,
+	// Start refuses (game.ErrNoPlanarCards). Off by default.
+	Planechase bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -7291,6 +7300,9 @@ type GameResult struct {
 	// Autopass is #4734 slice 8's measurement of this game, when
 	// Config.Autopass is on.
 	Autopass *AutopassReport `json:"autopass,omitempty"`
+	// Pressure is Config.Pressure's per-turn, per-seat harm record
+	// (pressure.go, #8030). Nil with the switch off.
+	Pressure *PressureReport `json:"pressure,omitempty"`
 }
 
 // WinnerLabel is the tally key of the winning spec, or "" for none.
@@ -7379,6 +7391,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	if err := setStartingLife(g, cfg.StartingLife); err != nil {
 		return GameResult{}, err
 	}
+	if err := setPlanechase(g, cfg.Planechase); err != nil {
+		return GameResult{}, err
+	}
 	// The same two-stream seeding the whole-game tests use, so an
 	// arena game and a test game on the same seed deal the same
 	// cards.
@@ -7422,6 +7437,14 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	if cfg.Autopass {
 		passWatch = newAutopassWatch(n)
 	}
+	var pressure *pressureWatch
+	if cfg.Pressure {
+		ids := make([]uuid.UUID, 0, n)
+		for _, p := range g.Seats {
+			ids = append(ids, p.ID)
+		}
+		pressure = newPressureWatch(ids)
+	}
 	seatIDs := make([]uuid.UUID, 0, n)
 	for pos, p := range g.Seats {
 		spec := cfg.Seats[order[pos]]
@@ -7452,6 +7475,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		}
 		if passWatch != nil {
 			obs = append(obs, passWatch)
+		}
+		if pressure != nil {
+			obs = append(obs, pressure)
 		}
 		// Guarded the way gameLog is, and for the same reason: a
 		// caller that left a nil *decisionlog.GameLog (or any other
@@ -7535,6 +7561,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	res.Seats = seats
 	if passWatch != nil {
 		res.Autopass = passWatch.report()
+	}
+	if pressure != nil {
+		res.Pressure = pressure.report(g)
 	}
 	return res, nil
 }

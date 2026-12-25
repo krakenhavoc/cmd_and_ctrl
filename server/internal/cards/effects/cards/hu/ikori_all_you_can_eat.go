@@ -69,10 +69,10 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouPlaneswalkToThisAndAtYourUpkeep("Ikori-All-You-Can-Eat — reveal until a non-Human creature card; put it into your hand, it perpetually gains mutate {4}",
 				ikoriAllYouCanEatReveal),
-			effects.WheneverChaosEnsues("Ikori-All-You-Can-Eat — destroy all Humans; they can't be regenerated",
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues("Ikori-All-You-Can-Eat — destroy all Humans; they can't be regenerated",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DestroyAllMatching{Match: effects.Subtype("Human"), CantBeRegenerated: true}.Apply(effects.NewContext(g, item))
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}),
 		},
 	})
 }

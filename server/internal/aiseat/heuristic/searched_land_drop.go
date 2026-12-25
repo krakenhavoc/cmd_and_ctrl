@@ -54,8 +54,10 @@ import (
 // and no land to play.
 func (p *Policy) suppliesLandDrop(st *state, ps purposeSet) bool {
 	split := ps.lands > 0 && ps.tutors-ps.tutorsOntoBattlefield > 0 && ps.landsFromHand == 0
+	// #8056 (revealed_lands.go): a reveal for lands may be the drop too.
+	reveals := p.cfg.PriceRevealedLands && ps.revealsLandsToHand > 0
 	if !p.cfg.PriceSearchedLandDrop || !p.cfg.PricePurposes || !st.sorcerySpeed || st.seat == nil ||
-		ps.tutorsLandToHand <= 0 && !split ||
+		ps.tutorsLandToHand <= 0 && !split && !reveals ||
 		st.seat.LandsPlayedThisTurn >= st.seat.LandDropsPerTurn {
 		return false
 	}
@@ -71,7 +73,12 @@ func (p *Policy) searchedLandDropValue(st *state, card *protocol.CardView, ps pu
 	v := st.w.ManaSource - st.w.Hand
 	v += p.rampFor(st, card, ps.lands+1) - p.rampFor(st, card, ps.lands)
 	v += p.landfallValue(st, 1)
-	return max(v, 0)
+	v = max(v, 0)
+	if ps.tutorsLandToHand <= 0 && ps.lands == 0 && ps.revealsLandsToHand > 0 {
+		// #8056: a reveal finds the drop only as often as it finds a land.
+		v *= st.revealFindsLand(ps.revealsLandsToHand)
+	}
+	return v
 }
 
 // markLandDrop fills c's land-drop fields (planCandidate.fillsDrop) for a
@@ -88,7 +95,9 @@ func (p *Policy) markLandDrop(st *state, c *planCandidate, ps purposeSet) {
 	v, _ := with.valueOf(st, c.move)
 	v0, _ := without.valueOf(st, c.move)
 	c.dropValue = max(v-v0, 0)
-	if p.cfg.PlanSearchedLandMana && ps.tutorsLandToHand > 0 {
+	// #8056 (revealed_lands.go): a reveal's land, when it is likely.
+	likely := p.cfg.PriceRevealedLands && ps.revealsLandsToHand > 0 && st.revealFindsLand(ps.revealsLandsToHand) >= revealPlanChance
+	if p.cfg.PlanSearchedLandMana && (ps.tutorsLandToHand > 0 || likely) {
 		c.dropMana = true
 		c.lands++
 		c.adds = append(c.adds, manaSource{units: []manaUnit{manaAnyColor}})

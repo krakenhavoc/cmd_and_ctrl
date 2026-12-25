@@ -172,12 +172,13 @@ func TestTwoDamageToEachOpponentTriggersDoNotAsk(t *testing.T) {
 }
 
 // The same pair asks when something on the board reacts to life
-// changing — here an opponent's Ajani's Pridemate, whose trigger watches
-// every life change. The check does not guess whether it would fire.
+// changing — here an opponent's Exquisite Blood, whose trigger watches
+// life being lost. (It was an opponent's Ajani's Pridemate, which watches
+// only its controller's gains and is set aside since #7820.)
 func TestDamageTriggersAskWhenTheBoardReactsToLifeChanges(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
-	effectstest.PushCatalogPermanent(g, opp.ID, "Ajani's Pridemate", "Creature — Cat Soldier", effectstest.B24AjanisPridemateOracle, false)
+	effectstest.PushCatalogPermanent(g, opp.ID, "Exquisite Blood", "Enchantment", effectstest.B04ExquisiteBloodOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Guttersnipe", "Creature — Goblin Shaman", effectstest.B03GuttersnipeOracle, false)
 	effectstest.PushCatalogPermanent(g, me.ID, "Firebrand Archer", "Creature — Human Archer", effectstest.FirebrandArcherOracle, false)
 

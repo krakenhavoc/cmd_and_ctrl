@@ -29,12 +29,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCardInGraveyard("up to one target card from an opponent's graveyard", effects.Not(effects.YouOwn())).WithCount(0, 1),
-			Key:     "Gollum, the Abandoned — exile up to one target card from an opponent's graveyard; each opponent loses 2 life",
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCardInGraveyard("up to one target card from an opponent's graveyard", effects.Not(effects.YouOwn())).WithCount(0, 1),
+			Key:       "Gollum, the Abandoned — exile up to one target card from an opponent's graveyard; each opponent loses 2 life",
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if err := effects.ExileFirstTarget(g, item); err != nil {
 					return err

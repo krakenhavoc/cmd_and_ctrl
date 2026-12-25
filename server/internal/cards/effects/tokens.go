@@ -331,9 +331,8 @@ func printedBloodToken() TokenTemplate {
 //
 // The restriction is the negative tag ManaRestrictNotNonartifactSpell
 // (#1727): the mana pays for an artifact spell and for any activated
-// ability, and is refused for every other spell. Restricted mana is
-// invisible to the auto-tapper (autotap.go), so a Powerstone is tapped
-// by hand — weaker than printed, never stronger.
+// ability, and is refused for every other spell. Auto-pay plans it for
+// the artifact spells and the abilities alike (ADR 0040, #3874, #7847).
 func PowerstoneToken() game.Card { return TokenFromCatalog(printedPowerstoneToken) }
 
 // printedPowerstoneToken is the Powerstone as PRINTED — the abilities

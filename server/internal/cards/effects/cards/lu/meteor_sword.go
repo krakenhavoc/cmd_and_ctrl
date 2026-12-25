@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "181965fb-e685-4b1f-9bd6-3a33bed933b2",
 		Name:         "Meteor Sword",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,battle,creature,enchantment,land,planeswalker"}, // #8050
 		Static:       []game.StaticAbility{effects.PumpAttached(3, 3)},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Meteor Sword — destroy target permanent", effects.DestroyFirstLegalCardTarget),

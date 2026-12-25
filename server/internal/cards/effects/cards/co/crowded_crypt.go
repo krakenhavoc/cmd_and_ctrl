@@ -42,9 +42,15 @@ func init() {
 				}),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{4}{B}{B}, {T}, Sacrifice this artifact: Create a 2/2 black Zombie creature token with decayed for each corpse counter on this artifact.",
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
-			Cost:    effects.Plus(effects.ManaCost("{4}{B}{B}"), effects.TapCost(), effects.SacrificeThis()),
+			Label: "{4}{B}{B}, {T}, Sacrifice this artifact: Create a 2/2 black Zombie creature token with decayed for each corpse counter on this artifact.",
+			// #8006: a decayed 2/2 Zombie per corpse counter, so the bot
+			// prices the row by the Zombies it makes (Twitching Doll's
+			// shape). The Crypt holds only corpse counters, so every
+			// counter on it counts. makes_blocker is ADR 0142's "creature
+			// tokens at instant speed", though a decayed Zombie can't block.
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, TokensCounted: game.TokenCountSourceCounters,
+				CreatureTokenPower: 2, CreatureTokenToughness: 2, CreatureTokenKeywords: "decayed"},
+			Cost: effects.Plus(effects.ManaCost("{4}{B}{B}"), effects.TapCost(), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				n := effects.CountersOnThisAsItResolves("corpse")(ctx)

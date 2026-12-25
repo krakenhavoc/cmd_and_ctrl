@@ -117,6 +117,26 @@ func Open(ctx context.Context, dataDir string) (*DB, error) {
 	return &DB{DB: sqlDB, dir: dir, path: path}, nil
 }
 
+// OpenReadOnly opens the existing database under dataDir for reading. It
+// creates nothing and applies no migration, so a one-off tool can look
+// something up beside a running server of another release.
+func OpenReadOnly(ctx context.Context, dataDir string) (*sql.DB, error) {
+	path := filepath.Join(dataDir, dirName, fileName)
+	if _, err := os.Stat(path); err != nil {
+		return nil, fmt.Errorf("db: %w", err)
+	}
+	q := url.Values{"mode": {"ro"}, "_pragma": {"busy_timeout(5000)", "query_only(1)"}}
+	d, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?"+q.Encode())
+	if err != nil {
+		return nil, fmt.Errorf("db: open %s: %w", path, err)
+	}
+	if err := d.PingContext(ctx); err != nil {
+		_ = d.Close()
+		return nil, fmt.Errorf("db: ping %s: %w", path, err)
+	}
+	return d, nil
+}
+
 // dsn builds the modernc.org/sqlite connection string. Pragmas in the
 // query string are applied to every new pooled connection as it opens
 // (see applyQueryParams in the driver), which is what makes

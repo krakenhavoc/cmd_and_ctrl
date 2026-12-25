@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -130,4 +131,16 @@ func findBattlefieldByOracle(g *game.Game, oracleID string) uuid.UUID {
 		}
 	}
 	return uuid.Nil
+}
+
+// TestWanShiTongDeclaresItsHalfXDraw — #8004: "draw half X cards,
+// rounded down" is declared, so the bot prices the cast by its X.
+func TestWanShiTongDeclaresItsHalfXDraw(t *testing.T) {
+	spec, ok := effects.Lookup(wanShiTongOracle)
+	if !ok {
+		t.Fatal("Wan Shi Tong, Librarian is not registered")
+	}
+	if p := spec.Purpose; !p.DrawsIsX || !p.HalvesX || p.Draws != 0 || p.Answers != game.AnswerMakesBlocker {
+		t.Errorf("purpose = %+v, want DrawsIsX and HalvesX beside AnswerMakesBlocker", p)
+	}
 }

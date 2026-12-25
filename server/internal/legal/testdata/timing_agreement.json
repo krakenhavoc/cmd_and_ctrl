@@ -1564,7 +1564,8 @@
           "cost": {
             "mana": "{R}"
           },
-          "has_targets": true
+          "has_targets": true,
+          "answers_now": false
         },
         {
           "type": "cast_spell",
@@ -1587,7 +1588,8 @@
           "cost": {
             "mana": "{R}"
           },
-          "has_targets": true
+          "has_targets": true,
+          "answers_now": false
         },
         {
           "type": "activate_mana_ability",

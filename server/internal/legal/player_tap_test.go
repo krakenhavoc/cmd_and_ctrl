@@ -143,3 +143,66 @@ func TestAnswersNowPlayerTapKeeps(t *testing.T) {
 		t.Error("a sorcery-speed row a grant opens keeps its class (#7759), but PlayerTapRow has it")
 	}
 }
+
+// TestAnswersNowPlayerTapCombatOnly is Brigid, Hero of Kinsbaile: her sweep
+// hits only creatures in combat, so she stops the seat only while another
+// player's creature attacks or blocks (the owner's decision of 2026-12-24).
+func TestAnswersNowPlayerTapCombatOnly(t *testing.T) {
+	brigid := game.Card{Name: "Brigid, Hero of Kinsbaile", TypeLine: "Legendary Creature — Kithkin Archer", ManaCost: "{2}{W}{W}", Power: 2, Toughness: 3, OracleID: "929ad5c3-4efe-44c3-93ac-eda432814385"}
+	for _, tc := range []struct {
+		name, want string
+		offset     int
+		setup      func(*testing.T, *kindBoard)
+	}{
+		{"an opponent's spell, nobody attacking", "false", 1, func(t *testing.T, b *kindBoard) {
+			advanceTo(t, b.g, game.StepPrecombatMain)
+			pushSpellAW(b.g, b.active, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", OracleID: oracleOptVO})
+		}},
+		{"an opponent's creature attacking", "true", 1, func(t *testing.T, b *kindBoard) {
+			b.attack(t, battlefieldCard(b.g, b.active, firstStriker), b.seat.ID)
+		}},
+		{"only the seat's own creature attacking", "false", 0, func(t *testing.T, b *kindBoard) {
+			b.attack(t, battlefieldCard(b.g, b.seat, firstStriker), b.g.Seats[(b.g.Turn.ActiveSeat+1)%len(b.g.Seats)].ID)
+		}},
+		{"the last end step", "false", 1, func(t *testing.T, b *kindBoard) {
+			advanceTo(t, b.g, game.StepEnd)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			b, ids := lastTapBoard(t, tc.offset, brigid)
+			tc.setup(t, b)
+			givePriority(b.g, b.seat)
+			if got := playerVerdicts(t, legal.EnumerateFor(b.g, b.seat.ID), ids[0], b.g.Seats...); got != tc.want {
+				t.Errorf("answers_now %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestPlayerTapRowsThatAnswer is the catalog rows of the class that are real
+// answers: each declares its kind, so #7758 leaves its stop.
+func TestPlayerTapRowsThatAnswer(t *testing.T) {
+	for _, tc := range []struct {
+		name, oracle string
+		want         game.Answers
+	}{
+		{"Tormod's Crypt", "1573f7f9-672c-421a-b1ac-3d0d8aea59ca", game.AnswerGraveyard},
+		{"Nihil Spellbomb", "b713e49f-1b13-42d1-91f2-cc7a579e7614", game.AnswerGraveyard},
+		{"Stone of Erech", "73dad679-1edb-41c9-9d43-56dc93c3e9fe", game.AnswerGraveyard},
+		{"Thran Foundry", "88079144-8d8e-4f98-9bee-3762540c94ca", game.AnswerGraveyard},
+		{"Guiding Spirit", "c474b52f-2f50-416e-b6c2-07043c7b339d", game.AnswerGraveyard},
+		{"Gríma Wormtongue", "8f98806e-c6b7-44af-b436-88acf36d25ec", game.AnswerSacOutlet},
+		{"The Karst, Enchanted", "ea06229f-a3c4-473d-a707-2d7b3446a37a", game.AnswerSacOutlet},
+		{"Keeper of the Beasts", "86dcdffd-c14f-4e06-a74f-d2c727f55b1c", game.AnswerMakesBlocker},
+		{"Brigid, Hero of Kinsbaile", "929ad5c3-4efe-44c3-93ac-eda432814385", game.AnswerRemove},
+	} {
+		d := game.CatalogLookup(tc.oracle)
+		if d == nil || len(d.Activated) == 0 {
+			t.Errorf("%s: no catalog row", tc.name)
+			continue
+		}
+		if ab := d.Activated[0]; !legal.PlayerTapRow(ab) || ab.Purpose.Answers != tc.want {
+			t.Errorf("%s: in the class %v, declares %s, want %s", tc.name, legal.PlayerTapRow(ab), ab.Purpose.Answers, tc.want)
+		}
+	}
+}

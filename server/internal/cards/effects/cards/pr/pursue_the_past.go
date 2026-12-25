@@ -26,6 +26,8 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}{W}")},
+		// #8026: the two draws wait on the optional discard of one.
+		Purpose: game.Purpose{LifeGain: 2, Draws: 2, Discards: 1, DrawsIfDiscards: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.GainLife{Amount: 2}).Apply(ctx); err != nil {
 				return err

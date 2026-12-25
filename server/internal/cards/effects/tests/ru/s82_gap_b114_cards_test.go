@@ -36,6 +36,21 @@ func TestGapB114AllAreFull(t *testing.T) {
 	}
 }
 
+// TestGapB114DaysUndoingDeclaresNoFreeDraw (#7961): Day's Undoing is a
+// wheel. Each hand is shuffled away and replaced by seven, every opponent's
+// too, and the caster's turn ends. A Draws: 7 declaration priced it as a
+// free draw-seven for its controller alone, stronger than printed.
+func TestGapB114DaysUndoingDeclaresNoFreeDraw(t *testing.T) {
+	spec, ok := effects.Lookup(gapB114DaysUndoing)
+	if !ok {
+		t.Fatal("Day's Undoing is not registered")
+	}
+	p := spec.Purpose
+	if p.Draws != 0 || p.DrawsIsX || p.DrawsCounted != "" || p.EachPlayerDraws != 0 || p.EachPlayerDrawsX {
+		t.Errorf("Day's Undoing declares a draw (%+v); a wheel's draw is not one until a purpose field says each hand becomes seven", p)
+	}
+}
+
 func TestGapB114DaysUndoingWheelsTheTableAndEndsYourTurn(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%4]

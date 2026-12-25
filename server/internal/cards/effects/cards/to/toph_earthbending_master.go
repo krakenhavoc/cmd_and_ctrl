@@ -30,7 +30,7 @@ func init() {
 		Name:         "Toph, Earthbending Master",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Landfall("Toph, Earthbending Master — you get an experience counter", effects.YouGetAnExperienceCounter),
+			effects.Landfall("Toph, Earthbending Master — you get an experience counter", effects.GetAnExperienceCounter),
 			effects.OncePerBatch(effects.Targeting(
 				effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.AttackDeclaredByYou(ev, source.Controller)

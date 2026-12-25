@@ -33,9 +33,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.WhenThisDies("Kokusho, the Evening Star — each opponent loses 5 life, you gain that much", func(g *game.Game, item *game.StackItem) error {
-				return effects.B21DrainEachOpponentAndGainTheTotal(g, item, 5)
-			}), game.Purpose{Fires: game.FiresSelfDies, LoseLifeEachOpponent: 5}),
+			effects.TriggerWithPurpose(effects.WhenThisDies("Kokusho, the Evening Star — each opponent loses 5 life, you gain that much", effects.Do(effects.DrainEachOpponentGainTheTotal{N: 5})), game.Purpose{Fires: game.FiresSelfDies, LoseLifeEachOpponent: 5}),
 		},
 	})
 }

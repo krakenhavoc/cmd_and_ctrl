@@ -31,13 +31,11 @@ func init() {
 		// #7040: its enters trigger's removal, for the bot's cast price.
 		Purpose: game.Purpose{EntersRemovesCreature: 1},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
-			Key:     "Ravenous Chupacabra — destroy target creature an opponent controls",
-			Effect:  effects.DestroyChosenPermanent,
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),
+			Key:       "Ravenous Chupacabra — destroy target creature an opponent controls",
+			Effect:    effects.DestroyChosenPermanent,
 		}},
 	})
 }

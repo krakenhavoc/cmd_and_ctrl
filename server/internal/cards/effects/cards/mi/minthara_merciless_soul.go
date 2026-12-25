@@ -36,7 +36,7 @@ func init() {
 		Static:       []game.StaticAbility{anthem},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.GapB215WardXExperience(), "Minthara, Merciless Soul — ward {X}"),
-			effects.AtYourEndStepIfRevolt("Minthara, Merciless Soul — you get an experience counter", effects.YouGetAnExperienceCounter),
+			effects.AtYourEndStepIfRevolt("Minthara, Merciless Soul — you get an experience counter", effects.GetAnExperienceCounter),
 		},
 	})
 }

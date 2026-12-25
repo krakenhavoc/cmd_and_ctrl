@@ -172,7 +172,13 @@ func (p *Policy) ownRemovalReturnValue(st *state, t targetRef, e *protocol.Targe
 	}
 	if p.salvagesDoomed(st, c) {
 		// #7206: the stack takes it anyway.
-		return st.returnValue(c, e.Returns), true
+		v := st.returnValue(c, e.Returns)
+		if p.cfg.SalvageNetsDoomReturn {
+			// data86 (salvage_doom_return.go): less what the removal
+			// that takes it would have given back.
+			v -= st.doomReturnValue(c)
+		}
+		return v, true
 	}
 	loss := st.permanentValue(untappedLoss(p.cfg, c))
 	if c.IsCommander && c.Owner == st.me {

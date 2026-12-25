@@ -27,10 +27,10 @@ func init() {
 		AttackLimits: []game.AttackLimit{effects.NoMoreThanNCanAttackEachCombat(1)},
 		BlockRules:   []game.BlockRule{effects.NoMoreThanNCanBlockEachCombat(1)},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverChaosEnsues("Astral Arena — 2 damage to each creature",
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues("Astral Arena — 2 damage to each creature",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.Creature(), 2)
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}),
 		},
 	})
 }

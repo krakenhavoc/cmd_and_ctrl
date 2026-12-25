@@ -54,6 +54,7 @@ func (p *Policy) Rank(ctx context.Context, in aiseat.Input) []Candidate {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	st := p.newState(in)
+	p.shareHasteRuns(st, in.Seat)
 	choices := allKind(in.Moves, legal.KindChoice)
 
 	out := make([]Candidate, 0, len(in.Moves))

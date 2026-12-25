@@ -29,9 +29,7 @@ func init() {
 			},
 			Key:     "Kami of the Crescent Moon — draw an additional card",
 			Purpose: game.Purpose{Fires: game.FiresEachDrawStep, Draws: 1},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 		}},
 	})
 }

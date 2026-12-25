@@ -38,6 +38,7 @@ type capabilities struct {
 	ringBearer    bool // concede.go — legal.Options.OrderRingBearer (ADR 0114 §7)
 	discardPricer bool // concede.go — legal.Options.OrderDiscard (#6592)
 	untapPricer   bool // concede.go — legal.Options.OrderUntap (#7634)
+	searchOrderer bool // concede.go — legal.Options.OrderSearch (#8154)
 	manaKeeper    bool // concede.go — legal.Options.KeepManaSources (#6677)
 	xOfferer      bool // concede.go — legal.Options.OfferX (#6711)
 	conceder      bool // concede.go — the seat scoops
@@ -53,6 +54,7 @@ func capabilitiesOf(p aiseat.Policy) capabilities {
 	_, c.ringBearer = aiseat.Capability[aiseat.RingBearerOrderer](p)
 	_, c.discardPricer = aiseat.Capability[aiseat.DiscardPricer](p)
 	_, c.untapPricer = aiseat.Capability[aiseat.UntapPricer](p)
+	_, c.searchOrderer = aiseat.Capability[aiseat.SearchOrderer](p)
 	_, c.manaKeeper = aiseat.Capability[aiseat.ManaKeeper](p)
 	_, c.xOfferer = aiseat.Capability[aiseat.XOfferer](p)
 	_, c.conceder = aiseat.Capability[aiseat.Conceder](p)
@@ -76,14 +78,14 @@ func TestEveryShippedTierForwardsItsOptionalHooks(t *testing.T) {
 	want := map[aiseat.Tier]capabilities{
 		aiseat.TierRandom: {},
 		aiseat.TierHeuristic: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, searchOrderer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 		},
 		aiseat.TierAssisted: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, searchOrderer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 			improviser: true, spender: true,
 		},
 		aiseat.TierStrong: {
-			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
+			targetOrderer: true, fuelPricer: true, ringBearer: true, discardPricer: true, untapPricer: true, searchOrderer: true, manaKeeper: true, xOfferer: true, conceder: true, tracer: true,
 			improviser: true, spender: true,
 		},
 	}
@@ -127,7 +129,7 @@ func TestModelTiersKeepTheHeuristicsHooksWithNoTransport(t *testing.T) {
 			// client; what the missing transport removes is the
 			// behaviour behind them, which improvise.go and Spend()
 			// each answer for themselves.
-			if !got.targetOrderer || !got.fuelPricer || !got.ringBearer || !got.discardPricer || !got.untapPricer || !got.manaKeeper {
+			if !got.targetOrderer || !got.fuelPricer || !got.ringBearer || !got.discardPricer || !got.untapPricer || !got.searchOrderer || !got.manaKeeper {
 				t.Errorf("%s with no transport lost the heuristic's ordering hooks: %+v\n"+
 					"the policy underneath a clientless funnel IS the heuristic, and #687 "+
 					"and #1013 are its opinions", tier, got)

@@ -68,7 +68,7 @@ func init() {
 	})
 	DelayedBody(decayedSacrificeKey, func(g *Game, _ *StackItem, p EffectParams) error {
 		return g.resolveDecayedSacrificeLocked(p.Object)
-	})
+	}).Removes(RemovedBySacrifice)
 }
 
 // decayedTrigger is the one TriggeredAbility a single instance of

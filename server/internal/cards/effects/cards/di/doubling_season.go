@@ -101,6 +101,9 @@ func init() {
 					return nil
 				},
 				Modification: game.ModifyMultiply(2),
+				// AppliesTo reads the counter's permanent and how the
+				// counter is put there, nothing else (#8095).
+				ScalesOnly: game.ScaledCounterPlacement,
 				Controller: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},

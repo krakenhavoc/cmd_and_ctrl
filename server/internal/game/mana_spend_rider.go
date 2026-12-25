@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"sync"
 
@@ -270,6 +271,15 @@ type ManaSpendTrigger struct {
 	// called when the trigger is announced and again when a restored
 	// item or prompt re-derives its clause from the registry key.
 	Targets func() *TargetSpec
+
+	// Footprint is what the ability does, for the trigger-order check
+	// (ADR 0018's amendment of 2026-12-25 for #8157), read the way a
+	// delayed trigger's body declaration is (delayed_footprint.go). It is
+	// the registry's to set: effects.WhenManaSpent derives it from an
+	// Effect that is a Do of footprinted steps, as a catalog row's is
+	// derived (classifyFootprint), and never a card file. Empty declares
+	// nothing. A trigger with a target clause never has one.
+	Footprint []FootprintStep
 }
 
 var manaSpendTriggers = struct {
@@ -289,6 +299,10 @@ func RegisterManaSpendTrigger(key string, t ManaSpendTrigger) {
 	if t.Effect == nil {
 		panic(fmt.Sprintf("game: mana spend trigger %q has no Effect", key))
 	}
+	if t.Targets != nil && len(t.Footprint) > 0 {
+		panic(fmt.Sprintf("game: mana spend trigger %q has a target clause and a footprint", key))
+	}
+	t.Footprint = append([]FootprintStep(nil), t.Footprint...)
 	manaSpendTriggers.Lock()
 	defer manaSpendTriggers.Unlock()
 	if _, dup := manaSpendTriggers.byKey[key]; dup {
@@ -377,6 +391,48 @@ var manaRiderDispatchBody = DelayedBody("mana-rider/dispatch", func(g *Game, ite
 	}
 	return t.Effect(g, item)
 })
+
+// manaRiderItem is the stack item of an untargeted "when that mana is
+// spent" trigger: controlled by the player who spent the mana, sourced
+// from the permanent that made it, keyed under manaRiderDispatchBody by
+// its registry key, with the spell or ability the mana paid for as
+// Payload[0].
+func manaRiderItem(source, controller uuid.UUID, label, key string, paidFor uuid.UUID) *StackItem {
+	params := EffectParams{Name: key}
+	return &StackItem{
+		Kind:         StackItemTriggered,
+		Controller:   controller,
+		Owner:        controller,
+		SourceCardID: source,
+		Label:        label,
+		Payload:      []TargetRef{{Kind: TargetCard, ID: paidFor}},
+		Body:         manaRiderDispatchBody.Key(),
+		Params:       params,
+		Effect:       bodyEffect(manaRiderDispatchBody.Key(), params),
+	}
+}
+
+// ManaRiderItemForTest is manaRiderItem, for the footprint conformance
+// test, which resolves the item the engine makes.
+func ManaRiderItemForTest(source, controller uuid.UUID, key string, paidFor uuid.UUID) *StackItem {
+	t, _ := ManaSpendTriggerFor(key)
+	return manaRiderItem(source, controller, t.Label, key, paidFor)
+}
+
+// ManaSpendFootprintTriggers lists the registered "when that mana is
+// spent" triggers that declare a footprint, for the conformance test.
+func ManaSpendFootprintTriggers() []string {
+	manaSpendTriggers.RLock()
+	defer manaSpendTriggers.RUnlock()
+	var out []string
+	for k, t := range manaSpendTriggers.byKey {
+		if len(t.Footprint) > 0 {
+			out = append(out, k)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
 
 // manaRiderTargetedDispatchBody is "mana-rider/dispatch-targeted"
 // (#5403): manaRiderDispatchBody's twin for a trigger whose
@@ -518,17 +574,7 @@ func (g *Game) applyManaSpendRidersLocked(item *StackItem, ctx ManaSpendContext,
 					g.dispatchTargetedManaSpendTriggerLocked(tok.Source, item, t, params)
 					continue
 				}
-				g.queueHarvestedTriggerLocked(&StackItem{
-					Kind:         StackItemTriggered,
-					Controller:   item.Controller,
-					Owner:        item.Controller,
-					SourceCardID: tok.Source,
-					Label:        t.Label,
-					Payload:      []TargetRef{{Kind: TargetCard, ID: item.ID}},
-					Body:         manaRiderDispatchBody.Key(),
-					Params:       params,
-					Effect:       bodyEffect(manaRiderDispatchBody.Key(), params),
-				})
+				g.queueHarvestedTriggerLocked(manaRiderItem(tok.Source, item.Controller, t.Label, r.Trigger, item.ID))
 				continue
 			}
 			if r.Kind == ManaRiderEntersWithCounters && r.Count != "" {

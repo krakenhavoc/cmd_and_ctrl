@@ -18,10 +18,12 @@ import (
 // of {10}{W}{W}{W}.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:         "b349f018-c20b-48b0-9e65-d5fd56b24b88",
-		Name:             "Entreat the Angels",
-		Completeness:     effects.CompletenessFull,
-		XMatters:         true,
+		OracleID:     "b349f018-c20b-48b0-9e65-d5fd56b24b88",
+		Name:         "Entreat the Angels",
+		Completeness: effects.CompletenessFull,
+		XMatters:     true,
+		// #8015: X 4/4 flying Angels, by either cost's X.
+		Purpose:          game.Purpose{TokensCounted: game.TokenCountX, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying"},
 		AlternativeCosts: []game.AlternativeCost{effects.Miracle("{X}{W}{W}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			n := ctx.X()

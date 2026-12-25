@@ -711,6 +711,18 @@ func (e *enumerator) choiceMoves() bool {
 				}
 				continue
 			}
+			// #8113: when the sets don't all fit in the cap, the walk keeps
+			// the first candidates, and the engine lists them in
+			// battlefield order: Strixhaven Rivalry's "any number of target
+			// permanents you control" offered eleven lands and early drops
+			// and never Nelly Borca, the one with counters to double. Rank
+			// them first, as a cast's targets are (orderCandidates), so the
+			// biggest permanents survive the cap. A harmful clause keeps the
+			// engine's order: ranking would cut what the seat loses least.
+			// A prompt whose sets all fit is untouched.
+			if !c.PickTargetHarmful && subsetCount(len(cands), lo, hi) > e.opts.MaxExpansionPerSource {
+				e.orderCandidates(cands, c.PickTargetBeneficial)
+			}
 			for _, set := range e.refCombos(cands, lo, hi, e.opts.MaxExpansionPerSource, setKeys) {
 				p := base()
 				p.Targets = wireTargets(set)
@@ -745,7 +757,7 @@ func (e *enumerator) choiceMoves() bool {
 			for _, id := range c.PickTargetCards {
 				cands = append(cands, game.TargetRef{Kind: game.TargetCard, ID: id})
 			}
-			e.orderCandidates(cands)
+			e.orderCandidates(cands, false)
 			if c.PickTargetMin == 0 {
 				p := base()
 				p.Targets = []targetWire{}
@@ -791,8 +803,11 @@ func (e *enumerator) choiceMoves() bool {
 			p := base()
 			p.CardIDs = []string{}
 			e.addChoice(c, reason+": don't copy anything", p)
+			// A candidate is on the battlefield, or a creature card in
+			// a graveyard (Body Double, Superior Spider-Man, Voq; #4797).
+			// One that has since left both is not offered.
 			for _, id := range c.CopyOptions {
-				if card := findBattlefield(g, id); card == nil {
+				if findBattlefield(g, id) == nil && findGraveyard(g, id) == nil {
 					continue
 				}
 				p := base()
@@ -879,6 +894,9 @@ func (e *enumerator) choiceMoves() bool {
 			// breaks this package's one promise (#544). The rule is
 			// not re-derived here; the engine is asked.
 			pool, keyOf := interchangeableSearchPool(g, c.SearchCards, max(c.SearchMax, 1))
+			// #8154: the cards the seat wants most first, so the cap
+			// keeps them (search_order.go).
+			pool = e.bestSearchFirst(pool)
 			picks := e.filteredCombos(pool, max(floor, 1), c.SearchMax, e.opts.MaxExpansionPerSource,
 				func(set []uuid.UUID) bool { return g.SearchPickLegalLocked(c, set) })
 			seenPick := map[string]bool{}

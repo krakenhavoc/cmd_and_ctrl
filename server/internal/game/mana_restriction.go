@@ -154,8 +154,10 @@ const (
 	ManaRestrictColorless = "colorless"
 	// ManaRestrictNotNonartifactSpell is a NEGATIVE clause — "this mana
 	// can't be spent to cast a nonartifact spell" (Powerstone, #1727).
-	// It admits an activation payment and a cast of an artifact spell,
-	// and refuses a cast of anything else. Tags AND and every other tag
+	// It admits an activation payment, the other known payments that cast
+	// no spell (unlocking a Room, turning a permanent face up, foretelling,
+	// a cumulative upkeep; #8090) and a cast of an artifact spell, and
+	// refuses a cast of anything else and a payment of unknown purpose. Tags AND and every other tag
 	// is positive, so the clause cannot be spelled as two of them.
 	ManaRestrictNotNonartifactSpell = "not:nonartifact-spell"
 	// ManaRestrictNotFromHand is a NEGATIVE clause — "this mana can't be
@@ -592,6 +594,12 @@ type ManaSpendContext struct {
 	// ("spend mana as though it were mana of any color to activate those
 	// abilities").
 	AbilityOrigin AbilityOrigin
+
+	// sourceLeaves marks an activation whose cost or effect takes its own
+	// source card out of the zone it is activated from (cycling, channel,
+	// ninjutsu): set by WithSourceLeaving, read by the held-card judge
+	// (#8166). Unexported, so a stored context reads it as false.
+	sourceLeaves bool
 
 	// PowerUp is set when the ability being paid for is a power-up
 	// ability (CR 702.193): what ManaRestrictPowerUp reads. Set by the
@@ -1223,7 +1231,7 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return false
 	case ManaRestrictNotFromHand:
 		switch ctx.Purpose {
-		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell:
+		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep:
 			return true
 		case SpendPurposeCast:
 			return ctx.CastFrom != "" && ctx.CastFrom != ZoneHand
@@ -1235,7 +1243,9 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.CastFrom == ZoneGraveyard
 	case ManaRestrictNotNonartifactSpell:
 		switch ctx.Purpose {
-		case SpendPurposeActivate:
+		// #8090: every known payment that casts no spell, as for
+		// ManaRestrictNotCast; only a nonartifact cast is forbidden.
+		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep:
 			return true
 		case SpendPurposeCast:
 			return containsFold(ctx.Types, "Artifact")

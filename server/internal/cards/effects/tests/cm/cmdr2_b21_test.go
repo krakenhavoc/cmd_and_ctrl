@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -466,6 +467,21 @@ func TestCmdr2B21AugmenterGrowsOnlyWhenTheEntrantWasntCast(t *testing.T) {
 	effectstest.B35SettleTriggerOrders(t, g, me.ID)
 	if got := cmdr2B21Counters(t, g, aug); got != 1 {
 		t.Errorf("counters %d, want 1 for a creature that wasn't cast", got)
+	}
+	effectstest.AssertRestrictions(t, g, aug, game.CantBeBlocked)
+}
+
+// #8131: an effect puts a token onto the battlefield (CR 111.1), so its entry
+// triggers the "if it wasn't cast" counter though no zone move put it there.
+func TestCmdr2B21AugmenterGrowsForACreatedToken(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	aug := effectstest.B21Push(g, me.ID, "Rapid Augmenter", "Creature — Otter Artificer", cmdr2B21AugmenterOracle, 1, 3)
+	g.WithWriteLock(func() { _ = g.CreateTokenForEffect(me.ID, effects.TokenCard("2/2 black Zombie"), 1) })
+	effectstest.B35SettleTriggerOrders(t, g, me.ID)
+	if got := cmdr2B21Counters(t, g, aug); got != 1 {
+		t.Errorf("counters %d, want 1 for a created token", got)
 	}
 	effectstest.AssertRestrictions(t, g, aug, game.CantBeBlocked)
 }

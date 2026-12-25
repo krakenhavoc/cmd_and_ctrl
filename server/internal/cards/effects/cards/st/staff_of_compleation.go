@@ -53,6 +53,12 @@ func init() {
 			{
 				Label: "{T}, Pay 1 life: Destroy target permanent you own.",
 				Cost:  effects.Plus(effects.TapCost(), effects.PayLife(1)),
+				// #8180: it gives up its controller's own permanent, so it
+				// answers what a sacrifice outlet answers (an opponent's
+				// removal, steal or sweep of it) and nothing else. Left
+				// undeclared it kept the old targeted class and stopped
+				// smart auto-pass under every opponent's item.
+				Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 				// #7187: the clause destroys what it picks, so a pick of the
 				// bot's own land is priced at the land (harmful_target.go),
 				// not as a pump of it.

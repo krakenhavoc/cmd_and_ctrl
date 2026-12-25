@@ -135,6 +135,13 @@ type activateParams struct {
 	// Modes are the bullets a modal row is activated with (#7041: Cayth's
 	// populate or proliferate), as ModeSpec indexes.
 	Modes []int `json:"modes"`
+	// CounterSourceIDs, with CounterKind or CounterKinds and CounterCounts
+	// beside it, are the permanents a "Remove a counter from another
+	// permanent you control" cost takes from (#7150: Xavier Sal's populate).
+	CounterSourceIDs []string `json:"counter_source_ids"`
+	CounterCounts    []int    `json:"counter_counts"`
+	CounterKind      string   `json:"counter_kind"`
+	CounterKinds     []string `json:"counter_kinds"`
 }
 
 type specialActionParams struct {

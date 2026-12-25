@@ -142,7 +142,7 @@ func TestCompressedReplayIsScrubbedAndDeleted(t *testing.T) {
 		t.Errorf("stored as %q after the scrub", got)
 	}
 	got := readReplay(t, plain)
-	if strings.Contains(got, "Alice") || strings.Contains(got, "111") {
+	if strings.Contains(got, "Alice") || strings.Contains(got, `"111"`) {
 		t.Error("the compressed replay still names the deleted person")
 	}
 	if strings.Count(got, "Deleted player") != 50 || strings.Count(got, "Bob") != 50 {

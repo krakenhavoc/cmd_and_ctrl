@@ -85,6 +85,19 @@ func TestOtjMPMercenaryPumpsACreatureYouControlAtSorcerySpeed(t *testing.T) {
 	}
 }
 
+// #7966: the row declares its pick's +1/+0 until end of turn, so the bot
+// prices it by the attack it adds.
+func TestOtjMPMercenaryDeclaresItsPumpUntilEndOfTurn(t *testing.T) {
+	rows := game.ActivatedAbilitiesForCard(effects.MercenaryToken())
+	if len(rows) != 1 || rows[0].Purpose.Targets == nil || len(*rows[0].Purpose.Targets) != 1 {
+		t.Fatalf("the Mercenary's row declares no single target entry: %+v", rows)
+	}
+	want := effects.BenefitUntilEOT(0, 1, 0)
+	if got := (*rows[0].Purpose.Targets)[0]; got.UntilEndOfTurn != want.UntilEndOfTurn || got.Pump == nil || got.Pump.Power != 1 || got.Pump.Toughness != 0 {
+		t.Errorf("the Mercenary's target entry is %+v, want %+v", got, want)
+	}
+}
+
 // --- Nezumi Linkbreaker ------------------------------------------------------
 
 func TestOtjMPNezumiLinkbreakerMakesAMercenaryWhenItDies(t *testing.T) {

@@ -29,9 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Bitterbloom Bearer — lose 1 life, create a Faerie", effects.Do(
 				// The Faerie waits for a prompt the life loss asks (CR 608.2c, #4155).
-				effects.Instruction(func(ctx *effects.Context) error {
-					return ctx.Game.ChangePlayerLifeForEffect(ctx.Item.SourceCardID, ctx.Controller(), -1)
-				}),
+				effects.GainLife{Amount: -1},
 				effects.CreateToken{Template: effects.TokenCard("1/1 blue and black Faerie with flying"), N: 1},
 			)),
 		},

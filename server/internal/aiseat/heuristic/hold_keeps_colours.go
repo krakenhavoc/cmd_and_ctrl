@@ -119,7 +119,7 @@ func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	best := -1
 	for i := range moves {
 		m := moves[i]
-		if !p.isIdleRock(st, m) || (!anyHold && !p.cleanupDiscards(st, m)) || !st.rockLeaves(m, keep) {
+		if !p.holdRock(st, m, anyHold) || (!anyHold && !p.cleanupDiscards(st, m)) || !st.rockLeaves(m, keep) {
 			continue
 		}
 		if anyHold && !p.cleanupDiscards(st, m) && !p.rockKeepsHoldColours(st, moves, i) {

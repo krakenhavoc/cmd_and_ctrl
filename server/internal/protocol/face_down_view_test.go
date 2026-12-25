@@ -103,6 +103,9 @@ var redactedCardKeys = map[string]bool{
 	"must_block":  true,
 	"attached_to": true,
 	"no_untap":    true,
+	// #8010: a face-down permanent has no abilities of its own, so only
+	// another permanent's public static (Seedborn Muse) stamps it.
+	"untaps_on_others_turns": true,
 	// ADR 0078: a token is publicly a token (CR 111.8), same as
 	// face_down_kind or phased_out above — the ART id behind it is
 	// what identifies the printing and IS redacted (scryfall_id is
@@ -334,6 +337,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		MinBlockers:            2,
 		AttachedTo:             &TargetRefView{Kind: "card", ID: "host"},
 		NoUntap:                &NoUntapView{Static: true, Next: []string{"next-player"}},
+		UntapsOnOthersTurns:    true,
 		Auto:                   true,
 		Unimplemented:          true,
 		MayMakeManaUnautomated: true,
@@ -426,8 +430,8 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// the card's — a back face's target clause names the card
 		// just as loudly as its mana cost does.
 		Faces: []CardFaceView{
-			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
-			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", ScryfallID: "borrowed-printing", CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Name", TypeLine: "Sorcery", ManaCost: "{6}{U}", OracleText: "Front text", Power: 1, Toughness: 1, Image: "/cards/scryfall/image?face=0", ScryfallID: "borrowed-printing", Purpose: &PurposeView{Draws: 1}, CastSurfaceView: everyFieldCastSurface(lt)},
+			{Name: "Hidden Back", TypeLine: "Land", ManaCost: "{1}{U}", OracleText: "Back text", Power: 2, Toughness: 2, Image: "/cards/scryfall/image?face=1", ScryfallID: "borrowed-printing", Purpose: &PurposeView{Draws: 1}, CastSurfaceView: everyFieldCastSurface(lt)},
 		},
 		ActiveFace: 1,
 		// ADR 0103: a Room's doors and a fuse card's fused block.
@@ -490,6 +494,7 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			ReducesByPower:  true,
 			TapPrices:       map[string]AltCostTapPriceView{"x": {Power: 3, Price: "{2}{R}{R}"}},
 			TurnedUpTargets: []string{"x"},
+			TurnUpCost:      "{3}{G}{G}",
 			Discards:        true,
 			// #4689.
 			Behold:          true,
@@ -1145,6 +1150,8 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// #7585: what the turned-face-up trigger could target, resolved for
 	// the asking seat like legal_targets.
 	"TurnedUpTargets": surfacePrivate,
+	// #7635: the morph, megamorph or disguise cost is printed.
+	"TurnUpCost": surfacePublicPile,
 	// #1686: same reasoning as PrintedCostTimingClosed above — public
 	// board state, not per-viewer.
 	"TimingClosed": surfacePublicPile,

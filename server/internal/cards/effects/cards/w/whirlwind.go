@@ -17,7 +17,7 @@ func init() {
 		OracleID:     "d3946df7-cb24-47c0-a8b0-1bdf95d99926",
 		Name:         "Whirlwind",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, OnlyKeyword: "flying"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.HasKeyword("flying"))}.Apply(ctx)
 		},

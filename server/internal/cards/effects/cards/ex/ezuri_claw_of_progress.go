@@ -41,7 +41,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.CreatureWithPower2OrLessEnteredUnderYourControl,
-				"Ezuri, Claw of Progress — you get an experience counter", effects.YouGetAnExperienceCounter),
+				"Ezuri, Claw of Progress — you get an experience counter", effects.GetAnExperienceCounter),
 			combat,
 		},
 	})

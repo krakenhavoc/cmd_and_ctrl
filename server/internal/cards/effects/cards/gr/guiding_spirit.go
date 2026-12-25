@@ -2,6 +2,7 @@ package cardsgr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Guiding Spirit — Creature — Angel Spirit {1}{W}{U} 1/2 (Visions, S82 OLD,
@@ -24,6 +25,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: If the top card of target player's graveyard is a creature card, put that card on top of that player's library.",
+			Purpose: game.Purpose{Answers: game.AnswerGraveyard},
 			Cost:    effects.TapCost(),
 			Targets: effects.TargetPlayer("target player"),
 			Effect:  effects.S82OldB788GuidingSpiritEffect,

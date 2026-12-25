@@ -796,6 +796,12 @@ type Options struct {
 	// prompt's own order.
 	OrderUntap UntapOrder
 
+	// OrderSearch ranks the candidates of a library search (SearchOrder,
+	// search_order.go, #8154), so the cards the seat wants most reach
+	// MaxExpansionPerSource first. Nil, the default, keeps the library's
+	// order.
+	OrderSearch SearchOrder
+
 	// KeepManaSources prices the seat's own untapped mana sources by
 	// what leaving each one untapped is worth while a cast is paid
 	// (#6677, #6678): a land of the colour a held instant needs, a
@@ -904,6 +910,13 @@ type TargetCandidate struct {
 	// removal spell's candidates differently from a pump's (#7781).
 	// uuid.Nil when the enumerator is walking no card.
 	Source uuid.UUID
+	// Beneficial is true when the clause being ordered declares that it
+	// helps what it picks (game.TargetSpec.Beneficial), so a policy can
+	// put its own side first for it (#7854). It is a fact about the
+	// clause, printed on the card, not about the candidate. Set for a
+	// spell's and an activated ability's clauses; false for a retarget
+	// and for every other hook.
+	Beneficial bool
 	// Tap is true when a CostFuelOrder is asked about a permanent the
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.
@@ -1357,6 +1370,22 @@ func findBattlefield(g *game.Game, id uuid.UUID) *game.Card {
 	for i := range g.Battlefield.Cards {
 		if g.Battlefield.Cards[i].InstanceID == id {
 			return &g.Battlefield.Cards[i]
+		}
+	}
+	return nil
+}
+
+// findGraveyard returns the card with this instance ID from any seat's
+// graveyard, or nil.
+func findGraveyard(g *game.Game, id uuid.UUID) *game.Card {
+	for _, p := range g.Seats {
+		if p == nil || p.Graveyard == nil {
+			continue
+		}
+		for i := range p.Graveyard.Cards {
+			if p.Graveyard.Cards[i].InstanceID == id {
+				return &p.Graveyard.Cards[i]
+			}
 		}
 	}
 	return nil

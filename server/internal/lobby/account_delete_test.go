@@ -344,7 +344,23 @@ func TestDeletedPlayersPastGameStillRestoresAndRenders(t *testing.T) {
 	s := newDeletionStack(t)
 	tok, uid := s.signIn(t, "discord-99", "Alice", "avhash")
 	meta, signed, guest := s.startTableWith(t, uid, aliceIdentity(), "Friday pod")
+	// The log names the person as the actor and as the target, in rendered
+	// text and in words the engine wrote down.
+	room := s.lobby.RoomOf(meta.ID)
+	if _, _, err := room.Apply(guest, func() error {
+		room.Game.EmitEvent(game.Event{Kind: game.EventPlayerChosen, Actor: guest, Target: signed, Label: "Alice"})
+		room.Game.EmitEvent(game.Event{Kind: game.EventLoopRecording, Actor: guest, Label: "proposed a loop. Alice: library -3; Guesty: life +1"})
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
 	s.concede(t, meta.ID, signed)
+	for _, want := range []string{"Guesty chose Alice for", "Alice: library -3", "Alice conceded"} {
+		raw, err := os.ReadFile(s.gameFiles(meta.ID)[1])
+		if err != nil || !strings.Contains(string(raw), want) {
+			t.Fatalf("setup: the replay does not say %q (%v)", want, err)
+		}
+	}
 
 	// Make the files carry the identity first, so the test can tell a
 	// scrub from a file that never held it.
@@ -400,23 +416,24 @@ func TestDeletedPlayersPastGameStillRestoresAndRenders(t *testing.T) {
 	}
 
 	// The files on disk: nothing that names the person is left, and the
-	// other player's name is.
-	for _, f := range s.gameFiles(meta.ID) {
-		raw, err := os.ReadFile(f)
-		if err != nil {
-			continue
-		}
-		text := string(raw)
-		for _, secret := range []string{"avhash", "discord-99", `"Alice"`} {
-			if strings.Contains(text, secret) {
-				t.Errorf("%s still contains %q", filepath.Base(filepath.Dir(f))+"/"+filepath.Base(f), secret)
-			}
-		}
-		if !strings.Contains(text, "Guesty") {
-			t.Errorf("%s lost the other player's name", filepath.Base(f))
-		}
-		if !strings.Contains(text, accountdelete.DeletedPlayerName) {
-			t.Errorf("%s does not carry %q", filepath.Base(f), accountdelete.DeletedPlayerName)
+	// other player's name is. Again after the table has written them once
+	// more, because the engine's own events still hold the name.
+	s.filesDoNotName(t, meta.ID, "avhash", "discord-99", "Alice")
+	if _, _, err := room.ApplyExternal(func() error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	room.FlushRestorePoint()
+	s.filesDoNotName(t, meta.ID, "avhash", "discord-99", "Alice")
+	replay, err := os.ReadFile(s.gameFiles(meta.ID)[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Guesty chose Deleted player for", "Deleted player: library -3; Guesty: life +1",
+		"Guesty proposed a loop", "Deleted player conceded", "Mountain 1",
+	} {
+		if !strings.Contains(string(replay), want) {
+			t.Errorf("the replay no longer says %q", want)
 		}
 	}
 
@@ -495,6 +512,31 @@ func TestDeleteAccountAfterATableEndedButTheRowStillSaysActive(t *testing.T) {
 	body := readBody(t, resp)
 	if resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("delete = %d %s, want 204: the table is over", resp.StatusCode, body)
+	}
+}
+
+// filesDoNotName checks that none of a game's three files holds any of
+// secrets, and that each still has both seats.
+func (s deletionStack) filesDoNotName(t *testing.T, id uuid.UUID, secrets ...string) {
+	t.Helper()
+	for _, f := range s.gameFiles(id) {
+		name := filepath.Base(filepath.Dir(f)) + "/" + filepath.Base(f)
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		text := string(raw)
+		for _, secret := range secrets {
+			if i := strings.Index(text, secret); i >= 0 {
+				t.Errorf("%s still contains %q: …%s…", name, secret, text[max(0, i-60):min(len(text), i+60)])
+			}
+		}
+		for _, want := range []string{"Guesty", accountdelete.DeletedPlayerName} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s does not carry %q", name, want)
+			}
+		}
 	}
 }
 

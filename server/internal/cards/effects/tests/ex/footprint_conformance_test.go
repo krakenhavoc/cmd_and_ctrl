@@ -50,6 +50,25 @@ type conformanceCase struct {
 	// drew gives the item a triggering draw event: an opponent drew a
 	// card (DamageThePlayerWhoDrew, ThePlayerWhoDrewLosesLife, #7824).
 	drew bool
+	// drawStep gives the item a triggering draw step: an opponent's
+	// (TheDrawStepPlayerDraws, #7984).
+	drawStep bool
+	// left gives the item a triggering exit: an opponent's creature left
+	// the battlefield under that opponent's control
+	// (TheLeaverControllerDraws, #8089).
+	left bool
+	// died gives the item a triggering death: an opponent's nontoken
+	// creature destroyed before the probe, the event naming the card in
+	// its graveyard (ScheduleForTheDeadCard, #8089). Such a step emits
+	// nothing: the probe proves it did something by the one delayed
+	// trigger it queued, which must name that card, and holds it to
+	// declaring the card read.
+	died bool
+	// grants is a step that registers a keyword record on the item's
+	// subject and emits no event (TheEnteredGainsUntilEOT, #8128): it
+	// needs subject, the probe proves it did something by the subject's
+	// keywords, and holds it to declaring the subject written.
+	grants bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -87,10 +106,15 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"GainLife:loss": {step: effects.GainLife{Amount: -2}},
 	"DrawCards":     {step: effects.DrawCards{N: 2}},
 	"MillCards":     {step: effects.MillCards{N: 2}},
-	"Scry":          {step: effects.Scry{N: 2}},
-	"Surveil":       {step: effects.Surveil{N: 2}},
-	"GetEnergy":     {step: effects.GetEnergy{N: 2}},
-	"CreateToken":   {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	// #8129: Stella Lee's impulse draw, both windows.
+	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
+	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
+	"Scry":                               {step: effects.Scry{N: 2}},
+	"Surveil":                            {step: effects.Surveil{N: 2}},
+	"GetEnergy":                          {step: effects.GetEnergy{N: 2}},
+	"CreateToken":                        {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	// #8159: Ruin Crab's "each opponent mills three cards".
+	"MillEachOpponent": {step: effects.MillEachOpponent{N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
 	// Treasure answer, the first option, which the probe's prompt
 	// answerer picks.
@@ -100,6 +124,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
+	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.TapTargetForEffect(src); err != nil {
+			t.Fatalf("tapping the source: %v", err)
+		}
+	}},
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
@@ -120,10 +150,20 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageThePlayerWhoDrew":          {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
 	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
-	"DamageAttackedPlayer:defending":  {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
-	"EachOpponentLosesLife":           {step: effects.EachOpponentLosesLife{N: 2}},
-	"Gap8DrainItemAmount":             {step: effects.Gap8DrainItemAmount{}, amount: 2},
-	"ExileChosenTarget":               {step: effects.ExileChosenTarget{}, target: true},
+	// #7984: Howling Mine's and Rites of Flourishing's "that player".
+	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
+	// #8089: Takenuma's "its controller draws a card".
+	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
+	// #8128: Rapid Augmenter's "it gains haste until end of turn".
+	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
+	// #8089: Agyrem's "return it at the beginning of the next end step".
+	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
+	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
+	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
+	"TargetPlayerLosesItemAmount":    {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
+	"DrainEachOpponentGainTheTotal":  {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
+	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -170,8 +210,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:no-spells-cast": ifCase(effects.CondNoSpellsCast{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}, nil),
 	"If:monarch": ifCase(effects.CondMonarch{}, effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1},
 		func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) { g.Monarch = me.ID }),
-	"If:source": ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
-	"If:power":  ifCase(effects.CondPowerAtLeast{N: 2}, effects.DamageEachOpponent{N: 2}, nil),
+	"If:source":   ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
+	"If:untapped": ifCase(effects.CondThisUntapped{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),
+	"If:power":    ifCase(effects.CondPowerAtLeast{N: 2}, effects.DamageEachOpponent{N: 2}, nil),
 	"If:source-size": {
 		step:   effects.If{Cond: effects.CondManaSpentExceedsThis{}, Then: []effects.Applier{effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}}},
 		amount: 3,
@@ -450,8 +491,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					}
 				})
 			}
+			var subject uuid.UUID
 			if c.subject {
-				subject := effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
+				subject = effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
 				var epoch int
 				for _, card := range g.Battlefield.Cards {
 					if card.InstanceID == subject {
@@ -471,6 +513,28 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.drew {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventDrawCard, Actor: opp.ID},
+				}
+			}
+			if c.drawStep {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
+				}
+			}
+			if c.left {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventLTB, CardID: uuid.New(), LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
+				}
+			}
+			var dead uuid.UUID
+			if c.died {
+				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(dead); err != nil {
+						t.Fatalf("destroying the creature: %v", err)
+					}
+				})
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventLTB, CardID: dead, LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
 				}
 			}
 			steps, ok := effects.StepFootprints(c.step)
@@ -495,6 +559,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				return 0
 			}
 			var powerBefore, powerAfter int
+			var delayed int
 			g.WithWriteLock(func() {
 				if c.setup != nil {
 					c.setup(t, g, me, src)
@@ -502,6 +567,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				decl, ok = footprintDeclarationOfSteps(g, item, steps)
 				before = captureConformance(g)
 				events = len(g.Events)
+				delayed = len(g.DelayedTriggers)
 				powerBefore = power()
 				applyErr = c.step.Apply(effects.NewContext(g, item))
 			})
@@ -544,6 +610,29 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
 				}
+			case c.grants:
+				if len(emitted) > 0 {
+					t.Errorf("a keyword grant emitted %v", emitted)
+				}
+				if !effectstest.HasKeywordOf(g, subject, "haste") {
+					t.Error("the subject did not gain haste: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[subject] {
+					t.Error("the step changes the subject and does not declare it written")
+				}
+			case c.died:
+				if len(emitted) > 0 {
+					t.Errorf("scheduling emitted %v", emitted)
+				}
+				if got := len(g.DelayedTriggers) - delayed; got != 1 {
+					t.Fatalf("queued %d delayed triggers, want 1: the probe proves nothing", got)
+				}
+				if dt := g.DelayedTriggers[len(g.DelayedTriggers)-1]; len(dt.Cards) != 1 || dt.Cards[0] != dead {
+					t.Errorf("the delayed trigger names %v, want the dead card %v", dt.Cards, dead)
+				}
+				if !decl.Reads[dead] {
+					t.Error("the step reads the dead card and does not declare it")
+				}
 			case len(emitted) == 0:
 				t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
 			}
@@ -581,6 +670,14 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && (!still || cardZoneHolder(a) == h) {
 					continue
 				}
+				// A card moved from a declared library to exile, the
+				// shared zone, by a step that declares the move: an
+				// impulse exile's top cards (#8129), as a mill's land in
+				// the same player's graveyard.
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
+					confZoneOf(a) == "exile" && decl.Emits[game.EventZoneMove] {
+					continue
+				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)
 			}
 			for id, a := range after.objects {
@@ -597,6 +694,12 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 		})
 	}
 }
+
+// conformanceReturnBody is the delayed body ScheduleForTheDeadCard's case
+// queues. The probe never lets it trigger.
+var conformanceReturnBody = game.DelayedBody("footprint-conformance/return-it", func(*game.Game, *game.StackItem, game.EffectParams) error {
+	return nil
+})
 
 // footprintDeclarationOfSteps is the union of the check's reading of
 // each step, or false when it refuses one. Caller holds the write lock.
@@ -622,6 +725,7 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 			out.Emits[k] = true
 		}
 		out.Monarch = out.Monarch || d.Monarch
+		out.Entries = append(out.Entries, d.Entries...)
 	}
 	return out, true
 }

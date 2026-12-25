@@ -17,10 +17,11 @@ import (
 //     spends it (a Clue, a Food, a Treasure), answers less than removal
 //     at a small creature. A mana rock, an Equipment or an engine (a
 //     static or triggered ability) is no trinket, and the removal still
-//     goes first. The view does not say what fires a triggered row, so a
-//     Clue whose enters trigger is long spent counts as an engine too:
-//     Ransom Note, under Kolaghan's Command in judged-1a87e343-417-s2,
-//     which stays a known miss.
+//     goes first. With Config.TrinketSkipsSpentRows (#7711) a triggered
+//     row the view marks as spent (rowSpent: it fired as its object was
+//     cast, entered or was turned face up) does not make an engine: Ransom
+//     Note, a Clue whose "when this enters, surveil 1" is long gone, under
+//     Kolaghan's Command in judged-1a87e343-417-s2.
 //   - Cracking a permanent that sacrifices itself for a land (Wayfarer's
 //     Bauble, already on the battlefield) is a ramp spell the bot has
 //     half paid for, so it counts as one.
@@ -41,13 +42,18 @@ func (p *Policy) crewlessVehicle(st *state, c *protocol.CardView) bool {
 
 // trinket reports whether c is a noncreature permanent with at least one
 // activated or mana ability, every one of which sacrifices it, and no
-// other ability row: a static or triggered one makes it an engine.
+// other ability row: a static or triggered one makes it an engine, unless
+// the triggered row is spent and Config.TrinketSkipsSpentRows is on.
 func (p *Policy) trinket(c *protocol.CardView) bool {
 	if !p.cfg.RampFirstMinor || isCreature(c) || isLand(c) || c.IsCommander || isType(c, "planeswalker") {
 		return false
 	}
 	for i := range c.AbilityRows {
-		if c.AbilityRows[i].Kind != "activated" {
+		r := &c.AbilityRows[i]
+		if r.Kind == "triggered" && p.cfg.TrinketSkipsSpentRows && rowSpent(r) {
+			continue
+		}
+		if r.Kind != "activated" {
 			return false
 		}
 	}

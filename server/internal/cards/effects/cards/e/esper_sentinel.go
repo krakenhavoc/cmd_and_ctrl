@@ -38,6 +38,7 @@ func init() {
 			// Rhystic Study does (once a turn for each opponent, its
 			// first noncreature spell).
 			Purpose: game.Purpose{Fires: game.FiresOpponentCast, Draws: 1},
+			ManaTax: game.ManaTax{SourcePower: true, Draws: 1},
 			// The Sentinel's power at trigger time is a board read the
 			// effect cannot re-derive from item.Trigger alone (ADR 0041
 			// P9's fill-in Build): it is the CR 603.10 fallback X if the

@@ -21,7 +21,8 @@ import (
 // 702.19b, 702.111b, 702.2b, 702.15b, 704.5g).
 // Such a self pump now matches `pump` only while its creature attacks,
 // blocks, or is targeted by an opponent's item. Slaughter-Priest of Mogis'
-// first-strike row keeps its `sac_outlet` matches.
+// first-strike row keeps its `sac_outlet` matches; under a targeted
+// removal only the payment that gives up the target answers (#7925).
 
 const (
 	oracleFaultRiders     = "df516046-7f83-4d64-aa0d-d687631d919a"
@@ -70,13 +71,17 @@ func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 		name  string
 		build func(t *testing.T) (*kindBoard, rows)
 		want  want
+		// priestGivesUp, when set, is the permanent whose sacrifice is
+		// the priest's only answer (#7925): a move that gives it up
+		// matches, every other payment doesn't.
+		priestGivesUp func(b *kindBoard, r rows) uuid.UUID
 	}{
 		{"your attack without it", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0)
 			b.attack(t, b.bear, b.other.ID)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{false, false, false, true}},
+		}, want{false, false, false, true}, nil},
 		{"your attack with it", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 0)
 			for _, id := range []uuid.UUID{r.riders, r.priest, r.strike} {
@@ -84,13 +89,13 @@ func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 			}
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{true, true, true, true}},
+		}, want{true, true, true, true}, nil},
 		{"an attack on you, before blockers", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			b.attack(t, attacker(b), b.seat.ID)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{false, false, false, true}},
+		}, want{false, false, false, true}, nil},
 		{"another creature of yours blocking", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			a := attacker(b)
@@ -98,7 +103,7 @@ func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.bear: a}, b.seat)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{false, true, false, true}},
+		}, want{false, true, false, true}, nil},
 		{"it blocking", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			a := attacker(b)
@@ -106,34 +111,38 @@ func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 			b.toBlockers(t, map[uuid.UUID]uuid.UUID{r.riders: a, r.priest: a, r.strike: a}, b.seat)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{true, true, true, true}},
+		}, want{true, true, true, true}, nil},
 		{"an opponent's Wrath of God", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			advanceTo(t, b.g, game.StepPrecombatMain)
 			pushSpellAW(b.g, b.active, wrath)
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{false, true, false, true}},
+		}, want{false, true, false, true}, nil},
 		{"an opponent's Murder on your other creature", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			advanceTo(t, b.g, game.StepPrecombatMain)
 			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{false, true, false, true}},
+		}, want{false, true, false, true}, func(b *kindBoard, _ rows) uuid.UUID { return b.bear }},
 		{"an opponent's Murder on it", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			advanceTo(t, b.g, game.StepPrecombatMain)
 			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: r.riders})
 			givePriority(b.g, b.seat)
 			return b, r
-		}, want{true, true, false, true}},
+		}, want{true, true, false, true}, func(_ *kindBoard, r rows) uuid.UUID { return r.riders }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			b, r := tc.build(t)
 			moves := legal.EnumerateFor(b.g, b.seat.ID)
 			wantVerdict(t, moves, "Fault Riders (+2/+0, first strike)", r.riders, legal.KindActivate, verdict(tc.want.riders))
-			wantVerdict(t, moves, "Slaughter-Priest of Mogis (first strike)", r.priest, legal.KindActivate, verdict(tc.want.priest))
+			if tc.priestGivesUp != nil {
+				wantVerdictByPayment(t, moves, "Slaughter-Priest of Mogis (first strike)", r.priest, "", tc.priestGivesUp(b, r))
+			} else {
+				wantVerdict(t, moves, "Slaughter-Priest of Mogis (first strike)", r.priest, legal.KindActivate, verdict(tc.want.priest))
+			}
 			wantVerdict(t, moves, "Double Striker (+1/+0, double strike, trample)", r.strike, legal.KindActivate, verdict(tc.want.strike))
 			wantVerdict(t, moves, "Flier (+1/+0, flying)", r.flier, legal.KindActivate, verdict(tc.want.flier))
 		})

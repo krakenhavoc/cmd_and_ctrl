@@ -31,12 +31,12 @@ func init() {
 		Name:         "Leech Collector",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 			}, "Leech Collector — becomes prepared",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BecomePrepared{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 		},
 	})
 	effects.Register(effects.Spec{

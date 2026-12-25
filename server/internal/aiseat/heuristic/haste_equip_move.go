@@ -89,8 +89,9 @@ func equipGrants(src *protocol.CardView) (haste, shield bool) {
 	return haste, shield
 }
 
-// turnHasteMoves is the haste Equipment the bot moved this turn.
-type turnHasteMoves struct {
+// turnEquipMoves is the Equipment one rule moved this turn: the haste moves
+// here, equip_split.go's there.
+type turnEquipMoves struct {
 	seat string
 	turn int
 	ids  map[string]bool
@@ -156,7 +157,7 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 			}
 		}
 	}
-	after := p.plannedAttack(st, moved)
+	after := p.sharedMoved(st, moved, target.InstanceID, host.InstanceID, hostSick)
 	if _, ok := after[target.InstanceID]; !ok {
 		return false, true
 	}
@@ -166,11 +167,7 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 	}
 	v := float64(gain) * p.cfg.DamageToOpponent
 	if shield {
-		hostShare := attachShieldShare
-		if p.cfg.HasteMoveGuardsCommander && host.IsCommander && host.Owner == st.me {
-			hostShare = commanderShieldShare
-		}
-		v += attachShieldShare*st.permanentValue(target) - hostShare*st.permanentValue(host)
+		v += p.shieldMoveValue(st, host, target)
 	}
 	if p.cfg.HasteMovePaysMana {
 		v -= float64(mana) * p.cfg.AttackTaxPenalty
@@ -178,10 +175,20 @@ func (p *Policy) hasteMoveByPlan(st *state, src *protocol.CardView, cp activateP
 	return v > 0, true
 }
 
+// shieldMoveValue is a shield Equipment's shield gained by target less the
+// one host loses.
+func (p *Policy) shieldMoveValue(st *state, host, target *protocol.CardView) float64 {
+	hostShare := attachShieldShare
+	if p.cfg.HasteMoveGuardsCommander && host.IsCommander && host.Owner == st.me {
+		hostShare = commanderShieldShare
+	}
+	return attachShieldShare*st.permanentValue(target) - hostShare*st.permanentValue(host)
+}
+
 // hasteBase is plannedAttack on the board as it stands, once a decision.
 func (p *Policy) hasteBase(st *state) map[string]string {
 	if !st.hasteBaseDone {
-		st.hasteBase = p.plannedAttack(st, *st.view)
+		st.hasteBase = p.sharedBase(st)
 		st.hasteBaseDone = true
 	}
 	return st.hasteBase
@@ -220,7 +227,7 @@ func (p *Policy) noteHasteMove(st *state, moves []legal.Move, d aiseat.Decision)
 		return
 	}
 	if p.hasteMoves == nil {
-		p.hasteMoves = &turnHasteMoves{seat: st.me, turn: st.turn, ids: map[string]bool{}}
+		p.hasteMoves = &turnEquipMoves{seat: st.me, turn: st.turn, ids: map[string]bool{}}
 	}
 	p.hasteMoves.ids[src.InstanceID] = true
 }

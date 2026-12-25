@@ -54,9 +54,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			FromStack: true,
 			Watches:   []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			AppliesTo: effects.Self,
 			// A fill-in Build (ADR 0041 P9): the controller is the CASTER
 			// (ev.Actor), a fact of the moment the spell was cast, not the
 			// spell card's own Controller field.

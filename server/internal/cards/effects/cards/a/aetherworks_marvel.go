@@ -39,9 +39,10 @@ func init() {
 				"Aetherworks Marvel — you get {E}", effects.Do(effects.GetEnergy{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}, Pay six {E}: Look at the top six cards of your library. You may cast a spell from among them without paying its mana cost. Put the rest on the bottom of your library in a random order.",
-			Cost:    effects.Plus(effects.TapCost(), effects.PayEnergy(6)),
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Label: "{T}, Pay six {E}: Look at the top six cards of your library. You may cast a spell from among them without paying its mana cost. Put the rest on the bottom of your library in a random order.",
+			Cost:  effects.Plus(effects.TapCost(), effects.PayEnergy(6)),
+			// #7941: the free cast off the top six, no mana-value cap.
+			Purpose: game.Purpose{FreeCastTopCount: 6, Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.LookAtTopAndOfferFreeCast(g, ctx.Controller(), ctx.Source(), aetherworksMarvelFreeCast, 6, effects.AnySpell)

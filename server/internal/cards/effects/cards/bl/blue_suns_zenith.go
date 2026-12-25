@@ -31,9 +31,11 @@ func init() {
 		OracleID:     "613a41b8-0b4f-4995-bf1e-ca41f96e6438",
 		Name:         "Blue Sun's Zenith",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
-		XMatters:     true,
-		Targets:      effects.TargetPlayer("target player"),
+		// #7959: the target player draws the X, so the bot aims it at
+		// itself.
+		Purpose:  effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, DrawsIsX: true}), game.AnswerValue),
+		XMatters: true,
+		Targets:  effects.TargetPlayer("target player"),
 		OnResolve: effects.ResolveSteps(
 			// The tuck waits for a prompt the draws ask (CR 608.2c, #4155).
 			effects.Instruction(func(ctx *effects.Context) error {

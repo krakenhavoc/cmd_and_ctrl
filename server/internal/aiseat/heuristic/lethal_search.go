@@ -504,7 +504,7 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 			// #7655: the bot's creature that deals the sweep's damage.
 			continue
 		}
-		e := entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, false)
+		e := entryAtEvenSplit(entryAtX(entryAtKicker(castEntryFor(card, cp, t), cp, p.cfg.PriceKickedDamage), cp.XValue, false), picksFor(cp.Targets, t), p.cfg.PriceEvenSplitDamage)
 		if e == nil && t.Kind != "player" {
 			if c := st.bf[t.ID]; c != nil && c.Controller == st.me {
 				return nil

@@ -37,10 +37,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.MaxSpeedTrigger(effects.WheneverYouDraw("Aether Syphon — each opponent mills two cards",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(2), game.KeyedTail{})
-				})),
+				effects.Do(effects.MillEachOpponent{N: 2}))),
 		},
 	})
 }

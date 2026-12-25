@@ -24,8 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.Cmdr2B27WheneverYouSurveil("Dimir Spybug — put a +1/+1 counter on this creature",
-				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
+			effects.GrowsWheneverYouSurveil("Dimir Spybug — put a +1/+1 counter on this creature"),
 		},
 	})
 }

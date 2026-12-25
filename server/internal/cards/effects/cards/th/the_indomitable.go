@@ -44,9 +44,12 @@ func init() {
 		CastCondition:      theIndomitableGraveyardCastCondition,
 		CastConditionLabel: "You can't cast this from your graveyard unless you control three or more tapped Pirates and/or Vehicles.",
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #8168: one card a firing, the floor of "each creature that
+			// deals combat damage to a player" (ADR 0241's `fires`).
+			effects.TriggerWithPurpose(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			}, "The Indomitable — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Draws: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Crew 3",

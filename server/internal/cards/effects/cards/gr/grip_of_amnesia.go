@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "0144d9bb-d3cb-4c23-b133-6653d7c3a76d",
 		Name:         "Grip of Amnesia",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve:    effects.ResolveSteps(effects.OldB621CounterUnlessItExilesItsGraveyard, effects.DrawCards{N: 1}),
 	})

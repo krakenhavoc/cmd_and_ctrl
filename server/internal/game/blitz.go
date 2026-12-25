@@ -41,7 +41,9 @@ const blitzRidersLabel = "Blitz — haste, and draws a card when it dies"
 // comment gives.
 var blitzSacrificeBody BodyRef
 
-func init() { blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice) }
+func init() {
+	blitzSacrificeBody = DelayedBody("blitz/sacrifice", blitzSacrifice).removesAtAmountEpoch(RemovedBySacrifice)
+}
 
 // applyBlitzLocked is the alternative cost's entry clause. Caller must
 // hold g.mu.

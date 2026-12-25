@@ -65,10 +65,8 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			FromStack: true,
 			Watches:   []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Key: "Hydroid Krasis — gain half X life and draw half X cards",
+			AppliesTo: effects.Self,
+			Key:       "Hydroid Krasis — gain half X life and draw half X cards",
 			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 				half := 0
 				if item := g.StackItemForEffect(source.InstanceID); item != nil && item.XValue > 0 {

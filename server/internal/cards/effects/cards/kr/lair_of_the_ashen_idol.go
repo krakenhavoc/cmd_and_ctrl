@@ -30,13 +30,14 @@ func init() {
 		Name:         "Lair of the Ashen Idol",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep(label,
+			// #8155: an edict on the upkeep's player, the planar controller.
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtYourUpkeep(label,
 				func(g *game.Game, item *game.StackItem) error {
 					return g.PlayerSacrificesThenKeyedForEffect(item.SourceCardID, item.Controller,
 						effects.SacrificeSpec("a creature", effects.Creature()),
 						"Lair of the Ashen Idol — sacrifice a creature (if you can't, planeswalk)", 1,
 						lairOfTheAshenIdolSacrificed, []uuid.UUID{item.Controller})
-				}),
+				})),
 			effects.Targeting(effects.WheneverChaosEnsues("Lair of the Ashen Idol — any number of target players each create a 2/2 black Zombie creature token",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

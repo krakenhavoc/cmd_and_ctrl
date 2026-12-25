@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "8ddfc283-c9b4-41a5-af88-cf0068e986cc",
 		Name:         "Swan Song",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Returns: game.TargetReturn{CreatureTokens: 1, TokenPower: 2, TokenToughness: 2}})}, // #7977: its controller's 2/2 Bird; #4734: a counterspell (the enumerator reads the counter itself; remove, as sweep ruling 8's stack removal)
 		Targets:      effects.TargetSpell("target enchantment, instant, or sorcery spell", effects.Or(effects.Enchantment(), effects.Instant(), effects.Sorcery())),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 {

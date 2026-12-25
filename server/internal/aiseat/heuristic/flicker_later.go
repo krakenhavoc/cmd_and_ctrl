@@ -35,6 +35,10 @@ func (p *Policy) delayedFlickerValue(st *state, t targetRef, e *protocol.TargetP
 	if c.IsToken {
 		return removal, true
 	}
+	// #8028 (flicker_enters_pick.go): it comes back to enter again.
+	if p.flickerRefires(st, c) {
+		return p.refiredFlickerValue(st, c), true
+	}
 	v := phaseOutShare * removal
 	if inCombatNow(st, c) {
 		v += p.cfg.CombatGrant

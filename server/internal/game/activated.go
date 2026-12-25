@@ -2896,6 +2896,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		riderCtx.CostHasX = ab.Cost.XSlots() > 0
 		// #6259: "…or pay a cost that contains {C}".
 		riderCtx.CostHasC = CostStringHasColorless(ab.Cost.Mana)
+		// #8166: the card cycling or ninjutsu moves is not held.
+		riderCtx = riderCtx.WithSourceLeaving(ab, srcZone)
 		// S32 (#352): "activate abilities of colorless Eldrazi" is a
 		// restriction on the SOURCE permanent, so the spend context
 		// is built from it.

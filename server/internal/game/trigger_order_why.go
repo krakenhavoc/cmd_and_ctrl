@@ -98,6 +98,14 @@ func eventFamily(kind EventKind) string {
 		return "permanents entering the battlefield"
 	case EventMonarchChanged:
 		return "the monarch changing"
+	case EventCounterSpell:
+		return "spells being countered"
+	case EventTapCard:
+		return "permanents becoming tapped"
+	case EventSacrifice:
+		return "permanents being sacrificed"
+	case EventManaAdded, EventManaSpent, EventManaAbilityActivated, EventManaAbilityResolved:
+		return "mana"
 	}
 	return "what these triggers do"
 }

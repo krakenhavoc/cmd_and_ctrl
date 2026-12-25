@@ -1405,6 +1405,11 @@ type createGameRequest struct {
 	// /games/{id}/settings would apply it. The host can still change it
 	// there while the table is in the lobby.
 	Planechase bool `json:"planechase,omitempty"`
+	// Casual turns on the "Casual: any card" option (seam S7-32,
+	// #8042), applied through the engine's UpdateSettings exactly as
+	// PATCH /games/{id}/settings with {"casual": true} would. A refusal
+	// deletes the table, as a refused best_of does.
+	Casual bool `json:"casual,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "commander" (the
 	// default when empty) or "standard". Applied through the engine's
 	// UpdateSettings as soon as the creator has sat down, before any bot
@@ -1602,12 +1607,6 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 		if from != "" && from != setupFromLast {
 			return httpError(http.StatusBadRequest, fmt.Sprintf("unknown setup %q (want %q)", body.Setup, setupFromLast))
 		}
-		// ADR 0216 owner answer 3: refused before a table exists, so a
-		// server that does not offer Planechase never makes a table
-		// the creator did not ask for.
-		if body.Planechase && !c.Lobby.PlanechaseOffered() {
-			return game.ErrPlanechaseNotOffered
-		}
 
 		format := game.Format(strings.ToLower(strings.TrimSpace(body.Format)))
 		formatSpec, known := game.LookupFormat(format)
@@ -1709,6 +1708,19 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			on := true
 			if _, perr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Planechase: &on}); perr != nil && c.Log != nil {
 				c.Log.Warn("planechase on create failed", "game_id", meta.ID.String(), "err", perr)
+			}
+		}
+		if body.Casual {
+			// Seam S7-32 (#8042): before any deck is uploaded, so the
+			// option is on for every deck check the table makes.
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			on := true
+			if _, cerr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Casual: &on}); cerr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return cerr
 			}
 		}
 		if body.VoiceRoom {
@@ -2956,16 +2968,18 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 		// strike, the activation's own order, by the activation's own
 		// function.
 		total := game.WaterbendReduced(price.Total, xValue, len(params.WaterbendIDs))
-		spend := game.ManaSpendForAbility(price.Source)
+		// #7847: the row's own context, as the activation pays under it.
+		// ManaSpendForAbilityRow also answers S11-08's "activate abilities
+		// that have reminder text" for the row being previewed.
+		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
+		spend := game.ManaSpendForAbilityRow(price.Source, rowOrigins.At(idx))
 		spend.PowerUp = price.Ability.PowerUp
 		spend.Equip = price.Ability.Equip
 		spend.ClassLevel = price.Ability.ClassLevel
-		// S11-08: "activate abilities that have reminder text", asked of
-		// the row being previewed.
-		_, rowOrigins := game.ActivatedAbilitiesWithOrigins(price.Source)
-		spend.ReminderTextAbility = game.AbilityRowHasReminderText(price.Source, rowOrigins.At(idx), false)
 		spend.CostHasX = price.Ability.Cost.XSlots() > 0
 		spend.CostHasC = game.CostStringHasColorless(price.Ability.Cost.Mana)
+		// #8166: the card cycling or ninjutsu moves is not held.
+		spend = spend.WithSourceLeaving(price.Ability, price.Zone)
 		cost := costAsPaidForPreview(g, p.PlayerID, total, xValue, spend, phyrexian, nil)
 		// #1212: no source wish for an ability. "If mana from a
 		// Treasure was spent to activate this ability" (Forsworn
@@ -3463,10 +3477,10 @@ func writeAutoTapPreview(
 // WHAT. "The game is over" is not the same as "everyone may now read
 // everyone's hidden information." Admins get the log verbatim — bug
 // triage and the pinned bug-report replay need full fidelity. Every
-// other caller gets it streamed through protocol.FilterViewFor for
-// their own seat, which makes the endpoint consistent with the live
-// WS path: ws.Hub already filters every snapshot it broadcasts with
-// exactly this function, so an unfiltered replay was the one way to
+// other caller gets it streamed through protocol.FilterReplayViewFor
+// for their own seat: the filter ws.Hub puts every snapshot through
+// before it broadcasts it, and stricter where the file doesn't say what
+// is hidden (#7948). An unfiltered replay was the one way to
 // obtain state the socket had deliberately withheld. After this, a
 // replay can never show a viewer more than they legitimately saw at
 // the table — and the WHEN gate above becomes defence in depth
@@ -3565,7 +3579,7 @@ func replayViewerID(p auth.Principal) string {
 }
 
 // streamFilteredReplay copies the JSONL replay from src to w, passing
-// each snapshot's GameView through FilterViewFor for the given viewer
+// each snapshot's GameView through FilterReplayViewFor for the given viewer
 // and preserving line order and Seq numbers.
 //
 // Decoding with json.Decoder rather than bufio.Scanner is deliberate:
@@ -3589,7 +3603,7 @@ func streamFilteredReplay(c Config, w http.ResponseWriter, src io.Reader, viewer
 			}
 			return
 		}
-		payload.Game = protocol.FilterViewFor(payload.Game, viewerID)
+		payload.Game = protocol.FilterReplayViewFor(payload.Game, viewerID)
 		if err := enc.Encode(payload); err != nil {
 			// Client hung up mid-download. Nothing to report.
 			return
@@ -5364,7 +5378,7 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// game's state cannot satisfy (422), which is the documented
 	// rejection and the one a client is expected to pre-empt by
 	// disabling the control.
-	case errors.Is(err, game.ErrInvalidSetting), errors.Is(err, game.ErrPlanechaseNotOffered),
+	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),

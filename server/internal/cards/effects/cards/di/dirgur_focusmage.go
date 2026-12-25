@@ -46,6 +46,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target player"),
-		OnResolve:    effects.TargetPlayerDrawsX(),
+		// #7959: the target player draws the X.
+		Purpose:   effects.ForTargets(game.TargetPurpose{Slot: 0, DrawsIsX: true}),
+		OnResolve: effects.TargetPlayerDrawsX(),
 	})
 }

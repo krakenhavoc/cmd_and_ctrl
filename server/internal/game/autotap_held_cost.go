@@ -23,6 +23,11 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) heldCostLocked(controller uuid.UUID, c *Card, zone ZoneKind) (ParsedCost, bool) {
+	// tap47 (#8165): a card cast out of the graveyard or exile has no
+	// printed price there to fall back on.
+	if zone == ZoneGraveyard || zone == ZoneExile {
+		return g.heldOffHandCostLocked(controller, c, zone)
+	}
 	printed, err := ParseCost(c.ManaCost)
 	if err != nil {
 		return ParsedCost{}, false
@@ -75,6 +80,24 @@ type heldCardMemo struct {
 	// held card's own cast.
 	looked, restricted bool
 	casts              map[uuid.UUID]*autoTapWish
+
+	// after is heldResolvedCostsFor's answer, read once (tap41).
+	after     map[uuid.UUID]ParsedCost
+	afterRead bool
+}
+
+// heldAfter is heldResolvedCostsFor for the payment this wish belongs
+// to, read once: nil for a payment whose spell would leave no held card's
+// cost changed.
+func (w *autoTapWish) heldAfter(g *Game, controller uuid.UUID) map[uuid.UUID]ParsedCost {
+	if w == nil || w.held == nil || w.held.g != g || w.held.controller != controller {
+		return nil
+	}
+	if !w.held.afterRead {
+		w.held.afterRead = true
+		w.held.after = heldResolvedCostsFor(g, controller, w.paidCard(), w.held.cards)
+	}
+	return w.held.after
 }
 
 // heldCards is heldCardsFor for the payment this wish belongs to, priced
@@ -84,7 +107,7 @@ func (w *autoTapWish) heldCards(g *Game, controller uuid.UUID) []heldCard {
 		return heldCardsFor(g, controller, uuid.Nil)
 	}
 	if w.held == nil || w.held.g != g || w.held.controller != controller {
-		w.held = &heldCardMemo{g: g, controller: controller, cards: heldCardsFor(g, controller, w.paidCard())}
+		w.held = &heldCardMemo{g: g, controller: controller, cards: heldCardsForWish(g, controller, w)}
 	}
 	return w.held.cards
 }
@@ -122,4 +145,192 @@ func withoutPaid(needs []handNeed, paid uuid.UUID) []handNeed {
 		}
 	}
 	return needs
+}
+
+// heldPricer prices the held cards for one payment (tap41, #8091). A held
+// card is cast after the spell being paid for, and by then that spell has
+// become cast (CR 601.2i) and is counted in its caster's tally for the
+// turn. So a reduction for "the first artifact spell you cast each turn"
+// (Artificer Class) that the paid spell uses up is not the held card's
+// any more: under Artificer Class, a held {1}{G} artifact costs {1}{G}
+// after an artifact is cast, not {G}.
+//
+// The held card is priced as before (heldCostLocked). When that price
+// differs from its printed cost and commander tax, so that some cost
+// modifier is reading it, it is priced again on a trial copy of the game
+// in which the paid spell is counted in the caster's tally. A held card
+// no modifier touches, or a payment that is not for a spell, costs no
+// copy.
+type heldPricer struct {
+	g          *Game
+	controller uuid.UUID
+	paid       *Card    // the spell being paid for; nil for none
+	from       ZoneKind // the zone it is cast from
+	after      *Game    // the trial copy, made on first need
+	lent       bool
+	tried      bool
+	// touched is set once a held card's price differs from its printed
+	// cost and tax: some cost modifier reads it.
+	touched bool
+}
+
+// newHeldPricerLocked is the pricer for a payment by `controller` for
+// `paid` (uuid.Nil for a payment that is not a cast). Release it with
+// close.
+//
+// Caller must hold g.mu.
+func (g *Game) newHeldPricerLocked(controller, paid uuid.UUID) *heldPricer {
+	hp := &heldPricer{g: g, controller: controller}
+	if paid == uuid.Nil {
+		return hp
+	}
+	// The auto-tap runs before the card moves to the stack (CR 601.2a's
+	// move is made once the cast is paid for), so the card is read where
+	// it is now.
+	if c, zone := g.findCardAndZoneLocked(paid); c != nil {
+		cp := *c
+		hp.paid, hp.from = &cp, zone
+	}
+	return hp
+}
+
+// cost is heldCostLocked for held card `c` in `zone`, read after the
+// paid spell is cast.
+func (hp *heldPricer) cost(c *Card, zone ZoneKind) (ParsedCost, bool) {
+	parsed, ok := hp.g.heldCostLocked(hp.controller, c, zone)
+	if !ok || hp.paid == nil {
+		return parsed, ok
+	}
+	printed, err := ParseCost(c.ManaCost)
+	if err != nil {
+		return parsed, ok
+	}
+	if p := hp.g.playerByIDLocked(hp.controller); p != nil {
+		tax, _ := commanderTaxLocked(p, *c, string(zone))
+		printed.Generic += tax
+	}
+	if parsed.String() == printed.String() && parsed.XReduced == 0 {
+		return parsed, ok
+	}
+	hp.touched = true
+	after := hp.afterLocked()
+	if after == nil {
+		return parsed, ok
+	}
+	if again, ok := after.heldCostLocked(hp.controller, c, zone); ok {
+		return again, true
+	}
+	return parsed, ok
+}
+
+// afterLocked is the trial copy with the paid spell counted in its
+// caster's cast tally, as castSpellLocked counts it.
+func (hp *heldPricer) afterLocked() *Game {
+	if hp.tried {
+		return hp.after
+	}
+	hp.tried = true
+	trial, lent := hp.g.cloneForTrialLocked()
+	hp.after, hp.lent = trial, lent
+	if trial.SpellsCastThisTurn == nil {
+		trial.SpellsCastThisTurn = make(map[uuid.UUID]CastTally)
+	}
+	tally := trial.SpellsCastThisTurn[hp.controller]
+	tally.Total++
+	if !hp.paid.IsCreature() {
+		tally.Noncreature++
+	}
+	if hp.from != ZoneHand && hp.from != "" {
+		tally.NotFromHand++
+	}
+	if hp.from == ZoneExile {
+		tally.FromExile++
+	}
+	tally, _, _ = trial.tallyCastSpellLocked(tally, hp.paid, hp.from)
+	trial.SpellsCastThisTurn[hp.controller] = tally
+	trial.layerVersion.Add(1)
+	return trial
+}
+
+// close returns the trial copy's log, if one was made.
+func (hp *heldPricer) close() {
+	if hp.after != nil {
+		hp.g.returnTrialLog(hp.lent)
+		hp.after = nil
+	}
+}
+
+// heldResolvedCostsFor is what held cards `held` would cost once `paid`,
+// a permanent spell `controller` is paying for, has resolved: the cast
+// counted in the caster's tally as heldPricer counts it, and the
+// permanent on the battlefield. Only the cards whose cost that changes
+// are in it, and it is nil when none is.
+//
+// It is read only for a permanent spell with a cost modifier of its own
+// (Foundry Inspector, Goblin Electromancer's creature) or beside a held
+// card some modifier already reads (affinity for artifacts, which an
+// artifact being cast adds to). The held-card judge breaks a tie with it
+// (heldScore.afterPayable): a payment that leaves a held card payable now
+// is never traded for one the spell would bring into reach, since the
+// spell may not resolve.
+//
+// Caller must hold g.mu.
+func heldResolvedCostsFor(g *Game, controller, paid uuid.UUID, held []heldCard) map[uuid.UUID]ParsedCost {
+	if paid == uuid.Nil || len(held) == 0 {
+		return nil
+	}
+	c, _ := g.findCardAndZoneLocked(paid)
+	if c == nil || c.IsLand() || c.IsInstant() || c.IsSorcery() {
+		return nil
+	}
+	hp := g.newHeldPricerLocked(controller, paid)
+	defer hp.close()
+	if len(CostModifiersFor(c.OracleID)) == 0 {
+		// Is any held card's price read by a modifier now?
+		for _, h := range held {
+			hc, hz := g.findCardAndZoneLocked(h.card)
+			if hc == nil {
+				continue
+			}
+			if _, ok := hp.cost(hc, hz); ok && hp.touched {
+				break
+			}
+		}
+		if !hp.touched {
+			return nil
+		}
+	}
+	after := hp.afterLocked()
+	if after == nil {
+		return nil
+	}
+	perm := *c
+	// A stand-in id derived from the card's, so the copy draws nothing
+	// from the game's id stream and stays apart from the card in hand.
+	perm.InstanceID = uuid.NewSHA1(paid, []byte("tap41 resolved"))
+	perm.Controller = controller
+	perm.Tapped = true
+	after.Battlefield.PushTop(perm)
+	after.layerVersion.Add(1)
+	var out map[uuid.UUID]ParsedCost
+	for _, h := range held {
+		hc, hz := g.findCardAndZoneLocked(h.card)
+		if hc == nil {
+			continue
+		}
+		cost, ok := after.heldCostLocked(controller, hc, hz)
+		if !ok {
+			continue
+		}
+		cost = cost.unfolded()
+		cost.XSlots = 0
+		if cost.String() == h.cost.String() {
+			continue
+		}
+		if out == nil {
+			out = map[uuid.UUID]ParsedCost{}
+		}
+		out[h.card] = cost
+	}
+	return out
 }

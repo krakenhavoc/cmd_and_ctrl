@@ -29,10 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{MillPlan: true, EachOpponentMills: 3},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Manic Scribe — each opponent mills three cards", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				return effects.MillEachPlayerInTurn(ctx, ctx.Opponents(), effects.ConstantMill(3), game.KeyedTail{})
-			}),
+			effects.WhenThisEnters("Manic Scribe — each opponent mills three cards", effects.Do(effects.MillEachOpponent{N: 3})),
 			effects.InterveningIf(effects.B24CondDelirium{},
 				effects.On(game.EventBeginUpkeep, effects.AllOf(effects.ByAnOpponent, effects.YouHaveDeliriumWhen),
 					"Manic Scribe — delirium: that player mills three cards", func(g *game.Game, item *game.StackItem) error {

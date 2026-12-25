@@ -50,6 +50,8 @@ LandfallPayoffView.cost
 LandfallPayoffView.doubles_counters
 LandfallPayoffView.land_subtype
 LandfallPayoffView.mills_playable
+LandfallPayoffView.quest_counters
+LandfallPayoffView.quest_threshold
 LandfallPayoffView.target_counters
 LandfallPayoffView.team_counters
 LandfallPayoffView.team_subtype
@@ -71,6 +73,7 @@ PendingChoiceView.search_dest
 PendingChoiceView.search_enters_tapped
 PickedRemovalView
 PumpView
+PurposeView.adapt
 PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least
@@ -84,7 +87,6 @@ PurposeView.creature_token_toughness
 PurposeView.damage_bonus
 PurposeView.damage_defender
 PurposeView.damage_each_opponent_cast_mv
-PurposeView.damage_each_opponent_power
 PurposeView.damages_controller
 PurposeView.destroys_target
 PurposeView.devotion_drain
@@ -97,6 +99,8 @@ PurposeView.each_player_draws_x
 PurposeView.entering_counters
 PurposeView.entering_damage
 PurposeView.enters_draws_with pending
+PurposeView.enters_exiles_each_opponent
+PurposeView.enters_damages_creature
 PurposeView.enters_removes_creature
 PurposeView.enters_returns_to_hand pending
 PurposeView.enters_treasures_per pending
@@ -105,7 +109,9 @@ PurposeView.extra_land_drops
 PurposeView.fires
 PurposeView.free_cast_max_mana_value
 PurposeView.free_cast_top
+PurposeView.free_cast_top_count
 PurposeView.free_play_exiled
+PurposeView.gain_life_that_much
 PurposeView.gain_life_x
 PurposeView.goads_opponents
 PurposeView.graveyard_return
@@ -118,6 +124,10 @@ PurposeView.land_entry_unless_land_types
 PurposeView.lands_from_hand
 PurposeView.lose_life_that_much
 PurposeView.loses_life_target_mana_value
+PurposeView.manifests
+PurposeView.next_spell_reduces
+PurposeView.next_spell_reduces_instant_sorcery
+PurposeView.next_spell_reduces_per
 PurposeView.on_opponent_discard
 PurposeView.once_per_turn
 PurposeView.opponents_cant_block
@@ -128,7 +138,9 @@ PurposeView.puts_creature_from_hand_or_top
 PurposeView.reflects_damage_of
 PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
+PurposeView.returns_goaded_to_opponent
 PurposeView.returns_target pending
+PurposeView.reveals_top_drains
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token
 PurposeView.sacrificer_poison
@@ -148,7 +160,9 @@ PurposeView.team_subtype
 PurposeView.treasure_extra_mana
 PurposeView.unlocks_at_power
 PurposeView.untaps_lands
+PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
+PurposeView.upkeep_sacrifices_self_without_creature
 PurposeView.while_untapped
 RematchView.accepted
 RematchView.left
