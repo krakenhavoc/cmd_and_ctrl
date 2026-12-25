@@ -257,7 +257,9 @@ func (p *Policy) atBestPick(st *state, moves []legal.Move, d aiseat.Decision, pl
 		return d, plan
 	}
 	j, ok := p.bestPickOf(st, moves[d.Index], st.generalVals[d.Index])
-	if !ok {
+	if !ok || p.redirectStrandsShield(st, moves, d.Index, j) {
+		// #8197 (attack_shield_hold.go): not off an attacker, onto a pick
+		// outside the combat, with a fog's mana.
 		return d, plan
 	}
 	for k := range plan {

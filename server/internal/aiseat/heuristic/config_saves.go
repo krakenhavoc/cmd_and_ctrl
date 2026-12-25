@@ -186,6 +186,13 @@ type SaveConfig struct {
 	// (protection_combat_color.go, #7641). Off (the baseline) the biggest
 	// opposing permanent on the table names it.
 	ProtectionReadsCombat bool
+	// AttackKeepsShield keeps a fog's mana in an opponent's declare
+	// attackers step, with creatures attacking the bot, from a cast or an
+	// activation that doesn't target an attacker and is worth less now
+	// than the fog's save against the attack as declared
+	// (attack_shield_hold.go, #8197). Needs PriceShieldSaves. Off (the
+	// baseline) the mana is spent before blockers.
+	AttackKeepsShield bool
 	// CastReadsWard declines a cast whose pick is an opponent's
 	// permanent with a ward the bot cannot pay once the spell is paid
 	// for, since the ward counters it (ward_cast.go, #7275, #3615
@@ -270,6 +277,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ProtectionReadsCombat = true
 	// #7534: a ward's cost from its row, not the bare keyword.
 	c.WardCostReadsRow = true
+	// #8197: a fog's mana waits for the blockers step.
+	c.AttackKeepsShield = true
 	c.CastReadsWard = true
 	// #7829 (ward_activate.go, ward_targets.go).
 	c.ActivateReadsWard = true
@@ -326,6 +335,7 @@ func saveBaseline(c *SaveConfig) {
 	c.FaceDownWard = false
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false
+	c.AttackKeepsShield = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
 	c.WardReadsAttached = false

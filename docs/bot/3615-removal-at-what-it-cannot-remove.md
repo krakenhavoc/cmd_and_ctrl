@@ -949,6 +949,22 @@ that aren't legendary, copies with another exception or that leave at the end
 step, a modal card's mode and a trigger's pick. `heuristic-without:CastCopiesReadLegends`
 turns it off; `BaselineConfig` leaves it off.
 
+With `Config.AttackKeepsShield` (`attack_shield_hold.go`, #8197), in an
+opponent's declare attackers step with creatures attacking the bot, a cast or
+an activation that would leave a fog in hand uncastable waits for the blockers
+step. The fog's save is read from the attackers as they stand, priced as
+`combatDamageSave` and the half-life fog price read it once blockers are
+declared, less its card, and it counts only over `InstantThreshold`, where the
+fog would be cast. A take at a permanent outside the combat is weighed at
+`holdRemovalShare` of its price, since only its chance before the bot's next
+turn is lost. A take at an attacker, or another fog, is never held, but
+`atBestPick` (`held_pick.go`) no longer moves a cast off an attacker onto the
+card's best pick outside the combat while that would strand the fog: on seed
+11500207 round 10 Generous Gift at the attacking Hideous Taskmaster was moved
+to a summoning-sick Salvation Colossus, and Arachnogenesis stayed in hand.
+`heuristic-without:AttackKeepsShield` turns it off; `BaselineConfig` leaves it
+off.
+
 With `Config.CommanderKillByRecast` (`commander_kill.go`, #7316), an
 opposing commander that a division of the bot's combat damage kills counts
 at what the death costs its owner: the mana of its next cast (its mana
