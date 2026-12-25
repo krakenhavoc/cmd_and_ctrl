@@ -4772,6 +4772,7 @@ Every field is omitted when zero.
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows (ADR 0106) and `your_first_main` triggered rows (#7654) only | Xantcha 2, Black Market Connections 6 |
 | `untaps_lands` | an activated row that untaps every land its controller controls (#6713) | Beledros Witherbloom |
+| `untaps_targets` | an activated row whose whole effect untaps its targets (#7627) | Tezzeret the Seeker's +1, Tyvar, Jubilant Brawler's +1 |
 | `self_mills` | an activated row whose effect mills its controller's own library that many cards; a mill paid as a cost is the move's `mill` (#7175) | Skola Grovedancer 1 |
 | `shields_controller` | a flash permanent that keeps combat damage from killing its controller the turn it enters (#7116) | Selfless Squire |
 | `strips_protection` | an activated row that takes hexproof, indestructible or shroud from the opponents' permanents until end of turn (#7112) | Shadowspear |

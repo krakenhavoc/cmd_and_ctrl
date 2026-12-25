@@ -713,6 +713,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets = st.dropRegoads(rowTargets)
 			}
 		}
+		// #7627: an untap row's pick that is already untapped
+		// (untap_up_to.go).
+		if p.cfg.UntapPicksSkipUntapped && !across && src != nil {
+			rowTargets = st.dropUntappedPicks(rowPurpose(src, cp.AbilityIndex), rowTargets)
+		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).
 		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {

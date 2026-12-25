@@ -7406,6 +7406,16 @@ type Config struct {
 	// keeps the flat activation price, and Kiora's Follower untapped an
 	// untapped Chasm Skulker over cracking a Clue.
 	IdleUntapPicks bool
+	// UntapPicksSkipUntapped prices a row that declares UntapsTargets
+	// (Tezzeret the Seeker's "+1: Untap up to two target artifacts",
+	// Tyvar, Jubilant Brawler's "+1: Untap up to one target creature")
+	// without the picks that are already untapped: untapping them does
+	// nothing, so a tapped pick, or no pick, wins (untap_up_to.go, #7627).
+	// Off (the baseline and `heuristic-without:UntapPicksSkipUntapped`)
+	// each pick of the bot's own adds OwnPermanentTarget whatever its
+	// state, and the walkers untapped untapped permanents in 83 of 92
+	// activations (bot68, data69).
+	UntapPicksSkipUntapped bool
 	// UntapSwapIsIdle prices a "{T}: Untap another target permanent." row
 	// aimed at another of the bot's tapped untappers, no bigger than the
 	// source, below passing: one of the two stays tapped, so it nets
@@ -10028,6 +10038,8 @@ func DefaultConfig() Config {
 		ZeroXDamageIsEmpty: true,
 		// judged39: an untap of an untapped permanent nets nothing.
 		IdleUntapPicks: true,
+		// #7627: an untap row's already-untapped pick adds nothing.
+		UntapPicksSkipUntapped: true,
 		// #8081: two untappers untapping each other net nothing.
 		UntapSwapIsIdle: true,
 		// judged41: Carpet of Flowers at the seat with the Islands.
@@ -11336,6 +11348,7 @@ func BaselineConfig() Config {
 	c.RaceSendsFreeExtras = false
 	c.ZeroXDamageIsEmpty = false
 	c.IdleUntapPicks = false
+	c.UntapPicksSkipUntapped = false
 	c.PickCountsTargetsPermanents = false
 	c.UndeclaredModePicks = false
 	c.IdleUntapPayments = false

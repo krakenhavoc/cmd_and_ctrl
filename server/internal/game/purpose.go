@@ -175,6 +175,12 @@ type Purpose struct {
 	// Untap all lands you control". What it buys is the mana those lands
 	// make again this turn, so a reader prices it by what that mana casts.
 	UntapsLands bool
+	// UntapsTargets is set on an activated row whose whole effect untaps
+	// its targets (#7627): Tezzeret the Seeker's "+1: Untap up to two
+	// target artifacts", Tyvar, Jubilant Brawler's "+1: Untap up to one
+	// target creature". A pick that is already untapped gains nothing
+	// from it, so a reader prices only the tapped ones.
+	UntapsTargets bool
 	// SelfMills is set on an activated row whose effect mills its
 	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
 	// card." 1. Not a payoff, but cards the library loses, which a nearly
@@ -3268,6 +3274,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
+		UntapsTargets:       p.UntapsTargets || o.UntapsTargets,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,

@@ -27,6 +27,7 @@ func init() {
 			{
 				Label:   "+2: Untap up to one target artifact or creature.",
 				Cost:    effects.LoyaltyCost(2),
+				Purpose: game.Purpose{UntapsTargets: true},
 				Targets: effects.TargetPermanent("up to one target artifact or creature", effects.Or(effects.Artifact(), effects.Creature())).WithCount(0, 1),
 				Effect:  effects.UntapEachLegalTarget,
 			},

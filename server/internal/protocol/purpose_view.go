@@ -148,6 +148,9 @@ type PurposeView struct {
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).
 	UntapsLands bool `json:"untaps_lands,omitempty"`
+	// UntapsTargets: an activated row whose whole effect untaps its
+	// targets (#7627, Tezzeret the Seeker's +1).
+	UntapsTargets bool `json:"untaps_targets,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
 	// library that many cards (#7175, Skola Grovedancer).
 	SelfMills int `json:"self_mills,omitempty"`
@@ -971,6 +974,8 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// Nor what a row untaps (#7627, untap_up_to.go).
+	q.UntapsTargets = false
 	// Lands a spell untaps are mana for the turn plan alone (#6767,
 	// plan_land_refunds.go).
 	q.RefundsLands = 0
@@ -1725,6 +1730,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EachPlayerDraws:             p.EachPlayerDraws,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
+		UntapsTargets:               p.UntapsTargets,
 		SelfMills:                   p.SelfMills,
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,

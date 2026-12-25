@@ -41,8 +41,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Untap up to one target creature and up to one target land.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Untap up to one target creature and up to one target land.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{UntapsTargets: true},
 				Targets: effects.Clauses(
 					effects.TargetCreature("up to one target creature").WithCount(0, 1),
 					effects.TargetPermanent("up to one target land", effects.Land()).WithCount(0, 1),
