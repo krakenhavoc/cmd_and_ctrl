@@ -3210,6 +3210,15 @@ type Config struct {
 	// of Runes waited for Bonesplitter). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:CreatureBeforeEquip`.
 	CreatureBeforeEquip bool
+	// EquipBeforeEquipmentCast makes the first equip of an Equipment the
+	// bot has on none of its creatures, in place of a cast of another
+	// Equipment card that is not a creature and does not attach itself,
+	// when the equip costs no more mana than the cast
+	// (equip_before_equipment_cast.go, #8189: Loxodon Warhammer and Lion
+	// Sash were cast while Sword of Fire and Ice sat beside Lyra for seven
+	// turns). Off in BaselineConfig and
+	// `heuristic-without:EquipBeforeEquipmentCast`.
+	EquipBeforeEquipmentCast bool
 	// OneShotCastYields casts another permanent before a one-shot one
 	// (PriceOneShotCasts) when the mana does not pay for both and the
 	// other is worth more with the card charged to each
@@ -8773,6 +8782,8 @@ func DefaultConfig() Config {
 		PriceUtilityBodies: true,
 		// #7635: and is cast before a plain equip.
 		CreatureBeforeEquip: true,
+		// #8189: the Equipment in play is equipped before another is cast.
+		EquipBeforeEquipmentCast: true,
 		// #7635: a card that loses nothing by waiting waits.
 		OneShotCastYields: true,
 		// #6773: the least power that makes the kill.
@@ -10974,6 +10985,7 @@ func BaselineConfig() Config {
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
 	c.CreatureBeforeEquip = false
+	c.EquipBeforeEquipmentCast = false
 	c.OneShotCastYields = false
 	c.TrimLethalPush = false
 	c.PushLeastPower = false
@@ -12578,6 +12590,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	} else if d2, ok := p.rockBeforeIdleEnters(st, in.Moves, d); ok {
 		// #6655 (idle_enters.go): a rock before an enters effect that
 		// does nothing yet.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.equipBeforeEquipmentCast(st, in.Moves, d); ok {
+		// #8189 (equip_before_equipment_cast.go): the Equipment in play
+		// is equipped before another Equipment is cast.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.creatureBeforeEquip(st, in.Moves, d); ok {
