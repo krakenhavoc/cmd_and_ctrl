@@ -145,6 +145,15 @@ type GeneralConfig struct {
 	// Off (the baseline and `heuristic-without:PriceMayRummage`) such a
 	// purpose is not priced, as before it was declared.
 	PriceMayRummage bool
+	// NinjaHoldKeepsActivations extends the same hold to activations: in
+	// the window where a Ninja's cast is held, an activation that costs
+	// mana waits when what it leaves no longer pays the cheapest held
+	// ninjutsu, or the window's best held cast when that cast is worth
+	// more (ninja_hold.go, #8190). Winged Boots' equip and two Cactus
+	// Preserve animations took the mana Gonti and Fallen Shinobi's
+	// ninjutsu were held for, at 10 life. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:NinjaHoldKeepsActivations`.
+	NinjaHoldKeepsActivations bool
 	// StopOptionalLoops declines a "you may" trigger prompt the bot has
 	// already answered yes optionalLoopCap times this turn, read by the
 	// prompt's words so a loop of new objects counts as one ability
@@ -406,6 +415,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceIdlePumps = true
 	// #3615: a utility creature is worth its rows.
 	c.PriceUtilityBodies = true
+	// #8190: from activations too.
+	c.NinjaHoldKeepsActivations = true
 	c.PriceMayRummage = true
 	// A "you may" loop of its own is stopped (optional_loop.go).
 	c.StopOptionalLoops = true
@@ -520,6 +531,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceIdlePumps = false
 	c.PriceUtilityBodies = false
 	c.PriceMayRummage = false
+	c.NinjaHoldKeepsActivations = false
 	c.StopOptionalLoops = false
 	c.StopTargetLoops = false
 	c.CommanderCapYield = false

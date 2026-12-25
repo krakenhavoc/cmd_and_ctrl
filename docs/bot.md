@@ -8458,6 +8458,18 @@ Ink-Eyes, where ninjutsu {U}{B} off an unblocked attacker would have left
 {1}{U} for Sakashima's Student or Negate. A gang block is not read.
 `heuristic-ninjaholdopen` seats the switch off.
 
+The hold keeps the mana too. With `NinjutsuKeepsMana` (#8146), another
+precombat cast that would leave too little for the cheapest held
+ninjutsu waits for after combat. With `NinjaHoldKeepsActivations` (#8190),
+so does an activation that costs mana, a mana sink included, when what
+it leaves no longer pays that ninjutsu, or no longer pays the window's
+best held cast and that cast is worth more than the activation. data90's
+seed 9090102, round 9: at 10 life, with Gonti, Diluvian Primordial and
+two Ninjas held, the bot equipped Winged Boots and animated Cactus
+Preserve twice, then declined to attack and had one mana left for its
+second main phase. Off (`BaselineConfig`,
+`heuristic-without:NinjaHoldKeepsActivations`) activations are not held.
+
 With `NinjutsuPassBar` (#6879, `ninjutsu.go`), a ninjutsu in the
 declare-blockers step clears `PassThreshold`, not `InstantThreshold`: the
 swap is offered once, before combat damage, so the instant bar's premium
