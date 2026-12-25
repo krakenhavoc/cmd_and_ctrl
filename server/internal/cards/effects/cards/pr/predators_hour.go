@@ -29,6 +29,10 @@ func init() {
 		OracleID:     "4d504d5f-02a4-4104-89b7-88884483f53a",
 		Name:         "Predators' Hour",
 		Completeness: effects.CompletenessFull,
+		// #3615 judged78: the team's menace, so the bot prices the attack it
+		// adds (Overrun's shape) and a cast after its last combat as nothing.
+		// The granted combat-damage exile declares nothing.
+		Purpose: game.Purpose{TeamPump: &game.Pump{Keywords: []string{"menace"}}, Answers: game.AnswerValue},
 		Grants: []effects.AbilityGrant{{
 			Key: predatorsHourGrant,
 			Triggered: []game.TriggeredAbility{
