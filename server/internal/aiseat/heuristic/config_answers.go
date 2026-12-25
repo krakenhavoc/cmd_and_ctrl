@@ -137,6 +137,14 @@ type AnswerConfig struct {
 	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
 	BounceIgnoresIndestructible bool
+	// ThreatReadsItemRemoval marks a targeted threat on the stack as
+	// beyond destroy when its declarations exile or bounce, from a
+	// trigger, an activation or a chosen mode as well as a spell's card
+	// (item_beyond_destroy.go, #8196), so an indestructible shield or
+	// grant isn't priced as saving from it. Off (the baseline and the
+	// arena's `heuristic-without:ThreatReadsItemRemoval`) Flawless
+	// Maneuver is cast into Bronzebeak Foragers' exile trigger.
+	ThreatReadsItemRemoval bool
 	// DamageKillsWalker prices damage that kills an opponent's
 	// planeswalker at the whole walker, a commander's included, rather
 	// than at what a commander's return leaves (target_purpose.go's
@@ -185,6 +193,14 @@ type AnswerConfig struct {
 	// as Partial alone, and Walking Ballista fired its counters into the
 	// Hydra as dying anyway. On in DefaultConfig; off in BaselineConfig.
 	SweepOnlyKeyword bool
+	// SweepSparesKeyword reads a sweep's declared SparesKeyword on any
+	// sweep, not only a defending_player one (only_keyword_sweep.go,
+	// #8191): Earthquake's "each creature without flying" removes no
+	// creature with flying, and takes every other creature whole. Off,
+	// the arena's `heuristic-without:SweepSparesKeyword`, only
+	// attack_sweep.go reads it and such a sweep reads as Partial alone.
+	// On in DefaultConfig; off in BaselineConfig.
+	SweepSparesKeyword bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -977,6 +993,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.BounceIgnoresIndestructible = true
 	// #7088: and a modal spell's bounce mode.
 	c.BounceModesIgnoreIndestructible = true
+	// #8196: so does a trigger's, an activation's or a mode's.
+	c.ThreatReadsItemRemoval = true
 	// #7086: and a creature a shrink kills has died.
 	c.ShrinksAreDeaths = true
 	// #7085: what the bot does not control is not its to give up.
@@ -1105,6 +1123,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DeclaredRemovalDooms = true
 	// #8100: "destroy all creatures with flying" spares the rest.
 	c.SweepOnlyKeyword = true
+	// #8191: "each creature without flying" spares the fliers.
+	c.SweepSparesKeyword = true
 	// The mixed-table study (#3615): Warren Soultrader's 1 life.
 	c.DoomedLifeOutlets = true
 	// #7372: no dying-anyway bar for a token made in response.
@@ -1164,6 +1184,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSweeps = false
 	c.DeclaredRemovalDooms = false
 	c.SweepOnlyKeyword = false
+	c.SweepSparesKeyword = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
@@ -1205,6 +1226,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
 	c.BounceModesIgnoreIndestructible = false
+	c.ThreatReadsItemRemoval = false
 	c.ShrinksAreDeaths = false
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false

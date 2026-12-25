@@ -28,6 +28,10 @@ import (
 // is gone by the time the trigger resolves, and a card that left the
 // graveyard in response stays where it is (CR 400.7).
 //
+// The trigger declares what it returns (Purpose.ReturnsDying, #8176), so
+// a blocker reads the kill of its controller's creature without flying as
+// no card gone.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -36,7 +40,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
+			effects.TriggerWithPurpose(effects.On(game.EventLTB, aCreatureYouControlWithoutFlyingDied,
 				"Luminous Broodmoth — return it to the battlefield with a flying counter",
 				func(g *game.Game, item *game.StackItem) error {
 					_, err := g.ReturnFromGraveyardWithCountersForEffect(item.Trigger.Event.CardID, uuid.Nil, false,
@@ -45,7 +49,7 @@ func init() {
 						return nil
 					}
 					return err
-				}),
+				}), game.Purpose{ReturnsDying: game.ReturnsDyingNonflying}),
 		},
 	})
 }

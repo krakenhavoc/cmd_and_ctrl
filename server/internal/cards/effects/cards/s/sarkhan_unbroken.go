@@ -32,9 +32,10 @@ func init() {
 				Effect:  effects.Do(effects.DrawCards{N: 1}, effects.AddMana{Produced: "{W|U|B|R|G}"}),
 			},
 			{
-				Label:  "−2: Create a 4/4 red Dragon creature token with flying.",
-				Cost:   effects.LoyaltyCost(-2),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 red Dragon with flying"), N: 1}),
+				Label:   "−2: Create a 4/4 red Dragon creature token with flying.",
+				Cost:    effects.LoyaltyCost(-2),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 4, CreatureTokenToughness: 4, CreatureTokenKeywords: "flying"},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("4/4 red Dragon with flying"), N: 1}),
 			},
 			{
 				Label: "−8: Search your library for any number of Dragon creature cards, put them onto the battlefield, then shuffle.",

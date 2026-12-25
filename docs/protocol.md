@@ -4926,6 +4926,7 @@ Every field is omitted when zero.
 | `returns_lands_to_hand` | on a card only: the spell returns up to this many land cards from its controller's graveyard to their hand; how many it finds is the graveyard's (2026-12-23, [#6764](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6764)) | Life from the Loam 3 |
 | `lands_from_graveyard` | on an activated row of the controller's own only: it puts every land card in its controller's graveyard onto the battlefield, the amount counted from the graveyard ([#6809](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6809)) | Aftermath Analyst's {3}{G} row |
 | `returns_source` | on an activated row of a card in its controller's graveyard: the row puts that card, or token copies of it, onto the battlefield ([#7009](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7009)): `battlefield` (for good), `unearth` (with haste, exiled at the next end step) or `encore` (a hasty token copy per opponent, sacrificed at the next end step). `battlefield` also on a triggered row that returns its card from the graveyard for no cost ([#7637](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7637)). On a `self_dies` row: `noncreature`, the card its own death puts back onto the battlefield as a noncreature permanent ([#7141](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7141)). Not an amount: `Priced` ignores it | Skeleton Crew and Bloodghast's landfall `battlefield`; every unearth card `unearth`; every encore card `encore`; Enduring Curiosity `noncreature` |
+| `returns_dying` | on a triggered row of a permanent: which of its controller's creatures it returns to the battlefield as they die ([#8176](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8176)): `nonflying`, each nontoken creature they control without flying. Not an amount: `Priced` ignores it | Luminous Broodmoth `nonflying` |
 | `graveyard_team_with` | on the card: while it is in its controller's graveyard and they control a land of this type (lower case), creatures they control have a keyword ([#7141](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7141)). Not an amount: `Priced` ignores it | Brawn `forest` |
 | `graveyard_team_keyword` | on the card, beside `graveyard_team_with`: the keyword that clause gives, in lower case ([#8057](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8057)) | Brawn `trample`, Anger `haste` |
 | `discards_unless_nonbasic` | on an activated row: how many cards it has its controller discard unless the land returned for its cost had a nonbasic land type ([#8057](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8057)). Not in `discards`, which is a discard the row always makes | Wonderscape Sage 1 |
@@ -5018,8 +5019,12 @@ into another card from its owner's hand.
   `opponents_only` comes with it. The class and `spares_keyword` are then
   the whole set, even with `partial`, which stays for a reader that knows
   neither field.
-- `spares_keyword`: creatures with this keyword are spared by a
-  `defending_player` sweep (Scalding Salamander's "without flying").
+- `spares_keyword`: creatures with this keyword are spared by the
+  sweep: Scalding Salamander's `defending_player` sweep, and since #8191
+  any sweep, such as Earthquake's and Earth's "each creature without
+  flying". Sent with `partial`, which stays for a reader that doesn't know
+  the field. With it, the class less the keyword's holders is the whole
+  set.
 - `only_keyword` (#8100): only permanents of the class with this keyword
   are removed (Whiptongue Hydra's and Whirlwind's "destroy all creatures
   with flying"). Sent with `partial`, which stays for a reader that

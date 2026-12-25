@@ -1655,6 +1655,16 @@ Food under Hazel of the Rootbloom), unless the bot is in the danger zone or
 the permanent is dying anyway. All three are on, and
 `heuristic-without:<Switch>` seats each off.
 
+**A Food another row sacrifices is kept** (#8193, `FoodKeptAsFuel`,
+`food_fuel.go`). A Food the bot would eat for 3 life at the flat price waits,
+below passing, while another of its own activated or mana abilities lists it
+among the Foods its sacrifice cost takes (`sacrifice_label` names Foods and
+`sacrifice_options` holds it): Insatiable Frugivore's "{3}{B}, Sacrifice X
+Foods" pump beside two Foods at 34 life (`judged-44203ade-1183-s2`), or
+Gilded Goose's "{T}, Sacrifice a Food: Add one mana". The life comes first in
+the danger zone, for a Food that is dying anyway, and when a life-gain payoff
+prices the eating (#7080). `heuristic-without:FoodKeptAsFuel` turns it off.
+
 **An activation is not stacked on its own** (#6750, `AbilitiesOnStack`,
 `own_stack.go`). A targeted sink still goes with the stack busy, and
 priority comes back after each activation with the same pick at the same
@@ -6893,6 +6903,22 @@ that is also a creature (Forest Dryad) below the bot's other lands: the
 counter is lost with the creature. `heuristic-landpickcreatures` turns
 it off; `BaselineConfig` leaves it off.
 
+With `Config.DeathGrantOnCheapest` (`death_grant_pick.go`, #8192), a
+pick among the bot's own creatures that grants a "when this creature dies"
+payoff goes to the creature cheapest to lose. #6895's `own_pick_gain.go`
+prices a helping grant by the host's body, which suits a pump and is
+backwards for a payoff its death cashes: Clavileño's Demon grant went on
+the commander over Viscera Seer, which can sacrifice itself
+(`judged-516c6d6a-538-s3`, and judged24's `judged-29098c95-1339-s2`). The
+gain is now what losing the host costs (`sacrificeLoss`, the commander's
+tax included) taken from a fixed ceiling, and halved for a host none of the
+bot's own sacrifice outlets lists in its `sacrifice_options`. So Master of
+Dark Rites' "Sacrifice another creature" sends the grant to the Vampire
+token, not to Master (`judged-b6ea36f1-977-s3`). The wording read is the
+row's "gains a dies trigger" or a quoted "when this creature dies" grant
+that draws or creates. `heuristic-without:DeathGrantOnCheapest` turns it
+off; `BaselineConfig` leaves it off.
+
 With `Config.BeneficialSkipsHeldCounters` (`held_counter_pick.go`,
 #7536), a Beneficial pick that adds a counter the pick already has the
 effect of ranks that permanent below the bot's other legal ones, still
@@ -7565,6 +7591,19 @@ that also offers players: it is damage, and where its row declares no
 amount the price takes every permanent as removed, which sent Pyrogoyf's 6
 damage at a 5/9 commander. `heuristic-without:CommanderPickByRecast` turns it off;
 `BaselineConfig` leaves it off.
+
+With `Config.CommanderCapCounters` (`commander_cap_counters.go`, #8195), the
+cap on a spell's or an activation's removal of an opposing commander also
+counts the body its counters give, the same term `commanderRecastCost`
+counts (`CreatureValue` less that of `copyBody`), never above the uncapped
+price. The commander comes back, but its counters don't (CR 122.2, 400.7).
+Heads-up at 41 life the bot had Terminated a 6/6 Demon (13.07) over a 12/12
+Valgavoth with eight counters (6.72), whose two hits are 24 commander
+damage (seed 11600315). A commander with no counters keeps the cap, and a
+target prompt of the bot's own is left to `CommanderPickByRecast`, so the
+Pyrogoyf prompt above keeps the cap.
+`heuristic-without:CommanderCapCounters` turns it off; `BaselineConfig`
+leaves it off.
 
 With `Config.ActivationsWaitOffTurn` (`activation_wait.go`, #7217), an
 activation that costs no mana and works at instant speed waits in the
@@ -8460,6 +8499,18 @@ Ink-Eyes, where ninjutsu {U}{B} off an unblocked attacker would have left
 {1}{U} for Sakashima's Student or Negate. A gang block is not read.
 `heuristic-ninjaholdopen` seats the switch off.
 
+The hold keeps the mana too. With `NinjutsuKeepsMana` (#8146), another
+precombat cast that would leave too little for the cheapest held
+ninjutsu waits for after combat. With `NinjaHoldKeepsActivations` (#8190),
+so does an activation that costs mana, a mana sink included, when what
+it leaves no longer pays that ninjutsu, or no longer pays the window's
+best held cast and that cast is worth more than the activation. data90's
+seed 9090102, round 9: at 10 life, with Gonti, Diluvian Primordial and
+two Ninjas held, the bot equipped Winged Boots and animated Cactus
+Preserve twice, then declined to attack and had one mana left for its
+second main phase. Off (`BaselineConfig`,
+`heuristic-without:NinjaHoldKeepsActivations`) activations are not held.
+
 With `NinjutsuPassBar` (#6879, `ninjutsu.go`), a ninjutsu in the
 declare-blockers step clears `PassThreshold`, not `InstantThreshold`: the
 swap is offered once, before combat damage, so the instant bar's premium
@@ -9274,6 +9325,24 @@ step before the bot's turn no longer casts it as leftover mana. Teferi's
 Protection declares `prevent` since #6596: protection from everything
 prevents all damage to its controller.
 
+**An exile or a bounce from a trigger, an activation or a mode is no
+destroy** (#8196, `item_beyond_destroy.go`,
+`Config.ThreatReadsItemRemoval`, on). #8046's `ShieldSkipsExile`, the
+indestructible grants and `answerSaveOthers` skip a threat `threatsTo`
+marks beyond destroy. A targeted threat got that mark only from a spell
+whose card declares `RemovesByExile`, and #7088's `bounceRemovalKnown`
+was set and read nowhere. So boros-voltron cast a free Flawless Maneuver
+into Bronzebeak Foragers' exile trigger at Aurelia in three games (seeds
+11600015, 11600006, 11600007), and lost her anyway. The mark now also
+comes from the spell's statement purpose for that target (the chosen
+mode's, else the card's) declaring `RemovesByExile`, or `RemovesByBounce`
+with `BounceIgnoresIndestructible` (Into the Roil), from an activated or triggered item's
+row purpose declaring either, and from the enters trigger of a card that
+declares `EntersExilesEachOpponent` (#7986). A spell's card on the stack
+carries no `modes`, so Cryptic Command's bounce mode (11600212) is still
+read as a destroy. `heuristic-without:ThreatReadsItemRemoval`
+turns it off; `BaselineConfig` leaves it off.
+
 **A fog that does something else is a shield too** (#7169,
 `Config.ShieldsWithExtras`, on). A spell that also declares
 `combat_grant`, `makes_blocker`, `remove` or a payoff failed
@@ -9676,6 +9745,15 @@ instant and has no flash, priced above `PassThreshold`, is made first
 The next window decides the hold again. Off in `BaselineConfig()`, and
 `heuristic-without:FlashHoldCastsTheRest` in the arena; the measurement
 is in [its file](bot-measurements/7733-the-flash-hold-casts-the-rest.md).
+
+With `FlashHoldRestKeepsMana` (#8200) that cast is skipped when it would
+leave the held card unpayable and half the held card's price is still
+worth more than it (the share `takeSpendsHeld` uses: the card is not lost,
+only the chance to cast it before the bot's next turn). With no cast left,
+the pass stands. data90's seed 9090306, round 11: at 3 life, Mirko from the
+command zone (+4.89) left 3 lands beside a held Ancient Stone Idol
+(+16.12), and the seat died with the Idol in hand. Off in
+`BaselineConfig()` and `heuristic-without:FlashHoldRestKeepsMana`.
 
 **The land drop is not held** (#6787, `LandBeforeHold`, `land_hold.go`).
 A hold for the end step turns the decision into a pass: `flashToEndStep`

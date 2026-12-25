@@ -58,9 +58,10 @@ func init() {
 				},
 			},
 			{
-				Label:  "0: Create a 1/1 red Devil creature token with \"When this token dies, it deals 1 damage to any target.\"",
-				Cost:   effects.LoyaltyCost(0),
-				Effect: effects.Do(effects.CreateToken{Template: effects.DevilToken(), N: 1}),
+				Label:   "0: Create a 1/1 red Devil creature token with \"When this token dies, it deals 1 damage to any target.\"",
+				Cost:    effects.LoyaltyCost(0),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.DevilToken(), N: 1}),
 			},
 			{
 				Label:  "−6: You get an emblem with \"At the end of the first combat phase on your turn, untap target creature you control. After this phase, there is an additional combat phase.\"",

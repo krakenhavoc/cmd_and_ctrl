@@ -717,6 +717,11 @@ type PurposeView struct {
 	// death puts back onto the battlefield as a noncreature permanent
 	// (Enduring Curiosity).
 	ReturnsSource string `json:"returns_source,omitempty"`
+	// ReturnsDying: on a triggered row of a permanent, which of its
+	// controller's creatures it returns to the battlefield as they die
+	// (#8176): "nonflying", each nontoken creature without flying
+	// (Luminous Broodmoth).
+	ReturnsDying string `json:"returns_dying,omitempty"`
 	// GraveyardTeamWith: while this card is in its controller's graveyard
 	// and they control a land of this type (lower case), creatures they
 	// control have a keyword (#7141): Brawn "forest". On the card.
@@ -959,6 +964,9 @@ func (p *PurposeView) Priced() bool {
 	// And a graveyard row that returns its card (graveyard_return.go,
 	// #7009).
 	q.ReturnsSource = ""
+	// And a permanent that returns its controller's dying creatures,
+	// which the blocks read (block_returns.go, #8176).
+	q.ReturnsDying = ""
 	// And what a death does by its source's power, and a clause that works
 	// from the graveyard, which the drains and the blocks read (#7141).
 	q.DamageEachOpponentPower, q.GraveyardTeamWith = false, ""
@@ -1668,7 +1676,10 @@ type SweepView struct {
 	// defending player controls is removed, and SparesKeyword is all of
 	// the class it spares (#7499).
 	DefendingPlayer bool `json:"defending_player,omitempty"`
-	// SparesKeyword: a defending_player sweep spares creatures with it.
+	// SparesKeyword: the sweep spares creatures with it: a
+	// defending_player sweep (#7499), and any other ("each creature
+	// without flying", #8191). Sent with partial; with it, the class less
+	// the keyword's holders is the whole set.
 	SparesKeyword string `json:"spares_keyword,omitempty"`
 	// OnlyKeyword: only permanents of the class with this keyword are
 	// removed ("destroy all creatures with flying", #8100). Sent with
@@ -1873,6 +1884,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromGraveyard:          p.LandsFromGraveyard,
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
+		ReturnsDying:                p.ReturnsDying,
 		GraveyardTeamWith:           p.GraveyardTeamWith,
 		GraveyardTeamKeyword:        p.GraveyardTeamKeyword,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic,

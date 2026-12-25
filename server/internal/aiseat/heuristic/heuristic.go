@@ -202,6 +202,9 @@ type state struct {
 	// sweepOnlyKeyword is Config.SweepOnlyKeyword, for sweepRemoves and
 	// sweepShare (only_keyword_sweep.go, #8100).
 	sweepOnlyKeyword bool
+	// sweepSparesKeyword is Config.SweepSparesKeyword, for the same two
+	// (only_keyword_sweep.go, #8191).
+	sweepSparesKeyword bool
 	// menaceTwo is Config.MenaceNeedsTwo, for lethalCombatWith (#6724).
 	menaceTwo bool
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
@@ -400,6 +403,9 @@ type state struct {
 	// bounceRemovalKnown is Config.BounceIgnoresIndestructible for
 	// threatsTo: nor is one that declares RemovesByBounce (#7088).
 	bounceRemovalKnown bool
+	// itemRemovalKnown is Config.ThreatReadsItemRemoval for threatsTo
+	// (item_beyond_destroy.go, #8196).
+	itemRemovalKnown bool
 	// stackExileKnown is Config.StackExileIgnoresIndestructible for
 	// stackHarmToBesides (stack_doom.go, data70).
 	stackExileKnown bool
@@ -500,10 +506,11 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	v := &in.View
 	st := &state{
-		landChoices:      in.Moves,
-		menaceBlocks:     p.cfg.MenaceBlocks,
-		sweepOnlyKeyword: p.cfg.SweepOnlyKeyword,
-		menaceTwo:        p.cfg.MenaceNeedsTwo,
+		landChoices:        in.Moves,
+		menaceBlocks:       p.cfg.MenaceBlocks,
+		sweepOnlyKeyword:   p.cfg.SweepOnlyKeyword,
+		sweepSparesKeyword: p.cfg.SweepSparesKeyword,
+		menaceTwo:          p.cfg.MenaceNeedsTwo,
 		// #7150
 		trimLethal:   p.cfg.SearchLethal && p.cfg.TrimCountsLethalCombat,
 		pendingBatch: p.cfg.SpreadTriggerPicks,
@@ -527,6 +534,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6789 (answers.go): a declared exile is no destroy.
 		exileRemovalKnown:  p.cfg.SurviveSavesByThreat,
 		bounceRemovalKnown: p.cfg.BounceIgnoresIndestructible,
+		itemRemovalKnown:   p.cfg.ThreatReadsItemRemoval,
 		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
 		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
 		// #6850 (sacrifice_exiled.go).
@@ -1382,6 +1390,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// it would leave a held card worth more uncastable.
 		take = -1
 	}
+	if p.activationSpendsNinjaHold(st, moves, take, takeVal, heldNinja, heldNinjaVal) {
+		// #8190 (ninja_hold.go): the activation spends the mana a cast
+		// held for this combat's ninjutsu needs.
+		take = -1
+	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
 		// #6770 (activation_answer.go): the take is worth less than the
 		// activation whose mana it spends.
@@ -1397,6 +1410,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		if why, ok := p.takeShrinksHeldX(st, moves, sink, sinkVal, heldDraw); ok {
 			sink, xNote = -1, why
 		}
+	}
+	if take < 0 && sink >= 0 && p.activationSpendsNinjaHold(st, moves, sink, sinkVal, heldNinja, heldNinjaVal) {
+		// #8190 (ninja_hold.go): so does a sink.
+		sink = -1
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.

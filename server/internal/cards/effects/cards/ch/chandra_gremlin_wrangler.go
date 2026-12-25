@@ -28,9 +28,10 @@ func init() {
 		StartingLoyalty: 3,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 2/2 red Gremlin creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Gremlin"), N: 1}),
+				Label:   "+1: Create a 2/2 red Gremlin creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 red Gremlin"), N: 1}),
 			},
 			{
 				Label: "−2: Chandra, Gremlin Wrangler deals X damage to target creature or player, where X is the number of Gremlins you control.",

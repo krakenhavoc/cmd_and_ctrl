@@ -22,7 +22,7 @@ func init() {
 		Name:         "Swirling Sandstorm",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: a creature with flying is spared.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 5, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 5, Partial: true, SparesKeyword: "flying"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if !effects.FraThresholdMet(ctx.Game, ctx.Controller()) {
 				return nil

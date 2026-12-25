@@ -34,7 +34,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Breathe Flame — Klauth's Will deals X damage to each creature without flying.", nil,
 				func(_ *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.AfrB18DamageEachCreatureWithoutFlying(ctx)
-				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}}),
+				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, SparesKeyword: "flying"}}),
 			effects.ModeWithPurpose(effects.ModeDoing("Smash Relics — Destroy up to X target artifacts and/or enchantments.",
 				effects.SocB10PestInfestationTargets(),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {

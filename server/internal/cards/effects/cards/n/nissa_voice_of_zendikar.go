@@ -1,6 +1,9 @@
 package cardsn
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // Nissa, Voice of Zendikar — Legendary Planeswalker — Nissa {1}{G}{G},
 // loyalty 3 (Oath of the Gatewatch, S82 OLD #5545):
@@ -22,9 +25,10 @@ func init() {
 		StartingLoyalty: 3,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 0/1 green Plant creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 green Plant"), N: 1}),
+				Label:   "+1: Create a 0/1 green Plant creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 0, CreatureTokenToughness: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 green Plant"), N: 1}),
 			},
 			{
 				Label:  "−2: Put a +1/+1 counter on each creature you control.",

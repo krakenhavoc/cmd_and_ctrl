@@ -26,8 +26,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CantGainLife: effects.OpponentsCantGainLife(),
 		Activated: []effects.ActivatedAbility{{
-			Label: "−2: Create a 1/1 red Devil creature token with \"When this token dies, it deals 1 damage to any target.\"",
-			Cost:  effects.LoyaltyCost(-2),
+			Label:   "−2: Create a 1/1 red Devil creature token with \"When this token dies, it deals 1 damage to any target.\"",
+			Cost:    effects.LoyaltyCost(-2),
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.CreateToken{Template: effects.DevilToken(), N: 1}.Apply(effects.NewContext(g, item))
 			},

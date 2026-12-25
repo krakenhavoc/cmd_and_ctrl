@@ -87,8 +87,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+2: Create a Food token.",
-				Cost:  effects.LoyaltyCost(2),
+				Label:   "+2: Create a Food token.",
+				Cost:    effects.LoyaltyCost(2),
+				Purpose: game.Purpose{Tokens: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Template: effects.FoodToken(), N: 1}.Apply(effects.NewContext(g, item))
 				},

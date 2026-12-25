@@ -62,8 +62,9 @@ func init() {
 				Effect:  garrukFight,
 			},
 			{
-				Label: "0: Create a 2/2 green Wolf creature token.",
-				Cost:  effects.LoyaltyCost(0),
+				Label:   "0: Create a 2/2 green Wolf creature token.",
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
+				Cost:    effects.LoyaltyCost(0),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1}.Apply(effects.NewContext(g, item))
 				},
@@ -77,8 +78,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Create a 1/1 black Wolf creature token with deathtouch.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Create a 1/1 black Wolf creature token with deathtouch.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "deathtouch"},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Template: effects.TokenCard("1/1 black Wolf with deathtouch"), N: 1}.Apply(effects.NewContext(g, item))
 				},

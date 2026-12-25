@@ -36,9 +36,10 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 3/2 red and white Spirit creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("3/2 red and white Spirit"), N: 1}),
+				Label:   "+1: Create a 3/2 red and white Spirit creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 2},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("3/2 red and white Spirit"), N: 1}),
 			},
 			{
 				Label:   "−3: Discover 4.",

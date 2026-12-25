@@ -32,7 +32,7 @@ func init() {
 			effects.TriggerWithPurpose(
 				effects.WhenThisEnters("Thundermaw Hellkite — 1 damage to each creature with flying your opponents control, then tap them",
 					thundermawHellkiteEnters),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, OpponentsOnly: true, Partial: true, OnlyKeyword: "flying"}}),
 		},
 	})
 }

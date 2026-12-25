@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		// ADR 0126 §6: only creatures without flying.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true, SparesKeyword: "flying"}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Thunder Dragon — 3 damage to each creature without flying", func(g *game.Game, item *game.StackItem) error {
 				return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 3)

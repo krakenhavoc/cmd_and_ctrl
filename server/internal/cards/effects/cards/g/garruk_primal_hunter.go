@@ -29,9 +29,10 @@ func init() {
 		StartingLoyalty: 3,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "+1: Create a 3/3 green Beast creature token.",
-				Cost:   effects.LoyaltyCost(1),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1}),
+				Label:   "+1: Create a 3/3 green Beast creature token.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 3, CreatureTokenToughness: 3},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("3/3 green Beast"), N: 1}),
 			},
 			{
 				Label: "−3: Draw cards equal to the greatest power among creatures you control.",

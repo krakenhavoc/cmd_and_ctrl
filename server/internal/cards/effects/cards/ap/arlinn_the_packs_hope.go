@@ -61,8 +61,9 @@ func init() {
 				},
 			},
 			{
-				Label: "−3: Create two 2/2 green Wolf creature tokens.",
-				Cost:  effects.LoyaltyCost(-3),
+				Label:   "−3: Create two 2/2 green Wolf creature tokens.",
+				Cost:    effects.LoyaltyCost(-3),
+				Purpose: game.Purpose{Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 2}.Apply(effects.NewContext(g, item))
 				},

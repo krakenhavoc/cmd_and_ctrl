@@ -1362,6 +1362,12 @@ type Purpose struct {
 	// (#7637): Bloodghast's landfall. Not on one that waits for more
 	// (Vengevine, Nether Spirit).
 	ReturnsSource string
+	// ReturnsDying is set on a triggered row of a permanent that returns
+	// its controller's creatures to the battlefield as they die (#8176):
+	// ReturnsDyingNonflying, each nontoken creature they control without
+	// flying (Luminous Broodmoth). A reader treats the kill of such a
+	// creature as no card gone while the permanent stays. Not an amount.
+	ReturnsDying string
 	// GraveyardTeamWith: the land type its controller must control for
 	// this card, while it is in their graveyard, to give creatures they
 	// control a keyword (#7141): Brawn's "Forest", in lower case. The
@@ -2950,9 +2956,12 @@ type Sweep struct {
 	// and SparesKeyword are the whole printed set, whatever Partial says:
 	// Partial stays for a reader that knows neither.
 	DefendingPlayer bool
-	// SparesKeyword is a keyword whose holders a DefendingPlayer sweep
-	// spares: Scalding Salamander's "each creature without flying"
-	// (#7499). Declared with Partial.
+	// SparesKeyword is a keyword whose holders the sweep spares: Scalding
+	// Salamander's DefendingPlayer "each creature without flying" (#7499),
+	// and since #8191 any sweep's, such as Earthquake's. Declared with
+	// Partial, which a reader that does not know it still prices as an
+	// upper bound; with it, Matches less the keyword's holders is the
+	// whole printed set.
 	SparesKeyword string
 	// OnlyKeyword is a keyword the sweep's class must also have: it
 	// removes only the permanents of Matches with it. Whiptongue
@@ -3601,4 +3610,8 @@ const (
 	ReturnsSourceEncore      = "encore"
 	// ReturnsSourceNoncreature is for a self_dies trigger alone (#7141).
 	ReturnsSourceNoncreature = "noncreature"
+	// ReturnsDyingNonflying is Purpose.ReturnsDying for a permanent that
+	// returns each nontoken creature its controller controls without
+	// flying as it dies (#8176: Luminous Broodmoth).
+	ReturnsDyingNonflying = "nonflying"
 )

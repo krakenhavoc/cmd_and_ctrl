@@ -42,6 +42,8 @@ func TestCombatDamageKillsTheCommander(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.CommanderKillByRecast = false
+	// #8195's CommanderCapCounters prices the same lost counters.
+	cfg.CommanderCapCounters = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
 			t.Errorf("%s: with the switch off it still agrees; it is not what fixes it", r.ID)

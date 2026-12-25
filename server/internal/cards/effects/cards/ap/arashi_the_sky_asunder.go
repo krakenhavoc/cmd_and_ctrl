@@ -35,7 +35,7 @@ func init() {
 			},
 			{
 				Label:   "Channel — {X}{G}{G}, Discard this card: It deals X damage to each creature with flying.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true}},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountIsX: true, Partial: true, OnlyKeyword: "flying"}},
 				Cost:    effects.Plus(effects.ManaCost("{X}{G}{G}"), effects.DiscardThis()),
 				Zones:   []game.ZoneKind{game.ZoneHand},
 				Effect:  effects.OldB584SourceDealsXToEach(effects.HasKeyword("flying")),
