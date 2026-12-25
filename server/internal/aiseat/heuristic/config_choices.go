@@ -249,6 +249,13 @@ type ChoiceConfig struct {
 	// riot takes haste whenever the creature could attack: Grumgully,
 	// Taurean Mauler and Gyre Sage took haste and stayed home.
 	RiotPricesHaste bool
+	// PricePhaseOutPicks prices a phase-out pick (Ripples of Potential,
+	// Change of Plans; the `phase_out` destination) by what it saves: a
+	// permanent an opposing attacker or stack item threatens is phased
+	// out, and the rest are kept (phase_out_pick.go, #8313). Off (the
+	// baseline and `heuristic-without:PricePhaseOutPicks`) "choose
+	// nothing" wins at the flat score.
+	PricePhaseOutPicks bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -322,6 +329,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.DeclineUpToPicks = true
 	// #8306: riot's haste only for an attack worth the counter.
 	c.RiotPricesHaste = true
+	// #8313: Ripples of Potential phases out what is threatened.
+	c.PricePhaseOutPicks = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -362,4 +371,5 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.ChosenTypeKeepsMost = false
 	c.DeclineUpToPicks = false
 	c.RiotPricesHaste = false
+	c.PricePhaseOutPicks = false
 }

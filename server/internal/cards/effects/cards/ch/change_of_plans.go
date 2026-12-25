@@ -160,7 +160,9 @@ func changeOfPlansAskPhaseOut(g *game.Game, controller uuid.UUID, all []uuid.UUI
 		Max:      len(cands),
 		Zone:     game.ZoneBattlefield,
 		LiveZone: game.ZoneBattlefield,
-		ThenKey:  changeOfPlansPhaseOut,
+		// #8313: a phase-out pick, as Ripples of Potential's.
+		Destination: game.ChoosePhaseOut,
+		ThenKey:     changeOfPlansPhaseOut,
 	})
 	return nil
 }

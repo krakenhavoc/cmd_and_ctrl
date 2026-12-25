@@ -1136,6 +1136,10 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			}
 		}
 	}
+	// #8317 (held_steals.go): a Sower holding a card is worth a block.
+	if free <= 0 && !exposed {
+		exposed = p.holderExposed(st, atk, blockers)
+	}
 	if free <= 0 && !exposed {
 		if declaredPower+combatPower(atk) >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
 			return damage + p.cfg.LethalBonus, "lethal, unblockable"
@@ -1155,6 +1159,8 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	}
 	// #6609: what my death triggers pay for it (attack_blocks.go).
 	killed -= p.attackerDeathValue(st, atk)
+	// #8317 (held_steals.go): and the card a holder of the bot's holds.
+	killed += st.ownHeldValue(p.cfg, atk)
 
 	// The defender blocks with whichever creature profits them most.
 	worst := 0.0

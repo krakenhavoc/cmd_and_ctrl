@@ -815,6 +815,11 @@ the permission.
 and does nothing else to them (Benthic Anomaly), and on a populate's
 `choose_cards` pick (#7150).
 
+`"phase_out"` (2026-12-25, #8313) is a pick whose named permanents phase
+out and nothing else happens to them (Ripples of Potential, Change of
+Plans; CR 702.26). The candidates an opposing attacker or an opposing
+stack item threatens are listed first.
+
 A pick over the cards the chooser owns outside the game (a wish, Extrapolate
 the Impossible; [ADR 0191](decisions/0191-a-sideboard-is-the-outside-the-game-pool.md))
 declares `choose_destination: "outside"`: the named cards come in from the

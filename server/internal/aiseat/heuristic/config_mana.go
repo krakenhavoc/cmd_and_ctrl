@@ -480,6 +480,12 @@ type ManaConfig struct {
 	// baseline) a kicked cast's optional_costs read as a non-mana cost,
 	// so Chalice, which makes no mana unkicked, is never an idle rock.
 	IdleRockPaysKicker bool
+	// TakeKeepsCrackMana (judged81, crack_mana.go) keeps, in the bot's
+	// own turn, an activation worth less than a one-shot crack (a Clue)
+	// waiting for the turn's leftover window from spending that crack's
+	// mana. Off (the baseline and `heuristic-without:TakeKeepsCrackMana`)
+	// Tocasia's Dig Site's surveil took the mana three Clues needed.
+	TakeKeepsCrackMana bool
 }
 
 // manaDefaults sets the shipped values.
@@ -600,6 +606,8 @@ func manaDefaults(c *ManaConfig) {
 	c.RockCountsCastCounters = true
 	// #8016: an idle Chalice is cast with its kicks.
 	c.IdleRockPaysKicker = true
+	// judged81: an activation keeps a waiting Clue's mana.
+	c.TakeKeepsCrackMana = true
 }
 
 // manaBaseline turns off what BaselineConfig leaves out.
@@ -673,4 +681,5 @@ func manaBaseline(c *ManaConfig) {
 	c.WantedRockCostsMana = false
 	c.RockCountsCastCounters = false
 	c.IdleRockPaysKicker = false
+	c.TakeKeepsCrackMana = false
 }

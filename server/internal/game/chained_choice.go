@@ -803,4 +803,10 @@ const (
 	// makes a copy of one of them (Benthic Anomaly, #6764). The bot names
 	// the best of each player's.
 	ChooseToCopy ChooseDestination = "copy"
+	// ChoosePhaseOut: the named permanents phase out (CR 702.26), and
+	// nothing else happens to them (Ripples of Potential, Change of
+	// Plans, #8313). The enumerator offers the ones an opposing attacker
+	// or an opposing stack item threatens first, and the bot phases out
+	// what is threatened.
+	ChoosePhaseOut ChooseDestination = "phase_out"
 )

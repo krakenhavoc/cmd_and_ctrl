@@ -17,3 +17,6 @@ subset ranks below it, and with nothing suggested it chooses nothing.
 The same table of harmful counters serves the client's pre-selection and
 the bot, so they cannot drift. The model tiers get the same move list and
 the same labels (`proliferate <name> …`, seats by name).
+
+Ripples of Potential's phase-out pick, which follows its proliferate, is in
+[8313-a-phase-out-pick-phases-out-what-is-threatened.md](8313-a-phase-out-pick-phases-out-what-is-threatened.md).

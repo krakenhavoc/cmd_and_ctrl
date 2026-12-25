@@ -1151,3 +1151,21 @@ a mode clause that declares `ModeSpec.RememberAs` (one name per option) has the 
 as the trigger is queued, which is when the mode is chosen (CR 700.2b), so a countered trigger's choice is still
 remembered and a later choice replaces it. A chapter that reads it is an ordinary `ChapterTrigger` whose trigger
 condition also asks for the name. Snapshot: additive (`rememberedChoice` on a card). No func reachable from `Game`.
+
+## Amendment 2026-12-25 — a card the dump holds only as a reversible_card (#8282)
+
+Decision 7 made `reversible_card` a placeholder: its top-level `oracle_id`, `mana_cost` and `type_line` are null, and the
+card is on its faces. That stays the rule. One exception is added, in `cards.Index.Load` (`soleReversibles`,
+`server/internal/cards/reversible.go`): a reversible whose two faces are one ordinary card (one face `oracle_id`, face
+`layout` `normal`, the same name, type line, cost and text) is read as that card, from face 0, keeping the printing's own
+ID, set, legalities, colour identity and keywords, **only when no other record of that oracle ID is playable**.
+
+Why: the reduced dump the cloud routines deal from (`work/s82-cards`, 41,729 records) holds about thirty cards only as
+Secret Lair reversibles, Anointed Procession and Dragonlord Ojutai among them, so three shipped decks did not load from it
+and every lane flattened the dump by hand. Scryfall's full `default_cards` file, which production loads, has an ordinary
+printing of each, so production resolves every name, oracle ID and printing exactly as before: with an ordinary printing
+present the reversible record stays a placeholder in every map. Face 0 is the printed card, so no card reads stronger or
+weaker than printed. A reversible of anything else stays a placeholder: an omen or adventure (Scryfall repeats one half's
+text on both faces), a token, or two different cards. The pass runs after every record is read and walks the candidates
+in ID order, so the answer does not depend on the dump's order (#7509). `cards.CardFace` gains `oracle_id` and `layout`,
+read from the dump and omitted on the wire when empty. No snapshot or game change.

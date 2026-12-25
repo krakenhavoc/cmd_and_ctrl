@@ -188,6 +188,13 @@ type AnswerConfig struct {
 	// Swords at its own Kamber over the Sower). On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:PriceHeldSteals`.
 	PriceHeldSteals bool
+	// PriceOwnHolders prices the death of the bot's own holder (its Sower
+	// of Temptation) in combat with the opponent's card it holds, and
+	// reads such an attacker as exposed to any free blocker that kills it
+	// (held_steals.go, #8317: the Sower at Ugin past Atraxa). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:PriceOwnHolders`.
+	PriceOwnHolders bool
 	// DamagePicksReadCombat prices a trigger's or a copy's target by the
 	// damage that lands beside it: a point at a seat the swing kills with none
 	// to spare is worth its margin, and a copy counts the copies still to be
@@ -1217,6 +1224,7 @@ func answerDefaults(c *AnswerConfig) {
 	// #7022: a stolen permanent leaves with its owner.
 	c.StealLeavesWithOwner = true
 	c.PriceHeldSteals = true
+	c.PriceOwnHolders = true
 	// #7782: a steal at its own permanent does nothing.
 	c.StealOwnDeclined = true
 	// #7099: a pick in combat reads the damage already coming.
@@ -1415,6 +1423,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.PriceHeldSteals = false
+	c.PriceOwnHolders = false
 	c.StealOwnDeclined = false
 	c.DamagePicksReadCombat = false
 	c.DamageKillsWalker = false
