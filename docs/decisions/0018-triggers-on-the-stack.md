@@ -6349,3 +6349,41 @@ No snapshot, wire or closure-field change.
   Crawler on the board, or an opponent with an empty library, still asks.
 
 **Back-out.** Restoring Takenuma's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-third) — a death trigger that only schedules a delayed return of its card, with a footprint (#8089) · Accepted · S75
+
+The same Planechase audit (#8089) found Agyrem's two death rows ("return the white creature to the battlefield", "return
+the nonwhite creature to its owner's hand", each "at the beginning of the next end step") declaring no footprint. A
+wipe under Agyrem asked for the order of every one of them (seed 4501000 T6: an 11-trigger prompt), though each only
+creates a delayed trigger for its own card.
+
+1. **One step.** `FootprintScheduleForEventCard` ("schedule_for_event_card"): one delayed trigger is created naming the
+   card the item's triggering `EventLTB` moved, if that card is still in a graveyard and is not a token (CR 603.7a: the
+   delayed ability exists from when the item resolves). Creating it emits no event and changes no object, player or
+   zone, so the step declares only a read of that card, and that the item reads its own event (two items of the row
+   name different cards). An exit that names no card is refused. The primitive is `effects.ScheduleForTheDeadCard`
+   (`Label`, `Body`), Agyrem's former closure moved as it was; both death rows are now a `Do` of it in the same slots,
+   keeping their catalog refs, and the delayed bodies' keys are unchanged.
+2. **The argument.** Each item touches only its own card, read as it sits in the graveyard as the item resolves, so
+   another item that moves or changes that card ties with it (an object tie, which asks), and a player the batch could
+   take out of the game who owns it is the elimination rule's (CR 800.4a takes their cards with them). The delayed
+   triggers the items leave differ only in the order they wait in, and they are ordered on their own, by the same
+   check, when they trigger at the end step. So the order the items resolve in never shows.
+3. **Not covered.** The end-step returns themselves (Agyrem's two delayed bodies) still declare no footprint and keep
+   asking; returning creatures one at a time can show (an entry watcher between them). Ten Wizards Mountain's two rows
+   and Takenuma's chaos bounce need kinds this amendment does not add: a keyword grant to a locked-in set of
+   creatures beside a counter on one of them is an object tie today, and commuting the two needs its own argument.
+
+No snapshot, wire or closure-field change: the delayed trigger and its body are what they were.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ScheduleForTheDeadCard` on an opponent's destroyed creature queues
+  one delayed trigger naming that card, emits nothing, and declares the card read.
+- `effects/tests/to/trigger_independence_agyrem_8089_test.go`: a wipe of Zulaport Cutthroat and four creatures across
+  two players under Agyrem (five returns beside three drains) resolves with no prompt (on the base it asked "The game
+  can't tell whether the order of these triggers matters"), the drains land, five returns wait, and at the end step the
+  white creatures come back and the nonwhite ones go to their owners' hands. An opponent at 1 life whose cards are among
+  the dead still asks (elimination).
+
+**Back-out.** Restoring Agyrem's closure body brings the prompt back.

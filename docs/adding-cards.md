@@ -9322,6 +9322,10 @@ triggering draw step, #7984),
 `TheLeaverControllerDraws` (a "whenever a creature leaves the
 battlefield" row's "its controller draws N cards", read off the
 triggering exit's controller as the creature last existed, #8089),
+`ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
+the beginning of the next end step" row: one delayed trigger with your
+`Body` for the card the triggering exit moved, if it is still in a
+graveyard and not a token; Agyrem, #8089),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is

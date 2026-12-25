@@ -113,6 +113,15 @@ const (
 	// WithCounters marks the return that gives each creature or
 	// planeswalker an additional counter (Semester's End).
 	FootprintReturnExiled FootprintKind = "return_exiled"
+	// FootprintScheduleForEventCard: one delayed trigger is created
+	// naming the card the item's triggering EventLTB moved, if that card
+	// is still in a graveyard and not a token (Agyrem's "return it ... at
+	// the beginning of the next end step", CR 603.7a, #8089). Creating it
+	// emits no event and changes no object, player or zone; the step
+	// reads the card, so another item that moves or changes it ties with
+	// it. The delayed trigger it leaves is ordered on its own when it
+	// triggers, so the order two of them were created in never shows.
+	FootprintScheduleForEventCard FootprintKind = "schedule_for_event_card"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1446,7 +1455,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
-			FootprintCondition:
+			FootprintScheduleForEventCard, FootprintCondition:
 		default:
 			return true
 		}
@@ -1466,7 +1475,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintCondition:
+			FootprintPumpSource, FootprintScheduleForEventCard, FootprintCondition:
 		default:
 			return true
 		}
@@ -1738,6 +1747,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
 	case FootprintReturnExiled:
 		return g.addReturnExiledStepLocked(a, s, targets)
+	case FootprintScheduleForEventCard:
+		// The card the triggering exit moved. No exit, or one that names
+		// no card: refused. Whether it is still in a graveyard is read as
+		// the item resolves, so the card is read here, and the item reads
+		// its own event (two of them name different cards).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		a.reads[t.Trigger.Event.CardID] = true
+		a.ownReads = true
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N
