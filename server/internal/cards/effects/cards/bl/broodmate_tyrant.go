@@ -27,7 +27,7 @@ func init() {
 		Name:            "Broodmate Tyrant",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
+		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 5, CreatureTokenToughness: 5, CreatureTokenKeywords: "flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Broodmate Tyrant — create a 5/5 red Dragon with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 red Dragon with flying"), N: 1})),

@@ -5181,7 +5181,9 @@ and a bounce ends it), never below `TokenWeight`. A token with no
 declared body keeps the flat `TokenWeight` (0.50). Migratory Route's four
 1/1 fliers priced 0.80 against the 2–8 a five-mana creature prices, and
 were never cast in 5 precon seat-games; Migratory Route, Wolfwillow
-Haven's Wolf and Ant Queen's Insect now declare their bodies.
+Haven's Wolf and Ant Queen's Insect now declare their bodies. So does
+Ulamog's Dreadsire's "{T}: Create a 10/10" (#8075): with no declared
+body it priced +0.20 and was never activated in 39 offers at 6 life.
 `BaselineConfig()` turns it off; `heuristic-flattokens` seats today's
 heuristic without it.
 

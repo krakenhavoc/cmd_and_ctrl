@@ -35,6 +35,13 @@ func TestArenaTokenMakersDeclareTheirBodies(t *testing.T) {
 		{"Liliana, Death's Majesty", "7fca595e-1902-40fd-a359-622caa612b6a", 0, 1, 2, 2, ""},
 		{"Lingering Souls", "0b8c3337-04dd-4798-8203-6d8b8cfb936b", -1, 2, 1, 1, "flying"},
 		{"Raise the Alarm", "5b2364d7-a811-4595-a1b4-224c70555ffa", -1, 2, 1, 1, ""},
+		// data82 (#8075): Ulamog's Dreadsire's 10/10 was +0.20 and never
+		// made in 39 offers.
+		{"Ulamog's Dreadsire", "2afefaab-c614-4fca-afba-d8d206d9a8b9", 0, 1, 10, 10, ""},
+		{"Skycat Sovereign", "84adce5c-39c7-425e-b163-4a1a3977364b", 0, 1, 1, 1, "flying"},
+		{"Ugin, the Ineffable", "18bdc181-9592-4147-81fb-7f83ce137f70", 0, 1, 2, 2, ""},
+		{"Broodmate Tyrant", "9b984236-39cf-4552-827b-e81c26cfb388", -1, 1, 5, 5, "flying"},
+		{"Deep Forest Hermit", "80e9a42e-f4f4-4bfc-91a2-ad124737dca2", -1, 4, 1, 1, ""},
 	} {
 		spec, ok := effects.Lookup(tc.oracleID)
 		if !ok {

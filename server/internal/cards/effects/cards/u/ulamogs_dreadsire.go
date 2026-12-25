@@ -34,7 +34,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Create a 10/10 colorless Eldrazi creature token.",
 			Cost:    effects.TapCost(),
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 10, CreatureTokenToughness: 10},
 			Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("10/10 colorless Eldrazi"), N: 1}),
 		}},
 	})
