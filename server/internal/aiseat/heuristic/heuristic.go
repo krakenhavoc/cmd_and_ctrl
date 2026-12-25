@@ -384,6 +384,9 @@ type state struct {
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
+	// sacGainBlocks is Config.SacrificeGainBlocks for the same functions
+	// (sacrifice_gain_blocks.go).
+	sacGainBlocks bool
 	// blockBase is, inside decideBlock under Config.BlockOwnDamageBonus,
 	// the board's own card for each creature whose damage the block's
 	// copy of the board changed (block_own_amps.go, #7141). Nil
@@ -534,6 +537,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		step:         v.Turn.Step,
 		// #6727 (lifelink_blocks.go).
 		lifelinkBlocks: p.cfg.LifelinkBlocks,
+		// #8233 (sacrifice_gain_blocks.go).
+		sacGainBlocks: p.cfg.SacrificeGainBlocks,
 		// #6638 (damage_bonus.go).
 		damageAmps:  p.cfg.DamageAmplifiers,
 		counterAmps: p.cfg.CounterDamageDoublers,

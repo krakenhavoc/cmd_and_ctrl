@@ -103,6 +103,12 @@ type BlockConfig struct {
 	// gain by blocking (lifelink_blocks.go, #6727). On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nolifelinkblocks`.
 	LifelinkBlocks bool
+	// SacrificeGainBlocks counts, in the same checks, the life that seat
+	// gains by sacrificing its creatures to a free outlet it controls
+	// through its own life-gain death payoffs and doublers
+	// (sacrifice_gain_blocks.go, #8233). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SacrificeGainBlocks`.
+	SacrificeGainBlocks bool
 	// MenaceBlocks makes the combat block model (matchBlocks) read
 	// menace: an attacker with menace that fewer than two of the
 	// defender's blockers could block goes through (CR 702.111b). Before,
@@ -668,6 +674,8 @@ func blockDefaults(c *BlockConfig) {
 	c.PurposedRowsKeepBlocker = true
 	// #6727: a lifelink blocker's gain counts against a kill.
 	c.LifelinkBlocks = true
+	// #8233: a free outlet's death-payoff gain counts against a kill.
+	c.SacrificeGainBlocks = true
 	// #6610: one blocker cannot stop a menace attacker.
 	c.MenaceBlocks = true
 	c.ExtraBodiesBlock = true
@@ -909,6 +917,7 @@ func blockBaseline(c *BlockConfig) {
 	c.StationStopsWhenFull = false
 	c.PurposedRowsKeepBlocker = false
 	c.LifelinkBlocks = false
+	c.SacrificeGainBlocks = false
 	c.MenaceBlocks = false
 	c.ExtraBodiesBlock = false
 	c.BlockKillsYield = false
