@@ -108,7 +108,8 @@ test.describe("lobby — admin flow", () => {
       headers: { Authorization: `Bearer ${adminToken}` },
     });
     expect(settings.ok(), await settings.text()).toBe(true);
-    expect(((await settings.json()) as { casual?: boolean }).casual).toBe(true);
+    const body = (await settings.json()) as { settings: { casual?: boolean } };
+    expect(body.settings.casual).toBe(true);
   });
 
   test("a blank game name creates a table with a generated name (#2630)", async ({
