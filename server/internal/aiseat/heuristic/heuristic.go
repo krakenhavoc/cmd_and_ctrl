@@ -3931,6 +3931,14 @@ type Config struct {
 	SacrificeDiesCredit bool
 	DamageByKills       bool
 	FoodByLife          bool
+	// DamageLordShrink counts, in DamageByKills's price, a blocker that
+	// dies only because the same division kills the anthem lord it
+	// shares a controller and a type with: its damage reaches its
+	// toughness less the lord's bonus (damage_lord_shrink.go, #8073).
+	// Off, the arena's `heuristic-without:DamageLordShrink`, 4 to
+	// Squirrel Mob beat 2 to Squirrel Sovereign and 3 to Mob, which
+	// kills both. On in DefaultConfig; off in BaselineConfig.
+	DamageLordShrink bool
 	// FoodReadsThreat prices FoodByLife's Food at the life the bot would
 	// be on after the biggest opposing board's next swing, not at its
 	// life now (food_treasure.go, #7475). Needs FoodByLife. On in
@@ -8621,6 +8629,8 @@ func DefaultConfig() Config {
 		// #6901: Solemn's draw, the lord's kill, Food at low life.
 		SacrificeDiesCredit: true,
 		DamageByKills:       true,
+		// #8073: a lord's death shrinks a damaged blocker into lethal.
+		DamageLordShrink: true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
 		// #7641: combat choices read the opposing board.
@@ -10630,6 +10640,7 @@ func BaselineConfig() Config {
 	c.UntaxedFocus = false
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
+	c.DamageLordShrink = false
 	c.CommanderKillByRecast = false
 	c.KillReadsAbilityThreat = false
 	c.ProtectionReadsCombat = false
