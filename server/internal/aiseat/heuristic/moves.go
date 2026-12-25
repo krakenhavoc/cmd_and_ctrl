@@ -1621,6 +1621,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// data35: an edict bullet at a player with nothing to sacrifice
 	// (edict_bullets.go).
 	targetV -= p.emptyEdictWaste(st, card, cp, targets, castEntry)
+	// #8198: a modal bullet's token copy of the bot's own permanent, by
+	// the copy (spree_copy_mode.go).
+	targetV += p.modeTokenCopyDelta(st, card, cp, targets)
 	// #7451: a modal bullet that helps the player it picks is priced by
 	// the help, not as damage at that player (player_bullets.go).
 	targetV += p.playerBulletDelta(st, card, cp, targets, castEntry)

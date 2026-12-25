@@ -965,6 +965,18 @@ to a summoning-sick Salvation Colossus, and Arachnogenesis stayed in hand.
 `heuristic-without:AttackKeepsShield` turns it off; `BaselineConfig` leaves it
 off.
 
+With `Config.PriceModeTokenCopies` (`spree_copy_mode.go`, #8198), a modal
+card's bullet that makes a token copy of the bot's own permanent is priced by
+the copy. Three Steps Ahead's copy bullet declares `makes_token_copy`, so a
+copy of a legend the bot already controls is read as above. A Spree bullet
+whose copy the legend rule leaves worth nothing is charged half
+`OwnPermanentTarget`, so the same cast without it ranks above it; any other
+copy gets `copyPickTie` on the copy's worth, as `copy_pick.go` prices a
+trigger's copy. Before it the azorius seat copied its own Dragonlord Ojutai
+(seed 11500105 round 5), tied with a copy of its Fellwar Stone.
+`heuristic-without:PriceModeTokenCopies` turns it off; `BaselineConfig` leaves
+it off.
+
 With `Config.CommanderKillByRecast` (`commander_kill.go`, #7316), an
 opposing commander that a division of the bot's combat damage kills counts
 at what the death costs its owner: the mana of its next cast (its mana
