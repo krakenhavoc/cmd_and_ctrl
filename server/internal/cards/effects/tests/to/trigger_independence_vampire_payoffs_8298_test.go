@@ -16,10 +16,9 @@ import (
 // either beside drains goes on with no prompt, and a batch whose order
 // shows still asks.
 
-const (
-	cordialVampireOracle = "d61fb9e8-d05a-481a-a90f-5def300c9abb"
-	elendaOracle         = "ce35f262-b93f-4409-8b33-26a7ed7abac8"
-)
+// cordialVampireOracle is declared in
+// trigger_order_suggest_departed_power_8285_test.go.
+const elendaOracle = "ce35f262-b93f-4409-8b33-26a7ed7abac8"
 
 func TestTheVampirePayoffsDeclareFootprints(t *testing.T) {
 	rows := game.CatalogTriggers(cordialVampireOracle)
