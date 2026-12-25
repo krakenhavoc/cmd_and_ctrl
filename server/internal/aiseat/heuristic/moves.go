@@ -770,6 +770,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #8302: a Labyrinth of Skophos at an attacker aimed at someone
+		// else (combat_removal_pick.go).
+		if p.cfg.CombatRemovalAimsAtMe && !across && src != nil {
+			if combatRemovalRow(rowAt(src, cp.AbilityIndex)) && st.combatRemovalElsewhere(cp.Targets) {
+				return emptyActivation, "activate: that attacker is not attacking me"
+			}
+		}
 		// #7627: a row that declares it only taps (tap_entries.go).
 		if !across && src != nil {
 			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {

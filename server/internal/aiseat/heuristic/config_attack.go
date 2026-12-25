@@ -11,6 +11,14 @@ type AttackConfig struct {
 	// stranded Gisela in the main phase. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:WaitPastGoadEnds`.
 	WaitPastGoadEnds bool
+	// CombatRemovalAimsAtMe declines the pick of a row of the bot's own
+	// that declares RemovesAttacker (Labyrinth of Skophos) when the pick
+	// is an opponent's attacker aimed at another player or at a permanent
+	// the bot doesn't control (combat_removal_pick.go, #8302). Off,
+	// `heuristic-without:CombatRemovalAimsAtMe`, the pick is priced as
+	// removal whoever the attacker attacks. On in DefaultConfig; off in
+	// BaselineConfig.
+	CombatRemovalAimsAtMe bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -905,6 +913,8 @@ type AttackConfig struct {
 
 // attackDefaults sets the shipped values.
 func attackDefaults(c *AttackConfig) {
+	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
+	c.CombatRemovalAimsAtMe = true
 	c.PriceExert = true
 	c.ExertCostWeight = 1.00
 	// #6922: Aurelia's five-attacker trigger.
@@ -1138,6 +1148,7 @@ func attackDefaults(c *AttackConfig) {
 
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
+	c.CombatRemovalAimsAtMe = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
 	// ADR 0130 §9: exert, never taken before it.

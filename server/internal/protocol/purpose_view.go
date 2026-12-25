@@ -73,6 +73,9 @@ type PurposeView struct {
 	// NeedsAttackers: the row reads only the creatures attacking as it
 	// resolves, and does nothing while none is (#7573).
 	NeedsAttackers bool `json:"needs_attackers,omitempty"`
+	// RemovesAttacker: the row's whole effect removes its target
+	// attacking creature from combat (Labyrinth of Skophos, #8302).
+	RemovesAttacker bool `json:"removes_attacker,omitempty"`
 	// EmptyWhen names the board on which an activated row does nothing
 	// (#7613): "without_combat", "under_own_copy", "on_noncreature" or
 	// "without_hand" (game.EmptyCase).
@@ -983,6 +986,9 @@ func (p *PurposeView) Priced() bool {
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
+	// Nor whose attacker it takes out of combat, which the pick reads
+	// (#8302, combat_removal_pick.go).
+	q.RemovesAttacker = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -1822,6 +1828,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		NeedsExiledCard:             p.NeedsExiledCard,
 		ExiledCardForToken:          p.ExiledCardForToken,
 		NeedsAttackers:              p.NeedsAttackers,
+		RemovesAttacker:             p.RemovesAttacker,
 		EmptyWhen:                   string(p.EmptyWhen),
 		TargetMills:                 p.TargetMills,
 		EachOpponentMills:           p.EachOpponentMills,

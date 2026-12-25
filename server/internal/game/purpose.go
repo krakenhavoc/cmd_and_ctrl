@@ -318,6 +318,12 @@ type Purpose struct {
 	// flying, its controller may pay {1}". A reader holds it outside
 	// combat; the row's Answers say what it does under an attack.
 	NeedsAttackers bool
+	// RemovesAttacker is set on an activated row whose whole effect
+	// removes its target attacking creature from combat (CR 506.4):
+	// Labyrinth of Skophos's "Remove target attacking or blocking creature
+	// from combat" (#8302). The damage it stops is whatever that attacker
+	// was aimed at, so the reader asks whom. Refused off an activated row.
+	RemovesAttacker bool
 	// EmptyWhen names a board on which an activated row does nothing for
 	// its controller, so its cost buys nothing (#7613).
 	EmptyWhen EmptyCase

@@ -5444,6 +5444,9 @@ export interface PurposeView {
   // An activated row that reads only the creatures attacking as it
   // resolves, and does nothing while none is (#7573).
   needs_attackers?: boolean;
+  // #8302: the row's whole effect removes its target attacking creature
+  // from combat (Labyrinth of Skophos).
+  removes_attacker?: boolean;
   // #7613: the board on which an activated row does nothing, the cards its
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
