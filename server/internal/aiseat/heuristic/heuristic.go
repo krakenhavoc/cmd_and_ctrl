@@ -3392,6 +3392,13 @@ type Config struct {
 	// (enter_exile_each.go, #7986). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:PriceEnterExileEach`.
 	PriceEnterExileEach bool
+	// PriceCrownCasts prices a permanent whose enters row makes the bot
+	// the monarch (Purpose.BecomesMonarch, crown_cast.go, #8104) at
+	// CrownCards cards, the crown #7225's attacks are priced by, while
+	// the bot is not the monarch. Off, the arena's
+	// `heuristic-without:PriceCrownCasts`, Court of Locthwain was a flat
+	// +2.00 and never cast. On in DefaultConfig; off in BaselineConfig.
+	PriceCrownCasts bool
 	// PriceEnterDamage prices a permanent whose enters trigger deals
 	// damage to a creature an opponent controls (Purpose.EntersDamagesCreature)
 	// by the best opposing creature that damage kills (enter_damage.go,
@@ -8610,6 +8617,8 @@ func DefaultConfig() Config {
 		PriceTokenDoublers: true,
 		// #7986: and a per-opponent enters exile (enter_exile_each.go).
 		PriceEnterExileEach: true,
+		// #8104: a cast that takes the crown.
+		PriceCrownCasts: true,
 		// #8051: and one that damages an opposing creature.
 		PriceEnterDamage: true,
 		// #7900: an enters trigger's reanimation is priced with its return.
@@ -10723,6 +10732,7 @@ func BaselineConfig() Config {
 	c.PriceFirstMainRows = false
 	c.PriceTokenDoublers = false
 	c.PriceEnterExileEach = false
+	c.PriceCrownCasts = false
 	c.PriceEnterDamage = false
 	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false

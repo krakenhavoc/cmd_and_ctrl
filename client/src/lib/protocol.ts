@@ -5518,6 +5518,9 @@ export interface PurposeView {
   face_down?: number;
   // ADR 0129 §7: energy counters it gives its controller.
   energy?: number;
+  // #8104: the row makes its controller the monarch ("When this enters,
+  // you become the monarch").
+  becomes_monarch?: boolean;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's

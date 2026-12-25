@@ -355,6 +355,9 @@ type PurposeView struct {
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
 	Energy int `json:"energy,omitempty"`
+	// BecomesMonarch: the row makes its controller the monarch ("When
+	// this enters, you become the monarch", #8104).
+	BecomesMonarch bool `json:"becomes_monarch,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -921,6 +924,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamCounters, q.TeamSubtype, q.TeamCountersSourcePower = 0, "", false
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the crown an enters row takes, which the cast reads
+	// (crown_cast.go, #8104).
+	q.BecomesMonarch = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -1774,6 +1780,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
+		BecomesMonarch:              p.BecomesMonarch,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,

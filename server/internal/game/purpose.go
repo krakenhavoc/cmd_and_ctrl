@@ -700,6 +700,12 @@ type Purpose struct {
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
 	// ("you get {E} for each creature you control") is not declared.
 	Energy int
+	// BecomesMonarch is set on a row that makes its controller the
+	// monarch (CR 725): "When this enters, you become the monarch" on the
+	// Courts, Regal Behemoth and Palace Jailer (#8104). The monarch draws
+	// a card at the beginning of their end step until combat damage takes
+	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
+	BecomesMonarch bool
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
