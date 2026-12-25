@@ -1,6 +1,7 @@
 package protocol
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -56,6 +57,65 @@ func TestLookOptionsCarryPurposeAndRows(t *testing.T) {
 	}
 	if n := len(FilterViewFor(ViewOfGame(g), them.ID.String()).PendingChoices[0].Options); n != 0 {
 		t.Errorf("the opponent sees %d looked-at cards", n)
+	}
+}
+
+// #7623: a removal spell's legal targets on a look's option follow its own
+// filter, so a policy can tell what a narrow answer reaches: Doom Blade has
+// no black creature, Naturalize no creature, Stroke of Midnight no land.
+func TestLookOptionTargetsFollowTheSpellsFilter(t *testing.T) {
+	g := newTwoSeatGame(t)
+	me, them := g.Seats[0], g.Seats[1]
+	names := map[string]string{}
+	for _, c := range []struct{ name, typeLine, color string }{
+		{"black creature", "Creature — Zombie", "B"},
+		{"green creature", "Creature — Bear", "G"},
+		{"artifact", "Artifact", ""},
+		{"land", "Land", ""},
+	} {
+		card := game.NewCard(c.name, them.ID)
+		card.TypeLine, card.Controller = c.typeLine, them.ID
+		if c.color != "" {
+			card.Colors = []string{c.color}
+		}
+		names[card.InstanceID.String()] = c.name
+		g.Battlefield.PushTop(card)
+	}
+	for name, oracle := range map[string]string{
+		"Doom Blade":         "59e7f2ae-4535-4191-98be-3e65b6b2befa",
+		"Naturalize":         "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
+		"Stroke of Midnight": "9a107e48-3d50-4941-95b1-10f2b29a4245",
+	} {
+		c := game.NewCard(name, me.ID)
+		c.TypeLine, c.OracleID, c.Controller = "Instant", oracle, me.ID
+		me.Library.PushTop(c)
+	}
+	g.WithWriteLock(func() {
+		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
+			Chooser: me.ID, Question: "Look — put one of them into your hand",
+			Cards: g.LookAtTopOfLibraryForEffect(me.ID, 3), Min: 1, Max: 1, Zone: game.ZoneLibrary,
+		})
+	})
+	want := map[string][]string{
+		"Doom Blade":         {"green creature"},
+		"Naturalize":         {"artifact"},
+		"Stroke of Midnight": {"artifact", "black creature", "green creature"},
+	}
+	opts := FilterViewFor(ViewOfGame(g), me.ID.String()).PendingChoices[0].Options
+	if len(opts) != len(want) {
+		t.Fatalf("%d options, want %d", len(opts), len(want))
+	}
+	for _, o := range opts {
+		var got []string
+		if o.LegalTargets != nil {
+			for _, id := range o.LegalTargets.Cards {
+				got = append(got, names[id])
+			}
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, want[o.Name]) {
+			t.Errorf("%s: legal targets %v, want %v", o.Name, got, want[o.Name])
+		}
 	}
 }
 

@@ -59,6 +59,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{B}: Put target creature card from a graveyard onto the battlefield under your control.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:    effects.ManaCost("{4}{B}"),
 			Targets: effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

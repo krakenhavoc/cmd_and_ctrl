@@ -78,7 +78,7 @@ func (p *Policy) reanimationTargetLoss(st *state, c *protocol.CardView) float64 
 	if !p.cfg.KeepReanimationTarget || !isCreature(c) {
 		return 0
 	}
-	worst := 0.0
+	worst := p.boardReanimationTargetLoss(st, c)
 	hand := st.seatHand()
 	for i := range hand {
 		h := &hand[i]
@@ -86,25 +86,33 @@ func (p *Policy) reanimationTargetLoss(st *state, c *protocol.CardView) float64 
 		if e == nil || !e.Reanimates || h.LegalTargets == nil || manaValue(h.ManaCost, 0) > st.manaSources()+1 {
 			continue
 		}
-		with, without, legal := 0.0, 0.0, false
-		for _, id := range h.LegalTargets.Cards {
-			g := st.graveyard[id]
-			if g == nil {
-				continue
-			}
-			v := p.returnedPermanentValue(st, g)
-			with = max(with, v)
-			if id == c.InstanceID {
-				legal = true
-			} else {
-				without = max(without, v)
-			}
-		}
-		if legal {
-			worst = max(worst, with-without)
-		}
+		worst = max(worst, p.targetLoss(st, h.LegalTargets, c))
 	}
 	return worst
+}
+
+// targetLoss is what a reanimation with the legal targets lt loses without
+// graveyard card c: its best target now, less its best target then. Zero
+// when c is no target of it.
+func (p *Policy) targetLoss(st *state, lt *protocol.LegalTargetsView, c *protocol.CardView) float64 {
+	with, without, legal := 0.0, 0.0, false
+	for _, id := range lt.Cards {
+		g := st.graveyard[id]
+		if g == nil {
+			continue
+		}
+		v := p.returnedPermanentValue(st, g)
+		with = max(with, v)
+		if id == c.InstanceID {
+			legal = true
+		} else {
+			without = max(without, v)
+		}
+	}
+	if !legal {
+		return 0
+	}
+	return with - without
 }
 
 // recursionLeavesValue is what taking the picked graveyard cards costs the

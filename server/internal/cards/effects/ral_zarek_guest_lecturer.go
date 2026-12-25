@@ -50,6 +50,7 @@ func init() {
 			},
 			{
 				Label:   "−2: Return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+				Purpose: ForTargets(Reanimates(0)), // #7625
 				Cost:    LoyaltyCost(-2),
 				Targets: TargetCardInGraveyard("target creature card with mana value 3 or less in your graveyard", YouOwn(), And(Creature(), ManaValueLE(3))),
 				Effect:  RalZarekReanimate,

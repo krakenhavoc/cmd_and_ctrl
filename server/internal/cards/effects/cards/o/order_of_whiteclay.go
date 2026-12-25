@@ -27,7 +27,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W}{W}, {Q}: Return target creature card with mana value 3 or less from your graveyard to the battlefield.",
 			Cost:    game.AbilityCost{Mana: "{1}{W}{W}", UntapSelf: true},
-			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker},
+			Purpose: effects.WithAnswers(effects.ForTargets(effects.Reanimates(0)), game.AnswerMakesBlocker),
 			Targets: effects.TargetCardInGraveyard("target creature card with mana value 3 or less from your graveyard",
 				effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
