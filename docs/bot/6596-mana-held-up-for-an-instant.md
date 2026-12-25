@@ -153,3 +153,17 @@ as before. A `prevent` shield such as Teferi's Protection keeps its price by
 the damage at the bot: it is the broader card to keep.
 `heuristic-without:ShieldSavesCombatDeaths` is today's heuristic with the
 switch off.
+**Make a Stand is a shield** (#8205, `Config.ShieldsTakeTeamTricks`, on,
+`shield_team_trick.go`). Make a Stand declares `survive` and `pump` with
+no amount and no target, so the "defensive answers only" test refused it and
+the mana-value proxy priced it a flat +0.60 in every window: the bot cast it
+in its first main phase with no threat, and at an opponent's end step after
+holding it through a combat its blocker died in. A cast with no permanent,
+target or modes, whose purpose is not otherwise priced and declares no
+`pump` or `team_pump` amount, and whose answers are only `survive`, `protect`
+and `prevent` beside `pump` and `combat_grant` (one of them `survive` or
+`protect`), is now a shield (`teamTrickShield`): held up by `holdUp`, cast
+against a threat on the stack or for the creatures combat would kill.
+Unbreakable Formation has the same shape, so its main-phase addendum is
+given up. `heuristic-without:ShieldsTakeTeamTricks` is today's heuristic
+with the switch off.
