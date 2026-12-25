@@ -9387,6 +9387,19 @@ declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
 
+**A row that watches only combat damage declares it (#8177).** "Whenever
+~ deals combat damage to a player" and "whenever one or more creatures
+you control deal combat damage to a player" are
+`WheneverThisDealsCombatDamageToAPlayer` and
+`WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`, which
+declare it already. A row you build by hand on `EventDealDamage` whose
+condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
+is wrapped in `CombatDamageOnly(row)`, or sets
+`DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
+then knows no batch item can trigger it (CR 510.2).
+`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
+it and matches noncombat damage. Don't declare it on "deals damage" rows.
+
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
 the step that staged them — so attack and block triggers are

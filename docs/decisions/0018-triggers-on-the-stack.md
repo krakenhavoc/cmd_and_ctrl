@@ -6588,3 +6588,40 @@ No snapshot, wire or closure-field change.
   Ruin Crab's trigger with the others". Beside Aesi's "you may draw a card" it still asks.
 
 **Back-out.** Restoring Ruin Crab's closure body brings the prompts back.
+
+## Amendment 2026-12-25 (thirtieth) — a combat-only filter on a damage watcher (#8177) · Accepted · S75
+
+The trig51 audit (#8177) found "whenever ~ deals combat damage to a player" and "whenever one or more creatures you
+control deal combat damage to a player" rows in 6 prompts as reactors: they watch `EventDealDamage`, so every batch
+that dealt noncombat damage beside one asked ("<card> watches damage."). Yuriko, the Tiger's Shadow beside Firebrand
+Archer's and Kessig Flamebreather's pings (seed 5151400 T7), Ninja of the Deep Hours beside Guttersnipe (5151404 T9),
+Ongoing Investigation, Evercoat Ursine, and Disa the Restless's Tarmogoyf row once #8156 set its other row aside.
+
+1. **One declaration.** `TriggeredAbility.DamageWatch` (`CombatOnly`): the row sees only combat damage, as
+   `EntryWatch` (#3556), `LifeWatch` (#7820) and `GraveyardWatch` (#8156) declare theirs. It is a promise about
+   `AppliesTo`, probed for every catalog row that declares it (`TestDamageWatchRowsMatchOnlyCombatDamage`: damage
+   from the row's own creature to an opponent or to its controller, with `Combat` unset, matches nothing; with it set,
+   at least one row matches). `effects.CombatDamageOnly` sets it, and the two printed-shape helpers
+   (`WheneverThisDealsCombatDamageToAPlayer`, `WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`) call
+   it, which covers Ninja of the Deep Hours, Ongoing Investigation and Disa. Yuriko's and Evercoat Ursine's own rows
+   declare it too.
+2. **The set-aside.** `reactorLocked` sets such a row aside (`damageWatchSetAside`) when damage being dealt is the
+   only kind it watches that the batch causes. Combat damage is dealt only as a combat damage step's turn-based
+   action (CR 510.2), and no batch item's resolution is one, so nothing a batch does can trigger the row. No footprint
+   is read: the answer is the same for every batch.
+3. **Not covered.** Rows built from `On(EventDealDamage, …)` with their own combat condition (the
+   `ThisDealtCombatDamageToAPlayerOrPlaneswalker` family, the batch helpers' subtype variants other than Yuriko's)
+   don't declare the filter yet; each can, behind the probe. A row that watches any damage ("whenever a source you
+   control deals damage") still reacts.
+
+No snapshot, wire or closure-field change: the declaration is data on the catalog row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_combat_damage_8177_test.go`: the catalog probe above; Yuriko, Ninja of the
+  Deep Hours, Ongoing Investigation, Evercoat Ursine and Disa each declare the filter; Impact Tremors and Molten
+  Gatekeeper on one entry, beside an opponent's Yuriko, Ninja and Ongoing Investigation, resolve with no prompt (on
+  the base it asked "… watches damage."); with a "whenever a source you control deals damage, draw a card" probe
+  beside them it still asks, counted under `reactor`.
+
+**Back-out.** Dropping `CombatDamageOnly` from the helpers (or the `damageWatchSetAside` call) brings the prompts back.
