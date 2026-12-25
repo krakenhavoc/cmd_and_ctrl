@@ -1500,6 +1500,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #4559: the sink spends what nothing else wanted.
 		take, takeVal, takeReason = sink, sinkVal, sinkReason+", mana sink last"
 	}
+	if j, ok := p.castBeforeStorm(st, moves, vals, take, threshold); ok {
+		// #8330 (plan_storm.go): a storm spell waits for a cast it copies for.
+		take, takeVal, takeReason = j, vals[j], "cast before the storm spell "+moves[take].Label
+	}
 	if take >= 0 {
 		return aiseat.Decision{Index: take, Reason: fmt.Sprintf("%s (+%.2f)", takeReason, takeVal)}, nil
 	}

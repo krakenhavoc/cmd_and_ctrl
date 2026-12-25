@@ -1,5 +1,7 @@
 package heuristic
 
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+
 // plan_storm.go is Config.PlanStormLast (#8330, bot138): a spell with
 // storm goes after the other casts of the turn plan.
 //
@@ -34,4 +36,55 @@ func (p *Policy) orderStormLast(cands []*planCandidate) {
 		}
 		c.class, c.baseClass = max(c.class, planStormClass), max(c.baseClass, planStormClass)
 	}
+}
+
+// The plan's order reaches only its members, and a targeted cast is never
+// one (planEligible): Grapeshot was cast before Talrand, Sky Summoner by
+// the window's best single move (seed 13840013 round 8, +2.50 over
+// +1.95, mana for both). castBeforeStorm is the same rule for that move:
+// on the bot's own main phase with the stack empty, when the move it
+// takes is a storm spell and another cast above the window's bar is on
+// offer that the mana pays for together with it, that cast goes first.
+// Only a cast made at sorcery speed is moved ahead: an instant may be one
+// a hold rule keeps for an opponent's turn. The storm spell is still on
+// offer in the next window, one copy larger.
+
+// castBeforeStorm is the move to make before the storm spell take, when
+// there is one.
+func (p *Policy) castBeforeStorm(st *state, moves []legal.Move, vals []float64, take int, bar float64) (int, bool) {
+	if !p.cfg.PlanStormLast || take < 0 || !st.sorcerySpeed || st.stackBusy() || moves[take].Kind != legal.KindCast {
+		return 0, false
+	}
+	sp := decode[castParams](moves[take].Params)
+	storm := st.castSource(sp.InstanceID)
+	if storm == nil || storm.Purpose == nil || storm.Purpose.Storm == 0 {
+		return 0, false
+	}
+	stormCost, ok := st.planCastCost(moves[take], storm, sp)
+	if !ok {
+		return 0, false
+	}
+	base := st.manaAvailable(p.manaModel(st))
+	best, bestVal := -1, bar
+	for j := range moves {
+		m := moves[j]
+		if j == take || m.Kind != legal.KindCast || vals[j] <= bestVal || p.instantSpeed(st, m) {
+			continue
+		}
+		cp := decode[castParams](m.Params)
+		c := st.castSource(cp.InstanceID)
+		if c == nil || c.InstanceID == storm.InstanceID || isLand(c) || (c.Purpose != nil && c.Purpose.Storm > 0) {
+			continue
+		}
+		cost, ok := st.planCastCost(m, c, cp)
+		if !ok {
+			continue
+		}
+		pair := []*planCandidate{{index: j, move: m, card: c, cost: cost}, {index: take, move: moves[take], card: storm, cost: stormCost}}
+		if !planFeasible(base, pair, identityOrder(2), 3, nil) {
+			continue
+		}
+		best, bestVal = j, vals[j]
+	}
+	return best, best >= 0
 }
