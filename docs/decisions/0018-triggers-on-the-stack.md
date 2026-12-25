@@ -6993,3 +6993,36 @@ by event kind, as before. No snapshot, wire or closure-field change: the field i
   `TestProvisionerDoesNotAskBesideACreatureEntryWatcher` and `TestSolemnInPlayBesideSoulWardenDoesNotAsk`.
 
 **Back-out.** Removing `classifyEntryWatch` from `FileDef` brings the prompts back, and the probe fails on its row count.
+
+## Amendment 2026-12-25 (forty-first) — counters on each creature you control, with a footprint (#8341) · Accepted · S75
+
+The trig61 audit (#8341) found Cathars' Crusade's "Whenever a creature you control enters, put a +1/+1 counter on each
+creature you control" written as a closure, so every batch it was in asked "The game can't yet compare Cathars'
+Crusade's trigger with the others". That included Raise the Alarm under Cathars' Crusade and Soul Warden (two Crusade
+and two Soul Warden triggers), and Empty the Warrens under Cathars' Crusade and Impact Tremors.
+
+1. **`FootprintCounterOnEachCreature`** ("counter_on_each_creature"): N counters of kind `Counter` on each creature the
+   item's controller controls. It's the thirty-eighth amendment's `FootprintCounterOnEachSubtype` without a subtype.
+   The check reads the creatures through the layers as the item would resolve now: each is read and written, so
+   another item that touches one is an object tie, and the item sets `traitReads`. The set itself is read
+   (`triggerAccess.creatureSetReads`). An item that can put a permanent onto the battlefield under that player asks,
+   as the subtype step does, with "<card> watches permanents entering the battlefield". The primitive is
+   `effects.CounterOnEachCreatureYouControl`. Cathars' Crusade's row is now
+   `Do(CounterOnEachCreatureYouControl{N: 1})`, with the same label and slot, so its catalog ref is unchanged.
+2. **The argument.** Counters on the controller's creatures beside a gain or damage to opponents, which read none of
+   them, are the same counters in every order. Two Crusade triggers put the same counters on the same creatures in
+   either order. Where the order shows it still asks: under Cathars' Crusade, Hornet Queen's four Insects get the
+   counter for the Queen only if her token trigger resolves first.
+
+The other rows that call `B11PutCountersOnEachCreatureYouControl` from a closure are not converted. No snapshot, wire
+or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterOnEachCreatureYouControl` puts a counter on each of the
+  controller's two Bears and not on the opponent's, within its declaration.
+- `effects/tests/to/trigger_independence_cathars_crusade_8341_test.go`: the row declares the step. Raise the Alarm under
+  Cathars' Crusade and Soul Warden, and Empty the Warrens under Cathars' Crusade and Impact Tremors, give no prompt
+  (on the base both asked), with two counters on each creature. Hornet Queen under Cathars' Crusade still asks.
+
+**Back-out.** Restoring the closure brings the prompts back.

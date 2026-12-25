@@ -119,6 +119,14 @@ const (
 	// the set changes with any permanent another item puts onto the
 	// battlefield under that player.
 	FootprintCounterOnEachSubtype FootprintKind = "counter_on_each_subtype"
+	// FootprintCounterOnEachCreature: N counters of kind Counter on each
+	// creature the item's controller controls, read as the item resolves
+	// (Cathars' Crusade's "put a +1/+1 counter on each creature you
+	// control", #8341). FootprintCounterOnEachSubtype without the subtype:
+	// the creatures are read through the layers, and the set changes with
+	// any permanent another item puts onto the battlefield under that
+	// player.
+	FootprintCounterOnEachCreature FootprintKind = "counter_on_each_creature"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintSacrificeTargets: its controller sacrifices each permanent
@@ -598,6 +606,10 @@ type triggerAccess struct {
 	// another item that puts a permanent onto the battlefield under that
 	// player can add one.
 	subtypeReads []string
+	// creatureSetReads is set when a FootprintCounterOnEachCreature step
+	// counts every creature under the item's controller as it resolves
+	// (#8341): subtypeReads with no subtype.
+	creatureSetReads bool
 	// tokenWatches are the event kinds the keyword triggers of a token
 	// the item creates watch. Such a token enters partway through the
 	// batch, so it sees the events of the items after it and not of
@@ -1168,7 +1180,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// resolves (#8298), and a puts a permanent onto the battlefield
 	// under that player: one entering before b is counted, one after is
 	// not. An entry the footprint does not place is read as anyone's.
-	if len(b.subtypeReads) > 0 && a.entersUnder(b.controller) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads) && a.entersUnder(b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -1720,7 +1732,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
-			FootprintCounterOnEachSubtype, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
+			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
@@ -1739,7 +1751,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
@@ -2027,6 +2039,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.traitReads = true
 		a.subtypeReads = append(a.subtypeReads, word)
+		a.emit(EventCounterPlaced)
+	case FootprintCounterOnEachCreature:
+		// B11PutCountersOnEachCreatureYouControl's read: every creature
+		// the controller controls, through the layers. Each is written;
+		// the set itself is read.
+		if s.N <= 0 || s.Counter == "" {
+			return false
+		}
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller == you && c.IsCreature() {
+				a.reads[c.InstanceID] = true
+				a.writes[c.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.creatureSetReads = true
 		a.emit(EventCounterPlaced)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
