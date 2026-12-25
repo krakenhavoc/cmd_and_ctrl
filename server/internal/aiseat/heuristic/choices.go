@@ -154,12 +154,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	// The cleanup-step discard is its own action type, not a pending
 	// choice: pitch whatever the bot wants least.
 	if m.Type == legal.TypeDiscardSelection {
-		var v float64
-		for _, id := range decode[discardSelectionParams](m.Params).CardIDs {
-			// discard_order.go orders the hand by the same price, so
-			// the subset scored highest here is offered first (#6592).
-			v -= st.discardKeepPrice(p.cfg, id)
-		}
+		// discard_order.go orders the hand by the same price, so the
+		// subset scored highest here is offered first (#6592); with
+		// CleanupPricesKeptHand each card is priced against the hand the
+		// subset keeps (#8314, cleanup_kept_hand.go).
+		v := -st.keptHandCost(p.cfg, decode[discardSelectionParams](m.Params).CardIDs)
 		// #7242: what the discard gets the bot (discard_gains.go).
 		v += p.discardGains(st, nil, decode[discardSelectionParams](m.Params).CardIDs)
 		return v, "discard to hand size"
