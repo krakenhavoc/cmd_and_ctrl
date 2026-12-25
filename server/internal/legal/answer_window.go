@@ -554,6 +554,19 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	w.ownTopTargetsLegal = ownTargetsAllLegal(g, top)
 	w.ownTopInert = top.EndsOnlyExpiredGoads()
 	w.ownTopThreatens = !w.ownTopInert && ownTriggerThreatens(g, seat, top)
+	// #8155: the seat's own untargeted trigger that sweeps or edicts
+	// what the seat controls matches the saving kinds, as an opponent's
+	// does (readStackEntries). Nobody chose to put a trigger on the stack
+	// (#6523), and a save is a play it would lose (#7434): the planar
+	// controller's own Astral Arena chaos or Planewide Disaster encounter
+	// takes their creatures too. Without this, ownTopThreatens kept
+	// verdicts that nothing had matched.
+	if !w.ownTopInert && ownTriggerSweepsYou(g, seat, top) {
+		kinds := sweepSavingKinds(abilitySweeps(g, top))
+		w.matched |= kinds
+		w.sweepReach = true
+		w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
+	}
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
 		p, _ := game.TriggeredKeyPurpose(&src, top.Label)
 		w.ownTopCopiesAbilities = p.CopiesOwnAbilities
@@ -818,6 +831,22 @@ func ownTriggerThreatens(g *game.Game, seat uuid.UUID, top *game.StackItem) bool
 		}
 	}
 	return !targetsCard && abilityReaches(g, seat, top)
+}
+
+// ownTriggerSweepsYou reports whether the seat's own trigger `top`,
+// targeting no permanent or player, declares a sweep or an edict that
+// reaches what the seat controls (abilityReaches). A sweep of only its
+// controller's opponents' permanents (Sweep.OpponentsOnly: Prime
+// Minister's Cabinet Room's vote exiles a creature "you don't control")
+// never reaches its controller, as an EdictOpponents edict doesn't.
+func ownTriggerSweepsYou(g *game.Game, seat uuid.UUID, top *game.StackItem) bool {
+	if top == nil || top.Controller != seat || targetsPermanentOrPlayer(top) {
+		return false
+	}
+	if p, ok := top.AbilityPurpose(battlefieldCardByID(g, top.SourceCardID)); ok && p.Sweep.OpponentsOnly {
+		return false
+	}
+	return abilityReaches(g, seat, top)
 }
 
 // slotOnlyRedirects reports whether target slot `slot` is declared to
