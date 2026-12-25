@@ -139,6 +139,14 @@ type ChoiceConfig struct {
 	// PriceTapOffers answers an opponent's "tap it, or I create a token"
 	// by what the tap costs against the token (tap_offer.go, #7617).
 	PriceTapOffers bool
+	// DeclineHeadsUpAttackBars declines City Hall's "create two tapped
+	// Treasure tokens? (you then can't attack the planar controller during
+	// your next turn)" when the planar controller is the bot's only
+	// living opponent and it has an attacker (attack_bar_offer.go,
+	// #8331). Off (BaselineConfig and the arena's
+	// `heuristic-without:DeclineHeadsUpAttackBars`) every such offer is
+	// taken, as before.
+	DeclineHeadsUpAttackBars bool
 	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
 	// bullet helps (declared Beneficial, or "target player gains N life")
 	// by the help (player_bullets.go, #7451): at the bot, the life it
@@ -289,6 +297,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #7617: a yes is priced by what it costs the bot.
 	c.DeclineOwnLoss = true
 	c.PriceTapOffers = true
+	// #8331: and City Hall's Treasures are declined heads-up.
+	c.DeclineHeadsUpAttackBars = true
 	// #7629: no removal at what the bot's own spell already takes.
 	c.OwnSpellTakesPick = true
 	// #6719: a pick by what the trigger does, and an Aura on a land.
@@ -352,6 +362,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PricePlayerChoices = false
 	c.DeclineOwnLoss = false
 	c.PriceTapOffers = false
+	c.DeclineHeadsUpAttackBars = false
 	c.OwnSpellTakesPick = false
 	c.PickByOutcome = false
 	c.PriceSwitchPicks = false
