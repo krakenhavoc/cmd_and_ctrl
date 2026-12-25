@@ -40,7 +40,7 @@ func init() {
 		OracleID:     "d9e3d52a-4b5f-499b-90e3-dd0712d13feb",
 		Name:         "Turbocharged Escape",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Vehicle"}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.Subtype("Vehicle")))}).Apply(ctx); err != nil {
 				return err

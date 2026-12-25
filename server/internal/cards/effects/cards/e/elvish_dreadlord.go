@@ -28,7 +28,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.WhenThisDies("Elvish Dreadlord — non-Elf creatures get -3/-3 until end of turn",
 				effects.Do(effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.Not(effects.Subtype("Elf"))), Power: -3, Toughness: -3,
 					Label: "Elvish Dreadlord — -3/-3 until end of turn"})),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepMinus, Amount: 3, SparesSubtype: "Elf"}}),
 		},
 	})
 }

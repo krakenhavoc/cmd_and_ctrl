@@ -2938,7 +2938,9 @@ bot's own winning board is worth less than nothing.
   targets (Showstopping Surprise, Chandra's Ignition), or its own
   graveyard: the card types
   among its cards (Deluge of Doom) or its permanent cards (Terror Tide),
-  round 11 (#6755). The sweep then spares what it names:
+  round 11 (#6755). Swarmyard Massacre counts and spares any of four
+  subtypes, plus the 2 Squirrels it makes first (#7974). The sweep then
+  spares what it names:
   `spares_subtype` (the Wrath's Vampires) and, with `spares_target`, the
   creature it targets. Before, these sweeps read the move's X, which they
   announce none of, and removed nothing.
@@ -9711,6 +9713,29 @@ false:
 
 `BaselineConfig()` turns them off. The measurement is in
 [the measurement](bot-measurements/7616-casts-a-hold-put-off-for-nothing.md).
+
+**What a held card's text says** (#7974). Three switches, all on, each read
+from a declaration on the card:
+
+- `FlashForSecondDraws` (`flash_second_draw.go`): a flash creature whose row
+  `fires` on `opponent_second_draw` (Faerie Mastermind) is not held when the
+  board has each player draw an additional card in their draw step
+  (`draw_step_draws`, Howling Mine; a tapped source is not counted). It is
+  cast in the bot's own end step or an opponent's upkeep, with the stack
+  empty, and held in every other window as before.
+- `FreeHandCastFirst` (`free_hand_cast_first.go`): a spell that lets the bot
+  cast a card from its hand free (`free_cast_from_hand_max_mv`, Rishkar's
+  Expertise 5) goes before that card, when it is worth casting by itself. It
+  changes the order only: no price counts the free cast. `HoldUpMana` keeps
+  no mana for the best held card it would free.
+- `CommanderFreesHolds` (`free_with_commander.go`): `HoldUpMana` keeps no
+  mana for a `free_with_commander` spell (Flawless Maneuver) against a line
+  that casts the commander, or with one out. A freed shield stands in for the
+  other `survive` shields in hand, unless an opponent can attack for the
+  bot's life.
+
+`BaselineConfig()` turns them off; `heuristic-without:<Switch>` seats today's
+heuristic without one. [Measurement](bot-measurements/7974-what-five-held-spells-do.md).
 
 **An X spell waits for the land drop, unless its bigger X is worse** (#6902,
 `LandBeforeX`; #7684, `LandBeforeXPricesX`; both `land_hold.go`). A cast with
@@ -16847,3 +16872,25 @@ blockers skip it, and `lethalCombatWith` doubles what connects with the
 defending player after blocks and trample are read. The defending seat's
 own block still reads no opponent's amplifier but Uncivil Unrest's (see
 above). `heuristic-without:OwnTurnLifeDoublers` in the arena.
+
+"As this enters, choose Believe or Doubt" was answered with the first word
+every time, because the options were bare words (#7952). The prompt now carries
+the abilities each word turns on
+([ADR 0245](decisions/0245-what-a-named-option-turns-on.md)), and
+`Config.PriceNamedOptions` (`named_option.go`) takes the word whose rows yield
+more over the bot's next turns. Believe is a 2/2 for each nontoken creature
+expected to die, one death a turn, a token's share of them left out. Doubt is
+the best return the board offers now, once each end step. Palace Siege's Khans
+is the best creature cards of the graveyard back in hand, and its Dragons the
+drain on each opponent. A prompt with a word that has a line the bot can't
+price keeps the first word: every other card with named options today.
+
+The same switch answers Doubt's own prompt, "you may return a nonland
+permanent you own to your hand; if you do, draw a card". Every answer scored 0
+there, so the bot returned nothing. Each answer is now the card drawn, less
+the replay: the mana it takes from other spells, the turn the permanent is
+gone, and the +1/+1 counters and Auras it loses. A token is lost, and a
+permanent the bot can't cast next turn costs its whole worth less the card.
+`BaselineConfig()` turns it off; `heuristic-without:PriceNamedOptions` in the
+arena. In games it was only measured with #7974's switches, and came up in a
+handful ([measurement](bot-measurements/7974-what-five-held-spells-do.md)).

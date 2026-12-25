@@ -28,8 +28,9 @@ func S82OldB565BlocksAFlyer(ev game.Event, source *game.Card, _ game.Characteris
 // as the damage would be dealt; `combatOnly` limits it to combat damage.
 func S82OldB565PreventDamageDealtBy(label string, combatOnly bool, only func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageSource != src.InstanceID {
 				return false

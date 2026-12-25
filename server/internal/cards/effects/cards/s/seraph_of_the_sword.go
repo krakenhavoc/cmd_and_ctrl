@@ -21,8 +21,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a — "prevent"
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true, // CR 615.1a — "prevent"
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventDamage && ev.IsCombatDamage && ev.DamageTarget == src.InstanceID
 			},

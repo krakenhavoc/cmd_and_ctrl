@@ -3603,6 +3603,12 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   target" trigger declares `EntryPowerDamage` without `Fires`: Terror of the
   Peaks is `game.Purpose{EntryPowerDamage: &game.EntryPowerDamage{Others:
   true}}` ([#7381](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7381)).
+  A trigger on "whenever a nontoken creature you control dies" fires
+  `game.FiresYourNontokenCreatureDies`, never `DeathPayoff`, which a token's
+  death fires too. A line behind an anchor word (`WhenChosen`) declares its
+  purpose like any other trigger, and the "choose A or B" prompt then carries
+  it ([ADR 0245](decisions/0245-what-a-named-option-turns-on.md)); a bot
+  prices the word only when every line of both words declares one.
   A permanent whose static abilities pump its controller's team with no
   condition declares `StandingGrant` on the card: Echoing Assault is
   `game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords:
@@ -5190,13 +5196,32 @@ different multipliers, or different flat adders, on one amount
 ([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
-an order (#7556). Leave it off a "may", an effect a card has on
-its own move, an exile that also puts a counter on the card or links it,
+an order (#7556). Leave it off a "may", an entry effect with a
+condition, an exile that also puts a counter on the card or links it,
 an amount the board decides, and anything else you can't state as exactly
 one of those. Leaving it off only costs a prompt; a wrong one settles a player's
 choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
 every declaration against its `Replace`. See
 [ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
+
+A permanent's own unconditional entry effect declares it too
+([#7931](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7931)):
+`SelfEntersTapped()`, `SelfEntersTappedWithCounters` and
+`B10EntersWithCounters` do it for you, and a row built by hand uses
+`game.ModifyEntersTapped()`, `game.ModifyEntersWithCounters(kind, n)` or
+`game.ModifyEntersTappedWithCounters(kind, n)`. A row with a condition
+("unless", "if you cast it"), a count that isn't printed or two kinds of
+counter declares nothing. If you copy a helper's row and change its
+`Replace`, change or clear its `Modification` as well.
+
+A mandatory "prevent that damage" declares `PreventsAll`
+([#7932](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7932)), and is
+then applied first, without a prompt, beside effects that only change the
+amount. `PreventAllDamageDealtTo` does it for you. For a shield with an
+additional effect, set `PreventionStatic.ThenIsFixed` when that effect is the
+same however much was prevented (Nine Lives' one counter), and never for "that
+many" or "for each 1 damage prevented this way".
+`TestPreventsAllIsWhatTheShieldDoes` lists those cards by name.
 
 **"Those tokens plus an additional <token>" declares `game.ModifyAddTokens(token, n)`**
 ([#7946](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7946)): Xorn, Jolene and

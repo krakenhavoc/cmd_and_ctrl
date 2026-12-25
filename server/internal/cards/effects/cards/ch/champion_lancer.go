@@ -27,8 +27,9 @@ func init() {
 		Name:         "Champion Lancer",
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a — "prevent"
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true, // CR 615.1a — "prevent"
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return ev.Kind == game.RepEventDamage && ev.DamageTarget == src.InstanceID &&
 					ev.SourceLKI != nil && effects.LkiHasType(ev.SourceLKI, "Creature")

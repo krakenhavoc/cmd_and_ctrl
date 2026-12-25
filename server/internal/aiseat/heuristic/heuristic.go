@@ -949,6 +949,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.freeHandCastFirst(st, in.Moves, d, plan); ok {
+		// #7974 (free_hand_cast_first.go): it casts the decision's card
+		// free.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.discardLandBeforeDrop(st, in.Moves, d); ok {
 		// #6765 (discard_land_first.go): the land is worth more discarded.
 		d, plan = d2, nil

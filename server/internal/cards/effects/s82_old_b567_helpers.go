@@ -23,8 +23,9 @@ func S82OldB567SnowPermanentsAtLeast(n int) ActivationCondition {
 // be dealt.
 func S82OldB567PreventDamageDealtBy(label string, to func(recipient game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageSource != src.InstanceID {
 				return false

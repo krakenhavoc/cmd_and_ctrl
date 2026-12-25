@@ -60,7 +60,8 @@ func init() {
 				ev.AddCounterAtETB("slumber", 5)
 				return nil
 			},
-			Label: "Arixmethes enters tapped with five slumber counters",
+			Modification: game.ModifyEntersTappedWithCounters("slumber", 5),
+			Label:        "Arixmethes enters tapped with five slumber counters",
 		}},
 		Static: []game.StaticAbility{{
 			Label: "Is a land while it has a slumber counter on it.",

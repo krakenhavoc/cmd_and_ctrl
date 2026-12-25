@@ -93,6 +93,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #7116 (commander_shield.go): it is what the hold was for.
 		return false
 	}
+	if p.firesOnSecondDraws(st, m) {
+		// #7974 (flash_second_draw.go): each opponent's draw step pays it.
+		return false
+	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, card) {
 		return false
 	}

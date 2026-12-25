@@ -75,11 +75,10 @@ var curatedInstantsAndSorceries = []string{
 // already (targetsValue), so a purpose would say nothing it does not
 // know. Keyed by name; the value is the class.
 var valueIsTheirTarget = map[string]string{
-	"Counterspell":        "counterspell",
-	"Negate":              "counterspell",
-	"Force of Negation":   "counterspell",
-	"Fierce Guardianship": "counterspell",
-	"Absorb":              "counterspell",
+	"Counterspell":      "counterspell",
+	"Negate":            "counterspell",
+	"Force of Negation": "counterspell",
+	"Absorb":            "counterspell",
 	// Chaos Warp gives its target's owner a random permanent from the
 	// top of their library, which no printed amount says (#2679).
 	"Doom Blade":        "removal",
@@ -115,7 +114,6 @@ var noPrintedAmount = map[string]string{
 	"Dread Summons":           "each player mills X; the Zombies are counted at resolution",
 	"Rise of the Dark Realms": "mass reanimation from every graveyard",
 	"Call the Coppercoats":    "makes one token per creature the chosen opponents control, counted at resolution",
-	"Flawless Maneuver":       "a protection spell: indestructible for the team, no fixed amount",
 	"Teferi's Protection":     "a protection spell: phases out the controller's permanents, no fixed amount",
 }
 

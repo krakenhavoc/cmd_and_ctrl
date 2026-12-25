@@ -38,7 +38,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
 			effects.ModeWithPurpose(effects.Mode("Destroy all Dragon creatures."), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}),
-			effects.ModeWithPurpose(effects.Mode("Destroy all non-Dragon creatures."), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}}),
+			effects.ModeWithPurpose(effects.Mode("Destroy all non-Dragon creatures."), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Dragon"}}),
 		),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			sweeps := []effects.CardPredicate{

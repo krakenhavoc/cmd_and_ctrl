@@ -61,7 +61,7 @@ func init() {
 			{
 				Label:   "−3: Chandra deals 3 damage to each non-Elemental creature.",
 				Cost:    effects.LoyaltyCost(-3),
-				Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, Partial: true}},
+				Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3, SparesSubtype: "Elemental"}},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.Not(effects.HasSubtype("Elemental"))), 3)
 				},

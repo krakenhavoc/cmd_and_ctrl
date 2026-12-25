@@ -40,9 +40,9 @@ func init() {
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardWaterbend("{4}"), "The Unagi of Kyoshi Island — ward—waterbend {4}"),
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OpponentDrewTheirSecondCardThisTurn(ev, source, g)
-			}, "The Unagi of Kyoshi Island — draw two cards", effects.Do(effects.DrawCards{N: 2})),
+			}, "The Unagi of Kyoshi Island — draw two cards", effects.Do(effects.DrawCards{N: 2})), game.Purpose{Fires: game.FiresOpponentSecondDraw, Draws: 2}), // #7974
 		},
 	})
 }

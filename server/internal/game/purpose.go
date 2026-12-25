@@ -561,6 +561,24 @@ type Purpose struct {
 	// cast one of them free (#7941): Aetherworks Marvel's 6. With it,
 	// FreeCastMaxManaValue is the cap or 0 for none (Marvel has none).
 	FreeCastTopCount int
+	// FreeCastFromHandMaxMV is the greatest mana value of the one spell
+	// its controller may cast free from their hand as it resolves
+	// (#7974): Rishkar's Expertise 5, Yahenni's Expertise 3. Only a
+	// printed cap on "a spell" with no other condition is declared.
+	// Declared on the card only.
+	FreeCastFromHandMaxMV int
+	// FreeWithCommander is set on a spell its controller may cast without
+	// paying its mana cost while they control a commander (#7974):
+	// Flawless Maneuver, Fierce Guardianship. The offer itself is on the
+	// wire only while the condition holds, so this says it before then.
+	// Declared on the card only.
+	FreeWithCommander bool
+	// DrawStepDraws is how many additional cards a triggered row has each
+	// player draw at the beginning of their own draw step (#7974):
+	// Howling Mine 1, Font of Mythos 2. Not declared for a draw the
+	// player may decline or one only some players get. Refused off a
+	// triggered row.
+	DrawStepDraws int
 	// RevealsTopDrains is set on a triggered row that reveals the top card
 	// of its controller's library, puts it into their hand, and makes each
 	// opponent lose life equal to its mana value (#7953): Yuriko, the
@@ -968,6 +986,13 @@ type Purpose struct {
 	// "island" (Dandân), "snow land" (Ronom Serpent). It is no frequency
 	// and needs no Fires. Refused off a triggered row.
 	SacrificedWithout string
+	// OwnReturnDraws is what an optional return of its controller's own
+	// pays (#7952): one firing lets its controller return one nonland
+	// permanent they own to their hand, and they draw this many cards only
+	// if they do. Phenomenon Investigators' Doubt 1. Never in Draws, which
+	// a reader counts as drawn for nothing. Refused off a triggered row and
+	// without Fires.
+	OwnReturnDraws int
 	// SacrificerPoison: on an opponent_sacrifice row, the opponent whose
 	// sacrifice fired it gets this many poison counters (#7023): Bloodroot
 	// Apothecary 2. Refused unless Fires is opponent_sacrifice.
@@ -1712,6 +1737,10 @@ const (
 	// FiresOpponentDraw: once for each card an opponent of its
 	// controller draws (Smothering Tithe).
 	FiresOpponentDraw TriggerFrequency = "opponent_draw"
+	// FiresOpponentSecondDraw: once each turn for each opponent of its
+	// controller who draws their second card of that turn (#7974; Faerie
+	// Mastermind).
+	FiresOpponentSecondDraw TriggerFrequency = "opponent_second_draw"
 	// FiresCombatDamageToPlayer: once for each player its controller's
 	// creatures deal combat damage to (Thopter Spy Network's card).
 	FiresCombatDamageToPlayer TriggerFrequency = "combat_damage_to_player"
@@ -1828,6 +1857,12 @@ const (
 	// counters are put on this creature"). The row's amounts are what one
 	// firing does; the bot adds them to a counter it places there.
 	FiresCountersOnSelf TriggerFrequency = "counters_on_self"
+	// FiresYourNontokenCreatureDies: once for each nontoken creature its
+	// controller controls that dies, its source included (#7952; Phenomenon
+	// Investigators' Believe). Not a DeathPayoff, which a token's death
+	// fires too: every reader of one would count the tokens. The row's
+	// amounts are what one firing does.
+	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
 	// FiresOpponentLosesLife: once for each life-loss event of an
 	// opponent of its controller, damage included (#8011; Exquisite
 	// Blood's "whenever an opponent loses life, you gain that much
@@ -1844,7 +1879,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -2867,11 +2902,14 @@ type Sweep struct {
 	// Bottom), usually zero, and AmountIsX is false: no X is announced.
 	AmountCounted SweepCount
 	// CountSubtype is the subtype SweepCountSubtypeYouControl counts
-	// ("Vampire", "Swamp"). Empty for every other count.
+	// ("Vampire", "Swamp"), or several joined by commas, a permanent with
+	// any of them counted once (Swarmyard Massacre's "Insect,Rat,Spider,
+	// Squirrel", #7974). Empty for every other count.
 	CountSubtype string
 	// SparesSubtype names a subtype the sweep spares: Olivia's Wrath's
-	// "each non-Vampire creature" spares "Vampire" (#6703). A sweep that
-	// spares nothing else then needs no Partial.
+	// "each non-Vampire creature" spares "Vampire" (#6703), or several
+	// joined by commas (Whelming Wave, #7974). A sweep that spares
+	// nothing else then needs no Partial.
 	SparesSubtype string
 	// SparesChosenType is set when the sweep spares the creatures of the
 	// creature type its controller chooses as it resolves: Kindred
@@ -3343,6 +3381,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		FreeCastTop:                 cmp.Or(p.FreeCastTop, o.FreeCastTop),
 		FreeCastMaxManaValue:        max(p.FreeCastMaxManaValue, o.FreeCastMaxManaValue),
 		FreeCastTopCount:            max(p.FreeCastTopCount, o.FreeCastTopCount),
+		FreeCastFromHandMaxMV:       max(p.FreeCastFromHandMaxMV, o.FreeCastFromHandMaxMV),
+		FreeWithCommander:           p.FreeWithCommander && o.FreeWithCommander,
+		DrawStepDraws:               p.DrawStepDraws + o.DrawStepDraws,
 		RevealsTopDrains:            p.RevealsTopDrains || o.RevealsTopDrains,
 		FreePlayExiled:              cmp.Or(p.FreePlayExiled, o.FreePlayExiled),
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
@@ -3431,6 +3472,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters
+	out.OwnReturnDraws = p.OwnReturnDraws + o.OwnReturnDraws
 	out.Manifests = p.Manifests + o.Manifests
 	out.CopiesToken = p.CopiesToken || o.CopiesToken
 	out.TreasureExtraMana = p.TreasureExtraMana + o.TreasureExtraMana

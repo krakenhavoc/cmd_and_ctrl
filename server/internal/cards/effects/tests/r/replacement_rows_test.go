@@ -60,6 +60,9 @@ func TestDamageMultiplierRowsNameTheirCardAndFactor(t *testing.T) {
 // tapped". The spell is on the stack, so every seat may read its row.
 func TestTheEnteringCardsOwnRowNamesIt(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
+	// Beside "enters tapped" alone nothing is asked (#7931). Master
+	// Biomancer's counters are no declared change, so the prompt is.
+	seedReplacementCard(t, g, "Master Biomancer", g.Seats[g.Turn.ActiveSeat].ID)
 	seedReplacementCard(t, g, "Authority of the Consuls", g.Seats[1].ID)
 	id := effectstest.CastCatalogSpell(t, g, "Fertilid", "Creature — Elemental", catalogOracleOf(t, "Fertilid"), nil)
 	effectstest.PassPriorityAroundTable(t, g)
@@ -83,6 +86,9 @@ func TestAFetchedLandsOwnRowIsTheChoosersAlone(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
 	seedReplacementCard(t, g, "Kismet", opp.ID)
+	// Tapped by either, the Guildgate would then enter untapped, so the
+	// order is a question. Without Gond Gate it is not (#7931).
+	seedReplacementCard(t, g, "Gond Gate", me.ID)
 	gate := effectstest.PushLibraryCardForTest(me, game.Card{
 		Name: "Azorius Guildgate", TypeLine: "Land — Gate", OracleID: catalogOracleOf(t, "Azorius Guildgate"),
 	})

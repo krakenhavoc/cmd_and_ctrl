@@ -13,8 +13,9 @@ import (
 // whatever it would hit.
 func PreventAllDamageDealtByThisWhile(label string, while func(src *game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true,
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true,
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 &&
 				ev.DamageSource == src.InstanceID && while(src)

@@ -233,6 +233,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -903,6 +904,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -1839,6 +1841,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -2546,6 +2549,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -3541,6 +3545,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -4337,6 +4342,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -5111,6 +5117,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -6066,6 +6073,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -6714,6 +6722,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -7564,6 +7573,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -8533,6 +8543,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -9359,6 +9370,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -10187,6 +10199,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -10931,6 +10944,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -11538,6 +11552,7 @@
                 ],
                 "mana_cost": "{2}{W}",
                 "purpose": {
+                  "free_with_commander": true,
                   "answers": [
                     "survive"
                   ]
@@ -13729,7 +13744,11 @@
                 "ability_rows": [
                   {
                     "kind": "triggered",
-                    "label": "Draw a card"
+                    "label": "Draw a card",
+                    "purpose": {
+                      "draws": 1,
+                      "fires": "opponent_second_draw"
+                    }
                   },
                   {
                     "kind": "activated",
