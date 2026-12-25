@@ -33,6 +33,9 @@ func TestAnswerWaits7587Position(t *testing.T) {
 	}
 	cfg := heuristic.DefaultConfig()
 	cfg.AnswerWaitsForOwnCopy = false
+	// #8350's ActivationWaitsForOwnPermanent holds the Hydra under the
+	// Elder spell too; off, so the switch tested here is the only one.
+	cfg.ActivationWaitsForOwnPermanent = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.Outcome == OutcomeAgree {
 			t.Errorf("%s: passes with AnswerWaitsForOwnCopy off; the switch is not what fixes it", r.ID)

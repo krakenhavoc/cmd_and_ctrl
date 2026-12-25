@@ -1,7 +1,7 @@
 package heuristic
 
 import (
-	"regexp"
+	"strings"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -103,18 +103,29 @@ func (st *state) stackCard(id string) *protocol.CardView {
 	return nil
 }
 
-// abilityWordLabel matches a row label that starts with an ability word
-// ("Coven: ", "Raid: ", "Max speed: ").
-var abilityWordLabel = regexp.MustCompile(`^[A-Z][A-Za-z' -]*: `)
-
 // conditionalTrigger reports whether card c has a triggered row whose label
-// starts with an ability word: a trigger with a condition the board meets
-// or not as it fires.
+// starts with an ability word ("Coven: ", "Raid: ", "Max speed: "): a
+// trigger with a condition the board meets or not as it fires.
 func conditionalTrigger(c *protocol.CardView) bool {
 	for i := range c.AbilityRows {
-		if r := &c.AbilityRows[i]; r.Kind == "triggered" && abilityWordLabel.MatchString(r.Label) {
+		if r := &c.AbilityRows[i]; r.Kind == "triggered" && abilityWordLabel(r.Label) {
 			return true
 		}
 	}
 	return false
+}
+
+// abilityWordLabel reports whether label starts with a short capitalised
+// word or two and a colon, as an ability word's row label does.
+func abilityWordLabel(label string) bool {
+	word, _, ok := strings.Cut(label, ": ")
+	if !ok || word == "" || len(word) > 20 || word[0] < 'A' || word[0] > 'Z' {
+		return false
+	}
+	for _, r := range word {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == ' ' || r == '\'' || r == '-') {
+			return false
+		}
+	}
+	return true
 }

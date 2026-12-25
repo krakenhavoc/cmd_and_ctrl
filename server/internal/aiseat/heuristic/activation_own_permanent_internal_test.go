@@ -12,7 +12,6 @@ import (
 // next cast waiting for it, under each switch.
 
 var ownPermanentWindows = map[string]string{
-	"testdata/data99-fixer-then-goad.json.gz":           "Laurine, the Diversion:",
 	"testdata/data99-olivia-then-goad.json.gz":          "Laurine, the Diversion:",
 	"testdata/data99-nighthawk-then-goad.json.gz":       "Laurine, the Diversion:",
 	"testdata/data99-treasurer-then-hydra.json.gz":      "Steelbane Hydra:",
@@ -20,6 +19,13 @@ var ownPermanentWindows = map[string]string{
 }
 
 func TestActivationWaitsForTheBotsOwnPermanentSpell(t *testing.T) {
+	// The goad under Graywater's Fixer, the window the issue opens with, is
+	// priced below the bar since roll-up 97's goad prices, so it passes
+	// with the switch off too.
+	in := loadTestdataInput(t, "testdata/data99-fixer-then-goad.json.gz")
+	if got := decideLabel(t, DefaultConfig(), in); got != "Pass priority" {
+		t.Errorf("under Graywater's Fixer: chose %q, want to let it resolve", got)
+	}
 	off := DefaultConfig()
 	off.ActivationWaitsForOwnPermanent = false
 	for path, was := range ownPermanentWindows {
@@ -35,12 +41,12 @@ func TestActivationWaitsForTheBotsOwnPermanentSpell(t *testing.T) {
 
 // An opponent's item on the stack may be what the activation answers.
 func TestOwnPermanentHoldNotWithAnOpponentsItem(t *testing.T) {
-	in := loadTestdataInput(t, "testdata/data99-fixer-then-goad.json.gz")
+	in := loadTestdataInput(t, "testdata/data99-sovereign-then-wolfwillow.json.gz")
 	in.View.StackItems = append(append([]protocol.StackItemView(nil), in.View.StackItems...), protocol.StackItemView{
 		ID: "theirs", Kind: "triggered", Controller: in.View.Seats[0].ID, Label: "Their trigger",
 	})
-	if got := decideLabel(t, DefaultConfig(), in); !strings.HasPrefix(got, "Laurine, the Diversion:") {
-		t.Errorf("chose %q, want the goad as before", got)
+	if got := decideLabel(t, DefaultConfig(), in); !strings.HasPrefix(got, "Wolfwillow Haven:") {
+		t.Errorf("chose %q, want Wolfwillow Haven as before", got)
 	}
 }
 

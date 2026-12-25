@@ -28,7 +28,12 @@ row with a sacrifice cost or an opponent's target. Some rows are still not held:
 - a row whose source the stack is about to remove;
 - a row whose source, target or sacrificed permanent an item of the bot's
   targets;
-- any row while an opponent's item is on the stack.
+- any row while an opponent's item is on the stack;
+- any row under a permanent spell with a triggered row labelled by an ability
+  word ("Coven: …"). Its "if" is checked as the permanent enters (CR 603.4), so
+  the token or pump made in response may be what turns it on. Redemption Choir
+  wants a third power on the battlefield before it resolves
+  (`judged-400063c3-2033-s3`).
 
 `BaselineConfig()` turns the switch off, and
 `heuristic-without:ActivationWaitsForOwnPermanent` seats today's heuristic
