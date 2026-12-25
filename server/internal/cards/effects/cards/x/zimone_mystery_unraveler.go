@@ -37,6 +37,11 @@ import (
 // The landfall row declares one body (LandfallPayoff Tokens 1, #7379):
 // the face-down 2/2 is not a token, but it is the one creature the
 // first land drop of a turn makes, which is what the bot prices.
+// It also declares the two cards manifest dread takes from the library
+// (LandfallPayoff Mills 2, #8237), one face down and one to the
+// graveyard, as Valakut Exploration's exile declares its card (#6790):
+// a land drop that sets it off costs a library that is running out two
+// cards. Like the body, it reads every land as the first of the turn.
 //
 // No simplification.
 func init() {
@@ -47,8 +52,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			// #7379: the first land's manifest dread is a 2/2 body,
 			// declared as LandfallPayoff's one creature for the bot's
-			// price. Later lands only turn a permanent face up.
-			effects.LandfallPaying(zimoneLandfallLabel, game.LandfallPayoff{Tokens: 1}, zimoneLandfall),
+			// price, and #8237's two cards it takes from the library.
+			// Later lands only turn a permanent face up.
+			effects.LandfallPaying(zimoneLandfallLabel, game.LandfallPayoff{Tokens: 1, Mills: 2}, zimoneLandfall),
 		},
 	})
 }

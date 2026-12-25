@@ -478,6 +478,9 @@ func WardGranted(cost WardCost, label string, grants func(target *game.Card, g *
 		// player for the same spell. The cost is the row's own.
 		Effect:  WardEffect(cost),
 		ManaTax: wardManaTax(cost),
+		// #8254: a decline counters the targeting item, which the
+		// trigger names in its event rather than as a target.
+		CountersEventItem: true,
 	}
 }
 
@@ -495,6 +498,15 @@ func wardManaTax(cost WardCost) game.ManaTax {
 		return game.ManaTax{}
 	}
 	return game.ManaTax{Mana: mana, Counters: true}
+}
+
+// CountersTargetingItem is ta declared as a row that counters the spell or
+// ability that made its permanent, or its controller, a target
+// (game.TriggeredAbility.CountersEventItem, #8254): ward's shape with any
+// cost, and Kira's outright counter. The row is otherwise unchanged.
+func CountersTargetingItem(ta game.TriggeredAbility) game.TriggeredAbility {
+	ta.CountersEventItem = true
+	return ta
 }
 
 // WardEffect is a ward-shaped trigger's resolution: the targeting spell or

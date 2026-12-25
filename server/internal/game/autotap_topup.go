@@ -544,6 +544,12 @@ func (g *Game) autoTapTopUpPlanLocked(
 				if better := g.keepHeldCardsLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
 					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
 				}
+				// tap49 (#8212): and the plan with every permanent this one
+				// taps left out, which no single step of the climb reaches
+				// (autotap_held_disjoint.go).
+				if better := g.disjointHeldLocked(controller, plan, short, excluded, wish); !samePlan(better, plan) && g.planFundsLocked(p, better, short, cost, xValue, ctx) {
+					plan, spends = better, spendsOf(better, gatherWishedSources(g, controller, excluded, wish))
+				}
 				// The plans that hill-climb cannot reach: every Keep
 				// source left out at once, and a permanent tapped for
 				// less than it makes left out (autotap_costed_better.go).

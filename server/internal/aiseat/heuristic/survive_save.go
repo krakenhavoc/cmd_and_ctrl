@@ -32,6 +32,9 @@ import (
 // Albino Troll still regenerates against it (ADR 0142's labelled
 // position).
 func (p *Policy) surviveSave(src *protocol.CardView, row *protocol.ActivatedAbilityView, t threats, saved float64) (float64, string, bool) {
+	if p.cfg.BlinkSurvivesTargetsOnly && row.Purpose != nil && row.Purpose.SurviveBlinksSelf {
+		return blinkSave(t, saved)
+	}
 	if redundantKeywordCounter(src, row.Index) || t.beyondDestroy {
 		return 0, "", false
 	}

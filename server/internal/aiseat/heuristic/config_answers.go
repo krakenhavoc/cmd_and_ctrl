@@ -397,6 +397,13 @@ type AnswerConfig struct {
 	// longer taps out around it. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:HoldRemovalEveryPick`.
 	HoldRemovalEveryPick bool
+	// HoldTakesCheapestCast keeps, of two casts of one held card worth the
+	// same, the one that charges less mana (holdup.go's holdCards, #8230):
+	// Deadly Rollick beside the bot's commander costs {0}, and the hold
+	// kept {4} open for it. Off (the baseline and
+	// `heuristic-without:HoldTakesCheapestCast`) the first cast offered is
+	// kept.
+	HoldTakesCheapestCast bool
 	// KeepWipeReserve is what casting a declared sweep spends of the
 	// wipe kept for later (wipe_reserve.go, #6658), times the live
 	// opponents' mean hand size over four (capped at one). Zero (the
@@ -1007,6 +1014,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.HoldRemovalMana = true
 	// #8045: and so does held removal with several picks.
 	c.HoldRemovalEveryPick = true
+	c.HoldTakesCheapestCast = true
 	c.KeepWipeReserve = keepWipeReserve
 	// #8130: the wipe reserve shrinks with the threat it takes.
 	c.WipeReserveUnderPressure = true
@@ -1273,6 +1281,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ReleaseMarkedKills = false
 	c.HoldRemovalMana = false
 	c.HoldRemovalEveryPick = false
+	c.HoldTakesCheapestCast = false
 	c.KeepWipeReserve = 0
 	c.WipeReserveUnderPressure = false
 	c.VotePlayersByThreat = false

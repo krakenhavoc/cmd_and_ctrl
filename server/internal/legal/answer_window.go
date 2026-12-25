@@ -1108,6 +1108,15 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 		}
 		targeted := false
 		yours := false
+		// #8254: a trigger that counters the seat's spell or ability with
+		// no target (ward, CR 702.21a; Vexing Bauble's "counter that
+		// spell") is aimed at it as a Counterspell is (#8126).
+		if id, ok := g.CounteredItemForEffect(e.item); ok {
+			if it := g.StackMeta[id]; it != nil && it.Controller == seat {
+				onStack |= game.AnswerProtect
+				yours = true
+			}
+		}
 		// harmless is read once, and only for an item that targets a
 		// permanent the seat controls (#7357, target_on_permanent.go).
 		harmless := sync.OnceValue(func() bool { return harmlessToItsTarget(g, e) })

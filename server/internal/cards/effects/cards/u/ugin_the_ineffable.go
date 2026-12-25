@@ -40,9 +40,13 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:   "+1: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.",
-				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
+				Label: "+1: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.",
+				Cost:  effects.LoyaltyCost(1),
+				// #8237: the top card exiled is a card the library loses
+				// (SelfMills, as Valakut Exploration's exile is a mill), held
+				// to the library clock's floor. It comes back to hand only
+				// when the token leaves.
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2, SelfMills: 1},
 				Effect:  uginTheIneffablePlusOne,
 			},
 			{

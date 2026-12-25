@@ -468,6 +468,13 @@ type Purpose struct {
 	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
 	// reader charges it to the return it prices.
 	EntersReanimatesLosesLife bool
+	// EntersReanimatesAnyGraveyard is set beside EntersReanimates when
+	// the trigger's target is a card in any graveyard, not only its
+	// controller's (#8238): Necromancy's "Put target creature card from a
+	// graveyard onto the battlefield under your control". A reader prices
+	// the return by the best such card in every graveyard. Declared on
+	// the card only.
+	EntersReanimatesAnyGraveyard bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -601,6 +608,15 @@ type Purpose struct {
 	// reader prices the survive only on a cast that promises the gift.
 	// Declared on the card only.
 	SurviveNeedsGift bool
+	// SurviveBlinksSelf is set on an activated row whose `survive` answer
+	// exiles its own source and returns it to the battlefield at once
+	// (#8241): Aethergeode Miner's "Pay {E}{E}: Exile this creature, then
+	// return it to the battlefield under its owner's control". It comes
+	// back as a new object (CR 400.7), so an item that targets the
+	// creature no longer finds it, but the creature is back before an
+	// untargeted sweep resolves and dies to it. A reader prices the
+	// survive against a targeted item only. Declared on the row only.
+	SurviveBlinksSelf bool
 	// RemovesByBounce is set on a spell whose removal of its target
 	// permanent returns it to its owner's hand (#7088): Into the Roil,
 	// Repulse. Indestructible does not answer it either (CR 702.12b
@@ -1101,6 +1117,13 @@ type Purpose struct {
 	// Dáin of the Ancient Halls "dwarf", Eivor, Battle-Ready
 	// "equipment". Refused on any other row.
 	DamageEachOpponentPerType string
+	// DamageDefenderPerType is a counted amount (#8234): the lowercase
+	// type whose permanents under the DEFENDING player's control are the
+	// damage a self_attacks row deals that player: Generous Plunderer's
+	// "damage to defending player equal to the number of artifacts they
+	// control" is "artifact". Refused on any other row, and beside a
+	// damage to each opponent.
+	DamageDefenderPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.
@@ -3470,6 +3493,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop || o.PutsCreatureFromHandOrTop,
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
+		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
@@ -3529,6 +3553,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 
 		// #7963 (self_sacrifice_doom.go).
 		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature || o.UpkeepSacrificesSelfWithoutCreature,
+
+		// #8238 (enter_reanimate.go).
+		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard || o.EntersReanimatesAnyGraveyard,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.

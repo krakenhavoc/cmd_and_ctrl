@@ -455,7 +455,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			id = fmt.Sprintf("%s/%d", id, h.cost.total())
 		}
 		if k, ok := seen[id]; ok {
-			if h.value > out[k].value {
+			// #8230: of two casts worth the same, the one that keeps less
+			// mana open (a free cast keeps none).
+			cheaper := p.cfg.HoldTakesCheapestCast && h.value >= out[k].value && h.cost.total() < out[k].cost.total()
+			if h.value > out[k].value || cheaper {
 				out[k] = h
 			}
 			return

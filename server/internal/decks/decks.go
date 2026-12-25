@@ -474,12 +474,17 @@ func frontFace(name string) string {
 // keeps decklist order per section but the caller should not have to
 // rely on that.
 func (d Deck) checkOracleIDs(list *deck.List) error {
+	// Keyed by front face, as the resolved names are read below: a split
+	// card or a Room is declared by its whole name ("Heaven // Earth") and
+	// resolves to that name, which the loop reads as "Heaven" (#8271).
 	want := make(map[string]string, len(d.Mainboard))
+	declared := make(map[string]string, len(d.Mainboard))
 	for _, c := range d.WithCompanion() {
 		if c.Basic {
 			continue
 		}
-		want[c.Name] = c.OracleID
+		want[frontFace(c.Name)] = c.OracleID
+		declared[frontFace(c.Name)] = c.Name
 	}
 	resolved := make([]cards.Card, 0, len(list.Commanders))
 	resolved = append(resolved, list.Commanders...)
@@ -506,7 +511,7 @@ func (d Deck) checkOracleIDs(list *deck.List) error {
 	// once read "Exsanguinate" as Stensian Sanguinist // Exsanguinate).
 	for name, id := range want {
 		if !found[name] {
-			mismatches = append(mismatches, fmt.Sprintf("%s (declared %s, resolved to another card)", name, id))
+			mismatches = append(mismatches, fmt.Sprintf("%s (declared %s, resolved to another card)", declared[name], id))
 		}
 	}
 	if len(mismatches) > 0 {

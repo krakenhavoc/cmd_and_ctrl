@@ -5530,6 +5530,10 @@ export interface PurposeView {
   // subtype its controller controls (Dáin of the Ancient Halls "dwarf").
   damage_each_opponent_power?: boolean;
   damage_each_opponent_per_type?: string;
+  // #8234: a self_attacks row deals the defending player one for each
+  // permanent of this lowercase type that player controls (Generous
+  // Plunderer "artifact").
+  damage_defender_per_type?: string;
   // #7011: each creature token's keyword abilities, comma separated and
   // lowercase ("flying"), beside its declared power and toughness.
   creature_token_keywords?: string;

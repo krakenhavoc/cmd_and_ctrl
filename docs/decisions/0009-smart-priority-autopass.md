@@ -4946,3 +4946,34 @@ hold-priority toggle and manual priority are unchanged.
 Queen and Evolving Wilds' fetch. `TestAnswersNowSearchPunisherOtherwiseUnchanged`
 keeps a draw spell, the seat's own Harrow, a Harrow under a Divination and
 Ranger-Captain of Eos's sacrifice unmatched. Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8254): a trigger that counters your spell without a target is aimed at it
+
+**Problem.** #8126 matches `protect` for an opponent's item that targets
+your spell or ability on the stack, and narrows it to a row that makes
+spells uncounterable (Veil of Summer). An opponent's ward trigger ("counter
+that spell or ability unless its controller pays {2}", CR 702.21a) and
+Vexing Bauble's "counter that spell" have no target: the item they counter
+is the one their triggering event names. So the answer window never saw
+them aimed at your spell, and Veil of Summer was `answers_now: false` under
+them. Smart auto-pass passed the one window where it saves the spell
+without the payment.
+
+**Decision.** A catalog trigger row declares what it counters as data
+beside its effect: `CountersEventSpell` (#7855, the spell whose cast
+triggered it) or the new `CountersEventItem` (the spell or ability that
+made its permanent, or its controller, a target: ward and its ward-shaped
+rows, Reality Smasher, Parnesse, Kira). `Game.CounteredItemForEffect`
+reads either. An opponent's such trigger aimed at your item is read as a
+Counterspell at it is: it matches `protect`, and only a row that makes
+spells uncounterable answers it. It also stops counting as a harmless item
+for #7173's and #7906's buried readings. A face-down permanent's ward {2}
+is a keyed body with no catalog row and is not read yet. The hold-priority
+toggle, the stops grid and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowProtectUnderATriggerThatCountersYourSpell`
+(internal/legal) fails on develop: Veil of Summer reads `true` under a ward
+trigger and under Vexing Bauble's trigger at your spell, and `false` under a
+ward trigger at another opponent's spell. Teferi's Protection and Heroic
+Intervention read `false` throughout. Server-side only; no wire or snapshot
+change.

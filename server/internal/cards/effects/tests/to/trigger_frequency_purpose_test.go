@@ -120,6 +120,8 @@ func TestTriggerFrequencyDeclarations(t *testing.T) {
 		{"ca02cb31-9850-48bf-bc8d-ed86a4d4d4f7", "Giggling Skitterspike", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}}},
 		{"84702796-389a-4d7b-804b-de6ebd80a883", "Dáin of the Ancient Halls", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "dwarf"}}},
 		{"1b4a07bd-5345-4520-bd05-b5173e08135c", "Eivor, Battle-Ready", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "equipment"}}},
+		// #8234: the defending player's artifacts, in damage to that player.
+		{"91c835d1-22ca-4c90-9ba6-c8e01bbc0347", "Generous Plunderer", []game.Purpose{{Fires: game.FiresSelfAttacks, DamageDefenderPerType: "artifact"}}},
 		// #7205: its own attack makes a Goblin attacking each opponent.
 		{"8c1fda45-09f1-4b58-a487-e11c868e1357", "Ainok Strike Leader", []game.Purpose{
 			{Fires: game.FiresSelfAttacks, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, PerOpponent: true},
@@ -314,6 +316,11 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"a count beside its power", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true, DamageEachOpponentPerType: "dwarf"}, "two ways"},
 		{"its power beside a printed amount", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, DamageEachOpponentPower: true}, "beside a printed"},
 		{"a count not in lowercase", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPerType: "Dwarf"}, "not one lowercase word"},
+		// #8234: Generous Plunderer's count of the defender's artifacts.
+		{"the defender's count", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageDefenderPerType: "artifact"}, ""},
+		{"the defender's count off its attack", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYouAttack, DamageDefenderPerType: "artifact"}, "does not fire on its source attacking"},
+		{"the defender's count beside each opponent's", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponent: 1, DamageDefenderPerType: "artifact"}, "beside a damage to each opponent"},
+		{"the defender's count not in lowercase", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresSelfAttacks, DamageDefenderPerType: "Artifact"}, "not one lowercase word"},
 		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
 		// #8168: Phyrexian Arena's 1 life each upkeep.
 		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, ""},

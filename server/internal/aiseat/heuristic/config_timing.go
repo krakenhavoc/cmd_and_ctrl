@@ -72,6 +72,13 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdsonceoffered`.
 	OnceOfferedCastsSkipHolds bool
+	// TurnGrantsSkipHolds keeps held removal, the held end-step draw and
+	// the held flash card off a cast the bot may make only this turn
+	// (its grant's `exile_play.until` is end of turn), on the bot's own
+	// turn (turn_grant_hold.go, #8253: Mission Briefing's Ephara's
+	// Dispersal held for an opponent's turn). Off (BaselineConfig and
+	// `heuristic-without:TurnGrantsSkipHolds`) they hold it as before.
+	TurnGrantsSkipHolds bool
 	// HoldThroughEquip keeps it held through an opponent's Equip at its
 	// pick as well, unless the Equipment shields the pick or has a
 	// triggered ability a death could set off (pick_by_outcome.go, #6719).
@@ -140,6 +147,14 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:FlashHoldRestKeepsMana`.
 	FlashHoldRestKeepsMana bool
+	// FlashHoldReleasesCombatDiscount does not hold a flash card that is
+	// offered below its printed mana cost by exactly the number of
+	// attacking creatures and that the bot's mana pays only at that
+	// discount: Ancient Stone Idol at {4} through another seat's
+	// six-creature attack (flash_combat_discount.go, #8218). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FlashHoldReleasesCombatDiscount`.
+	FlashHoldReleasesCombatDiscount bool
 	// HoldModalInstants holds a modal instant whose chosen modes only hit
 	// players (Kolaghan's Command's discard and 2 damage to a player) in
 	// the bot's own main phase when it is the line's only cast, for the
@@ -359,6 +374,8 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceEndStepTokens = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
+	// #8253: nor one whose grant ends this turn, on the bot's own turn.
+	c.TurnGrantsSkipHolds = true
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
@@ -380,6 +397,8 @@ func timingDefaults(c *TimingConfig) {
 	c.FlashHoldCastsTheRest = true
 	// #8200: but not with the held card's mana.
 	c.FlashHoldRestKeepsMana = true
+	// #8218: and not past a discount only this combat gives.
+	c.FlashHoldReleasesCombatDiscount = true
 	// #7718: and a modal instant fired at players.
 	c.HoldModalInstants = true
 	// #6692: a mana sink waits for the stack to resolve.
@@ -449,6 +468,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CombatGrantWindows = false
 	c.PriceEndStepTokens = false
 	c.OnceOfferedCastsSkipHolds = false
+	c.TurnGrantsSkipHolds = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
@@ -459,6 +479,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
 	c.FlashHoldRestKeepsMana = false
+	c.FlashHoldReleasesCombatDiscount = false
 	c.HoldModalInstants = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false

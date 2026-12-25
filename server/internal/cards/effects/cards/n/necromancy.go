@@ -42,6 +42,8 @@ func init() {
 		Name:                      "Necromancy",
 		Completeness:              effects.CompletenessFull,
 		FlashWithCleanupSacrifice: true,
-		Triggered:                 []game.TriggeredAbility{t},
+		// #8238: the enters trigger's return, from any graveyard.
+		Purpose:   game.Purpose{EntersReanimates: "creature", EntersReanimatesAnyGraveyard: true},
+		Triggered: []game.TriggeredAbility{t},
 	})
 }

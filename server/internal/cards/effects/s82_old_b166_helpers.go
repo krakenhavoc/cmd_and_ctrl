@@ -28,7 +28,8 @@ func OldB166WardForYouAndYourPermanents(cost WardCost, label string) game.Trigge
 			c, ok := g.LookupCardForEffect(ev.CardID)
 			return ok && g.Battlefield.Contains(ev.CardID) && c.Controller == source.Controller
 		},
-		Effect: WardEffect(cost),
+		Effect:            WardEffect(cost),
+		CountersEventItem: true, // #8254
 	}
 }
 

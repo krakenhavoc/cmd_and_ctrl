@@ -840,6 +840,17 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 			fail("names a DamageEachOpponentPerType subtype that is not one lowercase word (#7638)")
 		}
 	}
+	if p.DamageDefenderPerType != "" {
+		if slot != PurposeOnTriggered || p.Fires != game.FiresSelfAttacks {
+			fail("sets DamageDefenderPerType on a row that does not fire on its source attacking (#8234)")
+		}
+		if p.DamageEachOpponent != 0 || p.DamageEachOpponentPower || p.DamageEachOpponentPerType != "" {
+			fail("counts the defending player's damage beside a damage to each opponent (#8234)")
+		}
+		if t := p.DamageDefenderPerType; t != strings.ToLower(t) || strings.ContainsAny(t, " \t—") {
+			fail("names a DamageDefenderPerType type that is not one lowercase word (#8234)")
+		}
+	}
 	if p.SacrificedWithout != "" && (slot != PurposeOnTriggered || p.SacrificedWithout != strings.ToLower(p.SacrificedWithout)) {
 		fail("sets SacrificedWithout off a triggered row or not in lowercase — it is what a state trigger's source needs to stay (#7617)")
 	}
