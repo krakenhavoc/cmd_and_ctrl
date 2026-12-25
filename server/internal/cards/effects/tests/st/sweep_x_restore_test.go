@@ -130,6 +130,10 @@ func TestARipplesOfPotentialProliferateIsARestorePoint(t *testing.T) {
 	if !slices.Equal(c.ChooseCards, []uuid.UUID{a}) {
 		t.Fatalf("offered %v, want only %v, the one that got a counter", c.ChooseCards, a)
 	}
+	// #8313: the pick says it phases out.
+	if c.ChooseDestination != game.ChoosePhaseOut {
+		t.Errorf("destination %q, want %q", c.ChooseDestination, game.ChoosePhaseOut)
+	}
 	if err := g.ResolveChooseCards(c.ID, me.ID, []uuid.UUID{a}); err != nil {
 		t.Fatalf("ResolveChooseCards: %v", err)
 	}

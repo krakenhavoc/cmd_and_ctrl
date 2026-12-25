@@ -922,6 +922,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
 		}
+		// #8313: phase out what an opponent threatens (phase_out_pick.go).
+		if v, ok := p.phaseOutPickValue(st, ch, cp.CardIDs); ok {
+			return v, "phase out what is threatened"
+		}
 		// #4683: a blight's pick puts -1/-1 counters on the named
 		// creature. Give them to the creature they cost least.
 		if ch != nil && ch.ChooseDestination == chooseBlight {

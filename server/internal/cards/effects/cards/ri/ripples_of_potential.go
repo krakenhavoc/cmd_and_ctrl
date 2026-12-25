@@ -70,7 +70,10 @@ func ripplesChoosePhaseOut(g *game.Game, controller, source uuid.UUID, countered
 		Min:      0,
 		Max:      0, // "any number"
 		LiveZone: game.ZoneBattlefield,
-		ThenKey:  ripplesPhaseOut,
+		// #8313: the pick says what it does, so a bot phases out what is
+		// threatened.
+		Destination: game.ChoosePhaseOut,
+		ThenKey:     ripplesPhaseOut,
 	})
 	return nil
 }
