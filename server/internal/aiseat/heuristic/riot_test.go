@@ -40,16 +40,72 @@ func withEntryChoice(id, kind, keyword string) viewOpt {
 
 func riotDecision(t *testing.T, active int, step string, entering protocol.CardView) string {
 	t.Helper()
-	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1)},
-		withTurn(3, active, step), withStack(entering), withEntryChoice(riotChoiceID, "entry_riot", "riot"))
+	return riotDecisionOn(t, heuristic.New(), active, step, entering, 40)
+}
+
+// riotDecisionOn is riotDecision for policy p, with the opponent at life
+// and the bot's board.
+func riotDecisionOn(t *testing.T, p *heuristic.Policy, active int, step string, entering protocol.CardView, life int, board ...protocol.CardView) string {
+	t.Helper()
+	v := newView([]protocol.PlayerView{newSeat(0), newSeat(1, func(s *protocol.PlayerView) { s.Life = life })},
+		withTurn(3, active, step), withStack(entering), withBattlefield(board...),
+		withEntryChoice(riotChoiceID, "entry_riot", "riot"))
 	in := input(0, v, entryAnswerMoves(t, riotChoiceID)...)
-	return chose(t, in, decide(t, heuristic.New(), in))
+	return chose(t, in, decide(t, p, in))
+}
+
+func riotBaseline() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.RiotPricesHaste = false
+	return heuristic.NewWithConfig(c)
 }
 
 func TestRiotTakesHasteWhenItCanAttackNow(t *testing.T) {
 	goblin := creature(cardID(9), 0, "Zhur-Taa Goblin", 2, 2)
-	if got := riotDecision(t, 0, "precombat_main", goblin); got != "no counter" {
-		t.Errorf("own precombat main: chose %q, want haste", got)
+	if got := riotDecisionOn(t, heuristic.New(), 0, "precombat_main", goblin, 2); got != "no counter" {
+		t.Errorf("own precombat main, the opponent at 2: chose %q, want haste", got)
+	}
+	if got := riotDecisionOn(t, riotBaseline(), 0, "precombat_main", goblin, 40); got != "no counter" {
+		t.Errorf("switch off, own precombat main: chose %q, want haste (ADR 0109 decision 6)", got)
+	}
+	wurm := creature(cardID(9), 0, "Wurm", 7, 7)
+	if got := riotDecision(t, 0, "precombat_main", wurm); got != "no counter" {
+		t.Errorf("a 7/7 into an empty board: chose %q, want haste", got)
+	}
+}
+
+// #8306: a counter kept for good beats a small attack this turn.
+func TestRiotTakesTheCounterOverASmallAttack(t *testing.T) {
+	goblin := creature(cardID(9), 0, "Zhur-Taa Goblin", 2, 2)
+	if got := riotDecision(t, 0, "precombat_main", goblin); got != "counter" {
+		t.Errorf("a 2/2 at 40 life: chose %q, want the counter", got)
+	}
+	wall := creature(cardID(2), 1, "Wall", 0, 6)
+	big := creature(cardID(9), 0, "Grumgully", 3, 3)
+	if got := riotDecisionOn(t, heuristic.New(), 0, "precombat_main", big, 40, wall); got != "counter" {
+		t.Errorf("a 3/3 into a 0/6: chose %q, want the counter", got)
+	}
+}
+
+// #8306: haste stays when it makes the team's swing lethal, and when the
+// creature's size as it enters is an X the view does not carry.
+func TestRiotKeepsHasteForAKillAndAnUnknownX(t *testing.T) {
+	goblin := creature(cardID(9), 0, "Zhur-Taa Goblin", 2, 2)
+	bear := creature(cardID(1), 0, "Bear", 3, 3)
+	if got := riotDecisionOn(t, heuristic.New(), 0, "precombat_main", goblin, 5, bear); got != "no counter" {
+		t.Errorf("3 + 2 at 5 life: chose %q, want haste", got)
+	}
+	hydra := creature(cardID(9), 0, "Primordial Hydra", 0, 0, func(c *protocol.CardView) {
+		c.Purpose = &protocol.PurposeView{EntryCounters: &[]protocol.EntryCounterView{{Kind: "+1/+1", AmountIsX: true}}}
+	})
+	if got := riotDecision(t, 0, "precombat_main", hydra); got != "no counter" {
+		t.Errorf("an X hydra: chose %q, want haste", got)
+	}
+}
+
+func TestRiotPricesHasteIsDefaultOnly(t *testing.T) {
+	if heuristic.BaselineConfig().RiotPricesHaste || !heuristic.DefaultConfig().RiotPricesHaste {
+		t.Error("RiotPricesHaste: want on in DefaultConfig and off in BaselineConfig")
 	}
 }
 

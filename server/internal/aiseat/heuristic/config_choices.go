@@ -241,6 +241,14 @@ type ChoiceConfig struct {
 	// never taken and the bot picks the least bad candidate, as when the
 	// move list did not offer it.
 	DeclineUpToPicks bool
+	// RiotPricesHaste answers riot's "a +1/+1 counter or haste" in the
+	// bot's own turn before attackers by what each buys (riot_price.go,
+	// #8306): haste only when this turn's attack with it is worth more
+	// than the counters it would keep, or haste turns the team's swing
+	// lethal. Off (the baseline and `heuristic-without:RiotPricesHaste`)
+	// riot takes haste whenever the creature could attack: Grumgully,
+	// Taurean Mauler and Gyre Sage took haste and stayed home.
+	RiotPricesHaste bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -312,6 +320,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.ChosenTypeKeepsMost = true
 	// #7651: "up to one target" is declined when every pick hurts.
 	c.DeclineUpToPicks = true
+	// #8306: riot's haste only for an attack worth the counter.
+	c.RiotPricesHaste = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -351,4 +361,5 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
 	c.DeclineUpToPicks = false
+	c.RiotPricesHaste = false
 }

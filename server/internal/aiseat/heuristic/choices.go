@@ -307,7 +307,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, why
 		}
 	case choiceEntryRiot:
-		return st.riotValue(ch, cp.Apply)
+		return p.riotValue(st, ch, cp.Apply)
 	case choiceTurnSkipOrder:
 		return turnSkipOrderValue(ch, cp.Apply)
 	case choiceDamageAssignment:
