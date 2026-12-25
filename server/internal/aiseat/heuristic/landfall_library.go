@@ -62,7 +62,13 @@ func (p *Policy) searchDecks(st *state, ps purposeSet) bool {
 	if !p.cfg.SearchKeepsLibrary || ps.lands <= 0 || st.seat == nil || st.seat.Library.Kind != "library" {
 		return false
 	}
+	return st.searchLibraryLoss(p.cfg, ps) >= st.seat.Library.Count
+}
+
+// searchLibraryLoss is the cards a purpose that puts lands onto the
+// battlefield takes from the bot's library: the lands and tutored cards
+// it takes, plus its own declared landfall draws and mills for each land.
+func (st *state) searchLibraryLoss(cfg Config, ps purposeSet) int {
 	// #7081: a land put from the hand takes none of the library itself.
-	loss := ps.lands*(1+st.landfallLibraryLoss(p.cfg)) - min(ps.landsFromHand, ps.lands) + max(ps.tutors, 0) + max(ps.selfMill, 0)
-	return loss >= st.seat.Library.Count
+	return ps.lands*(1+st.landfallLibraryLoss(cfg)) - min(ps.landsFromHand, ps.lands) + max(ps.tutors, 0) + max(ps.selfMill, 0)
 }

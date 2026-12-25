@@ -12,6 +12,10 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 	if p.landDropDecks(st) {
 		return suicideValue, "land drop declined: its landfall draws and mills empty the library"
 	}
+	// #8237 (library_floor_lands.go): or take it under the clock's floor.
+	if p.landDropUnderFloor(st) {
+		return millCostDeclined, "land drop declined: its landfall takes the library under the clock's floor (#8237)"
+	}
 	v, why := p.landDropOrder(st, m)
 	// #7124 (library_horizon.go): its landfall draws past the hand,
 	// under the library horizon.

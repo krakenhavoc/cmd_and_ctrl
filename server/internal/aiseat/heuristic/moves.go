@@ -882,6 +882,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.searchDecks(st, ps) {
 				return suicideValue, "activation declined: its search and landfall empty the library"
 			}
+			// #8237 (library_floor_lands.go): or take it under the clock's floor.
+			if p.searchUnderFloor(st, ps) {
+				return millCostDeclined, "activation declined: its search and landfall take the library under the clock's floor (#8237)"
+			}
 
 			answerOnly := p.cfg.PriceAnswers && p.cfg.PriceAnswerOnlyRows && row != nil &&
 				len(cp.Targets) == 0 && defensiveAnswerOnly(row.Purpose)
@@ -1739,6 +1743,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// landfall rows empty the library.
 		if p.searchDecks(st, ps) {
 			return suicideValue, "cast declined: its search and landfall empty the library"
+		}
+		// #8237 (library_floor_lands.go): or take it under the clock's floor.
+		if p.searchUnderFloor(st, ps) {
+			return millCostDeclined, "cast declined: its search and landfall take the library under the clock's floor (#8237)"
 		}
 		// #7155: an announced mode that pumps the team is worth what the
 		// pump does now, in place of the proxy (mode_team_pump.go).

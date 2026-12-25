@@ -100,7 +100,9 @@ func TestALandDropUnderTheHorizonIsALateLand(t *testing.T) {
 	}{
 		{"20 cards losing ten a turn", heuristic.DefaultConfig(), [3]int{40, 30, 20}, "Pass priority"},
 		{"80 cards losing ten a turn", heuristic.DefaultConfig(), [3]int{100, 90, 80}, play},
-		{"switch off", noDrawHorizon(), [3]int{40, 30, 20}, play},
+		// #8237's floor (two turns, 20 cards here) would hold the land
+		// too, so the horizon's own switch is measured with it off.
+		{"switch off", noDrawHorizonOrFloor(), [3]int{40, 30, 20}, play},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := heuristic.NewWithConfig(tc.cfg)
@@ -120,4 +122,12 @@ func TestDrawsKeepHorizonIsOnOnlyInDefaultConfig(t *testing.T) {
 	if heuristic.BaselineConfig().DrawsKeepHorizon {
 		t.Error("BaselineConfig: DrawsKeepHorizon on")
 	}
+}
+
+// noDrawHorizonOrFloor is noDrawHorizon with #8237's
+// LibraryFloorGatesLands off as well.
+func noDrawHorizonOrFloor() heuristic.Config {
+	c := noDrawHorizon()
+	c.LibraryFloorGatesLands = false
+	return c
 }
