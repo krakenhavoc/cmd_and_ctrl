@@ -72,6 +72,13 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-holdsonceoffered`.
 	OnceOfferedCastsSkipHolds bool
+	// TurnGrantsSkipHolds keeps held removal, the held end-step draw and
+	// the held flash card off a cast the bot may make only this turn
+	// (its grant's `exile_play.until` is end of turn), on the bot's own
+	// turn (turn_grant_hold.go, #8253: Mission Briefing's Ephara's
+	// Dispersal held for an opponent's turn). Off (BaselineConfig and
+	// `heuristic-without:TurnGrantsSkipHolds`) they hold it as before.
+	TurnGrantsSkipHolds bool
 	// HoldThroughEquip keeps it held through an opponent's Equip at its
 	// pick as well, unless the Equipment shields the pick or has a
 	// triggered ability a death could set off (pick_by_outcome.go, #6719).
@@ -367,6 +374,8 @@ func timingDefaults(c *TimingConfig) {
 	c.PriceEndStepTokens = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
+	// #8253: nor one whose grant ends this turn, on the bot's own turn.
+	c.TurnGrantsSkipHolds = true
 	// #6719: nor does an Equip that does not shield it.
 	c.HoldThroughEquip = true
 	c.HoldUpMana = true
@@ -459,6 +468,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CombatGrantWindows = false
 	c.PriceEndStepTokens = false
 	c.OnceOfferedCastsSkipHolds = false
+	c.TurnGrantsSkipHolds = false
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false

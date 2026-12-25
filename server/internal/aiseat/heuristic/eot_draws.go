@@ -125,6 +125,10 @@ func (p *Policy) holdsDraw(st *state, m legal.Move) bool {
 	if !p.cfg.HoldDrawsForEndStep || st.sorcerySpeed || st.beforeMyUntap || st.beforeMyMain {
 		return false
 	}
+	if p.turnGrantEnds(st, m) {
+		// #8253 (turn_grant_hold.go): its grant ends first.
+		return false
+	}
 	if p.lifeGainSave(st, m) {
 		// #7087 (attacker_save.go): its life gain keeps the bot alive
 		// through this combat; the end step would be too late.
