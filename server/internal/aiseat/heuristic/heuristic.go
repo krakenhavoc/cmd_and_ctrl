@@ -4497,6 +4497,14 @@ type Config struct {
 	// loyalty). Off (the baseline) every creature outside the swing stays
 	// home unless raceFreeExtra sends it.
 	RaceSpareKillsWalker bool
+	// WalkerBounceOff prices a vigilant attack at an opponent's
+	// planeswalker that bounces off its controller's blockers as
+	// AttackBounceOff prices one at a player, plus the share of loyalty it
+	// takes when it is not blocked, and lets it be sent as an attack with
+	// nothing to lose (attack_walker_bounce.go, #7611,
+	// judged-41b97135-1738-s3). Needs AttackBounceOff. Off (the baseline)
+	// such an attack is worth nothing and the bounce-off goes at a player.
+	WalkerBounceOff bool
 	// WideKeepsOpenSeats holds the swing of several attackers
 	// (attack_wide.go) to AttackOpenSeats' rule: an attacker with a seat
 	// where nothing can block it does not join a swing at a seat that can
@@ -8881,6 +8889,8 @@ func DefaultConfig() Config {
 		RaceSpareKillsWalker: true,
 		WideKeepsOpenSeats:   true,
 		AttackGangFullWorth:  true,
+		// #7611: a vigilant bounce-off goes at the planeswalker.
+		WalkerBounceOff: true,
 		// #7284: and yields while no crack-back comes near a kill.
 		ReserveYieldsToCrackBack: true,
 		FightRowsHarmOwn:         true,
@@ -10837,6 +10847,7 @@ func BaselineConfig() Config {
 	c.ReserveYieldsToWalkerKill = false
 	c.WalkerKillBeforeAttrition = false
 	c.RaceSpareKillsWalker = false
+	c.WalkerBounceOff = false
 	c.WideKeepsOpenSeats = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false

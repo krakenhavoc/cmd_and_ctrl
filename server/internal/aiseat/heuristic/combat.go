@@ -573,8 +573,15 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		def := st.evals[ap.Target]
 		if atk != nil && def == nil {
 			// An opponent's planeswalker (attack_walker.go).
-			if v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies); ok && (best < 0 || v > bestVal) {
+			v, reason, ok := p.walkerAttack(st, moves[i], atk, home, push, secured, keepHome, bodies)
+			if ok && (best < 0 || v > bestVal) {
 				best, bestVal, bestReason = i, v, reason
+			}
+			// #7611: sent as a bounce-off is (attack_walker_bounce.go).
+			if ok && v > 0 && (free < 0 || v > freeVal) {
+				if _, bounce := p.walkerBounceOff(st, moves[i], atk, st.bf[ap.Target]); bounce {
+					free, freeVal, freeReason = i, v, reason+", nothing to lose"
+				}
 			}
 			continue
 		}

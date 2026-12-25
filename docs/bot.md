@@ -14390,6 +14390,21 @@ With `Config.AttackBounceOff` (on, `attack_bounce_off.go`):
 - Like an attack at an open seat, the best bounce-off attack above zero
   with no downside is sent when no attack clears `PassThreshold`.
 
+A vigilant bounce-off at an opponent's planeswalker is priced the same way
+(`Config.WalkerBounceOff`, #7611, on; off in `BaselineConfig`;
+`attack_walker_bounce.go`). The walker price had the defender's best block
+keep the whole loyalty, so an attack every block stops was worth exactly
+nothing there, and the bounce-off went at a player. In
+`judged-41b97135-1738-s3` the vigilant 1/5 Ms. Bumbleflower attacked a
+player on 37 for 1 beside that player's Garruk, Cursed Huntsman on 2
+loyalty, though the same blockers stopped it either way. Now such an
+attack, under the same checks, is worth 0.10 plus 0.10 times the share of
+the loyalty it takes unblocked, so it outbids the player's bounce-off and
+still no attack that deals damage, and it is sent as the attack with
+nothing to lose. `heuristic-without:WalkerBounceOff` seats today's
+heuristic with it off. The games are in
+[the measurement](bot-measurements/7611-a-vigilant-bounce-off-at-a-planeswalker.md).
+
 A row that counts its tokens off its source as it fires
 (`tokens_counted`, as Elenda's dies trigger does, #6917) is priced with
 `Config.AttackCountedTokens` (#7381, on; off in `BaselineConfig` and the
