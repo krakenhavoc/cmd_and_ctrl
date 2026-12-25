@@ -397,6 +397,15 @@ type PermanentConfig struct {
 	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
 	// such a pick keeps the flat own-permanent price.
 	OwnFlickerRepeatsEnters bool
+	// OwnFlickerChargesLoss charges a declared flicker of the bot's own
+	// nontoken permanent with what the new object loses (CR 400.7): its
+	// +1/+1 counters (CR 122.2; the whole permanent when its toughness
+	// without them is 0, Hangarback Walker), less its -1/-1 counters,
+	// and the bot's own Auras on it, which go to the graveyard (CR
+	// 704.5m) (flicker_loss.go, #8223). Off (the baseline and
+	// `heuristic-without:OwnFlickerChargesLoss`) Cloudshift reset a
+	// Soulherder's counters for nothing.
+	OwnFlickerChargesLoss bool
 }
 
 // permanentDefaults sets the shipped values.
@@ -493,6 +502,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceDelayedFlickers = true
 	// #8029: and repeats its enters trigger.
 	c.OwnFlickerRepeatsEnters = true
+	// #8223: and pays for the counters and Auras it loses.
+	c.OwnFlickerChargesLoss = true
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -553,4 +564,5 @@ func permanentBaseline(c *PermanentConfig) {
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
+	c.OwnFlickerChargesLoss = false
 }

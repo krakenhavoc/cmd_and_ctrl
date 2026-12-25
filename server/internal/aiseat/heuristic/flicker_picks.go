@@ -61,18 +61,30 @@ func (p *Policy) ownFlickerValue(st *state, c *protocol.CardView) (float64, bool
 	if c.IsToken {
 		return -st.permanentValue(c), true
 	}
+	// #8223 (flicker_loss.go): the counters and Auras the new object
+	// loses.
+	var loss float64
+	if p.cfg.OwnFlickerChargesLoss {
+		loss = st.flickerLoss(c)
+	}
 	// #8027, #8029 (own_flicker_gain.go): a save from the stack, an
 	// enters trigger again.
 	if v, ok := p.ownFlickerGain(st, c); ok {
-		return v, true
+		return v - loss, true
 	}
 	if c.AttackingTarget != "" || c.BlockingTarget != "" || entersRow(c) {
+		if loss > 0 {
+			return p.cfg.OwnPermanentTarget - loss, true
+		}
 		return 0, false
 	}
 	if _, ok := st.stackHarmTo(c, p.cfg.PriceStackRemoval, p.cfg.AbilitiesOnStack); ok {
+		if loss > 0 {
+			return p.cfg.OwnPermanentTarget - loss, true
+		}
 		return 0, false
 	}
-	return 0, true
+	return -loss, true
 }
 
 // entersRow reports whether c has a triggered row that reads a permanent
