@@ -6387,3 +6387,34 @@ No snapshot, wire or closure-field change: the delayed trigger and its body are 
   the dead still asks (elimination).
 
 **Back-out.** Restoring Agyrem's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-fourth) — a draw is no characteristic conflict for a P/T static that reads no hand or library (#8127) · Accepted · S75
+
+The trig49 audit of enters, landfall and cast-trigger tables (#8127) found Trostani's "gain life equal to its toughness"
+beside a plain "draw a card" asking whenever a P/T static was on the board: 19 prompts in 6 of 32 games, 10 of them in
+one game beside Caretaker's Talent's own draw and its "creature tokens you control get +2/+2".
+
+1. **The rule.** `characteristicReadConflict` (the #3013 amendment) already let an item that only moves life totals past
+   a P/T static that does not declare `DependsOnLifeTotal`. It now also lets an item whose only changes are life totals
+   and draws (`writesOnlyLifeAndDraws`: no object written, no mill, scry or surveil, no zone move, token, player counter
+   or designation) past a P/T static that declares none of `DependsOnHandSize`, `DependsOnLibraryTop` and
+   `DependsOnLibrarySize` (`layerStatics.cards`). A P/T static that reads a life total still conflicts with every write,
+   as before.
+2. **The argument.** A draw moves a card from the top of a library to a hand, two hidden zones. The layer engine's
+   contract (`layerVersionBump`) is that a hand-only move re-runs the layer pass only for a static that declares it
+   reads a hand or a library, so no other static's output, and no characteristic read through it, can differ between
+   the orders. A draw watcher is still the reactor rule's, and a draw from an empty library is still the elimination
+   rule's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_draw_statics_8127_test.go`: a creature token entering under Trostani and
+  Caretaker's Talent resolves with no prompt (on the base it asked "What one of these triggers does can change Caretaker's
+  Talent's bonus, which another trigger counts"), the draw and the gain land. With Kagemaro, First to Suffer (P/T equal
+  to the cards in its controller's hand) on the board it still asks, counted under `characteristic`.
+- The #3013 tests are unchanged: Elvish Archdruid beside Marwyn's counter still asks, and Righteous Valkyrie's
+  life-keyed anthem beside two gains still asks.
+
+**Back-out.** Dropping the `writesOnlyLifeAndDraws` clause in `characteristicReadConflict` brings the prompts back.

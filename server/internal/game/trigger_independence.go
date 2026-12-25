@@ -570,11 +570,35 @@ func (a *triggerAccess) writesOnlyLife() bool {
 		!a.emits[EventTokenCreated] && !a.emits[EventPlayerCounterPlaced] && !a.emits[EventZoneMove]
 }
 
+// writesOnlyLifeAndDraws reports whether the only state the item changes
+// is life totals and cards drawn from the top of a library into a hand
+// (#8127): no object, no mill, scry or surveil, no zone move, token,
+// player counter or designation. A draw moves a card between two hidden
+// zones, which a static ability reads only when it declares a hand or a
+// library (DependsOnHandSize, DependsOnLibraryTop, DependsOnLibrarySize;
+// layerVersionBump re-runs the layer pass on a hand-only move only for
+// those).
+func (a *triggerAccess) writesOnlyLifeAndDraws() bool {
+	if len(a.writes) > 0 || a.monarch || a.emits[EventTokenCreated] || a.emits[EventPlayerCounterPlaced] || a.emits[EventZoneMove] {
+		return false
+	}
+	for p := range a.cards {
+		if a.beyondDraw[p] || a.draws[p] == 0 {
+			return false
+		}
+	}
+	return len(a.life) > 0 || len(a.cards) > 0
+}
+
 // layerStatics is what the board's static abilities can do to a
 // characteristic an item reads: whether any static can change power or
 // toughness at all, and whether any of those reads a life total.
 type layerStatics struct {
 	pt, life bool
+	// cards is set when one of those statics declares that its output
+	// reads a hand or a library (DependsOnHandSize, DependsOnLibraryTop,
+	// DependsOnLibrarySize): then a draw can change it too (#8127).
+	cards bool
 	// ptCard and lifeCard name the first card behind each flag, for
 	// the sentence that says why the prompt was asked.
 	ptCard, lifeCard string
@@ -593,7 +617,9 @@ type layerStatics struct {
 // battlefield, counters, taps and the turn, plus a life total or a
 // hand only when it declares so; the check leans on the first half to
 // stay conservative and on DependsOnLifeTotal to let a batch that only
-// moves life totals through.
+// moves life totals through, and on DependsOnHandSize,
+// DependsOnLibraryTop and DependsOnLibrarySize to let one that only moves
+// life totals and draws through (#8127).
 //
 // Caller must hold g.mu.
 func (g *Game) layerStaticsLocked() layerStatics {
@@ -621,6 +647,7 @@ func (g *Game) layerStaticsLocked() layerStatics {
 						out.ptCard = whyCardName(z.Cards[i])
 					}
 					out.pt = true
+					out.cards = out.cards || st.DependsOnHandSize || st.DependsOnLibraryTop || st.DependsOnLibrarySize
 					if st.DependsOnLifeTotal {
 						if !out.life {
 							out.lifeCard = whyCardName(z.Cards[i])
@@ -1174,7 +1201,8 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 // characteristicReadConflict reports whether b reads a characteristic
 // through the layers and a changes something a static on the board
 // could read to compute it: a life total for a static that declares it
-// reads one, anything else for any static that can change power or
+// reads one, a draw for a static that declares it reads a hand or a
+// library (#8127), anything else for any static that can change power or
 // toughness (#3013). It is the whole test for TriggerOrderReasonCharacteristic,
 // and it names the card behind the static it found.
 func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics) (string, bool) {
@@ -1185,7 +1213,9 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	if st.life {
 		return st.lifeCard, true
 	}
-	if st.pt && !a.writesOnlyLife() {
+	// A gain, a loss or a draw changes nothing a P/T static reads unless
+	// it declares a life total (above) or a hand or library (#8127).
+	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
 		return st.ptCard, true
 	}
 	return "", false
