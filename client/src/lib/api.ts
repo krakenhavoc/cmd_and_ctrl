@@ -1793,6 +1793,12 @@ export async function fetchAutoTapPreview(
     if (cast.face) params.set("face", String(cast.face));
     // ADR 0100 §2: the either/or branch, whose mana joins the total.
     if (cast.costBranch !== undefined) params.set("cost_branch", String(cast.costBranch));
+    // tap50 (#8213): the retry's modes and targets. Escalate, Spree and
+    // strive charge per mode or per target.
+    if (cast.modes && cast.modes.length > 0) params.set("modes", cast.modes.join(","));
+    if (cast.targets && cast.targets.length > 0 && opts.abilityIndex === undefined) {
+      params.set("targets", cast.targets.map((t) => `${t.kind}:${t.id}`).join(","));
+    }
     // #1242: named payments the plan must not also spend on mana.
     if (cast.sacrificeIDs && cast.sacrificeIDs.length > 0) {
       params.set("sacrifice_ids", cast.sacrificeIDs.join(","));

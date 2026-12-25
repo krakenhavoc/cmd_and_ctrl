@@ -83,6 +83,31 @@ describe("castPreviewParamsFromPayload — the stashed cast being retried", () =
     });
   });
 
+  // tap50 (#8213): escalate and Spree charge per mode, strive per
+  // target, so the retry's preview has to price the payload's own.
+  it("carries the payload's modes and its card and player targets", () => {
+    expect(
+      castPreviewParamsFromPayload({
+        instance_id: "defiance",
+        modes: [0, 1, 2],
+        targets: [
+          { kind: "player", id: "bob" },
+          { kind: "card", id: "bear", slot: 1, mode: 1 },
+          { kind: "self" },
+          { kind: "card", id: "" },
+          { kind: "card", id: 9 },
+        ],
+      }),
+    ).toEqual({
+      modes: [0, 1, 2],
+      targets: [
+        { kind: "player", id: "bob" },
+        { kind: "card", id: "bear" },
+      ],
+    });
+    expect(castPreviewParamsFromPayload({ modes: [-1, "a", 1.5], targets: "bear" })).toEqual({});
+  });
+
   it("drops a field of the wrong shape rather than sending a query the server would refuse", () => {
     expect(
       castPreviewParamsFromPayload({
