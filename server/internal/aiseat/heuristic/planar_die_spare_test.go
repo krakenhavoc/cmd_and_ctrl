@@ -54,6 +54,12 @@ func TestSpareManaDieGuards(t *testing.T) {
 		{"the first main phase", func(t *testing.T) aiseat.Input { return spareDieTable(t, "precombat_main", "{1}", 3) }},
 		{"fewer untapped lands than the cost", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{2}", 1) }},
 		{"an instant in hand", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{1}", 3, bolt) }},
+		{"a plane whose row discards the hand", func(t *testing.T) aiseat.Input {
+			in := spareDieTable(t, "postcombat_main", "{1}", 3)
+			in.View.Planechase.FaceUp = []protocol.CardView{{InstanceID: cardID(61), Name: "Academy at Tolaria West", TypeLine: "Plane — Dominaria",
+				AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Label: "Discard your hand"}}}}
+			return in
+		}},
 		{"a plane that declares a sweep", func(t *testing.T) aiseat.Input {
 			in := spareDieTable(t, "postcombat_main", "{1}", 3)
 			in.View.Planechase.FaceUp = []protocol.CardView{sweepPlane}

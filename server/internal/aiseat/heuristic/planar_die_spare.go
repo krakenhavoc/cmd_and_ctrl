@@ -33,8 +33,10 @@ import (
 //   - no card in its hand can be cast at instant speed, which an open
 //     land would pay for on another player's turn;
 //   - no face-up plane declares a sweep row (Astral Arena's 2 damage to
-//     each creature on chaos): the bot doesn't price chaos rows, and a
-//     declared sweep is the one row it can tell may hurt it.
+//     each creature on chaos), nor has a row that discards the bot's
+//     hand (Academy at Tolaria West's "discard your hand" on chaos): the
+//     bot doesn't price chaos rows, and these are the two it can tell
+//     hurt it. The free roll still takes that risk, as before.
 //
 // A hold's pass (heldPass), the first main phase and other players'
 // turns are unchanged, and the free roll stays valueOfPlanarDie's. After
@@ -44,6 +46,10 @@ import (
 //
 // Off (BaselineConfig and the arena's `heuristic-without:RollSpareManaDie`)
 // the pass stands, as before.
+
+// planeDiscardsHandWords is the row label of a plane's "discard your
+// hand" (Academy at Tolaria West, cards/a/academy_at_tolaria_west.go).
+const planeDiscardsHandWords = "discard your hand"
 
 // rollSpareManaDie returns the paid planar die roll to take in place of
 // the leftover-window pass d, and true, or d and false.
@@ -100,11 +106,14 @@ func (st *state) instantInHand() bool {
 }
 
 // planeDeclaresSweep reports whether a face-up planar card has a row that
-// declares a sweep.
+// declares a sweep, or one whose label discards its controller's hand.
 func (st *state) planeDeclaresSweep() bool {
 	for _, c := range st.view.Planechase.FaceUp {
 		for _, r := range c.AbilityRows {
 			if r.Purpose != nil && r.Purpose.Sweep != nil {
+				return true
+			}
+			if strings.Contains(strings.ToLower(r.Label), planeDiscardsHandWords) {
 				return true
 			}
 		}
