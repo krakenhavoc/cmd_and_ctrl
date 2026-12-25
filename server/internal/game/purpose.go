@@ -2364,6 +2364,12 @@ type TargetPurpose struct {
 	// protection from creatures takes nothing (CR 702.16e). Declared on
 	// the biter's slot; the biter itself is not harmed.
 	Bites bool
+	// BiterCounters is how many +1/+1 counters the biter gets before it
+	// bites (#8308): Archdruid's Charm's and Felling Blow's "put a +1/+1
+	// counter on target creature you control. It deals damage equal to its
+	// power to target creature you don't control" is 1, so the bite reads
+	// the grown power. Only beside Bites.
+	BiterCounters int
 	// PhasesOut is set when the clause phases its picked permanent out
 	// (CR 702.26): Teferi, Master of Time's "−3: Target creature you don't
 	// control phases out." The permanent is treated as though it does not
@@ -2599,7 +2605,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a

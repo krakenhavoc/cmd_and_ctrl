@@ -1967,7 +1967,13 @@ func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(str
 // damage to go to, and no other amount of its own on the slot.
 func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fail func(string)) {
 	if !e.Bites {
+		if e.BiterCounters != 0 {
+			fail(fmt.Sprintf("declares BiterCounters without Bites on slot %d (#8308)", e.Slot))
+		}
 		return
+	}
+	if e.BiterCounters < 0 {
+		fail(fmt.Sprintf("declares negative BiterCounters on slot %d (#8308)", e.Slot))
 	}
 	if !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 		fail(fmt.Sprintf("bites with slot %d, whose clause %q cannot target a permanent (#6700)", e.Slot, clause.Label))
@@ -1977,6 +1983,7 @@ func checkBites(e game.TargetPurpose, clause *game.TargetClause, clauses int, fa
 	}
 	plain := e
 	plain.Bites = false
+	plain.BiterCounters = 0
 	plain.Slot = 0
 	if !plain.IsZero() {
 		fail(fmt.Sprintf("declares Bites beside another amount on slot %d (#6700)", e.Slot))

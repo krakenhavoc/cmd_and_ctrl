@@ -1424,6 +1424,9 @@ type TargetPurposeView struct {
 	// move's picks in the other slots, as their damage's source (#6700,
 	// Bite Down). Declared on the biter's slot.
 	Bites bool `json:"bites,omitempty"`
+	// BiterCounters: the +1/+1 counters the biter gets before it bites
+	// (#8308, Archdruid's Charm 1), so the bite is its grown power.
+	BiterCounters int `json:"biter_counters,omitempty"`
 }
 
 // ExileLendsView is game.ExileLends on the wire (#7588).
@@ -2197,6 +2200,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
+				BiterCounters:           t.BiterCounters,                                                                   // #8308
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575

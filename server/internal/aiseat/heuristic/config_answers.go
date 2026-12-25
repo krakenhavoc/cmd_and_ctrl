@@ -901,6 +901,11 @@ type AnswerConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nobites`.
 	PriceBites bool
+	// PriceBiterCounters prices a bite whose biter gets +1/+1 counters
+	// first (`biter_counters`: Archdruid's Charm, Felling Blow) at the
+	// biter's grown power (bites.go, #8308). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:PriceBiterCounters`.
+	PriceBiterCounters bool
 	// PriceFightPrompts answers a "you may have it fight <creature>"
 	// trigger prompt of the bot's own creature by what the fight does
 	// (fightValue), declining a fight that only loses the creature
@@ -1181,6 +1186,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.CountSweeps = true
 	// #6700: a bite's damage comes from the biter.
 	c.PriceBites = true
+	// #8308: and a bite after its counter reads the grown power.
+	c.PriceBiterCounters = true
 	// #6763: a fight prompt and Summoner's Sending's counter.
 	c.PriceFightPrompts = true
 	c.PriceUpkeepEdicts = true
@@ -1404,6 +1411,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SpreadTriggerPicks = false
 	c.CountSweeps = false
 	c.PriceBites = false
+	c.PriceBiterCounters = false
 	c.PriceFightPrompts = false
 	c.PriceUpkeepEdicts = false
 	c.HoldInstantRemoval = false

@@ -37,11 +37,13 @@ func init() {
 		Completeness: CompletenessFull,
 		Modes: ChooseOne(
 			Mode("Search your library for a creature or land card and reveal it. Put it onto the battlefield tapped if it's a land card. Otherwise, put it into your hand. Then shuffle."),
-			Mode("Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
+			// #8308: the bite is the biter's power with its counter.
+			ModeWithPurpose(Mode("Put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control.",
 				Clauses(
 					TargetCreature("target creature you control", YouControl()),
 					TargetCreature("target creature you don't control", OpponentControls()),
 				)),
+				ForTargets(game.TargetPurpose{Slot: 0, Bites: true, BiterCounters: 1})),
 			Mode("Exile target artifact or enchantment.",
 				TargetPermanent("target artifact or enchantment", Or(Artifact(), Enchantment()))),
 		),

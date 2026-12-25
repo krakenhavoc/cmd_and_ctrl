@@ -54,3 +54,27 @@ func TestPlainBitesDeclareTheirBiter(t *testing.T) {
 		}
 	}
 }
+
+// #8308: a bite whose biter gets a +1/+1 counter first declares the
+// counter, on the card or on its mode.
+func TestCounterThenBitesDeclareTheirCounter(t *testing.T) {
+	for _, name := range []string{"Felling Blow", "Domri's Ambush"} {
+		p := specNamed(t, name).Purpose
+		if p.Targets == nil || !(*p.Targets)[0].Bites || (*p.Targets)[0].BiterCounters != 1 {
+			t.Errorf("%s declares %+v, want a biter with 1 counter", name, p.Targets)
+		}
+	}
+	charm := specNamed(t, "Archdruid's Charm")
+	if charm.Modes == nil || len(charm.Modes.Options) != 3 {
+		t.Fatalf("Archdruid's Charm has modes %+v", charm.Modes)
+	}
+	p := charm.Modes.Options[1].Purpose
+	if p.Targets == nil || !(*p.Targets)[0].Bites || (*p.Targets)[0].BiterCounters != 1 {
+		t.Errorf("Archdruid's Charm's second bullet declares %+v, want a biter with 1 counter", p.Targets)
+	}
+	for i, o := range charm.Modes.Options {
+		if i != 1 && o.Purpose.Targets != nil {
+			t.Errorf("Archdruid's Charm's bullet %d declares targets %+v", i, o.Purpose.Targets)
+		}
+	}
+}
