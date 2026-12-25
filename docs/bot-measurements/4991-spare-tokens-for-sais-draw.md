@@ -6,7 +6,7 @@ was never taken in the issue's 16 arena games of the curated
 at the flat `ActivateBase` (0.50), and each sacrificed Thopter cost its
 board value (2.95 for a 1/1 flier): about −5.70 against a pass. The row
 now declares `draws: 1` (1.20). `PriceSpareTokens` prices a spare token
-at the blocker it is ([bot.md](../bot.md#sacrifices)), and it **ships off**:
+at the blocker it is ([bot.md](../bot/sacrifices.md)), and it **ships off**:
 the arena below found the trade a loss. `heuristic-sparetokens` seats
 today's heuristic with it on. The position tests
 (`heuristic/spare_token_test.go`) and the real-engine regression

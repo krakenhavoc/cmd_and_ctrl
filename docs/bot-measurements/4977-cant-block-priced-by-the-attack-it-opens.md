@@ -5,7 +5,7 @@ Slip's -X/-X, so each pick was priced as removal: Daring Discovery at
 three 4/4s was 22.08, against 3.90 for the attack its three creatures
 open (`TestDaringDiscoveryIsWorthTheAttacksItOpens`). The four
 can't-block cards now declare `cant_block`, and `PriceCantBlock`
-([bot.md](../bot.md#purposes-what-a-spell-or-an-ability-does)) prices a move's can't-block picks by
+([bot.md](../bot/purposes-what-a-spell-or-an-ability-does.md)) prices a move's can't-block picks by
 the swing they open before blockers and by nothing after. It **ships
 off**: the arena below found the price a loss. `heuristic-cantblock`
 seats today's heuristic with it on. The position tests

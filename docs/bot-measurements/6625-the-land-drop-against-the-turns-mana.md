@@ -1,6 +1,6 @@
 # The land drop against the turn's mana (#6625, S75)
 
-`Config.LandDropByTurnMana` ([bot.md](../bot.md#the-land-drop-priced-against-the-turns-mana-6625-s75)).
+`Config.LandDropByTurnMana` ([bot.md](../bot/6625-the-land-drop-priced-against-the-turns-mana.md)).
 All runs: develop `3b2996c94` plus the change, curated tables, decks dealt
 from the `work/s82-cards` dump with its 35 `reversible_card` printings
 flattened, `boteval strength` (two chairs of each policy, every deal in

@@ -8,7 +8,7 @@ decks from the `work/s82-cards` dump with its 35 `reversible_card`
 printings flattened). 34 of the 37 flash permanents cast were cast in
 the bot's own turn, 30 in an empty main phase, and none was flashed in to
 block. `Config.HoldFlashCreatures` holds them (bot.md, [Flash creatures
-wait for the opponents' turns](../bot.md#flash-creatures-wait-for-the-opponents-turns-6680-s75)).
+wait for the opponents' turns](../bot/6680-flash-creatures-wait-for-the-opponents-turns.md)).
 Re-deciding the 174 logged windows that offered a flash creature changed
 34 decisions, every one a main-phase cast turned into a hold (or a plan
 holding the creature for the end step).

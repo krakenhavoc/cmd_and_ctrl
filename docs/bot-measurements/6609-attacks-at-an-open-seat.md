@@ -1,7 +1,7 @@
 # Attacks at an open seat (#6609, S75)
 
 `Config.AttackOpenSeats` (see
-[bot.md](../bot.md#an-attacker-goes-at-a-seat-it-connects-with-6609-s75)).
+[bot.md](../bot/6609-an-attacker-goes-at-a-seat-it-connects-with.md)).
 All runs: develop `43f689f79` plus the change, four seats, `--rotate
 --lockstep`, turn budget 60, 2026-12-15 UTC, the dump from
 `work/s82-cards` with its 35 `reversible_card` printings flattened to
@@ -44,7 +44,7 @@ on the bar earlier passes used: it removes a mistake you can measure
 
 **Second slice: next turn's kill and the race's seat.**
 `Config.AttackTowardKill` and `Config.RaceBestSeat` (see
-[bot.md](../bot.md#an-attacker-goes-at-a-seat-it-connects-with-6609-s75)).
+[bot.md](../bot/6609-an-attacker-goes-at-a-seat-it-connects-with.md)).
 All runs: develop `45c7c1bab` plus the change, four seats, `--rotate
 --lockstep`, turn budget 60, 2026-12-15 UTC, the same flattened dump.
 

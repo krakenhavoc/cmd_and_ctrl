@@ -22,7 +22,7 @@ turns `BlockSpendsCheapest` off too, so it still isolates its own switch.
 
 **The change.** `Config.BlockSpendsCheapest` (`block_spend.go`); the
 rules are in
-[bot.md](../bot.md#a-block-spends-the-cheaper-creature-7140-blocks2-s75).
+[bot.md](../bot/7140-a-block-spends-the-cheaper-creature.md).
 `block_spend_test.go` fails with the switch off.
 
 **Games.** As for #7142 above. The head-to-head tables are curated and

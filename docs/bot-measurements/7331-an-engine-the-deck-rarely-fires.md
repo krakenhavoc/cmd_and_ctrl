@@ -6,7 +6,7 @@ it because nothing on the wire said that Ugin's Mastery needs a colorless
 creature spell. Its row now declares that and the card it manifests
 ([ADR 0241](../decisions/0241-how-often-a-trigger-fires.md#amendment-2026-12-24-a-manifest-for-each-colorless-creature-spell)),
 and `RareCastEngines`
-([bot.md](../bot.md#pending-choice-answers-3615-s75)) prices such a permanent
+([bot.md](../bot/3615-pending-choice-answers.md)) prices such a permanent
 in a surveil by how often the bot's own cards fire it.
 
 | window | off | on |

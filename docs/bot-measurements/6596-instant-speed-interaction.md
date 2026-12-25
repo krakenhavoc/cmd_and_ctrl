@@ -26,7 +26,7 @@ counts are 52 and 74, still all on its own turn. Fact or Fiction prices
 out around it. The hold does not change that.
 
 **`HoldInstantRemoval` (kept).** The rule is in
-[bot.md](../bot.md#instant-removal-waits-for-an-opponents-turn-6596-s75).
+[bot.md](../bot/6596-instant-removal-waits-for-an-opponents-turn.md).
 In each of the 45 own-main-phase casts that remain, removing the pick
 gains `cant_block.go`'s swing more than `PassThreshold`: the hold lets
 removal that opens the attack go. A first version released the hold whenever the pick

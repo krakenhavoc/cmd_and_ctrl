@@ -1,7 +1,7 @@
 # Attacks at a planeswalker (#6633, S75)
 
 `Config.AttackPlaneswalkers` prices an attack at an opponent's
-planeswalker by the loyalty it removes ([bot.md](../bot.md#an-attack-at-a-planeswalker-6633-s75)).
+planeswalker by the loyalty it removes ([bot.md](../bot/6633-an-attack-at-a-planeswalker.md)).
 It passes `judged-9dcccd09-726-s3` (a 2/2 kills Teferi on 1 loyalty
 rather than hitting a player on 41), whose line left
 `known-misses.txt`, and changes no other suite position. Planeswalkers

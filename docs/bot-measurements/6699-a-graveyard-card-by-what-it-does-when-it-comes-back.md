@@ -1,6 +1,6 @@
 # A graveyard card by what it does when it comes back (#6699, S75)
 
-`Config.PriceReturnedCards` ([bot.md](../bot.md#a-graveyard-card-by-what-it-does-when-it-comes-back-6699-s75))
+`Config.PriceReturnedCards` ([bot.md](../bot/6699-a-graveyard-card-by-what-it-does-when-it-comes-back.md))
 needs `purpose` and `ability_rows` on every face-up graveyard card, so the
 frozen positions that turn on one were given the fields a live view now
 carries, computed from the catalog. Ten known misses pass:
@@ -29,7 +29,7 @@ at 3 life as at 40.
 ## What the return does besides the card (#6699, S75)
 
 `Config.DrainGainsLife`, `Config.PriceReturnLifeLoss` and
-`Config.KeepReanimationTarget` ([bot.md](../bot.md#a-graveyard-card-by-what-it-does-when-it-comes-back-6699-s75)),
+`Config.KeepReanimationTarget` ([bot.md](../bot/6699-a-graveyard-card-by-what-it-does-when-it-comes-back.md)),
 with the bot decks' own graveyard returns and enters removals now
 declared. Five known misses pass once their frozen views carry the fields a
 live view sends, and leave `known-misses.txt`: `judged-665e2286-3243-s3`

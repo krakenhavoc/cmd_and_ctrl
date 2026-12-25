@@ -27,7 +27,7 @@ mulligan (#7480, filed only: one window in 714).
 ## Sol Ring under a Talisman in the bottom pick (#7478)
 
 `Config.OpeningRampByMana` (`opening_ramp_mana.go`) prices kept ramp by
-the mana it makes ([bot.md](../bot.md#which-cards-a-keep-puts-on-the-bottom-3615)).
+the mana it makes ([bot.md](../bot/3615-which-cards-a-keep-puts-on-the-bottom.md)).
 Off, as the arena's `heuristic-rampflatfloor`, seed 7561006 (simic-ramp)
 put Sol Ring and Hour of Promise on the bottom and kept Talisman of
 Curiosity. `TestOpeningBottomKeepsSolRingOverATalisman` is that hand, with
@@ -49,7 +49,7 @@ with no regression.
 
 `Config.KeepCountsFastMana` (`mulligan_fast_mana.go`) counts Sol Ring as a
 second land beside a second mana source once the mulligan costs a card
-([bot.md](../bot.md#the-mulligan-checks-for-something-to-cast-2693)). Off, as the arena's
+([bot.md](../bot/2693-the-mulligan-checks-for-something-to-cast.md)). Off, as the arena's
 `heuristic-shipfastmana`, three hands were shipped after the free
 mulligan, where keeping was still seven cards.
 `TestMulliganKeepsOneLandSolRingAndASecondRockAtSix` is those three hands
