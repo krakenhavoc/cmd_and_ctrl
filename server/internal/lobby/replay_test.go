@@ -33,7 +33,7 @@ import (
 //
 //  1. The game-state gate: non-admins are refused until the game ends.
 //  2. The redaction: non-admins receive the stream through
-//     protocol.FilterViewFor, so a replay never shows a viewer more
+//     protocol.FilterReplayViewFor, so a replay never shows a viewer more
 //     than the live WS connection already showed them.
 //
 // Both are security properties. If either regresses, these fail.
@@ -292,7 +292,7 @@ func seatIndex(t *testing.T, v protocol.GameView, id uuid.UUID) int {
 // TestReplayIsFilteredPerViewer pins the redaction half of the
 // contract. The replay on disk is unfiltered — that is what admins
 // get, and what bug reports pin. Everyone else reads it through
-// protocol.FilterViewFor, so the replay can never show a viewer
+// protocol.FilterReplayViewFor, so the replay can never show a viewer
 // something the live WS connection didn't already show them.
 //
 // Without this, a player downloading a finished game's replay reads
@@ -391,6 +391,95 @@ func TestReplayIsFilteredPerViewer(t *testing.T) {
 					t.Errorf("line %d seat %d: hand visible to spectator — %d cards", i, s, n)
 				}
 			}
+		}
+	})
+}
+
+// TestReplayLogNamesNoCardItsReaderCouldNotKnow is #7948 on the route
+// itself. What says who knows a card is not in the file, so a log line about
+// a card only Bob knew was downloaded by everybody as it was written: with
+// the card's name.
+func TestReplayLogNamesNoCardItsReaderCouldNotKnow(t *testing.T) {
+	f := newReplayFixture(t)
+	g, err := f.lobby.LookupGame(f.gameID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hidden, shown := game.NewCard("Bob's Secret", f.bob), game.NewCard("Shown To All", f.bob)
+	hidden.KnownBy = map[uuid.UUID]bool{f.bob: true}
+	shown.KnownBy = map[uuid.UUID]bool{f.alice: true, f.bob: true}
+	hidden.Controller, shown.Controller = f.bob, f.bob
+	g.WithWriteLock(func() {
+		for _, p := range g.Seats {
+			if p.ID == f.bob {
+				p.Hand.PushTop(hidden)
+			}
+		}
+		g.Battlefield.PushTop(shown)
+		for _, c := range []game.Card{hidden, shown} {
+			g.EmitEvent(game.Event{Kind: game.EventColorChosen, Actor: f.bob, Source: c.InstanceID, CardID: c.InstanceID, Label: "G"})
+		}
+	})
+	full := protocol.ViewOfGame(g)
+	raw, err := json.Marshal(protocol.SnapshotPayload{Seq: 1, Game: full})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := f.lobby.RoomOf(f.gameID).ReplayPath()
+	if err := os.WriteFile(path, append(raw, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	f.end(t)
+
+	lines := func(v protocol.GameView) (about, shownLine protocol.LogEvent) {
+		t.Helper()
+		for _, e := range v.Log {
+			switch e.CardID {
+			case hidden.InstanceID.String():
+				about = e
+			case shown.InstanceID.String():
+				shownLine = e
+			}
+		}
+		if about.Text == "" || shownLine.Text == "" {
+			t.Fatalf("the two lines are not in the log: %+v", v.Log)
+		}
+		return about, shownLine
+	}
+	for _, tc := range []struct {
+		name, viewer string
+		p            auth.Principal
+		liveNamesIt  bool
+	}{
+		{"the seat that knows the card", f.bob.String(), auth.Principal{Role: auth.RolePlayer, GameID: f.gameID, PlayerID: f.bob, Name: "Bob"}, true},
+		{"a seat that does not", f.alice.String(), auth.Principal{Role: auth.RolePlayer, GameID: f.gameID, PlayerID: f.alice, Name: "Alice"}, false},
+		{"a spectator", protocol.SpectatorViewerID, auth.Principal{Role: auth.RoleSpectator, GameID: f.gameID, Name: "Watcher"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			live, liveShown := lines(protocol.FilterViewFor(full, tc.viewer))
+			if strings.Contains(live.Text, hidden.Name) != tc.liveNamesIt {
+				t.Fatalf("the live line reads %q", live.Text)
+			}
+			got := doAuthGet(t, f.srv, f.path(), f.session(t, tc.p))
+			if got.code != http.StatusOK {
+				t.Fatalf("status = %d, want 200", got.code)
+			}
+			if strings.Contains(got.body, hidden.Name) {
+				t.Errorf("the download has the hidden card's name in it")
+			}
+			line, shownLine := lines(decodeReplay(t, got.body)[0].Game)
+			if line.Text != "Bob chose a color for a card" || line.Choice != "" {
+				t.Errorf("the replay line is %+v, want no card and no color", line)
+			}
+			if shownLine.Text != liveShown.Text || !strings.Contains(shownLine.Text, shown.Name) {
+				t.Errorf("a line about a card on the battlefield reads %q, live %q", shownLine.Text, liveShown.Text)
+			}
+		})
+	}
+	t.Run("the admin's file is the file", func(t *testing.T) {
+		got := doAuthGet(t, f.srv, f.path(), f.session(t, auth.Principal{Role: auth.RoleAdmin, Name: "root"}))
+		if got.code != http.StatusOK || got.body != string(raw)+"\n" {
+			t.Errorf("status %d; the body is not the stored file", got.code)
 		}
 	})
 }

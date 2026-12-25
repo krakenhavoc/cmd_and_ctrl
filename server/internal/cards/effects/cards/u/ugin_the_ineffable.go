@@ -42,7 +42,7 @@ func init() {
 			{
 				Label:   "+1: Exile the top card of your library face down and look at it. Create a 2/2 colorless Spirit creature token. When that token leaves the battlefield, put the exiled card into your hand.",
 				Cost:    effects.LoyaltyCost(1),
-				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
+				Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 2},
 				Effect:  uginTheIneffablePlusOne,
 			},
 			{

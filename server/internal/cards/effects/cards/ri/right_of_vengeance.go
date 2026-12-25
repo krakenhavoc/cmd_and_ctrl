@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e019f06-7e87-419e-b51d-e2cb86a6c7f1",
 		Name:         "Right of Vengeance",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove | game.AnswerMakesBlocker, BlockersFromCombat: true},
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DelayedOnEvent{

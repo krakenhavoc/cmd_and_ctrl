@@ -72,6 +72,8 @@ func castKindMatches(c *protocol.CardView, kind string) bool {
 		return isLegendaryLine(c.TypeLine)
 	case "artifact", "creature", "enchantment":
 		return isType(c, kind)
+	case "colorless_creature": // #7331; the card as printed, not cast face down
+		return isCreature(c) && len(c.Colors) == 0
 	case "historic": // CR 700.6
 		return isType(c, "artifact") || isLegendaryLine(c.TypeLine) || isType(c, "saga")
 	}

@@ -27,7 +27,7 @@ func init() {
 		OracleID:     "e9ece3c6-81c2-441a-acce-c109aaa9026b",
 		Name:         "Render Inert",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerValue},
 		Targets:      effects.TargetPermanent("target permanent"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

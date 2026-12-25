@@ -65,7 +65,7 @@ func init() {
 			},
 			OncePerBatch(On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return CreatureYouControlLeftWithoutDying(ev, source, g)
-			}, expLabel, YouGetAnExperienceCounter)),
+			}, expLabel, GetAnExperienceCounter)),
 			AtYourUpkeep(upkeepLabel, func(g *game.Game, item *game.StackItem) error {
 				n := ExperienceCounters(g, item.Controller)
 				return CreateToken{Controller: item.Controller, Template: TokenCard("1/1 white Ally"), N: n}.
@@ -74,6 +74,16 @@ func init() {
 		},
 	})
 }
+
+// GetAnExperienceCounter is "you get an experience counter" as a declared
+// step (#8033): Do(GetPlayerCounters) of one experience counter on the
+// resolving item's controller, the same placement through the ADR 0056
+// window as YouGetAnExperienceCounter. Its FootprintPlayerCounter step
+// lets the trigger-order check compare the row: the counter is a write
+// that a static reading it (Minthara's +1/+0) or a board condition still
+// conflicts with, and a watcher of a player getting a counter still
+// reacts to.
+var GetAnExperienceCounter = Do(GetPlayerCounters{Kind: game.CounterExperience, N: 1})
 
 // youGetAnExperienceCounter is "you get an experience counter": one
 // experience counter on the resolving item's controller, placed by

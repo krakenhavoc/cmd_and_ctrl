@@ -267,7 +267,9 @@ test.describe("pod stats (ADR 0220 slice 5)", () => {
     const nudge = page.getByTestId("pod-stats-not-sharing");
     await expect(nudge).toBeVisible();
     await shoot(page, info, "pod-stats-not-sharing");
-    await nudge.getByLabel(L.sharePodsSwitch).check();
+    // click, not check: the nudge goes away once the switch is on, and check
+    // would wait for a tick on a box that is gone.
+    await nudge.getByLabel(L.sharePodsSwitch).click();
     await expect
       .poll(
         () =>

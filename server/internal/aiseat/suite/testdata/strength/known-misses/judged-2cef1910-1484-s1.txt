@@ -1,1 +1,1 @@
-judged (activate): Four Mountains and Izzet Signet pay B'Elanna's {2} and still leave Ionize up; the bot passed with the mana unused. [#7150]; chose "Pass priority"
+judged (activate): Four Mountains and Izzet Signet pay B'Elanna's {2} and still leave Ionize up; the bot passed after combat. It activates her in the last opponent's end step instead, keeping a blocker until then (TestBElannaWaitsForTheLastEndStep7150). [#7150]; chose "Pass priority"

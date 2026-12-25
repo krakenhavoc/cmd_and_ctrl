@@ -21,7 +21,8 @@ func init() {
 		Name:         "The Fourth Sphere",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("The Fourth Sphere — sacrifice a nonblack creature",
+			// #8155: an edict on the upkeep's player, the planar controller.
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtYourUpkeep("The Fourth Sphere — sacrifice a nonblack creature",
 				func(g *game.Game, item *game.StackItem) error {
 					var ids []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
@@ -34,7 +35,7 @@ func init() {
 						Candidates: ids,
 						Question:   "The Fourth Sphere — sacrifice a nonblack creature",
 					}.Apply(effects.NewContext(g, item))
-				}),
+				})),
 			effects.WheneverChaosEnsues("The Fourth Sphere — create a 2/2 black Zombie creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1})),
 		},

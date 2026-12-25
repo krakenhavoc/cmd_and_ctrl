@@ -25,9 +25,10 @@ func init() {
 		PrintedKeywords: []string{"first strike"},
 		Replacements: []game.ReplacementEffect{
 			effects.LifeGainBecomes{
-				Amount: func(n int) int { return n + 1 },
-				Scope:  effects.LifeGainByController,
-				Label:  "Knight of Dawn's Light: gain that much life plus 1",
+				Amount:       func(n int) int { return n + 1 },
+				Modification: game.ModifyAdd(1),
+				Scope:        effects.LifeGainByController,
+				Label:        "Knight of Dawn's Light: gain that much life plus 1",
 			}.Build(),
 		},
 		Activated: []effects.ActivatedAbility{{

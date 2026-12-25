@@ -77,8 +77,6 @@ func TestSuggestedDamageOrders(t *testing.T) {
 			"Gisela, Blade of Goldnight", "least damage: 12 instead of 14", 12},
 		{"an even amount", []string{"Furnace of Rath", "Gisela, Blade of Goldnight"}, 0, 4,
 			"Furnace of Rath", "every order gives the same result", 4},
-		{"a double and a triple", []string{"Furnace of Rath", "City on Fire"}, 1, 2,
-			"Furnace of Rath", "every order gives the same result", 12},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

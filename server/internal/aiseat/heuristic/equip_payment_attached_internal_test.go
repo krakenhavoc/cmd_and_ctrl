@@ -70,3 +70,40 @@ func TestEquipWithSpareManaIsNotIdle(t *testing.T) {
 		t.Error("an untapped Swamp pays the {1}: the equip should keep its price")
 	}
 }
+
+// TestTreasureEquipmentKeptAfterCombat pins #8115's
+// judged-8f655762-1030-s1: after combat, every land tapped, two
+// unattached Treasures that Gemcutter Buccaneer makes Equipment. An equip
+// of the tapped one is paid by sacrificing the untapped one, so it is
+// idle; before combat the same payment buys an attack and keeps its price.
+func TestTreasureEquipmentKeptAfterCombat(t *testing.T) {
+	in := loadStrengthPosition(t, "judged-8f655762-1030-s1")
+	p := NewWithConfig(DefaultConfig())
+	st := p.newState(in)
+	idx := -1
+	for i, m := range in.Moves {
+		cp := decode[activateParams](m.Params)
+		if src := st.bf[cp.SourceCardID]; src != nil && src.Name == "Treasure" && src.Tapped && strings.HasPrefix(m.Label, "Treasure: Equip Pirate {1}") {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		t.Fatal("position changed: no equip of the tapped Treasure")
+	}
+	m := in.Moves[idx]
+	cp := decode[activateParams](m.Params)
+	if !p.equipCracksAttached(st, st.bf[cp.SourceCardID], cp, m) {
+		t.Fatal("after combat: the equip should be idle")
+	}
+	off := DefaultConfig()
+	off.EquipKeepsTreasureEquipment = false
+	po := NewWithConfig(off)
+	if po.equipCracksAttached(po.newState(in), st.bf[cp.SourceCardID], cp, m) {
+		t.Error("switch off: the equip should keep its price (#7938's count alone)")
+	}
+	st.step = "precombat_main"
+	if p.equipCracksAttached(st, st.bf[cp.SourceCardID], cp, m) {
+		t.Error("before combat: the equip should keep its price")
+	}
+}

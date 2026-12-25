@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "02f062f5-8012-4440-ac12-49fc49822106",
 		Name:         "Spine of Ish Sah",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EntersDestroys: "artifact,battle,creature,enchantment,land,planeswalker"}, // #8050
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:   []game.EventKind{game.EventETB},

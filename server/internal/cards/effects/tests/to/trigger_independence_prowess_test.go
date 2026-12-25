@@ -143,10 +143,12 @@ func TestASokkaBoardDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Ty Lee, Chi Blocker's "when this enters" watches entering, and the
-// check does not ask whether a watcher would fire (owner decision 3 of
-// the #3013 amendment), so beside Sokka's Ally token the batch asks.
-func TestTyLeeBesideSokkaStillAsks(t *testing.T) {
+// Ty Lee, Chi Blocker's "when this enters" triggered when she entered, so
+// Sokka's Ally token can't trigger it and the batch goes on with no
+// prompt. Until the owner's decision of 2026-12-24 on #7813, which
+// replaces decision 3 of the #3013 amendment for this case, the check
+// counted her as a watcher and this test pinned the prompt.
+func TestTyLeeBesideSokkaDoesNotAsk(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[g.Turn.ActiveSeat]
 	effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
@@ -155,15 +157,11 @@ func TestTyLeeBesideSokkaStillAsks(t *testing.T) {
 		Owner: me.ID, Controller: me.ID,
 	})
 	pushSokka(g, me.ID)
-	before := promptsByReason(t, game.TriggerOrderReasonReactor)
 	effectstest.CastNoncreature(t, g)
-	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch == nil {
-		t.Fatal("Ty Lee's ETB watcher beside Sokka's token must keep the prompt")
+	effectstest.SettleWithoutPrompts(t, g)
+	if got := effectstest.CountOnBattlefield(g, "Ally", me.ID); got != 1 {
+		t.Errorf("%d Ally tokens, want 1", got)
 	}
-	if got := promptsByReason(t, game.TriggerOrderReasonReactor) - before; got != 1 {
-		t.Errorf("counted %v under reactor, want 1", got)
-	}
-	effectstest.SettleProwess(t, g)
 }
 
 // The batch still asks when its order can show.

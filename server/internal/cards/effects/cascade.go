@@ -43,9 +43,7 @@ func Cascade() game.TriggeredAbility {
 		FromStack: true,
 		Key:       cascadeKey,
 		Watches:   []game.EventKind{game.EventCast},
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
+		AppliesTo: Self,
 		// A fill-in Build (ADR 0041 P9): the label, the caster and the
 		// spell's mana value are facts of the moment the spell was
 		// cast; the effect is the row's.

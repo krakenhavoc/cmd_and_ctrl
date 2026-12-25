@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -637,5 +638,19 @@ func TestCmdr2S30SpiritSistersCallAnEnchantmentCardCanBePaidForByTheCallItself(t
 	effectstest.PassPriorityAroundTable(t, g)
 	if g.Battlefield.Contains(call) || !g.Battlefield.Contains(dead) {
 		t.Error("the Call may sacrifice itself to return an enchantment card")
+	}
+}
+
+// #8012: Storm of Souls declares that it returns every creature card from
+// its controller's graveyard, each a 1/1 with flying, so the bot prices
+// the cast by them.
+func TestStormOfSoulsDeclaresItsReturnAsOneOneFliers(t *testing.T) {
+	spec, ok := effects.Lookup(s30StormOfSoulsOracle)
+	if !ok {
+		t.Fatal("Storm of Souls is not registered")
+	}
+	p := spec.Purpose
+	if p.ReturnsOwnGraveyard != game.SweepCreatures || p.ReturnedPower != 1 || p.ReturnedToughness != 1 || p.ReturnedKeywords != "flying" {
+		t.Errorf("Purpose %+v, want every creature card of its controller's graveyard back as a 1/1 flier", p)
 	}
 }

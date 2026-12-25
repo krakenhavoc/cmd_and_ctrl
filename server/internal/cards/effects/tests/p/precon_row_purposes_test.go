@@ -72,6 +72,10 @@ func TestRowsThatCheatACardOutDeclareIt(t *testing.T) {
 	if p := lookupSpec(t, "Perception Bobblehead", "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497").Activated[0].Purpose; p.FreeCastTop != "Bobblehead" || p.FreeCastMaxManaValue != 3 {
 		t.Errorf("Perception Bobblehead declares %+v", p)
 	}
+	// #7941: Aetherworks Marvel's fixed six cards, no mana-value cap.
+	if p := lookupSpec(t, "Aetherworks Marvel", "470ec98e-120c-446d-ade6-7d80aa836b55").Activated[0].Purpose; p.FreeCastTopCount != 6 || p.FreeCastTop != "" || p.FreeCastMaxManaValue != 0 {
+		t.Errorf("Aetherworks Marvel declares %+v", p)
+	}
 	if p := lookupSpec(t, "Dauthi Voidwalker", "f1c2dbe2-fbe0-4058-bdf1-91d1b1832786").Activated[0].Purpose; p.FreePlayExiled != "void" {
 		t.Errorf("Dauthi Voidwalker declares %+v", p)
 	}

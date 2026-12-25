@@ -1,0 +1,1 @@
+judged (instant): At 11 lands with only Dunes of the Dead and an Island in hand, jump-starting Radical Idea turns a dead land into a card at no real cost. [#7983: priced +1.00 since AltDiscardByCard, but an opponent's turn wants InstantThreshold and a discard keeps it out of the leftover window]; chose "Pass priority"

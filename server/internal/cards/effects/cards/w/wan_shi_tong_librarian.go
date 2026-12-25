@@ -44,10 +44,12 @@ import (
 //     Archivist of Oghma uses.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59",
-		Name:            "Wan Shi Tong, Librarian",
-		Completeness:    effects.CompletenessFull,
-		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
+		OracleID:     "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59",
+		Name:         "Wan Shi Tong, Librarian",
+		Completeness: effects.CompletenessFull,
+		// #8004: "draw half X cards, rounded down" (DrawsIsX, HalvesX), so the
+		// cast is priced by the X it announces.
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker, DrawsIsX: true, HalvesX: true},
 		PrintedKeywords: []string{"flash", "flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
 			{

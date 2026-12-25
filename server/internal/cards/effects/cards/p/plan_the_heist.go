@@ -27,6 +27,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "a9471b33-b5b0-408a-9900-6964e5fe42da",
 		Name:           "Plan the Heist",
+		Purpose:        game.Purpose{Draws: 3, Answers: game.AnswerValue}, // #7971
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Plot("{3}{U}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

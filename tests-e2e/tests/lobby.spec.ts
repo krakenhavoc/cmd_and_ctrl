@@ -86,6 +86,31 @@ test.describe("lobby — admin flow", () => {
     ).toBeVisible();
   });
 
+  // #8042: "Casual: any card" is in the create form, and the table it
+  // makes has the same `casual` setting the Settings panel changes.
+  test("the create form's Casual box makes a casual table (#8042)", async ({
+    page,
+    request,
+  }) => {
+    const name = `E2E Casual ${Date.now()}`;
+    await openNewTable(page);
+    await page.getByPlaceholder("game name").fill(name);
+    await page.getByRole("checkbox", { name: /Casual: any card/ }).check();
+    const created = page.waitForResponse(
+      (r) => r.url().endsWith("/games") && r.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "create", exact: true }).click();
+    const res = await created;
+    expect(res.request().postDataJSON()).toMatchObject({ casual: true });
+    const meta = (await res.json()) as { id: string };
+    const adminToken = await adminLogin(request);
+    const settings = await request.get(`/games/${meta.id}/settings`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(settings.ok(), await settings.text()).toBe(true);
+    expect(((await settings.json()) as { casual?: boolean }).casual).toBe(true);
+  });
+
   test("a blank game name creates a table with a generated name (#2630)", async ({
     page,
   }) => {

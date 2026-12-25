@@ -70,6 +70,12 @@ func (st *state) stackHarmToBesides(c *protocol.CardView, removals, abilities bo
 	}
 	for i := range items {
 		it := &items[i]
+		if removals && abilities && st.selfSacrificed(it, c) {
+			// #7963 (self_sacrifice_doom.go): its own upkeep trigger
+			// sacrifices it (Eldrazi Monument with no creature).
+			h.removed, found = true, true
+			continue
+		}
 		if it.Controller == c.Controller || (except != "" && it.SourceCardID == except) {
 			continue
 		}

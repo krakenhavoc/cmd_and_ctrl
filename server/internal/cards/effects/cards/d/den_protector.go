@@ -25,9 +25,14 @@ func init() {
 		effects.ReturnTargetGraveyardCardToHand)
 	up.Targets = effects.TargetCardInGraveyard("target card from your graveyard", effects.YouOwn())
 	effects.Register(effects.Spec{
-		OracleID:         "59324efc-65b7-4b31-89c5-17aed5c7eeb1",
-		Name:             "Den Protector",
-		Completeness:     effects.CompletenessFull,
+		OracleID:     "59324efc-65b7-4b31-89c5-17aed5c7eeb1",
+		Name:         "Den Protector",
+		Completeness: effects.CompletenessFull,
+		// #7975: the regrowth happens only as it turns face up, so it
+		// rides Purpose.FaceUp and prices the turn_face_up special action.
+		Purpose: game.Purpose{FaceUp: &game.Purpose{
+			GraveyardReturn: &game.GraveyardReturn{Kind: game.ReturnsAnyCard, Cards: 1, ToHand: true},
+		}},
 		AlternativeCosts: []game.AlternativeCost{effects.Megamorph("{1}{G}")},
 		BlockRules: []game.BlockRule{
 			effects.CantBlockAttackers(effects.PowerLessThanSource(), effects.OnSelf(),

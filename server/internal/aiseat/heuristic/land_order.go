@@ -30,12 +30,20 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			v += p.landDropDrawBonus(st, c)
 			// #6900 (Config.LandDropReadsText): Bojuka Bog's exile.
 			v += p.landDropExileValue(st, c)
+			// #8031 (exile_land_hold.go): and kept while nothing is worth it.
+			v -= p.exileLandHold(st, c)
 			if p.fastlandWhileUntapped(st, c) {
 				v += fastlandFirst
 			}
 			// #6765 (land_choice.go): a landfall subtype, a spare ability.
 			v += p.landDropExtras(st, c)
 		}
+	}
+	// #7989 (land_library_top.go): the free land on top of the library
+	// before the one in hand.
+	if lv := p.libraryTopLandValue(st, m, st.castSource(decode[castParams](m.Params).InstanceID), v); lv > 0 {
+		v += lv
+		why += ": the land on top of the library before the one in hand"
 	}
 	return v, why
 }

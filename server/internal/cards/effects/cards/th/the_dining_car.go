@@ -35,8 +35,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouPlaneswalkToThis("The Dining Car — each player creates a Food token", effects.AvB30cEachPlayerCreatesAFood),
-			effects.AtYourUpkeep("Sixty-Six Seconds — The Dining Car: sacrifice a creature with the least toughness among creatures you control, then investigate",
-				theDiningCarSixtySixSeconds),
+			// #8155: an edict on the upkeep's player, the planar controller.
+			effects.TriggerEdictOf(game.EdictEventActor, effects.AtYourUpkeep("Sixty-Six Seconds — The Dining Car: sacrifice a creature with the least toughness among creatures you control, then investigate",
+				theDiningCarSixtySixSeconds)),
 			effects.WheneverChaosEnsues("The Dining Car — activated abilities of artifact tokens you control cost {2} less to activate this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					g.RegisterScopedRuleEffectForEffect(item.SourceCardID, game.ScopeGame, item.Controller,

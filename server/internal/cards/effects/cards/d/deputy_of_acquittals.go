@@ -26,10 +26,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventETB},
+			AppliesTo: effects.Self,
 			TargetsFrom: effects.AnotherTarget(func(other effects.CardPredicate) *game.TargetSpec {
 				return effects.TargetCreature("another target creature you control", effects.YouControl(), other)
 			}),

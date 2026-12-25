@@ -32,7 +32,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c5843d13-855f-41dd-ac13-3c7f7e18bb39",
 		Name:         "Dream Fracture",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetSpell("target spell"),
 		OnResolve: effects.ResolveSteps(

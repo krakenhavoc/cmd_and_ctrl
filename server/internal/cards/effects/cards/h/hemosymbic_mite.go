@@ -19,6 +19,11 @@ import (
 // Mite's power as the ability resolves, or its last-known power if it has
 // left (sourcePowerNow, CR 608.2h).
 //
+// The row declares its pick's change until end of turn (#7933): a +X/+X
+// counted at resolution, which declares no amount. The bot then prices
+// the pick by what it does this turn, so it goes on an attacker rather
+// than on a bigger creature that is not in combat.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -26,13 +31,14 @@ func init() {
 		Name:         "Hemosymbic Mite",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack}, effects.ThisBecameTapped,
+			effects.TriggerWithPurpose(effects.Targeting(effects.OnAny([]game.EventKind{game.EventTapCard, game.EventAttack}, effects.ThisBecameTapped,
 				"Hemosymbic Mite — another target creature you control gets +X/+X",
 				effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 					x := effects.SourcePowerNow(ctx)
 					return effects.BoostUntilEOT{Target: id, Power: x, Toughness: x, Label: "Hemosymbic Mite — +X/+X"}.Apply(ctx)
 				}))),
 				effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
+				effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0))),
 		},
 	})
 }

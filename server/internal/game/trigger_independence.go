@@ -81,15 +81,84 @@ const (
 	// loses N life (Sheoldred, the Apocalypse's 2, #7824). Life loss
 	// named to no damage source, like FootprintLoseLifeEachOpponent.
 	FootprintDrawerLosesLife FootprintKind = "drawer_loses_life"
+	// FootprintDrawStepPlayerDraws: the player whose draw step triggered
+	// the item, its Trigger.Event.Actor on an EventBeginDrawStep, draws N
+	// cards (Howling Mine's and Rites of Flourishing's "that player draws
+	// an additional card", #7984). One player fixed by the triggering
+	// event, as for FootprintDamageDrawer, read only while that player is
+	// in the game.
+	FootprintDrawStepPlayerDraws FootprintKind = "draw_step_player_draws"
+	// FootprintLeaverControllerDraws: the player who controlled the
+	// permanent whose leaving the battlefield triggered the item, as it
+	// last existed (its Trigger.Event on an EventLTB, LastKnownController,
+	// CR 603.10a), draws N cards (Takenuma's "its controller draws a
+	// card", #8089). One player fixed by the triggering event, as for
+	// FootprintDrawStepPlayerDraws, read only while the event names that
+	// player and they are in the game.
+	FootprintLeaverControllerDraws FootprintKind = "leaver_controller_draws"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
+	// FootprintSacrificeTargets: its controller sacrifices each permanent
+	// the item lists that they still control (a delayed "sacrifice it at
+	// the beginning of the next end step", #8038). A nontoken card goes to
+	// its owner's graveyard, so the step touches that player's cards.
+	FootprintSacrificeTargets FootprintKind = "sacrifice_targets"
+	// FootprintReturnExiled: each card the item lists that is still in
+	// exile returns to the battlefield under its owner's control, all of
+	// them as one entry (a flicker's delayed "return the exiled card at
+	// the beginning of the next end step", CR 603.7, #8039).
+	// WithCounters marks the return that gives each creature or
+	// planeswalker an additional counter (Semester's End).
+	FootprintReturnExiled FootprintKind = "return_exiled"
+	// FootprintScheduleForEventCard: one delayed trigger is created
+	// naming the card the item's triggering EventLTB moved, if that card
+	// is still in a graveyard and not a token (Agyrem's "return it ... at
+	// the beginning of the next end step", CR 603.7a, #8089). Creating it
+	// emits no event and changes no object, player or zone; the step
+	// reads the card, so another item that moves or changes it ties with
+	// it. The delayed trigger it leaves is ordered on its own when it
+	// triggers, so the order two of them were created in never shows.
+	FootprintScheduleForEventCard FootprintKind = "schedule_for_event_card"
+	// FootprintKeywordOnSubject: the permanent whose entering triggered
+	// the item (its Trigger.Object on an EventETB) gains keywords until
+	// end of turn, a layer-6 record pinned to that object, if it is still
+	// that object on the battlefield (Rapid Augmenter's "it gains haste
+	// until end of turn", #8128). Registering the record emits no event.
+	// The step writes the object, so anything else that touches it ties,
+	// and markRulesLocked treats a rules-bearing one as it treats any
+	// written object.
+	FootprintKeywordOnSubject FootprintKind = "keyword_on_subject"
+	// FootprintImpulseExile: the controller exiles the top N cards of
+	// their library and may play them for a while (impulse draw: Stella
+	// Lee, Wild Card's "exile the top card of your library; until the end
+	// of your next turn, you may play that card", #8129). It touches that
+	// library beyond a draw from its top, so a draw, mill, scry, surveil
+	// or another impulse exile of the same library ties with it; it moves
+	// cards to exile, which a zone-move watcher sees; and the play
+	// permission it stamps names only the cards it exiled, which no other
+	// step reads.
+	FootprintImpulseExile FootprintKind = "impulse_exile"
+	// FootprintUntapSource: the item's source untaps, if it is still on
+	// the battlefield and still the object that triggered (Thermo-
+	// Alchemist's "whenever you cast an instant or sorcery spell, untap
+	// this creature", #8151). It writes the source, as
+	// FootprintCounterOnSource does, and emits EventUntapCard when the
+	// source was tapped (CR 701.26b: an untapped permanent does not
+	// untap).
+	FootprintUntapSource FootprintKind = "untap_source"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
 	FootprintMill FootprintKind = "mill"
+	// FootprintMillEachOpponent: each opponent of the item's controller
+	// still in the game mills N cards, one at a time in APNAP order
+	// (Ruin Crab's "each opponent mills three cards", #8159). The same
+	// step as FootprintMill, for each of those players' libraries and
+	// graveyards instead of the controller's.
+	FootprintMillEachOpponent FootprintKind = "mill_each_opponent"
 	// FootprintScry and FootprintSurveil: the controller scries or
 	// surveils N, with nothing hanging off the result.
 	FootprintScry    FootprintKind = "scry"
@@ -98,7 +167,8 @@ const (
 	FootprintEnergy FootprintKind = "energy"
 	// FootprintPlayerCounter: the controller gets N counters of the kind
 	// in Counter, a player counter with no rule of its own (S9-06: acorn
-	// counters, "you get {A}").
+	// counters, "you get {A}"; experience counters, #8033). Never poison:
+	// a state-based action reads that.
 	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
@@ -334,10 +404,12 @@ type FootprintStep struct {
 	// step reads: all of it for a FootprintCondPlayers, and besides the
 	// battlefield for a FootprintCondBoard (#7660).
 	PlayerReads []FootprintPlayerRead
-	// AmountFromItem marks a FootprintLoseLifeEachOpponent step whose
-	// amount is the item's own Params.Amount, frozen as the trigger was
-	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
-	// that spell's colors, each opponent loses 1 life"). N is unused.
+	// AmountFromItem marks a FootprintLoseLifeEachOpponent or
+	// FootprintTargetPlayerLosesLife step whose amount is the item's own
+	// Params.Amount, frozen as the trigger was put on the stack (S82
+	// S8-01, Lurking Spinecrawler: "for each of that spell's colors, each
+	// opponent loses 1 life"; #8064, Sanguine Bond: "target opponent
+	// loses that much life"). N is unused.
 	AmountFromItem bool
 	// TokenNonland marks a FootprintCreateToken step whose template is
 	// known not to be a land: it has a type line, and land is not on it.
@@ -349,6 +421,9 @@ type FootprintStep struct {
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
+	// WithCounters marks a FootprintReturnExiled step whose cards enter
+	// with an additional counter each.
+	WithCounters bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -404,7 +479,8 @@ type triggerAccess struct {
 	lifeLoss map[uuid.UUID]int
 	cards    map[uuid.UUID]bool // library, hand and graveyard order
 	// beyondDraw are the players in cards whose library the item does
-	// more to than draw from the top: a mill, scry or surveil. Two items
+	// more to than draw from the top: a mill, scry, surveil or impulse
+	// exile. Two items
 	// that only draw from one library give the same hand and library
 	// in either order; anything else that touches it does not.
 	beyondDraw  map[uuid.UUID]bool
@@ -471,6 +547,11 @@ type triggerAccess struct {
 	// emits EventETB with none recorded is read as putting anything
 	// there.
 	entries []footprintEntry
+	// graveyardFeed is set when the item can put a card into a graveyard
+	// from anywhere other than the battlefield: a mill's or a surveil's
+	// (#8156). A permanent that dies or is sacrificed leaves the
+	// battlefield, which a GraveyardWatch.NotFromBattlefield row excludes.
+	graveyardFeed bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -487,12 +568,19 @@ type footprintEntry struct {
 
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
-// filter (TriggeredAbility.EntryWatch, #3556).
+// filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
+// card into a graveyard from anywhere other than the battlefield, for one
+// that declares a graveyard filter (TriggeredAbility.GraveyardWatch,
+// #8156).
 type batchEntries struct {
 	// unknown is set when an item emits EventETB without saying what
 	// enters.
 	unknown bool
 	entries []footprintEntry
+	// graveyard is set when an item can put a card into a graveyard from
+	// anywhere other than the battlefield (triggerAccess.graveyardFeed),
+	// or when the batch is not read step by step.
+	graveyard bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -528,11 +616,35 @@ func (a *triggerAccess) writesOnlyLife() bool {
 		!a.emits[EventTokenCreated] && !a.emits[EventPlayerCounterPlaced] && !a.emits[EventZoneMove]
 }
 
+// writesOnlyLifeAndDraws reports whether the only state the item changes
+// is life totals and cards drawn from the top of a library into a hand
+// (#8127): no object, no mill, scry or surveil, no zone move, token,
+// player counter or designation. A draw moves a card between two hidden
+// zones, which a static ability reads only when it declares a hand or a
+// library (DependsOnHandSize, DependsOnLibraryTop, DependsOnLibrarySize;
+// layerVersionBump re-runs the layer pass on a hand-only move only for
+// those).
+func (a *triggerAccess) writesOnlyLifeAndDraws() bool {
+	if len(a.writes) > 0 || a.monarch || a.emits[EventTokenCreated] || a.emits[EventPlayerCounterPlaced] || a.emits[EventZoneMove] {
+		return false
+	}
+	for p := range a.cards {
+		if a.beyondDraw[p] || a.draws[p] == 0 {
+			return false
+		}
+	}
+	return len(a.life) > 0 || len(a.cards) > 0
+}
+
 // layerStatics is what the board's static abilities can do to a
 // characteristic an item reads: whether any static can change power or
 // toughness at all, and whether any of those reads a life total.
 type layerStatics struct {
 	pt, life bool
+	// cards is set when one of those statics declares that its output
+	// reads a hand or a library (DependsOnHandSize, DependsOnLibraryTop,
+	// DependsOnLibrarySize): then a draw can change it too (#8127).
+	cards bool
 	// ptCard and lifeCard name the first card behind each flag, for
 	// the sentence that says why the prompt was asked.
 	ptCard, lifeCard string
@@ -551,7 +663,9 @@ type layerStatics struct {
 // battlefield, counters, taps and the turn, plus a life total or a
 // hand only when it declares so; the check leans on the first half to
 // stay conservative and on DependsOnLifeTotal to let a batch that only
-// moves life totals through.
+// moves life totals through, and on DependsOnHandSize,
+// DependsOnLibraryTop and DependsOnLibrarySize to let one that only moves
+// life totals and draws through (#8127).
 //
 // Caller must hold g.mu.
 func (g *Game) layerStaticsLocked() layerStatics {
@@ -579,6 +693,7 @@ func (g *Game) layerStaticsLocked() layerStatics {
 						out.ptCard = whyCardName(z.Cards[i])
 					}
 					out.pt = true
+					out.cards = out.cards || st.DependsOnHandSize || st.DependsOnLibraryTop || st.DependsOnLibrarySize
 					if st.DependsOnLifeTotal {
 						if !out.life {
 							out.lifeCard = whyCardName(z.Cards[i])
@@ -740,6 +855,11 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if card, opaque := g.triggerOrderBoardOpaqueLocked(); opaque {
 		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
 	}
+	// Mana taxes charged to one player share that player's mana, and their
+	// order still decides nothing (#7755, trigger_tax_batch.go).
+	if why, taxes := g.taxBatchWhyLocked(items); taxes {
+		return why
+	}
 	accs := make([]triggerAccess, len(items))
 	for i, t := range items {
 		a, ok := g.triggerAccessLocked(t)
@@ -770,14 +890,22 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			draws[p] += n
 		}
 	}
+	// Damage a plain prevention record stops is prevented instead (#8094),
+	// which a "whenever damage is prevented" row watches (Selfless Squire).
+	if emits[EventDealDamage] && g.plainPreventionInPlayLocked() {
+		emits[EventDamagePrevented] = true
+	}
 	var entries batchEntries
+	var lives batchLives
 	for _, a := range accs {
+		lives.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
+		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -1120,7 +1248,8 @@ func accessLifeDirection(a *triggerAccess) lifeDirection {
 // characteristicReadConflict reports whether b reads a characteristic
 // through the layers and a changes something a static on the board
 // could read to compute it: a life total for a static that declares it
-// reads one, anything else for any static that can change power or
+// reads one, a draw for a static that declares it reads a hand or a
+// library (#8127), anything else for any static that can change power or
 // toughness (#3013). It is the whole test for TriggerOrderReasonCharacteristic,
 // and it names the card behind the static it found.
 func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics) (string, bool) {
@@ -1131,7 +1260,9 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	if st.life {
 		return st.lifeCard, true
 	}
-	if st.pt && !a.writesOnlyLife() {
+	// A gain, a loss or a draw changes nothing a P/T static reads unless
+	// it declares a life total (above) or a hand or library (#8127).
+	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
 		return st.ptCard, true
 	}
 	return "", false
@@ -1267,6 +1398,12 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
+	if t.Body == manaRiderDispatchBody.Key() {
+		return g.manaRiderTriggerAccessLocked(t)
+	}
+	if steps, ok := delayedBodyFootprintOf(t.Body); ok {
+		return g.delayedTriggerAccessLocked(t, steps)
+	}
 	if t.Body != CatalogTriggeredBodyKey || t.Params.Ability == nil {
 		return triggerAccess{}, false
 	}
@@ -1296,9 +1433,11 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	params := t.Params
 	params.Ability = nil
-	if comparesItemAmount(row.Footprint) {
-		// The amount a FootprintCondSourceSize step compares with is a
-		// constant of the item, as an X from its cast is (#7455).
+	if comparesItemAmount(row.Footprint) || readsItemAmount(row.Footprint) {
+		// The amount a FootprintCondSourceSize step compares with, or an
+		// AmountFromItem step loses (#8064), is a constant of the item,
+		// frozen as it was put on the stack, as an X from its cast is
+		// (#7455).
 		params.Amount = 0
 	}
 	// An X the engine stamped from its own cast record (XFromCast) is a
@@ -1396,7 +1535,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
-			FootprintCondition:
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
 		}
@@ -1414,10 +1553,22 @@ func footprintDecides(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
-			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintCondition:
+			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
+			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
 		default:
+			return true
+		}
+	}
+	return false
+}
+
+// readsItemAmount reports a footprint with a step whose amount is the
+// item's frozen Params.Amount (FootprintStep.AmountFromItem).
+func readsItemAmount(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if s.AmountFromItem {
 			return true
 		}
 	}
@@ -1614,9 +1765,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if target == uuid.Nil {
 			return false
 		}
+		n := s.N
+		if s.AmountFromItem {
+			n = t.Params.Amount
+		}
 		a.playerReads[target] = true
 		a.life[target] |= lifeDown
-		a.lifeLoss[target] += s.N
+		a.lifeLoss[target] += n
 		a.emit(EventChangeLife)
 	case FootprintLoseLifeEachOpponent:
 		// The source is passed on as the loss's attribution and nothing
@@ -1646,18 +1801,102 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[t.SourceCardID] = true
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintUntapSource:
+		a.reads[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+		}
+		a.emit(EventUntapCard)
 	case FootprintExileTargets:
 		for _, id := range targets {
 			a.writes[id] = true
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintSacrificeTargets:
+		// CR 701.21a: only a permanent its controller controls can be
+		// sacrificed, and the body skips the rest (#8038). Each one it
+		// takes leaves for a graveyard: the event kinds of a zone move
+		// off the battlefield, the sacrifice itself, and a nontoken
+		// card added to its owner's graveyard.
+		for _, id := range targets {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok || c.Controller != you {
+				continue
+			}
+			if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+				continue
+			}
+			a.writes[id] = true
+			if !c.IsToken() {
+				a.cards[c.Owner] = true
+			}
+		}
+		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+	case FootprintReturnExiled:
+		return g.addReturnExiledStepLocked(a, s, targets)
+	case FootprintScheduleForEventCard:
+		// The card the triggering exit moved. No exit, or one that names
+		// no card: refused. Whether it is still in a graveyard is read as
+		// the item resolves, so the card is read here, and the item reads
+		// its own event (two of them name different cards).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		a.reads[t.Trigger.Event.CardID] = true
+		a.ownReads = true
 	case FootprintDraw:
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
+	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws:
+		// The player whose draw step it is, or who controlled the
+		// permanent as it left, from the triggering event. No such event,
+		// an exit with no controller stamp, or a player who has left the
+		// game: refused.
+		if t.Trigger == nil {
+			return false
+		}
+		var who uuid.UUID
+		switch {
+		case s.Kind == FootprintDrawStepPlayerDraws && t.Trigger.Event.Kind == EventBeginDrawStep:
+			who = t.Trigger.Event.Actor
+		case s.Kind == FootprintLeaverControllerDraws:
+			who, _ = t.Trigger.Event.LeftUnderControlOf()
+		}
+		drawer := g.playerByIDLocked(who)
+		if who == uuid.Nil || drawer == nil || drawer.Eliminated {
+			return false
+		}
+		a.cards[drawer.ID] = true
+		a.draws[drawer.ID] += s.N
+		a.emit(EventDrawCard)
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
+	case FootprintImpulseExile:
+		// The cards leave the library face up for exile, as a mill's go
+		// to the graveyard (#8129).
+		a.cards[you] = true
+		a.beyondDraw[you] = true
+		a.emit(EventZoneMove)
+	case FootprintMillEachOpponent:
+		// Every opponent still in the game, as the item resolves it
+		// (EachPlayerInTurn skips one who has left): each library and
+		// graveyard is touched beyond a draw, as the controller's is by
+		// FootprintMill. A milled card is public, so footprintReveals
+		// counts the step.
+		for _, p := range g.Seats {
+			if p == nil || p.Eliminated || p.ID == you {
+				continue
+			}
+			a.cards[p.ID] = true
+			a.beyondDraw[p.ID] = true
+		}
+		// The milled cards go to their owners' graveyards from the
+		// library, so a graveyard watch (#8156) keeps asking.
+		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
 	case FootprintScry:
 		a.cards[you] = true
@@ -1666,6 +1905,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintSurveil:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
 		// The graveyard leg emits an EventZoneMove per card
 		// (ResolveSurveil): a "card put into your graveyard from your
 		// library" watcher sees it. It is not a mill (CR 701.25a), so
@@ -1715,6 +1955,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// interchangeableItems compares; any other may read the event.
 		a.ownReads = a.ownReads || s.Cond != FootprintCondSourceSize
 		return g.addConditionReadLocked(a, t, s)
+	case FootprintKeywordOnSubject:
+		// The object that entered, from the triggering event. No entry,
+		// or one with no object snapshot: refused. Nothing for an object
+		// that left, or left and came back as a new one (CR 400.7).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(subject.ID); ok && c.ObjectEpoch == subject.Epoch {
+			if z := g.findCardZoneLocked(subject.ID); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[subject.ID] = true
+			}
+		}
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
@@ -1776,6 +2031,17 @@ type FootprintDeclaration struct {
 	Cards            map[uuid.UUID]bool
 	Monarch          bool
 	Emits            map[EventKind]bool
+	// Entries are the permanents the step puts onto the battlefield, as
+	// far as it says: the player each enters under, and whether it is
+	// known not to be a land.
+	Entries []FootprintEntryDeclaration
+}
+
+// FootprintEntryDeclaration is one footprintEntry, for the conformance
+// test.
+type FootprintEntryDeclaration struct {
+	Controller uuid.UUID
+	Nonland    bool
 }
 
 // FootprintDeclarationForTest describes one step the way
@@ -1802,6 +2068,9 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	d := FootprintDeclaration{
 		Reads: a.reads, Writes: a.writes, Cards: a.cards, Monarch: a.monarch, Emits: a.emits,
 		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{},
+	}
+	for _, e := range a.entries {
+		d.Entries = append(d.Entries, FootprintEntryDeclaration{Controller: e.controller, Nonland: e.nonland})
 	}
 	for p, dir := range a.life {
 		if dir&lifeUp != 0 {
@@ -1895,9 +2164,12 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 // at all: a permanent or emblem with a rules-bearing slot (a "can't
 // gain life", a "damage can't be prevented", a player's hexproof), a
 // permanent whose text the engine leaves to the table, a state trigger
-// (CR 603.8: it reads the game state itself), a player static, or a
-// continuing effect that is more than a fixed change to the
-// characteristics of the objects it locked in (CR 611.2c).
+// (CR 603.8: it reads the game state itself), a player static other
+// than a cast-timing, activation-timing or can't-attack statement
+// (playerStaticReadable, #8023), or a continuing effect that is more
+// than a fixed change to the characteristics of the objects it locked
+// in (CR 611.2c). A scoped record made only of attack and block rules
+// is read (combatDeclarationModKinds, #8000).
 //
 // Caller must hold g.mu.
 func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
@@ -1906,8 +2178,10 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		if p == nil {
 			continue
 		}
-		if len(p.Statics) > 0 {
-			return "", true
+		for i := range p.Statics {
+			if !playerStaticReadable(p.Statics[i]) {
+				return "", true
+			}
 		}
 		zones = append(zones, p.Emblems)
 	}
@@ -1934,8 +2208,17 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 	}
 	for i := range g.ScopedEffects {
 		se := &g.ScopedEffects[i]
+		if plainPreventionRecord(se) {
+			continue
+		}
 		if se.Scope != ScopeNone {
-			return "", true
+			if !allCombatDeclarationMods(se.Mods) {
+				return "", true
+			}
+			continue
+		}
+		if pinnedExileInsteadRecord(se) {
+			continue
 		}
 		for _, m := range se.Mods {
 			if !characteristicModKinds[m.Kind] {
@@ -1944,6 +2227,159 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		}
 	}
 	return "", false
+}
+
+// pinnedExileInsteadRecord reports a locked record that only sends the
+// objects it names to exile instead of wherever else they would go from
+// the battlefield: unearth's and Whip of Erebos's "if it would leave the
+// battlefield, exile it instead" (ModExileInsteadOfLeaving), and Lava
+// Coil's "if that creature would die this turn, exile it instead" pinned
+// to its one creature (ModExileIfWouldDie), each mod with nothing on it
+// but its kind. ADR 0018's amendment of 2026-12-25 (#8093) reads past
+// it. Its objects are fixed and its effect is a fixed redirection of
+// their exit, so it changes the same exits in either order: a step that
+// sacrifices, bounces or exiles one is declared as a move to a
+// graveyard, a hand or exile, a superset of what happens, and a watcher
+// of the death it prevents still counts as a reactor. When the object
+// leaves, the record ends with it (CR 400.7), which no step reads, so
+// its duration's pin is not a ripple either (writtenObjectsRippleLocked).
+// A live-set record (Scope set: Flaying Tendrils, Cosmic Intervention),
+// one that exiles a linked card too, or one with any other mod is not
+// this.
+func pinnedExileInsteadRecord(se *ScopedEffect) bool {
+	if se.Scope != ScopeNone || len(se.Mods) == 0 || len(se.Affected) == 0 {
+		return false
+	}
+	for _, m := range se.Mods {
+		if m.Kind != ModExileInsteadOfLeaving && m.Kind != ModExileIfWouldDie {
+			return false
+		}
+		rest := m
+		rest.Kind = ""
+		if !reflect.ValueOf(rest).IsZero() {
+			return false
+		}
+	}
+	return true
+}
+
+// plainPreventionRecord reports a damage-prevention record that only
+// prevents all damage to fixed recipients (#8094): "prevent all damage
+// that would be dealt to you" (Morningtide's Light, ModPreventFromSource
+// naming one player, or none for all damage), "prevent all combat damage that would be dealt
+// this turn" (Fog, ModPreventCombatDamage, with or without its player),
+// or either pinned to the permanents it names. ADR 0018's amendment of
+// 2026-12-25 (twentieth) reads past it. Its recipients are fixed (a
+// player, or objects pinned as they are, CR 400.7), it reads nothing a
+// step can change (no source, property or recipient filter rechecked
+// as the damage would be dealt, CR 615.9), and it neither spends itself
+// nor does anything with the damage it prevents, so it prevents the
+// same damage in either order. A step's declared damage to a protected
+// recipient is then an overestimate: the life it loses is the most it
+// can lose, which keeps the elimination rule asking, and a damage
+// watcher still counts as a reactor. A pinned record's duration is the
+// ripple rule's, as for any record. A charge (ModPreventDamage, or an
+// Amount), a "next damage from a source" shield, a follow-up (Then, To),
+// a random amount, "dealt to and dealt by", a redirection and any field
+// added later still make the board opaque.
+func plainPreventionRecord(se *ScopedEffect) bool {
+	if len(se.Mods) == 0 {
+		return false
+	}
+	switch se.Scope {
+	case ScopeGame:
+	case ScopeNone:
+		if len(se.Affected) == 0 {
+			return false
+		}
+	default:
+		return false
+	}
+	for _, m := range se.Mods {
+		rest := m
+		switch m.Kind {
+		case ModPreventCombatDamage:
+		case ModPreventFromSource:
+			// A pinned record protects its objects and names no player.
+			if se.Scope == ScopeNone && m.Player != uuid.Nil {
+				return false
+			}
+		default:
+			return false
+		}
+		rest.Kind, rest.Player, rest.CombatOnly = "", uuid.Nil, false
+		if !reflect.ValueOf(rest).IsZero() {
+			return false
+		}
+	}
+	return true
+}
+
+// plainPreventionInPlayLocked reports a plainPreventionRecord in the
+// game's records.
+//
+// Caller must hold g.mu.
+func (g *Game) plainPreventionInPlayLocked() bool {
+	for i := range g.ScopedEffects {
+		if plainPreventionRecord(&g.ScopedEffects[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+// combatDeclarationModKinds are the mods read only as attackers or
+// blockers are declared (CR 508.1, CR 509.1): who may or must attack or
+// block, whom, and by what. ADR 0018's amendment of 2026-12-24 (#8000)
+// lets a scoped record made only of these leave the board readable. A
+// scoped record reaches objects that enter mid-batch, which a locked
+// one doesn't, but nothing a batch resolves declares attackers or
+// blockers, so the record reads and changes nothing a step does in
+// either order. A kind that also changes damage, keywords or what can
+// be activated (ModAddRestrictions' "can't activate", the
+// as-though-unblocked assignments) is not one of them.
+var combatDeclarationModKinds = map[ModKind]bool{
+	ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
+	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
+	ModCantAttackUnlessDefenderControls: true, ModCantAttackPlayer: true, ModCantAttackOwner: true, ModWaiveDefender: true,
+	ModCantBeBlockedExceptBy: true, ModLimitBlockersPerDefender: true, ModCantBeBlockedByPlayer: true,
+	ModCantBlockPlayersCreatures: true, ModCantBeBlockedByPower: true, ModCantBeBlockedByPowerAtLeast: true,
+	ModCantBeBlockedByTokens: true, ModCantBeBlockedByColor: true, ModCantBeBlockedBySubtypes: true,
+	ModCantBlockSubtypes: true, ModCantBeBlockedByObject: true, ModCantBeBlockedByMoreThan: true,
+}
+
+// allCombatDeclarationMods reports a non-empty set of mods that are each
+// a combatDeclarationModKinds kind.
+func allCombatDeclarationMods(mods []Mod) bool {
+	if len(mods) == 0 {
+		return false
+	}
+	for _, m := range mods {
+		if !combatDeclarationModKinds[m.Kind] {
+			return false
+		}
+	}
+	return true
+}
+
+// playerStaticReadable reports a player static the trigger-order check
+// can read past (#8023): one whose only statement is when its player may
+// cast spells (Teferi, Time Raveler's +1), when they may activate
+// abilities, or whom creatures can't attack. Each is read only as a
+// player casts a spell (CR 601.3), activates an ability (CR 602.5) or
+// declares attackers (CR 508.1), and nothing a batch resolves does any
+// of those, so the static changes no step in either order. A static
+// with any other statement (a hexproof, a life lock, a cast ban, a
+// counter shield, a mana ability) keeps the board opaque, and so does
+// a field added later, until someone argues it here.
+func playerStaticReadable(s PlayerStatic) bool {
+	if s.Timing.Timing == TimingNormal && s.ActivationTiming.Timing == TimingNormal && s.CantAttack.Protected == uuid.Nil {
+		return false
+	}
+	rest := s
+	rest.Timing, rest.ActivationTiming, rest.CantAttack = CastTimingRule{}, ActivationTimingGrant{}, CantAttackGrant{}
+	rest.Source, rest.Label, rest.Duration = uuid.Nil, "", Duration{}
+	return reflect.ValueOf(rest).IsZero()
 }
 
 // characteristicModKinds are the continuing-effect mods that only change
@@ -1961,6 +2397,7 @@ var characteristicModKinds = map[ModKind]bool{
 	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 	ModGrantAbilities: true, ModBorrowAbilities: true, ModCantAttackUnlessDefenderControls: true, ModCantAttackPlayer: true, ModCantAttackOwner: true, ModWaiveDefender: true, ModDamageByToughness: true,
 	ModSetBasicLandTypes: true, ModLoseLandTypes: true, ModCantHaveKeywords: true,
+	ModSetTypes: true, ModAddSupertypes: true, ModRemoveSupertypes: true,
 	ModBecomeCopy: true, ModExchangeText: true, ModChangeText: true, ModCantBeBlockedExceptBy: true,
 	ModLimitBlockersPerDefender: true, ModCantBeBlockedByPlayer: true, ModCantBlockPlayersCreatures: true,
 	ModCantBeBlockedByPower: true, ModCantBeBlockedByColor: true, ModSetCreatureTypes: true, ModLoseSubtypes: true,
@@ -2000,14 +2437,27 @@ var knownBuiltinReplacementLabels = map[string]bool{
 // inherent trigger. Its result would go on the stack between the
 // batch's items, so where it lands depends on the order.
 //
-// The one condition it reads is a declared entry filter
-// (TriggeredAbility.EntryWatch, ADR 0018's amendment of 2026-12-11,
-// #3556): a landfall row whose only watched event the batch causes is a
-// permanent entering does not react when the batch's footprints say no
-// land can enter under the filter's player.
+// The conditions it reads are the ones a row declares as data:
+//   - an entry filter (TriggeredAbility.EntryWatch, ADR 0018's amendment
+//     of 2026-12-11, #3556): a landfall row whose only watched event the
+//     batch causes is a permanent entering does not react when the
+//     batch's footprints say no land can enter under the filter's player;
+//   - "When this enters" (TriggeredAbility.Enters, #7813): such a row on
+//     a permanent in play does not react to another object entering
+//     (ownEntrySetAside);
+//   - a life filter (TriggeredAbility.LifeWatch, #7820): a "whenever you
+//     gain life" row does not react to a batch that raises no life total
+//     of its controller's (lifeWatchSetAside).
+//   - a graveyard filter (TriggeredAbility.GraveyardWatch, #8156): a row
+//     that sees only cards put into a graveyard from anywhere other than
+//     the battlefield does not react to a batch whose footprints put none
+//     there (graveyardWatchSetAside).
+//   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
+//     sees only combat damage does not react to the damage a batch's
+//     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -2036,6 +2486,21 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
 						continue
 					}
+					// A "When this enters" row of a permanent already in
+					// play (#7813): it has made its entry, and no described
+					// step puts that object onto the battlefield again.
+					if z == g.Battlefield && ownEntrySetAside(t, emits, entries) {
+						continue
+					}
+					if lifeWatchSetAside(t, c.Controller, emits, lives) {
+						continue
+					}
+					if graveyardWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if damageWatchSetAside(t, emits) {
+						continue
+					}
 					return whyCardName(*c), k, true
 				}
 			}
@@ -2053,6 +2518,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 				if r.EntryOnly && z == g.Battlefield {
 					continue
 				}
+				// A replacement that only scales the amount of each
+				// event it applies to, deciding from that event alone,
+				// applies the same way in every order (#8095).
+				if z == g.Battlefield && scalingReplacementSetAside(&r) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return whyCardName(*c), k, true
@@ -2064,7 +2535,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 		for _, zk := range triggerZones.zonesFor(k) {
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
-					if triggerZones.declares(CatalogKey(z.Cards[i])) {
+					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -2130,6 +2601,31 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries) (ca
 	return "", "", false
 }
 
+// declaredZoneRowWatches reports whether the card c, sitting in a zone
+// of kind zk, has a triggered ability that watches events of kind k from
+// that zone, as harvestFromDeclaredZone would fire it (#8032). The index
+// says only that some card watches k from zk and that c declares some
+// zone: Edgar Markov's eminence row watches spells cast from the command
+// zone, so it doesn't react to a token entering. Its zone-granted rows
+// count too, and a card the check can't read (no rows, a suspend or
+// exile countdown) counts as watching.
+func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
+	if CatalogTriggers == nil || c.SuspendGranted || c.ExileCountdown.Active() {
+		return true
+	}
+	c.Controller = c.Owner
+	triggers := append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...)
+	if len(triggers) == 0 {
+		return true
+	}
+	for _, t := range triggers {
+		if TriggerWatchesFromZone(t, zk) && triggerWatches(t.Watches, k) {
+			return true
+		}
+	}
+	return false
+}
+
 // entryWatchSetAsideLocked reports whether the trigger row t of the
 // object c, which watches an event kind the batch causes, can be set
 // aside for its declared entry filter (#3556): it declares that it sees
@@ -2153,6 +2649,109 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		*typesChange = &v
 	}
 	return !entries.mayLetALandEnter(c.Controller, t.EntryWatch.YourControl, **typesChange)
+}
+
+// ownEntrySetAside reports whether the trigger row t of a permanent on
+// the battlefield, which watches an event kind the batch causes, can be
+// set aside because it triggers only as its own object enters
+// (TriggeredAbility.Enters, #7813; owner decision of 2026-12-24): every
+// kind it watches that the batch causes is EventETB, and every item that
+// emits EventETB recorded what it puts onto the battlefield. Those are
+// new tokens, never the permanent the row is on.
+func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.Enters || entries.unknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventETB {
+			return false
+		}
+	}
+	return true
+}
+
+// batchLives is whose life totals a batch raises, as its footprints
+// describe it.
+type batchLives struct {
+	// unknown is set when an item emits EventChangeLife without saying
+	// whose life changes.
+	unknown bool
+	raised  map[uuid.UUID]bool
+}
+
+// add records what one item does to life totals.
+func (b *batchLives) add(a *triggerAccess) {
+	if a.emits[EventChangeLife] && len(a.life) == 0 {
+		b.unknown = true
+	}
+	for p, dir := range a.life {
+		if dir&lifeUp != 0 {
+			if b.raised == nil {
+				b.raised = map[uuid.UUID]bool{}
+			}
+			b.raised[p] = true
+		}
+	}
+}
+
+// lifeWatchSetAside reports whether the trigger row t of an object
+// controlled by controller, which watches an event kind the batch causes,
+// can be set aside because its life filter excludes everything the batch
+// does (TriggeredAbility.LifeWatch, #7820; owner decision of 2026-12-24):
+// a life total changing is the only kind it watches that the batch
+// causes, every item says whose life it changes, and none raises
+// controller's. A replacement effect that would turn a loss, damage or a
+// draw into a gain watches an event the batch causes itself, so
+// reactorLocked finds it.
+func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[EventKind]bool, lives batchLives) bool {
+	if !t.LifeWatch.YouGain || lives.unknown || lives.raised[controller] {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventChangeLife {
+			return false
+		}
+	}
+	return true
+}
+
+// graveyardWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its graveyard
+// filter excludes everything the batch does (TriggeredAbility.
+// GraveyardWatch, #8156): it sees only a card put into a graveyard from
+// anywhere other than the battlefield, every kind it watches that the
+// batch causes is a zone move, a mill or a discard, and no item can put
+// a card into a graveyard except from the battlefield. A token's entry,
+// an exile and a permanent's death are zone moves it never matches.
+func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.GraveyardWatch.NotFromBattlefield || entries.graveyard {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
+			return false
+		}
+	}
+	return true
+}
+
+// damageWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its damage
+// filter excludes everything the batch does (TriggeredAbility.
+// DamageWatch, #8177): it sees only combat damage, and damage being
+// dealt is the only kind it watches that the batch causes. Combat damage
+// is dealt only as a combat damage step's turn-based action (CR 510.2);
+// a batch item resolving deals noncombat damage, whatever it is.
+func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
+	if !t.DamageWatch.CombatOnly {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDealDamage {
+			return false
+		}
+	}
+	return true
 }
 
 // boardChangesTypesLocked reports whether a static ability on the
@@ -2210,6 +2809,9 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 		}
 	}
 	for i := range g.ScopedEffects {
+		if pinnedExileInsteadRecord(&g.ScopedEffects[i]) {
+			continue
+		}
 		if mentionsAnyID(reflect.ValueOf(g.ScopedEffects[i].Duration), written, seen) {
 			return true
 		}

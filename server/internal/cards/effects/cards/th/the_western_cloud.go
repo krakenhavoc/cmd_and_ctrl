@@ -33,8 +33,8 @@ func init() {
 			effects.F004PreventDamageToCreaturesAndPlaneswalkersYouControl("The Western Cloud — prevent all damage that would be dealt to creatures and planeswalkers you control"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverChaosEnsues("The Western Cloud — create three tapped Treasure tokens; they each deal 1 damage to each creature and each planeswalker",
-				effects.F004WesternCloudChaos),
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues("The Western Cloud — create three tapped Treasure tokens; they each deal 1 damage to each creature and each planeswalker",
+				effects.F004WesternCloudChaos), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 3}),
 		},
 	})
 }

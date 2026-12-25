@@ -51,6 +51,7 @@ func init() {
 				// §6): the card a tax-paying bot weighs (ADR 0136,
 				// 2026-10-09).
 				Purpose: game.Purpose{Draws: 1},
+				ManaTax: game.ManaTax{Mana: "{4}", Draws: 1, MayDraw: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					return effects.PayUnless{
 						Chooser:  item.Trigger.Event.Actor,

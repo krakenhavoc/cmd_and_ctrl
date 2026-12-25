@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G}, {T}: Choose target opponent who controls more creatures than you do as you activate this ability. Create a 2/2 green Beast creature token.",
-			Purpose: game.Purpose{Tokens: 1},
+			Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1},
 			Cost:    effects.Plus(effects.ManaCost("{G}"), effects.TapCost()),
 			Targets: effects.WithMoreCreaturesAsActivated(effects.TargetPlayer("target opponent", effects.Opponent())),
 			Effect: func(g *game.Game, item *game.StackItem) error {

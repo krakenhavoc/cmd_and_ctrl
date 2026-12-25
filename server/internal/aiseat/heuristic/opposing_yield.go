@@ -103,7 +103,10 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 		case "opponent_cast":
 			// #6719 (draw_engines.go): Rhystic Study.
 			v += st.opponentCastYield(cfg, once, st.liveOpponentsOf(seat))
-		case "combat_damage_to_player", "you_attack":
+		case "combat_damage_to_player", "you_attack", "you_attack_player":
+			if conditionalAttackRow(pp) && !st.conditionalRowReady(cfg, pp, seat, c) {
+				continue
+			}
 			if isCreature(c) || st.seatControlsCreature(seat) {
 				v += once * engineTurns * engineCombatShare
 			}

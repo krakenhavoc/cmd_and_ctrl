@@ -459,3 +459,38 @@ func (g *Game) settleEntryControllerWithoutChoiceLocked(c *PendingChoice) {
 		g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
 	}
 }
+
+// entryCopyTier is CR 616.1c, the next tier after entryControlTier's: "If
+// any of the replacement and/or prevention effects would cause an object
+// to become a copy of another object as it enters the battlefield, one of
+// them must be chosen." When any gathered effect is a copy (a
+// CopySelector, or one that declares EntersAsCopy), only those are
+// candidates on this pass, and the rest are gathered again afterwards
+// against the copy (CR 614.12, 616.1f). #8182: a Clone beside Kismet was
+// an order prompt that listed Kismet first.
+//
+// Returns the input unchanged when no effect is in the tier, or when
+// every one is.
+func entryCopyTier(applicable []activeReplacement) []activeReplacement {
+	n := 0
+	for _, a := range applicable {
+		if a.effect.entersAsCopy() {
+			n++
+		}
+	}
+	if n == 0 || n == len(applicable) {
+		return applicable
+	}
+	out := make([]activeReplacement, 0, n)
+	for _, a := range applicable {
+		if a.effect.entersAsCopy() {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// entersAsCopy reports whether e is in CR 616.1c's tier.
+func (e ReplacementEffect) entersAsCopy() bool {
+	return e.CopySelector != nil || e.EntersAsCopy
+}

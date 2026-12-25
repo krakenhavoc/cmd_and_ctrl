@@ -114,7 +114,9 @@ func (p *Policy) lowLifePickValue(st *state, m legal.Move) (float64, string) {
 }
 
 // stopsNextKill reports whether the first opponent's attack to come that
-// kills the bot at life no longer does without the creatures in gone.
+// kills the bot at life no longer does without the creatures in gone. A
+// creature of the bot's in gone blocks that attack today but not once
+// they are gone (a sweep takes it too, #8077).
 func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 	seats := st.view.Seats
 	at := -1
@@ -130,10 +132,13 @@ func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 	if at < 0 {
 		return false
 	}
-	var blockers []*protocol.CardView
+	var blockers, kept []*protocol.CardView
 	for _, c := range st.bf {
 		if c.Controller == st.me && isCreature(c) && !c.Tapped {
 			blockers = append(blockers, c)
+			if !gone[c.InstanceID] {
+				kept = append(kept, c)
+			}
 		}
 	}
 	// The active player attacks first, if its attack is still to come;
@@ -169,7 +174,7 @@ func (st *state) stopsNextKill(life int, gone map[string]bool) bool {
 			}
 		}
 		if crackBackPower(st, st.grownTeam(s.ID, all), blockers) >= life {
-			return len(left) < len(all) && crackBackPower(st, st.grownTeam(s.ID, left, gone), blockers) < life
+			return len(left) < len(all) && crackBackPower(st, st.grownTeam(s.ID, left, gone), kept) < life
 		}
 	}
 	return false

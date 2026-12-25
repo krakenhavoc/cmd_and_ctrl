@@ -28,8 +28,10 @@ func init() {
 		Name:         "Ugin's Mastery",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.Cmdr2S37ColorlessCreatureSpellCastByYou,
+			effects.TriggerWithPurpose(effects.On(game.EventCast, effects.Cmdr2S37ColorlessCreatureSpellCastByYou,
 				"Ugin's Mastery — manifest the top card of your library", effects.Do(effects.Manifest{N: 1})),
+				// #7331: what each such cast gives.
+				game.Purpose{Fires: game.FiresYouCast, CastSpells: game.CastSpellsColorlessCreature, Manifests: 1}),
 			effects.OncePerBatch(effects.On(game.EventAttack, effects.Cmdr2S37AttackedWithTotalPower(6),
 				"Ugin's Mastery — you may turn a face-down creature you control face up",
 				effects.Cmdr2S37OfferTurnFaceUp)),

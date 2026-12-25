@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "01f675c3-d1c4-45c8-8a2e-75f535db3025",
 		Name:         "Sphinx's Insight",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Draws: 2, Answers: game.AnswerValue},
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.DrawCards{N: 2}.Apply(ctx) }),
 			effects.Instruction(func(ctx *effects.Context) error {

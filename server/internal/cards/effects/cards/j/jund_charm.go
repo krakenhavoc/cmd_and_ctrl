@@ -32,7 +32,8 @@ func init() {
 				}),
 				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}}),
 			effects.ModeDoing("Put two +1/+1 counters on target creature.",
-				effects.TargetCreature("target creature"),
+				// #7973: the counters help the creature they go on.
+				effects.Beneficial(effects.TargetCreature("target creature")),
 				effects.PlusOneCountersOnTheModesTarget(2)),
 		),
 	})

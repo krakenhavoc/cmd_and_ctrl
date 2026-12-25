@@ -30,7 +30,7 @@ func init() {
 		PrintedKeywords: []string{"double strike", "vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.And(effects.Creature(), effects.ManaValueGE(5)),
-				"Kalemne, Disciple of Iroas — you get an experience counter", effects.YouGetAnExperienceCounter),
+				"Kalemne, Disciple of Iroas — you get an experience counter", effects.GetAnExperienceCounter),
 		},
 		Static: []game.StaticAbility{{
 			Label:     "Kalemne gets +1/+1 for each experience counter you have.",

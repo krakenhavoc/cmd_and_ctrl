@@ -86,7 +86,7 @@ func TestDeathPayGuard(t *testing.T) {
 		{"a return on a dies row", trigger(game.Purpose{Fires: game.FiresSelfDies, ReturnsSource: game.ReturnsSourceNoncreature}), ""},
 		{"a return on another trigger", trigger(game.Purpose{Fires: game.FiresSelfAttacks, ReturnsSource: game.ReturnsSourceNoncreature}), "off a self_dies trigger"},
 		{"power damage on a dies row", trigger(game.Purpose{Fires: game.FiresSelfDies, DamageEachOpponentPower: true}), ""},
-		{"power damage on another trigger", trigger(game.Purpose{Fires: game.FiresSelfAttacks, DamageEachOpponentPower: true}), "off a self_dies trigger"},
+		{"power damage on another trigger", trigger(game.Purpose{Fires: game.FiresYouAttack, DamageEachOpponentPower: true}), "off a self_dies or self_attacks trigger"},
 		{"a graveyard clause on the card", effects.Spec{Purpose: game.Purpose{GraveyardTeamWith: "forest"}}, ""},
 		{"a graveyard clause on a row", trigger(game.Purpose{Fires: game.FiresSelfDies, GraveyardTeamWith: "forest"}), "off the card"},
 		{"a graveyard clause with no land type", effects.Spec{Purpose: game.Purpose{GraveyardTeamWith: "bear"}}, "no lowercase land type"},

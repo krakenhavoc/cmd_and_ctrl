@@ -1517,3 +1517,24 @@ describe("autopassDecision — #6523: your own trigger you can answer", () => {
     expect(topIsOwnTrigger(frame([theirs, trigger], []), me)).toBe(true);
   });
 });
+
+// #7906 and #7992 (Ian, 2026-12-24): when the hold-priority toggle is on,
+// smart auto-pass never skips a stack window, whatever the server says
+// answers now: under your own trigger, your own spell or an opponent's
+// item, a waiting counter or none. Each of these passes with it off.
+describe("the hold-priority toggle never skips (#7906, #7992)", () => {
+  const stacks: Array<[string, Partial<AutopassGates>]> = [
+    ["a stack that is all yours", { ownsEveryStackItem: true }],
+    ["your own trigger on top of an opponent's item", { topIsOwnTrigger: true }],
+    ["your own spell on top of an opponent's item, nothing that answers now", {}],
+    ["an opponent's item over a counter that waits", { hasResponse: false }],
+  ];
+  for (const [name, g] of stacks) {
+    it(`holds: ${name}`, () => {
+      expect(autopassDecision(gates({ stackEmpty: false, ...g, holdPriority: true }))).toBe("hold");
+      expect(autopassDecision(gates({ stackEmpty: false, ...g, holdPriority: false }))).not.toBe(
+        "hold",
+      );
+    });
+  }
+});

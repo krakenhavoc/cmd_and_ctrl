@@ -39,7 +39,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{W}{U}: Create a 1/1 white Cat Bird creature token with flying.",
 			Cost:    effects.ManaCost("{2}{W}{U}"),
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerValue},
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying", Answers: game.AnswerValue},
 			Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Cat Bird with flying"), N: 1}),
 		}},
 	})

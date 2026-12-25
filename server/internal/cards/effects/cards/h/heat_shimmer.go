@@ -21,6 +21,7 @@ func init() {
 		Name:         "Heat Shimmer",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)), // #8072
 		Grants:       []effects.AbilityGrant{effects.ExileThisTokenAtEndStepGrant(heatShimmerGrant, "Heat Shimmer — exile this token")},
 		OnResolve:    effects.TokenCopyWithHasteAndGrant(heatShimmerGrant),
 	})

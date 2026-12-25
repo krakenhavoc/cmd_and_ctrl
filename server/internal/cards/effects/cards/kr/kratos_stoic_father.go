@@ -39,7 +39,7 @@ func init() {
 			}
 			dead, ok := effects.DiedCreature(ev, g)
 			return ok && dead.HasSubtype(source.TextSubtype("God"))
-		}, expLabel, effects.YouGetAnExperienceCounter))
+		}, expLabel, effects.GetAnExperienceCounter))
 	exp.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string {
 		if ev.Kind == game.EventLTB {
 			return "dies/" + ev.CardID.String()

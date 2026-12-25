@@ -35,11 +35,9 @@ func init() {
 			{
 				FromStack: true,
 				Watches:   []game.EventKind{game.EventCast},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Purpose: effects.ForTargets(effects.ThreatensTarget(0)),
-				Targets: effects.TargetCreature("target creature"),
+				AppliesTo: effects.Self,
+				Purpose:   effects.ForTargets(effects.ThreatensTarget(0)),
+				Targets:   effects.TargetCreature("target creature"),
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 					item := game.NewTriggeredItem(source, "The Beast — gain control of target creature until end of turn, untap it, it gains menace and haste")
 					item.Controller, item.Owner = ev.Actor, ev.Actor

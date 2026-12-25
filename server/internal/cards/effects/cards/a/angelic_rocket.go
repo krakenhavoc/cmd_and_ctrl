@@ -22,7 +22,7 @@ func init() {
 		Name:            "Angelic Rocket",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
-		Purpose:         game.Purpose{Answers: game.AnswerRemove},
+		Purpose:         game.Purpose{Answers: game.AnswerRemove, EntersDestroys: "artifact,battle,creature,enchantment,planeswalker"}, // #8050
 		Triggered: []game.TriggeredAbility{
 			effects.HostETB(effects.Optional(effects.Targeting(effects.WhenThisEnters("Angelic Rocket — you may destroy target nonland permanent", effects.DestroyFirstLegalTarget),
 				effects.TargetPermanent("target nonland permanent", effects.Nonland())),

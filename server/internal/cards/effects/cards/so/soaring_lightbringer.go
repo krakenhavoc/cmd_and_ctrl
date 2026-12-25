@@ -35,7 +35,7 @@ func init() {
 			effects.Labelled(effects.B16GrantKeywords(otherEnchantmentCreatures, "flying"), "Other enchantment creatures you control have flying."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16YouAttackedAPlayer(ev, source, g)
 			}, "Soaring Lightbringer — create a 1/1 white Glimmer enchantment creature token tapped and attacking that player",
 				func(g *game.Game, item *game.StackItem) error {
@@ -43,7 +43,7 @@ func init() {
 					tmpl.Tapped = true
 					tmpl.AttackingTarget = effects.TriggerAttackTarget(item)
 					return effects.CreateToken{Template: tmpl, N: 1}.Apply(effects.NewContext(g, item))
-				})),
+				})), game.Purpose{Fires: game.FiresYouAttackPlayer, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

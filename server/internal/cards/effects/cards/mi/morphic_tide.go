@@ -44,7 +44,10 @@ func init() {
 		Name:         "Morphic Tide",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouEncounterThis("Morphic Tide — each player shuffles their permanents into their library and reveals that many cards",
+			// #8148: every permanent leaves for its library, declared as
+			// an exile sweep of all permanents (indestructible saves none,
+			// and what comes back is new cards).
+			effects.TriggerWithSweep(effects.WhenYouEncounterThis("Morphic Tide — each player shuffles their permanents into their library and reveals that many cards",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					var all, tokenOwners []uuid.UUID
@@ -61,6 +64,7 @@ func init() {
 					return g.TuckCardsToLibraryKeyedForEffect(all, game.TuckOptions{},
 						effects.WithCarry(ctx.ItemTail(morphicTideShuffled), tokenOwners...))
 				}),
+				game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepExile}),
 		},
 	})
 }

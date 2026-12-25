@@ -33,6 +33,9 @@ func init() {
 		Name:         "March of the Canonized",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
+		// #8015: the enters trigger's X 1/1 lifelink Vampires (the upkeep
+		// Demon is not declared).
+		Purpose: game.Purpose{TokensCounted: game.TokenCountX, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			{
 				Watches:   []game.EventKind{game.EventETB},

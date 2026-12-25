@@ -33,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouCast(effects.And(effects.Or(effects.Instant(), effects.Sorcery()), c15ManaValueAboveYourExperience),
-				"Mizzix of the Izmagnus — you get an experience counter", effects.YouGetAnExperienceCounter),
+				"Mizzix of the Izmagnus — you get an experience counter", effects.GetAnExperienceCounter),
 		},
 		CostModifiers: []game.CostModifier{
 			effects.CostsLessEach(c15ExperienceOfTheModifiersController,

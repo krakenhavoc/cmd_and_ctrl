@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "1bf982e9-5868-46bf-81e3-f29ada33d169",
 		Name:         "Psychotic Fury",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")), Answers: game.AnswerCombatGrant},
+		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")), Answers: game.AnswerCombatGrant},
 		Targets:      effects.TargetCreature("target multicolored creature", effects.Multicolored()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "80e9a42e-f4f4-4bfc-91a2-ad124737dca2",
 		Name:         "Deep Forest Hermit",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 4, CreatureTokens: 4},
+		Purpose:      game.Purpose{Tokens: 4, CreatureTokens: 4, CreatureTokenPower: 1, CreatureTokenToughness: 1},
 		Replacements: []game.ReplacementEffect{effects.Cmdr2B17VanishingEntry(3)},
 		Triggered: append(effects.Cmdr2B17VanishingTriggers(),
 			effects.WhenThisEnters("Deep Forest Hermit — create four 1/1 green Squirrel creature tokens",

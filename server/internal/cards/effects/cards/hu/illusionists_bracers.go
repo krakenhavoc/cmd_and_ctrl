@@ -40,7 +40,7 @@ func init() {
 		Name:         "Illusionist's Bracers",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventActivateAbility, effects.AnAbilityOfEquippedCreatureIsActivated,
+			effects.On(game.EventActivateAbility, effects.AnAbilityOfAttachedPermanentIsActivated,
 				"Illusionist's Bracers — copy that ability", effects.CopyTheTriggeringAbility),
 		},
 		Activated: []effects.ActivatedAbility{

@@ -48,9 +48,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			FromStack: true,
 			Watches:   []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			AppliesTo: effects.Self,
 			// The controller is the CASTER (ev.Actor), and the amount is
 			// what was spent to cast it — both facts of the moment of the
 			// cast, filled in here beside the declared Effect.

@@ -21,7 +21,10 @@ func MercenaryToken() game.Card { return TokenFromCatalog(printedMercenaryToken)
 // printedMercenaryToken is the Mercenary as PRINTED.
 //
 // No Purpose.Answers: the row is sorcery speed and always names a
-// target, the shape ADR 0142 leaves undeclared.
+// target, the shape ADR 0142 leaves undeclared. It does declare its
+// target entry (#7966), a benefit of +1/+0 until end of turn, so the bot
+// prices the pump by the attack it adds rather than at a flat price: a
+// Mercenary no longer taps to pump itself or a summoning-sick creature.
 func printedMercenaryToken() TokenTemplate {
 	return TokenTemplate{
 		Slug: "mercenary",
@@ -38,6 +41,7 @@ func printedMercenaryToken() TokenTemplate {
 			Cost:         game.AbilityCost{Tap: true},
 			Targets:      TargetCreature("target creature you control", YouControl()),
 			SorcerySpeed: true,
+			Purpose:      ForTargets(BenefitUntilEOT(0, 1, 0)),
 			Effect:       BoostTargetUntilEOT("Mercenary — +1/+0", 1, 0),
 		}},
 	}

@@ -23,6 +23,7 @@ func init() {
 		OracleID:        "02520741-d7f0-46e6-acbe-010b65fc24c0",
 		Name:            "Angel of Despair",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{EntersDestroys: "artifact,battle,creature,enchantment,land,planeswalker"}, // #8050
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEnters("Angel of Despair — destroy target permanent", effects.DestroyChosenPermanent),

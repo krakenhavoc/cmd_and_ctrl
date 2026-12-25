@@ -29,9 +29,7 @@ func init() {
 			effects.WhenThisEnters("Well of Ideas — draw two cards", effects.Do(effects.DrawCards{N: 2})),
 			effects.On(game.EventBeginDrawStep, wellOfIdeasOtherPlayersDrawStep,
 				"Well of Ideas — that player draws an additional card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.TheDrawStepPlayerDraws{N: 1})),
 			effects.On(game.EventBeginDrawStep, effects.ByYou, "Well of Ideas — draw two additional cards", effects.Do(effects.DrawCards{N: 2})),
 		},
 	})

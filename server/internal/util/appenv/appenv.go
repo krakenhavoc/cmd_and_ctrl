@@ -72,12 +72,10 @@ type Features struct {
 	// ReplayScrubber enables stepping a downloaded replay frame by
 	// frame, plus the deterministic-shuffle seed.
 	ReplayScrubber bool `json:"replay_scrubber"`
-	// Planechase offers the Planechase table option (ADR 0216, owner
-	// answer 3): cmd-dev only until the plane card batches land, so a
-	// production table never meets a mostly manual planar deck. The
-	// server refuses turning it on when this is off (lobby create,
-	// PATCH settings, scheduled tables and set_table_settings alike).
-	Planechase bool `json:"planechase"`
+	// Planechase was a dev feature until 2026-12-24 (ADR 0216, owner
+	// answer 3, amended): the table option is now offered on every
+	// deployment, so it is no longer a Features flag. GET /config
+	// still serves "planechase": true for older clients (#8042).
 }
 
 // featureVars maps each feature onto its per-feature override
@@ -90,7 +88,6 @@ var featureVars = []struct {
 	{"CMDCTRL_DEV_SEAT_SWAP", func(f *Features) *bool { return &f.SeatSwap }},
 	{"CMDCTRL_DEV_FRAME_INSPECTOR", func(f *Features) *bool { return &f.FrameInspector }},
 	{"CMDCTRL_DEV_REPLAY_SCRUBBER", func(f *Features) *bool { return &f.ReplayScrubber }},
-	{"CMDCTRL_DEV_PLANECHASE", func(f *Features) *bool { return &f.Planechase }},
 }
 
 // LoadFeatures returns the dev features enabled for env.
@@ -109,7 +106,6 @@ func LoadFeatures(env Env) Features {
 		SeatSwap:       true,
 		FrameInspector: true,
 		ReplayScrubber: true,
-		Planechase:     true,
 	}
 	for _, fv := range featureVars {
 		raw, present := os.LookupEnv(fv.name)

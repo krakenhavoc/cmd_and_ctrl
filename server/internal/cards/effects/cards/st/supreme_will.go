@@ -26,7 +26,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Look at the top four cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.LookAtTopThenTakeOneRestOnBottom(4, "Supreme Will — put one of those cards into your hand")(ctx.Game, item)
-				}), game.Purpose{Draws: 1}),
+				}), game.Purpose{Draws: 1, Answers: game.AnswerValue}), // #8074
 		),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if !ctx.HasMode(0) {

@@ -135,10 +135,11 @@ func OldB869RemoveASleepCounter(g *game.Game, item *game.StackItem) error {
 
 // OldB869ImprisonActivation is Imprison's condition: a player activated an
 // ability of the enchanted creature with {T} in its activation cost (a mana
-// ability never reaches EventActivateAbility, CR 605.3b).
-func OldB869ImprisonActivation(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+// ability never reaches EventActivateAbility, CR 605.3b). A creature its own cost
+// took off the battlefield is no longer enchanted (#7883).
+func OldB869ImprisonActivation(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
 	return ev.Kind == game.EventActivateAbility && ev.TapCost && ev.StackItemID != uuid.Nil &&
-		source.IsAttachedTo(ev.CardID)
+		AnAbilityOfAttachedPermanentIsActivated(ev, source, lki, g)
 }
 
 // OldB869ImprisonAttacksOrBlocks is "whenever enchanted creature attacks or blocks":

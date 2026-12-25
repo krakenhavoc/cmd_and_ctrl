@@ -29,6 +29,16 @@ import (
 // needs gone, or the walker may not survive it. So is a permanent spell,
 // which a +1 may want on the battlefield first (Ajani's counter on the
 // new creature, Anointed Procession before Elspeth's Soldiers).
+//
+// Config.BeforeCastYieldsToOwnLoyalty (#8186): the ordinary ranking can
+// reach the minus only while the walker has not been activated this
+// turn, and the plus is its one activation (CR 606.3). Grist, the Hunger
+// Tide on 2 made its +1 Insect (+1.44) before Convert to Slime, and its
+// −2, a sacrifice that destroys Boss's Chauffeur (+5.31), was lost
+// (seed 11300300, round 7). So a plus is passed over when another
+// loyalty ability of the same planeswalker is priced above it; the
+// ranking then makes that ability or the cast, and the next window
+// still offers the other.
 
 // loyaltyBeforeCast returns the plus loyalty ability to activate before
 // the cast d, and true, or d and false.
@@ -50,6 +60,14 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 		if vals[i] <= p.cfg.PassThreshold || m.Cost == nil || m.Cost.Loyalty <= 0 || !st.loyaltyNoMana(m) {
 			continue
 		}
+		if p.cfg.BeforeCastYieldsToOwnLoyalty && st.ownLoyaltyOutbids(moves, vals, i) {
+			continue
+		}
+		if p.lootWaitsForCast(st, m, card) {
+			// #7888 (land_fetch_loot.go): Cultivate's land is the
+			// loot's discard.
+			continue
+		}
 		if best < 0 || vals[i] > vals[best] {
 			best = i
 		}
@@ -58,4 +76,23 @@ func (p *Policy) loyaltyBeforeCast(st *state, moves []legal.Move, d aiseat.Decis
 		return d, false
 	}
 	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("%s before the cast (+%.2f); %s", moves[best].Label, vals[best], d.Reason)}, true
+}
+
+// ownLoyaltyOutbids reports whether another loyalty ability of the
+// planeswalker that moves[i] activates is priced above it in vals.
+func (st *state) ownLoyaltyOutbids(moves []legal.Move, vals []float64, i int) bool {
+	src := decode[activateParams](moves[i].Params).SourceCardID
+	for j, m := range moves {
+		if j == i || vals[j] <= vals[i] || m.Kind != legal.KindActivate {
+			continue
+		}
+		cp := decode[activateParams](m.Params)
+		if cp.SourceCardID != src || cp.AbilityIndex == decode[activateParams](moves[i].Params).AbilityIndex {
+			continue
+		}
+		if row := rowAt(st.bf[src], cp.AbilityIndex); row != nil && (row.LoyaltyCost != nil || row.LoyaltyCostX) {
+			return true
+		}
+	}
+	return false
 }

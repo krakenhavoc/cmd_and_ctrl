@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "07b222d7-24f2-4994-9004-ff6672ebe161",
 		Name:         "Electrolyze",
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Draws: 1, Answers: game.AnswerRemove},
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetAny().WithCount(1, 2).Dividing(effects.Divide(2)),
 		// Two steps, so the draw waits for a prompt the damage asks

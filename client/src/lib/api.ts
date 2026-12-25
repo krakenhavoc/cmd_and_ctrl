@@ -391,8 +391,8 @@ export interface CreateGameResponse extends GameMeta {
 // `voiceRoom` asks for a Discord voice room (ADR 0159 §1), and `lfg`
 // posts it to the Discord's #lfg board (ADR 0161 §1), and `results` opts
 // it in to a results post when its game ends (ADR 0174 §1), and
-// `planechase` makes it a Planechase table (ADR 0216 §1; a server that
-// does not offer it answers 400), and `format` picks the table's format
+// `planechase` makes it a Planechase table (ADR 0216 §1), and `casual`
+// turns on "Casual: any card" (seam S7-32, #8042), and `format` picks the table's format
 // (ADR 0222 §1; Commander is the default and is not sent).
 export async function createGame(
   name: string,
@@ -402,6 +402,7 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    casual?: boolean;
     format?: string;
     // ADR 0222 §3: 3 for a best-of-three, at a format that plays matches.
     bestOf?: number;
@@ -414,6 +415,7 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    casual?: boolean;
     format?: string;
     best_of?: number;
   } = { name };
@@ -422,6 +424,7 @@ export async function createGame(
   if (opts.lfg) body.lfg = true;
   if (opts.results) body.results = true;
   if (opts.planechase) body.planechase = true;
+  if (opts.casual) body.casual = true;
   if (opts.format && opts.format !== "commander") body.format = opts.format;
   if (opts.bestOf === 3) body.best_of = 3;
   const res = await authFetch("/games", {

@@ -39,7 +39,9 @@ func init() {
 			Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 				return src.Controller
 			},
-			Label: "Xorn: an additional Treasure",
+			// #7946: the suggestion plays it beside a doubler.
+			Modification: game.ModifyAddTokens(effects.RuleDefinedToken(effects.TreasureToken()), 1),
+			Label:        "Xorn: an additional Treasure",
 		}},
 	})
 }

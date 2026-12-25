@@ -415,6 +415,13 @@ func (r *Room) publishRestorePointLocked(p pendingRestorePoint) error {
 	if err != nil {
 		return fmt.Errorf("marshal restore point: %w", err)
 	}
+	if r.scrub != nil {
+		whole, _, err := r.scrub.line(bytes.Join(parts, nil))
+		if err != nil {
+			return fmt.Errorf("scrub restore point: %w", err)
+		}
+		parts = [][]byte{whole}
+	}
 	published, err := r.restoreGate.publish(restorePointPath(r.dumpDir, r.Game.ID), parts)
 	if err != nil || !published {
 		return err

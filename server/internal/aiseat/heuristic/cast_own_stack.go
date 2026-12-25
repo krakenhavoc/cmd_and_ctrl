@@ -68,6 +68,10 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		if it.Kind != "spell" && (addsManaOrCards(it) || p.cfg.CastWaitsForOwnLandSearch && searchesForLand(it)) {
 			adds = true
 		}
+		// #8035 (own_mana_spell.go): a mana rock or dork the bot is casting.
+		if it.Kind == "spell" && p.cfg.CastWaitsForOwnManaSpell && st.manaPermanentSpell(it) {
+			adds = true
+		}
 	}
 	return adds
 }

@@ -100,6 +100,9 @@ type holdCard struct {
 	// pick is held removal's target (Config.HoldRemovalMana): another
 	// cast at it this turn is no development beside the hold.
 	pick string
+	// morePicks are a held removal's other picks (Config.HoldRemovalEveryPick,
+	// hold_removal_picks.go): no development beside the hold either.
+	morePicks []string
 	// rung is a held X draw at an X smaller than the one offered
 	// (drawRungs): a reserve of its own beside the offered one.
 	rung bool
@@ -177,7 +180,7 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 			// The decision keeps this hold's mana open already.
 			return d, false
 		}
-		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.pick)
+		c, ok := p.holdSet(ctx, st, devs, hc, anchor.also, base, anchor.picks())
 		if ok && (best.cands == nil || c.value > best.value) {
 			best, best.name = c, anchor.name()
 		}
@@ -210,13 +213,13 @@ type holdChoice struct {
 // holdSet is the best set of this turn's casts with the hold card hc
 // (and `also`, the second card of a combined reserve) held for the
 // opponents' turns.
-func (p *Policy) holdSet(ctx context.Context, st *state, devs []*planCandidate, hc *planCandidate, also *protocol.CardView, base []manaUnit, pick string) (holdChoice, bool) {
+func (p *Policy) holdSet(ctx context.Context, st *state, devs []*planCandidate, hc *planCandidate, also *protocol.CardView, base []manaUnit, picks []string) (holdChoice, bool) {
 	var cands []*planCandidate
 	for _, c := range devs {
 		if c.card != nil && (sameCard(c.card, hc.card) || sameCard(c.card, also)) {
 			continue
 		}
-		if pick != "" && castPicks(c.move, pick) {
+		if castPicksAny(c.move, picks) {
 			// #6770: the held removal already takes this pick.
 			continue
 		}
@@ -496,10 +499,21 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			if p.cfg.HoldRemovalMana && vals[i] > p.cfg.PassThreshold {
 				if pick := removalHoldPick(card, cp); pick != "" {
 					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: pick})
+				} else if picks := p.removalHoldPicks(card, cp); len(picks) > 1 {
+					// #8045 (hold_removal_picks.go): every pick of a
+					// cast with several.
+					add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: picks[0], morePicks: picks[1:]})
 				}
 			}
 		case p.shieldSpell(card, cp) && card.Modes == nil:
-			if v, c := p.shieldHoldValue(st); v > 0 {
+			v, c := p.shieldHoldValue(st)
+			if p.halfLifeFog(card, cp) {
+				// #6770: or an attack for half the bot's life.
+				if fv, fc := p.halfLifeFogHold(st); fv*fc > v*c {
+					v, c = fv, fc
+				}
+			}
+			if v > 0 {
 				add(holdCard{card: card, cost: cost, kind: holdShield, value: v, chance: c})
 			}
 		case len(spellTargets(card, cp)) == 0 && castPurpose(card, cp).drawsAny():
@@ -538,6 +552,16 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 					v, chance = bv, bc
 				}
 				if v > 0 {
+					cost := parseManaCost(c.ManaCost, 0)
+					cost.admits = st.castAdmits(c, "hand", 0, 0)
+					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})
+				}
+				continue
+			}
+			if c.CantCast != "" && c.ManaCost != "" && isType(c, "instant") && c.Modes == nil && p.halfLifeFog(c, castParams{}) {
+				// #6770: Take the Bait, castable only in combat on an
+				// opponent's turn (half_life_fog.go).
+				if v, chance := p.halfLifeFogHold(st); v > 0 {
 					cost := parseManaCost(c.ManaCost, 0)
 					cost.admits = st.castAdmits(c, "hand", 0, 0)
 					add(holdCard{card: c, cost: cost, kind: holdShield, value: v, chance: chance})

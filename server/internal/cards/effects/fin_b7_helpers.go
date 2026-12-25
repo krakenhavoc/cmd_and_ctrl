@@ -375,7 +375,9 @@ func PlusAnAdditionalTokenReplacement(label string, token func() game.Card) game
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},
-		Label: label,
+		// #7946: the CR 616.1 prompt's suggestion plays it beside a doubler.
+		Modification: game.ModifyAddTokens(RuleDefinedToken(token()), 1),
+		Label:        label,
 	}
 }
 

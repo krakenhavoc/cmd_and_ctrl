@@ -222,6 +222,9 @@ func tapsNoneForDamage(c *protocol.CardView, cp castParams) bool {
 func (p *Policy) pricedTargetsValue(st *state, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView, self, source *protocol.CardView) (float64, bool) {
 	v, priced := p.pricedTargetsGross(st, targets, entryOf, self, source)
 	v -= p.removalReturnsValue(st, targets, entryOf)
+	// #7977 (counter_pays_back.go): and what a counter pays the countered
+	// spell's controller.
+	v -= p.counterPaybackValue(st, targets, entryOf)
 	// #7089 (attacker_save.go): and the lethal combat damage it stops.
 	v += p.attackerRemovalSave(st, targets, entryOf, source)
 	// #6917 (kill_drains.go): and what the kills' deaths drain from the
@@ -377,6 +380,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			// #6788: a phase-out, by the turns its pick is gone
 			// (phase_out.go).
 			if v, ok := p.phaseOutValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
+			// #7635: a counter that stays and removes nothing
+			// (lasting_marks.go).
+			if v, ok := p.lastingMarkValue(st, t, e); ok {
 				cards += v
 				priced = true
 				continue
@@ -562,7 +572,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// its next hit kills the bot (removal_threat.go, #6660).
 			// #6658, #6719: the board an engine grows (engine_growth.go).
 			// #7214 (lord_anthem.go): what a lord's anthem gives.
-			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)), true
+			// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
+			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c)), true
 		}
 		if mine {
 			return 0, true

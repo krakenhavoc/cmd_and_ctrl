@@ -75,9 +75,7 @@ func UntilYouPlaneswalkAway(g *game.Game, plane uuid.UUID) (game.Duration, bool)
 func WhenYouEncounterThis(label string, effect func(*game.Game, *game.StackItem) error) game.TriggeredAbility {
 	return game.TriggeredAbility{
 		Watches: []game.EventKind{game.EventEncounter}, Key: label,
-		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-			return ev.CardID == source.InstanceID
-		},
-		Effect: effect,
+		AppliesTo: Self,
+		Effect:    effect,
 	}
 }

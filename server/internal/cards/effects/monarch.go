@@ -87,7 +87,9 @@ func (c CantBecomeTheMonarchThisTurn) Apply(ctx *Context) error {
 // respond before the crown moves, and the ETB triggers of the same
 // permanent are ordered by its controller (Palace Jailer's two).
 func WhenThisEntersYouBecomeTheMonarch(name string) game.TriggeredAbility {
-	return WhenThisEnters(name+" — you become the monarch", Do(BecomeTheMonarch{}))
+	// #8104: the row says it crowns its controller, so a cast is priced
+	// with the crown (aiseat/heuristic/crown_cast.go).
+	return TriggerWithPurpose(WhenThisEnters(name+" — you become the monarch", Do(BecomeTheMonarch{})), game.Purpose{BecomesMonarch: true})
 }
 
 // YouBecameTheMonarch — "whenever you become the monarch": the crown

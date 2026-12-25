@@ -204,8 +204,16 @@ func (st *state) grantSweepRisk(c *protocol.CardView, pump *protocol.PumpView) f
 // toughness the host has left the likelier, by its square, so a host left
 // with one is worth the mana and a 3/3 is not. A sacrifice outlet of the
 // bot's makes any host as likely to die as that one. A commander is not put
-// in the way of dying for it.
+// in the way of dying for it. A host a delayed trigger sacrifices this turn
+// draws for certain, and one it exiles or returns to hand never does
+// (leavesThisTurn, #7865).
 func (p *Policy) clampDeathDraws(st *state, c *protocol.CardView, drop, draws int) float64 {
+	switch st.leavesThisTurn(p.cfg, c) {
+	case "sacrifice":
+		return max(p.drawsValue(st, float64(draws), nil), 0)
+	case "exile", "hand":
+		return 0
+	}
 	left := c.Toughness - c.DamageMarked - drop
 	if c.IsCommander || left <= 0 {
 		return 0

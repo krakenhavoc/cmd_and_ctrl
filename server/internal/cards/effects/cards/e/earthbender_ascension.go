@@ -34,6 +34,10 @@ import (
 // chosen as it goes on the stack; the counter and the trample are for
 // that creature as it resolves.
 //
+// The landfall row declares its quest counter and the four it needs
+// (LandfallPayoff.QuestCounters, #8005), so the bot reads the card as a
+// landfall payoff and casts it before the turn's land drops.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -50,7 +54,8 @@ func init() {
 					}
 					return effects.Earthbend{Target: land, N: 2, Then: ctx.ItemTail(earthbenderAscensionSearch)}.Apply(ctx)
 				}), effects.EarthbendTargets()), game.Purpose{Lands: 1}),
-			effects.Landfall("Earthbender Ascension — put a quest counter on it",
+			effects.LandfallPaying("Earthbender Ascension — put a quest counter on it",
+				game.LandfallPayoff{QuestCounters: 1, QuestThreshold: 4},
 				effects.Do(effects.CounterOnThis{Kind: "quest", N: 1}, effects.Instruction(func(ctx *effects.Context) error {
 					if !effects.AirbenderAscensionCharged(ctx.Game, ctx.Source()) {
 						return nil

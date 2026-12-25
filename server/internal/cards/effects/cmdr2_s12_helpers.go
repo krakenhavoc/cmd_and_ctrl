@@ -70,7 +70,7 @@ var Cmdr2S12SoulstokeSacrifice = game.DelayedBody("incandescent-soulstoke/sacrif
 		return nil
 	}
 	return SacrificePermanent{Target: p.Object.ID}.Apply(NewContext(g, item))
-})
+}).Removes(game.RemovedBySacrifice)
 
 // cmdr2S12SoulstokeEntered is "That creature gains haste until end of turn.
 // Sacrifice it at the beginning of the next end step", run once the card has

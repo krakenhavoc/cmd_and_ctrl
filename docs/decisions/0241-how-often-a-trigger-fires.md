@@ -2,7 +2,7 @@
 
 **Status:** Accepted · 2026-12-15 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#6595).
 **Numbering:** checked on 2026-12-15 after fetching every remote branch (2,091 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0240 (`feat/s82-gap12-log-flume`), so this is **0241**.
-**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719); 2026-12-23, [a punisher on every draw, and reflected damage](#amendment-2026-12-23-a-punisher-on-every-draw-and-reflected-damage) (#6610); 2026-12-24, [combat counters equal to the source's power](#amendment-2026-12-24-combat-counters-equal-to-the-sources-power) (#7692); 2026-12-24, [life for an opponent's creature dying](#amendment-2026-12-24-life-for-an-opponents-creature-dying) (#7692); 2026-12-24, [a trigger at the beginning of the first main phase](#amendment-2026-12-24-a-trigger-at-the-beginning-of-the-first-main-phase) (#7654); 2026-12-24, [a hit's drain counted from the graveyard](#amendment-2026-12-24-a-hits-drain-counted-from-the-graveyard) (#7631); 2026-12-24, [a permanent that untaps what enters tapped](#amendment-2026-12-24-a-permanent-that-untaps-what-enters-tapped) (#7631).
+**Amendments:** 2026-12-15, [what one death does](#amendment-2026-12-15-what-one-death-does) (#6610, #6595); 2026-12-16, [every creature's death and a counter doubling](#amendment-2026-12-16-every-creatures-death-and-a-counter-doubling) (#6595); 2026-12-16, [an attack trigger per opponent, and the commander's rows](#amendment-2026-12-16-an-attack-trigger-per-opponent-and-the-commanders-rows) (#6659); 2026-12-18, [a ping for each attacker](#amendment-2026-12-18-a-ping-for-each-attacker) (#6724); 2026-12-18, [an attack of N creatures by any player](#amendment-2026-12-18-an-attack-of-n-creatures-by-any-player) (#6922); 2026-12-21, [a trigger at the beginning of combat](#amendment-2026-12-21-a-trigger-at-the-beginning-of-combat) (#6809); 2026-12-21, [an anthem an attack's counters switch on](#amendment-2026-12-21-an-anthem-an-attacks-counters-switch-on) (#6724); 2026-12-21, [a hit that halves a life total](#amendment-2026-12-21-a-hit-that-halves-a-life-total) (#6791); 2026-12-21, [an opponent casting a spell](#amendment-2026-12-21-an-opponent-casting-a-spell) (#6719); 2026-12-23, [a punisher on every draw, and reflected damage](#amendment-2026-12-23-a-punisher-on-every-draw-and-reflected-damage) (#6610); 2026-12-24, [combat counters equal to the source's power](#amendment-2026-12-24-combat-counters-equal-to-the-sources-power) (#7692); 2026-12-24, [life for an opponent's creature dying](#amendment-2026-12-24-life-for-an-opponents-creature-dying) (#7692); 2026-12-24, [a trigger at the beginning of the first main phase](#amendment-2026-12-24-a-trigger-at-the-beginning-of-the-first-main-phase) (#7654); 2026-12-24, [a hit's drain counted from the graveyard](#amendment-2026-12-24-a-hits-drain-counted-from-the-graveyard) (#7631); 2026-12-24, [a permanent that untaps what enters tapped](#amendment-2026-12-24-a-permanent-that-untaps-what-enters-tapped) (#7631); 2026-12-24, [an attack trigger per player, a power floor and counted damage](#amendment-2026-12-24-an-attack-trigger-per-player-a-power-floor-and-counted-damage) (#7638); 2026-12-24, [a manifest for each colorless creature spell](#amendment-2026-12-24-a-manifest-for-each-colorless-creature-spell) (#7331).
 **Builds on:** ADR 0126 §6 (a declared `Purpose`, catalog data the engine never reads), ADR 0033 §3 (a policy reads the view), #3072 and #3146 (landfall payoffs and `landfallCastValue`), #3165 (creature-enter payoffs), #4979 (lifegain payoffs).
 
 ## Context
@@ -303,3 +303,57 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 2. **Three cards say nothing**, because it is not always so. Tiller Engine's untap is one of two modes. Archelos, Lagoon Mystic does it only while untapped. Spelunking does it for a tapland only if its controller applies it after the land's own replacement (CR 616.1), and the bot takes the listed order, which applies Spelunking first and leaves the land tapped.
 3. **The heuristic** (`Config.CountUntappedEntries`, `aiseat/heuristic/tapped_entries.go`; arena `heuristic-without:CountUntappedEntries`) counts one mana this turn for each land that a cast puts onto the battlefield tapped, reads a tapland as a land drop that enters untapped, and searches for the land that casts a card now. Several such permanents still make one mana of a land. The land's mana is coloured only when every basic the bot shows makes that colour.
 4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: an attack trigger per player, a power floor and counted damage
+
+**Context.** Two judged windows of #7638 turned on attack rows that declared nothing. Bitter Work draws once for each player its controller attacks with a creature of power 4 or greater: `you_attack` would pay once and for a 1/1, `creature_attacks` for every creature. Giggling Skitterspike deals its power to each opponent, and `DamageEachOpponent` holds only a printed number.
+
+**Decisions.**
+
+1. **A new frequency, `you_attack_player`** (`game.FiresYouAttackPlayer`): once each combat for each player its controller attacks. An attack at a planeswalker fires nothing. Horizon Explorer declares `{fires: you_attack_player, tokens: 1}` and Soaring Lightbringer its 1/1 Glimmer.
+2. **`AttackerMinPower`** (`attacker_min_power`): the power an attacker needs to fire the row, refused on any row but `you_attack` and `you_attack_player`. Bitter Work declares 4 with `you_attack_player`, and Jolene, Plundering Pugilist 4 with `you_attack`. It is not `DrawsAtPower`, which splits what a `creature_enters` row does and covers draws only. Not an amount, so `Priced` ignores it.
+3. **Counted damage to each opponent**, on a `self_attacks` row only and never beside `DamageEachOpponent`: `DamageEachOpponentPower` (Giggling Skitterspike) and `DamageEachOpponentPerType`, a lowercase subtype its controller's permanents are counted by, as `TokensPerControlled` counts tokens (Dáin of the Ancient Halls `dwarf`, Eivor, Battle-Ready `equipment`). `Priced` ignores both.
+4. **The heuristic** reads them with `Config.AttackRowConditions` (`attack_row_conditions.go`) and `Config.AttackCountedDamage` (`attack_counted_damage.go`).
+5. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: a manifest for each colorless creature spell
+
+**Context.** Ugin's Mastery's "whenever you cast a colorless creature spell, manifest the top card of your library" declared nothing, so the bot priced the card as any castable four-mana permanent. In `judged-45586775-1547-s1` it kept it on top of its library with a surveil, in a deck where one of the twelve nonland cards it had seen was a colorless creature (#7331). The owner approved one new field for it on 2026-12-24.
+
+**Decisions.**
+
+1. **`Manifests`** (`manifests`) on a row with `Fires`: the cards one firing manifests from the top of its controller's library (CR 701.40a). `Tokens` would be untrue, because a manifested card is no token. `CheckPurpose` refuses it without `Fires` and below zero.
+2. **`CastSpells`** also takes `colorless_creature`. Ugin's Mastery declares `{fires: you_cast, cast_spells: colorless_creature, manifests: 1}`; `cards/coverage/search_cast_purpose_test.go` holds it to the oracle text. Its attack trigger declares nothing. Other cards that manifest declare nothing yet.
+3. **The heuristic** counts a manifest as a vanilla 2/2 wherever it prices a cast engine's firing (`castFiring`), and reads how rare the kind is in `Config.RareCastEngines` (`rare_cast_engine.go`).
+4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: a surveil, and what it grows
+
+**Context.** With {U}{U} open after combat and no other use for it, the bot held Mission Briefing beside Mirko, Obsessive Theorist and Dimir Spybug (`judged-5581fc41-1075-s0`, #7150). Nothing on the wire said that the spell surveils, or that a surveil grows either creature.
+
+**Decisions.**
+
+1. **A new frequency, `you_surveil`** (`game.FiresYouSurveil`): once each time its controller surveils, however many cards. Mirko, Dimir Spybug and Thoughtbound Phantasm are `{fires: you_surveil, source_counters: 1}` (`effects.GrowsWheneverYouSurveil`). The other "whenever you surveil" cards do something else, or ask for a payment, and declare nothing.
+2. **`Surveil`** (`surveil`) on an instant's own purpose: the cards it surveils as it resolves. The untargeted instants that always surveil a printed number declare it. A sorcery declares none: the bot has no later window to hold it for. `CheckPurpose` refuses it off the card, and `Priced` ignores it.
+3. **The heuristic** reads both in `Config.SurveilGrowsBoard` (`aiseat/heuristic/surveil_growth.go`), in the bot's own main phase and only with mana nothing else can use. Neither adds an engine yield.
+4. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-24: an opponent losing life, and the loop it closes
+
+**Context.** Exquisite Blood's "whenever an opponent loses life, you gain that much life" declared nothing. Beside Sanguine Bond, which declares `{fires: life_gain, lose_life_that_much}`, it is a loop that drains every opponent of its controller as soon as one loses life. In the bot76 audit (#8011, seed 7610607) the bot cast Day of Judgment into Syr Konrad beside both halves, and the loop that Konrad's 1 damage started killed it from 14 life.
+
+**Decisions.**
+
+1. **A new frequency, `opponent_loses_life`** (`game.FiresOpponentLosesLife`): once for each life-loss event of an opponent of its controller, damage included. Also **`GainLifeThatMuch`** (`gain_life_that_much`): its controller gains as much life as that opponent lost. It is refused unless `Fires` is `opponent_loses_life`, and on its own it is enough for the row to declare something. Exquisite Blood and Bloodthirsty Conqueror declare `{fires: opponent_loses_life, gain_life_that_much}`.
+2. **The heuristic reads both halves together** (`Config.DrainLoopLethal`, `drain_loop.go`). It refuses a sweep whose deaths make any player except the loop seat lose life. It prices removal at a half, and a counter at the half that completes the loop, at no less than `LethalClockFloor`. No engine yield reads the new row, and `Priced` ignores both fields.
+3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-25: the life an upkeep row costs
+
+**Context.** Phyrexian Arena's "at the beginning of your upkeep, you draw a card and lose 1 life" declared nothing, so the bot priced it as a bare enchantment (+0.90). In bot110's precon games (#8168, seed 11000402) it lost round 4 to Zulaport Cutthroat → Theater of Horrors (+4.48), and in 19 windows it was cast 4 times. `your_upkeep` already says how often it fires. Nothing could say the life a firing costs: `ControllerLosesLife` was allowed on a trigger only for `your_first_main`.
+
+**Decisions.**
+
+1. **`ControllerLosesLife` on a `your_upkeep` row** is what one firing costs its controller, as on a `your_first_main` row. Phyrexian Arena declares `{fires: your_upkeep, draws: 1, controller_loses_life: 1}`. The Indomitable and Bident of Thassa declare `{fires: combat_damage_to_player, draws: 1}`. That is a floor, since each draws for every creature that connects.
+2. **The heuristic** (`Config.PriceUpkeepLifeRows`, `aiseat/heuristic/upkeep_row_life.go`; arena `heuristic-without:PriceUpkeepLifeRows`) prices such a row over the engine window, less its life on `LifeCostValue`'s curve, and never below nothing. Off, such a row yields nothing, as before it was declared. An upkeep row that costs no life is priced as before.
+3. As decision 7: nothing here is game state.

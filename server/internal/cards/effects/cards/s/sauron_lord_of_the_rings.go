@@ -43,10 +43,8 @@ func init() {
 			{
 				FromStack: true,
 				Watches:   []game.EventKind{game.EventCast},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return ev.CardID == source.InstanceID
-				},
-				Key: sauronLordOfTheRingsCastLabel,
+				AppliesTo: effects.Self,
+				Key:       sauronLordOfTheRingsCastLabel,
 				// The cast trigger's controller is the CASTER (ev.Actor),
 				// as Kozilek's is: a fill-in Build beside the declared
 				// Effect (ADR 0041 P9).

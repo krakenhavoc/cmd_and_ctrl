@@ -12,9 +12,10 @@ each off with `heuristic-without:<Switch>`:
 Four windows leave `known-misses/`: `judged-5ca70239-1332-s2` and
 `judged-be2a9f7d-1415-s1` (`PickByOutcome`), `judged-d8a76f65-595-s1`
 (`PriceLandAuras`) and `judged-2c442c5b-324-s0` (`HoldThroughEquip`). Each misses
-again with its switch off. `judged-433816ea-1059-s2` stays: its frozen view
-predates `damage_is_entered_power`. `TestEnteredPowerDamageOnPyrogoyfsWindow`
-adds the field, and it then agrees, and does not with the switch off.
+again with its switch off. `judged-433816ea-1059-s2` stayed a miss
+there, because its frozen view predated `damage_is_entered_power`. #7721 stamped
+that one declaration on Pyrogoyf's row in the view, and it passes.
+`TestEnteredPowerDamageOnPyrogoyfsWindow` checks it misses with the switch off.
 
 "Changed" counts the deals whose two seatings did not mirror each other (same
 winning chair, same turn). In the others nothing the change did altered how the

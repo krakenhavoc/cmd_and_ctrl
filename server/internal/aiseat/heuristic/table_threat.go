@@ -224,10 +224,14 @@ func (st *state) table() *TableThreat {
 // threatDamageScale is what a point of damage at opponent `def` is
 // worth, as a multiple of the flat DamageToOpponent
 // (Config.ThreatWeightedAttacks): the opponents' count times def's part
-// of their total Score, from 0.5 to 1.5. Three level opponents are 1
-// each; a leader with half the opponents' threat is 1.5, and a seat
-// with a tenth of it 0.5. With one opponent left, or nothing scored,
-// it is 1.
+// of their total Score, from threatScaleMin to threatScaleMax. Three
+// level opponents are 1 each; a leader with two thirds of the
+// opponents' threat is 2, and a seat with a twelfth of it 0.25. With
+// one opponent left, or nothing scored, it is 1.
+//
+// The clamp was [0.5, 1.5] until #8030: at a four-seat table a seat
+// far behind still drew half-price damage and a runaway leader at a
+// 55% Score share drew only 22–39% of the harm, so the owner widened it.
 func (st *state) threatDamageScale(def string) float64 {
 	t := st.table()
 	if len(t.Ranked) < 2 {
@@ -241,8 +245,14 @@ func (st *state) threatDamageScale(def string) float64 {
 		return 1
 	}
 	f := float64(len(t.Ranked)) * max(t.Score(def), 0) / sum
-	return min(max(f, 0.5), 1.5)
+	return min(max(f, threatScaleMin), threatScaleMax)
 }
+
+// threatScaleMin and threatScaleMax bound threatDamageScale (#8030).
+const (
+	threatScaleMin = 0.25
+	threatScaleMax = 2.0
+)
 
 // evasiveKeywords are the keywords that get power past a board of
 // ordinary blockers.

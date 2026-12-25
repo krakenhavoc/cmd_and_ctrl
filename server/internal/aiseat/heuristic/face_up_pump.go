@@ -58,7 +58,7 @@ func (p *Policy) pumpAttackGain(st *state, c *protocol.CardView, pump *protocol.
 		if st.step != "declare_attackers" && st.step != "declare_blockers" {
 			return 0, false
 		}
-	case c.Tapped || (c.SummoningSick && !hasty):
+	case c.Tapped || (c.SummoningSick && (!hasty || p.hasteTooLate(st))):
 		return 0, false
 	case st.step != "precombat_main" && st.step != "begin_combat" && !st.beforeAttackers():
 		return 0, false

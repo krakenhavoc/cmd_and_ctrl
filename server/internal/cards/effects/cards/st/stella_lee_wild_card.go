@@ -17,7 +17,9 @@ import (
 //
 // The trigger is the second-spell clause (the per-turn cast tally, bumped
 // before the cast event) over the impulse exile every "until the end of your
-// next turn" card uses (ExileTopNUntilYourNextTurn). The ability copies a
+// next turn" card uses (ExileTopNUntilYourNextTurn), as the Do step
+// effects.ExileTopYouMayPlay, whose footprint lets it go on beside another
+// trigger of the same cast with no order prompt (#8129). The ability copies a
 // spell its controller controls (a copy of a spell is not a cast, so the
 // three-spell gate counts only real casts) through copyTargetedSpell with
 // new targets offered, and the gate is read at activation (CR 602.5b).
@@ -32,9 +34,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.YouCastYourSecondSpellEachTurn,
 				"Stella Lee, Wild Card — exile the top card of your library; you may play it until the end of your next turn",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.ExileTopNUntilYourNextTurn(effects.NewContext(g, item), 1)
-				}),
+				effects.Do(effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:     "{T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if you've cast three or more spells this turn.",

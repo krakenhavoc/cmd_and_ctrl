@@ -17,6 +17,8 @@ import (
 // discard that pays the activated ability can switch it on). The activated
 // ability's discard is a cost; the grant and then the tap are one effect, and a
 // Familiar that left the battlefield is neither protected nor tapped (CR 400.7).
+// The grant declares survive (#7985): indestructible keeps it on the
+// battlefield and raises no power or toughness.
 //
 // No simplification.
 func init() {
@@ -28,7 +30,7 @@ func init() {
 		Static:          []game.StaticAbility{effects.OldB034HellbentKeyword("lifelink")},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Discard a card: This creature gains indestructible until end of turn. Tap it.",
-			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive},
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.DiscardACard()),
 			Effect:  effects.OldB034GrantIndestructibleThenTap,
 		}},

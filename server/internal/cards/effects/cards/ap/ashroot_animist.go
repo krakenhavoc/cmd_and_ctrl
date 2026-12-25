@@ -22,6 +22,11 @@ import (
 // layer-6 grant and the pump a layer-7c one; a target gone by resolution
 // gets neither (CR 608.2b).
 //
+// The row declares its pick's change until end of turn (#7933): trample,
+// and a +X/+X counted at resolution, which declares no amount. The bot
+// then prices the pick by what it does this turn, so it goes on an
+// attacker rather than on a bigger creature that is not in combat.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -30,7 +35,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WheneverThisAttacks("Ashroot Animist — another target creature you control gains trample and gets +X/+X",
+			effects.TriggerWithPurpose(effects.Targeting(effects.WheneverThisAttacks("Ashroot Animist — another target creature you control gains trample and gets +X/+X",
 				effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 					if err := (effects.GrantKeywordUntilEOT{Target: id, Keywords: []string{"trample"},
 						Label: "Ashroot Animist — trample"}).Apply(ctx); err != nil {
@@ -40,6 +45,7 @@ func init() {
 					return effects.BoostUntilEOT{Target: id, Power: x, Toughness: x, Label: "Ashroot Animist — +X/+X"}.Apply(ctx)
 				}))),
 				effects.Another(effects.TargetCreature("another target creature you control", effects.YouControl()))),
+				effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample"))),
 		},
 	})
 }

@@ -17,10 +17,18 @@ import (
 // and a mode with a bullet, so only a spell's own instruction matches.
 var printedTokenCopy = regexp.MustCompile(`^create a token that's a copy of target [^.,]*(?:, creature, or land)?\.(.*)$`)
 
+// printedHasteCopy is the red "copy with haste" spell (#8072): Heat
+// Shimmer, Electroduplicate, Kindle the Inner Flame, Molten Duplication and
+// Twinflame. Its exception only adds haste, an end-step sacrifice or exile,
+// or the artifact type, so the copy keeps every supertype and meets the
+// legend rule as a plain copy does. An exception that says anything else
+// ("isn't legendary", another ability) does not match.
+var printedHasteCopy = regexp.MustCompile(`^(?:choose any number of target creatures you control\. for each of them, )?create a token that's a copy of (?:target [^.,]*|that creature), except (?:it has haste\.|it has haste and "at the beginning of the end step, (?:sacrifice|exile) this token\."$|it's an artifact in addition to its other types\.)`)
+
 // TestMakesTokenCopyMatchesThePrintedCard holds
 // TargetPurpose.MakesTokenCopy (#7575) to the printed card, both ways: a
-// spell in the catalog whose own line is the plain copy declares it, and no
-// other card does. A modal card's modes, and a copy the
+// spell in the catalog whose own line is the plain copy, or the copy with
+// haste (#8072), declares it, and no other card does. A modal card's modes, and a copy the
 // same line goes on to change or remove, are left undeclared.
 func TestMakesTokenCopyMatchesThePrintedCard(t *testing.T) {
 	fx := loadOracleFixture(t)
@@ -37,7 +45,11 @@ func TestMakesTokenCopyMatchesThePrintedCard(t *testing.T) {
 				continue
 			}
 			for _, line := range strings.Split(f.Text, "\n") {
-				m := printedTokenCopy.FindStringSubmatch(strings.ToLower(strings.TrimSpace(oracletext.StripReminder(line))))
+				text := strings.ToLower(strings.TrimSpace(oracletext.StripReminder(line)))
+				m := printedTokenCopy.FindStringSubmatch(text)
+				if printedHasteCopy.MatchString(text) {
+					want = true
+				}
 				// Mythos of Illuna's copy may have an ability that fights.
 				if m != nil && !strings.Contains(m[1], "except") && !strings.Contains(m[1], "sacrifice") {
 					want = true

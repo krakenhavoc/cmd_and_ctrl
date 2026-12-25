@@ -80,6 +80,16 @@ The seats keep their place and their result. What changes is the name and the Di
 
 A restart restores the table from the scrubbed file with the same two seats. The replay still reads and still downloads.
 
+**Amendment (2026-12-24, #7969):** the paragraph above was wrong about the log. Each entry of a stored view also carries `text`, its finished line, with the players' names in it, and `label`, `choice` and `votes` can hold a name too. So do prompts, option and stack labels, and the engine's own events in the restore point. None of these was scrubbed, so a deleted person's name stayed in the files of their past games. `ScrubPlayerFiles` now removes the name in three ways:
+
+- **On an object about the player**, by their id, as before.
+- **In a log line**, by where the line puts a player's name. The line is rendered again from the entry's own fields with markers for the names (`protocol.RenameSeatsInLogText`) and the stored text is read back against it. That tells the person from another player or a card with the same name, or one that contains it. A line that cannot be read that way, and may hold the name, is replaced by "Not shown: this may have named a deleted player".
+- **In a sentence written while the game ran**, as a whole word. A name the person shares with another player or a card becomes "a player" there, because nothing says who was meant, and a sentence that contains a one-letter name is replaced whole. Card text, type lines and identifiers are left alone.
+
+The names are learned from the files, every frame of the replay included, so a name from before a change is found as well. The replay is read first, because it is the only file that still has the old name once the live game has been anonymised. The engine's events in memory keep the words they were written with, so a room whose table had a deletion scrubs everything it writes until the server restarts (`Room.scrub`).
+
+Accounts deleted before this keep their name in old files until `cmd/deletionscrub` is run on the host. It is a one-off, run by hand, and only counts unless told `-apply` ([environments.md](../environments.md#deletions-survive-a-restore)). It also covers files restored from a backup older than a deletion, which `restorecheck reapply` does not touch.
+
 ### 6. The notice, and the rule that keeps it true
 
 The privacy page is a public client route, `#/privacy` (`routes/Privacy.svelte`), linked from the site footer, the sign-in screen, the account menu and the table's legal notice (which opens it in a new tab so a game in progress is not left). Every statement on it is derived from the code; the PR cites the source of each, and each row of the page carries it in its source comment.
@@ -115,7 +125,7 @@ No contact address has been chosen, and none is invented. The page says "Contact
 - A person can read what is kept and remove it. The other players' games survive intact, with one seat renamed.
 - A deleted account's sessions stay dead across a restart, which a row delete would not have achieved.
 - The page cannot silently go stale on a retention change, a new column or a new migration; the cost is a one-line bump per migration.
-- The replay scrub is structural. A new field that repeats a player's name outside a player object (a new annotation, for instance) needs adding to `scrubPlayers`; `TestDeletedPlayersPastGameStillRestoresAndRenders` fails if the name survives in the files a real game writes.
+- The replay scrub is structural. A new field that repeats a player's name outside a player object (a new annotation, for instance) needs adding to `scrubber.scrub`, and a new kind of log line is read back by `TestRenameSeatsInLogTextReadsEveryKind`; `TestDeletedPlayersPastGameStillRestoresAndRenders` fails if the name survives in the files a real game writes.
 - `users.deleted_at` is the only schema change. Admin views show a deleted account as "Deleted player".
 
 ## Back-out

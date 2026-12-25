@@ -39,7 +39,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}{U}, {T}, Sacrifice another creature: Search your library for up to four cards that don't share a mana value, power, toughness, or card type with each other. Target opponent chooses two of those cards. Put the chosen cards into your graveyard and the rest into your hand. Then shuffle.",
-			Purpose: game.Purpose{Tutors: 2, SelfMillTutor: 2},
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet, Tutors: 2, SelfMillTutor: 2},
 			Cost:    effects.Plus(effects.ManaCost("{3}{U}"), effects.TapCost(), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

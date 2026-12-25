@@ -2319,7 +2319,13 @@ The trailing tags are the rider's filter — whether it FIRES — and are
 not a spend restriction: Hall's {C} still pays for anything. A card
 whose mana is also restricted (Cavern) declares both. Riders fire only
 on a recorded payment, so every rider card carries the strict-mana
-caveat. See ADR 0040's 2026-09-24 amendment.
+caveat. See ADR 0040's 2026-09-24 amendment. Write a `WhenManaSpent`
+effect as an `effects.Do` of footprinted steps where you can
+(`Do(Scry{N: 1})`, Path of Ancestry): it then declares a footprint, so
+the trigger-order prompt is skipped beside triggers it can't affect
+(ADR 0018, #8157). A closure keeps its batches asking.
+`footprint_conformance_rider_test.go` resolves every rider that declares
+one.
 
 **A permanent's "you may spend mana as though it were mana of any
 color" (#1600)** goes in `Spec.AnyColorSpend`, built with the
@@ -3555,6 +3561,18 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `game.Purpose{Fires: game.FiresYouAttack, Tokens: 1, CreatureTokens: 1,
   PerOpponent: true}` ([#6659](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6659),
   ADR 0241's third amendment).
+  "Whenever you attack a player" fires `game.FiresYouAttackPlayer`, once
+  for each player attacked, and "with one or more creatures with power 4
+  or greater" is `AttackerMinPower: 4`, on that row or on a
+  `FiresYouAttack` one: Bitter Work is `game.Purpose{Fires:
+  game.FiresYouAttackPlayer, AttackerMinPower: 4, Draws: 1}`. An attack
+  trigger that deals its source's power to each opponent declares
+  `DamageEachOpponentPower` (Giggling Skitterspike), and one that counts
+  its controller's permanents of a subtype `DamageEachOpponentPerType`
+  (Dáin of the Ancient Halls: `"dwarf"`)
+  ([#7638](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7638)). Any
+  other condition ("equipped creatures", "two or more creatures", "power 1
+  or less") declares none.
   A trigger at the beginning of combat on its controller's turn that puts
   +1/+1 counters on each creature they control, with no condition and no
   cost, fires `game.FiresYourCombat`: Hollowhenge Huntmaster is
@@ -3752,7 +3770,8 @@ a granted Clue) declares `Draws: 1` beside its `Answers`;
   whose every announcement has a target (but a `{T}` row whose every target
   is a player may declare it, and is read as `value` undeclared: #7758. If
   such a row is an answer, exiling a graveyard say, declare that kind, or
-  smart auto-pass won't stop for it);
+  smart auto-pass won't stop for it. One that hits only creatures in combat
+  declares `AnswerRemove` with `Sweep.CombatOnly`);
 - a crew row without `AnswerAnimate`;
 - a row whose cost sacrifices, exiles or returns a creature without
   `AnswerSacOutlet`, `AnswerSurvive` or `AnswerProtect`;
@@ -5175,12 +5194,15 @@ your `Replace` does nothing but one fixed, printed change, say so with
 `Modification`, and the engine skips the prompt when everything applicable
 declares the same one ([#7549](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7549)):
 `game.ModifyEntersTapped()`, `game.ModifyExileInstead()`,
-`game.ModifyAdd(n)` (counters, damage), `game.ModifyMultiply(n)`
-(counters, damage, tokens) or `game.ModifyEntersWithCounters(kind, n)`
+`game.ModifyAdd(n)` (counters, damage, life), `game.ModifyMultiply(n)`
+(counters, damage, tokens, life; `effects.LifeGainBecomes` takes it as
+`Modification`, [#7930](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7930)) or `game.ModifyEntersWithCounters(kind, n)`
 ("enters with N additional counters of that kind", for another creature's
 entry). "Enters tapped" and extra entry counters also skip the prompt beside
 each other, since either order gives the same entry
-([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)). `game.ModifyHalve()` ("prevent half, rounded
+([#7745](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7745)), and so do
+different multipliers, or different flat adders, on one amount
+([#7929](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7929)). `game.ModifyHalve()` ("prevent half, rounded
 up" and "half, rounded down") and `game.ModifyPrevent(n)` are never enough
 to skip the prompt for a prevention effect, but they let the prompt suggest
 an order (#7556). Leave it off a "may", an effect a card has on
@@ -5190,6 +5212,13 @@ one of those. Leaving it off only costs a prompt; a wrong one settles a player's
 choice for them. `TestReplacementModificationsAreWhatReplaceDoes` checks
 every declaration against its `Replace`. See
 [ADR 0013's #7549 amendment](decisions/0013-replacement-effects.md).
+
+**"Those tokens plus an additional <token>" declares `game.ModifyAddTokens(token, n)`**
+([#7946](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7946)): Xorn, Jolene and
+`effects.PlusAnAdditionalTokenReplacement` do. It never skips the prompt, but beside a
+declared doubler the prompt suggests the adder first, for the most tokens. Declare it only
+for a token its controller is plainly better off having more of; "that many" more (Chatterfang)
+is not a fixed adder and stays undeclared.
 
 **A `may` is always offered, however many effects share the window.**
 `Optional: true` queues a yes/no prompt for the effect's
@@ -9308,6 +9337,27 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 "to defending player", #7754), `DamageThePlayerWhoDrew` and
 `ThePlayerWhoDrewLosesLife` (a "whenever an opponent draws a card" row's
 "that player", read off the triggering draw, #7824),
+`TheDrawStepPlayerDraws` (an "at the beginning of each player's draw
+step" row's "that player draws N additional cards", read off the
+triggering draw step, #7984),
+`TheLeaverControllerDraws` (a "whenever a creature leaves the
+battlefield" row's "its controller draws N cards", read off the
+triggering exit's controller as the creature last existed, #8089),
+`ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
+the beginning of the next end step" row: one delayed trigger with your
+`Body` for the card the triggering exit moved, if it is still in a
+graveyard and not a token; Agyrem, #8089),
+`TheEnteredGainsUntilEOT` (a "whenever another creature you control
+enters" row's "it gains <keyword> until end of turn", pinned to the
+object that entered; Rapid Augmenter, #8128),
+`ExileTopYouMayPlay` (impulse draw from your own library: "exile the
+top N cards of your library; you may play them this turn" or "until the
+end of your next turn"; Stella Lee, Wild Card, #8129),
+`UntapThis` ("untap this creature" in a triggered row, the item's
+source while it is still the object that triggered; Thermo-Alchemist,
+#8151),
+`MillEachOpponent` ("each opponent mills N cards", each in turn through
+the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
@@ -9351,7 +9401,25 @@ needs a case in `footprint_conformance_test.go`, which resolves it and
 fails on anything it changes or emits beyond its declaration. An engine
 keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
-needs a case in `game/trigger_footprint_keyed_test.go`.
+needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
+trigger's body declares its footprint beside its registration with
+`.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
+declares `FootprintReturnExiled`, #8039), and each one needs
+a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
+body that declares none keeps its batches asking.
+
+**A row that watches only combat damage declares it (#8177).** "Whenever
+~ deals combat damage to a player" and "whenever one or more creatures
+you control deal combat damage to a player" are
+`WheneverThisDealsCombatDamageToAPlayer` and
+`WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`, which
+declare it already. A row you build by hand on `EventDealDamage` whose
+condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
+is wrapped in `CombatDamageOnly(row)`, or sets
+`DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
+then knows no batch item can trigger it (CR 510.2).
+`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
+it and matches noncombat damage. Don't declare it on "deals damage" rows.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
@@ -9854,8 +9922,8 @@ PowerUpAbilitiesCantBeActivatedDuringThatTurn()}` (Kang the Conqueror),
 which the activation gate, the bot and the view's `cant_activate` all
 read. "Spend this mana only to activate power-up abilities" is the mana
 ability's `Restrictions: []string{game.ManaRestrictPowerUp}` (Quinjet
-Technician); tap the restricted row before the power-up, because the
-auto-tapper plans restricted mana for casts only. A power-up row that
+Technician), which auto-pay plans for a power-up (ADR 0040, #7847).
+A power-up row that
 only counters itself is `powerUpAnswering(text, cost, effect)`, which
 declares the pump; any other row builds `PowerUp` and sets its own
 `Purpose`.
@@ -19352,6 +19420,12 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Counters on the plane itself** go through
   `g.PutCountersOnFaceUpPlanarCardForEffect` (Aplan Mortarium): the planar zones
   are outside the card index, so `AddCounter` never reaches one.
+- **A sweep goes on the row that does it** (#8082):
+  `TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", …),
+  game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})`.
+  A plane is never cast, and smart auto-pass reads an ability's sweep from its
+  row, so a sweep on `Spec.Purpose` alone matches no held answer.
+  `TestPlanarSweepsAreDeclaredOnTheirRows` fails if a planar card does that.
 - **"Then planeswalk"** is `g.PlaneswalkForEffect(item.Controller)`; an effect that
   outlives the plane it came from ("cards can't enter from exile this turn") is a
   stored rule, not a static of the plane (Bad Wolf Bay,

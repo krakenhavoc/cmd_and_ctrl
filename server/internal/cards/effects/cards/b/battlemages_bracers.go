@@ -35,7 +35,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.GrantToAttached("haste")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventActivateAbility, effects.AnAbilityOfEquippedCreatureIsActivated,
+			effects.On(game.EventActivateAbility, effects.AnAbilityOfAttachedPermanentIsActivated,
 				"Battlemage's Bracers — you may pay {1} to copy that ability", battlemagesBracersOffer),
 		},
 		Activated: []effects.ActivatedAbility{

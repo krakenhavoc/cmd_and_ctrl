@@ -57,6 +57,9 @@ func phialExtraFirstDraw(n int) int { return n + 1 }
 // satisfies `state`.
 func phialGated(r game.ReplacementEffect, who func(*game.ReplacementEvent) uuid.UUID, state func(*game.Player) bool) game.ReplacementEffect {
 	applies := r.AppliesTo
+	// The gate reads a life total or a hand, which a step can change, so
+	// the row's filter no longer reads only its event (#8095).
+	r.ScalesOnly = ""
 	r.AppliesTo = func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 		if !applies(ev, g, src) {
 			return false

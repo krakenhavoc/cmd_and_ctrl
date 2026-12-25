@@ -37,6 +37,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventChangeLife},
+			LifeWatch: game.LifeWatch{YouGain: true},
 			AppliesTo: effects.YouGainedLife,
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
 			Key:       "Enduring Tenacity — target opponent loses that much life",

@@ -24,8 +24,25 @@ func TestClientConfigProdReportsNoFeatures(t *testing.T) {
 	if body.Env != "prod" {
 		t.Errorf("env = %q, want prod", body.Env)
 	}
-	if body.Features != (appenv.Features{}) {
-		t.Errorf("features = %+v, want all false", body.Features)
+	if body.Features.Features != (appenv.Features{}) {
+		t.Errorf("features = %+v, want every dev feature false", body.Features)
+	}
+}
+
+// ADR 0216 owner answer 3, amended 2026-12-24 (#8042): Planechase is
+// offered on every deployment, and GET /config keeps serving
+// "planechase": true so a client built before the change still draws
+// the option. Prod and dev alike.
+func TestClientConfigOffersPlanechaseEverywhere(t *testing.T) {
+	for _, env := range []appenv.Env{appenv.EnvProd, appenv.EnvDev} {
+		c := Config{Env: env, Features: appenv.LoadFeatures(env)}
+		rec := httptest.NewRecorder()
+		if err := clientConfig(c, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {
+			t.Fatalf("clientConfig(%s): %v", env, err)
+		}
+		if !strings.Contains(rec.Body.String(), `"planechase":true`) {
+			t.Errorf("%s: body = %s, want \"planechase\":true", env, rec.Body.String())
+		}
 	}
 }
 

@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "275d0b90-a8d6-4388-b7db-34615287f532",
 		Name:         "Precognitive Perception",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue, Scry: 3},
+		Purpose:      game.Purpose{Draws: 3, Answers: game.AnswerValue, Scry: 3},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if effects.B14InYourMainPhase(ctx.Game, ctx.Controller()) {
 				return effects.Scry{Player: ctx.Controller(), N: 3, ThenTail: ctx.Tail(precognitivePerceptionDraw)}.Apply(ctx)

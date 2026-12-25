@@ -39,11 +39,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{{
 			FromStack: true,
 			Watches:   []game.EventKind{game.EventCast},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
-			Targets: effects.TargetPlayer("target opponent", effects.Opponent()),
-			Key:     "Oblivion Sower — target opponent exiles four, you take their lands from exile",
+			AppliesTo: effects.Self,
+			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
+			Key:       "Oblivion Sower — target opponent exiles four, you take their lands from exile",
 			// The cast trigger's controller is the CASTER (ev.Actor),
 			// not source.Controller — a controller override the
 			// engine cannot derive, so Build fills it in and leaves

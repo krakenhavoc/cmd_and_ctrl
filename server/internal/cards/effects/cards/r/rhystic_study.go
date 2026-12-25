@@ -39,6 +39,7 @@ func init() {
 			// the card a tax-paying bot weighs (ADR 0136, 2026-10-09).
 			// #6719: and it fires once for each spell an opponent casts.
 			Purpose: game.Purpose{Fires: game.FiresOpponentCast, Draws: 1},
+			ManaTax: game.ManaTax{Mana: "{1}", Draws: 1, MayDraw: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				return effects.PayUnless{

@@ -48,8 +48,10 @@ func TestASearchCountsTheEnterTriggersTheCardAndItsTokensFire(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := goblinSearch(t, tc.dest, tc.lands, tc.hand, tc.board...)
-			checkPick(t, in, heuristic.New(), tc.want)
-			checkPick(t, in, withConfig(searchEnterFlat), big)
+			// #8111's SearchPricesEnters prices Goblin Gang's three tokens
+			// themselves; off here, so only the triggers they fire count.
+			checkPick(t, in, withConfig(searchPricesEntersOff), tc.want)
+			checkPick(t, in, withConfig(func(c *heuristic.Config) { searchEnterFlat(c); searchPricesEntersOff(c) }), big)
 		})
 	}
 }

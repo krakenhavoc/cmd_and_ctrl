@@ -21,6 +21,8 @@ import (
 // the battlefield (CR 603.10a), that schedules one delayed trigger naming the
 // card as it sits in the graveyard now (its object epoch, CR 400.7): if the
 // card has left the graveyard by the end step, or is a token, nothing returns.
+// The scheduling is effects.ScheduleForTheDeadCard, whose footprint lets a
+// wipe's batch of them go on with no order prompt (#8089).
 // The chaos ability (CR 311.7) writes a "can't attack the planar controller"
 // restriction onto every other player's creatures that ends when the plane is
 // planeswalked away from, which is the next planeswalk (CR 901.11).
@@ -33,9 +35,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, agyremCreatureDied(true), "Agyrem — return the white creature to the battlefield at the beginning of the next end step",
-				agyremSchedule("Agyrem — return the white creature to the battlefield", agyremReturnToBattlefieldBody)),
+				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the white creature to the battlefield", Body: agyremReturnToBattlefieldBody})),
 			effects.On(game.EventLTB, agyremCreatureDied(false), "Agyrem — return the nonwhite creature to its owner's hand at the beginning of the next end step",
-				agyremSchedule("Agyrem — return the nonwhite creature to its owner's hand", agyremReturnToHandBody)),
+				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the nonwhite creature to its owner's hand", Body: agyremReturnToHandBody})),
 			effects.WheneverChaosEnsues("Agyrem — creatures can't attack you until a player planeswalks",
 				func(g *game.Game, item *game.StackItem) error {
 					g.GrantCreaturesCantAttackYouUntilPlaneswalkForEffect(item.Controller, item.SourceCardID,
@@ -79,26 +81,4 @@ func agyremStillThere(g *game.Game, p game.EffectParams) bool {
 	}
 	z := g.FindCardZoneForEffect(p.Object.ID)
 	return z != nil && z.Kind == game.ZoneGraveyard
-}
-
-// agyremSchedule is the dies trigger's effect: one delayed trigger at the next
-// end step for the creature that died.
-func agyremSchedule(label string, body game.BodyRef) effects.Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		id := item.Trigger.Event.CardID
-		z := g.FindCardZoneForEffect(id)
-		if z == nil || z.Kind != game.ZoneGraveyard {
-			return nil
-		}
-		c, ok := g.LookupCardForEffect(id)
-		if !ok || c.IsToken() {
-			return nil
-		}
-		return effects.ScheduleDelayedTrigger{
-			Label:  label,
-			Cards:  []uuid.UUID{id},
-			Body:   body,
-			Params: game.EffectParams{Object: game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}},
-		}.Apply(effects.NewContext(g, item))
-	}
 }

@@ -51,10 +51,22 @@ func TestSameDeclaredModificationAppliesWithoutAPrompt(t *testing.T) {
 	}
 }
 
+// #7929: multiplying commutes, so a doubler beside a tripler is one answer.
+func TestDifferentFactorsApplyWithoutAPrompt(t *testing.T) {
+	tripler := declaredDoubler("B")
+	tripler.Modification = ModifyMultiply(3)
+	tripler.Replace = func(ev *ReplacementEvent, _ *Game, _ *Card) error {
+		ev.CounterDelta *= 3
+		return nil
+	}
+	if n, asked := countersFromTwo(t, declaredDoubler("A"), tripler); n != 12 || asked != 0 {
+		t.Errorf("%d counters and %d prompts, want 12 (2 × 2 × 3) and none", n, asked)
+	}
+}
+
 func TestDeclaredModificationStillPrompts(t *testing.T) {
 	cases := map[string]func(r *ReplacementEffect){
 		"undeclared":         func(r *ReplacementEffect) { r.Modification = ReplacementModification{} },
-		"another factor":     func(r *ReplacementEffect) { r.Modification = ModifyMultiply(3) },
 		"another operation":  func(r *ReplacementEffect) { r.Modification = ModifyAdd(2) },
 		"a may":              func(r *ReplacementEffect) { r.Optional = true },
 		"a self-replacement": func(r *ReplacementEffect) { r.SelfReplacement = true },

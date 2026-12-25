@@ -28,11 +28,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{EntersDestroys: "artifact,enchantment"}, // #7716
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			Key:     "Witch Enchanter — destroy target artifact or enchantment",
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.CardID == source.InstanceID
-			},
+			Watches:   []game.EventKind{game.EventETB},
+			Key:       "Witch Enchanter — destroy target artifact or enchantment",
+			AppliesTo: effects.Self,
 			Targets: effects.TargetPermanent("target artifact or enchantment an opponent controls",
 				effects.Or(effects.Artifact(), effects.Enchantment()), effects.OpponentControls()),
 			Effect: effects.DestroyChosenPermanent,

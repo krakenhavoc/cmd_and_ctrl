@@ -21,6 +21,10 @@ import (
 // Balduvian Warlord's removal (RemoveBlockerUnblockingForEffect). Declining, or
 // being unable to pay, destroys the Aura.
 //
+// An ability whose cost took the creature off the battlefield doesn't trigger it.
+// Imprison has no ruling on that; it follows Illusionist's Bracers' by analogy, by
+// owner decision (#7883).
+//
 // No simplification.
 func init() {
 	const name = "Imprison"

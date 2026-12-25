@@ -45,9 +45,9 @@ func init() {
 		Purpose:      game.Purpose{UntapsTappedEntries: game.TappedEntriesLands},
 		Replacements: []game.ReplacementEffect{effects.B16LandsYouControlEnterUntapped()},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16YouAttackedAPlayer(ev, source, g)
-			}, "Horizon Explorer — create a Lander token", effects.Do(effects.CreateToken{Template: effects.B16LanderToken(), N: 1}))),
+			}, "Horizon Explorer — create a Lander token", effects.Do(effects.CreateToken{Template: effects.B16LanderToken(), N: 1}))), game.Purpose{Fires: game.FiresYouAttackPlayer, Tokens: 1}),
 		},
 	})
 }

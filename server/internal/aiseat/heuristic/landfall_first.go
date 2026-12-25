@@ -50,29 +50,78 @@ func (p *Policy) landfallPayoffFirst(st *state, moves []legal.Move, d aiseat.Dec
 	total := st.myMana + gain + st.boardLandfallMana(p.cfg)
 	topCast := p.bestPricedCast(st, moves, land)
 	best, bestVal := -1, p.cfg.PassThreshold
+	// #7995: what each payoff cast first spends this turn, -1 unknown.
+	spends := map[int]int{}
 	for i := range moves {
-		if moves[i].Kind != legal.KindCast || st.generalVals[i] <= bestVal {
+		if moves[i].Kind != legal.KindCast || st.generalVals[i] <= p.cfg.PassThreshold {
+			continue
+		}
+		if !p.cfg.LandfallPayoffMostSpend && st.generalVals[i] <= bestVal {
 			continue
 		}
 		c := st.castSource(decode[castParams](moves[i].Params).InstanceID)
 		if c == nil || isLand(c) || !isPermanentSpell(c) || !st.paysOnLandfall(p.cfg, c) || !st.landfallFiresFor(p.cfg, c, land, total-st.manaSpentBy(moves[i])) {
 			continue
 		}
+		first, with, known := p.payoffFirstSpend(st, land, gain > 0, c)
 		if i == topCast {
 			// #7379: cast this turn either way.
-		} else if keeps, known := p.payoffFirstKeepsSpend(st, land, gain > 0, c); known {
-			if !keeps {
+		} else if known {
+			if first < with {
 				continue
 			}
 		} else if left := total - st.manaSpentBy(moves[i]); left < st.biggestOtherCastWithin(total, c.InstanceID) {
 			continue
 		}
-		best, bestVal = i, st.generalVals[i]
+		spends[i] = -1
+		if known {
+			spends[i] = first
+		}
+		if st.generalVals[i] > bestVal {
+			best, bestVal = i, st.generalVals[i]
+		}
 	}
 	if best < 0 {
 		return d, false
 	}
-	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("landfall payoff before the land drop (+%.2f)", bestVal)}, true
+	why := "landfall payoff before the land drop"
+	if p.cfg.LandfallPayoffMostSpend {
+		if m := mostSpendPayoff(st, spends, best); m != best {
+			why = fmt.Sprintf("landfall payoff before the land drop: the turn spends %d with it first, %d with the dearer one", spends[m], spends[best])
+			best, bestVal = m, st.generalVals[m]
+		}
+	}
+	return aiseat.Decision{Index: best, Reason: fmt.Sprintf("%s (+%.2f)", why, bestVal)}, true
+}
+
+// mostSpendPayoff is Config.LandfallPayoffMostSpend (#7995): among the
+// payoffs that may go before the land drop, the one whose first cast
+// spends the most mana this turn, when that is more than best's, the
+// highest-priced. Both spends must be known; a tie keeps best, and a tie
+// among the others goes to the higher price.
+//
+// A payoff whose landfall row adds mana (Nissa, Resurgent Animist, Lotus
+// Cobra) turns the drop into one more mana only when it is cast first. In
+// bot75's seed 7507304 turn 6 the bot cast Bristly Bill (+4.92) and then
+// Courser of Kruphix (+3.88) before its Forest, and Nissa (+3.70) stayed
+// in hand with two lands idle. With Nissa first, the Forest's Nissa mana
+// pays for Courser after Bill.
+func mostSpendPayoff(st *state, spends map[int]int, best int) int {
+	top := spends[best]
+	if top < 0 {
+		return best
+	}
+	out := best
+	for i, s := range spends {
+		if i == best || s < 0 || s <= top {
+			continue
+		}
+		if out == best || s > spends[out] || s == spends[out] && st.generalVals[i] > st.generalVals[out] ||
+			s == spends[out] && st.generalVals[i] == st.generalVals[out] && i < out {
+			out = i
+		}
+	}
+	return out
 }
 
 // bestPricedCast is Config.LandfallPayoffBestCast (#7379): the index of
@@ -101,10 +150,10 @@ func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.Ca
 	return top
 }
 
-// payoffFirstKeepsSpend is Config.LandfallPayoffBySpend (#6765): it
-// reports whether casting payoff before the land drop still lets the turn
-// cast as much mana value as playing the land first, by land_spend.go's
-// spend search. The payoff is paid from the mana without the land; the
+// payoffFirstSpend is Config.LandfallPayoffBySpend (#6765): the payoff
+// goes before the land drop when the turn still casts as much mana value
+// (first) as with the land played first (with), by land_spend.go's spend
+// search. The payoff is paid from the mana without the land; the
 // land's mana, when it enters untapped, joins what is left. known is
 // false when the search cannot price the payoff (the switch is off, or
 // the payoff has X, an additional cost, is past the search's cheapest
@@ -117,9 +166,9 @@ func (p *Policy) bestPricedCast(st *state, moves []legal.Move, land *protocol.Ca
 // round 6) Titania's Command at six kept Tatyova, Benthic Druid behind
 // Rejuvenating Springs, and the bot then cast Tatyova and Courser of
 // Kruphix, which Tatyova first pays for too, one card short.
-func (p *Policy) payoffFirstKeepsSpend(st *state, land *protocol.CardView, untapped bool, payoff *protocol.CardView) (keeps, known bool) {
+func (p *Policy) payoffFirstSpend(st *state, land *protocol.CardView, untapped bool, payoff *protocol.CardView) (first, with int, known bool) {
 	if !p.cfg.LandfallPayoffBySpend || st.seat == nil {
-		return false, false
+		return 0, 0, false
 	}
 	mm := p.landSpendModel(st)
 	cards := p.spendCards(st, mm)
@@ -130,7 +179,7 @@ func (p *Policy) payoffFirstKeepsSpend(st *state, land *protocol.CardView, untap
 		}
 	}
 	if pi < 0 {
-		return false, false
+		return 0, 0, false
 	}
 	before := st.manaAvailable(mm)
 	after := before
@@ -141,19 +190,19 @@ func (p *Policy) payoffFirstKeepsSpend(st *state, land *protocol.CardView, untap
 	// whichever goes first, and the payoff's own (Lotus Cobra) only when
 	// it goes first. Read as one mana of any colour each.
 	after = withAnyMana(after, st.boardLandfallMana(p.cfg))
-	with, _ := maxSpendSet(after, cards, 0, p.cfg.LandSpendRocks)
+	with, _ = maxSpendSet(after, cards, 0, p.cfg.LandSpendRocks)
 	if _, ok := payMana(append([]manaUnit(nil), before...), cards[pi].cost, nil); !ok {
 		// The move is on offer, so the model misreads a source: keep
 		// the old guard.
-		return false, false
+		return 0, 0, false
 	}
 	rest, ok := payMana(append([]manaUnit(nil), after...), cards[pi].cost, nil)
 	if !ok {
-		return false, false
+		return 0, 0, false
 	}
 	rest = withAnyMana(rest, ownLandfallMana(payoff)*st.landfallTriggers(p.cfg))
 	got, _ := maxSpendSet(rest, cards, 1<<pi, p.cfg.LandSpendRocks)
-	return cards[pi].cost.total()+got >= with, true
+	return cards[pi].cost.total() + got, with, true
 }
 
 // paysOnLandfall reports whether c has a declared landfall row and none

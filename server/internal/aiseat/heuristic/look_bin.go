@@ -46,7 +46,7 @@ func (p *Policy) lookBinValue(st *state, ch *protocol.PendingChoiceView, named [
 	for _, id := range named {
 		taken[id] = true
 	}
-	pl := st.graveyardPlanFor(p.cfg, ch)
+	pl := p.graveyardPlanOf(st, ch)
 	if pl.share < graveyardPickSoon {
 		// With no reanimation in sight a binned creature is no target.
 		// Entomb compares graveyard prices only, so a quarter for "some

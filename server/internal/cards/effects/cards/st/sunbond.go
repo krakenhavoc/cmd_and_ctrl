@@ -25,6 +25,7 @@ func init() {
 			Key: sunbondGrant,
 			Triggered: []game.TriggeredAbility{{
 				Watches:   []game.EventKind{game.EventChangeLife},
+				LifeWatch: game.LifeWatch{YouGain: true},
 				AppliesTo: effects.YouGainedLife,
 				Key:       "Sunbond — put that many +1/+1 counters on this creature",
 				Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {

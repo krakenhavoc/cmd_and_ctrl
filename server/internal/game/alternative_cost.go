@@ -2143,7 +2143,7 @@ func (g *Game) scheduleWarpExileLocked(card Card, item *StackItem, alt *Alternat
 // initialisation cycle through the exit primitives.
 var warpExileBody BodyRef
 
-func init() { warpExileBody = DelayedBody("warp/exile", warpExile) }
+func init() { warpExileBody = DelayedBody("warp/exile", warpExile).Removes(RemovedByExile) }
 
 func warpExile(g *Game, it *StackItem, p EffectParams) error {
 	for _, t := range it.Targets {

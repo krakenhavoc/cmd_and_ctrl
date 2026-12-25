@@ -26,7 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "a3ec6b5d-08ec-4ae0-b1db-c4b87a1849c7",
 		Name:             "Momentary Blink",
-		Purpose:          game.Purpose{Answers: game.AnswerSurvive},
+		Purpose:          game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(effects.FlickersTarget(0))}, // #8027, #8029: a flicker of its own pick
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},

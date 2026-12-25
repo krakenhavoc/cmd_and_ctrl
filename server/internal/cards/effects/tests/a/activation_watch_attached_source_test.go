@@ -5,13 +5,15 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // activation_watch_attached_source_test.go — #7883: "whenever an ability of
-// equipped creature is activated" when the ability's own cost took the
-// creature or the Equipment off the battlefield.
+// equipped creature is activated", and the same said of an enchanted permanent,
+// when the ability's own cost took the permanent or the Equipment off the
+// battlefield.
 
 const (
 	watchIllusionist = "1d1d78af-7982-419d-b9be-2bf4c149d97d"
@@ -151,47 +153,121 @@ func TestBracersStillCopyAnAbilityWithAnotherCostOnce(t *testing.T) {
 	}
 }
 
-// Imprison and Artifact Possession watch an Aura's host, and no ruling says
-// whether a host sacrificed to its own ability still counts. These pin what
-// the two cards do, so a change to the Bracers' rule doesn't move them.
-func TestAuraActivationWatchersSeeAHostSacrificedToItsOwnAbility(t *testing.T) {
+// Imprison and Artifact Possession follow the Bracers' ruling by analogy, by
+// owner decision (#7883): neither Aura has a ruling of its own. An activation
+// whose cost took the enchanted permanent off the battlefield triggers neither,
+// and any other cost triggers each once, as before.
+func TestAuraActivationWatchersIgnoreAHostItsOwnCostTook(t *testing.T) {
+	const none, fodder, host = "", "fodder", "host"
 	for _, tc := range []struct {
-		watcher, oracle, host, typeLine, hostOracle string
-		mana                                        []string
-		target                                      bool
-		loss                                        int
+		watcher, oracle, name      string
+		host, typeLine, hostOracle string
+		mana                       []string
+		index                      int
+		sacrifice                  string
+		target                     bool
+		wantTriggers, wantLoss     int
 	}{
-		{"Imprison", watchImprison, "Bloodtithe Harvester", "Creature — Vampire", watchHarvester, nil, true, 0},
-		{"Artifact Possession", watchPossession, "Moonglove Extract", "Artifact", watchExtract, nil, true, 2},
-		// {T} is in the cost, so the tap is what triggers, once.
-		{"Artifact Possession", watchPossession, "Wayfarer's Bauble", "Artifact", watchBauble, []string{"C", "C"}, false, 2},
+		{"Imprison", watchImprison, "taps and sacrifices itself",
+			"Bloodtithe Harvester", "Creature — Vampire", watchHarvester, nil, 0, none, true, 0, 0},
+		{"Imprison", watchImprison, "pays for sacrifice a creature",
+			"Fain, the Broker", fainArtifactType, watchFain, nil, fainSacCreature, host, true, 0, 0},
+		{"Imprison", watchImprison, "taps and sacrifices another artifact",
+			"Fain, the Broker", fainArtifactType, watchFain, nil, fainSacArtifact, fodder, false, 1, 0},
+
+		{"Artifact Possession", watchPossession, "sacrifices itself",
+			"Moonglove Extract", "Artifact", watchExtract, nil, 0, none, true, 0, 0},
+		// {T} is in the cost: the tap triggers it, while still enchanted.
+		{"Artifact Possession", watchPossession, "taps and sacrifices itself",
+			"Wayfarer's Bauble", "Artifact", watchBauble, []string{"C", "C"}, 0, none, false, 1, 2},
+		{"Artifact Possession", watchPossession, "taps and is exiled",
+			"Brittle Effigy", "Artifact", watchEffigy, []string{"C", "C", "C", "C"}, 0, none, true, 1, 2},
+		{"Artifact Possession", watchPossession, "pays mana only",
+			"Fain, the Broker", fainArtifactType, watchFain, []string{"C", "C", "C", "B"}, fainMana, none, false, 1, 2},
+		{"Artifact Possession", watchPossession, "taps and sacrifices another artifact",
+			"Fain, the Broker", fainArtifactType, watchFain, nil, fainSacArtifact, fodder, false, 1, 2},
 	} {
-		t.Run(tc.watcher+" on "+tc.host, func(t *testing.T) {
+		t.Run(tc.watcher+"/"+tc.name, func(t *testing.T) {
 			g := effectstest.NewCatalogGame(t)
 			effectstest.AdvanceToMain(t, g)
 			me, opp := g.Seats[0], g.Seats[1]
-			host := effectstest.B21Push(g, me.ID, tc.host, tc.typeLine, tc.hostOracle, 3, 3)
-			aura := effectstest.B21Push(g, opp.ID, tc.watcher, "Enchantment — Aura", tc.oracle, 0, 0)
-			effectstest.AttachForTest(t, g, aura, host)
+			src, aura := watchEnchantedStolen(t, g, tc.watcher, tc.oracle, tc.host, tc.typeLine, tc.hostOracle)
 			effectstest.B06AddMana(me, tc.mana...)
-			var targets []game.TargetRef
+			params := game.ActivateAbilityParams{}
+			switch tc.sacrifice {
+			case host:
+				params.SacrificeIDs = []uuid.UUID{src}
+			case fodder:
+				params.SacrificeIDs = []uuid.UUID{effectstest.B21Push(g, me.ID, "Fodder", "Artifact", "", 0, 0)}
+			}
 			if tc.target {
-				targets = effectstest.CardRefs(effectstest.SeedBear(g, opp.ID))
+				params.Targets = effectstest.CardRefs(effectstest.SeedBear(g, opp.ID))
 			}
-			life := me.Life
-			watchActivate(t, g, me, host, targets...)
-			if g.Battlefield.Contains(host) {
-				t.Fatalf("%s is still on the battlefield, so this tests nothing", tc.host)
+			life, ownerLife := me.Life, g.Seats[2].Life
+			if err := g.ActivateCatalogAbility(me.ID, src, tc.index, params); err != nil {
+				t.Fatalf("activate: %v", err)
 			}
-			if n := watchTriggers(g, aura); n != 1 {
-				t.Errorf("%d triggers, want 1", n)
+			if n := watchTriggers(g, aura); n != tc.wantTriggers {
+				t.Errorf("%d triggers, want %d", n, tc.wantTriggers)
 			}
-			if tc.loss > 0 {
-				effectstest.PassPriorityAroundTable(t, g)
-				if me.Life != life-tc.loss {
-					t.Errorf("life = %d, want %d", me.Life, life-tc.loss)
-				}
+			effectstest.PassPriorityAroundTable(t, g)
+			if me.Life != life-tc.wantLoss {
+				t.Errorf("the host's last controller has %d life, want %d", me.Life, life-tc.wantLoss)
+			}
+			if g.Seats[2].Life != ownerLife {
+				t.Errorf("the host's owner lost %d life, want none", ownerLife-g.Seats[2].Life)
 			}
 		})
 	}
+}
+
+// Artifact Possession counts mana abilities too, under the same rule.
+func TestArtifactPossessionWatchesManaAbilitiesByTheSameRule(t *testing.T) {
+	const oracle = "test-7883-mana-rock"
+	effectstest.RegisterForTest(t, effects.Spec{
+		OracleID: oracle,
+		Name:     "Mana Rock",
+		ManaAbilities: []effects.ManaAbility{
+			{Cost: effects.ManaAbilityCost{Sacrifice: true}, Produced: "{C}", Label: "Sacrifice this artifact: Add {C}"},
+			{Cost: effects.ManaAbilityCost{Life: 1}, Produced: "{C}", Label: "Pay 1 life: Add {C}"},
+		},
+	})
+	for _, tc := range []struct {
+		name               string
+		index, want, spent int
+	}{
+		{"sacrifices itself", 0, 0, 0},
+		{"pays life", 1, 1, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			effectstest.AdvanceToMain(t, g)
+			me := g.Seats[0]
+			src, aura := watchEnchantedStolen(t, g, "Artifact Possession", watchPossession, "Mana Rock", "Artifact", oracle)
+			life := me.Life
+			if err := g.ActivateManaAbility(me.ID, src, tc.index, game.ManaAbilityParams{}); err != nil {
+				t.Fatalf("activate: %v", err)
+			}
+			if n := watchTriggers(g, aura); n != tc.want {
+				t.Errorf("%d triggers, want %d", n, tc.want)
+			}
+			effectstest.PassPriorityAroundTable(t, g)
+			if want := life - tc.spent - 2*tc.want; me.Life != want {
+				t.Errorf("life = %d, want %d", me.Life, want)
+			}
+		})
+	}
+}
+
+// watchEnchantedStolen gives seat 0 control of a permanent seat 2 owns, with
+// seat 1's Aura on it, so the last controller and the owner are told apart.
+func watchEnchantedStolen(t *testing.T, g *game.Game, auraName, auraOracle, name, typeLine, oracle string) (host, aura uuid.UUID) {
+	t.Helper()
+	host = effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: name, TypeLine: typeLine, OracleID: oracle,
+		Power: 3, Toughness: 3, Owner: g.Seats[2].ID, Controller: g.Seats[0].ID,
+	})
+	aura = effectstest.B21Push(g, g.Seats[1].ID, auraName, "Enchantment — Aura", auraOracle, 0, 0)
+	effectstest.AttachForTest(t, g, aura, host)
+	return host, aura
 }
