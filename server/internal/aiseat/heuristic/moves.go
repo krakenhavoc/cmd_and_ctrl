@@ -1810,7 +1810,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// mana now, which a card being pitched to a cost is not.
 		// #6658 (wipe_reserve.go): a wipe spent now is not kept for
 		// the board the opponents' hands still hold.
-		v -= st.wipeReserve(p.cfg, ps.sweeps)
+		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
+		// bot's life the board it takes could swing for.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {

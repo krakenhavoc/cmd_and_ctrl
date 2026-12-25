@@ -3207,6 +3207,15 @@ type Config struct {
 	// baseline and the arena's `heuristic-nowipereserve`) prices a wipe
 	// by what it removes now only.
 	KeepWipeReserve float64
+	// WipeReserveUnderPressure scales KeepWipeReserve by how much of the
+	// bot's life the opposing creatures a cast sweep removes could swing
+	// for (wipe_reserve_pressure.go, #8130): min(1, 2·(1 − their power over
+	// its life)), floored at zero. Off, the arena's
+	// `heuristic-without:WipeReserveUnderPressure`, the reserve is whole,
+	// and at 16 life Deadly Tempest on five opposing creatures (14 power)
+	// was −0.37 beside Necromancy. On in DefaultConfig; off in
+	// BaselineConfig.
+	WipeReserveUnderPressure bool
 	// PriceCounterThreat prices a counter on an opponent's spell by what
 	// the spell would do to the bot (counter_threat.go, #6657): a sweep by
 	// what it removes from each seat, a spell at the bot's permanents by
@@ -8651,8 +8660,10 @@ func DefaultConfig() Config {
 		// #3615: no counter for a spell that spares the bot.
 		PriceCounterRelevance: true,
 		KeepWipeReserve:       keepWipeReserve,
-		PriceCounterThreat:    true,
-		KeepCounterThreat:     keepCounterThreat,
+		// #8130: the wipe reserve shrinks with the threat it takes.
+		WipeReserveUnderPressure: true,
+		PriceCounterThreat:       true,
+		KeepCounterThreat:        keepCounterThreat,
 		// #6717: a counter by what it saves.
 		PriceCounterSaves: true,
 		// #7977: a counter's payment to the countered player.
@@ -10814,6 +10825,7 @@ func BaselineConfig() Config {
 	c.PushOverkillCapped = false
 	c.PriceCounterRelevance = false
 	c.KeepWipeReserve = 0
+	c.WipeReserveUnderPressure = false
 	c.PriceCounterThreat = false
 	c.PriceCounterSaves = false
 	c.CounterPaysBack = false
