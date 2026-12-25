@@ -38,9 +38,10 @@ past keeps the hold, and so does any discount outside combat.
 | run | games | result |
 |---|---:|---|
 | data91's 24 games replayed on the branch | 24 | 23 identical game for game. 9191202 changes at seq 1896: the Idol is cast for {4} in round 10's combat (`dsc-endless-punishment` still wins, on turn 14 instead of 12) |
-| head to head, two `heuristic` vs two `heuristic-without:FlashHoldReleasesCombatDiscount`, `mkc-blame-game, mkc-deadly-disguise, mkc-deep-clue-sea, mkc-revenant-recon` (the four precons with the Idol), seeds 9191500–563, both seatings, develop `4b7e45a1b` | 128 | switch on 64 / 128, 50.0% (Wilson 41.5–58.5); on / off / split 0 / 0 / 64; the same deck won both seatings in 62 of 64 deals. The first version (without the count) played the first seating game for game the same |
-| `boteval strength --seeds 4` against the pin `7f9090ce8b6f`, develop `4b7e45a1b` and the branch | 24 each | identical game for game: 15 / 24, 62.5% (42.7–78.8), Elo +89, pairs 5 (4 / 1) / 7 split, 0 stalls |
-| strength suite | — | develop 2630 / 2848; branch 2631 / 2849 (the new `judged-57e8bf4e-1896-s3` passes), 0 new misses |
+| head to head, two `heuristic` vs two `heuristic-without:FlashHoldReleasesCombatDiscount`, `mkc-blame-game, mkc-deadly-disguise, mkc-deep-clue-sea, mkc-revenant-recon` (the four precons with the Idol), seeds 9191500–563, both seatings, develop `4b7e45a1b` | 128 | switch on 64 / 128, 50.0% (Wilson 41.5–58.5); on / off / split 0 / 0 / 64; the same deck won both seatings in 62 of 64 deals |
+| the same, after the rebase on develop `1440797d8` (roll-up 92) | 128 | switch on 64 / 128, 50.0% (41.5–58.5); on / off / split 0 / 0 / 64; the same deck won both seatings in 62 of 64 deals, 59 on the same turn |
+| `boteval strength --seeds 4` against the pin `7f9090ce8b6f`, develop `4b7e45a1b` and the branch, and again after the rebase on develop `1440797d8` | 24 each | identical game for game: 15 / 24, 62.5% (42.7–78.8), Elo +89, pairs 5 (4 / 1) / 7 split, 0 stalls |
+| strength suite | — | develop `4b7e45a1b` 2630 / 2848, branch 2631 / 2849; develop `1440797d8` 2644 / 2856, branch 2645 / 2857 (the new `judged-57e8bf4e-1896-s3` passes), 0 new misses either time |
 
 **Verdict:** kept. It is noise in games, because the window is rare, and it
 removes a clearly wrong decision.
