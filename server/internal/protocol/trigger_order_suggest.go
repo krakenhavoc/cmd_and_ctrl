@@ -140,6 +140,12 @@ import (
 // 701.10b), so counters and pumps go before it (#8150: Bristly Bill
 // before Mightform Harmonizer, Ouroboroid before Neyith of the Dire Hunt).
 //
+// On an attack, tokens that enter tapped and attacking (Hero of
+// Bladehold's Soldiers, Adeline's Humans, myriad's copies) go before battle
+// cry's "each other attacking creature gets +1/+0", which pumps the
+// attackers there as it resolves, and battle cry and exalted go before
+// Krenko, Tin Street Kingpin's "tokens equal to Krenko's power" (trig60).
+//
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
 
@@ -954,7 +960,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
 	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
-		has("number of attacking creatures you control") || has("attacking creatures you control gain ")) && !has("each creature you control") &&
+		has("number of attacking creatures you control") || has("attacking creatures you control gain ") || attackersPump(text)) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
@@ -2094,6 +2100,25 @@ func readsNamedPower(text string) bool {
 			return true
 		}
 	}
+	// trig60: Krenko, Tin Street Kingpin's "Goblin tokens equal to
+	// Krenko's power" and Jacked Rabbit's "equal to Jacked Rabbit's
+	// power" read their source's power as they resolve, so a battle cry
+	// or exalted pump on it first is more tokens.
+	for rest := text; ; {
+		i := strings.Index(rest, "equal to ")
+		if i < 0 {
+			break
+		}
+		rest = rest[i+len("equal to "):]
+		clause, _, _ := strings.Cut(rest, ".")
+		j := strings.Index(clause, "'s power")
+		if j < 0 {
+			continue
+		}
+		if namedOwner(clause[:j]) {
+			return true
+		}
+	}
 	for rest := text; ; {
 		i := strings.Index(rest, "x is ")
 		if i < 0 {
@@ -2118,6 +2143,23 @@ func readsNamedPower(text string) bool {
 			return true
 		}
 	}
+}
+
+// namedOwner reports whether owner, the words before "'s power" after
+// "equal to", names one creature by its name or as "this creature": not
+// "that creature", "the sacrificed creature", "target creature",
+// "equipped creature" or "enchanted creature", and no more than four
+// words, so a clause like "the number of …" is not read as one.
+func namedOwner(owner string) bool {
+	if owner == "" || strings.ContainsAny(owner, ";:,") || len(strings.Fields(owner)) > 4 {
+		return false
+	}
+	for _, p := range []string{"that ", "the ", "equipped ", "enchanted ", "target ", "a ", "an ", "each ", "another ", "its "} {
+		if strings.HasPrefix(owner, p) {
+			return false
+		}
+	}
+	return true
 }
 
 // doublesPower reports a doubling of a creature's power, "double its
@@ -2595,13 +2637,33 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		// Throne of the God-Pharaoh's "equal to the number of tapped
 		// creatures you control" (#7404).
 		strings.Contains(text, "number of tapped creatures") ||
-		strings.Contains(text, "for each other attacking creature")
+		strings.Contains(text, "for each other attacking creature") ||
+		// trig60: battle cry's "each other attacking creature gets
+		// +1/+0" (Hero of Bladehold) and "attacking creatures you
+		// control get +1/+1" pump the attackers there as they resolve
+		// (CR 611.2c), so a token that enters attacking first is pumped.
+		attackersPump(text)
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") && !strings.Contains(text, "flip a coin for each creature") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// attackersPump reports a pump of every attacking creature (or every
+// other one) until end of turn, whose set is fixed as it resolves (CR
+// 611.2c): "each other attacking creature gets +1/+0" (battle cry),
+// "each attacking creature gets +1/+0", "attacking creatures you control
+// get +1/+1" (trig60).
+func attackersPump(text string) bool {
+	for _, p := range []string{"each other attacking creature gets +", "each attacking creature gets +",
+		"attacking creatures you control get +", "other attacking creatures get +", "attacking creatures get +"} {
+		if strings.Contains(text, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // pluralCountersOnEach reports "+1/+1 counters on each …" that is not
