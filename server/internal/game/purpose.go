@@ -1320,6 +1320,15 @@ type Purpose struct {
 	// body's death turns the clause on. Declared on the card; refused
 	// off it.
 	GraveyardTeamWith string
+	// GraveyardTeamKeyword is the keyword that clause gives (#8057):
+	// Brawn's "trample", Anger's "haste", in lower case. Only beside
+	// GraveyardTeamWith.
+	GraveyardTeamKeyword string
+	// DiscardsUnlessNonbasic is how many cards an activated row has its
+	// controller discard unless the land returned for its cost had a
+	// nonbasic land type (#8057): Wonderscape Sage 1. Not in Discards,
+	// which is a discard the row always makes.
+	DiscardsUnlessNonbasic int
 	// ExilesDiscard: a triggered row exiles each card its controller
 	// discards from their graveyard (#7242), so the card is no use there:
 	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
@@ -3289,6 +3298,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
+		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards || o.DrawsIfDiscards,
 		Lands:                       p.Lands + o.Lands,

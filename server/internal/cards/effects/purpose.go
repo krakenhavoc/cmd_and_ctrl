@@ -449,6 +449,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
 		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
 	}
+	if k := p.GraveyardTeamKeyword; k != "" && (p.GraveyardTeamWith == "" || k != strings.ToLower(k)) {
+		fail(fmt.Sprintf("sets GraveyardTeamKeyword %q without GraveyardTeamWith, or not in lower case — it is the keyword a card's graveyard clause gives (#8057)", k))
+	}
+	if p.DiscardsUnlessNonbasic < 0 || p.DiscardsUnlessNonbasic > 0 && slot != PurposeOnActivated {
+		fail("sets DiscardsUnlessNonbasic below zero or off an activated row (#8057)")
+	}
 	switch p.ExilesDiscard {
 	case "":
 	case game.ExilesDiscardMay, game.ExilesDiscardAlways:

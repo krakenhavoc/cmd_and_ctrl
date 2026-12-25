@@ -5660,6 +5660,13 @@ type Config struct {
 	// #8056). Off (the baseline and the arena's
 	// `heuristic-without:PriceRevealedLands`) it keeps its proxy price.
 	PriceRevealedLands bool
+	// IncarnationDiscardKill discards an incarnation in hand (Brawn) through
+	// an outlet on the bot's board when the keyword it gives from the
+	// graveyard makes this turn's attack lethal, and keeps it at nothing in
+	// that discard (incarnation_discard.go, #8057). Off (the baseline and
+	// the arena's `heuristic-without:IncarnationDiscardKill`) it is cast and
+	// kept as any creature.
+	IncarnationDiscardKill bool
 	// SpareManaKeep is the least mana a turn the bot's other sources must
 	// still make for a rock to be spare under PriceSpareManaSources.
 	SpareManaKeep int
@@ -9483,12 +9490,13 @@ func DefaultConfig() Config {
 		// #6835: and in the first main phase too.
 		IdleRockFirstMain: true,
 		// #7632: ramp is not held for mana the turn can't use.
-		IdleRockKeepsPayable:  true,
-		IdleRockSurvivesEntry: true,
-		AnimateNeedsUntapped:  true,
-		PriceSearchedLandDrop: true,
-		PlanSearchedLandMana:  true,
-		PriceRevealedLands:    true,
+		IdleRockKeepsPayable:   true,
+		IdleRockSurvivesEntry:  true,
+		AnimateNeedsUntapped:   true,
+		PriceSearchedLandDrop:  true,
+		PlanSearchedLandMana:   true,
+		PriceRevealedLands:     true,
+		IncarnationDiscardKill: true,
 		// #5085: a spare mana rock costs what is left of it, so Mind
 		// Stone is cashed in for a card late and kept early.
 		PriceSpareManaSources: true,
@@ -11134,6 +11142,7 @@ func BaselineConfig() Config {
 	c.PriceSearchedLandDrop = false
 	c.PlanSearchedLandMana = false
 	c.PriceRevealedLands = false
+	c.IncarnationDiscardKill = false
 	c.SpareManaKeep = 0
 	c.SpareManaSourceCost = 0
 	// #4976: a pump of the announced X was a benefit with no amount.
@@ -12097,6 +12106,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		if d2, ok := p.landBeforeKill(st, in.Moves, d); ok {
 			return d2, nil, nil
 		}
+		return d, nil, nil
+	}
+	// #8057 (incarnation_discard.go): an incarnation whose keyword makes
+	// the attack lethal is discarded through an outlet, not cast.
+	if d, ok := p.incarnationOutlet(st, in.Moves); ok {
 		return d, nil, nil
 	}
 

@@ -5677,6 +5677,11 @@ export interface PurposeView {
   // #8056: how many cards from the top of the library it reveals, every
   // land among them put into the hand (Mulch 4). It may find no land.
   reveals_lands_to_hand?: number;
+  // #8057: the keyword a card's graveyard clause gives (Brawn "trample").
+  graveyard_team_keyword?: string;
+  // #8057: on an activated row, how many cards it discards unless the
+  // land returned for its cost had a nonbasic land type (Wonderscape Sage 1).
+  discards_unless_nonbasic?: number;
   // #4320: on an activated row of its controller's own, or (#6594) on the
   // card, or (#6610) on a spell's mode, what it gives each creature its controller controls until end
   // of turn, with no target (Purphoros, God of the Forge's {2}{R} row:
