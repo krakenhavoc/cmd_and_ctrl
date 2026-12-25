@@ -3548,6 +3548,11 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   second card each turn", "except the first one they draw in each of their
   draw steps" and "you may pay {1}" declare nothing ([ADR 0243](decisions/0243-what-an-opponents-draw-pays.md),
   [#7204](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7204)).
+  The trigger-order check reads it too: a `FiresOpponentDraw` row without
+  `DrawerAnyPlayer` is no reactor to a batch whose only drawer is its
+  controller ([#8206](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8206)),
+  so its `AppliesTo` must match no draw of its controller's
+  (`TestOpponentDrawRowsMatchOnlyTheirFilter`, `effects/tests/to`).
   "At the beginning of your first main phase" fires
   `game.FiresYourFirstMain`, and such a row may say what it costs with
   `ControllerLosesLife`: Black Market Connections declares all three of its

@@ -949,15 +949,17 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	var entries batchEntries
 	var lives batchLives
+	var drawers batchDraws
 	for _, a := range accs {
 		lives.add(&a)
+		drawers.add(&a)
 		if a.emits[EventETB] && len(a.entries) == 0 {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -2509,7 +2511,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -2551,6 +2553,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if damageWatchSetAside(t, emits) {
+						continue
+					}
+					if opponentDrawSetAside(t, c.Controller, emits, drawers) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2807,6 +2812,60 @@ func damageWatchSetAside(t TriggeredAbility, emits map[EventKind]bool) bool {
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventDealDamage {
+			return false
+		}
+	}
+	return true
+}
+
+// batchDraws is who a batch makes draw, as its footprints describe it
+// (#8206).
+type batchDraws struct {
+	// unknown is set when an item emits EventDrawCard without saying who
+	// draws.
+	unknown bool
+	drawers map[uuid.UUID]bool
+}
+
+// add records who one item makes draw.
+func (b *batchDraws) add(a *triggerAccess) {
+	n := 0
+	for p, k := range a.draws {
+		if k <= 0 {
+			continue
+		}
+		n++
+		if b.drawers == nil {
+			b.drawers = map[uuid.UUID]bool{}
+		}
+		b.drawers[p] = true
+	}
+	if a.emits[EventDrawCard] && n == 0 {
+		b.unknown = true
+	}
+}
+
+// opponentDrawSetAside reports whether the trigger row t of an object
+// controlled by controller, which watches an event kind the batch causes,
+// can be set aside because it sees only an opponent of its controller
+// drawing (Purpose.Fires is FiresOpponentDraw and not DrawerAnyPlayer:
+// Underworld Dreams, Smothering Tithe, Scrawling Crawler; #8206). Spiteful
+// Visions' "a player draws" declares DrawerAnyPlayer. A card being drawn is the
+// only kind it watches that the batch causes, every item that draws says
+// who draws, and nobody but controller does. A replacement effect on
+// draws watches the draw itself, so reactorLocked finds it.
+// TestOpponentDrawRowsMatchOnlyTheirFilter holds every such row to it.
+func opponentDrawSetAside(t TriggeredAbility, controller uuid.UUID, emits map[EventKind]bool, drawers batchDraws) bool {
+	if t.Purpose.Fires != FiresOpponentDraw || t.Purpose.DrawerAnyPlayer || drawers.unknown {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventDrawCard {
+			return false
+		}
+	}
+	for p := range drawers.drawers {
+		if p != controller {
 			return false
 		}
 	}
