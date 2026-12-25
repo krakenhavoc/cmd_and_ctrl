@@ -50,7 +50,7 @@ func resolveCopyFirst(t *testing.T, g *game.Game, pick uuid.UUID) {
 // TestMetamorphCopyingACreatureStillEntersTappedUnderAuthority: the copy
 // comes first, and Authority of the Consuls, gathered again, still taps
 // the creature it became. (A copy of an artifact entering tapped as well
-// is #8183: Authority reads the card on the stack.)
+// was #8183: Authority read the card on the stack.)
 func TestMetamorphCopyingACreatureStillEntersTappedUnderAuthority(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	active := g.Seats[g.Turn.ActiveSeat]

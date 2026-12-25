@@ -5831,12 +5831,12 @@ A token adder never counts toward skipping the prompt (`interchangeable`).
 
 **Snapshot impact.** None. The declaration is catalog data, and the suggestion is worked out again when a restore rebuilds the prompt.
 
-## Amendment 2026-12-25 (S75, #8182): CR 616.1c, a copy is applied before the window's other effects
+## Amendment 2026-12-25 (S75, #8182, #8183): CR 616.1c, a copy is applied before the window's other effects
 
 **The problem.** ADR 0102 added CR 616.1b's tier (a change of the entering controller goes first), but nothing did CR 616.1c: "If any of the replacement and/or prevention effects would cause an object to become a copy of another object as it enters the battlefield, one of them must be chosen." A Clone or Phyrexian Metamorph beside Kismet or Authority of the Consuls opened a CR 616.1 order prompt with no suggestion, and it listed the other effect first, so taking the listed order applied it before the copy.
 
 **Decision.** `entryCopyTier` runs after `entryControlTier`. When any gathered effect makes the object enter as a copy, only those are candidates on that pass, and the rest are gathered again against the copy (CR 614.12, 616.1f). Two or more copies (a Clone under Essence of the Wild) are still ordered by the affected player. A `CopySelector` is always in the tier. A copy whose `Replace` sets `EntersAsCopyOf` declares `ReplacementEffect.EntersAsCopy`: Essence of the Wild and Infinite Reflection (`effects.enterAsCopyOf`), Mystic Reflection's record (`ModNextEntersAsCopies`), The Inspector Inspector and The Zabulous Cosplayer.
 
-**Not covered.** The entry filters that run after the copy still read the card on the stack, not the copy (#8183). So a Metamorph copy of Sol Ring under Authority of the Consuls still enters tapped.
+**The filters read the copy (#8183).** Once the copy is chosen, `entryOverwriteViewLocked` (ADR 0210's CR 614.12 view) covers the entry too, so `LookupCardForEffect` answers every later filter with the permanent as the copy it will be. Before this, a Phyrexian Metamorph copying Sol Ring entered tapped under Authority of the Consuls in either order, because Authority read the artifact creature on the stack. About 30 catalog filters read the entering card that way, and none of them changes.
 
 **Snapshot impact.** None. The tier is decided on each pass, and `EntersAsCopy` is catalog data.
