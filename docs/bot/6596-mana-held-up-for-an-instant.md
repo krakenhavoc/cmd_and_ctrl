@@ -140,3 +140,16 @@ game the two switches overlap on them; this one also reads a view whose
 purpose lacks that field, as the frozen judged20 board does.
 `BaselineConfig()` turns it off; `heuristic-noblockershields` seats
 today's heuristic without it.
+**A shield saves the creatures combat would kill** (#8204,
+`Config.ShieldSavesCombatDeaths`, on, `shield_combat_deaths.go`). After
+blockers are declared the stack is empty, so `shieldSave` priced Flawless
+Maneuver and Heroic Intervention at nothing there, and the bot passed with a
+free Flawless Maneuver while Adeline and four Humans died blocking. In the
+declare blockers and first-strike damage steps, with the stack empty, a
+shield that declares `survive` and not `prevent` is now also worth each of
+the bot's creatures in combat that the combat damage kills (`combatDeath`,
+as #6637's `combatGrantSave` reads it for a targeted grant), less the card
+as before. A `prevent` shield such as Teferi's Protection keeps its price by
+the damage at the bot: it is the broader card to keep.
+`heuristic-without:ShieldSavesCombatDeaths` is today's heuristic with the
+switch off.
