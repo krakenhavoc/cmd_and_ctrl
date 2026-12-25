@@ -126,6 +126,13 @@ const (
 	// WithCounters marks the return that gives each creature or
 	// planeswalker an additional counter (Semester's End).
 	FootprintReturnExiled FootprintKind = "return_exiled"
+	// FootprintReturnSourceFromGraveyard: the item's own card, if it is
+	// still the graveyard object it became as it died, returns to the
+	// battlefield under its owner's control with one counter of kind
+	// Counter (undying, persist and oildying, CR 702.93a, CR 702.79a,
+	// #8284). The intervening "if" reads the departed permanent's
+	// last-known counters, which nothing can change.
+	FootprintReturnSourceFromGraveyard FootprintKind = "return_source_from_graveyard"
 	// FootprintScheduleForEventCard: one delayed trigger is created
 	// naming the card the item's triggering EventLTB moved, if that card
 	// is still in a graveyard and not a token (Agyrem's "return it ... at
@@ -366,6 +373,15 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// object that triggered, writes only a +1/+1 pinned to it, and
 	// registering the record emits no event.
 	prowessPumpBody.key: {{Kind: FootprintPumpSource, N: 1}},
+	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
+	// owner's control with a +1/+1 [-1/-1] counter on it"
+	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
+	// Keyed by the bodies' on-disk names, which are never renamed: the
+	// body values reach this map through the engine, an initialization
+	// cycle. TestDiesReturnFootprintKeysNameTheirBodies pins them.
+	"undying/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterPlusOne}},
+	"persist/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterMinusOne}},
+	"oildying/return": {{Kind: FootprintReturnSourceFromGraveyard, Counter: counterOilKind}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -1945,6 +1961,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventZoneMove)
 	case FootprintReturnExiled:
 		return g.addReturnExiledStepLocked(a, s, targets)
+	case FootprintReturnSourceFromGraveyard:
+		return g.addReturnSourceFromGraveyardStepLocked(a, t, s)
 	case FootprintScheduleForEventCard:
 		// The card the triggering exit moved. No exit, or one that names
 		// no card: refused. Whether it is still in a graveyard is read as

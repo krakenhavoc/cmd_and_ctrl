@@ -6798,3 +6798,42 @@ No snapshot, wire or closure-field change.
   order of these triggers matters". Scrawling Crawler on the board, or a caster with an empty library, still asks.
 
 **Back-out.** Restoring Coal Hill School's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (thirty-sixth) — undying's and persist's return, with a footprint (#8284) · Accepted · S75
+
+The trig58 audit (death triggers under mass removal) found that a sweeper over an undying or persist creature asked for
+an order whenever any other death trigger joined the batch: Wrath of God over Young Wolf and Blood Artist asked "The game
+can't yet compare Young Wolf's trigger with the others". The dies-return bodies (`undying/return`, `persist/return`,
+`oildying/return`, `undying_persist.go`) are engine keyword triggers with no catalog row and no declaration.
+
+1. **One step.** `FootprintReturnSourceFromGraveyard` ("return_source_from_graveyard"), with `Counter`: the item's own
+   card, while it is still the graveyard object it became as it died (CR 400.7e), returns to the battlefield under its
+   owner's control with one counter of that kind (CR 702.93a, CR 702.79a). The three bodies declare it in
+   `keyedBodyFootprints`, keyed by their on-disk names (the body values reach the table through the engine, an
+   initialization cycle; `TestDiesReturnFootprintKeysNameTheirBodies` pins the names).
+2. **What it reads and writes.** It reads its card. Its intervening "if" reads the departed permanent's last-known
+   counters (CR 603.4), the same frozen record the trigger was put on the stack with, so nothing in the batch can change
+   it: a failed condition, or a card no longer the same graveyard object, is an item that does nothing. Otherwise it
+   writes the card, touches its owner's graveyard, records one entry under the owner, and emits an entry, a zone move
+   and a counter placed.
+3. **What it refuses.** The returning card is read by the eighteenth amendment's rule (`returningCardInertLocked`): a
+   card that brings a triggered ability of its own (Kitchen Finks, Geralf's Messenger, Murderous Redcap), a static, a
+   replacement beyond its own "enters tapped" or "enters with counters", text left to the table, or a legend rule
+   choice leaves the item undescribed, and the batch asks as before. So does a persist creature with toughness 1 or
+   less, which its -1/-1 counter kills at once (CR 704.5f).
+4. **What still asks.** Undying and persist on one card (a persist creature beside Mikaeus, the Unhallowed's grant) both
+   read and write that card, so the batch asks: "These triggers both change …". An entry watcher on the board (Impact
+   Tremors) is the reactor rule's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`: each of the three bodies, made by a real death,
+  resolves within its declaration, and the card is back with one counter.
+- `game/dies_return_footprint_test.go`: the table's keys are the bodies' own, with the right counter.
+- `effects/tests/to/trigger_independence_dies_returns_8284_test.go`: Wrath of God over Blood Artist, Young Wolf and two
+  Bears resolves with no prompt (on the base it asked), and so do two plain undying creatures. A persist creature with
+  Mikaeus's undying, Impact Tremors beside the wolf, and a 1/1 persist creature still ask.
+
+**Back-out.** Dropping the three `keyedBodyFootprints` entries brings the prompts back.

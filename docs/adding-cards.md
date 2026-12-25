@@ -9458,7 +9458,10 @@ needs a case in `footprint_conformance_test.go`, which resolves it and
 fails on anything it changes or emits beyond its declaration. An engine
 keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
-needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
+needs a case in `game/trigger_footprint_keyed_test.go` (undying's,
+persist's and oildying's return, which resolve from a graveyard, have
+theirs in `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`,
+#8284). A delayed
 trigger's body declares its footprint beside its registration with
 `.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
 declares `FootprintReturnExiled`, #8039), and each one needs
