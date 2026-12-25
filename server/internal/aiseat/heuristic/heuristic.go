@@ -1368,6 +1368,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		passIdx = indexOfKind(moves, legal.KindFinishBlocks)
 	}
 	d, plan, pl, searched, chosen := p.decidePlan(ctx, st, moves, vals, best, bestVal, threshold, leftover)
+	if chosen && p.planSpendsNinjaHold(st, moves, pl, heldNinja, heldNinjaVal) {
+		// #8272 (ninja_hold_casts.go): the plan's first cast spends the
+		// mana of a cast held for this combat's ninjutsu, worth more.
+		d, plan, chosen = aiseat.Decision{}, nil, false
+	}
 	if searched {
 		// ADR 0136's amendment of 2026-10-09: a mana source the turn's
 		// mana cannot pay for beside the chosen line, weighed against it
@@ -1421,6 +1426,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeStrandsShield(st, moves, take, takeVal) {
 		// #8197 (attack_shield_hold.go): a fog the declared attack needs
 		// keeps its mana for the blockers step.
+		take = -1
+	}
+	if p.castSpendsNinjaHold(st, moves, take, takeVal, heldNinja, heldNinjaVal) {
+		// #8272 (ninja_hold_casts.go): so does a cast, when the held cast
+		// is worth more.
 		take = -1
 	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
