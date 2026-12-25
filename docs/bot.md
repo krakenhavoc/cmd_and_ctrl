@@ -12551,6 +12551,18 @@ already used (`handKeepValue` less `discardPayoff`,
 scores highest. `Config.OrderDiscards`, off in the arena's
 `heuristic-nodiscardorder`.
 
+A library search has one too (#8154): `aiseat.SearchOrderer`, threaded in
+as `legal.Options.OrderSearch`, ranks the candidates of the seat's own
+search before `MaxExpansionPerSource` cuts them. Lands are folded by name,
+so a basic-land search is never cut, but a search that can find any card
+was: bot108's Entombs, Vile Entombers, Buried Alives, Survivals and Razaketh
+tutors saw 12 or 13 cards from libraries of 25 to 91, in library order, and
+in 15 of 18 the card the bot prices highest was not on the list. The
+heuristic ranks each candidate by the price of taking it alone
+(`choiceValue`, `heuristic/search_order.go`), so the cut keeps what the
+pick would choose. `Config.SearchOrderByPick`; off is
+`heuristic-without:SearchOrderByPick`, and the pinned heuristic has no hook.
+
 A cast's payment has one more hook (#6677, #6678): `aiseat.ManaKeeper`,
 threaded in as `legal.Options.KeepManaSources`, chooses which of the
 seat's mana sources the cast leaves untapped. See [Which sources pay for

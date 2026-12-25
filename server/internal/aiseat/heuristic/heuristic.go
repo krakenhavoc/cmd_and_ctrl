@@ -5965,6 +5965,11 @@ type Config struct {
 	// (untap_for_hand.go, #7634). Off (the baseline) any N of the bot's
 	// lands are as good, and the plan takes the worst N to come back.
 	UntapForHand bool
+	// SearchOrderByPick ranks a library search's candidates by the price
+	// the bot gives one take of each, so a search the enumerator caps at
+	// twelve picks offers the bot's twelve best (search_order.go, #8154).
+	// Off (the baseline) the picks are the first twelve in library order.
+	SearchOrderByPick bool
 	// PlanRockTwoTurns weighs a mana source against the turn's chosen
 	// line over two turns when this turn's mana pays for one or the
 	// other, not both (ADR 0136's amendment of 2026-10-09, rocknow.go):
@@ -8468,6 +8473,8 @@ func DefaultConfig() Config {
 		PlanOneShotRefunds: true,
 		// #7634: and the three the next spell's colours need.
 		UntapForHand: true,
+		// #8154: and a capped search offers the cards it wants most.
+		SearchOrderByPick: true,
 		// #4770: PlanTriggerMana stays off (no gain in the arena);
 		// `heuristic-triggermana` turns it on.
 		// A quarter off next turn: see ADR 0136's amendment of
@@ -10777,6 +10784,7 @@ func BaselineConfig() Config {
 	c.PlanLandRefunds = false
 	c.PlanOneShotRefunds = false
 	c.UntapForHand = false
+	c.SearchOrderByPick = false
 	c.PlanRockTwoTurns = false
 	c.PlanCommanderEngine = 0
 	c.PlanCountedDrawsLast = false
