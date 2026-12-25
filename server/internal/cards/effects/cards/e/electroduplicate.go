@@ -34,6 +34,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}{R}")},
 		Targets:          effects.TargetCreature("target creature you control", effects.YouControl()),
+		Purpose:          effects.ForTargets(effects.TokenCopyTarget(0)), // #8072
 		Grants:           []effects.AbilityGrant{effects.SacrificeThisTokenAtEndStepGrant(ElectroduplicateGrant, "Electroduplicate — sacrifice this token")},
 		OnResolve:        effects.TokenCopyWithHasteAndGrant(ElectroduplicateGrant),
 	})

@@ -40,11 +40,12 @@ import (
 // own_pick_gain.go does.
 
 // copyPickText reports whether a pick's wording makes token copies of
-// what it picks: "a token that's a copy of" (Hazel's row) or "token
-// copy" (Satya's trigger key).
+// what it picks: "a token that's a copy of" (Hazel's row), "token copy"
+// (Satya's trigger key), or the plural "tokens that are copies of"
+// (Rionya, Fire Dancer; #8072).
 func copyPickText(text string) bool {
 	return strings.Contains(text, "token copy") ||
-		(strings.Contains(text, "token") && strings.Contains(text, "copy of"))
+		(strings.Contains(text, "token") && (strings.Contains(text, "copy of") || strings.Contains(text, "copies of")))
 }
 
 // becomeCopyText reports whether a pick's wording makes its source
