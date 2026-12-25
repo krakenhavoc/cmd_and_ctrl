@@ -6891,6 +6891,22 @@ that is also a creature (Forest Dryad) below the bot's other lands: the
 counter is lost with the creature. `heuristic-landpickcreatures` turns
 it off; `BaselineConfig` leaves it off.
 
+With `Config.DeathGrantOnCheapest` (`death_grant_pick.go`, #8192), a
+pick among the bot's own creatures that grants a "when this creature dies"
+payoff goes to the creature cheapest to lose. #6895's `own_pick_gain.go`
+prices a helping grant by the host's body, which suits a pump and is
+backwards for a payoff its death cashes: Clavileño's Demon grant went on
+the commander over Viscera Seer, which can sacrifice itself
+(`judged-516c6d6a-538-s3`, and judged24's `judged-29098c95-1339-s2`). The
+gain is now what losing the host costs (`sacrificeLoss`, the commander's
+tax included) taken from a fixed ceiling, and halved for a host none of the
+bot's own sacrifice outlets lists in its `sacrifice_options`. So Master of
+Dark Rites' "Sacrifice another creature" sends the grant to the Vampire
+token, not to Master (`judged-b6ea36f1-977-s3`). The wording read is the
+row's "gains a dies trigger" or a quoted "when this creature dies" grant
+that draws or creates. `heuristic-without:DeathGrantOnCheapest` turns it
+off; `BaselineConfig` leaves it off.
+
 With `Config.BeneficialSkipsHeldCounters` (`held_counter_pick.go`,
 #7536), a Beneficial pick that adds a counter the pick already has the
 effect of ranks that permanent below the bot's other legal ones, still
