@@ -340,6 +340,15 @@ type LandConfig struct {
 	// cracked as before when no payoff is out. Off (the zero value)
 	// prices the activation at the flat ActivateBase.
 	PriceFetchLandfall bool
+	// FetchCountsItsLand prices the first land a fetch puts down as a
+	// mana source when the fetch itself makes no mana (fetch_own_land.go,
+	// #8239): Marsh Flats becomes a land that taps, which its 1 life buys
+	// at any life short of the last few points. That point is charged at
+	// the bot's life now, not at what the strongest attack leaves. Off,
+	// `heuristic-without:FetchCountsItsLand`, only the lands beyond the
+	// one it sacrifices count, and under pressure the fetch stays
+	// uncracked. On in DefaultConfig; off in BaselineConfig.
+	FetchCountsItsLand bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -653,6 +662,8 @@ func landDefaults(c *LandConfig) {
 	c.PriceLandCountedTokens = true
 	// #8079: and Avenger of Zendikar's enters Plants.
 	c.PriceEntersLandTokens = true
+	// #8239: a fetch's land is a mana source it did not have.
+	c.FetchCountsItsLand = true
 	// #7184: a searched shockland pays for its life, and a searched
 	// basic counts next turn's casts.
 	c.SearchLandFit = true
@@ -786,6 +797,7 @@ func landBaseline(c *LandConfig) {
 	c.LandfallPayoffKinds = false
 	c.LandfallQuestCounters = false
 	c.PriceFetchLandfall = false
+	c.FetchCountsItsLand = false
 	c.SacrificeSurplusLands = false
 	c.PriceGraveyardLands = false
 	c.LandReturnPayoffs = false

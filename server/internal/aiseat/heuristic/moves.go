@@ -943,6 +943,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if len(cp.Targets) == 0 && st.fetchRow(src, row, ps) {
 				if p.cfg.PriceFetchLandfall {
 					v += p.fetchLandfallValue(st, ps)
+					// #8239 (fetch_own_land.go): the land it puts down taps.
+					v += p.fetchOwnLandValue(st, src, row, ps)
 					reason = "activate fetch"
 				}
 				ps = purposeSet{}
