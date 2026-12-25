@@ -199,12 +199,14 @@ type ManaKeeper interface {
 
 // XOfferer is an optional Policy extension (#6711). A policy that
 // implements it names the X values worth announcing for a cast whose X
-// is paid in life (Toxic Deluge), and the enumerator offers each as one
-// more move; one that does not is offered the largest X, as before.
+// is paid in life (Toxic Deluge) or in mana (Thieving Skydiver's kicker,
+// #8259), and the enumerator offers each as one more move; one that does
+// not is offered the largest X, as before.
 //
 // It exists because the bot chooses among moves and cannot fill a
 // move's open X range: offered only X = life - 1, it paid 20 of 34 life
-// for a sweep that X=5 would have done.
+// for a sweep that X=5 would have done, and offered only X = 6 it could
+// not kick a Skydiver for the Sol Ring X=1 takes.
 //
 // `in` carries the View and the Seat and NOT the moves: it is called to
 // build the move list. The returned function is called once per such

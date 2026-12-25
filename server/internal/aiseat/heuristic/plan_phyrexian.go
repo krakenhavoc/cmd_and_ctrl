@@ -85,21 +85,29 @@ func (p *Policy) phyrexianPlan(ctx context.Context, st *state, moves []legal.Mov
 	if !p.cfg.PlanPhyrexianLife {
 		return best, ok
 	}
-	for _, alt := range p.phyrexianLifeAlts(st, moves, vals) {
+	return p.planWithAlts(ctx, st, moves, vals, p.phyrexianLifeAlts(st, moves, vals), best, ok)
+}
+
+// planWithAlts is planTurn's search again once for each cast in alts,
+// standing in for its card's own candidate, kept when a set that holds it
+// is worth more than best (ok false when best is no plan).
+func (p *Policy) planWithAlts(ctx context.Context, st *state, moves []legal.Move, vals []float64, alts []*planCandidate, best turnPlan, ok bool) (turnPlan, bool) {
+	for _, alt := range alts {
 		if ctx.Err() != nil {
 			break
 		}
 		base := p.eligibleCasts(st, moves, vals)
-		swapped := false
+		same, swapped := false, false
 		for i, c := range base {
 			if c.card.InstanceID == alt.card.InstanceID {
-				base[i], swapped = alt, true
+				same, swapped = c.index == alt.index, true
+				base[i] = alt
 			}
 		}
 		if !swapped {
 			base = append(base, alt)
 		}
-		if len(base) < 2 {
+		if same || len(base) < 2 {
 			continue
 		}
 		pl, found := p.searchPlan(ctx, st, p.rankCandidates(st, base))

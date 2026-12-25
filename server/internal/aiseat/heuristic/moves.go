@@ -1838,6 +1838,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += p.extraBlockersValue(st, card, cp, ps)
 		// #7654: an enters trigger that takes control (enter_steal.go).
 		v += p.entersStealsValue(st, card, cp)
+		// #8259: less the X it announces for nothing (enter_steal_x.go).
+		v -= p.stealXWaste(st, m, card, cp)
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)

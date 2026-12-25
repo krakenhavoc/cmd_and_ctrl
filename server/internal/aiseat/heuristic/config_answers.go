@@ -453,6 +453,15 @@ type AnswerConfig struct {
 	// (enter_steal.go, #7654). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:PriceEnterSteals`.
 	PriceEnterSteals bool
+	// StealAtCheapestX casts a permanent whose enters steal is bounded by
+	// the announced X (Purpose.EntersStealsUpToX; Thieving Skydiver when
+	// kicked) for the X that what it takes needs, and lets the turn plan
+	// spend the rest of the mana beside it (enter_steal_x.go,
+	// aiseat.XOfferer, #8259). Off, the one largest X is offered, as
+	// before. Does nothing without PriceEnterSteals. On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:StealAtCheapestX`.
+	StealAtCheapestX bool
 	// PriceSagaChapterSweep prices the cast of a noncreature Saga whose
 	// chapter I row declares a sweep (The Night of the Doctor's "Destroy
 	// all creatures") with that sweep, which triggers as the Saga enters
@@ -1012,6 +1021,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceEnterDestroys = true
 	// #7654: enters steals, first-main rows and token doublers.
 	c.PriceEnterSteals = true
+	// #8259: and the Skydiver kicked for no more than what it takes.
+	c.StealAtCheapestX = true
 	// #8140: a Saga whose chapter I is a wipe.
 	c.PriceSagaChapterSweep = true
 	// #7717: a counterspell in hand doesn't make removal spare.
@@ -1264,6 +1275,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceEnterEdicts = false
 	c.PriceEnterDestroys = false
 	c.PriceEnterSteals = false
+	c.StealAtCheapestX = false
 	c.PriceSagaChapterSweep = false
 	c.KeepAnswersSkipsCounters = false
 	c.AnswerSymmetricDamage = false
