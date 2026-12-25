@@ -1253,7 +1253,10 @@ type Purpose struct {
 	// its controller's next turn each of them attacks each combat if
 	// able, and a player other than the caster if able. The engine's goad
 	// does it; this only says so, so a reader can price the attacks it
-	// turns away. Refused off the card.
+	// turns away. Refused off the card. A creature card whose enter
+	// trigger makes the same two requirements of every opposing creature
+	// until its controller's next turn declares it too (#8291: Kardur,
+	// Doomscourge), since casting it does the same.
 	GoadsOpponents bool
 	// ReturnsGoadedToOpponent is set on a spell that returns a creature
 	// card from an opponent's graveyard to the battlefield under that

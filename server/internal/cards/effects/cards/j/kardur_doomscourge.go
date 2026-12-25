@@ -32,12 +32,19 @@ import (
 // not an attacking creature dying, and nor is a creature that was
 // removed from combat before it died.
 //
+// #8291: the enter trigger is CR 701.15b's two goad requirements on
+// every creature its controller's opponents control, until that
+// player's next turn, so the card declares Purpose.GoadsOpponents and
+// the bot prices the cast by the attacks it turns away (#7154), not as a
+// bare 4/3. The declaration only says so; the requirement above does it.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "bc14356c-3a1a-47af-9a6e-2b449de0331f",
 		Name:         "Kardur, Doomscourge",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{GoadsOpponents: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Kardur, Doomscourge — creatures your opponents control attack each combat if able and attack a player other than you if able",
 				kardurDoomscourgeRequirement),

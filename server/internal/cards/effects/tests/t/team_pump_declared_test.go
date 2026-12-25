@@ -318,6 +318,8 @@ func TestMassGoadsDeclareIt(t *testing.T) {
 		{"Disrupt Decorum", "9b084cd4-cc21-4f3a-9ac5-1e1160a31aa6"},
 		{"Fast Forward", "c92f78c4-c8ec-4bdb-85f4-3a206b709f0f"},
 		{"Taunt from the Rampart", "9138a768-d01d-4603-9bae-d3bff6cd2f61"},
+		// #8291: a creature whose enter trigger does the same.
+		{"Kardur, Doomscourge", "bc14356c-3a1a-47af-9a6e-2b449de0331f"},
 	} {
 		s, ok := effects.Lookup(c.oracle)
 		if !ok {

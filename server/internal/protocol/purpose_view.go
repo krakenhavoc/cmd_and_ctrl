@@ -847,7 +847,8 @@ type PurposeView struct {
 	ForcesOpponentsAttack bool `json:"forces_opponents_attack,omitempty"`
 	// GoadsOpponents: on a spell, every creature its controller's
 	// opponents control is goaded as it resolves (#7154): Disrupt
-	// Decorum.
+	// Decorum. On a creature card, its enter trigger does the same
+	// (#8291): Kardur, Doomscourge.
 	GoadsOpponents bool `json:"goads_opponents,omitempty"`
 	// ReturnsGoadedToOpponent: on a spell, it returns a creature card from
 	// an opponent's graveyard under that opponent's control, goaded and
