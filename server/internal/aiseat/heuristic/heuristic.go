@@ -2505,6 +2505,15 @@ type Config struct {
 	// (#7011, token_body.go). Off (BaselineConfig and the arena's
 	// `heuristic-flattokens`) prices it at the flat TokenWeight.
 	PriceTokenBodies bool
+	// PriceHandAnthems prices the cast of a permanent with a declared
+	// anthem (CardView.Anthems on a hand card: the creatures it would
+	// reach now) by what it adds to them: each creature's value pumped
+	// less its value now, the bot's own counted up and an opponent's
+	// down (hand_anthem.go, #8173, bot111: Glorious Anthem was +0.80
+	// beside 0 or 8 creatures, Legion Lieutenant +1.86 beside 10 Vampire
+	// tokens). Off (the baseline and `heuristic-without:PriceHandAnthems`)
+	// the cast keeps its flat price.
+	PriceHandAnthems bool
 	// PriceFaceDownBodies prices each face-down 2/2 a purpose declares
 	// its row puts onto the battlefield under the bot's control
 	// (Purpose.FaceDown: Mastery of the Unseen's and Scroll of Fate's
@@ -8606,6 +8615,8 @@ func DefaultConfig() Config {
 		SourceCounterSkipsSacrificedSource: true,
 		// #7011: a creature token priced by its declared body.
 		PriceTokenBodies: true,
+		// #8173: an anthem in hand by the creatures it would pump.
+		PriceHandAnthems: true,
 		TokenBodyShare:   0.80,
 		// #7916: and a face-down 2/2 a row declares it puts down.
 		PriceFaceDownBodies: true,
@@ -10891,6 +10902,7 @@ func BaselineConfig() Config {
 	c.SourceCounterSkipsSacrificedSource = false
 	c.PurposedRowsKeepBlocker = false
 	c.PriceTokenBodies = false
+	c.PriceHandAnthems = false
 	c.TokenBodyShare = 0
 	c.PriceFaceDownBodies = false
 	c.PriceSorcerySourceCounters = false

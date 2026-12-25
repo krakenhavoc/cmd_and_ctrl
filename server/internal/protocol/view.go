@@ -4263,8 +4263,10 @@ type CardView struct {
 	LandTypeEffects []LandTypeEffectView `json:"land_type_effects,omitempty"`
 	// Anthems are this permanent's declared "+N/+N" statics with the
 	// creatures each reaches now (#7214, ADR 0242, anthem_view.go):
-	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
-	// battlefield only; omitted when empty.
+	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public on
+	// the battlefield; omitted when empty. On a hand card (#8173,
+	// stampHandAnthems) the creatures it would reach if its owner cast
+	// it now, cleared with the card for a seat that can't see it.
 	Anthems []AnthemView `json:"anthems,omitempty"`
 	// KeywordGrants are the keywords this permanent's declared statics
 	// give other creatures now (#7498, ADR 0242's amendment): Ainok
@@ -7691,6 +7693,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
+		stampHandAnthems(g, view.Seats)
 		stampKeywordGrants(g, &view.Battlefield)
 		stampBlockerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)

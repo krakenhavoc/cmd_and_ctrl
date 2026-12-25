@@ -1,6 +1,10 @@
 package protocol
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // anthem_view.go — #7214, ADR 0242: a lord's anthem on the wire.
 //
@@ -33,6 +37,43 @@ func stampAnthems(g *game.Game, view *ZoneView) {
 		}
 		if av := anthemViews(g.AnthemsForEffect(i)); len(av) > 0 {
 			view.Cards[i].Anthems = append(view.Cards[i].Anthems, av...)
+		}
+	}
+}
+
+// stampHandAnthems sets CardView.Anthems on each hand card with a
+// declared anthem, with the creatures it would reach now if its owner
+// cast it (game.HandAnthems, #8173). A hand card's anthem is its text, so
+// a seat that may not see the card gets none: redactCardForViewer clears
+// it with the rest of the card's characteristics.
+func stampHandAnthems(g *game.Game, seats []PlayerView) {
+	if g == nil {
+		return
+	}
+	for si := range seats {
+		seat := &seats[si]
+		if len(seat.Hand.Cards) == 0 {
+			continue
+		}
+		owner, err := uuid.Parse(seat.ID)
+		if err != nil {
+			continue
+		}
+		p := g.PlayerByIDForEffect(owner)
+		if p == nil || p.Hand == nil {
+			continue
+		}
+		for ci := range seat.Hand.Cards {
+			cv := &seat.Hand.Cards[ci]
+			for hi := range p.Hand.Cards {
+				if p.Hand.Cards[hi].InstanceID.String() != cv.InstanceID {
+					continue
+				}
+				if av := anthemViews(g.HandAnthems(&p.Hand.Cards[hi])); len(av) > 0 {
+					cv.Anthems = av
+				}
+				break
+			}
 		}
 	}
 }
