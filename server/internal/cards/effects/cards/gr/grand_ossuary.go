@@ -50,11 +50,11 @@ func init() {
 					}),
 				effects.TheyControl(effects.OfThatPlayersChoice(
 					effects.TargetCreature("any number of target creatures they control").WithCount(0, 0).Dividing(effects.DivideBy(effects.DivideTriggerObjectPower))))),
-			effects.WheneverChaosEnsues(grandOssuaryName+" — each player exiles all creatures they control and creates a Saproling for each power exiled; then planeswalk",
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues(grandOssuaryName+" — each player exiles all creatures they control and creates a Saproling for each power exiled; then planeswalk",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					return effects.ExileAllMatching{Match: effects.Creature(), ThenTail: ctx.ItemTail(grandOssuaryExiled)}.Apply(ctx)
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}),
 		},
 	})
 }

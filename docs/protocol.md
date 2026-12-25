@@ -4990,8 +4990,9 @@ into another card from its owner's hand.
   (Battle of Wolf 359), `domain` (the basic land types among its
   controller's lands, Planar Despair), `card_types_in_your_graveyard`
   (the card types among the cards in its controller's graveyard, Deluge
-  of Doom) or `permanent_cards_in_your_graveyard` (Terror Tide). No X is
-  announced for it.
+  of Doom), `permanent_cards_in_your_graveyard` (Terror Tide) or
+  `counters_on_source` (the counters on the ability's source, Mount
+  Keralia's pressure counters, #8082). No X is announced for it.
 - `count_subtype`: the subtype a `subtype_you_control` count counts.
 - `spares_subtype`: permanents with this subtype are spared (Olivia's
   Wrath's "each non-Vampire creature", #6703).

@@ -38,7 +38,7 @@ func init() {
 		ExtraVote:    game.ExtraVoteYouMay,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkToThisAndWheneverChaosEnsues(label, func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkToThisAndWheneverChaosEnsues(label, func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				var ids []uuid.UUID
 				for _, c := range g.Battlefield.Cards {
@@ -52,7 +52,7 @@ func init() {
 					Secret:   true,
 					Then:     crimeSceneVoted,
 				}.Apply(ctx)
-			}),
+			}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}),
 		},
 	})
 }

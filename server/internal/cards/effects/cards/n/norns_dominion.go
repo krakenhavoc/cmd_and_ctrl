@@ -32,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkAwayFromThis("Norn's Dominion — destroy each nonland permanent without a fate counter, then remove all fate counters from all permanents",
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkAwayFromThis("Norn's Dominion — destroy each nonland permanent without a fate counter, then remove all fate counters from all permanents",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					if err := (effects.DestroyAllMatching{Match: effects.And(effects.Not(effects.Land()), effects.Not(hasFate))}).Apply(ctx); err != nil {
@@ -46,7 +46,7 @@ func init() {
 						}
 					}
 					return nil
-				}),
+				}), game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true}),
 			effects.Optional(effects.Targeting(effects.WheneverChaosEnsues("Norn's Dominion — you may put a fate counter on target permanent",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

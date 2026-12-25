@@ -2203,6 +2203,20 @@ func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredA
 	return t
 }
 
+// TriggerWithSweep declares on a triggered row the sweep its effect
+// does, leaving the rest of the row's purpose as it is (#8082). A plane's
+// or phenomenon's sweep goes on the row that does it, not on the card's
+// Spec.Purpose: a planar card is never cast, and smart auto-pass reads an
+// ability's sweep from its row (StackItem.AbilityPurpose), so a sweep
+// declared only on the card matched no held answer.
+//
+//	TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", ...),
+//		game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})
+func TriggerWithSweep(t game.TriggeredAbility, s game.Sweep) game.TriggeredAbility {
+	t.Purpose.Sweep = s
+	return t
+}
+
 // DiesReturningACreature declares on a dies trigger that it returns one
 // creature card from its controller's graveyard to their hand, other than
 // the dying card (#7615): Undead Butler, Dutiful Attendant. A trigger that

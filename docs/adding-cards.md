@@ -19368,6 +19368,12 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Counters on the plane itself** go through
   `g.PutCountersOnFaceUpPlanarCardForEffect` (Aplan Mortarium): the planar zones
   are outside the card index, so `AddCounter` never reaches one.
+- **A sweep goes on the row that does it** (#8082):
+  `TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", …),
+  game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})`.
+  A plane is never cast, and smart auto-pass reads an ability's sweep from its
+  row, so a sweep on `Spec.Purpose` alone matches no held answer.
+  `TestPlanarSweepsAreDeclaredOnTheirRows` fails if a planar card does that.
 - **"Then planeswalk"** is `g.PlaneswalkForEffect(item.Controller)`; an effect that
   outlives the plane it came from ("cards can't enter from exile this turn") is a
   stored rule, not a static of the plane (Bad Wolf Bay,

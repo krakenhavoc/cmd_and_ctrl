@@ -33,10 +33,10 @@ func init() {
 		Static: []game.StaticAbility{effects.WithKeywordHave(effects.CreaturesYouControl, "flying",
 			"Creatures you control with flying have lifelink.", "lifelink")},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkToThis("Phoenix Nest — 4 damage to each creature without flying",
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkToThis("Phoenix Nest — 4 damage to each creature without flying",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.DamageEachMatching(effects.NewContext(g, item), effects.And(effects.Creature(), effects.WithoutKeyword("flying")), 4)
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, Partial: true}),
 			effects.Targeting(effects.WheneverChaosEnsues("Phoenix Nest — return up to three creature cards with a flying counter; creatures you control gain haste",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

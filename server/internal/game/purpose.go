@@ -3032,6 +3032,11 @@ const (
 	// SweepCountPermanentCardsInYourGraveyard counts the permanent cards
 	// in its controller's graveyard (Terror Tide's fathomless descent).
 	SweepCountPermanentCardsInYourGraveyard SweepCount = "permanent_cards_in_your_graveyard"
+	// SweepCountCountersOnSource counts the counters on the ability's
+	// source as it resolves: Mount Keralia's "damage equal to the number
+	// of pressure counters on it" (#8082). The kind isn't named; a reader
+	// that can't see the source takes it as unknown.
+	SweepCountCountersOnSource SweepCount = "counters_on_source"
 )
 
 // SweepCounts lists every SweepCount. The registration guard reads it.
@@ -3039,6 +3044,7 @@ var SweepCounts = []SweepCount{
 	SweepCountSubtypeYouControl, SweepCountTargetPower,
 	SweepCountArtifactCreaturesYouControl, SweepCountDomain,
 	SweepCountCardTypesInYourGraveyard, SweepCountPermanentCardsInYourGraveyard,
+	SweepCountCountersOnSource,
 }
 
 // SweepMatches lists every SweepMatch, in declaration order. The

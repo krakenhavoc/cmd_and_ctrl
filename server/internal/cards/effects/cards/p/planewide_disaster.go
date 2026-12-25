@@ -22,9 +22,9 @@ func init() {
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouEncounterThis("Planewide Disaster — destroy all creatures", func(g *game.Game, item *game.StackItem) error {
+			effects.TriggerWithSweep(effects.WhenYouEncounterThis("Planewide Disaster — destroy all creatures", func(g *game.Game, item *game.StackItem) error {
 				return effects.WrathDestroyAllCreatures(item, effects.NewContext(g, item))
-			}),
+			}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy}),
 		},
 	})
 }
