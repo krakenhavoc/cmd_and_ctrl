@@ -466,6 +466,12 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-salvageoveranswer`.
 	SalvageYieldsToOwnAnswer bool
+	// SalvageNetsDoomReturn prices SalvageDoomedOwn's salvage at its
+	// return less what the dooming spell on the stack would give the bot
+	// back: Pongify under Generous Gift swaps an Elephant for an Ape
+	// (salvage_doom_return.go, data86). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:SalvageNetsDoomReturn`.
+	SalvageNetsDoomReturn bool
 	// OwnLossUntapped charges removal at the bot's own tapped land or rock
 	// (a harmful pick, or one with a declared return) what the permanent is
 	// worth untapped, since it untaps in the bot's next untap step and the
@@ -9333,6 +9339,8 @@ func DefaultConfig() Config {
 		SalvageDoomedOwn: true,
 		// data31: not while its own counter keeps the permanent.
 		SalvageYieldsToOwnAnswer: true,
+		// data86: and not under a removal that gives as much back.
+		SalvageNetsDoomReturn: true,
 		// #7749: a tapped land it destroys is lost untapped.
 		OwnLossUntapped: true,
 		// data70: an opponent's tapped rock is removed untapped too.
@@ -11196,6 +11204,7 @@ func BaselineConfig() Config {
 	c.CounterReanimations = false
 	c.SalvageDoomedOwn = false
 	c.SalvageYieldsToOwnAnswer = false
+	c.SalvageNetsDoomReturn = false
 	c.OwnLossUntapped = false
 	c.OpposingLossUntapped = false
 	c.HoldSelectionForEndStep = false
