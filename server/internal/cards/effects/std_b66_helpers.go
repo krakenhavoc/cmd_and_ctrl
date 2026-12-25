@@ -74,7 +74,8 @@ var StdB66MeekAttackSacrifice = game.DelayedBody("meek-attack/sacrifice", func(g
 		return nil
 	}
 	return SacrificePermanent{Target: p.Object.ID}.Apply(NewContext(g, item))
-}).Removes(game.RemovedBySacrifice)
+}).Removes(game.RemovedBySacrifice).
+	FootprintOfObject(game.FootprintStep{Kind: game.FootprintSacrificeTargets}) // #8214
 
 // stdB66DamageSourceHasType is "a source of the chosen type": the damage
 // source as it is (or last was), a permanent, spell or other object with that

@@ -41,7 +41,7 @@ func heldAbilitiesFor(g *Game, controller uuid.UUID) []heldCard {
 		if c.Controller != controller {
 			continue
 		}
-		for _, ab := range activatedAbilitiesOf(c) {
+		for idx, ab := range activatedAbilitiesOf(c) {
 			if len(out) >= heldAbilityCap {
 				return out
 			}
@@ -59,7 +59,8 @@ func heldAbilitiesFor(g *Game, controller uuid.UUID) []heldCard {
 			if err != nil {
 				continue
 			}
-			h := heldCard{cost: parsed.unfolded(), tapSelf: self, now: !ab.SorcerySpeed || g.inOwnMainPhaseLocked(controller)}
+			h := heldCard{cost: parsed.unfolded(), tapSelf: self, now: !ab.SorcerySpeed || g.inOwnMainPhaseLocked(controller),
+				abilitySource: c.InstanceID, abilityIndex: idx}
 			h.cost.XSlots = 0
 			if len(h.cost.Required) == 0 {
 				continue

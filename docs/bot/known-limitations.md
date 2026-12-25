@@ -487,6 +487,23 @@ The view marks only creatures as summoning-sick, so "entered this turn"
 is read from the log: a zone event that put it onto the battlefield on
 this turn's `turn.seq`.
 
+**And by the attack triggers the crewed Vehicle sets off**
+(`Config.CrewCountsAttackTriggers`, `crew_attack.go`'s `crewAttackTriggers`,
+[#8240](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8240); off is
+`heuristic-without:CrewCountsAttackTriggers`). `attackGivenUp` is
+`attackValue` alone, and `decideAttack` adds an attacker's declared attack
+triggers (`attackTriggerValue`) only once it is a creature, so a crew never
+counted them. In judged77's 24 games Rolling Hamsphere ("whenever this
+Vehicle attacks, create three 1/1 red Hamster creature tokens, then it
+deals X damage …") was offered its crew 533 times and crewed none. The crew
+now adds `attackTriggerValue` for the crewed Vehicle, at the opponent its
+attack is worth the most against. The Hamsphere's trigger declares
+`Fires: "self_attacks"` and its three 1/1 Hamsters; its X damage declares
+nothing. Crew uses the stack and the Vehicle is not a creature until it
+resolves, so with the switch on a crew of the bot's own that is still on
+the stack (`rowOnStack`) is worth nothing more: the first replay crewed
+three times in a row and tapped three crews' worth of creatures.
+
 **A saddle before the bot's own attackers is priced by what the saddled
 attack pays** (`Config.PriceSaddleAttacks`, `saddle_attack.go`, #6851;
 `heuristic-nosaddleattacks` turns it off). The crew price leaves saddle

@@ -46,7 +46,7 @@ func (g *Game) addReturnExiledStepLocked(a *triggerAccess, s FootprintStep, targ
 		if !ok {
 			return false
 		}
-		if s.WithCounters && (c.IsCreature() || c.IsPlaneswalker()) || c.IsPlaneswalker() {
+		if s.WithCounters && (c.IsCreature() || c.IsPlaneswalker() || s.CounterOnEach) || c.IsPlaneswalker() {
 			withCounters = true
 		}
 		counters = counters || withCounters

@@ -72,7 +72,7 @@ var (
 	// Return the listed cards from a graveyard to their owners' hands
 	// (Liesa, The Locust God).
 	ReturnListedGraveyardToHandBody = game.SimpleDelayedBody("graveyard/return-listed-to-hand",
-		B15ReturnListedCardsFromGraveyardToHand)
+		B15ReturnListedCardsFromGraveyardToHand).Footprint(game.FootprintStep{Kind: game.FootprintReturnToHandTargets}) // #8216
 
 	// Return the listed permanents to their owners' hands (Sakashima).
 	returnListedPermanentsToHandBody = game.SimpleDelayedBody("sakashima/return-listed-to-hand",
@@ -112,7 +112,8 @@ var (
 
 	// Zara, Renegade Recruiter: return the creature <Object> to its
 	// owner's hand at the next end step, if it is still that object.
-	ZaraReturnToHandBody = game.DelayedBody("zara/return-to-hand", zaraReturnToHand).Removes(game.RemovedToHand)
+	ZaraReturnToHandBody = game.DelayedBody("zara/return-to-hand", zaraReturnToHand).Removes(game.RemovedToHand).
+				FootprintOfObject(game.FootprintStep{Kind: game.FootprintReturnToHandTargets}) // #8216
 
 	// Gift of Immortality: return the Aura the item names and attach it
 	// to the creature <Object>, if that is still the same object.

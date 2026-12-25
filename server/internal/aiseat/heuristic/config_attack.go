@@ -81,6 +81,13 @@ type AttackConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nocrewattacks`.
 	PriceCrewAttacks bool
+	// CrewCountsAttackTriggers adds to that crew price what the crewed
+	// Vehicle's attack sets off among the bot's own declared attack
+	// triggers, its own "whenever this Vehicle attacks" first
+	// (crew_attack.go, #8240: Rolling Hamsphere's three Hamsters). Off
+	// (BaselineConfig and `heuristic-without:CrewCountsAttackTriggers`)
+	// the crew is worth the Vehicle's attack alone.
+	CrewCountsAttackTriggers bool
 	// PriceCantBlock prices a declared "can't block this turn" on an
 	// opponent's creature (Pump.CantBlock, #4977, cant_block.go) by the
 	// attack it opens: on the bot's own turn before blockers, the swing
@@ -975,6 +982,8 @@ func attackDefaults(c *AttackConfig) {
 	c.WaitPastGoadEnds = true
 	// A crew before attackers is priced by the Vehicle's attack.
 	c.PriceCrewAttacks = true
+	// #8240: and the attack triggers the crewed Vehicle sets off.
+	c.CrewCountsAttackTriggers = true
 	// #3615: damage at the leader is worth more than at the weakest.
 	c.ThreatWeightedAttacks = true
 	// #3615: an attack meets its blockers in damage-step order.
@@ -1204,6 +1213,7 @@ func attackBaseline(c *AttackConfig) {
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false
 	c.PriceCrewAttacks = false
+	c.CrewCountsAttackTriggers = false
 	c.ThreatWeightedAttacks = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false

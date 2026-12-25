@@ -388,6 +388,11 @@ type answerWindow struct {
 	// active is set when the seat is the active player (#7311): a row
 	// declaring ExtraCombat matches `combat_grant` only then.
 	active bool
+	// oppSearchOnTop is set when the stack's top item is an opponent's
+	// and searches its controller's library (#8236, oppSearchOnTop): a
+	// cast of a permanent that pays out on that search matches
+	// (searchPunisherVerdict).
+	oppSearchOnTop bool
 	// surviveTargets holds the seat's permanents that an opponent's item
 	// on the stack targets with something indestructible or regeneration
 	// can stop (#7396, survivableTarget): a destroy, damage, a toughness
@@ -539,6 +544,7 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 		w.drawPunishers = opposingDrawPunishers(g, seat)
 	}
 	w.readOwnTop(g, seat)
+	w.oppSearchOnTop = oppSearchOnTop(g, seat)
 	return w
 }
 
@@ -2027,5 +2033,5 @@ func (w *answerWindow) castAnswersNow(g *game.Game, card *game.Card, answers gam
 		now := true
 		return &now
 	}
-	return w.verdictMatching(w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card), answers, targetsStack, nil)
+	return w.searchPunisherVerdict(card, w.verdictMatching(w.playerProtectNarrow(w.narrowPrevent(w.matched, combatOnly, youOnly), card), answers, targetsStack, nil))
 }

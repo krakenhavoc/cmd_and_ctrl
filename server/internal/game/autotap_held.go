@@ -76,6 +76,12 @@ type heldCard struct {
 	// must stay untapped, and it can't pay toward its own cost. Nil for a
 	// card in hand or the command zone, and for an ability with no {T}.
 	tapSelf uuid.UUID
+	// abilitySource and abilityIndex name a held ability's row (tap50,
+	// #8226): its permanent and its index among that permanent's
+	// activated abilities, so restricted mana that may pay the ability
+	// is planned for it (heldJudge.abilityWish). Nil for a card.
+	abilitySource uuid.UUID
+	abilityIndex  int
 	// now reports whether the card could be cast (or the ability
 	// activated) in the current step, before the mana pool empties (CR
 	// 500.4): the mana a payment leaves floating counts toward it

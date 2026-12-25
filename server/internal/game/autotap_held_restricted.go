@@ -21,7 +21,7 @@ import "github.com/google/uuid"
 // read back): the judge asks only whether the card can be paid for. The
 // wish and its gathers are kept for the payment.
 func (j *heldJudge) restrictedWish(h heldCard) *autoTapWish {
-	if j.wish == nil || j.wish.held == nil || h.card == uuid.Nil {
+	if j.wish == nil || j.wish.held == nil || (h.card == uuid.Nil && h.abilitySource == uuid.Nil) {
 		return nil
 	}
 	m := j.wish.held
@@ -30,6 +30,9 @@ func (j *heldJudge) restrictedWish(h heldCard) *autoTapWish {
 	}
 	if !m.restricted {
 		return nil
+	}
+	if h.card == uuid.Nil {
+		return j.abilityWish(h) // tap50 (#8226)
 	}
 	w, ok := m.casts[h.card]
 	if !ok {

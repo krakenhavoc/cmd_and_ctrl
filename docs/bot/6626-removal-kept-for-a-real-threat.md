@@ -45,3 +45,15 @@ target against what holding the spell is worth. Three parts:
   first, and the rest goes to a player target or the cheapest survivor.
   Only a division aimed wholly at the opponents is reshaped, since one
   over the seat's own creatures is counters.
+- **A sorcery answer is kept too** (`Config.KeepSorceryAnswers`,
+  `keep_sorcery.go`, #8227). A targeted sorcery that removes an opposing
+  permanent is kept by the same bar: not for a damage pick, not when it
+  opens this turn's attack, and not when no opponent holds a card. The
+  bar is shared among the sorcery and instant answers in hand. In
+  bot120's games Damn's single-target mode went at a 2/2 in round 2
+  (seed 12018007). With the switch the bot cast Zulaport Cutthroat
+  there, and Damn took Summon: Ixion the next turn. A kept sorcery holds
+  no mana open, because `holdup.go` holds only instants.
+  `heuristic-without:KeepSorceryAnswers` turns it off, and
+  `BaselineConfig` leaves it off
+  ([measurement](../bot-measurements/8227-a-sorcery-answer-is-kept-too.md)).

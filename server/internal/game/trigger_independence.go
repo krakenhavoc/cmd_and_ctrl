@@ -106,6 +106,13 @@ const (
 	// the beginning of the next end step", #8038). A nontoken card goes to
 	// its owner's graveyard, so the step touches that player's cards.
 	FootprintSacrificeTargets FootprintKind = "sacrifice_targets"
+	// FootprintReturnToHandTargets: each card the item lists that is on
+	// the battlefield or in a graveyard goes to its owner's hand (a
+	// delayed "return it to its owner's hand at the beginning of the next
+	// end step": Ilharg's, Greasefang's, The Locust God's, #8216). A
+	// token that leaves the battlefield ceases to exist (CR 111.7), so
+	// only a nontoken card touches its owner's cards.
+	FootprintReturnToHandTargets FootprintKind = "return_to_hand_targets"
 	// FootprintReturnExiled: each card the item lists that is still in
 	// exile returns to the battlefield under its owner's control, all of
 	// them as one entry (a flicker's delayed "return the exiled card at
@@ -431,6 +438,10 @@ type FootprintStep struct {
 	// WithCounters marks a FootprintReturnExiled step whose cards enter
 	// with an additional counter each.
 	WithCounters bool
+	// CounterOnEach marks a WithCounters return whose counter goes on
+	// every returned card, not only on a creature or planeswalker
+	// (Otherworldly Journey's "with a +1/+1 counter on it", #8216).
+	CounterOnEach bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1369,6 +1380,18 @@ func (g *Game) identicalBatchOrderShowsLocked(items []*StackItem, mode TriggerOr
 		accs[i] = a
 		reads = reads || a.charReads
 	}
+	// #8215: delayed triggers from one source share its label, but each
+	// lists the cards it was created about (Kiki-Jiki twice, Sneak Attack
+	// twice), so they are not copies of one trigger. When every item's
+	// body declares its footprint and they don't all list the same cards,
+	// the batch gets the check any other batch gets: Zulaport Cutthroat's
+	// token sacrificed before or after the other token is one drain or two.
+	if delayedItemsListDifferentCards(items) {
+		if w := g.triggerOrderConflictLocked(items); w.reason != "" {
+			return w, true
+		}
+		return triggerOrderWhy{}, false
+	}
 	if !reads {
 		return triggerOrderWhy{}, false
 	}
@@ -1892,6 +1915,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.emit(EventSacrifice, EventZoneMove, EventLTB, EventUnattach)
+	case FootprintReturnToHandTargets:
+		// The bodies skip a card in any other zone, and Zara's skips one
+		// that is no longer the same object, so the step may describe
+		// more than the body does, never less (#8216).
+		for _, id := range targets {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok {
+				continue
+			}
+			z := g.findCardZoneLocked(id)
+			if z == nil || z.Kind != ZoneBattlefield && z.Kind != ZoneGraveyard {
+				continue
+			}
+			a.writes[id] = true
+			if !c.IsToken() {
+				a.cards[c.Owner] = true
+			}
+			if z.Kind == ZoneBattlefield {
+				a.emit(EventLTB, EventUnattach)
+			}
+		}
+		a.emit(EventZoneMove)
 	case FootprintReturnExiled:
 		return g.addReturnExiledStepLocked(a, s, targets)
 	case FootprintScheduleForEventCard:

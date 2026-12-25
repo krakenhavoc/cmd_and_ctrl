@@ -32,8 +32,12 @@ func init() {
 				"Primordial Mist — manifest the top card of your library?"),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "Exile a face-down permanent you control face up: You may play that card this turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerProtect | game.AnswerSurvive},
+			Label: "Exile a face-down permanent you control face up: You may play that card this turn.",
+			// #8243: what the row saves is its payment, the face-down
+			// permanent it exiles, so `sac_outlet` (narrowed to the payment
+			// by #7925) is the whole answer. `protect` and `survive` matched
+			// removal aimed at any permanent of yours.
+			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Cost:    effects.Cmdr2S37ExileFaceDownPermanentYouControl(),
 			Effect:  effects.Cmdr2S37PlayExiledThisTurn,
 		}},
