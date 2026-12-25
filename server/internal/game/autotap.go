@@ -1087,6 +1087,12 @@ func sortTapSources(sources []tapSource) {
 		if sources[i].SacrificesCreature != sources[j].SacrificesCreature {
 			return !sources[i].SacrificesCreature
 		}
+		// tap51 (#8266): and among the noncreature sacrifices, a land
+		// after a Treasure, a Gold or a Lotus Petal. Below the creature
+		// key, so it never reaches past a Spawn. Inert outside the tier.
+		if sources[i].SacrificesLand != sources[j].SacrificesLand {
+			return !sources[i].SacrificesLand
+		}
 		// #2392: a source that costs life after every painless one,
 		// frozen included, and before every sacrificed one (tested
 		// after the sacrifice keys, so it ranks above them). Among two
@@ -1227,6 +1233,18 @@ type tapSource struct {
 	// finished plan (spawnForTreasureLocked), so this key and the order
 	// of every other sacrifice are unchanged.
 	SacrificesCreature bool
+
+	// SacrificesLand marks a Sacrifices source that is a LAND (tap51,
+	// #8266): Archaeological Dig's any-colour row, Crystal Vein's
+	// {C}{C}, Svyelunite Temple's {U}{U}. Never set without Sacrifices.
+	// A land sacrificed for mana is a source gone from every later turn,
+	// where a Treasure, a Gold or a Lotus Petal was made to be used up
+	// once. So inside the sacrifice tier a land comes after every
+	// noncreature sacrifice. It stays ahead of a creature body
+	// (SacrificesCreature, #1242) and is tested before that key, so the
+	// order reads Treasure → land → Spawn, and #7562's blocker check
+	// (autotap_spawn.go) still decides whether a Spawn is spent.
+	SacrificesLand bool
 
 	// OneColor is set on a candidate that exists only because its
 	// permanent adds "N mana of any one color" (#779): the ONE colour
@@ -1771,6 +1789,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
+				SacrificesLand:     picked.SacrificeCost && c.IsLand() && !c.IsCreature(),
 				Taps:               picked.TapCost,
 				Pair:               manaPairRowOf(picked),
 				Ref:                cand.ref,
@@ -3460,6 +3479,7 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.LeavesHand == b.LeavesHand &&
 		a.lastResort() == b.lastResort() &&
 		a.SacrificesCreature == b.SacrificesCreature &&
+		a.SacrificesLand == b.SacrificesLand &&
 		a.costTier() == b.costTier() &&
 		a.Energy == b.Energy &&
 		a.Pain == b.Pain &&
@@ -3801,6 +3821,7 @@ type genericRank struct {
 	leavesHand bool
 	sacrifices bool
 	creature   bool
+	land       bool // tap51: a sacrificed land, after a Treasure
 	frozen     bool
 	pain       int
 	energy     int
@@ -3827,6 +3848,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		leavesHand: s.LeavesHand,
 		sacrifices: s.lastResort(),
 		creature:   s.SacrificesCreature,
+		land:       s.SacrificesLand,
 		frozen:     s.Frozen,
 		pain:       s.Pain,
 		energy:     s.Energy,
@@ -3926,6 +3948,10 @@ func cmpGenericAbove(a, b genericRank) int {
 	// and a Gold is any-colour (tier 1), so without this key the
 	// generic tier would spend the body first.
 	if c := firstIf(!a.creature, !b.creature); c != 0 {
+		return c
+	}
+	// tap51 (#8266): the land sub-tier, as in the coloured comparator.
+	if c := firstIf(!a.land, !b.land); c != 0 {
 		return c
 	}
 	// #2392: the pain tier, in the same place as in the coloured
