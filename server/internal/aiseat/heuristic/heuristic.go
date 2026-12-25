@@ -5492,6 +5492,16 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nokeepmana`.
 	KeepManaSources bool
+	// RockKeepsRampTarget reserves, under KeepManaSources, the sources the
+	// card a mana rock ramps into needs while the rock is paid for in the
+	// bot's own main phase (keep_mana_rock.go, #8120): the costliest
+	// sorcery-speed card in hand or commander in the command zone the
+	// sources left and the rock's own mana pay, ahead of every other
+	// reserve. Off, the reserve read the hand only, held instants and
+	// then the cheapest cards first, and could not count the rock's mana:
+	// Mind Stone was paid with the only Mountain before Bello. On in
+	// DefaultConfig; off in BaselineConfig.
+	RockKeepsRampTarget bool
 	// HoldKeepsColours reads holdUp's "this turn's line leaves the held
 	// card payable" check with the held card's coloured symbols kept out
 	// of the line's payment, as KeepManaSources and the auto-tapper pay
@@ -9642,6 +9652,8 @@ func DefaultConfig() Config {
 		OrderDiscards: true,
 		// #6677, #6678: a cast is paid from the sources least worth keeping.
 		KeepManaSources: true,
+		// #8120: and a rock's payment keeps the card it ramps into.
+		RockKeepsRampTarget: true,
 		// #7061: a rock beside a held instant, its colours kept.
 		HoldKeepsColours: true,
 		// #7061: and a rock whose mana keeps the hold payable is cast.
@@ -11355,6 +11367,7 @@ func BaselineConfig() Config {
 	c.PriceTeamBaseXHand = false
 	c.OrderDiscards = false
 	c.KeepManaSources = false
+	c.RockKeepsRampTarget = false
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false

@@ -9353,6 +9353,23 @@ off in the arena's `heuristic-nokeepmana`) come in this order:
    left to the engine, which spends restricted mana first where it may.
 4. **A land or rock with a non-mana activated ability.**
 
+**A mana rock's ramp target comes first (#8120).** With
+`Config.RockKeepsRampTarget` (on, `keep_mana_rock.go`), a mana rock paid
+for in the bot's own main phase reserves, ahead of item 1, the cards it
+ramps into. These are the sorcery-speed cards in hand with a mana cost
+and no {X}, and the bot's commanders in the command zone at their tax,
+costliest first. Between two that cost the same, the one with more
+coloured symbols goes first, then a commander. The rock's own mana pays
+each target's generic first, and then a coloured symbol it makes. Each
+target that the sources left after the rock can pay is reserved, a step
+apart, at prices above every held instant's. A turn plan that casts the
+rock first spends the turn's mana on what follows it, so holding mana up
+has to wait. Before this, the reserve read the hand only and could not
+count the rock's mana. On seed 10010000, Mind Stone was paid with the
+only Mountain before Bello, Bard of the Brambles. On 10010300, Sol Ring
+was paid with Atsushi's second red source while Terminate's reserve held
+the first. `heuristic-without:RockKeepsRampTarget` turns it off.
+
 Inside a reserve, a creature or a utility land is taken before a plain
 source that is just as flexible, so the reserve keeps it untapped too. If
 that starves the cast, the reserve is tried again preferring the plain
