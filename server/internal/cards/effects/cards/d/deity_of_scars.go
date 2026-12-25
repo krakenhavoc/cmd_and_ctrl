@@ -28,7 +28,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B/G}, Remove a -1/-1 counter from this creature: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{B/G}"), effects.RemoveCountersFromThis(game.CounterMinusOne, 1)),
 			Effect:  effects.RegenerateThisSource,
 		}},

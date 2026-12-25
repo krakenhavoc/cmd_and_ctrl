@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice a Forest: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.SacrificeN(1, "a Forest", effects.Subtype("Forest")),
 			Effect:  effects.RegenerateThisSource,
 		}},

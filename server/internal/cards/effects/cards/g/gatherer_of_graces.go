@@ -37,7 +37,7 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice an Aura: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("an Aura", effects.Subtype("Aura"))},
 			Effect:  effects.RegenerateThisSource,
 		}},

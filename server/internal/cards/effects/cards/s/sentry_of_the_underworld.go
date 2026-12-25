@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "vigilance"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}{B}, Pay 3 life: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{W}{B}"), effects.PayLife(3)),
 			Effect:  effects.RegenerateThisSource,
 		}},

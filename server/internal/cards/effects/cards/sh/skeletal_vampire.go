@@ -44,7 +44,7 @@ func init() {
 			},
 			{
 				Label:   "Sacrifice a Bat: Regenerate this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 				Cost:    sacBat,
 				Effect:  effects.RegenerateThisSource,
 			},

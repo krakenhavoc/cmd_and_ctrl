@@ -32,7 +32,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Sacrifice a creature: Regenerate this creature.",
-				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+				Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 				Cost:    effects.SacrificeACreature(),
 				Effect:  effects.RegenerateThisSource,
 			},

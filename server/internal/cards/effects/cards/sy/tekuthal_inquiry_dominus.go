@@ -63,7 +63,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{U/P}{U/P}, Remove three counters from among other artifacts, creatures, and planeswalkers you control: Put an indestructible counter on Tekuthal, Inquiry Dominus.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost: effects.Plus(
 				effects.ManaCost("{1}{U/P}{U/P}"),
 				effects.RemoveCountersAmongOthers("", 3, "other artifacts, creatures, and planeswalkers you control",

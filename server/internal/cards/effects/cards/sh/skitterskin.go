@@ -30,7 +30,7 @@ func init() {
 		Static:          []game.StaticAbility{effects.RestrictSelf(game.CantBlock)},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Regenerate this creature. Activate only if you control another colorless creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}{B}"),
 			Condition: func(g *game.Game, controller, source uuid.UUID) bool {
 				return effects.OldB308ControlsAnotherColorlessCreature(g, controller, source)

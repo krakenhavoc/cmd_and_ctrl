@@ -16,7 +16,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 func RegenerateThisRow(cost string) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   cost + ": Regenerate this creature.",
-		Purpose: game.Purpose{Answers: game.AnswerSurvive},
+		Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true}, // #8243: the shield is the source's alone
 		Cost:    ManaCost(cost),
 		Effect:  RegenerateThisSource,
 	}

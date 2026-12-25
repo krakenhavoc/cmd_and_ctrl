@@ -37,7 +37,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Remove a corpse counter from this creature: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.RemoveCountersFromThis(effects.OldB905CorpseCounter, 1),
 			Effect:  effects.RegenerateThisSource,
 		}},

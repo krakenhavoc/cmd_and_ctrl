@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Exile the top creature card of your graveyard: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ExileTopFromGraveyard(1, "the top creature card of your graveyard", effects.MatchCreature),
 			Effect:  effects.RegenerateThisSource,
 		}},
