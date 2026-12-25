@@ -2,7 +2,7 @@
 
 Two of #6719's blind-confirmed windows from [the lost
 games](3615-learning-from-lost-games.md) are fixed (bot.md
-[Held removal and the attack it opens](../bot.md#held-removal-and-the-attack-it-opens-6719-s75)):
+[Held removal and the attack it opens](../bot/6719-held-removal-and-the-attack-it-opens.md)):
 B 5015 sw and C 5000 sw, Cyclonic Rift at sorcery speed, released by an
 attack worth two damage. `judged-3ddf5815-1531-s3` (Beast Within held)
 passes with them. The third, A 5016 sw (Reclamation Sage's destroy at

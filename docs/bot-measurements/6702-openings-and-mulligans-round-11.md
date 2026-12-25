@@ -48,7 +48,7 @@ Bojuka Bog, seeds 15002 and 15004).
 ## The fix (#6702)
 
 `Config.KeepCountsManaLands` and `Config.MulliganNoLandTo`
-([bot.md](../bot.md#the-mulligan-checks-for-something-to-cast-2693)). Two
+([bot.md](../bot/2693-the-mulligan-checks-for-something-to-cast.md)). Two
 of round 9's three judged keeps pass (`judged-a8d07aa9-7-s3`, a no-land
 seven after two mulligans; `judged-d76071dc-6-s0`, Cabal Coffers and
 Myriad Landscape) and no other position changes: the suite is 667 of

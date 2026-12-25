@@ -1,7 +1,7 @@
 # A kill that needs this turn's marked damage (#6771, S75)
 
 `Config.ReleaseMarkedKills` (bot.md [A kill that needs this turn's marked
-damage](../bot.md#a-kill-that-needs-this-turns-marked-damage-6771-s75)) casts
+damage](../bot/6771-a-kill-that-needs-this-turns-marked-damage.md)) casts
 instant damage now when it kills its pick only with the damage marked this
 turn. `marked_damage_test.go` pins round 11's C 11031 sw window: Bolt at a
 6/6 Sun Titan with 3 damage marked is cast now (held with the switch off),

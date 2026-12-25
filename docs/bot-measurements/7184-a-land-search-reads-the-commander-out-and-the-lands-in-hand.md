@@ -1,6 +1,6 @@
 # A land search reads the commander out and the lands in hand (#7184, S75)
 
-`Config.SearchColorsAhead` ([bot.md](../bot.md#a-land-search-reads-the-commander-out-and-the-lands-in-hand-7184-s75))
+`Config.SearchColorsAhead` ([bot.md](../bot/7184-a-land-search-reads-the-commander-out-and-the-lands-in-hand.md))
 fixes two judged22 searches of #7184 in a Lord Windgrace deck:
 `judged-4f508dcf-739-s2` (Rampant Growth took a Swamp) and
 `judged-54c718ea-736-s0` (Earthbender Ascension took a Forest). Both take

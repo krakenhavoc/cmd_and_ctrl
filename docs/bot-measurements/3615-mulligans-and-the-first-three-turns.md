@@ -50,7 +50,7 @@ reject the bot's move and sit in `known-misses.txt` until fixed.
 
 ## A hand that casts nothing (#6653)
 
-`Config.KeepNeedsColour` ([bot.md](../bot.md#the-mulligan-checks-for-something-to-cast-2693)).
+`Config.KeepNeedsColour` ([bot.md](../bot/2693-the-mulligan-checks-for-something-to-cast.md)).
 Develop `22ed7d590` plus the change, `boteval strength --baseline
 heuristic-keepscrewed --seeds 32` (curated tables, seeds 1000–1031, two
 seatings, rotated, lockstep), 2026-12-16 UTC, no stalls:
@@ -72,7 +72,7 @@ stays a known miss.
 
 ## Which land to play (#6654)
 
-`Config.LandDropColours` ([bot.md](../bot.md#which-land-to-play-by-the-colours-the-hand-asks-for-6654-s75)).
+`Config.LandDropColours` ([bot.md](../bot/6654-which-land-to-play-by-the-colours-the-hand-asks-for.md)).
 Develop `22ed7d590` plus the change, curated tables, two seatings,
 rotated, lockstep, 2026-12-16 UTC, no stalls:
 

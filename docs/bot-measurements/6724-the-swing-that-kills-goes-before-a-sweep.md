@@ -8,7 +8,7 @@ no blockers (curated A, seed 1018, first seating), and an overloaded
 Vandalblast whose Hangarback Walker left four flying Thopters to block
 a swing that had killed a seat at 23 (C 1020, second seating).
 `Config.SweepAfterKill` (bot.md
-[The swing that kills goes before a sweep](../bot.md#the-swing-that-kills-goes-before-a-sweep-6724-s75))
+[The swing that kills goes before a sweep](../bot/6724-the-swing-that-kills-goes-before-a-sweep.md))
 takes the first. The second is a sweep that spares the bot's creatures.
 The rule leaves it alone, because the Thopters a dying Hangarback makes
 are not modelled. `sweep-after-kill-5b1f250e-1133-s0` is the logged

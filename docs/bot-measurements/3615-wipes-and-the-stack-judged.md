@@ -27,7 +27,7 @@ own wipe was agreed with, so nothing is asked of it. One removal window
 ## A wipe kept for a board worth wiping (#6658)
 
 `Config.KeepWipeReserve`, described in
-[bot.md](../bot.md#a-wipe-kept-for-a-board-worth-wiping-6658-s75). It passes
+[bot.md](../bot/6658-a-wipe-kept-for-a-board-worth-wiping.md). It passes
 4 of the 6 wipe disagreements it targets: `judged-95e4b010-476-s1`,
 `judged-d33b07ff-591-s1`, `judged-0dcc07de-1350-s3` and
 `judged-2d9fb3ec-906-s0`, and none of the 30 agreed wipe windows turns.
@@ -51,7 +51,7 @@ suite goes from 429 to 433 of 480 on develop `6b39c6f00`, the pin 305.
 ## A counter priced by what the spell would do (#6657)
 
 `Config.PriceCounterThreat`, described in
-[bot.md](../bot.md#a-counter-priced-by-what-the-spell-would-do-6657-s75).
+[bot.md](../bot/6657-a-counter-priced-by-what-the-spell-would-do.md).
 It passes 11 of the 12 counter disagreements it targets (the counters on
 Preordain, Faithless Looting, Arcane Signet, Night's Whisper, Raise the
 Alarm, Big Score, Eureka Moment, Generous Plunderer, Pull from Tomorrow,

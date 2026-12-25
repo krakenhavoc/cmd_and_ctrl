@@ -1,7 +1,7 @@
 # Mirror Entity's team X/X (#6693, S75)
 
 `Config.PriceTeamBaseX` and the `TeamBaseX` purpose flag are described in
-[bot.md](../bot.md#mirror-entitys-team-xx-6693-s75). Found by #3615's round-9
+[bot.md](../bot/6693-mirror-entitys-team-xx.md). Found by #3615's round-9
 pass on priority windows: 48 decision-logged four-seat games on develop
 `800e46342` (curated tables A–C, seeds 12000, 12100, 12200, and wide tables
 D and E, seeds 12300 and 12400; `--rotate --lockstep --block-grace 0`; decks

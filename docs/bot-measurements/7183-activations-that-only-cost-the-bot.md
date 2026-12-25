@@ -1,6 +1,6 @@
 # Activations that only cost the bot (#7183, S75)
 
-`Config.RefuseEmptyActivations` ([bot.md](../bot.md#an-activation-that-only-costs-the-bot-7183-s75))
+`Config.RefuseEmptyActivations` ([bot.md](../bot/7183-an-activation-that-only-costs-the-bot.md))
 fixes the two judged20 activations of #7183: `judged-9d3d033c-616-s0`
 (Hourglass of the Lost exiled at X = 0) and `judged-9dc5766f-1253-s0`
 (Glass-Cast Heart's Vampire made into the bot's own Marauding Raptor).

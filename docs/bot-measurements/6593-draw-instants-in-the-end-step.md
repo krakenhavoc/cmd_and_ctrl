@@ -1,6 +1,6 @@
 # Draw instants in the end step (#6593, S75)
 
-`Config.HoldDrawsForEndStep` ([bot.md](../bot.md#draw-instants-in-the-end-step-before-the-bots-turn-6593-s75))
+`Config.HoldDrawsForEndStep` ([bot.md](../bot/6593-draw-instants-in-the-end-step-before-the-bots-turn.md))
 casts a draw instant in the end step before the bot's turn. All runs are
 on develop `45c7c1bab`, 2026-12-15 UTC, with curated decks dealt from the
 `work/s82-cards` dump with its 35 `reversible_card` printings flattened.

@@ -6,7 +6,7 @@ and Typhoid Rats. The Rats and then the Feeder, both sacrificed to the
 Feeder, are two Vampire triggers and the game. The bot passed, because the
 drain count always keeps one outlet back. `Config.DrainCountsOutletDeath`
 (`outlet_last_death.go`, described in
-[bot.md](../bot.md#death-drains-6610-6595-s75)) counts the outlet's own death
+[bot.md](../bot/6610-death-drains.md)) counts the outlet's own death
 last, when that move is on offer. The position passes and leaves
 `known-misses.txt`. `outlet_last_death_test.go` holds the window and the
 one after it, a seat one life out of reach, a "sacrifice another creature"

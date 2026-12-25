@@ -310,7 +310,7 @@ The floating pool is unchanged: a pool run on the wire has no restriction, so re
 
 ### Amendment 2026-12-17: a plain source pays before a utility source or a mana creature ([#6690](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6690))
 
-**Why.** The amendment of 2026-10-14 ranks generic payment by colour count, so colourless comes first. A Strip Mine, a Rogue's Passage or a Mind Stone makes only {C}, so the auto-tapper tapped it ahead of the basic beside it. It also had no key for a creature's own mana ability: Llanowar Elves and a Forest tied, and board order decided. A player who clicks "Auto-tap & cast" lost a land's ability for the turn, or a blocker, when a plain land would have paid. The bot works around this with `locked_sources` ([bot.md](../bot.md#which-sources-pay-for-a-cast-6677-6678-s75)). Players had only the preview's lock.
+**Why.** The amendment of 2026-10-14 ranks generic payment by colour count, so colourless comes first. A Strip Mine, a Rogue's Passage or a Mind Stone makes only {C}, so the auto-tapper tapped it ahead of the basic beside it. It also had no key for a creature's own mana ability: Llanowar Elves and a Forest tied, and board order decided. A player who clicks "Auto-tap & cast" lost a land's ability for the turn, or a blocker, when a plain land would have paid. The bot works around this with `locked_sources` ([bot.md](../bot/6677-which-sources-pay-for-a-cast.md)). Players had only the preview's lock.
 
 **What changes.** As before, only the order of the engine's payment planner changes, never what it can pay. Each candidate carries `Keep` (`game/autotap_keep.go`), read off the permanent as it is now:
 

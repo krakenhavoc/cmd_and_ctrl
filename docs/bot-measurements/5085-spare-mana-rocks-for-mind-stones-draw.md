@@ -6,7 +6,7 @@ declared `draws: 1`; the price was the cause. The card is
 `Weights.Hand` (1.20) and the stone its board value as an untapped mana
 source (`ManaSource`, 1.00), so the activation netted 0.20, under
 `PassThreshold` (0.25) in every window. `PriceSpareManaSources` prices a
-spare rock at `SpareManaSourceCost` (0.50; [bot.md](../bot.md#sacrifices)),
+spare rock at `SpareManaSourceCost` (0.50; [bot.md](../bot/sacrifices.md)),
 and it **ships on**. `heuristic-nosparemana` seats today's heuristic
 with it off. The position tests (`heuristic/spare_mana_test.go`) and the
 real-engine regression (`aiseat/mind_stone_bot_test.go`) hold both

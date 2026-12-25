@@ -3,9 +3,9 @@
 Round 6 of the attack area: `Config.AttackFreeBlocks`,
 `Config.AttackDeathTriggers`, `Config.AttackTokenTrades`,
 `Config.AttritionOpenSeats` (see
-[bot.md](../bot.md#an-attacker-goes-at-a-seat-it-connects-with-6609-s75))
+[bot.md](../bot/6609-an-attacker-goes-at-a-seat-it-connects-with.md))
 and `Config.FocusByDamage` (see
-[bot.md](../bot.md#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)).
+[bot.md](../bot/6608-an-attacker-is-charged-what-it-is-worth-at-home.md)).
 All runs: develop `3b2996c94` plus the change, `boteval strength`,
 curated tables, four seats, `--rotate --lockstep`, turn budget 60, 144
 games each, 2026-12-16 UTC, the dump from `work/s82-cards` with its 35

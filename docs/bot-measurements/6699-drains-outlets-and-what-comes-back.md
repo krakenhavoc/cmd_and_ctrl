@@ -1,6 +1,6 @@
 # Drains, outlets and what comes back (#6699, S75)
 
-The second pass at #6699 ([bot.md](../bot.md#a-graveyard-card-by-what-it-does-when-it-comes-back-6699-s75)):
+The second pass at #6699 ([bot.md](../bot/6699-a-graveyard-card-by-what-it-does-when-it-comes-back.md)):
 ten switches, four cards declared (Eternal Witness, Titania, Lhurgoyf,
 Mortivore) and `size_counts: "all_graveyards_creature"`. Nine known misses pass
 and leave `known-misses.txt`. Each misses again with its switch off

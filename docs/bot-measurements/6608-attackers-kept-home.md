@@ -1,7 +1,7 @@
 # Attackers kept home (#6608, S75)
 
 `Config.AttackKeepsBlockers` (see
-[bot.md](../bot.md#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)).
+[bot.md](../bot/6608-an-attacker-is-charged-what-it-is-worth-at-home.md)).
 All runs: develop `43f689f79` plus the change, four seats, `--rotate
 --lockstep`, turn budget 60, 2026-12-15 UTC, the dump from
 `work/s82-cards` with its 35 `reversible_card` printings flattened.
@@ -34,7 +34,7 @@ mistakes with no regression.
 
 **Second slice: attack pumps and trample in the crack-back.**
 `Config.CrackBackAttackPumps` and `Config.CrackBackTrample` (see
-[bot.md](../bot.md#an-attacker-is-charged-what-it-is-worth-at-home-6608-s75)),
+[bot.md](../bot/6608-an-attacker-is-charged-what-it-is-worth-at-home.md)),
 with Goreclaw's attack trigger declared (`fires: self_attacks`,
 `team_pump`, `team_pump_min_power` 4). The 34 strength positions whose
 frozen views show Goreclaw now carry that declaration, as a live view

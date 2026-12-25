@@ -29,7 +29,7 @@ mulligans) and 335 replays. Every game had a winner.
 
 No keep or mulligan rule loses to the other choice. The London bottom
 had two wrong shapes in 105 picks, fixed by `Config.OpeningBottomSpells`
-(#7179, [bot.md](../bot.md#which-cards-a-keep-puts-on-the-bottom-3615)): five
+(#7179, [bot.md](../bot/3615-which-cards-a-keep-puts-on-the-bottom.md)): five
 lands and one spell kept in six (155006, 160005, 160012) or four and one
 in five (155019), and an off-colour seven-drop kept over Talisman of
 Hierarchy (160008).

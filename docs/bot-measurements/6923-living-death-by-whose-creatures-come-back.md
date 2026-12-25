@@ -6,7 +6,7 @@ creatures came back into Purphoros and Witty Roastmaster and killed two
 seats in one resolution (A 13012 sw). The card now declares a sacrifice
 sweep and `returns_graveyard_creatures`, and `Config.PriceMassReturns`
 prices the returns (bot.md [Living Death, by whose creatures come
-back](../bot.md#living-death-by-whose-creatures-come-back-6923-s75)).
+back](../bot/6923-living-death-by-whose-creatures-come-back.md)).
 `mass_return_test.go` pins it both ways: refused at 7 life into 17 entry
 damage (the undeclared card was cast there), and cast when the bot's own
 graveyard holds four 6/6s. `mass-return-6cbdd795-1300-s3` is the A 13012
@@ -32,7 +32,7 @@ games or the suite.
 ## A returning payoff the policy saw earlier (#6923, S75)
 
 `Config.RememberEnterPayoffs` (bot.md [Living Death, by whose creatures
-come back](../bot.md#living-death-by-whose-creatures-come-back-6923-s75)).
+come back](../bot/6923-living-death-by-whose-creatures-come-back.md)).
 `TestLivingDeathRemembersAReturningRoastmaster` pins it: at 6 life, with
 Witty Roastmaster and five other creatures in an opponent's graveyard and
 four 6/6s in the bot's, a policy that saw Roastmaster's rows on the

@@ -1,7 +1,7 @@
 # Held removal keeps its mana (#6770, S75)
 
 `Config.HoldRemovalMana` (bot.md [Held removal keeps its
-mana](../bot.md#held-removal-keeps-its-mana-6770-s75)) makes held instant
+mana](../bot/6770-held-removal-keeps-its-mana.md)) makes held instant
 removal a hold card for `HoldUpMana`. `removal_mana_test.go` pins round
 11's A 11034 sw window: on four Swamps with Infernal Grasp held for
 Torbran, the bot passes rather than tapping out for Falkenrath Noble (with
