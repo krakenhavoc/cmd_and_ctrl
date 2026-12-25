@@ -116,6 +116,40 @@ func (p *Policy) bestPickOf(st *state, m legal.Move, v float64) (int, bool) {
 	return best.index, true
 }
 
+// weakPickWaits reports whether m, priced v, is a cast in the bot's own turn
+// at noncreature permanents alone, of a card held at a better pick whose hold
+// is worth as much as v (Config.WeakPickKeepsCard, #7631).
+//
+// No hold covers a noncreature pick, so any such pick over the bar let the
+// card go, and bestPickOf then moved the cast to the held pick: Abrade at
+// Commander's Sphere (+1.20) became Abrade at a 2/2 Archivist of Oghma
+// (+2.62) at sorcery speed (seed 11500100), the cast hold_removal.go had just
+// held. The hold is worth holdRemovalShare of its cast, as holdUp and
+// takeSpendsHeld price it, so a free pick worth no more than that is no
+// reason to spend the card now. A better one still is: holding the card for
+// its best pick whatever the free pick is worth was measured twice, and lost
+// or gained nothing (#6767). So is a best pick worth KeepAnswerThreat or more:
+// that is a real threat, and KeepBestPick removes it now as before. Held, the
+// bot went on to spend the mana that paid Diluvian Primordial's ward and took
+// a 1/1 with Withering Torment instead (seed 11500100).
+func (p *Policy) weakPickWaits(st *state, m legal.Move, v float64) bool {
+	if !p.cfg.WeakPickKeepsCard || !p.cfg.KeepBestPick || !st.myTurn || m.Kind != legal.KindCast || st.opponentOnStack() {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	best, ok := st.heldPickBest[cp.InstanceID]
+	if !ok || best.value >= p.cfg.KeepAnswerThreat || v > holdRemovalShare*best.value || len(cp.Targets) == 0 {
+		return false
+	}
+	for _, t := range cp.Targets {
+		bc := st.bf[t.ID]
+		if t.Kind != "card" || bc == nil || bc.Controller == st.me || isCreature(bc) {
+			return false
+		}
+	}
+	return true
+}
+
 // attackerSaved is what removing the attacker id saves this combat
 // (Config.BestPickInCombat): the life curve's price of its combat damage
 // on top of everything else attacking the bot, or on its commander-damage

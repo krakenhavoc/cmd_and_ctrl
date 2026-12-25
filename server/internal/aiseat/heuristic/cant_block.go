@@ -87,23 +87,31 @@ func (p *Policy) cantBlockValue(st *state, picks []*protocol.CardView) float64 {
 		if !mine {
 			continue
 		}
-		before := p.swingAt(st, o)
-		killsBefore := p.lethalPushAs(st, o, nil)
-		st.noBlock = map[string]bool{}
-		for _, c := range picks {
-			st.noBlock[c.InstanceID] = true
-		}
-		after := p.swingAt(st, o)
-		killsAfter := p.lethalPushAs(st, o, nil)
-		st.noBlock = nil
-		// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
-		gain := after - before + p.commanderTrackOpened(st, o, picks)
-		if killsAfter && !killsBefore {
-			gain += p.cfg.LethalBonus
-		}
-		best = max(best, gain)
+		best = max(best, p.cantBlockGain(st, st, o, picks))
 	}
 	return best
+}
+
+// cantBlockGain is what the bot's attack at seat o gains when the picks
+// cannot block: the attack on then's board without them, less the attack on
+// st's with them. then is st itself, or st with the creatures the picks'
+// removal hands over (opened_attack_return.go).
+func (p *Policy) cantBlockGain(st, then *state, o *SeatEval, picks []*protocol.CardView) float64 {
+	before := p.swingAt(st, o)
+	killsBefore := p.lethalPushAs(st, o, nil)
+	then.noBlock = map[string]bool{}
+	for _, c := range picks {
+		then.noBlock[c.InstanceID] = true
+	}
+	after := p.swingAt(then, o)
+	killsAfter := p.lethalPushAs(then, o, nil)
+	then.noBlock = nil
+	// #7715 (cmdr_track_opened.go): the commander hit a chump stops.
+	gain := after - before + p.commanderTrackOpened(then, o, picks)
+	if killsAfter && !killsBefore {
+		gain += p.cfg.LethalBonus
+	}
+	return gain
 }
 
 // swingAt is the bot's attack at seat def as its attack planner would

@@ -1612,8 +1612,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)
 	targetV -= waste
-	if p.onlyRemovesOwn(st, card, cp, targets) {
-		// #7631 (own_removal.go): it does nothing else.
+	if p.onlyRemovesOwn(st, card, cp, targets) || p.removesNothing(card, cp, targets) {
+		// #7631 (own_removal.go, up_to_removal.go): it does nothing else.
 		idleProxy = 1
 	}
 	// data35: an edict bullet at a player with nothing to sacrifice

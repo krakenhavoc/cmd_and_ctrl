@@ -360,7 +360,7 @@ func (p *Policy) lookaheadPrices(ctx context.Context, st *state, moves []legal.M
 		} else {
 			v, reason = p.valueOf(st, moves[i])
 		}
-		if v <= threshold || p.holdsRemoval(st, moves[i]) || p.holdsDraw(st, moves[i]) || p.holdsFlash(st, moves[i]) ||
+		if v <= threshold || p.holdsRemoval(st, moves[i]) || p.weakPickWaits(st, moves[i], v) || p.holdsDraw(st, moves[i]) || p.holdsFlash(st, moves[i]) ||
 			(p.cfg.SinkManaLast && p.manaSink(st, moves[i])) {
 			continue
 		}

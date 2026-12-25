@@ -1110,7 +1110,7 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// #6767 (stack_graveyard_kill.go): nor has an answer to what kills
 		// the bot as the stack resolves.
 		once := p.castOfferedOnce(st, moves[i]) || p.answersGraveyardKill(st, moves[i])
-		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v)) {
+		if !once && (p.holdsRemoval(st, moves[i]) || p.holdsThroughChip(st, moves[i], v) || p.weakPickWaits(st, moves[i], v)) {
 			// #6596 (hold_removal.go): instant removal that clears no
 			// blocker now waits for an opponent's turn. It is not this
 			// window's best move either, so no plan is weighed against it.
