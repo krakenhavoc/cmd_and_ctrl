@@ -261,6 +261,11 @@ type PurposeView struct {
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
+	// Storm: how many storm triggers the spell has (CR 702.40, #8330),
+	// each a copy for every other spell cast before it this turn. Read
+	// off the card's rows, never declared. Not an amount of this purpose,
+	// so Priced does not count it.
+	Storm int `json:"storm,omitempty"`
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
@@ -1120,6 +1125,8 @@ func (p *PurposeView) Priced() bool {
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
+	// Nor storm, which orders the turn plan's casts (#8330, plan_storm.go).
+	q.Storm = 0
 	// Nor does what a spell needs to do anything (#7442).
 	q.NeedsLandTypes = ""
 	// Nor does a whole-hand discard, which only orders casts (#7634).
@@ -1886,6 +1893,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
+		Storm:                       p.Storm,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
 		StunsTarget:                 p.StunsTarget,

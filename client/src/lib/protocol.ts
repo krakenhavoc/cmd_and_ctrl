@@ -5634,6 +5634,9 @@ export interface PurposeView {
   copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
+  // #8330: how many storm triggers the spell has (CR 702.40), read off its
+  // rows: each copies it once per other spell cast before it this turn.
+  storm?: number;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
