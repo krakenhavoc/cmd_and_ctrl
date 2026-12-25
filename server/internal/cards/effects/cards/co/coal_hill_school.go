@@ -17,7 +17,8 @@ import (
 // in the command zone (CR 901.7), and the planar controller controls them
 // (CR 901.6). The first watches every player's cast; "historic" is an
 // artifact, a legendary or a Saga (CR 700.6), read off the spell on the
-// stack, and the caster draws. The chaos ability (CR 311.7) targets a
+// stack, and the caster draws (TheCasterDraws, so the order check reads
+// it, #8089). The chaos ability (CR 311.7) targets a
 // historic card in the planar controller's graveyard; with none it is
 // removed without a prompt (CR 603.3d).
 //
@@ -29,9 +30,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, aPlayerCastAHistoricSpell, "Coal Hill School — that player draws a card",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.DrawCards{Player: effects.TriggeringActor(item), N: 1}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.TheCasterDraws{N: 1})),
 			effects.Targeting(effects.WheneverChaosEnsues("Coal Hill School — return target historic card from your graveyard to your hand", effects.ReturnTargetCardToHand),
 				effects.TargetCardInGraveyard("target historic card from your graveyard", effects.B14Historic(), effects.YouOwn())),
 		},
