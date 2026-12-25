@@ -3550,6 +3550,13 @@ type Config struct {
 	// `heuristic-without:SweepStopsNextKill`) a wipe at low life is priced
 	// by the board it takes, as at any life.
 	SweepStopsNextKill bool
+	// HeldSweepChargesBody charges a permanent cast in the bot's own main
+	// phase the share of its body that a sweep in hand would remove, when
+	// that sweep is payable now but not beside the body and is worth
+	// casting on today's board (held_sweep_body.go, #8078, bot88). Off (the
+	// baseline and `heuristic-without:HeldSweepChargesBody`) the body is
+	// priced alone, and the bot can cast its commander into its own wipe.
+	HeldSweepChargesBody bool
 	// CastBeforeLoot charges an activation that discards on resolution
 	// (Lord Windgrace's +2) what each card it must discard is worth to
 	// keep, when the window also offers that card's cast
@@ -8696,7 +8703,9 @@ func DefaultConfig() Config {
 		PriceColoredSweeps:  true,
 		SweepXFloor:         true,
 		// #8077: at low life, the wipe that stops the next lethal attack.
-		SweepStopsNextKill:   true,
+		SweepStopsNextKill: true,
+		// #8078: a body cast in place of its own castable wipe pays for it.
+		HeldSweepChargesBody: true,
 		SurviveSavesByThreat: true,
 		PriceNinjutsu:        true,
 		// #7009: encore, unearth and Skeleton Crew by what they return.
@@ -10806,6 +10815,7 @@ func BaselineConfig() Config {
 	c.PriceColoredSweeps = false
 	c.SweepXFloor = false
 	c.SweepStopsNextKill = false
+	c.HeldSweepChargesBody = false
 	c.CastBeforeLoot = false
 	c.PlanHandDiscardsLast = false
 	c.PriceMayRummage = false
@@ -11663,7 +11673,10 @@ type state struct {
 	wardReadsAttached bool
 	// landChoices are the legal drops whose sequencing can differ (#4317).
 	landChoices []legal.Move
-	landUnlocks map[string]bool
+	// heldSweepCasts memoizes heldSweepCast: a held sweep's best cast on
+	// offer this decision, by its instance (#8078, held_sweep_body.go).
+	heldSweepCasts map[string]heldSweepCastOffer
+	landUnlocks    map[string]bool
 	// landSpend caches landRaisesSpend by land instance (#6765).
 	landSpend map[string]bool
 	// landTwoTurns caches taplandNowOverTwoTurns by "slow/fast" land

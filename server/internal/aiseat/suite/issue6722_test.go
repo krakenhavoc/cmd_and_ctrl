@@ -58,8 +58,11 @@ func TestTheWipeThatSavesItIsCast(t *testing.T) {
 			t.Errorf("%s: the pinned heuristic (%s) casts the wipe too; the position no longer tells the fix apart", r.ID, pinned.Commit)
 		}
 	}
+	// #8078's HeldSweepChargesBody also casts the Act first: it charges
+	// Kynaios for the held Act that would kill him. Both are off here.
 	cfg := heuristic.DefaultConfig()
 	cfg.PlanSweepsPaidFirst = false
+	cfg.HeldSweepChargesBody = false
 	for _, r := range Run(ctx, positions, heuristic.NewWithConfig(cfg), RunOptions{}).Results {
 		if r.ID == "judged-f855b256-1803-s3" && r.Outcome == OutcomeAgree {
 			t.Errorf("%s: with PlanSweepsPaidFirst off the plan still casts the Act first; the switch is not what fixes it", r.ID)

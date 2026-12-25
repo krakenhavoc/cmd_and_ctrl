@@ -1775,6 +1775,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
 		}
+		// #8078 (held_sweep_body.go): and the body its own castable wipe
+		// would take.
+		if hv, why := p.heldSweepBodyCost(st, m, card, cp); hv > 0 {
+			v -= hv
+			finisherWhy += why
+		}
 		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
 		v += p.refundedDrawPayoffs(st, m)
 		// #7653: the token copy a paid offspring cost makes (offspring.go).
