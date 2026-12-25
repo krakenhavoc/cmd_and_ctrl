@@ -31,11 +31,32 @@ func WheneverYouGainLifeTargetOpponentLosesThatMuch(label string) game.Triggered
 			item.Params.Amount = ev.Amount
 			return item
 		},
-		Effect: func(g *game.Game, item *game.StackItem) error {
-			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-				return nil
-			}
-			return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Targets[0].ID, -item.Params.Amount)
-		},
+		// #8064: a declared step, so the trigger-order check can compare
+		// it with the rest of its batch.
+		Effect: Do(TargetPlayerLosesItemAmount{}),
 	}
+}
+
+// TargetPlayerLosesItemAmount is "target <player> loses that much life":
+// the first legal player target (CR 608.2b) loses the item's own
+// Params.Amount, the amount its Build froze as the trigger was put on the
+// stack. Life loss, not damage. Its footprint is a targeted loss read off
+// the item (game.FootprintStep.AmountFromItem, #8064).
+type TargetPlayerLosesItemAmount struct{}
+
+func (TargetPlayerLosesItemAmount) Apply(ctx *Context) error {
+	if ctx.Item == nil || ctx.Item.Params.Amount <= 0 {
+		return nil
+	}
+	for _, t := range ctx.LegalTargets() {
+		if t.Kind != game.TargetPlayer {
+			continue
+		}
+		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), t.ID, -ctx.Item.Params.Amount)
+	}
+	return nil
+}
+
+func (TargetPlayerLosesItemAmount) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, AmountFromItem: true}, true
 }

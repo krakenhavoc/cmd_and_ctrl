@@ -347,10 +347,12 @@ type FootprintStep struct {
 	// step reads: all of it for a FootprintCondPlayers, and besides the
 	// battlefield for a FootprintCondBoard (#7660).
 	PlayerReads []FootprintPlayerRead
-	// AmountFromItem marks a FootprintLoseLifeEachOpponent step whose
-	// amount is the item's own Params.Amount, frozen as the trigger was
-	// put on the stack (S82 S8-01, Lurking Spinecrawler: "for each of
-	// that spell's colors, each opponent loses 1 life"). N is unused.
+	// AmountFromItem marks a FootprintLoseLifeEachOpponent or
+	// FootprintTargetPlayerLosesLife step whose amount is the item's own
+	// Params.Amount, frozen as the trigger was put on the stack (S82
+	// S8-01, Lurking Spinecrawler: "for each of that spell's colors, each
+	// opponent loses 1 life"; #8064, Sanguine Bond: "target opponent
+	// loses that much life"). N is unused.
 	AmountFromItem bool
 	// TokenNonland marks a FootprintCreateToken step whose template is
 	// known not to be a land: it has a type line, and land is not on it.
@@ -1319,9 +1321,11 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	params := t.Params
 	params.Ability = nil
-	if comparesItemAmount(row.Footprint) {
-		// The amount a FootprintCondSourceSize step compares with is a
-		// constant of the item, as an X from its cast is (#7455).
+	if comparesItemAmount(row.Footprint) || readsItemAmount(row.Footprint) {
+		// The amount a FootprintCondSourceSize step compares with, or an
+		// AmountFromItem step loses (#8064), is a constant of the item,
+		// frozen as it was put on the stack, as an X from its cast is
+		// (#7455).
 		params.Amount = 0
 	}
 	// An X the engine stamped from its own cast record (XFromCast) is a
@@ -1441,6 +1445,17 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintCondition:
 		default:
+			return true
+		}
+	}
+	return false
+}
+
+// readsItemAmount reports a footprint with a step whose amount is the
+// item's frozen Params.Amount (FootprintStep.AmountFromItem).
+func readsItemAmount(steps []FootprintStep) bool {
+	for _, s := range steps {
+		if s.AmountFromItem {
 			return true
 		}
 	}
@@ -1637,9 +1652,13 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if target == uuid.Nil {
 			return false
 		}
+		n := s.N
+		if s.AmountFromItem {
+			n = t.Params.Amount
+		}
 		a.playerReads[target] = true
 		a.life[target] |= lifeDown
-		a.lifeLoss[target] += s.N
+		a.lifeLoss[target] += n
 		a.emit(EventChangeLife)
 	case FootprintLoseLifeEachOpponent:
 		// The source is passed on as the loss's attribution and nothing
