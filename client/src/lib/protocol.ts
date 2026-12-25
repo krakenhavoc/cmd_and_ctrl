@@ -5645,6 +5645,11 @@ export interface PurposeView {
     one_of?: string[];
   };
   extra_combat?: number;
+  // #8287, #8300: who attacks in those phases: "attacked" (the creatures
+  // that attacked this turn, untapped by it), "vigilant" (the untapped
+  // ones, given vigilance) or "untapped" (every creature its controller
+  // controls, untapped by it).
+  extra_combat_attackers?: "attacked" | "vigilant" | "untapped";
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip
   // (CR 614.10).

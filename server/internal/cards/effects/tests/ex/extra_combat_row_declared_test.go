@@ -1,4 +1,4 @@
-package testst
+package testsex
 
 import (
 	"testing"
