@@ -261,6 +261,12 @@ type TriggerTraits struct {
 	// counter on it" is worth something to its controller, so it is not
 	// one.
 	ExilesDyingCard bool
+	// OpponentsDyingCard is a take, exile or move of a card only an
+	// opponent's creature left (Patron of the Vein's "a creature an
+	// opponent controls dies"), and ExilesItself a trigger that exiles
+	// its own card from the graveyard (Skyfisher Spider's "if you do,
+	// exile this card"), trig50.
+	OpponentsDyingCard, ExilesItself bool
 	// CountersOnEntering is a trigger that puts a +1/+1 counter on the
 	// creature whose entering triggered it (Llanowar Reborn's graft,
 	// "move a +1/+1 counter from this land onto it"; The Great Henge),
@@ -834,6 +840,9 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	// whole; its label reads "exile the creature and …".
 	t.ExilesDyingCard = dyingCardExile.MatchString(strings.ToLower(withoutQuotedAbilities(item.AbilityText))) ||
 		has("— exile the creature and")
+	// The condition names whose creature died; the effect text has none.
+	t.OpponentsDyingCard = strings.Contains(strings.ToLower(item.AbilityText), "opponent controls dies")
+	t.ExilesItself = has("exile this card") || has("exile this creature")
 	t.MakesEnergy, t.SpendsEnergy, t.CountsEnergy = energyUse(text)
 	t.SpendsHitCounter = has("remove a hit counter")
 	// Ravenloft Adventurer's "for each card they own in exile with a hit
@@ -2923,6 +2932,20 @@ var triggerOrderRules = []triggerOrderRule{
 		// Rider's trigger puts it on the bottom of its owner's
 		// library; the Vat's "may" lets the player decline.
 		return b2f(a.TakesDyingCard && !a.MovesDyingCard && b.MovesDyingCard)
+	}},
+	{"a count of your graveyard before a dying card leaves it", func(a, b TriggerTraits, _ int) float64 {
+		// trig50: Hallowed Spiritkeeper's "X is the number of creature
+		// cards in your graveyard" counts itself and the creatures that
+		// died beside it, so it goes before Nightmare Shepherd's or Mimic
+		// Vat's exile of one of them, and before a dying card's own "put
+		// it on the bottom of its owner's library". The count moves no
+		// card, so the take that follows finds the card all the same. A
+		// count that takes or moves a dying card itself keeps its place.
+		// A count that exiles its own card (Skyfisher Spider) would take
+		// it from the Vat, so it keeps its place, and an exile of an
+		// opponent's creature leaves the count alone.
+		return b2f(a.CountsOwnGraveyard && !a.TakesDyingCard && !a.ExilesDyingCard && !a.MovesDyingCard && !a.ExilesItself &&
+			(b.TakesDyingCard || b.ExilesDyingCard || b.MovesDyingCard) && !b.OpponentsDyingCard)
 	}},
 	{"counters on the creature that entered before what reads its size", func(a, b TriggerTraits, _ int) float64 {
 		// #7101: Llanowar Reborn's graft before Pantlaza, Sun-Favored's

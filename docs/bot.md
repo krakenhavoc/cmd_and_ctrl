@@ -3291,7 +3291,14 @@ return before Gray Merchant of Asphodel's drain): devotion counts the
 mana symbols of the permanents there as the drain resolves, and a plain
 token has no mana cost, so it is not moved (#7096). Mimic Vat's optional
 imprint resolves before Patron of the Vein's exile of the same dying card,
-whose counters do not depend on the exile (#7100). Nightmare Shepherd's
+whose counters do not depend on the exile (#7100). A count of its
+controller's own graveyard (Hallowed Spiritkeeper's and Seed Guardian's "X
+is the number of creature cards in your graveyard", Graveblade Marauder)
+goes before such a take or exile of a dying card, and before a dying
+card's own move: the count moves no card, so the take finds its card
+afterwards. A count that exiles its own card (Skyfisher Spider) and an
+exile of an opponent's creature (Patron of the Vein) keep their places
+(#8124). Nightmare Shepherd's
 "you may exile it. If you do, create a token that's a copy" (Kinzu's
 "pay 2 life and exile it", Timothar's "pay {1}") is the same kind of take,
 so it resolves before Moldgraf Monstrosity's "exile it, then return two
