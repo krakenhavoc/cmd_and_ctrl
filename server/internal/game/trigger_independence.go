@@ -2046,6 +2046,9 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 			}
 			continue
 		}
+		if pinnedExileInsteadRecord(se) {
+			continue
+		}
 		for _, m := range se.Mods {
 			if !characteristicModKinds[m.Kind] {
 				return "", true
@@ -2053,6 +2056,40 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		}
 	}
 	return "", false
+}
+
+// pinnedExileInsteadRecord reports a locked record that only sends the
+// objects it names to exile instead of wherever else they would go from
+// the battlefield: unearth's and Whip of Erebos's "if it would leave the
+// battlefield, exile it instead" (ModExileInsteadOfLeaving), and Lava
+// Coil's "if that creature would die this turn, exile it instead" pinned
+// to its one creature (ModExileIfWouldDie), each mod with nothing on it
+// but its kind. ADR 0018's amendment of 2026-12-25 (#8093) reads past
+// it. Its objects are fixed and its effect is a fixed redirection of
+// their exit, so it changes the same exits in either order: a step that
+// sacrifices, bounces or exiles one is declared as a move to a
+// graveyard, a hand or exile, a superset of what happens, and a watcher
+// of the death it prevents still counts as a reactor. When the object
+// leaves, the record ends with it (CR 400.7), which no step reads, so
+// its duration's pin is not a ripple either (writtenObjectsRippleLocked).
+// A live-set record (Scope set: Flaying Tendrils, Cosmic Intervention),
+// one that exiles a linked card too, or one with any other mod is not
+// this.
+func pinnedExileInsteadRecord(se *ScopedEffect) bool {
+	if se.Scope != ScopeNone || len(se.Mods) == 0 || len(se.Affected) == 0 {
+		return false
+	}
+	for _, m := range se.Mods {
+		if m.Kind != ModExileInsteadOfLeaving && m.Kind != ModExileIfWouldDie {
+			return false
+		}
+		rest := m
+		rest.Kind = ""
+		if !reflect.ValueOf(rest).IsZero() {
+			return false
+		}
+	}
+	return true
 }
 
 // combatDeclarationModKinds are the mods read only as attackers or
@@ -2478,6 +2515,9 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 		}
 	}
 	for i := range g.ScopedEffects {
+		if pinnedExileInsteadRecord(&g.ScopedEffects[i]) {
+			continue
+		}
 		if mentionsAnyID(reflect.ValueOf(g.ScopedEffects[i].Duration), written, seen) {
 			return true
 		}

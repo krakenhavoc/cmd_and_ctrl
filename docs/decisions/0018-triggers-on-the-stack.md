@@ -6191,3 +6191,36 @@ No snapshot, wire or closure-field change. The conformance test's declaration no
   legend still ask.
 
 **Back-out.** Dropping the four `.Footprint` declarations brings every prompt back.
+
+## Amendment 2026-12-25 (nineteenth) — a record that only sends its own objects to exile leaves the board readable (#8093) · Accepted · S75
+
+The trig43 audit (evidence on #8000) and the trig46 audit found unearth's "if it would leave the battlefield, exile it
+instead" making the whole board opaque for as long as the unearthed creature is out. It is a `ScopeNone` record pinned to
+that creature whose mod (`ModExileInsteadOfLeaving`) is not a characteristic change, so the eleventh amendment's rule
+for locked records refused it, and every batch at the table asked "Something in play could change how these triggers
+resolve". Lava Coil's and Disintegrate's "if that creature would die this turn, exile it instead" pinned to one creature
+(`ModExileIfWouldDie`) is the same record.
+
+1. **The rule.** `pinnedExileInsteadRecord`: a `ScopeNone` record whose every mod is `ModExileInsteadOfLeaving` or
+   `ModExileIfWouldDie` with nothing on it but its kind no longer makes the board opaque, and its duration's pin on its
+   object is not a ripple (`writtenObjectsRippleLocked`).
+2. **The argument.** The objects are fixed and the effect is a fixed redirection of their exit to exile (CR 614.1a),
+   so it changes the same exits in either order. A step that sacrifices, bounces or exiles such an object is declared as
+   a move to a graveyard, a hand or exile, a superset of what happens, so what it can conflict with is already the
+   check's: a watcher of the death or the zone move still reacts, an intervening "if" on the board or a graveyard still
+   sees it, and two items on one object still tie. When the object leaves, the record ends with it (CR 400.7), which no
+   step reads.
+3. **Not covered.** A live-set record (`Scope` set: Flaying Tendrils' "if a creature would die this turn", Cosmic
+   Intervention), one that also exiles a linked card (`ExileLinked`), a damage-prevention record (Morningtide's Light's
+   "prevent all damage that would be dealt to you", #8094) and any other mod still make the board opaque.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_exile_instead_test.go`: an unearthed creature beside God-Pharaoh's Statue and a
+  delayed draw, unearth's own exile, a sacrifice of the creature, and Lava Coil's record on a creature all resolve with no
+  prompt, and the sacrificed creature ends in exile. Zulaport Cutthroat beside the sacrifice, Platoon Dispenser's "if",
+  and a live-set record still ask.
+
+**Back-out.** Dropping the two `pinnedExileInsteadRecord` calls brings every prompt back.
