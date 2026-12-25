@@ -105,6 +105,16 @@ func TestAnswersNowProtectAgainstAnUnblockedAttackerAtYou(t *testing.T) {
 	for _, step := range []game.Step{game.StepDeclareBlockers, game.StepFirstStrikeDamage} {
 		t.Run(string(step), func(t *testing.T) {
 			b := newUnblockedBoard(t)
+			if step == game.StepFirstStrikeDamage {
+				// #8347: a double striker, so its damage is still to come.
+				b.g.WithWriteLock(func() {
+					for i := range b.g.Battlefield.Cards {
+						if c := &b.g.Battlefield.Cards[i]; c.InstanceID == b.attackers[0] {
+							c.Keywords = []string{"double strike"}
+						}
+					}
+				})
+			}
 			b.fight(t, b.me.ID, false, step)
 			b.check(t, map[string]string{
 				// Nothing here stops the damage.

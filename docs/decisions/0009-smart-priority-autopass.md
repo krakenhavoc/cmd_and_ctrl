@@ -5004,3 +5004,43 @@ develop: Steel Overseer and Evolution Witness's adapt are `false` under Day of
 Judgment and `true` under Pyroclasm. #7704's table
 (`TestAnswersNowSurviveReadsWhatASweepDoes`) now expects the new kinds. The
 change is server-side only, with no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8347): after first-strike damage, only creatures still to deal damage keep combat answers
+
+**Problem.** The first-strike damage step matched combat the way declare
+blockers does: a creature of yours blocking or blocked matched `protect`,
+`survive`, `sac_outlet` and `prevent`, and an unblocked attacker at you
+matched `protect` and `prevent`. After that step's damage, though, only
+creatures that had neither first strike nor double strike as it began, and
+creatures with double strike, deal combat damage again (CR 510.4). So when
+your first striker had killed its blocker, when your blocker had survived a
+first striker without double strike, or when a first striker had already
+hit you unblocked, Selfless Spirit, a regeneration row or a Fog was
+`answers_now: true` with nothing left for it to answer. pass56 counted 27
+such stops in 16 games and the bot used none of them.
+
+**Decision.** In the first-strike damage step, a creature of the seat's
+counts for the saving kinds only while a creature it fights (an attacker
+it blocks, or a creature blocking it) is still to deal regular combat
+damage. An unblocked attacker at the seat counts for `protect` and
+`prevent` only while it is still to deal regular damage. `pump` and
+`combat_grant` match while a creature of the seat's in combat is either
+still in danger or still to deal damage itself. "Still to deal regular
+damage" is the engine's own record (`Game.DealsRegularCombatDamageForEffect`,
+which reads `participatesInStepLocked`), so a creature that loses first
+strike in the window still counts. Declare blockers is unchanged. Owner
+answer 4 ("Sacrifice this creature" on an attacking or blocking creature),
+an opponent's item on the stack, the hold-priority toggle, the stops grid
+and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowFirstStrikeDone` (internal/legal) fails on
+develop. Your first striker that killed its blocker matches nothing, and
+an opponent's first striker that hit you unblocked matches nothing. A
+double striker keeps `pump` and `combat_grant`, a first striker whose
+blocker survived keeps every kind, and a regular attacker beside the first
+striker keeps `protect` and `prevent`. `TestAnswersNowByKind`'s new case
+reads your blocker after a first striker as `pump` and `combat_grant`
+only. The smart-pass agreement fixture gains
+`first_strike_step_your_blocker_survive_done` (pass), and its blocker
+frame now faces a double striker. Server-side only; no wire or snapshot
+change.
