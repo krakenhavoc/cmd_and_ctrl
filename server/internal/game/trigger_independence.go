@@ -1398,6 +1398,9 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if steps, ok := keyedBodyFootprints[t.Body]; ok && t.Body != CatalogTriggeredBodyKey {
 		return g.keyedTriggerAccessLocked(t, steps)
 	}
+	if t.Body == manaRiderDispatchBody.Key() {
+		return g.manaRiderTriggerAccessLocked(t)
+	}
 	if steps, ok := delayedBodyFootprintOf(t.Body); ok {
 		return g.delayedTriggerAccessLocked(t, steps)
 	}

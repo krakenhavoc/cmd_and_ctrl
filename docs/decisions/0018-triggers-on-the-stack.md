@@ -6625,3 +6625,39 @@ No snapshot, wire or closure-field change: the declaration is data on the catalo
   beside them it still asks, counted under `reactor`.
 
 **Back-out.** Dropping `CombatDamageOnly` from the helpers (or the `damageWatchSetAside` call) brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-first) — a spend rider's trigger, with a footprint (#8157) · Accepted · S75
+
+The trig51 audit (#8157) found Path of Ancestry's "when that mana is spent to cast a creature spell that shares a
+creature type with your commander, scry 1" in 9 prompts in 3 Casual-style games, all `mardu-vampires`'s Vampire
+casts beside Edgar Markov's eminence token or City of Brass's damage: "The game can't yet compare Path of Ancestry's
+trigger with the others". A spend rider (#1547) is no catalog row: its item is keyed under `mana-rider/dispatch` by its
+registry key, so it never had a footprint.
+
+1. **One declaration, read as a delayed body's is.** `game.ManaSpendTrigger.Footprint` is the registered trigger's
+   footprint, read for an item keyed under `mana-rider/dispatch` (`manaRiderTriggerAccessLocked`) the way #8038's
+   delayed-body declaration is: only for an item that is exactly what the engine makes at the spend (the controller,
+   the label, the source, `Params.Name` and the spell paid for as `Payload[0]`, which counts as read). It is the
+   registry's to set: `effects.WhenManaSpent` derives it with `FootprintOfRow` from an `Effect` that is a `Do` of
+   footprinted steps, as `classifyFootprint` does for a catalog row, and a trigger with a target clause has none.
+2. **Path of Ancestry's effect is `Do(Scry{N: 1})`,** a scry of the spender's library, so its Vampire cast beside
+   Edgar's 1/1 token goes on with no prompt. Lapis Orb of Dragonkind's scry 2, Gilanra's draw and The Magical City's
+   counter were already a `Do` and now declare theirs too. Barracks of the Thousand's Gnome Soldier declares one the
+   check refuses (its power and toughness count the board), so its batches still ask.
+3. **Conformance.** `TestManaSpendRiderFootprintsDoOnlyWhatTheyDeclare` resolves the engine's own item
+   (`ManaRiderItemForTest`) for every registered trigger with a footprint (`ManaSpendFootprintTriggers`) and fails
+   on any change or event outside the declaration, with #8038's checks (`resolveWithinDeclaration`). A declaration
+   the check refuses on the test's board is skipped, except Path's, which must be read.
+
+No snapshot, wire or closure-field change: the footprint is data in the rider registry, which no `Game` reaches, and
+the item is built as before.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_rider_test.go`: Path's rider declares one scry 1; the conformance test above.
+- `effects/tests/to/trigger_independence_spend_rider_8157_test.go`: Edgar Markov in the command zone, a Vampire cast
+  with Path's {B}: no prompt, and Edgar's token is made (on the base it asked "can't yet compare"); with a "whenever
+  you cast a creature spell, draw a card" probe beside it, it still asks.
+
+**Back-out.** Dropping the `mana-rider/dispatch` branch of `triggerAccessLocked` (or Path's `Do`) brings the prompts
+back.

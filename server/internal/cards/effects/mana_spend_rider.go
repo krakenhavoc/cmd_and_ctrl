@@ -82,7 +82,16 @@ func SpentEntersWithCounters(kind string, n int, when ...string) game.ManaSpendR
 //
 // The effect reads "that spell" off ctx.PayloadCards()[0]; it does not
 // target it.
+//
+// An Effect that is a Do of footprinted steps declares its footprint for
+// the trigger-order check (game.ManaSpendTrigger.Footprint, #8157), as a
+// catalog row's does: Path of Ancestry's scry, Lapis Orb's scry, a draw,
+// a token. One with a target clause declares none.
 func WhenManaSpent(key string, t game.ManaSpendTrigger, when ...string) game.ManaSpendRider {
+	t.Footprint = nil
+	if t.Targets == nil {
+		t.Footprint = FootprintOfRow(game.TriggeredAbility{Effect: t.Effect})
+	}
 	game.RegisterManaSpendTrigger(key, t)
 	return game.ManaSpendRider{Kind: game.ManaRiderTrigger, Trigger: key, When: when}
 }
