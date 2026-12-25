@@ -1358,6 +1358,13 @@ type Config struct {
 	// passed under Go for the Throat at the creature. On in
 	// DefaultConfig; off in BaselineConfig.
 	DeclaredRemovalDooms bool
+	// BlockerShieldsOthers keeps a blocker off dyingAnyway's "losing its
+	// combat" read when, with it gone, the attacker's damage kills more of
+	// the blockers beside it (blocker_frees_damage.go, #8114). Off, the
+	// arena's `heuristic-without:BlockerShieldsOthers`, Whisperwood
+	// Elemental was sacrificed out of Yuma's block at +0.20 and three
+	// more blockers died. On in DefaultConfig; off in BaselineConfig.
+	BlockerShieldsOthers bool
 	// ActivationReturnsTokenCost charges an activated ability's
 	// return-a-permanent cost the whole value of a token it returns, as a
 	// cast's return cost already is (selfReturnCost, #5247): a token put
@@ -9699,6 +9706,8 @@ func DefaultConfig() Config {
 		SacrificeDyingAnyway: true,
 		// #8054: a declared removal spell's target is lost for certain.
 		DeclaredRemovalDooms: true,
+		// #8114: a blocker that soaks damage for the others is kept.
+		BlockerShieldsOthers: true,
 		// #8069: a token returned to pay an activation is lost.
 		ActivationReturnsTokenCost: true,
 		// #8100: "destroy all creatures with flying" spares the rest.
@@ -10414,6 +10423,7 @@ func BaselineConfig() Config {
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DeclaredRemovalDooms = false
+	c.BlockerShieldsOthers = false
 	c.ActivationReturnsTokenCost = false
 	c.SweepOnlyKeyword = false
 	c.DoomedLifeOutlets = false
