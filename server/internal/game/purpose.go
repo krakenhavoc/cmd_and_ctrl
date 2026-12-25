@@ -1101,6 +1101,13 @@ type Purpose struct {
 	// Dáin of the Ancient Halls "dwarf", Eivor, Battle-Ready
 	// "equipment". Refused on any other row.
 	DamageEachOpponentPerType string
+	// DamageDefenderPerType is a counted amount (#8234): the lowercase
+	// type whose permanents under the DEFENDING player's control are the
+	// damage a self_attacks row deals that player: Generous Plunderer's
+	// "damage to defending player equal to the number of artifacts they
+	// control" is "artifact". Refused on any other row, and beside a
+	// damage to each opponent.
+	DamageDefenderPerType string
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player or planeswalker the attacking creature attacks
 	// (#6724): Hellrider's 1. Refused on any other row.

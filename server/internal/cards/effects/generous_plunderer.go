@@ -49,6 +49,9 @@ func init() {
 					return AttackDeclared(ev, source)
 				},
 				Key: "Generous Plunderer — damage to defending player equal to their artifacts",
+				// #8234: what the swing's kill checks add for the seat it
+				// attacks.
+				Purpose: game.Purpose{Fires: game.FiresSelfAttacks, DamageDefenderPerType: "artifact"},
 				// The defending player is a board read at trigger time
 				// (ADR 0041 P9's fill-in Build): b17DefendingPlayer resolves
 				// the attack's target to a player once, when the attack was

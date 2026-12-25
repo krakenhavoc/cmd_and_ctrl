@@ -476,6 +476,9 @@ type state struct {
 	// selfAttackDamage is Config.SelfAttackDamage for lethalCombatWith
 	// (attack_pings.go, #6610).
 	selfAttackDamage bool
+	// defenderPerType is Config.SelfAttackDefenderDamage for the same
+	// (attack_defender_damage.go, #8234).
+	defenderPerType bool
 	// attackCountedDamage is Config.AttackCountedDamage for
 	// selfAttackDamage (attack_counted_damage.go, #7638).
 	attackCountedDamage bool
@@ -574,6 +577,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		attackPings: p.cfg.AttackPings,
 		// #6610 (attack_pings.go).
 		selfAttackDamage: p.cfg.SelfAttackDamage,
+		// #8234 (attack_defender_damage.go).
+		defenderPerType: p.cfg.SelfAttackDefenderDamage,
 		// #7638 (attack_counted_damage.go).
 		attackCountedDamage: p.cfg.AttackCountedDamage,
 		reflectedDamage:     p.cfg.ReflectedDamageKills,

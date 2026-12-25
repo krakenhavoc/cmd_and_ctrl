@@ -615,6 +615,10 @@ type PurposeView struct {
 	// self_attacks row deals to each opponent (#7638): Dáin of the
 	// Ancient Halls "dwarf".
 	DamageEachOpponentPerType string `json:"damage_each_opponent_per_type,omitempty"`
+	// DamageDefenderPerType is the lowercase type whose permanents under
+	// the defending player's control are the damage a self_attacks row
+	// deals that player (#8234): Generous Plunderer "artifact".
+	DamageDefenderPerType string `json:"damage_defender_per_type,omitempty"`
 	// DamageDefender is the damage one firing of a creature_attacks row
 	// deals the player the attacking creature attacks (#6724):
 	// Hellrider's 1.
@@ -930,7 +934,7 @@ func (p *PurposeView) Priced() bool {
 	q.AttackerMinPower = 0
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
-	q.DamageEachOpponentPerType = ""
+	q.DamageEachOpponentPerType, q.DamageDefenderPerType = "", ""
 	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
 	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
@@ -1888,6 +1892,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
 		DamageDefender:              p.DamageDefender,
 		DamageEachOpponentPerType:   p.DamageEachOpponentPerType,
+		DamageDefenderPerType:       p.DamageDefenderPerType,
 		HalvesLife:                  p.HalvesLife,
 		LoseLifeEachOpponentCounted: string(p.LoseLifeEachOpponentCounted),
 		AttackerCounters:            p.AttackerCounters,
