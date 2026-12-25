@@ -671,6 +671,22 @@ func TestAnswersNowByKind(t *testing.T) {
 		{"the first-strike damage step: your blocker", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := battlefieldCard(b.g, b.active, game.Card{
+				Name: "Double Striker", TypeLine: "Creature — Knight", ManaCost: "{W}",
+				Power: 1, Toughness: 1, Keywords: []string{"double strike"},
+			})
+			b.attack(t, a, b.seat.ID)
+			b.toBlockers(t, map[uuid.UUID]uuid.UUID{b.bear: a}, b.seat)
+			advanceTo(t, b.g, game.StepFirstStrikeDamage)
+			givePriority(b.g, b.seat)
+			return b
+		}, saving | game.AnswerCombatGrant},
+		// #8347: a first striker without double strike has dealt all its
+		// combat damage (CR 510.4), so the seat's blocker, which survived
+		// it, is in no more danger. Its own regular damage is still to
+		// come, so a pump still counts.
+		{"the first-strike damage step: your blocker, the first striker done", func(t *testing.T) *kindBoard {
+			b := newKindBoard(t, 1, false)
+			a := battlefieldCard(b.g, b.active, game.Card{
 				Name: "First Striker", TypeLine: "Creature — Knight", ManaCost: "{W}",
 				Power: 1, Toughness: 1, Keywords: []string{"first strike"},
 			})
@@ -679,7 +695,7 @@ func TestAnswersNowByKind(t *testing.T) {
 			advanceTo(t, b.g, game.StepFirstStrikeDamage)
 			givePriority(b.g, b.seat)
 			return b
-		}, saving | game.AnswerCombatGrant},
+		}, game.AnswerPump | game.AnswerCombatGrant},
 		{"the regular combat damage step after it", func(t *testing.T) *kindBoard {
 			b := newKindBoard(t, 1, false)
 			a := battlefieldCard(b.g, b.active, game.Card{

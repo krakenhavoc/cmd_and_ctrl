@@ -126,6 +126,13 @@ import (
 //     unblocked attacker is dealt no combat damage, CR 510.1b);
 //     never animate or makes_blocker, since blockers are declared
 //     (CR 509.1).
+//     In the first-strike damage step only creatures still to deal
+//     regular combat damage can hurt anything (CR 510.4, #8347): a
+//     creature of yours counts for the saving kinds only while one it
+//     fights is still to deal damage, an unblocked attacker at you
+//     counts only while it is, and pump and combat_grant need a
+//     creature of yours still in danger or still to deal damage
+//     (secondStrike).
 //
 // An activated row whose pump raises only power (powerOnlyPump, #7077)
 // matches `pump` only where power counts: a creature of yours attacking,
@@ -1312,19 +1319,38 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 	case game.StepDeclareBlockers, game.StepFirstStrikeDamage:
 		w.combatStep = true
-		var blocking, blocked, attacking, unblockedAtYou, atCreature bool
+		// #8347: after first-strike damage, only a creature still to deal
+		// regular damage can hurt anything (CR 510.4), so a creature of
+		// the seat's counts below only while it is in danger or can still
+		// deal damage itself (secondStrike). In declare blockers every
+		// combatant counts, as before.
+		fs := g.Turn.Step == game.StepFirstStrikeDamage
+		// fighting is set by a creature of the seat's a pump or a combat
+		// grant still changes something for: every one blocking or
+		// attacking in declare blockers, and after first-strike damage one
+		// in danger or still to deal damage.
+		var blocking, blocked, fighting, unblockedAtYou, atCreature bool
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == seat && c.BlockingTarget != uuid.Nil {
+			risk, live := true, true
+			if fs && c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) {
+				risk, live = secondStrike(g, c)
+			}
+			if c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) && (risk || live) {
+				fighting = true
+			}
+			if c.Controller == seat && c.BlockingTarget != uuid.Nil && risk {
 				blocking = true
 			}
 			if c.AttackingTarget == uuid.Nil {
 				continue
 			}
 			if c.Controller == seat {
-				attacking = true
 				if g.BlockedAttackerForEffect(c.InstanceID) {
-					blocked = true
+					// ownBlocked is every blocked attacker of the seat's,
+					// in danger or not: owner answer 4 and the Ballista
+					// rule (outsideDamageVerdict) read it as before.
+					blocked = blocked || risk
 					if w.ownBlocked == nil {
 						w.ownBlocked = map[uuid.UUID]bool{}
 					}
@@ -1337,7 +1363,8 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 					w.ownUnblockedAttackers[c.InstanceID] = true
 				}
 			}
-			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
+			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) &&
+				(!fs || g.DealsRegularCombatDamageForEffect(c.InstanceID)) {
 				unblockedAtYou = true
 				if c.AttackingTarget == seat {
 					w.unblockedAtPlayer = true
@@ -1357,7 +1384,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if blocking || blocked {
 			w.matched |= game.AnswerProtect | game.AnswerSurvive | game.AnswerSacOutlet | game.AnswerPrevent
 		}
-		if blocking || attacking {
+		if fighting {
 			w.matched |= game.AnswerPump | game.AnswerCombatGrant
 			w.powerPump = true
 		}
@@ -1378,6 +1405,29 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 			}
 		}
 	}
+}
+
+// secondStrike reads a creature of the seat's in the first-strike damage
+// step (#8347, CR 510.4): risk is whether a creature it fights is still
+// to deal regular combat damage (an attacker it blocks, or a creature
+// blocking it), and live whether it is still to deal some itself. A
+// blocked attacker whose blockers have all left stays live: a trample
+// grant lets it assign its damage to the player (CR 702.19e).
+func secondStrike(g *game.Game, c *game.Card) (risk, live bool) {
+	live = g.DealsRegularCombatDamageForEffect(c.InstanceID)
+	for _, a := range c.BlockedAttackers() {
+		if g.DealsRegularCombatDamageForEffect(a) {
+			risk = true
+		}
+	}
+	if c.AttackingTarget != uuid.Nil {
+		for i := range g.Battlefield.Cards {
+			if b := &g.Battlefield.Cards[i]; b.IsBlockingAttacker(c.InstanceID) && g.DealsRegularCombatDamageForEffect(b.InstanceID) {
+				risk = true
+			}
+		}
+	}
+	return risk, live
 }
 
 // seatFight is answerWindow.seatFight for `seat`: the creatures in a

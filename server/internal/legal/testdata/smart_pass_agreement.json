@@ -12258,7 +12258,7 @@
   },
   {
     "name": "first_strike_step_your_blocker_survive",
-    "note": "an opponent's first striker is blocked by the seat's creature; the first-strike damage step, the stack empty; the seat holds a survive row",
+    "note": "an opponent's double striker is blocked by the seat's creature; the first-strike damage step, the stack empty; the seat holds a survive row",
     "viewer": "00000125-0000-4000-8000-000000000000",
     "view": {
       "id": "00000126-0000-4000-8000-000000000000",
@@ -12629,7 +12629,7 @@
             "defending_player": "00000125-0000-4000-8000-000000000000",
             "mana_cost": "{W}",
             "abilities": [
-              "first strike"
+              "double strike"
             ]
           }
         ]
@@ -53010,5 +53010,620 @@
     ],
     "verdict": "pass",
     "why": "nothing is attacking, so nothing the seat holds answers anything and the ticked step has nothing to play (rule 8, #8109)"
+  },
+  {
+    "name": "first_strike_step_your_blocker_survive_done",
+    "note": "an opponent's first striker (no double strike) is blocked by the seat's creature, which survived; the first-strike damage step, the stack empty; the seat holds a survive row",
+    "viewer": "00000567-0000-4000-8000-000000000000",
+    "view": {
+      "id": "00000568-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "00000569-0000-4000-8000-000000000000",
+          "name": "krakenhavoc",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000569-0000-4000-8000-000000000000",
+            "count": 2,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000569-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000569-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000569-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000056a-0000-4000-8000-000000000000",
+                "name": "krakenhavoc's commander",
+                "owner": "00000569-0000-4000-8000-000000000000",
+                "controller": "00000569-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000056b-0000-4000-8000-000000000000",
+          "name": "Slysloth",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000056b-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000056b-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000056b-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000056b-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000056c-0000-4000-8000-000000000000",
+                "name": "Slysloth's commander",
+                "owner": "0000056b-0000-4000-8000-000000000000",
+                "controller": "0000056b-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000056d-0000-4000-8000-000000000000",
+          "name": "Bot 1",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000056d-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000056d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000056d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000056d-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000056e-0000-4000-8000-000000000000",
+                "name": "Goreclaw, Terror of Qal Sisma",
+                "owner": "0000056d-0000-4000-8000-000000000000",
+                "controller": "0000056d-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Bear",
+                "colors": [
+                  "G"
+                ],
+                "power": 4,
+                "toughness": 3,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000567-0000-4000-8000-000000000000",
+          "name": "Claude",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": [
+              {
+                "instance_id": "0000056f-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000567-0000-4000-8000-000000000000",
+                "controller": "00000567-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000570-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000567-0000-4000-8000-000000000000",
+                "controller": "00000567-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "00000571-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000567-0000-4000-8000-000000000000",
+                "controller": "00000567-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000572-0000-4000-8000-000000000000",
+                "name": "Adeline, Resplendent Cathar",
+                "owner": "00000567-0000-4000-8000-000000000000",
+                "controller": "00000567-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Human Knight",
+                "colors": [
+                  "W"
+                ],
+                "power": 1,
+                "toughness": 4,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "cast_prices": [
+                  {
+                    "cost": "{1}{W}{W}",
+                    "printed": true
+                  }
+                ],
+                "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
+                "abilities": [
+                  "vigilance"
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 4,
+        "cards": [
+          {
+            "instance_id": "00000573-0000-4000-8000-000000000000",
+            "name": "Seat Bear",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "controller": "00000567-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "damage_marked": 1,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "blocking_target": "00000574-0000-4000-8000-000000000000",
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000575-0000-4000-8000-000000000000",
+            "name": "Other Bear",
+            "owner": "0000056d-0000-4000-8000-000000000000",
+            "controller": "0000056d-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000576-0000-4000-8000-000000000000",
+            "name": "Relic (survive)",
+            "owner": "00000567-0000-4000-8000-000000000000",
+            "controller": "00000567-0000-4000-8000-000000000000",
+            "type_line": "Artifact",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "activated_abilities": [
+              {
+                "index": 0,
+                "label": "Answer: survive",
+                "ref": "own:0",
+                "purpose": {
+                  "answers": [
+                    "survive"
+                  ]
+                }
+              }
+            ],
+            "ability_rows": [
+              {
+                "kind": "activated",
+                "label": "Answer: survive",
+                "purpose": {
+                  "answers": [
+                    "survive"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "instance_id": "00000574-0000-4000-8000-000000000000",
+            "name": "First Striker",
+            "owner": "00000569-0000-4000-8000-000000000000",
+            "controller": "00000569-0000-4000-8000-000000000000",
+            "type_line": "Creature — Knight",
+            "colors": [
+              "W"
+            ],
+            "power": 1,
+            "toughness": 1,
+            "tapped": true,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "attacking_target": "00000567-0000-4000-8000-000000000000",
+            "attacking_target_kind": "player",
+            "defending_player": "00000567-0000-4000-8000-000000000000",
+            "mana_cost": "{W}",
+            "abilities": [
+              "first strike"
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 3,
+        "phase": "combat",
+        "step": "first_strike_damage",
+        "next_seat": 1,
+        "phase_id": 3,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "end_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "postcombat_main",
+            "phase_id": 4
+          },
+          {
+            "step": "end",
+            "phase_id": 5
+          },
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "00000567-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "activate_ability",
+          "player": "00000567-0000-4000-8000-000000000000",
+          "params": {
+            "source_card_id": "00000576-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "own:0",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "activate",
+          "label": "Relic (survive): Answer: survive",
+          "source": "00000576-0000-4000-8000-000000000000",
+          "combat_interacts": true,
+          "answers_now": false
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "00000576-0000-4000-8000-000000000000": {
+            "kinds": [
+              "activate"
+            ],
+            "moves": 1,
+            "abilities": [
+              "own:0"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "krakenhavoc drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · precombat main"
+        },
+        {
+          "seq": 9,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · begin combat"
+        },
+        {
+          "seq": 10,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · declare attackers"
+        },
+        {
+          "seq": 11,
+          "kind": "attack",
+          "turn": 1,
+          "batch": 6,
+          "seat": 0,
+          "target_seat": 3,
+          "card_id": "00000574-0000-4000-8000-000000000000",
+          "text": "First Striker attacks Claude"
+        },
+        {
+          "seq": 12,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_blockers",
+          "batch": 7,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · declare blockers"
+        },
+        {
+          "seq": 13,
+          "kind": "block",
+          "turn": 1,
+          "batch": 7,
+          "seat": 3,
+          "card_id": "00000573-0000-4000-8000-000000000000",
+          "target": "00000574-0000-4000-8000-000000000000",
+          "text": "Seat Bear blocks First Striker"
+        },
+        {
+          "seq": 16,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "first_strike_damage",
+          "batch": 8,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — krakenhavoc · first strike damage"
+        },
+        {
+          "seq": 17,
+          "kind": "damage",
+          "turn": 1,
+          "batch": 8,
+          "seat": 0,
+          "card_id": "00000574-0000-4000-8000-000000000000",
+          "target": "00000573-0000-4000-8000-000000000000",
+          "amount": 1,
+          "combat": true,
+          "combat_step": "first_strike",
+          "text": "First Striker dealt 1 combat damage to Seat Bear (first strike)"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "00000576-0000-4000-8000-000000000000",
+        "name": "Relic (survive)",
+        "kind": "activate",
+        "answers_now": false,
+        "why": "nothing the seat's blocker fights deals regular combat damage, so the combat can do nothing more to it (#8347, CR 510.4)"
+      }
+    ],
+    "verdict": "pass",
+    "why": "nothing the seat holds matches"
   }
 ]
