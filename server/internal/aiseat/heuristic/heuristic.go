@@ -7594,6 +7594,14 @@ type Config struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterPricesLifeLoss adds, to what countering an opponent's spell
+	// is worth, the life it declares the bot loses (damage or life loss
+	// to each opponent or at the bot, at its X) on the life curve, and
+	// CrackBackDeath when that loss kills the bot; such a counter is never
+	// kept (counter_life_loss.go, #8141). Off (the baseline and the
+	// arena's `heuristic-without:CounterPricesLifeLoss`) Exsanguinate for
+	// more than the bot's life was a sorcery priced by its mana value.
+	CounterPricesLifeLoss bool
 	// FoodFeedsLifePayoffs counts each Food the bot controls as a
 	// life-gain event it can make, one a turn, for a level or a permanent
 	// that pays off life gain (Gourmand's Talent's level 2), and prices
@@ -10217,6 +10225,8 @@ func DefaultConfig() Config {
 		PriceHandSwaps: true,
 		// #7204: a counter saves an engine's yield, not its body alone.
 		CounterReadsYield: true,
+		// #8141: and the life a spell takes from the bot.
+		CounterPricesLifeLoss: true,
 		// #7080: a Food is a life-gain event for what pays one off.
 		FoodFeedsLifePayoffs: true,
 		// #7502: a trade before a chump whose life is not needed.
@@ -11536,6 +11546,7 @@ func BaselineConfig() Config {
 	c.PriceFightBullets = false
 	c.PriceHandSwaps = false
 	c.CounterReadsYield = false
+	c.CounterPricesLifeLoss = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
 	c.BlockOwnDeathTokens = false
