@@ -4116,6 +4116,14 @@ type Config struct {
 	// Squirrel Mob beat 2 to Squirrel Sovereign and 3 to Mob, which
 	// kills both. On in DefaultConfig; off in BaselineConfig.
 	DamageLordShrink bool
+	// BlockLordShrink lets a block's losses kill an anthem lord among the
+	// blockers first, then the blockers its death shrinks into lethal:
+	// each one's lethal damage less the toughness that lord gives it
+	// (block_lord_shrink.go, #8167). Off, the arena's
+	// `heuristic-without:BlockLordShrink`, Master of the Pearl Trident and
+	// a 4/5 Svyelun in front of a 6/6 read as losing one of them. On in
+	// DefaultConfig; off in BaselineConfig.
+	BlockLordShrink bool
 	// FoodReadsThreat prices FoodByLife's Food at the life the bot would
 	// be on after the biggest opposing board's next swing, not at its
 	// life now (food_treasure.go, #7475). Needs FoodByLife. On in
@@ -8996,6 +9004,8 @@ func DefaultConfig() Config {
 		DamageByKills:       true,
 		// #8073: a lord's death shrinks a damaged blocker into lethal.
 		DamageLordShrink: true,
+		// #8167: and a block reads a lord's death shrinking its partner.
+		BlockLordShrink: true,
 		// #7316: a commander killed by the damage division.
 		CommanderKillByRecast: true,
 		// #7641: combat choices read the opposing board.
@@ -11087,6 +11097,7 @@ func BaselineConfig() Config {
 	c.SacrificeDiesCredit = false
 	c.DamageByKills = false
 	c.DamageLordShrink = false
+	c.BlockLordShrink = false
 	c.CommanderKillByRecast = false
 	c.KillReadsAbilityThreat = false
 	c.ProtectionReadsCombat = false
