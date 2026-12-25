@@ -21,11 +21,15 @@ import (
 // Tireless Tracker lost the counters a second draw gives.
 //
 // So with the switch on, in the bot's own turn outside a leftover window,
-// an activation priced below the best such crack's leftover price waits
-// when paying it leaves too little mana for the crack. A cast keeps its
-// price: the turn plan weighs casts against each other, and a creature
-// cast now attacks sooner. A crack of another one-shot source is not held
-// back, since it is the same kind of move.
+// an untargeted activation of a noncreature permanent, priced below the
+// best such crack's leftover price, waits when paying it leaves too little
+// mana for the crack. A cast keeps its price: the turn plan weighs casts
+// against each other, and a creature cast now attacks sooner. So does a
+// row with a target or a sacrifice, or a creature's own row: an equip
+// or a pump counts in this turn's combat, which its flat price does not
+// show (Sword of the Animist's lethal equip, attach_pick_test.go, is
+// +0.90). A crack of another one-shot source is not held back either,
+// since it is the same kind of move.
 
 // waitingCrack is the best one-shot crack on offer that waits for a
 // leftover window of this turn, and its price there: its value now plus
@@ -58,7 +62,13 @@ func (p *Policy) takeSpendsCrack(st *state, moves []legal.Move, take int, takeVa
 	if take < 0 || crack < 0 || take == crack || moves[take].Kind != legal.KindActivate || takeVal >= crackVal {
 		return false
 	}
-	if st.oneShotSource(st.bf[decode[activateParams](moves[take].Params).SourceCardID]) {
+	ap := decode[activateParams](moves[take].Params)
+	src := st.bf[ap.SourceCardID]
+	// An equip, a pump or any other row aimed at something, and a
+	// creature's own row, can count in this turn's combat, which a flat
+	// activation price does not show (Sword of the Animist's lethal equip
+	// is +0.90).
+	if src == nil || isCreature(src) || st.oneShotSource(src) || len(ap.Targets) > 0 || len(ap.SacrificeIDs) > 0 {
 		return false
 	}
 	return p.takeSpendsWaiting(st, moves, take, takeVal, crack, crackVal)
