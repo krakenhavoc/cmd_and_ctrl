@@ -176,6 +176,14 @@ type CardFlowConfig struct {
 	// `heuristic-without:PriceSharedDrawEngines`) it is priced as before,
 	// as its controller's alone.
 	PriceSharedDrawEngines bool
+	// PriceSharedDrawCasts charges the bot's own cast of a DrawStepDraws
+	// permanent (Howling Mine, Rites of Flourishing, Kami of the Crescent
+	// Moon) the cards it gives each live opponent over engineTurns turns,
+	// as gifts, less what the bot's draw punishers take from them
+	// (shared_draw_casts.go, #8309). Off (BaselineConfig and
+	// `heuristic-without:PriceSharedDrawCasts`) the cast takes the flat
+	// permanent price, as before.
+	PriceSharedDrawCasts bool
 	// PriceDrawEngines counts what a card-draw engine yields that the
 	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
 	// row (Rhystic Study) for the bot's own cast and as an opponent's
@@ -485,6 +493,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceEnterExileEach = true
 	// #7717: removing a Howling Mine costs the bot its own cards.
 	c.PriceSharedDrawEngines = true
+	c.PriceSharedDrawCasts = true
 	// #6719: and a draw engine's opponent_cast and draws_at_power rows.
 	c.PriceDrawEngines = true
 	// #6790: the library is a clock.
@@ -619,6 +628,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.BattlefieldTutorWeight = 0
 	c.PriceEnterExileEach = false
 	c.PriceSharedDrawEngines = false
+	c.PriceSharedDrawCasts = false
 	c.PriceDrawEngines = false
 	c.PriceLibraryClock = false
 	c.DrawsKeepNextTurn = false

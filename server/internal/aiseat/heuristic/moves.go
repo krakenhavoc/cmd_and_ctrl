@@ -1831,6 +1831,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// #6595: an engine is also worth what its declared rows and
 			// counter statics yield over the next turns (engine_yield.go).
 			v += p.engineYieldValue(st, card)
+			// #8309: less the cards a shared draw engine gives
+			// each opponent (shared_draw_casts.go).
+			v += p.sharedDrawCastValue(st, card)
 			// #7671: and a creature by the counters the bot's own combat
 			// trigger puts on it this turn (combat_counters_cast.go).
 			v += p.combatCountersCastValue(st, card)
