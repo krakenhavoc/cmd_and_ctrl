@@ -434,6 +434,14 @@ type BodyConfig struct {
 	// puts. Off (the zero value) such a row's purpose prices nothing, so
 	// its copy keeps the flat ActivateBase and is never made.
 	PriceCopiedTeamCounters bool
+	// DeathGrantOnCheapest prices a grant of a "when this creature dies"
+	// payoff on a pick among the bot's own creatures by what losing each
+	// costs, so the cheapest to lose wins (death_grant_pick.go, #8192,
+	// judged-516c6d6a-538-s3: Clavileño's Demon grant on Viscera Seer, not
+	// on the commander). Off, `heuristic-without:DeathGrantOnCheapest`, it
+	// is priced by the host's body, as PriceOwnPickGain prices any other
+	// grant. On in DefaultConfig; off in BaselineConfig.
+	DeathGrantOnCheapest bool
 	// PriceUndeclaredCounterPicks prices a trigger's pick_target whose
 	// clause is declared neither Beneficial nor Harmful, and whose
 	// wording only puts +1/+1 counters on target creature (Tenured
@@ -952,6 +960,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceEngineGrowth = true
 	// #6758, #6667: a copy is priced by what it does.
 	c.PriceCopies = true
+	// #8192: a granted death payoff to the creature cheapest to lose.
+	c.DeathGrantOnCheapest = true
 	// #7098: an undeclared +1/+1 counter pick goes to its own.
 	c.PriceUndeclaredCounterPicks = true
 	// #7536: a second everything counter goes to an unmarked land.
@@ -1155,6 +1165,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTokenDoublers = false
 	c.PriceEngineGrowth = false
 	c.PriceCopies = false
+	c.DeathGrantOnCheapest = false
 	c.PriceUndeclaredCounterPicks = false
 	c.BeneficialSkipsHeldCounters = false
 	c.PriceCopyRetargets = false

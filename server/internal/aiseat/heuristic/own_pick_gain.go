@@ -100,6 +100,10 @@ func (st *state) ownPickGain(cfg Config, c *protocol.CardView, text string) floa
 	if sagaLeaving(c) {
 		return 0
 	}
+	// #8192 (death_grant_pick.go): a payoff its death cashes.
+	if g, ok := st.deathGrantGain(cfg, c, text); ok {
+		return g
+	}
 	body := *c
 	body.Tapped, body.SummoningSick = false, false
 	grows := strings.Contains(text, "+1/+1") || strings.Contains(text, "counter") || strings.Contains(text, "gets +")
