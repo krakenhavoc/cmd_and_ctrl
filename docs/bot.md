@@ -989,7 +989,11 @@ Four picks used `cardValue`, a card's worth as a board piece:
   bot's hand (Dragonlord Ojutai, Dig Through Time, Professor Onyx) prices it
   as a card in hand (`nonlandKeepValue`). An instant the bot can cast is
   worth at least a card (`Weights.Hand`), and one it can't cast yet is
-  discounted once, however far off it is. A land or a plain mana rock is a
+  discounted once while it is at most two mana short (counting the lands in
+  hand). Past that, `LookPickFarDiscount` (#7623) takes `DistanceDiscount`
+  again for each mana, so Professor Onyx's +1 at four lands no longer takes
+  an 11-mana Worldspine Wurm over a castable Nightmare Shepherd (bot48, seed
+  7880005). A land or a plain mana rock is a
   spare (0.30 a mana) with seven sources, with two lands in hand, or with one
   land in hand and five sources.
 - `PriceGraveyardSearch`: a search into the bot's graveyard (Entomb, Buried
