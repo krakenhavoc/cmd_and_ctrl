@@ -220,6 +220,9 @@ type PurposeView struct {
 	// EntersReanimatesLosesLife: and its controller then loses life equal
 	// to the returned card's mana value (#7900, Phyrexian Delver).
 	EntersReanimatesLosesLife bool `json:"enters_reanimates_loses_life,omitempty"`
+	// EntersReanimatesAnyGraveyard: and its target may be in any
+	// graveyard (#8238, Necromancy).
+	EntersReanimatesAnyGraveyard bool `json:"enters_reanimates_any_graveyard,omitempty"`
 	// UpkeepDamageEachPlayerGrows: the counters it puts on itself in its
 	// controller's upkeep before dealing damage equal to its counters to
 	// each player, its controller among them (#6793, Descent into
@@ -1068,6 +1071,7 @@ func (p *PurposeView) Priced() bool {
 	q.SearchesForX = false
 	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
+	q.EntersReanimatesAnyGraveyard = false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
 	q.UpkeepDamageEachPlayerGrows = 0
 	// Nor an upkeep's sacrifice of itself, which removal at it reads
@@ -1984,6 +1988,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 
 		// #7963 (self_sacrifice_doom.go).
 		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature,
+
+		// #8238 (enter_reanimate.go).
+		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard,
 	}
 	// #7896: what a next spell costs less.
 	v.NextSpellReduces, v.NextSpellReducesPer, v.NextSpellReducesInstantSorcery = p.NextSpellReduces, p.NextSpellReducesPer, p.NextSpellReducesInstantSorcery

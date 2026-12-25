@@ -468,6 +468,13 @@ type Purpose struct {
 	// mana value (#7900, Phyrexian Delver). Not a cost (CR 118.1): a
 	// reader charges it to the return it prices.
 	EntersReanimatesLosesLife bool
+	// EntersReanimatesAnyGraveyard is set beside EntersReanimates when
+	// the trigger's target is a card in any graveyard, not only its
+	// controller's (#8238): Necromancy's "Put target creature card from a
+	// graveyard onto the battlefield under your control". A reader prices
+	// the return by the best such card in every graveyard. Declared on
+	// the card only.
+	EntersReanimatesAnyGraveyard bool
 	// UpkeepDamageEachPlayerGrows is set on a permanent that, at the
 	// beginning of its controller's upkeep, puts this many counters on
 	// itself and then deals damage equal to its counters to each player,
@@ -3545,6 +3552,9 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 
 		// #7963 (self_sacrifice_doom.go).
 		UpkeepSacrificesSelfWithoutCreature: p.UpkeepSacrificesSelfWithoutCreature || o.UpkeepSacrificesSelfWithoutCreature,
+
+		// #8238 (enter_reanimate.go).
+		EntersReanimatesAnyGraveyard: p.EntersReanimatesAnyGraveyard || o.EntersReanimatesAnyGraveyard,
 	}
 	// #6595: a split card has no triggered rows and no statics; the
 	// first half's declaration, else the second's.
