@@ -5932,6 +5932,19 @@ noncreature permanent that sacrifices itself for a land (Wayfarer's
 Bauble) now counts as a ramp cast. `BaselineConfig` leaves all three
 switches off.
 
+**A spent enters row is no engine** (`Config.TrinketSkipsSpentRows`,
+`ramp_first_minor.go`, #7711). A triggered row the view marks as having had
+its one chance to fire (`spent`, #7619, or `enters`, #7637) no longer makes
+a noncreature permanent an engine, so Ransom Note, a Clue whose "when this
+enters, surveil 1" is long gone, is a trinket and Thought Vessel goes before
+Kolaghan's Command at it. A row with any other trigger keeps the permanent
+an engine. `judged-1a87e343-417-s2` stays a known miss because its frozen
+view predates both marks; `TestSpentCluePosition` passes it with the marks
+a live view sends. `idleEntersCost` still charges the first unmarked
+trigger: charging only an `enters` row lost `judged-2eb709a2-589-s1`, whose
+frozen The Master of Keys predates the mark too.
+`heuristic-without:TrinketSkipsSpentRows` turns it off.
+
 **A Food's life after the next swing** (`Config.FoodReadsThreat`,
 `food_treasure.go`, #7475). #6901's `FoodByLife` priced Tireless
 Provisioner's Food at the 3 life it gains at the bot's life now, so above
