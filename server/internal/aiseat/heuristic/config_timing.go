@@ -308,6 +308,12 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
+	// grants trample, which changes no block (CR 702.19b), and prices it
+	// after blocks by what it changes in them (trample_pump_hold.go,
+	// #8201). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldTramplePumps`.
+	HoldTramplePumps bool
 	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
 	// sink while every item on the stack is the bot's own: nothing there
 	// for it to answer, and priority comes back with the same sink once
@@ -403,6 +409,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// #8201: and so does one that grants trample.
+	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
@@ -421,6 +429,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
