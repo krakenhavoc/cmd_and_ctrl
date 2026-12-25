@@ -625,6 +625,12 @@ type BlockConfig struct {
 	// graveyard on its own trigger worth nothing (block_returns.go,
 	// #7637). Off (the baseline) it is a card gone for good.
 	BlockKillReturns bool
+	// BlockKillReturnsDying makes killing an attacker that a permanent of
+	// its controller's returns as it dies (Luminous Broodmoth, a nontoken
+	// creature without flying) worth nothing, as BlockKillReturns prices
+	// a Bloodghast (block_returns.go, #8176). Off (the baseline) it is a
+	// card gone for good.
+	BlockKillReturnsDying bool
 	// ReadBlockerBars reads an attacker's "can't be blocked by creatures
 	// with power 2 or less" and the other comparisons of power off the view
 	// (blocker_bars.go, #7550), so couldBlock leaves the barred creatures
@@ -819,6 +825,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockDropsSpentEnters = true
 	c.BlockCountsEnterBurn = true
 	c.BlockKillReturns = true
+	// #8176: and one its controller's Luminous Broodmoth returns.
+	c.BlockKillReturnsDying = true
 	// #7550: a 1/1 can't block Questing Beast.
 	c.ReadBlockerBars = true
 	// #7730: a blocker whose size is a count is charged its growth.
@@ -923,6 +931,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockDropsSpentEnters = false
 	c.BlockCountsEnterBurn = false
 	c.BlockKillReturns = false
+	c.BlockKillReturnsDying = false
 	c.ReadBlockerBars = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false

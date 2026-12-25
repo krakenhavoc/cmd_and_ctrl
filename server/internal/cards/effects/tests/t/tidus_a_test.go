@@ -398,3 +398,16 @@ func TestTidusAMaesterSeymourCountersByPowerAndMonstrosityCountsCounters(t *test
 		t.Errorf("Seymour has %d +1/+1 counters, want 2 (one +1/+1 and one stun among creatures)", got)
 	}
 }
+
+// #8176: the Broodmoth's trigger declares what it returns, so the bot's
+// blocks read the kill of its controller's creature without flying as no
+// card gone.
+func TestTidusALuminousBroodmothDeclaresWhatItReturns(t *testing.T) {
+	spec, ok := effects.Lookup(tdBroodmothOracle)
+	if !ok || len(spec.Triggered) != 1 {
+		t.Fatalf("Luminous Broodmoth: registered %v, %d triggers; want one", ok, len(spec.Triggered))
+	}
+	if got := spec.Triggered[0].Purpose.ReturnsDying; got != game.ReturnsDyingNonflying {
+		t.Errorf("ReturnsDying %q, want %q", got, game.ReturnsDyingNonflying)
+	}
+}

@@ -28,3 +28,30 @@ func returnsByItself(c *protocol.CardView) bool {
 	}
 	return false
 }
+
+// returnedAsItDies reports whether a permanent of c's controller returns c
+// to the battlefield as it dies (#8176, Config.BlockKillReturnsDying):
+// Luminous Broodmoth's "whenever a creature you control without flying
+// dies, return it", declared as Purpose.ReturnsDying. Seed 10900009: the
+// bot gang-blocked Evercoat Ursine and Kodama of the East Tree under their
+// controller's Broodmoth, lost two blockers each time, and both came back
+// with flying. A token does not come back (it ceases to exist, CR 111.7),
+// nor does an attacker with flying. The Broodmoth itself is not read as
+// returning itself: it has flying.
+func (st *state) returnedAsItDies(c *protocol.CardView) bool {
+	if c == nil || c.IsToken || c.Unimplemented || hasKeyword(c, "flying") {
+		return false
+	}
+	for _, o := range st.bf {
+		if o == nil || o.Controller != c.Controller || o.Unimplemented {
+			continue
+		}
+		for i := range o.AbilityRows {
+			r := &o.AbilityRows[i]
+			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.ReturnsDying == "nonflying" {
+				return true
+			}
+		}
+	}
+	return false
+}

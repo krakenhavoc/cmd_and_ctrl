@@ -5675,6 +5675,9 @@ export interface PurposeView {
   // "encore". #7619: or a triggered graveyard row that returns it for good
   // (Bloodghast), always "battlefield".
   returns_source?: string;
+  // #8176: on a triggered row of a permanent, which of its controller's
+  // creatures it returns as they die ("nonflying": Luminous Broodmoth).
+  returns_dying?: string;
   // #7242: a triggered row that exiles each card its controller discards
   // from their graveyard: "may" (Currency Converter) or "always" (Bag of
   // Holding).

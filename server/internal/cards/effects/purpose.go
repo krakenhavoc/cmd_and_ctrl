@@ -451,6 +451,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	default:
 		fail(fmt.Sprintf("names a ReturnsSource %q other than battlefield, unearth, encore or noncreature (#7009, #7141)", p.ReturnsSource))
 	}
+	if p.ReturnsDying != "" && (p.ReturnsDying != game.ReturnsDyingNonflying || slot != PurposeOnTriggered) {
+		fail(fmt.Sprintf("names a ReturnsDying %q other than nonflying, or off a triggered row — it is which of its controller's dying creatures a permanent returns (#8176)", p.ReturnsDying))
+	}
 	if p.DamageEachOpponentPower && (slot != PurposeOnTriggered || (p.Fires != game.FiresSelfDies && p.Fires != game.FiresSelfAttacks) || p.DamageEachOpponent != 0) {
 		fail("sets DamageEachOpponentPower off a self_dies or self_attacks trigger, or beside a printed DamageEachOpponent — it is the source's power as it died (#7141) or attacks (#7638)")
 	}
