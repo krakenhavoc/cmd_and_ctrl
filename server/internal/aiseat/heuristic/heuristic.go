@@ -359,6 +359,14 @@ type Config struct {
 	// #6770, the owner's decision of 2026-12-24). On in DefaultConfig; off in
 	// BaselineConfig.
 	FogSavesHalfLife bool
+	// HalfLifePlainFogs extends FogSavesHalfLife to a plain fog, one that
+	// declares `prevent` and nothing beside its defensive answers (Fog,
+	// Holy Day, Moment's Peace, Riot Control; half_life_fog.go's plainFog,
+	// #8145). Off, the arena's `heuristic-without:HalfLifePlainFogs`, only
+	// a fog that declares ShieldsController got the half-life price, and
+	// Riot Control was held through 18 damage at 26 life. On in
+	// DefaultConfig; off in BaselineConfig.
+	HalfLifePlainFogs bool
 	// HoldUpMana keeps mana open in the bot's own main phase for an
 	// instant in hand when what that instant is expected to be worth on
 	// the opponents' turns beats what the mana would develop now
@@ -9350,7 +9358,9 @@ func DefaultConfig() Config {
 		XSearchWaits: true,
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
-		HoldUpMana:       true,
+		// #8145: and a plain fog.
+		HalfLifePlainFogs: true,
+		HoldUpMana:        true,
 		// #8047: and the cheapest, narrowest of equal shields first.
 		ShieldSpendTieBreak: true,
 		// #6593: a draw instant is cast in the end step before the bot's
@@ -11240,6 +11250,7 @@ func BaselineConfig() Config {
 	c.ShieldSkipsExile = false
 	c.XSearchWaits = false
 	c.FogSavesHalfLife = false
+	c.HalfLifePlainFogs = false
 	c.HoldUpMana = false
 	c.ShieldSpendTieBreak = false
 	c.HoldDrawsForEndStep = false
