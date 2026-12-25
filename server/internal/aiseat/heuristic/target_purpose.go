@@ -593,7 +593,8 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 			// #6658, #6719: the board an engine grows (engine_growth.go).
 			// #7214 (lord_anthem.go): what a lord's anthem gives.
 			// #8055 (duel_dork_kill.go): a duel opponent's opening mana.
-			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c)), true
+			// #8307 (held_steals.go): the bot's own card a Sower holds.
+			return st.threatRemovalValue(p.cfg, c, value+st.engineGrowth(p.cfg, c)+st.anthemLoss(p.cfg, c)+st.duelOpeningDorkTempo(p.cfg, c)) + st.heldReturnValue(p.cfg, c) - st.heldOwnLoss(p.cfg, c), true
 		}
 		if mine {
 			return 0, true

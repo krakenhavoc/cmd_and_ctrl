@@ -182,6 +182,12 @@ type AnswerConfig struct {
 	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
 	StealOwnDeclined bool
+	// PriceHeldSteals prices removal at an opponent's permanent that holds
+	// one of the bot's own cards "for as long as" it stays (Sower of
+	// Temptation) with the card that comes back (held_steals.go, #8307:
+	// Swords at its own Kamber over the Sower). On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:PriceHeldSteals`.
+	PriceHeldSteals bool
 	// DamagePicksReadCombat prices a trigger's or a copy's target by the
 	// damage that lands beside it: a point at a seat the swing kills with none
 	// to spare is worth its margin, and a copy counts the copies still to be
@@ -1210,6 +1216,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.DamageFeedsPayoffs = true
 	// #7022: a stolen permanent leaves with its owner.
 	c.StealLeavesWithOwner = true
+	c.PriceHeldSteals = true
 	// #7782: a steal at its own permanent does nothing.
 	c.StealOwnDeclined = true
 	// #7099: a pick in combat reads the damage already coming.
@@ -1407,6 +1414,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.SealsKeepForCreatures = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
+	c.PriceHeldSteals = false
 	c.StealOwnDeclined = false
 	c.DamagePicksReadCombat = false
 	c.DamageKillsWalker = false

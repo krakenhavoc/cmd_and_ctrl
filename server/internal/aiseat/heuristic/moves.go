@@ -54,6 +54,9 @@ const suicideValue = eliminatedStrength
 // inside each branch of the switch would be four copies of the same
 // arithmetic and a fifth one forgotten.
 func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
+	// #8307 (held_steals.go): a pick this move only changes stays, so a
+	// Sower it changes keeps what it holds.
+	defer st.keepsTargets(m.Label)()
 	if p.cfg.VoidSelfTargetSacrifice && st.sacrificesOwnTarget(m) {
 		// self_target_sacrifice.go: the cost removes the only pick.
 		return -st.permanentValue(st.bf[decode[activateParams](m.Params).SourceCardID]), "its only target is the source its cost sacrifices"
@@ -2571,8 +2574,10 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			base *= sagaShareLeft(c)
 		}
 		// #2679: a commander comes back from the command zone, unless
-		// its next hit kills the bot (removal_threat.go, #6660).
-		return st.threatRemovalValue(cfg, c, base) * left
+		// its next hit kills the bot (removal_threat.go, #6660). #8307
+		// (held_steals.go): and the bot's own card a Sower holds comes back,
+		// so removing that card itself loses it.
+		return (st.threatRemovalValue(cfg, c, base) + st.heldReturnValue(cfg, c) - st.heldOwnLoss(cfg, c)) * left
 	}
 	if c := st.stack[id]; c != nil {
 		if c.Controller == st.me {
