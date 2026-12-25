@@ -5531,6 +5531,15 @@ today's heuristic without it):
   not pay an opponent's card or token tax (Rhystic Study) with the mana that
   keeps its instant removal castable on the opponents' turns, when the removal,
   at the share `holdUp` gives held removal, is worth more than the tax's gift.
+- **`AttackTaxKeepsRemoval`** (`attack_tax_held.go`, #8101). The same for an
+  attack tax (CR 508.1h: Propaganda, Baird, Summon: Yojimbo's chapter II). A
+  taxed attack that is not an all-in kill is charged, for each instant the bot
+  can cast now and could not after the tax, its best removal pick at that
+  share. A whole swing (`attack_wide.go`) is charged the same for its members'
+  taxes together, as many as the mana pays for. In data84's seed 8484302 the
+  bot held three mana for Beast Within, then paid {2} each for Evolution Sage
+  and Yuma; Sage's tax left Beast Within payable, and Yuma's didn't. Now Yuma
+  stays home and the Beast Within is kept.
 Temple Bell's shared card (`judged-eb525546-2089-s0`) is `PriceFixedSymmetricDraws`' (#7764),
 and Mikokoro now declares `each_player_draws` for it too.
 

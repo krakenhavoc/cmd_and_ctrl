@@ -5304,6 +5304,10 @@ type Config struct {
 	// that would leave its instant removal uncastable
 	// (tax_held_removal.go, #7617).
 	TaxKeepsRemoval bool
+	// AttackTaxKeepsRemoval charges a taxed attack that is not an all-in
+	// kill the held instant removal its tax leaves uncastable
+	// (attack_tax_held.go, #8101).
+	AttackTaxKeepsRemoval bool
 	// GiftDrawPayoffs charges a card given to an opponent what that
 	// opponent's own draw triggers and hand-sized creatures make of it
 	// (gift_draw_payoffs.go, #7617).
@@ -9110,10 +9114,12 @@ func DefaultConfig() Config {
 		// #6763: a fight prompt and Summoner's Sending's counter.
 		PriceFightPrompts: true,
 		// #7617: a yes is priced by what it costs the bot.
-		DeclineOwnLoss:         true,
-		PriceTapOffers:         true,
-		PriceUpkeepDraws:       true,
-		TaxKeepsRemoval:        true,
+		DeclineOwnLoss:   true,
+		PriceTapOffers:   true,
+		PriceUpkeepDraws: true,
+		TaxKeepsRemoval:  true,
+		// #8101: nor from an attack tax.
+		AttackTaxKeepsRemoval:  true,
 		GiftDrawPayoffs:        true,
 		UnsupportedCasts:       true,
 		PriceUpkeepEdicts:      true,
@@ -10996,6 +11002,7 @@ func BaselineConfig() Config {
 	c.PriceTapOffers = false
 	c.PriceUpkeepDraws = false
 	c.TaxKeepsRemoval = false
+	c.AttackTaxKeepsRemoval = false
 	c.GiftDrawPayoffs = false
 	c.UnsupportedCasts = false
 	c.PriceUpkeepEdicts = false

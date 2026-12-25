@@ -626,6 +626,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		if tax := attackTaxValue(moves[i]); tax > 0 {
 			v -= float64(tax) * p.cfg.AttackTaxPenalty
 			reason += fmt.Sprintf(" (pays %d)", tax)
+			// #8101: and the held removal the tax strands
+			// (attack_tax_held.go).
+			if !push[ap.Target] {
+				if k, name := p.attackTaxHeldCost(st, moves[i]); k > 0 {
+					v -= k
+					reason += fmt.Sprintf(" (spends the mana held for %s −%.2f)", name, k)
+				}
+			}
 		}
 		if push[ap.Target] && p.cfg.PushByKill {
 			// #6726: priced by what it adds to the kill (push_value.go).

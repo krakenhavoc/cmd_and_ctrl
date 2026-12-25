@@ -209,6 +209,10 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 	v += dmg + pingV
 	if lethal {
 		v += p.cfg.LethalBonus
+	} else {
+		// #8101 (attack_tax_held.go): the held removal the members' taxes
+		// strand.
+		v -= p.swingTaxHeldCost(st, def.ID, len(members))
 	}
 	// #7191: and the casts the members' mana pays for (attack_cast_mana.go).
 	return v - p.swingHomeCost(st, members) - p.castManaCost(st, members), through
