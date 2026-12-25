@@ -9,6 +9,12 @@ type SaveConfig struct {
 	// value. On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noholdup`.
 	PriceShieldSaves bool
+	// ShieldSavesCombatDeaths prices a shield spell that declares
+	// `survive`, once blockers are declared, by the bot's creatures the
+	// combat damage would kill (shield_combat_deaths.go, #8204). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ShieldSavesCombatDeaths`.
+	ShieldSavesCombatDeaths bool
 	// ShieldsWithExtras prices a spell that declares `prevent` and
 	// ShieldsController as a shield against the combat damage coming at
 	// the bot, whatever else it declares (shield_save.go, #7169): Take the
@@ -267,6 +273,8 @@ func saveDefaults(c *SaveConfig) {
 	// #6596: a shield is priced by its save, and the main phase keeps
 	// mana open for an instant worth more on the opponents' turns.
 	c.PriceShieldSaves = true
+	// #8204: and by the creatures combat would kill.
+	c.ShieldSavesCombatDeaths = true
 	// #7169: a fog that does something else too.
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
@@ -315,6 +323,7 @@ func saveBaseline(c *SaveConfig) {
 	c.WardReadsAttached = false
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
+	c.ShieldSavesCombatDeaths = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false

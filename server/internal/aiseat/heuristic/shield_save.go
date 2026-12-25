@@ -139,6 +139,13 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 			why = ", shield: saves my permanents from the stack"
 		}
 	}
+	if survive && !pv.Declares("prevent") {
+		// #8204 (shield_combat_deaths.go).
+		if v := p.shieldCombatDeaths(st); v > 0 {
+			saved += v
+			why += ", shield: saves my creatures from combat damage"
+		}
+	}
 	if pv.Declares("prevent") {
 		if v, lethal := st.combatDamageSave(); v > 0 {
 			saved += v
