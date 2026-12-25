@@ -8,12 +8,13 @@ proliferate are riders too" and beside `PriceKeywordChoices`.
 | `PopulateMakesNewToken` | `TestTrostaniPopulatesOnlyWhatIsWorthCopying`, `TestPopulatePriceIgnoresTheOriginalsCounters`, `TestPopulatePicksTheBestCopy` | a token worth copying is copied; `TestXavierSalChargesTheCounterHePaysWith` keeps a counter worth more than the copy |
 | `HasteNeedsOpenAttack` | `TestHasteOnceAnAttackerIsDeclared` | haste is still bought before combat, and in the declare-attackers step with nothing declared |
 
-Both positions stay known misses:
+Both positions stayed known misses until 2026-12-25, when the owner had the
+first view refreshed and a pass accepted in the second
+([record](7150-what-a-surveil-grows.md#the-positions-settled-2026-12-25)):
 
 - `judged-4ae450d6-1318-s3` (Trostani, Selesnya's Voice): the frozen view
-  predates the populate her row now declares.
-  `TestTrostaniPopulates7150WithHerRowDeclared` stamps a private copy and the
-  bot populates; with `PricePopulateProliferate` off it does not.
+  predated the populate her row now declares. With it the bot populates; with
+  `PricePopulateProliferate` off it does not (`TestRefreshedPositions7150`).
 - `judged-877466f0-1575-s0` (Shifting Ceratops): two attackers are already
   declared, and the pass that would let the haste resolve ends the
   declaration (CR 508.1, #3621), so the accepted move spends {G} for nothing.

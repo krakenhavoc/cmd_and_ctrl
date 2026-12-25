@@ -9,10 +9,8 @@ Spybug. Nothing on the wire said that the spell surveils or that a surveil
 grows either creature. The catalog now declares both (`surveil`,
 `you_surveil`), and `Config.SurveilGrowsBoard` (`surveil_growth.go`) adds the
 counters to the cast in the bot's own main phase when `IdleManaNow`'s reading
-says that the mana is idle. The frozen view predates the declarations, so the
-position itself still misses and keeps its file.
-`TestMissionBriefing7150WithItsSurveilDeclared` stamps them in memory, and the
-bot casts the spell. `heuristic-without:SurveilGrowsBoard` seats it off.
+says that the mana is idle. The frozen view predated the declarations and has
+them since 2026-12-25 (below), so the position passes. `heuristic-without:SurveilGrowsBoard` seats it off.
 
 **`judged-2cef1910-1484-s1`.** The bot doesn't tap B'Elanna Torres, Scrapper
 after its own combat. It does in the last opponent's end step before its turn
@@ -42,3 +40,26 @@ the pin 832 on both, no new miss. The spike: 2504, no new miss.
 The games can't tell the change from its absence. The default tables hold no
 creature that grows on a surveil, and even with mkc-revenant-recon the window
 came up too rarely to move a result. It is kept for the decision it fixes.
+
+## The positions settled (2026-12-25)
+
+The owner approved both changes to the strength suite on 2026-12-25.
+
+**Three frozen views refreshed**, each with only the fields the catalog now
+declares, checked by stripping them and comparing with the old text:
+
+| position | added |
+|---|---|
+| `judged-4ae450d6-1318-s3` | `populate: 1` on Trostani, Selesnya's Voice's row |
+| `judged-f4392d75-2282-s3` | `refunds_lands: 3` on Frantic Search, and Talrand's `you_cast` row |
+| `judged-5581fc41-1075-s0` | `surveil: 2` on Mission Briefing, and the `you_surveil` rows of Mirko and Dimir Spybug |
+
+**A pass accepted in two**, beside the answer each already had:
+
+- `judged-877466f0-1575-s0`: two attackers are already declared, so haste comes
+  too late for Shifting Ceratops to attack (CR 508.1a).
+- `judged-2cef1910-1484-s1`: a judgement call. The bot activates B'Elanna in the
+  last opponent's end step instead, and no game has tested which is better.
+
+Mikaeus's two windows (`judged-4ddefff9-979-s3`, `judged-474f904e-1058-s2`)
+stay known misses, as the owner decided on 2026-12-23.
