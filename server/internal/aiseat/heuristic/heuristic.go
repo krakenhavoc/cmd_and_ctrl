@@ -5145,6 +5145,14 @@ type Config struct {
 	// `heuristic-flatprecons3`, the row keeps the flat activation price.
 	// On in DefaultConfig; off in BaselineConfig.
 	PriceEdictRows bool
+	// PriceGreatestPowerEdict prices an edict row whose victim is "a
+	// creature with the greatest power among creatures that player
+	// controls" by that creature, not by each opponent's least valuable
+	// one (edict_row.go, #8187): Professor Onyx's −3 priced +0.15 against
+	// a lone 16/16 Bird. Needs PriceEdictRows. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PriceGreatestPowerEdict`.
+	PriceGreatestPowerEdict bool
 	// ChargeGrantedSacrifice charges an unpriced, untargeted row that
 	// another permanent grants, and that sacrifices its nontoken source,
 	// for the source, as a priced row is charged (granted_sacrifice.go,
@@ -9320,6 +9328,8 @@ func DefaultConfig() Config {
 		PriceMonstrosityX: true,
 		// #3615: an edict row by what the opponents sacrifice.
 		PriceEdictRows: true,
+		// #8187: and a greatest-power edict by the creature it takes.
+		PriceGreatestPowerEdict: true,
 		// #7079: a granted row pays for the card it sacrifices.
 		ChargeGrantedSacrifice: true,
 		// #7081: Grist's −2 by what it destroys less what it sacrifices.
@@ -11303,6 +11313,7 @@ func BaselineConfig() Config {
 	c.AdaptReadsCostClause = false
 	c.PriceMonstrosityX = false
 	c.PriceEdictRows = false
+	c.PriceGreatestPowerEdict = false
 	c.ChargeGrantedSacrifice = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false

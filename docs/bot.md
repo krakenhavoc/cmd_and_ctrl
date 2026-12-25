@@ -8398,6 +8398,9 @@ loyalty row): with `PriceEdictRows` on, an activated row of the bot's own
 permanent whose effect, read off its label, is "Each opponent sacrifices a
 creature" is priced by `edictValue`, each live opponent's least valuable
 creature. Onyx's victim is the greatest power, so that is a floor too.
+With `PriceGreatestPowerEdict` (#8187), such a row is priced by each opponent's
+creature of the greatest power, the least valuable one when there's a tie. The floor priced
+Onyx's −3 at +0.15 against a lone 16/16 Bird, and the +1 (+0.90) was taken instead.
 Off (`BaselineConfig` and the arena's `heuristic-flatprecons3`, all three
 switches) the rows keep `ActivateBase` and both counter rows are sinks.
 
