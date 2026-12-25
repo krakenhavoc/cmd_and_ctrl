@@ -412,6 +412,13 @@ type answerWindow struct {
 	// matches it (#7540). A row that protects only permanents (Heroic
 	// Intervention) does nothing for it (playerProtectNarrow).
 	protectOnlyYou bool
+	// protectOnlyStack is set when `protect` matches only because an
+	// opponent's item targets one of the seat's own spells or abilities on
+	// the stack (a Counterspell at its spell), and nothing else on the
+	// stack or in combat matches it (#8126). Only a row that makes spells
+	// uncounterable (Veil of Summer) does anything for it
+	// (playerProtectNarrow).
+	protectOnlyStack bool
 	// protectUnblocked is set when the combat matches `protect` only
 	// because of unblocked attackers at the seat, or at a permanent it
 	// defends (#7702): only a row that could stop their damage does
@@ -502,11 +509,12 @@ func readAnswerWindow(g *game.Game, seat uuid.UUID) answerWindow {
 	if w.matched.Has(game.AnswerSacOutlet) {
 		w.sacOnlyTargets = false
 	}
-	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou {
+	if fromStack.Has(game.AnswerProtect) && !w.protectOnlyYou && !w.protectOnlyStack {
 		w.protectUnblocked = false
 	}
 	if w.matched.Has(game.AnswerProtect) && !w.protectUnblocked {
 		w.protectOnlyYou = false
+		w.protectOnlyStack = false
 	}
 	w.matched |= fromStack
 	w.readYouThreat(g, seat)
@@ -1019,11 +1027,17 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 	// kept apart so sacOnlyTargets can tell it from every other match
 	// (#7925).
 	var onPerms game.Answers
+	// onStack is what the items aimed at the seat's own stack items match,
+	// kept apart so protectOnlyStack can tell it from every other match
+	// (#8126).
+	var onStack game.Answers
 	defer func() {
 		w.sacOnlyTargets = onPerms.Has(game.AnswerSacOutlet) && !w.matched.Has(game.AnswerSacOutlet) && !onYou.Has(game.AnswerSacOutlet)
 		w.matched |= onPerms
-		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !w.matched.Has(game.AnswerProtect)
-		w.matched |= onYou
+		elsewhere := w.matched.Has(game.AnswerProtect)
+		w.protectOnlyYou = onYou.Has(game.AnswerProtect) && !elsewhere && !onStack.Has(game.AnswerProtect)
+		w.protectOnlyStack = onStack.Has(game.AnswerProtect) && !elsewhere && !onYou.Has(game.AnswerProtect)
+		w.matched |= onYou | onStack
 	}()
 	for _, e := range entries {
 		if e.controller == seat {
@@ -1100,7 +1114,7 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 						}
 					}
 				} else if it := g.StackMeta[r.ID]; it != nil && it.Controller == seat {
-					w.matched |= game.AnswerProtect
+					onStack |= game.AnswerProtect
 					yours = true
 				} else if inAGraveyard(g, r.ID) {
 					w.matched |= game.AnswerGraveyard

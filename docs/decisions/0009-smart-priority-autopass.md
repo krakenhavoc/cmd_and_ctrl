@@ -4817,3 +4817,33 @@ MCP seat and the arena harness:
 `own_declare_blockers_every_attacker_left`.
 
 **Measured.** pass47's 15 games that held the evidence frames, run with `boteval arena --autopass --oracle-text`: seeds 4700000–004 on `esper-control, izzet-spellslinger, azorius-counters, dimir-ninjas`, 4715000–001 on `esper-control, azorius-counters, group-hug, dimir-ninjas`, and 4716000–007 on `atraxa-superfriends, mono-blue-artifacts, esper-control, izzet-spellslinger`. Settings: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. Develop `651c07579` (roll-up 83) against the branch. All 15 games are identical, and so is every count the harness keeps (40,042 windows, 5,847 stops, 2,050 false stops, 97 missed answers): it reads the MCP seat's port, which already passed these windows. A replay of the dumped windows through the browser's `autopassDecision` at the default settings (not committed) counted 457 windows in the seat's own declare attackers or declare blockers step with nothing attacking and the stack empty. On develop 6 of them stopped: Turn face up Kwain twice (seed 4715000 turn 6, both steps), and Generous Gift, Pongify, Rapid Hybridization and Beast Within once each in declare blockers. On the branch none did, and the bot acted in none of them. Browser stops 2,246 → 2,240, and browser/port disagreements 221 → 215 over 15,744 replayed windows. With the hold toggle on, every stack window still stops on both builds.
+
+### Amendment of 2026-12-25 (#8126): a `protect` row answers a counter at your own spell only if it makes spells uncounterable
+
+**Problem.** An opponent's item that targets one of the seat's own spells
+or abilities on the stack (a Counterspell at it) matched `protect` for the
+whole window, so every `protect` row answered now. pass48 saw Teferi's
+Protection hold the only stop under An Offer You Can't Refuse at the seat's
+Lost Jitte (seed 4800001, turn 10). Hexproof, shroud, protection and
+phasing reach permanents and players, never a spell on the stack. Only a
+clause that makes spells uncounterable, such as Veil of Summer's "Spells you
+control can't be countered this turn", saves the spell.
+
+**Decision.** That match is kept apart (`protectOnlyStack`, set like
+#7540's `protectOnlyYou`: no other item and no combat matches `protect`).
+`playerProtectNarrow` then drops `protect` for a row unless its card's
+Oracle text says something "can't be countered". A card's own "This spell
+can't be countered" doesn't count. The card is read the way #7540 reads
+`savesPlayer`, under the owner's decision of 2026-12-23. A card with no
+readable text keeps the match. When `protect` also matches through another
+item or a fight, every `protect` row keeps it, as before. A counter, a copy
+or Remand aimed at the opponent's item still stops the seat through its
+target. The hold-priority toggle and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowProtectUnderACounterAtYourSpell` (internal/legal)
+fails on develop. Under an opponent's Counterspell at the seat's Opt,
+Teferi's Protection and Heroic Intervention read false and Veil of Summer
+reads true. With no text installed, all three keep their match. Under a
+Murder at the seat's bear, or a Counterspell over that Murder, the rows
+keep it too. `TestUncountersReadsTheCardsText` pins the clause read.
+Server-side only; no wire or snapshot change.
