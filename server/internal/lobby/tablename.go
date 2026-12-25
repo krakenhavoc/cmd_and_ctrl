@@ -2,6 +2,7 @@ package lobby
 
 import (
 	"math/rand/v2"
+	"regexp"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -189,3 +190,37 @@ var tableNames = NewTableNameGenerator(rand.New(rand.NewPCG(rand.Uint64(), rand.
 // SuggestTableName is a fresh table name for display, a signed-in
 // creator's display name, or "" for a purely random one.
 func SuggestTableName(display string) string { return tableNames.Generate(display) }
+
+// personalNames matches the names the personal templates make, with the
+// creator's name captured.
+var personalNames = sync.OnceValue(func() []*regexp.Regexp {
+	oneOf := func(words []string) string {
+		quoted := make([]string, len(words))
+		for i, w := range words {
+			quoted[i] = regexp.QuoteMeta(w)
+		}
+		return "(?:" + strings.Join(quoted, "|") + ")"
+	}
+	fill := strings.NewReplacer(`\{U\}`, "(.+)", `\{A\}`, oneOf(nameAdjectives), `\{N\}`, oneOf(nameNouns),
+		`\{P\}`, oneOf(namePlurals), `\{G\}`, oneOf(nameGroups))
+	var out []*regexp.Regexp
+	for _, t := range nameTemplates {
+		if strings.Contains(t, "{U}") {
+			out = append(out, regexp.MustCompile("^"+fill.Replace(regexp.QuoteMeta(t))+"$"))
+		}
+	}
+	return out
+})
+
+// CreatorInTableName reads back the creator's name from a table name the
+// generator made, or false. cmd/deletionscrub uses it for a table whose
+// creator's account is gone.
+func CreatorInTableName(table string) (string, bool) {
+	table = strings.TrimSuffix(table, rematchSuffix)
+	for _, re := range personalNames() {
+		if m := re.FindStringSubmatch(table); m != nil {
+			return m[1], true
+		}
+	}
+	return "", false
+}

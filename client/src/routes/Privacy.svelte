@@ -149,7 +149,7 @@
       details:
         "The table’s name, who sat in which seat (the seat’s name, and the account it belongs to), the deck name, bot seats, and when it started and ended and how. For each game the server also keeps files: the saved state of the table, a replay of every move, and the last view of the board.",
       why: "So a table survives a restart, can be rejoined, and can be looked at and replayed after it ends.",
-      howLong: `A game’s record and its replay are kept until a server admin deletes the table; there is no automatic limit. The saved state of an ended table is rebuilt for ${F.endedTableDays} days after it ends and removed after that. Deleting your account turns your seat into “Deleted player” in all of it.`,
+      howLong: `A game’s record and its replay are kept until a server admin deletes the table; there is no automatic limit. The saved state of an ended table is rebuilt for ${F.endedTableDays} days after it ends and removed after that. Deleting your account turns your seat into “Deleted player” in all of it, the game log included, and takes your name out of the table’s name.`,
       source:
         "migrations 0002, 0004, 0007, 0010; ws/persist.go EndedTableRetention; ws/room.go snapshotPath, replayPath",
     },
@@ -220,7 +220,7 @@
       what: "Bug reports, ideas and questions",
       details: `What you type, your name and role, the table id and turn, and, for a bug or a question, the browser’s recent log. An idea carries a copy of your settings instead (display, sound, animation, accessibility, shortcut and gameplay preferences), unless you untick it; the copy leaves out the hints you have dismissed and the card and prompt text beside your automatic answers, so it names no one. Up to ${F.bugImages} screenshots you attach, which can include a picture of the table if you tick the box for it. Your hand, face-down cards you can look at, library tops and any open prompt are covered in it. A bug report or a question also keeps the table’s public game log, and a bug report a copy of its replay, both readable by server admins only.`,
       why: "So the problem can be understood and fixed.",
-      howLong: `The screenshots and the saved copies are removed after ${F.bugArtifactDays} days, or sooner, oldest first, if the store passes ${F.bugArtifactMiB} MiB. They are not tied to your account. The GitHub issue stays (see below).`,
+      howLong: `The screenshots and the saved copies are removed after ${F.bugArtifactDays} days, or sooner, oldest first, if the store passes ${F.bugArtifactMiB} MiB. They are not tied to your account, so deleting it does not take your name out of them. The GitHub issue stays (see below).`,
       source:
         "lobby/bugreport.go bugKinds, scrubBugSettings; bugstore/store.go DefaultRetention, DefaultMaxStoreBytes",
     },

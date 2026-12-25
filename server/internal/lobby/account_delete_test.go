@@ -343,7 +343,7 @@ func TestDeleteAccountRefusedWhileSeatedInALobby(t *testing.T) {
 func TestDeletedPlayersPastGameStillRestoresAndRenders(t *testing.T) {
 	s := newDeletionStack(t)
 	tok, uid := s.signIn(t, "discord-99", "Alice", "avhash")
-	meta, signed, guest := s.startTableWith(t, uid, aliceIdentity(), "Friday pod")
+	meta, signed, guest := s.startTableWith(t, uid, aliceIdentity(), "Alice's Friday pod")
 	// The log names the person as the actor and as the target, in rendered
 	// text and in words the engine wrote down.
 	room := s.lobby.RoomOf(meta.ID)
@@ -403,6 +403,9 @@ func TestDeletedPlayersPastGameStillRestoresAndRenders(t *testing.T) {
 	if got.State != string(game.StateEnded) {
 		t.Errorf("state = %q, want ended", got.State)
 	}
+	if got.Name != "Deleted player's Friday pod" {
+		t.Errorf("the lobby calls the table %q", got.Name)
+	}
 
 	// The live room.
 	view, _, err := s.lobby.RoomOf(meta.ID).Snapshot()
@@ -445,6 +448,9 @@ func TestDeletedPlayersPastGameStillRestoresAndRenders(t *testing.T) {
 	back, err := l2.Get(meta.ID)
 	if err != nil {
 		t.Fatalf("the finished game did not restore: %v", err)
+	}
+	if back.Name != "Deleted player's Friday pod" {
+		t.Errorf("the restored table is called %q", back.Name)
 	}
 	names := map[string]bool{}
 	for _, p := range back.Players {
