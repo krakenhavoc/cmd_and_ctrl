@@ -9323,6 +9323,24 @@ step before the bot's turn no longer casts it as leftover mana. Teferi's
 Protection declares `prevent` since #6596: protection from everything
 prevents all damage to its controller.
 
+**An exile or a bounce from a trigger, an activation or a mode is no
+destroy** (#8196, `item_beyond_destroy.go`,
+`Config.ThreatReadsItemRemoval`, on). #8046's `ShieldSkipsExile`, the
+indestructible grants and `answerSaveOthers` skip a threat `threatsTo`
+marks beyond destroy. A targeted threat got that mark only from a spell
+whose card declares `RemovesByExile`, and #7088's `bounceRemovalKnown`
+was set and read nowhere. So boros-voltron cast a free Flawless Maneuver
+into Bronzebeak Foragers' exile trigger at Aurelia in three games (seeds
+11600015, 11600006, 11600007), and lost her anyway. The mark now also
+comes from the spell's statement purpose for that target (the chosen
+mode's, else the card's) declaring `RemovesByExile`, or `RemovesByBounce`
+with `BounceIgnoresIndestructible` (Into the Roil), from an activated or triggered item's
+row purpose declaring either, and from the enters trigger of a card that
+declares `EntersExilesEachOpponent` (#7986). A spell's card on the stack
+carries no `modes`, so Cryptic Command's bounce mode (11600212) is still
+read as a destroy. `heuristic-without:ThreatReadsItemRemoval`
+turns it off; `BaselineConfig` leaves it off.
+
 **A fog that does something else is a shield too** (#7169,
 `Config.ShieldsWithExtras`, on). A spell that also declares
 `combat_grant`, `makes_blocker`, `remove` or a payoff failed

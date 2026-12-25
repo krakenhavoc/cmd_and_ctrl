@@ -137,6 +137,14 @@ type AnswerConfig struct {
 	// on the stack (wasted_targets.go, #7088). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-bounceasdestroy`.
 	BounceIgnoresIndestructible bool
+	// ThreatReadsItemRemoval marks a targeted threat on the stack as
+	// beyond destroy when its declarations exile or bounce, from a
+	// trigger, an activation or a chosen mode as well as a spell's card
+	// (item_beyond_destroy.go, #8196), so an indestructible shield or
+	// grant isn't priced as saving from it. Off (the baseline and the
+	// arena's `heuristic-without:ThreatReadsItemRemoval`) Flawless
+	// Maneuver is cast into Bronzebeak Foragers' exile trigger.
+	ThreatReadsItemRemoval bool
 	// DamageKillsWalker prices damage that kills an opponent's
 	// planeswalker at the whole walker, a commander's included, rather
 	// than at what a commander's return leaves (target_purpose.go's
@@ -985,6 +993,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.BounceIgnoresIndestructible = true
 	// #7088: and a modal spell's bounce mode.
 	c.BounceModesIgnoreIndestructible = true
+	// #8196: so does a trigger's, an activation's or a mode's.
+	c.ThreatReadsItemRemoval = true
 	// #7086: and a creature a shrink kills has died.
 	c.ShrinksAreDeaths = true
 	// #7085: what the bot does not control is not its to give up.
@@ -1216,6 +1226,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.ExileIgnoresIndestructible = false
 	c.BounceIgnoresIndestructible = false
 	c.BounceModesIgnoreIndestructible = false
+	c.ThreatReadsItemRemoval = false
 	c.ShrinksAreDeaths = false
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
