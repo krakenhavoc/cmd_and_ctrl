@@ -22,4 +22,5 @@ evidence: Resurgence for the kill before combat, and Overpowering Attack held
 before combat and cast for the kill after it.
 
 `boteval strength --seeds 4` against the pin `7f9090ce8b6f`: 15 / 24, 62.5%
-(42.7–78.8), Elo +89. The suite is 2647 / 2856 with 0 new misses.
+(42.7–78.8), Elo +89, identical to develop `7ee3a663d` game for game. The suite
+is 2647 / 2856, as develop, with 0 new misses.
