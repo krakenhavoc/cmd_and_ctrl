@@ -36,6 +36,14 @@ type LandConfig struct {
 	// baseline) Bog is priced as any tapped land and was played on turn 1
 	// into four empty graveyards.
 	HoldExileLand bool
+	// HoldGraveyardExileRows (#8219, graveyard_exile_hold.go) prices an
+	// activation that exiles a graveyard and gives up its source
+	// (Tormod's Crypt, Relic of Progenitus's exile-all, Soul-Guide
+	// Lantern, Sentinel Totem) by the graveyards it exiles, and below
+	// passing while no opposing graveyard is worth it. Off, the Crypt's
+	// target was priced as damage at a player and it was sacrificed the
+	// turn it landed into four empty graveyards.
+	HoldGraveyardExileRows bool
 	// CheckLandEntry reads a checkland's "enters tapped unless you
 	// control an Island or a Swamp" (purpose land_entry_unless_land_types,
 	// #6775) as untapped while the bot controls a land of one of those
@@ -611,6 +619,8 @@ func landDefaults(c *LandConfig) {
 	c.LandDropReadsText = true
 	// #8031: Bojuka Bog kept until a graveyard is worth it.
 	c.HoldExileLand = true
+	// #8219: Tormod's Crypt kept until a graveyard is worth it.
+	c.HoldGraveyardExileRows = true
 	// #6775: a checkland's entry read off the board.
 	c.CheckLandEntry = true
 	// #6776: Bojuka Bog before Hallowed Fountain on an idle turn.
@@ -760,6 +770,7 @@ func landBaseline(c *LandConfig) {
 	c.LandDropColours = false
 	c.LandDropReadsText = false
 	c.HoldExileLand = false
+	c.HoldGraveyardExileRows = false
 	c.CheckLandEntry = false
 	c.IdleTaplandBeforeShock = false
 	c.LandDropBySpend = false

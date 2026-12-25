@@ -430,6 +430,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #8219: a one-shot graveyard exile waits for a graveyard worth it
+		// (graveyard_exile_hold.go).
+		if v, why, ok := p.graveyardExileHold(st, cp); ok {
+			return v, why
+		}
 		// #7150: a free outlet's creature the bot's end step brings back
 		// (recurred_sacrifice.go).
 		if v, ok := p.recurredOutletValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp); ok {
