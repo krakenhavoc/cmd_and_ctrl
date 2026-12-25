@@ -6087,6 +6087,19 @@ Tower the only outlet). Both pass, and both fail with the switch off
 5 windows with an exile on the stack and the doomed creature offered as
 a sacrifice was sacrificed; round 12 counted 3 of 34.
 
+**The doomed creature is offered first** (`Config.FuelOrderSeesDoom`,
+`doomed_fuel.go`, #8143). An outlet's payments are the
+`MaxExpansionPerSource` cheapest by `CostFuelPrice`, and that order priced a
+permanent at its whole board value. On a token board the creature an
+opponent's removal was taking was the one past the cap: Swords to
+Plowshares exiled Bloodroot Apothecary while Chittering Witch was offered
+nine Rats, Pitiless Plunderer, Ogre Slumlord and itself (seed 10610001,
+turn 10). With the switch on the order charges a permanent of the bot's
+the share of it the bot keeps, as `sacrificeCost` does: nothing under an
+exile, `1 − dyingAnyway` otherwise. The payment's price is unchanged.
+`heuristic-without:FuelOrderSeesDoom` turns it off; `BaselineConfig`
+leaves it off.
+
 A steal takes the creature without it dying too. An Aura spell that
 takes control of what it enchants (Mind Control, Control Magic,
 Treachery: any spec with an enchant target and

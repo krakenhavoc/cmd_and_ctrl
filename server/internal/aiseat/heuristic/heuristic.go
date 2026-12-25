@@ -1462,6 +1462,14 @@ type Config struct {
 	// baseline and the arena's `heuristic-noexiledtriggers`) only spells
 	// and activations count.
 	SacrificeExiledTriggers bool
+	// FuelOrderSeesDoom orders the permanents a cost may sacrifice (the
+	// enumerator's OrderCostFuel) by the share of them the bot keeps,
+	// as sacrificeCost prices them: a creature an opponent's removal is
+	// taking ranks with the cheapest, so an outlet whose candidates pass
+	// the per-source cap still offers it (doomed_fuel.go, #8143, bot106).
+	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
+	// ordered by its whole board value and can fall past the cap.
+	FuelOrderSeesDoom bool
 	// DeathPayoff is what each `death_payoff` row on a permanent the bot
 	// controls (Blood Artist, Zulaport Cutthroat, Bastion of
 	// Remembrance) adds to every creature it sacrifices (ADR 0126 §7).
@@ -9874,7 +9882,9 @@ func DefaultConfig() Config {
 		SacrificeExiledAnyway: true,
 		// #6850: Oblivion Ring's trigger too.
 		SacrificeExiledTriggers: true,
-		DeathPayoff:             0.60,
+		// #8143: and the outlet offers that payment on a wide board.
+		FuelOrderSeesDoom: true,
+		DeathPayoff:       0.60,
 		// #7634: a drain from a cast's sacrifice, by the life it leaves.
 		CastDeathDrainByLife: true,
 
@@ -10589,6 +10599,7 @@ func BaselineConfig() Config {
 	c.DoomedCounters = false
 	c.SacrificeExiledAnyway = false
 	c.SacrificeExiledTriggers = false
+	c.FuelOrderSeesDoom = false
 	c.DeathPayoff = 0
 	c.CastDeathDrainByLife = false
 	// ADR 0142 decision 6: declared answers.

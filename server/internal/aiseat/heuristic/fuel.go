@@ -89,7 +89,9 @@ func (p *Policy) CostFuelPrice(in aiseat.Input) legal.CostFuelOrder {
 		// what the permanent is worth to keep LESS the generic mana it
 		// saves, each mana priced at SpellPerMana, the value-per-mana
 		// proxy the rest of the policy uses. Zero for every other cost.
-		return p.fuelValue(st, c.ID.String()) - p.cfg.SpellPerMana*float64(c.Saves)
+		// #8143 (doomed_fuel.go): a permanent leaving anyway is offered first.
+		id := c.ID.String()
+		return p.doomedFuel(st, id, p.fuelValue(st, id)) - p.cfg.SpellPerMana*float64(c.Saves)
 	}
 }
 
