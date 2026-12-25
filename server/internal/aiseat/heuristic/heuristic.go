@@ -242,6 +242,14 @@ type Config struct {
 	// `heuristic-answerstriggers`) such a stack is a window to cast in, as
 	// before.
 	WaitPastTriggers bool
+	// WaitPastGoadEnds reads the legacy "goad — the goad ends" trigger
+	// (goad_ends.go, #7535) as a trigger that targets nothing for
+	// WaitPastTriggers (waitmain.go, #8147): it does nothing, and the
+	// creatures it lists are no targets (CR 115.1). Laser Screwdriver
+	// paid {3} to goad in the bot's own upkeep above two of them and
+	// stranded Gisela in the main phase. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:WaitPastGoadEnds`.
+	WaitPastGoadEnds bool
 	// PunisherPickAtBest moves #6626's upkeep removal of a draw punisher
 	// to the same card's best pick when that pick is priced more than
 	// HeldPickMargin above the punisher's plus the life the draw step
@@ -359,6 +367,14 @@ type Config struct {
 	// #6770, the owner's decision of 2026-12-24). On in DefaultConfig; off in
 	// BaselineConfig.
 	FogSavesHalfLife bool
+	// HalfLifePlainFogs extends FogSavesHalfLife to a plain fog, one that
+	// declares `prevent` and nothing beside its defensive answers (Fog,
+	// Holy Day, Moment's Peace, Riot Control; half_life_fog.go's plainFog,
+	// #8145). Off, the arena's `heuristic-without:HalfLifePlainFogs`, only
+	// a fog that declares ShieldsController got the half-life price, and
+	// Riot Control was held through 18 damage at 26 life. On in
+	// DefaultConfig; off in BaselineConfig.
+	HalfLifePlainFogs bool
 	// HoldUpMana keeps mana open in the bot's own main phase for an
 	// instant in hand when what that instant is expected to be worth on
 	// the opponents' turns beats what the mana would develop now
@@ -3453,6 +3469,14 @@ type Config struct {
 	// `heuristic-without:PriceCrownCasts`, Court of Locthwain was a flat
 	// +2.00 and never cast. On in DefaultConfig; off in BaselineConfig.
 	PriceCrownCasts bool
+	// PriceSagaChapterSweep prices the cast of a noncreature Saga whose
+	// chapter I row declares a sweep (The Night of the Doctor's "Destroy
+	// all creatures") with that sweep, which triggers as the Saga enters
+	// (saga_chapter_sweep.go, #8140). Off, the arena's
+	// `heuristic-without:PriceSagaChapterSweep`, the Saga was priced as
+	// its enchantment body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceSagaChapterSweep bool
 	// PriceEnterDamage prices a permanent whose enters trigger deals
 	// damage to a creature an opponent controls (Purpose.EntersDamagesCreature)
 	// by the best opposing creature that damage kills (enter_damage.go,
@@ -3684,6 +3708,14 @@ type Config struct {
 	// (ninja_hold.go, #6879). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-castninjas`.
 	HoldNinjas bool
+	// NinjutsuKeepsMana extends HoldNinjas to the mana: in the window
+	// where a Ninja's cast is held, another cast that leaves too little
+	// for its ninjutsu waits for after combat (ninja_hold.go, #8146).
+	// Forger's Foundry and Slither Blade left two of six mana beside
+	// Orochi Soul-Reaver's {3}{B} and an unblocked Thieving Skydiver. On
+	// in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:NinjutsuKeepsMana`.
+	NinjutsuKeepsMana bool
 	// NinjutsuPassBar lets a ninjutsu before combat damage clear
 	// PassThreshold instead of InstantThreshold (ninjutsu.go, #6879):
 	// the swap has no later window. On in DefaultConfig; off in
@@ -4247,6 +4279,14 @@ type Config struct {
 	// is priced by its body alone. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEntersLandTokens bool
+	// SearchPricesEnters adds to a search pick that puts a permanent onto
+	// the battlefield, or into a hand that casts it by its next main, the
+	// card's declared enters purposes, priced as the cast prices them
+	// (search_enters_purpose.go, #8111): Old One Eye's 5/5 Tyranid, Hornet
+	// Queen's four Insects. Off, `heuristic-without:SearchPricesEnters`,
+	// the pick reads the card's body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	SearchPricesEnters bool
 
 	// SacrificeReadsCountedTokens charges a sacrifice paid to another
 	// source's cost the creature tokens the sacrificed permanent's own
@@ -5540,6 +5580,13 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaryOfOpenCounters`.
 	WaryOfOpenCounters bool
+	// BaitPassesWaitTest skips a bait that is itself a key spell (the
+	// commander, or a costly spell priced high) when ADR 0246's wait test
+	// would hold it at the table's risk (counter_wary_bait.go, #8142).
+	// Off (the baseline and the arena's
+	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
+	// and the commander was cast into 79% counter risk.
+	BaitPassesWaitTest bool
 	// RockTieColours breaks a tie between mana rocks of one price by the
 	// colours each makes that the hand or commander asks for, scored as
 	// landColorFit scores a land and scaled far below RampPerMana
@@ -7570,6 +7617,14 @@ type Config struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterPricesLifeLoss adds, to what countering an opponent's spell
+	// is worth, the life it declares the bot loses (damage or life loss
+	// to each opponent or at the bot, at its X) on the life curve, and
+	// CrackBackDeath when that loss kills the bot; such a counter is never
+	// kept (counter_life_loss.go, #8141). Off (the baseline and the
+	// arena's `heuristic-without:CounterPricesLifeLoss`) Exsanguinate for
+	// more than the bot's life was a sorcery priced by its mana value.
+	CounterPricesLifeLoss bool
 	// FoodFeedsLifePayoffs counts each Food the bot controls as a
 	// life-gain event it can make, one a turn, for a level or a permanent
 	// that pays off life gain (Gourmand's Talent's level 2), and prices
@@ -8758,6 +8813,8 @@ func DefaultConfig() Config {
 		PriceEnterExileEach: true,
 		// #8104: a cast that takes the crown.
 		PriceCrownCasts: true,
+		// #8140: a Saga whose chapter I is a wipe.
+		PriceSagaChapterSweep: true,
 		// #8051: and one that damages an opposing creature.
 		PriceEnterDamage: true,
 		// #7900: an enters trigger's reanimation is priced with its return.
@@ -8801,6 +8858,8 @@ func DefaultConfig() Config {
 		PriceGraveyardReturns: true,
 		// #6879: a Ninja waits in hand for this turn's ninjutsu.
 		HoldNinjas: true,
+		// #8146: and the mana its ninjutsu needs.
+		NinjutsuKeepsMana: true,
 		// #6788: cast before a loot, and a phase-out is not removal.
 		CastBeforeLoot: true,
 		// #7634: the rest of the hand before Windfall.
@@ -8963,6 +9022,8 @@ func DefaultConfig() Config {
 		PriceLandCountedTokens: true,
 		// #8079: and Avenger of Zendikar's enters Plants.
 		PriceEntersLandTokens: true,
+		// #8111: and a search pick its found card's enters purposes.
+		SearchPricesEnters: true,
 
 		// #8006: and a sacrifice to another cost pays for those tokens.
 		SacrificeReadsCountedTokens: true,
@@ -9330,7 +9391,9 @@ func DefaultConfig() Config {
 		XSearchWaits: true,
 		// #6770: and against half the bot's life, not only all of it.
 		FogSavesHalfLife: true,
-		HoldUpMana:       true,
+		// #8145: and a plain fog.
+		HalfLifePlainFogs: true,
+		HoldUpMana:        true,
 		// #8047: and the cheapest, narrowest of equal shields first.
 		ShieldSpendTieBreak: true,
 		// #6593: a draw instant is cast in the end step before the bot's
@@ -9640,6 +9703,8 @@ func DefaultConfig() Config {
 		CountActivationsWaitForMain: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
+		// #8147: and so does "the goad ends", which does nothing.
+		WaitPastGoadEnds: true,
 		// #7828: the upkeep's punisher cast goes at a far better pick.
 		PunisherPickAtBest: true,
 		// #6615: a crew that can neither attack nor block is not taken.
@@ -9671,6 +9736,8 @@ func DefaultConfig() Config {
 		RampRockBeforeHold: true,
 		// #7978: a key spell plays around open counter mana.
 		WaryOfOpenCounters: true,
+		// #8142: and a key spell is no bait the wait rule would hold.
+		BaitPassesWaitTest: true,
 		// #8048: and between rocks of one price, the one that makes the colours the hand needs.
 		RockTieColours: true,
 		// data25: and only when the rock keeps the held card's colours.
@@ -10187,6 +10254,8 @@ func DefaultConfig() Config {
 		PriceHandSwaps: true,
 		// #7204: a counter saves an engine's yield, not its body alone.
 		CounterReadsYield: true,
+		// #8141: and the life a spell takes from the bot.
+		CounterPricesLifeLoss: true,
 		// #7080: a Food is a life-gain event for what pays one off.
 		FoodFeedsLifePayoffs: true,
 		// #7502: a trade before a chump whose life is not needed.
@@ -10905,6 +10974,7 @@ func BaselineConfig() Config {
 	c.PriceTokenDoublers = false
 	c.PriceEnterExileEach = false
 	c.PriceCrownCasts = false
+	c.PriceSagaChapterSweep = false
 	c.PriceEnterDamage = false
 	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false
@@ -10937,6 +11007,7 @@ func BaselineConfig() Config {
 	c.PriceNinjutsu = false
 	c.PriceGraveyardReturns = false
 	c.HoldNinjas = false
+	c.NinjutsuKeepsMana = false
 	c.NinjutsuPassBar = false
 	c.PriceWastedTargets = false
 	c.EmptyEdictBullets = false
@@ -11013,6 +11084,7 @@ func BaselineConfig() Config {
 	c.PriceCountedTokens = false
 	c.PriceLandCountedTokens = false
 	c.PriceEntersLandTokens = false
+	c.SearchPricesEnters = false
 	c.SacrificeReadsCountedTokens = false
 	c.PriceFreeChoiceValue = false
 	c.TopCardsFeedRevealDrain = false
@@ -11218,6 +11290,7 @@ func BaselineConfig() Config {
 	c.ShieldSkipsExile = false
 	c.XSearchWaits = false
 	c.FogSavesHalfLife = false
+	c.HalfLifePlainFogs = false
 	c.HoldUpMana = false
 	c.ShieldSpendTieBreak = false
 	c.HoldDrawsForEndStep = false
@@ -11369,6 +11442,7 @@ func BaselineConfig() Config {
 	c.WaitForMainFromHand = false
 	c.CountActivationsWaitForMain = false
 	c.WaitPastTriggers = false
+	c.WaitPastGoadEnds = false
 	c.PunisherPickAtBest = false
 	c.PriceIdleCrew = false
 	c.PriceCrewAttacks = false
@@ -11382,6 +11456,7 @@ func BaselineConfig() Config {
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
 	c.WaryOfOpenCounters = false
+	c.BaitPassesWaitTest = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
@@ -11503,6 +11578,7 @@ func BaselineConfig() Config {
 	c.PriceFightBullets = false
 	c.PriceHandSwaps = false
 	c.CounterReadsYield = false
+	c.CounterPricesLifeLoss = false
 	c.FoodFeedsLifePayoffs = false
 	c.BlockCalmTrade = false
 	c.BlockOwnDeathTokens = false
@@ -12231,7 +12307,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	// live upkeep or draw step always has steps still to come.
 	st.beforeMyMain = stackEmpty && st.myTurn && (st.step == "upkeep" || st.step == "draw") &&
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
-	st.pastTriggers = pastTriggers(v, st.myTurn, st.step)
+	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)

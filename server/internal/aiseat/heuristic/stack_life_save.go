@@ -26,49 +26,57 @@ import (
 func (st *state) stackLossAtMe() int {
 	loss := 0
 	for i := range st.view.StackItems {
-		it := &st.view.StackItems[i]
-		if it.Controller == st.me {
+		loss += st.itemLossAtMe(&st.view.StackItems[i])
+	}
+	return loss
+}
+
+// itemLossAtMe is the life one item on the stack declares the bot loses,
+// zero for the bot's own item: stackLossAtMe's sum, one item at a time
+// (counter_life_loss.go prices a counter by it, #8141).
+func (st *state) itemLossAtMe(it *protocol.StackItemView) int {
+	if it.Controller == st.me {
+		return 0
+	}
+	loss := 0
+	var entry func(ref protocol.TargetRefView) *protocol.TargetPurposeView
+	switch it.Kind {
+	case "spell":
+		card := st.stack[it.SourceCardID]
+		if card == nil {
+			return 0
+		}
+		cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
+		entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView {
+			return castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
+		}
+		for _, p := range stackItemPurposes(card, it) {
+			loss += p.DamageEachOpponent + p.LoseLifeEachOpponent
+			if p.LoseLifeEachOpponentX {
+				loss += max(it.XValue, 0)
+			}
+		}
+	case "activated":
+		_, row := st.stackItemRow(it)
+		if row == nil {
+			return 0
+		}
+		entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return rowTargetEntry(row, ref.Slot) }
+	case "triggered":
+		_, trig := st.stackItemTrigger(it)
+		if trig == nil {
+			return 0
+		}
+		entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return entryAt(trig, ref.Slot) }
+	default:
+		return 0
+	}
+	for _, ref := range it.Targets {
+		if ref.Kind != "player" || ref.ID != st.me {
 			continue
 		}
-		var entry func(ref protocol.TargetRefView) *protocol.TargetPurposeView
-		switch it.Kind {
-		case "spell":
-			card := st.stack[it.SourceCardID]
-			if card == nil {
-				continue
-			}
-			cp := castParams{AlternativeCost: it.AltCost, Modes: it.Modes}
-			entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView {
-				return castEntryFor(card, cp, targetRef{Slot: ref.Slot, Mode: ref.Mode})
-			}
-			for _, p := range stackItemPurposes(card, it) {
-				loss += p.DamageEachOpponent + p.LoseLifeEachOpponent
-				if p.LoseLifeEachOpponentX {
-					loss += max(it.XValue, 0)
-				}
-			}
-		case "activated":
-			_, row := st.stackItemRow(it)
-			if row == nil {
-				continue
-			}
-			entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return rowTargetEntry(row, ref.Slot) }
-		case "triggered":
-			_, trig := st.stackItemTrigger(it)
-			if trig == nil {
-				continue
-			}
-			entry = func(ref protocol.TargetRefView) *protocol.TargetPurposeView { return entryAt(trig, ref.Slot) }
-		default:
-			continue
-		}
-		for _, ref := range it.Targets {
-			if ref.Kind != "player" || ref.ID != st.me {
-				continue
-			}
-			if e := entryAtX(entry(ref), it.XValue, false); e != nil {
-				loss += max(e.Damage, 0) + max(e.LifeLoss, 0)
-			}
+		if e := entryAtX(entry(ref), it.XValue, false); e != nil {
+			loss += max(e.Damage, 0) + max(e.LifeLoss, 0)
 		}
 	}
 	return loss

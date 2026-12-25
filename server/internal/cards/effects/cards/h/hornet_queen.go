@@ -22,9 +22,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "3b1f8108-6911-49e9-8f78-f950bb58cb6c",
-		Name:            "Hornet Queen",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "3b1f8108-6911-49e9-8f78-f950bb58cb6c",
+		Name:         "Hornet Queen",
+		Completeness: effects.CompletenessFull,
+		// #8111: its enters Insects, so the cast and a search price them.
+		Purpose:         game.Purpose{Tokens: 4, CreatureTokens: 4, CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "flying,deathtouch"},
 		PrintedKeywords: []string{"flying", "deathtouch"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Hornet Queen — create four 1/1 Insects with flying and deathtouch", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Insect with flying and deathtouch"), N: 4})),
