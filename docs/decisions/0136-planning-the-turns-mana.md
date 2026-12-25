@@ -1160,6 +1160,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 ---
 
+### Amendment 2026-12-25: each colour kept counts up to the pips the held cards print in it ([#8106](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8106))
+
+**Why.** The held-cards judge breaks its last ties on `coverage`, the number of untapped sources of any colour a held card needs. A held commander that prints every colour of the mana base (Kess, Dissident Mage `{5}{U}{B}{R}` on Grixis lands) makes every land count, so coverage reads the same whichever lands a generic cost taps. In tap43's audit of rounds 5+ (seed 4343205, round 12), Rakdos Signet's `{2}` was paid with a Mountain and Smoldering Marsh. Lightning Bolt `{R}` and Jaya's Immolating Inferno `{R}{R}` were held, and that left two red sources for the two of them. Drowned Catacomb and Fetid Pools pay the same `{2}` and keep four red sources. The climb leaves out one planned land at a time. With one red source left out, the planner took a blue-black land beside the other red one, which scored the same, so the climb stopped one step short.
+
+**What changes.** `heldScore` gains `demand`, ranked just before `coverage`. For each colour it counts the untapped sources of that colour, capped at the pips of it that the held cards print between them, and sums the colours. A hybrid or Phyrexian pip has another way to pay, so it is not counted (`colorPips`). The first step now scores higher (three red sources against two, capped at the four red pips held), and the climb reaches the blue-black pair.
+
+**Never weaker or stronger.** Ordering only. It is a tie-break below payable, together, the float counts, keep, mana left and restricted mana, so it moves a payment only between plans that score the same on all of those. It is bounded as every held-cards preference is: the same cost from the same candidates, spending nothing dearer, carried out on a clone first (`planFundsLocked`). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap43_generic_test.go`. Dropping `demand` fails `TestAutoTapGenericCostKeepsTheRedSourcesBesideAHeldCommander`. `TestAutoTapGenericCostBesideAHeldCommanderAlone` is the guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

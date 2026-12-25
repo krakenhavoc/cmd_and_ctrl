@@ -497,8 +497,16 @@ type heldScore struct {
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
-	coverage   int // untapped sources of a colour a held card needs
-	colours    int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	// demand is the untapped sources of each colour, each colour counted
+	// up to the pips of it the held cards print between them (tap43,
+	// #8106). It ranks before coverage: with a held commander that prints
+	// {U}{B}{R}, every Grixis land is a source of a needed colour, so
+	// coverage is the same whichever two of them pay a {2}, and the climb
+	// never left out the two blue-black lands that keep three red for a
+	// held Lightning Bolt and {R}{R}.
+	demand   int
+	coverage int // untapped sources of a colour a held card needs
+	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -528,6 +536,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.restricted != b.restricted {
 		return a.restricted > b.restricted
+	}
+	if a.demand != b.demand {
+		return a.demand > b.demand
 	}
 	if a.coverage != b.coverage {
 		return a.coverage > b.coverage
@@ -631,6 +642,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.restricted = manaLeftRestricted(plan, sources)
 	}
 	var need [5]bool
+	var pips [5]int
 	var alone []heldCard
 	for _, h := range j.held {
 		if j.payable(h, out) {
@@ -639,6 +651,9 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		}
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
+		}
+		for k, n := range colorPips(h.cost) {
+			pips[k] += n
 		}
 	}
 	sc.together = j.together(alone, out)
@@ -673,8 +688,21 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.afterTogether = j.together(afterAlone, out)
 	}
 	counted := map[uuid.UUID]bool{}
+	var makes [5]int
+	byColor := map[uuid.UUID][5]bool{}
 	for _, s := range sources {
-		if out[s.CardID] || counted[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
+		if out[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
+			continue
+		}
+		cols := byColor[s.CardID]
+		for _, k := range sourceColorIdx(s) {
+			if k < 5 && need[k] && !cols[k] {
+				cols[k] = true
+				makes[k]++
+			}
+		}
+		byColor[s.CardID] = cols
+		if counted[s.CardID] {
 			continue
 		}
 		for _, k := range sourceColorIdx(s) {
@@ -685,7 +713,25 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			}
 		}
 	}
+	for k := range makes {
+		sc.demand += min(makes[k], pips[k])
+	}
 	return sc, t
+}
+
+// colorPips is how many pips of each colour `cost` prints that only that
+// colour pays (a hybrid or Phyrexian pip has another way to pay it).
+func colorPips(cost ParsedCost) [5]int {
+	var out [5]int
+	for _, r := range cost.Required {
+		if len(r.Options) != 1 {
+			continue
+		}
+		if k := strings.Index("WUBRG", r.Options[0]); len(r.Options[0]) == 1 && k >= 0 {
+			out[k]++
+		}
+	}
+	return out
 }
 
 // keepHeldCardsLocked is the check above: `plan` pays `short` for
