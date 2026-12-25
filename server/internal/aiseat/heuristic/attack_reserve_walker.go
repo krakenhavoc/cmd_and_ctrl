@@ -61,6 +61,6 @@ func (p *Policy) reserveYieldsToWalkerKill(st *state, atk, w *protocol.CardView,
 	eval.Life = twoThirds(eval.Life)
 	seat.Poison = poisonLethal - twoThirds(poisonLethal-seat.Poison)
 	thin.myEval, thin.seat = &eval, &seat
-	_, killers := p.crackBackThreat(&thin, without)
+	killers := p.crackBackKillers(&thin, without)
 	return killers == 0
 }

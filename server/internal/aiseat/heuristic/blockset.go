@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -66,6 +67,52 @@ type blockSet struct {
 
 	nodes     int
 	exhausted bool
+
+	// facts is what dies and hopeless read of each attacker, and thru
+	// what each deals through its blockers as they stand (#7962): the
+	// search changes one attacker's blockers a node and asked every
+	// attacker's again. Both are filled on first use, and thru[i] is
+	// refilled when on[i] changes (setOn).
+	facts []atkFacts
+	thru  []int
+	// blockable, lifeHits and poisonHits are hopeless' scratch space.
+	blockable            []bool
+	lifeHits, poisonHits []int
+}
+
+// atkFacts is an attacker's part in what kills the bot.
+type atkFacts struct {
+	infect bool
+	toxic  int
+	// cmdr is the damage from which a commander's hit kills, or 0 for
+	// an attacker that is no commander. A hit of nothing kills nobody,
+	// so a commander already past the limit reads 1.
+	cmdr int
+}
+
+// read fills facts and thru.
+func (b *blockSet) read() {
+	if b.thru != nil {
+		return
+	}
+	b.facts = make([]atkFacts, len(b.atks))
+	b.thru = make([]int, len(b.atks))
+	b.blockable = make([]bool, len(b.atks))
+	for i, atk := range b.atks {
+		f := atkFacts{infect: hasKeyword(atk, "infect"), toxic: toxic(atk)}
+		if atk.IsCommander {
+			f.cmdr = max(b.cmdrLethal-b.cmdrTaken[atk.InstanceID], 1)
+		}
+		b.facts[i] = f
+		b.thru[i] = b.throughNow(i)
+	}
+}
+
+// setOn puts blockers in front of attacker a.
+func (b *blockSet) setOn(a int, blockers []*protocol.CardView) {
+	b.read()
+	b.on[a] = blockers
+	b.thru[a] = b.throughNow(a)
 }
 
 // newBlockSet reads the incoming combat off the view. Which free
@@ -100,7 +147,7 @@ func newBlockSet(st *state, moves []legal.Move) *blockSet {
 		if moves[i].Kind != legal.KindBlock {
 			continue
 		}
-		atk, blks := st.blockMove(moves[i])
+		atk, blks := st.blockOffer(moves, i)
 		if atk == nil {
 			continue
 		}
@@ -127,12 +174,12 @@ func newBlockSet(st *state, moves []legal.Move) *blockSet {
 	return b
 }
 
-// through is what attacker i deals the bot with its blockers as they
+// throughNow is what attacker i deals the bot with its blockers as they
 // stand: connects, with a menace attacker that has fewer than two
 // blockers counted unblocked (CR 702.110b; the search may put one
 // creature in front of it on the way to two), and a double striker's
 // damage dealt twice (CR 702.4b).
-func (b *blockSet) through(i int) int {
+func (b *blockSet) throughNow(i int) int {
 	atk, on := b.atks[i], b.on[i]
 	if hasKeyword(atk, "menace") && len(on) < 2 {
 		on = nil
@@ -151,19 +198,20 @@ func (b *blockSet) through(i int) int {
 // (unless it can't lose for life), ten poison counters from infect and
 // toxic (CR 702.90b, 702.164c), or 21 combat damage from one commander.
 func (b *blockSet) dies() bool {
+	b.read()
 	lost, poison := 0, b.poison
-	for i, atk := range b.atks {
-		d := b.through(i)
+	for i, d := range b.thru {
 		if d <= 0 {
 			continue
 		}
-		if hasKeyword(atk, "infect") {
+		f := &b.facts[i]
+		if f.infect {
 			poison += d
 		} else {
 			lost += d
 		}
-		poison += toxic(atk)
-		if atk.IsCommander && b.cmdrTaken[atk.InstanceID]+d >= b.cmdrLethal {
+		poison += f.toxic
+		if f.cmdr > 0 && d >= f.cmdr {
 			return true
 		}
 	}
@@ -218,21 +266,23 @@ func toxic(c *protocol.CardView) int {
 // commander's lethal hit that none of them may block kills outright.
 // True means no way of spending them survives.
 func (b *blockSet) hopeless(k int) bool {
-	blockable := make([]bool, len(b.atks))
+	b.read()
+	blockable := b.blockable
+	clear(blockable)
 	for _, can := range b.can[k:] {
 		for _, a := range can {
 			blockable[a] = true
 		}
 	}
-	var lifeHits, poisonHits []int
+	lifeHits, poisonHits := b.lifeHits[:0], b.poisonHits[:0]
 	lost, poison := 0, b.poison
-	for i, atk := range b.atks {
-		d := b.through(i)
+	for i, d := range b.thru {
 		if d <= 0 {
 			continue
 		}
-		life, pois := d, toxic(atk)
-		if hasKeyword(atk, "infect") {
+		f := &b.facts[i]
+		life, pois := d, f.toxic
+		if f.infect {
 			life, pois = 0, pois+d
 		}
 		lost += life
@@ -240,15 +290,16 @@ func (b *blockSet) hopeless(k int) bool {
 		if blockable[i] {
 			lifeHits = append(lifeHits, life)
 			poisonHits = append(poisonHits, pois)
-		} else if atk.IsCommander && b.cmdrTaken[atk.InstanceID]+d >= b.cmdrLethal {
+		} else if f.cmdr > 0 && d >= f.cmdr {
 			return true
 		}
 	}
+	b.lifeHits, b.poisonHits = lifeHits, poisonHits
 	n := len(b.free) - k
-	if !b.cantLoseLife && b.life-(lost-topSum(lifeHits, n)) <= 0 {
+	if !b.cantLoseLife && b.life-lost <= 0 && b.life-(lost-topSum(lifeHits, n)) <= 0 {
 		return true
 	}
-	return poison-topSum(poisonHits, n) >= poisonLethal
+	return poison >= poisonLethal && poison-topSum(poisonHits, n) >= poisonLethal
 }
 
 // topSum is the sum of the n largest of xs.
@@ -279,12 +330,13 @@ func (b *blockSet) survivable(k int) bool {
 	}
 	blk := b.free[k]
 	for _, a := range b.can[k] {
-		if b.through(a) <= 0 {
+		was := b.thru[a]
+		if was <= 0 {
 			continue
 		}
-		b.on[a] = append(b.on[a], blk)
+		b.setOn(a, append(b.on[a], blk))
 		ok := b.survivable(k + 1)
-		b.on[a] = b.on[a][:len(b.on[a])-1]
+		b.on[a], b.thru[a] = b.on[a][:len(b.on[a])-1], was
 		if ok || b.exhausted {
 			return ok
 		}
@@ -338,9 +390,10 @@ func (b *blockSet) after(atk *protocol.CardView, adding []*protocol.CardView) bl
 			b.can = append(b.can, can[i])
 		}
 	}
-	on := b.on[a]
-	b.on[a] = append(append(make([]*protocol.CardView, 0, len(on)), on...), adding...)
-	defer func() { b.on[a] = on }()
+	b.read()
+	on, was := b.on[a], b.thru[a]
+	b.setOn(a, append(append(make([]*protocol.CardView, 0, len(on)), on...), adding...))
+	defer func() { b.on[a], b.thru[a] = on, was }()
 
 	b.nodes, b.exhausted = 0, false
 	ok := b.survivable(0)
@@ -351,4 +404,22 @@ func (b *blockSet) after(atk *protocol.CardView, adding []*protocol.CardView) bl
 		return blockUnknown
 	}
 	return blockDies
+}
+
+// firstSaving is the best-scored candidate after which the bot can still
+// survive, by index into cands, the earliest of equals, or -1. Each ask is
+// a search of its own (after), so they are asked best first and the first
+// that survives is the answer (#7962).
+func (b *blockSet) firstSaving(cands []blockCand) int {
+	order := make([]int, len(cands))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(i, j int) int { return cmp.Compare(cands[j].v, cands[i].v) })
+	for _, i := range order {
+		if b.after(cands[i].atk, cands[i].adding) == blockSurvives {
+			return i
+		}
+	}
+	return -1
 }

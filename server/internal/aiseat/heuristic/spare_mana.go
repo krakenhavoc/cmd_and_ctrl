@@ -78,11 +78,13 @@ func (st *state) otherMana(c *protocol.CardView, paid []string) int {
 // source to be spare: what its hand and commander want, and at least
 // Config.SpareManaKeep.
 func (p *Policy) spareManaBar(st *state) int {
-	want := p.manaWant(st, nil)
+	// #8225: not a card the rock can't make castable for its colours
+	// (spare_rock_on_color.go).
+	want := st.dearestCastSkipping(nil, p.spareWantSkips(st))
 	// #3615 judged26: a card in hand that costs more than RampWantCap
 	// still wants the rock (spare_rock_want.go).
-	if p.cfg.SpareRockFullWant {
-		want = p.manaWantFull(st, nil)
+	if !p.cfg.SpareRockFullWant {
+		want = min(want, p.cfg.RampWantCap)
 	}
 	// #7276: the hand's two dearest cards want the rock too
 	// (spare_rock_hand.go).

@@ -46,6 +46,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}, Pay {E}{E}{E}{E}: Put target creature card from a graveyard onto the battlefield tapped under your control.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:    effects.Plus(effects.ManaCost("{2}{B}"), effects.PayEnergy(4)),
 			Targets: effects.TargetCreatureInAnyGraveyard(),
 			Effect:  effects.ReturnFirstGraveyardTargetTapped(true),

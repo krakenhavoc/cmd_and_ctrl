@@ -31,6 +31,12 @@ type AnswerConfig struct {
 	// (Sheoldred) before the draw step. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nokeepanswers`.
 	KeepAnswers bool
+	// KeepSorceryAnswers holds a targeted sorcery that removes an
+	// opposing permanent to KeepAnswers' bar too, shared among the
+	// instant and sorcery answers in hand (keep_sorcery.go, #8227,
+	// bot120). Off (the baseline and
+	// `heuristic-without:KeepSorceryAnswers`) only instants are kept.
+	KeepSorceryAnswers bool
 	// KeepAnswerThreat is the removal price a target needs for the bot's
 	// only instant answer (keep_answers.go).
 	KeepAnswerThreat float64
@@ -107,6 +113,29 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:AimEdictsByLoss`.
 	AimEdictsByLoss bool
+	// PriceTapEntries prices a pick that a clause declares it only taps
+	// (TargetPurpose.Taps: Gustcloak Cavalier, Merrow Reejerey) by the
+	// blocker or the attacker the tap stops, and at nothing on a noncreature
+	// or a creature already tapped (tap_entries.go, #7627). Off (the
+	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
+	// priced as removal.
+	PriceTapEntries bool
+	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
+	// only for what the attack it opens is worth over the best attack the
+	// bot already has at another player (cant_block.go, #7627). Off (the
+	// baseline), over the attack at the same player alone.
+	OpenedAttackBeatsOthers bool
+	// PriceEdictEntries reads the edict a trigger declares
+	// (TargetPurpose.Sacrifices: Archon of Cruelty) where AimEdictsByLoss
+	// reads one from the label, with the cards and life the same player
+	// gives up (edict_aim.go, #7629). Needs AimEdictsByLoss. Off (the
+	// baseline), such a pick goes to the most feared player.
+	PriceEdictEntries bool
+	// SealsKeepForCreatures keeps a noncreature permanent that sacrifices
+	// itself for damage to any target (Seal of Fire) off the face of a
+	// player it doesn't bring into reach (seal_burn.go, #7629). Off in the
+	// baseline.
+	SealsKeepForCreatures bool
 	// DamageFeedsPayoffs prices damage that does not kill an opposing
 	// creature as a loss when that creature pays its controller for being
 	// dealt damage (damaged_payoff.go, #7099: 1 damage at Boros
@@ -238,6 +267,14 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
 	// ordered by its whole board value and can fall past the cap.
 	FuelOrderSeesDoom bool
+	// DestroySeesKeptPicks prices a cast's destroy pick at an opposing
+	// creature at no more than its controller pays to keep it: its
+	// cheapest free save (Yahenni's sacrifice, Selfless Spirit), a share
+	// for one that returns by itself, its body for one that returns as a
+	// noncreature (destroy_kept_picks.go, #8222, bot120). Off (the
+	// baseline and `heuristic-without:DestroySeesKeptPicks`) the pick is
+	// priced as removed.
+	DestroySeesKeptPicks bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -1083,6 +1120,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = true
 	c.KeepAnswers = true
 	c.KeepAnswerThreat = keepAnswerThreat
+	// #8227: and a sorcery answer too.
+	c.KeepSorceryAnswers = true
 	// #6696: a counter at Grave Pact by the creatures it takes.
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
@@ -1108,6 +1147,12 @@ func answerDefaults(c *AnswerConfig) {
 	c.ThreatenBoardOutlets = true
 	// #7629: an edict goes where it takes the most.
 	c.AimEdictsByLoss = true
+	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
+	// a Seal kept for a creature.
+	c.PriceTapEntries = true
+	c.OpenedAttackBeatsOthers = true
+	c.PriceEdictEntries = true
+	c.SealsKeepForCreatures = true
 	// #7099: a ping that only feeds an enrage creature is a loss.
 	c.DamageFeedsPayoffs = true
 	// #7022: a stolen permanent leaves with its owner.
@@ -1142,6 +1187,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DoomedCounterBar = -1.00
 	// #8143: and the outlet offers that payment on a wide board.
 	c.FuelOrderSeesDoom = true
+	// #8222: and a destroy sees what its pick's controller keeps.
+	c.DestroySeesKeptPicks = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1198,6 +1245,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
+	c.DestroySeesKeptPicks = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
@@ -1281,6 +1329,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.OwnRemovalKeepsNoProxy = false
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
+	c.KeepSorceryAnswers = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
@@ -1293,6 +1342,10 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceThreatens = false
 	c.ThreatenBoardOutlets = false
 	c.AimEdictsByLoss = false
+	c.PriceTapEntries = false
+	c.OpenedAttackBeatsOthers = false
+	c.PriceEdictEntries = false
+	c.SealsKeepForCreatures = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
 	c.StealOwnDeclined = false

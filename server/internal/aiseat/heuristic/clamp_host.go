@@ -93,6 +93,33 @@ func (p *Policy) neededBlockCost(st *state, c *protocol.CardView) float64 {
 	if len(st.opps) == 0 || st.myEval == nil {
 		return 0
 	}
+	// #7962: a clamp's moves ask this of every creature for every host it
+	// could go to, so each creature is asked once a state.
+	m := st.crackMemo()
+	if m != nil {
+		if v, ok := m.needed[neededKey{p, c.InstanceID}]; ok {
+			return v
+		}
+	}
+	v := p.neededBlockCostNow(st, m, c)
+	if m != nil {
+		if m.needed == nil {
+			m.needed = map[neededKey]float64{}
+		}
+		m.needed[neededKey{p, c.InstanceID}] = v
+	}
+	return v
+}
+
+// neededKey is one creature neededBlockCost was asked of.
+type neededKey struct {
+	p  *Policy
+	id string
+}
+
+// neededBlockCostNow is neededBlockCost, asked afresh but for the read with
+// every blocker home, which m keeps.
+func (p *Policy) neededBlockCostNow(st *state, m *crackMemoState, c *protocol.CardView) float64 {
 	home := homeBlockers(st)
 	without := slices.DeleteFunc(slices.Clone(home), func(b *protocol.CardView) bool { return b.InstanceID == c.InstanceID })
 	if len(without) == len(home) {
@@ -106,10 +133,25 @@ func (p *Policy) neededBlockCost(st *state, c *protocol.CardView) float64 {
 			}
 		}
 		s.myEval = &ev
-		_, n := p.crackBackThreat(&s, blockers)
-		return n
+		return p.crackBackKillers(&s, blockers)
 	}
-	more := killers(without) - killers(home)
+	now, ok := 0, false
+	if m != nil {
+		now, ok = m.homeKillers[p]
+	}
+	if !ok {
+		now = killers(home)
+		if m != nil {
+			if m.homeKillers == nil {
+				m.homeKillers = map[*Policy]int{}
+			}
+			m.homeKillers[p] = now
+		}
+	}
+	if now >= len(st.opps) {
+		return 0 // each of them kills already
+	}
+	more := killers(without) - now
 	return p.cfg.CrackBackDeath * float64(max(more, 0)) / float64(len(st.opps))
 }
 

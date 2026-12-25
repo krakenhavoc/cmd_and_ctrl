@@ -169,10 +169,12 @@ func TestOldB233CauldronDanceReturnsBothAndTheirFatesDiffer(t *testing.T) {
 		}
 	}
 	effectstest.AdvanceToEndStep(t, g)
-	effectstest.PassPriorityAroundTable(t, g)
-	// Both delayed triggers are yours: keep the order the engine proposes.
-	effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID)
-	effectstest.PassPriorityAroundTable(t, g)
+	// Both delayed triggers are yours, each declares its footprint, and
+	// they touch different creatures, so no order is asked (#8214, #8216).
+	if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+		t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+	}
+	effectstest.SettleWithoutPrompts(t, g)
 	if !me.Hand.Contains(dead) {
 		t.Errorf("the returned creature is in %v, want your hand", effectstest.ZoneOf(g, dead))
 	}

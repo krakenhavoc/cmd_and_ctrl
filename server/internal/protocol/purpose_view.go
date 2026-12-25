@@ -1131,7 +1131,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
-	if onlyTokenCopies(q.Targets) {
+	// Nor one that is only tapped: the row keeps its own price, and the
+	// bot adds what the tap stops (#7627, tap_entries.go).
+	if onlyTokenCopies(q.Targets) || onlyTaps(q.Targets) {
 		q.Targets = nil
 	}
 	return q != PurposeView{}
@@ -1145,6 +1147,19 @@ func onlyTokenCopies(targets *[]TargetPurposeView) bool {
 	}
 	for _, t := range *targets {
 		if t != (TargetPurposeView{Slot: t.Slot, MakesTokenCopy: true}) {
+			return false
+		}
+	}
+	return true
+}
+
+// onlyTaps reports whether every target entry says Taps and nothing else.
+func onlyTaps(targets *[]TargetPurposeView) bool {
+	if targets == nil || len(*targets) == 0 {
+		return false
+	}
+	for _, t := range *targets {
+		if t.Taps == "" || t != (TargetPurposeView{Slot: t.Slot, Taps: t.Taps}) {
 			return false
 		}
 	}
@@ -1254,6 +1269,12 @@ type TargetPurposeView struct {
 	// that is a plain copy of the picked permanent, legendary when it is
 	// (CR 707.2, CR 704.5j, #7575).
 	MakesTokenCopy bool `json:"makes_token_copy,omitempty"`
+	// Taps: all the clause does to the picked permanent is "tap" it, or
+	// tap or untap it ("tap_or_untap") (#7627).
+	Taps string `json:"taps,omitempty"`
+	// Sacrifices: the picked player sacrifices one permanent of their
+	// choice of this kind, "creature or planeswalker" (#7629).
+	Sacrifices string `json:"sacrifices,omitempty"`
 	// FlickersLater: the clause exiles the picked permanent and returns
 	// it at a later step, such as its owner's next end step, so it is
 	// gone until then and a token is gone for good (CR 111.7, #7877).
@@ -2068,6 +2089,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575
+				Taps:                    string(t.Taps),                                                                    // #7627
+				Sacrifices:              t.Sacrifices,                                                                      // #7629
 				FlickersLater:           t.FlickersLater,                                                                   // #7877
 				Threatens:               t.Threatens,                                                                       // #7025
 				ToHand:                  t.ToHand,                                                                          // #7071

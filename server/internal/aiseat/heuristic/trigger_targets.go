@@ -63,6 +63,13 @@ func (p *Policy) triggerTargetValue(st *state, ch *protocol.PendingChoiceView, t
 			return 0, false
 		}
 	}
+	// #7629: a declared edict is edictPickValue's (edict_aim.go), and says
+	// nothing with the switch off.
+	for i := range *pu.Targets {
+		if (*pu.Targets)[i].Sacrifices != "" {
+			return 0, false
+		}
+	}
 	// #7213: Kaervek's damage is the cast spell's mana value
 	// (cast_mv_damage.go).
 	for i := range *pu.Targets {
@@ -102,7 +109,7 @@ func triggerRowTargets(src *protocol.CardView, key string) *protocol.PurposeView
 		if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Targets == nil || len(*r.Purpose.Targets) == 0 {
 			continue
 		}
-		if key != "" && r.Label != "" && strings.Contains(key, "|"+r.Label+"|") {
+		if keyNamesRow(key, r.Label) {
 			return r.Purpose
 		}
 		found = r.Purpose
@@ -112,4 +119,19 @@ func triggerRowTargets(src *protocol.CardView, key string) *protocol.PurposeView
 		return found
 	}
 	return nil
+}
+
+// keyNamesRow reports whether a shared target key is a row's own. The key
+// holds the row's name in the catalog ("Topplegeist — tap target creature an
+// opponent controls") and the row its text as shown, without the card's
+// name and with a capital ("Tap target creature an opponent controls").
+func keyNamesRow(key, label string) bool {
+	if key == "" || label == "" {
+		return false
+	}
+	if strings.Contains(key, "|"+label+"|") {
+		return true
+	}
+	key, label = strings.ToLower(key), strings.ToLower(label)
+	return strings.Contains(key, "— "+label+"|")
 }

@@ -36,6 +36,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
+		Purpose:      effects.ForTargets(effects.TokenCopyTarget(0)),
 		Grants: []effects.AbilityGrant{{
 			Key: aggressiveBiomancyGrant,
 			Triggered: []game.TriggeredAbility{

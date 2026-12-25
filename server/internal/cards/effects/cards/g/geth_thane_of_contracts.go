@@ -33,6 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{1}{B}{B}, {T}: Return target creature card from your graveyard to the battlefield. It gains \"If this creature would leave the battlefield, exile it instead of putting it anywhere else.\" Activate only as a sorcery.",
+			Purpose:      effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:         effects.Plus(effects.ManaCost("{1}{B}{B}"), effects.TapCost()),
 			Targets:      effects.TargetCreatureInYourGraveyard(),
 			SorcerySpeed: true,

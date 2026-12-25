@@ -430,6 +430,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				return v, why
 			}
 		}
+		// #8219: a one-shot graveyard exile waits for a graveyard worth it
+		// (graveyard_exile_hold.go).
+		if v, why, ok := p.graveyardExileHold(st, cp); ok {
+			return v, why
+		}
 		// #7150: a free outlet's creature the bot's end step brings back
 		// (recurred_sacrifice.go).
 		if v, ok := p.recurredOutletValue(st, st.bf[cp.SourceCardID], rowAt(st.bf[cp.SourceCardID], cp.AbilityIndex), cp); ok {
@@ -755,6 +760,16 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				tapV = p.tapPicksValue(st, picks)
 			}
 		}
+		// #7627: a row that declares it only taps (tap_entries.go).
+		if !across && src != nil {
+			if v, ok := p.tapRowValue(st, rowAt(src, cp.AbilityIndex), rowTargets); ok {
+				if v <= 0 {
+					return valueInResponse, "tap: it stops nothing"
+				}
+				rowTargets = nil
+				tapV += v
+			}
+		}
 		// #7627: a goad is worth what it stops (goad_rows.go).
 		goadRow := false
 		if !across && src != nil {
@@ -908,6 +923,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				if st.idleNoCombatRow(src, row) {
 					return valueInResponse, "combat grant: no creature is in combat"
 				}
+			}
+			// #7629: a Seal's damage at a face out of reach (seal_burn.go).
+			if p.sealBurnOutOfReach(st, src, row, cp.Targets) {
+				return valueInResponse, "burn: keep it for a creature"
 			}
 			// #8010: "can't attack or block this turn" once the turn's
 			// blocks are declared (idle_restrict.go).
@@ -1612,6 +1631,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)
 	targetV -= waste
+	// #8222: nor one its controller keeps for free (destroy_kept_picks.go).
+	targetV -= p.keptPicksWaste(st, card, cp, targets, castEntry)
 	if p.onlyRemovesOwn(st, card, cp, targets) {
 		// #7631 (own_removal.go): it does nothing else.
 		idleProxy = 1
@@ -1619,6 +1640,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// data35: an edict bullet at a player with nothing to sacrifice
 	// (edict_bullets.go).
 	targetV -= p.emptyEdictWaste(st, card, cp, targets, castEntry)
+	// #8198: a modal bullet's token copy of the bot's own permanent, by
+	// the copy (spree_copy_mode.go).
+	targetV += p.modeTokenCopyDelta(st, card, cp, targets)
 	// #7451: a modal bullet that helps the player it picks is priced by
 	// the help, not as damage at that player (player_bullets.go).
 	targetV += p.playerBulletDelta(st, card, cp, targets, castEntry)
@@ -2194,12 +2218,18 @@ func (p *Policy) manaWantFull(st *state, card *protocol.CardView) int {
 // dearestCast is manaWantFull's count: the dearest cost in the bot's hand
 // and command zone, tax included, leaving out `card`.
 func (st *state) dearestCast(card *protocol.CardView) int {
+	return st.dearestCastSkipping(card, nil)
+}
+
+// dearestCastSkipping is dearestCast leaving out, too, every card skip
+// reports (nil skips none).
+func (st *state) dearestCastSkipping(card *protocol.CardView, skip func(*protocol.CardView) bool) int {
 	if st.seat == nil {
 		return 0
 	}
 	want := 0
 	consider := func(c *protocol.CardView, tax int) {
-		if (card != nil && c.InstanceID == card.InstanceID) || isLand(c) {
+		if (card != nil && c.InstanceID == card.InstanceID) || isLand(c) || (skip != nil && skip(c)) {
 			return
 		}
 		if mv := manaValue(c.ManaCost, 0) + tax; mv > want {

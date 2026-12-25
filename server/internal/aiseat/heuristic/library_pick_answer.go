@@ -27,13 +27,13 @@ import (
 // price without the cap, as clockedRemovalValue has it for commander damage.
 //
 // A look's options carry their legal targets (#7147), so a creature the
-// spell can't target is not counted. Nor is a trade that gives back as much
+// spell can't target (Doom Blade and a black one) is not counted. Nor is a trade that gives back as much
 // as it removes: Pongify's 3/3 for a 2/2.
 //
 // Left at the old price:
 //
-//   - a "permanent" target: the view does not say which permanents, and
-//     Naturalize would be priced at a creature it can't hit;
+//   - a "permanent" target: lookAnswerValue (look_answer.go) prices it by
+//     the option's legal targets, which leave out what Naturalize can't hit;
 //   - a bounce, a bite, a shrink, and damage of a variable amount;
 //   - every pick while the bot still needs its next land (fewer than
 //     LandsWanted sources and no land in hand);

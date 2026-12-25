@@ -1739,6 +1739,18 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 		if e.MakesTokenCopy && e != (game.TargetPurpose{Slot: e.Slot, MakesTokenCopy: true}) {
 			fail(fmt.Sprintf("makes a token copy of slot %d beside another change to the same pick (#7575)", e.Slot))
 		}
+		if e.Taps != "" && e.Taps != game.TapEffectTap && e.Taps != game.TapEffectTapOrUntap {
+			fail(fmt.Sprintf("taps slot %d with an unknown effect %q (#7627)", e.Slot, e.Taps))
+		}
+		if e.Taps != "" && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
+			fail(fmt.Sprintf("taps slot %d, whose clause %q cannot target a permanent (#7627)", e.Slot, clause.Label))
+		}
+		if e.Taps != "" && e != (game.TargetPurpose{Slot: e.Slot, Taps: e.Taps}) {
+			fail(fmt.Sprintf("taps slot %d beside another change to the same pick (#7627)", e.Slot))
+		}
+		if e.Sacrifices != "" && !clause.Players {
+			fail(fmt.Sprintf("takes a sacrifice from slot %d, whose clause %q cannot target a player (#7629)", e.Slot, clause.Label))
+		}
 		if e.FlickersLater && !slices.Contains(clause.Zones, game.ZoneBattlefield) {
 			fail(fmt.Sprintf("flickers later slot %d, whose clause %q cannot target a permanent (#7877)", e.Slot, clause.Label))
 		}
@@ -2026,10 +2038,25 @@ func FlickersTarget(slot int) game.TargetPurpose {
 // token that's a copy of target artifact or creature" is
 // ForTargets(TokenCopyTarget(0)), and so is a copy whose exception only
 // adds haste, an end-step sacrifice or exile, or the artifact type
-// (Electroduplicate, #8072). The bot prices the pick by what the legend
+// (Electroduplicate, #8072), or gives the copy one more ability
+// (Aggressive Biomancy). The bot prices the pick by what the legend
 // rule leaves when it already has that legend.
 func TokenCopyTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
+}
+
+// TapsTarget is the target entry for a clause that only taps its pick
+// (#7627): Gustcloak Cavalier's "you may tap target creature" is
+// ForTargets(TapsTarget(0)). The bot prices the pick by the block or the
+// attack the tap stops.
+func TapsTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Taps: game.TapEffectTap}
+}
+
+// TapsOrUntapsTarget is TapsTarget for "you may tap or untap target
+// permanent" (Merrow Reejerey, #7627).
+func TapsOrUntapsTarget(slot int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Taps: game.TapEffectTapOrUntap}
 }
 
 // FlickersLaterTarget is the target entry for a clause that exiles its
@@ -2262,6 +2289,24 @@ func CostWithPurpose(ac game.AlternativeCost, p game.Purpose) game.AlternativeCo
 //		DiscardPayoff: &game.DiscardPayoff{Any: true, Counters: 1}})
 func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredAbility {
 	t.Purpose = p
+	return t
+}
+
+// TapsItsTargets declares a triggered row whose effect does nothing to its
+// targets but tap them (#7627): "Whenever this creature attacks, tap target
+// creature". The rest of the row's purpose stays as it is.
+func TapsItsTargets(t game.TriggeredAbility) game.TriggeredAbility {
+	return triggerTaps(t, game.TapEffectTap)
+}
+
+// TapsOrUntapsItsTargets is TapsItsTargets for "tap or untap target
+// permanent" (Merrow Reejerey, #7627).
+func TapsOrUntapsItsTargets(t game.TriggeredAbility) game.TriggeredAbility {
+	return triggerTaps(t, game.TapEffectTapOrUntap)
+}
+
+func triggerTaps(t game.TriggeredAbility, e game.TapEffect) game.TriggeredAbility {
+	t.Purpose.Targets = game.ForTargets(game.TargetPurpose{Taps: e})
 	return t
 }
 

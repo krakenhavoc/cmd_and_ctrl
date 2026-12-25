@@ -1,1 +1,0 @@
-judged (target): Hideaway picks a symmetric board wipe while far ahead on board. [#7411: the frozen view predates the purpose and rows on a look's options; with them stamped it hides Scrawling Crawler (TestHideawayPicks7411WithItsOptionsStamped)]; chose "Evercoat Ursine — exile one of them face down: choose Oversimplify"

@@ -178,6 +178,7 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 	if !isLand(c) {
 		// #6764 (surplus_rock.go): a rock is no keeper past the mana wanted.
 		// #6768 (idle_equipment.go): nor an Equipment with nothing to wear it.
+		// #8224 (discard_rock.go): a rock still wanted keeps a floor.
 		// #7242 (discard_graveyard.go): a card cast again from the
 		// graveyard, or one whose own life loss would kill the bot.
 		// #7242 (discard_uncastable.go): nor one whose draw would deck it.
@@ -188,7 +189,7 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		if st.decksItsCaster(cfg, c) || st.deadInHand(cfg, c) || (&Policy{cfg: cfg}).incarnationKills(st, c, "") {
 			return 0
 		}
-		return st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c))))))
+		return st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.wantedRockKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c)))))))
 	}
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)

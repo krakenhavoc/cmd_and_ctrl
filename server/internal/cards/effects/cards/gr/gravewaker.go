@@ -22,6 +22,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}{B}{B}: Return target creature card from your graveyard to the battlefield tapped.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
 			Cost:    effects.ManaCost("{5}{B}{B}"),
 			Targets: effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

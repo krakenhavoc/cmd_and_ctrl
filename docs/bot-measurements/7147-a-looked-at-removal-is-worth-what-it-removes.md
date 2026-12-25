@@ -22,7 +22,8 @@ removal target since its owner recasts it, and the 3/3 it gives back costs
 
 The frozen views stay as captured, so all five stay known misses. Their seeds
 (371501, 371603, 840507) no longer reach the windows.
-`TestLookPicks7147WithTheirOptionsStamped` pins the first and third rows, each
+(#7623 later gave all but `judged-79e6a8b4` today's fields, and those four
+pass.) `TestLookPicks7147Positions` pins the first and third rows, each
 failing with its switch off. Strength suite: 2161 of 2635, as on develop, with
 no new miss.
 

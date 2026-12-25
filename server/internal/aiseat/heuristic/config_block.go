@@ -464,6 +464,14 @@ type BlockConfig struct {
 	// Titania under its own shield). Off (the baseline and
 	// `heuristic-without:BlockReadsPlayerShields`) the damage counts.
 	BlockReadsPlayerShields bool
+	// BlockSetReadsShields reads the same shield in #3066's
+	// BlockSetSurvives: under a shield already up, finishing now kills
+	// no one, so no "set that survives" is forced (block_player_shield.go,
+	// #8231: five blockers on Kodama and a 1/1 Squire into a 9/13, each
+	// below passing, behind Selfless Squire's own shield). Off (the
+	// baseline and `heuristic-without:BlockSetReadsShields`) the set
+	// counts every unblocked point.
+	BlockSetReadsShields bool
 	// HeldFogReadsCantCast leaves a held Fog stamped `cant_cast` out of
 	// BlockHeldFog's test (block_fog.go, #3615 judged25): under an
 	// opponent's "your opponents can't cast spells during your turn"
@@ -779,6 +787,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockHeldFog = true
 	// #7728: a shield already up.
 	c.BlockReadsPlayerShields = true
+	// #8231: and so does the set that survives.
+	c.BlockSetReadsShields = true
 	// judged25: a Fog the table stops casting is no Fog.
 	c.HeldFogReadsCantCast = true
 	// data66: a Fog the open mana's colours can't pay is no Fog.
@@ -875,6 +885,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
 	c.BlockReadsPlayerShields = false
+	c.BlockSetReadsShields = false
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
 	c.SplitHalfCasts = false

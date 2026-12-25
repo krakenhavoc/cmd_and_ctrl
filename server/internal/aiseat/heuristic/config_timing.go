@@ -3,6 +3,14 @@ package heuristic
 // TimingConfig holds the switches and numbers for which window a play
 // waits for, and what is held up. Config embeds it.
 type TimingConfig struct {
+	// HoldGraveyardExileRows (#8219, graveyard_exile_hold.go) prices an
+	// activation that exiles a graveyard and gives up its source
+	// (Tormod's Crypt, Relic of Progenitus's exile-all, Soul-Guide
+	// Lantern, Sentinel Totem) by the graveyards it exiles, and below
+	// passing while no opposing graveyard is worth it. Off, the Crypt's
+	// target was priced as damage at a player and it was sacrificed the
+	// turn it landed into four empty graveyards.
+	HoldGraveyardExileRows bool
 	// LeftoverWindows turns on ADR 0126 §5's two windows: the bot's
 	// own last main phase and the end step of the seat whose turn
 	// comes just before the bot's, each with an empty stack. Mana
@@ -308,6 +316,12 @@ type TimingConfig struct {
 	// #7698), as HoldTeamPumps holds a team pump. On in DefaultConfig; off
 	// in BaselineConfig and `heuristic-without:HoldInstantPumps`.
 	HoldInstantPumps bool
+	// HoldTramplePumps lets HoldInstantPumps hold an instant pump that
+	// grants trample, which changes no block (CR 702.19b), and prices it
+	// after blocks by what it changes in them (trample_pump_hold.go,
+	// #8201). On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:HoldTramplePumps`.
+	HoldTramplePumps bool
 	// SinkWaitsOnOwnStack extends SinkWaitsForStack to a targeted mana
 	// sink while every item on the stack is the bot's own: nothing there
 	// for it to answer, and priority comes back with the same sink once
@@ -325,6 +339,8 @@ type TimingConfig struct {
 
 // timingDefaults sets the shipped values.
 func timingDefaults(c *TimingConfig) {
+	// #8219: Tormod's Crypt kept until a graveyard is worth it.
+	c.HoldGraveyardExileRows = true
 	c.LeftoverWindows = true
 	c.LeftoverThreshold = 0.00
 	c.TapByTiming = true
@@ -403,6 +419,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldTeamPumps = true
 	// #7698: an instant pump of one creature waits for them too.
 	c.HoldInstantPumps = true
+	// #8201: and so does one that grants trample.
+	c.HoldTramplePumps = true
 	// #7584: a targeted mana sink waits for the bot's own stack too.
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
@@ -411,6 +429,7 @@ func timingDefaults(c *TimingConfig) {
 
 // timingBaseline turns off what BaselineConfig leaves out.
 func timingBaseline(c *TimingConfig) {
+	c.HoldGraveyardExileRows = false
 	// §5, the two windows (PR 5).
 	c.LeftoverWindows = false
 	c.LeftoverThreshold = 0
@@ -421,6 +440,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashSacrifice = false
 	c.HoldTeamPumps = false
 	c.HoldInstantPumps = false
+	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false

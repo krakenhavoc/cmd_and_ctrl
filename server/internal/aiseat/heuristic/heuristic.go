@@ -367,6 +367,15 @@ type state struct {
 	// crackMemory is answeredCrackKills' memory (#7962,
 	// crack_answered.go's crackMemoState).
 	crackMemory *crackMemoState
+	// pushes is lethalPushNow's answers per seat while one price asks
+	// it for host after host (sharePushes, #7962); nil otherwise.
+	pushes *pushShare
+	// pairs is couldBlock's answers on this board (#7962,
+	// pair_table.go).
+	pairs *pairTable
+	// blockReads is decideBlock's read of its window (#7962,
+	// block_reads.go). Nil outside it.
+	blockReads *blockReads
 	// protectionEvades is Config.ProtectionEvasion (#6723): couldBlock
 	// reads an attacker's protection as the blockers it shuts out.
 	protectionEvades bool
@@ -1399,6 +1408,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// held for this combat's ninjutsu needs.
 		take = -1
 	}
+	if p.takeStrandsShield(st, moves, take, takeVal) {
+		// #8197 (attack_shield_hold.go): a fog the declared attack needs
+		// keeps its mana for the blockers step.
+		take = -1
+	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
 		// #6770 (activation_answer.go): the take is worth less than the
 		// activation whose mana it spends.
@@ -1421,6 +1435,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsHeld(st, moves, sink, heldRem, heldDraw, heldFlash) {
 		// #6770 (sink_hold.go): the sink's mana is a held card's.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeStrandsShield(st, moves, sink, sinkVal) {
+		// #8197 (attack_shield_hold.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsReserve(st, moves, sink, sinkVal) {

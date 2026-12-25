@@ -61,8 +61,29 @@ func (p *Policy) crackBackThreatSkip(st *state, home []*protocol.CardView, skip 
 
 // crackBackRead is crackBackThreatSkip's read, with each opponent's own
 // swing kept for Config.CrackBackFocus (crack_focus.go, #8135).
-func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[string]bool) (r crackRead) {
-	var eq float64
+func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[string]bool) crackRead {
+	r, pool, weight := p.crackBackSwings(st, home, skip)
+	share := 1 / float64(max(len(st.opps), 1))
+	if p.cfg.CrackBackTrample {
+		r.eq = crackThrough(st, pool, home, weight) * share
+		return r
+	}
+	for _, a := range crackUnblocked(st, pool, home, weight) {
+		r.eq += weight(a) * share
+	}
+	return r
+}
+
+// crackBackKillers is crackBackThreat's killers alone, without the
+// matching over the whole pool that only eq needs (#7962).
+func (p *Policy) crackBackKillers(st *state, home []*protocol.CardView) int {
+	r, _, _ := p.crackBackSwings(st, home, nil)
+	return r.killers
+}
+
+// crackBackSwings is crackBackRead without eq: each opponent's own swing,
+// and the pool of every opponent's attackers with each one's weight.
+func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[string]bool) (r crackRead, pool []*protocol.CardView, weight func(*protocol.CardView) float64) {
 	var killers int
 	life, poison := StartingLife, 0
 	if st.myEval != nil {
@@ -74,8 +95,7 @@ func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[st
 	cantLose := st.myEval != nil && st.myEval.CantLoseLife
 	budget := max(poisonLethal-poison, 1)
 	perPoison := float64(max(life, 1)) / float64(budget)
-	share := 1 / float64(max(len(st.opps), 1))
-	weight := func(a *protocol.CardView) float64 {
+	weight = func(a *protocol.CardView) float64 {
 		w := float64(toxic(a)) * perPoison
 		if hasKeyword(a, "infect") {
 			return w + float64(combatPower(a))*perPoison
@@ -89,7 +109,6 @@ func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[st
 		}
 		return w + float64(combatPower(a))
 	}
-	var pool []*protocol.CardView
 	for _, o := range st.opps {
 		var theirs []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
@@ -124,15 +143,7 @@ func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[st
 		}
 	}
 	r.killers, r.life, r.budget = killers, life, budget
-	if p.cfg.CrackBackTrample {
-		r.eq = crackThrough(st, pool, home, weight) * share
-		return r
-	}
-	for _, a := range crackUnblocked(st, pool, home, weight) {
-		eq += weight(a) * share
-	}
-	r.eq = eq
-	return r
+	return r, pool, weight
 }
 
 // attackPumped is one opponent's attackers as their own attack triggers

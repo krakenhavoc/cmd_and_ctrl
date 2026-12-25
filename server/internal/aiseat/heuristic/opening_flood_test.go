@@ -26,6 +26,11 @@ func bottomFlood(t *testing.T, on bool, hand []protocol.CardView, n int) string 
 	t.Helper()
 	cfg := heuristic.DefaultConfig()
 	cfg.OpeningBottomSpells = on
+	if !on {
+		// #8224's wanted rock keeps the Talisman by itself, so the
+		// pre-switch pick is without it too.
+		cfg.DiscardKeepsWantedRocks = false
+	}
 	const choiceID = "choice-london"
 	pick := handChoice(choiceID, fmt.Sprintf("London mulligan — put %d cards from your hand on the bottom of your library", n), n, n, hand...)
 	pick.ChooseDestination = "library_bottom"

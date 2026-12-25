@@ -541,7 +541,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 		}
 		// #6968: a tap is worth what it stops (tap_targets.go).
-		if p.cfg.PriceTapPicks && st.pickTapsOnly(ch) {
+		if p.cfg.PriceTapPicks && st.pickTapsOnly(ch) && !p.triggerTaps(st, ch) {
 			rest, picks := st.splitTapPicks(targets)
 			return st.targetsValue(p.cfg, rest) + p.tapPicksValue(st, picks), "pick target: what the tap stops"
 		}

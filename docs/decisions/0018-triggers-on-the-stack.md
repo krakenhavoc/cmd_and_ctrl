@@ -6661,3 +6661,111 @@ the item is built as before.
 
 **Back-out.** Dropping the `mana-rider/dispatch` branch of `triggerAccessLocked` (or Path's `Do`) brings the prompts
 back.
+
+## Amendment 2026-12-25 (thirty-second) — a delayed body keyed by its object declares its footprint (#8214) · Accepted · S75
+
+The trig56 audit looked at delayed and end-step trigger ordering. It found that the thirteenth amendment (#8038) reads a
+delayed body's declaration only for an item whose `Params` are empty. Some sacrifice bodies name their creature in
+`Params.Object` instead of the card list, so they can act on it only while it is still that object (CR 400.7,
+603.7c). So they were never described, and every batch they joined asked "The game can't tell whether the order of
+these triggers matters". There are two such bodies. `meek-attack/sacrifice` serves Sneak Attack, Through the Breach,
+Treacherous Urge, Cauldron Dance, Apprentice Necromancer, Arms Race, Meek Attack and Planebound Accomplice.
+`incandescent-soulstoke/sacrifice` serves Incandescent Soulstoke, Wake the Dead, Wings of Hubris, In Thrall to the Pit,
+Fatal Frenzy and Macabre Mockery. Shared helpers' "it gains haste, sacrifice it at the beginning of the next end step"
+reach more cards through both bodies.
+
+1. **The seam, extended.** `BodyRef.FootprintOfObject(steps...)` is `Footprint` for a body that acts on the object its
+   trigger names in `Params.Object` and reads no other param. `delayedTriggerAccessLocked` reads that object as the
+   steps' one listed card, after any card targets. It refuses an item whose `Params` carry anything besides the object,
+   or name no object. The item is otherwise checked against `delayedItemPlainFields`, as before. The opt-in is filled at
+   init beside the declarations, and no `Game` reaches it, so the closure ratchet is unchanged.
+2. **Both bodies declare `FootprintSacrificeTargets`.** The step is what the body does: the controller sacrifices the
+   object if they still control it on the battlefield (CR 701.21a). The body also checks the object's epoch. The step
+   doesn't, so if the creature has left and come back, the step describes more than the body does, which never hides an
+   order.
+3. **The argument** is the thirteenth amendment's. The object is fixed when the trigger is created. A death watcher is
+   the reactor rule's (Zulaport Cutthroat beside the Statue still asks), and a second removal of the same creature is an
+   object tie. A creature that bears rules is `markRulesLocked`'s.
+
+No snapshot, wire or closure-field change: the item is unchanged, and the declaration is read off its body key.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: both bodies have a `listsObject` case. Each resolves its
+  real item over one of the controller's nontoken creatures, and the case fails on anything outside the declaration.
+- `effects/tests/to/trigger_independence_object_delayed_8214_test.go`: Sneak Attack end to end beside God-Pharaoh's
+  Statue gives no prompt, the creature is sacrificed and the opponent loses 1. On the base it asked "The game can't yet
+  compare Sneak Attack's trigger with the others". So do Soulstoke's sacrifice beside the Statue and a Sneak Attack
+  sacrifice beside an unearth exile. Zulaport Cutthroat, a second removal of the same creature and an item with more
+  `Params` still ask.
+
+**Back-out.** Dropping the two `FootprintOfObject` declarations brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-third) — delayed triggers from one source that list different cards aren't copies (#8215) · Accepted · S75
+
+The sub-PR 8 skip (`identicalItems`) reads a batch as interchangeable when every item has one source card and one
+label, and #3021 asks again only when the copies read their subjects through a static. The trig56 audit found that
+delayed triggers break that reading. Two activations of Kiki-Jiki, or of Sneak Attack, schedule two "sacrifice the
+creature" items. They share the source and the label, but each lists its own creature. When one of the creatures
+watches the other die, the order shows, and the player was never asked (CR 603.3b). Kiki-Jiki's copy of Zulaport
+Cutthroat sacrificed after the other token drains twice, and sacrificed before it drains once.
+
+1. **The rule.** `identicalBatchOrderShowsLocked` already describes every item of an identical batch. If every item's
+   body declares a delayed footprint (the thirteenth and thirty-second amendments) and two items differ in their body,
+   their card list or their `Params` (`delayedItemsListDifferentCards`), the batch gets the check any other batch gets:
+   `triggerOrderConflictLocked`, and it asks for the reason that check finds.
+2. **What doesn't change.** Catalog triggers keep the sub-PR 8 skip and #3021 exactly as before. An identical batch
+   with an item the check can't describe stays skipped, as #3021 decided. So this adds no prompt the footprint check
+   wouldn't give, and two sacrifices of two vanilla tokens still give none.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_delayed_same_source_8215_test.go`: two same-source sacrifices, one of
+  Zulaport Cutthroat and one of a vanilla token, as Kiki-Jiki's card list and as Sneak Attack's object. Each asks, and
+  answering token first drains 2 while Zulaport first drains 1. On the base there was no prompt. Two vanilla tokens, two
+  vanilla Sneak Attack creatures and two undescribed same-source returns give none.
+
+**Back-out.** Dropping the `delayedItemsListDifferentCards` branch restores the silent skip.
+
+## Amendment 2026-12-25 (thirty-fourth) — a delayed return to hand, with a footprint (#8216) · Accepted · S75
+
+The trig56 audit found three more delayed returns at the next end step with no declaration, so every batch they joined
+asked:
+
+- `zara/return-to-hand`, which is object-keyed: Ilharg, the Raze-Boar, Greasefang, Okiba Boss, Nahiri, the Harbinger,
+  Swift Warkite, Dragon Mask, Surprise Deployment, Scrappy Bruiser, Arthur, Marigold Knight, Anzrag's Rampage and
+  Cauldron Dance.
+- `graveyard/return-listed-to-hand`: The Locust God, The Scorpion God, Liesa, Forgotten Archangel, Rienne, Angel of
+  Rebirth and Tiana, Ship's Caretaker.
+- `flicker/return-exiled-with-a-plus-one-counter`: Otherworldly Journey and Long Road Home, the one flicker return the
+  eighteenth amendment (#8039) left out.
+
+1. **One new step.** `FootprintReturnToHandTargets` ("return_to_hand_targets"): each listed card that is on the
+   battlefield or in a graveyard goes to its owner's hand. It writes each such card and touches its owner's cards unless
+   it is a token, which ceases to exist (CR 111.7). It emits a zone move, and for a card that leaves the battlefield an
+   LTB and an unattach too. The Zara body declares it with `FootprintOfObject` (the thirty-second amendment), and the
+   graveyard body with `Footprint`. Each body acts on only one of the two zones, and Zara's also checks the object's
+   epoch, so the step may describe more than the body does, never less.
+2. **Journey's counter.** `FootprintStep.CounterOnEach` marks a `WithCounters` return whose counter goes on every
+   returned card, not only a creature or planeswalker ("with a +1/+1 counter on it"). The return body declares
+   `FootprintReturnExiled{WithCounters, CounterOnEach}`, and the eighteenth amendment's entry rules are unchanged.
+3. **The argument** is the thirteenth amendment's. The cards are fixed when the trigger is created. A watcher of permanents
+   leaving is the reactor rule's, and that rule stays conservative: Zulaport Cutthroat beside a return to hand still
+   asks. A return and a sacrifice of one creature is an object tie, and a returned card that bears rules is
+   `markRulesLocked`'s or the eighteenth amendment's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: Zara's body has a `listsObject` case, the graveyard body a new
+  `listsGraveyard` case (a card of the controller's, an opponent's, and one still on the battlefield), and Journey's
+  return the `listsExiled` case.
+- `effects/tests/to/trigger_independence_delayed_returns_8216_test.go`: an Ilharg return, a Locust God return and an
+  Otherworldly Journey return, each beside God-Pharaoh's Statue. None asks, and each card ends in its owner's hand, or
+  on the battlefield with its counter. On the base all three asked "The game can't tell whether the order of these
+  triggers matters". Zulaport Cutthroat, and a return and a sacrifice of one creature, still ask.
+
+**Back-out.** Dropping the three declarations brings the prompts back.

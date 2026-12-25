@@ -43,7 +43,7 @@ func (p *Policy) heldInstantPump(st *state, t targetRef, e *protocol.TargetPurpo
 		return 0, false
 	}
 	pump := e.Pump
-	if grantsAnAttack(pump) || slices.Contains(pump.Keywords, "protection") {
+	if p.instantPumpGrantsAnAttack(pump) || slices.Contains(pump.Keywords, "protection") {
 		return 0, false
 	}
 	c := st.bf[t.ID]
@@ -62,6 +62,11 @@ func (p *Policy) heldInstantPump(st *state, t targetRef, e *protocol.TargetPurpo
 	case "declare_attackers":
 		if st.attackersBlockable() {
 			return 0, true
+		}
+	case "declare_blockers":
+		// #8201 (trample_pump_hold.go).
+		if after, ok := p.trampleAfterBlocks(st, c, pump); ok && after > v {
+			return after, true
 		}
 	}
 	return 0, false

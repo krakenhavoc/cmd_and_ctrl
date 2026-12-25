@@ -114,6 +114,11 @@ func (p *Policy) modeBulletValue(st *state, b *protocol.ModeOptionView) float64 
 		clauses = []protocol.LegalTargetsView{*b.LegalTargets}
 	}
 	for i := range clauses {
+		// #7627: a bullet that only taps (tap_entries.go).
+		if tv, ok := p.tapClausePicks(st, b, &clauses[i]); ok {
+			v += tv
+			continue
+		}
 		v += st.bestClausePicks(p.cfg, &clauses[i])
 	}
 	return v

@@ -31,8 +31,9 @@ func init() {
 			effects.AtYourUpkeep("Broodheart Engine — surveil 1", effects.Do(effects.Surveil{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}{B}{G}, {T}, Sacrifice this artifact: Return target creature or Vehicle card from your graveyard to the battlefield. Activate only as a sorcery.",
-			Cost:  effects.Plus(effects.ManaCost("{2}{B}{G}"), effects.TapCost(), effects.SacrificeThis()),
+			Label:   "{2}{B}{G}, {T}, Sacrifice this artifact: Return target creature or Vehicle card from your graveyard to the battlefield. Activate only as a sorcery.",
+			Purpose: effects.ForTargets(effects.Reanimates(0)), // #7625
+			Cost:    effects.Plus(effects.ManaCost("{2}{B}{G}"), effects.TapCost(), effects.SacrificeThis()),
 			Targets: effects.TargetCardInGraveyard("target creature or Vehicle card from your graveyard",
 				effects.Or(effects.Creature(), effects.HasSubtype("Vehicle")), effects.YouOwn()),
 			SorcerySpeed: true,

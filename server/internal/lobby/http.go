@@ -3003,11 +3003,12 @@ func autoTapPreview(c Config, w http.ResponseWriter, r *http.Request) error {
 	// actually name.
 	//
 	// ADR 0048 addendum §15: the modifier pass inside it also applies
-	// the card's own self modifiers (affinity, Ghalta). The preview
-	// still has no targets on its query string, so it prices with
-	// none: a per-target surcharge (Fireball, strive) reads as the
-	// one-target price, which is what the X picker shows alongside the
-	// printed clause (CardView.target_cost_notes).
+	// the card's own self modifiers (affinity, Ghalta). A query with no
+	// targets prices with none: a per-target surcharge (Fireball,
+	// strive) reads as the one-target price, which is what the X picker
+	// shows alongside the printed clause (CardView.target_cost_notes).
+	// The cast retry sends the payload's targets and modes (tap50,
+	// #8213), so it is priced at the cast its button sends.
 	params, err := castParamsFromPreviewQuery(r, xValue)
 	if err != nil {
 		return err
@@ -3122,6 +3123,30 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 			params.OptionalCosts = append(params.OptionalCosts, v)
 		}
 	}
+	// tap50 (#8213): the modes and targets the cast announces, for the
+	// "Auto-tap & cast" retry, which replays a whole cast_spell payload.
+	// Escalate's and Spree's mana is per mode (game.AddModeCostMana),
+	// strive's per target, and #7926 taps a targeted mana creature last.
+	// The X and Phyrexian pickers open before modes and targeting and
+	// send neither, so they still read the no-mode, one-target price.
+	if ms := q.Get("modes"); ms != "" {
+		for _, raw := range strings.Split(ms, ",") {
+			raw = strings.TrimSpace(raw)
+			if raw == "" {
+				continue
+			}
+			v, err := strconv.Atoi(raw)
+			if err != nil || v < 0 {
+				return params, httpError(http.StatusBadRequest, "modes must be a comma-separated list of non-negative integers")
+			}
+			params.Modes = append(params.Modes, v)
+		}
+	}
+	targets, err := previewTargetsParam(q.Get("targets"))
+	if err != nil {
+		return params, err
+	}
+	params.Targets = targets
 	// ADR 0100 §2: the either/or branch being paid. Its mana joins the
 	// total, so Lightning Axe previews at {R} with the discard branch
 	// and at {5}{R} with the mana one.

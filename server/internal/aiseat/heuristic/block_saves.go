@@ -33,6 +33,15 @@ func (p *Policy) killSaveCap(st *state, atk *protocol.CardView) (float64, bool) 
 	if !p.cfg.BlockKillSaves || atk == nil || atk.Controller == "" {
 		return 0, false
 	}
+	return p.freeSaveCost(st, atk, p.cfg.BlockSelfSaves)
+}
+
+// freeSaveCost is what atk's controller pays for its cheapest free save
+// of atk, and true when it has one: a free save row (freeSaveRow) on
+// another of its permanents whose Saves class covers atk, or, with self,
+// atk's own (ownFreeSaveCost). killSaveCap reads it for a block, and
+// keptPickPrice (destroy_kept_picks.go, #8222) for a destroy.
+func (p *Policy) freeSaveCost(st *state, atk *protocol.CardView, self bool) (float64, bool) {
 	best, found := 0.0, false
 	for _, c := range st.bf {
 		if c.Controller != atk.Controller || c.Unimplemented || c.InstanceID == atk.InstanceID {
@@ -52,14 +61,17 @@ func (p *Policy) killSaveCap(st *state, atk *protocol.CardView) (float64, bool) 
 			}
 		}
 	}
-	// Config.BlockSelfSaves: the attacker's own free save.
-	if v, ok := p.selfSaveCost(st, atk); ok && (!found || v < best) {
+	// With self (Config.BlockSelfSaves for a block): atk's own free save.
+	if !self {
+		return best, found
+	}
+	if v, ok := p.ownFreeSaveCost(st, atk); ok && (!found || v < best) {
 		best, found = v, true
 	}
 	return best, found
 }
 
-// selfSaveCost is Config.BlockSelfSaves (#7477): what the attacker's
+// ownFreeSaveCost is Config.BlockSelfSaves (#7477): what the attacker's
 // own cheapest free save costs its controller, and true when it has one.
 //
 // In seed 7550107 (round 10, seat 3, blc-animated-army) Yahenni,
@@ -77,8 +89,8 @@ func (p *Policy) killSaveCap(st *state, atk *protocol.CardView) (float64, bool) 
 // other cost is a sacrifice of another permanent its controller has:
 // the price is the cheapest of those (tradeKillBase, what its death is
 // worth to the bot). A row with no cost at all is worth nothing.
-func (p *Policy) selfSaveCost(st *state, atk *protocol.CardView) (float64, bool) {
-	if !p.cfg.BlockSelfSaves || atk.Unimplemented {
+func (p *Policy) ownFreeSaveCost(st *state, atk *protocol.CardView) (float64, bool) {
+	if atk.Unimplemented {
 		return 0, false
 	}
 	best, found := 0.0, false

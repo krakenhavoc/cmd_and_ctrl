@@ -70,7 +70,7 @@ func (p *Policy) crownCover(st *state, moves []legal.Move, incoming map[string]*
 		if moves[i].Kind != legal.KindBlock {
 			continue
 		}
-		a, add := st.blockMove(moves[i])
+		a, add := st.blockOffer(moves, i)
 		if a == nil || len(add) != 1 || !need[a.InstanceID] || taken[add[0].InstanceID] {
 			continue
 		}

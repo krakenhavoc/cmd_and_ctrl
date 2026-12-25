@@ -28,6 +28,7 @@ func init() {
 		},
 		Activated: []ActivatedAbility{{
 			Label:        "Exhaust — {5}{B}: Return target creature or planeswalker card from your graveyard to the battlefield. Put a +1/+1 counter on Liliana. Activate only as a sorcery.",
+			Purpose:      ForTargets(Reanimates(0)), // #7625
 			Exhaust:      true,
 			Cost:         ManaCost("{5}{B}"),
 			SorcerySpeed: true,

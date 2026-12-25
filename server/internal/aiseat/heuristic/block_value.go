@@ -47,6 +47,20 @@ func (p *Policy) blockKillValue(st *state, atk *protocol.CardView) float64 {
 
 // blockerLoss is what the bot loses when its blocker c dies.
 func (p *Policy) blockerLoss(st *state, c *protocol.CardView) float64 {
+	r := st.reads()
+	if r == nil {
+		return p.blockerLossNow(st, c)
+	}
+	v, ok := r.loss[c]
+	if !ok {
+		v = p.blockerLossNow(st, c)
+		r.loss[c] = v
+	}
+	return v
+}
+
+// blockerLossNow is blockerLoss, priced afresh.
+func (p *Policy) blockerLossNow(st *state, c *protocol.CardView) float64 {
 	c = p.grownBody(p.spentEntersDropped(st.baseCard(c))) // #7730 (size_growth.go)
 	v := st.w.CombatValue(c)
 	if !p.cfg.BlockTradesByCard {

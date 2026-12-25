@@ -25,7 +25,7 @@ func init() {
 	t := effects.Landfall("Retreat to Coralhelm — choose one: you may tap or untap target creature, or scry 1",
 		func(*game.Game, *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseOne(
-		effects.ModeDoing("You may tap or untap target creature.", effects.TargetCreature("target creature"),
+		effects.ModeWithPurpose(effects.ModeDoing("You may tap or untap target creature.", effects.TargetCreature("target creature"),
 			func(_ *game.StackItem, ctx *effects.Context, occ int) error {
 				tgt, ok := effects.ModeTarget(ctx, occ)
 				if !ok || tgt.Kind != game.TargetCard {
@@ -42,6 +42,7 @@ func init() {
 					Carry:   []uuid.UUID{tgt.ID},
 				}.Apply(ctx)
 			}),
+			effects.ForTargets(effects.TapsOrUntapsTarget(0))),
 		effects.ModeWithPurpose(effects.ModeDoing("Scry 1.", nil,
 			func(_ *game.StackItem, ctx *effects.Context, _ int) error { return effects.Scry{N: 1}.Apply(ctx) }),
 			game.Purpose{Scry: 1}),

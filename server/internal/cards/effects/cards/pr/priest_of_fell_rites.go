@@ -33,6 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:        "{T}, Pay 3 life, Sacrifice this creature: Return target creature card from your graveyard to the battlefield.",
+				Purpose:      effects.ForTargets(effects.Reanimates(0)), // #7625
 				Cost:         effects.Plus(effects.TapCost(), effects.PayLife(3), effects.SacrificeThis()),
 				SorcerySpeed: true,
 				Targets:      effects.TargetCardInGraveyard("target creature card in your graveyard", effects.YouOwn(), effects.Creature()),

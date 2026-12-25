@@ -2047,6 +2047,18 @@ const (
 // most one per clause.
 type TargetPurposes []TargetPurpose
 
+// TapEffect is what a clause that only taps does to its picked permanent
+// (TargetPurpose.Taps). The empty value is none.
+type TapEffect string
+
+const (
+	// TapEffectTap taps it: "Tap target creature."
+	TapEffectTap TapEffect = "tap"
+	// TapEffectTapOrUntap taps or untaps it, as its controller chooses:
+	// "You may tap or untap target permanent."
+	TapEffectTapOrUntap TapEffect = "tap_or_untap"
+)
+
 // TargetPurpose is what a spell or an ability does to the target chosen
 // for one of its clauses, as printed amounts. A player amount (draws,
 // discards, tokens, life gained or lost) is that player's; Damage is
@@ -2250,7 +2262,8 @@ type TargetPurpose struct {
 	// haste" spells (Heat Shimmer, Electroduplicate, Twinflame, #8072)
 	// declare it too: their exception only adds haste, an end-step
 	// sacrifice or exile, or the artifact type, and the legend rule takes
-	// the copy at once. Any other exception ("except it isn't legendary",
+	// the copy at once. So does Aggressive Biomancy, whose copies only gain
+	// an ability. Any other exception ("except it isn't legendary",
 	// "except it's a 1/1 green Frog") does not declare it. Declared only on a
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
@@ -2266,6 +2279,23 @@ type TargetPurpose struct {
 	// Declared only on a clause that can pick a permanent, and on no
 	// other change to the same pick (Flickers included).
 	FlickersLater bool
+	// Taps is set when all the clause does to its picked permanent is tap
+	// it, or tap or untap it (#7627): Gustcloak Cavalier's "you may tap
+	// target creature", Merrow Reejerey's "you may tap or untap target
+	// permanent". The permanent untaps in its controller's next untap
+	// step (CR 502.3), so a reader prices the pick by what the tap stops
+	// until then, not as removal. What the effect does besides, to its
+	// source or to a player, is not part of it. Declared only on a clause
+	// that can pick a permanent, and on no other change to the same pick.
+	Taps TapEffect
+	// Sacrifices is set when the clause's picked player sacrifices one
+	// permanent of their choice of this kind (#7629): Archon of Cruelty's
+	// "target opponent sacrifices a creature or planeswalker of their
+	// choice" is "creature or planeswalker". A reader prices the player by
+	// the permanent that costs them least. The other amounts of the entry
+	// (Discards, LifeLoss) are given to the same player. Declared only on
+	// a clause that can pick a player.
+	Sacrifices string
 	// Copies is set when the clause copies the picked spell or ability on
 	// the stack for the row's controller (CR 707.10): Stella Lee's "Copy
 	// target instant or sorcery spell you control", Twincast, Strionic
@@ -2438,7 +2468,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
