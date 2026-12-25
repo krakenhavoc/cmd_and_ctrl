@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "8e0cea9c-3110-4728-9378-76849e33bb90",
 		Name:         "Fervor",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{
 			effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "haste"),
 		},

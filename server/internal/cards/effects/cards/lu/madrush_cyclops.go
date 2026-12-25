@@ -20,6 +20,8 @@ func init() {
 		OracleID:     "f45a2a66-04cc-4622-9c70-f2dfc1391bb1",
 		Name:         "Madrush Cyclops",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{
 			effects.TribalKeywordGrant(effects.TribeFilter{YoursOnly: true}, "haste"),
 		},

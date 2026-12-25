@@ -28,6 +28,8 @@ func init() {
 		OracleID:     "212d058b-69c6-4dc2-8c93-bdfe26dc2ffe",
 		Name:         "Hammer of Purphoros",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{
 			effects.B16GrantKeywords(effects.B16CreaturesYouControl, "haste"),
 		},
