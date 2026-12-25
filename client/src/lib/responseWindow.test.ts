@@ -382,15 +382,27 @@ describe("hasResponse — #2861's special actions on an opponent's stack item", 
     expect(classifyMove(marked("foretell", true), true)).toBe("play");
   });
 
-  it("a special action with no verdict, or a false one, keeps #2861's class", () => {
-    for (const verdict of [undefined, false]) {
-      const m = { ...sa("foretell"), answers_now: verdict };
-      const s = snap({ step: "end", moves: [pass, m] });
-      expect(classifyMove(m, false)).toBe("special");
-      expect(hasResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
-      expect(hasMatchedResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
-      expect(classifyMove({ ...sa("turn_face_up"), answers_now: verdict }, false)).toBe("faceUp");
-    }
+  it("a special action with no verdict keeps #2861's class", () => {
+    const m = sa("foretell");
+    const s = snap({ step: "end", moves: [pass, m] });
+    expect(classifyMove(m, false)).toBe("special");
+    expect(hasResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+    expect(hasMatchedResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+    expect(classifyMove(sa("turn_face_up"), false)).toBe("faceUp");
+  });
+
+  // #8108: a false verdict replaces the class, as on a cast (#4734). The
+  // server sends one on turning face up in the viewer's own declare step
+  // with nothing attacking (#7991).
+  it("a special action with a false verdict is neither a response nor a play", () => {
+    const up = { ...sa("turn_face_up"), answers_now: false };
+    expect(classifyMove(up, false)).toBe("none");
+    expect(classifyMove({ ...sa("foretell"), answers_now: false }, false)).toBe("none");
+    const s = snap({ step: "end", moves: [pass, up] });
+    expect(hasResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+    expect(hasMatchedResponse(s, "p0", DEFAULT_RESPONSES)).toBe(false);
+    // In the viewer's own sorcery window it is still a play.
+    expect(classifyMove(up, true)).toBe("play");
   });
 
   it("a marked special action needs abilities or special actions switched on", () => {

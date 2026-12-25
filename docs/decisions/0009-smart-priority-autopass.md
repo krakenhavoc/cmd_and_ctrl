@@ -4766,3 +4766,54 @@ holds the stop under a Lightning Bolt at the seat's creature and a Murder
 at the attacking Kindred. `TestCombatKeywordGrantRowsDeclareCombatGrant`
 (internal/decks) pins both derivations on the filed catalog. Server-side
 only; no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8108, #8109): #7991's verdict for turning face up, and in an emptied declare blockers step
+
+**The problem.** pass47 replayed 64 four-seat games' windows through the
+browser's rule and found two gaps in #7991's pass:
+
+- **#8108.** `own_declare_idle.go` gave its `answers_now: false` to casts
+  and activations, not to special actions. Turning a face-down creature
+  face up has no verdict there, and the browser counts it as a play by
+  default (#2861), so the ticked declare attackers step still stopped:
+  seed 4715000 turn 6, a manifested Kwain after Reality Shift exiled the
+  seat's only attacker. The browser also read only a `true` verdict on a
+  special action (#7547), so a `false` one would not have been enough on its
+  own.
+- **#8109.** An opponent removed every attacker in the declare attackers
+  step (Reality Shift, Path to Exile, Aetherize, Swords to Plowshares).
+  Attackers were declared, so the declare blockers step still happens (CR
+  508.8 skips it only when none are), but nothing is attacking (CR 506.4):
+  nobody can block, and no combat damage is dealt. The browser stopped at
+  its ticked declare blockers box for any held instant with no verdict,
+  while the port passed, since its combat window needs an attacker. There
+  were 5 such frames in the 64 games.
+
+**The rule.** This applies #7991's decision as worded ("passes unless a move
+is a matched answer") to both cases. `ownDeclareIdle` holds in the seat's
+own declare blockers step as well as its declare attackers step, under the
+same conditions: no creature attacking, an empty stack, a main phase still
+to come, and no floating mana. A special action with no verdict reads it as
+a cast does (`special_actions.go`). Both readers treat a `false` verdict on
+a special action as no response, as #4734 treats one on a cast:
+`responseWindow.ts` `classifyWith` returns `none`, and
+`mcpseat.moveIsResponse` returns false. In the viewer's own sorcery window
+a special action is still a play. Today the server sends `false` on a
+special action only in these two windows.
+
+**Consequence.** If an opponent removes your last attacker, turning a
+face-down creature face up, or holding an instant, no longer stops you in
+your own declare attackers or declare blockers step. Your postcombat main
+phase does. A one-time stop on the step still holds, and so does the hold
+toggle once a stack is live.
+
+**Tests.** `own_declare_idle_test.go` (internal/legal):
+`TestAnswersNowOwnDeclareBlockersAfterEveryAttackerLeft` and
+`TestAnswersNowOwnDeclareIdleTurnFaceUp` both fail on develop.
+`responseWindow.test.ts` pins a false special action as `none`.
+`smart_pass_agreement.json` gains two pass frames, read by the browser, the
+MCP seat and the arena harness:
+`own_declare_attackers_nothing_attacking_turn_face_up` and
+`own_declare_blockers_every_attacker_left`.
+
+**Measured.** pass47's 15 games that held the evidence frames, run with `boteval arena --autopass --oracle-text`: seeds 4700000–004 on `esper-control, izzet-spellslinger, azorius-counters, dimir-ninjas`, 4715000–001 on `esper-control, azorius-counters, group-hug, dimir-ninjas`, and 4716000–007 on `atraxa-superfriends, mono-blue-artifacts, esper-control, izzet-spellslinger`. Settings: lockstep, rotation, `--block-grace 0`, `--max-think 10m`, turn budget 60, `GOMAXPROCS=1`, `work/s82-cards` dump with its 35 `reversible_card` printings flattened. Develop `651c07579` (roll-up 83) against the branch. All 15 games are identical, and so is every count the harness keeps (40,042 windows, 5,847 stops, 2,050 false stops, 97 missed answers): it reads the MCP seat's port, which already passed these windows. A replay of the dumped windows through the browser's `autopassDecision` at the default settings (not committed) counted 457 windows in the seat's own declare attackers or declare blockers step with nothing attacking and the stack empty. On develop 6 of them stopped: Turn face up Kwain twice (seed 4715000 turn 6, both steps), and Generous Gift, Pongify, Rapid Hybridization and Beast Within once each in declare blockers. On the branch none did, and the bot acted in none of them. Browser stops 2,246 → 2,240, and browser/port disagreements 221 → 215 over 15,744 replayed windows. With the hold toggle on, every stack window still stops on both builds.

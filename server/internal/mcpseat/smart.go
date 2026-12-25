@@ -283,6 +283,12 @@ func moveIsResponse(m legal.Move, sorcery, onStack, combat, defending bool) bool
 		if answersNow(m) {
 			return !sorcery
 		}
+		// #8108: a false one is no response, as on a cast (#4734):
+		// turning face up in the seat's own declare step with nothing
+		// attacking (#7991).
+		if m.AnswersNow != nil {
+			return false
+		}
 		return specialActionKind(m) == specialTurnFaceUp
 	}
 	return false

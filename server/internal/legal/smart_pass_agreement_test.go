@@ -1025,6 +1025,64 @@ func buildSmartPassFrames(t *testing.T) []smartPassFrame {
 		givePriority(s.g, s.seat)
 		out = append(out, frameOf(t, s.g, s.seat, name, note, declared{held: want}, stop, why))
 	}
+	// #8108: a face-down creature's turn-face-up in the same step reads
+	// #7991's verdict, as a cast does.
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		withMorphCast(t, "{R}")
+		down := battlefieldCard(s.g, s.seat, morphCreature())
+		s.g.WithWriteLock(func() {
+			for i := range s.g.Battlefield.Cards {
+				switch s.g.Battlefield.Cards[i].InstanceID {
+				case s.bear:
+					s.g.Battlefield.Cards[i].Tapped = true
+				case down:
+					// Tapped too, so nothing can attack and no
+					// declaration is on offer (#7991's frame).
+					s.g.Battlefield.Cards[i].SetFaceDown(game.FaceDownMorphed)
+					s.g.Battlefield.Cards[i].Tapped = true
+				}
+			}
+		})
+		advanceTo(t, s.g, game.StepPrecombatMain)
+		s.g.WithWriteLock(func() {
+			s.g.Turn.Step, s.g.Turn.Phase = game.StepDeclareAttackers, game.PhaseOf(game.StepDeclareAttackers)
+		})
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_attackers_nothing_attacking_turn_face_up",
+			"the seat's own declare attackers step with no creature attacking (both tapped) and the stack empty; the seat can turn its tapped face-down creature face up for {R}",
+			declared{down: {verdict(false), "a special action with no verdict in the seat's own declare attackers step with nothing attacking answers nothing (#7991, #8108)"}},
+			false, "turning face up waits for the postcombat main phase: the ticked step has nothing to play (rule 8, #8108)"))
+	}
+	// #8109: the seat's own declare blockers step after its only attacker
+	// left combat. Attackers were declared, so the step happens (CR
+	// 508.8), with nothing attacking (CR 506.4).
+	{
+		s := newSmall("Claude")
+		clearHand(s.seat)
+		lands(s.g, s.seat, "Mountain", "Mountain", 1)
+		bolt := handCard(s.seat, game.Card{Name: "Lightning Bolt", TypeLine: "Instant", ManaCost: "{R}", OracleID: oracleLightningBolt})
+		advanceTo(t, s.g, game.StepDeclareAttackers)
+		if err := s.g.DeclareAttacker(s.bear, s.other.ID); err != nil {
+			t.Fatalf("DeclareAttacker: %v", err)
+		}
+		if err := s.g.PassPriority(); err != nil {
+			t.Fatalf("PassPriority: %v", err)
+		}
+		var err error
+		s.g.WithWriteLock(func() { err = s.g.ExileCardForEffect(s.bear) })
+		if err != nil {
+			t.Fatalf("exile the attacker: %v", err)
+		}
+		advanceTo(t, s.g, game.StepDeclareBlockers)
+		givePriority(s.g, s.seat)
+		out = append(out, frameOf(t, s.g, s.seat, "own_declare_blockers_every_attacker_left",
+			"the seat's own declare blockers step after its only attacker was exiled in the declare attackers step, the stack empty; the seat holds Lightning Bolt and a Mountain",
+			declared{bolt: {verdict(false), "a cast with no verdict in the seat's own declare blockers step with nothing attacking answers nothing: its postcombat main phase comes next (#8109)"}},
+			false, "nothing is attacking, so nothing the seat holds answers anything and the ticked step has nothing to play (rule 8, #8109)"))
+	}
 	return out
 }
 
