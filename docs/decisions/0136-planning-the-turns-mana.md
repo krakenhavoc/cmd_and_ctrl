@@ -1190,6 +1190,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 **Back-out** is in `autotap_tap43_generic_test.go`. Dropping `demand` fails `TestAutoTapGenericCostKeepsTheRedSourcesBesideAHeldCommander`. `TestAutoTapGenericCostBesideAHeldCommanderAlone` is the guard and passes both ways.
 
+### Amendment 2026-12-25: the card a hand ability spends is not held ([#8166](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8166))
+
+**Why.** The judge leaves out the spell a cast pays for, but an activation names no spell. So paying for an ability that takes its own card out of the hand still counted that card as held at its printed cost. Cycling Miscalculation (`{2}`) beside three Plains, an Island and a held `{W}{W}` kept the Island for the Miscalculation the cost discards, and tapped two Plains when the Island came last. The `{W}{W}` was stranded (tap47).
+
+**What changes.** The activation marks its spend context when the ability, activated outside the battlefield, discards, exiles or bottoms its own card, or is ninjutsu (`ManaSpendContext.WithSourceLeaving`, `autotap_held_leaving.go`). The mark is set at the activation's payment and in the auto-tap preview, and `heldCardsForWish` leaves that card out, as `heldCardsFor` leaves out a cast's spell. A hand ability that leaves the card where it is (forecast's reveal) is not marked, and the card is still weighed.
+
+**Never weaker or stronger.** Ordering only. A battlefield ability and a cast are never marked, and their held cards are exactly as before.
+
+**Back-out** is in `autotap_tap47_leaving_test.go`. Dropping the mark fails `TestAutoTapCyclingDoesNotHoldTheCycledCard`. `TestWithSourceLeavingMarksOnlyAbilitiesThatMoveTheirCard` is the guard.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

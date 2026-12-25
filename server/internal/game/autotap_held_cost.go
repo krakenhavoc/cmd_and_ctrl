@@ -107,7 +107,7 @@ func (w *autoTapWish) heldCards(g *Game, controller uuid.UUID) []heldCard {
 		return heldCardsFor(g, controller, uuid.Nil)
 	}
 	if w.held == nil || w.held.g != g || w.held.controller != controller {
-		w.held = &heldCardMemo{g: g, controller: controller, cards: heldCardsFor(g, controller, w.paidCard())}
+		w.held = &heldCardMemo{g: g, controller: controller, cards: heldCardsForWish(g, controller, w)}
 	}
 	return w.held.cards
 }
