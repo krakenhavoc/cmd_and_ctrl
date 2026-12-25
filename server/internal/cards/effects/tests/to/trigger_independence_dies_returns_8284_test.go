@@ -16,10 +16,9 @@ import (
 // when the order can change something.
 
 const (
-	bloodArtistOracle   = "310f141c-7f37-4729-aed6-dd9c09db448d"
-	youngWolfOracle     = "8b492764-10b6-4506-be11-22daa9220a91"
-	mikaeusOracle       = "5d27c63e-d1ef-48af-b51d-01ebc6daeac9"
-	impactTremorsOracle = "9242cd3e-1a71-4700-8182-9c1005616033"
+	bloodArtistOracle = "310f141c-7f37-4729-aed6-dd9c09db448d"
+	youngWolfOracle   = "8b492764-10b6-4506-be11-22daa9220a91"
+	mikaeusOracle     = "5d27c63e-d1ef-48af-b51d-01ebc6daeac9"
 )
 
 // pushDiesReturner seeds a creature with no catalog row and the given
