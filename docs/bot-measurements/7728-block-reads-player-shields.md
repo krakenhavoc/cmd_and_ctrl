@@ -46,3 +46,25 @@ Fog already cast covers the bot.
 **Kept** because it removes a clearly wrong block with no regression in
 the games or the suite. Every deal split the same way in both seatings:
 the games cannot show an effect.
+
+## Rebuilt on develop `8c583e70d` (bot92, 2026-12-25)
+
+bot44's branch was RETURNED on #6980: `ws/e2e_test.go`'s
+`TestNormalizeViewCarriesEveryTopLevelField` needs every top-level GameView
+field set and normalised. The rebuild maps `player_shields[].player` through
+the normaliser, sets one in its every-field fixture, adds `player_shields?` to
+the GameView summary in `docs/protocol.md`, removes the position's file from
+`known-misses/` (one file per position since #7514), and keeps the
+pair-block guard on #7729's new `pairBlockValue` signature.
+
+Curated tables, `work/s82-cards` dump with its 35 `reversible_card` printings
+flattened, both seatings of every deal:
+
+| run | seeds | games | result |
+|---|---|---:|---|
+| `boteval strength --seeds 4 --current heuristic --baseline heuristic-without:BlockReadsPlayerShields` | 1000–1003 | 24 | 12 / 24, 50.0% (31.4–68.6), Elo +0; pairs 0 / 0 / 12 split |
+| `boteval strength --seeds 4` against the pin, develop `8c583e70d` vs the branch | 1000–1003 | 24 | identical: 16 / 24, 66.7% (46.7–82.0), Elo +120, pairs 5 / 1 / 6, every game the same winner on the same turn |
+
+**Strength suite:** 2603 / 2820 on the branch against develop's 2602:
+`judged-e1855174-1447-s3` passes and leaves known-misses (217 left), no new
+miss.
