@@ -1454,6 +1454,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// activation whose mana it spends.
 		take = -1
 	}
+	if crack, crackVal := p.waitingCrack(st, moves, vals); p.takeSpendsCrack(st, moves, take, takeVal, crack, crackVal) {
+		// judged81 (crack_mana.go): the activation spends the mana a Clue
+		// waiting for the leftover window needs.
+		take = -1
+	}
 	xNote := ""
 	if why, ok := p.takeShrinksHeldX(st, moves, take, takeVal, heldDraw); ok {
 		// #6770 (held_xdraw.go): the take costs a held X draw more
