@@ -1985,6 +1985,22 @@ type ReplacementEffect struct {
 	// checks every declaration. See replacement_modification.go.
 	Modification ReplacementModification
 
+	// ScalesOnly declares that this effect only scales the amount of one
+	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
+	// ScaledLifeGain), as Modification says, and that AppliesTo decides
+	// from that event alone: its own object's characteristics and
+	// controller, the creating or gaining player, and the source's
+	// controller. Never a count of the board, the turn's history ("the
+	// first time each turn") or any other game state. The trigger-order
+	// check then reads past it as a reactor (#8095,
+	// trigger_scaling_replacement.go).
+	//
+	// Leaving it unset is always safe and costs a prompt. Declaring it on
+	// an effect whose applicability can change partway through a batch is
+	// not. TestScalesOnlyDeclarationsReadOnlyTheirEvent (cards/effects)
+	// holds every declaration to it.
+	ScalesOnly ScaledEvent
+
 	// Prevention declares a PREVENTION effect (CR 615.1a: an effect
 	// that uses the word "prevent"): one that watches a damage event
 	// and prevents some or all of it. Protection's built-in (CR

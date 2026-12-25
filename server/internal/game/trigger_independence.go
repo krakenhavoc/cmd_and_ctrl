@@ -2342,6 +2342,12 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 				if r.EntryOnly && z == g.Battlefield {
 					continue
 				}
+				// A replacement that only scales the amount of each
+				// event it applies to, deciding from that event alone,
+				// applies the same way in every order (#8095).
+				if z == g.Battlefield && scalingReplacementSetAside(&r) {
+					continue
+				}
 				k, ok := watches(r.Watches)
 				if len(r.Watches) == 0 || ok {
 					return whyCardName(*c), k, true

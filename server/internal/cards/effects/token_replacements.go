@@ -60,6 +60,8 @@ func tokenMultiplier(label string, n int, yoursOnly bool) game.ReplacementEffect
 			return nil
 		},
 		Modification: game.ModifyMultiply(n),
+		// AppliesTo reads the creation's controller alone (#8095).
+		ScalesOnly: game.ScaledTokenCreation,
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

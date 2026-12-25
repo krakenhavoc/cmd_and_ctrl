@@ -6262,3 +6262,57 @@ No snapshot, wire or closure-field change.
   their permanent still asks (elimination).
 
 **Back-out.** Dropping the `plainPreventionRecord` call in `triggerOrderBoardOpaqueLocked` brings every prompt back.
+
+## Amendment 2026-12-25 (twenty-first) — a replacement that only scales its event's amount is not a reactor (#8095) · Accepted · S75
+
+The trig46 audit found `reactorLocked` counting every battlefield replacement whose `Watches` overlap a batch's events as
+a reactor, as it counts a trigger: "Doubling Season watches tokens being created" beside Myr Battlesphere's Myr and a
+draw, "Angel of Vitality watches life totals" beside five batches of "gain 1 life". trig42 saw the same for token
+makers beside Grumgully. A replacement puts nothing on the stack between the items. One that only scales the amount of
+each event it applies to, and decides whether it applies from that event alone, applies the same way to each item's
+event in either order.
+
+1. **The declaration.** `ReplacementEffect.ScalesOnly` (`ScaledCounterPlacement`, `ScaledTokenCreation`,
+   `ScaledLifeGain`, in `trigger_scaling_replacement.go`) says the effect only scales that one kind of event, as its
+   `Modification` says, and that `AppliesTo` reads only the event: its own object's characteristics and controller,
+   the creating or gaining player, and the source's controller. Never a count of the board, a life total, the turn's
+   history or whose turn it is. Declared on `TokensDoubled` and `AnyPlayersTokensDoubled` (Doubling Season, Parallel
+   Lives, Anointed Procession, Primal Vigor and the rest of that family), Doubling Season's counter row, Hardened Scales,
+   and `LifeGainBecomes` whenever its modification is `ModifyAdd` or `ModifyMultiply` (Angel of Vitality, Rhox
+   Faithmender). Phial of Galadriel's "at 5 or less life" gate and Alhammarret's Archive (whose modification is cleared
+   for the snapshot corpus) take it off again.
+2. **The rule.** `scalingReplacementSetAside`: a battlefield replacement that declares `ScalesOnly`, watches exactly that
+   event's kind, declares a `ModifyAdd` or `ModifyMultiply` of at least 1, and is mandatory is not a reactor.
+3. **The argument.** The effect changes how much of each event happens, never which events happen or to what, so every
+   object a step writes and every event kind it causes is as declared, and two items' conflict on an object, a board or
+   graveyard condition, or a watcher of the event is still the check's. Whether it applies can't change partway
+   through the batch: it reads only the event, and a control or characteristic change of the object an event names is
+   a tie on that object already. A change to its own source is the rules flag's (`markRulesLocked`: an item that changes
+   a permanent bearing a replacement conflicts with every other item). Scaling the amount can't reach another rule:
+   counters on a permanent and tokens don't change the event kinds a footprint declares, and a larger gain of life moves
+   no one toward 0, which is all the elimination rule reads.
+4. **Not covered.** A damage or life-loss amplifier (Torbran, Bloodletter of Aclazotz) changes who can be brought to 0,
+   and a draw multiplier who can deck out: they keep reacting. So do a player's counters (poison), an entry replacement
+   (Kismet's "enters tapped", Grumgully's "enters with an additional +1/+1 counter"), whose added state a later step
+   that touches the entering permanent can see in one order and not the other (an "untap all" before or after a token
+   enters tapped), a "may", a once-per-turn or board-dependent filter, and any row without the declaration.
+
+No snapshot, wire or closure-field change: `ScalesOnly` is catalog data on a `ReplacementEffect`, which is never
+written to disk.
+
+### Tests
+
+- `effects/tests/s82v/scales_only_test.go`: every `ScalesOnly` row in the catalog has a scaling modification, watches
+  exactly its kind, is mandatory, never applies to a player's counters or a loss of life, applies to some probe event,
+  and gives the same answer on every probe event after the board, the life totals and the turn are changed. A board
+  count, a life threshold, a second watched kind, a halving and a loss amplifier declared as a gain one are caught.
+- `effects/tests/to/trigger_independence_scaling_8095_test.go`: Angel of Vitality (either player's) beside God-Pharaoh's
+  Statue's drain and a delayed draw, and Doubling Season, or Parallel Lives with Hardened Scales, beside Young
+  Pyromancer's Elemental and Guttersnipe's damage resolve with no prompt, and Doubling Season still makes two
+  Elementals. Torbran beside two damage triggers, and Ugin's exile of a Doubling Season beside Vivi's damage, still ask.
+- `effects/tests/to/trigger_independence_7813_test.go`: Doubling Season leaves the list of real reactors beside the
+  aristocrats board (Zulaport Cutthroat's drain and Pitiless Plunderer's Treasure), and
+  `TestDoublingSeasonBesideTheAristocratsDoesNotAsk` holds the batch to no prompt, two Treasures and one drain. Academy
+  Manufactor, which replaces the token with others, stays on the list.
+
+**Back-out.** Dropping the `scalingReplacementSetAside` check in `reactorLocked` brings every prompt back.
