@@ -20,7 +20,8 @@ import (
 // battlefield from the graveyard if it is still there as the trigger
 // resolves. The second is the "one or more" batch trigger (CR 603.2c) of
 // Whenever One Or More Creatures You Control Deal Combat Damage to a
-// Player, making Disa's Tarmogoyf token (TarmogoyfToken).
+// Player, making Disa's Tarmogoyf token (TarmogoyfToken). The first row
+// declares its graveyard filter (disaReturnRow, #8156).
 func init() {
 	const name = "Disa the Restless"
 	effects.Register(effects.Spec{
@@ -28,18 +29,29 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventDiscardCard, game.EventMill, game.EventZoneMove},
-				func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-					if ev.NewZone != game.ZoneGraveyard || ev.OldZone == game.ZoneBattlefield || ev.OldZone == game.ZoneGraveyard {
-						return false
-					}
-					c, ok := g.LookupCardForEffect(ev.CardID)
-					return ok && c.Owner == source.Controller && c.IsPermanent() && c.HasSubtype(source.TextSubtype("Lhurgoyf"))
-				}, name+" — put the Lhurgoyf permanent card onto the battlefield",
-				effects.S82OldB062PutThatCardOntoTheBattlefield),
+			disaReturnRow(name),
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(effects.Creature(),
 				name+" — create a Tarmogoyf token",
 				effects.Do(effects.CreateToken{Template: effects.TarmogoyfToken(), N: 1})),
 		},
 	})
+}
+
+// disaReturnRow is the graveyard-arrival row. It declares its filter as
+// data (game.GraveyardWatch, #8156): it matches only a card put into a
+// graveyard from anywhere other than the battlefield, so the trigger-order
+// check does not read it as reacting to a token's entry, an exile or a
+// death.
+func disaReturnRow(name string) game.TriggeredAbility {
+	t := effects.OnAny([]game.EventKind{game.EventDiscardCard, game.EventMill, game.EventZoneMove},
+		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			if ev.NewZone != game.ZoneGraveyard || ev.OldZone == game.ZoneBattlefield || ev.OldZone == game.ZoneGraveyard {
+				return false
+			}
+			c, ok := g.LookupCardForEffect(ev.CardID)
+			return ok && c.Owner == source.Controller && c.IsPermanent() && c.HasSubtype(source.TextSubtype("Lhurgoyf"))
+		}, name+" — put the Lhurgoyf permanent card onto the battlefield",
+		effects.S82OldB062PutThatCardOntoTheBattlefield)
+	t.GraveyardWatch = game.GraveyardWatch{NotFromBattlefield: true}
+	return t
 }

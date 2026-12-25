@@ -541,6 +541,11 @@ type triggerAccess struct {
 	// emits EventETB with none recorded is read as putting anything
 	// there.
 	entries []footprintEntry
+	// graveyardFeed is set when the item can put a card into a graveyard
+	// from anywhere other than the battlefield: a mill's or a surveil's
+	// (#8156). A permanent that dies or is sacrificed leaves the
+	// battlefield, which a GraveyardWatch.NotFromBattlefield row excludes.
+	graveyardFeed bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -557,12 +562,19 @@ type footprintEntry struct {
 
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
-// filter (TriggeredAbility.EntryWatch, #3556).
+// filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
+// card into a graveyard from anywhere other than the battlefield, for one
+// that declares a graveyard filter (TriggeredAbility.GraveyardWatch,
+// #8156).
 type batchEntries struct {
 	// unknown is set when an item emits EventETB without saying what
 	// enters.
 	unknown bool
 	entries []footprintEntry
+	// graveyard is set when an item can put a card into a graveyard from
+	// anywhere other than the battlefield (triggerAccess.graveyardFeed),
+	// or when the batch is not read step by step.
+	graveyard bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -885,6 +897,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
+		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
 	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
@@ -1851,6 +1864,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
 	case FootprintImpulseExile:
 		// The cards leave the library face up for exile, as a mill's go
@@ -1865,6 +1879,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintSurveil:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
 		// The graveyard leg emits an EventZoneMove per card
 		// (ResolveSurveil): a "card put into your graveyard from your
 		// library" watcher sees it. It is not a mill (CR 701.25a), so
@@ -2407,6 +2422,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a life filter (TriggeredAbility.LifeWatch, #7820): a "whenever you
 //     gain life" row does not react to a batch that raises no life total
 //     of its controller's (lifeWatchSetAside).
+//   - a graveyard filter (TriggeredAbility.GraveyardWatch, #8156): a row
+//     that sees only cards put into a graveyard from anywhere other than
+//     the battlefield does not react to a batch whose footprints put none
+//     there (graveyardWatchSetAside).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
@@ -2445,6 +2464,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if lifeWatchSetAside(t, c.Controller, emits, lives) {
+						continue
+					}
+					if graveyardWatchSetAside(t, emits, entries) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2655,6 +2677,26 @@ func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Event
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventChangeLife {
+			return false
+		}
+	}
+	return true
+}
+
+// graveyardWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its graveyard
+// filter excludes everything the batch does (TriggeredAbility.
+// GraveyardWatch, #8156): it sees only a card put into a graveyard from
+// anywhere other than the battlefield, every kind it watches that the
+// batch causes is a zone move, a mill or a discard, and no item can put
+// a card into a graveyard except from the battlefield. A token's entry,
+// an exile and a permanent's death are zone moves it never matches.
+func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.GraveyardWatch.NotFromBattlefield || entries.graveyard {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
 			return false
 		}
 	}

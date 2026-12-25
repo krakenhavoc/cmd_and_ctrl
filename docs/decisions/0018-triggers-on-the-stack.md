@@ -6521,3 +6521,35 @@ No snapshot, wire or closure-field change.
   `reactor`.
 
 **Back-out.** Restoring Thermo-Alchemist's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (twenty-eighth) — a graveyard filter on a zone-move watcher (#8156) · Accepted · S75
+
+The trig51 audit (#8156) found Disa the Restless's "whenever a Lhurgoyf permanent card is put into your graveyard from
+anywhere other than the battlefield, put it onto the battlefield" in 7 prompts in 3 of 24 Planechase games, as a
+reactor: it watches zone moves, and a token's entry is declared as one, so every batch that made a token beside it asked
+(seeds 5151300 and 5151307: Young Pyromancer's Elemental beside Veyran's pumps).
+
+1. **One declaration.** `TriggeredAbility.GraveyardWatch` (`NotFromBattlefield`): the row sees only a card put into a
+   graveyard from anywhere other than the battlefield, as `EntryWatch` (#3556) and `LifeWatch` (#7820) declare theirs.
+   It is a promise about `AppliesTo`, probed for every catalog row that declares it
+   (`TestGraveyardWatchRowsMatchOnlyTheirFilter`: no death, no entry, no exile matches). Disa's row declares it.
+2. **The set-aside.** `reactorLocked` sets such a row aside (`graveyardWatchSetAside`) when every kind it watches that
+   the batch causes is a zone move, a mill or a discard, and no item can put a card into a graveyard except from the
+   battlefield. The footprint steps that can are the mill and the surveil (`triggerAccess.graveyardFeed`, gathered into
+   `batchEntries.graveyard`); a death or a sacrifice leaves the battlefield, and a token's entry, an exile, an impulse
+   exile and a return from exile go nowhere near a graveyard. A mana-tax batch (#7755) is not read step by step, and
+   its decline counters a spell, which goes to a graveyard from the stack, so it sets the flag and keeps asking.
+3. **Not covered.** Other "put into your graveyard from anywhere other than the battlefield" and "from your library"
+   rows (Syr Konrad's second clause, Sidisi) don't declare the filter yet. Disa's Tarmogoyf token row stays
+   undescribed beside other items: the token's characteristic-defining power reads every graveyard.
+
+No snapshot, wire or closure-field change: the declaration is data on the catalog row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_graveyard_watch_8156_test.go`: the catalog probe above; Disa beside Young
+  Pyromancer and a prowess creature, on an instant, resolves with no prompt and makes the Elemental (on the base it
+  asked "Disa the Restless watches cards changing zones."); with a "whenever you cast a noncreature spell, mill a card"
+  probe beside them it still asks, counted under `reactor`.
+
+**Back-out.** Dropping Disa's `GraveyardWatch` (or the `graveyardWatchSetAside` call) brings the prompts back.
