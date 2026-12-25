@@ -288,13 +288,7 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 		return d, false
 	}
 	// Casting now against a turn later.
-	extra := 0.0
-	if cp.FromZone == "command" {
-		extra = 2 * p.cfg.SpellPerMana
-	}
-	now := (1-risk)*v - risk*extra
-	later := counterWaitShare * v * (1 - risk*counterWaitRiskShare)
-	wait := later > now
+	now, later, wait := p.counterWaitTest(risk, v, cp.FromZone == "command")
 	threshold := p.cfg.PassThreshold
 	alt, altVal, altCost := -1, 0.0, 0
 	for j := range moves {
@@ -310,8 +304,14 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 		if !ok {
 			continue
 		}
-		if _, _, _, key := st.counterKeySpell(moves[j], vals[j]); key && jcost.total() >= cost {
-			continue
+		if jk, _, _, key := st.counterKeySpell(moves[j], vals[j]); key {
+			if jcost.total() >= cost {
+				continue
+			}
+			if p.cfg.BaitPassesWaitTest && p.keyWouldWait(st, jk, risk, vals[j], jcp.FromZone == "command") {
+				// #8142 (counter_wary_bait.go): no bait the rule would hold.
+				continue
+			}
 		}
 		if alt < 0 || vals[j] > altVal {
 			alt, altVal, altCost = j, vals[j], jcost.total()

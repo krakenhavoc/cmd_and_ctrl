@@ -5564,6 +5564,13 @@ type Config struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaryOfOpenCounters`.
 	WaryOfOpenCounters bool
+	// BaitPassesWaitTest skips a bait that is itself a key spell (the
+	// commander, or a costly spell priced high) when ADR 0246's wait test
+	// would hold it at the table's risk (counter_wary_bait.go, #8142).
+	// Off (the baseline and the arena's
+	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
+	// and the commander was cast into 79% counter risk.
+	BaitPassesWaitTest bool
 	// RockTieColours breaks a tie between mana rocks of one price by the
 	// colours each makes that the hand or commander asks for, scored as
 	// landColorFit scores a land and scaled far below RampPerMana
@@ -9709,6 +9716,8 @@ func DefaultConfig() Config {
 		RampRockBeforeHold: true,
 		// #7978: a key spell plays around open counter mana.
 		WaryOfOpenCounters: true,
+		// #8142: and a key spell is no bait the wait rule would hold.
+		BaitPassesWaitTest: true,
 		// #8048: and between rocks of one price, the one that makes the colours the hand needs.
 		RockTieColours: true,
 		// data25: and only when the rock keeps the held card's colours.
@@ -11425,6 +11434,7 @@ func BaselineConfig() Config {
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
 	c.WaryOfOpenCounters = false
+	c.BaitPassesWaitTest = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false
 	c.DiscardBySources = false
