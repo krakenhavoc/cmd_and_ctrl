@@ -57,13 +57,13 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Return target nonland permanent to its owner's hand.",
 				effects.TargetPermanent("target nonland permanent", effects.Nonland()),
 				effects.BounceTheModesTarget), game.Purpose{RemovesByBounce: true}), // #7088: a bounce, which indestructible does not stop
-			effects.ModeDoing("Create a token that's a copy of target creature you control.",
+			effects.ModeWithPurpose(effects.ModeDoing("Create a token that's a copy of target creature you control.",
 				effects.TargetCreature("target creature you control", effects.YouControl()),
-				effects.TokenCopyTheModesTarget),
+				effects.TokenCopyTheModesTarget), game.Purpose{Answers: game.AnswerMakesBlocker}), // #8074
 			effects.ModeWithPurpose(effects.ModeDoing("Target player draws a card.",
 				effects.TargetPlayer("target player"),
 				effects.ModeTargetPlayerDraws),
-				effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1})),
+				effects.WithAnswers(effects.ForTargets(game.TargetPurpose{Slot: 0, Draws: 1}), game.AnswerValue)), // #8074
 		),
 	})
 }
