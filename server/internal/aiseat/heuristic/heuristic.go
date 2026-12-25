@@ -1358,6 +1358,13 @@ type Config struct {
 	// passed under Go for the Throat at the creature. On in
 	// DefaultConfig; off in BaselineConfig.
 	DeclaredRemovalDooms bool
+	// BlockerShieldsOthers keeps a blocker off dyingAnyway's "losing its
+	// combat" read when, with it gone, the attacker's damage kills more of
+	// the blockers beside it (blocker_frees_damage.go, #8114). Off, the
+	// arena's `heuristic-without:BlockerShieldsOthers`, Whisperwood
+	// Elemental was sacrificed out of Yuma's block at +0.20 and three
+	// more blockers died. On in DefaultConfig; off in BaselineConfig.
+	BlockerShieldsOthers bool
 	// ActivationReturnsTokenCost charges an activated ability's
 	// return-a-permanent cost the whole value of a token it returns, as a
 	// cast's return cost already is (selfReturnCost, #5247): a token put
@@ -1652,6 +1659,15 @@ type Config struct {
 	// was. Off, a gift goes on the first creature listed and a pick on the
 	// biggest body. On in DefaultConfig; off in BaselineConfig.
 	PriceCounterHosts bool
+	// PriceDoubleCounterPicks prices a pick whose clause doubles the
+	// counters on its targets (Strixhaven Rivalry's chaos, Deepglow Skate)
+	// by what doubling adds on each: +1/+1 counters on the bot's creature at
+	// counterHostGain, other counters at a flat unit, the other way round on
+	// an opponent's (double_counter_pick.go, #8113). Off
+	// (`heuristic-without:PriceDoubleCounterPicks`), every target is the
+	// flat pick and the first set offered wins. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceDoubleCounterPicks bool
 	// PriceHostTriggers adds an Equipment's "whenever equipped creature
 	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
 	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
@@ -4470,6 +4486,14 @@ type Config struct {
 	// and the arena's `heuristic-without:EquipKeepsAttachedTreasure`) such
 	// an equip keeps its price.
 	EquipKeepsAttachedTreasure bool
+	// EquipKeepsTreasureEquipment extends it after combat on the bot's own
+	// turn: an unattached one-shot source that is itself an Equipment
+	// (every Treasure under Gemcutter Buccaneer) is not spare mana either,
+	// since the attach waits for the next combat, when a land pays it
+	// (equip_payment_attached.go, #8115). Off (the baseline and the
+	// arena's `heuristic-without:EquipKeepsTreasureEquipment`) such an
+	// equip keeps its price.
+	EquipKeepsTreasureEquipment bool
 	// PaymentKeepsTarget prices below the pass a cast or activation whose
 	// every target is the bot's own self-sacrificing mana source (an
 	// Eldrazi Spawn, a Treasure) when its mana can only be paid by
@@ -7790,6 +7814,14 @@ type Config struct {
 	// `heuristic-clashtop`, every answer is unrecognised and the card is
 	// always left on top. On in DefaultConfig; off in BaselineConfig.
 	PriceClashKeep bool
+	// PriceDiceIgnore answers the roller's own "choose one of those rolls
+	// to ignore" (Probability Flux, Ichor Elixir) by ignoring the worst
+	// roll: a numbered die's lowest, and on the planar die anything before
+	// a chaos (dice_ignore.go, #8112). Off
+	// (`heuristic-without:PriceDiceIgnore`), every answer is unrecognised
+	// and die 1 is always ignored. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceDiceIgnore bool
 	// DestroyRestKeepsBest prices the bot's own "choose up to one
 	// creature; destroy the rest" (Duneblast) by what each answer spares
 	// (destroy_rest.go, data51): its own creature at sacrificeLoss, an
@@ -8262,6 +8294,8 @@ func DefaultConfig() Config {
 		PriceAttachHosts: true,
 		// #7618: a free +1/+1 counter where it does the most.
 		PriceCounterHosts: true,
+		// #8113: a counter-doubling pick goes where the counters are.
+		PriceDoubleCounterPicks: true,
 		// #7669: and by the triggers its host's combat fires.
 		PriceHostTriggers: true,
 		// #7833: a host that is a creature this turn only keeps it this turn.
@@ -8963,6 +8997,8 @@ func DefaultConfig() Config {
 		LeftoverTreasureBuysMana: true,
 		// judged62: an equip paid with the Treasure it replaces.
 		EquipKeepsAttachedTreasure: true,
+		// #8115: nor, after combat, one that is itself an Equipment.
+		EquipKeepsTreasureEquipment: true,
 		// #7401: a keep pick and an engine's sacrifice.
 		SacrificeKeepsEngines: true,
 		// #7615: an edict's pick reads the battlefield.
@@ -9699,6 +9735,8 @@ func DefaultConfig() Config {
 		SacrificeDyingAnyway: true,
 		// #8054: a declared removal spell's target is lost for certain.
 		DeclaredRemovalDooms: true,
+		// #8114: a blocker that soaks damage for the others is kept.
+		BlockerShieldsOthers: true,
 		// #8069: a token returned to pay an activation is lost.
 		ActivationReturnsTokenCost: true,
 		// #8100: "destroy all creatures with flying" spares the rest.
@@ -10177,6 +10215,8 @@ func DefaultConfig() Config {
 		PriceColorKeep: true,
 		// data51: a clash's "where do you put it?" is priced as a scry.
 		PriceClashKeep: true,
+		// #8112: the roller ignores its worst die.
+		PriceDiceIgnore: true,
 		// data51: Duneblast keeps the bot's best creature.
 		DestroyRestKeepsBest: true,
 		// #7594: the legend rule keeps the one worth the most.
@@ -10373,6 +10413,7 @@ func BaselineConfig() Config {
 	c.PriceAttachHosts = false
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
+	c.PriceDoubleCounterPicks = false
 	c.PriceHostTriggers = false
 	c.AttachHostsLastTheTurn = false
 	c.PriceGraveyardExile = false
@@ -10414,6 +10455,7 @@ func BaselineConfig() Config {
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false
 	c.DeclaredRemovalDooms = false
+	c.BlockerShieldsOthers = false
 	c.ActivationReturnsTokenCost = false
 	c.SweepOnlyKeyword = false
 	c.DoomedLifeOutlets = false
@@ -10961,6 +11003,7 @@ func BaselineConfig() Config {
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
 	c.EquipKeepsAttachedTreasure = false
+	c.EquipKeepsTreasureEquipment = false
 	c.LeftoverRampSparesCreatures = false
 	c.SearchReadsDest = false
 	c.NextTurnHandLand = false
@@ -11449,6 +11492,7 @@ func BaselineConfig() Config {
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.PriceClashKeep = false
+	c.PriceDiceIgnore = false
 	c.DestroyRestKeepsBest = false
 	c.PriceLegendKeep = false
 	c.PlanRockFundsSet = false

@@ -711,6 +711,18 @@ func (e *enumerator) choiceMoves() bool {
 				}
 				continue
 			}
+			// #8113: when the sets don't all fit in the cap, the walk keeps
+			// the first candidates, and the engine lists them in
+			// battlefield order: Strixhaven Rivalry's "any number of target
+			// permanents you control" offered eleven lands and early drops
+			// and never Nelly Borca, the one with counters to double. Rank
+			// them first, as a cast's targets are (orderCandidates), so the
+			// biggest permanents survive the cap. A harmful clause keeps the
+			// engine's order: ranking would cut what the seat loses least.
+			// A prompt whose sets all fit is untouched.
+			if !c.PickTargetHarmful && subsetCount(len(cands), lo, hi) > e.opts.MaxExpansionPerSource {
+				e.orderCandidates(cands, c.PickTargetBeneficial)
+			}
 			for _, set := range e.refCombos(cands, lo, hi, e.opts.MaxExpansionPerSource, setKeys) {
 				p := base()
 				p.Targets = wireTargets(set)

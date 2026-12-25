@@ -28,6 +28,16 @@ import (
 // estimate leftoverCracksTreasure and paymentSacrificePoison make: the
 // auto-tapper spends one-shot sources last.
 
+// With Config.EquipKeepsTreasureEquipment (#8115, #3615 judged73), after
+// combat on the bot's own turn an untapped unattached one-shot source
+// that is itself an Equipment is not spare either. Under Gemcutter
+// Buccaneer every Treasure is an Equipment. In judged73's
+// `judged-8f655762-1030-s1` (seed 7373103, seat 1, round 6, postcombat
+// main) every land was tapped, and the bot moved its tapped Treasure
+// onto a tapped Admiral Brass by sacrificing its untapped one. The +2/+0
+// waits for the next combat, when a land pays the same {1}, so the bot
+// lost an Equipment and a mana for nothing.
+
 // equipCracksAttached reports whether paying for m, an equip of src,
 // has to sacrifice one of the bot's attached one-shot mana sources or
 // src itself.
@@ -52,6 +62,8 @@ func (p *Policy) equipCracksAttached(st *state, src *protocol.CardView, cp activ
 		}
 	}
 	spareOneShot, attachedOneShot := 0, 0
+	keepEquipment := p.cfg.EquipKeepsTreasureEquipment && st.myTurn && !stepUpcoming(st.view, "begin_combat") &&
+		(st.step == "postcombat_main" || st.step == "end")
 	for _, c := range st.bf {
 		if c.Controller != st.me || c.Tapped {
 			continue
@@ -63,7 +75,7 @@ func (p *Policy) equipCracksAttached(st *state, src *protocol.CardView, cp activ
 		if !sacrificesForMana(c) {
 			continue
 		}
-		if c.InstanceID == src.InstanceID || st.attach.hostOf(c) != nil {
+		if c.InstanceID == src.InstanceID || st.attach.hostOf(c) != nil || (keepEquipment && isEquipment(c)) {
 			attachedOneShot++
 			continue
 		}
