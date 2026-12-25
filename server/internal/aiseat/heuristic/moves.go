@@ -1825,6 +1825,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		drainV, drainWhy := p.xDrainCastValue(st, card, cp.XValue)
 		v += drainV
 		finisherWhy += drainWhy
+		// #8333: and a share of each player's life (life_share_loss.go).
+		shareV, shareWhy := p.lifeShareLossValue(st, card, 1)
+		v += shareV
+		finisherWhy += shareWhy
 		// #7655: a mill that takes an opponent's last card (decking_mill.go).
 		deckV, deckWhy := p.castDecks(st, card, cp)
 		v += deckV

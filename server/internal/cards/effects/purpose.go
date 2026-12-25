@@ -169,7 +169,8 @@ import (
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
+//     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
+//     anywhere but the card or below 2 (#8333), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCreaturesShrink anywhere but the card, below
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
@@ -701,6 +702,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if p.LoseLifeEachOpponentX {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
 		}
+	}
+	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
+		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
 	}
 	if db := p.DamageBonus; db != nil {
 		if slot != PurposeOnCard {

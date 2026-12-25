@@ -189,6 +189,9 @@ func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64
 	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c)) + p.enterDestroyValue(st, c)
 	drain, _ := p.xDrainCastValue(st, c, 0)
 	v += drain
+	// #8333 (life_share_loss.go).
+	share, _ := p.lifeShareLossValue(st, c, 1)
+	v += share
 	if isCreature(c) && body.Toughness <= 0 && c.Purpose != nil && (c.Purpose.EntryCounters != nil || c.Purpose.SizeCounts != "") {
 		// It dies as it enters (CR 704.5f): Mikaeus, the Lunarch at X = 0.
 		return v

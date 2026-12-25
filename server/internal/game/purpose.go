@@ -1242,6 +1242,13 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// EachPlayerLosesLifeShare is set on a permanent whose enters effect
+	// makes each player, its controller among them, lose 1/N of their
+	// life, rounded up, N this number (#8333): Dire Fleet Ravager's 3.
+	// The amounts are read off every life total before any is lost (CR
+	// 608.2c), so a reader counts each seat's from its own total.
+	// Refused off the card and below 2.
+	EachPlayerLosesLifeShare int
 	// DamageBonus is set on a permanent that makes the damage its
 	// controller's sources deal to opponents bigger while it is on the
 	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a

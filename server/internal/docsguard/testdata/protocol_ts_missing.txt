@@ -96,6 +96,7 @@ PurposeView.drawer_any_player
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power
 PurposeView.each_player_draws_x
+PurposeView.each_player_loses_life_share
 PurposeView.entering_counters
 PurposeView.entering_damage
 PurposeView.enters_draws_with pending

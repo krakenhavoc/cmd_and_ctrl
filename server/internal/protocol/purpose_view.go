@@ -846,6 +846,10 @@ type PurposeView struct {
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// EachPlayerLosesLifeShare: as it enters, each player, its controller
+	// among them, loses 1/N of their life, rounded up, N this number
+	// (#8333): Dire Fleet Ravager's 3.
+	EachPlayerLosesLifeShare int `json:"each_player_loses_life_share,omitempty"`
 	// DamageBonus: while it is on the battlefield, the damage its
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
@@ -1178,6 +1182,9 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
+	// And a share of each player's life, by its own price (#8333,
+	// life_share_loss.go): the card's cast is priced as before.
+	q.EachPlayerLosesLifeShare = 0
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
@@ -1965,6 +1972,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
 		DevotionDrain:               p.DevotionDrain,
+		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
