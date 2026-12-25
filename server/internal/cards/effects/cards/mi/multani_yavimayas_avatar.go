@@ -41,12 +41,16 @@ import (
 // taps and turn changes, not by a land reaching a graveyard from a
 // hand or a library, so a milled land shows on Multani's size at the
 // next recompute.
+//
+// Its size is declared for the bot (Purpose.SizeCounts, #8292), which reads
+// no power or toughness off the battlefield.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "4b8bf64b-4800-45ff-81c6-2857f34999b5",
 		Name:            "Multani, Yavimaya's Avatar",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach", "trample"},
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsLandsAndGraveyardLands}, // #8292
 		Static: []game.StaticAbility{{
 			Label:    "Gets +1/+1 for each land you control and each land card in your graveyard.",
 			Layer:    game.Layer7PT,

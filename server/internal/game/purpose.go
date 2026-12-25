@@ -508,7 +508,9 @@ type Purpose struct {
 	// Old Stickfingers) or in all graveyards
 	// (SizeCountsAllGraveyardCreatures: Mortivore, and Lhurgoyf, whose
 	// toughness is one more), or the cards in its controller's hand
-	// (SizeCountsHand, #7617: Psychosis Crawler). Off the battlefield the
+	// (SizeCountsHand, #7617: Psychosis Crawler), or its controller's lands
+	// and the land cards in its graveyard (SizeCountsLandsAndGraveyardLands,
+	// #8292: Multani, Yavimaya's Avatar). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -2413,6 +2415,10 @@ const (
 	SizeCountsAllGraveyardCreatures = "all_graveyards_creature"
 	// SizeCountsHand is the cards in its controller's hand (#7617).
 	SizeCountsHand = "hand"
+	// SizeCountsLandsAndGraveyardLands is the lands its controller
+	// controls plus the land cards in its controller's graveyard (#8292:
+	// Multani, Yavimaya's Avatar).
+	SizeCountsLandsAndGraveyardLands = "land_and_graveyard_land"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked
