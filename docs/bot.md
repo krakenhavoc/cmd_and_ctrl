@@ -3301,7 +3301,12 @@ its power is less than this creature's power" and Carmen, Cruel
 Skymarcher's "mana value less than or equal to Carmen's power" read their
 source's power as they resolve, so the Avengers' own Melee, or Gleam of
 Battle's counter on Carmen, goes first; another creature's Melee keeps its
-place (#7393). Morbid's "if a creature died this turn" right after the
+place (#7393). So do Halana and Alena's "where X is Halana and Alena's
+power", Maester Seymour's "equal to his power" and Fang's "where X is
+Fang's power": Luminarch Aspirant's or Citadel Siege's counter goes first,
+since it may land on that source. "That creature's power" is the creature
+the event named, read as it last existed, and no counter reaches it
+(#8123). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
 goes before Muster the Departed's populate (#7402). A return of your exiled

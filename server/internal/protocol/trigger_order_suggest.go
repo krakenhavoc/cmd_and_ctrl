@@ -618,7 +618,13 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		// creature's power" and Carmen, Cruel Skymarcher's "mana value
 		// less than or equal to Carmen's power" compare with their
 		// source's power as they resolve (CR 608.2b).
-		powerComparison.MatchString(text) {
+		powerComparison.MatchString(text) ||
+		// trig50: Halana and Alena's "put X +1/+1 counters on another
+		// target creature you control, where X is Halana and Alena's
+		// power" and Maester Seymour's "+1/+1 counters equal to his power"
+		// read their source's power as they resolve (CR 608.2h), so
+		// Luminarch Aspirant's counter on them first adds to X.
+		readsNamedPower(text) {
 		t.ReadsPower = true
 	}
 	// #7101: Pantlaza, Sun-Favored's "discover X, where X is that
@@ -2014,6 +2020,45 @@ func effectClause(abilityText string) string {
 // powerComparison matches a comparison with a creature's power named by
 // its owner, "if its power is less than this creature's power", "mana
 // value less than or equal to Carmen's power" (#7393).
+// readsNamedPower reports an amount that is a named creature's power, or
+// its source's by pronoun: "where X is Halana and Alena's power", "where
+// X is their power", "equal to his power" (#8123). "That creature's" and
+// "the devoured creature's" power are the creature the event named, read
+// as it last existed when it has left (One with the Kami's dying
+// creature, CR 608.2h), and "equipped creature's" is a static's, so
+// none of those is read.
+func readsNamedPower(text string) bool {
+	for _, p := range []string{"equal to his power", "equal to her power", "equal to their power"} {
+		if strings.Contains(text, p) {
+			return true
+		}
+	}
+	for rest := text; ; {
+		i := strings.Index(rest, "x is ")
+		if i < 0 {
+			return false
+		}
+		rest = rest[i+len("x is "):]
+		clause, _, _ := strings.Cut(rest, ".")
+		j := strings.Index(clause, " power")
+		if j < 0 {
+			continue
+		}
+		owner := clause[:j]
+		if owner == "his" || owner == "her" || owner == "their" {
+			return true
+		}
+		if !strings.HasSuffix(owner, "'s") || strings.ContainsAny(owner, ";:") {
+			continue
+		}
+		if !slices.ContainsFunc([]string{"that ", "the ", "equipped ", "enchanted "}, func(p string) bool {
+			return strings.HasPrefix(owner, p)
+		}) {
+			return true
+		}
+	}
+}
+
 var powerComparison = regexp.MustCompile(`\bless than (?:or equal to )?[a-z][a-z ,'-]*?'s power\b`)
 
 // dyingCardExile matches a dies trigger's plain exile of the dying card,
