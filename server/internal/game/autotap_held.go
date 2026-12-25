@@ -104,8 +104,17 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 		if z == nil {
 			return
 		}
+		offHand := z.Kind == ZoneGraveyard || z.Kind == ZoneExile
 		for _, c := range z.Cards {
-			if c.ManaCost == "" || c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
+			if c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
+				continue
+			}
+			if offHand {
+				// tap47 (#ISSUEA): flashback, escape, a foretold card.
+				if !g.heldOffHandOpenLocked(controller, &c, z.Kind) {
+					continue
+				}
+			} else if c.ManaCost == "" {
 				continue
 			}
 			if !g.heldCastableLocked(controller, &c, z.Kind) {
@@ -136,6 +145,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 	}
 	add(p.Hand)
 	add(p.Command)
+	for _, z := range g.heldOffHandZones(p) {
+		add(z)
+	}
 	return append(out, heldAbilitiesFor(g, controller)...)
 }
 

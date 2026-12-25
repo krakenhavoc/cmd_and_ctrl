@@ -23,6 +23,11 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (g *Game) heldCostLocked(controller uuid.UUID, c *Card, zone ZoneKind) (ParsedCost, bool) {
+	// tap47 (#8165): a card cast out of the graveyard or exile has no
+	// printed price there to fall back on.
+	if zone == ZoneGraveyard || zone == ZoneExile {
+		return g.heldOffHandCostLocked(controller, c, zone)
+	}
 	printed, err := ParseCost(c.ManaCost)
 	if err != nil {
 		return ParsedCost{}, false

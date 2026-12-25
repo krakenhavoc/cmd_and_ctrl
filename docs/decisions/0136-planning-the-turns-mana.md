@@ -1124,6 +1124,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_tap44_generic_held_test.go`. Dropping the widening fails `TestAutoTapKeepsEldraziTempleForAHeldGenericEldrazi`. `TestAutoTapStillSpendsTheTemplesColorlessBesideAHeldNonEldrazi` and `TestAutoTapStillSpendsTheTemplesColorlessWithNothingHeld` are the guards.
 
+### Amendment 2026-12-25: a held card cast from the graveyard or exile counts ([#8165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8165))
+
+**Why.** The held-cards judge read only the hand and the command zone. A card the payer can still cast from their graveyard (flashback, escape, a card's own graveyard permission) or from exile under a permission (a foretold card, a creature on an adventure, an impulse draw) was never weighed, so board order decided which colour survived. With a Mountain and three Islands, a `{1}` tapped the Mountain whenever it came first, and Faithless Looting's flashback `{2}{R}` was stranded (tap47).
+
+**What changes.** `heldCardsFor` also walks the payer's graveyard, and exile while any cast permission is live (`autotap_held_zones.go`). A card counts when the engine would let the payer cast it from there: a live permission, or the card's own declaration in its owner's graveyard, the same two questions the legal-move enumerator asks. It is weighed at the cheapest mana price among the casts the engine offers from that zone (`CastOffersForLocked`, priced by `priceCastLocked`). A card with no price from there isn't weighed, so its printed cost never stands in.
+
+**Never weaker or stronger.** Ordering only: which held cards are counted changes, never what a plan may spend or the cost paid. An empty graveyard and an exile with no live permission leave the held cards exactly as before.
+
+**Back-out** is in `autotap_tap47_held_zones_test.go`. Dropping the widening fails `TestAutoTapKeepsTheMountainForAFlashbackInTheGraveyard` and `TestAutoTapKeepsTheMountainForAnImpulseDrawInExile`. `TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast` and `TestAutoTapWithAnEmptyGraveyardIsUnchanged` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
