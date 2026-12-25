@@ -605,6 +605,14 @@ type Config struct {
 	// off in BaselineConfig and the arena's
 	// `heuristic-without:DuelOpeningDorkKill`.
 	DuelOpeningDorkKill bool
+	// ReleaseBeforeOutgrow casts held damage removal while it still kills
+	// its pick: when the pick's controller has a land drop to come for a
+	// landfall row that grows it, or an opposing team pump on the stack
+	// reaches it, and the damage would not kill it after
+	// (outgrow_hold.go, #8065). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:ReleaseBeforeOutgrow`.
+	ReleaseBeforeOutgrow bool
 	// DeclaredRowsPayLife charges the life an activated row costs when the
 	// row's purpose already prices what it does, at the life the opposing
 	// board leaves. Off, the LifePayoff proxy is added on top of a declared
@@ -9129,6 +9137,8 @@ func DefaultConfig() Config {
 		DuelFaceBurnReach: true,
 		// #8055: and its opening removal takes the mana creature.
 		DuelOpeningDorkKill: true,
+		// #8065: and a held kill is cast before its pick outgrows it.
+		ReleaseBeforeOutgrow: true,
 		// #7117: a declared row's life is a cost, not a second payoff.
 		DeclaredRowsPayLife: true,
 		// #7187: so is a rider row's.
@@ -10925,6 +10935,7 @@ func BaselineConfig() Config {
 	c.MillsKeepLibrary = false
 	c.DuelFaceBurnReach = false
 	c.DuelOpeningDorkKill = false
+	c.ReleaseBeforeOutgrow = false
 	c.DeclaredRowsPayLife = false
 	c.RiderRowsPayLife = false
 	c.ReadLifeGainLock = false
