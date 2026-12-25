@@ -86,7 +86,8 @@ type heldCard struct {
 // heldCardsFor is the cards whose castability a payment by `controller`
 // is judged against: every nonland card in hand or the command zone with
 // a printed mana cost that prints a colour or another pip only some
-// sources pay ({C}, {S}; #6938), other than `paid`.
+// sources pay ({C}, {S}; #6938), or generic mana alone that an untapped
+// source's restricted mana may pay for (tap44, #8122), other than `paid`.
 // tap24 (#7557): and the payer's own activated abilities on the
 // battlefield that print such a pip (heldAbilitiesFor).
 func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
@@ -95,18 +96,31 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 		return nil
 	}
 	var out []heldCard
+	// tap41: each held card at what it costs once `paid` is cast.
+	pricer := g.newHeldPricerLocked(controller, paid)
+	defer pricer.close()
+	restricted := heldRestricted{g: g, controller: controller, paid: paid}
 	add := func(z *Zone) {
 		if z == nil {
 			return
 		}
+		offHand := z.Kind == ZoneGraveyard || z.Kind == ZoneExile
 		for _, c := range z.Cards {
-			if c.ManaCost == "" || c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
+			if c.IsLand() || (paid != uuid.Nil && c.InstanceID == paid) {
+				continue
+			}
+			if offHand {
+				// tap47 (#ISSUEA): flashback, escape, a foretold card.
+				if !g.heldOffHandOpenLocked(controller, &c, z.Kind) {
+					continue
+				}
+			} else if c.ManaCost == "" {
 				continue
 			}
 			if !g.heldCastableLocked(controller, &c, z.Kind) {
 				continue // #7678: not before the player's permanents untap
 			}
-			parsed, ok := g.heldCostLocked(controller, &c, z.Kind)
+			parsed, ok := pricer.cost(&c, z.Kind)
 			if !ok {
 				continue
 			}
@@ -122,14 +136,18 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			// #6938: any pip a particular source must pay counts, a
 			// colourless {C} (Eldritch Immunity) as much as a colour.
 			// Only a cost of generic mana alone is indifferent to which
-			// sources are left.
-			if len(h.cost.Required) > 0 {
+			// sources are left, unless restricted mana may pay for it
+			// (tap44, heldRestricted).
+			if len(h.cost.Required) > 0 || (h.cost.Generic > 0 && restricted.admits(c, z.Kind)) {
 				out = append(out, h)
 			}
 		}
 	}
 	add(p.Hand)
 	add(p.Command)
+	for _, z := range g.heldOffHandZones(p) {
+		add(z)
+	}
 	return append(out, heldAbilitiesFor(g, controller)...)
 }
 
@@ -256,11 +274,14 @@ type heldJudge struct {
 	// useFloat is set while judge counts the held cards a second time,
 	// with float spent (heldScore.floatPayable).
 	useFloat bool
+	// painless is set while judge counts the payable held cards a third
+	// time, with no life to spend (heldScore.painless, tap48).
+	painless bool
 }
 
 // solveWish is the neutral wish a solve plans under, reading the memo.
 func (j *heldJudge) solveWish() *autoTapWish {
-	w := &autoTapWish{sources: j.sources, tapped: j.tapped}
+	w := &autoTapWish{sources: j.sources, tapped: j.tapped, painless: j.painless}
 	if j.wish != nil {
 		w.needs = j.wish.needs
 	}
@@ -295,6 +316,12 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		// #7676: and a source of mana that only some spells may spend, when
 		// this card is one of them.
 		if cast := j.restrictedWish(h); cast != nil {
+			if j.painless {
+				// the cached cast wish is shared: ask a copy.
+				w := *cast
+				w.painless = true
+				cast = &w
+			}
 			j.solves++
 			if _, ok := j.g.autoTapWishedLocked(j.controller, c, 0, out, cast); ok {
 				return true
@@ -481,13 +508,36 @@ type heldScore struct {
 	// payable only from mana that empties with this step.
 	floatPayable  int
 	floatTogether int
+	// afterPayable and afterTogether are payable and together counted
+	// again at the costs the held cards would have once the permanent
+	// spell being paid for resolves (heldResolvedCostsFor, tap41): Emry,
+	// Lurker of the Loch at {U} once Foundry Inspector is out. They come
+	// after every count at today's costs, so they only break a tie, and
+	// they are zero for a payment no such spell is paid with.
+	afterPayable  int
+	afterTogether int
 	keep          int // Keep sources tapped (fewer is better)
-	left          int // mana the untapped sources can still make (#6933)
+	// painless is how many of the payable held cards the sources left
+	// could still pay for without life (tap48 #8184, heldPainlessCount).
+	// It ranks after every count of what stays payable, so no held card
+	// is stranded to save a point of life, and after keep: a utility land
+	// or a mana creature is not tapped now to spare life on a held card
+	// that may never be cast.
+	painless int
+	left     int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
-	coverage   int // untapped sources of a colour a held card needs
-	colours    int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
+	// demand is the untapped sources of each colour, each colour counted
+	// up to the pips of it the held cards print between them (tap43,
+	// #8106). It ranks before coverage: with a held commander that prints
+	// {U}{B}{R}, every Grixis land is a source of a needed colour, so
+	// coverage is the same whichever two of them pay a {2}, and the climb
+	// never left out the two blue-black lands that keep three red for a
+	// held Lightning Bolt and {R}{R}.
+	demand   int
+	coverage int // untapped sources of a colour a held card needs
+	colours  int // colours the untapped plain sources make (follow4, #7248); set only by betterCostedLocked
 }
 
 func (a heldScore) better(b heldScore) bool {
@@ -503,14 +553,26 @@ func (a heldScore) better(b heldScore) bool {
 	if a.floatTogether != b.floatTogether {
 		return a.floatTogether > b.floatTogether
 	}
+	if a.afterPayable != b.afterPayable {
+		return a.afterPayable > b.afterPayable
+	}
+	if a.afterTogether != b.afterTogether {
+		return a.afterTogether > b.afterTogether
+	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
+	}
+	if a.painless != b.painless {
+		return a.painless > b.painless
 	}
 	if a.left != b.left {
 		return a.left > b.left
 	}
 	if a.restricted != b.restricted {
 		return a.restricted > b.restricted
+	}
+	if a.demand != b.demand {
+		return a.demand > b.demand
 	}
 	if a.coverage != b.coverage {
 		return a.coverage > b.coverage
@@ -614,6 +676,8 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.restricted = manaLeftRestricted(plan, sources)
 	}
 	var need [5]bool
+	var pips [5]int
+	snowPips := 0
 	var alone []heldCard
 	for _, h := range j.held {
 		if j.payable(h, out) {
@@ -623,6 +687,10 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
 		}
+		for k, n := range colorPips(h.cost) {
+			pips[k] += n
+		}
+		snowPips += snowPipCount(h.cost)
 	}
 	sc.together = j.together(alone, out)
 	// #7905: and counted again with the mana the plan floats spent on the
@@ -640,9 +708,46 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.floatTogether = j.together(withFloat, out)
 		j.useFloat = false
 	}
+	// tap41: and again at the costs once the spell being paid for
+	// resolves, when that changes any.
+	if post := j.wish.heldAfter(j.g, j.controller); len(post) > 0 {
+		var afterAlone []heldCard
+		for _, h := range j.held {
+			if pc, ok := post[h.card]; ok {
+				h.cost = pc
+			}
+			if j.payable(h, out) {
+				sc.afterPayable++
+				afterAlone = append(afterAlone, h)
+			}
+		}
+		sc.afterTogether = j.together(afterAlone, out)
+	}
+	// tap48: last, as it spends the most solves: which of them the
+	// sources left pay for without life.
+	sc.painless = j.heldPainlessCount(alone, out, sources)
 	counted := map[uuid.UUID]bool{}
+	var makes [5]int
+	byColor := map[uuid.UUID][5]bool{}
+	snowMakes := 0
+	snowSeen := map[uuid.UUID]bool{}
 	for _, s := range sources {
-		if out[s.CardID] || counted[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
+		if out[s.CardID] || (s.Taps && j.tapped[s.CardID]) {
+			continue
+		}
+		if s.Snow && snowPips > 1 && !snowSeen[s.CardID] {
+			snowSeen[s.CardID] = true
+			snowMakes++
+		}
+		cols := byColor[s.CardID]
+		for _, k := range sourceColorIdx(s) {
+			if k < 5 && need[k] && !cols[k] {
+				cols[k] = true
+				makes[k]++
+			}
+		}
+		byColor[s.CardID] = cols
+		if counted[s.CardID] {
 			continue
 		}
 		for _, k := range sourceColorIdx(s) {
@@ -653,7 +758,44 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			}
 		}
 	}
+	for k := range makes {
+		sc.demand += min(makes[k], pips[k])
+	}
+	// tap46: and the untapped snow sources, up to the {S} pips the held
+	// cards print (CR 107.4h: only mana from a snow source pays one).
+	// With two snow lands beside two basics and a held {S}{S}, leaving
+	// out one snow land keeps no more held cards payable, so without
+	// this the climb stopped with both snow lands paying a {2}.
+	if snowPips > 1 {
+		sc.demand += min(snowMakes, snowPips)
+	}
 	return sc, t
+}
+
+// snowPipCount is how many {S} pips `cost` prints.
+func snowPipCount(cost ParsedCost) int {
+	n := 0
+	for _, r := range cost.Required {
+		if r.Snow {
+			n++
+		}
+	}
+	return n
+}
+
+// colorPips is how many pips of each colour `cost` prints that only that
+// colour pays (a hybrid or Phyrexian pip has another way to pay it).
+func colorPips(cost ParsedCost) [5]int {
+	var out [5]int
+	for _, r := range cost.Required {
+		if len(r.Options) != 1 {
+			continue
+		}
+		if k := strings.Index("WUBRG", r.Options[0]); len(r.Options[0]) == 1 && k >= 0 {
+			out[k]++
+		}
+	}
+	return out
 }
 
 // keepHeldCardsLocked is the check above: `plan` pays `short` for
@@ -682,7 +824,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		sources: heldSourceMemo(g, wish), paid: &short}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
-	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.keep == 0 && !over {
+	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.painless == len(held) && bestScore.keep == 0 && !over {
 		return plan
 	}
 	firstThrift := bestThrift
@@ -720,9 +862,10 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// moved. Swapping one planned permanent for one specific unplanned one
 	// (a Forest for Arch of Orazca, a Swamp for the Plains a held Doomed
 	// Traveler needs) reaches the plan a player paying by hand would pick.
-	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.keep > 0 {
+	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.painless < sc.payable || sc.keep > 0 {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }

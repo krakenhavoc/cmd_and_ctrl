@@ -23,16 +23,20 @@ import (
 // so the row declares a footprint (a draw, then the controller's loss
 // of 1, #7779) and beside Bitterblossom or another independent upkeep
 // trigger the batch goes on with no order prompt.
+//
+// #8168: the row declares what it yields, a card each upkeep for 1 life
+// (ADR 0241's `fires`), so the bot prices the cast as an engine and not
+// as a bare enchantment.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ee579a32-a048-4335-b966-231ba731cdea",
 		Name:         "Phyrexian Arena",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.Do(
+			effects.TriggerWithPurpose(effects.AtYourUpkeep("Phyrexian Arena — draw a card, lose 1 life", effects.Do(
 				effects.DrawCards{N: 1},
 				effects.GainLife{Amount: -1},
-			)),
+			)), game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 1}),
 		},
 	})
 }

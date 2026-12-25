@@ -33,7 +33,9 @@ import (
 //   - TutorsLandToHand below zero, or with TutorsOntoBattlefield more
 //     than Tutors (#7632);
 //   - ControllerLosesLife anywhere but an any-player activated row,
-//     where the activator and the controller differ (ADR 0106);
+//     where the activator and the controller differ (ADR 0106), or a
+//     your_first_main or your_upkeep trigger, where it is the life the
+//     engine costs each turn (#7654, #8168);
 //   - DeathPayoff anywhere but a triggered row;
 //   - a DiscardPayoff anywhere but a triggered row, or one that names
 //     no cards, names them two ways, or pays nothing (ADR 0126's
@@ -122,8 +124,10 @@ import (
 //   - TokensCounted of an unknown count, anywhere but an activated row
 //     of the controller's own or a self_dies, self_attacks or
 //     your_upkeep trigger (#6917, #7381, #7618), beside a printed
-//     Tokens, or without the token's size (#6917), and the count x
-//     anywhere but the card (#8015);
+//     Tokens, or without the token's size (#6917), the count x
+//     anywhere but the card (#8015), and lands_you_control anywhere but
+//     an activated row of the controller's own or the card itself, a
+//     permanent's enters effect (#7912, #8079);
 //   - TeamCounters below zero or anywhere but an activated row of the
 //     controller's own, a DeathPayoff trigger or a your_combat,
 //     life_gain or you_cast trigger (#6665, #6899, #6809, #7080), and
@@ -140,7 +144,8 @@ import (
 //   - ReturnsLandsToHand below zero or off the card (#6764);
 //   - EachOpponentDiscards below zero or anywhere but an activated row
 //     of the controller's own (#6665);
-//   - SearchesLibrary anywhere but the card (#6696);
+//   - SearchesLibrary or SearchesForX anywhere but the card (#6696,
+//     #8076);
 //   - NextSpellForLife anywhere but an activated row of the
 //     controller's own (#6665);
 //   - NextSpellReduces or NextSpellReducesPer anywhere but an activated
@@ -278,6 +283,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TutorsLandToHand < 0 || p.TutorsLandToHand > 0 && p.TutorsLandToHand+max(p.TutorsOntoBattlefield, 0) > p.Tutors {
 		fail("says more cards searched out are lands put into the hand (TutorsLandToHand) than it searches out (Tutors) and does not put onto the battlefield, or below zero (#7632)")
 	}
+	if p.RevealsLandsToHand < 0 {
+		fail("reveals fewer than zero cards for their lands (RevealsLandsToHand, #8056)")
+	}
 	if p.LandsFromHand && p.Lands == 0 {
 		fail("puts lands from the hand (LandsFromHand) but declares no Lands (#7081)")
 	}
@@ -338,8 +346,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
 	}
-	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresYourFirstMain) {
-		fail("names ControllerLosesLife off an any-player activated row or a your_first_main trigger — elsewhere the activator and the controller are one player")
+	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep)) {
+		fail("names ControllerLosesLife off an any-player activated row or a your_first_main or your_upkeep trigger — elsewhere the activator and the controller are one player (#7654, #8168)")
 	}
 	if (p.ExtraTurns != 0 || p.SkipsTurns != 0) && slot == PurposeOnAnyPlayerActivated {
 		fail("sets ExtraTurns or SkipsTurns on an any-player activated row — the activator is not the controller, so the caster's own turns would be the wrong player's, and a bot must never activate another player's copy (ADR 0106 decision 2, ADR 0188 Decision 10)")
@@ -427,6 +435,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.SearchesLibrary && slot != PurposeOnCard {
 		fail("sets SearchesLibrary off the card — it is an instant's or sorcery's own instruction (#6696)")
 	}
+	if p.SearchesForX && slot != PurposeOnCard {
+		fail("sets SearchesForX off the card — it is a spell's own X search (#8076)")
+	}
 	if p.NextSpellForLife && slot != PurposeOnActivated {
 		fail("sets NextSpellForLife off an activated row of its controller's own — it lets the activator pay life for their next spell (#6665)")
 	}
@@ -451,6 +462,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if l := p.GraveyardTeamWith; l != "" && (slot != PurposeOnCard || l != strings.ToLower(l) || !game.IsLandType(l)) {
 		fail(fmt.Sprintf("sets GraveyardTeamWith %q off the card, or to no lowercase land type — it is the land a card's graveyard clause needs (#7141)", l))
+	}
+	if k := p.GraveyardTeamKeyword; k != "" && (p.GraveyardTeamWith == "" || k != strings.ToLower(k)) {
+		fail(fmt.Sprintf("sets GraveyardTeamKeyword %q without GraveyardTeamWith, or not in lower case — it is the keyword a card's graveyard clause gives (#8057)", k))
+	}
+	if p.DiscardsUnlessNonbasic < 0 || p.DiscardsUnlessNonbasic > 0 && slot != PurposeOnActivated {
+		fail("sets DiscardsUnlessNonbasic below zero or off an activated row (#8057)")
 	}
 	switch p.ExilesDiscard {
 	case "":
@@ -520,13 +537,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if !c.Known() {
 			fail(fmt.Sprintf("names a TokensCounted %q other than source_plus_one_counters, source_counters, source_power, lands_you_control or x (#6917, #7912, #8015)", c))
 		}
-		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated {
-			fail("sets TokensCounted lands_you_control off an activated row of its controller's own (#7912)")
+		if c == game.TokenCountLandsYouControl && slot != PurposeOnActivated && slot != PurposeOnCard {
+			fail("sets TokensCounted lands_you_control off an activated row of its controller's own or the card itself (#7912, #8079)")
 		}
-		if (c == game.TokenCountX) != (slot == PurposeOnCard) {
-			fail("sets TokensCounted x off the card, or the card's TokensCounted to anything but x — only a spell has a cast X (#8015)")
+		if c == game.TokenCountX && slot != PurposeOnCard {
+			fail("sets TokensCounted x off the card — only a spell has a cast X (#8015)")
 		}
-		if c != game.TokenCountX && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
+		if slot == PurposeOnCard && c != game.TokenCountX && c != game.TokenCountLandsYouControl {
+			fail("sets the card's TokensCounted to anything but x or lands_you_control — the card counts only its cast X or its controller's lands (#8015, #8079)")
+		}
+		if c != game.TokenCountX && slot != PurposeOnActivated && !(slot == PurposeOnCard && c == game.TokenCountLandsYouControl) && !(slot == PurposeOnTriggered && (p.Fires == game.FiresSelfDies || p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYourUpkeep)) {
 			fail("sets TokensCounted off an activated row of its controller's own, a self_dies, a self_attacks or a your_upkeep trigger — it counts its source's own state (#6917, #7381, #7618)")
 		}
 		if p.Tokens != 0 || p.CreatureTokens != 0 || p.TokensPerControlled != "" || p.CreatureTokenToughness <= 0 || p.CreatureTokenPower < 0 {
@@ -1969,8 +1989,10 @@ func FlickersTarget(slot int) game.TargetPurpose {
 // TokenCopyTarget is the target entry for a clause that creates a token
 // that's a plain copy of its pick (#7575): Stolen Identity's "Create a
 // token that's a copy of target artifact or creature" is
-// ForTargets(TokenCopyTarget(0)). The bot prices the pick by what the
-// legend rule leaves when it already has that legend.
+// ForTargets(TokenCopyTarget(0)), and so is a copy whose exception only
+// adds haste, an end-step sacrifice or exile, or the artifact type
+// (Electroduplicate, #8072). The bot prices the pick by what the legend
+// rule leaves when it already has that legend.
 func TokenCopyTarget(slot int) game.TargetPurpose {
 	return game.TargetPurpose{Slot: slot, MakesTokenCopy: true}
 }
@@ -2205,6 +2227,20 @@ func CostWithPurpose(ac game.AlternativeCost, p game.Purpose) game.AlternativeCo
 //		DiscardPayoff: &game.DiscardPayoff{Any: true, Counters: 1}})
 func TriggerWithPurpose(t game.TriggeredAbility, p game.Purpose) game.TriggeredAbility {
 	t.Purpose = p
+	return t
+}
+
+// TriggerWithSweep declares on a triggered row the sweep its effect
+// does, leaving the rest of the row's purpose as it is (#8082). A plane's
+// or phenomenon's sweep goes on the row that does it, not on the card's
+// Spec.Purpose: a planar card is never cast, and smart auto-pass reads an
+// ability's sweep from its row (StackItem.AbilityPurpose), so a sweep
+// declared only on the card matched no held answer.
+//
+//	TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", ...),
+//		game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})
+func TriggerWithSweep(t game.TriggeredAbility, s game.Sweep) game.TriggeredAbility {
+	t.Purpose.Sweep = s
 	return t
 }
 

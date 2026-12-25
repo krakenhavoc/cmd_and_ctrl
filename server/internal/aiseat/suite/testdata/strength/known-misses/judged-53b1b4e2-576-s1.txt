@@ -1,0 +1,1 @@
+judged (attack): Danitha's 2 free damage at the seat with no creatures, worth +0.02 at develop's threat ×0.50 floor, falls below holding Wild Slash once #8030 widened the floor to 0.25 for a seat far behind; the owner's trade, not a bug. [#8030]; chose "Pass priority"

@@ -126,6 +126,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 			// draw_punisher_lethal.go (#7633): nor this, for the same reason.
 			return false
 		}
+		if p.pickOutgrowsDamage(st, card, cp, t, bc) {
+			// outgrow_hold.go (#8065): a land or a team pump grows it out
+			// of the damage before the window the hold waits for.
+			return false
+		}
 		if p.cfg.ReleaseMarkedKills && killsOnlyWithMarked(card, cp, t, bc) {
 			// marked_damage.go (#6771): the kill ends at cleanup.
 			return false

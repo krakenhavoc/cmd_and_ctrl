@@ -28,7 +28,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.WhenThisEnters("Old One Eye — create a 5/5 green Tyranid creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("5/5 green Tyranid"), N: 1})),
-				game.Purpose{Tokens: 1, CreatureTokens: 1}),
+				game.Purpose{Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 5, CreatureTokenToughness: 5}),
 			effects.InGraveyard(effects.AtYourPrecombatMain("Old One Eye — you may discard two cards; if you do, return it to your hand", oldOneEyeAsk)),
 		},
 	})

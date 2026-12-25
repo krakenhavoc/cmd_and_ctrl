@@ -32,6 +32,10 @@ import (
 // little in the pool, or Cast anyway; ADR 0068 amendment 2026-10-15).
 // So the token pays whenever it can and the scry fires whenever it
 // does. Mana that never entered the pool was not Path's mana.
+//
+// The scry is a Do of a scry of the spender's library (Scry with no
+// Player is the item's controller, who spent the mana), so the rider
+// declares a footprint for the trigger-order check (#8157).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "b473e293-59e3-4e04-acf2-622604aeb25f",
@@ -48,14 +52,8 @@ func init() {
 			SpendRiders: []game.ManaSpendRider{effects.WhenManaSpent("Path of Ancestry", game.ManaSpendTrigger{
 				Label:     "Path of Ancestry — scry 1",
 				Condition: effects.SharesCreatureTypeWithYourCommander,
-				Effect:    pathOfAncestryScry,
+				Effect:    effects.Do(effects.Scry{N: 1}),
 			}, effects.ManaRestrictCast, effects.ManaRestrictType("Creature"))},
 		}},
 	})
-}
-
-// pathOfAncestryScry is the rider's effect: the player who spent the
-// mana scries 1.
-func pathOfAncestryScry(g *game.Game, item *game.StackItem) error {
-	return effects.Scry{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
 }

@@ -46,7 +46,7 @@ func init() {
 					}),
 				effects.TargetCreature("target nontoken creature an opponent controls",
 					effects.And(effects.OpponentControls(), effects.Not(effects.IsTokenPredicate())))),
-			effects.WheneverChaosEnsues("Sandbox Black Market — exile all creatures; starting with you, each player may cast a creature card exiled with this plane without paying its mana cost",
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues("Sandbox Black Market — exile all creatures; starting with you, each player may cast a creature card exiled with this plane without paying its mana cost",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					link, ok := ctx.SourceRef()
@@ -54,7 +54,7 @@ func init() {
 						return nil
 					}
 					return g.ExileLinkedKeyedForEffect(link, ctx.CreatureIDs(), ctx.ItemTail(sandboxChaosExiled))
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}),
 		},
 	})
 }

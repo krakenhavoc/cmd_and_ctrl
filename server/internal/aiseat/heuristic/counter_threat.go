@@ -164,6 +164,11 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 			v = max(v, cfg.LethalClockFloor)
 		}
 	}
+	if lv, _ := st.counterLifeLoss(cfg, item); lv > 0 {
+		// #8141 (counter_life_loss.go): Exsanguinate for more than the
+		// bot's life.
+		v += lv
+	}
 	return v, war, true
 }
 
@@ -225,6 +230,13 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
 		if !ok || war || st.takesMyCommander(p.cfg, sc) {
 			return false
+		}
+		if it := st.spellItemOf(sc); it != nil {
+			if _, lethal := st.counterLifeLoss(p.cfg, it); lethal {
+				// #8141: a counter isn't kept through the loss that
+				// ends the game.
+				return false
+			}
 		}
 		if v >= p.cfg.KeepCounterThreat*reserve*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
 			return false

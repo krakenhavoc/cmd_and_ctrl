@@ -558,6 +558,21 @@ func (g *Game) autoTapWishedDearLocked(
 	excluded map[uuid.UUID]bool,
 	wish *autoTapWish,
 ) (tapPlan, bool, planSpends) {
+	return g.autoTapWishedDearOrderLocked(controller, cost, xValue, excluded, wish, false)
+}
+
+// autoTapWishedDearOrderLocked is autoTapWishedDearLocked; with
+// `keepBlind` it plans in the order the planner used before #6690, every
+// candidate's Keep rank cleared (tap46, keepBlindHeldLocked). The
+// candidates are the same either way.
+func (g *Game) autoTapWishedDearOrderLocked(
+	controller uuid.UUID,
+	cost ParsedCost,
+	xValue int,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	keepBlind bool,
+) (tapPlan, bool, planSpends) {
 	// solveColored books one requirement per step of AutoTapBudget, so
 	// a cost with that many requirements has no plan. Said before a
 	// folded run is written out for it, one requirement at a time
@@ -596,6 +611,15 @@ func (g *Game) autoTapWishedDearLocked(
 			unkept = append([]tapSource(nil), sources...)
 			break
 		}
+	}
+	if keepBlind {
+		if unkept == nil {
+			return nil, false, planSpends{}
+		}
+		withoutKeep(unkept)
+		sortTapSources(unkept)
+		plan, ok := g.solveTapPlanLocked(controller, unkept, cost, xValue, wish)
+		return plan, ok, spendsOf(plan, sources)
 	}
 	// Sort sources by restrictiveness — fewer color options first.
 	// The solver picks from the front of the slice for each
@@ -1612,6 +1636,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 		for _, cand := range cands {
 			picked := &cand.ab
+			// tap45: a computed output only while the pool is empty
+			// (costedComputedOutputOK).
+			if costed && !g.costedComputedOutputOK(controller, picked) {
+				continue
+			}
 			// S11-08: an ability whose mana could not pay this cast (a
 			// painland's {C} for a cast that takes only mana from an
 			// ability that cost life).
@@ -1852,7 +1881,7 @@ func gatherManaZoneSources(
 			} else {
 				picked = g.autoManaExileAbilityFor(controller, c, ManaAbilitiesForCard(c), kind)
 			}
-			if picked == nil {
+			if picked == nil || (costed && !g.costedComputedOutputOK(controller, picked)) {
 				continue
 			}
 			// #1445: every source here leaves its zone to pay, so one

@@ -41,6 +41,8 @@ func init() {
 					return nil
 				},
 				Modification: game.ModifyAdd(1),
+				// AppliesTo reads the counter's creature alone (#8095).
+				ScalesOnly: game.ScaledCounterPlacement,
 				Controller: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},

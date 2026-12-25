@@ -266,6 +266,9 @@ function classifyWith(
       if (sorceryWindow) return "play";
       // #7547: the server's match replaces the category, as #4734's does.
       if (verdict === true) return "matchedSpecial";
+      // #8108: and so does a false one: turning face up in the viewer's
+      // own declare step with nothing attacking answers nothing (#7991).
+      if (verdict === false) return "none";
       return m.params?.kind === TURN_FACE_UP ? "faceUp" : "special";
     // #1501: finishing a block declaration is part of the declaration.
     case "attack":

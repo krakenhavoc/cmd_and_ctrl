@@ -1490,6 +1490,9 @@ type ActivationPrice struct {
 	Source  Card
 	Ability ActivatedAbilityShape
 	Total   ParsedCost
+	// Zone is where the source was found (#8166: the preview marks a
+	// hand ability that moves its card, as the activation does).
+	Zone ZoneKind
 }
 
 // PriceActivation prices one activation of the ability at `index` on
@@ -1528,6 +1531,7 @@ func (g *Game) PriceActivation(activator, cardID uuid.UUID, index int, targets [
 		}
 		out.Source = *source
 		out.Ability = abilities[index]
+		out.Zone = zone
 		out.Total, err = g.AbilityManaCostForTargetsForEffect(activator, *source, zone, out.Ability, targets)
 	})
 	return out, err

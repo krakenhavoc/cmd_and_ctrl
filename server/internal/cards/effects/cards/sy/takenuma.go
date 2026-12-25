@@ -26,15 +26,7 @@ func init() {
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && effects.LeftAsType(ev, c, "creature")
-			}, "Takenuma — its controller draws a card",
-				func(g *game.Game, item *game.StackItem) error {
-					ev := item.Trigger.Event
-					c, ok := g.LookupCardForEffect(ev.CardID)
-					if !ok {
-						return nil
-					}
-					return effects.DrawCards{Player: effects.LeftUnderControlOf(ev, c), N: 1}.Apply(effects.NewContext(g, item))
-				}),
+			}, "Takenuma — its controller draws a card", effects.Do(effects.TheLeaverControllerDraws{N: 1})),
 			effects.Targeting(effects.WheneverChaosEnsues("Takenuma — return target creature you control to its owner's hand", effects.BounceTheTargetToHand),
 				effects.TargetCreature("target creature you control", effects.YouControl())),
 		},

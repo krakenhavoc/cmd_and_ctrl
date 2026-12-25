@@ -33,3 +33,9 @@ The owner decided on 2026-12-24 that the heuristic should play around open count
 - A pitch counter (Force of Will, Force of Negation, Fierce Guardianship) can be cast with no mana open, and the estimate misses it on purpose: counting a seat with no mana would make the bot wait on every blue seat all game, the passivity decision 4 rules out.
 - The bait reads the pass bar, not whether an opponent would counter the bait. A cheap spell nobody would counter still goes first, which costs nothing when the key spell remains payable.
 - Seats are told apart only by what they show. A seat with blue sources from a Treasure or a five-colour land but no blue commander is not counted unless it counters something.
+
+## Amendment: a bait passes the wait test (#8142, 2026-12-25)
+
+Decision 3's bait skipped another key spell only when it cost as much as the key spell or more, so a cheaper key spell was cast as bait without the wait test it would meet as the decision. In the bot107 audit (main `d9dddd940`, 39 four-seat games on blue and white tables), 6 of 78 bait casts were the commander from the command zone. In seed 10702003, turn 6, Satya, Aetherflux Genius went first before Blaster Hulk at 79% risk. Flare of Denial countered it, so the next cast cost two more.
+
+`Config.BaitPassesWaitTest` (`counter_wary_bait.go`) puts a bait candidate that is a key spell through the same test: the cast now, `(1 − r)·v` less `r` times a commander's extra tax, against `counterWaitShare·v·(1 − r·counterWaitRiskShare)` a turn later. If the later cast is worth more, the candidate is skipped, unless it has already waited `counterMaxWaits` turns. The test lives in `counterWaitTest`, which decision 3's own wait now calls too. Off, the arena's `heuristic-without:BaitPassesWaitTest`, any cheaper cast that clears the pass bar is bait, as before.

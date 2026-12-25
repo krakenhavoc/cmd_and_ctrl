@@ -3066,94 +3066,20 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if src.Kind == ZoneExile {
 		tally.FromExile++
 	}
-	// ADR 0108 §9: the colours of the instants and sorceries cast this
-	// turn (Refraction Trap), read off the spell as it is on the stack.
+	// ADR 0108 §9: the colours and types of the spell as it is on the
+	// stack (tallyCastSpellLocked, shared with the held-card judge).
+	var mv int
+	var mvOK bool
 	for i := range g.Stack.Cards {
 		if sc := &g.Stack.Cards[i]; sc.InstanceID == cardID {
-			ch := SourceCharacteristics(sc)
-			tally = tally.withSpellColors(ch.Colors)
-			// #4677: April O'Neil's "card type among spells you've cast".
-			tally = tally.withSpellCardTypes(ch.Types)
-			if !characteristicHasType(ch, "Creature") {
-				tally = tally.withNoncreatureSpellCardTypes(ch.Types)
-			}
-			if characteristicHasType(ch, "Instant") || characteristicHasType(ch, "Sorcery") {
-				tally = tally.withInstantSorceryColors(ch.Colors)
-				tally.InstantSorcery++
-				if src.Kind == ZoneGraveyard {
-					tally.InstantSorceryFromGraveyard++
-				}
-				if mv, ok := g.castManaValueLocked(sc); ok && mv > tally.InstantSorceryMaxManaValue {
-					tally.InstantSorceryMaxManaValue = mv
-				}
-			}
-			if !characteristicHasSubtype(ch, "Phyrexian") {
-				tally.NonPhyrexian++
-			}
-			if characteristicHasType(ch, "Instant") {
-				tally.Instants++
-			}
-			if characteristicHasType(ch, "Sorcery") {
-				tally.Sorceries++
-			}
-			if characteristicHasSubtype(ch, "Otter") && !strings.EqualFold(sc.Name, "Alania, Divergent Storm") {
-				tally.OtterSpellsExceptAlania++
-			}
-			// Acolyte of Bahamut's "first Dragon spell you cast each turn".
-			if characteristicHasSubtype(ch, "Dragon") {
-				tally.DragonSpells++
-			}
-			// Current Curriculum's "first Merfolk spell you cast each turn".
-			if characteristicHasSubtype(ch, "Merfolk") {
-				tally.MerfolkSpells++
-			}
-			// Dragonsoul Prodigy's "first Omen spell each turn".
-			if characteristicHasSubtype(ch, omenSubtype) {
-				tally.OmenSpells++
-			}
-			// Kadena, Slinking Sorcerer's "first face-down creature spell".
-			if sc.FaceDown && characteristicHasType(ch, "Creature") {
-				tally.FaceDownCreatureSpells++
-			}
-			if characteristicHasType(ch, "Instant") || characteristicHasType(ch, "Sorcery") ||
-				characteristicHasSubtype(ch, "Villain") {
-				tally.InstantSorceryVillain++
-			}
-			// Artificer Class's "first artifact spell you cast each turn".
-			if characteristicHasType(ch, "Artifact") {
-				tally.Artifact++
-			}
-			// Psemilla's "first enchantment spell you cast each turn".
-			if characteristicHasType(ch, "Enchantment") {
-				tally.Enchantment++
-			}
-			// Serah Farron's "first legendary creature spell you cast each turn".
-			if characteristicHasType(ch, "Creature") && characteristicHasSupertype(ch, "Legendary") {
-				tally.LegendaryCreature++
-			}
-			// Momo, Friendly Flier's "first non-Lemur creature spell with
-			// flying" (#5075).
-			if characteristicHasType(ch, "Creature") && HasKeyword(sc, "flying") {
-				tally = tally.withFlyingCreatureSpell(ch)
-			}
-			// Lattice Library's "first spell with {X} in its mana cost".
-			if strings.Contains(manaCostForValue(*sc), "{X}") {
-				tally.XSpells++
-			}
-			// #2743: the running mana value, with the X this spell was
-			// cast with. SourceCharacteristics already priced it that
-			// way, face down included.
-			if mv, ok := g.castManaValueLocked(sc); ok {
-				tally.ManaValue += mv
-				if mv > tally.MaxManaValue {
-					tally.MaxManaValue = mv
-				}
-				// S82 #6479: each spell's own value, for coststorm.
-				g.TurnTally.SpellManaValues = append(g.TurnTally.SpellManaValues,
-					CastManaValueRecord{Player: playerID, Spell: cardID, ManaValue: mv})
-			}
+			tally, mv, mvOK = g.tallyCastSpellLocked(tally, sc, src.Kind)
 			break
 		}
+	}
+	if mvOK {
+		// S82 #6479: each spell's own value, for coststorm.
+		g.TurnTally.SpellManaValues = append(g.TurnTally.SpellManaValues,
+			CastManaValueRecord{Player: playerID, Spell: cardID, ManaValue: mv})
 	}
 	// #3172: the mana this spell cost, for expend. The payment record is
 	// complete by now, and a waived payment (OnPaper) is unknown, which
@@ -4572,19 +4498,24 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 	// all have to have settled before we know what the tapped
 	// permanents are paying for. A card with no such cost, or a cast
 	// that tapped nothing, gets the cost back unchanged.
-	cost = g.costAfterTapsLocked(cost, p, card, params)
-	// ADR 0100 §1, CR 702.66b: delve applies "only after the total
-	// cost of the spell with delve is determined", and after the taps,
-	// because convoke may pay a coloured symbol and delve only a
-	// generic one. A cast that names no graveyard cards gets the cost
-	// back unchanged.
-	if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
-		cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
-	}
-	// S82 GAP12: loyalty spent as mana of any colour pays what the taps
-	// and delve left (loyalty_as_mana.go). Last, because it is the one
-	// payment that may pay any symbol, so it is measured against the rest.
-	cost = g.costAfterLoyaltyLocked(cost, p, card, params)
+	//
+	// tap42 (#8099): when the creatures could pay another set of
+	// coloured symbols with as many of them, the set whose remainder the
+	// caster's mana pays (tap_cost_remainders.go).
+	cost = g.costAfterTapsChoosingLocked(cost, p, card, params, func(cost ParsedCost) ParsedCost {
+		// ADR 0100 §1, CR 702.66b: delve applies "only after the total
+		// cost of the spell with delve is determined", and after the taps,
+		// because convoke may pay a coloured symbol and delve only a
+		// generic one. A cast that names no graveyard cards gets the cost
+		// back unchanged.
+		if len(params.DelveIDs) > 0 && g.DelveForLocked(p.ID, card) {
+			cost = delveAdjusted(cost, len(params.DelveIDs), params.XValue)
+		}
+		// S82 GAP12: loyalty spent as mana of any colour pays what the taps
+		// and delve left (loyalty_as_mana.go). Last, because it is the one
+		// payment that may pay any symbol, so it is measured against the rest.
+		return g.costAfterLoyaltyLocked(cost, p, card, params)
+	})
 	return cost, nil
 }
 
@@ -6843,13 +6774,6 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	const maxIter = 32
 	departuresPending := false
 	for i := 0; i < maxIter; i++ {
-		// ADR 0115 decision 3, CR 704.3: the CR 903.9a question is part
-		// of the state-based actions, so nothing goes on the stack and
-		// no further pass runs until every commander_return prompt is
-		// answered. ResolveCommanderReturn runs the checks again.
-		if g.holdForCommanderReturnLocked() {
-			return sbaFired
-		}
 		// #809 / CR 603.3d: a targeted trigger dispatched from inside a
 		// resolving spell's own events froze its legal set while that
 		// spell was still on the stack. This is the priority-grant
@@ -6857,7 +6781,16 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 		// re-read here — widened, narrowed, or withdrawn outright when
 		// nothing legal is left. No-op when no pick_target is open,
 		// which is nearly every call. See trigger_target_timing.go.
+		// #8096: before the commander_return hold below, so a held
+		// boundary never leaves a prompt offering what has left.
 		g.refreshTargetChoicesLocked()
+		// ADR 0115 decision 3, CR 704.3: the CR 903.9a question is part
+		// of the state-based actions, so nothing goes on the stack and
+		// no further pass runs until every commander_return prompt is
+		// answered. ResolveCommanderReturn runs the checks again.
+		if g.holdForCommanderReturnLocked() {
+			return sbaFired
+		}
 		// ADR 0107 §1: the sweep is CR 704.3's "single event", so the
 		// per-event state-trigger check waits for it to finish, and the
 		// check below reads the board it settled on.
@@ -6894,6 +6827,12 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 			if departuresPending && g.State == StateActive {
 				g.ActiveSeatLeftPending = true
 			}
+			// #8096: the open pick_target prompts stay answerable while
+			// the question is asked. This pass can have taken one of
+			// their candidates (a creature that died, an Aura that fell
+			// off), and the players answer them before the boundary
+			// runs again; the dispatcher reads the board as it is now.
+			g.refreshTargetChoicesLocked()
 			return sbaFired
 		}
 		if departuresPending && g.State == StateActive {
@@ -13990,4 +13929,97 @@ func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
 		}
 	}
 	return false
+}
+
+// tallyCastSpellLocked is `tally` with spell `sc`, cast from zone `src`,
+// counted by its characteristics (CR 601.2i): its colours, card types and
+// subtypes, and its mana value. mv is that mana value, when it can be
+// read. The cast path bumps the caster's tally with the spell on the stack
+// (castSpellLocked); the held-card judge reads it to price held cards as
+// they will cost once the spell being paid for is cast (tap41). It writes
+// nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) tallyCastSpellLocked(tally CastTally, sc *Card, src ZoneKind) (_ CastTally, mv int, ok bool) {
+	ch := SourceCharacteristics(sc)
+	tally = tally.withSpellColors(ch.Colors)
+	// #4677: April O'Neil's "card type among spells you've cast".
+	tally = tally.withSpellCardTypes(ch.Types)
+	if !characteristicHasType(ch, "Creature") {
+		tally = tally.withNoncreatureSpellCardTypes(ch.Types)
+	}
+	if characteristicHasType(ch, "Instant") || characteristicHasType(ch, "Sorcery") {
+		tally = tally.withInstantSorceryColors(ch.Colors)
+		tally.InstantSorcery++
+		if src == ZoneGraveyard {
+			tally.InstantSorceryFromGraveyard++
+		}
+		if mv, ok := g.castManaValueLocked(sc); ok && mv > tally.InstantSorceryMaxManaValue {
+			tally.InstantSorceryMaxManaValue = mv
+		}
+	}
+	if !characteristicHasSubtype(ch, "Phyrexian") {
+		tally.NonPhyrexian++
+	}
+	if characteristicHasType(ch, "Instant") {
+		tally.Instants++
+	}
+	if characteristicHasType(ch, "Sorcery") {
+		tally.Sorceries++
+	}
+	if characteristicHasSubtype(ch, "Otter") && !strings.EqualFold(sc.Name, "Alania, Divergent Storm") {
+		tally.OtterSpellsExceptAlania++
+	}
+	// Acolyte of Bahamut's "first Dragon spell you cast each turn".
+	if characteristicHasSubtype(ch, "Dragon") {
+		tally.DragonSpells++
+	}
+	// Current Curriculum's "first Merfolk spell you cast each turn".
+	if characteristicHasSubtype(ch, "Merfolk") {
+		tally.MerfolkSpells++
+	}
+	// Dragonsoul Prodigy's "first Omen spell each turn".
+	if characteristicHasSubtype(ch, omenSubtype) {
+		tally.OmenSpells++
+	}
+	// Kadena, Slinking Sorcerer's "first face-down creature spell".
+	if sc.FaceDown && characteristicHasType(ch, "Creature") {
+		tally.FaceDownCreatureSpells++
+	}
+	if characteristicHasType(ch, "Instant") || characteristicHasType(ch, "Sorcery") ||
+		characteristicHasSubtype(ch, "Villain") {
+		tally.InstantSorceryVillain++
+	}
+	// Artificer Class's "first artifact spell you cast each turn".
+	if characteristicHasType(ch, "Artifact") {
+		tally.Artifact++
+	}
+	// Psemilla's "first enchantment spell you cast each turn".
+	if characteristicHasType(ch, "Enchantment") {
+		tally.Enchantment++
+	}
+	// Serah Farron's "first legendary creature spell you cast each turn".
+	if characteristicHasType(ch, "Creature") && characteristicHasSupertype(ch, "Legendary") {
+		tally.LegendaryCreature++
+	}
+	// Momo, Friendly Flier's "first non-Lemur creature spell with
+	// flying" (#5075).
+	if characteristicHasType(ch, "Creature") && HasKeyword(sc, "flying") {
+		tally = tally.withFlyingCreatureSpell(ch)
+	}
+	// Lattice Library's "first spell with {X} in its mana cost".
+	if strings.Contains(manaCostForValue(*sc), "{X}") {
+		tally.XSpells++
+	}
+	// #2743: the running mana value, with the X this spell was
+	// cast with. SourceCharacteristics already priced it that
+	// way, face down included.
+	if mv, ok := g.castManaValueLocked(sc); ok {
+		tally.ManaValue += mv
+		if mv > tally.MaxManaValue {
+			tally.MaxManaValue = mv
+		}
+		return tally, mv, true
+	}
+	return tally, 0, false
 }

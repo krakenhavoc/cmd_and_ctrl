@@ -38,7 +38,7 @@ func init() {
 		Name:          "Celestial Reunion",
 		XMatters:      true,
 		Completeness:  effects.CompletenessFull,
-		Purpose:       game.Purpose{SearchesLibrary: true, Tutors: 1},
+		Purpose:       game.Purpose{SearchesLibrary: true, SearchesForX: true, Tutors: 1},
 		OptionalCosts: []game.AdditionalCost{effects.OptionalBeholdChosenType(2)},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()

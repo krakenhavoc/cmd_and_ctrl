@@ -71,8 +71,15 @@ const (
 // Build turns the description into the ReplacementEffect a Spec
 // declares.
 func (l LifeGainBecomes) Build() game.ReplacementEffect {
+	// AppliesTo reads only who gains (#8095): a fixed scaling of the gain
+	// declares it.
+	var scales game.ScaledEvent
+	if l.Modification.ScalesAmount() {
+		scales = game.ScaledLifeGain
+	}
 	return game.ReplacementEffect{
-		Watches: []game.EventKind{game.EventChangeLife},
+		ScalesOnly: scales,
+		Watches:    []game.EventKind{game.EventChangeLife},
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventLife || ev.LifeDelta <= 0 {
 				return false

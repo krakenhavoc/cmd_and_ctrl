@@ -35,7 +35,7 @@ func init() {
 		Name:         "Tumble",
 		Completeness: effects.CompletenessFull,
 		// ADR 0126 §6: only creatures with flying.
-		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true}},
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 6, Partial: true, OnlyKeyword: "flying"}},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.DamageEachMatching(ctx, effects.And(effects.Creature(), effects.HasKeyword("flying")), 6)
 		},

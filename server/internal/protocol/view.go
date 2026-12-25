@@ -199,6 +199,15 @@ type GameView struct {
 	// chosen source is announced as the shield is made. Empty on nearly
 	// every turn.
 	DamageShields []string `json:"damage_shields,omitempty"`
+	// PlayerShields is what the shields that prevent ALL damage, or all
+	// combat damage, that would be dealt to a player this turn from any
+	// source decide (#7728): the protected player's id ("" for every
+	// player, a cast Fog) and whether only combat damage is prevented.
+	// DamageShields is the banner's text; this is for a seat that has to
+	// know whether the damage pointed at it is already prevented
+	// (Selfless Squire). A shield against one source, a charged one or
+	// one on permanents is not here. Public, oldest first.
+	PlayerShields []PlayerShieldView `json:"player_shields,omitempty"`
 	// DamageMultipliers is one line per live "it deals double (triple)
 	// that damage instead" effect a resolved spell or ability made (ADR
 	// 0108 §3 decision 4), oldest first — the game banner's lines:
@@ -4262,8 +4271,10 @@ type CardView struct {
 	LandTypeEffects []LandTypeEffectView `json:"land_type_effects,omitempty"`
 	// Anthems are this permanent's declared "+N/+N" statics with the
 	// creatures each reaches now (#7214, ADR 0242, anthem_view.go):
-	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public;
-	// battlefield only; omitted when empty.
+	// Chief of the Foundry's +1/+1 and the Thopters it pumps. Public on
+	// the battlefield; omitted when empty. On a hand card (#8173,
+	// stampHandAnthems) the creatures it would reach if its owner cast
+	// it now, cleared with the card for a seat that can't see it.
 	Anthems []AnthemView `json:"anthems,omitempty"`
 	// KeywordGrants are the keywords this permanent's declared statics
 	// give other creatures now (#7498, ADR 0242's amendment): Ainok
@@ -7624,6 +7635,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			DamageCantBePrevented: g.DamageCantBePreventedThisTurnLabels(),
 			ExileIfCreaturesDie:   g.ExileIfCreaturesWouldDieThisTurnLabels(),
 			DamageShields:         g.DamageShieldLabels(),
+			PlayerShields:         viewOfPlayerShields(g.PlayerDamageShields()),
 			DamageMultipliers:     g.DamageMultiplierLines(),
 			DamageRedirections:    g.DamageRedirectionLines(),
 			AttackDirections:      viewOfAttackDirections(g.AttackDirectionsInForceForView()),
@@ -7689,6 +7701,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampCombatDamageLimits(g, &view.Battlefield)
 		stampLandTypeEffects(g, &view.Battlefield)
 		stampAnthems(g, &view.Battlefield)
+		stampHandAnthems(g, view.Seats)
 		stampKeywordGrants(g, &view.Battlefield)
 		stampBlockerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
@@ -14763,6 +14776,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		DamageCantBePrevented: v.DamageCantBePrevented,
 		ExileIfCreaturesDie:   v.ExileIfCreaturesDie,
 		DamageShields:         v.DamageShields,
+		PlayerShields:         v.PlayerShields,
 		DamageMultipliers:     v.DamageMultipliers,
 		DamageRedirections:    v.DamageRedirections,
 		AttackDirections:      v.AttackDirections,

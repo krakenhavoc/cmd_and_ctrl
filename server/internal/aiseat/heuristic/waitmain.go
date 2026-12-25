@@ -40,7 +40,7 @@ func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
 	if p.closesBeforeMain(st, m) || p.deckingMillNow(st, m) {
 		return false
 	}
-	if p.activationWaitsForMain(st, m) || p.handPlayWaitsForMain(st, m) {
+	if p.activationWaitsForMain(st, m) || p.handPlayWaitsForMain(st, m) || p.countWaitsForMain(st, m) {
 		return true
 	}
 	return p.cfg.WaitForMain && p.beforeMain(st) && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&
@@ -70,12 +70,20 @@ func (p *Policy) beforeMain(st *state) bool {
 // 113.7a), and once it resolves priority comes back with the stack
 // empty (CR 117.3b), where the gate holds the cast as before. A spell,
 // an activated ability, or a trigger that targets is still answered.
-func pastTriggers(v *protocol.GameView, myTurn bool, step string) bool {
+//
+// With goadEnds (Config.WaitPastGoadEnds, #8147) the legacy "goad — the
+// goad ends" trigger counts as targeting nothing: the creatures it lists
+// ride as its Targets without being targets (CR 115.1), and it ends only
+// goads that already ended (goad_ends.go). judged75
+// (`judged-6071f30e-1552-s0`, seed 7575306, round 8): two of them sat on
+// the stack in the bot's own upkeep, and Laser Screwdriver paid {3} to
+// goad there, which left the main phase short of Gisela.
+func pastTriggers(v *protocol.GameView, myTurn bool, step string, goadEnds bool) bool {
 	if !myTurn || (step != "upkeep" && step != "draw") || len(v.Stack.Cards) > 0 || len(v.StackItems) == 0 {
 		return false
 	}
 	for i := range v.StackItems {
-		if it := &v.StackItems[i]; it.Kind != "triggered" || len(it.Targets) > 0 {
+		if it := &v.StackItems[i]; it.Kind != "triggered" || len(it.Targets) > 0 && !(goadEnds && endsOnlyExpiredGoads(it)) {
 			return false
 		}
 	}

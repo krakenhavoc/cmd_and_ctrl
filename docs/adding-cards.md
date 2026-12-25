@@ -2319,7 +2319,13 @@ The trailing tags are the rider's filter — whether it FIRES — and are
 not a spend restriction: Hall's {C} still pays for anything. A card
 whose mana is also restricted (Cavern) declares both. Riders fire only
 on a recorded payment, so every rider card carries the strict-mana
-caveat. See ADR 0040's 2026-09-24 amendment.
+caveat. See ADR 0040's 2026-09-24 amendment. Write a `WhenManaSpent`
+effect as an `effects.Do` of footprinted steps where you can
+(`Do(Scry{N: 1})`, Path of Ancestry): it then declares a footprint, so
+the trigger-order prompt is skipped beside triggers it can't affect
+(ADR 0018, #8157). A closure keeps its batches asking.
+`footprint_conformance_rider_test.go` resolves every rider that declares
+one.
 
 **A permanent's "you may spend mana as though it were mana of any
 color" (#1600)** goes in `Spec.AnyColorSpend`, built with the
@@ -9344,6 +9350,24 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 `TheDrawStepPlayerDraws` (an "at the beginning of each player's draw
 step" row's "that player draws N additional cards", read off the
 triggering draw step, #7984),
+`TheLeaverControllerDraws` (a "whenever a creature leaves the
+battlefield" row's "its controller draws N cards", read off the
+triggering exit's controller as the creature last existed, #8089),
+`ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
+the beginning of the next end step" row: one delayed trigger with your
+`Body` for the card the triggering exit moved, if it is still in a
+graveyard and not a token; Agyrem, #8089),
+`TheEnteredGainsUntilEOT` (a "whenever another creature you control
+enters" row's "it gains <keyword> until end of turn", pinned to the
+object that entered; Rapid Augmenter, #8128),
+`ExileTopYouMayPlay` (impulse draw from your own library: "exile the
+top N cards of your library; you may play them this turn" or "until the
+end of your next turn"; Stella Lee, Wild Card, #8129),
+`UntapThis` ("untap this creature" in a triggered row, the item's
+source while it is still the object that triggered; Thermo-Alchemist,
+#8151),
+`MillEachOpponent` ("each opponent mills N cards", each in turn through
+the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
@@ -9389,9 +9413,23 @@ keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
 needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
 trigger's body declares its footprint beside its registration with
-`.Footprint(...)` (`SacrificeListedCardsBody`, #8038), and each one needs
+`.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
+declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
+
+**A row that watches only combat damage declares it (#8177).** "Whenever
+~ deals combat damage to a player" and "whenever one or more creatures
+you control deal combat damage to a player" are
+`WheneverThisDealsCombatDamageToAPlayer` and
+`WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer`, which
+declare it already. A row you build by hand on `EventDealDamage` whose
+condition reads only combat damage (`CombatDamageToPlayerBy`, `ev.Combat`)
+is wrapped in `CombatDamageOnly(row)`, or sets
+`DamageWatch: game.DamageWatch{CombatOnly: true}`: the trigger-order check
+then knows no batch item can trigger it (CR 510.2).
+`TestDamageWatchRowsMatchOnlyCombatDamage` fails on a row that declares
+it and matches noncombat damage. Don't declare it on "deals damage" rows.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
@@ -19392,6 +19430,12 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Counters on the plane itself** go through
   `g.PutCountersOnFaceUpPlanarCardForEffect` (Aplan Mortarium): the planar zones
   are outside the card index, so `AddCounter` never reaches one.
+- **A sweep goes on the row that does it** (#8082):
+  `TriggerWithSweep(WheneverChaosEnsues("Astral Arena — 2 damage to each creature", …),
+  game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2})`.
+  A plane is never cast, and smart auto-pass reads an ability's sweep from its
+  row, so a sweep on `Spec.Purpose` alone matches no held answer.
+  `TestPlanarSweepsAreDeclaredOnTheirRows` fails if a planar card does that.
 - **"Then planeswalk"** is `g.PlaneswalkForEffect(item.Controller)`; an effect that
   outlives the plane it came from ("cards can't enter from exile this turn") is a
   stored rule, not a static of the plane (Bad Wolf Bay,

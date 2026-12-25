@@ -12,9 +12,8 @@ import (
 // effective-subtype Swamp count (so Urborg, Tomb of Yawgmoth grows
 // it), the same {2} mana component. The {T} makes it subject to
 // summoning sickness, which the engine applies to a creature's own
-// tap-cost abilities. Not auto-tappable: the planner funds a mana
-// component only for a static output (#2455), and this one is
-// computed.
+// tap-cost abilities. Auto-tappable since #8133, as Cabal Coffers is:
+// the costed planner (#2455) funds the {2} and reads the Swamp count.
 //
 // No simplification.
 func init() {

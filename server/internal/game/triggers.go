@@ -105,6 +105,29 @@ type LifeWatch struct {
 	YouGain bool
 }
 
+// GraveyardWatch declares what a row that watches cards changing zones
+// sees, so the trigger-order check can read its filter without calling
+// AppliesTo (#8156).
+type GraveyardWatch struct {
+	// NotFromBattlefield: only a card put into a graveyard from anywhere
+	// other than the battlefield ("whenever a Lhurgoyf permanent card is
+	// put into your graveyard from anywhere other than the battlefield",
+	// Disa the Restless), whatever else the row asks.
+	NotFromBattlefield bool
+}
+
+// DamageWatch declares what a row that watches damage being dealt sees,
+// so the trigger-order check can read its filter without calling
+// AppliesTo (#8177).
+type DamageWatch struct {
+	// CombatOnly: only combat damage ("whenever ~ deals combat damage to
+	// a player", "whenever one or more creatures you control deal combat
+	// damage to a player"), whatever else the row asks. Combat damage is
+	// dealt only in a combat damage step (CR 510.2), never by a spell or
+	// ability resolving.
+	CombatOnly bool
+}
+
 // TriggeredAbility declares one auto-fire trigger on a catalog card.
 // Cards declare a list (effects.Spec.Triggered) — typical creatures
 // have zero entries, ETB-trigger creatures have one or two.
@@ -142,6 +165,24 @@ type TriggeredAbility struct {
 	// TestLifeWatchRowsMatchOnlyTheirFilter probes for every catalog row
 	// that declares one.
 	LifeWatch LifeWatch
+
+	// GraveyardWatch is the filter of a row that watches cards changing
+	// zones, declared as data beside its AppliesTo (ADR 0018's amendment
+	// of 2026-12-25, #8156). The zero value declares nothing. It is a
+	// promise the trigger-order check relies on (reactorLocked):
+	// AppliesTo matches no move the filter excludes, which
+	// TestGraveyardWatchRowsMatchOnlyTheirFilter probes for every catalog
+	// row that declares one.
+	GraveyardWatch GraveyardWatch
+
+	// DamageWatch is the filter of a row that watches damage being dealt,
+	// declared as data beside its AppliesTo (ADR 0018's amendment of
+	// 2026-12-25, #8177). The zero value declares nothing.
+	// effects.CombatDamageOnly sets it. It is a promise the trigger-order
+	// check relies on (reactorLocked): AppliesTo matches no noncombat
+	// EventDealDamage, which TestDamageWatchRowsMatchOnlyCombatDamage
+	// probes for every catalog row that declares one.
+	DamageWatch DamageWatch
 
 	// ManaTax declares, as data beside Effect, that the row is a fixed
 	// mana tax ("unless that player pays {2}") and what a decline does

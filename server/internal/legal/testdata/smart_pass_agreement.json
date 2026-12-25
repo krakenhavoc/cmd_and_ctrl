@@ -51696,5 +51696,1319 @@
     ],
     "verdict": "stop",
     "why": "a follow-up the seat could put on top of its own spell now keeps the stop (Ian's caveat on #7992, rule 6)"
+  },
+  {
+    "name": "own_declare_attackers_nothing_attacking_turn_face_up",
+    "note": "the seat's own declare attackers step with no creature attacking (both tapped) and the stack empty; the seat can turn its tapped face-down creature face up for {R}",
+    "viewer": "00000547-0000-4000-8000-000000000000",
+    "view": {
+      "id": "00000548-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "00000547-0000-4000-8000-000000000000",
+          "name": "Claude",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "count": 2,
+            "cards": [
+              {
+                "instance_id": "00000549-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000547-0000-4000-8000-000000000000",
+                "controller": "00000547-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000054a-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000547-0000-4000-8000-000000000000",
+                "controller": "00000547-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000054b-0000-4000-8000-000000000000",
+                "name": "Filler 0-2",
+                "owner": "00000547-0000-4000-8000-000000000000",
+                "controller": "00000547-0000-4000-8000-000000000000",
+                "known_by_you": true
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000054c-0000-4000-8000-000000000000",
+                "name": "Adeline, Resplendent Cathar",
+                "owner": "00000547-0000-4000-8000-000000000000",
+                "controller": "00000547-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Human Knight",
+                "colors": [
+                  "W"
+                ],
+                "power": 1,
+                "toughness": 4,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "cast_prices": [
+                  {
+                    "cost": "{1}{W}{W}",
+                    "printed": true
+                  }
+                ],
+                "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
+                "abilities": [
+                  "vigilance"
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000054d-0000-4000-8000-000000000000",
+          "name": "krakenhavoc",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000054d-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000054d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000054d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000054d-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "0000054e-0000-4000-8000-000000000000",
+                "name": "krakenhavoc's commander",
+                "owner": "0000054d-0000-4000-8000-000000000000",
+                "controller": "0000054d-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000054f-0000-4000-8000-000000000000",
+          "name": "Slysloth",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000054f-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000054f-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000054f-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000054f-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000550-0000-4000-8000-000000000000",
+                "name": "Slysloth's commander",
+                "owner": "0000054f-0000-4000-8000-000000000000",
+                "controller": "0000054f-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "00000551-0000-4000-8000-000000000000",
+          "name": "Bot 1",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000551-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000551-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000551-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000551-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000552-0000-4000-8000-000000000000",
+                "name": "Goreclaw, Terror of Qal Sisma",
+                "owner": "00000551-0000-4000-8000-000000000000",
+                "controller": "00000551-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Bear",
+                "colors": [
+                  "G"
+                ],
+                "power": 4,
+                "toughness": 3,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 4,
+        "cards": [
+          {
+            "instance_id": "00000553-0000-4000-8000-000000000000",
+            "name": "Seat Bear",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "controller": "00000547-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "tapped": true,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000554-0000-4000-8000-000000000000",
+            "name": "Other Bear",
+            "owner": "00000551-0000-4000-8000-000000000000",
+            "controller": "00000551-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000555-0000-4000-8000-000000000000",
+            "name": "Mountain",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "controller": "00000547-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Mountain",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:R",
+                "label": "Add {R}",
+                "tap_cost": true,
+                "produced": "{R}"
+              }
+            ]
+          },
+          {
+            "instance_id": "00000556-0000-4000-8000-000000000000",
+            "name": "",
+            "owner": "00000547-0000-4000-8000-000000000000",
+            "controller": "00000547-0000-4000-8000-000000000000",
+            "type_line": "Creature",
+            "power": 2,
+            "toughness": 2,
+            "tapped": true,
+            "face_down": true,
+            "face_down_kind": "morphed",
+            "face_visible": true,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "special_actions": [
+              {
+                "kind": "turn_face_up",
+                "label": "Turn face up {R}",
+                "cost": "{R}",
+                "charged_cost": "{R}",
+                "available": true,
+                "route": "morph"
+              }
+            ],
+            "mana_cost": "{1}{U}"
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 0,
+        "cards": []
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 0,
+        "phase": "combat",
+        "step": "declare_attackers",
+        "next_seat": 1,
+        "phase_id": 2,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "declare_blockers",
+            "phase_id": 3
+          },
+          {
+            "step": "first_strike_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "end_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "postcombat_main",
+            "phase_id": 4
+          },
+          {
+            "step": "end",
+            "phase_id": 5
+          },
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ],
+        "attack_targets": [
+          {
+            "kind": "player",
+            "id": "0000054d-0000-4000-8000-000000000000"
+          },
+          {
+            "kind": "player",
+            "id": "0000054f-0000-4000-8000-000000000000"
+          },
+          {
+            "kind": "player",
+            "id": "00000551-0000-4000-8000-000000000000"
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "00000547-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "special_action",
+          "player": "00000547-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000556-0000-4000-8000-000000000000",
+            "kind": "turn_face_up",
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "special_action",
+          "label": "Turn face up {R} Willbender",
+          "source": "00000556-0000-4000-8000-000000000000",
+          "answers_now": false
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "00000547-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000555-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:R"
+          },
+          "kind": "mana",
+          "label": "Mountain: Add {R}",
+          "source": "00000555-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "00000556-0000-4000-8000-000000000000": {
+            "kinds": [
+              "special_action"
+            ],
+            "moves": 1,
+            "special_actions": [
+              "turn_face_up"
+            ]
+          },
+          "00000555-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:R"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "Claude drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · precombat main"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "00000556-0000-4000-8000-000000000000",
+        "name": "Willbender",
+        "kind": "special_action",
+        "answers_now": false,
+        "why": "a special action with no verdict in the seat's own declare attackers step with nothing attacking answers nothing (#7991, #8108)"
+      },
+      {
+        "source": "00000555-0000-4000-8000-000000000000",
+        "name": "Mountain",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "pass",
+    "why": "turning face up waits for the postcombat main phase: the ticked step has nothing to play (rule 8, #8108)"
+  },
+  {
+    "name": "own_declare_blockers_every_attacker_left",
+    "note": "the seat's own declare blockers step after its only attacker was exiled in the declare attackers step, the stack empty; the seat holds Lightning Bolt and a Mountain",
+    "viewer": "00000557-0000-4000-8000-000000000000",
+    "view": {
+      "id": "00000558-0000-4000-8000-000000000000",
+      "state": "active",
+      "seats": [
+        {
+          "id": "00000557-0000-4000-8000-000000000000",
+          "name": "Claude",
+          "seat": 0,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "count": 2,
+            "cards": [
+              {
+                "instance_id": "00000559-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000557-0000-4000-8000-000000000000",
+                "controller": "00000557-0000-4000-8000-000000000000"
+              },
+              {
+                "instance_id": "0000055a-0000-4000-8000-000000000000",
+                "name": "",
+                "owner": "00000557-0000-4000-8000-000000000000",
+                "controller": "00000557-0000-4000-8000-000000000000"
+              }
+            ]
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "count": 2,
+            "cards": [
+              {
+                "instance_id": "0000055b-0000-4000-8000-000000000000",
+                "name": "Lightning Bolt",
+                "owner": "00000557-0000-4000-8000-000000000000",
+                "controller": "00000557-0000-4000-8000-000000000000",
+                "type_line": "Instant",
+                "colors": [
+                  "R"
+                ],
+                "known_by_you": true,
+                "auto": true,
+                "target_mode": "any",
+                "legal_targets": {
+                  "players": [
+                    "00000557-0000-4000-8000-000000000000",
+                    "0000055c-0000-4000-8000-000000000000",
+                    "0000055d-0000-4000-8000-000000000000",
+                    "0000055e-0000-4000-8000-000000000000"
+                  ],
+                  "cards": [
+                    "0000055f-0000-4000-8000-000000000000"
+                  ],
+                  "min": 1,
+                  "max": 1
+                },
+                "mana_cost": "{R}",
+                "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "damage": 3
+                    }
+                  ],
+                  "answers": [
+                    "remove"
+                  ]
+                }
+              },
+              {
+                "instance_id": "00000560-0000-4000-8000-000000000000",
+                "name": "Filler 0-2",
+                "owner": "00000557-0000-4000-8000-000000000000",
+                "controller": "00000557-0000-4000-8000-000000000000",
+                "known_by_you": true
+              }
+            ]
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000561-0000-4000-8000-000000000000",
+                "name": "Adeline, Resplendent Cathar",
+                "owner": "00000557-0000-4000-8000-000000000000",
+                "controller": "00000557-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Human Knight",
+                "colors": [
+                  "W"
+                ],
+                "power": 1,
+                "toughness": 4,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "cast_prices": [
+                  {
+                    "cost": "{1}{W}{W}",
+                    "printed": true
+                  }
+                ],
+                "mana_cost": "{1}{W}{W}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Adeline — a tapped and attacking Human for each opponent",
+                    "purpose": {
+                      "tokens": 1,
+                      "creature_tokens": 1,
+                      "fires": "you_attack",
+                      "per_opponent": true
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Power is equal to the number of creatures you control."
+                  }
+                ],
+                "purpose": {
+                  "power_counts_creatures": true
+                },
+                "abilities": [
+                  "vigilance"
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000055c-0000-4000-8000-000000000000",
+          "name": "krakenhavoc",
+          "seat": 1,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000055c-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000055c-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000055c-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000055c-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000562-0000-4000-8000-000000000000",
+                "name": "krakenhavoc's commander",
+                "owner": "0000055c-0000-4000-8000-000000000000",
+                "controller": "0000055c-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000055d-0000-4000-8000-000000000000",
+          "name": "Slysloth",
+          "seat": 2,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000055d-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000055d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000055d-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000055d-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000563-0000-4000-8000-000000000000",
+                "name": "Slysloth's commander",
+                "owner": "0000055d-0000-4000-8000-000000000000",
+                "controller": "0000055d-0000-4000-8000-000000000000",
+                "is_commander": true,
+                "known_by_you": true
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        },
+        {
+          "id": "0000055e-0000-4000-8000-000000000000",
+          "name": "Bot 1",
+          "seat": 3,
+          "life": 40,
+          "library": {
+            "kind": "library",
+            "owner": "0000055e-0000-4000-8000-000000000000",
+            "count": 3,
+            "cards": []
+          },
+          "hand": {
+            "kind": "hand",
+            "owner": "0000055e-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "graveyard": {
+            "kind": "graveyard",
+            "owner": "0000055e-0000-4000-8000-000000000000",
+            "count": 0,
+            "cards": []
+          },
+          "command": {
+            "kind": "command",
+            "owner": "0000055e-0000-4000-8000-000000000000",
+            "count": 1,
+            "cards": [
+              {
+                "instance_id": "00000564-0000-4000-8000-000000000000",
+                "name": "Goreclaw, Terror of Qal Sisma",
+                "owner": "0000055e-0000-4000-8000-000000000000",
+                "controller": "0000055e-0000-4000-8000-000000000000",
+                "type_line": "Legendary Creature — Bear",
+                "colors": [
+                  "G"
+                ],
+                "power": 4,
+                "toughness": 3,
+                "is_commander": true,
+                "known_by_you": true,
+                "auto": true,
+                "mana_cost": "{3}{G}",
+                "ability_rows": [
+                  {
+                    "kind": "triggered",
+                    "label": "Pump and trample for power-4 creatures",
+                    "purpose": {
+                      "fires": "self_attacks",
+                      "team_pump": {
+                        "power": 1,
+                        "toughness": 1,
+                        "keywords": [
+                          "trample"
+                        ]
+                      },
+                      "team_pump_min_power": 4
+                    }
+                  },
+                  {
+                    "kind": "static",
+                    "label": "Creature spells you cast with power 4 or greater cost {2} less to cast.",
+                    "discounts": {
+                      "amount": 2,
+                      "type_words": "Creature",
+                      "min_power": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "commander_damage": {},
+          "life_history": [],
+          "hand_kept": true,
+          "undos_remaining": 1,
+          "max_hand_size": 7,
+          "land_drops_per_turn": 1,
+          "lands_played_this_turn": 0
+        }
+      ],
+      "battlefield": {
+        "kind": "battlefield",
+        "count": 2,
+        "cards": [
+          {
+            "instance_id": "0000055f-0000-4000-8000-000000000000",
+            "name": "Other Bear",
+            "owner": "0000055e-0000-4000-8000-000000000000",
+            "controller": "0000055e-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_cost": "{1}{G}"
+          },
+          {
+            "instance_id": "00000565-0000-4000-8000-000000000000",
+            "name": "Mountain",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "controller": "00000557-0000-4000-8000-000000000000",
+            "type_line": "Basic Land — Mountain",
+            "known_by_you": true,
+            "battle_x": 0,
+            "battle_y": 0,
+            "mana_abilities": [
+              {
+                "index": 0,
+                "ref": "land:R",
+                "label": "Add {R}",
+                "tap_cost": true,
+                "produced": "{R}"
+              }
+            ]
+          }
+        ]
+      },
+      "stack": {
+        "kind": "stack",
+        "count": 0,
+        "cards": []
+      },
+      "exile": {
+        "kind": "exile",
+        "count": 1,
+        "cards": [
+          {
+            "instance_id": "00000566-0000-4000-8000-000000000000",
+            "name": "Seat Bear",
+            "owner": "00000557-0000-4000-8000-000000000000",
+            "controller": "00000557-0000-4000-8000-000000000000",
+            "type_line": "Creature — Beast",
+            "colors": [
+              "G"
+            ],
+            "power": 2,
+            "toughness": 2,
+            "known_by_you": true,
+            "mana_cost": "{1}{G}"
+          }
+        ]
+      },
+      "phased_out": {
+        "kind": "phased_out",
+        "count": 0,
+        "cards": []
+      },
+      "turn": {
+        "seq": 1,
+        "number": 1,
+        "active_seat": 0,
+        "priority_holder": 0,
+        "phase": "combat",
+        "step": "declare_blockers",
+        "next_seat": 1,
+        "phase_id": 3,
+        "phase_ordinal": 1,
+        "upcoming": [
+          {
+            "step": "first_strike_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "end_combat",
+            "phase_id": 3
+          },
+          {
+            "step": "postcombat_main",
+            "phase_id": 4
+          },
+          {
+            "step": "end",
+            "phase_id": 5
+          },
+          {
+            "step": "cleanup",
+            "phase_id": 5
+          }
+        ]
+      },
+      "mulligans_open": false,
+      "undo_limit": 1,
+      "settings": {
+        "undo_limit": 1,
+        "undo_scope": "own",
+        "starting_life": 40,
+        "commander_damage": 21,
+        "bot_pace": "normal",
+        "allow_spawn": false,
+        "away_after": 3
+      },
+      "starting_seat": 0,
+      "legal_moves": [
+        {
+          "type": "pass_priority",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "kind": "pass",
+          "label": "Pass priority",
+          "source": "00000000-0000-0000-0000-000000000000",
+          "always_legal": true
+        },
+        {
+          "type": "cast_spell",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "0000055b-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "targets": [
+              {
+                "kind": "player",
+                "id": "00000557-0000-4000-8000-000000000000"
+              }
+            ],
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Lightning Bolt targeting Claude",
+          "source": "0000055b-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{R}"
+          },
+          "has_targets": true,
+          "answers_now": false
+        },
+        {
+          "type": "cast_spell",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "0000055b-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "targets": [
+              {
+                "kind": "player",
+                "id": "0000055c-0000-4000-8000-000000000000"
+              }
+            ],
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Lightning Bolt targeting krakenhavoc",
+          "source": "0000055b-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{R}"
+          },
+          "has_targets": true,
+          "answers_now": false
+        },
+        {
+          "type": "cast_spell",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "0000055b-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "targets": [
+              {
+                "kind": "player",
+                "id": "0000055d-0000-4000-8000-000000000000"
+              }
+            ],
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Lightning Bolt targeting Slysloth",
+          "source": "0000055b-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{R}"
+          },
+          "has_targets": true,
+          "answers_now": false
+        },
+        {
+          "type": "cast_spell",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "0000055b-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "targets": [
+              {
+                "kind": "player",
+                "id": "0000055e-0000-4000-8000-000000000000"
+              }
+            ],
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Lightning Bolt targeting Bot 1",
+          "source": "0000055b-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{R}"
+          },
+          "has_targets": true,
+          "answers_now": false
+        },
+        {
+          "type": "cast_spell",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "instance_id": "0000055b-0000-4000-8000-000000000000",
+            "from_zone": "hand",
+            "targets": [
+              {
+                "kind": "card",
+                "id": "0000055f-0000-4000-8000-000000000000"
+              }
+            ],
+            "strict": true,
+            "auto_tap": true
+          },
+          "kind": "cast",
+          "label": "Cast Lightning Bolt targeting Other Bear",
+          "source": "0000055b-0000-4000-8000-000000000000",
+          "cost": {
+            "mana": "{R}"
+          },
+          "has_targets": true,
+          "answers_now": false
+        },
+        {
+          "type": "activate_mana_ability",
+          "player": "00000557-0000-4000-8000-000000000000",
+          "params": {
+            "card_id": "00000565-0000-4000-8000-000000000000",
+            "ability_index": 0,
+            "ref": "land:R"
+          },
+          "kind": "mana",
+          "label": "Mountain: Add {R}",
+          "source": "00000565-0000-4000-8000-000000000000"
+        }
+      ],
+      "legal_actions": {
+        "pass": true,
+        "sources": {
+          "0000055b-0000-4000-8000-000000000000": {
+            "kinds": [
+              "cast"
+            ],
+            "moves": 5,
+            "zones": [
+              "hand"
+            ],
+            "faces": [
+              0
+            ]
+          },
+          "00000565-0000-4000-8000-000000000000": {
+            "kinds": [
+              "mana"
+            ],
+            "moves": 1,
+            "mana_abilities": [
+              "land:R"
+            ]
+          }
+        }
+      },
+      "log": [
+        {
+          "seq": 1,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "untap",
+          "batch": 1,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · untap"
+        },
+        {
+          "seq": 2,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "upkeep",
+          "batch": 2,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · upkeep"
+        },
+        {
+          "seq": 4,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "draw",
+          "batch": 3,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · draw"
+        },
+        {
+          "seq": 5,
+          "kind": "draw",
+          "turn": 1,
+          "batch": 3,
+          "seat": 0,
+          "amount": 1,
+          "text": "Claude drew a card"
+        },
+        {
+          "seq": 7,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "precombat_main",
+          "batch": 4,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · precombat main"
+        },
+        {
+          "seq": 9,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "begin_combat",
+          "batch": 5,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · begin combat"
+        },
+        {
+          "seq": 10,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_attackers",
+          "batch": 6,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · declare attackers"
+        },
+        {
+          "seq": 11,
+          "kind": "attack",
+          "turn": 1,
+          "batch": 6,
+          "seat": 0,
+          "target_seat": 3,
+          "card_id": "00000566-0000-4000-8000-000000000000",
+          "text": "Seat Bear attacks Bot 1"
+        },
+        {
+          "seq": 12,
+          "kind": "zone",
+          "turn": 1,
+          "batch": 6,
+          "seat": -1,
+          "card_id": "00000566-0000-4000-8000-000000000000",
+          "cause": "exile_effect",
+          "old_zone": "battlefield",
+          "new_zone": "exile",
+          "text": "Seat Bear was exiled"
+        },
+        {
+          "seq": 14,
+          "kind": "step",
+          "turn": 1,
+          "round": 1,
+          "step": "declare_blockers",
+          "batch": 7,
+          "seat": 0,
+          "text": "Turn 1 (round 1) — Claude · declare blockers"
+        }
+      ]
+    },
+    "moves": [
+      {
+        "source": "0000055b-0000-4000-8000-000000000000",
+        "name": "Lightning Bolt",
+        "kind": "cast",
+        "answers_now": false,
+        "why": "a cast with no verdict in the seat's own declare blockers step with nothing attacking answers nothing: its postcombat main phase comes next (#8109)"
+      },
+      {
+        "source": "00000565-0000-4000-8000-000000000000",
+        "name": "Mountain",
+        "kind": "mana",
+        "answers_now": null,
+        "why": "declares nothing it answers, or only value: classed as before"
+      }
+    ],
+    "verdict": "pass",
+    "why": "nothing is attacking, so nothing the seat holds answers anything and the ticked step has nothing to play (rule 8, #8109)"
   }
 ]

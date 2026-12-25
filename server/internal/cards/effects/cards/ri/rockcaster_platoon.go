@@ -24,7 +24,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}: This creature deals 2 damage to each creature with flying and each player.",
 			Cost:    effects.ManaCost("{4}{G}"),
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2, Partial: true, OnlyKeyword: "flying"}},
 			Effect:  effects.ThisDealsDamageToEachCreatureMatchingAndEachPlayer(effects.HasKeyword("flying"), 2),
 		}},
 	})

@@ -148,6 +148,9 @@ type PurposeView struct {
 	// UntapsLands: an activated row that untaps every land its
 	// controller controls (#6713, Beledros Witherbloom).
 	UntapsLands bool `json:"untaps_lands,omitempty"`
+	// UntapsTargets: an activated row whose whole effect untaps its
+	// targets (#7627, Tezzeret the Seeker's +1).
+	UntapsTargets bool `json:"untaps_targets,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
 	// library that many cards (#7175, Skola Grovedancer).
 	SelfMills int `json:"self_mills,omitempty"`
@@ -206,6 +209,10 @@ type PurposeView struct {
 	// "Search your library ..." (#6696, Harrow). Not an amount: Priced
 	// ignores it.
 	SearchesLibrary bool `json:"searches_library,omitempty"`
+	// SearchesForX: a spell with {X} in its cost that searches for a card
+	// of mana value X or less (#8076, Green Sun's Zenith, Finale of
+	// Devastation). Not an amount: Priced ignores it.
+	SearchesForX bool `json:"searches_for_x,omitempty"`
 	// EntersReanimates: the card types its enters trigger returns from
 	// its controller's graveyard to the battlefield (#7900, Phyrexian
 	// Delver "creature").
@@ -322,6 +329,10 @@ type PurposeView struct {
 	// card, put into the hand (#7632): Sylvan Scrying 1. Never more than
 	// Tutors.
 	TutorsLandToHand int `json:"tutors_land_to_hand,omitempty"`
+	// RevealsLandsToHand is how many cards from the top of the library it
+	// reveals, every land among them put into the hand (#8056): Mulch 4.
+	// It may find no land.
+	RevealsLandsToHand int `json:"reveals_lands_to_hand,omitempty"`
 	// LandsFromHand: those lands come from its controller's hand (#7081).
 	LandsFromHand bool `json:"lands_from_hand,omitempty"`
 	// Tutors is the cards it searches out to hand or to the top of the
@@ -355,13 +366,17 @@ type PurposeView struct {
 	// (#6917): "source_plus_one_counters" (Hangarback Walker's dies
 	// trigger), "source_counters" (Twitching Doll's sacrifice row),
 	// "source_power" (Elenda, the Dusk Rose's dies trigger),
-	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912), "x" (the
+	// "lands_you_control" (Garruk, Primal Hunter's −6, #7912; Avenger of
+	// Zendikar's enters Plants, on the card itself, #8079), "x" (the
 	// X its spell was cast with, on the card itself: Secure the Wastes,
 	// #8015).
 	TokensCounted string `json:"tokens_counted,omitempty"`
 	// Energy is the energy counters it gives its controller (ADR 0129
 	// §7).
 	Energy int `json:"energy,omitempty"`
+	// BecomesMonarch: the row makes its controller the monarch ("When
+	// this enters, you become the monarch", #8104).
+	BecomesMonarch bool `json:"becomes_monarch,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -664,6 +679,10 @@ type PurposeView struct {
 	// Dusk Rose's 1. On an opponent_creature_dies row, the same for one
 	// such death (#7477): Yahenni, Undying Partisan's 1.
 	SourceCounters int `json:"source_counters,omitempty"`
+	// Adapt is the N of an activated row's "Adapt N" (CR 701.46a),
+	// declared where the label goes on after the keyword (#8001):
+	// Pteramander's 4.
+	Adapt int `json:"adapt,omitempty"`
 	// DoublesTeamCounters: an activated row of the controller's own
 	// doubles the +1/+1 counters on each creature its controller
 	// controls, once (#6595): Bristly Bill, Spine Sower.
@@ -702,6 +721,13 @@ type PurposeView struct {
 	// and they control a land of this type (lower case), creatures they
 	// control have a keyword (#7141): Brawn "forest". On the card.
 	GraveyardTeamWith string `json:"graveyard_team_with,omitempty"`
+	// GraveyardTeamKeyword is the keyword that clause gives (#8057):
+	// Brawn "trample". On the card, beside GraveyardTeamWith.
+	GraveyardTeamKeyword string `json:"graveyard_team_keyword,omitempty"`
+	// DiscardsUnlessNonbasic is how many cards an activated row discards
+	// unless the land returned for its cost had a nonbasic land type
+	// (#8057): Wonderscape Sage 1.
+	DiscardsUnlessNonbasic int `json:"discards_unless_nonbasic,omitempty"`
 	// ExilesDiscard: a triggered row exiles each card its controller
 	// discards from their graveyard (#7242): "may" (Currency Converter)
 	// or "always" (Bag of Holding).
@@ -924,6 +950,9 @@ func (p *PurposeView) Priced() bool {
 	q.TeamCounters, q.TeamSubtype, q.TeamCountersSourcePower = 0, "", false
 	// And the lands a graveyard holds (graveyard_lands.go, #6809).
 	q.LandsFromGraveyard = false
+	// Nor the crown an enters row takes, which the cast reads
+	// (crown_cast.go, #8104).
+	q.BecomesMonarch = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -933,6 +962,10 @@ func (p *PurposeView) Priced() bool {
 	// And what a death does by its source's power, and a clause that works
 	// from the graveyard, which the drains and the blocks read (#7141).
 	q.DamageEachOpponentPower, q.GraveyardTeamWith = false, ""
+	// And the keyword it gives, and a discard that hangs on the land
+	// returned, which an incarnation's discard reads (#8057,
+	// incarnation_discard.go).
+	q.GraveyardTeamKeyword, q.DiscardsUnlessNonbasic = "", 0
 	// And that a card returns itself, which its discard reads
 	// (discard_return.go, #7242).
 	q.SelfReturn = nil
@@ -963,6 +996,8 @@ func (p *PurposeView) Priced() bool {
 	// A row's untap and a spell's life loss are read by their own price
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
+	// Nor what a row untaps (#7627, untap_up_to.go).
+	q.UntapsTargets = false
 	// Lands a spell untaps are mana for the turn plan alone (#6767,
 	// plan_land_refunds.go).
 	q.RefundsLands = 0
@@ -1004,6 +1039,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does that a spell searches its controller's library (#6696,
 	// flash_before_search.go).
 	q.SearchesLibrary = false
+	// Nor that its search grows with X (#8076, x_tutor_wait.go).
+	q.SearchesForX = false
 	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
@@ -1633,6 +1670,10 @@ type SweepView struct {
 	DefendingPlayer bool `json:"defending_player,omitempty"`
 	// SparesKeyword: a defending_player sweep spares creatures with it.
 	SparesKeyword string `json:"spares_keyword,omitempty"`
+	// OnlyKeyword: only permanents of the class with this keyword are
+	// removed ("destroy all creatures with flying", #8100). Sent with
+	// partial; with it, the class and the keyword are the whole set.
+	OnlyKeyword string `json:"only_keyword,omitempty"`
 	// OpponentsOnly: only permanents its controller's opponents
 	// control are removed.
 	OpponentsOnly bool `json:"opponents_only,omitempty"`
@@ -1718,6 +1759,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EachPlayerDraws:             p.EachPlayerDraws,
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
+		UntapsTargets:               p.UntapsTargets,
 		SelfMills:                   p.SelfMills,
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,
@@ -1728,6 +1770,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDrawsWith:             p.EntersDrawsWith,
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
+		SearchesForX:                p.SearchesForX,
 		EntersReanimates:            p.EntersReanimates,
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife,
 		EntersDestroys:              p.EntersDestroys,
@@ -1765,6 +1808,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
 		TutorsLandToHand:            p.TutorsLandToHand,
+		RevealsLandsToHand:          p.RevealsLandsToHand,
 		Tutors:                      p.Tutors,
 		SelfMillTutor:               p.SelfMillTutor,
 		Tokens:                      p.Tokens,
@@ -1776,6 +1820,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TokensPerControlled:         p.TokensPerControlled,
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
+		BecomesMonarch:              p.BecomesMonarch,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
@@ -1820,6 +1865,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ExtraLoyaltyActivations:     p.ExtraLoyaltyActivations,
 		Impulse:                     p.Impulse,
 		SourceCounters:              p.SourceCounters,
+		Adapt:                       p.Adapt,
 		DoublesTeamCounters:         p.DoublesTeamCounters,
 		TeamCounters:                p.TeamCounters,
 		TeamSubtype:                 p.TeamSubtype,
@@ -1828,6 +1874,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReturnsLandsToHand:          p.ReturnsLandsToHand,
 		ReturnsSource:               p.ReturnsSource,
 		GraveyardTeamWith:           p.GraveyardTeamWith,
+		GraveyardTeamKeyword:        p.GraveyardTeamKeyword,
+		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic,
 		ExilesDiscard:               p.ExilesDiscard,
 		EachOpponentDiscards:        p.EachOpponentDiscards,
 		NextSpellForLife:            p.NextSpellForLife,
@@ -2067,6 +2115,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			SparesTarget:    s.SparesTarget,
 			DefendingPlayer: s.DefendingPlayer,
 			SparesKeyword:   s.SparesKeyword,
+			OnlyKeyword:     s.OnlyKeyword,
 			OpponentsOnly:   s.OpponentsOnly,
 			MinX:            s.MinX,
 			Partial:         s.Partial,

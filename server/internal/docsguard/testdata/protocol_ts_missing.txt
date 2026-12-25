@@ -73,6 +73,7 @@ PendingChoiceView.search_dest
 PendingChoiceView.search_enters_tapped
 PickedRemovalView
 PumpView
+PurposeView.adapt
 PurposeView.answers
 PurposeView.attacker_counters
 PurposeView.attackers_at_least
@@ -159,6 +160,7 @@ PurposeView.team_subtype
 PurposeView.treasure_extra_mana
 PurposeView.unlocks_at_power
 PurposeView.untaps_lands
+PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
 PurposeView.upkeep_sacrifices_self_without_creature
 RematchView.accepted

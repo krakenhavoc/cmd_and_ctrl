@@ -74,7 +74,8 @@ func (st *state) sacrificeLoss(cfg Config, c *protocol.CardView) float64 {
 		// #7619 (clamp_host.go): a clamp is worth its next kill's cards.
 		v += st.clampWorth(c, nil)
 	}
-	return v
+	// #8144: a permanent that returns itself (sacrifice_self_return.go).
+	return v * st.sacrificeReturnKeep(cfg, c)
 }
 
 // commanderCasts is how many times the bot has cast commander `id` from

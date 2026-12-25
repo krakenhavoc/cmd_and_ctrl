@@ -39,7 +39,7 @@ func init() {
 					g.PutCountersOnFaceUpPlanarCardForEffect(item.SourceCardID, mountKeraliaPressure, 1)
 					return nil
 				}),
-			effects.WhenYouPlaneswalkAwayFromThis("Mount Keralia — it deals damage equal to the number of pressure counters on it to each creature and each planeswalker",
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkAwayFromThis("Mount Keralia — it deals damage equal to the number of pressure counters on it to each creature and each planeswalker",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					obj := ctx.Trigger().Object
@@ -53,7 +53,7 @@ func init() {
 						}
 					}
 					return effects.DealDamageToEachThen(ctx, ids, obj.Counters[mountKeraliaPressure], effects.RecipientThen{})
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, AmountCounted: game.SweepCountCountersOnSource}),
 			effects.WheneverChaosEnsues("Mount Keralia — prevent all damage that planes named Mount Keralia would deal this game to permanents you control",
 				func(g *game.Game, item *game.StackItem) error {
 					g.PreventDamageFromSourceThisTurnForEffect(game.DamageShield{

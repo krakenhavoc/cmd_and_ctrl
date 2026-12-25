@@ -265,6 +265,9 @@ func (p *Policy) nextTurnBest(ctx context.Context, st *state, moves []legal.Move
 	p.discountedBy(now, pool)
 	for _, c := range pool {
 		c.value -= p.landfallThisTurn(st, c.card)
+		// #8079 (enters_land_tokens.go): and Avenger's Plants for the
+		// lands this turn's plan puts out.
+		c.value += p.plannedLandTokens(st, c.card, now)
 	}
 	// eligibleCasts made fresh candidates, so annotating them leaves
 	// this turn's plan alone.

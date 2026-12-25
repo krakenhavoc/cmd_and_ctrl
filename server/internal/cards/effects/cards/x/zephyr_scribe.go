@@ -30,7 +30,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Zephyr Scribe — untap", effects.B31UntapSelf),
+			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Zephyr Scribe — untap", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

@@ -168,13 +168,21 @@ type Purpose struct {
 	// ControllerLosesLife is how much life the SOURCE'S CONTROLLER
 	// loses ("Xantcha's controller loses 2 life"). Only on an
 	// any-player activated row, where the activator and the
-	// controller differ (ADR 0106 §1 decision 8).
+	// controller differ (ADR 0106 §1 decision 8), or on a
+	// your_first_main or your_upkeep trigger, what one firing costs
+	// (#7654, #8168).
 	ControllerLosesLife int
 	// UntapsLands is set on an activated row that untaps every land its
 	// controller controls (#6713): Beledros Witherbloom's "Pay 10 life:
 	// Untap all lands you control". What it buys is the mana those lands
 	// make again this turn, so a reader prices it by what that mana casts.
 	UntapsLands bool
+	// UntapsTargets is set on an activated row whose whole effect untaps
+	// its targets (#7627): Tezzeret the Seeker's "+1: Untap up to two
+	// target artifacts", Tyvar, Jubilant Brawler's "+1: Untap up to one
+	// target creature". A pick that is already untapped gains nothing
+	// from it, so a reader prices only the tapped ones.
+	UntapsTargets bool
 	// SelfMills is set on an activated row whose effect mills its
 	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
 	// card." 1. Not a payoff, but cards the library loses, which a nearly
@@ -439,6 +447,13 @@ type Purpose struct {
 	// off a spell on the stack, for its own "whenever an opponent searches
 	// their library" triggers. Not an amount.
 	SearchesLibrary bool
+	// SearchesForX is set on a spell with {X} in its cost whose own
+	// instruction searches for a card "with mana value X or less" (#8076):
+	// Green Sun's Zenith, Finale of Devastation (which searches the library
+	// and/or the graveyard, so declares no SearchesLibrary), Chord of
+	// Calling. Its find grows with X, so the bot weighs this turn's X
+	// against next turn's. Declared on the card only. Not an amount.
+	SearchesForX bool
 	// EntersReanimates is set on a creature card whose "When this
 	// enters" trigger returns one target card from its controller's
 	// graveyard to the battlefield (#7900): the card types it can return,
@@ -657,6 +672,12 @@ type Purpose struct {
 	// make (Elfhame Sanctuary's upkeep). With TutorsOntoBattlefield,
 	// never more than Tutors.
 	TutorsLandToHand int
+	// RevealsLandsToHand is how many cards from the top of its
+	// controller's library it reveals, putting every land card among them
+	// into the hand (#8056): Mulch 4. Not a search: it may find no land,
+	// and the lands it finds are not chosen. Zero for a reveal whose
+	// lands go elsewhere or that takes another kind of card.
+	RevealsLandsToHand int
 	// SelfMillTutor is how many cards it searches out into its
 	// controller's graveyard: Entomb 1, Buried Alive 3.
 	SelfMillTutor int
@@ -706,12 +727,20 @@ type Purpose struct {
 	// on its source's death (self_dies), its attack (self_attacks) or its
 	// controller's upkeep (your_upkeep: Mycoloth, #7618), and on an
 	// activated row of its controller's own. The count "x", the X its
-	// spell was cast with, is allowed only on the card itself (#8015).
+	// spell was cast with, is allowed only on the card itself (#8015);
+	// "lands_you_control" on an activated row or on the card itself, a
+	// permanent's enters effect (Avenger of Zendikar's Plants, #8079).
 	TokensCounted TokenCount
 	// Energy is how many energy counters it gives its controller ("you
 	// get {E}{E}" is 2; ADR 0129 §7). An amount counted at resolution
 	// ("you get {E} for each creature you control") is not declared.
 	Energy int
+	// BecomesMonarch is set on a row that makes its controller the
+	// monarch (CR 725): "When this enters, you become the monarch" on the
+	// Courts, Regal Behemoth and Palace Jailer (#8104). The monarch draws
+	// a card at the beginning of their end step until combat damage takes
+	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
+	BecomesMonarch bool
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
@@ -1339,6 +1368,15 @@ type Purpose struct {
 	// body's death turns the clause on. Declared on the card; refused
 	// off it.
 	GraveyardTeamWith string
+	// GraveyardTeamKeyword is the keyword that clause gives (#8057):
+	// Brawn's "trample", Anger's "haste", in lower case. Only beside
+	// GraveyardTeamWith.
+	GraveyardTeamKeyword string
+	// DiscardsUnlessNonbasic is how many cards an activated row has its
+	// controller discard unless the land returned for its cost had a
+	// nonbasic land type (#8057): Wonderscape Sage 1. Not in Discards,
+	// which is a discard the row always makes.
+	DiscardsUnlessNonbasic int
 	// ExilesDiscard: a triggered row exiles each card its controller
 	// discards from their graveyard (#7242), so the card is no use there:
 	// ExilesDiscardMay or ExilesDiscardAlways. Refused off a triggered
@@ -1426,6 +1464,13 @@ type Purpose struct {
 	// row: an any-player row grows whoever controls the source, not the
 	// activator.
 	SourceCounters int
+
+	// Adapt is the N of an activated row's "Adapt N" (CR 701.46a: if the
+	// source has no +1/+1 counters on it, put N on it), declared where the
+	// row's label goes on after the keyword (#8001): Pteramander's and
+	// Etherium Pteramander's "Adapt 4. This ability costs {1} less…" 4. A
+	// reader prices the row as nothing once the source has a counter.
+	Adapt int
 
 	// TeamPump is what an activated row gives each creature its
 	// controller controls until end of turn, with no target (#4320):
@@ -1673,7 +1718,9 @@ type TriggerFrequency string
 
 const (
 	// FiresYourUpkeep: once at the beginning of each of its
-	// controller's upkeeps (Thopter Spy Network's Thopter).
+	// controller's upkeeps (Thopter Spy Network's Thopter). Such a row
+	// may declare ControllerLosesLife, what one firing costs (#8168;
+	// Phyrexian Arena).
 	FiresYourUpkeep TriggerFrequency = "your_upkeep"
 	// FiresYourFirstMain: once at the beginning of each of its
 	// controller's first main phases (#7654; Black Market Connections).
@@ -1856,7 +1903,9 @@ const (
 	TokenCountSourcePower TokenCount = "source_power"
 	// TokenCountLandsYouControl is the lands its source's controller
 	// controls as it resolves (#7912): Garruk, Primal Hunter's −6, a 6/6
-	// Wurm for each land you control. Only on an activated row.
+	// Wurm for each land you control. On an activated row, or on the
+	// card itself as a permanent's enters effect (Avenger of Zendikar's
+	// 0/1 Plant for each land you control, #8079).
 	TokenCountLandsYouControl TokenCount = "lands_you_control"
 	// TokenCountX is the X its spell was cast with (#8015): Secure the
 	// Wastes' "Create X 1/1 white Warrior creature tokens", March of the
@@ -2150,9 +2199,12 @@ type TargetPurpose struct {
 	// controller that is a copy of its picked permanent and nothing else
 	// (CR 707.2, #7575): Stolen Identity. The copy is legendary when the
 	// permanent is, so a reader can see that the legend rule (CR 704.5j)
-	// takes it from a player who already has one. A copy with an exception
-	// ("except it isn't legendary", "except it's a 1/1 green Frog") or one
-	// that leaves at the end step does not declare it. Declared only on a
+	// takes it from a player who already has one. The red "copy with
+	// haste" spells (Heat Shimmer, Electroduplicate, Twinflame, #8072)
+	// declare it too: their exception only adds haste, an end-step
+	// sacrifice or exile, or the artifact type, and the legend rule takes
+	// the copy at once. Any other exception ("except it isn't legendary",
+	// "except it's a 1/1 green Frog") does not declare it. Declared only on a
 	// clause that can pick a permanent, and on no other change to the same
 	// pick.
 	MakesTokenCopy bool
@@ -2902,6 +2954,13 @@ type Sweep struct {
 	// spares: Scalding Salamander's "each creature without flying"
 	// (#7499). Declared with Partial.
 	SparesKeyword string
+	// OnlyKeyword is a keyword the sweep's class must also have: it
+	// removes only the permanents of Matches with it. Whiptongue
+	// Hydra's and Whirlwind's "destroy all creatures with flying" are
+	// creatures, OnlyKeyword "flying" (#8100). Declared with Partial,
+	// which a reader that does not know it still prices as an upper
+	// bound; with it, Matches and OnlyKeyword are the whole printed set.
+	OnlyKeyword string
 	// OpponentsOnly is set when only permanents its controller's
 	// opponents control are removed: "creatures your opponents
 	// control", "you don't control", and "target player controls",
@@ -3048,6 +3107,11 @@ const (
 	// SweepCountPermanentCardsInYourGraveyard counts the permanent cards
 	// in its controller's graveyard (Terror Tide's fathomless descent).
 	SweepCountPermanentCardsInYourGraveyard SweepCount = "permanent_cards_in_your_graveyard"
+	// SweepCountCountersOnSource counts the counters on the ability's
+	// source as it resolves: Mount Keralia's "damage equal to the number
+	// of pressure counters on it" (#8082). The kind isn't named; a reader
+	// that can't see the source takes it as unknown.
+	SweepCountCountersOnSource SweepCount = "counters_on_source"
 )
 
 // SweepCounts lists every SweepCount. The registration guard reads it.
@@ -3055,6 +3119,7 @@ var SweepCounts = []SweepCount{
 	SweepCountSubtypeYouControl, SweepCountTargetPower,
 	SweepCountArtifactCreaturesYouControl, SweepCountDomain,
 	SweepCountCardTypesInYourGraveyard, SweepCountPermanentCardsInYourGraveyard,
+	SweepCountCountersOnSource,
 }
 
 // SweepMatches lists every SweepMatch, in declaration order. The
@@ -3261,6 +3326,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
 		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
 		UntapsLands:         p.UntapsLands || o.UntapsLands,
+		UntapsTargets:       p.UntapsTargets || o.UntapsTargets,
 		RefundsLands:        p.RefundsLands + o.RefundsLands,
 		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
 		SelfMills:           p.SelfMills + o.SelfMills,
@@ -3294,6 +3360,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
+		SearchesForX:                p.SearchesForX || o.SearchesForX,
 		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),
@@ -3324,12 +3391,14 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
+		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,
 		DiscardsHand:                p.DiscardsHand || o.DiscardsHand,
 		DrawsIfDiscards:             p.DrawsIfDiscards || o.DrawsIfDiscards,
 		Lands:                       p.Lands + o.Lands,
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,
 		TutorsLandToHand:            p.TutorsLandToHand + o.TutorsLandToHand,
+		RevealsLandsToHand:          p.RevealsLandsToHand + o.RevealsLandsToHand,
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,
 		CreatureTokens:              p.CreatureTokens + o.CreatureTokens,

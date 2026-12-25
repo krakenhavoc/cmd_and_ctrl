@@ -26,7 +26,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "{2}, Exile the top two cards of your library: This artifact deals 1 damage to each creature with flying and each player.",
 			// ADR 0126 §6: only creatures with flying.
-			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true}},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 1, Partial: true, OnlyKeyword: "flying"}},
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.ExileTopOfLibrary(2)),
 			Effect:  effects.ThisDealsDamageToEachCreatureMatchingAndEachPlayer(effects.HasKeyword("flying"), 1),
 		}},

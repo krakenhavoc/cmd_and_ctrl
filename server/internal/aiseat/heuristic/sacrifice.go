@@ -85,6 +85,8 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		// #8006: and the tokens its own counted-token row has banked
 		// (counted_tokens_bank.go).
 		lost += p.countedTokensBank(st, c)
+		// #8144: a permanent that returns itself (sacrifice_self_return.go).
+		lost *= st.sacrificeReturnKeep(p.cfg, c)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {
@@ -143,7 +145,9 @@ func (p *Policy) dyingAnyway(st *state, c *protocol.CardView) float64 {
 	if d < 1 && p.cfg.RampCreatureWaits && st.rampCreature(c) && st.stackSweepUnread(c) {
 		d = 1
 	}
-	if d < 1 && st.step == "declare_blockers" && st.losingCombat(c) {
+	// #8114 (blocker_frees_damage.go): not a blocker whose absence frees
+	// the attacker's damage onto the blockers beside it.
+	if d < 1 && st.step == "declare_blockers" && st.losingCombat(c) && !(p.cfg.BlockerShieldsOthers && st.blockerShieldsOthers(c)) {
 		d = 1
 	}
 	d = min(max(d, 0), 1)
@@ -254,6 +258,10 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	} else if !sweepClassHolds(c, s.Matches) {
 		return 0
 	}
+	spared, exact := st.onlyKeywordSpares(c, s)
+	if spared {
+		return 0
+	}
 	share := 1.0
 	switch s.How {
 	case "destroy":
@@ -279,7 +287,7 @@ func (st *state) sweepRemoves(c *protocol.CardView, s *protocol.SweepView, caste
 	default:
 		return 0
 	}
-	if s.Partial {
+	if s.Partial && !exact {
 		share *= 0.5
 	}
 	return share

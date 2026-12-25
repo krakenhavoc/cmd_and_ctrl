@@ -89,7 +89,9 @@ func (p *Policy) CostFuelPrice(in aiseat.Input) legal.CostFuelOrder {
 		// what the permanent is worth to keep LESS the generic mana it
 		// saves, each mana priced at SpellPerMana, the value-per-mana
 		// proxy the rest of the policy uses. Zero for every other cost.
-		return p.fuelValue(st, c.ID.String()) - p.cfg.SpellPerMana*float64(c.Saves)
+		// #8143 (doomed_fuel.go): a permanent leaving anyway is offered first.
+		id := c.ID.String()
+		return p.doomedFuel(st, id, p.fuelValue(st, id)) - p.cfg.SpellPerMana*float64(c.Saves)
 	}
 }
 
@@ -265,6 +267,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		// #7986 (enter_exile_each.go): or its exile of each opponent's
 		// best nonland permanent.
 		v += p.enterExileEachValue(st, c)
+		// #8104 (crown_cast.go): or the crown it takes.
+		v += p.crownCastValue(st, c)
 		// #8051 (enter_damage.go): or its damage kill.
 		v += p.enterDamageValue(st, c)
 		// #7900 (enter_reanimate.go): or its reanimation.

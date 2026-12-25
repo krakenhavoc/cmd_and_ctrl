@@ -1104,6 +1104,36 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_held_float_test.go`. Dropping the keys fails `TestAutoTapCountsFloatingManaTowardAHeldCardCastThisStep` and `TestAutoTapFloatsSolRingsSecondManaForTwoHeldRedCards`. `TestAutoTapCountsNoFloatingManaForAHeldSorceryOutsideAMainPhase` (sorceries held at the beginning of combat) and `TestAutoTapStillFloatsNothingWithNoHeldCard` are the guards, with every earlier auto-tap test.
 
+### Amendment 2026-12-25: held cards are priced as they will cost after the paid spell is cast ([#8091](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8091))
+
+**Why.** The held-cards judge priced each held card at what it costs now (`heldCostLocked`, #7677). A held card is cast after the spell being paid for, and by then two things have changed. First, the paid spell has become cast (CR 601.2i) and is in its caster's tally for the turn, so a "first … spell you cast each turn" reduction it uses up is gone. Under Artificer Class, an artifact payment still read a held {1}{G} artifact at {G}. That tied a lone Forest with an Island left for Opt, the tie went to the Forest, and both held cards were stranded. Second, a permanent spell that makes held cards cheaper (Foundry Inspector, Melek, or an artifact that affinity counts) was ignored, and a tie at today's prices went to the plan that strands the card it brings into reach. With three Islands and Mind Stone, Foundry Inspector {3} took the three Islands, so Emry, Lurker of the Loch, {U} once the Inspector is out, had no blue source (seed 41414214, turn 10). tap41's audit of cost reductions (64 four-seat games, 4,093 payments) found 81 payments that read a once-per-turn reduction the payment used up, none of which changed the payment, and 2 decided by the second part.
+
+**What changes.** `heldCardsFor` prices a held card through `heldPricer` (`autotap_held_cost.go`). When a held card's price differs from its printed cost and tax, so some cost modifier reads it, it is priced again on a trial copy of the game in which the paid spell is counted in its caster's tally. The count uses `tallyCastSpellLocked`, which the cast path's own tally code now calls (`castSpellLocked`, no change to what it counts). For a permanent spell with a cost modifier of its own, or beside a held card a modifier already reads, `heldResolvedCostsFor` also prices the held cards with the permanent on the trial copy's battlefield. `heldScore` gains `afterPayable` and `afterTogether`: `payable` and `together` counted at those costs. They rank after every count at today's costs (`floatTogether`) and before `Keep`, so they only break a tie. A payment that keeps a card castable now is never traded for one the spell would bring into reach, since the spell may be countered. Held cards ranking above `Keep` sources is #6857's existing order.
+
+**Never weaker or stronger.** Ordering only: the same cost from the same candidates, under the judge's thrift rule. What the paid spell costs, and whether a payment is made, are unchanged. A payment that is not for a spell, and a held card no modifier touches, are priced as before with no trial copy. A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap41_first_spell_test.go` and `autotap_tap41_reducer_cast_test.go`. Dropping the tally fails `TestAutoTapHeldCardLosesTheFirstSpellReductionThePaymentUses`; dropping the resolved costs fails `TestAutoTapKeepsTheIslandForACardTheReducerBeingCastBringsIntoReach`. `TestAutoTapFirstSpellReductionMirrorKeepsTheForest`, `TestAutoTapFirstSpellReductionStaysForTheHeldCardWhenThePaymentDoesNotUseIt` and `TestAutoTapReducerCastStillSparesMindStoneWithNothingHeld` are the guards and pass both ways.
+
+### Amendment 2026-12-25: a generic-only held card counts beside restricted mana that may pay for it ([#8122](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8122))
+
+**Why.** The held-cards judge leaves out a held card whose cost is generic mana alone (#6938), because any mana pays it. Beside a source with both a plain ability and restricted mana, that is not so: Eldrazi Temple's `{C}{C}` pays only a colourless Eldrazi spell, Shrine of the Forsaken Gods' only a colourless spell, and Cavern of Souls', Secluded Courtyard's and Unclaimed Territory's only a creature of the chosen type. The plain `{C}` was spent on a cost a land pays, and the held card only the restricted mana could pay was stranded. Filigree Racer `{3}{R}` was paid with the Shrine's `{C}` beside two Swamps, so a held Altar of the Goyf `{5}` was left with four mana where the Shrine's two made five (seed 4442012).
+
+**What changes.** `heldCardsFor` also counts a generic-only card when an untapped permanent the payer controls has a restricted mana ability that may pay for casting it (`heldRestricted`, `autotap_held_generic.go`). It asks the auto-tapper's own test, `autoTapAdmitsRestricted`, under the card's own cast after the paid spell, as #7676's `restrictedWish` does. The judge then plans the card under that cast, so the restricted mana counts.
+
+**Never weaker or stronger.** Ordering only: which held cards are counted changes, never what a plan may spend or the cost paid. Without an untapped restricted source the held cards are exactly as before. A caller's locks and exclusions are kept, the affordability probe skips the judge, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap44_generic_held_test.go`. Dropping the widening fails `TestAutoTapKeepsEldraziTempleForAHeldGenericEldrazi`. `TestAutoTapStillSpendsTheTemplesColorlessBesideAHeldNonEldrazi` and `TestAutoTapStillSpendsTheTemplesColorlessWithNothingHeld` are the guards.
+
+### Amendment 2026-12-25: a held card cast from the graveyard or exile counts ([#8165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8165))
+
+**Why.** The held-cards judge read only the hand and the command zone. A card the payer can still cast from their graveyard (flashback, escape, a card's own graveyard permission) or from exile under a permission (a foretold card, a creature on an adventure, an impulse draw) was never weighed, so board order decided which colour survived. With a Mountain and three Islands, a `{1}` tapped the Mountain whenever it came first, and Faithless Looting's flashback `{2}{R}` was stranded (tap47).
+
+**What changes.** `heldCardsFor` also walks the payer's graveyard, and exile while any cast permission is live (`autotap_held_zones.go`). A card counts when the engine would let the payer cast it from there: a live permission, or the card's own declaration in its owner's graveyard, the same two questions the legal-move enumerator asks. It is weighed at the cheapest mana price among the casts the engine offers from that zone (`CastOffersForLocked`, priced by `priceCastLocked`). A card with no price from there isn't weighed, so its printed cost never stands in.
+
+**Never weaker or stronger.** Ordering only: which held cards are counted changes, never what a plan may spend or the cost paid. An empty graveyard and an exile with no live permission leave the held cards exactly as before.
+
+**Back-out** is in `autotap_tap47_held_zones_test.go`. Dropping the widening fails `TestAutoTapKeepsTheMountainForAFlashbackInTheGraveyard` and `TestAutoTapKeepsTheMountainForAnImpulseDrawInExile`. `TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast` and `TestAutoTapWithAnEmptyGraveyardIsUnchanged` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
@@ -1149,6 +1179,36 @@ One lever per PR, as ADR 0052 asks. Every PR is in S67 (or the bot sprint that f
 PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it was drafted. PR 5 also delivers #2668 (owner answer 6): its `## Issues` section closes #2668 if that issue is still open, and otherwise says which rule it replaced.
 
 ---
+
+### Amendment 2026-12-25: each colour kept counts up to the pips the held cards print in it ([#8106](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8106))
+
+**Why.** The held-cards judge breaks its last ties on `coverage`, the number of untapped sources of any colour a held card needs. A held commander that prints every colour of the mana base (Kess, Dissident Mage `{5}{U}{B}{R}` on Grixis lands) makes every land count, so coverage reads the same whichever lands a generic cost taps. In tap43's audit of rounds 5+ (seed 4343205, round 12), Rakdos Signet's `{2}` was paid with a Mountain and Smoldering Marsh. Lightning Bolt `{R}` and Jaya's Immolating Inferno `{R}{R}` were held, and that left two red sources for the two of them. Drowned Catacomb and Fetid Pools pay the same `{2}` and keep four red sources. The climb leaves out one planned land at a time. With one red source left out, the planner took a blue-black land beside the other red one, which scored the same, so the climb stopped one step short.
+
+**What changes.** `heldScore` gains `demand`, ranked just before `coverage`. For each colour it counts the untapped sources of that colour, capped at the pips of it that the held cards print between them, and sums the colours. A hybrid or Phyrexian pip has another way to pay, so it is not counted (`colorPips`). The first step now scores higher (three red sources against two, capped at the four red pips held), and the climb reaches the blue-black pair.
+
+**Never weaker or stronger.** Ordering only. It is a tie-break below payable, together, the float counts, keep, mana left and restricted mana, so it moves a payment only between plans that score the same on all of those. It is bounded as every held-cards preference is: the same cost from the same candidates, spending nothing dearer, carried out on a clone first (`planFundsLocked`). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap43_generic_test.go`. Dropping `demand` fails `TestAutoTapGenericCostKeepsTheRedSourcesBesideAHeldCommander`. `TestAutoTapGenericCostBesideAHeldCommanderAlone` is the guard and passes both ways.
+
+### Amendment 2026-12-25: the card a hand ability spends is not held ([#8166](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8166))
+
+**Why.** The judge leaves out the spell a cast pays for, but an activation names no spell. So paying for an ability that takes its own card out of the hand still counted that card as held at its printed cost. Cycling Miscalculation (`{2}`) beside three Plains, an Island and a held `{W}{W}` kept the Island for the Miscalculation the cost discards, and tapped two Plains when the Island came last. The `{W}{W}` was stranded (tap47).
+
+**What changes.** The activation marks its spend context when the ability, activated outside the battlefield, discards, exiles or bottoms its own card, or is ninjutsu (`ManaSpendContext.WithSourceLeaving`, `autotap_held_leaving.go`). The mark is set at the activation's payment and in the auto-tap preview, and `heldCardsForWish` leaves that card out, as `heldCardsFor` leaves out a cast's spell. A hand ability that leaves the card where it is (forecast's reveal) is not marked, and the card is still weighed.
+
+**Never weaker or stronger.** Ordering only. A battlefield ability and a cast are never marked, and their held cards are exactly as before.
+
+**Back-out** is in `autotap_tap47_leaving_test.go`. Dropping the mark fails `TestAutoTapCyclingDoesNotHoldTheCycledCard`. `TestWithSourceLeavingMarksOnlyAbilitiesThatMoveTheirCard` is the guard.
+
+### Amendment 2026-12-25: a held card payable without life outranks one payable only with it ([#8184](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8184))
+
+**Why.** The held-cards judge asks whether each held card could still be paid for, not what paying for it would then cost. With an Island, Underground River, Fetid Heath and a Swamp, a `{1}` was paid with Fetid Heath's `{C}`. A held `{B}{B}` was then "payable" from the Swamp and the River's `{B}`, for 1 life, where the Island pays the `{1}` and the Swamp funds Fetid Heath's `{B}{B}` for none. The first plan left every held card payable with no Keep source tapped, so `keepHeldCardsLocked` returned it without looking further.
+
+**What changes.** `heldScore` gains `painless`: how many of the payable held cards the sources left could pay for with the planner's life budget at 0 (`autoTapWish.painless`, `heldPainlessCount` in `autotap_held_painless.go`). It ranks after `keep` and before `left`. The first plan is returned at once only when `painless` equals the held count, and the swap step also runs when it is short. On a board with no source that costs life, the count costs no solve.
+
+**Never weaker or stronger.** Ordering only. It ranks below every count of what stays payable, so no held card is stranded to save life. Every comparison still asks `heldThrift.noDearerThan`, so no life, Treasure, card or extra tap is spent now to save life later (that question is #8138's). It ranks below `keep`, so a utility land or a mana creature is not tapped now to spare life on a held card that may never be cast. Noble Hierarch beside City of Brass and a Mountain stays untapped, and a held `{R}` then costs a point of life. Whether that should change is the owner's question on #8184. Manual tapping is unchanged.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap48_painless_held_test.go`. Dropping `painless` fails `TestAutoTapKeepsAFilterLandForAHeldCardOverAPainland`. The three guards pass both ways: the Hierarch kept with a held `{R}` and with nothing held, and no life spent now beside City of Brass and a Mountain.
 
 ## Measurements
 

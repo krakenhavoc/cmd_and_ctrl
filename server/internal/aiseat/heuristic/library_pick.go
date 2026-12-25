@@ -49,12 +49,21 @@ func intoYourGraveyard(ch *protocol.PendingChoiceView) bool {
 // the bot's next land drop and a second is a spare.
 const surplusLandSources = 5
 
+// lookPickNearShort is the mana short (counting the lands in hand as
+// drops) that libraryPickValue discounts one step whatever the distance:
+// a card the next land drop or two make castable. Past it,
+// Config.LookPickFarDiscount adds a step a mana (#7623).
+const lookPickNearShort = 2
+
 // libraryPickValue is what a card taken from a look into the bot's hand is
 // worth: its keep value in hand, with three corrections. An instant the
 // bot can cast is worth at least a card (Weights.Hand), however little it
-// costs. A card it can't cast yet is discounted once, however far off it
-// is. A land or a mana rock is a spare once the hand holds the next land
-// drop.
+// costs. A card it can't cast yet is discounted once while it is at most
+// lookPickNearShort mana short, and a step more for each mana past that
+// with Config.LookPickFarDiscount (#7623: bot48's Professor Onyx took an
+// 11-mana Worldspine Wurm at four lands over a castable Nightmare
+// Shepherd). A land or a mana rock is a spare once the hand holds the
+// next land drop.
 func (st *state) libraryPickValue(cfg Config, c *protocol.CardView) float64 {
 	if c == nil {
 		return 0
@@ -75,6 +84,11 @@ func (st *state) libraryPickValue(cfg Config, c *protocol.CardView) float64 {
 		// A card taken is kept until it can be cast, so distance costs it
 		// one step of DistanceDiscount, as cardValue has it, not one a mana.
 		v *= math.Pow(cfg.DistanceDiscount, float64(1-short))
+		// #7623: past a turn or two of land drops, each mana is a turn
+		// the card waits, so it costs a step again.
+		if cfg.LookPickFarDiscount && short > lookPickNearShort {
+			v *= math.Pow(cfg.DistanceDiscount, float64(short-lookPickNearShort))
+		}
 	}
 	if isType(c, "instant") && short == 0 {
 		v = max(v, st.w.Hand)

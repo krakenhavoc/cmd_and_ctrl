@@ -27,6 +27,8 @@ func init() {
 		Name:         "Vision Quest",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		// #8076: its find grows with X.
+		Purpose: game.Purpose{SearchesForX: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			tail := ctx.ItemTail(visionQuestHaste)

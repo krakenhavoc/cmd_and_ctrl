@@ -20,8 +20,9 @@ func init() {
 		StartingLoyalty: 5,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+2: Untap up to two target creatures and up to two target lands.",
-				Cost:  effects.LoyaltyCost(2),
+				Label:   "+2: Untap up to two target creatures and up to two target lands.",
+				Cost:    effects.LoyaltyCost(2),
+				Purpose: game.Purpose{UntapsTargets: true},
 				Targets: effects.TargetCreature("up to two target creatures").WithCount(0, 2).Then(
 					effects.TargetPermanent("up to two target lands", effects.Land()).WithCount(0, 2)),
 				Effect: effects.UntapEachLegalTarget,

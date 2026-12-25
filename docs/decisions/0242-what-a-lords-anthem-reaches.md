@@ -32,3 +32,14 @@ A static that gives keywords ("each creature you control with a +1/+1 counter on
 3. `Config.SacrificeKeepsGrants` (`aiseat/heuristic/sacrifice_grant.go`) charges a sacrifice pick for them. Removal at an opposing granter does not read them yet.
 
 A hand-written keyword static that declares nothing prices as before. Nothing here is game state.
+
+## Amendment of 2026-12-25: an anthem in hand (#8173)
+
+A lord or anthem in hand was priced flat: Glorious Anthem at +0.80 beside no creature and beside eight, Legion Lieutenant at +1.86 beside ten Vampire tokens.
+
+1. `Game.HandAnthems` is a hand card's declared anthems with the creatures each would reach now if its owner controlled it on the battlefield (the copy asked about takes its owner as controller; a card in hand has none, CR 108.4a). Its own body is not counted, since it is not on the battlefield.
+2. `CardView.Anthems` is now also stamped on hand cards (`protocol.stampHandAnthems`). A hand card's anthem is its text, so it reaches only a seat that knows the card: `redactCardForViewer` already clears `anthems` on a card the viewer can't see. On the battlefield nothing changes.
+3. `Config.PriceHandAnthems` (`aiseat/heuristic/hand_anthem.go`) adds to the cast of such a card what it pumps, as `class_level_board.go` prices a Class level's anthem: each creature's value pumped less its value now, the bot's own up and an opponent's down. The arena seats it off as `heuristic-without:PriceHandAnthems`.
+
+Nothing here is game state.
+

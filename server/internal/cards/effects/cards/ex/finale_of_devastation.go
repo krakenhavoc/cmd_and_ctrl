@@ -52,6 +52,9 @@ func init() {
 		Name:         "Finale of Devastation",
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
+		// #8076: its find grows with X. Not SearchesLibrary: it may
+		// search only the graveyard.
+		Purpose: game.Purpose{SearchesForX: true},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			tail := ctx.ItemTail(finaleOfDevastationPump)

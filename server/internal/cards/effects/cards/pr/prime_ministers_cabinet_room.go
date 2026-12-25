@@ -47,7 +47,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			begin,
-			effects.WheneverChaosEnsues("Prime Minister's Cabinet Room — will of the council: each player votes for a creature you don't control; exile each creature with the most votes or tied",
+			effects.TriggerWithSweep(effects.WheneverChaosEnsues("Prime Minister's Cabinet Room — will of the council: each player votes for a creature you don't control; exile each creature with the most votes or tied",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					var ids []uuid.UUID
@@ -64,7 +64,7 @@ func init() {
 						Options:  effects.VoteForPermanents(g, ids),
 						Then:     primeMinisterVoted,
 					}.Apply(ctx)
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile, Partial: true, OpponentsOnly: true}),
 		},
 	})
 }

@@ -54,7 +54,7 @@ func yurikoTrigger() game.TriggeredAbility {
 		return effects.B43CreatureOfSubtypeYouControlDealtCombatDamageToPlayer(ev, source, g, "Ninja")
 	}, "Yuriko, the Tiger's Shadow — reveal the top card of your library", yurikoFlip)
 	t.Purpose.RevealsTopDrains = true
-	return t
+	return effects.CombatDamageOnly(t)
 }
 
 // yurikoFlip reveals the top card of the controller's library, puts it

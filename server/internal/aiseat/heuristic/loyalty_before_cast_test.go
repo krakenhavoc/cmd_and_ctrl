@@ -53,3 +53,53 @@ func TestFreePlusAbilityBeforeTheCast(t *testing.T) {
 		t.Errorf("with LoyaltyBeforeCast off the heuristic chose %q; the test no longer shows the difference", got)
 	}
 }
+
+// #8186: the plus is the walker's one activation this turn, so it does
+// not go before the cast when the same walker's minus is priced above
+// it. Seed 11300300 round 7 in small: Professor Onyx's +1 before an
+// exile, with its −3 edict at an opponent's lone 6/5 on offer.
+func TestBeforeCastYieldsToOwnLoyalty8186(t *testing.T) {
+	const (
+		onyxPlus  = "Professor Onyx: +1: You lose 1 life. Look at the top three cards of your library."
+		onyxMinus = "Professor Onyx: −3: Each opponent sacrifices a creature."
+	)
+	onyx := protocol.CardView{
+		InstanceID: cardID(1), Name: "Professor Onyx",
+		Owner: seatID(0).String(), Controller: seatID(0).String(),
+		TypeLine: "Legendary Planeswalker — Liliana", ManaCost: "{4}{B}{B}",
+		KnownByYou: true, Counters: map[string]int{"loyalty": 5}, StartingLoyalty: 5,
+		ActivatedAbilities: []protocol.ActivatedAbilityView{
+			{Index: 0, Ref: "own:0", Label: "+1: You lose 1 life. Look at the top three cards of your library.", SorcerySpeed: true, LoyaltyCost: loyaltyp(1)},
+			{Index: 1, Ref: "own:1", Label: "−3: Each opponent sacrifices a creature.", SorcerySpeed: true, LoyaltyCost: loyaltyp(-3)},
+		},
+	}
+	god := creature(cardID(2), 1, "Purphoros", 6, 5, func(c *protocol.CardView) {
+		c.Abilities = []string{"indestructible"}
+	})
+	unmaking := cardID(20)
+	v := newView(
+		[]protocol.PlayerView{newSeat(0, withHand(myUnmaking(unmaking))), newSeat(1)},
+		withBattlefield(append([]protocol.CardView{onyx, god}, manaLands(3, 0, 100)...)...),
+		withTurn(9, 0, "precombat_main"),
+	)
+	v.Turn.PriorityHolder = 0
+	activate := func(label string, index, loyalty int) legal.Move {
+		return legal.Move{
+			Type: legal.TypeActivateAbility, Player: seatID(0), Kind: legal.KindActivate,
+			Label: label, Source: uuid.MustParse(onyx.InstanceID),
+			Params: mustJSON(t, map[string]any{"source_card_id": onyx.InstanceID, "ability_index": index}),
+			Cost:   &legal.MoveCost{Loyalty: loyalty},
+		}
+	}
+	in := input(0, v, passMove(0), activate(onyxPlus, 0, 1), activate(onyxMinus, 1, -3),
+		castMove(t, 0, unmaking, "Unmake the God", cardTarget(god.InstanceID)))
+	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got == onyxPlus {
+		t.Errorf("the heuristic chose %q before the cast over its own dearer −3", got)
+	}
+	c.BeforeCastYieldsToOwnLoyalty = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(c), in)); got != onyxPlus {
+		t.Errorf("with BeforeCastYieldsToOwnLoyalty off the heuristic chose %q; the test no longer shows the difference", got)
+	}
+}

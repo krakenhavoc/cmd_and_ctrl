@@ -52,6 +52,10 @@ func (s MillCards) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintMill, N: s.N}, s.Player == uuid.Nil && s.N > 0
 }
 
+func (s MillEachOpponent) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintMillEachOpponent, N: s.N}, s.N > 0
+}
+
 func (s Scry) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintScry, N: s.N}, s.Player == uuid.Nil && s.N > 0 && s.ThenTail.IsZero()
 }
@@ -122,6 +126,10 @@ func (s ThePlayerWhoDrewLosesLife) Footprint() (game.FootprintStep, bool) {
 
 func (s TheDrawStepPlayerDraws) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDrawStepPlayerDraws, N: s.N}, s.N > 0
+}
+
+func (s TheLeaverControllerDraws) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintLeaverControllerDraws, N: s.N}, s.N > 0
 }
 
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
@@ -210,6 +218,21 @@ func classifyFootprint(d *game.CardDef) {
 // is no permanent to put them on), and a source that left and came
 // back is a new object that is not "this" (CR 400.7, AddCounter's own
 // guard).
+// MillEachOpponent is "each opponent mills N cards" (Ruin Crab, Manic
+// Scribe, #8159): each opponent's mill in turn, in APNAP order, through
+// the keyed mill, so a CR 616 prompt on one library is a restore point
+// (MillEachPlayerInTurn, #4266).
+type MillEachOpponent struct {
+	N int
+}
+
+func (s MillEachOpponent) Apply(ctx *Context) error {
+	if s.N <= 0 {
+		return nil
+	}
+	return MillEachPlayerInTurn(ctx, ctx.Opponents(), ConstantMill(s.N), game.KeyedTail{})
+}
+
 type CounterOnThis struct {
 	Kind string
 	N    int
@@ -411,6 +434,37 @@ func (s TheDrawStepPlayerDraws) Apply(ctx *Context) error {
 		return nil
 	}
 	drawer := item.Trigger.Event.Actor
+	if drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
+		return nil
+	}
+	return ctx.Game.DrawNForEffect(drawer, s.N)
+}
+
+// TheLeaverControllerDraws is "its controller draws N cards" on a
+// "whenever a creature leaves the battlefield" row (Takenuma, #8089): the
+// player who controlled the permanent as it last existed on the
+// battlefield (CR 603.10a), the triggering EventLTB's stamp, draws N if
+// they are still in the game. An exit logged with no stamp falls back to
+// the card's controller as it sits now, as LeftUnderControlOf does; the
+// check reads only a stamped one.
+type TheLeaverControllerDraws struct {
+	N int
+}
+
+func (s TheLeaverControllerDraws) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventLTB {
+		return nil
+	}
+	ev := item.Trigger.Event
+	drawer, known := ev.LeftUnderControlOf()
+	if !known {
+		c, ok := ctx.Game.LookupCardForEffect(ev.CardID)
+		if !ok {
+			return nil
+		}
+		drawer = c.Controller
+	}
 	if drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
 		return nil
 	}

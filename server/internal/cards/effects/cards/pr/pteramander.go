@@ -28,7 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{7}{U}: Adapt 4. This ability costs {1} less to activate for each instant and sorcery card in your graveyard.",
-			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 4},
+			Purpose: game.Purpose{Answers: game.AnswerPump, SourceCounters: 4, Adapt: 4}, // #8001
 			Cost:    effects.ManaCost("{7}{U}"),
 			CostModifiers: []game.CostModifier{
 				effects.CostsLessEach(effects.SocB37InstantAndSorceryCardsInYourGraveyard,

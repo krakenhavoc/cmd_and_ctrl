@@ -33,11 +33,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenYouPlaneswalkToThis("sAnS mERcY — each player chooses a nonblack creature they control; destroy those creatures",
+			effects.TriggerWithSweep(effects.WhenYouPlaneswalkToThis("sAnS mERcY — each player chooses a nonblack creature they control; destroy those creatures",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.EachPlayerChoosesOneThenDestroy(g, item, effects.And(effects.Creature(), effects.NonBlack()),
 						"sAnS mERcY — choose a nonblack creature you control to destroy")
-				}),
+				}), game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}),
 			effects.WheneverChaosEnsues("sAnS mERcY — X times: each opponent loses 3 life unless they sacrifice a nonland permanent or discard a card",
 				func(g *game.Game, item *game.StackItem) error {
 					x := g.PlanarDieRolledThisTurnByForEffect(item.Controller)

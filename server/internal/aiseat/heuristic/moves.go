@@ -627,6 +627,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.idleUntapPicks(st, cp) {
 				return idleEquipMove, "untap a permanent that is already untapped"
 			}
+			// #8081: two untappers untapping each other (untap_swap.go).
+			if p.untapSwapPicks(st, cp) {
+				return idleEquipMove, "untap another untapper: one of the two stays tapped"
+			}
 			// #7644: a tap that turns a face-down attacker up
 			// (face_up_tapper.go).
 			if v, why, ok := p.faceUpTapValue(st, src, cp); ok {
@@ -635,6 +639,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// #7274: a fight between two of the bot's own creatures
 			// (own_fight_row.go).
 			if v, why, ok := p.ownFightRowValue(st, cp); ok {
+				return v, why
+			}
+			// #8087: a row whose source becomes a copy of its pick until
+			// end of turn (become_copy_row.go).
+			if v, why, ok := p.becomeCopyRowValue(st, cp); ok {
 				return v, why
 			}
 		}
@@ -653,6 +662,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// bot can already cast from its graveyard.
 		if !across && p.returnsOnlyCastable(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
 			return emptyActivation, "return to hand: already castable from the graveyard"
+		}
+		// #8136 (return_hand_room.go): a return to a hand the cleanup
+		// would discard it from.
+		if !across && p.returnPastHandRoom(st, m, src, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "return to hand: no room in hand, the cleanup would discard it"
 		}
 		// #2777: a free activation the bot already made this turn
 		// buys nothing more (free_repeat.go).
@@ -703,6 +717,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if row := rowAt(src, cp.AbilityIndex); row != nil && goadOnlyLabel(row.Label) {
 				rowTargets = st.dropRegoads(rowTargets)
 			}
+		}
+		// #7627: an untap row's pick that is already untapped
+		// (untap_up_to.go).
+		if p.cfg.UntapPicksSkipUntapped && !across && src != nil {
+			rowTargets = st.dropUntappedPicks(rowPurpose(src, cp.AbilityIndex), rowTargets)
 		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).
@@ -1114,6 +1133,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if tv, ok := p.exiledCardTokenValue(st, src, row); ok {
 				v, reason, purposed = tv, "activate (a token for an exiled card)", true
 			}
+			// #8194: a token copy of a creature card exiled with its
+			// source, worth that copy (exiled_copy_token.go).
+			if cv, why, ok := p.exiledCopyTokenValue(st, src, row); ok {
+				v, reason, purposed = cv, why, true
+			}
 			// #4980: the mana the run's last resolution returns, which
 			// the bot's hand can spend (resolution_mana.go).
 			if rmOK {
@@ -1237,6 +1261,9 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				v -= bounceShare * st.permanentValue(c)
 			}
 		}
+		// #8069: a token returned to pay the cost is gone
+		// (activation_return_cost.go).
+		v -= p.activationReturnCost(st, cp.ReturnIDs)
 		// #1600: a permanent exiled to pay the cost leaves the board as
 		// surely as a sacrificed one, so it costs the same.
 		for _, id := range cp.ExilePermanentIDs {
@@ -1499,6 +1526,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.strandsCastPick(st, card, m, cp) {
 		return castPickDeclined, "cast declined: the spell it exiles could not be paid for this turn, held for a turn with the mana (#7322)"
 	}
+	// #8076: a Zenith at a small X, held for next turn's bigger one
+	// (x_tutor_wait.go).
+	if p.xSearchWaits(st, card, cp) {
+		return xSearchDeclined, "cast declined: next turn's X searches for much more (#8076)"
+	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
@@ -1638,6 +1670,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this cast names, so an overloaded Rift is a sweep and a
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
+		// #8140 (saga_chapter_sweep.go): a Saga's chapter I wipe.
+		if p.cfg.PriceSagaChapterSweep {
+			ps.sweeps = append(ps.sweeps, sagaChapterOneSweeps(card, ps)...)
+		}
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
@@ -1746,6 +1782,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += p.amplifierYield(st, card)
 			// #7653: its own attack's counters (attack_doubling.go).
 			v += p.attackDoublingValue(st, card, cp.XValue)
+			// #8173: what its anthem adds to the board (hand_anthem.go).
+			v += p.handAnthemValue(st, card)
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)
@@ -1757,6 +1795,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v -= fed
 		if fed > 0 {
 			finisherWhy += " (an upkeep edict takes it)"
+		}
+		// #8078 (held_sweep_body.go): and the body its own castable wipe
+		// would take.
+		if hv, why := p.heldSweepBodyCost(st, m, card, cp); hv > 0 {
+			v -= hv
+			finisherWhy += why
 		}
 		// #7150: and what a draw that untaps its lands does (refunded_draw.go).
 		v += p.refundedDrawPayoffs(st, m)
@@ -1787,7 +1831,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// mana now, which a card being pitched to a cost is not.
 		// #6658 (wipe_reserve.go): a wipe spent now is not kept for
 		// the board the opponents' hands still hold.
-		v -= st.wipeReserve(p.cfg, ps.sweeps)
+		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
+		// bot's life the board it takes could swing for.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
@@ -1795,6 +1841,12 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			} else {
 				v -= dv
 			}
+		}
+		// #8077 (sweep_stops_kill.go): at low life, the wipe that stops
+		// the attack that kills the bot next.
+		if sv, why := p.sweepStopsKillValue(st, card, ps.sweeps, cp.XValue, ps.sweepSpares); sv > 0 {
+			v += sv
+			finisherWhy += why
 		}
 		// #6699 (own_sweep_drains.go): and what they drain for the bot.
 		if len(ps.sweeps) > 0 {
@@ -2443,9 +2495,13 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
+		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to
 		// spend on.
 		base *= st.manaDenialShare(cfg, c)
+		// #8103: the bot's own Auras go with it.
+		base -= st.ownAurasLost(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)

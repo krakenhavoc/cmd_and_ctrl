@@ -36,6 +36,7 @@ import (
 func init() {
 	gain := effects.YouGainTwiceThatMuchLife("Alhammarret's Archive: gain twice that much life")
 	gain.Modification = game.ReplacementModification{}
+	gain.ScalesOnly = "" // it goes with the modification (#8095)
 
 	effects.Register(effects.Spec{
 		OracleID:     "d5c4d36c-54b3-4149-906b-a57a670260fc",

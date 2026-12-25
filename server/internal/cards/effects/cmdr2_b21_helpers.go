@@ -104,7 +104,10 @@ func Cmdr2B21AnotherCreatureYouControlEntered(ev game.Event, source *game.Card, 
 
 // cmdr2B21EnteredWithoutBeingCast is "it wasn't cast" for a permanent that just
 // entered: the most recent zone move of the card onto the battlefield did not
-// come from the stack. Every entry emits an EventZoneMove before its EventETB.
+// come from the stack. Every card that moves onto the battlefield emits an
+// EventZoneMove before its EventETB. A created token has no such move, because
+// an effect puts it onto the battlefield from nowhere (CR 111.1) and it was
+// never a spell, so finding none reads as "wasn't cast" (#8131).
 func Cmdr2B21EnteredWithoutBeingCast(g *game.Game, cardID uuid.UUID) bool {
 	for i := len(g.Events) - 1; i >= 0; i-- {
 		ev := g.Events[i]
@@ -112,5 +115,5 @@ func Cmdr2B21EnteredWithoutBeingCast(g *game.Game, cardID uuid.UUID) bool {
 			return ev.OldZone != game.ZoneStack
 		}
 	}
-	return false
+	return true
 }

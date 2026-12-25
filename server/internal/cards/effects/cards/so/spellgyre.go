@@ -32,7 +32,7 @@ func init() {
 			effects.ModeWithPurpose(effects.ModeDoing("Surveil 2, then draw two cards.", nil,
 				func(item *game.StackItem, ctx *effects.Context, _ int) error {
 					return effects.Surveil{Player: item.Controller, N: 2, ThenTail: ctx.TailN(effects.AvB34ThenDraw, 2)}.Apply(ctx)
-				}), game.Purpose{Draws: 2}),
+				}), game.Purpose{Draws: 2, Answers: game.AnswerValue}), // #8074
 		),
 	})
 }

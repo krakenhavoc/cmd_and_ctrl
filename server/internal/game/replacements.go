@@ -1922,6 +1922,15 @@ type ReplacementEffect struct {
 	// it too.
 	ChangesEntryController bool
 
+	// EntersAsCopy declares CR 616.1c's tier: this effect would make the
+	// object enter as a copy of another object, so it is applied after
+	// CR 616.1b's tier and before every other effect in the window, and
+	// when several apply only they are ordered (entryCopyTier, #8182).
+	// A CopySelector is always in the tier and needn't set it; a static
+	// or one-shot copy whose Replace sets EntersAsCopyOf (Essence of the
+	// Wild, Mystic Reflection's record, The Inspector Inspector) does.
+	EntersAsCopy bool
+
 	// Preemptive declares a RULES-LEVEL shield that applies before
 	// any other applicable replacement, with no CR 616 ordering
 	// prompt. Exactly one effect sets it: protection's damage
@@ -1999,6 +2008,22 @@ type ReplacementEffect struct {
 	// and costs a prompt. TestPreventsAllIsWhatTheShieldDoes (cards/effects)
 	// checks every declaration.
 	PreventsAll bool
+
+	// ScalesOnly declares that this effect only scales the amount of one
+	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
+	// ScaledLifeGain), as Modification says, and that AppliesTo decides
+	// from that event alone: its own object's characteristics and
+	// controller, the creating or gaining player, and the source's
+	// controller. Never a count of the board, the turn's history ("the
+	// first time each turn") or any other game state. The trigger-order
+	// check then reads past it as a reactor (#8095,
+	// trigger_scaling_replacement.go).
+	//
+	// Leaving it unset is always safe and costs a prompt. Declaring it on
+	// an effect whose applicability can change partway through a batch is
+	// not. TestScalesOnlyDeclarationsReadOnlyTheirEvent (cards/effects)
+	// holds every declaration to it.
+	ScalesOnly ScaledEvent
 
 	// Prevention declares a PREVENTION effect (CR 615.1a: an effect
 	// that uses the word "prevent"): one that watches a damage event
@@ -2527,6 +2552,9 @@ func (g *Game) applyReplacementsLocked(ev *ReplacementEvent) (*ReplacementEvent,
 		// only those are candidates on this pass. The rest are gathered
 		// again afterwards, against the new controller (CR 616.1f).
 		applicable = entryControlTier(applicable)
+		// CR 616.1c (#8182): then an effect that makes the object enter
+		// as a copy. The rest are gathered again against the copy.
+		applicable = entryCopyTier(applicable)
 		// CR 702.43a (#2012): a modular instance only adds counters to
 		// the entry, so it commutes with every other entry replacement
 		// and is applied alone rather than ordered.
