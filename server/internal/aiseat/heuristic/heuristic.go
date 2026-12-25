@@ -7762,6 +7762,13 @@ type Config struct {
 	// worth when its controller is flooded, with a card in hand at most
 	// (mana_denial.go, #6699).
 	ManaDenialByHand bool
+	// RemovalPricesRockTurns prices a removal pick at an opposing pure
+	// mana rock by its mana over the rounds before round 8, SpellPerMana a
+	// mana a round, and charges the bot's own Auras on a pick
+	// (rock_removal_turns.go, #8103). Off (the baseline and the arena's
+	// `heuristic-without:RemovalPricesRockTurns`) a rock is about one
+	// turn's mana, and Summon: Yojimbo exiled a 2/2 over Sol Ring.
+	RemovalPricesRockTurns bool
 	// SpecialYieldsToRamp prices a special action that costs mana (suspend,
 	// foretell, plot) just below a mana source cast on offer that the
 	// turn's mana cannot pay beside it (special_yield.go, #3615 judged46).
@@ -10162,6 +10169,8 @@ func DefaultConfig() Config {
 		ShrinkTheFodder:       true,
 		OpposingEntryCounters: true,
 		ManaDenialByHand:      true,
+		// #8103: an opposing rock's mana over the rounds left.
+		RemovalPricesRockTurns: true,
 		// judged46: a suspend waits for the mana rock it can't be paid beside.
 		SpecialYieldsToRamp: true,
 		// data57: Selective Obliteration names the colour that keeps the most.
@@ -11436,6 +11445,7 @@ func BaselineConfig() Config {
 	c.ShrinkTheFodder = false
 	c.OpposingEntryCounters = false
 	c.ManaDenialByHand = false
+	c.RemovalPricesRockTurns = false
 	c.SpecialYieldsToRamp = false
 	c.PriceColorKeep = false
 	c.PriceClashKeep = false
@@ -11641,6 +11651,10 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// choiceWindow is set while decideChoice prices the answers to a
+	// pending choice, whose every answer is a pick: no hold is on offer
+	// (rock_removal_turns.go, #8103).
+	choiceWindow bool
 	// enterSeen is Policy.enterSeen as this decision began: the
 	// creature_enters damage a card name's rows declared when last seen
 	// this game (#6923, mass_return.go). Read only.

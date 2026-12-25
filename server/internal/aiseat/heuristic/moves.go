@@ -2472,9 +2472,13 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		base += st.clockShield(cfg, c)
 		// #7214 (lord_anthem.go): what a lord's anthem gives.
 		base += st.anthemLoss(cfg, c)
+		// #8103 (rock_removal_turns.go): a rock's mana over the rounds left.
+		base = max(base, st.rockRemovalFloor(cfg, c))
 		// #6699 (mana_denial.go): mana its controller has nothing to
 		// spend on.
 		base *= st.manaDenialShare(cfg, c)
+		// #8103: the bot's own Auras go with it.
+		base -= st.ownAurasLost(cfg, c)
 		if cfg.PriceSagaChapters {
 			// #6719 (saga_chapters.go): the chapters a Saga has left.
 			base *= sagaShareLeft(c)
