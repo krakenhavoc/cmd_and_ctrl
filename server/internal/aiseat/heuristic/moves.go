@@ -627,6 +627,10 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.idleUntapPicks(st, cp) {
 				return idleEquipMove, "untap a permanent that is already untapped"
 			}
+			// #8081: two untappers untapping each other (untap_swap.go).
+			if p.untapSwapPicks(st, cp) {
+				return idleEquipMove, "untap another untapper: one of the two stays tapped"
+			}
 			// #7644: a tap that turns a face-down attacker up
 			// (face_up_tapper.go).
 			if v, why, ok := p.faceUpTapValue(st, src, cp); ok {

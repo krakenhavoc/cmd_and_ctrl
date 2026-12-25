@@ -7297,6 +7297,12 @@ type Config struct {
 	// keeps the flat activation price, and Kiora's Follower untapped an
 	// untapped Chasm Skulker over cracking a Clue.
 	IdleUntapPicks bool
+	// UntapSwapIsIdle prices a "{T}: Untap another target permanent." row
+	// aimed at another of the bot's tapped untappers, no bigger than the
+	// source, below passing: one of the two stays tapped, so it nets
+	// nothing (untap_swap.go, #8081). Off, it keeps the flat price, and two
+	// Kiora's Followers untapped each other forever.
+	UntapSwapIsIdle bool
 	// PickCountsTargetsPermanents sends a "target opponent" pick whose X
 	// is "the number of <subtype>s target opponent controls" to the
 	// opponent with the most of them (counted_pick.go, #3615 judged41):
@@ -9885,6 +9891,8 @@ func DefaultConfig() Config {
 		ZeroXDamageIsEmpty: true,
 		// judged39: an untap of an untapped permanent nets nothing.
 		IdleUntapPicks: true,
+		// #8081: two untappers untapping each other net nothing.
+		UntapSwapIsIdle: true,
 		// judged41: Carpet of Flowers at the seat with the Islands.
 		PickCountsTargetsPermanents: true,
 		// #7421: an undeclared bullet's player pick on a `value` row is no damage.
