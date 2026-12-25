@@ -326,6 +326,10 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, ""},
 		{"life lost each end step", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
 		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
+		// #8286: a spell's own fateful hour.
+		{"a fateful hour on the card", effects.PurposeOnCard, game.Purpose{CantLoseAtLife: 5}, ""},
+		{"a fateful hour on a row", effects.PurposeOnTriggered, game.Purpose{CantLoseAtLife: 5}, "off the card"},
+		{"a negative fateful hour", effects.PurposeOnCard, game.Purpose{CantLoseAtLife: -1}, "below zero"},
 		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
 		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},
 		{"a steal on a row", effects.PurposeOnTriggered, game.Purpose{EntersSteals: "artifact"}, "off the card"},

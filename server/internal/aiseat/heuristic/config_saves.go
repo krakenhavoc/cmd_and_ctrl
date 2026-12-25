@@ -275,6 +275,15 @@ type SaveConfig struct {
 	// the whole creature from either, and two Aetherstorm Rocs refunding
 	// the energy kept the Miner blinking under Kozilek's Return.
 	BlinkSurvivesTargetsOnly bool
+	// FatefulHourSaves casts a spell whose fateful hour stops the bot
+	// losing the game this turn (Purpose.CantLoseAtLife: Courageous
+	// Resolve 5) at that life or less on an opponent's turn, when an
+	// opponent can still make it lose that life this turn: lethal combat
+	// damage after blocks, a loss on the stack, or opponents' ping rows
+	// (fateful_hour.go, #8286). Off (the baseline and
+	// `heuristic-without:FatefulHourSaves`) it is priced as its draw and
+	// grant, and at 1 life the bot passed it under a Walking Ballista.
+	FatefulHourSaves bool
 }
 
 // saveDefaults sets the shipped values.
@@ -348,6 +357,7 @@ func saveDefaults(c *SaveConfig) {
 	c.OwnFlickerSaves = true
 	// #8241: a blink of its own source doesn't outlast a sweep.
 	c.BlinkSurvivesTargetsOnly = true
+	c.FatefulHourSaves = true
 }
 
 // saveBaseline turns off what BaselineConfig leaves out.
@@ -388,4 +398,5 @@ func saveBaseline(c *SaveConfig) {
 	c.GiftPicksSaveNothing = false
 	c.OwnFlickerSaves = false
 	c.BlinkSurvivesTargetsOnly = false
+	c.FatefulHourSaves = false
 }

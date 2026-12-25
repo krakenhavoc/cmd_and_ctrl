@@ -1573,6 +1573,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
+	// #8286: a fateful hour that keeps the bot in the game this turn
+	// (fateful_hour.go).
+	if v, why, ok := p.fatefulHourValue(st, card); ok {
+		return v, why
+	}
 	if v, why, ok := p.shieldCastValue(st, card, cp); ok {
 		if v > 0 {
 			v -= p.shieldSpend(card, m, cp)

@@ -770,6 +770,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EntersSteals != "" && slot != PurposeOnCard) || (p.EntersStealsUpToX && p.EntersSteals == "") {
 		fail("sets EntersSteals off the card, or EntersStealsUpToX without it (#7654)")
 	}
+	if p.CantLoseAtLife < 0 || (p.CantLoseAtLife != 0 && slot != PurposeOnCard) {
+		fail("sets CantLoseAtLife below zero or off the card — it is the spell's own fateful hour (#8286)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)

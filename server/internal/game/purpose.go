@@ -764,6 +764,15 @@ type Purpose struct {
 	// a card at the beginning of their end step until combat damage takes
 	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
 	BecomesMonarch bool
+	// CantLoseAtLife is set on a spell whose fateful hour stops its
+	// controller losing the game this turn: N when "if you have N or less
+	// life, you can't lose life this turn, you can't lose the game this
+	// turn, and your opponents can't win the game this turn" (Courageous
+	// Resolve 5, #8286). The condition is read on resolution, so above N
+	// the clause does nothing. Declared on the card only; the engine never
+	// reads it. The bot casts the spell at N or less life while an
+	// opponent can still make it lose life this turn.
+	CantLoseAtLife int
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep

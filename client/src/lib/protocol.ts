@@ -5548,6 +5548,9 @@ export interface PurposeView {
   // #8104: the row makes its controller the monarch ("When this enters,
   // you become the monarch").
   becomes_monarch?: boolean;
+  // #8286: a fateful hour that stops its controller losing the game this
+  // turn, at this life or less (Courageous Resolve 5). Declared on the card.
+  cant_lose_at_life?: number;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
