@@ -7166,6 +7166,13 @@ is `{2}{2}{2}`. `AttackTaxScope`'s zero value is the narrow "you", so a
 card that forgets `ProtectingPlaneswalkers` under-taxes rather than
 over-taxes.
 
+**Tell the bot what the tax buys** (#8170). A flat generic tax on
+attacks on its controller also declares `Purpose: game.Purpose{AttackTaxOnYou: N}`
+on the card (Ghostly Prison and Propaganda 2, Baird, Steward of Argive 1).
+The engine never reads it. Without it the heuristic prices the cast as a
+bare permanent. A counted, Phyrexian, life or `OnAttacker` tax declares
+none. `effects.Register` refuses the field off the card or below zero.
+
 **The engine charges it; you do not.** `Game.PriceAttackDeclaration`
 is the one pricer, `DeclareAttackerWith` / `DeclareAttackersWith` pay
 it at CR 508.1j before anything is staged, ALL OR NOTHING, and

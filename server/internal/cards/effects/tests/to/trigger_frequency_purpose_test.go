@@ -294,6 +294,10 @@ func TestTriggerFrequencyGuard(t *testing.T) {
 		{"life lost each first main", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourFirstMain, Draws: 1, ControllerLosesLife: 2}, ""},
 		{"life lost each upkeep", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Draws: 1, ControllerLosesLife: 2}, "ControllerLosesLife off"},
 		{"token doubler on the card", effects.PurposeOnCard, game.Purpose{DoublesTokens: true}, ""},
+		// #8170: a card's own attack tax.
+		{"attack tax on the card", effects.PurposeOnCard, game.Purpose{AttackTaxOnYou: 2}, ""},
+		{"attack tax on a row", effects.PurposeOnTriggered, game.Purpose{AttackTaxOnYou: 2}, "off the card"},
+		{"a negative attack tax", effects.PurposeOnCard, game.Purpose{AttackTaxOnYou: -1}, "below zero"},
 		{"token doubler on a row", effects.PurposeOnTriggered, game.Purpose{DoublesTokens: true}, "off the card"},
 		{"a steal when kicked", effects.PurposeOnCard, game.Purpose{Kicked: &game.Purpose{EntersSteals: "artifact", EntersStealsUpToX: true}}, ""},
 		{"a steal on a row", effects.PurposeOnTriggered, game.Purpose{EntersSteals: "artifact"}, "off the card"},

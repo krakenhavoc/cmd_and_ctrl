@@ -721,6 +721,15 @@ type Purpose struct {
 	// a card at the beginning of their end step until combat damage takes
 	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
 	BecomesMonarch bool
+	// AttackTaxOnYou is the generic mana its attack tax charges each
+	// creature attacking its controller ("Creatures can't attack you
+	// unless their controller pays {2} for each creature they control
+	// that's attacking you": Propaganda, Ghostly Prison and Windborn Muse
+	// 2, Baird, Steward of Argive 1; #8170). Declared on the card, beside
+	// the Spec's AttackTaxes, which is what the engine charges; a tax
+	// counted off the board (Sphere of Safety) or paid in life declares
+	// none. The bot prices the cast by the attacks it stops.
+	AttackTaxOnYou int
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep

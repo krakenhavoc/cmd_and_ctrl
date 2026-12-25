@@ -5524,6 +5524,9 @@ export interface PurposeView {
   // #8104: the row makes its controller the monarch ("When this enters,
   // you become the monarch").
   becomes_monarch?: boolean;
+  // #8170: the generic mana the card's attack tax charges each creature
+  // attacking its controller (Ghostly Prison 2). Declared on the card.
+  attack_tax_on_you?: number;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's

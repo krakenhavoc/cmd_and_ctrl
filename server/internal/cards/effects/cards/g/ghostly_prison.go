@@ -27,6 +27,8 @@ func init() {
 		OracleID:     "e828b189-0e8f-43b8-b909-4c23e742e028",
 		Name:         "Ghostly Prison",
 		Completeness: effects.CompletenessFull,
+		// #8170: the tax each creature attacking its controller pays, for the bot.
+		Purpose: game.Purpose{AttackTaxOnYou: 2},
 		AttackTaxes: []game.AttackTax{
 			effects.AttackTax("{2}", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you."),
 		},

@@ -3477,6 +3477,13 @@ type Config struct {
 	// its enchantment body alone. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceSagaChapterSweep bool
+	// PriceAttackTaxCasts prices a permanent that taxes each creature
+	// attacking the bot (Purpose.AttackTaxOnYou: Ghostly Prison,
+	// Propaganda) by the attack it stops (attack_tax_cast.go, #8170). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceAttackTaxCasts`, where Ghostly Prison was a
+	// flat +0.80 at 3 life in front of 20 attackers.
+	PriceAttackTaxCasts bool
 	// PriceEnterDamage prices a permanent whose enters trigger deals
 	// damage to a creature an opponent controls (Purpose.EntersDamagesCreature)
 	// by the best opposing creature that damage kills (enter_damage.go,
@@ -8815,6 +8822,8 @@ func DefaultConfig() Config {
 		PriceCrownCasts: true,
 		// #8140: a Saga whose chapter I is a wipe.
 		PriceSagaChapterSweep: true,
+		// #8170: and the attacks a tax on the bot stops.
+		PriceAttackTaxCasts: true,
 		// #8051: and one that damages an opposing creature.
 		PriceEnterDamage: true,
 		// #7900: an enters trigger's reanimation is priced with its return.
@@ -10975,6 +10984,7 @@ func BaselineConfig() Config {
 	c.PriceEnterExileEach = false
 	c.PriceCrownCasts = false
 	c.PriceSagaChapterSweep = false
+	c.PriceAttackTaxCasts = false
 	c.PriceEnterDamage = false
 	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false

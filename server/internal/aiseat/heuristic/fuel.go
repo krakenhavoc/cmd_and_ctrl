@@ -267,6 +267,8 @@ func (p *Policy) resolvedValueFor(st *state, c *protocol.CardView, x int, ps pur
 		v += p.enterExileEachValue(st, c)
 		// #8104 (crown_cast.go): or the crown it takes.
 		v += p.crownCastValue(st, c)
+		// #8170 (attack_tax_cast.go): or the attacks its tax stops.
+		v += p.attackTaxCastValue(st, c)
 		// #8051 (enter_damage.go): or its damage kill.
 		v += p.enterDamageValue(st, c)
 		// #7900 (enter_reanimate.go): or its reanimation.

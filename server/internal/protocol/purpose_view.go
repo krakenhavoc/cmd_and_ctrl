@@ -366,6 +366,10 @@ type PurposeView struct {
 	// BecomesMonarch: the row makes its controller the monarch ("When
 	// this enters, you become the monarch", #8104).
 	BecomesMonarch bool `json:"becomes_monarch,omitempty"`
+	// AttackTaxOnYou: the generic mana the card's attack tax charges each
+	// creature attacking its controller (#8170): Ghostly Prison 2, Baird,
+	// Steward of Argive 1. Declared on the card.
+	AttackTaxOnYou int `json:"attack_tax_on_you,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -935,6 +939,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor the crown an enters row takes, which the cast reads
 	// (crown_cast.go, #8104).
 	q.BecomesMonarch = false
+	// Nor the attack tax a permanent charges, which the cast reads
+	// (attack_tax_cast.go, #8170).
+	q.AttackTaxOnYou = 0
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -1795,6 +1802,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
 		BecomesMonarch:              p.BecomesMonarch,
+		AttackTaxOnYou:              p.AttackTaxOnYou,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,

@@ -41,6 +41,8 @@ func init() {
 		OracleID:     "ea9709b6-4c37-4d5a-b04d-cd4c42e4f9dd",
 		Name:         "Propaganda",
 		Completeness: effects.CompletenessFull,
+		// #8170: the tax each creature attacking its controller pays, for the bot.
+		Purpose: game.Purpose{AttackTaxOnYou: 2},
 		AttackTaxes: []game.AttackTax{
 			effects.AttackTax("{2}", "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you."),
 		},

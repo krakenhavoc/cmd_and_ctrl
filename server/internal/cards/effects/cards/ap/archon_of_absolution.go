@@ -24,6 +24,8 @@ func init() {
 		Name:            "Archon of Absolution",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "protection from white"},
+		// #8170: the tax each creature attacking its controller pays, for the bot.
+		Purpose: game.Purpose{AttackTaxOnYou: 1},
 		AttackTaxes: []game.AttackTax{
 			effects.ProtectingPlaneswalkers(effects.AttackTax("{1}", "Creatures can't attack you or planeswalkers you control unless their controller pays {1} for each of those creatures.")),
 		},

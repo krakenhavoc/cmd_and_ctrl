@@ -12671,6 +12671,23 @@ below passing (`ManaFloat`), so it never floats mana off an opponent's
 Mana Cache, or its own; the auto-tapper does not plan a source with no
 `{T}` either.
 
+## Casting an attack tax on itself (#8170)
+
+`Config.PriceAttackTaxCasts` (`attack_tax_cast.go`) prices a permanent that
+declares `attack_tax_on_you` (Ghostly Prison, Propaganda, Windborn Muse 2;
+Baird, Steward of Argive, Archon of Absolution 1) by the attack it stops. It
+reads the attack `attackReach` reads: the worst one opponent's creatures can
+do, with half the non-evasive power blocked when the bot has a creature. Under
+the tax, each opponent attacks only with as many creatures, biggest first, as
+its mana permanents pay for, counting the ones it tapped on its own turn. The
+cast is worth the life the tax keeps from the worst attack, on `LifeCostValue`'s
+curve over two turns. When the worst untaxed attack is lethal and no taxed one
+is, it is worth a lethal save (`shieldLethalSave`) instead. Against no
+creatures, or opponents whose mana pays for every attacker, it adds nothing. Off
+(`heuristic-without:PriceAttackTaxCasts`), Ghostly Prison was a flat +0.80 at any
+life (data89).
+[Measurement](bot-measurements/8170-an-attack-tax-on-itself.md).
+
 ## Never offered an attack it cannot pay for (#1063)
 
 The same shape, one step over. Propaganda, Ghostly Prison and Sphere of
