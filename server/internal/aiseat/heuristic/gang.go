@@ -263,6 +263,20 @@ func connects(atk *protocol.CardView, blockers []*protocol.CardView) int {
 // blockersOn is every creature on the battlefield blocking attacker
 // atkID, the ones blocking several attackers included (#1706).
 func blockersOn(st *state, atkID string) []*protocol.CardView {
+	r := st.reads()
+	if r == nil {
+		return blockersOnNow(st, atkID)
+	}
+	on, ok := r.on[atkID]
+	if !ok {
+		on = slices.Clip(blockersOnNow(st, atkID))
+		r.on[atkID] = on
+	}
+	return on
+}
+
+// blockersOnNow is blockersOn, read off the battlefield.
+func blockersOnNow(st *state, atkID string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]

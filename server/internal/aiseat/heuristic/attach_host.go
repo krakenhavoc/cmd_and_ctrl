@@ -355,6 +355,7 @@ const (
 // host so priced. False when no host is a rest point, which keeps
 // attachHostShortfall's price.
 func (p *Policy) attachRestShortfall(st *state, src *protocol.CardView, row *protocol.ActivatedAbilityView, g attachGrant, target *protocol.CardView, hosts []*protocol.CardView) (float64, bool) {
+	defer st.sharePushes()()
 	again := attachRestMargin + attachRestPerMana*float64(manaValue(row.ManaCost, 0))
 	net := func(h *protocol.CardView) (float64, bool) {
 		gain := p.attachHostGain(st, g, h)

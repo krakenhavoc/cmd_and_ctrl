@@ -86,67 +86,19 @@ func (p *Policy) neededElsewhere(st *state, moves []legal.Move, atk *protocol.Ca
 	if !p.otherChump(st, moves, atk, adding, gang) {
 		return 0
 	}
-	type edge struct{ a, b string }
-	safe := map[edge]bool{}
-	var atks, free []*protocol.CardView
-	seenA, seenB := map[string]bool{}, map[string]bool{}
-	for i := range moves {
-		if moves[i].Kind != legal.KindBlock || moves[i].Type == legal.TypeDeclareBlockers {
-			continue
-		}
-		a, bs := st.blockMove(moves[i])
-		if a == nil || len(bs) != 1 || a.InstanceID == atk.InstanceID || len(blockersOn(st, a.InstanceID)) > 0 {
-			continue
-		}
-		b := bs[0]
-		if b.BlockingTarget != "" || len(b.BlockingTargets) > 0 {
-			continue
-		}
-		one := []*protocol.CardView{b}
-		if containsCard(p.blockLosses(st, a, one), b) || p.blockConnects(a, one) >= p.blockConnects(a, nil) {
-			continue
-		}
-		safe[edge{a.InstanceID, b.InstanceID}] = true
-		if !seenA[a.InstanceID] {
-			seenA[a.InstanceID] = true
-			atks = append(atks, a)
-		}
-		if !seenB[b.InstanceID] {
-			seenB[b.InstanceID] = true
-			free = append(free, b)
-		}
+	if n := p.safeBlocksOf(st, moves).shortfall(atk.InstanceID, adding); n > 0 {
+		return price(n)
 	}
-	if len(atks) == 0 {
-		return 0
-	}
-	var without []*protocol.CardView
-	for _, b := range free {
-		if !containsCard(adding, b) {
-			without = append(without, b)
-		}
-	}
-	if len(without) == len(free) {
-		return 0
-	}
-	can := func(a, b *protocol.CardView) bool { return safe[edge{a.InstanceID, b.InstanceID}] }
-	with, _ := matchBlocks(false, atks, free, can)
-	wo, _ := matchBlocks(false, atks, without, can)
-	if wo <= with {
-		return 0
-	}
-	return price(wo - with)
+	return 0
 }
 
 // otherChump reports whether a free creature outside adding is offered a
 // one-creature block of atk that stops at least what gang does.
 func (p *Policy) otherChump(st *state, moves []legal.Move, atk *protocol.CardView, adding, gang []*protocol.CardView) bool {
 	want := p.blockConnects(atk, gang)
-	for i := range moves {
-		if moves[i].Kind != legal.KindBlock || moves[i].Type == legal.TypeDeclareBlockers {
-			continue
-		}
-		a, bs := st.blockMove(moves[i])
-		if a == nil || a.InstanceID != atk.InstanceID || len(bs) != 1 || containsCard(adding, bs[0]) {
+	for _, i := range st.singleBlocks(moves, atk.InstanceID) {
+		_, bs := st.blockOffer(moves, i)
+		if len(bs) != 1 || containsCard(adding, bs[0]) {
 			continue
 		}
 		if q := bs[0]; q.BlockingTarget == "" && len(q.BlockingTargets) == 0 && p.blockConnects(atk, append(blockersOn(st, atk.InstanceID), q)) <= want {

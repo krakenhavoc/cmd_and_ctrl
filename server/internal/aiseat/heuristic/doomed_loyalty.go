@@ -37,7 +37,7 @@ func (p *Policy) tableDoom(st *state) float64 {
 	}
 	extra := spareBlocker
 	extra.Controller = st.me
-	_, killers := p.crackBackThreat(st, append(homeBlockers(st), &extra))
+	killers := p.crackBackKillers(st, append(homeBlockers(st), &extra))
 	return float64(killers) / float64(len(st.opps))
 }
 

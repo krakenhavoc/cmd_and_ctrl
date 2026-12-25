@@ -39,6 +39,8 @@ type crackGrid struct {
 type crackBase struct {
 	lifeUsed []bool // nil when life is not read
 	lifeHeld int
+	// lifeBy is the power each home blocker holds in that matching.
+	lifeBy   []int
 	cmdrHeld int
 	cmdrUsed []bool // nil when commander damage is not read
 	cmdrAny  bool   // some commander in the swing kills
@@ -84,11 +86,14 @@ func (g *crackGrid) kills(gone, blocker string) bool {
 
 func (g *crackGrid) killsNow(gone, blocker string) bool {
 	st := g.st
+	if g.tooFar(blocker) {
+		return false
+	}
 	base := g.base(gone)
 	if !st.myEval.CantLoseLife {
 		held := base.lifeHeld
 		if g.uses(base.lifeUsed, blocker) {
-			held, _ = g.match(gone, blocker, false)
+			held, _, _ = g.match(gone, blocker, false)
 		}
 		if g.swingPower(gone, false)-held >= st.myEval.Life {
 			return true
@@ -99,9 +104,31 @@ func (g *crackGrid) killsNow(gone, blocker string) bool {
 	}
 	held := base.cmdrHeld
 	if g.uses(base.cmdrUsed, blocker) {
-		held, _ = g.match(gone, blocker, true)
+		held, _, _ = g.match(gone, blocker, true)
 	}
 	return g.swingPower(gone, true)-held > 0
+}
+
+// tooFar reports whether no swing of the grid's kills through home less
+// blocker, read off the whole swing's one matching. That matching without
+// the pair blocker is in still stands, so losing blocker lets through at most
+// the power it holds more; and an attacker out of the swing only lowers what
+// gets through. False when a commander's damage may kill instead.
+func (g *crackGrid) tooFar(blocker string) bool {
+	all := g.base(noneGone)
+	if all.cmdrAny {
+		return false
+	}
+	if g.st.myEval.CantLoseLife {
+		return true
+	}
+	through := g.swingPower(noneGone, false) - all.lifeHeld
+	for hi, h := range g.home {
+		if h.InstanceID == blocker {
+			through += all.lifeBy[hi]
+		}
+	}
+	return through < g.st.myEval.Life
 }
 
 // base is the matchings with gone out of the swing and all of home in.
@@ -111,7 +138,7 @@ func (g *crackGrid) base(gone string) *crackBase {
 	}
 	b := &crackBase{}
 	if !g.st.myEval.CantLoseLife {
-		b.lifeHeld, b.lifeUsed = g.match(gone, "", false)
+		b.lifeHeld, b.lifeUsed, b.lifeBy = g.match(gone, "", false)
 	}
 	if g.cmdr != nil {
 		for ai, a := range g.attackers {
@@ -121,7 +148,7 @@ func (g *crackGrid) base(gone string) *crackBase {
 			}
 		}
 		if b.cmdrAny {
-			b.cmdrHeld, b.cmdrUsed = g.match(gone, "", true)
+			b.cmdrHeld, b.cmdrUsed, _ = g.match(gone, "", true)
 		}
 	}
 	g.bases[gone] = b
@@ -154,8 +181,8 @@ func (g *crackGrid) swingPower(gone string, cmdrOnly bool) int {
 
 // match is matchBlocks' matching over the grid: the attackers less gone
 // (only the lethal commanders when cmdrOnly), the home less blocker. It
-// returns the power held and which home indexes hold it.
-func (g *crackGrid) match(gone, blocker string, cmdrOnly bool) (int, []bool) {
+// returns the power held, which home indexes hold it, and how much each does.
+func (g *crackGrid) match(gone, blocker string, cmdrOnly bool) (int, []bool, []int) {
 	in := make([]int, 0, len(g.attackers))
 	for ai, a := range g.attackers {
 		if a.InstanceID == gone || (cmdrOnly && !g.cmdr[ai]) {
@@ -193,9 +220,11 @@ func (g *crackGrid) match(gone, blocker string, cmdrOnly bool) (int, []bool) {
 			held += combatPower(g.attackers[in[i]])
 		}
 	}
-	used := make([]bool, len(g.home))
+	used, by := make([]bool, len(g.home)), make([]int, len(g.home))
 	for hi, ai := range blockerOf {
-		used[hi] = ai >= 0
+		if ai >= 0 {
+			used[hi], by[hi] = true, combatPower(g.attackers[ai])
+		}
 	}
-	return held, used
+	return held, used, by
 }

@@ -40,7 +40,7 @@ func (p *Policy) deadAnywayAttack(st *state, moves []legal.Move) (aiseat.Decisio
 	if def.Life <= 0 || def.CantLoseLife || def.NoDamage {
 		return aiseat.Decision{}, false
 	}
-	if _, killers := p.crackBackThreat(st, homeBlockers(st)); killers == 0 {
+	if p.crackBackKillers(st, homeBlockers(st)) == 0 {
 		return aiseat.Decision{}, false
 	}
 	type cand struct {

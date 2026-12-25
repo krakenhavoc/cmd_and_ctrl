@@ -52,12 +52,9 @@ func (p *Policy) pairBlockValue(st *state, moves []legal.Move, atk *protocol.Car
 	}
 	best, bestVal := (*protocol.CardView)(nil), 0.0
 	seen := map[string]bool{first.InstanceID: true}
-	for i := range moves {
-		if moves[i].Kind != legal.KindBlock || moves[i].Type == legal.TypeDeclareBlockers {
-			continue
-		}
-		a, adding := st.blockMove(moves[i])
-		if a == nil || a.InstanceID != atk.InstanceID || len(adding) != 1 {
+	for _, i := range st.singleBlocks(moves, atk.InstanceID) {
+		_, adding := st.blockOffer(moves, i)
+		if len(adding) != 1 {
 			continue
 		}
 		q := adding[0]

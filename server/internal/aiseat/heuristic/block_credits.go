@@ -61,7 +61,16 @@ func (p *Policy) ownDeathCredit(st *state, c *protocol.CardView) float64 {
 	if !p.cfg.BlockDeathCredits || c == nil || c.Controller != st.me {
 		return 0
 	}
-	return p.myDeathValue(st, c)
+	r := st.reads()
+	if r == nil {
+		return p.myDeathValue(st, c)
+	}
+	v, ok := r.credit[c]
+	if !ok {
+		v = p.myDeathValue(st, c)
+		r.credit[c] = v
+	}
+	return v
 }
 
 // diesRowCredit is what a dies row on the bot's blocker c pays as it

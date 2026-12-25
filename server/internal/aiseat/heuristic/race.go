@@ -264,8 +264,8 @@ func (p *Policy) raceWith(st *state, def *SeatEval, committed, joinable []*proto
 		swing := make([]*protocol.CardView, 0, len(committed))
 		swing = append(swing, committed...)
 		swing = append(swing, joinable[:k]...)
-		e := p.raceNumbers(st, def, swing, blockers)
-		if e.now+e.next < def.Life || e.crack >= st.myEval.Life {
+		e, ok := p.raceIfAny(st, def, swing, blockers)
+		if !ok {
 			continue
 		}
 		// #7413: a free kill that buys a next-turn kill one removal
@@ -399,9 +399,8 @@ func (p *Policy) givesFreeKill(st *state, def *SeatEval, committed, swing, block
 	if e.d.sparesTraded && !st.noSpareTrades {
 		// Nor is a trade for an ordinary attacker (race_trade_spare.go):
 		// what was a free kill without it still is.
-		other := *st
-		other.noSpareTrades = true
-		if p.givesFreeKill(&other, def, committed, swing, blockers, p.raceNumbers(&other, def, swing, blockers)) {
+		other := st.withoutSpareTrades()
+		if p.givesFreeKill(other, def, committed, swing, blockers, p.raceNumbers(other, def, swing, blockers)) {
 			return true
 		}
 	}
@@ -499,7 +498,8 @@ type answer struct {
 	gangs map[string][]*protocol.CardView
 }
 
-// raceNumbers is the three-number estimate for one swing at def.
+// raceNumbersNow is the three-number estimate for one swing at def, made
+// afresh (raceNumbers, race_memo.go, remembers it).
 //
 // The defender has two cheap answers, and the race has to win against
 // both (#2310). blockToSurvive's takes whatever damage it survives, and
@@ -521,20 +521,37 @@ type answer struct {
 // blockToSurvive's chumps took out of the crack-back is back in it.
 // The free answer is only an answer when the defender survives it; if
 // it still dies to the swing it has to block the first way.
-func (p *Policy) raceNumbers(st *state, def *SeatEval, swing, blockers []*protocol.CardView) raceEval {
+func (p *Policy) raceNumbersNow(st *state, def *SeatEval, swing, blockers []*protocol.CardView) raceEval {
+	e := p.raceFirst(st, def, swing, blockers)
+	p.raceRest(st, def, swing, blockers, &e)
+	return e
+}
+
+// raceFirst is raceNumbersNow against blockToSurvive's answer alone, the
+// first of the defender's, and without its crack-back.
+func (p *Policy) raceFirst(st *state, def *SeatEval, swing, blockers []*protocol.CardView) raceEval {
 	d := p.blockToSurvive(st, def, swing, blockers)
 	took := p.answerOf(st, def, swing, d)
 	e := raceEval{now: took.through, d: d, mineDead: took.mineDead, ans: took}
-	e.next, e.crack = st.raceAfter(def, swing, took)
+	e.next = st.raceNext(def, swing, took)
 	e.plain = d.through
+	return e
+}
+
+// raceRest has raceFirst's e count that answer's crack-back and the
+// defender's other answers. Each only lowers now + next and raises crack, so
+// a swing that is no race before it is none after it (raceFails).
+func (p *Policy) raceRest(st *state, def *SeatEval, swing, blockers []*protocol.CardView, e *raceEval) {
+	d := e.d
+	e.crack = st.raceCrack(def, swing, e.ans)
 	if d.turned {
 		// #7544: the defender may also decline the trade and keep the
 		// blocker for my next attack, so the race has to beat that answer
 		// too.
-		p.plainAnswer(st, def, swing, blockers, &e)
+		p.plainAnswer(st, def, swing, blockers, e)
 	}
 	if p.cfg.RaceDefenderTradesSpares && (d.sparesTraded || d.ganged) {
-		p.otherAnswers(st, def, swing, blockers, d, &e)
+		p.otherAnswers(st, def, swing, blockers, d, e)
 	}
 
 	free := st.freeAnswer(def.ID, swing, blockers, p.freeRules())
@@ -546,7 +563,12 @@ func (p *Policy) raceNumbers(st *state, def *SeatEval, swing, blockers []*protoc
 		}
 		e.crack = max(e.crack, crack)
 	}
-	return e
+}
+
+// raceFails reports whether e is no race: its two turns do not kill, or its
+// crack-back kills the bot.
+func (e *raceEval) raceFails(st *state, def *SeatEval) bool {
+	return e.now+e.next < def.Life || e.crack >= st.myEval.Life
 }
 
 // answerOf is defence d as an answer.
@@ -569,6 +591,12 @@ func (p *Policy) answerOf(st *state, def *SeatEval, swing []*protocol.CardView, 
 // raceAfter is NEXT and CRACK-BACK after the defender meets swing with
 // ans.
 func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer) (next, crack int) {
+	return st.raceNext(def, swing, ans), st.raceCrack(def, swing, ans)
+}
+
+// raceStays is my creatures after swing meets ans: home, untapped on the
+// turn in between, and second, able to attack on the one after.
+func (st *state) raceStays(swing []*protocol.CardView, ans answer) (home, second []*protocol.CardView) {
 	inSwing := make(map[string]bool, len(swing))
 	for _, c := range swing {
 		inSwing[c.InstanceID] = true
@@ -578,7 +606,6 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 	// blocked it. A blocked attacker is never home, even one that lives
 	// (#1527): the crack-back check stays exactly as pessimistic as it
 	// was, and only NEXT hears about the survivors.
-	var home, second []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller != st.me || !isCreature(c) || st.borrowed[c.InstanceID] {
@@ -606,9 +633,14 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 		}
 	}
 
-	// CRACK-BACK: every opponent swings everything at me — except a
-	// defender this swing already killed, and the defender's creatures
-	// that died, a recast commander among them.
+	return home, second
+}
+
+// raceCrack is raceAfter's CRACK-BACK: every opponent swings everything at
+// me — except a defender this swing already killed, and the defender's
+// creatures that died, a recast commander among them.
+func (st *state) raceCrack(def *SeatEval, swing []*protocol.CardView, ans answer) (crack int) {
+	home, _ := st.raceStays(swing, ans)
 	for _, o := range st.opps {
 		if o.ID == def.ID && ans.through >= def.Life {
 			continue
@@ -630,21 +662,28 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 			theirs = st.grownTeam(o.ID, theirs)
 		}
 		crack += crackBackPower(st, theirs, home)
-		if st.crackCmdr && st.myEval != nil && st.cmdrCrackLethal(theirs, home) {
-			// #7055: a commander's lethal hit is a lethal crack-back.
-			crack = max(crack, st.myEval.Life)
+		if st.myEval == nil || crack >= st.myEval.Life {
+			continue // already lethal: neither read below adds to it (#7962)
 		}
-		if st.myEval != nil && st.swingOpensAnswer(o.ID, theirs, home) {
+		if st.crackCmdr && st.cmdrCrackLethal(theirs, home) {
+			// #7055: a commander's lethal hit is a lethal crack-back.
+			crack = st.myEval.Life
+		} else if st.swingOpensAnswer(o.ID, theirs, home) {
 			// #6791: their board answers the one blocker left.
-			crack = max(crack, st.myEval.Life)
+			crack = st.myEval.Life
 		}
 	}
 
-	// NEXT: my survivors into everything the defender kept, a recast
-	// commander included.
+	return crack
+}
+
+// raceNext is raceAfter's NEXT: my survivors into everything the defender
+// kept, a recast commander included.
+func (st *state) raceNext(def *SeatEval, swing []*protocol.CardView, ans answer) int {
 	if ans.through >= def.Life {
-		return 0, crack
+		return 0
 	}
+	_, second := st.raceStays(swing, ans)
 	var kept []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
@@ -652,7 +691,7 @@ func (st *state) raceAfter(def *SeatEval, swing []*protocol.CardView, ans answer
 			kept = append(kept, c)
 		}
 	}
-	return unblockedPower(st, def.ID, second, kept), crack
+	return unblockedPower(st, def.ID, second, kept)
 }
 
 // freeBlock reports whether blocking a with b costs the defender

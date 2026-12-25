@@ -839,6 +839,38 @@ func (p *Policy) lethalPush(st *state, def *SeatEval) bool {
 	return p.lethalPushAs(st, def, nil)
 }
 
+// lethalPushNow is lethalPush, remembered while st shares its pushes.
+func (p *Policy) lethalPushNow(st *state, def *SeatEval) bool {
+	s := st.pushes
+	if s == nil || s.owner != st || s.view != st.view {
+		return p.lethalPush(st, def)
+	}
+	kills, ok := s.kills[def.ID]
+	if !ok {
+		kills = p.lethalPush(st, def)
+		s.kills[def.ID] = kills
+	}
+	return kills
+}
+
+// pushShare is lethalPushNow's answers per seat, for the state and view
+// they were asked on: a copy of the state does not read them.
+type pushShare struct {
+	owner *state
+	view  *protocol.GameView
+	kills map[string]bool
+}
+
+// sharePushes has lethalPushNow remember its answers until the function it
+// returns is called (#7962). A caller that prices one grant on every host in
+// turn changes nothing the push reads in between, and on a board that already
+// kills a seat the push was most of the price.
+func (st *state) sharePushes() (done func()) {
+	was := st.pushes
+	st.pushes = &pushShare{owner: st, view: st.view, kills: map[string]bool{}}
+	return func() { st.pushes = was }
+}
+
 // lethalPushAs is lethalPush with `as` standing in for the bot's creature
 // of the same instance ID (a flip that pumps it, face_up_pump.go). A nil
 // `as` is the board as it is.
@@ -1209,7 +1241,27 @@ func attackTaxValue(mv legal.Move) int {
 // seat's lands off the public view. Fear, intimidate, shadow,
 // horsemanship, skulk, and restriction tokens read the same effective
 // public characteristics the engine projects.
+//
+// The answer comes from st's pairTable when it has one (pair_table.go).
 func couldBlock(st *state, defender string, atk, blk *protocol.CardView) bool {
+	if st == nil || !st.pairs.reads(st) {
+		return couldBlockNow(st, defender, atk, blk)
+	}
+	cell := st.pairs.cell(defender, atk, blk)
+	if cell == nil {
+		return couldBlockNow(st, defender, atk, blk)
+	}
+	if *cell == 0 {
+		*cell = 2
+		if couldBlockNow(st, defender, atk, blk) {
+			*cell = 1
+		}
+	}
+	return *cell == 1
+}
+
+// couldBlockNow is couldBlock, asked afresh.
+func couldBlockNow(st *state, defender string, atk, blk *protocol.CardView) bool {
 	if hasKeyword(atk, "flying") && !hasKeyword(blk, "flying") && !hasKeyword(blk, "reach") {
 		return false
 	}
@@ -1457,6 +1509,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	}
 	// #7637 (Config.BlockCountsEnterBurn): block_enter_burn.go.
 	burn := st.enterBurnNextTurn()
+	// #7962: from here nothing sets anything on st the prices read.
+	st.readBlocks(moves)
+	defer func() { st.blockReads = nil }()
 	best, bestVal, bestReason, bestLead := -1, 0.0, "", 0.0
 	saving, savingVal, savingReason := -1, 0.0, ""
 	var cands []blockCand
@@ -1479,7 +1534,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// together, such as the two creatures a menace attacker
 			// takes. Both are scored as ONE block of one attacker by the
 			// creatures named, which is what they are.
-			atk, adding := st.blockMove(moves[i])
+			atk, adding := st.blockOffer(moves, i)
 			if atk == nil || len(adding) == 0 {
 				continue
 			}
@@ -1783,8 +1838,10 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 		if best < 0 || c.v > bestVal+pairTie || c.v > bestVal-pairTie && c.lead > bestLead {
 			best, bestVal, bestReason, bestLead = c.i, c.v, c.reason, c.lead
 		}
-		if set != nil && set.after(c.atk, c.adding) == blockSurvives && (saving < 0 || c.v > savingVal) {
-			saving, savingVal, savingReason = c.i, c.v, c.reason
+	}
+	if set != nil {
+		if i := set.firstSaving(cands); i >= 0 {
+			saving, savingVal, savingReason = cands[i].i, cands[i].v, cands[i].reason
 		}
 	}
 	if saving >= 0 && (saving != best || bestVal <= 0) {

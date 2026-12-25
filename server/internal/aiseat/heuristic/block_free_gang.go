@@ -49,12 +49,9 @@ func (p *Policy) freeGangKill(st *state, moves []legal.Move, atk *protocol.CardV
 		seen[g.InstanceID] = true
 	}
 	var extra []*protocol.CardView
-	for i := range moves {
-		if moves[i].Kind != legal.KindBlock || moves[i].Type == legal.TypeDeclareBlockers {
-			continue
-		}
-		a, bs := st.blockMove(moves[i])
-		if a == nil || a.InstanceID != atk.InstanceID || len(bs) != 1 || seen[bs[0].InstanceID] {
+	for _, i := range st.singleBlocks(moves, atk.InstanceID) {
+		_, bs := st.blockOffer(moves, i)
+		if len(bs) != 1 || seen[bs[0].InstanceID] {
 			continue
 		}
 		seen[bs[0].InstanceID] = true
