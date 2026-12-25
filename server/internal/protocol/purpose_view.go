@@ -276,6 +276,17 @@ type PurposeView struct {
 	// one of them (of mana value FreeCastMaxManaValue or less, when that
 	// is set) may be cast free (#7941, Aetherworks Marvel's 6).
 	FreeCastTopCount int `json:"free_cast_top_count,omitempty"`
+	// FreeCastFromHandMaxMV: as the spell resolves its controller may cast
+	// one spell of at most this mana value free from their hand (#7974,
+	// Rishkar's Expertise 5). Not an amount: Priced ignores it.
+	FreeCastFromHandMaxMV int `json:"free_cast_from_hand_max_mv,omitempty"`
+	// FreeWithCommander: the spell costs no mana while its controller
+	// controls a commander (#7974, Flawless Maneuver). Priced ignores it.
+	FreeWithCommander bool `json:"free_with_commander,omitempty"`
+	// DrawStepDraws: a triggered row has each player draw this many
+	// additional cards in their own draw step (#7974, Howling Mine 1).
+	// Priced ignores it.
+	DrawStepDraws int `json:"draw_step_draws,omitempty"`
 	// RevealsTopDrains: a triggered row that reveals the top card of its
 	// controller's library, puts it into their hand, and makes each
 	// opponent lose life equal to its mana value (#7953, Yuriko).
@@ -445,7 +456,8 @@ type PurposeView struct {
 	// (#6610).
 	CastPayoff *CastPayoffView `json:"cast_payoff,omitempty"`
 	// Fires is how often a triggered row fires (#6595): "your_upkeep",
-	// "your_first_main" (#7654), "opponent_draw", "combat_damage_to_player", "creature_enters",
+	// "your_first_main" (#7654), "opponent_draw", "opponent_second_draw" (#7974, each opponent's
+	// second card in a turn), "combat_damage_to_player", "creature_enters",
 	// "life_gain", "self_attacks" (#6608), "you_attack" (#6659),
 	// "you_attack_player" (#7638, once for each player attacked),
 	// "self_dies" (#6712), "creature_attacks" (#6724), "saddled_attacks"
@@ -455,11 +467,12 @@ type PurposeView struct {
 	// CastSpells' kind its controller casts), "you_draw" (#7080),
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
-	// +1/+1 counters put on its source), "you_surveil" (#7150),
-	// "opponent_upkeep" or "each_upkeep" (#7617), "opponent_loses_life"
-	// (#8011, each life loss of an opponent of its controller's), once per
-	// event. The row's other
-	// amounts are what one firing does. Not an amount: Priced ignores it.
+	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
+	// (#7952, a nontoken creature its controller controls), "you_surveil"
+	// (#7150), "opponent_upkeep" or "each_upkeep" (#7617),
+	// "opponent_loses_life" (#8011, each life loss of an opponent of its
+	// controller's), once per event. The row's other amounts are what one
+	// firing does. Not an amount: Priced ignores it.
 	Fires string `json:"fires,omitempty"`
 	// AttackersAtLeast: a "player_attacks" row fires when any player
 	// attacks with at least this many creatures (#6922): Aurelia, the
@@ -523,6 +536,10 @@ type PurposeView struct {
 	// controller controls no other permanent whose type line has all these
 	// words (#7617): Covetous Dragon "artifact". Priced ignores it.
 	SacrificedWithout string `json:"sacrificed_without,omitempty"`
+	// OwnReturnDraws: one firing lets its controller return one nonland
+	// permanent they own to their hand, and they draw this many cards only
+	// if they do (#7952). Priced ignores it: named_option.go reads it.
+	OwnReturnDraws int `json:"own_return_draws,omitempty"`
 	// SacrificerPoison: an opponent_sacrifice row gives the opponent who
 	// sacrificed this many poison counters (#7023).
 	SacrificerPoison int `json:"sacrificer_poison,omitempty"`
@@ -912,6 +929,7 @@ func (p *PurposeView) Priced() bool {
 	// Nor is a manifest, which castFiring reads (#7331, cast_engines.go).
 	q.Manifests = 0
 	// What only a Class level's price reads (#7080, class_level_board.go).
+	q.OwnReturnDraws = 0
 	q.DamageEachOpponentCastMV, q.TargetCounters, q.GraveyardReturn, q.CopiesToken, q.TreasureExtraMana = false, 0, nil, false, 0
 	// Nor is the damage it deals the creature that fired it, which a
 	// creature token's price reads (#7183, doomed_tokens.go).
@@ -1075,6 +1093,9 @@ func (p *PurposeView) Priced() bool {
 	// battlefield free (#7041, #6665, unused_rows.go).
 	q.FreeCastTop, q.FreeCastMaxManaValue, q.FreePlayExiled, q.PutsCreatureFromHandOrTop = "", 0, "", false
 	q.FreeCastTopCount = 0
+	// Nor a free cast from hand, a cost a commander waives, or what each
+	// draw step adds (#7974): each is read by its own rule.
+	q.FreeCastFromHandMaxMV, q.FreeWithCommander, q.DrawStepDraws = 0, false, 0
 	// What a reveal off the top drains is read by the put-back's price
 	// alone (#7953, reveal_drain_top.go).
 	q.RevealsTopDrains = false
@@ -1639,9 +1660,11 @@ type SweepView struct {
 	// AmountCounted names what a counted amount counts as it resolves
 	// (game.SweepCounts, #6703); Amount is then added to the count.
 	AmountCounted string `json:"amount_counted,omitempty"`
-	// CountSubtype is the subtype a subtype_you_control count counts.
+	// CountSubtype is the subtype a subtype_you_control count counts, or
+	// several joined by commas (#7974).
 	CountSubtype string `json:"count_subtype,omitempty"`
-	// SparesSubtype: permanents with this subtype are spared.
+	// SparesSubtype: permanents with this subtype, or any of several
+	// joined by commas, are spared.
 	SparesSubtype string `json:"spares_subtype,omitempty"`
 	// SparesChosenType: creatures of the type chosen as it resolves are
 	// spared (Kindred Dominance, #7756).
@@ -1783,6 +1806,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		FreeCastTop:                 p.FreeCastTop,
 		FreeCastMaxManaValue:        p.FreeCastMaxManaValue,
 		FreeCastTopCount:            p.FreeCastTopCount,
+		FreeCastFromHandMaxMV:       p.FreeCastFromHandMaxMV,
+		FreeWithCommander:           p.FreeWithCommander,
+		DrawStepDraws:               p.DrawStepDraws,
 		RevealsTopDrains:            p.RevealsTopDrains,
 		FreePlayExiled:              p.FreePlayExiled,
 		PutsCreatureFromHandOrTop:   p.PutsCreatureFromHandOrTop,
@@ -1899,6 +1925,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		PlayerSacrifices:            p.PlayerSacrifices,
 		SacrificedWithout:           p.SacrificedWithout,
 		SacrificerPoison:            p.SacrificerPoison,
+		OwnReturnDraws:              p.OwnReturnDraws,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
 		Manifests:                   p.Manifests,

@@ -23,7 +23,7 @@ func init() {
 		OracleID:         "0456ec64-2c81-4763-a352-8ff64a4c3d6b",
 		Name:             "Deadly Rollick",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true}, // #6789: an exile
+		Purpose:          game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true, FreeWithCommander: true}, // #6789: an exile
 		AlternativeCosts: []game.AlternativeCost{effects.FreeIfYouControlCommander("Cast without paying its mana cost")},
 		Targets:          effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

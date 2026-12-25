@@ -106,6 +106,13 @@ type PreventionStatic struct {
 	While func(g *game.Game, src *game.Card) bool
 	// Then is the additional effect (CR 615.5): a registered body.
 	Then game.BodyRef
+	// ThenIsFixed says that Then does the same thing however much was
+	// prevented: "put an incarnation counter on this" (Nine Lives), never
+	// "that many" or "for each 1 damage prevented". Beside effects that
+	// only change the amount the static is then applied first, without an
+	// order prompt (ReplacementEffect.PreventsAll, #7932). Leaving it false
+	// is always safe and costs a prompt.
+	ThenIsFixed bool
 	// Label is the CR 616 ordering prompt's line.
 	Label string
 }
@@ -177,9 +184,10 @@ func PreventAllDamageDealtTo(p PreventionStatic) game.ReplacementEffect {
 		panic("effects: PreventAllDamageDealtTo with a Then: use PreventDamageDealtTo")
 	}
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
-		DamageLeft: damageLeft(0),
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
+		PreventsAll: true,
+		DamageLeft:  damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},
@@ -207,9 +215,10 @@ func (p PreventionStatic) rowLabel() string {
 
 func (p PreventionStatic) replacement(per game.PreventionUnit) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
-		DamageLeft: damageLeft(0),
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
+		PreventsAll: p.ThenIsFixed,
+		DamageLeft:  damageLeft(0),
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			return src != nil && p.applies(ev, g, src)
 		},
@@ -300,6 +309,8 @@ func replacementThenProblem(r game.ReplacementEffect) string {
 		return fmt.Sprintf("declares Then with no unit (ThenPer %q): \"damage would be dealt to X\" is per recipient, \"a source would deal damage to X\" per source", r.ThenPer)
 	case !hasThen && r.ThenPer != "":
 		return "declares ThenPer without Then"
+	case r.PreventsAll && (!r.Prevention || r.Optional || r.BudgetCounters != "" || r.BudgetPerTurn > 0):
+		return "declares PreventsAll on something other than a mandatory prevention of all the damage: it is applied without an order prompt"
 	case r.BudgetSpent && (r.BudgetCounters == "" || !r.Prevention):
 		return "declares BudgetSpent without a Prevention BudgetCounters: the counters it spends are the budget"
 	case r.BudgetPerTurn > 0 && (!r.Prevention || r.BudgetCounters != "" || r.Replace != nil || r.Label == ""):

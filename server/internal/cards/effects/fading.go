@@ -74,6 +74,7 @@ func FadingEntersTapped(n int) game.ReplacementEffect {
 		ev.AddCounterAtETB(game.CounterFade, n)
 		return nil
 	}
+	r.Modification = game.ModifyEntersTappedWithCounters(game.CounterFade, n)
 	return r
 }
 

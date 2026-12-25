@@ -102,8 +102,9 @@ func goldbugAndAHumanAttack(ev game.Event, source *game.Card, ch game.Characteri
 // (CR 612.2, #3984).
 func PreventCombatDamageToYourAttackers(label string, kind func(game.Card) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || !ev.IsCombatDamage {
 				return false

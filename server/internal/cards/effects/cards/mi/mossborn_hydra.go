@@ -46,7 +46,8 @@ func init() {
 				ev.AddCounterAtETB("+1/+1", 1)
 				return nil
 			},
-			Label: "Mossborn Hydra: enters with a +1/+1 counter",
+			Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1),
+			Label:        "Mossborn Hydra: enters with a +1/+1 counter",
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.LandfallPaying("Mossborn Hydra — double its +1/+1 counters (landfall)", game.LandfallPayoff{DoublesCounters: true}, func(g *game.Game, item *game.StackItem) error {

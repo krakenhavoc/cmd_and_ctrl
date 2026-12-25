@@ -24,10 +24,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
-				To:    effects.ToThisCreature,
-				While: effects.WhileItHasAPlusOneCounter,
-				Then:  effects.RemoveACounterFromThisBody,
-				Label: "Undergrowth Champion — prevent damage to it and remove a +1/+1 counter",
+				To:          effects.ToThisCreature,
+				While:       effects.WhileItHasAPlusOneCounter,
+				Then:        effects.RemoveACounterFromThisBody,
+				ThenIsFixed: true,
+				Label:       "Undergrowth Champion — prevent damage to it and remove a +1/+1 counter",
 			}),
 		},
 		Triggered: []game.TriggeredAbility{

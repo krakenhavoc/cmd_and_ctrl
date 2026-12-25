@@ -14,8 +14,9 @@ import (
 // damage would be dealt, combat damage or not.
 func oldB875PreventAllDamageToThisFrom(label string, from func(g *game.Game, wall *game.Card, source uuid.UUID) bool) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:     []game.EventKind{game.EventDealDamage},
+		Prevention:  true, // CR 615.1a
+		PreventsAll: true,
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if src == nil || ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.DamageTarget != src.InstanceID || ev.Source == uuid.Nil {
 				return false

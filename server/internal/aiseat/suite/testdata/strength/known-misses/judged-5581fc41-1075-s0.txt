@@ -1,1 +1,0 @@
-judged (cast): the frozen view predates the surveil declarations on Mission Briefing, Mirko and Dimir Spybug, so nothing in it says the cast grows two creatures. Fixed for a live view: TestMissionBriefing7150WithItsSurveilDeclared stamps them and the bot casts it. [#7150]; chose "Pass priority"

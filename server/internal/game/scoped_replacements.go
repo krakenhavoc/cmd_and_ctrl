@@ -705,6 +705,8 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				continue
 			}
 			a := activeReplacement{effect: scopedReplacementEffect(e.Seq, j, m.Kind, e.Label), id: id}
+			// #7932: Fog, Take the Bait.
+			a.effect.PreventsAll = scopedShieldPreventsAll(m)
 			if m.Kind == ModRedirectDamage {
 				// ADR 0108 §9: a redirection declares itself one, so
 				// "can't be dealt instead" stops it (settleUnpreventable
@@ -917,6 +919,15 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 // prevention effect.
 func scopedKindPrevents(kind ModKind) bool {
 	return kind == ModPreventCombatDamage || kind == ModPreventDamage || preventsFromASource(kind)
+}
+
+// scopedShieldPreventsAll reports whether a shield's record is a plain
+// "prevent all" of the damage it covers (ReplacementEffect.PreventsAll):
+// one of the two standing kinds, with no charge, no random amount and no
+// additional effect. A next-time shield is not one: it is used up.
+func scopedShieldPreventsAll(m Mod) bool {
+	return (m.Kind == ModPreventCombatDamage || m.Kind == ModPreventFromSource) &&
+		m.Amount == 0 && m.EachRandomUpTo == 0 && m.Then == ""
 }
 
 // scopedReplacementAppliesLocked is the AppliesTo of mod `mod` of record

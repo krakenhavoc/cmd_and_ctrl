@@ -251,6 +251,14 @@ type GeneralConfig struct {
 	// the flat ActivateBase there: Immolating Souleater paid 26 life after
 	// combat.
 	IdleCombatRows bool
+	// PriceNamedOptions answers "as this enters, choose Believe or Doubt"
+	// with the word whose declared abilities are worth more on the board,
+	// and returns a permanent of the bot's to its hand for a card when the
+	// card is worth more than replaying it (named_option.go, #7952). A
+	// prompt with a word it can't price keeps the first. Off (the baseline
+	// and `heuristic-without:PriceNamedOptions`) the first word is always
+	// taken and nothing is returned.
+	PriceNamedOptions bool
 	// RareCastEngines prices a noncreature "whenever you cast a <kind>
 	// spell" permanent a surveil looks at by what its trigger is expected
 	// to give, when the bot's own cards are seldom of the kind
@@ -275,6 +283,12 @@ type GeneralConfig struct {
 	// `heuristic-without:BaitPassesWaitTest`) any cheaper cast is bait,
 	// and the commander was cast into 79% counter risk.
 	BaitPassesWaitTest bool
+	// FreeHandCastFirst casts a spell that lets the bot cast another card
+	// from its hand free before that card (free_hand_cast_first.go).
+	FreeHandCastFirst bool
+	// CommanderFreesHolds keeps no mana open for a spell that a commander
+	// the bot controls or is casting makes free (free_with_commander.go).
+	CommanderFreesHolds bool
 	// SpecialActionValue prices a CR 116.2 special action —
 	// foretelling a card, suspending one. Positive and modest: both
 	// keywords trade this turn's mana for a cheaper or free cast
@@ -434,6 +448,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #7643: a cast that is the turn's last costs the best it bars.
 	c.PriceCastLockout = true
 	c.IdleCombatRows = true
+	c.PriceNamedOptions = true
 	// #7073: an opponent's damage amplifier is priced by its damage.
 	c.PriceOpponentAmps = true
 	// #7331: nor is an engine nothing fires worth a draw.
@@ -458,6 +473,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.CountActivationsWaitForMain = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
+	c.FreeHandCastFirst = true
+	c.CommanderFreesHolds = true
 	c.SpecialActionValue = 1.00
 	c.LeaderBoost = 1.50
 	c.SelfTargetPenalty = 1.50
@@ -533,6 +550,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.RefuseEmptyWhen = false
 	c.PriceCastLockout = false
 	c.IdleCombatRows = false
+	c.PriceNamedOptions = false
 	c.PriceOpponentAmps = false
 	c.RareCastEngines = false
 	c.BenefitsNoThreat = false
@@ -545,6 +563,8 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.BaitPassesWaitTest = false
+	c.FreeHandCastFirst = false
+	c.CommanderFreesHolds = false
 	// #4978: riders priced at nothing.
 	c.PriceRiders = false
 	c.TrinketSkipsSpentRows = false

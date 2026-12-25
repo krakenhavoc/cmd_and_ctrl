@@ -23,6 +23,7 @@ func OldB031SelfEntersWithCounters(kind string, n int) game.ReplacementEffect {
 			ev.AddCounterAtETB(kind, n)
 			return nil
 		},
+		Modification: game.ModifyEntersWithCounters(kind, n),
 	}
 }
 

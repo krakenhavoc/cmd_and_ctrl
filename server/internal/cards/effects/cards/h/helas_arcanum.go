@@ -64,7 +64,7 @@ func init() {
 					// power through the layers it changed.
 					ctx.Game.RecomputeLayersIfStaleLocked()
 					return effects.DestroyAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.Subtype("Zombie")), effects.PowerLE(3))}.Apply(ctx)
-				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}})),
+				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true, SparesSubtype: "Zombie"}})),
 		),
 		Grants: []effects.AbilityGrant{{
 			Key: helasArcanumReturn,

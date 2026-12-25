@@ -109,7 +109,7 @@ func init() {
 			effects.TriggerWithPurpose(effects.ChapterTrigger(2, effects.SagaChapterLabel("The Great Synthesis", 2, "return all non-Phyrexian creatures to their owners' hands"),
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.BounceAllMatching{Match: effects.And(effects.Creature(), effects.Not(effects.OfCreatureType("Phyrexian")))}.Apply(effects.NewContext(g, item))
-				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}}),
+				}), game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Phyrexian"}}),
 			effects.ChapterTrigger(3, effects.SagaChapterLabel("The Great Synthesis", 3, "cast any number of spells from your hand free, then exile this Saga and return it front face up"),
 				greatSynthesisChapterThree),
 		},

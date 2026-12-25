@@ -33,7 +33,7 @@ func init() {
 					effects.Do(effects.BounceAllMatching{
 						Match: effects.Except(effects.Creature(), effects.AnySubtype("Merfolk", "Kraken", "Leviathan", "Octopus", "Serpent")),
 					})),
-				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}}),
+				game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, SparesSubtype: "Merfolk,Kraken,Leviathan,Octopus,Serpent"}}),
 		},
 	})
 }

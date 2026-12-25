@@ -32,7 +32,7 @@ func init() {
 		OracleID: "3c2aec69-ffd9-4a34-888c-58adbbb99bb5",
 		Name:     "Wakening Sun's Avatar",
 		// ADR 0126 §6: Dinosaurs stay, and only when cast from your hand.
-		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
+		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, SparesSubtype: "Dinosaur"}},
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {

@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose: game.Purpose{
 			Scry:  3,
-			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, Partial: true},
+			Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 4, SparesSubtype: "Giant"},
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.ChapterTrigger(1, effects.SagaChapterLabel(name, 1, "this Saga deals 4 damage to each non-Giant creature and each planeswalker"),

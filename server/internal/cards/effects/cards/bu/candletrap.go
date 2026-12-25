@@ -31,8 +31,9 @@ func init() {
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Static:       []game.StaticAbility{effects.GrantToAttached("defender")},
 		Replacements: []game.ReplacementEffect{{
-			Watches:    []game.EventKind{game.EventDealDamage},
-			Prevention: true, // CR 615.1a — "prevent"; CR 615.12 reads it
+			Watches:     []game.EventKind{game.EventDealDamage},
+			Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
+			PreventsAll: true,
 			AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 				return src != nil && ev.Kind == game.RepEventDamage && ev.IsCombatDamage &&
 					ev.DamageAmount > 0 && src.AttachedTo.ID != uuid.Nil && ev.DamageSource == src.AttachedTo.ID

@@ -306,6 +306,12 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.FreeCastTopCount == 0 && (p.FreeCastTop == "") != (p.FreeCastMaxManaValue <= 0) {
 		fail("sets only one of FreeCastTop and FreeCastMaxManaValue (#7041)")
 	}
+	if p.FreeCastFromHandMaxMV < 0 || slot != PurposeOnCard && (p.FreeCastFromHandMaxMV != 0 || p.FreeWithCommander) {
+		fail("sets FreeCastFromHandMaxMV below zero, or it or FreeWithCommander off the card (#7974)")
+	}
+	if p.DrawStepDraws < 0 || p.DrawStepDraws != 0 && (slot != PurposeOnTriggered || p.Fires != "") {
+		fail("sets DrawStepDraws below zero, off a triggered row or beside Fires, since it says when it fires (#7974)")
+	}
 	if slot == PurposeOnCard && (p.FreeCastTop != "" || p.FreeCastTopCount > 0 || p.FreePlayExiled != "" || p.PutsCreatureFromHandOrTop) {
 		fail("declares on the card a free cast off the library, a free play from exile or a creature put onto the battlefield, which only an activated row's reader prices (#7041, #6665)")
 	}
@@ -856,6 +862,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 		if p.SacrificerPoison != 0 || p.SacrificedNoncreatureToken {
 			fail("sets SacrificerPoison or SacrificedNoncreatureToken without Fires opponent_sacrifice (#7023)")
 		}
+		if p.OwnReturnDraws != 0 {
+			fail("sets OwnReturnDraws without Fires — it is what one firing's optional return pays (#7952)")
+		}
 		if p.CastSpells != "" {
 			fail("sets CastSpells without Fires you_cast (#7080)")
 		}
@@ -933,7 +942,7 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
 	}
-	if p.TargetCounters < 0 || p.Manifests < 0 {
+	if p.TargetCounters < 0 || p.OwnReturnDraws < 0 || p.Manifests < 0 {
 		fail("has a negative amount")
 	}
 	if p.CopiesToken && p.Fires != game.FiresBecomesLevel {
@@ -1321,6 +1330,9 @@ func checkSweep(s game.Sweep, fail func(string)) {
 	}
 	if (s.AmountCounted == game.SweepCountSubtypeYouControl) != (s.CountSubtype != "") {
 		fail("sets CountSubtype without AmountCounted subtype_you_control, or that count without a subtype (#6703)")
+	}
+	if strings.Contains(s.CountSubtype+s.SparesSubtype, ", ") {
+		fail("separates the subtypes of CountSubtype or SparesSubtype with a comma and a space, want a comma alone (#7974)")
 	}
 	// judged37: a keep-one-of-each sweep is a sacrifice of everything
 	// but the kept set, declared as its upper bound.
@@ -2201,7 +2213,8 @@ func ModeWithPurpose(o game.ModeOption, p game.Purpose) game.ModeOption {
 // learn, discover, amass and the Ring tempting its controller, for a
 // purpose a constructor builds, and what r declares the spell answers
 // (#4734: Collateral Damage declared sac_outlet here, and it was dropped).
-// Only r's riders and Answers are read.
+// So is a free cast from hand (#7974). Only r's riders and Answers are
+// read.
 //
 //	Purpose: WithRiders(ForTargets(DamageToTarget(0, 4)), game.Purpose{Scry: 1}),
 func WithRiders(p, r game.Purpose) game.Purpose {
@@ -2212,6 +2225,7 @@ func WithRiders(p, r game.Purpose) game.Purpose {
 	p.Populate += r.Populate
 	p.Proliferate += r.Proliferate
 	p.Answers |= r.Answers
+	p.FreeCastFromHandMaxMV = max(p.FreeCastFromHandMaxMV, r.FreeCastFromHandMaxMV)
 	if r.Discover != 0 {
 		p.Discover = r.Discover
 	}

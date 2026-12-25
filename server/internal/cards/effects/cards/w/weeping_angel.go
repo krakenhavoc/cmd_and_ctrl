@@ -47,11 +47,12 @@ func init() {
 		},
 		Replacements: []game.ReplacementEffect{
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
-				To:     effects.ToACreature,
-				Damage: effects.CombatDamage,
-				From:   effects.FromThis(),
-				Then:   weepingAngelShuffleBody,
-				Label:  "Weeping Angel — prevent the combat damage; that creature's owner shuffles it into their library",
+				To:          effects.ToACreature,
+				Damage:      effects.CombatDamage,
+				From:        effects.FromThis(),
+				Then:        weepingAngelShuffleBody,
+				ThenIsFixed: true,
+				Label:       "Weeping Angel — prevent the combat damage; that creature's owner shuffles it into their library",
 			}),
 		},
 	})

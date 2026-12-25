@@ -41,8 +41,9 @@ func init() {
 				AppliesTo: func(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
 					return effects.B35DrawStepBegan(ev)
 				},
-				Key:    "Nekusar, the Mindrazer — that player draws an additional card",
-				Effect: effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
+				Key:     "Nekusar, the Mindrazer — that player draws an additional card",
+				Purpose: game.Purpose{DrawStepDraws: 1}, // #7974
+				Effect:  effects.Do(effects.TheDrawStepPlayerDraws{N: 1}),
 			},
 			{
 				Watches: []game.EventKind{game.EventDrawCard},
