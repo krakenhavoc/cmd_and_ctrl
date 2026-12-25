@@ -140,6 +140,14 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:FlashHoldRestKeepsMana`.
 	FlashHoldRestKeepsMana bool
+	// FlashHoldReleasesCombatDiscount does not hold a flash card that is
+	// offered below its printed mana cost by exactly the number of
+	// attacking creatures and that the bot's mana pays only at that
+	// discount: Ancient Stone Idol at {4} through another seat's
+	// six-creature attack (flash_combat_discount.go, #8218). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:FlashHoldReleasesCombatDiscount`.
+	FlashHoldReleasesCombatDiscount bool
 	// HoldModalInstants holds a modal instant whose chosen modes only hit
 	// players (Kolaghan's Command's discard and 2 damage to a player) in
 	// the bot's own main phase when it is the line's only cast, for the
@@ -380,6 +388,8 @@ func timingDefaults(c *TimingConfig) {
 	c.FlashHoldCastsTheRest = true
 	// #8200: but not with the held card's mana.
 	c.FlashHoldRestKeepsMana = true
+	// #8218: and not past a discount only this combat gives.
+	c.FlashHoldReleasesCombatDiscount = true
 	// #7718: and a modal instant fired at players.
 	c.HoldModalInstants = true
 	// #6692: a mana sink waits for the stack to resolve.
@@ -459,6 +469,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldFlashCreatures = false
 	c.FlashHoldCastsTheRest = false
 	c.FlashHoldRestKeepsMana = false
+	c.FlashHoldReleasesCombatDiscount = false
 	c.HoldModalInstants = false
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false

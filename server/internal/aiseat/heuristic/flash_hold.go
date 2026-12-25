@@ -97,6 +97,10 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #7974 (flash_second_draw.go): each opponent's draw step pays it.
 		return false
 	}
+	if p.flashCombatDiscount(st, m, card) {
+		// #8218 (flash_combat_discount.go): no later window offers it.
+		return false
+	}
 	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, card) {
 		return false
 	}
