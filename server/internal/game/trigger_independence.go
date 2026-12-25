@@ -88,6 +88,14 @@ const (
 	// event, as for FootprintDamageDrawer, read only while that player is
 	// in the game.
 	FootprintDrawStepPlayerDraws FootprintKind = "draw_step_player_draws"
+	// FootprintLeaverControllerDraws: the player who controlled the
+	// permanent whose leaving the battlefield triggered the item, as it
+	// last existed (its Trigger.Event on an EventLTB, LastKnownController,
+	// CR 603.10a), draws N cards (Takenuma's "its controller draws a
+	// card", #8089). One player fixed by the triggering event, as for
+	// FootprintDrawStepPlayerDraws, read only while the event names that
+	// player and they are in the game.
+	FootprintLeaverControllerDraws FootprintKind = "leaver_controller_draws"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -1734,14 +1742,23 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
-	case FootprintDrawStepPlayerDraws:
-		// The player whose draw step it is, from the triggering event.
-		// No draw-step event, or a player who has left the game: refused.
-		if t.Trigger == nil || t.Trigger.Event.Kind != EventBeginDrawStep {
+	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws:
+		// The player whose draw step it is, or who controlled the
+		// permanent as it left, from the triggering event. No such event,
+		// an exit with no controller stamp, or a player who has left the
+		// game: refused.
+		if t.Trigger == nil {
 			return false
 		}
-		drawer := g.playerByIDLocked(t.Trigger.Event.Actor)
-		if drawer == nil || drawer.Eliminated {
+		var who uuid.UUID
+		switch {
+		case s.Kind == FootprintDrawStepPlayerDraws && t.Trigger.Event.Kind == EventBeginDrawStep:
+			who = t.Trigger.Event.Actor
+		case s.Kind == FootprintLeaverControllerDraws:
+			who, _ = t.Trigger.Event.LeftUnderControlOf()
+		}
+		drawer := g.playerByIDLocked(who)
+		if who == uuid.Nil || drawer == nil || drawer.Eliminated {
 			return false
 		}
 		a.cards[drawer.ID] = true

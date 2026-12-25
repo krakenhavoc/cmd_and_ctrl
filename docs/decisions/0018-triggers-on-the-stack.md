@@ -6316,3 +6316,36 @@ written to disk.
   Manufactor, which replaces the token with others, stays on the list.
 
 **Back-out.** Dropping the `scalingReplacementSetAside` check in `reactorLocked` brings every prompt back.
+
+## Amendment 2026-12-25 (twenty-second) — the player who controlled a departing creature draws, with a footprint (#8089) · Accepted · S75
+
+The pass45 audit of Planechase tables (#8089) found planes' triggered rows declaring no footprint, so a batch with one
+always asked. The largest was Takenuma's "whenever a creature leaves the battlefield, its controller draws a card": a
+wipe under it asked for the order of ten draws beside Solemn Simulacrum's, Skullclamp's or Super Shredder's trigger.
+
+1. **One step.** `FootprintLeaverControllerDraws` ("leaver_controller_draws"): the player who controlled the permanent
+   whose leaving triggered the item, as it last existed on the battlefield (CR 603.10a: the triggering `EventLTB`'s
+   `LastKnownController` stamp), draws N cards. It is read as `FootprintDrawStepPlayerDraws` is (seventh amendment), for
+   that one player, and only while the event carries the stamp and the player is in the game; an exit with no stamp is
+   refused. The primitive is `effects.TheLeaverControllerDraws`; Takenuma's draw row is now
+   `Do(TheLeaverControllerDraws{N: 1})`, keeping its slot and so its catalog ref. With a stamp it draws for that player
+   even when the card itself can no longer be found (a token that left), as the printed text says; with none it falls
+   back to the card's controller as it sits now, as before.
+2. **The argument.** The player is fixed by the triggering event before the batch exists, so the step draws for the
+   same player in every order, and two draws commute. A draw watcher still reacts, and a player who
+   would draw from an empty library is still the elimination rule's. The plane's source being in the command zone
+   changes nothing the step reads.
+3. **Not covered.** Takenuma's chaos bounce, Agyrem's two "return it at the beginning of the next end step" rows and
+   Ten Wizards Mountain's two rows still declare no footprint and keep asking (#8089 stays open for them).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheLeaverControllerDraws` draws for the stamped controller and does
+  nothing else.
+- `effects/tests/to/trigger_independence_takenuma_8089_test.go`: a wipe of Zulaport Cutthroat and three creatures under
+  Takenuma (four draws beside three drains) resolves with no prompt, each controller draws, and the drains land. Scrawling
+  Crawler on the board, or an opponent with an empty library, still asks.
+
+**Back-out.** Restoring Takenuma's closure body brings the prompt back.

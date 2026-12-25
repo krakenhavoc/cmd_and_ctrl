@@ -53,6 +53,10 @@ type conformanceCase struct {
 	// drawStep gives the item a triggering draw step: an opponent's
 	// (TheDrawStepPlayerDraws, #7984).
 	drawStep bool
+	// left gives the item a triggering exit: an opponent's creature left
+	// the battlefield under that opponent's control
+	// (TheLeaverControllerDraws, #8089).
+	left bool
 	// setup arranges the board before the probe, under the write lock:
 	// an If's condition made to hold (#3033).
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
@@ -124,7 +128,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
 	// #7984: Howling Mine's and Rites of Flourishing's "that player".
-	"TheDrawStepPlayerDraws":         {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
+	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
+	// #8089: Takenuma's "its controller draws a card".
+	"TheLeaverControllerDraws":       {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
 	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
 	"Gap8DrainItemAmount":            {step: effects.Gap8DrainItemAmount{}, amount: 2},
@@ -484,6 +490,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.drawStep {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
+				}
+			}
+			if c.left {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventLTB, CardID: uuid.New(), LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
 				}
 			}
 			steps, ok := effects.StepFootprints(c.step)

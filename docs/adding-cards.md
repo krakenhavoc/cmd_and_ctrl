@@ -9319,6 +9319,9 @@ the player or planeswalker it's attacking", or with `ToDefendingPlayer`
 `TheDrawStepPlayerDraws` (an "at the beginning of each player's draw
 step" row's "that player draws N additional cards", read off the
 triggering draw step, #7984),
+`TheLeaverControllerDraws` (a "whenever a creature leaves the
+battlefield" row's "its controller draws N cards", read off the
+triggering exit's controller as the creature last existed, #8089),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is
