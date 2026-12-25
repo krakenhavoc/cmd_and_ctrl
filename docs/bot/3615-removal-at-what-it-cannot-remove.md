@@ -143,6 +143,26 @@ at once (CR 400.7) and is worth nothing. `heuristic-noexileindestructible`,
 `heuristic-nostackshrinks` and `heuristic-noflickers` turn them off, and
 `heuristic-noremovalpicks` all three.
 
+A destroy pick is worth what its controller pays to keep the creature
+(`Config.DestroySeesKeptPicks`, `destroy_kept_picks.go`, #8222). bot120's
+audit had four destroys aimed at Yahenni, Undying Partisan, whose
+"Sacrifice another creature: Yahenni gains indestructible" costs no
+mana, and each was answered with a sacrifice. The bot already read those
+saves when it blocks (`killSaveCap`) and when it sweeps
+(`freeSaveShare`). Now a plain pick at an opposing creature, of a cast
+that declares no exile or bounce, keeps at most three things. One is the
+cheapest free save (`freeSaveCost`, the block's two reads: a `survive`
+row with a `Saves` class on another permanent for no mana, or the
+creature's own free row and its cheapest fodder). Another is
+`IndestructibleShare` for a creature that returns by itself
+(`returnsByItself`, Bloodghast). The last is its price less what it
+comes back as, for one that returns as a noncreature
+(`returnsAsNoncreature`, Enduring Curiosity). An exile keeps the whole
+price, so Path to Exile goes where Terminate would be wasted.
+`heuristic-without:DestroySeesKeptPicks` turns it off, and
+`BaselineConfig` leaves it off
+([measurement](../bot-measurements/8222-a-destroy-sees-what-its-pick-keeps.md)).
+
 With `Config.PriceStackRemoval` (`stack_doom.go`), the removal already
 on the stack that `PriceStackDoom` reads includes an instant or a
 sorcery that declares `remove` and declares nothing else for its pick:

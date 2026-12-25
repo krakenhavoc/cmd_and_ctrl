@@ -1612,6 +1612,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	// removed by the pick (wasted_targets.go).
 	waste, idleProxy := p.wastedTargetsValue(st, card, cp, targets, castEntry)
 	targetV -= waste
+	// #8222: nor one its controller keeps for free (destroy_kept_picks.go).
+	targetV -= p.keptPicksWaste(st, card, cp, targets, castEntry)
 	if p.onlyRemovesOwn(st, card, cp, targets) {
 		// #7631 (own_removal.go): it does nothing else.
 		idleProxy = 1

@@ -238,6 +238,14 @@ type AnswerConfig struct {
 	// Off (the baseline and `heuristic-without:FuelOrderSeesDoom`) it is
 	// ordered by its whole board value and can fall past the cap.
 	FuelOrderSeesDoom bool
+	// DestroySeesKeptPicks prices a cast's destroy pick at an opposing
+	// creature at no more than its controller pays to keep it: its
+	// cheapest free save (Yahenni's sacrifice, Selfless Spirit), a share
+	// for one that returns by itself, its body for one that returns as a
+	// noncreature (destroy_kept_picks.go, #8222, bot120). Off (the
+	// baseline and `heuristic-without:DestroySeesKeptPicks`) the pick is
+	// priced as removed.
+	DestroySeesKeptPicks bool
 	// PriceAnswers reads the answers an activated row declares (ADR
 	// 0142 decision 6, answers.go). In a window with something on the
 	// stack, an untargeted protect, pump or prevent row on a creature
@@ -1142,6 +1150,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DoomedCounterBar = -1.00
 	// #8143: and the outlet offers that payment on a wide board.
 	c.FuelOrderSeesDoom = true
+	// #8222: and a destroy sees what its pick's controller keeps.
+	c.DestroySeesKeptPicks = true
 	c.PriceAnswers = true
 	c.PriceAnswerOnlyRows = true
 	// #7620: a stun is not removal, a life-loss draw waits for combat,
@@ -1198,6 +1208,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false
 	c.FuelOrderSeesDoom = false
+	c.DestroySeesKeptPicks = false
 	// ADR 0142 decision 6: declared answers.
 	c.PriceAnswers = false
 	c.PriceAnswerOnlyRows = false
