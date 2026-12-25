@@ -234,6 +234,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := st.ownLandTypePickValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8336: High and Dry Black Market's modes and Two Streams
+		// Facility's choice (planar_prompts.go).
+		if v, why, ok := p.planarPromptValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #6901: a Food or a Treasure (food_treasure.go).
 		if p.cfg.FoodByLife {
 			if v, why, ok := st.foodTreasureValue(ch, cp.OptionIndex, p.cfg.FoodReadsThreat); ok {
@@ -907,6 +912,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #6764: Ugin's Mastery's free turn face up (free_face_up.go).
 		if v, ok := p.faceUpGiftValue(st, ch, cp.CardIDs); ok {
 			return v, "turn our own face up for free"
+		}
+		// #8336: Circus of the Sun's return for its power in cards
+		// (planar_prompts.go).
+		if v, ok := p.circusReturnValue(st, ch, cp.CardIDs); ok {
+			return v, "return our flyers for their power in cards"
 		}
 		// #7365: Myr Battlesphere's tap X for X damage (tap_x_hit.go).
 		if v, ok := p.tapXHitValue(st, ch, cp.CardIDs, lookup); ok {

@@ -259,9 +259,20 @@ func LargestOpposingManaValue(ctx *Context) int {
 // pick is a restore point: the permanent and the placer ride the prompt
 // as its carry, and the kind is read off the option that was chosen.
 func PutChosenCounterOn(ctx *Context, by, target uuid.UUID, question string, kinds []string) error {
+	// #8336: when every kind is a keyword counter (CR 122.1b), each
+	// option says which keyword it puts on the permanent, as The Night of
+	// the Doctor's do (#7834), so a bot can price it. A mix with a
+	// +1/+1 counter says nothing, since only the keywords would be priced.
+	keywords := len(kinds) > 0
+	for _, kind := range kinds {
+		keywords = keywords && game.IsKeywordCounter(kind)
+	}
 	options := make([]game.ChoiceOption, len(kinds))
 	for i, kind := range kinds {
 		options[i] = game.ChoiceOption{Label: CounterOptionLabel(kind)}
+		if keywords {
+			options[i].Grants, options[i].GrantsTo, options[i].GrantsStays = kind, []uuid.UUID{target}, true
+		}
 	}
 	return PickOption{
 		Question: question,
