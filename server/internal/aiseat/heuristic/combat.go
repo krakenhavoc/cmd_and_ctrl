@@ -472,6 +472,14 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		return d, true
 	}
 
+	// #8117: the creatures the bot's own sweep removes after combat
+	// swing first (swing_before_sweep.go).
+	if len(push) == 0 && len(secured) == 0 {
+		if d, ok := p.sweepSwingAttack(st, moves, focus); ok {
+			return d, true
+		}
+	}
+
 	// #7284: the reserve yields to the priced crack-back while the bot
 	// lives through the worst one the table shows (attack_reserve.go).
 	if keepHome > 0 && bodies <= keepHome && p.reserveYields(st) {

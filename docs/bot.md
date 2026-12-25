@@ -10105,6 +10105,41 @@ every blocker and sparing the Vampires, Austere Command's artifacts and
 enchantments) is cast as before. `BaselineConfig()` turns it off;
 `heuristic-sweepfirst` seats today's heuristic without it.
 
+### The creatures a sweep kills attack before it (#8117, S75)
+
+A creature of the bot's that its own sweep removes has nothing to lose
+by attacking first. A blocker that kills it only does what the sweep
+would, and there is no crack-back to stay home for once the board is
+gone. In bot99's games, 5 of 20 first-main wipes removed every creature
+the bot could attack with. In 3 of them an opponent had nothing that
+could block. One was Fumigate in seed 9900207 round 8, which destroyed
+six creatures (11 power) while seat 0 had no untapped blocker for the
+Vampire Demon or the Bird.
+
+With `Config.SwingBeforeSweep` (on, `swing_before_sweep.go`), the bot
+waits when all of these hold in its first main phase, with combat still
+to come:
+- its pick is a sweep that isn't an instant;
+- the sweep removes all of every creature it can attack with this turn,
+  at least one of which has power;
+- those creatures with an opponent that no untapped creature can block
+  them at have 2 or more power between them, so the damage is certain;
+- the sweep's mana cost isn't reduced on this board (Blasphemous Act's
+  reduction is gone once combat kills some creatures).
+
+It plays its land drop or goes to combat instead, as `SweepAfterKill`
+does. The creatures are remembered for the turn. In declare attackers,
+each one attacks before any other attack plan, without an attack tax. It
+goes at the seat with no creature that could block it, and on a tie at
+the attack focus. The sweep is priced again in the second main phase.
+
+A sweep that some attacker lives through is cast first, because it
+clears that creature's blockers. Anya, Merciless Angel was
+indestructible under Austere Command in 9900100. `BaselineConfig()`
+turns the switch off, and `heuristic-without:SwingBeforeSweep` seats the
+heuristic without it. Measurements:
+[bot-measurements/8117-swing-before-sweep.md](bot-measurements/8117-swing-before-sweep.md).
+
 ### The swing that kills goes before development (#6724, S75)
 
 In A 5022 sw (#3615 round 9) Craterhoof had resolved and 30-power

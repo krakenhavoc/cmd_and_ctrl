@@ -2668,6 +2668,13 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-sweepfirst`.
 	SweepAfterKill bool
+	// SwingBeforeSweep keeps a sorcery-speed sweep for the second main
+	// phase when it removes every creature of the bot's that can attack
+	// this turn, and sends those creatures to attack first, at the seat
+	// least likely to block them (swing_before_sweep.go, #8117). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:SwingBeforeSweep`.
+	SwingBeforeSweep bool
 	// SweepAfterKillTokens has SweepAfterKill's after-the-sweep swing
 	// meet the creature tokens the sweep's deaths make for each defender
 	// (a Hangarback Walker's Thopters, Wurmcoil's Wurms) as blockers
@@ -8444,6 +8451,8 @@ func DefaultConfig() Config {
 		RemovalNetsFaceDown: true,
 		// #6724: the swing that kills goes before a sweep.
 		SweepAfterKill: true,
+		// #8117: and the creatures a sweep removes attack before it.
+		SwingBeforeSweep: true,
 		// #7738: a Hangarback's Thopters block the swing the sweep left.
 		SweepAfterKillTokens: true,
 		// #7715: removing Aurelia opens Valgavoth's commander hit.
@@ -10651,6 +10660,7 @@ func BaselineConfig() Config {
 	c.KillCountsFaceDown = false
 	c.RemovalNetsFaceDown = false
 	c.SweepAfterKill = false
+	c.SwingBeforeSweep = false
 	c.SweepAfterKillTokens = false
 	c.OpensCommanderTrack = false
 	c.SweepSeesFreeSaves = false
@@ -11504,6 +11514,10 @@ type Policy struct {
 	// hasteMoves is the haste Equipment equipped in the bot's own
 	// precombat main phase this turn (#7207, haste_equip_move.go).
 	hasteMoves *turnEquipMoves
+	// swing is the creatures of the bot's that the sweep it put off to
+	// the second main phase removes this turn (#8117,
+	// swing_before_sweep.go).
+	swing *sweepSwing
 	// splitMoves is the Equipment equip_split.go moved this turn (#7150).
 	splitMoves *turnEquipMoves
 	// hasteRuns is the dry runs Rank and decide share within one
@@ -12304,6 +12318,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	}
 	if d2, ok := p.sweepAfterKill(st, in.Moves, d); ok {
 		// #6724 (sweep_after_kill.go): the swing that kills goes first.
+		d, plan = d2, nil
+	} else if d2, ok := p.swingBeforeSweep(st, in.Moves, d); ok {
+		// #8117 (swing_before_sweep.go): and the creatures the sweep
+		// removes swing before it.
 		d, plan = d2, nil
 	} else if d2, ok := p.developAfterKill(st, in.Moves, d); ok {
 		// #6724 (develop_after_kill.go): before a cast that adds nothing
