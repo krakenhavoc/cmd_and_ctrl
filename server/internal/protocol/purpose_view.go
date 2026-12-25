@@ -209,6 +209,10 @@ type PurposeView struct {
 	// "Search your library ..." (#6696, Harrow). Not an amount: Priced
 	// ignores it.
 	SearchesLibrary bool `json:"searches_library,omitempty"`
+	// SearchesForX: a spell with {X} in its cost that searches for a card
+	// of mana value X or less (#8076, Green Sun's Zenith, Finale of
+	// Devastation). Not an amount: Priced ignores it.
+	SearchesForX bool `json:"searches_for_x,omitempty"`
 	// EntersReanimates: the card types its enters trigger returns from
 	// its controller's graveyard to the battlefield (#7900, Phyrexian
 	// Delver "creature").
@@ -1017,6 +1021,8 @@ func (p *PurposeView) Priced() bool {
 	// Nor does that a spell searches its controller's library (#6696,
 	// flash_before_search.go).
 	q.SearchesLibrary = false
+	// Nor that its search grows with X (#8076, x_tutor_wait.go).
+	q.SearchesForX = false
 	// And an enters trigger's reanimation (#7900, enter_reanimate.go).
 	q.EntersReanimates, q.EntersReanimatesLosesLife = "", false
 	// So is a symmetric upkeep damage engine (#6793, symmetric_damage.go).
@@ -1741,6 +1747,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		EntersDrawsWith:             p.EntersDrawsWith,
 		EntersTreasuresPer:          p.EntersTreasuresPer,
 		SearchesLibrary:             p.SearchesLibrary,
+		SearchesForX:                p.SearchesForX,
 		EntersReanimates:            p.EntersReanimates,
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife,
 		EntersDestroys:              p.EntersDestroys,

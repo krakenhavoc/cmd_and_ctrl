@@ -445,6 +445,13 @@ type Purpose struct {
 	// off a spell on the stack, for its own "whenever an opponent searches
 	// their library" triggers. Not an amount.
 	SearchesLibrary bool
+	// SearchesForX is set on a spell with {X} in its cost whose own
+	// instruction searches for a card "with mana value X or less" (#8076):
+	// Green Sun's Zenith, Finale of Devastation (which searches the library
+	// and/or the graveyard, so declares no SearchesLibrary), Chord of
+	// Calling. Its find grows with X, so the bot weighs this turn's X
+	// against next turn's. Declared on the card only. Not an amount.
+	SearchesForX bool
 	// EntersReanimates is set on a creature card whose "When this
 	// enters" trigger returns one target card from its controller's
 	// graveyard to the battlefield (#7900): the card types it can return,
@@ -3311,6 +3318,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		EntersDrawsWith:             cmp.Or(p.EntersDrawsWith, o.EntersDrawsWith),
 		EntersTreasuresPer:          cmp.Or(p.EntersTreasuresPer, o.EntersTreasuresPer),
 		SearchesLibrary:             p.SearchesLibrary || o.SearchesLibrary,
+		SearchesForX:                p.SearchesForX || o.SearchesForX,
 		EntersReanimates:            cmp.Or(p.EntersReanimates, o.EntersReanimates),
 		EntersReanimatesLosesLife:   p.EntersReanimatesLosesLife || o.EntersReanimatesLosesLife,
 		EntersDestroys:              cmp.Or(p.EntersDestroys, o.EntersDestroys),

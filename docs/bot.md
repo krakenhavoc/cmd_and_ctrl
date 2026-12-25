@@ -1286,6 +1286,18 @@ Razorkin Needlehead declare their `drawer_loses_life: 1`.
 `BaselineConfig()` turns it off; `heuristic-counterbodyonly` seats today's
 heuristic without it.
 
+**A counter reads the life a spell takes** (#8141, `CounterPricesLifeLoss`,
+`counter_life_loss.go`). A spell with no sweep and no target of the bot's
+was priced at half `SpellPerMana` a mana of its mana value, so Force of
+Negation was held under an Exsanguinate for 14 at 8 life (seed 10702002,
+bot107) and the bot lost to it. The counter now adds the life the spell
+declares the bot loses, read as `stackLossAtMe` reads it one item at a time
+(`itemLossAtMe`): damage or life loss to each opponent, or at the bot, at
+the item's X. The loss is priced on the `lifeLossCost` curve, with
+`CrackBackDeath` added when it kills the bot, and a counter at such a spell
+is never kept. `BaselineConfig()` turns it off;
+`heuristic-without:CounterPricesLifeLoss` seats today's heuristic without it.
+
 **A Food feeds a life-gain payoff** (#7080, `FoodFeedsLifePayoffs`,
 `food_life.go`). A Food's "{2}, {T}, Sacrifice this artifact: You gain 3
 life" declares `life_gain: 3` (owner decision, 2026-12-23), on the token, on
@@ -3897,6 +3909,12 @@ risk at 40% or more, the bot casts a cheaper spell first as bait,
 or holds the key spell for a later turn when that is worth more after a
 turn's tempo. One spell waits at most two turns a game, and nothing waits
 with the bot at 10 life or less. Off: `heuristic-without:WaryOfOpenCounters`.
+
+A bait that is itself a key spell meets the same wait test first
+(#8142, `BaitPassesWaitTest`, `counter_wary_bait.go`). If the test would
+hold that spell at the table's risk, it is no bait. In seed 10702003
+(bot107), Satya was cast from the command zone as bait before Blaster Hulk
+at 79% risk and countered. Off: `heuristic-without:BaitPassesWaitTest`.
 
 ### Which loyalty ability, and when (#7620, S75)
 
@@ -9352,6 +9370,23 @@ off in the arena's `heuristic-nokeepmana`) come in this order:
    bot untaps. A creature with a restricted row (Delighted Halfling) is
    left to the engine, which spends restricted mana first where it may.
 4. **A land or rock with a non-mana activated ability.**
+
+**A mana rock's ramp target comes first (#8120).** With
+`Config.RockKeepsRampTarget` (on, `keep_mana_rock.go`), a mana rock paid
+for in the bot's own main phase reserves, ahead of item 1, the cards it
+ramps into. These are the sorcery-speed cards in hand with a mana cost
+and no {X}, and the bot's commanders in the command zone at their tax,
+costliest first. Between two that cost the same, the one with more
+coloured symbols goes first, then a commander. The rock's own mana pays
+each target's generic first, and then a coloured symbol it makes. Each
+target that the sources left after the rock can pay is reserved, a step
+apart, at prices above every held instant's. A turn plan that casts the
+rock first spends the turn's mana on what follows it, so holding mana up
+has to wait. Before this, the reserve read the hand only and could not
+count the rock's mana. On seed 10010000, Mind Stone was paid with the
+only Mountain before Bello, Bard of the Brambles. On 10010300, Sol Ring
+was paid with Atsushi's second red source while Terminate's reserve held
+the first. `heuristic-without:RockKeepsRampTarget` turns it off.
 
 Inside a reserve, a creature or a utility land is taken before a plain
 source that is just as flexible, so the reserve keeps it untapped too. If
@@ -16566,6 +16601,22 @@ castable from the graveyard now (`castable_here`, or an alternative cost on
 offer). Outside the bot's turn Muldrotha's permission is shut, so the view
 does not say so and the row keeps its price. `BaselineConfig()` turns it off;
 `heuristic-without:ReturnRowSkipsCastable` seats today's heuristic without it.
+
+## No regrowth into a hand the cleanup trims (#8136, S75)
+
+Phyrexian Reclamation's return was priced at the card's worth in hand
+whatever the hand held, so the mkc-revenant-recon seat paid {1}{B} and 2 life
+with its last mana into a hand of seven, four turns running (seed 10200303,
+rounds 7 to 10), and the cleanup discarded a card each time. With
+`Config.ReturnReadsHandRoom` (`return_hand_room.go`), on the bot's own turn,
+an activation that does nothing but return the bot's graveyard cards to its
+hand ranks below the pass when the hand has no room for them through the
+cleanup. The room is the maximum hand size less the cards held, the same
+source's returns already on the stack and, before the draw step, the card it
+draws, plus one play the bot can still make after paying: a land drop with a
+land in hand, or a card the mana left casts. `BaselineConfig()` turns it off;
+`heuristic-without:ReturnReadsHandRoom` seats today's heuristic without it.
+[Measurement](bot-measurements/8136-no-regrowth-into-a-full-hand.md).
 
 ## A free counter goes where it does the most (#7618, S75)
 

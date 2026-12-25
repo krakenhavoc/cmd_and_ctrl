@@ -26,9 +26,9 @@ import (
 // activatable: it costs {2}, taps the land, and adds nothing. That is
 // the printed card.
 //
-// Not auto-tappable: the planner funds a mana component only for a
-// static output (#2455), and this one is computed. The player floats
-// the {2} and clicks.
+// Auto-tappable since #8133: the costed planner (#2455) funds the {2}
+// from the plan's other sources and reads the Swamp count when it plans,
+// while the payer has no mana floating.
 //
 // No simplification.
 func init() {

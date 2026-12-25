@@ -83,6 +83,10 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	if p.cfg.PlanLandRefunds {
 		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()
 	}
+	if p.cfg.RockKeepsRampTarget {
+		// #8120: a rock's payment keeps the card it ramps into.
+		k.rocks, k.ramps = st.rockRampTargets(manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana})
+	}
 	return func(cast legal.ManaKeepCast, c legal.TargetCandidate) float64 {
 		return k.price(cast.Spell.String(), cast.Mana, c.ID.String())
 	}
@@ -117,6 +121,11 @@ type manaKeep struct {
 	// mana sources that are not lands, kept out of their payment
 	// (keepRefundPrice, plan_land_refunds.go).
 	landsPay, nonland map[string]bool
+	// rocks are the mana rocks in hand with the mana each makes, and
+	// ramps the cards they may ramp into, costliest first
+	// (Config.RockKeepsRampTarget, keep_mana_rock.go).
+	rocks map[string][]manaUnit
+	ramps []keepRamp
 }
 
 // newManaKeep reads the bot's untapped sources and the cards in hand
@@ -215,8 +224,10 @@ func (k *manaKeep) reserve(spell string, cast manaCost) map[string]float64 {
 	for _, sym := range cast.colored {
 		castColours |= sym & manaAny
 	}
+	// #8120 (keep_mana_rock.go): a rock keeps what it ramps into first.
+	ramped := k.reserveRampTargets(spell, cast, castColours, taken, out)
 	for _, h := range k.held {
-		if h.id == spell {
+		if h.id == spell || ramped[h.id] {
 			continue
 		}
 		// The reserve leaves the cast payable, or it is not made. Its

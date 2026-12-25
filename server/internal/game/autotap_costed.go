@@ -80,9 +80,12 @@ import (
 // Weaker than printed, never stronger — each one is a card the player
 // still activates by hand from its ability menu:
 //
-//   - an ability whose output is computed (ProducedFunc, a derived or
-//     paid-for output): Cabal Coffers, Nykthos, Doubling Cube, which
-//     reads the very pool the plan is filling;
+//   - a derived or paid-for output (DerivedMatch, ProducedForPaid), and
+//     a computed one (ProducedFunc) while the payer has mana floating:
+//     Doubling Cube reads the very pool the plan is filling. With the
+//     pool empty a computed output is planned as it reads now (tap45),
+//     so Cabal Coffers and Nykthos fund a big cast and the Cube, which
+//     then doubles nothing, is no source;
 //   - an ability with spend riders or a pre-rider (Opal Palace);
 //   - a cost with {X}, Phyrexian, snow or a widened symbol, or one
 //     that makes fewer mana than it costs;
@@ -121,10 +124,15 @@ func (g *Game) autoTapCostedCost(asker uuid.UUID, source Card, a ManaAbilityShap
 //
 // Caller must hold g.mu.
 func (g *Game) autoTapCostedPrice(asker uuid.UUID, source Card, a ManaAbilityShape) (ParsedCost, bool) {
-	// The planner books a static output. A computed one may read what
-	// the plan changes (Doubling Cube reads the pool), and a pre-rider
-	// or a spend rider is a closure it cannot price.
-	if a.ProducedFunc != nil || a.DerivedMatch != nil || a.ProducedForPaid != nil ||
+	// The planner books the output it reads now. A pre-rider or a spend
+	// rider is a closure it cannot price, and a derived or paid-for
+	// output depends on the payment itself. A computed output
+	// (ProducedFunc) is admitted (tap45): Cabal Coffers counts Swamps and
+	// Nykthos counts devotion, which no tap changes. The one that reads
+	// what the plan changes, Doubling Cube's pool, is kept out by the
+	// gather (costedComputedOutputOK), which plans a computed output only
+	// while the payer's pool is empty, so the Cube reads nothing there.
+	if a.DerivedMatch != nil || a.ProducedForPaid != nil ||
 		a.PreRider != nil || len(a.SpendRiders) > 0 || a.Random != nil {
 		return ParsedCost{}, false
 	}
@@ -142,6 +150,27 @@ func (g *Game) autoTapCostedPrice(asker uuid.UUID, source Card, a ManaAbilitySha
 		}
 	}
 	return priced, true
+}
+
+// costedComputedOutputOK reports whether a gather may plan the costed
+// candidate `a` (tap45). A computed output (ProducedFunc) is read when
+// the plan is made, so it is planned only while the payer's own pool is
+// empty: then an output that reads the pool (Doubling Cube's "double the
+// unspent mana") makes nothing and is no source, and one that reads the
+// board (Cabal Coffers' Swamps, Nykthos's devotion) reads what the
+// activation will. The executor re-finds the ability without this test,
+// once the plan's own mana is in the pool. Every plan is still carried out
+// on a clone first (planFundsLocked), so an output that changes in between
+// (a counted permanent the plan sacrifices) refuses the plan with nothing
+// tapped rather than paying wrong.
+//
+// Caller must hold g.mu.
+func (g *Game) costedComputedOutputOK(controller uuid.UUID, a *ManaAbilityShape) bool {
+	if a == nil || a.ProducedFunc == nil {
+		return true
+	}
+	p := g.playerByIDLocked(controller)
+	return p != nil && p.ManaPool.Total() == 0
 }
 
 // autoTapCostedAbilitiesFor is autoTapAbilitiesFor for the abilities

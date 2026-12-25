@@ -59,8 +59,16 @@ func ninjutsuRow(card *protocol.CardView) *protocol.ActivatedAbilityView {
 }
 
 // holdsNinja reports whether m casts a Ninja the bot keeps in hand for
-// this turn's ninjutsu (see the file comment).
+// this turn's ninjutsu (see the file comment), or, with
+// Config.NinjutsuKeepsMana, another cast that spends the mana that
+// ninjutsu needs (spendsNinjutsuMana).
 func (p *Policy) holdsNinja(st *state, m legal.Move) bool {
+	return p.holdsNinjaCast(st, m) || p.spendsNinjutsuMana(st, m)
+}
+
+// holdsNinjaCast reports whether m casts a Ninja the bot keeps in hand
+// for this turn's ninjutsu.
+func (p *Policy) holdsNinjaCast(st *state, m legal.Move) bool {
 	if !p.cfg.HoldNinjas || !st.myTurn || !st.sorcerySpeed || !attackAhead(st.step) || m.Kind != legal.KindCast {
 		return false
 	}
@@ -141,4 +149,77 @@ func (st *state) noBlockerFor(defender string, atk *protocol.CardView) bool {
 		}
 	}
 	return true
+}
+
+// spendsNinjutsuMana is #8146's Config.NinjutsuKeepsMana. HoldNinjas
+// keeps the Ninja in hand for the declare-blockers step, but not the
+// mana its ninjutsu needs there: any other precombat cast could take
+// the turn below the ninjutsu cost. judged75 (`judged-62e97aa1-903-s2`,
+// seed 7575106, round 6): with six mana, an unblocked Thieving Skydiver
+// and Orochi Soul-Reaver (ninjutsu {3}{B}) in hand, the bot cast
+// Forger's Foundry and Slither Blade, which left two. The Skydiver hit
+// alone, and the next round it did the same beside Arvinox.
+//
+// So, in the window where the Ninja's own cast is held, another cast
+// waits for after combat when the mana left once it is paid, plus what
+// a mana rock it casts makes (an artifact taps the turn it enters, CR
+// 302.6 binds creatures only), no longer pays the cheapest held Ninja's
+// ninjutsu. If no attacker gets through, the second main phase still
+// offers the cast with the same mana. A creature with haste is not held:
+// it could attack this turn. Neither is a cast the bot can't pay now.
+func (p *Policy) spendsNinjutsuMana(st *state, m legal.Move) bool {
+	if !p.cfg.NinjutsuKeepsMana || !p.cfg.HoldNinjas || !st.myTurn || !st.sorcerySpeed || !attackAhead(st.step) ||
+		m.Kind != legal.KindCast || st.seat == nil {
+		return false
+	}
+	cp := decode[castParams](m.Params)
+	card := st.castSource(cp.InstanceID)
+	if card == nil || isLand(card) || ninjutsuRow(card) != nil || isCreature(card) && hasKeyword(card, "haste") {
+		return false
+	}
+	need, ok := p.heldNinjutsuCost(st)
+	if !ok {
+		return false
+	}
+	cost, ok := st.planCastCost(m, card, cp)
+	if !ok {
+		return false
+	}
+	mm := p.manaModel(st)
+	rest, ok := payMana(st.manaAvailable(mm), cost, nil)
+	if !ok {
+		return false
+	}
+	if isArtifact(card) && !isCreature(card) {
+		if src, ok := manaSourceOf(card, mm); ok && src.input == 0 {
+			rest = append(rest, src.units...)
+		}
+	}
+	_, ok = payMana(rest, need, nil)
+	return !ok
+}
+
+// heldNinjutsuCost is the cheapest ninjutsu cost among the Ninjas in
+// hand whose cast holdsNinjaCast holds now, and whether there is one.
+func (p *Policy) heldNinjutsuCost(st *state) (manaCost, bool) {
+	var best manaCost
+	found := false
+	for i := range st.seat.Hand.Cards {
+		c := &st.seat.Hand.Cards[i]
+		row := ninjutsuRow(c)
+		if row == nil || !isCreature(c) || row.ManaCost == "" || manaValue(row.ManaCost, 0) >= manaValue(c.ManaCost, 0) {
+			continue
+		}
+		cost := parseManaCost(row.ManaCost, 0)
+		if _, ok := payMana(st.manaAvailable(p.manaModel(st)), cost, nil); !ok {
+			continue
+		}
+		if !found || cost.total() < best.total() {
+			best, found = cost, true
+		}
+	}
+	if !found || !st.unblockedAttackerAhead(p.cfg.HoldNinjasPastBlockers) {
+		return manaCost{}, false
+	}
+	return best, true
 }

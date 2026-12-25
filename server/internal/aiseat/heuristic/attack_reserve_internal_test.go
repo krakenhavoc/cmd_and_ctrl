@@ -101,6 +101,9 @@ func TestTheAttackReserveKeepsTheOnlyBlockerFromAKill(t *testing.T) {
 	}
 	unreserved := DefaultConfig()
 	unreserved.AttackReserve = 0
+	// #8135's dogpile death term (crack_focus.go) prices the same kill
+	// and keeps them home on its own; without it the reserve is the guard.
+	unreserved.CrackBackFocus = false
 	if d, err = NewWithConfig(unreserved).Decide(context.Background(), in); err != nil {
 		t.Fatal(err)
 	}

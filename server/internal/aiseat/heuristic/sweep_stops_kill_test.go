@@ -30,6 +30,9 @@ func stopsKillPick(t *testing.T, on bool, in aiseat.Input) string {
 	t.Helper()
 	cfg := heuristic.DefaultConfig()
 	cfg.SweepStopsNextKill = on
+	// #8130's reserve share also casts a wipe in front of a lethal board;
+	// off here, so these tests show SweepStopsNextKill alone.
+	cfg.WipeReserveUnderPressure = false
 	d := decide(t, heuristic.NewWithConfig(cfg), in)
 	t.Logf("on=%v: %s", on, d.Reason)
 	return chose(t, in, d)

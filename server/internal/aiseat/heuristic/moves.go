@@ -663,6 +663,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if !across && p.returnsOnlyCastable(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
 			return emptyActivation, "return to hand: already castable from the graveyard"
 		}
+		// #8136 (return_hand_room.go): a return to a hand the cleanup
+		// would discard it from.
+		if !across && p.returnPastHandRoom(st, m, src, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "return to hand: no room in hand, the cleanup would discard it"
+		}
 		// #2777: a free activation the bot already made this turn
 		// buys nothing more (free_repeat.go).
 		if !across && p.repeatsFreeActivation(st, m) {
@@ -1516,6 +1521,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.strandsCastPick(st, card, m, cp) {
 		return castPickDeclined, "cast declined: the spell it exiles could not be paid for this turn, held for a turn with the mana (#7322)"
 	}
+	// #8076: a Zenith at a small X, held for next turn's bigger one
+	// (x_tutor_wait.go).
+	if p.xSearchWaits(st, card, cp) {
+		return xSearchDeclined, "cast declined: next turn's X searches for much more (#8076)"
+	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
@@ -1655,6 +1665,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this cast names, so an overloaded Rift is a sweep and a
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
+		// #8140 (saga_chapter_sweep.go): a Saga's chapter I wipe.
+		if p.cfg.PriceSagaChapterSweep {
+			ps.sweeps = append(ps.sweeps, sagaChapterOneSweeps(card, ps)...)
+		}
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced
@@ -1810,7 +1824,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// mana now, which a card being pitched to a cost is not.
 		// #6658 (wipe_reserve.go): a wipe spent now is not kept for
 		// the board the opponents' hands still hold.
-		v -= st.wipeReserve(p.cfg, ps.sweeps)
+		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
+		// bot's life the board it takes could swing for.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {
