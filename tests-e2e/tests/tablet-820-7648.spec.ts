@@ -12,6 +12,7 @@ import { adminMoveByName, findCardOnBattlefield, openAdminClient } from "./s19-h
 //     opening-hands roll-call spilled out of its box and over the board.
 //   - An opponent with an enchantment, an artifact and lands had the first
 //     one cut off at their panel's edge.
+//   - The labels of those three groups sat at different heights.
 
 const NAMED = ["Sol Ring", "Rhystic Study"];
 const DECK =
@@ -112,6 +113,30 @@ test("four seats at 820px: messages keep their text, and no back-row card is cut
         { message: "a back-row card runs past its panel" },
       )
       .toBeLessThanOrEqual(1);
+
+    // The lands' cards are smaller than their neighbours' here, but the
+    // labels over them share a line, below the avatar and its life total.
+    const labels = await page.locator(".panel.opponent").evaluateAll((panels) =>
+      panels.map((p) => {
+        const tops = [...p.querySelectorAll(".grid-middle .row-label")].map(
+          (l) => l.getBoundingClientRect().top,
+        );
+        const seat = p.querySelector("[data-seat-identity]")!;
+        const foot = Math.max(
+          ...[seat, ...seat.querySelectorAll("*")].map((e) => e.getBoundingClientRect().bottom),
+        );
+        return {
+          count: tops.length,
+          spread: Math.max(...tops) - Math.min(...tops),
+          clear: Math.min(...tops) - foot,
+        };
+      }),
+    );
+    for (const [i, l] of labels.entries()) {
+      expect(l.count, `opponent ${i + 1}: labels in the back row`).toBe(3);
+      expect.soft(l.spread, `opponent ${i + 1}: labels share a line`).toBeLessThanOrEqual(1);
+      expect.soft(l.clear, `opponent ${i + 1}: labels are below the avatar`).toBeGreaterThanOrEqual(0);
+    }
   } finally {
     await closeAll(...players);
   }

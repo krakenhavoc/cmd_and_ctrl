@@ -1788,9 +1788,14 @@
     justify-content: flex-end;
   }
   /* #3045: the back row hugs the creature row, the way yours does turned
-     180°; the spare height sits between it and the hand. */
+     180°; the spare height sits between it and the hand. Its zones are all
+     as tall as the tallest, so their labels share a line; the cards, in a
+     list turned 180° (below), stay at the foot whatever their size. "safe":
+     a row taller than its track runs on toward the creatures, never back
+     under the avatar. */
   .flipped .grid-middle {
-    align-items: flex-end;
+    align-self: safe end;
+    align-items: stretch;
   }
   .back-part {
     display: contents;
@@ -1825,16 +1830,10 @@
   }
   /* The land strip's cards sit 26px down, for its pile badges; the zones
      beside it sit at 18px. On your board they match it, so the cards line
-     up. A top-row opponent's rows line up at their foot, and a crowded
-     panel has no height to spare (type-groups-4087.spec.ts), so there the
-     strip's label comes down instead: turned, its badges are at the foot.
-     "Facing me" turns the badges back up to the label, which stays put. */
+     up. A top-row opponent's line up at their foot (.flipped, above). */
   .panel.self .grid-middle > :global(.row:not(.strip)),
   .panel.self .back-part > :global(.row:not(.strip)) {
     padding-top: 26px;
-  }
-  .panel.opponent.flipped:not(.faces-viewer) .grid-middle :global(.row.strip > .row-label) {
-    top: 9px;
   }
   /* #4087: with a zone per permanent type the back row can hold up to
      six, so a zone other than the lands asks for just enough to show
