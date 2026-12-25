@@ -663,8 +663,16 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		var v float64
 		var plan *graveyardPlan
+		// #8068 (tutor_hand.go): a tutor to hand or top prices its pick
+		// as a card in hand.
+		byHand := st.tutorPicksByHand(p.cfg, ch)
+		answers := 0
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			if byHand {
+				v += st.tutorHandValue(p.cfg, ch, c, &answers)
+				continue
+			}
 			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {
 				// #7566 (graveyard_pick.go): what it does once it is there.
 				if plan == nil {

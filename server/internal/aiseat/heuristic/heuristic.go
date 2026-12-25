@@ -1026,6 +1026,15 @@ type Config struct {
 	// a card in hand (library_pick.go, #7147). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-librarypickflat`.
 	LibraryPicksByHand bool
+	// TutorPicksByHand prices the pick of a tutor that puts the card it
+	// finds into the bot's hand or on top of its library (Demonic,
+	// Vampiric, Mystical Tutor, transmute) as LibraryPicksByHand prices a
+	// look into hand, not by cardValue (tutor_hand.go, #8068). Needs
+	// LibraryPicksByHand. Off, the arena's
+	// `heuristic-without:TutorPicksByHand`, Personal Tutor took a
+	// seven-mana Kindred Dominance on turn 1 on one land. On in
+	// DefaultConfig; off in BaselineConfig.
+	TutorPicksByHand bool
 	// LookPicksPriceAnswers prices creature removal taken from a look into
 	// hand at what it would remove, not by its mana value
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
@@ -9314,6 +9323,8 @@ func DefaultConfig() Config {
 		ImpulseNeedsMana: true,
 		// #7147: a pick into hand is priced as a card in hand.
 		LibraryPicksByHand: true,
+		// #8068: and a tutor's pick to hand or top.
+		TutorPicksByHand: true,
 		// #7623: removal picked into hand is worth what it removes.
 		LookPicksPriceAnswers: true,
 		// #7147: a looked-at removal is worth what it would remove.
@@ -11049,6 +11060,7 @@ func BaselineConfig() Config {
 	c.CreditClampDeaths = false
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
+	c.TutorPicksByHand = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false
