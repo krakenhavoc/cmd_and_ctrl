@@ -9198,6 +9198,13 @@ Since #6995 and #6996 a payment also tries the plans one swap away (a
 Forest for Arch of Orazca, Shattered Sanctum for Shipwreck Marsh), funds a
 stranded Signet from the land a held card does not need, and treats a
 cycling land on the battlefield as a plain land.
+Since #8091 a held card is priced as it will cost once the paid spell is
+cast: a "first artifact spell you cast each turn" reduction (Artificer
+Class) that the payment uses up no longer counts for a held artifact.
+When the paid spell is a permanent that makes held cards cheaper
+(Foundry Inspector beside Emry, Lurker of the Loch), a tie at today's
+costs goes to the payment that keeps those cards payable once it
+resolves ([ADR 0136, amendment of 2026-12-25](decisions/0136-planning-the-turns-mana.md#amendment-2026-12-25-held-cards-are-priced-as-they-will-cost-after-the-paid-spell-is-cast-8091)).
 The locks below still decide what the engine's order cannot: a held
 card's reserve, and a creature or utility source that the hand's colours
 would otherwise have the engine tap.

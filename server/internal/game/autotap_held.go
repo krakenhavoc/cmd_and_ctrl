@@ -95,6 +95,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 		return nil
 	}
 	var out []heldCard
+	// tap41: each held card at what it costs once `paid` is cast.
+	pricer := g.newHeldPricerLocked(controller, paid)
+	defer pricer.close()
 	add := func(z *Zone) {
 		if z == nil {
 			return
@@ -106,7 +109,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			if !g.heldCastableLocked(controller, &c, z.Kind) {
 				continue // #7678: not before the player's permanents untap
 			}
-			parsed, ok := g.heldCostLocked(controller, &c, z.Kind)
+			parsed, ok := pricer.cost(&c, z.Kind)
 			if !ok {
 				continue
 			}
@@ -481,6 +484,14 @@ type heldScore struct {
 	// payable only from mana that empties with this step.
 	floatPayable  int
 	floatTogether int
+	// afterPayable and afterTogether are payable and together counted
+	// again at the costs the held cards would have once the permanent
+	// spell being paid for resolves (heldResolvedCostsFor, tap41): Emry,
+	// Lurker of the Loch at {U} once Foundry Inspector is out. They come
+	// after every count at today's costs, so they only break a tie, and
+	// they are zero for a payment no such spell is paid with.
+	afterPayable  int
+	afterTogether int
 	keep          int // Keep sources tapped (fewer is better)
 	left          int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
@@ -502,6 +513,12 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.floatTogether != b.floatTogether {
 		return a.floatTogether > b.floatTogether
+	}
+	if a.afterPayable != b.afterPayable {
+		return a.afterPayable > b.afterPayable
+	}
+	if a.afterTogether != b.afterTogether {
+		return a.afterTogether > b.afterTogether
 	}
 	if a.keep != b.keep {
 		return a.keep < b.keep
@@ -639,6 +656,21 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		sc.floatPayable = len(withFloat)
 		sc.floatTogether = j.together(withFloat, out)
 		j.useFloat = false
+	}
+	// tap41: and again at the costs once the spell being paid for
+	// resolves, when that changes any.
+	if post := j.wish.heldAfter(j.g, j.controller); len(post) > 0 {
+		var afterAlone []heldCard
+		for _, h := range j.held {
+			if pc, ok := post[h.card]; ok {
+				h.cost = pc
+			}
+			if j.payable(h, out) {
+				sc.afterPayable++
+				afterAlone = append(afterAlone, h)
+			}
+		}
+		sc.afterTogether = j.together(afterAlone, out)
 	}
 	counted := map[uuid.UUID]bool{}
 	for _, s := range sources {
