@@ -6533,6 +6533,12 @@ type Config struct {
 	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-crackbacktrample`.
 	CrackBackTrample bool
+	// CrackBackFocus weighs each opponent in that crack-back by the
+	// chance it swings at the bot, raised when the bot is the lowest
+	// living seat and when the bot is attacking that opponent this
+	// combat, in place of 1/len(opps) (crack_focus.go, #8135). On in
+	// DefaultConfig; off in BaselineConfig.
+	CrackBackFocus bool
 	// CrackBackReadsGoad reads goad into that crack-back (goad_crack.go,
 	// #7170): a creature of the bot's that owes an attack this combat
 	// (MustAttack) is not a blocker at home, and an opponent's creature
@@ -9881,6 +9887,7 @@ func DefaultConfig() Config {
 		// trample a chump blocker soaks up.
 		CrackBackAttackPumps: true,
 		CrackBackTrample:     true,
+		CrackBackFocus:       true,
 		// #7170 (goad_crack.go).
 		CrackBackReadsGoad: true,
 		// #7546 (crack_back_growth.go).
@@ -10569,6 +10576,7 @@ func BaselineConfig() Config {
 	c.PressRunawayLeader = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
 	c.CrackBackCombatCounters = false
