@@ -131,10 +131,34 @@ const (
 	// and markRulesLocked treats a rules-bearing one as it treats any
 	// written object.
 	FootprintKeywordOnSubject FootprintKind = "keyword_on_subject"
+	// FootprintImpulseExile: the controller exiles the top N cards of
+	// their library and may play them for a while (impulse draw: Stella
+	// Lee, Wild Card's "exile the top card of your library; until the end
+	// of your next turn, you may play that card", #8129). It touches that
+	// library beyond a draw from its top, so a draw, mill, scry, surveil
+	// or another impulse exile of the same library ties with it; it moves
+	// cards to exile, which a zone-move watcher sees; and the play
+	// permission it stamps names only the cards it exiled, which no other
+	// step reads.
+	FootprintImpulseExile FootprintKind = "impulse_exile"
+	// FootprintUntapSource: the item's source untaps, if it is still on
+	// the battlefield and still the object that triggered (Thermo-
+	// Alchemist's "whenever you cast an instant or sorcery spell, untap
+	// this creature", #8151). It writes the source, as
+	// FootprintCounterOnSource does, and emits EventUntapCard when the
+	// source was tapped (CR 701.26b: an untapped permanent does not
+	// untap).
+	FootprintUntapSource FootprintKind = "untap_source"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
 	FootprintMill FootprintKind = "mill"
+	// FootprintMillEachOpponent: each opponent of the item's controller
+	// still in the game mills N cards, one at a time in APNAP order
+	// (Ruin Crab's "each opponent mills three cards", #8159). The same
+	// step as FootprintMill, for each of those players' libraries and
+	// graveyards instead of the controller's.
+	FootprintMillEachOpponent FootprintKind = "mill_each_opponent"
 	// FootprintScry and FootprintSurveil: the controller scries or
 	// surveils N, with nothing hanging off the result.
 	FootprintScry    FootprintKind = "scry"
@@ -455,7 +479,8 @@ type triggerAccess struct {
 	lifeLoss map[uuid.UUID]int
 	cards    map[uuid.UUID]bool // library, hand and graveyard order
 	// beyondDraw are the players in cards whose library the item does
-	// more to than draw from the top: a mill, scry or surveil. Two items
+	// more to than draw from the top: a mill, scry, surveil or impulse
+	// exile. Two items
 	// that only draw from one library give the same hand and library
 	// in either order; anything else that touches it does not.
 	beyondDraw  map[uuid.UUID]bool
@@ -522,6 +547,11 @@ type triggerAccess struct {
 	// emits EventETB with none recorded is read as putting anything
 	// there.
 	entries []footprintEntry
+	// graveyardFeed is set when the item can put a card into a graveyard
+	// from anywhere other than the battlefield: a mill's or a surveil's
+	// (#8156). A permanent that dies or is sacrificed leaves the
+	// battlefield, which a GraveyardWatch.NotFromBattlefield row excludes.
+	graveyardFeed bool
 	// steps is the footprint the item was described by, and optional is
 	// set when it is the "yes" of a CR 603.5 "you may" decided as the
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
@@ -538,12 +568,19 @@ type footprintEntry struct {
 
 // batchEntries is what a batch's footprints say about the permanents
 // they put onto the battlefield, for a watcher that declares an entry
-// filter (TriggeredAbility.EntryWatch, #3556).
+// filter (TriggeredAbility.EntryWatch, #3556), and whether they put a
+// card into a graveyard from anywhere other than the battlefield, for one
+// that declares a graveyard filter (TriggeredAbility.GraveyardWatch,
+// #8156).
 type batchEntries struct {
 	// unknown is set when an item emits EventETB without saying what
 	// enters.
 	unknown bool
 	entries []footprintEntry
+	// graveyard is set when an item can put a card into a graveyard from
+	// anywhere other than the battlefield (triggerAccess.graveyardFeed),
+	// or when the batch is not read step by step.
+	graveyard bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -866,6 +903,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 			entries.unknown = true
 		}
 		entries.entries = append(entries.entries, a.entries...)
+		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
 	if card, kind, reacts := g.reactorLocked(emits, entries, lives); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
@@ -1494,7 +1532,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
 		}
@@ -1512,9 +1550,10 @@ func footprintDecides(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintExileTargets,
-			FootprintDraw, FootprintMill, FootprintEnergy, FootprintPlayerCounter,
+			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
-			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintCondition:
+			FootprintPumpSource, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
+			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
 		default:
 			return true
 		}
@@ -1759,6 +1798,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[t.SourceCardID] = true
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintUntapSource:
+		a.reads[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+		}
+		a.emit(EventUntapCard)
 	case FootprintExileTargets:
 		for _, id := range targets {
 			a.writes[id] = true
@@ -1825,6 +1870,30 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
+	case FootprintImpulseExile:
+		// The cards leave the library face up for exile, as a mill's go
+		// to the graveyard (#8129).
+		a.cards[you] = true
+		a.beyondDraw[you] = true
+		a.emit(EventZoneMove)
+	case FootprintMillEachOpponent:
+		// Every opponent still in the game, as the item resolves it
+		// (EachPlayerInTurn skips one who has left): each library and
+		// graveyard is touched beyond a draw, as the controller's is by
+		// FootprintMill. A milled card is public, so footprintReveals
+		// counts the step.
+		for _, p := range g.Seats {
+			if p == nil || p.Eliminated || p.ID == you {
+				continue
+			}
+			a.cards[p.ID] = true
+			a.beyondDraw[p.ID] = true
+		}
+		// The milled cards go to their owners' graveyards from the
+		// library, so a graveyard watch (#8156) keeps asking.
+		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
 	case FootprintScry:
 		a.cards[you] = true
@@ -1833,6 +1902,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintSurveil:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
+		a.graveyardFeed = true
 		// The graveyard leg emits an EventZoneMove per card
 		// (ResolveSurveil): a "card put into your graveyard from your
 		// library" watcher sees it. It is not a mill (CR 701.25a), so
@@ -2375,6 +2445,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //   - a life filter (TriggeredAbility.LifeWatch, #7820): a "whenever you
 //     gain life" row does not react to a batch that raises no life total
 //     of its controller's (lifeWatchSetAside).
+//   - a graveyard filter (TriggeredAbility.GraveyardWatch, #8156): a row
+//     that sees only cards put into a graveyard from anywhere other than
+//     the battlefield does not react to a batch whose footprints put none
+//     there (graveyardWatchSetAside).
 //
 // Caller must hold g.mu.
 func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives) (card string, kind EventKind, reacts bool) {
@@ -2413,6 +2487,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if lifeWatchSetAside(t, c.Controller, emits, lives) {
+						continue
+					}
+					if graveyardWatchSetAside(t, emits, entries) {
 						continue
 					}
 					return whyCardName(*c), k, true
@@ -2623,6 +2700,26 @@ func lifeWatchSetAside(t TriggeredAbility, controller uuid.UUID, emits map[Event
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventChangeLife {
+			return false
+		}
+	}
+	return true
+}
+
+// graveyardWatchSetAside reports whether the trigger row t, which watches
+// an event kind the batch causes, can be set aside because its graveyard
+// filter excludes everything the batch does (TriggeredAbility.
+// GraveyardWatch, #8156): it sees only a card put into a graveyard from
+// anywhere other than the battlefield, every kind it watches that the
+// batch causes is a zone move, a mill or a discard, and no item can put
+// a card into a graveyard except from the battlefield. A token's entry,
+// an exile and a permanent's death are zone moves it never matches.
+func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.GraveyardWatch.NotFromBattlefield || entries.graveyard {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
 			return false
 		}
 	}

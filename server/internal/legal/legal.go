@@ -796,6 +796,12 @@ type Options struct {
 	// prompt's own order.
 	OrderUntap UntapOrder
 
+	// OrderSearch ranks the candidates of a library search (SearchOrder,
+	// search_order.go, #8154), so the cards the seat wants most reach
+	// MaxExpansionPerSource first. Nil, the default, keeps the library's
+	// order.
+	OrderSearch SearchOrder
+
 	// KeepManaSources prices the seat's own untapped mana sources by
 	// what leaving each one untapped is worth while a cast is paid
 	// (#6677, #6678): a land of the colour a held instant needs, a

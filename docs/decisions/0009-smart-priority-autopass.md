@@ -4847,3 +4847,36 @@ reads true. With no text installed, all three keep their match. Under a
 Murder at the seat's bear, or a Counterspell over that Murder, the rows
 keep it too. `TestUncountersReadsTheCardsText` pins the clause read.
 Server-side only; no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8171): a body-only spell whose text names no harm reads as `value`
+
+**Problem.** An opponent's untargeted instant or sorcery reaches the seat
+(a possible wipe, edict or steal, CR 115.10) unless its declaration says
+`value`, so it holds every saving row at the table. #7078, #7167 and #7193
+declared `value` on the rows they found, card by card. 478 untargeted,
+non-modal rows still declare a body (`Draws`, `Tutors`, `Lands`, `Tokens`,
+`ExtraTurns`, a life drain) and no answers. pass50 saw Carrion Feeder hold
+the only stop under an opponent's Explore (seed 5500000, turn 2), Heroic
+Intervention under Exsanguinate (5502005, turn 6) and Viscera Seer under
+Migratory Route (5512004, turn 9).
+
+**Decision.** In `untargetedSpellReaches`, a spell whose chosen answers are
+none, whose declaration names a body and no sweep, and whose Oracle text
+names no harm (`bodyOnlySpell`) no longer reaches: only `restrict` and
+`graveyard` match it, as for a declared `value` spell. The body alone can't
+decide it, since Ill-Timed Explosion declares `Draws` and deals damage to
+each creature. So the card's text is read the way #7540 and #8126 read a
+row's, as plain words with no new pattern: destroy, exile, sacrifice,
+damage, return, control, a -N/-N, counter, tap, phase, fight, become,
+cast, copy, discard, goad, "can't", proliferate, attach, face down,
+transform, choose, vote and the mass nouns a sweep names ("each
+creature", "all permanents", "nonland permanent") keep it reaching. A
+card with no readable text and a row that declares nothing still reach,
+as before. A life drain (Exsanguinate) is read as #7193 read Bond of Agony:
+it touches no permanent. The hold-priority toggle and manual priority are
+unchanged.
+
+**Tests.** `TestAnswersNowBodyOnlySpellIsValue` (internal/legal) fails on
+develop. Explore, Demonic Tutor and Exsanguinate match only `restrict` and
+`graveyard`. Ill-Timed Explosion and an Explore with no text installed
+still hold every saving row. Server-side only; no wire or snapshot change.

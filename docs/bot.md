@@ -1046,6 +1046,19 @@ not in the catalog. Threshold and delirium are not read: no card declares
 either. `BaselineConfig` turns it off, and `heuristic-entombhand` seats
 today's heuristic without it.
 
+**A reanimation target is priced as its reanimation will price it**
+(#8158, `GraveyardPickReturnedWorth`, `graveyard_pick_worth.go`). The
+creature's worth above was its body (`CreatureValue`), but the reanimation
+that returns it prices the same card with `returnedPermanentValue`: its
+enters effect, its drain, its engine and its landing ability. So Vile
+Entomber, shown the whole library (#8154), ranked Ghalta over Gray Merchant
+with Exhume in hand, and Gray Merchant's devotion drain (33.42 against a body
+of 3.80 in that window) was only paid for once it was back. Both the candidate and the best creature
+already in the graveyard are now read that way, through a worth function on
+`graveyardPlan`, in a search and in a look that bins the rest. A static
+ability is still priced at the body (Elesh Norn's −2/−2), as it is on a
+reanimation. Off is `heuristic-without:GraveyardPickReturnedWorth`.
+
 **An escape keeps the creature cards it can bring back**
 (#7899, `FuelKeepsReanimationTargets`, `reanimation_fuel.go`). `fuelValue`
 priced every graveyard card the bot can't cast from there at `FuelIdle`, so
@@ -3151,6 +3164,15 @@ is left out. So is Anger, which works from the graveyard without returning
 (`judged-42c4382e-1797-s0`, `judged-7edd50c5-1208-s2` stay known misses).
 `heuristic-without:DiscardSeesReturn` turns it off.
 
+`Config.SacrificeSeesReturn` (on, #8144, `sacrifice_self_return.go`)
+gives a sacrifice the same credit. A nontoken permanent the bot owns and
+controls, whose row returns it for a price the bot can pay, costs
+`1 − FuelRecast` of its price to sacrifice. That covers an edict's pick and
+a sacrifice choice (`sacrificeLoss`), an outlet's payment (`sacrificeCost`)
+and a payoff's own sacrifice. Before it, under The Eldest Reborn the bot
+gave up Viscera Seer, its only outlet, and kept Bloodghast (seed 10630002,
+turn 7). `heuristic-without:SacrificeSeesReturn` turns it off.
+
 Three more switches (`discard_board.go`, #7615), on by default and off in
 `BaselineConfig`, read the bot's battlefield for what a hand card is worth to
 keep. `DiscardKeepsEntryPayoffs` adds the creature-enter payoffs the bot
@@ -3325,7 +3347,12 @@ power", Maester Seymour's "equal to his power" and Fang's "where X is
 Fang's power": Luminarch Aspirant's or Citadel Siege's counter goes first,
 since it may land on that source. "That creature's power" is the creature
 the event named, read as it last existed, and no counter reaches it
-(#8123). Morbid's "if a creature died this turn" right after the
+(#8123). A doubling of power reads it too: the creature gets +X/+0
+where X is its power as the doubling resolves, so Bristly Bill's or
+Ouroboroid's counter, or Glacier Godmaw's +1/+1, goes before Mightform
+Harmonizer's, Tifa Lockhart's, Neyith of the Dire Hunt's or Unnatural
+Growth's doubling. Tifa's "double Tifa Lockhart's power" reads only her
+own, so another creature's self pump keeps its place (#8150). Morbid's "if a creature died this turn" right after the
 trigger condition is an intervening "if", already true when it triggered,
 so it is no count of deaths: Mobilize's sacrifice of the Warriors no longer
 goes before Muster the Departed's populate (#7402). A return of your exiled
@@ -6086,6 +6113,19 @@ Tower the only outlet). Both pass, and both fail with the switch off
 (`TestSacrificeUnderExilePositions`). In those 24 games every one of the
 5 windows with an exile on the stack and the doomed creature offered as
 a sacrifice was sacrificed; round 12 counted 3 of 34.
+
+**The doomed creature is offered first** (`Config.FuelOrderSeesDoom`,
+`doomed_fuel.go`, #8143). An outlet's payments are the
+`MaxExpansionPerSource` cheapest by `CostFuelPrice`, and that order priced a
+permanent at its whole board value. On a token board the creature an
+opponent's removal was taking was the one past the cap: Swords to
+Plowshares exiled Bloodroot Apothecary while Chittering Witch was offered
+nine Rats, Pitiless Plunderer, Ogre Slumlord and itself (seed 10610001,
+turn 10). With the switch on the order charges a permanent of the bot's
+the share of it the bot keeps, as `sacrificeCost` does: nothing under an
+exile, `1 − dyingAnyway` otherwise. The payment's price is unchanged.
+`heuristic-without:FuelOrderSeesDoom` turns it off; `BaselineConfig`
+leaves it off.
 
 A steal takes the creature without it dying too. An Aura spell that
 takes control of what it enchants (Mind Control, Control Magic,
@@ -12529,6 +12569,18 @@ already used (`handKeepValue` less `discardPayoff`,
 scores highest. `Config.OrderDiscards`, off in the arena's
 `heuristic-nodiscardorder`.
 
+A library search has one too (#8154): `aiseat.SearchOrderer`, threaded in
+as `legal.Options.OrderSearch`, ranks the candidates of the seat's own
+search before `MaxExpansionPerSource` cuts them. Lands are folded by name,
+so a basic-land search is never cut, but a search that can find any card
+was: bot108's Entombs, Vile Entombers, Buried Alives, Survivals and Razaketh
+tutors saw 12 or 13 cards from libraries of 25 to 91, in library order, and
+in 15 of 18 the card the bot prices highest was not on the list. The
+heuristic ranks each candidate by the price of taking it alone
+(`choiceValue`, `heuristic/search_order.go`), so the cut keeps what the
+pick would choose. `Config.SearchOrderByPick`; off is
+`heuristic-without:SearchOrderByPick`, and the pinned heuristic has no hook.
+
 A cast's payment has one more hook (#6677, #6678): `aiseat.ManaKeeper`,
 threaded in as `legal.Options.KeepManaSources`, chooses which of the
 seat's mana sources the cast leaves untapped. See [Which sources pay for
@@ -16740,6 +16792,12 @@ switch that prices it. `BaselineConfig()` turns all three off, and
   row that fires on each of the next two turns, less its
   `controller_loses_life` over both. It is never worth less than nothing, since
   the Connections let their controller choose fewer bullets.
+- `Config.PriceUpkeepLifeRows` (`upkeep_row_life.go`, #8168): a `your_upkeep`
+  row that declares `controller_loses_life` (Phyrexian Arena) is an engine row
+  over the same two turns, less that life on `LifeCostValue`'s curve, and never
+  worth less than nothing. Off, such a row yields nothing, as before Arena
+  declared it. The Indomitable and Bident of Thassa now declare their
+  `combat_damage_to_player` draw.
 - `Config.PriceEnterSteals` (`enter_steal.go`): a permanent whose enters trigger
   takes a target (`enters_steals`; Thieving Skydiver only when kicked, up to
   mana value X) is worth the best opposing pick, as removal and as the bot's own

@@ -102,7 +102,8 @@ func (p *Policy) sacrificePayoffCost(st *state, c *protocol.CardView, named []st
 	}
 	cfg := p.cfg
 	cfg.PriceSacrificeLoss = true
-	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c); extra > 0 {
+	// #8144: both sides by the share a self-returning permanent keeps.
+	if extra := st.sacrificeLoss(cfg, c) - p.sacrificedValue(st, c)*st.sacrificeReturnKeep(cfg, c); extra > 0 {
 		v += keep * extra
 	}
 	return v

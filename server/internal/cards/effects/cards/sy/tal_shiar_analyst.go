@@ -34,7 +34,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Tal Shiar Analyst — untap", effects.B31UntapSelf),
+			effects.On(game.EventCast, effects.B10NoncreatureSpellCastByYou, "Tal Shiar Analyst — untap", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

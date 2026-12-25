@@ -9329,6 +9329,14 @@ graveyard and not a token; Agyrem, #8089),
 `TheEnteredGainsUntilEOT` (a "whenever another creature you control
 enters" row's "it gains <keyword> until end of turn", pinned to the
 object that entered; Rapid Augmenter, #8128),
+`ExileTopYouMayPlay` (impulse draw from your own library: "exile the
+top N cards of your library; you may play them this turn" or "until the
+end of your next turn"; Stella Lee, Wild Card, #8129),
+`UntapThis` ("untap this creature" in a triggered row, the item's
+source while it is still the object that triggered; Thermo-Alchemist,
+#8151),
+`MillEachOpponent` ("each opponent mills N cards", each in turn through
+the keyed mill; Ruin Crab, #8159),
 `EachOpponentLosesLife` (a drain is
 `Do(EachOpponentLosesLife{N: 1}, GainLife{Amount: 1})`),
 `TargetPlayerLosesLife` (the targeted drain is

@@ -20,7 +20,9 @@ import (
 // (CR 302.6) and the damage goes on the stack with a response
 // window; the untap is a trigger on the cast, which resolves above
 // the spell — so the Alchemist can tap again before the spell
-// resolves, as printed. The Alchemist is the damage source, so
+// resolves, as printed. The untap is effects.UntapThis, whose footprint
+// lets it go on beside another trigger of the same cast with no order
+// prompt (#8151). The Alchemist is the damage source, so
 // Torbran adds to it and a Fog-class shield stops it.
 //
 // No simplification.
@@ -41,12 +43,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.InstantOrSorceryCastByYou(ev, source, g)
-			}, "Thermo-Alchemist — untap", func(g *game.Game, item *game.StackItem) error {
-				if !effects.B15OnBattlefield(g, item.SourceCardID) {
-					return nil
-				}
-				return effects.UntapTarget{Target: item.SourceCardID}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Thermo-Alchemist — untap", effects.Do(effects.UntapThis{})),
 		},
 	})
 }

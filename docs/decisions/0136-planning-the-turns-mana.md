@@ -1124,6 +1124,16 @@ Both switches are on in `DefaultConfig()` and off in `BaselineConfig()`. Measure
 
 **Back-out** is in `autotap_tap44_generic_held_test.go`. Dropping the widening fails `TestAutoTapKeepsEldraziTempleForAHeldGenericEldrazi`. `TestAutoTapStillSpendsTheTemplesColorlessBesideAHeldNonEldrazi` and `TestAutoTapStillSpendsTheTemplesColorlessWithNothingHeld` are the guards.
 
+### Amendment 2026-12-25: a held card cast from the graveyard or exile counts ([#8165](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8165))
+
+**Why.** The held-cards judge read only the hand and the command zone. A card the payer can still cast from their graveyard (flashback, escape, a card's own graveyard permission) or from exile under a permission (a foretold card, a creature on an adventure, an impulse draw) was never weighed, so board order decided which colour survived. With a Mountain and three Islands, a `{1}` tapped the Mountain whenever it came first, and Faithless Looting's flashback `{2}{R}` was stranded (tap47).
+
+**What changes.** `heldCardsFor` also walks the payer's graveyard, and exile while any cast permission is live (`autotap_held_zones.go`). A card counts when the engine would let the payer cast it from there: a live permission, or the card's own declaration in its owner's graveyard, the same two questions the legal-move enumerator asks. It is weighed at the cheapest mana price among the casts the engine offers from that zone (`CastOffersForLocked`, priced by `priceCastLocked`). A card with no price from there isn't weighed, so its printed cost never stands in.
+
+**Never weaker or stronger.** Ordering only: which held cards are counted changes, never what a plan may spend or the cost paid. An empty graveyard and an exile with no live permission leave the held cards exactly as before.
+
+**Back-out** is in `autotap_tap47_held_zones_test.go`. Dropping the widening fails `TestAutoTapKeepsTheMountainForAFlashbackInTheGraveyard` and `TestAutoTapKeepsTheMountainForAnImpulseDrawInExile`. `TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast` and `TestAutoTapWithAnEmptyGraveyardIsUnchanged` are the guards.
+
 ## Worked: the evidence windows under the plan
 
 Prices are today's (re-ranked on `a5f7d2639`). Mana counts use the model in §2.
@@ -1179,6 +1189,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 **Never weaker or stronger.** Ordering only. It is a tie-break below payable, together, the float counts, keep, mana left and restricted mana, so it moves a payment only between plans that score the same on all of those. It is bounded as every held-cards preference is: the same cost from the same candidates, spending nothing dearer, carried out on a clone first (`planFundsLocked`). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged.
 
 **Back-out** is in `autotap_tap43_generic_test.go`. Dropping `demand` fails `TestAutoTapGenericCostKeepsTheRedSourcesBesideAHeldCommander`. `TestAutoTapGenericCostBesideAHeldCommanderAlone` is the guard and passes both ways.
+
+### Amendment 2026-12-25: the card a hand ability spends is not held ([#8166](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8166))
+
+**Why.** The judge leaves out the spell a cast pays for, but an activation names no spell. So paying for an ability that takes its own card out of the hand still counted that card as held at its printed cost. Cycling Miscalculation (`{2}`) beside three Plains, an Island and a held `{W}{W}` kept the Island for the Miscalculation the cost discards, and tapped two Plains when the Island came last. The `{W}{W}` was stranded (tap47).
+
+**What changes.** The activation marks its spend context when the ability, activated outside the battlefield, discards, exiles or bottoms its own card, or is ninjutsu (`ManaSpendContext.WithSourceLeaving`, `autotap_held_leaving.go`). The mark is set at the activation's payment and in the auto-tap preview, and `heldCardsForWish` leaves that card out, as `heldCardsFor` leaves out a cast's spell. A hand ability that leaves the card where it is (forecast's reveal) is not marked, and the card is still weighed.
+
+**Never weaker or stronger.** Ordering only. A battlefield ability and a cast are never marked, and their held cards are exactly as before.
+
+**Back-out** is in `autotap_tap47_leaving_test.go`. Dropping the mark fails `TestAutoTapCyclingDoesNotHoldTheCycledCard`. `TestWithSourceLeavingMarksOnlyAbilitiesThatMoveTheirCard` is the guard.
 
 ## Measurements
 

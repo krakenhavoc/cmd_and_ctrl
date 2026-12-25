@@ -1777,6 +1777,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			v += p.amplifierYield(st, card)
 			// #7653: its own attack's counters (attack_doubling.go).
 			v += p.attackDoublingValue(st, card, cp.XValue)
+			// #8173: what its anthem adds to the board (hand_anthem.go).
+			v += p.handAnthemValue(st, card)
 		}
 		// #6696: what the cast sets off on the bot's board (cast_engines.go).
 		v += st.castPayoffs(p.cfg, card)

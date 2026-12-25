@@ -595,6 +595,12 @@ type ManaSpendContext struct {
 	// abilities").
 	AbilityOrigin AbilityOrigin
 
+	// sourceLeaves marks an activation whose cost or effect takes its own
+	// source card out of the zone it is activated from (cycling, channel,
+	// ninjutsu): set by WithSourceLeaving, read by the held-card judge
+	// (#8166). Unexported, so a stored context reads it as false.
+	sourceLeaves bool
+
 	// PowerUp is set when the ability being paid for is a power-up
 	// ability (CR 702.193): what ManaRestrictPowerUp reads. Set by the
 	// activation sites from ActivatedAbilityShape.PowerUp; false for a

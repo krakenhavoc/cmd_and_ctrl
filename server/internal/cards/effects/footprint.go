@@ -52,6 +52,10 @@ func (s MillCards) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintMill, N: s.N}, s.Player == uuid.Nil && s.N > 0
 }
 
+func (s MillEachOpponent) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintMillEachOpponent, N: s.N}, s.N > 0
+}
+
 func (s Scry) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintScry, N: s.N}, s.Player == uuid.Nil && s.N > 0 && s.ThenTail.IsZero()
 }
@@ -214,6 +218,21 @@ func classifyFootprint(d *game.CardDef) {
 // is no permanent to put them on), and a source that left and came
 // back is a new object that is not "this" (CR 400.7, AddCounter's own
 // guard).
+// MillEachOpponent is "each opponent mills N cards" (Ruin Crab, Manic
+// Scribe, #8159): each opponent's mill in turn, in APNAP order, through
+// the keyed mill, so a CR 616 prompt on one library is a restore point
+// (MillEachPlayerInTurn, #4266).
+type MillEachOpponent struct {
+	N int
+}
+
+func (s MillEachOpponent) Apply(ctx *Context) error {
+	if s.N <= 0 {
+		return nil
+	}
+	return MillEachPlayerInTurn(ctx, ctx.Opponents(), ConstantMill(s.N), game.KeyedTail{})
+}
+
 type CounterOnThis struct {
 	Kind string
 	N    int

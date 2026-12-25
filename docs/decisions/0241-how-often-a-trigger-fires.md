@@ -327,3 +327,13 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 1. **A new frequency, `opponent_loses_life`** (`game.FiresOpponentLosesLife`): once for each life-loss event of an opponent of its controller, damage included. Also **`GainLifeThatMuch`** (`gain_life_that_much`): its controller gains as much life as that opponent lost. It is refused unless `Fires` is `opponent_loses_life`, and on its own it is enough for the row to declare something. Exquisite Blood and Bloodthirsty Conqueror declare `{fires: opponent_loses_life, gain_life_that_much}`.
 2. **The heuristic reads both halves together** (`Config.DrainLoopLethal`, `drain_loop.go`). It refuses a sweep whose deaths make any player except the loop seat lose life. It prices removal at a half, and a counter at the half that completes the loop, at no less than `LethalClockFloor`. No engine yield reads the new row, and `Priced` ignores both fields.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-25: the life an upkeep row costs
+
+**Context.** Phyrexian Arena's "at the beginning of your upkeep, you draw a card and lose 1 life" declared nothing, so the bot priced it as a bare enchantment (+0.90). In bot110's precon games (#8168, seed 11000402) it lost round 4 to Zulaport Cutthroat → Theater of Horrors (+4.48), and in 19 windows it was cast 4 times. `your_upkeep` already says how often it fires. Nothing could say the life a firing costs: `ControllerLosesLife` was allowed on a trigger only for `your_first_main`.
+
+**Decisions.**
+
+1. **`ControllerLosesLife` on a `your_upkeep` row** is what one firing costs its controller, as on a `your_first_main` row. Phyrexian Arena declares `{fires: your_upkeep, draws: 1, controller_loses_life: 1}`. The Indomitable and Bident of Thassa declare `{fires: combat_damage_to_player, draws: 1}`. That is a floor, since each draws for every creature that connects.
+2. **The heuristic** (`Config.PriceUpkeepLifeRows`, `aiseat/heuristic/upkeep_row_life.go`; arena `heuristic-without:PriceUpkeepLifeRows`) prices such a row over the engine window, less its life on `LifeCostValue`'s curve, and never below nothing. Off, such a row yields nothing, as before it was declared. An upkeep row that costs no life is priced as before.
+3. As decision 7: nothing here is game state.

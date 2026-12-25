@@ -24,12 +24,7 @@ func init() {
 		Name:         "Sazh's Chocobo",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Sazh's Chocobo — landfall: put a +1/+1 counter on it", game.LandfallPayoff{Counters: 1}, func(g *game.Game, item *game.StackItem) error {
-				if !effects.OnBattlefield(g, item.SourceCardID) {
-					return nil
-				}
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "+1/+1", N: 1}.Apply(effects.NewContext(g, item))
-			}),
+			effects.LandfallPaying("Sazh's Chocobo — landfall: put a +1/+1 counter on it", game.LandfallPayoff{Counters: 1}, effects.Do(effects.CounterOnThis{Kind: "+1/+1", N: 1})),
 		},
 	})
 }

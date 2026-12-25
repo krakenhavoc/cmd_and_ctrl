@@ -118,7 +118,9 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 	for _, k := range manaPaymentEvents {
 		emits[k] = true
 	}
-	var entries batchEntries
+	// A tax's decline counters a spell, which goes to its owner's
+	// graveyard from the stack (#8156).
+	entries := batchEntries{graveyard: true}
 	var lives batchLives
 	if g.payerManaCostsMoreThanTappingLocked(payer) {
 		for _, k := range manaCostEvents {
