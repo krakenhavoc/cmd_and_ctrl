@@ -101,7 +101,8 @@ func fullShieldSpell(card *protocol.CardView, cp castParams) bool {
 func (p *Policy) shieldSpell(card *protocol.CardView, cp castParams) bool {
 	return isShieldSpell(card, cp) ||
 		(p.cfg.ShieldsWithExtras && fullShieldSpell(card, cp)) ||
-		(p.cfg.ShieldsMakeBlockers && blockerShieldSpell(card, cp))
+		(p.cfg.ShieldsMakeBlockers && blockerShieldSpell(card, cp)) ||
+		(p.cfg.ShieldsTakeTeamTricks && teamTrickShield(card, cp))
 }
 
 // shieldSave is what a shield spell saves in this window (#6596), and

@@ -15,6 +15,12 @@ type SaveConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ShieldSavesCombatDeaths`.
 	ShieldSavesCombatDeaths bool
+	// ShieldsTakeTeamTricks makes a shield spell of an untargeted team
+	// indestructible or protection instant whose pump declares no amount,
+	// such as Make a Stand (shield_team_trick.go, #8205). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:ShieldsTakeTeamTricks`.
+	ShieldsTakeTeamTricks bool
 	// ShieldsWithExtras prices a spell that declares `prevent` and
 	// ShieldsController as a shield against the combat damage coming at
 	// the bot, whatever else it declares (shield_save.go, #7169): Take the
@@ -275,6 +281,8 @@ func saveDefaults(c *SaveConfig) {
 	c.PriceShieldSaves = true
 	// #8204: and by the creatures combat would kill.
 	c.ShieldSavesCombatDeaths = true
+	// #8205: Make a Stand is such a shield.
+	c.ShieldsTakeTeamTricks = true
 	// #7169: a fog that does something else too.
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
@@ -324,6 +332,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
 	c.ShieldSavesCombatDeaths = false
+	c.ShieldsTakeTeamTricks = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
