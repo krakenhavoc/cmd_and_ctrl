@@ -6717,6 +6717,13 @@ type Config struct {
 	// taken (block_fog.go, #3615 blocks1). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-chumpunderfog`.
 	BlockHeldFog bool
+	// BlockReadsPlayerShields reads GameView.PlayerShields in a block: a
+	// shield already up that prevents all (combat) damage to the bot
+	// this turn leaves no life to block for, unless damage can't be
+	// prevented (block_player_shield.go, #7728: Selfless Squire chumping
+	// Titania under its own shield). Off (the baseline and
+	// `heuristic-without:BlockReadsPlayerShields`) the damage counts.
+	BlockReadsPlayerShields bool
 	// HeldFogReadsCantCast leaves a held Fog stamped `cant_cast` out of
 	// BlockHeldFog's test (block_fog.go, #3615 judged25): under an
 	// opponent's "your opponents can't cast spells during your turn"
@@ -9793,6 +9800,8 @@ func DefaultConfig() Config {
 		BlockKillSaves: true,
 		// blocks1: no chump under a held Fog.
 		BlockHeldFog: true,
+		// #7728: a shield already up.
+		BlockReadsPlayerShields: true,
 		// judged25: a Fog the table stops casting is no Fog.
 		HeldFogReadsCantCast: true,
 		// data66: a Fog the open mana's colours can't pay is no Fog.
@@ -10427,6 +10436,7 @@ func BaselineConfig() Config {
 	c.BlockPairLeadsBest = false
 	c.BlockKillSaves = false
 	c.BlockHeldFog = false
+	c.BlockReadsPlayerShields = false
 	c.HeldFogReadsCantCast = false
 	c.HeldFogPaysColors = false
 	c.SplitHalfCasts = false

@@ -1405,6 +1405,13 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	// damage leaves (block_halving.go).
 	hv := p.halvingHits(st, incoming, life, through)
 	through = hv.loss(0, 0)
+	// #7728 (Config.BlockReadsPlayerShields): a shield already up that
+	// prevents all combat damage to the bot leaves none to block for
+	// (block_player_shield.go).
+	shielded := p.combatShielded(st)
+	if shielded {
+		through = 0
+	}
 	// Config.BlockHeldFog (block_fog.go): lethal damage a held Fog will
 	// prevent is not chumped.
 	fogCovers := life-through <= 0 && p.heldCombatFog(st)
@@ -1508,7 +1515,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 					walker = true
 					reason = "block for my planeswalker"
 				}
-			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 {
+			} else if saved := netOfDeaths(hv.saved(atk, have, gang, p.lifeThrough(atk, have)-p.lifeThrough(atk, gang)+bandSaved), deathCost, life-through <= 0); saved > 0 && !shielded {
 				deathCost = 0
 				if fogCovers {
 					// The Fog comes only while the damage left is
@@ -1570,7 +1577,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 			// #7142 (Config.BlockToxicPoison): the poison counters the
 			// block keeps off the bot.
-			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 {
+			if pv := p.blockPoisonSaved(st, incoming, atk, have, gang); pv > 0 && !shielded {
 				v += pv
 				chump = false
 				if reason == "trade" || reason == "menace block" {
@@ -1579,7 +1586,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			}
 			// #7226 (Config.BlockForCrown): the monarch or the
 			// initiative this block keeps (crown_block.go).
-			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 {
+			if cv := p.crownKeptValue(st, moves, incoming, atk, have, gang, adding); cv > 0 && !shielded {
 				v += cv
 				chump = false
 				reason += ", keeps the crown"
@@ -1658,6 +1665,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			if bandSaved == 0 {
 				left := through - max(p.lifeThrough(atk, have)-p.lifeThrough(atk, gang), 0)
 				v -= p.neededElsewhere(st, moves, atk, adding, gang, func(s int) float64 {
+					if shielded {
+						return 0
+					}
 					if desperate || nextLethal {
 						return p.desperateSaved(st, life, left, s)
 					}
@@ -1683,6 +1693,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// that join a block and complete its kill together.
 			if !record && p.cfg.BlockPairKills && (len(have) == 0 || p.cfg.BlockGangPairKills) && len(adding) == 1 && bandSaved == 0 {
 				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], func(s int) float64 {
+					if shielded {
+						return 0
+					}
 					if fogCovers {
 						// A pair that ends the lethal sends the Fog home.
 						if life-(through-s) > 0 {
