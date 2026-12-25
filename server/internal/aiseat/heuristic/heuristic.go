@@ -1610,6 +1610,13 @@ type Config struct {
 	// attaches and holds unattach rows whose benefit is not modelled (#4321).
 	// Off preserves the flat activation price for arena comparisons.
 	PriceReconfigure bool
+	// FirstEquipAtRest ranks, under PriceAttachHosts, the first equip of an
+	// Equipment against the best host the #2449 move rule would leave it
+	// on (attach_host.go's attachRestShortfall, #7864), and charges a host
+	// the move rule would take it off again a little more. Off, the first
+	// equip and the move rule could pick different hosts, and the bot paid
+	// the equip twice in one main phase.
+	FirstEquipAtRest bool
 	// PriceAttachHosts prices the first equip of an Equipment and the
 	// cast of a buff Aura at one of the bot's creatures by what the
 	// attachment's static grant adds to that creature against the best
@@ -8137,6 +8144,8 @@ func DefaultConfig() Config {
 		// #4302: a change until end of turn, priced by what it does now.
 		PriceTemporaryEffects: true,
 		PriceReconfigure:      true,
+		// #7864: a first equip onto a host the move rule leaves it on.
+		FirstEquipAtRest: true,
 		// #7205: an attachment's host by what its grant adds there.
 		PriceAttachHosts: true,
 		// #7618: a free +1/+1 counter where it does the most.
@@ -10217,6 +10226,7 @@ func BaselineConfig() Config {
 	// #4302: a change until end of turn priced as an ordinary target.
 	c.PriceTemporaryEffects = false
 	c.PriceReconfigure = false
+	c.FirstEquipAtRest = false
 	// #7205: the first equip was flat on every host.
 	c.PriceAttachHosts = false
 	// #7618: a gift of counters goes on the first creature listed.

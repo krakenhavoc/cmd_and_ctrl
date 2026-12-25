@@ -15277,6 +15277,28 @@ row does today. The best host still keeps the old price, and a move
 between two of the bot's creatures is not affected.
 `heuristic-without:PriceHostTriggers` turns it off.
 
+**A first equip goes on a host the move rule leaves it on**
+([#7864](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7864),
+`Config.FirstEquipAtRest`, `attach_host.go`). The first equip ranks hosts by
+what the grant adds to each, and the #2449 move rule moves an Equipment to a
+creature whose body is worth more than its host's with the Equipment. When the
+two disagreed the bot paid the equip twice in one main phase: Sword of Fire and
+Ice onto a 2/1 Inspiring Overseer, then onto Aurelia (who already had
+protection, so the shield went uncounted), and Sword of Feast and Famine onto a
+4/4 Monk, then onto an 8/6 Loyal Warhound. A host the move rule would take the
+Equipment off again (`equipRestsOn`: another legal host's `CreatureValue` beats
+this one with the grant; a fresh creature that needs a haste Equipment to
+attack stays put, as `hostNeedsHaste` says) now has the second equip taken off
+its gain, 0.1 plus 0.2 per mana of the equip cost, and the shortfall is
+measured against the best host so priced. A kill this turn's attack makes still
+wins (Sword of the Animist on the 2-power attacker that puts 5 through). The
+best host it stays on keeps the flat price. The same switch keeps the move rule
+from undoing #7669's host-trigger pricing (`triggerHoldsHost`): before the
+bot's attack, an Equipment whose row waits on its host's attack or combat
+damage (Mage Slayer, Sword of the Animist) is not moved off a host that can
+still fire it this turn onto one that can't. `BaselineConfig()` turns it off;
+`heuristic-without:FirstEquipAtRest` in the arena.
+
 The same switch covers two more moves. An Equipment's own trigger that
 attaches it ("When Embercleave enters, attach it to target creature you
 control", `attach_pick.go`) picks the host the grant adds most to: the
