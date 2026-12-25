@@ -4968,12 +4968,13 @@ reads either. An opponent's such trigger aimed at your item is read as a
 Counterspell at it is: it matches `protect`, and only a row that makes
 spells uncounterable answers it. It also stops counting as a harmless item
 for #7173's and #7906's buried readings. A face-down permanent's ward {2}
-is a keyed body with no catalog row and is not read yet. The hold-priority
-toggle, the stops grid and manual priority are unchanged.
+is a keyed body with no catalog row, so it is read by its body key,
+`game.FaceDownWardBodyKey` (#8269). The hold-priority toggle, the stops
+grid and manual priority are unchanged.
 
 **Tests.** `TestAnswersNowProtectUnderATriggerThatCountersYourSpell`
 (internal/legal) fails on develop: Veil of Summer reads `true` under a ward
-trigger and under Vexing Bauble's trigger at your spell, and `false` under a
-ward trigger at another opponent's spell. Teferi's Protection and Heroic
+trigger, a face-down permanent's ward {2} and Vexing Bauble's trigger at
+your spell, and `false` under a ward trigger at another opponent's spell. Teferi's Protection and Heroic
 Intervention read `false` throughout. Server-side only; no wire or snapshot
 change.

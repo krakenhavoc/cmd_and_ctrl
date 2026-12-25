@@ -78,4 +78,21 @@ func TestAnswersNowProtectUnderATriggerThatCountersYourSpell(t *testing.T) {
 			"Teferi's Protection": "false", "Heroic Intervention": "false", "Veil of Summer": "true",
 		})
 	})
+	t.Run("a face-down permanent's ward {2} at your Murder", func(t *testing.T) {
+		// #8269: the face-down ward is a keyed body, not a catalog row.
+		withOracleTexts(t, protectOwnStackTexts)
+		g, me, opp, _, _, hand := protectOwnStackBoard(t)
+		disguised := game.Card{Name: "a face-down creature", TypeLine: "Creature", Power: 2, Toughness: 2, FaceDown: true, FaceDownKind: game.FaceDownDisguised}
+		disguised.InstanceID = battlefieldCard(g, opp, disguised)
+		murder := murderAt(g, me, disguised.InstanceID)
+		id := pushAbilityAW(g, opp, disguised.InstanceID, game.StackItemTriggered, "Ward {2}", nil)
+		g.WithWriteLock(func() {
+			it := g.StackMeta[id]
+			it.Body = game.FaceDownWardBodyKey
+			it.Trigger = &game.TriggerContext{Event: game.Event{Kind: game.EventBecomesTarget, CardID: disguised.InstanceID, StackItemID: murder, Actor: me.ID}}
+		})
+		wantOwnStackCastVerdicts(t, "under a face-down ward at your Murder", ownStackCastVerdicts(t, g, me, hand), map[string]string{
+			"Teferi's Protection": "false", "Heroic Intervention": "false", "Veil of Summer": "true",
+		})
+	})
 }
