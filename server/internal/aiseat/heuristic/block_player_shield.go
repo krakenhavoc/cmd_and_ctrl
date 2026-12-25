@@ -19,6 +19,16 @@ package heuristic
 // is worth only what it kills and costs. A shield on another player, one
 // against one source, or a charged one is not in the list. While any
 // "damage can't be prevented" effect is live the shield is not read.
+//
+// #8231's Config.BlockSetReadsShields reads it in #3066's
+// BlockSetSurvives too. That rule forces, when finishing now would kill
+// the bot, the best block after which some way of spending the free
+// creatures survives, whatever its score. It counted the unblocked
+// damage the shield prevents, so behind Selfless Squire's own shield at
+// 11 life (judged-6a38ef1c-1928-s0, seed 7878203, round 11) the bot
+// gang-blocked Kodama of the East Tree with five creatures at −0.04 to
+// −1.20 each and sent the 1/1 Squire at a 9/13, losing its commander,
+// Boltbender and the Squire. Under the shield no block is forced.
 
 // combatShielded reports whether a live shield prevents all combat
 // damage that would be dealt to the bot this turn.

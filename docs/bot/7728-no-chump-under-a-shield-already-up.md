@@ -21,3 +21,15 @@ damage or crown, and is priced only for what it kills and loses.
 `heuristic-without:BlockReadsPlayerShields` seats today's heuristic
 without it; `BaselineConfig()` turns it off.
 [Measurement](../bot-measurements/7728-block-reads-player-shields.md).
+
+`Config.BlockSetReadsShields` (on, `block_player_shield.go`, #8231) reads
+the same shield in #3066's `BlockSetSurvives`, which, when finishing now
+would kill the bot, forces the best block after which some way of
+spending the free creatures survives, whatever its score. It counted the
+damage the shield prevents: behind Selfless Squire's own shield at 11
+life the bot put five creatures on Kodama of the East Tree at −0.04 to
+−1.20 each and sent the 1/1 Squire at a 9/13, losing its commander,
+Boltbender and the Squire (`judged-6a38ef1c-1928-s0`, #3615 judged78).
+Under the shield no block is forced.
+`heuristic-without:BlockSetReadsShields` turns it off; `BaselineConfig()`
+leaves it off.
