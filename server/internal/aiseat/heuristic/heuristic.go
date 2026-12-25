@@ -227,6 +227,14 @@ type Config struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaitForMainFromHand`.
 	WaitForMainFromHand bool
+	// CountActivationsWaitForMain extends WaitForMain to a free activation
+	// whose count reads a creature subtype the bot controls (Krenko, Mob
+	// Boss's `tokens_per_controlled`): in the upkeep, before the draw, and
+	// while the hand holds a creature card of it the bot can cast this
+	// turn (waitmain_count.go, #8067). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:CountActivationsWaitForMain`.
+	CountActivationsWaitForMain bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
 	// abilities that target nothing, as with an empty stack (waitmain.go,
@@ -9375,6 +9383,8 @@ func DefaultConfig() Config {
 		ActivationsWaitForMain: true,
 		// #6700: so do cycling and a cast another permanent gives flash.
 		WaitForMainFromHand: true,
+		// #8067: and Krenko waits for the Goblin in hand.
+		CountActivationsWaitForMain: true,
 		// #6719: untargeted triggers on the stack leave nothing to answer.
 		WaitPastTriggers: true,
 		// #7828: the upkeep's punisher cast goes at a far better pick.
@@ -11062,6 +11072,7 @@ func BaselineConfig() Config {
 	c.CastWaitsForOwnManaSpell = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
+	c.CountActivationsWaitForMain = false
 	c.WaitPastTriggers = false
 	c.PunisherPickAtBest = false
 	c.PriceIdleCrew = false
