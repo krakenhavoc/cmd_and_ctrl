@@ -1665,6 +1665,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// this cast names, so an overloaded Rift is a sweep and a
 		// hard-cast one is not.
 		ps := castPurpose(card, cp)
+		// #8140 (saga_chapter_sweep.go): a Saga's chapter I wipe.
+		if p.cfg.PriceSagaChapterSweep {
+			ps.sweeps = append(ps.sweeps, sagaChapterOneSweeps(card, ps)...)
+		}
 		// #7081: a land put from the hand needs one there.
 		st.handLands(p.cfg, &ps, card)
 		ps.targetsPriced = targetsPriced

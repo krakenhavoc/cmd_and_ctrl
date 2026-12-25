@@ -3453,6 +3453,14 @@ type Config struct {
 	// `heuristic-without:PriceCrownCasts`, Court of Locthwain was a flat
 	// +2.00 and never cast. On in DefaultConfig; off in BaselineConfig.
 	PriceCrownCasts bool
+	// PriceSagaChapterSweep prices the cast of a noncreature Saga whose
+	// chapter I row declares a sweep (The Night of the Doctor's "Destroy
+	// all creatures") with that sweep, which triggers as the Saga enters
+	// (saga_chapter_sweep.go, #8140). Off, the arena's
+	// `heuristic-without:PriceSagaChapterSweep`, the Saga was priced as
+	// its enchantment body alone. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceSagaChapterSweep bool
 	// PriceEnterDamage prices a permanent whose enters trigger deals
 	// damage to a creature an opponent controls (Purpose.EntersDamagesCreature)
 	// by the best opposing creature that damage kills (enter_damage.go,
@@ -8766,6 +8774,8 @@ func DefaultConfig() Config {
 		PriceEnterExileEach: true,
 		// #8104: a cast that takes the crown.
 		PriceCrownCasts: true,
+		// #8140: a Saga whose chapter I is a wipe.
+		PriceSagaChapterSweep: true,
 		// #8051: and one that damages an opposing creature.
 		PriceEnterDamage: true,
 		// #7900: an enters trigger's reanimation is priced with its return.
@@ -10915,6 +10925,7 @@ func BaselineConfig() Config {
 	c.PriceTokenDoublers = false
 	c.PriceEnterExileEach = false
 	c.PriceCrownCasts = false
+	c.PriceSagaChapterSweep = false
 	c.PriceEnterDamage = false
 	c.PriceEnterReanimation = false
 	c.PriceOwnDrawPunishers = false
