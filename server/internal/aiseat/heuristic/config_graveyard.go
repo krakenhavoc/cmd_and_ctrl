@@ -1,0 +1,523 @@
+package heuristic
+
+// GraveyardConfig holds the switches and numbers for reanimation,
+// returns, mills, dredge and fuel. Config embeds it.
+type GraveyardConfig struct {
+	// MillsKeepLibrary refuses an optional mill of the bot's own library, a
+	// "you may mill" confirm (PendingChoiceView.AcceptMills) or a row whose
+	// effect mills it (Purpose.SelfMills), that would leave the library
+	// under the floor a mill cost keeps. Off, both are taken whatever the
+	// library holds (self_mill.go, #7175). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-millsfree`.
+	MillsKeepLibrary bool
+	// ChargeIdleReturns charges a permanent's cast for its enters trigger
+	// that returns a card from the bot's graveyard when no card there is
+	// of its kind: Eternal Witness with an empty graveyard
+	// (idle_return.go, #6655). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:ChargeIdleReturns`.
+	ChargeIdleReturns bool
+	// SacrificesRecur prices a free sacrifice outlet's activation whose
+	// creature the bot's own end step returns (Meren of Clan Nel Toth,
+	// Mirko, Obsessive Theorist) by what is left once it is back
+	// (recurred_sacrifice.go, #7150: Viscera Seer kept a summoning-sick
+	// Elvish Mystic). It extends PriceFreeActivations: off, only a tapped
+	// creature given to an outlet that grows is priced so. On in
+	// DefaultConfig; off in BaselineConfig.
+	SacrificesRecur bool
+	// ReturnsPayEnters adds the bot's own creature-enter payoffs to a
+	// graveyard row that returns its creature (graveyard_return.go,
+	// #7150: Molten Gatekeeper's unearth with Purphoros out). On in
+	// DefaultConfig; off in BaselineConfig.
+	ReturnsPayEnters bool
+	// PriceGraveyardSearch prices a search into the graveyard by what the card
+	// does there (library_pick.go, #7147). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-entombbest`.
+	PriceGraveyardSearch bool
+	// GraveyardPickByUse prices a card a search puts into the graveyard
+	// by its graveyard plans: a reanimation target by how soon it returns,
+	// a card that works from there, and Syr Konrad's payoff for a creature
+	// card (graveyard_pick.go, #7566). It needs PriceGraveyardSearch. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-entombhand`.
+	GraveyardPickByUse bool
+	// GraveyardPickReturnedWorth prices a creature card GraveyardPickByUse
+	// puts into the graveyard, and the best one already there, as the
+	// reanimation that returns it will: its enters effect, static sweep,
+	// engine and drain, not its body alone (graveyard_pick_worth.go). On in
+	// DefaultConfig; off in BaselineConfig.
+	GraveyardPickReturnedWorth bool
+	// GraveyardLeaversWorthless gives a card that leaves the graveyard as
+	// soon as it is put there (CardView.LeavesGraveyard: Worldspine Wurm,
+	// Kozilek) no reanimation or graveyard-use price in a search or look
+	// into the graveyard (graveyard_pick.go, #7643's audit). On in
+	// DefaultConfig; off in BaselineConfig.
+	GraveyardLeaversWorthless bool
+	// FuelKeepsReanimationTargets prices a creature card in the bot's own
+	// graveyard, spent to escape, delve or another exile cost, by what its
+	// reanimation plans lose (reanimation_fuel.go, #7899), so Woe Strider
+	// exiles a spent sorcery before a reanimation target. On in
+	// DefaultConfig; off in BaselineConfig.
+	FuelKeepsReanimationTargets bool
+	// PriceReturnedCards prices a graveyard card that one of the bot's spells
+	// or abilities returns, or lets it cast, by what the card does when it
+	// comes back: its body, enters effect and engine on the battlefield, its
+	// cast less the turns its mana is short in hand, and the spell's own
+	// effect for a free cast. Off, a return is the body or the mana value
+	// (returned_card.go, #6699). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-noreturnedcards`.
+	PriceReturnedCards bool
+	// PriceEachPlayerReanimation prices a spell or an enters trigger that
+	// has each player return a creature card from their own graveyard
+	// (EachPlayerReanimates: Exhume, Crypt Champion) by the best creature
+	// each seat gets back, and Exhume in the bot's graveyard, picked to
+	// return to its hand, by the same (each_reanimates.go, #7579). Off,
+	// Exhume is priced by its mana value. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:PriceEachPlayerReanimation`.
+	PriceEachPlayerReanimation bool
+	// ReturnRowSkipsCastable ranks below the pass an activation that does
+	// nothing but return the bot's graveyard cards to its hand when it can
+	// already cast each of them from the graveyard: Phyrexian Reclamation
+	// at a creature Muldrotha lets it cast (castable_return_row.go,
+	// #7579). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ReturnRowSkipsCastable`.
+	ReturnRowSkipsCastable bool
+	// ReturnReadsHandRoom ranks below the pass, on the bot's own turn, an
+	// activation that does nothing but return the bot's graveyard cards to
+	// its hand when the hand has no room for them through the cleanup:
+	// Phyrexian Reclamation paid with the turn's last mana into a hand of
+	// seven (return_hand_room.go, #8136). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ReturnReadsHandRoom`.
+	ReturnReadsHandRoom bool
+	// PriceGraveyardCopyCasts adds to an instant or sorcery's cast the
+	// free copy its own GraveyardCopy cast payoff casts (Arcane
+	// Bombardment's first instant or sorcery each turn): the mean
+	// free-cast price of the graveyard's instants and sorceries
+	// (graveyard_copy_payoff.go, #7895, judged-de7e1a83-1994-s3). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:PriceGraveyardCopyCasts`.
+	PriceGraveyardCopyCasts bool
+	// SelfExilePickSkipsSource prices the source of the bot's own trigger
+	// at nothing as its pick when the trigger exiles that source from the
+	// graveyard before it returns the pick: Greenwarden of Murasa's dies
+	// trigger aimed at itself returns nothing (self_exile_pick.go, #7577).
+	// On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:SelfExilePickSkipsSource`.
+	SelfExilePickSkipsSource bool
+	// RegrowthSkipsCastable prices the return of one of the bot's graveyard
+	// cards to its hand at 1 − FuelRecast of the card when the bot can
+	// already cast it from the graveyard (escape, flashback, Muldrotha's or
+	// Karador's permission): Woe Strider is not taken back over Exhume
+	// (castable_regrowth.go, #7579). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:RegrowthSkipsCastable`.
+	RegrowthSkipsCastable bool
+	// ActivationReturnsTokenCost charges an activated ability's
+	// return-a-permanent cost the whole value of a token it returns, as a
+	// cast's return cost already is (selfReturnCost, #5247): a token put
+	// into a hand ceases to exist (CR 111.7). Off, the arena's
+	// `heuristic-without:ActivationReturnsTokenCost`, the return was free,
+	// so Wonderscape Sage's seven "(returning X)" variants tied and it
+	// bounced the Forest Dryad token (activation_return_cost.go, #8069).
+	// On in DefaultConfig; off in BaselineConfig.
+	ActivationReturnsTokenCost bool
+	// SelfMillWeight is a card searched out into the graveyard (Entomb),
+	// in cards drawn: below one, because only a graveyard plan the
+	// policy cannot see makes it a card.
+	SelfMillWeight float64
+	// PriceReanimation prices a graveyard target a spell declares it
+	// reanimates (TargetPurpose.Reanimates, #3161) as the permanent it
+	// becomes, whoever owns the graveyard: the creature's value, with no
+	// "can't cast it for a while" discount, where cardValue discounts an
+	// expensive one and an opponent's graveyard is worth a cheap
+	// OwnPermanentTarget. Needs PriceTargetPurposes. Off (the baseline)
+	// prices the pick as cardTargetValue always did.
+	PriceReanimation bool
+	// ReanimateBlocksLethal adds LethalClockFloor to a declared
+	// reanimation's price when the card would be the bot's only
+	// creature that can block an opposing commander one hit from lethal
+	// (reanimate_blocker.go, #7071): Lyra back from an opponent's
+	// graveyard in front of Aurelia at 18 commander damage, over a
+	// bigger Arvinox that cannot block a flier. On in DefaultConfig; off
+	// in BaselineConfig and the arena's `heuristic-noreanimateblocker`.
+	ReanimateBlocksLethal bool
+	// PriceReanimatingEngines prices Whip of Erebos (reanimate_engine.go,
+	// #7901): a one-turn return (TargetPurpose.ReanimatesForTurn) by the
+	// creature it is for the turn, as unearth is, and the cast of a
+	// permanent with a declared reanimating activated row by
+	// reanimateEngineShare of the best creature card in the bot's
+	// graveyard, plus what its static keyword grants
+	// (AbilityRow.GrantsKeywords) add to the bot's creatures. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceReanimatingEngines bool
+	// ReanimateLeavesWithOwner prices a reanimation pick owned by an
+	// opponent the bot's swing kills this turn at nothing: the card
+	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
+	// #7022). On in DefaultConfig.
+	ReanimateLeavesWithOwner bool
+	// PriceGraveyardToHand prices a graveyard pick whose clause puts the
+	// card, or a duplicate of it, into the bot's hand
+	// (TargetPurpose.ToHand, #7071, graveyard_to_hand.go) at what the
+	// card is worth in hand, whoever owns the graveyard. Off, an
+	// opponent's card keeps the flat OwnPermanentTarget. On in
+	// DefaultConfig.
+	PriceGraveyardToHand bool
+	// PriceGraveyardExile prices a graveyard target a row or spell
+	// declares it exiles (TargetPurpose.Exiles, #4559, mana_sink.go) by
+	// what the exile takes away, plus the +1/+1 counter ExileGrows puts on
+	// the source: a card of the bot's own costs what a cost that exiled it
+	// would (fuelValue), an opponent's denies FuelIdle (FuelFloor for a
+	// land), the unseen recursion it could feed. Needs PriceTargetPurposes.
+	// Off (the baseline) prices the pick as cardTargetValue always did:
+	// the bot's own card as one it could use, an opponent's at
+	// OwnPermanentTarget.
+	PriceGraveyardExile bool
+	// PriceMillCost prices a "Mill N cards" cost (#3870,
+	// legal.MoveCost.Mill; mill_cost.go): each milled card at what a
+	// dredge already pays for one (millValue, the graveyard's fuel
+	// read, less the Library weight), and a move that would leave the
+	// library under DredgeLibraryFloor declined. Off (the zero value)
+	// reads the mill as free, as before.
+	PriceMillCost bool
+	// SacrificeReturnsTarget prices a declared sacrifice payoff that
+	// returns the row's own graveyard target to the battlefield
+	// (SacrificePayoff.ReturnsTarget, data50, sacrifice_return.go) at
+	// what the returned permanent is worth: Spirit-Sister's Call. Off
+	// (the zero value) leaves that payoff at 0, so "choose nothing"
+	// wins, as before; the arena's `heuristic-sisterreturnfree`.
+	SacrificeReturnsTarget bool
+	// SacrificeSeesReturn charges a sacrifice of a nontoken permanent the
+	// bot owns, whose row returns it from the graveyard for a price the
+	// bot can pay, 1 − FuelRecast of its price, as DiscardSeesReturn
+	// credits its discard: an edict's pick, a sacrifice choice and an
+	// outlet's payment (sacrifice_self_return.go, #8144, bot106). Off
+	// (the baseline and `heuristic-without:SacrificeSeesReturn`)
+	// Bloodghast costs its whole body.
+	SacrificeSeesReturn bool
+	// DelveSavesMana pays a delve spell the bot has decided to cast with as
+	// many graveyard cards as its cost takes, when nothing the bot can see of
+	// its own uses its graveyard and the mana saved has a use this turn
+	// (delve_saves.go, #7318). Off in BaselineConfig and the arena's
+	// `heuristic-delveflat`.
+	DelveSavesMana bool
+	// OwnReturnReadsGraveyard prices a spell that returns every card of
+	// a class from the bot's own graveyard (Purpose.ReturnsOwnGraveyard:
+	// Redress Fate) below passing, and declines its miracle reveal, when
+	// that graveyard holds no such card (own_graveyard_return.go,
+	// #7709). On in DefaultConfig; off in BaselineConfig.
+	OwnReturnReadsGraveyard bool
+	// OwnReturnPricesCreatures adds to a spell that returns every
+	// creature card from the bot's own graveyard (Purpose.
+	// ReturnsOwnGraveyard "creatures": Storm of Souls) what the returns
+	// add to its board, each at the declared size with its own abilities
+	// (own_return_value.go, #8012). Off, `heuristic-without:
+	// OwnReturnPricesCreatures`, it keeps the flat cast price. On in
+	// DefaultConfig; off in BaselineConfig.
+	OwnReturnPricesCreatures bool
+	// PriceEnterReanimation prices a creature whose enters trigger returns
+	// a card from the bot's graveyard to the battlefield
+	// (Purpose.EntersReanimates: Phyrexian Delver, Metamorphosis Fanatic)
+	// with the best return there, less the life it costs
+	// (enter_reanimate.go, #7900). On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceEnterReanimation bool
+	// PriceGraveyardReturns prices a graveyard row that declares
+	// returns_source (encore, unearth, Skeleton Crew) by the creature it
+	// gets back, in place of the flat ActivateBase (#7009,
+	// graveyard_return.go). Off (BaselineConfig and the arena's
+	// `heuristic-flatgraveyard`) leaves it at ActivateBase.
+	PriceGraveyardReturns bool
+	// GraveyardTargetOrder (#8024, graveyard_target_order.go) ranks a
+	// card in a graveyard in TargetOrder by its mana value, creature
+	// cards first among equals and lands last, so the enumerator's cap
+	// keeps the biggest reanimation targets: Scavenging Ooze is offered
+	// Sheoldred, Whispering One in a forty-card set of graveyards. Off
+	// (the baseline) a graveyard card scores zero and the cap keeps the
+	// engine's order, the first seat's graveyard oldest first.
+	GraveyardTargetOrder bool
+	// DrainCountsReturns lets the drain count bring back the creature
+	// cards a dying body's leave trigger returns from the graveyard
+	// (Reveillark), each card once, after their returner dies
+	// (drain_returns.go, #7737, judged-ef0fdf40-1387-s3). On in
+	// DefaultConfig; off in BaselineConfig.
+	DrainCountsReturns bool
+	// CommanderKillByRecast prices an opposing commander that a division
+	// of the bot's combat damage kills by what the death costs its owner:
+	// the mana of its next cast, its counters and a turn of it
+	// (commander_kill.go, #7316). Off (the baseline and the arena's
+	// `heuristic-commanderkillcap`) it keeps the cap a removal spell's
+	// target has, its tax and a turn, and two small blockers outrank it.
+	CommanderKillByRecast bool
+	// MillNeedsPlan prices below the pass mana spent milling an opponent
+	// (mill_plan.go, #7613) while no card of the bot's wants it and the
+	// library is far from empty. Off (the baseline) it is priced as harm
+	// to the target.
+	MillNeedsPlan bool
+	// PriceDeckingMills prices a mill of each opponent that takes an
+	// opponent's last card as the kill it is at that player's next draw
+	// (decking_mill.go, #7655). A mill that leaves a library a card adds
+	// nothing. Off in BaselineConfig.
+	PriceDeckingMills bool
+	// DeathsReadReturns credits a dies trigger that returns a card from the
+	// graveyard (graveyard_return on a self_dies row: Undead Butler) with
+	// what it would return now, nothing when there is nothing, and credits
+	// a sacrifice pick that gives such a trigger its first card
+	// (dies_returns.go, #7615). Off (the baseline), the row pays
+	// DeathPayoff whatever the graveyard holds.
+	DeathsReadReturns bool
+	// PriceMassReturns prices a spell that returns every player's
+	// graveyard creatures (ReturnsGraveyardCreatures: Living Death) by
+	// each seat's returned board and the damage the opponents' declared
+	// creature_enters payoffs deal the bot as they come back, refusing
+	// the cast when that is the bot's life (mass_return.go, #6923). Off,
+	// the arena's `heuristic-nomassreturns`, the returns are priced at
+	// nothing. On in DefaultConfig; off in BaselineConfig.
+	PriceMassReturns bool
+	// BinnedCardsReturn credits a creature card a surveil or explore puts
+	// into the graveyard with its body on the battlefield when a free
+	// return the bot already has brings it back: an end-step row (Mirko,
+	// Meren) or the surveilling spell's own next clause (Charnel
+	// Serenade) (binned_returns.go, #7331). On in DefaultConfig; off in
+	// BaselineConfig and as `heuristic-without:BinnedCardsReturn`.
+	BinnedCardsReturn bool
+	// BinnedCardReturnsItself credits a nonland card a surveil puts into
+	// the graveyard with FuelRecast of its worth as the next draw when it
+	// returns itself from there (Purpose.SelfReturn) for a price the bot
+	// can pay (binned_self_return.go, #7331): Reassembling Skeleton. On in
+	// DefaultConfig; off in BaselineConfig and as
+	// `heuristic-without:BinnedCardReturnsItself`.
+	BinnedCardReturnsItself bool
+	// DelveIsLeftover gives a cast whose only cost besides mana is delve
+	// the leftover window's bar (windows.go).
+	DelveIsLeftover bool
+	// FuelFloor is what a LAND in a graveyard or in exile is worth to
+	// its owner (#1013, fuel.go). The bottom of the scale: a land card
+	// in a graveyard does nothing at all without a Crucible, which is
+	// why it is the first thing an escape eats. Small and positive,
+	// not zero — a floor of zero would make it free rather than
+	// cheapest, and free is what "eat it before anything else" already
+	// means.
+	FuelFloor float64
+	// FuelIdle is what any OTHER card in a graveyard or exile is worth
+	// when the seat cannot cast it from there. Above FuelFloor, and
+	// that gap is the whole of "eat the lands, not the spells": it
+	// stands for the graveyard synergies the policy cannot see —
+	// delve, a flashback granted later, a Snapcaster target — which
+	// want a spell far more often than they want a land.
+	FuelIdle float64
+	// FuelRecast discounts a graveyard or exile card the seat CAN
+	// still cast — escape, flashback, a granted impulse — against the
+	// same card in hand. Below one, and that gap is the whole
+	// behaviour: an escaping Uro eats the lands rather than the
+	// Snapcaster target, and it eats a second Uro last of all. It is a
+	// real card and it is not a card in hand: it needs its own cost,
+	// its own window, and it can be exiled out from under the plan.
+	FuelRecast float64
+	// PriceHandFlashback credits a cast from hand with what its
+	// graveyard cast keeps when the card has flashback (#6639,
+	// hand_flashback.go): the card leaves the hand, not the game.
+	// Off charged the whole hand card, so Strike It Rich on turn 1 was
+	// priced below passing. Off is the arena's
+	// `heuristic-nohandflashback`.
+	PriceHandFlashback bool
+	// ExileReadsDredge prices a graveyard's dredge cards (CardView.Dredge,
+	// #6900) when the bot exiles that graveyard: a Bojuka Bog drop
+	// (land_text.go) and the graveyard a hate effect targets
+	// (graveyardHateValue). Off read reanimation targets alone, so a
+	// Stinkweed Imp in an opposing graveyard was worth nothing to the
+	// Bog. Off is the arena's `heuristic-nobogdredge`.
+	ExileReadsDredge bool
+	// DredgePlaySoon is what a dredged card is worth on top of its
+	// cardValue when the bot could play it this turn or next (#2390,
+	// dredge.go). A dredge trades an unknown card for a known one, and
+	// a known card the bot can play at once is the trade at its best.
+	DredgePlaySoon float64
+	// DredgeLibraryFloor is the fewest cards a dredge may leave in the
+	// bot's library. A dredge that would mill it below this is
+	// declined whatever it returns: mill N with a few cards left puts
+	// the CR 704.5b decking loss on a timer. A "Mill N cards" cost is
+	// held to the same floor under PriceMillCost (#3870), and an
+	// "Exile the top N cards of your library" cost under
+	// PriceLibraryExileCost (#3966).
+	DredgeLibraryFloor int
+	// FuelReadsAltCosts prices a card in hand that a cost would spend
+	// (a pitch, a discard) at the best of its own purpose and each
+	// alternative cost's declared purpose: Cyclonic Rift by its overload
+	// (fuel.go, #7204). Off (the baseline and the arena's
+	// `heuristic-fuelprintedonly`) it is priced by its own purpose alone.
+	FuelReadsAltCosts bool
+	// PriceReturnLifeLoss charges a trigger's graveyard pick the life the
+	// trigger takes for its mana value (Phyrexian Delver), and refuses one
+	// below LifeFloor (return_aftermath.go, #6699). Off (the baseline and
+	// the arena's `heuristic-freereturnlife`) the life is free.
+	PriceReturnLifeLoss bool
+	// KeepReanimationTarget charges a creature card returned to hand what
+	// it was worth as the target of a reanimation spell the bot already
+	// holds (return_aftermath.go, #6699). Off (the baseline and the
+	// arena's `heuristic-takesreanimationtarget`) the return ignores the
+	// spell.
+	KeepReanimationTarget bool
+	// PriceFaceUpReturns prices the turn_face_up special action of a
+	// permanent whose Purpose.FaceUp declares a graveyard return to hand
+	// by what the bot's graveyard holds of that kind, at Weights.Hand a
+	// card (face_up_return.go, #7975, data74: a face-down Den Protector
+	// was offered its megamorph flip in 42 windows and taken in none,
+	// +1.10 under the "nothing worth doing" bar with eight idle mana and
+	// five spells in the graveyard). Off (the baseline and
+	// `heuristic-without:PriceFaceUpReturns`) the return is unpriced.
+	PriceFaceUpReturns bool
+}
+
+// graveyardDefaults sets the shipped values.
+func graveyardDefaults(c *GraveyardConfig) {
+	c.PriceReanimation = true
+	c.SelfMillWeight = 0.50
+	// #4559: a mana sink spent last, an exile priced by what it takes.
+	c.PriceGraveyardExile = true
+	// #3870: a mill cost priced like the dredge's mill.
+	c.PriceMillCost = true
+	// data50: Spirit-Sister's Call's sacrifice buys its target back.
+	c.SacrificeReturnsTarget = true
+	// #8144: and so does sacrificing it.
+	c.SacrificeSeesReturn = true
+	// #7318: Treasure Cruise delves seven when the hand can use the mana.
+	c.DelveSavesMana = true
+	// #7709: a graveyard return with nothing to return is not cast.
+	c.OwnReturnReadsGraveyard = true
+	// #8012: and Storm of Souls by the creatures it returns.
+	c.OwnReturnPricesCreatures = true
+	// #7900: an enters trigger's reanimation is priced with its return.
+	c.PriceEnterReanimation = true
+	// #7009: encore, unearth and Skeleton Crew by what they return.
+	c.PriceGraveyardReturns = true
+	// #8024: the cap keeps a graveyard's biggest cards.
+	c.GraveyardTargetOrder = true
+	// #7737: Reveillark's returns drain too.
+	c.DrainCountsReturns = true
+	// #7316: a commander killed by the damage division.
+	c.CommanderKillByRecast = true
+	c.MillNeedsPlan = true
+	// #7655: a mill that takes an opponent's last card is a kill, in any
+	// window, and a sweep's damage to each opponent is damage.
+	c.PriceDeckingMills = true
+	// #7615: and Undead Butler's death by what it would return.
+	c.DeathsReadReturns = true
+	// #6923: Living Death by whose creatures come back.
+	c.PriceMassReturns = true
+	// #7071: a reanimated blocker in front of a lethal commander.
+	c.ReanimateBlocksLethal = true
+	// #7901: Whip of Erebos's return and its team lifelink.
+	c.PriceReanimatingEngines = true
+	// #7331: a creature a free return brings back is not lost.
+	c.BinnedCardsReturn = true
+	// #7331: nor is a card that returns itself.
+	c.BinnedCardReturnsItself = true
+	// #7175: an optional self-mill keeps the library's floor.
+	c.MillsKeepLibrary = true
+	// #6655: an enters trigger with nothing to return.
+	c.ChargeIdleReturns = true
+	// #7150: a sacrifice the end step brings back, and what a returned
+	// creature's entry pays.
+	c.SacrificesRecur = true
+	c.ReturnsPayEnters = true
+	// #7147: a search into the graveyard is priced by what the card does
+	// there.
+	c.PriceGraveyardSearch = true
+	// #7566: and by its graveyard plans.
+	c.GraveyardPickByUse = true
+	// bot108: and a creature is priced as its reanimation will price it.
+	c.GraveyardPickReturnedWorth = true
+	// #7643's audit: Worldspine Wurm doesn't stay there.
+	c.GraveyardLeaversWorthless = true
+	// #7899: and an escape keeps the creature cards it can bring back.
+	c.FuelKeepsReanimationTargets = true
+	// #6699: a graveyard return is priced by what the card does.
+	c.PriceReturnedCards = true
+	// #7579: Exhume by the creatures it returns, and no mana paid to
+	// return a card castable from the graveyard.
+	c.PriceEachPlayerReanimation = true
+	c.ReturnRowSkipsCastable = true
+	// #8136: no regrowth into a hand the cleanup trims.
+	c.ReturnReadsHandRoom = true
+	// #7895: Arcane Bombardment's free copy.
+	c.PriceGraveyardCopyCasts = true
+	// #7577: a self-exiling trigger is not aimed at its own source.
+	c.SelfExilePickSkipsSource = true
+	// #7579: a card castable from the graveyard gains less from a regrowth.
+	c.RegrowthSkipsCastable = true
+	c.DelveIsLeftover = true
+	c.FuelFloor = 0.05
+	c.FuelIdle = 0.30
+	c.FuelRecast = 0.55
+	// #6639: a flashback card cast from hand keeps its second cast.
+	c.PriceHandFlashback = true
+	// #6900: Bojuka Bog reads a dredge engine.
+	c.ExileReadsDredge = true
+	c.DredgePlaySoon = 0.50
+	c.DredgeLibraryFloor = 10
+	// #8069: a token returned to pay an activation is lost.
+	c.ActivationReturnsTokenCost = true
+	// #7022: not a card that leaves with the owner the bot kills.
+	c.ReanimateLeavesWithOwner = true
+	// #7071: an opponent's graveyard card coming to the bot's hand.
+	c.PriceGraveyardToHand = true
+	// #7204: a held card's fuel price reads its alternative costs.
+	c.FuelReadsAltCosts = true
+	c.PriceReturnLifeLoss = true
+	c.KeepReanimationTarget = true
+	// #7975: Den Protector's flip is priced by the card it returns.
+	c.PriceFaceUpReturns = true
+}
+
+// graveyardBaseline turns off what BaselineConfig leaves out.
+func graveyardBaseline(c *GraveyardConfig) {
+	c.PriceHandFlashback = false
+	c.ExileReadsDredge = false
+	c.PriceGraveyardExile = false
+	// #3161: a reanimation target priced as the permanent it becomes.
+	c.PriceReanimation = false
+	c.ReanimateLeavesWithOwner = false
+	c.PriceGraveyardToHand = false
+	c.SelfMillWeight = 0
+	c.ActivationReturnsTokenCost = false
+	// #3870: a mill cost, read as free before it.
+	c.PriceMillCost = false
+	c.SacrificeReturnsTarget = false
+	c.SacrificeSeesReturn = false
+	c.DelveSavesMana = false
+	c.OwnReturnReadsGraveyard = false
+	c.OwnReturnPricesCreatures = false
+	c.PriceEnterReanimation = false
+	c.PriceGraveyardReturns = false
+	c.GraveyardTargetOrder = false
+	c.DrainCountsReturns = false
+	c.CommanderKillByRecast = false
+	c.MillNeedsPlan = false
+	c.PriceDeckingMills = false
+	c.DeathsReadReturns = false
+	c.PriceMassReturns = false
+	c.ReanimateBlocksLethal = false
+	c.PriceReanimatingEngines = false
+	c.BinnedCardsReturn = false
+	c.BinnedCardReturnsItself = false
+	c.MillsKeepLibrary = false
+	c.ChargeIdleReturns = false
+	c.SacrificesRecur = false
+	c.ReturnsPayEnters = false
+	c.PriceGraveyardSearch = false
+	c.GraveyardPickByUse = false
+	c.GraveyardPickReturnedWorth = false
+	c.GraveyardLeaversWorthless = false
+	c.FuelKeepsReanimationTargets = false
+	c.PriceReturnedCards = false
+	c.PriceEachPlayerReanimation = false
+	c.ReturnRowSkipsCastable = false
+	c.ReturnReadsHandRoom = false
+	c.PriceGraveyardCopyCasts = false
+	c.SelfExilePickSkipsSource = false
+	c.RegrowthSkipsCastable = false
+	c.DelveIsLeftover = false
+	c.FuelReadsAltCosts = false
+	c.PriceReturnLifeLoss = false
+	c.KeepReanimationTarget = false
+	c.PriceFaceUpReturns = false
+}
