@@ -46,6 +46,25 @@ func TestClientConfigOffersPlanechaseEverywhere(t *testing.T) {
 	}
 }
 
+// #8521, ADR 0248: Two-Headed Giant is offered on every deployment, like
+// Planechase: it is a table option, not a dev cheat, so neither GET
+// /config nor the create form depends on CMDCTRL_ENV.
+func TestClientConfigOffersTwoHeadedGiantEverywhere(t *testing.T) {
+	if !twoHeadedGiantOffered {
+		t.Fatal("twoHeadedGiantOffered is off: the option is not offered anywhere")
+	}
+	for _, env := range []appenv.Env{appenv.EnvProd, appenv.EnvDev} {
+		c := Config{Env: env, Features: appenv.LoadFeatures(env)}
+		rec := httptest.NewRecorder()
+		if err := clientConfig(c, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {
+			t.Fatalf("clientConfig(%s): %v", env, err)
+		}
+		if !strings.Contains(rec.Body.String(), `"two_headed_giant":true`) {
+			t.Errorf("%s: body = %s, want \"two_headed_giant\":true", env, rec.Body.String())
+		}
+	}
+}
+
 // ADR 0179: no shop configured serves an empty list, never null, and a
 // configured one is served on any deployment, production included.
 func TestClientConfigServesShops(t *testing.T) {

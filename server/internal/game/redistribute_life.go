@@ -30,7 +30,7 @@ import (
 // total can't change receives nothing else. An answer that would do any of
 // those is refused (RedistributeLifeAllowedForEffect), so the chooser picks
 // again; the identity always passes. CR 810.9f (one member of each team)
-// is a Two-Headed Giant rule, and the engine seats no teams.
+// is a Two-Headed Giant rule that is not enforced yet (ADR 0248 slice 5).
 
 // PendingChoiceRedistributeLife is "redistribute any number of players'
 // life totals". The chooser is the caster; ChoosePlayers is every player
