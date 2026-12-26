@@ -93,6 +93,10 @@ type conformanceCase struct {
 	// source dealt 2 combat damage to an opponent
 	// (DamagedPlayerDiscardsStep, #8346).
 	damaged bool
+	// damagedBy is damaged with an opponent's creatures as the dealers:
+	// the event's Actor is that opponent (TheDamagerControllerDraws,
+	// #8577).
+	damagedBy bool
 	// attacked gives the item a triggering attack event: its source
 	// attacking an opponent (DamageAttackedPlayer, #7754).
 	attacked bool
@@ -211,7 +215,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #7754: Hellrider's ping, and "to defending player" as it resolves.
 	"DamageAttackedPlayer": {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
 	// #7824: Underworld Dreams' and Sheoldred's opponent who drew.
-	"DamageThePlayerWhoDrew":          {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
+	"DamageThePlayerWhoDrew": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
+	// Nelly Borca's "the controller of those creatures … draw a card" (#8577).
+	"TheDamagerControllerDraws":       {step: effects.TheDamagerControllerDraws{N: 1}, damagedBy: true},
 	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
 	// #7984: Howling Mine's and Rites of Flourishing's "that player".
@@ -646,6 +652,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.damaged {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventDealDamage, Source: src, Target: opp.ID, Amount: 2, Combat: true},
+				}
+			}
+			if c.damagedBy {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventDealDamage, Source: src, Target: opp.ID, Actor: opp.ID, Amount: 2, Combat: true},
 				}
 			}
 			if c.drew {

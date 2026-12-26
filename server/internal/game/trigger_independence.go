@@ -108,6 +108,13 @@ const (
 	// fixed by the triggering event, as for FootprintDrawStepPlayerDraws,
 	// read only while the event is a cast and that player is in the game.
 	FootprintCasterDraws FootprintKind = "caster_draws"
+	// FootprintDamagerControllerDraws: the player whose creatures dealt
+	// the triggering combat damage, its Trigger.Event.Actor on an
+	// EventDealDamage, draws N cards (Nelly Borca, Impulsive Accuser's
+	// "the controller of those creatures … draw a card", #8577). One
+	// player fixed by the triggering event, as for FootprintCasterDraws,
+	// read only while the event is damage and that player is in the game.
+	FootprintDamagerControllerDraws FootprintKind = "damager_controller_draws"
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
@@ -2248,7 +2255,7 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 	}
 	for _, s := range a.steps {
 		switch s.Kind {
-		case FootprintDraw, FootprintLeaverControllerDraws, FootprintDrawStepPlayerDraws, FootprintCasterDraws:
+		case FootprintDraw, FootprintLeaverControllerDraws, FootprintDrawStepPlayerDraws, FootprintCasterDraws, FootprintDamagerControllerDraws:
 		default:
 			return false
 		}
@@ -2894,9 +2901,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.draws[you] += s.N
 		a.emit(EventDrawCard)
-	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws, FootprintCasterDraws:
+	case FootprintDrawStepPlayerDraws, FootprintLeaverControllerDraws, FootprintCasterDraws, FootprintDamagerControllerDraws:
 		// The player whose draw step it is, who controlled the permanent
-		// as it left, or who cast the spell, from the triggering event. No
+		// as it left, who cast the spell, or whose creatures dealt the
+		// damage, from the triggering event. No
 		// such event, an exit with no controller stamp, or a player who
 		// has left the game: refused.
 		if t.Trigger == nil {
@@ -2909,6 +2917,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		case s.Kind == FootprintLeaverControllerDraws:
 			who, _ = t.Trigger.Event.LeftUnderControlOf()
 		case s.Kind == FootprintCasterDraws && t.Trigger.Event.Kind == EventCast:
+			who = t.Trigger.Event.Actor
+		case s.Kind == FootprintDamagerControllerDraws && t.Trigger.Event.Kind == EventDealDamage:
 			who = t.Trigger.Event.Actor
 		}
 		drawer := g.playerByIDLocked(who)
