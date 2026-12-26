@@ -23,7 +23,8 @@ func init() {
 		Modes: effects.ChooseOne(
 			effects.Mode("Smash It — Destroy target artifact.", effects.TargetPermanent("target artifact", effects.Artifact())),
 			effects.Mode("Lift the Curse — Destroy target enchantment.", effects.TargetPermanent("target enchantment", effects.Enchantment())),
-			effects.Mode("Steal Its Eyes — Create a Treasure token and venture into the dungeon."),
+			// #8338: the mode ventures into the dungeon once.
+			effects.ModeWithPurpose(effects.Mode("Steal Its Eyes — Create a Treasure token and venture into the dungeon."), game.Purpose{Ventures: 1}),
 		),
 		// The venture waits for a prompt the Treasure's creation asks (a CR 616
 		// order; CR 608.2c, #4155).

@@ -128,3 +128,28 @@ func TestVenturesRefusedOffTheCardAndItsRows(t *testing.T) {
 		t.Error("Ventures on the card or an activated row was refused")
 	}
 }
+
+// TestVentureModesAreDeclared (#8338): a spell mode that ventures
+// declares Ventures on that mode alone, so the bot prices the room when
+// the cast names it (venture_value.go's PriceModeVentures).
+func TestVentureModesAreDeclared(t *testing.T) {
+	s, ok := effects.Lookup("aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba")
+	if !ok {
+		t.Fatal("You Find a Cursed Idol is not in the catalog")
+	}
+	if s.Modes == nil || len(s.Modes.Options) != 3 {
+		t.Fatalf("You Find a Cursed Idol's modes are %+v, want three", s.Modes)
+	}
+	for i, o := range s.Modes.Options {
+		want := 0
+		if strings.HasPrefix(o.Label, "Steal Its Eyes") {
+			want = 1
+		}
+		if o.Purpose.Ventures != want {
+			t.Errorf("mode %d %q declares Ventures %d, want %d", i, o.Label, o.Purpose.Ventures, want)
+		}
+	}
+	if s.Purpose.Ventures != 0 {
+		t.Errorf("the card declares Ventures %d; only its mode ventures", s.Purpose.Ventures)
+	}
+}

@@ -1916,7 +1916,7 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		finisherWhy += deckWhy
 		// #8338: and each venture, at the room it would enter
 		// (venture_value.go).
-		v += p.ventureCastValue(st, card)
+		v += p.ventureCastValue(st, card, cp)
 		// #8338: and the initiative its spell text takes
 		// (initiative_rows.go).
 		v += p.initiativeSpellValue(st, card)

@@ -43,6 +43,12 @@ type PermanentConfig struct {
 	// over the window. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:PriceVentureTriggers`.
 	PriceVentureTriggers bool
+	// PriceModeVentures prices a modal spell's chosen modes' ventures
+	// (You Find a Cursed Idol's "Steal Its Eyes") at PriceVentures' room,
+	// in place of the card's own (venture_value.go, #8338). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceModeVentures`.
+	PriceModeVentures bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -464,6 +470,7 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceVentures = true
 	c.VentureWeight = 0.5
 	c.PriceVentureTriggers = true
+	c.PriceModeVentures = true
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
@@ -574,6 +581,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceVentures = false
 	c.VentureWeight = 0
 	c.PriceVentureTriggers = false
+	c.PriceModeVentures = false
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false

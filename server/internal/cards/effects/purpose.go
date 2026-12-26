@@ -716,8 +716,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
-	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && venturesFire(p.Fires)) {
-		fail("sets Ventures below zero, or off the card, its activated rows and a triggered row that fires on its source attacking, dealing combat damage to a player or dying — it is what the spell, the enters effect, the row or one firing does (#8338)")
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnSpellMode && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && venturesFire(p.Fires)) {
+		fail("sets Ventures below zero, or off the card, a spell's mode, its activated rows and a triggered row that fires on its source attacking, dealing combat damage to a player or dying — it is what the spell, the mode, the enters effect, the row or one firing does (#8338)")
 	}
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
