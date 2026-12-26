@@ -16,8 +16,8 @@ life.
 
 With `Config.SacrificePoisonWithoutCost` on (`sacrifice_punisher_nocost.go`), a
 move with no `MoveCost` is charged the same poison, and refused at the tenth
-counter. A Food's or Map's row with no other cost component is covered the same
-way. With no punisher on the board nothing changes.
+counter. Any other row whose move carries no `MoveCost` is covered the same way.
+With no punisher on the board nothing changes.
 
 Not covered: a choice prompt that sacrifices a token, such as Killer Service's
 "pay {2} and sacrifice a token", is not a move cost and still doesn't price the
