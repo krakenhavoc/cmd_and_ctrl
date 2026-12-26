@@ -189,6 +189,8 @@ func (n *normalizer) game(v protocol.GameView) protocol.GameView {
 	// ADR 0231 §7: the archenemy is a seat id, and the face-up schemes
 	// are cards.
 	out.Archenemy = n.archenemy(v.Archenemy)
+	// ADR 0248 §6: each team's players are seat ids.
+	out.Teams = n.teams(v.Teams)
 	// ADR 0222 §3: the pools are cards and their owners seat ids, and
 	// the deadline is a wall-clock time.
 	out.Match = n.match(v.Match)
@@ -383,6 +385,21 @@ func (n *normalizer) planechase(v *protocol.PlanechaseView) *protocol.Planechase
 		out.FaceUp[i] = n.card(c)
 	}
 	return &out
+}
+
+func (n *normalizer) teams(v []protocol.TeamView) []protocol.TeamView {
+	if v == nil {
+		return nil
+	}
+	out := make([]protocol.TeamView, len(v))
+	for i, t := range v {
+		out[i] = t
+		out[i].Players = make([]string, len(t.Players))
+		for j, id := range t.Players {
+			out[i].Players[j] = n.id(id)
+		}
+	}
+	return out
 }
 
 func (n *normalizer) archenemy(v *protocol.ArchenemyView) *protocol.ArchenemyView {
@@ -783,6 +800,7 @@ func everyFieldGameViewForNormalizer() protocol.GameView {
 			FaceUp: []protocol.CardView{{InstanceID: cardID, Name: "Test Plane", Layout: "planar"}}},
 		Archenemy: &protocol.ArchenemyView{Archenemy: ownerID, DeckCount: 19,
 			Schemes: []protocol.CardView{{InstanceID: cardID, Name: "Test Scheme", Layout: "scheme"}}},
+		Teams: []protocol.TeamView{{Team: 1, Players: []string{ownerID}, Life: 30}},
 		Match: &protocol.MatchView{BestOf: 3, Game: 1, Wins: []int{1, 0}, Sideboarding: &protocol.SideboardingView{
 			Deadline: "2026-11-11T00:00:00Z", SecondsLeft: 120, Ready: []int{}, DeckMin: 60, SideboardMax: 15,
 			Pools: []protocol.MatchPoolView{{Seat: 0, PlayerID: ownerID, Registered: []string{cardID},

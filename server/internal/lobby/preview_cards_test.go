@@ -99,6 +99,7 @@ func TestThePreviewDeckIsListedMarkedAndSeatsOnlyAtACasualTable(t *testing.T) {
 		"b08dc5e4-04fc-48ae-a5f8-7d6cbad00a74": true, // Xeketh, Revenist Faithful
 		"2ffc69c3-04bf-4f28-8739-fffd13350300": true, // Tecton, Malignant Ruin
 		"763382f5-146b-45aa-a306-03406dd6abd6": true, // Salinae, the Ocean Mother
+		"71112e61-a9af-47a9-9798-5bace5b2886c": true, // The Noble Serpent
 		"3424cd7f-4fe8-4ab5-8e24-fb2eb2478d1b": true, // Abyssal Lotus
 		"27833a39-7a80-4cb4-9c57-88c4b323709a": true, // Ring of Unity
 	}

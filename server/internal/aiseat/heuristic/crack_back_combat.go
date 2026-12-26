@@ -109,7 +109,7 @@ func (st *state) combatGrown(seat string, theirs []*protocol.CardView, gone ...m
 // unless a trigger of its is still on the stack.
 func (st *state) combatRowsSpent(seat string, src *protocol.CardView) bool {
 	active := st.view.Turn.ActiveSeat
-	if active < 0 || active >= len(st.view.Seats) || st.view.Seats[active].ID != seat {
+	if active < 0 || active >= len(st.view.Seats) || !st.isActive(seat) {
 		return false
 	}
 	switch st.view.Turn.Step {

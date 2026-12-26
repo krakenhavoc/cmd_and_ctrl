@@ -68,6 +68,9 @@ export interface GameMeta {
   // The table's format (ADR 0222 §1): "standard", or absent for
   // Commander, the default. Read it through formatOf (formats.ts).
   format?: string;
+  // #8521 (ADR 0248): a Two-Headed Giant table, whose seats pair into
+  // teams (lib/teams.ts). Absent at a free-for-all table.
+  two_headed_giant?: boolean;
   // How many seats the table's format has; absent at a four-seat table.
   // Read it through tableSeats (formats.ts).
   max_seats?: number;
@@ -402,6 +405,8 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    // #8521 (ADR 0248): a Two-Headed Giant table, where the server offers it.
+    twoHeadedGiant?: boolean;
     casual?: boolean;
     format?: string;
     // ADR 0222 §3: 3 for a best-of-three, at a format that plays matches.
@@ -415,6 +420,7 @@ export async function createGame(
     lfg?: boolean;
     results?: boolean;
     planechase?: boolean;
+    two_headed_giant?: boolean;
     casual?: boolean;
     format?: string;
     best_of?: number;
@@ -424,6 +430,7 @@ export async function createGame(
   if (opts.lfg) body.lfg = true;
   if (opts.results) body.results = true;
   if (opts.planechase) body.planechase = true;
+  if (opts.twoHeadedGiant) body.two_headed_giant = true;
   if (opts.casual) body.casual = true;
   if (opts.format && opts.format !== "commander") body.format = opts.format;
   if (opts.bestOf === 3) body.best_of = 3;
@@ -784,6 +791,18 @@ export async function addBotSeat(
 // Only bot seats can be removed this way. Added in S31.
 export async function removeBotSeat(gameID: string, playerID: string): Promise<GameMeta> {
   const res = await authFetch(`/games/${gameID}/seats/bot/${playerID}`, { method: "DELETE" });
+  return (await res.json()) as GameMeta;
+}
+
+// swapSeats exchanges two seats of an unstarted table (POST
+// /games/{id}/seats/swap, #8521). The host, the creator or an admin may.
+// A Two-Headed Giant table's teams are the first two seats and the last
+// two (ADR 0248), so this is how a player, or a bot, changes team.
+export async function swapSeats(gameID: string, a: string, b: string): Promise<GameMeta> {
+  const res = await authFetch(`/games/${gameID}/seats/swap`, {
+    method: "POST",
+    body: JSON.stringify({ a, b }),
+  });
   return (await res.json()) as GameMeta;
 }
 

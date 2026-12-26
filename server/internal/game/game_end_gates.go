@@ -120,12 +120,17 @@ func (gr GameEndGrant) gate() GameEndGate {
 }
 
 // appliesTo reports whether a gate belonging to `you` covers player p.
-func (gate GameEndGate) appliesTo(you, p uuid.UUID) bool {
+// "Your opponents" are CR 102.3's: at a Two-Headed Giant table a
+// teammate is not one (ADR 0248 §5), so Platinum Angel does not stop
+// its controller's teammate winning.
+//
+// Caller must hold g.mu.
+func (g *Game) gateAppliesTo(gate GameEndGate, you, p uuid.UUID) bool {
 	switch gate.Scope {
 	case GateYou:
 		return p == you
 	case GateOpponents:
-		return p != you
+		return g.IsOpponent(you, p)
 	case GateEachPlayer:
 		return true
 	}
@@ -240,7 +245,7 @@ func (g *Game) forEachGameEndGateLocked(p *Player, fn func(gate GameEndGate, sou
 					continue
 				}
 			}
-			if !gate.appliesTo(you, p.ID) {
+			if !g.gateAppliesTo(gate, you, p.ID) {
 				continue
 			}
 			if gate.While != nil && !gate.While(g, *c) {
@@ -282,7 +287,7 @@ func (g *Game) forEachGameEndGateLocked(p *Player, fn func(gate GameEndGate, sou
 				continue
 			}
 			gate := s.GameEnd.gate()
-			if !gate.appliesTo(q.ID, p.ID) {
+			if !g.gateAppliesTo(gate, q.ID, p.ID) {
 				continue
 			}
 			if !fn(gate, s.Source, s.Label, true) {
@@ -298,6 +303,20 @@ func (g *Game) canLoseLocked(p *Player, cause LossCause) bool {
 	if cause == LossConcede {
 		return true
 	}
+	// CR 810.8a (ADR 0248 §4): "If an effect says that a player can't
+	// lose the game, that player's team can't lose the game."
+	for _, q := range g.TeammatesLocked(p) {
+		if !q.Eliminated && !g.playerCanLoseLocked(q, cause) {
+			return false
+		}
+	}
+	return g.playerCanLoseLocked(p, cause)
+}
+
+// playerCanLoseLocked is canLoseLocked for p's own gates alone.
+//
+// Caller must hold g.mu.
+func (g *Game) playerCanLoseLocked(p *Player, cause LossCause) bool {
 	can := true
 	g.forEachGameEndGateLocked(p, func(gate GameEndGate, _ uuid.UUID, _ string, _ bool) bool {
 		if gate.stopsLoss(cause) {
@@ -313,6 +332,23 @@ func (g *Game) canLoseLocked(p *Player, cause LossCause) bool {
 // game, and the first gate's source for the log. Caller must hold
 // g.mu.
 func (g *Game) winGateLocked(p *Player) (source uuid.UUID, blocked bool) {
+	// CR 810.8a (ADR 0248 §4): "If an effect says that a player can't
+	// win the game, that player's team can't win the game."
+	for _, q := range g.TeammatesLocked(p) {
+		if q.Eliminated {
+			continue
+		}
+		if src, ok := g.playerWinGateLocked(q); ok {
+			return src, true
+		}
+	}
+	return g.playerWinGateLocked(p)
+}
+
+// playerWinGateLocked is winGateLocked for p's own gates alone.
+//
+// Caller must hold g.mu.
+func (g *Game) playerWinGateLocked(p *Player) (source uuid.UUID, blocked bool) {
 	g.forEachGameEndGateLocked(p, func(gate GameEndGate, src uuid.UUID, _ string, _ bool) bool {
 		if gate.CantWin {
 			source, blocked = src, true

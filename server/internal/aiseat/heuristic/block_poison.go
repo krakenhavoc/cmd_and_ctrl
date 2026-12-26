@@ -77,7 +77,7 @@ func (p *Policy) lifeThrough(atk *protocol.CardView, blockers []*protocol.CardVi
 // blockers from have into gang keeps off the bot, on the poison track
 // from the bot's counters plus what every other attacker gives it.
 func (p *Policy) blockPoisonSaved(st *state, incoming map[string]*protocol.CardView, atk *protocol.CardView, have, gang []*protocol.CardView) float64 {
-	if !p.cfg.BlockToxicPoison || st.seat == nil || atk.AttackingTarget != st.me {
+	if !p.cfg.BlockToxicPoison || st.seat == nil || !st.atUs(atk.AttackingTarget) {
 		return 0
 	}
 	saved := p.poisonThrough(atk, have) - p.poisonThrough(atk, gang)
@@ -148,7 +148,7 @@ func (p *Policy) poisonUncomfortable(st *state) bool {
 	n := st.seat.Poison
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttackingTarget == st.me {
+		if st.atUs(c.AttackingTarget) {
 			n += p.poisonThrough(c, blockersOn(st, c.InstanceID))
 		}
 	}

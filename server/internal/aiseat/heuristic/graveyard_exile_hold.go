@@ -112,7 +112,7 @@ func (st *state) livingOpponentIDs() []string {
 	var out []string
 	for i := range st.view.Seats {
 		s := &st.view.Seats[i]
-		if s.ID != st.me && !s.Eliminated && s.Life > 0 {
+		if s.ID != st.me && !st.mate(s.ID) && !s.Eliminated && s.Life > 0 {
 			out = append(out, s.ID)
 		}
 	}

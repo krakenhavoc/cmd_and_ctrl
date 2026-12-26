@@ -820,6 +820,10 @@ func Handler(c Config) http.Handler {
 	// player already seated at the table.
 	mux.Handle("POST /games/{id}/seats/bot", deckLimit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, addBot))))
 	mux.Handle("DELETE /games/{id}/seats/bot/{player}", auth.Middleware(c.Auth)(handlerFunc(c, removeBot)))
+	// #8521 (ADR 0248): the host, the creator or an admin swaps two
+	// seats of an unstarted table; a Two-Headed Giant team is two
+	// adjacent seats (seat_swap.go).
+	mux.Handle("POST /games/{id}/seats/swap", auth.Middleware(c.Auth)(handlerFunc(c, swapSeats)))
 	// #2785: the host, the creator or an admin removes a human or agent
 	// seat from an unstarted table; an admin alone from a started game, by
 	// conceding it out (#3093, seat_remove.go).
@@ -1405,6 +1409,12 @@ type createGameRequest struct {
 	// /games/{id}/settings would apply it. The host can still change it
 	// there while the table is in the lobby.
 	Planechase bool `json:"planechase,omitempty"`
+	// TwoHeadedGiant makes the table a Two-Headed Giant table (#8521,
+	// ADR 0248), applied through the engine's UpdateSettings exactly as
+	// PATCH /games/{id}/settings with {"two_headed_giant": true} would.
+	// A refusal (the option not offered yet) deletes the table, as a
+	// refused casual does.
+	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
 	// Casual turns on the "Casual: any card" option (seam S7-32,
 	// #8042), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"casual": true} would. A refusal
@@ -1709,6 +1719,18 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 			if _, perr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Planechase: &on}); perr != nil && c.Log != nil {
 				c.Log.Warn("planechase on create failed", "game_id", meta.ID.String(), "err", perr)
 			}
+		}
+		if body.TwoHeadedGiant {
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			on := true
+			if _, terr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{TwoHeadedGiant: &on}); terr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return terr
+			}
+			out.TwoHeadedGiant = true
 		}
 		if body.Casual {
 			// Seam S7-32 (#8042): before any deck is uploaded, so the
@@ -5374,6 +5396,10 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, ErrAlreadySeated),
 		errors.Is(err, ErrDeckNotUploaded),
 		errors.Is(err, game.ErrNotEnoughPlayers),
+		// ADR 0248: a Two-Headed Giant table starts with exactly four
+		// seats (CR 810.1) and without Archenemy.
+		errors.Is(err, game.ErrTwoHeadedGiantSeats),
+		errors.Is(err, game.ErrTwoHeadedGiantArchenemy),
 		// ADR 0216 §2: a Planechase table whose communal planar deck
 		// the server cannot build does not start.
 		errors.Is(err, game.ErrNoPlanarCards),
@@ -5401,9 +5427,11 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg, "code": CodeNameNotAllowed})
 		return
-	case errors.Is(err, ErrNotTableManager), errors.Is(err, ErrNotInviteManager), errors.Is(err, ErrNotSeatManager):
+	case errors.Is(err, ErrNotTableManager), errors.Is(err, ErrNotInviteManager), errors.Is(err, ErrNotSeatManager),
+		errors.Is(err, ErrNotSeatArranger):
 		status = http.StatusForbidden
 	case errors.Is(err, ErrHostIneligible), errors.Is(err, ErrCannotRemoveHost), errors.Is(err, ErrSeatIsBotRoute),
+		errors.Is(err, ErrSwapNotSeated),
 		errors.Is(err, ErrReportSelf), errors.Is(err, ErrReportTarget):
 		status = http.StatusUnprocessableEntity
 	case errors.Is(err, ErrReportReasonEmpty):
@@ -5419,10 +5447,12 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// rejection and the one a client is expected to pre-empt by
 	// disabling the control.
 	case errors.Is(err, game.ErrInvalidSetting),
-		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
+		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
+		errors.Is(err, game.ErrTwoHeadedGiantNotOffered):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
 		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),
+		errors.Is(err, game.ErrTwoHeadedGiantLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

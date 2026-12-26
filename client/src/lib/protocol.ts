@@ -491,6 +491,21 @@ export interface PlanechaseView {
   no_planar_die?: boolean;
 }
 
+/** One entry of GameView.teams (ADR 0248 §6). Public. */
+export interface TeamView {
+  // The team's number, 1 or 2: PlayerView.team of its members.
+  team: number;
+  // The members' player IDs in seat order; players[0] is the primary
+  // player (CR 805.2).
+  players: string[];
+  // The shared life total (CR 810.4).
+  life: number;
+  // The shared poison count (CR 810.10); absent at none.
+  poison?: number;
+  // The team has lost or left the game (CR 810.8).
+  lost?: boolean;
+}
+
 /** GameView.archenemy (ADR 0231 §7). */
 export interface ArchenemyView {
   // The archenemy's player ID (CR 904.2a).
@@ -678,6 +693,9 @@ export interface GameView {
   // ADR 0231 §7: an Archenemy table's scheme state. Absent unless the
   // table plays Archenemy. Public to every viewer.
   archenemy?: ArchenemyView;
+  // ADR 0248 §6: a Two-Headed Giant table's teams and their shared
+  // totals. Absent at a table without teams. Public to every viewer.
+  teams?: TeamView[];
   // ADR 0222 §3: the table's match, absent at a table with no match,
   // which is every Commander table. Read it through match.ts.
   match?: MatchView;
@@ -3374,6 +3392,10 @@ export interface PlayerView {
   // ADR 0138 (CR 702.179): the player's speed, 1 to 4; absent while
   // they have none. 4 is max speed (CR 702.179e). Public.
   speed?: number;
+  // ADR 0248 §2: the player's team at a Two-Headed Giant table, 1 or 2;
+  // absent at a table without teams. life and poison already carry the
+  // team's shared totals (CR 810.9a, 810.10a). Public.
+  team?: number;
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -7925,6 +7947,9 @@ export interface TurnView {
   // table (Aeon Engine). next_seat already follows it. Absent is the
   // default order.
   turn_order_reversed?: boolean;
+  // ADR 0248 §6: the active team (CR 805.4a) at a Two-Headed Giant table;
+  // absent at a table without teams.
+  active_team?: number;
   // #3826: what the viewer's own next pass hands over. "ends_turn": it is
   // the viewer's turn, they hold priority on an empty stack and no later
   // step of the turn grants priority. "your_turn_next": the same in
@@ -8119,6 +8144,10 @@ export interface TableSettingsView {
   // chosen at random as the game starts; 1..n the seat the host chose.
   // Fixed once the game is active.
   archenemy?: number;
+  // ADR 0248: the Two-Headed Giant option (CR 810). Absent is off. Fixed
+  // once the game is active; the lobby refuses it until shared team turns
+  // and its client land.
+  two_headed_giant?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

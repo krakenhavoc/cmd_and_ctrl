@@ -176,7 +176,7 @@ func (st *state) untappedBlockers() []*protocol.CardView {
 func landBlockThrough(st *state, blockers []*protocol.CardView) int {
 	var atks []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
-		if a := &st.view.Battlefield.Cards[i]; a.AttackingTarget == st.me && a.Controller != st.me {
+		if a := &st.view.Battlefield.Cards[i]; st.atUs(a.AttackingTarget) && a.Controller != st.me {
 			atks = append(atks, a)
 		}
 	}

@@ -111,7 +111,7 @@ func (st *state) activeAttackKills(src *protocol.CardView) bool {
 	if declared || st.step == "declare_attackers" {
 		var at []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
-			if a := &st.view.Battlefield.Cards[i]; a.AttackingTarget == st.me {
+			if a := &st.view.Battlefield.Cards[i]; st.atUs(a.AttackingTarget) {
 				at = append(at, a)
 			}
 		}

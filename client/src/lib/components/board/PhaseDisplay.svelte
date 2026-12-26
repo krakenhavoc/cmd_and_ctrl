@@ -43,6 +43,7 @@
   } from "../../turnRules";
   import { QUIET_ANNOUNCER, announceArrival, type ReadyAnnouncer } from "../../legalActions";
   import { L } from "../../labels";
+  import { activeTeamSeats } from "../../teams";
   import { dayNightChip } from "../../dayNight";
   import { attackDirectionLines } from "../../attackDirection";
 
@@ -126,6 +127,7 @@
   const activeSeat = $derived(turn.active_seat ?? 0);
   const priorityHeld = $derived((turn.priority_holder ?? -1) >= 0);
   const activePlayer = $derived(seats[activeSeat]);
+  const activeTeam = $derived(activeTeamSeats(turn.active_team, seats));
   // ADR 0188 Decision 12: while the turn change waits on the which-skip
   // question the old turn is over and the next has not begun, so the
   // cleanup step's name would be wrong.
@@ -242,7 +244,14 @@
     <span class="turn-no" title="Round {turn.number}">R{turn.number}</span>
     <span class="active">
       <span class="seat-dot" style="background:{activeColor}"></span>
-      <span class="active-name">{activePlayer?.name ?? `seat ${activeSeat}`}</span>
+      {#if activeTeam.length}
+        <!-- #8521 (CR 805.4a): under shared team turns both teammates
+             are active players, so the turn names the team. -->
+        <span class="active-team">{L.teamName(turn.active_team ?? 0)}</span>
+        <span class="active-name">{activeTeam.map((p) => p.name).join(" & ")}</span>
+      {:else}
+        <span class="active-name">{activePlayer?.name ?? `seat ${activeSeat}`}</span>
+      {/if}
     </span>
     {#if dayNightBadge}
       <span class="day-night" data-day-night={dayNight} title={dayNightBadge.title}>
@@ -432,6 +441,17 @@
     font-weight: 600;
     color: var(--fg);
     max-width: 14ch;
+  }
+  .active-team {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+  .active-team + .active-name {
+    max-width: 22ch;
   }
 
   /* Phase track — one pictogram per step, with a faint gap at each

@@ -67,7 +67,7 @@ func (p *Policy) earlyDeathGrowth(st *state, ids []string) int {
 			}
 			grown := 0
 			for _, a := range st.bf {
-				if a.Controller != src.Controller || !isCreature(a) || a.CantHaveCounters || a.AttackingTarget != st.me {
+				if a.Controller != src.Controller || !isCreature(a) || a.CantHaveCounters || !st.atUs(a.AttackingTarget) {
 					continue
 				}
 				if blocked[a.InstanceID] && !hasKeyword(a, "trample") {

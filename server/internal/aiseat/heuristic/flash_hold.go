@@ -155,7 +155,7 @@ func (st *state) attackedNow() bool {
 		if a.Controller == st.me || a.AttackingTarget == "" {
 			continue
 		}
-		if a.AttackingTarget == st.me {
+		if st.atUs(a.AttackingTarget) {
 			return true
 		}
 		if t := st.bf[a.AttackingTarget]; t != nil && (t.Controller == st.me || t.ProtectorPlayer == st.me) {

@@ -27,7 +27,7 @@ func (p *Policy) attackerShieldPick(st *state, ch *protocol.PendingChoiceView, p
 			continue
 		}
 		host := st.bf[c.AttachedTo.ID]
-		if host == nil || host.Controller == st.me || host.AttackingTarget != st.me || st.commanderClock(p.cfg, host) > 0 {
+		if host == nil || host.Controller == st.me || !st.atUs(host.AttackingTarget) || st.commanderClock(p.cfg, host) > 0 {
 			continue
 		}
 		v += clockShieldShare * st.permanentValue(host)

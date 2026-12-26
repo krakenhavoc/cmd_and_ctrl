@@ -114,7 +114,7 @@ func (g *Game) pileAttackersLocked(seat uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.AttackingTarget != uuid.Nil && g.defendingPlayerForAttackerLocked(c) == seat {
+		if c.AttackingTarget != uuid.Nil && g.defendsAgainstLocked(c, seat) {
 			out = append(out, c.InstanceID)
 		}
 	}

@@ -135,7 +135,7 @@ func newBlockSet(st *state, moves []legal.Move) *blockSet {
 	idx := map[string]int{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttackingTarget == st.me {
+		if st.atUs(c.AttackingTarget) {
 			idx[c.InstanceID] = len(b.atks)
 			b.atks = append(b.atks, c)
 			b.on = append(b.on, blockersOn(st, c.InstanceID))

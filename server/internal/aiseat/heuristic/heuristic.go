@@ -286,6 +286,12 @@ type state struct {
 	order []string
 	// opps is the live opposition, threat-ranked, highest first.
 	opps []*SeatEval
+	// mates is the bot's teammates at a team table (teams.go, #8521,
+	// Config.TeamAware); nil at a free-for-all table.
+	mates map[string]bool
+	// teams is every seat's team at a team table, nil otherwise or with
+	// Config.TeamAware off (teams.go).
+	teams map[string]int
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
@@ -725,12 +731,20 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if st.myEval != nil {
 		st.myMana = st.myEval.UntappedMana
 	}
-	st.opps = st.w.rankOpponents(st.evals, st.me, st.order)
+	if p.cfg.TeamAware {
+		st.mates = teamMates(v, st.me)
+		if st.mates != nil {
+			st.teams = seatTeams(v)
+			st.evals = withTeammates(st.evals, st.mates)
+		}
+	}
+	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
 	}
-	as := v.Turn.ActiveSeat
-	st.myTurn = as >= 0 && as < len(v.Seats) && v.Seats[as].ID == st.me
+	// #8521 (teams.go): under shared team turns (CR 805.4) the bot's
+	// team's turn is its own, whichever teammate the wire names active.
+	st.myTurn = st.isActive(st.me)
 	if st.myTurn && p.cfg.BorrowedCreaturesAttack {
 		// #7640 (home_worth.go). On another's turn it can still block.
 		st.borrowed = st.borrowedCreatures()
@@ -744,7 +758,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
-	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
+	// #8521: under shared team turns the next turn may be the team's.
+	ns := nextTurnSeat(v)
+	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.sameTeam(v.Seats[ns].ID, st.me))
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
 	// #5405: an upkeep an effect added after a phase (Obeka, Splitter of
@@ -829,8 +845,31 @@ func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 }
 
 // decide is Decide with the turn plan it chose, if any (ADR 0136 §7),
-// which DecideTraced records.
+// which DecideTraced records. At a team table it first drops every attack
+// at the bot's own team (teams.go, #8521): each path below, the owed
+// attack of a CR 508.1d requirement included, then chooses among the
+// rest, and the answer is mapped back onto in.Moves.
 func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
+	if !p.cfg.TeamAware {
+		return p.decideAll(ctx, in)
+	}
+	run, idx := withoutTeamAttackMoves(in)
+	d, plan, err := p.decideAll(ctx, run)
+	if idx != nil {
+		if d.Index >= 0 && d.Index < len(idx) {
+			d.Index = idx[d.Index]
+		}
+		for i := range plan {
+			if plan[i].Index >= 0 && plan[i].Index < len(idx) {
+				plan[i].Index = idx[plan[i].Index]
+			}
+		}
+	}
+	return d, plan, err
+}
+
+// decideAll is decide on the moves it keeps.
+func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
 	if len(in.Moves) == 0 {
 		return aiseat.Decision{}, nil, aiseat.ErrNoMoves
 	}

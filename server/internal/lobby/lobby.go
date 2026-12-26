@@ -191,6 +191,10 @@ type GameMeta struct {
 	// omitted for Commander, the default. A cache of the engine's
 	// table settings, which are the authority (syncFormatLocked).
 	Format string `json:"format,omitempty"`
+	// TwoHeadedGiant is whether the table plays Two-Headed Giant (#8521,
+	// ADR 0248): its seats pair into teams, the first two seats and the
+	// last two. A cache of the engine's table settings, like Format.
+	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
 	// MaxSeats is how many seats the table's format has, omitted at a
 	// four-seat table.
 	MaxSeats int `json:"max_seats,omitempty"`

@@ -8,10 +8,10 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
-// "The Ignoble Serpent" — Legendary Creature — Serpent Noble {5}{B}{G}{U}, 7/9
-// (Nauctis Commander, #6479):
+// The Noble Serpent — Legendary Creature — Serpent Noble {5}{B}{G}{U}, 7/9
+// (Nauctis Commander, #6479; previewed as "The Ignoble Serpent", #8363):
 //
-//	"At the beginning of your first upkeep, if "The Ignoble Serpent" is in
+//	"At the beginning of your first upkeep, if The Noble Serpent is in
 //	 your command zone, mill four cards.
 //	 At the beginning of your end step, return target sea monster creature
 //	 card from your graveyard to the battlefield. (Krakens, Leviathans,
@@ -29,38 +29,38 @@ import (
 // No simplification.
 func init() {
 	first := effects.InterveningIf(effects.CondBoard{
-		Name: "it is your first upkeep and \"The Ignoble Serpent\" is in your command zone",
+		Name: "it is your first upkeep and The Noble Serpent is in your command zone",
 		Test: func(ctx *effects.Context) bool {
-			return ignobleSerpentInCommandZone(ctx.Game, ctx.Controller(), ctx.Source())
+			return nobleSerpentInCommandZone(ctx.Game, ctx.Controller(), ctx.Source())
 		},
-	}, effects.AtYourUpkeep("\"The Ignoble Serpent\" — mill four cards", effects.Do(effects.MillCards{N: 4})))
+	}, effects.AtYourUpkeep("The Noble Serpent — mill four cards", effects.Do(effects.MillCards{N: 4})))
 	when := first.AppliesTo
 	first.AppliesTo = func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-		return source != nil && ignobleSerpentInCommandZone(g, source.Controller, source.InstanceID) &&
+		return source != nil && nobleSerpentInCommandZone(g, source.Controller, source.InstanceID) &&
 			(when == nil || when(ev, source, lki, g))
 	}
 	first.Zones = []game.ZoneKind{game.ZoneCommand}
 	effects.Register(effects.Spec{
 		OracleID:     "71112e61-a9af-47a9-9798-5bace5b2886c",
-		Name:         "\"The Ignoble Serpent\"",
+		Name:         "The Noble Serpent",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			first,
 			effects.Targeting(
-				effects.AtYourEndStep("\"The Ignoble Serpent\" — return target sea monster creature card from your graveyard to the battlefield",
+				effects.AtYourEndStep("The Noble Serpent — return target sea monster creature card from your graveyard to the battlefield",
 					effects.SheoldredReanimate),
 				effects.TargetCardInGraveyard("target sea monster creature card from your graveyard",
-					effects.YouOwn(), effects.Creature(), effects.AnySubtype(ignobleSerpentSeaMonsters...))),
+					effects.YouOwn(), effects.Creature(), effects.AnySubtype(nobleSerpentSeaMonsters...))),
 		},
 	})
 }
 
-// ignobleSerpentSeaMonsters are the subtypes the reminder text names.
-var ignobleSerpentSeaMonsters = []string{"Kraken", "Leviathan", "Octopus", "Serpent", "Whale"}
+// nobleSerpentSeaMonsters are the subtypes the reminder text names.
+var nobleSerpentSeaMonsters = []string{"Kraken", "Leviathan", "Octopus", "Serpent", "Whale"}
 
-// ignobleSerpentInCommandZone is "it is your first upkeep and this card is in
+// nobleSerpentInCommandZone is "it is your first upkeep and this card is in
 // your command zone".
-func ignobleSerpentInCommandZone(g *game.Game, you, source uuid.UUID) bool {
+func nobleSerpentInCommandZone(g *game.Game, you, source uuid.UUID) bool {
 	if g.TurnsBegunFor(you) != 1 {
 		return false
 	}

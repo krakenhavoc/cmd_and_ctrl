@@ -209,13 +209,13 @@ func (p *Policy) openedBlockGain(st *state, c *protocol.CardView, kw string, gra
 func (p *Policy) bestBlockGain(st *state, b *protocol.CardView) float64 {
 	incoming := 0
 	for _, a := range st.bf {
-		if a.AttackingTarget == st.me {
+		if st.atUs(a.AttackingTarget) {
 			incoming += combatPower(a)
 		}
 	}
 	best := 0.0
 	for _, a := range st.bf {
-		if a.AttackingTarget != st.me || !couldBlock(st, st.me, a, b) {
+		if !st.atUs(a.AttackingTarget) || !couldBlock(st, st.me, a, b) {
 			continue
 		}
 		stopped := combatPower(a)

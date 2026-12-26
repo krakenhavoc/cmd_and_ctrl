@@ -191,6 +191,9 @@ func (g *Game) applyResolvedLifeChangeLocked(ev *ReplacementEvent) error {
 	if ev.LifeDelta < 0 {
 		g.noteLifeLostLocked(p.ID, -ev.LifeDelta)
 	}
+	// CR 810.9 (ADR 0248 §3): the change is the player's, the result
+	// the team's.
+	g.syncTeamTotalsLocked()
 	// #1117: a static keyed on a life total (Serra Ascendant) is
 	// stale from this instant until something drops the cache.
 	g.invalidateLayersForLifeChangeLocked()
