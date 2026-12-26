@@ -20,9 +20,11 @@ judged90. There were 0 stalls and 0 draws, and games ran 8 to 17 rounds.
 - **First casts.** Every commander was offered on curve and cast the turn it
   was first offered, or one turn later. The exceptions were Tatyova (twice
   two turns later, for Rampaging Baloths and Titania's Command), Y'shtola
-  (twice, for a wipe), and The Ur-Dragon in 9700301 (below). Sai went down
-  before the artifacts it pays off in all 13 turns that held both, and
-  Purphoros before the creatures it pays off in all 4.
+  (twice, for a wipe), and The Ur-Dragon in 9700301 (below). Sai was cast
+  first in 10 of the 13 turns that cast it beside other spells. In the
+  other 3, a rock it needed the mana from (Thran Dynamo, Mind Stone) or a
+  removal spell came first. Purphoros was cast before the creatures it
+  pays off in all 4 such turns.
 - **Recasts and tax.** 95 own turns left a castable commander in the command
   zone. 6 of them passed with nothing cast:
   - Teferi's Protection held over Adeline twice (+13.22 against +3.45, at
@@ -34,10 +36,19 @@ judged90. There were 0 stalls and 0 draws, and games ran 8 to 17 rounds.
   These are the hold-ups #6770 and #8348 cover, so I filed nothing new. The
   recasts at 9 to 13 mana (Syr Konrad's fifth, Y'shtola's fifth) came when
   nothing better was castable.
-- **Command zone or not.** All 60 `commander_return` prompts said yes, and
-  none was owed a return. The bot never sacrificed its commander for
-  nothing. Of the 7 times it sacrificed one, 4 were in response to removal
-  or a wipe and 3 were a drain kill.
+- **Command zone or not.** All 121 `commander_return` answers were yes,
+  and none was owed a return.
+- **Sacrificing its own commander.** This happened 9 times:
+  - 3 in response to removal or a wipe: Mortify on Syr Konrad, Day of
+    Judgment, and Austere Command (Teysa to Carrion Feeder);
+  - 2 for a drain kill;
+  - 2 to an edict, keeping a bigger creature;
+  - **2 were misses, #8554**: Yawgmoth, Thran Physician took Teysa for a
+    card and a −1/−1 counter with nothing on the stack. In 9700300 round 9
+    that was the turn she was recast. An outlet's sacrifice cost charged
+    the commander no recast tax. Fixed on `feat/bot-r11-judged97-2`. The
+    9700304 window stays a known miss for **#8557**: Yawgmoth's counter is
+    priced as removal of a 6/5 Covetous Dragon.
 - **Commander damage, blocks.** 11 windows had an attacking commander at
   lethal commander damage. Each time the bot blocked when it could, or had
   no legal block (a flier, or protection from Mother of Runes).
