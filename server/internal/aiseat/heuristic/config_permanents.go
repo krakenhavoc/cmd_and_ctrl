@@ -413,6 +413,17 @@ type PermanentConfig struct {
 	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
 	// such a pick keeps the flat own-permanent price.
 	OwnFlickerRepeatsEnters bool
+	// PriceSpareUtilityTokens prices a utility token (Blood, Clue, Food,
+	// Map) sacrificed to pay a cost at spareUtilityTokenCost (0.30) when
+	// the bot keeps at least SpareUtilityTokenKeep others of its name
+	// (spare_utility_token.go, #8354). Off (the baseline and
+	// `heuristic-without:PriceSpareUtilityTokens`) the eleventh Blood cost
+	// its board value, 1.60, and Laurine's goad was paid with Thought
+	// Vessel instead.
+	PriceSpareUtilityTokens bool
+	// SpareUtilityTokenKeep is how many copies of a utility token the bot
+	// keeps at their full price under PriceSpareUtilityTokens.
+	SpareUtilityTokenKeep int
 }
 
 // permanentDefaults sets the shipped values.
@@ -514,6 +525,9 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceDelayedFlickers = true
 	// #8029: and repeats its enters trigger.
 	c.OwnFlickerRepeatsEnters = true
+	// #8354: the fourth Blood is paid before the last rock.
+	c.PriceSpareUtilityTokens = true
+	c.SpareUtilityTokenKeep = 3
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -577,4 +591,6 @@ func permanentBaseline(c *PermanentConfig) {
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
+	c.PriceSpareUtilityTokens = false
+	c.SpareUtilityTokenKeep = 0
 }
