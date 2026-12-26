@@ -72,6 +72,21 @@ type PlanConfig struct {
 	// made one Dragon, not two). Off (BaselineConfig and
 	// `heuristic-without:PlanStormLast`) §4's order takes it by value.
 	PlanStormLast bool
+	// PriceStormCopies prices a storm spell's cast with the copies storm
+	// makes of it (storm_copies.go, #8334): one for each spell any seat
+	// cast before it this turn (PlayerView.SpellsCastThisTurn, summed),
+	// each worth StormCopyWeight of what the spell itself does, at most
+	// StormCopyCap of them. Off (BaselineConfig and
+	// `heuristic-without:PriceStormCopies`) a storm cast is priced as one
+	// copy whatever the count.
+	PriceStormCopies bool
+	// StormCopyWeight is the share of the spell's own price each storm
+	// copy adds. Below 1: a copy aimed at the original's pick may find it
+	// gone, and its next-best pick is worth less.
+	StormCopyWeight float64
+	// StormCopyCap bounds the copies priced, so a long chain does not
+	// price one cantrip's copies above the game.
+	StormCopyCap int
 	// FlashBeforeSearch casts a flash permanent that pays out whenever an
 	// opponent searches their library (Archivist of Oghma) in response to
 	// an opponent's search on the stack, priced with what it gives, rather
@@ -360,6 +375,10 @@ func planDefaults(c *PlanConfig) {
 	// #7634: the rest of the hand before Windfall.
 	c.PlanHandDiscardsLast = true
 	c.PlanStormLast = true
+	// #8334: and its copies at this turn's count.
+	c.PriceStormCopies = true
+	c.StormCopyWeight = 0.75
+	c.StormCopyCap = 10
 	// #6696: Archivist of Oghma in response to a search.
 	c.FlashBeforeSearch = true
 	c.DeckingMillBeforeMain = true
@@ -424,6 +443,7 @@ func planBaseline(c *PlanConfig) {
 	c.PriceFirstMainRows = false
 	c.PlanHandDiscardsLast = false
 	c.PlanStormLast = false
+	c.PriceStormCopies = false
 	c.FlashBeforeSearch = false
 	c.DeckingMillBeforeMain = false
 	c.RampCreatureWaits = false

@@ -233,6 +233,9 @@ type planCandidate struct {
 	// castEngines are its "whenever you cast" rows (#6696,
 	// cast_engines.go), nil for a card with none.
 	castEngines []castEngineRowValue
+	// stormCopy is what one more storm copy adds to its cast (#8334,
+	// storm_copies.go), 0 on a spell without storm.
+	stormCopy float64
 }
 
 // turnPlan is the plan chosen in one window.
@@ -401,6 +404,9 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 		// #6696: what a cast engine draws off the members after it.
 		lift := castEngineLift(cands, order, mask)
 		value += lift
+		// #8334 (storm_copies.go): a copy for each member before a storm one.
+		storm := stormLift(cands, order, mask)
+		value += storm
 		// Ties go to the smaller set (§3), then to the set found first.
 		better := bestMask == 0 || value > bestVal+planEpsilon ||
 			(value > bestVal-planEpsilon && size < bits.OnesCount(bestMask))
@@ -453,6 +459,13 @@ func (p *Policy) bestSet(ctx context.Context, s setSearch) (uint, float64, []int
 			if lift > 0 {
 				// The order that pays may cast the engine later.
 				value += castEngineLift(cands, used, mask) - lift
+				if bestMask != 0 && value <= bestVal+planEpsilon {
+					continue
+				}
+			}
+			if storm > 0 {
+				// And the storm spell earlier.
+				value += stormLift(cands, used, mask) - storm
 				if bestMask != 0 && value <= bestVal+planEpsilon {
 					continue
 				}
@@ -556,7 +569,7 @@ func (p *Policy) eligibleCasts(st *state, moves []legal.Move, vals []float64) []
 		if !ok {
 			continue
 		}
-		c := &planCandidate{index: i, move: m, card: card, value: vals[i], cost: cost}
+		c := &planCandidate{index: i, move: m, card: card, value: vals[i], cost: cost, stormCopy: st.stormCopy[card.InstanceID]}
 		if byCard[card.InstanceID] == nil {
 			order = append(order, card.InstanceID)
 		}

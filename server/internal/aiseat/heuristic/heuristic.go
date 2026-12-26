@@ -210,6 +210,9 @@ type state struct {
 	// searchPickLast is the land searchPickNext saw last, moved into
 	// searchPicked before the next one is priced.
 	searchPickLast *protocol.CardView
+	// stormCopy is, per storm spell priced this decision, what one more
+	// copy adds to its cast (storm_copies.go, #8334), for the turn plan.
+	stormCopy map[string]float64
 	// heldPricing is set while heldReturnValue prices the card a holder
 	// gives back, so a held card that itself holds one is not followed
 	// (held_steals.go, #8307).
