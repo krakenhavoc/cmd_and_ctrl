@@ -30,7 +30,7 @@ func init() {
 		Name:         "Dragon Tempest",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && game.HasKeyword(&c, "flying")
 			}, hasteLabel, func(g *game.Game, item *game.StackItem) error {
@@ -39,9 +39,10 @@ func init() {
 					Keywords: []string{"haste"},
 					Label:    "Dragon Tempest",
 				}.Apply(effects.NewContext(g, item))
-			}),
+			}), true),
 			{
-				Watches: []game.EventKind{game.EventETB},
+				Watches:    []game.EventKind{game.EventETB},
+				EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
 				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					// "Dragon" is a word of the source's text (CR 612.2, #3984).

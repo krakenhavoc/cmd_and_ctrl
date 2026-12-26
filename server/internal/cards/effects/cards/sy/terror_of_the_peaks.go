@@ -51,7 +51,8 @@ func init() {
 				"Spells your opponents cast that target this creature cost an additional 3 life to cast."),
 		},
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
+			Watches:    []game.EventKind{game.EventETB},
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature()

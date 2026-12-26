@@ -23,11 +23,11 @@ func init() {
 		Name:         "Foundry Street Denizen",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && c.HasColorWord("R")
 			}, "Foundry Street Denizen — gets +1/+0 until end of turn",
-				effects.ThisGetsUntilEndOfTurn(1, 0, "Foundry Street Denizen — +1/+0")),
+				effects.ThisGetsUntilEndOfTurn(1, 0, "Foundry Street Denizen — +1/+0")), true),
 		},
 	})
 }

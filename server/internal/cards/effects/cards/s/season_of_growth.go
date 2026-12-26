@@ -32,10 +32,10 @@ func init() {
 		Name:         "Season of Growth",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()
-			}, "Season of Growth — scry 1", effects.Do(effects.Scry{N: 1})),
+			}, "Season of Growth — scry 1", effects.Do(effects.Scry{N: 1})), true),
 			effects.On(game.EventCast, seasonOfGrowthTargetsYourCreature,
 				"Season of Growth — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},

@@ -28,8 +28,9 @@ func init() {
 		Name:         "Trostani, Selesnya's Voice",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			Key:     "Trostani — gain life equal to its toughness",
+			Watches:    []game.EventKind{game.EventETB},
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
+			Key:        "Trostani — gain life equal to its toughness",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature()
