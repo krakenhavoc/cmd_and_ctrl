@@ -14,9 +14,9 @@ nothing at a table with no teams. A teammate is not an opponent (CR 102.3):
   threat model (`AssessTable`) leave the teammate out, and so do the "each
   opponent" counts. Attack focus, races, lethal searches and punishers all work
   from those lists.
-- **Attacks.** `withoutTeamAttacks` drops every attack at the teammate, its
+- **Attacks.** `withoutTeamAttackMoves` drops every attack at the teammate, its
   planeswalker, or a battle it protects (CR 310.9a's protector) before the
-  attack is planned, whatever the engine offers.
+  heuristic decides anything, on every path, whatever the engine offers.
 - **Targets.** `targetsValue` and `cardTargetValue` price the teammate and its
   permanents and spells as the bot's own. `giftsValue` prices damage at the
   teammate as damage at the bot. A harmful "choose a player" pick puts the
