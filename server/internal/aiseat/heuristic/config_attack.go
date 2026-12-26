@@ -383,6 +383,13 @@ type AttackConfig struct {
 	// where nothing can block it does not join a swing at a seat that can
 	// (#7611). Off (the baseline) the swing reads only its own price.
 	WideKeepsOpenSeats bool
+	// WidePricesPunishers prices a swing of several attackers
+	// (attack_wide.go) with the opponents' attack-count triggers its
+	// size sets off (Aurelia, the Law Above), and sends a member of a
+	// swing so priced past AttackPunishers' gate (#8502,
+	// attack_wide_punisher.go). Off (the baseline) the swing is planned
+	// without them and the gate can stop it after its first members.
+	WidePricesPunishers bool
 	// WideSwingTakesCrown adds to a whole swing (attack_wide.go) the
 	// monarch and the initiative its connecting damage takes from the
 	// defender, CrownCards cards each, as #7225's AttackForCrown prices a
@@ -1132,6 +1139,7 @@ func attackDefaults(c *AttackConfig) {
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
+	c.WidePricesPunishers = true
 	// #8267: a swing that connects takes the crown.
 	c.WideSwingTakesCrown = true
 	c.AttackGangFullWorth = true
@@ -1418,6 +1426,7 @@ func attackBaseline(c *AttackConfig) {
 	c.WalkerKillBeforeAttrition = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
+	c.WidePricesPunishers = false
 	c.WideSwingTakesCrown = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false
