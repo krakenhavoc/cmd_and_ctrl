@@ -1,5 +1,11 @@
 package game
 
+import (
+	"fmt"
+
+	"github.com/google/uuid"
+)
+
 // team_life_rules.go: CR 810.9g and 810.9h, the "can't gain life" and
 // "can't lose life" rules of Two-Headed Giant (ADR 0248 slice 5).
 //
@@ -58,4 +64,79 @@ func (g *Game) playerCantLoseLifeLocked(p *Player) bool {
 // Caller must hold g.mu.
 func (g *Game) playerLifeLossLockedLocked(p *Player) bool {
 	return g.teamCoveredLocked(p, g.playerLifeLossLockedOwnLocked)
+}
+
+// JointLifePayment is one player's share of a life payment that several
+// players make for one cost or effect at the same time.
+type JointLifePayment struct {
+	Player uuid.UUID
+	Amount int
+}
+
+// CanPayLifeTogetherLocked reports whether every payment in pays can be
+// made together, for one cost or effect. Each player must be able to pay
+// their own share (CanPayLifeLocked: CR 119.4, 119.8, 810.9h). At a
+// Two-Headed Giant table the shares of one team's members also add up to
+// no more than the team's life total (CR 119.4a, 810.9b: "the total
+// amount of life they pay may not exceed their team's life total"). A
+// share of 0 or less is no payment and always allowed (CR 119.4b).
+//
+// One player paying alone needs nothing more: every member's Life is
+// the team's total (syncTeamTotalsLocked), so CanPayLifeLocked already
+// reads CR 119.4a for them. Payments made one after another ("starting
+// with you, each player may pay") need nothing more either: the sync
+// runs after each one, so the next player's check reads what is left.
+// This is the door for payments the players choose before any is made.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) CanPayLifeTogetherLocked(pays []JointLifePayment) bool {
+	byTeam := map[int]int{}
+	for _, pay := range pays {
+		if pay.Amount <= 0 {
+			continue
+		}
+		p := g.playerByIDLocked(pay.Player)
+		if !g.CanPayLifeLocked(p, pay.Amount) {
+			return false
+		}
+		if p.Team != 0 && g.teamsInPlayLocked() {
+			byTeam[p.Team] += pay.Amount
+		}
+	}
+	for team, total := range byTeam {
+		if total > g.teamLifeLocked(team) {
+			return false
+		}
+	}
+	return true
+}
+
+// PayLifeTogetherForEffect makes a joint life payment: it refuses the
+// whole of it with ErrInvalidParam unless CanPayLifeTogetherLocked
+// allows it, then pays each share in the order given (CR 810.9b).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) PayLifeTogetherForEffect(source uuid.UUID, pays []JointLifePayment) error {
+	if !g.CanPayLifeTogetherLocked(pays) {
+		return fmt.Errorf("%w: the team can't pay that much life together (CR 810.9b)", ErrInvalidParam)
+	}
+	for _, pay := range pays {
+		if err := g.payLifeAsCostLocked(source, pay.Player, pay.Amount); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// teamLifeLocked is team's shared life total (CR 810.4), as the last
+// sync left it; every life change runs the sync, so it is current.
+//
+// Caller must hold g.mu.
+func (g *Game) teamLifeLocked(team int) int {
+	for _, t := range g.Teams {
+		if t.ID == team {
+			return t.Life
+		}
+	}
+	return 0
 }
