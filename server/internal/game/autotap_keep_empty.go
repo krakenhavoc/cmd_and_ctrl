@@ -36,7 +36,11 @@ package game
 // any other cost (a sacrifice, life) counts as payable. The affordability
 // probe skips it.
 
-import "github.com/google/uuid"
+import (
+	"maps"
+
+	"github.com/google/uuid"
+)
 
 // emptyKeepLocked is the plan with the futile Keep sources of `plan`
 // ranked plain, when it is the better payment; ok is false otherwise.
@@ -48,6 +52,69 @@ func (g *Game) emptyKeepLocked(p *Player, plan tapPlan, cost ParsedCost, xValue 
 	if p == nil || len(plan) == 0 || p.ManaPool.Total() > 0 || len(landDropColors(g, p.ID)) > 0 {
 		return nil, ParsedCost{}, nil, false
 	}
+	// Each round ranks plain the futile sources of the plan before it.
+	// Two futile sources trade places otherwise: beside a lone Swamp,
+	// with Shivan Gorge plain, Gavony Township (as futile) is kept back
+	// in its place and the Swamp pays. The set only grows, so this ends;
+	// emptyKeepRounds bounds the solves.
+	var (
+		empty    map[uuid.UUID]bool
+		best     tapPlan
+		bestCost ParsedCost
+		bestWish *autoTapWish
+	)
+	cur := plan
+	for round := 0; round < emptyKeepRounds; round++ {
+		grew := false
+		for id := range g.futileKeepsLocked(p, cur, excluded, wish) {
+			if !empty[id] {
+				if empty == nil {
+					empty = map[uuid.UUID]bool{}
+				}
+				empty[id], grew = true, true
+			}
+		}
+		if !grew {
+			break
+		}
+		w := *wish
+		w.emptyKeep = maps.Clone(empty)
+		// A fresh gather: the pass's memo holds the candidates stamped
+		// with the old ranks.
+		w.sources = nil
+		alt, altShort, ok := g.autoTapTopUpPlanLocked(p, cost, xValue, ctx, excluded, &w, false)
+		if !ok || samePlan(alt, cur) {
+			break
+		}
+		cur = alt
+		if plannedPermanents(alt) > plannedPermanents(plan) || samePlan(alt, plan) {
+			continue
+		}
+		if !g.emptyKeepNoWorseLocked(p, plan, alt, excluded, &w) || !g.planFundsLocked(p, alt, altShort, cost, xValue, ctx) {
+			continue
+		}
+		best, bestCost, bestWish = alt, altShort, &w
+	}
+	if best == nil {
+		return nil, ParsedCost{}, nil, false
+	}
+	return best, bestCost, bestWish, true
+}
+
+// emptyKeepRounds bounds emptyKeepLocked's replans.
+const emptyKeepRounds = 3
+
+// futileKeepsLocked is the Keep-ranked utility sources whose every
+// ability is out of reach once `plan` is paid (utilityKeepUsableLocked):
+// one the plan leaves untapped, read against what the plan leaves, and
+// one the plan taps, read against what the rest of the plan leaves. The
+// second is what lets a {3} from Hedron Archive, Rogue's Passage and a
+// Swamp, with no creature for the Passage to target, be the Archive and
+// the Passage: the Archive kept back would have only the Passage's {C}
+// for its {2}.
+//
+// Caller must hold g.mu.
+func (g *Game) futileKeepsLocked(p *Player, plan tapPlan, excluded map[uuid.UUID]bool, wish *autoTapWish) map[uuid.UUID]bool {
 	sources := gatherWishedSources(g, p.ID, excluded, wish)
 	gone := make(map[uuid.UUID]bool, len(excluded)+len(plan))
 	for id, v := range excluded {
@@ -58,39 +125,35 @@ func (g *Game) emptyKeepLocked(p *Player, plan tapPlan, cost ParsedCost, xValue 
 	for _, e := range plan {
 		gone[e.CardID] = true
 	}
-	var empty map[uuid.UUID]bool
+	var out map[uuid.UUID]bool
 	asked := map[uuid.UUID]bool{}
 	for i := range sources {
 		s := sources[i]
-		if s.Keep != keepUtility || s.LeavesHand || plan.hasCard(s.CardID) || asked[s.CardID] {
+		if s.Keep != keepUtility || s.LeavesHand || asked[s.CardID] {
 			continue
 		}
 		asked[s.CardID] = true
 		c := findBattlefieldCard(g, s.CardID)
-		if c == nil || g.utilityKeepUsableLocked(p.ID, c, gone) {
+		if c == nil {
 			continue
 		}
-		if empty == nil {
-			empty = map[uuid.UUID]bool{}
+		left := gone
+		if plan.hasCard(s.CardID) {
+			if excluded[s.CardID] {
+				continue
+			}
+			left = maps.Clone(gone)
+			delete(left, s.CardID)
 		}
-		empty[s.CardID] = true
+		if g.utilityKeepUsableLocked(p.ID, c, left) {
+			continue
+		}
+		if out == nil {
+			out = map[uuid.UUID]bool{}
+		}
+		out[s.CardID] = true
 	}
-	if empty == nil {
-		return nil, ParsedCost{}, nil, false
-	}
-	w := *wish
-	w.emptyKeep = empty
-	// A fresh gather: the pass's memo holds the candidates stamped
-	// with the old ranks.
-	w.sources = nil
-	alt, altShort, ok := g.autoTapTopUpPlanLocked(p, cost, xValue, ctx, excluded, &w, false)
-	if !ok || samePlan(alt, plan) || plannedPermanents(alt) > plannedPermanents(plan) {
-		return nil, ParsedCost{}, nil, false
-	}
-	if !g.emptyKeepNoWorseLocked(p, plan, alt, excluded, &w) || !g.planFundsLocked(p, alt, altShort, cost, xValue, ctx) {
-		return nil, ParsedCost{}, nil, false
-	}
-	return alt, altShort, &w, true
+	return out
 }
 
 // emptyKeepNoWorseLocked reports whether `alt` spends nothing `plan` did
