@@ -320,6 +320,32 @@ const (
 	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
+	// FootprintCreateTokenCopyOfSource: the controller creates one token
+	// that is a copy of the item's source, as it is or as it last existed
+	// (CR 707.2, CR 608.2h), except it's 1/1: offspring's "create a 1/1
+	// token copy of it" (CR 702.175a, #8488). The check reads the copy's
+	// definition as it reads a token template's, with two allowances. A
+	// "When this enters" row of the copy (TriggeredAbility.Enters) fires
+	// on the token's own entry and goes on the stack above the rest of the
+	// batch, so it always resolves right after this item: its steps are
+	// folded into this item's, from the short list foldableTokenEntryStep
+	// allows. A row that fires only on the token's own death is read as a
+	// template's is (#8409), and any other row that triggers from the
+	// battlefield as a token keyword trigger is: by the events it watches,
+	// which a batch that causes one keeps asking about. Anything else the
+	// copy carries, a static, a replacement other than its own entry's, a
+	// state trigger, or text the engine leaves to the table, keeps the
+	// batch asking.
+	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
+	// FootprintRemoveTimeCounterFromSource: one time counter is removed
+	// from the item's source, a suspended card in exile (suspend's upkeep
+	// tick, CR 702.62a, #8488). The card is read, and its counters
+	// written; a card in exile bears no rules, so nothing else is. The
+	// removal emits EventCounterPlaced. Refused unless the card is
+	// suspended with two or more time counters: taking the last one
+	// triggers its free cast (SuspendLastCounterTrigger), which the batch
+	// would have to answer for.
+	FootprintRemoveTimeCounterFromSource FootprintKind = "remove_time_counter_from_source"
 	// FootprintInvestigate: the controller investigates N times
 	// (CR 701.16a, #5425): a FootprintCreateToken of the Clue in Token,
 	// and an EventInvestigate each time.
@@ -551,6 +577,15 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	"undying/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterPlusOne}},
 	"persist/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterMinusOne}},
 	"oildying/return": {{Kind: FootprintReturnSourceFromGraveyard, Counter: counterOilKind}},
+	// CR 702.175a: offspring a permanent gave the spell (Zinnia, Valley's
+	// Voice, #5428): "create a token that's a copy of it, except it's
+	// 1/1" (effects' grantedOffspringTokenBody, an on-disk name pinned
+	// by TestGrantedOffspringFootprintKeyNamesItsBody, #8488).
+	"offspring/granted-token": {{Kind: FootprintCreateTokenCopyOfSource, N: 1}},
+	// CR 702.62a: suspend's "at the beginning of your upkeep, if this card
+	// is suspended, remove a time counter from it" (suspendTick), for a
+	// card in exile with two or more (#8488).
+	"suspend/tick": {{Kind: FootprintRemoveTimeCounterFromSource}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -2764,6 +2799,19 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
 		}
+	case FootprintRemoveTimeCounterFromSource:
+		c, ok := g.LookupCardForEffect(t.SourceCardID)
+		if z := g.findCardZoneLocked(t.SourceCardID); !ok || z == nil || z.Kind != ZoneExile || !CardIsSuspended(c) || c.Counters[CounterTime] < 2 {
+			return false
+		}
+		a.reads[t.SourceCardID] = true
+		a.writes[t.SourceCardID] = true
+		a.countersOn[t.SourceCardID] = true
+		a.emit(EventCounterPlaced)
+	case FootprintCreateTokenCopyOfSource:
+		if !g.addTokenCopyOfSourceLocked(a, t) {
+			return false
+		}
 	case FootprintCreateOneOfTokens:
 		// Every option, as if each were made: the union of what any
 		// answer can do. An option that is not a plain token step
@@ -3782,10 +3830,29 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind, counters batchCoun
 	}
 	for _, t := range triggers {
 		if TriggerWatchesFromZone(t, zk) && triggerWatches(t.Watches, k) {
+			if zk == ZoneExile && k == EventCounterPlaced && suspendLastCounterSetAside(t, c, counters) {
+				continue
+			}
 			return true
 		}
 	}
 	return false
+}
+
+// suspendLastCounterSetAside reports whether suspend's "when the last time
+// counter is removed from this card" (SuspendLastCounterTrigger) on the
+// suspended card c in exile can be set aside for a batch that puts or
+// touches c's counters (#8488): it fires only on c's own time counters
+// reaching zero. Every item that touches counters says on what, and c
+// holds two or more time counters, so the one tick of an upkeep
+// (FootprintRemoveTimeCounterFromSource, which no batch holds twice for
+// one card) can't take the last one. A batch that touches no counter of
+// c is answered above, for every row that sees only its own counters.
+func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounters) bool {
+	if t.Key != SuspendFreeCastLabel || counters.unknown {
+		return false
+	}
+	return !counters.on[c.InstanceID] || c.Counters[CounterTime] >= 2
 }
 
 // entryWatchSetAsideLocked reports whether the trigger row t of the
@@ -4382,4 +4449,111 @@ func defBearsRules(d *CardDef) (global, own bool) {
 		}
 	}
 	return global, own
+}
+
+// addTokenCopyOfSourceLocked reads a FootprintCreateTokenCopyOfSource step
+// into a (#8488): the token copy of t's source that offspring makes. The
+// copy is read off the source's copiable values as the item would read
+// them now (TokenCopySourceForEffect). It refuses a source the check can't
+// see the copy of: one gone, face down, a transforming card, one whose
+// copiable values carry a granted or removed ability, one whose text the
+// engine leaves to the table, and one whose definition holds anything
+// but what FootprintCreateTokenCopyOfSource allows.
+//
+// Caller must hold g.mu.
+func (g *Game) addTokenCopyOfSourceLocked(a *triggerAccess, t *StackItem) bool {
+	src, ok := g.TokenCopySourceForEffect(t.SourceCardID)
+	if !ok || src.FaceDown || src.Layout == LayoutTransform || len(src.GrantedAbilities) > 0 || len(src.CopyLostAbilities) > 0 {
+		return false
+	}
+	tmpl := Card{OracleID: src.OracleID, TokenKey: src.TokenKey, Name: src.Name, TypeLine: src.TypeLine}
+	if Unimplemented(tmpl) {
+		return false
+	}
+	key := catalogKeyOf(&tmpl)
+	// The copy's copiable values come from its source.
+	a.reads[t.SourceCardID] = true
+	var folded []FootprintStep
+	if d := catalogDef(key); d != nil {
+		rest := *d
+		rest.Triggered = nil
+		if len(rest.Replacements) > 0 && allEntryOnly(rest.Replacements) {
+			// Its own entry's replacement ("enters with N counters")
+			// applies to that entry alone, as objectInertLocked reads it.
+			rest.Replacements = nil
+		}
+		if global, own := defBearsRules(&rest); global || own {
+			return false
+		}
+		for i := range d.Triggered {
+			r := &d.Triggered[i]
+			switch {
+			case tokenRowOnlyOwnDeath(r):
+				for _, k := range r.Watches {
+					a.tokenWatches[k] = true
+				}
+			case r.Enters && r.State == "" && r.Build == nil && r.Targets == nil && r.Modes == nil && r.OptionalPrompt == nil && len(r.Footprint) > 0:
+				for _, s := range r.Footprint {
+					if !foldableTokenEntryStep(s) {
+						return false
+					}
+				}
+				folded = append(folded, r.Footprint...)
+			case r.State == "" && len(r.Watches) > 0 && battlefieldRow(r):
+				// Any other row of the copy's watches its events from the
+				// battlefield: read as a token keyword trigger is, it
+				// reacts to the batch only through an event it watches.
+				for _, k := range r.Watches {
+					a.tokenWatches[k] = true
+				}
+			default:
+				return false
+			}
+		}
+	}
+	for _, k := range tokenKeywordWatches(key, src.Keywords) {
+		a.tokenWatches[k] = true
+	}
+	// A token enters under its creator's control (CR 111.2).
+	a.entries = append(a.entries, footprintEntry{controller: t.Controller, nonland: footprintTemplateNonland(tmpl), typeLine: tmpl.TypeLine,
+		changeling: templateHasChangeling(Card{Keywords: src.Keywords})})
+	a.tokenStep = true
+	a.emit(EventTokenCreated, EventETB, EventZoneMove)
+	a.tokenStep = false
+	for _, s := range folded {
+		if !g.addFootprintStepLocked(a, t, s, nil) {
+			return false
+		}
+	}
+	return true
+}
+
+// battlefieldRow reports a row that triggers only while its object is on
+// the battlefield, the one zone a token exists in.
+func battlefieldRow(r *TriggeredAbility) bool {
+	for _, z := range r.Zones {
+		if z != ZoneBattlefield {
+			return false
+		}
+	}
+	return true
+}
+
+// foldableTokenEntryStep reports a step of a token copy's "When this
+// enters" row that FootprintCreateTokenCopyOfSource folds into the item
+// that makes the token (#8488). The row's own item has the token for its
+// source and no target, so only a step that reads neither its source,
+// its targets, its triggering event nor its own frozen amount means the
+// same thing resolved against the maker's item: one about its controller
+// alone.
+func foldableTokenEntryStep(s FootprintStep) bool {
+	if s.AmountFromItem || s.AmountFromSubject || len(s.Options) > 0 {
+		return false
+	}
+	switch s.Kind {
+	case FootprintCreateToken, FootprintInvestigate, FootprintDraw, FootprintGainLife,
+		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter:
+		return true
+	}
+	return false
 }

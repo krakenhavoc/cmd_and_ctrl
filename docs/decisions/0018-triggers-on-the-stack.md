@@ -7831,3 +7831,53 @@ about a row the check had described. The decision is unchanged; only its reason 
 - `game/trigger_order_why_test.go`: the decision reason's two sentences.
 
 **Back-out.** Returning `TriggerOrderReasonUndescribed` from `optionalOrderShows`' branch brings the old sentence back.
+
+## Amendment 2026-12-26 (sixty-fourth) — offspring's token copy and suspend's upkeep tick, with footprints (#8488) · Accepted · S75
+
+The trig74 audit (#8488) found two keyword triggers the engine derives, with no catalog row and no footprint: the
+offspring Zinnia, Valley's Voice gives a creature spell ("create a token that's a copy of it, except it's 1/1", CR
+702.175a) and suspend's "at the beginning of your upkeep, … remove a time counter from it" (CR 702.62a). 14 prompts in
+16 games asked "The game can't yet compare X's trigger". The number follows the sixty-third (trig77-1,
+#8342), after trig72-1's sixty-first and sixty-second (roll-up 116).
+
+1. **`FootprintCreateTokenCopyOfSource`** (`create_token_copy_of_source`), declared for granted offspring's keyed body
+   `offspring/granted-token` in `keyedBodyFootprints`. The copy is read off the source's copiable values as the body
+   reads them (`TokenCopySourceForEffect`), and the source is read. The check reads the copy's definition as a token
+   template's (#3013, #8409), with two allowances:
+   - A "When this enters" row of the copy (`TriggeredAbility.Enters`) fires on the token's own entry and goes on the
+     stack above the rest of the batch, so it always resolves right after the item that made the token. Its steps are
+     folded into that item's footprint, when each is one about its controller alone (a token, a Clue, a draw, life
+     gain, scry, surveil, mill, energy or a player counter: `foldableTokenEntryStep`). A step that reads its source,
+     its targets, its event or its own amount means something else on the maker's item, and is refused.
+   - Any other row that triggers from the battlefield is read as a token keyword trigger is: by the events it watches,
+     and a batch that causes one of them keeps asking.
+   A static, a replacement other than its own entry's, a state trigger, a granted or removed copiable ability, a
+   transforming or face-down source, or text the engine leaves to the table keeps the batch asking. So Blade Splicer's
+   and Thopter Engineer's copies, which bring a keyword grant, still ask: reading a static that enters mid-batch is the
+   keyword-record write class #8089 names.
+2. **`FootprintRemoveTimeCounterFromSource`** (`remove_time_counter_from_source`), declared for `suspend/tick`. The card
+   is read and its counters written; a card in exile bears no rules. It is refused unless the card is suspended with two
+   or more time counters: taking the last one triggers the free cast, which the batch would have to answer for.
+   The sixtieth amendment already sets aside a card's own-counter rows for a batch that touches none of its counters.
+   For the tick's own card, suspend's "when the last time counter is removed" row (`SuspendLastCounterTrigger`) is
+   set aside when every counter step in the batch says what it touches and the card holds two or more time counters
+   (`suspendLastCounterSetAside`): one upkeep ticks a card once. Watcher of Hours' "whenever a time counter is removed from this card, surveil 1" is a reactor
+   and keeps its batches asking: its surveil resolves between the tick and the rest.
+3. **Two rows marked `Enters`.** Granted offspring's own trigger (`AppliesTo: Self`) and Jacked Rabbit's ravenous draw
+   (Self, and a cast X a token never has) fire only on their own entry, the promise `ownEntrySetAside` reads and
+   `TestEntersRowsMatchOnlyTheirOwnEntry` probes. What either does is unchanged.
+
+The printed `effects.OffspringToken` row is still a closure and keeps asking. No snapshot, wire or closure-field change;
+the bodies' on-disk names are unchanged.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_keyed_8488_test.go`: each body's real item stays within its declaration.
+- `effects/tests/to/trigger_independence_offspring_8488_test.go`: Hanged Executioner cast with granted offspring gives
+  no prompt (on the base it asked) and makes two Spirits; Jacked Rabbit for X = 5 beside its ravenous draw gives none and
+  draws one. Blade Splicer's copy, which brings a static, still asks.
+- `effects/tests/to/trigger_independence_suspend_tick_8488_test.go`: a suspended Mox Tantalite with three counters
+  beside Phyrexian Arena gives no prompt (it asked) and ends with two; another player's suspended card doesn't react;
+  the tick of the last counter still asks.
+
+**Back-out.** Removing the two `keyedBodyFootprints` entries brings the prompts back.

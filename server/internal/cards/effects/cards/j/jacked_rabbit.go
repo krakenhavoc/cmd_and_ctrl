@@ -28,9 +28,7 @@ func init() {
 		XMatters:                   true,
 		EntersWithCountersFromCast: []game.EntryCountersFromCast{effects.XCounters(game.CounterPlusOne)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-				return effects.Self(ev, source, lki, g) && source.CastX() >= 5
-			}, "Jacked Rabbit — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1})),
+			jackedRabbitRavenousDraw(),
 			// #7381: declared, so the bot prices the Rabbits its attack
 			// makes, one per point of power.
 			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Jacked Rabbit — create a number of 1/1 white Rabbit tokens equal to its power",
@@ -48,4 +46,16 @@ func init() {
 				}), game.Purpose{Fires: game.FiresSelfAttacks, TokensCounted: game.TokenCountSourcePower, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
+}
+
+// jackedRabbitRavenousDraw is ravenous's draw. It fires only as its own
+// object enters (Self, and a cast X a token copy never has), so it is
+// marked Enters, the promise TestEntersRowsMatchOnlyTheirOwnEntry probes
+// and the trigger-order check reads (#8488).
+func jackedRabbitRavenousDraw() game.TriggeredAbility {
+	t := effects.On(game.EventETB, func(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
+		return effects.Self(ev, source, lki, g) && source.CastX() >= 5
+	}, "Jacked Rabbit — ravenous: X was 5 or more, draw a card", effects.Do(effects.DrawCards{N: 1}))
+	t.Enters = true
+	return t
 }
