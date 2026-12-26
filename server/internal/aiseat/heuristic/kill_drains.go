@@ -116,7 +116,9 @@ func (p *Policy) killedPicks(st *state, targets []targetRef, entryOf func(target
 		}
 		e := entryOf(t)
 		dies := entryKills(e, c, source)
-		if !dies && p.cfg.ShrinksAreDeaths && e != nil && e.UntilEndOfTurn == targetHarm && e.Pump != nil {
+		// #8557: and -1/-1 counters that stay (lasting_shrinks.go).
+		if !dies && p.cfg.ShrinksAreDeaths && e != nil && e.Pump != nil &&
+			(e.UntilEndOfTurn == targetHarm || (p.cfg.PriceLastingShrinks && lastingShrink(e) != nil)) {
 			pump := *e.Pump
 			if total, ok := stacked[t.ID]; ok {
 				pump.Toughness = total

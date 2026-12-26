@@ -32595,6 +32595,16 @@
                   "max": 1
                 },
                 "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "pump": {
+                        "power": -1,
+                        "toughness": -1
+                      },
+                      "lasting": "harm"
+                    }
+                  ],
                   "answers": [
                     "remove",
                     "sac_outlet"
@@ -32622,6 +32632,16 @@
                 "kind": "activated",
                 "label": "Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.",
                 "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "pump": {
+                        "power": -1,
+                        "toughness": -1
+                      },
+                      "lasting": "harm"
+                    }
+                  ],
                   "answers": [
                     "remove",
                     "sac_outlet"
@@ -33254,6 +33274,16 @@
                   "max": 1
                 },
                 "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "pump": {
+                        "power": -1,
+                        "toughness": -1
+                      },
+                      "lasting": "harm"
+                    }
+                  ],
                   "answers": [
                     "remove",
                     "sac_outlet"
@@ -33281,6 +33311,16 @@
                 "kind": "activated",
                 "label": "Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.",
                 "purpose": {
+                  "targets": [
+                    {
+                      "slot": 0,
+                      "pump": {
+                        "power": -1,
+                        "toughness": -1
+                      },
+                      "lasting": "harm"
+                    }
+                  ],
                   "answers": [
                     "remove",
                     "sac_outlet"

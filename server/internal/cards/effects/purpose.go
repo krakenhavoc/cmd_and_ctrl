@@ -1976,8 +1976,8 @@ func checkUntilEndOfTurn(e game.TargetPurpose, clause *game.TargetClause, fail f
 	switch e.UntilEndOfTurn {
 	case "":
 		// #8250: a lasting benefit's counters (checkLasting).
-		if e.Pump != nil && e.Lasting != game.TargetBenefit {
-			fail(fmt.Sprintf("sets a Pump on slot %d without UntilEndOfTurn or a lasting benefit — say whether it helps or hurts (#4302, #8250)", e.Slot))
+		if e.Pump != nil && e.Lasting == "" {
+			fail(fmt.Sprintf("sets a Pump on slot %d without UntilEndOfTurn or Lasting — say whether it helps or hurts (#4302, #8250)", e.Slot))
 		}
 		return
 	case game.TargetBenefit, game.TargetHarm:
@@ -2023,11 +2023,16 @@ func checkLasting(e game.TargetPurpose, clause *game.TargetClause, fail func(str
 	if e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 || e.Exiles || !e.Returns.IsZero() {
 		fail(fmt.Sprintf("declares a lasting change on slot %d beside a removal of it (#6757)", e.Slot))
 	}
-	// #8250: the counters a lasting benefit puts on its pick. Beside
-	// UntilEndOfTurn the Pump is that change's.
+	// #8250: the counters a lasting benefit puts on its pick; #8557: the
+	// -1/-1 counters a lasting harm does. Beside UntilEndOfTurn the Pump
+	// is that change's.
 	if pm := e.Pump; pm != nil && e.UntilEndOfTurn == "" {
 		checkPump(pm, fail)
-		if pm.Power < 0 || pm.Toughness < 0 || pm.CantBeBlocked || pm.CantBlock || len(pm.OneOf) > 0 {
+		if e.Lasting == game.TargetHarm {
+			if pm.Power > 0 || pm.Toughness >= 0 || pm.Power != pm.Toughness || len(pm.Keywords) > 0 || pm.CantBeBlocked || pm.CantBlock || len(pm.OneOf) > 0 {
+				fail(fmt.Sprintf("declares a lasting harm's Pump on slot %d that is not the -1/-1 counters it puts there (#8557)", e.Slot))
+			}
+		} else if pm.Power < 0 || pm.Toughness < 0 || pm.CantBeBlocked || pm.CantBlock || len(pm.OneOf) > 0 {
 			fail(fmt.Sprintf("declares a lasting Pump on slot %d that is not the +1/+1 and keyword counters it puts there (#8250)", e.Slot))
 		}
 	}
@@ -2154,6 +2159,16 @@ func CantBeBlockedUntilEOT(slot, power, toughness int, keywords ...string) game.
 	}
 	e.Pump.CantBeBlocked = true
 	return e
+}
+
+// LastingShrink is the target entry for a clause that puts n -1/-1
+// counters on its pick (#8557): a lasting harm whose Pump is -n/-n, so a
+// reader can tell the creature the counters kill (toughness n or less,
+// CR 704.5f) from the one they only shrink. Yawgmoth, Thran Physician's
+// "put a -1/-1 counter on up to one target creature" is
+// ForTargets(LastingShrink(0, 1)).
+func LastingShrink(slot, n int) game.TargetPurpose {
+	return game.TargetPurpose{Slot: slot, Lasting: game.TargetHarm, Pump: &game.Pump{Power: -n, Toughness: -n}}
 }
 
 // HarmUntilEOT is the target entry for a clause that hurts its pick until

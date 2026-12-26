@@ -422,6 +422,13 @@ type GeneralConfig struct {
 	// `heuristic-without:PriceLastingMarks`) every opposing pick is priced
 	// as removal.
 	PriceLastingMarks bool
+	// PriceLastingShrinks prices a pick whose clause puts -1/-1 counters on
+	// it (a lasting harm with a -N/-N Pump: Yawgmoth, Thran Physician) as
+	// removal only when they kill it, otherwise by the power and toughness
+	// they take (lasting_shrinks.go, #8557). Off (the baseline and
+	// `heuristic-without:PriceLastingShrinks`) every opposing pick is
+	// priced as removal.
+	PriceLastingShrinks bool
 	// TrinketSkipsSpentRows reads the view's spent mark on triggered rows
 	// (ramp_first_minor.go's trinket, #7711): a spent row (rowSpent) on a
 	// noncreature permanent does not make it an engine, so removal at a
@@ -608,6 +615,8 @@ func generalDefaults(c *GeneralConfig) {
 	// #7711: a spent enters row does not make an engine.
 	c.TrinketSkipsSpentRows = true
 	c.PriceLastingMarks = true
+	// #8557: -1/-1 counters are removal only when they kill.
+	c.PriceLastingShrinks = true
 	// #6768: the companion waits for spare mana and hand room.
 	c.CompanionWaits = true
 	c.PriceCastTriggerPicks = true
@@ -698,6 +707,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceRiders = false
 	c.TrinketSkipsSpentRows = false
 	c.PriceLastingMarks = false
+	c.PriceLastingShrinks = false
 	c.CompanionWaits = false
 	c.PriceCastTriggerPicks = false
 	c.PriceDiceIgnore = false

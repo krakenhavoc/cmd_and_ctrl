@@ -22,7 +22,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{B}{B}: Put a -1/-1 counter on target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 			Cost:    effects.ManaCost("{2}{B}{B}"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.RenewCountersOnTarget(game.CounterMinusOne, 1),
