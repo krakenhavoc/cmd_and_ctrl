@@ -47,6 +47,14 @@ type GeneralConfig struct {
 	// (replaced_value.go, #7119). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-blindswap`.
 	PriceReplacedValue bool
+	// ImprintNeedsItsExile reads an unmarked creature card in exile as
+	// Mimic Vat's imprint only when the view's log shows the Vat's own
+	// trigger exiling it (replaced_value.go, #8458). A live view marks an
+	// imprint (`exiled_with`), so an unmarked card is usually something
+	// else's: an encore's or an escape's. Off (the baseline and
+	// `heuristic-without:ImprintNeedsItsExile`) the only creature card in
+	// exile is the imprint, and an empty Vat refused every creature.
+	ImprintNeedsItsExile bool
 	// PriceFreeActivations prices a tap row in the last window before the bot
 	// untaps by the counters it puts, and a sacrifice whose creature comes
 	// back at the end step without the body (free_activation.go, #7120). On in
@@ -534,6 +542,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.XSearchWaits = true
 	// #7119: an offer is weighed against what it replaces.
 	c.PriceReplacedValue = true
+	c.ImprintNeedsItsExile = true
 	// #7120: an activation that costs nothing is taken.
 	c.PriceFreeActivations = true
 	// #7629: a dead creature's trigger is priced by what it does.
@@ -642,6 +651,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.UnsupportedCasts = false
 	c.XSearchWaits = false
 	c.PriceReplacedValue = false
+	c.ImprintNeedsItsExile = false
 	c.PriceFreeActivations = false
 	c.PriceDepartedSources = false
 	c.PricePreconRows = false

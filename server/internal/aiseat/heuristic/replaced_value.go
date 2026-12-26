@@ -77,6 +77,10 @@ func (p *Policy) imprintDowngrade(st *state, ch *protocol.PendingChoiceView) boo
 		return false
 	}
 	old := st.imprintOf(ch.Source)
+	if old != nil && old.ExiledWith == "" && p.cfg.ImprintNeedsItsExile && !st.exiledBy(old.InstanceID, ch.Source) {
+		// #8458: an empty Vat beside an encored Broodmate Tyrant.
+		old = nil
+	}
 	if old == nil {
 		return false
 	}
@@ -91,6 +95,25 @@ func (p *Policy) imprintDowngrade(st *state, ch *protocol.PendingChoiceView) boo
 		}
 	}
 	return taken > 0 && st.w.CreatureValue(old) > taken
+}
+
+// exiledBy reports whether the view's log shows card id put into exile in
+// a batch where an ability of the permanent src resolved: Mimic Vat's
+// "exile that card" (#8458). The log is a window, so an imprint taken long
+// ago is not seen, and then nothing is read as imprinted.
+func (st *state) exiledBy(id, src string) bool {
+	batches := map[uint64]bool{}
+	for i := range st.view.Log {
+		if e := &st.view.Log[i]; e.Kind == "resolve" && e.CardID == src {
+			batches[e.Batch] = true
+		}
+	}
+	for i := range st.view.Log {
+		if e := &st.view.Log[i]; e.CardID == id && e.NewZone == "exile" && batches[e.Batch] {
+			return true
+		}
+	}
+	return false
 }
 
 // imprintOf is the creature card exiled with the permanent id. A view
