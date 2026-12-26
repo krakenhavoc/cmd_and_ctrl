@@ -7657,8 +7657,8 @@ targeting asked: Rimeshield Frost Giant beside Shapers' Sanctuary, in #8342's au
 3. **What it decides.** The payer chooses as the ward resolves, so `FootprintWardTax` is not in `footprintDecides`' list:
    a described "you may draw" beside a ward still asks (#7821). It reveals nothing, so it is in `footprintReveals`'
    list. A gain, a token or a counter beside a ward doesn't ask. Shapers' Sanctuary, #8342's own board, still asks
-   too: its row is described (a `Do` of `DrawCards`), and its "may" beside the ward is that #7821 case. (The amendment
-   after the sixtieth gives that prompt its own sentence.)
+   too: its row is described (a `Do` of `DrawCards`), and its "may" beside the ward is that #7821 case. (The sixty-third
+   amendment gives that prompt its own sentence.)
 
 ### Tests
 
