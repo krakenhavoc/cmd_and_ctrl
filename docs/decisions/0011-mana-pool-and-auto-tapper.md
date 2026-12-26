@@ -1049,3 +1049,20 @@ Puzzlebox, Solar Array and Yuna.
 - **Manual activation** is unchanged.
 
 Tests: `cards/effects/tests/cr/depletion_autotap_test.go`.
+
+## Amendment 2026-12-26 — a filter that costs more than it makes is a last try (#8430, S75)
+
+The costed planner (#2455) dropped every row that makes fewer mana than it
+costs (`netPositiveCosted`), because activating it can only shrink the pool.
+It also changes the pool's colour, so School of the Unseen's "{2}, {T}: Add
+one mana of any color" beside two Forests is the only `{U}` on the board.
+
+- A costed row that makes fewer mana than it costs but can make a colour
+  (`lossyColorCosted`) joins the search only when the search without it
+  finds no plan. Every payment the planner made before is made the same way.
+- A lossy row that makes only `{C}` is still dropped.
+- Nothing else changes: the costed planner's other exclusions, and the
+  heuristics that weigh an alternative costed plan (`betterCostedLocked`,
+  `lessDearCostedLocked`), keep the old prune.
+
+Tests: `cards/effects/tests/l/lossy_filter_autotap_test.go`.
