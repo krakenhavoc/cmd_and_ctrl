@@ -91,17 +91,17 @@ func (p *Policy) blockPoisonSaved(st *state, incoming map[string]*protocol.CardV
 		}
 	}
 	base += p.poisonThrough(atk, gang)
-	if base >= poisonLethal {
+	if base >= st.poisonLimit() {
 		// Dead to poison whatever this block does.
 		return 0
 	}
-	v := st.w.PoisonCostValue(base, saved)
+	v := st.w.poisonCostTo(base, saved, st.poisonLimit())
 	// The counters are the same share of the way to losing as that
 	// share of the bot's life: at 30 life and 4 poison, two counters are
 	// a third of what is left, ten life. The poison payment price is
 	// calibrated on a twenty-life game, where a counter is two life.
 	if life := st.seat.Life; life > 0 {
-		room := poisonLethal - base
+		room := st.poisonLimit() - base
 		eq := (life*saved + room - 1) / room
 		v = max(v, st.w.LifeCostValue(life, min(eq, life)))
 	}

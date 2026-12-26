@@ -25,7 +25,11 @@ func TestLastingPumpGuard(t *testing.T) {
 	}{
 		{"counters", effects.ForTargets(effects.LastingBenefit(0, 1, 1, "reach", "deathtouch")), ""},
 		{"a direction alone", effects.ForTargets(effects.LastingBenefit(0, 0, 0)), ""},
-		{"a harm with a pump", lasting(game.TargetHarm, game.Pump{Power: -1, Toughness: -1}), "without UntilEndOfTurn or a lasting benefit"},
+		// #8557: a lasting harm's Pump is its -1/-1 counters.
+		{"-1/-1 counters", effects.ForTargets(effects.LastingShrink(0, 2)), ""},
+		{"a harm that grows", lasting(game.TargetHarm, game.Pump{Power: 1, Toughness: 1}), "a lasting harm's Pump"},
+		{"a harm of power only", lasting(game.TargetHarm, game.Pump{Power: -1}), "a lasting harm's Pump"},
+		{"a harm that can't block", lasting(game.TargetHarm, game.Pump{Power: -1, Toughness: -1, CantBlock: true}), "a lasting harm's Pump"},
 		{"a benefit that shrinks", lasting(game.TargetBenefit, game.Pump{Power: -1, Toughness: -1}), "a lasting Pump"},
 		{"can't be blocked", lasting(game.TargetBenefit, game.Pump{CantBeBlocked: true}), "a lasting Pump"},
 		{"a pump that gives nothing", lasting(game.TargetBenefit, game.Pump{}), "gives nothing"},

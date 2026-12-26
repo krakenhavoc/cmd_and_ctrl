@@ -1,6 +1,7 @@
 package deck
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -15,7 +16,7 @@ import (
 // rule oathbreaker.go enforces: the 60 cards, singleton (CR 903.5b's
 // rule), the Oathbreaker as a planeswalker card, one signature spell
 // that is an instant or sorcery inside the Oathbreaker's colour identity
-// (CR 903.4), every card inside that identity, and the "oathbreaker"
+// (CR 903.4), every card inside that identity (CR 903.5c), and the "oathbreaker"
 // legality as the banned list.
 
 func oathCard(name, typeLine string, colors ...string) cards.Card {
@@ -242,4 +243,46 @@ func TestArchidektSignatureSpellCategory(t *testing.T) {
 func TestCommanderRefusesASignatureSpell(t *testing.T) {
 	list := oathDeck()
 	assertHasViolation(t, Validate(list, game.FormatCommander), CodeNotLegalCommander)
+}
+
+// TestOathbreakerRefusesAnotherFormatsDeck: a Commander deck (a creature
+// commander, 100 cards) and a Standard deck (no commander) pasted at an
+// Oathbreaker table get one clear message saying the deck is not an
+// Oathbreaker deck, not a violation per card (#8522).
+func TestOathbreakerRefusesAnotherFormatsDeck(t *testing.T) {
+	commander := &List{Commanders: []cards.Card{
+		oathCard("Atraxa, Praetors' Voice", "Legendary Creature — Phyrexian Angel Horror", "W", "U", "B", "G"),
+	}}
+	for i := 0; i < 59; i++ {
+		commander.Mainboard = append(commander.Mainboard, oathCard(fmt.Sprintf("Card %d", i), "Creature — Elf", "G", "U"))
+	}
+	commander.Mainboard = append(commander.Mainboard, copies(oathCard("Forest", "Basic Land — Forest", "G"), 40)...)
+
+	standard := &List{}
+	for i := 0; i < 15; i++ {
+		standard.Mainboard = append(standard.Mainboard, copies(oathCard(fmt.Sprintf("Card %d", i), "Instant", "U"), 4)...)
+	}
+
+	for name, list := range map[string]*List{"commander": commander, "standard": standard} {
+		err := validateOath(list)
+		var ve *ValidationError
+		if !errors.As(err, &ve) {
+			t.Fatalf("%s deck: err = %v; want a ValidationError", name, err)
+		}
+		if len(ve.Violations) != 1 || ve.Violations[0].Code != CodeNotAnOathbreakerDeck {
+			t.Fatalf("%s deck: violations = %+v; want only %s", name, ve.Violations, CodeNotAnOathbreakerDeck)
+		}
+		if msg := ve.Violations[0].Message; !strings.Contains(msg, "isn't an Oathbreaker deck") || !strings.Contains(msg, "Signature Spell:") {
+			t.Errorf("%s deck: message %q should say it isn't an Oathbreaker deck and how to list one", name, msg)
+		}
+	}
+
+	// An attempt at the format keeps its card-by-card report: a
+	// planeswalker with no spell, or a spell under a creature.
+	list := oathDeck()
+	list.Commanders = list.Commanders[:1]
+	assertHasViolation(t, validateOath(list), CodeMissingSignatureSpell)
+	list = oathDeck()
+	list.Commanders[0] = oathCard("Krenko, Mob Boss", "Legendary Creature — Goblin Warrior", "R")
+	assertHasViolation(t, validateOath(list), CodeNotLegalCommander)
 }

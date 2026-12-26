@@ -22,9 +22,10 @@ func init() {
 		Name:         "Witty Roastmaster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.CreatureEnterPaying(effects.WheneverAnotherCreatureEntersUnderYourControl("Witty Roastmaster — 1 damage to each opponent", func(g *game.Game, item *game.StackItem) error {
-				return effects.DamageToEachOpponent(g, item, 1)
-			}), game.CreatureEnterPayoff{DamageEachOpponent: 1}),
+			// Purphoros's declared step (#8545), so the trigger-order check
+			// can compare it with the rest of its batch.
+			effects.CreatureEnterPaying(effects.WheneverAnotherCreatureEntersUnderYourControl("Witty Roastmaster — 1 damage to each opponent",
+				effects.Do(effects.DamageEachOpponent{N: 1})), game.CreatureEnterPayoff{DamageEachOpponent: 1}),
 		},
 	})
 }

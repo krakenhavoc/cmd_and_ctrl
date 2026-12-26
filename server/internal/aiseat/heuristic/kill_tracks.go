@@ -60,7 +60,7 @@ func (p *Policy) trackKillPast(st *state, def *SeatEval, attackers, blockers []*
 			poison = append(poison, &cp)
 		}
 	}
-	return len(poison) > 0 && seat.Poison+blocksThrough(st, def.ID, poison, blockers) >= poisonLethal
+	return len(poison) > 0 && seat.Poison+blocksThrough(st, def.ID, poison, blockers) >= st.poisonLimit()
 }
 
 // blocksThrough is the damage attackers put past blockers when the

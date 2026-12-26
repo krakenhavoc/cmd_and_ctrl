@@ -65,6 +65,17 @@ func scalesOnlyProbes(g *game.Game, kind game.ScaledEvent) []scalesOnlyProbe {
 				out = append(out, scalesOnlyProbe{fmt.Sprintf("%d Treasures for %v", n, p), treasure, true})
 			}
 		}
+	case game.ScaledEntryCounters:
+		// Cards entering from each player's hand: a creature, a Human
+		// creature and an artifact (#8535).
+		for _, p := range []*game.Player{me, opp} {
+			for _, tl := range []string{"Creature — Bear", "Creature — Human Soldier", "Artifact"} {
+				id := uuid.New()
+				p.Hand.PushTop(game.Card{InstanceID: id, Name: "Probe Entry", TypeLine: tl, Owner: p.ID, Controller: p.ID})
+				ev := game.ReplacementEvent{Kind: game.RepEventMove, CardID: id, NewZone: game.ZoneBattlefield}
+				out = append(out, scalesOnlyProbe{fmt.Sprintf("a %s entering for %v", tl, p.ID), ev, true})
+			}
+		}
 	case game.ScaledLifeGain:
 		for _, p := range []uuid.UUID{me.ID, opp.ID} {
 			for _, n := range []int{1, 3} {
@@ -99,7 +110,13 @@ func reshapeBoard(g *game.Game) {
 func scalesOnlyProblems(t *testing.T, oracle, name string, r game.ReplacementEffect) (problems []string) {
 	t.Helper()
 	_, _, adds := r.Modification.AddsTokens()
-	if !r.Modification.ScalesAmount() && !(adds && r.ScalesOnly == game.ScaledTokenCreation) {
+	_, _, entryCounters := r.Modification.AddsEntryCounters()
+	switch {
+	case r.ScalesOnly == game.ScaledEntryCounters:
+		if !entryCounters {
+			problems = append(problems, "its Modification is not a ModifyEntersWithCounters")
+		}
+	case !r.Modification.ScalesAmount() && !(adds && r.ScalesOnly == game.ScaledTokenCreation):
 		problems = append(problems, "its Modification is not a ModifyAdd or ModifyMultiply, or a ModifyAddTokens on a token creation")
 	}
 	if r.Optional {
@@ -177,8 +194,9 @@ func TestScalesOnlyDeclarationsReadOnlyTheirEvent(t *testing.T) {
 	}
 	// Doubling Season's two rows, Hardened Scales, Parallel Lives,
 	// Anointed Procession, Angel of Vitality and Rhox Faithmender at least;
-	// the token adders (#8382) count toward the tokens.
-	for kind, least := range map[game.ScaledEvent]int{game.ScaledCounterPlacement: 2, game.ScaledTokenCreation: 8, game.ScaledLifeGain: 2} {
+	// the token adders (#8382) count toward the tokens; Grumgully's entry
+	// counter (#8535).
+	for kind, least := range map[game.ScaledEvent]int{game.ScaledCounterPlacement: 2, game.ScaledTokenCreation: 8, game.ScaledLifeGain: 2, game.ScaledEntryCounters: 1} {
 		if declared[kind] < least {
 			t.Errorf("%d %s declarations found, want at least %d: the test has lost sight of the catalog", declared[kind], kind, least)
 		}
@@ -224,12 +242,28 @@ func TestAWrongScalesOnlyDeclarationIsCaught(t *testing.T) {
 		},
 		Modification: game.ModifyMultiply(2), ScalesOnly: game.ScaledLifeGain,
 	}
+	entryTapped := game.ReplacementEffect{
+		Watches: []game.EventKind{game.EventZoneMove},
+		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) bool {
+			return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield
+		},
+		Modification: game.ModifyEntersTapped(), ScalesOnly: game.ScaledEntryCounters,
+	}
+	entryCrowd := game.ReplacementEffect{
+		Watches: []game.EventKind{game.EventZoneMove},
+		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
+			return ev.Kind == game.RepEventMove && ev.NewZone == game.ZoneBattlefield && len(g.Battlefield.Cards) < 5
+		},
+		Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1), ScalesOnly: game.ScaledEntryCounters,
+	}
 	for name, r := range map[string]game.ReplacementEffect{
-		"a board count":                  crowd,
-		"a life threshold":               lowLife,
-		"a second watched kind":          wrongWatch,
-		"a halving":                      halve,
-		"a loss amplifier as a gain one": lifeLoss,
+		"a board count":                      crowd,
+		"a life threshold":                   lowLife,
+		"a second watched kind":              wrongWatch,
+		"a halving":                          halve,
+		"a loss amplifier as a gain one":     lifeLoss,
+		"an enters-tapped as entry counters": entryTapped,
+		"an entry counter on a board count":  entryCrowd,
 	} {
 		if len(scalesOnlyProblems(t, doublingSeason, "Doubling Season", r)) == 0 {
 			t.Errorf("%s: the declaration was accepted", name)

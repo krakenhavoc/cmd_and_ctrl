@@ -69,15 +69,11 @@ func newGenericRecruitOrder(sources []tapSource) *genericRecruitOrder {
 	n := len(o.colors)
 	o.inPlan, o.present, o.slots = make([]bool, n), make([]bool, n), make([]int, n)
 	// permanentGenericTiers: the colours any of the permanent's
-	// candidates makes, the same set sourceColorIdx reads.
+	// candidates makes, the same set sourceColorIdx reads, less those
+	// outside the payer's commander identity (#8559).
 	ranks := make([]genericRank, len(sources))
 	for i := range sources {
-		tier := 0
-		for _, ok := range o.colors[o.perm[i]] {
-			if ok {
-				tier++
-			}
-		}
+		tier := genericColourCount(o.colors[o.perm[i]], sources[i].OffIdentity)
 		ranks[i] = genericRankOf(i, sources[i], tier)
 	}
 	o.sorted = make([]int, len(sources))

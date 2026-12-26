@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "4eafe158-abff-43e9-aeae-596430c5ce21",
 		Name:         "Scar",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PutACounterOnTheTarget(game.CounterMinusOne)(ctx.Game, item)

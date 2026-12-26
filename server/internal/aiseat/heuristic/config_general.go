@@ -43,6 +43,17 @@ type GeneralConfig struct {
 	// no teams it changes nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
 	TeamAware bool
+	// TeamCoordination plays a Two-Headed Giant table with the teammate,
+	// on top of TeamAware (#8521, teams_play.go): the crack-back is one
+	// pooled swing at the team's shared life (CR 805.10a, 810.9) met by
+	// both teammates' blockers (CR 805.10d), the all-in check counts the
+	// team's attack at the whole opposing team (CR 805.10b), a team loses
+	// to fifteen poison (CR 810.8d), damage at either opponent is worth
+	// the same, and a commander attacks the opponent its commander damage
+	// is on (CR 903.10a). It does nothing without a teammate. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamCoordination`.
+	TeamCoordination bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -411,6 +422,13 @@ type GeneralConfig struct {
 	// `heuristic-without:PriceLastingMarks`) every opposing pick is priced
 	// as removal.
 	PriceLastingMarks bool
+	// PriceLastingShrinks prices a pick whose clause puts -1/-1 counters on
+	// it (a lasting harm with a -N/-N Pump: Yawgmoth, Thran Physician) as
+	// removal only when they kill it, otherwise by the power and toughness
+	// they take (lasting_shrinks.go, #8557). Off (the baseline and
+	// `heuristic-without:PriceLastingShrinks`) every opposing pick is
+	// priced as removal.
+	PriceLastingShrinks bool
 	// TrinketSkipsSpentRows reads the view's spent mark on triggered rows
 	// (ramp_first_minor.go's trinket, #7711): a spent row (rowSpent) on a
 	// noncreature permanent does not make it an engine, so removal at a
@@ -572,6 +590,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
+	c.TeamCoordination = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -596,6 +615,8 @@ func generalDefaults(c *GeneralConfig) {
 	// #7711: a spent enters row does not make an engine.
 	c.TrinketSkipsSpentRows = true
 	c.PriceLastingMarks = true
+	// #8557: -1/-1 counters are removal only when they kill.
+	c.PriceLastingShrinks = true
 	// #6768: the companion waits for spare mana and hand room.
 	c.CompanionWaits = true
 	c.PriceCastTriggerPicks = true
@@ -678,6 +699,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
+	c.TeamCoordination = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false
@@ -685,6 +707,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceRiders = false
 	c.TrinketSkipsSpentRows = false
 	c.PriceLastingMarks = false
+	c.PriceLastingShrinks = false
 	c.CompanionWaits = false
 	c.PriceCastTriggerPicks = false
 	c.PriceDiceIgnore = false

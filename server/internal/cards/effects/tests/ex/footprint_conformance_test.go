@@ -38,6 +38,8 @@ type conformanceCase struct {
 	// subject gives the item a triggering event about a 2/3 creature of
 	// its controller's that just entered (GainLifeEqualToSubject).
 	subject bool
+	// tappedSubject taps that subject first, for an untap of it (#8538).
+	tappedSubject bool
 	// targetPlayer puts an opponent on the item as its one player
 	// target (TargetPlayerLosesLife).
 	targetPlayer bool
@@ -53,6 +55,9 @@ type conformanceCase struct {
 	// drawStep gives the item a triggering draw step: an opponent's
 	// (TheDrawStepPlayerDraws, #7984).
 	drawStep bool
+	// upkeep gives the item a triggering upkeep: an opponent's
+	// (TheUpkeepPlayerLosesLife, #8536).
+	upkeep bool
 	// left gives the item a triggering exit: an opponent's creature left
 	// the battlefield under that opponent's control
 	// (TheLeaverControllerDraws, #8089).
@@ -93,6 +98,10 @@ type conformanceCase struct {
 	// source dealt 2 combat damage to an opponent
 	// (DamagedPlayerDiscardsStep, #8346).
 	damaged bool
+	// damagedBy is damaged with an opponent's creatures as the dealers:
+	// the event's Actor is that opponent (TheDamagerControllerDraws,
+	// #8577).
+	damagedBy bool
 	// attacked gives the item a triggering attack event: its source
 	// attacking an opponent (DamageAttackedPlayer, #7754).
 	attacked bool
@@ -137,9 +146,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 			me.Counters = map[string]int{"experience": 1}
 		})
 	}},
-	"Surveil":     {step: effects.Surveil{N: 2}},
-	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
-	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	"Surveil":   {step: effects.Surveil{N: 2}},
+	"GetEnergy": {step: effects.GetEnergy{N: 2}},
+	// "You get that many {E}" off the triggering combat damage (#8573).
+	"GetEnergyThatMany": {step: effects.GetEnergyThatMany{}, damaged: true},
+	"CreateToken":       {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// #8159: Ruin Crab's "each opponent mills three cards".
 	"MillEachOpponent": {step: effects.MillEachOpponent{N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the
@@ -209,7 +220,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #7754: Hellrider's ping, and "to defending player" as it resolves.
 	"DamageAttackedPlayer": {step: effects.DamageAttackedPlayer{N: 2}, attacked: true},
 	// #7824: Underworld Dreams' and Sheoldred's opponent who drew.
-	"DamageThePlayerWhoDrew":          {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
+	"DamageThePlayerWhoDrew": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true},
+	// Nelly Borca's "the controller of those creatures … draw a card" (#8577).
+	"TheDamagerControllerDraws":       {step: effects.TheDamagerControllerDraws{N: 1}, damagedBy: true},
 	"DamageThePlayerWhoDrew:departed": {step: effects.DamageThePlayerWhoDrew{N: 2}, drew: true, departed: true},
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
 	// #7984: Howling Mine's and Rites of Flourishing's "that player".
@@ -218,6 +231,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
 	// #8295: Massacre Wurm's "that player loses 2 life".
 	"TheLeaverControllerLosesLife": {step: effects.TheLeaverControllerLosesLife{N: 2}, left: true},
+	// #8536: Persistent Constrictor's "they lose 1 life".
+	"TheUpkeepPlayerLosesLife": {step: effects.TheUpkeepPlayerLosesLife{N: 2}, upkeep: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
@@ -229,6 +244,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
 	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
 	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
+	// #8538: Amulet of Vigor's "untap it".
+	"UntapTheEntered": {step: effects.UntapTheEntered{}, subject: true, tappedSubject: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
@@ -258,6 +275,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamagedPlayerDiscardsStep": {step: effects.DamagedPlayerDiscardsStep{N: 1}, damaged: true},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
 	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
+	// #8545: Gonti's and Dream-Thief's Bandana's face-down exile of that
+	// player's top card.
+	"DamagedPlayerExilesTopToPlay": {step: effects.DamagedPlayerExilesTopToPlay{}, damaged: true},
 	"UntapLandsYouControl": {step: effects.UntapLandsYouControl{},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.PushLand(g, me.ID, "Conformance Forest A")
@@ -289,6 +309,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// A variant of a type is keyed "<Type>:<variant>".
 	"GainLifeEqualToSubject:power": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectPower}, subject: true,
+	},
+	// #8537: Soaring Lightbringer's Glimmer and Combat Calligrapher's
+	// Inkling, tapped and attacking the attacked player.
+	"CreateTokensAttackingThatPlayer": {step: effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}, attacked: true},
+	"CreateTokensAttackingThatPlayer:attacker": {
+		step:     effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 2, ForAttacker: true},
+		attacked: true,
 	},
 	"CreateTokenAdvanced:tapped": {
 		step: effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 2},
@@ -386,6 +413,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8536: Persistent Constrictor's -1/-1 counter.
+	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -626,9 +655,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.subject {
 				subject = effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
 				var epoch int
-				for _, card := range g.Battlefield.Cards {
+				for i, card := range g.Battlefield.Cards {
 					if card.InstanceID == subject {
 						epoch = card.ObjectEpoch
+						g.Battlefield.Cards[i].Tapped = c.tappedSubject
 					}
 				}
 				item.Trigger = &game.TriggerContext{
@@ -646,6 +676,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventDealDamage, Source: src, Target: opp.ID, Amount: 2, Combat: true},
 				}
 			}
+			if c.damagedBy {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventDealDamage, Source: src, Target: opp.ID, Actor: opp.ID, Amount: 2, Combat: true},
+				}
+			}
 			if c.drew {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventDrawCard, Actor: opp.ID},
@@ -654,6 +689,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.drawStep {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
+				}
+			}
+			if c.upkeep {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBeginUpkeep, Actor: opp.ID},
 				}
 			}
 			if c.left {

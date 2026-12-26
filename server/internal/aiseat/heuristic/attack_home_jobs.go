@@ -158,7 +158,7 @@ func (p *Policy) poisonGuardValue(st *state, home, without []*protocol.CardView)
 			for _, a := range crackUnblocked(st, swing, blockers, weight) {
 				n += poisonOf(a)
 			}
-			return st.w.PoisonCostValue(st.seat.Poison, n)
+			return st.w.poisonCostTo(st.seat.Poison, n, st.poisonLimit())
 		}
 		total += max(price(without)-price(home), 0)
 	}

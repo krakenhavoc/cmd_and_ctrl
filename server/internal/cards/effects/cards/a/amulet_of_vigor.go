@@ -36,19 +36,11 @@ func init() {
 			// #7631: declared, so a bot counts the mana of a land that
 			// enters tapped this turn.
 			Purpose: game.Purpose{UntapsTappedEntries: game.TappedEntriesPermanents},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				entered := item.Trigger.Event.CardID
-				if !effects.OnBattlefield(g, entered) {
-					return nil
-				}
-				if c, ok := g.LookupCardForEffect(entered); !ok || !c.Tapped {
-					return nil
-				}
-				return effects.UntapTarget{Target: entered}.Apply(effects.NewContext(g, item))
-			},
+			// #8538: declared, so the trigger-order check reads past it
+			// for a batch whose permanents all enter untapped, and its
+			// untap writes only the permanent that entered.
+			EntryWatch: game.EntryWatch{YourControl: true, Tapped: true},
+			Effect:     effects.Do(effects.UntapTheEntered{}),
 		}},
 	})
 }

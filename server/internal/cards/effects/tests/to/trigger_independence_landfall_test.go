@@ -73,6 +73,15 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	theirCreature := effectstest.B21Push(g, opp.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
 	// #8494: a token creature, for a "nontoken" filter.
 	myToken := effectstest.B21Push(g, me.ID, "Soldier", "Token Creature — Soldier", "", 6, 6)
+	// #8538: tapped lands, for an "enters tapped" filter.
+	myTapped := effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
+	theirTapped := effectstest.PushCatalogPermanent(g, opp.ID, "Forest", "Basic Land — Forest", "", false)
+	for i := range g.Battlefield.Cards {
+		if id := g.Battlefield.Cards[i].InstanceID; id == myTapped || id == theirTapped {
+			g.Battlefield.Cards[i].Tapped = true
+		}
+	}
+	tappedRows, matchedTapped := 0, 0
 	weak := map[int]uuid.UUID{}
 	strong := map[int]uuid.UUID{}
 	seen, matchedOwn, creatureRows, matchedCreature, matchedPower := 0, 0, 0, 0, 0
@@ -138,6 +147,23 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 				continue
 			}
+			if r.EntryWatch.Tapped && !r.EntryWatch.Land {
+				// #8538: "enters tapped" sees nothing entering untapped,
+				// and "you control" no opponent's tapped permanent.
+				tappedRows++
+				for name, id := range map[string]uuid.UUID{"an artifact": artifact, "a creature": creature, "a land": myLand} {
+					if applies(id) {
+						t.Errorf("%s row %d declares an enters-tapped watch but matches %s entering untapped", key, i, name)
+					}
+				}
+				if r.EntryWatch.YourControl && applies(theirTapped) {
+					t.Errorf("%s row %d declares \"you control\" but matches an opponent's tapped land entering", key, i)
+				}
+				if applies(myTapped) {
+					matchedTapped++
+				}
+				continue
+			}
 			seen++
 			if !r.EntryWatch.Land {
 				t.Errorf("%s row %d declares an entry watch without Land, Subtypes or Creature, which the check does not read", key, i)
@@ -157,6 +183,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if seen == 0 {
 		t.Fatal("no entry watch in the catalog: the probe reads the wrong registry")
+	}
+	if tappedRows == 0 || matchedTapped == 0 {
+		t.Fatalf("%d enters-tapped watches, %d matched a tapped land entering: Amulet of Vigor's declaration is lost (#8538)", tappedRows, matchedTapped)
 	}
 	if matchedOwn == 0 {
 		t.Fatal("no entry-watch row matched its own controller's land: the probe's events are wrong")

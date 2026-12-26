@@ -29,6 +29,34 @@ nothing at a table with no teams. A teammate is not an opponent (CR 102.3):
   `defenderBlockers` counts a defender's teammate's untapped creatures among
   its blockers.
 
+## Playing with the teammate
+
+**`Config.TeamCoordination`** (`aiseat/heuristic/teams_play.go`; without it:
+`heuristic-without:TeamCoordination`) builds on `TeamAware`. It reads the table
+as two teams under shared team turns (CR 805), not as four seats. It changes
+nothing without a teammate.
+
+- **Crack-back.** Both opponents attack in the same combat, as one attack (CR
+  805.10a, 805.10b), and every point comes off the team's one life (CR 810.9).
+  So the crack-back is one pooled swing, always at the bot's team, instead of a
+  share of each opponent's swing. The defending team blocks together (CR
+  805.10d), so the teammate's untapped creatures count as home blockers when the
+  bot decides what to keep back, and they also lower the attack reserve.
+- **The kill.** The all-in check counts the team's whole attack at the opposing
+  team against their shared life (CR 805.10b): the bot's attackers, the
+  teammate's declared attackers, and the teammate's creatures that can still
+  join. Attackers already declared at either opponent count toward the next
+  attacker's chance of getting through.
+- **Poison.** A team loses at fifteen poison counters, not ten (CR 810.8d), and
+  the teammates' counters are one count (CR 810.10).
+- **Focus.** Damage at either opponent is worth the same, so the threat scaling
+  stops weighting one opponent over the other. Commander damage still counts per
+  player (CR 903.10a), so a commander attacks the opponent it has already hit
+  the most.
+- **Removal.** A removal spell the teammate already has on the stack makes its
+  target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
+  second removal spell on the same threat.
+
 ## Measuring it
 
 `boteval arena --two-headed-giant` (`botarena.Config.TwoHeadedGiant`) sets the
