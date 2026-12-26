@@ -1,8 +1,6 @@
 package cardsmi
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -58,37 +56,11 @@ func init() {
 
 // cmdr2S47VatImprint is Mimic Vat's imprint trigger.
 func cmdr2S47VatImprint() game.TriggeredAbility {
-	tail := effects.CardTail("mimic-vat/return-others", func(ctx *effects.Context, o game.TailOutcome) error {
-		if !effects.OneWentThisWay(o) {
-			return nil
-		}
-		ref, ok := ctx.SourceRef()
-		if !ok {
-			return nil
-		}
-		var others []uuid.UUID
-		for _, c := range ctx.Game.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-			if c.InstanceID != o.IDs[0] {
-				others = append(others, c.InstanceID)
-			}
-		}
-		for _, id := range others {
-			if err := ctx.Game.PutIntoGraveyardForEffect(id); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	// The imprint is a Do of ExileDeadCardReturnOthers, which declares
+	// its footprint (#8298), with the same label and slot.
 	return effects.OptionalAboutIt(effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 		dead, ok := effects.DiedCreature(ev, g)
 		return ok && !dead.IsToken()
 	}, "Mimic Vat — exile that card; if you do, return each other card exiled with this artifact to its owner's graveyard",
-		func(g *game.Game, item *game.StackItem) error {
-			ctx := effects.NewContext(g, item)
-			dead := item.Trigger.Event.CardID
-			if !effects.DiedCardStillInGraveyard(ctx, dead) {
-				return nil
-			}
-			return effects.ExileTarget{Target: dead, Linked: true, ThenTail: ctx.ItemTail(tail)}.Apply(ctx)
-		}), "Mimic Vat — exile that card?")
+		effects.Do(effects.ExileDeadCardReturnOthers{})), "Mimic Vat — exile that card?")
 }
