@@ -1139,6 +1139,8 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
+	// The extra token a token adder makes beside each creation (#8382).
+	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
 	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}

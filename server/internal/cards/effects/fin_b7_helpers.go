@@ -377,7 +377,9 @@ func PlusAnAdditionalTokenReplacement(label string, token func() game.Card) game
 		},
 		// #7946: the CR 616.1 prompt's suggestion plays it beside a doubler.
 		Modification: game.ModifyAddTokens(RuleDefinedToken(token()), 1),
-		Label:        label,
+		// AppliesTo reads the creation's controller alone (#8382).
+		ScalesOnly: game.ScaledTokenCreation,
+		Label:      label,
 	}
 }
 

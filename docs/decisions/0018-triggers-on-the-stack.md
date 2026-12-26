@@ -7227,3 +7227,35 @@ converted one at a time, with no further engine change. No snapshot, wire or clo
   - Charming Prince's exile bullet beside Soul Warden still asks.
 
 **Back-out.** Dropping the stamp (or the check's read of it) brings the prompts back.
+
+## Amendment 2026-12-26 (forty-seventh) — a token adder is not a reactor (#8382) · Accepted · S75
+
+The trig64 audit (#8382) found Stridehangar Automaton's "those tokens plus an additional 1/1 Thopter" read as a reactor
+to every token batch: 9 of 169 logged prompts asked "Stridehangar Automaton watches tokens being created", in Veyran,
+Murmuring Mystic, Third Path Iconoclast and Talrand batches of up to 10 triggers. The twenty-first amendment set aside a
+replacement that only scales its event's amount. A replacement that appends one fixed group of tokens to each creation
+it applies to, deciding from that creation alone, is the same case.
+
+1. **`ScalesOnly: ScaledTokenCreation` now also admits `ModifyAddTokens`.** `scalingReplacementSetAside` reads past a
+   mandatory battlefield replacement that watches only `EventTokenCreated` and declares either a scaling or a token
+   adder, provided the added token is inert (`tokenTemplateInert`, no keyword trigger).
+2. **The extra token is an entry.** It is a permanent entering under the adder's controller, so for any batch that
+   creates a token, `tokenAdderEntriesLocked` adds each adder's token to the batch's entries before the reactor rule
+   runs. An entry filter (`EntryWatch.Creature`, `Land`, `Subtypes`) then sees Stridehangar's Thopter beside a Treasure.
+   This is read whoever creates the token, which is wider than the adder's own filter and only costs a prompt.
+3. **Declared on:** Stridehangar Automaton (which now also declares its `Modification`), Xorn, Jolene, the Plunder Queen,
+   and `PlusAnAdditionalTokenReplacement` (Peregrin Took, Quina, Qu Gourmet). The conformance test
+   `TestScalesOnlyDeclarationsReadOnlyTheirEvent` accepts the adder and now also probes a Treasure creation, so a
+   filter that sees only artifacts or Treasures is shown to be stable.
+
+The argument: each item's creation gets the same extra token whichever order the items resolve in, and anything that
+watches the extra token entering is a reactor on its own. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_token_adder_8382_test.go`: an instant under Stridehangar Automaton, Murmuring
+  Mystic and Third Path Iconoclast gives no prompt (on the base it asked), with one Bird, one Soldier and one Thopter.
+  With Reckless Fireweaver it still asks. Prosperous Innkeeper's Treasure beside Soul Warden and Impact Tremors under
+  Stridehangar still asks, because the Thopter is a creature; without the added entry it would not.
+
+**Back-out.** Removing the adders' `ScalesOnly` brings the prompts back.
