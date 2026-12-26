@@ -187,6 +187,13 @@ type BodyConfig struct {
 	// flat pick and the first set offered wins. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceDoubleCounterPicks bool
+	// PriceDoubleCounterRows prices the targets of an activated row that
+	// doubles the counters on its target (Vorel of the Hull Clade) the way
+	// PriceDoubleCounterPicks prices a pick (double_counter_row.go, #8442).
+	// Off (`heuristic-without:PriceDoubleCounterRows`), the row's target is
+	// priced as a harmful pick, an opposing creature by its size. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceDoubleCounterRows bool
 	// PriceHostTriggers adds an Equipment's "whenever equipped creature
 	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
 	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
@@ -943,6 +950,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceCounterHosts = true
 	// #8113: a counter-doubling pick goes where the counters are.
 	c.PriceDoubleCounterPicks = true
+	// #8442: and so does a counter-doubling activation's target.
+	c.PriceDoubleCounterRows = true
 	// #7669: and by the triggers its host's combat fires.
 	c.PriceHostTriggers = true
 	// #7833: a host that is a creature this turn only keeps it this turn.
@@ -1176,6 +1185,7 @@ func bodyBaseline(c *BodyConfig) {
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
 	c.PriceDoubleCounterPicks = false
+	c.PriceDoubleCounterRows = false
 	c.PriceHostTriggers = false
 	c.AttachHostsLastTheTurn = false
 	c.CombatGrant = 0

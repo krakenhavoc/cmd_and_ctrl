@@ -851,6 +851,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
+		// #8442: a row that doubles the counters on its target, by what
+		// the doubling adds there (double_counter_row.go).
+		var dblV float64
+		if !across && src != nil {
+			rowTargets, dblV = p.doubleCounterRowPicks(st, src, cp.AbilityIndex, rowTargets)
+		}
 		// #7694: an activated fight at an opponent's creature is worth
 		// what the fight does (own_fight_row.go).
 		var fightV float64
@@ -881,7 +887,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
-		targetV += benefitV + tapV + pmV + animV + fightV
+		targetV += benefitV + tapV + pmV + animV + fightV + dblV
 		if pmPriced {
 			targetsPriced = true
 		}
