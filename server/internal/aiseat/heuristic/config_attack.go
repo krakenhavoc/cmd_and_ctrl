@@ -27,6 +27,15 @@ type AttackConfig struct {
 	// `heuristic-without:PendingCombatRemoval`, the attacker is priced as
 	// still attacking. On in DefaultConfig; off in BaselineConfig.
 	PendingCombatRemoval bool
+	// AttackReadsDamageDoublers doubles the bot's combat damage at a seat
+	// for each permanent declaring DoublesDamageToChosen with that seat
+	// as its chosen player (Sawhorn Nemesis), in the attack price, and
+	// prices an attack at a seat the bot's own doubler chose while another
+	// seat is open (damage_doubler.go, #8370). Off,
+	// `heuristic-without:AttackReadsDamageDoublers`, the damage is read
+	// undoubled and the open-seat rule skips that seat. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackReadsDamageDoublers bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -976,6 +985,8 @@ func attackDefaults(c *AttackConfig) {
 	c.CombatRemovalAimsAtMe = true
 	// #8380: an attacker the bot's own Labyrinth already takes.
 	c.PendingCombatRemoval = true
+	// #8370: a Sawhorn Nemesis's chosen seat takes double.
+	c.AttackReadsDamageDoublers = true
 	c.PriceExert = true
 	c.ExertCostWeight = 1.00
 	// #6922: Aurelia's five-attacker trigger.
@@ -1223,6 +1234,7 @@ func attackDefaults(c *AttackConfig) {
 func attackBaseline(c *AttackConfig) {
 	c.CombatRemovalAimsAtMe = false
 	c.PendingCombatRemoval = false
+	c.AttackReadsDamageDoublers = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
 	// ADR 0130 §9: exert, never taken before it.

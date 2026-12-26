@@ -595,7 +595,8 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 		// #6985: a runaway leader is priced even while a seat is open.
 		pressed := false
-		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) {
+		// #8370 (damage_doubler.go): and a seat the bot's own doubler chose.
+		if !push[ap.Target] && blockedWhileOpen(st, open, atk, ap.Target) && !p.ownDoublerChose(st, ap.Target) {
 			if ap.Target != p.runawayLeader(st, moves) || !survivesEveryBlocker(st, ap.Target, atk) {
 				continue
 			}
@@ -645,7 +646,7 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
 			// #3615: the damage is worth what it does to the table.
 			if f := st.threatDamageScale(ap.Target); f != 1 {
-				v += float64(combatPower(atk)) * p.cfg.DamageToOpponent * (f - 1)
+				v += float64(combatPower(atk)*p.attackDamageFactor(st, ap.Target)) * p.cfg.DamageToOpponent * (f - 1)
 				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
@@ -1103,9 +1104,12 @@ func (p *Policy) attackValue(st *state, atk *protocol.CardView, def *SeatEval, d
 // attackValueOf is attackValue without the attacker's pings and sweep,
 // against the defender's untapped creatures in defenders.
 func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval, defenders []*protocol.CardView, declared, declaredPower int) (float64, string) {
-	damage := float64(combatPower(atk)) * p.cfg.DamageToOpponent
+	// #8370 (damage_doubler.go): a Sawhorn Nemesis that chose the seat.
+	dbl := p.attackDamageFactor(st, def.ID)
+	power := combatPower(atk) * dbl
+	damage := float64(power) * p.cfg.DamageToOpponent
 	if hasKeyword(atk, "lifelink") && st.myEval != nil {
-		damage += float64(combatPower(atk)) * st.w.MarginalLife(st.myEval.Life)
+		damage += float64(power) * st.w.MarginalLife(st.myEval.Life)
 	}
 
 	// The defender's untapped creatures that could legally block THIS
@@ -1141,7 +1145,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		exposed = p.holderExposed(st, atk, blockers)
 	}
 	if free <= 0 && !exposed {
-		if declaredPower+combatPower(atk) >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
+		if (declaredPower+combatPower(atk))*dbl >= def.Life && !(p.cfg.ReadLockedLife && def.CantLoseLife) {
 			return damage + p.cfg.LethalBonus, "lethal, unblockable"
 		}
 		if len(blockers) == 0 {
@@ -1176,7 +1180,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 		// …and the damage the block saves them: all of it, with
 		// Config.AttackFreeBlocks, when the blocker lives
 		// (attack_blocks.go).
-		gain += p.freeBlockSaves(damage, float64(combatPower(atk))*st.w.MarginalLife(def.Life), attackerKills)
+		gain += p.freeBlockSaves(damage, float64(power)*st.w.MarginalLife(def.Life), attackerKills)
 		if gain > worst {
 			worst = gain
 		}
@@ -1195,7 +1199,7 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 			for _, i := range join {
 				gang = append(gang, blockers[i])
 			}
-			gain := killed - st.lossValue(atk, gang) + float64(combatPower(atk))*st.w.MarginalLife(def.Life)
+			gain := killed - st.lossValue(atk, gang) + float64(power)*st.w.MarginalLife(def.Life)
 			if gain > worst {
 				worst, reason = gain, "gang-blocked at a loss"
 			}
