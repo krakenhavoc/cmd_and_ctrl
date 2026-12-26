@@ -1987,6 +1987,15 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #8441 (sweep_own_death_loss.go): and what the deaths cost the
+		// bot through its own triggers (Life Insurance).
+		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
+			if dv, refuse := p.sweepOwnDeathCost(st, card, ps.sweeps, cp.XValue, ps.sweepSpares); refuse {
+				return suicideValue, "cast declined: its own death triggers would take the bot's last life"
+			} else {
+				v -= dv
+			}
+		}
 		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
 		// opponent the tokens that kill the bot next.
 		if p.cfg.PriceSweeps && p.sweepTokensKill(st, card, ps.sweeps, cp.XValue, ps.sweepSpares) {
