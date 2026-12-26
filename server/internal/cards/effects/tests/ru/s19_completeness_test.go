@@ -20,6 +20,10 @@ import (
 // Doomed Traveler and a Wurmcoil Engine under one controller. Two
 // differing triggers → a trigger_order prompt; the chosen order is
 // the resolution order; nothing reaches the stack until answered.
+//
+// Both rows now declare their tokens (#8410), and two token makers
+// can't change each other, so the check would not ask on its own. The
+// player's "always ask" setting keeps this test on the prompt itself.
 func TestSameControllerDiesTriggersPromptForOrder(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
@@ -27,6 +31,9 @@ func TestSameControllerDiesTriggersPromptForOrder(t *testing.T) {
 		"a30907c0-fbde-4fd3-a8c7-f304305fcea7", "Creature — Human Soldier", 1, 1)
 	wurmID := effectstest.PushDiesCreatureForTest(g, me.ID, "Wurmcoil Engine",
 		"d1a60f44-7696-49ee-91fb-cab5b3102962", "Artifact Creature — Phyrexian Wurm", 6, 6)
+	if err := g.SetTriggerOrderPreference(me.ID, game.TriggerOrderAlways); err != nil {
+		t.Fatalf("SetTriggerOrderPreference: %v", err)
+	}
 
 	effectstest.CastCatalogSpell(t, g, "Damnation", "Sorcery",
 		"d57a8f0b-7989-4db5-8756-6f2690097252", nil)

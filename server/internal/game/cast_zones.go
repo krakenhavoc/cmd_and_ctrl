@@ -139,6 +139,9 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	if zone == ZoneExile && card.FaceDown {
 		return false
 	}
+	if !g.cardTextOpensZoneLocked(card, key, zone) {
+		return false
+	}
 	// S82 seam S9-16: a card whose abilities a static removed where it
 	// is (Yixlid Jailer's graveyards) has no text to open that zone with
 	// (CR 613.1f). The hand needs no text.
@@ -149,12 +152,27 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	// allocation in a bot game, for a check that is false at almost every
 	// table. zoneAbilitiesRemovedLocked answers false itself on the
 	// battlefield and when no removal is declared.
+	//
+	// #8398: and only for a card whose text would open the zone. A
+	// removal can only close a zone the text opens, so asking it of every
+	// other card changed no answer, and it was asked of every graveyard
+	// and exiled card on every held-card gather of the auto-tapper: at
+	// turn 19 of a four-seat aristocrats game, a seventh of the time.
 	if zone != ZoneHand && zone != ZoneBattlefield && anyZoneRemovalDeclared() {
 		c := card
 		if g.zoneAbilitiesRemovedLocked(&c, zone) {
 			return false
 		}
 	}
+	return true
+}
+
+// cardTextOpensZoneLocked is cardOpensZoneLocked before a static that
+// removes the card's abilities where it is (Yixlid Jailer) is asked:
+// what the card's text, and its catalog row's conditions, would open.
+//
+// Caller must hold g.mu.
+func (g *Game) cardTextOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	// #6216: "While you're searching your library, you may cast this card
 	// from your library" (Panglacial Wurm, search_cast.go).
 	if zone == ZoneLibrary && g.searchCastOpenLocked(card.Owner, card) {

@@ -1159,6 +1159,9 @@ func (e *enumerator) choiceMoves() bool {
 				// that meets different kinds of card first.
 				sets = e.coveringCombos(c)
 			}
+			// #8408: and, for a bot, the smallest set holding each of the
+			// best candidates, which a walk in pool order never reaches.
+			sets = e.smallestSetsPerCard(c, sets)
 			// #826: untap_choice shares every line of this branch —
 			// the same payload, the same bounds and the same
 			// engine-side acceptance check, which is where the cap
@@ -2263,6 +2266,103 @@ func (e *enumerator) coveringCombos(c *game.PendingChoice) [][]uuid.UUID {
 		}
 	}
 	return nil
+}
+
+// smallestSetScanBudget is how many sets smallestSetsPerCard tests for one
+// candidate before it gives up on it. Every set of up to four cards out of
+// the first eight in the covering order is under it.
+const smallestSetScanBudget = 512
+
+// smallestSetsPerCard is Options.SmallestSetPerCard (#8408). An optional
+// choose_cards prompt with a set rule ("exile any number of cards from your
+// graveyard with four or more card types among them") is offered by the
+// ordinary walk the first accepted set of each size in pool order, which
+// for a rule most prefixes meet is one prefix of the graveyard per size: a
+// card deep in the pool is on offer only with every card before it. With a
+// ranking, the best-ranked candidates each get, first and inside the cap,
+// the smallest set the rule accepts that holds them: the candidate, then
+// the rest of the pool one card of each card type first, so that the walk
+// meets a covering set within its first few cards. A candidate the rule
+// accepts on its own adds nothing, so a rule that only bars some sets
+// (Eerie Ultimatum's "with different names") keeps the walk's big sets.
+// Up to half the cap goes
+// to these sets, and the walk's own fill the rest. The sets are legal ones
+// a walk with a big enough cap would reach; they only move inside it.
+// Without the option or a ranking, sets is returned as it is.
+func (e *enumerator) smallestSetsPerCard(c *game.PendingChoice, sets [][]uuid.UUID) [][]uuid.UUID {
+	limit := e.opts.MaxExpansionPerSource
+	if !e.opts.SmallestSetPerCard || e.opts.OrderTargets == nil || c.ChooseMin != 0 || limit < 2 ||
+		!e.g.ChooseCardsHasSetRuleLocked(c) || len(c.ChooseCards) < 2 {
+		return sets
+	}
+	typeKey := func(id uuid.UUID) string {
+		card, ok := e.g.LookupCardForEffect(id)
+		if !ok {
+			card, ok = e.g.LookupOutsideCardForEffect(id)
+		}
+		if !ok {
+			return ""
+		}
+		return kindKey(card.Effective().Types)
+	}
+	hi := c.ChooseMax
+	if hi <= 0 || hi > len(c.ChooseCards) {
+		hi = len(c.ChooseCards)
+	}
+	var out [][]uuid.UUID
+	for _, want := range e.mostValuableFirst(c.ChooseCards) {
+		if len(out) >= limit/2 {
+			break
+		}
+		rest := make([]uuid.UUID, 0, len(c.ChooseCards)-1)
+		for _, id := range c.ChooseCards {
+			if id != want {
+				rest = append(rest, id)
+			}
+		}
+		order := append([]uuid.UUID{want}, oneOfEachKindFirst(rest, typeKey)...)
+		found := prefixSubsets(order, 1, hi, 1, smallestSetScanBudget, func(set []uuid.UUID) bool {
+			return slices.Contains(set, want) && e.g.ChooseCardsPickLegalLocked(c, set)
+		})
+		// A card the rule accepts alone is left to the walk: there the
+		// rule ("with different names", "one of each permanent type")
+		// rewards a big set, and the walk's own sets are the big ones.
+		if len(found) == 1 && len(found[0]) > 1 && !holdsSameSet(out, found[0]) {
+			out = append(out, found[0])
+		}
+	}
+	if len(out) == 0 {
+		return sets
+	}
+	for _, set := range sets {
+		if len(out) >= limit {
+			break
+		}
+		if !holdsSameSet(out, set) {
+			out = append(out, set)
+		}
+	}
+	return out
+}
+
+// holdsSameSet reports whether sets holds set's cards in any order.
+func holdsSameSet(sets [][]uuid.UUID, set []uuid.UUID) bool {
+	for _, s := range sets {
+		if len(s) != len(set) {
+			continue
+		}
+		same := true
+		for _, id := range set {
+			if !slices.Contains(s, id) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return true
+		}
+	}
+	return false
 }
 
 // kindKey is the word lists as one key, whatever order each is in.
@@ -3631,7 +3731,10 @@ func choiceSeatName(g *game.Game, id uuid.UUID) string {
 // choose_cards and untap_choice are deliberately left in engine order.
 // Neither hook asks their question — one is usually a hand, and the
 // other is CR 502.3's own determination, where the cap solver in the
-// engine has already decided what is legal.
+// engine has already decided what is legal. The exception is a
+// choose_cards over cards still in the seat's own library, a look
+// (Dig Through Time): which of them the seat wants is OrderSearch's
+// question (#8264).
 //
 // A caller with neither hook set — every caller but a bot seat — gets
 // the engine's own order back, byte for byte.
@@ -3664,6 +3767,13 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 		if c.ChooseDestination == game.ChoosePhaseOut {
 			// #8313: what is threatened first (phase_out_order.go).
 			return e.threatenedFirst(c.ChooseCards)
+		}
+		if e.seatLibraryLook(c.ChooseCards) {
+			// #8264: a look at the seat's own library (Dig Through Time's
+			// seven, two taken) asks a search's question, which cards the
+			// seat wants most, so OrderSearch ranks it and the best pairs
+			// survive the cap.
+			return e.bestSearchFirst(c.ChooseCards)
 		}
 	case game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
 		// #2525: permanents AND seats, the engine's suggestion first so

@@ -709,6 +709,18 @@ func (g *Game) pickStillInPickZoneLocked(choice *PendingChoice, zone ZoneKind, i
 	return z.Owner == uuid.Nil || choice.ChooseAnyOwner || z.Owner == choice.FromPlayer
 }
 
+// ChooseCardsHasSetRuleLocked reports whether a choose_cards prompt's
+// answers are judged as a set by a rule registered with its continuation
+// (RegisterChooseCardsThenRule): Winter, Cynical Opportunist's "four or
+// more card types among them". The enumerator asks it to decide whether a
+// set worth offering can be smaller than the walk's prefixes (#8408).
+//
+// Caller must hold g's read lock.
+func (g *Game) ChooseCardsHasSetRuleLocked(choice *PendingChoice) bool {
+	return choice != nil && choice.Kind == PendingChoiceChooseCards && choice.PickThen != "" &&
+		lookupChooseCardsRule(choice.PickThen) != nil
+}
+
 // ChooseCardsPickLegalLocked reports whether `picks` is an answer
 // ResolveChooseCards would accept for `choice` right now. It is the
 // enumerator's read-only window onto the prompt's Validate hook, which

@@ -5,6 +5,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // search_order.go is Config.SearchOrderByPick (#8154): a library search
@@ -28,12 +29,19 @@ import (
 // Off (the baseline, the pinned heuristic, and the arena's
 // `heuristic-without:SearchOrderByPick`) the hook is nil, and the picks
 // are the library's first twelve, as before.
+//
+// Config.LookOrderByPick (#8264) ranks a look the same way: a choose_cards
+// over cards in the bot's own library that takes more than one (Dig
+// Through Time: two of seven, 21 pairs). legal walks the pool in this
+// order, so the pairs offered are built from the bot's best cards rather
+// than the first twelve in reveal order. A look that takes one card is
+// never cut, so it is left alone.
 
 // SearchOrder implements aiseat.SearchOrderer: each candidate of the bot's
 // own open library search, by the price of taking it alone. Nil with the
 // switch off or no such search open, which keeps the library's order.
 func (p *Policy) SearchOrder(in aiseat.Input) legal.SearchOrder {
-	if !p.cfg.SearchOrderByPick {
+	if !p.cfg.SearchOrderByPick && !p.cfg.LookOrderByPick {
 		return nil
 	}
 	p.mu.Lock()
@@ -42,7 +50,13 @@ func (p *Policy) SearchOrder(in aiseat.Input) legal.SearchOrder {
 	score := map[string]float64{}
 	for i := range st.view.PendingChoices {
 		ch := &st.view.PendingChoices[i]
-		if ch.Kind != choiceSearchLibrary || ch.Chooser != st.me {
+		if ch.Chooser != st.me {
+			continue
+		}
+		switch {
+		case ch.Kind == choiceSearchLibrary && p.cfg.SearchOrderByPick:
+		case ch.Kind == choiceChooseCards && p.cfg.LookOrderByPick && ch.ChooseMax > 1 && st.ownLibraryLook(ch):
+		default:
 			continue
 		}
 		for j := range ch.Options {
@@ -58,6 +72,24 @@ func (p *Policy) SearchOrder(in aiseat.Input) legal.SearchOrder {
 		return nil
 	}
 	return func(c legal.TargetCandidate) float64 { return score[c.ID.String()] }
+}
+
+// ownLibraryLook reports whether every option of ch is a card in the bot's
+// own library.
+func (st *state) ownLibraryLook(ch *protocol.PendingChoiceView) bool {
+	if st.seat == nil || len(ch.Options) == 0 {
+		return false
+	}
+	in := make(map[string]bool, len(st.seat.Library.Cards))
+	for i := range st.seat.Library.Cards {
+		in[st.seat.Library.Cards[i].InstanceID] = true
+	}
+	for i := range ch.Options {
+		if !in[ch.Options[i].InstanceID] {
+			return false
+		}
+	}
+	return true
 }
 
 // Compile-time proof that the heuristic is a SearchOrderer.

@@ -836,7 +836,9 @@ type TriggeredAbility struct {
 	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
 	// nowhere else; projected onto the row's `ability_rows` entry for
 	// the bot, which prices a creature whose death pays something as
-	// costing less to lose (#6611). The engine never reads it.
+	// costing less to lose (#6611). The engine reads it in one place:
+	// the trigger-order check allows such a row on a token template
+	// (tokenTemplateInert, #8409).
 	Dies bool
 
 	// DamagedPayoff marks a row that pays its controller whenever its own

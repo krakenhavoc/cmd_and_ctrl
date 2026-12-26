@@ -145,6 +145,12 @@ func (p *Policy) FullestTargetSets() bool { return p.cfg.FullestTargetSets }
 
 var _ aiseat.FullestSetsOfferer = (*Policy)(nil)
 
+// SmallestSetPerCard is aiseat.SmallestSetsOfferer (#8408):
+// Config.SmallestSetPerCard.
+func (p *Policy) SmallestSetPerCard() bool { return p.cfg.SmallestSetPerCard }
+
+var _ aiseat.SmallestSetsOfferer = (*Policy)(nil)
+
 // compile-time proof that the heuristic really is a TargetOrderer.
 // Without it the runner's type assertion would silently answer false
 // after a signature change and the ordering would quietly stop

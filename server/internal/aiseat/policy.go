@@ -225,6 +225,16 @@ type FullestSetsOfferer interface {
 	FullestTargetSets() bool
 }
 
+// SmallestSetsOfferer is an optional Policy extension (#8408). A policy
+// that implements it and answers true has the enumerator offer an optional
+// choose_cards prompt with a set rule the smallest accepted set holding
+// each of its best-ranked candidates, ranked by its TargetOrderer, inside
+// the per-source cap (legal.Options.SmallestSetPerCard). Without it
+// Winter, Cynical Opportunist's exile is offered prefixes of the graveyard.
+type SmallestSetsOfferer interface {
+	SmallestSetPerCard() bool
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

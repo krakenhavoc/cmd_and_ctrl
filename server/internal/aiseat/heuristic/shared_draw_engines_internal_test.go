@@ -38,11 +38,16 @@ func TestRemovalIsNotSpentOnAMineThatDrawsForTheBot(t *testing.T) {
 	if got := chosenLabel(t, DefaultConfig(), in); got != "Pass priority" {
 		t.Errorf("on: chose %q, want a pass", got)
 	}
-	if got := chosenLabel(t, sharedDrawOff(), in); !strings.HasSuffix(got, "targeting Howling Mine") {
+	// #8399's KeepAnswersForCommanders also keeps these answers in round 3
+	// (no commander has been cast), so each old exile is read without it.
+	before := sharedDrawOff()
+	before.KeepAnswersForCommanders = false
+	if got := chosenLabel(t, before, in); !strings.HasSuffix(got, "targeting Howling Mine") {
 		t.Errorf("without PriceSharedDrawEngines: chose %q, want the old exile of Howling Mine", got)
 	}
 	off := DefaultConfig()
 	off.KeepAnswersSkipsCounters = false
+	off.KeepAnswersForCommanders = false
 	if got := chosenLabel(t, off, in); !strings.HasSuffix(got, "targeting Everflowing Chalice") {
 		t.Errorf("without KeepAnswersSkipsCounters: chose %q, want the old exile of Everflowing Chalice", got)
 	}
