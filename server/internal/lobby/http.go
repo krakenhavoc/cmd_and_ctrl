@@ -1412,8 +1412,8 @@ type createGameRequest struct {
 	// TwoHeadedGiant makes the table a Two-Headed Giant table (#8521,
 	// ADR 0248), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"two_headed_giant": true} would.
-	// A refusal (the option not offered, or a format it cannot be
-	// played in) deletes the table, as a refused casual does.
+	// A refusal (the option not offered yet) deletes the table, as a
+	// refused casual does.
 	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
 	// Casual turns on the "Casual: any card" option (seam S7-32,
 	// #8042), applied through the engine's UpdateSettings exactly as

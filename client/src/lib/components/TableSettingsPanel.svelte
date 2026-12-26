@@ -50,6 +50,7 @@
   import { DEFAULT_AWAY_AFTER, describeAwayAfter } from "../away";
   import { formatOf } from "../formats";
   import { L } from "../labels";
+  import { twoHeadedGiantOffered } from "../env";
 
   interface Props {
     settings: TableSettingsView;
@@ -368,6 +369,33 @@
           chooses who plays first.
         {:else}
           One game decides it.
+        {/if}
+      </p>
+    </section>
+  {/if}
+
+  <!-- #8521 (ADR 0248): Two-Headed Giant, in any format (§1), drawn
+       where the server offers it (or a table already has it on), fixed
+       once the game starts. -->
+  {#if $twoHeadedGiantOffered || settings.two_headed_giant === true}
+    <section class="tsp-field" data-field="two_headed_giant" class:locked={lifeLocked}>
+      <div class="tsp-row">
+        <label class="tsp-label" for="tsp-two-headed-giant">{L.twoHeadedGiantSetting}</label>
+        <span class="tsp-control">
+          <input
+            id="tsp-two-headed-giant"
+            type="checkbox"
+            disabled={disabled || lifeLocked}
+            checked={settings.two_headed_giant === true}
+            onchange={(e) => apply({ two_headed_giant: e.currentTarget.checked })}
+          />
+        </span>
+      </div>
+      <p class="tsp-hint">
+        {#if lifeLocked}
+          Fixed once the game has started.
+        {:else}
+          Two teams of two: the first two seats and the last two, each with a shared life total.
         {/if}
       </p>
     </section>
