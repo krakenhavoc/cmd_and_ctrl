@@ -550,6 +550,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
+		if p.cfg.LandDropReadsComputedMana {
+			// judged84: and a land in the bot's own hand.
+			in.View = withComputedHandMana(in.View, in.Seat.String())
+		}
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)

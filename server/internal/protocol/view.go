@@ -7725,6 +7725,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampFaceDownLooks(g, &view.Battlefield)
 		stampBattlefieldCasts(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
+		stampHandLandProducesNow(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
 		stampZoneAbilities(g, view.Seats, &view.Exile)
 		stampStackAbilities(g, &view.Stack)
@@ -16684,6 +16685,60 @@ func stampDiscardByOpponent(g *game.Game, seats []PlayerView) {
 				break
 			}
 		}
+	}
+}
+
+// stampHandLandProducesNow sets ManaAbilityView.ProducesNow on each land
+// in a hand (judged84) as stampManaIfEntered sets it on a library
+// search's option: what each row whose computation reads only the board
+// would add if the land were played now, so Urza's Mine in hand beside an
+// Urza's Tower and an Urza's Power-Plant says "{C}{C}". A row's
+// activation condition is not stamped here: the hand card is not counted
+// yet, and the land drop is what would count it. Hand cards only;
+// FilterViewFor strips every other seat's hand, as for
+// stampDiscardByOpponent.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampHandLandProducesNow(g *game.Game, seats []PlayerView) {
+	for si := range seats {
+		seat := &seats[si]
+		owner, err := uuid.Parse(seat.ID)
+		if err != nil {
+			continue
+		}
+		p := g.PlayerByIDForEffect(owner)
+		if p == nil || p.Hand == nil {
+			continue
+		}
+		for ci := range seat.Hand.Cards {
+			cv := &seat.Hand.Cards[ci]
+			if len(cv.ManaAbilities) == 0 {
+				continue
+			}
+			for hi := range p.Hand.Cards {
+				card := &p.Hand.Cards[hi]
+				if card.InstanceID.String() != cv.InstanceID {
+					continue
+				}
+				if card.IsLand() {
+					stampManaProducesIfEntered(g, card, owner, cv.ManaAbilities)
+				}
+				break
+			}
+		}
+	}
+}
+
+// stampManaProducesIfEntered is stampManaIfEntered's ProducesNow alone
+// (judged84, stampHandLandProducesNow). Caller must hold g's read lock.
+func stampManaProducesIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
+	raw := game.ManaAbilitiesOf(card)
+	for i := range views {
+		r := views[i].Index
+		if r < 0 || r >= len(raw) || views[i].Produced != "" || !raw[r].ProducedReadsBoard && !raw[r].DerivesFromOtherSources {
+			continue
+		}
+		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])
 	}
 }
 
