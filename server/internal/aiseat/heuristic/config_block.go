@@ -758,6 +758,15 @@ type BlockConfig struct {
 	// pump's save counts only for a block that already kills, so a 2/2
 	// with Giant Growth ready stays home against a 3/3.
 	BlockPumpKills bool
+	// PumpKillsAfterBlocks prices, after blocks with nothing on the
+	// stack, a pump on the bot's blocker that makes it kill the attacker
+	// it blocks (and keeps it alive) as that kill, and lets
+	// BlockPumpKills count a blocker that lives anyway
+	// (pump_block_kill.go, #8583): a 2/4 blocking a 3/3 casts Giant
+	// Growth. Off (the baseline and
+	// `heuristic-without:PumpKillsAfterBlocks`) a pump after blocks is
+	// priced only as the save it is.
+	PumpKillsAfterBlocks bool
 }
 
 // blockDefaults sets the shipped values.
@@ -966,6 +975,8 @@ func blockDefaults(c *BlockConfig) {
 	c.GrantsReadDoubleStrike = true
 	// #8565: a block a pump in hand turns into a kill.
 	c.BlockPumpKills = true
+	// #8583: and the cast after blocks that makes the kill.
+	c.PumpKillsAfterBlocks = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1082,4 +1093,5 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockChargesWither = false
 	c.GrantsReadDoubleStrike = false
 	c.BlockPumpKills = false
+	c.PumpKillsAfterBlocks = false
 }
