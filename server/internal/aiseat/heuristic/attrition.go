@@ -311,7 +311,7 @@ func (st *state) exchangeOf(def *SeatEval, e raceEval, o outcome) exchange {
 	x := exchange{sure: e.sure(), mine: len(o.mineDead) - len(o.mineBack), back: len(o.mineBack), crack: e.crack}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == def.ID && o.theirDead[c.InstanceID] && !c.IsCommander {
+		if st.theirSide(c, def.ID) && o.theirDead[c.InstanceID] && !c.IsCommander {
 			x.theirs++
 		}
 	}
@@ -403,7 +403,8 @@ func (st *state) afterWait() (*state, bool) {
 	var home []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me && isCreature(c) {
+		// #8521 (team_race.go): the teammate's block too.
+		if st.ourSide(c) && isCreature(c) {
 			home = append(home, c)
 		}
 	}
@@ -426,7 +427,7 @@ func (st *state) afterWait() (*state, bool) {
 	}
 	cards := append([]protocol.CardView(nil), st.view.Battlefield.Cards...)
 	for i := range cards {
-		if cards[i].Controller == st.me {
+		if st.ourSide(&cards[i]) {
 			cards[i].SummoningSick = false
 		}
 	}
@@ -449,10 +450,11 @@ func hasEdge(st *state, def *SeatEval) bool {
 		if !isCreature(c) {
 			continue
 		}
-		switch c.Controller {
-		case st.me:
+		// #8521 (team_race.go): team against team, under Config.TeamRace.
+		switch {
+		case st.laterSwing(c):
 			mine += st.w.CombatValue(c)
-		case def.ID:
+		case st.theirSide(c, def.ID):
 			theirs += st.w.CombatValue(c)
 		}
 	}
@@ -479,7 +481,7 @@ func (st *state) afterExchangeNow(def *SeatEval, o outcome, x exchange) (*state,
 		if (o.mineDead[c.InstanceID] && !back) || (o.theirDead[c.InstanceID] && !c.IsCommander) {
 			continue
 		}
-		if isCreature(&c) && (c.Controller == st.me || c.Controller == def.ID) {
+		if isCreature(&c) && (st.ourSide(&c) || st.theirSide(&c, def.ID)) {
 			c.Tapped, c.SummoningSick = false, back && !o.mineReady[c.InstanceID] && !hasKeyword(&c, "haste")
 			c.AttackingTarget, c.BlockingTarget, c.BlockingTargets = "", "", nil
 			c.DamageMarked = 0
@@ -515,6 +517,11 @@ func (st *state) afterExchangeNow(def *SeatEval, o outcome, x exchange) (*state,
 		next.opps[i] = o
 		if o.ID == def.ID {
 			next.opps[i] = &nd
+		} else if st.fallsWith(o.ID, def.ID) {
+			// #8521 (team_race.go): one life for the team (CR 810.9).
+			mate := *o
+			mate.Life -= x.sure
+			next.opps[i] = &mate
 		}
 	}
 	me := *st.myEval
@@ -532,7 +539,7 @@ func simAttackers(st *state, def *SeatEval) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") || sickToAttack(c) {
+		if !st.laterSwing(c) || !isCreature(c) || hasKeyword(c, "defender") || hasRestriction(c, "cant_attack") || sickToAttack(c) {
 			continue
 		}
 		out = append(out, c)

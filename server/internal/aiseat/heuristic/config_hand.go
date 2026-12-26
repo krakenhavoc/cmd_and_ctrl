@@ -193,6 +193,13 @@ type HandConfig struct {
 	// declines to exile that creature (Currency Converter). Off (the zero
 	// value) prices a discard by what the card is worth in hand.
 	DiscardSeesGains bool
+	// DiscardCostSeesGains credits an activated row's discard cost what
+	// the discarded cards do in the graveyard: discardGains' reanimation,
+	// and an Exhume or Living Death in hand the bot can cast (#8544,
+	// discard_cost_gains.go: Survival of the Fittest bins Sheoldred with
+	// Exhume in hand). On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:DiscardCostSeesGains`.
+	DiscardCostSeesGains bool
 	// DiscardSeesCheapFlashback adds to the flashback DiscardSeesGraveyard
 	// credits the mana it saves over the hand cast, less the life it pays
 	// (#6768, discard_graveyard.go): at seven sources Deep Analysis
@@ -475,6 +482,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardSeesCheapFlashback = true
 	// #7242: and what the discard gets.
 	c.DiscardSeesGains = true
+	// #8544: and so does a discard cost.
+	c.DiscardCostSeesGains = true
 	// #6665: Tinybones' discard.
 	c.PriceOpponentDiscards = true
 	// #6788: cast before a loot, and a phase-out is not removal.
@@ -567,6 +576,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
+	c.DiscardCostSeesGains = false
 	c.DiscardSeesCheapFlashback = false
 	c.PriceOpponentDiscards = false
 	c.LandFloorCountsHand = false

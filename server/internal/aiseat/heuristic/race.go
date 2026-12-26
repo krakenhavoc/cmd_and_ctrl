@@ -195,7 +195,9 @@ func focusFirst(opps []*SeatEval, focus string) []*SeatEval {
 func raceSwing(st *state, moves []legal.Move, def *SeatEval) (committed, joinable []*protocol.CardView) {
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == st.me && isCreature(c) && c.AttackingTarget == def.ID {
+		// #8521 (team_race.go): and the bot's team's attackers at def's
+		// team, under Config.TeamRace.
+		if st.raceCommitted(c, def.ID) {
 			committed = append(committed, c)
 		}
 	}
@@ -620,12 +622,14 @@ func (st *state) raceStays(swing []*protocol.CardView, ans answer) (home, second
 	// was, and only NEXT hears about the survivors.
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || !isCreature(c) || st.borrowed[c.InstanceID] {
+		// #8521 (team_race.go): the teammate's too, under Config.TeamRace.
+		if !st.ourSide(c) || !isCreature(c) || st.borrowed[c.InstanceID] {
 			// #7640: a borrowed creature is gone by then (home_worth.go).
 			continue
 		}
+		later := st.laterSwing(c)
 		if ans.blocked[c.InstanceID] {
-			if !ans.mineDead[c.InstanceID] {
+			if !ans.mineDead[c.InstanceID] && later {
 				second = append(second, c)
 			}
 			continue
@@ -640,7 +644,7 @@ func (st *state) raceStays(swing []*protocol.CardView, ans answer) (home, second
 		} else if !c.Tapped && !st.leavesHome(c) {
 			home = append(home, c)
 		}
-		if !hasKeyword(c, "defender") {
+		if !hasKeyword(c, "defender") && later {
 			second = append(second, c)
 		}
 	}
@@ -654,7 +658,8 @@ func (st *state) raceStays(swing []*protocol.CardView, ans answer) (home, second
 func (st *state) raceCrack(def *SeatEval, swing []*protocol.CardView, ans answer) (crack int) {
 	home, _ := st.raceStays(swing, ans)
 	for _, o := range st.opps {
-		if o.ID == def.ID && ans.through >= def.Life {
+		// #8521 (team_race.go): a kill takes def's teammate out too.
+		if st.fallsWith(o.ID, def.ID) && ans.through >= def.Life {
 			continue
 		}
 		var theirs []*protocol.CardView
@@ -663,12 +668,12 @@ func (st *state) raceCrack(def *SeatEval, swing []*protocol.CardView, ans answer
 			if c.Controller != o.ID || !isCreature(c) || hasKeyword(c, "defender") || st.goadedAway(c) {
 				continue
 			}
-			if o.ID == def.ID && (ans.dead[c.InstanceID] || ans.recast[c.InstanceID]) {
+			if st.fallsWith(o.ID, def.ID) && (ans.dead[c.InstanceID] || ans.recast[c.InstanceID]) {
 				continue
 			}
 			theirs = append(theirs, c)
 		}
-		if o.ID == def.ID {
+		if st.fallsWith(o.ID, def.ID) {
 			theirs = st.grownTeam(o.ID, theirs, ans.dead, ans.recast)
 		} else {
 			theirs = st.grownTeam(o.ID, theirs)
@@ -699,7 +704,8 @@ func (st *state) raceNext(def *SeatEval, swing []*protocol.CardView, ans answer)
 	var kept []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == def.ID && isCreature(c) && !ans.dead[c.InstanceID] {
+		// #8521 (team_race.go): the defending team blocks together.
+		if st.theirSide(c, def.ID) && isCreature(c) && !ans.dead[c.InstanceID] {
 			kept = append(kept, c)
 		}
 	}

@@ -776,19 +776,19 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				// #4896: "with different names" — the cheapest N whose
 				// names differ, or no move when the hand holds fewer
 				// than N names (CR 118.3, #544).
-				discardIDs = g.DiscardDifferentNamesPaymentForEffect(e.seat, dc, e.cheapestFuelFirst(opts))
+				discardIDs = g.DiscardDifferentNamesPaymentForEffect(e.seat, dc, e.cheapestDiscardCostFirst(opts))
 				if discardIDs == nil {
 					continue
 				}
 			} else if dc.SameName {
 				// #6264: "with the same name" — the cheapest N that share
 				// a name, or no move when no name is held N times.
-				discardIDs = g.DiscardSameNamePaymentForEffect(e.seat, dc, e.cheapestFuelFirst(opts))
+				discardIDs = g.DiscardSameNamePaymentForEffect(e.seat, dc, e.cheapestDiscardCostFirst(opts))
 				if discardIDs == nil {
 					continue
 				}
 			} else {
-				discardIDs = e.cheapestFuelFirst(opts)[:dc.N]
+				discardIDs = e.cheapestDiscardCostFirst(opts)[:dc.N]
 			}
 		} else if game.DiscardCountFromX(ab.Cost.DiscardCards) {
 			discardSets = e.variableDiscardPayments(g.DiscardCostOptionsForEffect(e.seat, source.InstanceID, ab.Cost.DiscardCards),
@@ -1725,7 +1725,7 @@ func (e *enumerator) variableDiscardPayments(pool []uuid.UUID, lo int) [][]uuid.
 	if len(pool) < lo {
 		return nil
 	}
-	return e.variableCountPayments(e.cheapestFuelFirst(pool), lo, func(int) bool { return true })
+	return e.variableCountPayments(e.cheapestDiscardCostFirst(pool), lo, func(int) bool { return true })
 }
 
 // manaValueDiscardPayments turns a "Discard a card with mana value X"
@@ -1740,7 +1740,7 @@ func (e *enumerator) variableDiscardPayments(pool []uuid.UUID, lo int) [][]uuid.
 func (e *enumerator) manaValueDiscardPayments(pool []uuid.UUID) [][]uuid.UUID {
 	seen := map[int]bool{}
 	var out [][]uuid.UUID
-	for _, id := range e.cheapestFuelFirst(pool) {
+	for _, id := range e.cheapestDiscardCostFirst(pool) {
 		c, ok := e.g.LookupCardForEffect(id)
 		if !ok {
 			continue
@@ -3082,7 +3082,7 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 			if len(opts) < dc.N {
 				continue
 			}
-			manaDiscardIDs = e.cheapestFuelFirst(opts)[:dc.N] // #2016
+			manaDiscardIDs = e.cheapestDiscardCostFirst(opts)[:dc.N] // #2016
 		}
 		// #1283: an "Exile a card from your hand" cost (Cadaverous
 		// Bloom), solved exactly as the discard above — ONE payment

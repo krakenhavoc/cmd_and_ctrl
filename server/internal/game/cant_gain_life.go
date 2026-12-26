@@ -73,12 +73,12 @@ type CantGainLifeStatic struct {
 // CardDef.CantGainLife; a game-package test may stub it.
 var CatalogCantGainLife func(key string) []CantGainLifeStatic
 
-// playerCantGainLifeLocked is THE reader: may this player gain life right
-// now? A nil or eliminated player is not covered (the life tail reports
-// its absence on its own).
+// playerCantGainLifeOwnLocked is playerCantGainLifeLocked's own half:
+// may this one player gain life right now, by the statements that name
+// them (team_life_rules.go adds the teammate's, CR 810.9g)?
 //
 // Caller must hold g.mu (read or write). Reads only.
-func (g *Game) playerCantGainLifeLocked(p *Player) bool {
+func (g *Game) playerCantGainLifeOwnLocked(p *Player) bool {
 	if p == nil {
 		return false
 	}
@@ -91,7 +91,7 @@ func (g *Game) playerCantGainLifeLocked(p *Player) bool {
 				continue
 			}
 			for _, s := range CatalogCantGainLife(key) {
-				if cantGainLifeStaticCovers(s.Whose, src, p.ID) {
+				if g.cantGainLifeStaticCoversLocked(s.Whose, src, p.ID) {
 					return true
 				}
 			}
@@ -110,7 +110,8 @@ func (g *Game) playerCantGainLifeLocked(p *Player) bool {
 					return true
 				}
 			default:
-				if scopeCoversPlayer(e.Scope, e.Controller, p.ID) {
+				// CR 102.3: not the controller's teammate (ADR 0248 §6).
+				if scopeCoversPlayer(e.Scope, e.Controller, p.ID) && g.IsOpponent(e.Controller, p.ID) {
 					return true
 				}
 			}
@@ -119,14 +120,17 @@ func (g *Game) playerCantGainLifeLocked(p *Player) bool {
 	return false
 }
 
-// cantGainLifeStaticCovers reports whether a static on `src` covers the
-// player `player`.
-func cantGainLifeStaticCovers(whose CantGainLifeWhose, src *Card, player uuid.UUID) bool {
+// cantGainLifeStaticCoversLocked reports whether a static on `src` covers
+// the player `player`. "Your opponents" are CR 102.3's: at a Two-Headed
+// Giant table the controller's teammate is not one (ADR 0248 §6).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) cantGainLifeStaticCoversLocked(whose CantGainLifeWhose, src *Card, player uuid.UUID) bool {
 	switch whose {
 	case CantGainLifeEveryone:
 		return true
 	case CantGainLifeOpponents:
-		return src.Controller != uuid.Nil && player != src.Controller
+		return src.Controller != uuid.Nil && g.IsOpponent(src.Controller, player)
 	case CantGainLifeEnchantedPlayer:
 		return src.AttachedTo.Kind == TargetPlayer && src.AttachedTo.ID == player
 	}

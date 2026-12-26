@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -21,14 +22,11 @@ func coordPolicy(on bool) *heuristic.Policy {
 }
 
 // CR 805.10b and 810.9: the other team is on 3. The bot's 3/3 alone runs
-// into their 4/4, but the teammate's 3/3 joins the team's one attack and
-// the 4/4 can block only one of them, so the swing kills.
+// into their 4/4, but its teammate, another bot, has a 3/3 that joins
+// the team's one attack, and the 4/4 can block only one of them, so the
+// swing kills.
 func TestTheTeamsSwingIsOneKill(t *testing.T) {
-	bear := creature(cardID(1), 0, "Hill Giant", 3, 3)
-	mates := creature(cardID(2), 1, "Hill Giant", 3, 3)
-	wall := creature(cardID(3), 2, "Ogre Brute", 4, 4)
-	v := newView(teamSeats(30, 3), withBattlefield(bear, mates, wall), withTurn(9, 0, "declare_attackers"))
-	in := input(0, v, passMove(0), attackMove(t, 0, bear.InstanceID, 2), attackMove(t, 0, bear.InstanceID, 3))
+	in := oneKillBoard(t, true)
 	d := decide(t, coordPolicy(true), in)
 	if got := chose(t, in, d); !strings.HasPrefix(got, "Attack") {
 		t.Errorf("chose %q (%s), want the team's lethal swing", got, d.Reason)
@@ -36,6 +34,26 @@ func TestTheTeamsSwingIsOneKill(t *testing.T) {
 	if got := chose(t, in, decide(t, coordPolicy(false), in)); strings.HasPrefix(got, "Attack") {
 		t.Errorf("switch off chose %q, want no attack into the 4/4; the test no longer shows the difference", got)
 	}
+}
+
+// The same board with a person as the teammate: they may not follow the
+// bot into an all-in, so their 3/3 that has not attacked is not counted
+// (team_race.go mateJoins), and the bot's lone 3/3 stays out of the 4/4.
+func TestAPersonTeammateIsNotAssumedToJoin(t *testing.T) {
+	in := oneKillBoard(t, false)
+	d := decide(t, coordPolicy(true), in)
+	if got := chose(t, in, d); strings.HasPrefix(got, "Attack") {
+		t.Errorf("chose %q (%s), want no all-in that rests on a person's creature", got, d.Reason)
+	}
+}
+
+func oneKillBoard(t *testing.T, mateIsBot bool) aiseat.Input {
+	bear := creature(cardID(1), 0, "Hill Giant", 3, 3)
+	mates := creature(cardID(2), 1, "Hill Giant", 3, 3)
+	wall := creature(cardID(3), 2, "Ogre Brute", 4, 4)
+	seats := teamSeats(30, 3, func(s []protocol.PlayerView) { s[1].IsBot = mateIsBot })
+	v := newView(seats, withBattlefield(bear, mates, wall), withTurn(9, 0, "declare_attackers"))
+	return input(0, v, passMove(0), attackMove(t, 0, bear.InstanceID, 2), attackMove(t, 0, bear.InstanceID, 3))
 }
 
 // CR 805.10a and 805.10d: the team is on 6 and the other team has two

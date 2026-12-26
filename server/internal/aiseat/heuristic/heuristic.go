@@ -292,6 +292,10 @@ type state struct {
 	// teams is every seat's team at a team table, nil otherwise or with
 	// Config.TeamAware off (teams.go).
 	teams map[string]int
+	// sharedTeams is set when the teams share life and turns (Two-Headed
+	// Giant, PlayerView.Team); an Archenemy table's teams (#8582,
+	// archenemyTeams) share neither.
+	sharedTeams bool
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
@@ -521,6 +525,8 @@ type state struct {
 	readGoad bool
 	// coordinate is Config.TeamCoordination (teams_play.go, #8521).
 	coordinate bool
+	// teamRace is Config.TeamRace (team_race.go, #8521).
+	teamRace bool
 	// crackGrowth is Config.CrackBackTeamGrowth (crack_back_growth.go, #7546).
 	crackGrowth bool
 	// crackCombat is Config.CrackBackCombatCounters (crack_back_combat.go, #7692).
@@ -645,6 +651,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		crackAnswered:        p.cfg.CrackBackAnswered,
 		readGoad:             p.cfg.CrackBackReadsGoad,
 		coordinate:           p.cfg.TeamCoordination,
+		teamRace:             p.cfg.TeamRace,
 		crackGrowth:          p.cfg.CrackBackTeamGrowth,
 		crackCombat:          p.cfg.CrackBackCombatCounters,
 		// #6724 (attack_pings.go).
@@ -735,9 +742,11 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		st.myMana = st.myEval.UntappedMana
 	}
 	if p.cfg.TeamAware {
-		st.mates = teamMates(v, st.me)
+		teams, shared := tableTeams(v, p.cfg.ArchenemyTeam)
+		st.mates = matesIn(teams, st.me)
 		if st.mates != nil {
-			st.teams = seatTeams(v)
+			st.teams = teams
+			st.sharedTeams = shared
 			st.evals = withTeammates(st.evals, st.mates)
 		}
 	}
@@ -763,7 +772,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)
-	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.sameTeam(v.Seats[ns].ID, st.me))
+	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.shareTeam(v.Seats[ns].ID, st.me))
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
 	// #5405: an upkeep an effect added after a phase (Obeka, Splitter of
@@ -856,7 +865,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 	if !p.cfg.TeamAware {
 		return p.decideAll(ctx, in)
 	}
-	run, idx := withoutTeamAttackMoves(in)
+	run, idx := withoutTeamAttackMoves(in, p.cfg.ArchenemyTeam)
 	d, plan, err := p.decideAll(ctx, run)
 	if idx != nil {
 		if d.Index >= 0 && d.Index < len(idx) {

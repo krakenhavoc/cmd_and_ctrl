@@ -54,6 +54,26 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:TeamCoordination`.
 	TeamCoordination bool
+	// ArchenemyTeam, with TeamAware, plays an Archenemy table (ADR 0231,
+	// GameView.archenemy) as a team game (#8582, archenemyTeams in
+	// teams.go): the archenemy's opponents are one team (ADR 0231 owner
+	// answer Q4(b)), so each takes the archenemy as its only opponent and
+	// never attacks, burns or targets another with harm. They share no
+	// life and no turns. Off, they play free-for-all, as before: 33 of 36
+	// arena games went to the archenemy. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ArchenemyTeam`.
+	ArchenemyTeam bool
+	// TeamRace has the two-turn race and the attrition horizon count the
+	// bot's team, on top of TeamCoordination (#8521, team_race.go): the
+	// attackers its teammate has declared join the swing at the
+	// defending team's shared life (CR 805.10b, 810.9), both defenders'
+	// creatures block it now and next turn (CR 805.10d), a kill takes
+	// both opponents out (CR 810.8a), and a teammate that is a bot is
+	// banked to attack again next turn. A person's undeclared creatures
+	// are never counted. It does nothing without a teammate. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamRace`.
+	TeamRace bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -591,6 +611,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
 	c.TeamCoordination = true
+	c.ArchenemyTeam = true
+	c.TeamRace = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -700,6 +722,8 @@ func generalBaseline(c *GeneralConfig) {
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
 	c.TeamCoordination = false
+	c.ArchenemyTeam = false
+	c.TeamRace = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

@@ -57,11 +57,43 @@ nothing without a teammate.
   target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
   second removal spell on the same threat.
 
+- **A person as the teammate.** The all-in check counts the teammate's
+  creatures that haven't attacked yet only when the teammate is a bot
+  (`PlayerView.is_bot`, or a bot standing in for an away player). A person
+  may not follow the bot into an all-in, so their undeclared creatures are
+  never counted (`mateJoins`, `team_race.go`). Their declared attackers are
+  counted, since those are already in the attack.
+
+## Racing as a team
+
+**`Config.TeamRace`** (`aiseat/heuristic/team_race.go`; without it:
+`heuristic-without:TeamRace`) builds on `TeamCoordination`. It applies the same
+team reading to the two-turn race (`race.go`) and the attrition horizon
+(`attrition.go`), which make most attack decisions. It changes nothing without
+a teammate.
+
+- **NOW.** The teammate's declared attackers at either opponent are part of the
+  swing, and so are the bot's own attackers at the defender's teammate. All of
+  them come off one shared life (CR 805.10b, 810.9) and meet one pool of the
+  defending team's blockers (CR 805.10d).
+- **NEXT.** The teammate's creatures are banked to attack again next turn only
+  when the teammate is a bot (`mateJoins`). A person may hold back, so the race
+  never rests on their next attack. The creatures NEXT runs into are the whole
+  defending team's, not one seat's.
+- **The crack-back.** A swing that kills the defender kills its teammate too
+  (CR 810.8a), so neither of them cracks back. The teammate's untapped
+  creatures stay home and block with the bot's.
+- **Attrition.** An exchange takes the sure damage off both opponents' shared
+  life. The edge test, the creatures that die and the board after the
+  exchange are counted team against team.
+
 ## Measuring it
 
 `boteval arena --two-headed-giant` (`botarena.Config.TwoHeadedGiant`) sets the
 engine's option and seats four. The first two `--seats` specs are one team and
-the last two the other, in every game. `--rotate` swaps the teams' sides and the
+the last two the other, in every game. Every seat is marked a bot on the
+wire (`SetBot`), as the lobby's bot seats are, so a bot counts on its
+teammate as it would at a live table of bots. `--rotate` swaps the teams' sides and the
 chairs within each team, in a four-game cycle (`TeamOrder`,
 `botarena/teams.go`).
 
@@ -74,3 +106,31 @@ A head to head of `heuristic,heuristic,heuristic-without:TeamAware,heuristic-wit
 is two seats with the switch against two without. Decks follow their spec, so
 play each lineup twice, as `a,a,b,b` and as `b,b,a,a`, on the same seeds. The
 numbers are on #8521.
+
+## At an Archenemy table (#8582)
+
+At an Archenemy table ([ADR 0231](../decisions/0231-archenemy-as-a-table-option.md))
+the wire carries no `team`, and the heuristic played free-for-all: the
+archenemy's two opponents attacked and burned each other nearly as hard as
+the archenemy, which won 33 of 36 of data117's arena games.
+
+**`Config.ArchenemyTeam`** (with `TeamAware`; `archenemyTeams` and
+`tableTeams` in `teams.go`; without it: `heuristic-without:ArchenemyTeam`)
+reads `GameView.archenemy` and plays the table as two teams: the archenemy
+alone, and everyone else (owner answer Q4(b): a team member's only opponent is
+the archenemy). A wire that carries `team` wins. Everything in the opponent
+and target list above applies. The life and block rows don't: ADR 0231 §6
+builds no shared life and no shared turns, so `st.sharedTeams` is false,
+`atUs` reads only the bot, and `isActive`, `defenderBlockers` and
+`beforeMyUntap` read only the bot's own seat (`shareTeam`). The archenemy
+itself has no teammate and plays as before.
+
+Until ADR 0231's engine team map (slice 2b) lands, the engine still offers an
+attack at a teammate. `withoutTeamAttackMoves` drops it, except when every
+offered move is one (an attack the rules require, such as a goaded creature's).
+
+`boteval arena --archenemy 1 --rotate`
+measures it. Chair 1 is the archenemy,
+and the per-seat pressure in `games.jsonl` splits attacks and damage into
+archenemy → others, others → archenemy and others → each other. The numbers
+are on #8582.

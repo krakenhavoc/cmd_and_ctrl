@@ -52,3 +52,35 @@ func TestDiscardCostIsPaidWithTheCheapestCardsFirst(t *testing.T) {
 	}
 	dispatchAll(t, g, active.ID, moves)
 }
+
+// #8544: the fuel order is told the candidates are a discard cost's
+// (TargetCandidate.Discard), so a policy can credit what a card does in
+// the graveyard; every other cost asks without it.
+func TestDiscardCostAsksTheFuelOrderAsADiscard(t *testing.T) {
+	g := newTable(t)
+	active := g.Seats[g.Turn.ActiveSeat]
+	clearHand(active)
+	battlefieldCard(g, active, game.Card{
+		Name: "Fauna Shaman", TypeLine: "Creature — Elf Shaman", Power: 2, Toughness: 2,
+		ActivatedAbilities: []game.ActivatedAbilityShape{{
+			Label:  "Discard a card: do nothing",
+			Cost:   game.AbilityCost{DiscardCards: &game.DiscardCost{N: 1, Label: "a card"}},
+			Effect: func(*game.Game, *game.StackItem) error { return nil },
+		}},
+	})
+	handCard(active, creature("Dragon", "{4}{R}{R}", 5, 5))
+	handCard(active, game.Card{Name: "Plains", TypeLine: "Basic Land — Plains"})
+	advanceTo(t, g, game.StepPrecombatMain)
+	asked, discards := 0, 0
+	price := func(c legal.TargetCandidate) float64 {
+		asked++
+		if c.Discard {
+			discards++
+		}
+		return 0
+	}
+	legal.EnumerateForWithOptions(g, active.ID, legal.Options{OrderCostFuel: price})
+	if discards == 0 || discards != asked {
+		t.Errorf("the fuel order was asked %d times, %d of them as a discard: want every ask a discard's", asked, discards)
+	}
+}
