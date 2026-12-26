@@ -29,7 +29,7 @@ func init() {
 		OracleID:         "affa0b6c-a9fd-49fc-b9ce-9a3486af8320",
 		Name:             "Welcome the Dead",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          game.Purpose{Draws: 2, Discards: 1},
+		Purpose:          game.Purpose{Draws: 2, Discards: 1, DamagesController: 2}, // #8592: you lose 2
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{5}{B}")},
 		OnResolve: effects.ResolveSteps(

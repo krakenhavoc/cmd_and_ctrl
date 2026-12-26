@@ -1,6 +1,8 @@
 package cardsw
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "39e21a5a-b278-478a-854c-17695c0f6246",
 		Name:         "Wicked Pact",
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesController: 5}, // #8592: destroys two; its caster loses 5
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("two target nonblack creatures", effects.NonBlack()).WithCount(2, 2),
 		OnResolve: effects.ResolveSteps(

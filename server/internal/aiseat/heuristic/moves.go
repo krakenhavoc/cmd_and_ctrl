@@ -2687,6 +2687,11 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			// #7099 (combat_doom.go): this combat already kills it.
 			return 0
 		}
+		if v, ok := st.leavingTargetValue(cfg, c); ok {
+			// #8591 (removal_leaving.go): a delayed trigger takes it away
+			// this turn.
+			return v
+		}
 		// #7070 (stack_sweep.go): what a sweep on the stack leaves.
 		left := st.sweepLeaves(cfg, c)
 		if left <= 0 {

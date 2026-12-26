@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "04d02394-e17f-43cd-932f-f58e8cc56629",
 		Name:         "Live Fast",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2, Energy: 2},
+		Purpose:      game.Purpose{Draws: 2, Energy: 2, DamagesController: 2}, // #8592: you lose 2
 		// Each sentence waits for the prompt the one before asks (a dredge offer, a CR 616
 		// order on the life loss; CR 608.2c, #4155).
 		OnResolve: effects.ResolveSteps(

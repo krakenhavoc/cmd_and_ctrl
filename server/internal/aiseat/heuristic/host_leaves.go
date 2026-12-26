@@ -33,7 +33,16 @@ import (
 // battlefield later this turn: "sacrifice", "exile", "hand", or "" when
 // nothing on the wire says it goes.
 func (st *state) leavesThisTurn(cfg Config, c *protocol.CardView) string {
-	if !cfg.PriceLeavingHosts || c == nil {
+	if !cfg.PriceLeavingHosts {
+		return ""
+	}
+	return st.leavingHow(c)
+}
+
+// leavingHow is leavesThisTurn without its switch: how a waiting delayed
+// trigger takes c off the battlefield later this turn, or "".
+func (st *state) leavingHow(c *protocol.CardView) string {
+	if c == nil || st.view == nil {
 		return ""
 	}
 	for i := range st.view.DelayedTriggers {
