@@ -47,6 +47,8 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventDealDamage},
+			// Combat damage only (#8177).
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			},
@@ -54,9 +56,8 @@ func init() {
 			Effect: effects.Do(
 				// The mill waits for a prompt the Wolf's creation asks (CR 608.2c, #4155).
 				effects.CreateToken{Template: effects.TokenCard("2/2 green Wolf"), N: 1},
-				effects.Instruction(func(ctx *effects.Context) error {
-					return effects.MillCards{Player: ctx.Item.Trigger.Event.Target, N: 10}.Apply(ctx)
-				}),
+				// The damaged player's mill declares its footprint (#8379).
+				effects.DamagedPlayerMills{N: 10},
 			),
 		}},
 		Activated: []effects.ActivatedAbility{

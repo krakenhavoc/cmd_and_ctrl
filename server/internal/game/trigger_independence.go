@@ -231,6 +231,14 @@ const (
 	// depends on the order. The graveyards of the dead card's owner and
 	// of each returned card's owner are touched beyond a draw.
 	FootprintExileDeadCardWithSource FootprintKind = "exile_dead_card_with_source"
+	// FootprintDamagedPlayerMills: the player the triggering damage was
+	// dealt to, the item's Trigger.Event.Target on an EventDealDamage,
+	// mills N cards (Sword of Body and Mind's "that player mills ten
+	// cards", #8379). It is FootprintMill for that player: their library
+	// and graveyard are touched beyond a draw, the cards reach a graveyard
+	// from the library, and a milled card is public, so footprintReveals
+	// counts the step.
+	FootprintDamagedPlayerMills FootprintKind = "damaged_player_mills"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1801,7 +1809,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills:
 		default:
 			return true
 		}
@@ -2305,6 +2313,20 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[who] |= lifeDown
 		a.lifeLoss[who] += s.N
 		a.emit(EventChangeLife)
+	case FootprintDamagedPlayerMills:
+		// FootprintDamagedPlayerDiscards' player: no damage event, a
+		// target that isn't a player, or one who has left: refused.
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventDealDamage {
+			return false
+		}
+		victim := g.playerByIDLocked(t.Trigger.Event.Target)
+		if victim == nil || victim.Eliminated {
+			return false
+		}
+		a.cards[victim.ID] = true
+		a.beyondDraw[victim.ID] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true

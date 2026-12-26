@@ -80,3 +80,25 @@ func (s DamageChosenTargets) Apply(ctx *Context) error {
 func (s DamageChosenTargets) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamageTargetPlayer, N: s.N}, s.N > 0
 }
+
+// DamagedPlayerMills is "that player mills N cards", where that player is
+// the one the triggering damage was dealt to (Sword of Body and Mind). Its
+// footprint is game.FootprintDamagedPlayerMills (#8379).
+type DamagedPlayerMills struct {
+	N int
+}
+
+func (s DamagedPlayerMills) Apply(ctx *Context) error {
+	if s.N <= 0 || ctx.Item == nil || ctx.Item.Trigger == nil {
+		return nil
+	}
+	victim := ctx.Item.Trigger.Event.Target
+	if ctx.Game.PlayerByIDForEffect(victim) == nil {
+		return nil
+	}
+	return MillCards{Player: victim, N: s.N}.Apply(ctx)
+}
+
+func (s DamagedPlayerMills) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamagedPlayerMills, N: s.N}, s.N > 0
+}

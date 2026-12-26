@@ -7116,3 +7116,30 @@ No snapshot, wire or closure-field change.
   God over two creatures under Mimic Vat and Blood Artist still asks, on the Vat.
 
 **Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (forty-fourth) — the damaged player's mill, with a footprint (#8379) · Accepted · S75
+
+After #8346, Sword of Body and Mind's "you create a 2/2 green Wolf creature token and that player mills ten cards" was
+still undescribed: its mill was a closure on `Trigger.Event.Target`, so the Sword beside Ohran Frostfang's draw asked.
+
+1. **`FootprintDamagedPlayerMills`** ("damaged_player_mills"): the player the triggering damage was dealt to (the
+   forty-second amendment's `FootprintDamagedPlayerDiscards` player) mills N cards. It is `FootprintMill` for that
+   player: their library and graveyard are touched beyond a draw, the cards reach a graveyard from the library
+   (`graveyardFeed`), and it emits `EventMill` and `EventZoneMove`. A milled card is public, so `footprintReveals`
+   counts it; it decides nothing.
+2. **The card.** The row is now `Do(CreateToken{2/2 green Wolf}, DamagedPlayerMills{N: 10})`, with the same label and
+   slot, and declares `DamageWatch.CombatOnly` (#8177).
+3. **The argument.** The Wolf, the damaged player's mill and a draw of the controller's read nothing the others write.
+   A draw, mill or discard of the damaged player in the batch still asks.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamagedPlayerMills` mills the damaged opponent within its
+  declaration.
+- `effects/tests/to/trigger_independence_body_and_mind_8379_test.go`: the row declares both steps. Body and Mind beside
+  Ohran Frostfang gives no prompt (on the base it asked), with the Wolf, ten cards milled and the draw. Body and Mind
+  beside Feast and Famine still asks.
+
+**Back-out.** Restoring the closure brings the prompt back.
