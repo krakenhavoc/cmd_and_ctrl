@@ -54,6 +54,16 @@ type SaveConfig struct {
 	// Maneuver was cast against Utter End and Path to Exile. On in
 	// DefaultConfig; off in BaselineConfig.
 	ShieldSkipsExile bool
+	// ShieldSweepSkipsHexproof prices a shield spell that declares
+	// `protect` beside `survive` (Heroic Intervention, Dawn's Truce with
+	// its gift: hexproof and indestructible) at nothing for a creature
+	// that only a sweep that exiles, bounces or gives −N/−N would remove
+	// (threats.sweepBeyondDestroy), unless the card declares
+	// SurvivePhasesOut (Teferi's Protection) (shield_save.go, #8453). Off,
+	// the arena's `heuristic-without:ShieldSweepSkipsHexproof`, Dawn's
+	// Truce gave a card away under Toxic Deluge (seed 17300000, turn 10).
+	// On in DefaultConfig; off in BaselineConfig.
+	ShieldSweepSkipsHexproof bool
 	// FogSavesHalfLife casts such a fog against an attack that isn't lethal
 	// and costs the bot half its life, and keeps its mana for one, also when
 	// the card can't be cast in the bot's own main phase (half_life_fog.go,
@@ -354,6 +364,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
 	c.ShieldSkipsExile = true
+	// #8453: nor a hexproof-and-indestructible one against −X/−X.
+	c.ShieldSweepSkipsHexproof = true
 	// #6770: and against half the bot's life, not only all of it.
 	c.FogSavesHalfLife = true
 	// #8274: and its blockers are the ones that stay home.
@@ -411,6 +423,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ReadsStackAttackPumps = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
+	c.ShieldSweepSkipsHexproof = false
 	c.FogSavesHalfLife = false
 	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false

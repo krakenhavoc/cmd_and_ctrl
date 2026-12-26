@@ -32,7 +32,7 @@ func init() {
 		Name:         "Perch Protection",
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftAnExtraTurn(),
-		Purpose:      game.Purpose{Tokens: 4, CreatureTokens: 4, Answers: game.AnswerSurvive | game.AnswerProtect},
+		Purpose:      game.Purpose{Tokens: 4, CreatureTokens: 4, Answers: game.AnswerSurvive | game.AnswerProtect, SurvivePhasesOut: true}, // #8453: its survive is the phasing
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			me := ctx.Controller()
 			if err := (effects.CreateToken{Template: effects.TokenCard("2/2 blue Bird with flying"), N: 4}).Apply(ctx); err != nil {

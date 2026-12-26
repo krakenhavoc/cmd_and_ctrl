@@ -648,6 +648,14 @@ type Purpose struct {
 	// untargeted sweep resolves and dies to it. A reader prices the
 	// survive against a targeted item only. Declared on the row only.
 	SurviveBlinksSelf bool
+	// SurvivePhasesOut is set on a spell whose `survive` answer phases its
+	// controller's permanents out (#8453): Teferi's Protection's "all
+	// permanents you control phase out". A phased-out permanent is treated
+	// as though it doesn't exist (CR 702.26b), so a sweep that exiles,
+	// bounces or gives −N/−N misses it, where indestructible, the other
+	// `survive` a shield beside `protect` declares (Heroic Intervention),
+	// answers a destroy alone. Declared on the card only.
+	SurvivePhasesOut bool
 	// RemovesByBounce is set on a spell whose removal of its target
 	// permanent returns it to its owner's hand (#7088): Into the Roil,
 	// Repulse. Indestructible does not answer it either (CR 702.12b
@@ -3676,6 +3684,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
+		SurvivePhasesOut:            p.SurvivePhasesOut || o.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,

@@ -329,6 +329,10 @@ type PurposeView struct {
 	// returns it at once, which a targeted item misses and a sweep does
 	// not (#8241, Aethergeode Miner).
 	SurviveBlinksSelf bool `json:"survive_blinks_self,omitempty"`
+	// SurvivePhasesOut: its `survive` answer phases its controller's
+	// permanents out, which an exile, bounce or −N/−N sweep misses too
+	// (#8453, Teferi's Protection).
+	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer.
@@ -1168,7 +1172,7 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
-	q.SurviveBlinksSelf = false
+	q.SurviveBlinksSelf, q.SurvivePhasesOut = false, false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
@@ -1978,6 +1982,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		SurviveBlinksSelf:           p.SurviveBlinksSelf,
+		SurvivePhasesOut:            p.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,

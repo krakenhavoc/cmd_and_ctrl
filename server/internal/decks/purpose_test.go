@@ -314,7 +314,7 @@ func specDeclaresPurpose(s effects.Spec) bool {
 func declaresBeyondAnswers(p game.Purpose) bool {
 	p.Answers = 0
 	p.RemovesByExile, p.SurviveNeedsGift, p.RemovesByBounce = false, false, false
-	p.SurviveBlinksSelf = false
+	p.SurviveBlinksSelf, p.SurvivePhasesOut = false, false
 	return !p.IsZero()
 }
 

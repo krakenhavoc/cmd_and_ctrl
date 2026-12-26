@@ -81,7 +81,7 @@ func init() {
 		OracleID:     "0d4ecdb1-ec90-497f-a7a4-1c68092b8757",
 		Name:         "Teferi's Protection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent}, // #4734: phases out its controller's permanents and gives protection from everything; #6596: that protection prevents all damage to its controller
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerProtect | game.AnswerPrevent, SurvivePhasesOut: true}, // #4734: phases out its controller's permanents and gives protection from everything; #6596: that protection prevents all damage to its controller; #8453: the phasing outlasts an exile or −N/−N sweep
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			me := ctx.Controller()
 			// "Your life total can't change" (CR 119.7, CR 119.8).
