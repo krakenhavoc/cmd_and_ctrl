@@ -31,9 +31,15 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "vigilance", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			// #8217: declared, so a bot an attack is declared at reads
+			// the pump while the trigger is still on the stack.
+			effects.TriggerWithPurpose(effects.OncePerBatch(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttackDeclaredByYou(ev, source.Controller)
-			}, "Salvation Colossus — other creatures get +2/+2 and indestructible", salvationColossusAttack)),
+			}, "Salvation Colossus — other creatures get +2/+2 and indestructible", salvationColossusAttack)), game.Purpose{
+				Fires:          game.FiresYouAttack,
+				TeamPump:       &game.Pump{Power: 2, Toughness: 2, Keywords: []string{"indestructible"}},
+				TeamPumpOthers: true,
+			}),
 		},
 		Activated: []effects.ActivatedAbility{effects.UnearthPaying("Unearth—Pay eight {E}", effects.PayEnergy(8))},
 	})

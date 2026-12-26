@@ -653,6 +653,14 @@ type BodyConfig struct {
 	// (counter_known.go, #8425). Off (the baseline and the arena's
 	// `heuristic-without:ReadKnownCounters`) it is one more unseen card.
 	ReadKnownCounters bool
+	// CounterWaitCountsQueue gives WaryOfOpenCounters' wait test a key
+	// spell's two-turn value when another key spell waits in hand and
+	// next turn's mana pays only one of them (counter_wary_queue.go,
+	// #8459): the lower-priced one is cast now as the other's bait, so the
+	// turn's mana isn't spent on nothing. Off (the baseline and the
+	// arena's `heuristic-without:CounterWaitCountsQueue`) each key spell
+	// meets the one-turn test alone, and both wait.
+	CounterWaitCountsQueue bool
 	// AnimateNeedsUntapped declines an ability that makes its own mana
 	// source a creature until end of turn when the source is tapped or has
 	// to tap to pay for it (animate_self_paid.go, #7632). Off (the baseline
@@ -1097,6 +1105,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.WaryOfOpenCounters = true
 	// #8425: and reads the counters it knows are in a hand.
 	c.ReadKnownCounters = true
+	// #8459: and two waiting key spells count the turn's queue.
+	c.CounterWaitCountsQueue = true
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
 	c.AnimateNeedsUntapped = true
@@ -1274,6 +1284,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
 	c.ReadKnownCounters = false
+	c.CounterWaitCountsQueue = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.

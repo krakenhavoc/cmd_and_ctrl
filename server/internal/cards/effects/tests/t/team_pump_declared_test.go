@@ -78,6 +78,9 @@ func TestTeamPumpGuard(t *testing.T) {
 		// #6608: an attack trigger's pump (Goreclaw).
 		{"on an attack trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresSelfAttacks, TeamPump: pump, TeamPumpMinPower: 4}}}}, ""},
 		{"on another trigger", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresYourUpkeep, TeamPump: pump}}}}, "off an activated row"},
+		// #8217: a "whenever you attack" pump of the other creatures (Salvation Colossus).
+		{"on a you-attack trigger, others only", effects.Spec{Triggered: []game.TriggeredAbility{{Purpose: game.Purpose{Fires: game.FiresYouAttack, TeamPump: pump, TeamPumpOthers: true}}}}, ""},
+		{"others with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpOthers: true}}, "TeamPumpOthers without a TeamPump"},
 		{"a power floor with no pump", effects.Spec{Purpose: game.Purpose{TeamPumpMinPower: 4}}, "without a TeamPump"},
 		// #7155: Return of the Wildspeaker's non-Humans.
 		{"all but a subtype", effects.Spec{Purpose: game.Purpose{TeamPump: pump, TeamPumpExceptSubtype: "Human"}}, ""},

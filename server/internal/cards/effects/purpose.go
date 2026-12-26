@@ -794,6 +794,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.TeamPumpExceptSubtype != "" && p.TeamPump == nil {
 		fail("sets TeamPumpExceptSubtype without a TeamPump — it says which creatures the TeamPump leaves out (#7155)")
 	}
+	if p.TeamPumpOthers && p.TeamPump == nil {
+		fail("sets TeamPumpOthers without a TeamPump — it says the TeamPump leaves out its own source (#8217)")
+	}
 	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
 		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
 	}
@@ -1197,7 +1200,8 @@ func checkPump(pm *game.Pump, fail func(string)) {
 // on an activated row of the controller's own or on the card (#6594: a
 // spell's effect, Overrun, or a permanent's enters effect, Craterhoof
 // Behemoth), or on a triggered row that fires as its source attacks
-// (#6608: Goreclaw), a pump that gives something (checkPump) and takes
+// (#6608: Goreclaw) or as its controller attacks (#8217: Salvation
+// Colossus), a pump that gives something (checkPump) and takes
 // nothing away. A row that shrinks the team is not the benefit the bot prices
 // it as.
 func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
@@ -1208,7 +1212,8 @@ func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	// #6608: an attack trigger's pump ("whenever Goreclaw attacks, each
 	// creature you control with power 4 or greater gets +1/+1") rides on
 	// its triggered row, which says it fires on the attack.
-	attackRow := slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks
+	// #8217: so does a "whenever you attack" pump (Salvation Colossus).
+	attackRow := slot == PurposeOnTriggered && (p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYouAttack)
 	if slot != PurposeOnActivated && slot != PurposeOnCard && slot != PurposeOnSpellMode && !attackRow {
 		fail("sets TeamPump off an activated row of its controller's own, the card or a spell's mode — it is what a row, a spell or an enters effect gives the creatures its controller controls, and an any-player row pumps another player's (#4320, #6594, #6610)")
 	}

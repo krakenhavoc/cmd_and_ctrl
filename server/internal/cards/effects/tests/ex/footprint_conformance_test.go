@@ -183,6 +183,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
+	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},

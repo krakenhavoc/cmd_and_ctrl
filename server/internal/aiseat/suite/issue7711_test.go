@@ -10,11 +10,11 @@ import (
 
 // TestSpentCluePosition pins #7711's Config.TrinketSkipsSpentRows on
 // judged-1a87e343-417-s2: Kolaghan's Command at Ransom Note, a Clue, over
-// Thought Vessel. The frozen view predates the enters and spent marks on
-// ability rows (#7637, #7619), so the position stays a known miss; with the
-// marks a live view now carries on Ransom Note's surveil row, today's
-// heuristic casts the Vessel, and with the switch off it still casts the
-// Command.
+// Thought Vessel. The frozen view now carries the enters and spent marks on
+// Ransom Note's surveil row (#7637, #7619), stamped as a live view sends
+// them; they are stamped here again so the test does not lean on the file.
+// Today's heuristic casts the Vessel, and with the switch off it still
+// casts the Command.
 func TestSpentCluePosition(t *testing.T) {
 	const id = "judged-1a87e343-417-s2"
 	var pos Position

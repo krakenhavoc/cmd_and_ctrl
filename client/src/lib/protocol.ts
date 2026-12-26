@@ -5807,6 +5807,9 @@ export interface PurposeView {
   // #6608: team_pump reaches only the creatures with at least this power
   // as it resolves (Goreclaw, Terror of Qal Sisma's attack trigger: 4).
   team_pump_min_power?: number;
+  // #8217: team_pump leaves out the row's own source (Salvation
+  // Colossus's "other creatures you control").
+  team_pump_others?: boolean;
   // #6594: on a spell, each opponent loses X life, X the announced X
   // (Exsanguinate).
   lose_life_each_opponent_x?: boolean;

@@ -60,7 +60,7 @@ var felotharVoted = effects.VoteResultThen("vote/felothar-rights-and-wrongs", fu
 		if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
 			return err
 		}
-		if err := effects.YouLoseLife(n)(ctx); err != nil {
+		if err := effects.YouLoseLife(n).Apply(ctx); err != nil {
 			return err
 		}
 	}

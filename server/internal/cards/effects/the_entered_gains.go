@@ -42,3 +42,42 @@ func (s TheEnteredGainsUntilEOT) Apply(ctx *Context) error {
 func (s TheEnteredGainsUntilEOT) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject}, len(s.Keywords) > 0 && s.Label != ""
 }
+
+// CounterOnTheEntered is "put N <kind> counters on it" on a "whenever a
+// creature you control enters" row (Good-Fortune Unicorn, The Great
+// Henge, #8439): the counters go on the permanent whose entering
+// triggered the item, if it is still that object on the battlefield (CR
+// 400.7), as TheEnteredGainsUntilEOT finds it. An item with no entering
+// object, or one that left, does nothing.
+//
+// Its footprint (game.FootprintCounterOnSubject) writes that object and
+// emits a counter being put.
+type CounterOnTheEntered struct {
+	Kind string
+	N    int
+}
+
+func (s CounterOnTheEntered) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || s.Kind == "" || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventETB {
+		return nil
+	}
+	id := item.Trigger.Event.CardID
+	if o := item.Trigger.Object; o != nil {
+		c, ok := ctx.Game.LookupCardForEffect(o.ID)
+		if !ok || c.ObjectEpoch != o.Epoch {
+			return nil
+		}
+		id = o.ID
+	}
+	if !OnBattlefield(ctx.Game, id) {
+		return nil
+	}
+	return AddCounter{Target: id, Kind: s.Kind, N: s.N}.Apply(ctx)
+}
+
+// Footprint: counters on the entering object; a row with no counter
+// declares none.
+func (s CounterOnTheEntered) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintCounterOnSubject, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
+}

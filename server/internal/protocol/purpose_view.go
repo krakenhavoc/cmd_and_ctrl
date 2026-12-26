@@ -847,6 +847,9 @@ type PurposeView struct {
 	// WITHOUT this creature subtype (#7155, Return of the Wildspeaker's
 	// non-Humans).
 	TeamPumpExceptSubtype string `json:"team_pump_except_subtype,omitempty"`
+	// TeamPumpOthers: TeamPump leaves out the row's own source (#8217,
+	// Salvation Colossus's "other creatures you control").
+	TeamPumpOthers bool `json:"team_pump_others,omitempty"`
 	// LoseLifeEachOpponentX: on a spell, each opponent loses X life, X
 	// the cast's announced X (#6594): Exsanguinate.
 	LoseLifeEachOpponentX bool `json:"lose_life_each_opponent_x,omitempty"`
@@ -2149,6 +2152,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.TeamPumpMinPower = p.TeamPumpMinPower
 		v.TeamPumpSubtype = p.TeamPumpSubtype
 		v.TeamPumpExceptSubtype = p.TeamPumpExceptSubtype
+		v.TeamPumpOthers = p.TeamPumpOthers
 	}
 	if d := p.DiscardPayoff; d != nil {
 		v.DiscardPayoff = &DiscardPayoffView{

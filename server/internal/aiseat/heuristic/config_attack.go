@@ -135,6 +135,13 @@ type AttackConfig struct {
 	// off and the arena's `heuristic-cantblock` turns it on
 	// (docs/bot-testing.md). Read only with PriceTemporaryEffects on.
 	PriceCantBlock bool
+	// CantBlockNeedsBlocker prices a declared "can't block this turn" with
+	// no -N/-N at nothing on a creature that can't block this turn anyway:
+	// tapped, already barred from blocking, or after the turn's blocks are
+	// declared (cant_block_idle.go, #7627). Off (BaselineConfig and
+	// `heuristic-without:CantBlockNeedsBlocker`) Duct Crawler's row was
+	// priced as removal of an already-tapped Custodi Soulbinders (+16.89).
+	CantBlockNeedsBlocker bool
 	// PriceExert turns on ADR 0130 §9 (owner decision 4): the twin
 	// attack move that exerts its attacker is priced by what the
 	// exert's rows declare against what the creature gives up by
@@ -1023,6 +1030,8 @@ type AttackConfig struct {
 
 // attackDefaults sets the shipped values.
 func attackDefaults(c *AttackConfig) {
+	// #7627: a can't-block on a creature that can't block is nothing.
+	c.CantBlockNeedsBlocker = true
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
 	c.CombatRemovalAimsAtMe = true
 	// #8380: an attacker the bot's own Labyrinth already takes.
@@ -1289,6 +1298,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackReadsDamageDoublers = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
+	c.CantBlockNeedsBlocker = false
 	// ADR 0130 §9: exert, never taken before it.
 	c.PriceExert = false
 	c.ExertCostWeight = 0

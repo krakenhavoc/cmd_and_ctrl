@@ -58,13 +58,16 @@ func (p *Policy) idleEntersCost(st *state, c *protocol.CardView, cp castParams) 
 		return 0
 	}
 	cost := handTurnDiscount * later
-	// The first triggered row that may be the enters row. The view marks a
-	// row that triggers on its own object dying or on an exert, and those
-	// are skipped; it does not say what fires any other row, so an {X}
-	// permanent whose only unmarked trigger fires on something else is
-	// charged for it. An EntersDrawsWith card always has its enters row.
+	// The first triggered row that may be the enters row. A row that
+	// triggers on its own object dying or on an exert is skipped. With
+	// Config.IdleEntersReadsEntersMark (#7711) an {X} permanent is charged
+	// only for a row the view marks as its enters row (Enters, #7637), so
+	// one whose trigger fires on something else is not; without it the
+	// first other triggered row is charged. An EntersDrawsWith card always
+	// has its enters row.
+	onlyEnters := p.cfg.IdleEntersReadsEntersMark && (c.Purpose == nil || c.Purpose.EntersDrawsWith == "")
 	for i := range c.AbilityRows {
-		if r := &c.AbilityRows[i]; r.Kind != "triggered" || r.Dies || r.Exert != "" {
+		if r := &c.AbilityRows[i]; r.Kind != "triggered" || r.Dies || r.Exert != "" || (onlyEnters && !r.Enters) {
 			continue
 		}
 		row := st.w.RowTriggered

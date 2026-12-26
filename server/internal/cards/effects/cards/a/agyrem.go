@@ -22,7 +22,10 @@ import (
 // card as it sits in the graveyard now (its object epoch, CR 400.7): if the
 // card has left the graveyard by the end step, or is a token, nothing returns.
 // The scheduling is effects.ScheduleForTheDeadCard, whose footprint lets a
-// wipe's batch of them go on with no order prompt (#8089).
+// wipe's batch of them go on with no order prompt (#8089). The delayed
+// returns declare theirs too (game.FootprintReturnFromGraveyard and
+// game.FootprintReturnToHandTargets), so the end step's batch of them
+// goes on with no prompt unless a returning card brings something.
 // The chaos ability (CR 311.7) writes a "can't attack the planar controller"
 // restriction onto every other player's creatures that ends when the plane is
 // planeswalked away from, which is the next planeswalk (CR 901.11).
@@ -35,9 +38,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, agyremCreatureDied(true), "Agyrem — return the white creature to the battlefield at the beginning of the next end step",
-				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the white creature to the battlefield", Body: agyremReturnToBattlefieldBody})),
+				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the white creature to the battlefield", Body: AgyremReturnToBattlefieldBody})),
 			effects.On(game.EventLTB, agyremCreatureDied(false), "Agyrem — return the nonwhite creature to its owner's hand at the beginning of the next end step",
-				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the nonwhite creature to its owner's hand", Body: agyremReturnToHandBody})),
+				effects.Do(effects.ScheduleForTheDeadCard{Label: "Agyrem — return the nonwhite creature to its owner's hand", Body: AgyremReturnToHandBody})),
 			effects.WheneverChaosEnsues("Agyrem — creatures can't attack you until a player planeswalks",
 				func(g *game.Game, item *game.StackItem) error {
 					g.GrantCreaturesCantAttackYouUntilPlaneswalkForEffect(item.Controller, item.SourceCardID,
@@ -58,19 +61,19 @@ func agyremCreatureDied(white bool) effects.When {
 }
 
 var (
-	agyremReturnToBattlefieldBody = game.DelayedBody("agyrem/return-to-the-battlefield", func(g *game.Game, _ *game.StackItem, p game.EffectParams) error {
+	AgyremReturnToBattlefieldBody = game.DelayedBody("agyrem/return-to-the-battlefield", func(g *game.Game, _ *game.StackItem, p game.EffectParams) error {
 		if !agyremStillThere(g, p) {
 			return nil
 		}
 		_, err := g.ReturnFromGraveyardWithCountersForEffect(p.Object.ID, uuid.Nil, false, nil)
 		return effects.NothingIfGone(err)
-	})
-	agyremReturnToHandBody = game.DelayedBody("agyrem/return-to-hand", func(g *game.Game, _ *game.StackItem, p game.EffectParams) error {
+	}).FootprintOfObject(game.FootprintStep{Kind: game.FootprintReturnFromGraveyard}) // #8089
+	AgyremReturnToHandBody = game.DelayedBody("agyrem/return-to-hand", func(g *game.Game, _ *game.StackItem, p game.EffectParams) error {
 		if !agyremStillThere(g, p) {
 			return nil
 		}
 		return effects.NothingIfGone(g.ReturnFromGraveyardForEffect(p.Object.ID, game.ZoneHand))
-	})
+	}).FootprintOfObject(game.FootprintStep{Kind: game.FootprintReturnToHandTargets}) // #8089
 )
 
 // agyremStillThere is the same card object, in a graveyard.

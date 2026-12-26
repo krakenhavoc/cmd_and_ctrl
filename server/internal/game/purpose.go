@@ -1656,6 +1656,12 @@ type Purpose struct {
 	// "Human". Empty is every creature. Refused without a TeamPump, and
 	// beside a TeamPumpSubtype.
 	TeamPumpExceptSubtype string
+	// TeamPumpOthers leaves the row's own source out of TeamPump (#8217):
+	// Salvation Colossus's "whenever you attack, other creatures you
+	// control get +2/+2 and gain indestructible" is TeamPump {Power: 2,
+	// Toughness: 2, Keywords: [indestructible]} with this set. Refused
+	// without a TeamPump.
+	TeamPumpOthers bool
 	// ResolutionMana is the mana an activated row of its controller's
 	// own adds on one numbered resolution of it in a turn (#4980):
 	// Soulbright Seeker's "If this is the third time this ability has

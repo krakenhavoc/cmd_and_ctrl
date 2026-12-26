@@ -81,7 +81,7 @@ func PrintedShroomsdayFoodToken() TokenTemplate {
 			ev.Amount == 0 && g.CounterCountBeforeForEffect(ev) > 0
 	}, "Food — you lose 3 life and get two poison counters", func(g *game.Game, item *game.StackItem) error {
 		ctx := NewContext(g, item)
-		if err := YouLoseLife(3)(ctx); err != nil {
+		if err := YouLoseLife(3).Apply(ctx); err != nil {
 			return err
 		}
 		return g.AddPlayerCounterByForEffect(item.SourceCardID, item.Controller, game.CounterPoison, 2)

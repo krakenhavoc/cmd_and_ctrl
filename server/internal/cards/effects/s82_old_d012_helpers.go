@@ -149,7 +149,7 @@ func OldD012RegisterDelayingShield() {
 	oldD012ShieldPayment = PayUnlessBranches("pay-unless/old-d012-delaying-shield",
 		func(ctx *Context, r game.PayUnlessAnswer) error { return oldD012ShieldAsk(ctx, len(r.Carry)) },
 		func(ctx *Context, r game.PayUnlessAnswer) error {
-			if err := YouLoseLife(1)(ctx); err != nil {
+			if err := YouLoseLife(1).Apply(ctx); err != nil {
 				return err
 			}
 			return oldD012ShieldAsk(ctx, len(r.Carry))

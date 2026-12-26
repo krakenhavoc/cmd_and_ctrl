@@ -340,6 +340,12 @@ Standard 1v1 games every one of its 66 casts had been that mode in the
 bot's own first main phase with nothing attacking, nine with no creature
 at all, while the two-Goblins mode stayed at its token price.
 `heuristic-modepumpflat` is today's heuristic with the switch off.
+An opponent's "whenever you attack" pump still on the stack in the
+declare attackers step is read into the attack at the bot (#8217,
+`ReadsStackAttackPumps`, `stack_attack_pump.go`): Salvation Colossus's
+trigger declares `fires` `you_attack`, `team_pump` +2/+2 and
+indestructible, and `team_pump_others`, so a fog kept for that attack
+weighs the damage the attackers will deal once it resolves.
 `TestTeamPumpRowsDeclareTheirPump` holds 21 catalog rows to their words;
 Sauron, the Lidless Eye's drain besides, loyalty abilities and
 `survive`/`protect` rows declare none. The arena's `heuristic-noteampumps`

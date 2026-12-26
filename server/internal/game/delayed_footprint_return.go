@@ -114,3 +114,47 @@ func (g *Game) returningCardInertLocked(c Card) (counters, ok bool) {
 	global, own := defBearsRules(d)
 	return counters, !global && !own
 }
+
+// addReturnFromGraveyardStepLocked adds a FootprintReturnFromGraveyard
+// step (Agyrem's end-step return to the battlefield, #8089). A card the
+// item lists twice (as a card and as its Params.Object) is one entry.
+//
+// Caller must hold g.mu.
+func (g *Game) addReturnFromGraveyardStepLocked(a *triggerAccess, targets []uuid.UUID) bool {
+	seen := map[uuid.UUID]bool{}
+	entered := false
+	for _, id := range targets {
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		// A card no longer in a graveyard is skipped as the item
+		// resolves. It is still read (the caller marks every listed
+		// card), so another item that moves it ties with this one.
+		if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneGraveyard {
+			continue
+		}
+		c, ok := g.LookupCardForEffect(id)
+		if !ok || c.IsToken() || !c.IsPermanent() {
+			continue
+		}
+		withCounters, ok := g.returningCardInertLocked(c)
+		if !ok {
+			return false
+		}
+		if withCounters || c.IsPlaneswalker() {
+			// It enters as a new object (CR 400.7) with counters of its
+			// own, as addReturnExiledStepLocked reads a planeswalker.
+			a.countersOn[id] = true
+			a.emit(EventCounterPlaced)
+		}
+		a.writes[id] = true
+		a.cards[c.Owner] = true
+		a.entries = append(a.entries, footprintEntry{controller: c.Owner, nonland: footprintTemplateNonland(c)})
+		entered = true
+	}
+	if entered {
+		a.emit(EventETB, EventZoneMove)
+	}
+	return true
+}
