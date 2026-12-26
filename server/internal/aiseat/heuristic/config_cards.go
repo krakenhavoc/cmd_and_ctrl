@@ -413,6 +413,16 @@ type CardFlowConfig struct {
 	// twelve picks offers the bot's twelve best (search_order.go, #8154).
 	// Off (the baseline) the picks are the first twelve in library order.
 	SearchOrderByPick bool
+	// LookOrderByPick ranks the cards of a look at the bot's library that
+	// takes more than one (Dig Through Time) the same way, so the twelve
+	// pairs offered are built from the cards it prices highest
+	// (search_order.go, #8264). Off (the baseline) they are the first
+	// twelve in reveal order.
+	LookOrderByPick bool
+	// LookPickDrawPunish charges a draw spell taken from a look into the
+	// bot's hand for the life its draws cost while an opponent's
+	// permanent punishes each draw (library_pick.go, #8264).
+	LookPickDrawPunish bool
 	// ScryKeep is the indifference point for scry: a card the bot
 	// values below this is worth bottoming.
 	ScryKeep float64
@@ -504,6 +514,9 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceLibraryExileCost = true
 	// #8154: and a capped search offers the cards it wants most.
 	c.SearchOrderByPick = true
+	// #8264: and a look that takes two, with its draws' life charged.
+	c.LookOrderByPick = true
+	c.LookPickDrawPunish = true
 	c.PricePutsFromHand = true
 	// #8324: and a put of the bot's own commander from the command zone.
 	c.PricePutsFromCommandZone = true
@@ -644,6 +657,8 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	// #3966: a library exile cost, read as free before it.
 	c.PriceLibraryExileCost = false
 	c.SearchOrderByPick = false
+	c.LookOrderByPick = false
+	c.LookPickDrawPunish = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false

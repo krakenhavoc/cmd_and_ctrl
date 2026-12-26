@@ -3631,7 +3631,10 @@ func choiceSeatName(g *game.Game, id uuid.UUID) string {
 // choose_cards and untap_choice are deliberately left in engine order.
 // Neither hook asks their question — one is usually a hand, and the
 // other is CR 502.3's own determination, where the cap solver in the
-// engine has already decided what is legal.
+// engine has already decided what is legal. The exception is a
+// choose_cards over cards still in the seat's own library, a look
+// (Dig Through Time): which of them the seat wants is OrderSearch's
+// question (#8264).
 //
 // A caller with neither hook set — every caller but a bot seat — gets
 // the engine's own order back, byte for byte.
@@ -3664,6 +3667,13 @@ func (e *enumerator) cardSetPickPool(c *game.PendingChoice) []uuid.UUID {
 		if c.ChooseDestination == game.ChoosePhaseOut {
 			// #8313: what is threatened first (phase_out_order.go).
 			return e.threatenedFirst(c.ChooseCards)
+		}
+		if e.seatLibraryLook(c.ChooseCards) {
+			// #8264: a look at the seat's own library (Dig Through Time's
+			// seven, two taken) asks a search's question, which cards the
+			// seat wants most, so OrderSearch ranks it and the best pairs
+			// survive the cap.
+			return e.bestSearchFirst(c.ChooseCards)
 		}
 	case game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
 		// #2525: permanents AND seats, the engine's suggestion first so

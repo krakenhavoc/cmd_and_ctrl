@@ -1866,7 +1866,8 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 				answers++
 				base = max(base, a)
 			}
-			v += libraryTakeFloor + max(st.tutorBoardValue(cfg, opts[id], base, true), st.lookAnswerValue(cfg, opts[id]))
+			worth := max(st.tutorBoardValue(cfg, opts[id], base, true), st.lookAnswerValue(cfg, opts[id]))
+			v += libraryTakeFloor + st.lookDrawPunished(cfg, opts[id], worth)
 			continue
 		}
 		v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.searchValue(cfg, opts[id]), false)
