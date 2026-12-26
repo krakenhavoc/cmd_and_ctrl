@@ -643,11 +643,22 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		} else if push[ap.Target] {
 			v += p.cfg.LethalBonus
 			reason = "all-in for the kill"
-		} else if p.cfg.ThreatWeightedAttacks && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
+		} else if (p.cfg.ThreatWeightedAttacks || p.cfg.SpreadAttacks) && !strings.HasPrefix(reason, "lethal") && !p.blockedOutright(reason) {
 			// #3615: the damage is worth what it does to the table.
-			if f := st.threatDamageScale(ap.Target); f != 1 {
+			f := 1.0
+			if p.cfg.ThreatWeightedAttacks {
+				if f = st.threatDamageScale(ap.Target); f != 1 {
+					reason += fmt.Sprintf(" (threat ×%.2f)", f)
+				}
+			}
+			// #7943: and less at a seat the table already hit this
+			// round (attack_spread.go).
+			if s := p.spreadScale(st, ap.Target); s != 1 {
+				f *= s
+				reason += fmt.Sprintf(" (hit this round ×%.2f)", s)
+			}
+			if f != 1 {
 				v += float64(combatPower(atk)*p.attackDamageFactor(st, ap.Target)) * p.cfg.DamageToOpponent * (f - 1)
-				reason += fmt.Sprintf(" (threat ×%.2f)", f)
 			}
 		}
 		// #7225: a hit on the monarch or the initiative takes it
@@ -668,7 +679,13 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 		}
 		if ap.Target == focus && p.focusApplies(v) && !(push[ap.Target] && p.cfg.PushByKill && p.cfg.PushLeastPower) &&
 			!(untaxed[ap.Attacker] && attackTaxValue(moves[i]) > 0) {
-			v += p.focusBonus(atk)
+			fb := p.focusBonus(atk)
+			// #7943: the focus is spread as its damage is, short of a
+			// kill (attack_spread.go).
+			if !push[ap.Target] && !strings.HasPrefix(reason, "lethal") {
+				fb *= p.spreadScale(st, ap.Target)
+			}
+			v += fb
 			reason += " (focus)"
 		}
 		// #6609: damage that brings the seat within next turn's kill.

@@ -3404,6 +3404,11 @@ export interface PlayerView {
   // (possibly empty); each entry is server-stamped at the moment of
   // change. Added in S08.
   life_history: LifeChangeView[];
+  // Player ID → life this player has lost since that player's last turn
+  // ended (#7943): one player's entries on every seat cover the same
+  // round. Absent when empty. The heuristic bot reads it to spread its
+  // attacks.
+  life_lost_since_turn_of?: Record<string, number>;
   // Set when the player has left the game: a concession (S08), a
   // state-based loss, or an effect loss (ADR 0057). An effect WIN
   // eliminates nobody. Eliminated players still appear in the

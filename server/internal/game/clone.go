@@ -916,6 +916,7 @@ func clonePlayer(p *Player) *Player {
 		LastTurnLandsEntered:        p.LastTurnLandsEntered,
 		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		LifeLostSinceTurnOf:         copyIntMap(p.LifeLostSinceTurnOf),
 		Eliminated:                  p.Eliminated,
 		LossCause:                   p.LossCause,
 		FinalBoard:                  cloneFinalBoard(p.FinalBoard),

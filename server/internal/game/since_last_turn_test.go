@@ -151,3 +151,64 @@ func TestNoCombatDamageSinceLastTurnConditionReadsNothingWhileItHolds(t *testing
 		t.Error("after combat damage the condition is false, and the step is refused")
 	}
 }
+
+// #7943: the life each player has lost since each seat's last turn, from
+// damage and from life loss, kept across turns, with a seat's entry
+// dropped from every player as that seat's turn ends.
+func TestLifeLostSinceTurnOfSumsTheRoundForEverySeat(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	a, b, c := g.Seats[0], g.Seats[1], g.Seats[2]
+	bear := pushPermanent(g, Card{Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: a.ID, Controller: a.ID})
+
+	dealDamageTo(g, bear, b.ID, 3, true)
+	dealDamageTo(g, bear, b.ID, 2, false)
+	emit(g, Event{Kind: EventChangeLife, Target: b.ID, Amount: -4})
+	emit(g, Event{Kind: EventChangeLife, Target: b.ID, Amount: 5}) // a gain loses nothing
+	for _, q := range g.Seats {
+		if got := b.LifeLostSinceTurnOf[q.ID]; got != 9 {
+			t.Fatalf("seat 1 lost %d since seat %d's last turn, want 9", got, q.Seat)
+		}
+	}
+	if len(a.LifeLostSinceTurnOf) != 0 || len(c.LifeLostSinceTurnOf) != 0 {
+		t.Error("only seat 1 lost life")
+	}
+
+	passTurn(t, g) // seat 0's turn ends
+	if got := b.LifeLostSinceTurnOf[a.ID]; got != 0 {
+		t.Errorf("seat 0's turn ended; seat 1 lost %d since, want 0", got)
+	}
+	if got := b.LifeLostSinceTurnOf[b.ID]; got != 9 {
+		t.Errorf("seat 1 lost %d since its own last turn, want 9", got)
+	}
+	dealDamageTo(g, bear, c.ID, 2, true) // during seat 1's turn
+	if got := c.LifeLostSinceTurnOf[a.ID]; got != 2 {
+		t.Errorf("seat 2 lost %d since seat 0's last turn, want 2", got)
+	}
+
+	raw, err := json.Marshal(g.CaptureSnapshot())
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	var snap GameSnapshot
+	if err := json.Unmarshal(raw, &snap); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	restored, err := snap.RestoreStrict()
+	if err != nil {
+		t.Fatalf("restore: %v", err)
+	}
+	if got := restored.Seats[1].LifeLostSinceTurnOf[b.ID]; got != 9 {
+		t.Errorf("the restored table has seat 1 at %d lost, want 9", got)
+	}
+	cl := g.Clone()
+	passTurn(t, g) // seat 1's turn ends
+	if got := b.LifeLostSinceTurnOf[b.ID]; got != 0 {
+		t.Errorf("seat 1's turn ended; lost %d since, want 0", got)
+	}
+	if got := c.LifeLostSinceTurnOf[b.ID]; got != 0 {
+		t.Errorf("seat 1's turn ended; seat 2 lost %d since, want 0", got)
+	}
+	if got := cl.Seats[1].LifeLostSinceTurnOf[cl.Seats[1].ID]; got != 9 {
+		t.Errorf("the clone shares the original's record: %d, want 9", got)
+	}
+}

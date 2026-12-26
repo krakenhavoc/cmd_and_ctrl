@@ -3406,6 +3406,12 @@ type PlayerView struct {
 	// written against.
 	CommanderDamage map[string]int   `json:"commander_damage"`
 	LifeHistory     []LifeChangeView `json:"life_history"`
+	// LifeLostSinceTurnOf maps a player ID to the life this player has
+	// lost since that player's last turn ended
+	// (game.Player.LifeLostSinceTurnOf, #7943): every seat's entry for
+	// one player covers that player's "this round". The heuristic bot
+	// reads its own entry on each opponent to spread its attacks.
+	LifeLostSinceTurnOf map[string]int `json:"life_lost_since_turn_of,omitempty"`
 	// Eliminated reflects Player.Eliminated. Set when the player
 	// concedes (S08); future state-based action work in S13+ may
 	// also flip it. An eliminated player still appears in seats[],
@@ -13922,6 +13928,22 @@ func viewOfSeats(g *game.Game, seats []*game.Player, ids *idStrings) []PlayerVie
 	return out
 }
 
+// viewOfLifeLostSince is Player.LifeLostSinceTurnOf keyed by player ID
+// string, leaving out the zero entries; nil when none is left (#7943).
+func viewOfLifeLostSince(m map[uuid.UUID]int) map[string]int {
+	var out map[string]int
+	for k, v := range m {
+		if v <= 0 {
+			continue
+		}
+		if out == nil {
+			out = make(map[string]int, len(m))
+		}
+		out[k.String()] = v
+	}
+	return out
+}
+
 func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	cmdrDamage := make(map[string]int, len(p.CommanderDamage))
 	for k, v := range p.CommanderDamage {
@@ -14030,6 +14052,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Command:               viewOfZone(p.Command, ids),
 		CommanderDamage:       cmdrDamage,
 		LifeHistory:           history,
+		LifeLostSinceTurnOf:   viewOfLifeLostSince(p.LifeLostSinceTurnOf),
 		Eliminated:            p.Eliminated,
 		LossCause:             string(p.LossCause),
 		FinalBoard:            viewOfFinalBoard(p.FinalBoard),

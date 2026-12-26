@@ -2742,6 +2742,10 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 				p.LifeLost -= ev.Amount
 			}
 		})
+		if ev.Amount < 0 {
+			// #7943: and the memory that outlives the turn.
+			g.noteLifeLostSinceLastTurnLocked(ev.Target, -ev.Amount)
+		}
 	case EventDealDamage:
 		if ev.Amount <= 0 {
 			return
@@ -2765,6 +2769,7 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// damage and damage to a locked life total lose no life.
 		if lost := ev.DamageLifeLoss(); lost > 0 {
 			g.bumpPlayerTally(ev.Target, func(p *PlayerTurnTally) { p.LifeLost += lost })
+			g.noteLifeLostSinceLastTurnLocked(ev.Target, lost)
 		}
 		g.bumpPlayerTally(ev.Target, func(p *PlayerTurnTally) { p.DamageTaken += ev.Amount })
 		if ev.Combat {

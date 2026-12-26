@@ -1008,6 +1008,9 @@ var playerFields = plan(
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",
+	// #7943: the life lost since the player's last turn, for the seat
+	// view's life_lost_since_turn_of (the heuristic's SpreadAttacks).
+	"LifeLostSinceTurnOf", carried, "",
 	"Eliminated", carried, "",
 	// #4879: why the player left (a LossCause), for the seat view's
 	// loss_cause. Carried, additive within v9.

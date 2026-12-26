@@ -1051,7 +1051,12 @@ type playerSnapshot struct {
 	// written before it restores with false, which reads as "not dealt
 	// combat damage since your last turn" until combat damage is dealt.
 	CombatDamagedSinceLastTurn bool `json:"combatDamagedSinceLastTurn,omitempty"`
-	Eliminated                 bool `json:"eliminated"`
+	// LifeLostSinceTurnOf is Player.LifeLostSinceTurnOf (#7943).
+	// Additive within the version: a file written before it restores
+	// with none, which reads as "no life lost since anyone's last turn"
+	// until a player next loses life.
+	LifeLostSinceTurnOf map[uuid.UUID]int `json:"lifeLostSinceTurnOf,omitempty"`
+	Eliminated          bool              `json:"eliminated"`
 	// LossCause is Player.LossCause (#4879). Additive within v9: a file
 	// written before it restores an eliminated player with no cause.
 	LossCause string `json:"lossCause,omitempty"`
@@ -3980,6 +3985,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LastTurnLandsEntered:        p.LastTurnLandsEntered,
 		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		LifeLostSinceTurnOf:         copyIntMap(p.LifeLostSinceTurnOf),
 		Eliminated:                  p.Eliminated,
 		LossCause:                   string(p.LossCause),
 		FinalBoard:                  cloneFinalBoard(p.FinalBoard),
@@ -5360,6 +5366,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LastTurnLandsEntered:        p.LastTurnLandsEntered,
 		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		LifeLostSinceTurnOf:         copyIntMap(p.LifeLostSinceTurnOf),
 		Eliminated:                  p.Eliminated,
 		LossCause:                   LossCause(p.LossCause),
 		FinalBoard:                  cloneFinalBoard(p.FinalBoard),
