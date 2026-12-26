@@ -539,6 +539,14 @@ type AnswerConfig struct {
 	// `heuristic-without:KeepAnswersSkipsCounters`) each one lowers the bar
 	// as a second removal spell does.
 	KeepAnswersSkipsCounters bool
+	// KeepAnswersThroughStack lets an opponent's stack item release a
+	// kept answer (keep_answers.go) only when the item targets one of the
+	// answer's picks, as #6691's HoldRemovalThroughStack does for the
+	// creature hold (keep_answers_stack.go). Off (BaselineConfig and
+	// `heuristic-without:KeepAnswersThroughStack`) anything of an
+	// opponent's on the stack released it, so a third player's creature
+	// spell let Utter End go at a Thought Vessel.
+	KeepAnswersThroughStack bool
 	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
 	// engine already on the table (Descent into Avernus,
 	// symmetric_damage.go, #6793) by the race it would win against the
@@ -1103,6 +1111,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSagaChapterSweep = true
 	// #7717: a counterspell in hand doesn't make removal spare.
 	c.KeepAnswersSkipsCounters = true
+	// A kept answer waits through a stack item that doesn't target its pick.
+	c.KeepAnswersThroughStack = true
 	// #6793: a Descent that kills the bot first is worth answering.
 	c.AnswerSymmetricDamage = true
 	c.PricePowerSweeps = true
@@ -1371,6 +1381,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.StealAtCheapestX = false
 	c.PriceSagaChapterSweep = false
 	c.KeepAnswersSkipsCounters = false
+	c.KeepAnswersThroughStack = false
 	c.AnswerSymmetricDamage = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false

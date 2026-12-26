@@ -26,7 +26,9 @@ import (
 // table), not a mana rock or a small commander.
 //
 // The cast is not kept when it answers something: an opponent's spell or
-// ability on the stack, or a pick in combat against the bot. Nor when it
+// ability on the stack that targets its pick (any opponent's item before
+// Config.KeepAnswersThroughStack, keep_answers_stack.go), or a pick in
+// combat against the bot. Nor when it
 // opens this turn's attack (hold_removal.go's reason to cast removal at
 // sorcery speed). A kept cast is treated as held removal: it is not the
 // window's best move, and the hold-up plan keeps its mana open.
@@ -40,13 +42,17 @@ const keepAnswerThreat = 4.0
 // keepsAnswer reports whether m is an instant answer kept for a real
 // threat (Config.KeepAnswers). fights is holdsRemovalUnless's.
 func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) bool) bool {
-	if !p.cfg.KeepAnswers || m.Kind != legal.KindCast || st.seat == nil || st.opponentOnStack() {
+	if !p.cfg.KeepAnswers || m.Kind != legal.KindCast || st.seat == nil {
 		return false
 	}
 	cp := decode[castParams](m.Params)
 	card := st.castCard(cp)
 	sorcery := p.cfg.KeepSorceryAnswers && card != nil && isType(card, "sorcery")
 	if card == nil || !isType(card, "instant") && !sorcery || isPermanentSpell(card) {
+		return false
+	}
+	if st.stackReleasesAnswer(p.cfg, card, cp) {
+		// keep_answers_stack.go: an opponent's item it may answer.
 		return false
 	}
 	targets := spellTargets(card, cp)
