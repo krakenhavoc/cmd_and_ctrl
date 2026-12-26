@@ -41,6 +41,8 @@ func (p *Policy) landDropValue(st *state, m legal.Move) (float64, string) {
 			}
 			// #6765 (land_choice.go): a landfall subtype, a spare ability.
 			v += p.landDropExtras(st, c)
+			// #8436 (land_next_turn.go): the land next turn's casts need.
+			v += p.landDropNextTurn(st, m, c)
 		}
 	}
 	// #7989 (land_library_top.go): the free land on top of the library

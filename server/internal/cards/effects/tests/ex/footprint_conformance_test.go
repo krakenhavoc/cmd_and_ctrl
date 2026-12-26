@@ -337,6 +337,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 		effects.GainLife{Amount: 1},
 		effects.If{Cond: effects.CondMonarch{}, Then: []effects.Applier{effects.DrawCards{N: 1}}},
 	}}, setup: func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) { g.Monarch = me.ID }},
+	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
+	// counter on up to one target creature".
+	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method

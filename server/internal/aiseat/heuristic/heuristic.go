@@ -83,6 +83,9 @@ type Policy struct {
 	// the end step before the bot's next one (Config.PlanHoldInstants,
 	// holdinstants.go).
 	heldThisTurn *turnHolds
+	// holdUpThisTurn is the cards holdUp held earlier this turn
+	// (Config.HoldUpKeepsTurn, holdup_turn.go).
+	holdUpThisTurn *turnHolds
 	// cleanupKept is the removal held in this turn's end step that the
 	// cleanup's discard keeps (Config.CleanupKeepsAnswer,
 	// cleanup_keeps_answer.go).
@@ -269,6 +272,8 @@ type state struct {
 	// landTwoTurns caches taplandNowOverTwoTurns by "slow/fast" land
 	// instances (#6765).
 	landTwoTurns map[string]bool
+	// landNextTurn caches landNextTurnScore by land instance (#8436).
+	landNextTurn map[string]nextTurnScore
 	w            Weights
 	me           string
 	view         *protocol.GameView

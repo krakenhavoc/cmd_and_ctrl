@@ -3220,6 +3220,22 @@ type ManaAbility struct {
 	// row to grow, and Register refuses the field there.
 	PingOpponentsTrigger int
 
+	// TriggerActsOnOpponent declares a TRIGGERED ability the card writes
+	// itself in Spec.Triggered, which activating this row fires and which
+	// gives an opponent something: Forbidden Orchard's "Whenever you tap
+	// Forbidden Orchard for mana, target opponent creates a 1/1 colorless
+	// Spirit creature token" (#8432). PingOpponentsTrigger is the same
+	// declaration for the damage shape it can grow itself; this one only
+	// declares, and the card keeps its own Triggered row.
+	//
+	// It reaches the auto-tapper as
+	// game.ManaAbilityShape.TriggerActsOnOpponent, so the planner still
+	// taps the source and the move list counts its mana (CR 605.1a), in
+	// the last tier with the sources that act on the table
+	// (tapSource.Table, #4189). Ordering only: the trigger fires as
+	// printed (CR 603.2) on the tap the executor makes.
+	TriggerActsOnOpponent bool
+
 	// PreRider is Rider's mirror image: everything the oracle text
 	// says BEFORE the "Add …" clause, run once the cost is paid and
 	// BEFORE Produced / ProducedFunc / ProducedForPaid is evaluated —

@@ -197,6 +197,13 @@ type TimingConfig struct {
 	// only #6770's held cards. On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-freerowsinks`.
 	HoldUpChargesRows bool
+	// HoldUpKeepsTurn charges HoldUpMana's PassThreshold once a turn: a
+	// card holdUp held in an earlier window of this turn stays held while
+	// the hold is worth more than the development at all (holdup_turn.go,
+	// #6770). Off (BaselineConfig and `heuristic-without:HoldUpKeepsTurn`)
+	// each window charges it again, and a hold chosen precombat was undone
+	// postcombat by a small drift in its price.
+	HoldUpKeepsTurn bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -475,6 +482,8 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkKeepsHeldMana = true
 	// #7083: holdUp charges a row's cost; the sink keeps a shield's.
 	c.HoldUpChargesRows = true
+	// #6770: and a hold chosen earlier this turn pays its margin once.
+	c.HoldUpKeepsTurn = true
 	// #7084: an instant-speed spend keeps a held card's mana.
 	c.InstantKeepsHeldMana = true
 	// #8268: and the mana of a held flash creature.
@@ -564,6 +573,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkWaitsForStack = false
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
+	c.HoldUpKeepsTurn = false
 	c.InstantKeepsHeldMana = false
 	c.TakeKeepsFlashMana = false
 	c.InstantKeepsHeldX = false

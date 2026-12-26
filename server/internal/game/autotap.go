@@ -2788,10 +2788,11 @@ func (a ManaAbilityShape) riderDeclared() bool {
 // touchesOpponents reports whether activating the ability acts on the
 // controller's opponents: a declared rider (Grove of the Burnwillows) or
 // a declared damage trigger that goes on the stack (Zhur-Taa Druid,
-// #4928). Such a source is planned, but in the last tier before
+// #4928), or a declared trigger that gives an opponent something else
+// (Forbidden Orchard's Spirit, #8432). Such a source is planned, but in the last tier before
 // life-spending ones (tapSource.Table).
 func (a ManaAbilityShape) touchesOpponents() bool {
-	return a.RiderOpponentLifeGain > 0 || a.TriggerOpponentDamage > 0
+	return a.RiderOpponentLifeGain > 0 || a.TriggerOpponentDamage > 0 || a.TriggerActsOnOpponent
 }
 
 // autoManaExileAbilityFor is autoTapAbilityFor for a source that is

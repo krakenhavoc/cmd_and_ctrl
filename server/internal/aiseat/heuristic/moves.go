@@ -1955,6 +1955,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #6655: an enters trigger with nothing in the graveyard to
 		// return (idle_return.go).
 		v -= p.idleReturnCost(st, card)
+		// #8424: nor one with no graveyard spell to cast
+		// (idle_graveyard_cast.go).
+		v -= p.idleGraveyardCastCost(st, card)
 		// #7317: a creature spell fires the bot's own enter triggers
 		// (cast_enter_payoff.go); a bestowed one enters as an Aura. They
 		// fire for a body that dies as it enters too (CR 603.6a).
