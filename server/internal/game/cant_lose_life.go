@@ -16,10 +16,12 @@ import "github.com/google/uuid"
 // Scope ScopeGame with Player set is that one player, and with Player zero
 // every player. A record is swept with its duration like every scoped rule.
 
-// playerCantLoseLifeLocked reports whether p can't lose life right now.
+// playerCantLoseLifeOwnLocked is playerCantLoseLifeLocked's own half:
+// whether p can't lose life right now by a record that covers p
+// (team_life_rules.go adds the teammate's, CR 810.9h).
 //
 // Caller must hold g.mu (read or write).
-func (g *Game) playerCantLoseLifeLocked(p *Player) bool {
+func (g *Game) playerCantLoseLifeOwnLocked(p *Player) bool {
 	if p == nil {
 		return false
 	}
