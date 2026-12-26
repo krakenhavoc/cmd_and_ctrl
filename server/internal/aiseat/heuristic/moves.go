@@ -91,7 +91,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		return millCostDeclined, "its mill would leave the library too short (#7175)"
 	}
 	if m.Cost == nil {
-		return v, reason
+		// #8391 (sacrifice_punisher_nocost.go): a Clue's crack carries
+		// no MoveCost, and its poison is charged all the same.
+		return p.uncostedSacrificePoison(st, m, v, reason)
 	}
 	if m.Cost.PhyrexianLife > 0 && st.myLife()-m.Cost.Life < st.lifeBar(phyrexianLifeFloor) {
 		return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"
