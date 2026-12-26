@@ -21,7 +21,7 @@ limited range of influence.
   table. `TeamAware`'s reads that assume Two-Headed Giant's shared life and turns
   (an attacker at the teammate as one at the bot, the teammate's blockers, the
   teammate's turn as the bot's) are off there. The rest of `TeamAware` (a teammate
-  is no opponent and is never attacked or targeted for harm) applies.
+  is no opponent and is never attacked or targeted for harm) applies. `TeamCoordination` (`teams_play.go`) is Two-Headed Giant's alone.
 
 ## Measuring it
 
