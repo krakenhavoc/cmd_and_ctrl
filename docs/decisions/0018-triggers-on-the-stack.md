@@ -7187,3 +7187,43 @@ closure-field change.
   prompt; on the base it asked, "Storm Entity watches cards changing zones". Under Cathars' Crusade it still asks.
 
 **Back-out.** Restoring the closures and dropping `EntryOnly` brings the prompts back.
+
+## Amendment 2026-12-26 (forty-fifth) — a modal trigger's chosen bullets, with footprints (#8381) · Accepted · S75
+
+The trig64 audit (#8381) found every modal triggered row undescribed: `triggerAccessLocked` gave up on `row.Modes !=
+nil`, and the registry declared no footprint for a row with a mode clause. In arena seed 64640901, turn 6, Charming
+Prince entering beside Soul Warden asked "The game can't yet compare Charming Prince's trigger with the others". With
+"You gain 3 life" chosen, that's two gains, the same in either order. A modal trigger's bullets are chosen as it's put
+on the stack (CR 603.3c), before the order is, so the check can read them.
+
+1. **`game.ModeOption.Footprint`**, engine-owned like `TriggeredAbility.Footprint`. The registry
+   (`effects.classifyFootprint`, `modeFootprints`) stamps it on its own copy of the row's `ModeSpec`. A bullet gets one
+   only when:
+   - the row does nothing but its bullets: its `Effect` is an empty `Do()`, with no target clause, no `Build`, no
+     `TargetsFrom`, and no "you may" another player decides, traded or asked before the stack;
+   - the bullet is untargeted and written with `effects.ModeSteps` (#4019);
+   - every step declares a footprint.
+
+   Anything else stays nil.
+2. **The check.** For a modal row, `chosenModesFootprint` is the item's footprint: each chosen bullet's, in printed
+   order (CR 608.2c, `PrintedModeOrder`), as the item will resolve them. A chosen bullet with no footprint, or an item
+   with no chosen bullet, keeps the batch asking ("can't yet compare"). The rest of the check reads it as any row's
+   footprint.
+3. **Converted rows.** Charming Prince's row body is `Do()`. Its "Scry 2." and "You gain 3 life." bullets are
+   `ModeSteps` of `Scry{N: 2}` and `GainLife{Amount: 3}`. Its targeted exile bullet is unchanged. Voracious Hydra's row
+   body is `Do()`, and its doubling bullet is `ModeSteps` of the forty-fourth amendment's `DoubleCountersOnThis`. Its
+   targeted fight bullet is unchanged. The labels and slots are the same, so the catalog refs are unchanged.
+
+**Not covered.** The catalog's other modal triggered rows keep their `ModeDoing` closures and keep asking. They can be
+converted one at a time, with no further engine change. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_modal_8381_test.go`:
+  - Charming Prince's scry and gain bullets declare their steps and its exile bullet doesn't; Voracious Hydra's
+    doubling does and its fight doesn't.
+  - Charming Prince's gain beside Soul Warden doesn't ask (+4 life), and Voracious Hydra's doubling beside Soul Warden
+    doesn't ask (X = 3 → 6 counters, +1 life). On the base both asked: every modal row was undescribed.
+  - Charming Prince's exile bullet beside Soul Warden still asks.
+
+**Back-out.** Dropping the stamp (or the check's read of it) brings the prompts back.

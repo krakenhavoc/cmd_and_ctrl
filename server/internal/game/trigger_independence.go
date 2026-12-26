@@ -1668,7 +1668,21 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		return triggerAccess{}, false
 	}
 	row, _, outcome := resolveTriggeredAbilityRef(*t.Params.Ability)
-	if outcome != abilityRefMatched || len(row.Footprint) == 0 {
+	if outcome != abilityRefMatched {
+		return triggerAccess{}, false
+	}
+	footprint := row.Footprint
+	if row.Modes != nil {
+		// A modal trigger's bullets were chosen as it was put on the
+		// stack (CR 603.3c), and it resolves them in printed order
+		// (CR 608.2c): its footprint is theirs, when each chosen one
+		// declares one (#8381).
+		var ok bool
+		if footprint, ok = chosenModesFootprint(row, t); !ok {
+			return triggerAccess{}, false
+		}
+	}
+	if len(footprint) == 0 {
 		return triggerAccess{}, false
 	}
 	// Unknown: a mode clause or chosen modes, a clause built from the
@@ -1680,7 +1694,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if p := row.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
 		return triggerAccess{}, false
 	}
-	if row.Modes != nil || row.TargetsFrom != nil || row.TargetsFromReadsBoard || len(t.Modes) > 0 {
+	if row.TargetsFrom != nil || row.TargetsFromReadsBoard || (row.Modes == nil && len(t.Modes) > 0) {
 		return triggerAccess{}, false
 	}
 	// A Build fill-in (owner answer to ADR 0018's #2884 question,
@@ -1693,7 +1707,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	params := t.Params
 	params.Ability = nil
-	if comparesItemAmount(row.Footprint) || readsItemAmount(row.Footprint) {
+	if comparesItemAmount(footprint) || readsItemAmount(footprint) {
 		// The amount a FootprintCondSourceSize step compares with, or an
 		// AmountFromItem step loses (#8064), is a constant of the item,
 		// frozen as it was put on the stack, as an X from its cast is
@@ -1722,7 +1736,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// CR 608.2b: a target's legality is read through the layers.
 		a.traitReads = true
 	}
-	for i, s := range row.Footprint {
+	for i, s := range footprint {
 		// The outermost "if" is the row's first step, and the one its
 		// declared condition answers for.
 		a.condHolds = i == 0 && len(s.PlayerReads) > 0 && g.triggerConditionHoldsLocked(row, t)
@@ -1731,9 +1745,34 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = row.Footprint
+	a.steps = footprint
 	a.optional = row.OptionalPrompt != nil
 	return a, true
+}
+
+// chosenModesFootprint is a modal trigger item's footprint: each chosen
+// bullet's declared footprint, in printed order (CR 608.2c), or false when
+// one has none or the item chose nothing. The registry declares a
+// bullet's footprint only on a row whose own body is an empty Do and only
+// for an untargeted bullet (effects.classifyFootprint), so the bullets are
+// the whole of what the item does.
+func chosenModesFootprint(row TriggeredAbility, t *StackItem) ([]FootprintStep, bool) {
+	if row.Modes == nil || len(row.Footprint) > 0 || len(t.Modes) == 0 {
+		return nil, false
+	}
+	var out []FootprintStep
+	for _, occ := range PrintedModeOrder(t.Modes) {
+		opt := t.Modes[occ]
+		if opt < 0 || opt >= len(row.Modes.Options) {
+			return nil, false
+		}
+		fp := row.Modes.Options[opt].Footprint
+		if len(fp) == 0 {
+			return nil, false
+		}
+		out = append(out, fp...)
+	}
+	return out, true
 }
 
 // optionalOrderShows reports the first optional item of a batch whose

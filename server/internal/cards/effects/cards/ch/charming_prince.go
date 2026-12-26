@@ -29,15 +29,13 @@ import (
 // "Another" on the third bullet is object identity (effects.Another, CR 109.1):
 // a second Charming Prince, or a token copy of this one, is a legal target.
 func init() {
-	prince := effects.WhenThisEnters("Charming Prince — choose one",
-		func(*game.Game, *game.StackItem) error { return nil })
+	// #8381: the row's own body is an empty Do and the two untargeted
+	// bullets are steps, so the registry declares their footprints and
+	// the trigger-order check reads the chosen one.
+	prince := effects.WhenThisEnters("Charming Prince — choose one", effects.Do())
 	prince.Modes = effects.ChooseOne(
-		effects.ModeWithPurpose(effects.ModeDoing("Scry 2.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
-			return effects.Scry{Player: item.Controller, N: 2}.Apply(ctx)
-		}), game.Purpose{Scry: 2}),
-		effects.ModeDoing("You gain 3 life.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
-			return effects.GainLife{Player: item.Controller, Amount: 3}.Apply(ctx)
-		}),
+		effects.ModeWithPurpose(effects.ModeSteps("Scry 2.", nil, effects.Scry{N: 2}), game.Purpose{Scry: 2}),
+		effects.ModeSteps("You gain 3 life.", nil, effects.GainLife{Amount: 3}),
 		effects.ModeDoing("Exile another target creature you own. Return it to the battlefield "+
 			"under your control at the beginning of the next end step.",
 			effects.Another(effects.TargetCreature("another target creature you own", effects.YouOwn())),
