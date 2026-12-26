@@ -66,19 +66,26 @@ func StateKeyFor(label string) string { return "state:" + label }
 // Every query below names its words through the source's text
 // (PermanentQuery.ThroughTextOf, CR 612.2): Seasinger's "no Islands"
 // under a Magical Hack is "no Forests".
+//
+// The row declares what its condition reads (game.StateWatch, #8153), so a
+// batch that touches none of its controller's permanents is read past it.
 func WhenYouControlNo(q game.PermanentQuery, label string, effect Effect) game.TriggeredAbility {
-	return WhenState(label, func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
+	t := WhenState(label, func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
 		return !g.ControlsMatchingForEffect(controller, uuid.Nil, q.ThroughTextOf(source))
 	}, effect)
+	t.StateWatch = &game.StateWatch{ControlsNo: q}
+	return t
 }
 
 // WhenYouControlNoOther is "When you control no OTHER <permanents
 // matching q>" — the source itself does not count: Emperor Crocodile's
 // creatures, Synod Centurion's artifacts.
 func WhenYouControlNoOther(q game.PermanentQuery, label string, effect Effect) game.TriggeredAbility {
-	return WhenState(label, func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
+	t := WhenState(label, func(g *game.Game, source *game.Card, controller uuid.UUID) bool {
 		return !g.ControlsMatchingForEffect(controller, source.InstanceID, q.ThroughTextOf(source))
 	}, effect)
+	t.StateWatch = &game.StateWatch{ControlsNo: q, Other: true}
+	return t
 }
 
 // SacrificeWhenYouControlNo is "When you control no <permanents matching

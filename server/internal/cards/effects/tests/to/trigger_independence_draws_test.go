@@ -74,11 +74,13 @@ func TestADrawAndAScryStillAsk(t *testing.T) {
 	}
 }
 
-// A "whenever you draw" watcher sees the draw, so the order shows.
+// A "whenever you draw" watcher the check can't read as items of the batch
+// (Sphinx's Tutelage's mill is targeted, #8152) sees the draw, so the
+// order shows.
 func TestADrawAndADrainStillAskBesideADrawWatcher(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[0]
-	effectstest.PushCatalogPermanent(g, me.ID, "Chasm Skulker", "Creature — Squid Horror", chasmSkulkerOracle, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Sphinx's Tutelage", "Enchantment", effectstest.OracleByName("Sphinx's Tutelage"), false)
 	before := promptsByReason(t, game.TriggerOrderReasonReactor)
 	if ch := enterTwo(t, g, "Llanowar Visionary", "Creature — Elf Druid Shaman", llanowarVisionaryOracle,
 		"Cauldron Familiar", "Creature — Bat", effectstest.CauldronFamiliarOracle); ch == nil {
@@ -86,5 +88,23 @@ func TestADrawAndADrainStillAskBesideADrawWatcher(t *testing.T) {
 	}
 	if got := promptsByReason(t, game.TriggerOrderReasonReactor) - before; got != 1 {
 		t.Errorf("counted %v under reactor, want 1", got)
+	}
+}
+
+// Chasm Skulker's "whenever you draw a card, put a +1/+1 counter on Chasm
+// Skulker" is described: the counter its trigger adds is read as one more
+// item of the batch (#8152), and it touches nothing the draw or the drain
+// does, so the order can't show.
+func TestADrawAndADrainBesideChasmSkulkerDoNotAsk(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Chasm Skulker", "Creature — Squid Horror", chasmSkulkerOracle, false)
+	hand := me.Hand.Size()
+	if ch := enterTwo(t, g, "Llanowar Visionary", "Creature — Elf Druid Shaman", llanowarVisionaryOracle,
+		"Cauldron Familiar", "Creature — Bat", effectstest.CauldronFamiliarOracle); ch != nil {
+		t.Fatalf("a draw and a drain beside Chasm Skulker asked: %q", ch.TriggerOrderWhy)
+	}
+	if me.Hand.Size() != hand+1 {
+		t.Errorf("hand %d → %d, want +1", hand, me.Hand.Size())
 	}
 }

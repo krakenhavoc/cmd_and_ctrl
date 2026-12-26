@@ -19,8 +19,17 @@ import (
 // Reaper's "1 damage to you and you draw a card".
 func drawBatch(t *testing.T, name, typeLine, oracle string, mine bool) (*game.Game, *game.PendingChoice, [3]int) {
 	t.Helper()
+	return drawBatchAt(t, name, typeLine, oracle, mine, 0)
+}
+
+// drawBatchAt is drawBatch with me at life, when life is above 0.
+func drawBatchAt(t *testing.T, name, typeLine, oracle string, mine bool, life int) (*game.Game, *game.PendingChoice, [3]int) {
+	t.Helper()
 	g := effectstest.NewCatalogGame(t)
 	me, opp := g.Seats[0], g.Seats[1]
+	if life > 0 {
+		me.Life = life
+	}
 	owner := opp.ID
 	if mine {
 		owner = me.ID
@@ -55,11 +64,28 @@ func TestMyOpponentDrawWatcherIsNotAReactorToMyDraw(t *testing.T) {
 	}
 }
 
-// An opponent's Underworld Dreams does see my draw: I'm still asked.
-func TestAnOpponentsDrawWatcherStillReactsToMyDraw(t *testing.T) {
-	_, ch, _ := drawBatch(t, "Underworld Dreams", "Enchantment", effectstest.B13UnderworldDreamsOracle, false)
+// An opponent's Underworld Dreams does see my draw. Its 1 damage to me is
+// read as one more item of the batch (#8152): it commutes with the drain
+// and Midnight Reaper's damage and draw, so I'm not asked, and I take it.
+func TestAnOpponentsDrawWatcherIsReadAsAnItemOfTheBatch(t *testing.T) {
+	g, ch, before := drawBatch(t, "Underworld Dreams", "Enchantment", effectstest.B13UnderworldDreamsOracle, false)
+	if ch != nil {
+		t.Fatalf("asked for an order: %q", ch.TriggerOrderWhy)
+	}
+	effectstest.SettleWithoutPrompts(t, g)
+	me := g.Seats[0]
+	if me.Life != before[0]-1 || len(me.Hand.Cards) != before[2]+1 {
+		t.Errorf("me %d → %d, hand %d → %d, want -1 and +1", before[0], me.Life, before[2], len(me.Hand.Cards))
+	}
+}
+
+// Its damage counts toward who could leave the game: at 2 life, Midnight
+// Reaper's damage and the Dreams' could end me partway through, so I'm
+// still asked.
+func TestAnOpponentsDrawWatcherStillAsksWhereItCouldEliminate(t *testing.T) {
+	_, ch, _ := drawBatchAt(t, "Underworld Dreams", "Enchantment", effectstest.B13UnderworldDreamsOracle, false, 2)
 	if ch == nil {
-		t.Fatal("an opponent's Underworld Dreams reacts to my draw, and the order wasn't asked")
+		t.Fatal("an opponent's Underworld Dreams could eliminate me partway through, and the order wasn't asked")
 	}
 }
 

@@ -171,6 +171,17 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 		return "These triggers both work on the same library or graveyard."
 	case TriggerOrderReasonMonarch:
 		return "These triggers both make you the monarch."
+	case TriggerOrderReasonMana:
+		who, they := "a player", "they"
+		if w.player == chooser {
+			who, they = "you", "you"
+		} else if p := g.playerByIDLocked(w.player); p != nil && p.Name != "" {
+			who = p.Name
+		}
+		if w.both {
+			return "These triggers both ask " + who + " to pay mana."
+		}
+		return "One of these triggers asks " + who + " to pay mana, and another changes what " + they + " can pay with."
 	case TriggerOrderReasonCharacteristic:
 		what := "What one of these triggers does"
 		if w.life != 0 {

@@ -155,10 +155,15 @@ func (ExileChosenTarget) Footprint() (game.FootprintStep, bool) {
 // resolves, and a "No" does nothing) declares the footprint of its
 // "yes". The check reads it only when no other item in the batch could
 // change what its controller knows when deciding (ADR 0018's amendment
-// of 2026-12-24, #7821). A "may" with another chooser, a trade, or one
-// asked before the stack is still undescribed.
+// of 2026-12-24, #7821). So does a "may" another player decides
+// (OptionalPrompt.Chooser): the chooser is read off the triggering event
+// and stamped on the item as it is built (game.OptionalTrigger.Chooser),
+// so it is fixed before the batch exists, and the check reads it there
+// (ADR 0018's fifty-sixth amendment, #8298: Fecundity's "that creature's
+// controller may draw a card"). A trade, or a "may" asked before the
+// stack, is still undescribed.
 func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
-	if p := t.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+	if p := t.OptionalPrompt; p != nil && (p.Trade || p.BeforeStack) {
 		return nil
 	}
 	if t.Modes != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard {

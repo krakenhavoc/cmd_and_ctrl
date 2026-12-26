@@ -111,6 +111,12 @@ const (
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
+	// FootprintWardTax: "counter that spell or ability unless its
+	// controller pays {N}" (ward {N}, CR 702.21a), read off the row's
+	// declared ManaTax rather than a Do step (#8342, wardTaxAccessLocked).
+	// The item writes the spell or ability its triggering event names and
+	// spends the mana of the player who controls it.
+	FootprintWardTax FootprintKind = "ward_tax"
 	// FootprintDoubleCountersOnSource: as many counters of kind Counter
 	// on the item's source as it has as the item resolves, if it is still
 	// on the battlefield ("double the number of +1/+1 counters on this
@@ -766,6 +772,14 @@ type triggerAccess struct {
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
 	steps    []FootprintStep
 	optional bool
+	// manaOf are the players whose mana the item may spend as it
+	// resolves: a ward's payer (#8342). Another item that spends it, or
+	// changes what that player can pay with, can change whether they pay.
+	manaOf map[uuid.UUID]bool
+	// chooser is the player who decides an optional item's "you may": its
+	// controller, or the player stamped on it as it was built
+	// (OptionalTrigger.Chooser, #8298).
+	chooser uuid.UUID
 	// nonTokenZoneMove is set when the item emits EventZoneMove from any
 	// step but a token's creation: a card that moves, not a token that
 	// comes into the game (#8403). tokenStep is set while a token step
@@ -1068,6 +1082,10 @@ const (
 	// TriggerOrderReasonCondition: an item's intervening "if" reads state
 	// another item in the batch can change (#3033).
 	TriggerOrderReasonCondition TriggerOrderReason = "condition"
+	// TriggerOrderReasonMana: an item may spend a player's mana as it
+	// resolves (a ward's payer), and another spends it too or changes
+	// what that player can pay with (#8342).
+	TriggerOrderReasonMana TriggerOrderReason = "mana"
 )
 
 // TriggerOrderReasons is every TriggerOrderReason, in a fixed order.
@@ -1077,6 +1095,7 @@ func TriggerOrderReasons() []TriggerOrderReason {
 		TriggerOrderReasonReactor, TriggerOrderReasonRipple, TriggerOrderReasonElimination,
 		TriggerOrderReasonObjectTie, TriggerOrderReasonRules, TriggerOrderReasonLibrary,
 		TriggerOrderReasonMonarch, TriggerOrderReasonCharacteristic, TriggerOrderReasonCondition,
+		TriggerOrderReasonMana,
 	}
 }
 
@@ -1136,7 +1155,8 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if len(items) < 2 {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed}
 	}
-	if card, opaque := g.triggerOrderBoardOpaqueLocked(); opaque {
+	var stateWatches []stateWatchRef
+	if card, opaque := g.triggerOrderBoardOpaqueLocked(&stateWatches); opaque {
 		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
 	}
 	// Mana taxes charged to one player share that player's mana, and their
@@ -1153,8 +1173,32 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		a.source = t.SourceCardID
 		accs[i] = a
 	}
+	// A state trigger the board check read past (#8153) still makes the
+	// batch ask when an item could make its state true: then it triggers
+	// partway through the batch, after some items and before others.
+	for _, w := range stateWatches {
+		for i := range accs {
+			if g.stateWatchMadeTrueLocked(w, &accs[i]) {
+				return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: w.card}
+			}
+		}
+	}
 	if i, shows := optionalOrderShows(accs); shows {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
+	}
+	// A described "whenever a player draws" row on the board adds one
+	// item per card the batch draws, above the items still waiting
+	// (#8152). Those items are read as more items of the batch, and the
+	// row is set aside as a reactor, so its triggers have to commute with
+	// every item like any other.
+	var pre batchDraws
+	for i := range accs {
+		pre.add(&accs[i])
+	}
+	inducedItems, inducedAccs, induced := g.inducedDrawItemsLocked(accs, pre)
+	if len(inducedItems) > 0 {
+		items = append(items[:len(items):len(items)], inducedItems...)
+		accs = append(accs, inducedAccs...)
 	}
 	emits := map[EventKind]bool{}
 	written := map[uuid.UUID]bool{}
@@ -1196,7 +1240,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
-	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters); reacts {
+	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, induced); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
 	// A token the batch creates with a keyword trigger that watches an
@@ -1313,6 +1357,16 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	if a.monarch && b.monarch {
 		return triggerOrderWhy{reason: TriggerOrderReasonMonarch}
+	}
+	// b may spend p's mana (a ward's payer, #8342): a spending p's mana
+	// too, or changing what p can pay with, can change whether p pays.
+	for _, p := range sortedIDs(b.manaOf) {
+		if a.manaOf[p] {
+			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p, both: true}
+		}
+		if a.entersUnder(p) || (a.landSetReads && a.controller == p) || g.writesObjectsOfLocked(a, p) {
+			return triggerOrderWhy{reason: TriggerOrderReasonMana, player: p}
+		}
 	}
 	// b's intervening "if" reads what a changes (#3033).
 	if a.monarch && b.monarchRead {
@@ -1740,15 +1794,26 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	if len(footprint) == 0 {
+		// Ward {N}: described by its declared tax (#8342).
+		if row.Modes == nil {
+			return g.wardTaxAccessLocked(t)
+		}
 		return triggerAccess{}, false
 	}
 	// Unknown: a mode clause or chosen modes, a clause built from the
 	// trigger, anything recorded on the item for it alone, or a "you
-	// may" decided by another player, traded for, or asked before the
-	// stack. A plain "you may" is described by its "yes" (#7821), the
-	// most it can do; its "No" does nothing. Whether the decision can
-	// depend on the order is optionalOrderShowsLocked's question.
-	if p := row.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+	// may" traded for or asked before the stack. A "you may" is
+	// described by its "yes" (#7821), the most it can do; its "No" does
+	// nothing. Whether the decision can depend on the order is
+	// optionalOrderShows's question. A "may" another player decides is
+	// read the same way (#8298): its chooser was read off the triggering
+	// event and stamped on the item as it was built (OptionalTrigger), a
+	// constant of the item before the batch exists, as an X from its cast
+	// is.
+	if p := row.OptionalPrompt; p != nil && (p.Trade || p.BeforeStack) {
+		return triggerAccess{}, false
+	}
+	if p := row.OptionalPrompt; p != nil && p.Chooser != nil && t.Optional == nil {
 		return triggerAccess{}, false
 	}
 	if row.TargetsFrom != nil || row.TargetsFromReadsBoard || (row.Modes == nil && len(t.Modes) > 0) {
@@ -1804,6 +1869,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	g.markRulesLocked(&a)
 	a.steps = footprint
 	a.optional = row.OptionalPrompt != nil
+	a.chooser = optionalChooser(t)
 	return a, true
 }
 
@@ -1844,10 +1910,11 @@ func chosenModesFootprint(row TriggeredAbility, t *StackItem) ([]FootprintStep, 
 // "No" does nothing, so the outcomes the player can reach are those of
 // the footprints, which the rest of the check compares.
 //
-// The one exception is two optional items of one controller that each
-// only draw, the same number: "you may draw a card" twice is the same
-// two decisions in either order, the first blind and the second after
-// one card (Coastal Piracy beside Reconnaissance Mission).
+// The one exception is two optional items one player decides that each
+// only have that player draw, the same number: "you may draw a card"
+// twice is the same two decisions in either order, the first blind and
+// the second after one card (Coastal Piracy beside Reconnaissance
+// Mission; two of one player's creatures dying under Fecundity, #8298).
 func optionalOrderShows(accs []triggerAccess) (int, bool) {
 	for i := range accs {
 		if !accs[i].optional {
@@ -1865,14 +1932,21 @@ func optionalOrderShows(accs []triggerAccess) (int, bool) {
 	return 0, false
 }
 
-// sameOptionalDraw reports two optional items of one controller whose
-// every step is the same draw.
+// sameOptionalDraw reports two optional items one player decides whose
+// every step is the same draw, and whose only drawer is that player.
 func sameOptionalDraw(a, b *triggerAccess) bool {
-	if !a.optional || !b.optional || a.controller != b.controller || len(a.steps) == 0 || !reflect.DeepEqual(a.steps, b.steps) {
+	if !a.optional || !b.optional || a.chooser != b.chooser || len(a.steps) == 0 || !reflect.DeepEqual(a.steps, b.steps) {
 		return false
 	}
 	for _, s := range a.steps {
-		if s.Kind != FootprintDraw {
+		switch s.Kind {
+		case FootprintDraw, FootprintLeaverControllerDraws, FootprintDrawStepPlayerDraws, FootprintCasterDraws:
+		default:
+			return false
+		}
+	}
+	for _, x := range []*triggerAccess{a, b} {
+		if len(x.draws) != 1 || x.draws[x.chooser] == 0 {
 			return false
 		}
 	}
@@ -1894,7 +1968,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
+			FootprintWardTax:
 		default:
 			return true
 		}
@@ -2836,10 +2911,14 @@ func allEntryOnly(rs []ReplacementEffect) bool {
 // (playerStaticReadable, #8023), or a continuing effect that is more
 // than a fixed change to the characteristics of the objects it locked
 // in (CR 611.2c). A scoped record made only of attack and block rules
-// is read (combatDeclarationModKinds, #8000).
+// is read (combatDeclarationModKinds, #8000). A state trigger on the
+// battlefield that declares what it reads (TriggeredAbility.StateWatch,
+// #8153), and whose state doesn't hold now, is appended to watches
+// instead, when watches is not nil, for stateWatchMadeTrueLocked to hold
+// each item of the batch to.
 //
 // Caller must hold g.mu.
-func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
+func (g *Game) triggerOrderBoardOpaqueLocked(watches *[]stateWatchRef) (card string, opaque bool) {
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p == nil {
@@ -2867,9 +2946,16 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 				}
 			}
 			for _, t := range triggersOf(c) {
-				if t.State != "" {
-					return whyCardName(*c), true
+				if t.State == "" {
+					continue
 				}
+				if w, ok := g.readableStateWatchLocked(t, c, z); ok {
+					if watches != nil {
+						*watches = append(*watches, w)
+					}
+					continue
+				}
+				return whyCardName(*c), true
 			}
 		}
 	}
@@ -2894,6 +2980,200 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 		}
 	}
 	return "", false
+}
+
+// wardTaxAccessLocked describes an item of a row with no footprint whose
+// declared ManaTax is ward's (#8342, ADR 0018's fifty-ninth amendment):
+// "counter that spell or ability unless its controller pays {N}", a fixed
+// generic cost and nothing on a payment. TestDeclaredManaTaxesDoOnlyWhatTheyDeclare
+// holds every such row to doing only that, paid and declined. The item
+// writes the targeting spell or ability, spends the payer's mana, and on a
+// decline counters it (CR 701.6a), which puts a spell into its owner's
+// graveyard. A payer with a mana ability that costs more than a tap (a
+// Treasure, Mana Confluence), one who has left the game, or a targeting
+// item that is no longer on the stack keeps the item undescribed.
+//
+// Caller must hold g.mu.
+func (g *Game) wardTaxAccessLocked(t *StackItem) (triggerAccess, bool) {
+	tax, payer, ok := manaTaxOf(t)
+	if !ok || !tax.Counters || tax.Mana == "" || tax.SourcePower || tax.Draws > 0 || tax.MayDraw {
+		return triggerAccess{}, false
+	}
+	spell := t.Trigger.Event.StackItemID
+	if p := g.playerByIDLocked(payer); p == nil || p.Eliminated || spell == uuid.Nil || g.StackMeta[spell] == nil {
+		return triggerAccess{}, false
+	}
+	if g.payerManaCostsMoreThanTappingLocked(payer) {
+		return triggerAccess{}, false
+	}
+	a := newTriggerAccess(t.Controller)
+	a.writes[spell] = true
+	a.manaOf = map[uuid.UUID]bool{payer: true}
+	a.emit(manaPaymentEvents...)
+	a.emit(EventCounterSpell, EventZoneMove)
+	a.graveyardFeed = true
+	g.markRulesLocked(&a)
+	a.steps = []FootprintStep{{Kind: FootprintWardTax}}
+	return a, true
+}
+
+// writesObjectsOfLocked reports whether item a writes an object player p
+// owns or controls, or one the check can't find.
+//
+// Caller must hold g.mu.
+func (g *Game) writesObjectsOfLocked(a *triggerAccess, p uuid.UUID) bool {
+	for id := range a.writes {
+		c, ok := g.LookupCardForEffect(id)
+		if !ok || c.Owner == p || c.Controller == p {
+			return true
+		}
+	}
+	return false
+}
+
+// inducedRow names one draw-watching row of one permanent whose triggers
+// the check reads as items of the batch (#8152).
+type inducedRow struct {
+	source uuid.UUID
+	key    string
+}
+
+// inducedDrawItemsLocked finds the "whenever a player draws a card" rows
+// on the battlefield that the check can read as more items of the batch
+// (#8152, ADR 0018's fifty-eighth amendment): a row that watches only
+// EventDrawCard, has no "you may", no target and no intervening "if", and
+// whose item, built for each player the batch makes draw, declares a
+// footprint that draws nothing. Such a row triggers once per card drawn,
+// and its items go on the stack above the batch items still waiting, so
+// where they land depends on the order. Read as items of the batch, they
+// are held to the same test as every other item: they must commute with
+// all of them, and their life loss counts toward who could leave the game.
+// An item emits EventDrawCard without naming the drawer (drawers.unknown),
+// or a row that can't be read, keeps the reactor rule's prompt.
+//
+// It returns the items, one per card drawn, their accesses, and the rows
+// the reactor rule sets aside.
+//
+// Caller must hold g.mu.
+func (g *Game) inducedDrawItemsLocked(accs []triggerAccess, drawers batchDraws) ([]*StackItem, []triggerAccess, map[inducedRow]bool) {
+	if drawers.unknown || len(drawers.drawers) == 0 {
+		return nil, nil, nil
+	}
+	count := map[uuid.UUID]int{}
+	for i := range accs {
+		for p, n := range accs[i].draws {
+			count[p] += n
+		}
+	}
+	var items []*StackItem
+	var out []triggerAccess
+	var rows map[inducedRow]bool
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		for _, t := range triggersOf(c) {
+			if len(t.Watches) != 1 || t.Watches[0] != EventDrawCard || t.State != "" || t.OptionalPrompt != nil || t.Targets != nil ||
+				t.TargetsFrom != nil || t.TargetsFromReadsBoard || t.Modes != nil || t.Build != nil || len(t.Footprint) == 0 {
+				continue
+			}
+			plain := true
+			for _, s := range t.Footprint {
+				if s.Kind == FootprintCondition {
+					plain = false
+				}
+			}
+			ref := triggeredAbilityRefFor(t)
+			if !plain || ref == nil {
+				continue
+			}
+			var its []*StackItem
+			var as []triggerAccess
+			ok := true
+			for _, p := range sortedIDs(drawers.drawers) {
+				// The item the harvester would build (buildTriggerItemBodyLocked).
+				item := NewTriggeredItem(c, t.Key)
+				item.Body, item.Params.Ability = CatalogTriggeredBodyKey, ref
+				item.Trigger = &TriggerContext{Event: Event{Kind: EventDrawCard, Actor: p}}
+				if t.XFromCast {
+					item.XValue = c.CastX()
+				}
+				item.GrantedBy = triggerGrantor(t, c)
+				a, described := g.triggerAccessLocked(item)
+				if !described || a.emits[EventDrawCard] || len(a.draws) > 0 {
+					ok = false
+					break
+				}
+				a.source = c.InstanceID
+				for n := 0; n < count[p]; n++ {
+					its = append(its, item)
+					as = append(as, a)
+				}
+			}
+			if !ok {
+				continue
+			}
+			items = append(items, its...)
+			out = append(out, as...)
+			if rows == nil {
+				rows = map[inducedRow]bool{}
+			}
+			rows[inducedRow{c.InstanceID, t.Key}] = true
+		}
+	}
+	return items, out, rows
+}
+
+// stateWatchRef is a state trigger on the battlefield that declares what
+// its condition reads (TriggeredAbility.StateWatch, #8153): the permanent
+// with the ability, its controller, and the declaration.
+type stateWatchRef struct {
+	card       string
+	source     uuid.UUID
+	controller uuid.UUID
+	watch      StateWatch
+}
+
+// readableStateWatchLocked reports a state trigger row of c, a permanent
+// in zone z, that the trigger-order check can read past: it declares a
+// StateWatch, c is on the battlefield with a controller, and its state
+// doesn't hold now. A state that holds now has triggered or is latched
+// (CR 603.8), and what the batch does to that item is not read here, so
+// such a row keeps the board opaque.
+//
+// Caller must hold g.mu.
+func (g *Game) readableStateWatchLocked(t TriggeredAbility, c *Card, z *Zone) (stateWatchRef, bool) {
+	if t.StateWatch == nil || z != g.Battlefield || c.Controller == uuid.Nil {
+		return stateWatchRef{}, false
+	}
+	e, ok := stateConditionEntryFor(t.State)
+	if !ok || e.whole == nil || e.whole(g, c, c.Controller) {
+		return stateWatchRef{}, false
+	}
+	return stateWatchRef{card: whyCardName(*c), source: c.InstanceID, controller: c.Controller, watch: *t.StateWatch}, true
+}
+
+// stateWatchMadeTrueLocked reports whether item a could make w's state
+// true while the batch resolves: "its controller controls no <query>"
+// becomes true only when one of that player's permanents leaves the
+// battlefield, changes controller or changes characteristics. So the item
+// can when it changes the rules (or pumps an object that bears them), writes an object that player owns or
+// controls (or one the check can't find), makes any permanent leave the
+// battlefield, or is a sacrifice. A permanent it puts onto the
+// battlefield, a draw, a life total or another player's permanent can't.
+//
+// Caller must hold g.mu.
+func (g *Game) stateWatchMadeTrueLocked(w stateWatchRef, a *triggerAccess) bool {
+	if a.rules || a.pumpRules || a.emits[EventLTB] || a.emits[EventSacrifice] || a.emits[EventControlChanged] {
+		return true
+	}
+	for _, m := range []map[uuid.UUID]bool{a.writes, a.pumped, a.countersOn} {
+		for id := range m {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok || c.Owner == w.controller || c.Controller == w.controller {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // pinnedExileInsteadRecord reports a locked record that only sends the
@@ -3128,7 +3408,7 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     items deal, which is never combat damage (damageWatchSetAside).
 //
 // Caller must hold g.mu.
-func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters) (card string, kind EventKind, reacts bool) {
+func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, lives batchLives, drawers batchDraws, counters batchCounters, induced map[inducedRow]bool) (card string, kind EventKind, reacts bool) {
 	watches := func(kinds []EventKind) (EventKind, bool) {
 		for _, k := range kinds {
 			if emits[k] {
@@ -3155,6 +3435,11 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 			for _, t := range triggersOf(c) {
 				if k, ok := watches(t.Watches); ok {
 					if g.entryWatchSetAsideLocked(t, c, emits, entries, &typesChange) {
+						continue
+					}
+					// A draw watcher whose triggers were read as items of
+					// the batch (#8152).
+					if z == g.Battlefield && induced[inducedRow{c.InstanceID, t.Key}] {
 						continue
 					}
 					// A "When this enters" row of a permanent already in

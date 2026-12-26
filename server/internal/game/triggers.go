@@ -299,6 +299,15 @@ type TriggeredAbility struct {
 	// "not a state trigger".
 	State string
 
+	// StateWatch declares what a state trigger's condition reads, for the
+	// trigger-order check (trigger_independence.go, ADR 0018's
+	// fifty-seventh amendment, #8153): nil for a condition it can't read,
+	// which keeps every batch on the board asking. Only the registry's
+	// constructors set it, beside the condition they file, so it says
+	// what that condition reads and no more. Plain data: never on a
+	// snapshot, no func.
+	StateWatch *StateWatch
+
 	// AppliesTo decides whether this specific event triggers this
 	// specific source card. Receives a live pointer to the source on
 	// the battlefield (or wherever the harvester found it) and the
@@ -1845,4 +1854,20 @@ func (g *Game) counterCountBeforeLocked(ev Event) int {
 		}
 	}
 	return 0
+}
+
+// StateWatch is the declared read of a state trigger's condition
+// (TriggeredAbility.StateWatch, #8153). ControlsNo is "when you control
+// no <permanents matching the query>" (Covetous Dragon's artifacts,
+// Barbarian Outcast's Swamps), read through the source's text (CR
+// 612.2); Other excludes the source itself ("no other creatures").
+//
+// The state becomes true only when a permanent matching the query that
+// the source's controller controls stops being one: it leaves the
+// battlefield, changes controller, or loses a characteristic the query
+// reads. A permanent entering, or anything done to another player's
+// permanents, a life total or a hand, can't make it true.
+type StateWatch struct {
+	ControlsNo PermanentQuery
+	Other      bool
 }

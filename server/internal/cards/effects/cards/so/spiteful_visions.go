@@ -29,6 +29,11 @@ import (
 //     as printed. It declares opponent_draw with DrawerAnyPlayer
 //     (#6610), so a bot counts it in a draw it forces.
 //
+// The damage is a Do of DamageThePlayerWhoDrew, so it declares a
+// footprint; the trigger-order check reads the damage each extra draw
+// adds as one more item of the batch (#8152, ADR 0018's fifty-eighth
+// amendment), and a draw step under Spiteful Visions doesn't ask.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -52,9 +57,7 @@ func init() {
 				},
 				Key:     "Spiteful Visions — 1 damage to the player who drew",
 				Purpose: game.Purpose{Fires: game.FiresOpponentDraw, DrawerLosesLife: 1, DrawerAnyPlayer: true},
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 1}.Apply(effects.NewContext(g, item))
-				},
+				Effect:  effects.Do(effects.DamageThePlayerWhoDrew{N: 1}),
 			},
 		},
 	})

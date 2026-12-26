@@ -7539,3 +7539,132 @@ or closure-field change.
   `effects/tests/t/tail_leftovers_restore_test.go` still pass.
 
 **Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-sixth) — a "may" another player decides, described by its "yes" (#8298) · Accepted · S75
+
+#8298's last row: Fecundity's "whenever a creature dies, that creature's controller may draw a card" declared no
+footprint, because its "may" is decided by the dying creature's controller (`OptionalPrompt.Chooser`) and its draw
+went to a `Params.Player` its Build stamped. A wipe over Fecundity beside Blood Artist asked "The game can't yet
+compare Fecundity's trigger with the others". The number follows the fifty-fifth (`feat/trig71-1`, roll-up 114),
+and the fifty-third and fifty-fourth (roll-up 113).
+
+1. **The rule.** A "may" another player decides is read as #7821 reads a plain one: by its "yes", the most it can do.
+   Its chooser is read off the triggering event and stamped on the item as it is built (`OptionalTrigger.Chooser`), so
+   it is a constant of the item before the batch exists, as an X from its cast is. `effects.FootprintOfRow` no longer
+   refuses a `Chooser`; a trade or a "may" asked before the stack is still refused. `triggerAccessLocked` reads the
+   stamped chooser (`triggerAccess.chooser`, `optionalChooser`) and refuses a row with a `Chooser` whose item carries
+   no stamp.
+2. **`optionalOrderShows` is unchanged.** Any other item that reveals a card (a draw anywhere), and any other optional
+   or deciding item beside one that reveals, still asks, whoever decides. Its one exception, two optional items that
+   only draw the same number, now compares the choosers rather than the controllers, and needs each item's only drawer
+   to be its chooser: two of one player's creatures dying under Fecundity are the same two decisions in either order.
+   Two players' creatures dying give two choosers, and each draw is something the other may learn of first, so that
+   batch still asks.
+3. **Fecundity.** Its row is now `Do(TheLeaverControllerDraws{N: 1})` (#8089's step), with the same key, watch,
+   `AppliesTo` and prompt. The Build is gone. An item restored from an older snapshot still carries `Params.Player`,
+   which the check refuses (it keeps asking), and the step reads the stamped exit, which names the same player
+   `LeftUnderControlOf` did. What the card does is unchanged.
+
+No other catalog row changes: Fecundity is the only row with a `Chooser` whose effect is a `Do` of declared steps.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_fecundity_8298_test.go`: Fecundity declares the leaver-controller draw; Wrath
+  of God over Fecundity, Blood Artist and two of my Bears gives no prompt (on the base it asked), and I draw three
+  and drain three. One Bear of an opponent's in the wipe still asks, and the opponent draws theirs.
+- `effects/tests/to/trigger_independence_2884_test.go`: the "you may another player answers" case is no longer a
+  refusal.
+
+**Back-out.** Restoring the Build and the refusal brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-seventh) — a state trigger declares what it reads (#8153) · Accepted · S75
+
+`triggerOrderBoardOpaqueLocked` gave up on the whole board for any state trigger (CR 603.8), so an opponent's Covetous
+Dragon made every batch at the table ask "Covetous Dragon could change how these triggers resolve": 10 prompts in two
+games of #8153's audit, beside Sai, Master Thopterist's Thopter and Vedalken Archmage's draw.
+
+1. **`TriggeredAbility.StateWatch`** declares what a state trigger's condition reads. The one shape is
+   `StateWatch{ControlsNo: q, Other}`: "when you control no <permanents matching q>" (Covetous Dragon's artifacts,
+   Barbarian Outcast's Swamps, the serpents' Islands, Emperor Crocodile's other creatures). Only
+   `effects.WhenYouControlNo` and `WhenYouControlNoOther` set it, beside the condition they file, so it says what the
+   condition reads and no more. Plain data, never on a snapshot, no func: the closure ratchet gains nothing.
+2. **The board check.** A state trigger on the battlefield that declares a watch, and whose state doesn't hold now, no
+   longer makes the board opaque. A state that holds now has triggered or is latched, and what the batch does to that
+   item is not read, so it still does. Every other state trigger still does.
+3. **The items.** Such a state becomes true only when one of that player's permanents leaves the battlefield, changes
+   controller or changes characteristics. So the batch asks, with the same sentence, when any item changes the rules
+   (or pumps an object that bears them), writes an object that player owns or controls or one the check can't find,
+   emits a leave-the-battlefield, a sacrifice or a control change. A permanent entering, a draw, a life total or
+   another player's permanent can't make it true, and is read past.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_state_watch_8153_test.go`: Covetous Dragon declares its watch; an opponent's
+  Dragon beside their artifact no longer makes Sai's Thopter and Vedalken Archmage's draw ask (on the base it did). A
+  Dragon whose controller has no artifacts still asks.
+
+**Back-out.** Dropping the watch from the two constructors brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-eighth) — a described draw watcher's triggers read as items of the batch (#8152) · Accepted · S75
+
+Decision 3 of the #3013 amendment, and #7984's, kept every "whenever a player draws a card" watcher asking. Spiteful
+Visions asked its controller to order its own damage and extra draw on every draw step: 27 prompts in two games of
+#8152's audit. Its damage row was also a closure.
+
+1. **Spiteful Visions.** Its damage row is now `Do(DamageThePlayerWhoDrew{N: 1})` (#7824's step), with the same key,
+   watch and purpose. What it does is unchanged.
+2. **The rule.** `inducedDrawItemsLocked` reads a draw watcher on the battlefield as more items of the batch when its
+   row watches only `EventDrawCard`, has no "you may", no target clause, no mode, no Build and no intervening "if",
+   and the item it would build for each player the batch makes draw declares a footprint that draws nothing. It
+   triggers once per card drawn, and its items go on the stack above the batch items still waiting, so they are held
+   to the batch's own test: they must commute with every item, their life loss counts toward who could leave the game
+   (CR 104.3b, 704.5a), and what they emit is held to the rest of the reactor rule. The reactor rule then sets that row
+   aside. A batch that emits a draw without naming the drawer, a row that can't be read, or one whose item draws,
+   keeps the prompt.
+3. **What changes beyond Spiteful Visions.** Every described draw watcher is read the same way: Chasm Skulker's
+   counter on itself, Underworld Dreams' and Scrawling Crawler's 1 to the drawer, Sheoldred's loss. Their prompts go
+   where the order can't show. The tests that kept a prompt with one of them now use an undescribed watcher (Sphinx's
+   Tutelage's targeted mill, Kederekt Parasite's closure), and Underworld Dreams' case asks at 2 life.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_draw_watcher_8152_test.go`: Spiteful Visions' damage row declares its step; on
+  an opponent's draw step and its controller's own, the drawer draws two and takes two with no prompt (on the base
+  it asked). A drawer at 2 life and a Kederekt Parasite beside it still ask.
+- `trigger_independence_draws_test.go`: a draw and a drain beside Chasm Skulker no longer ask (on the base they did).
+  `trigger_independence_opponent_draw_8206_test.go`: an opponent's Underworld Dreams no longer asks, and I take its 1;
+  at 2 life it still asks.
+
+**Back-out.** Returning nil from `inducedDrawItemsLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-ninth) — ward {N} described by its declared tax (#8342) · Accepted · S75
+
+Ward (`effects.Ward`, `WardGranted`) declared no footprint, so any other trigger of the warded player's on the same
+targeting asked: Rimeshield Frost Giant beside Shapers' Sanctuary, in #8342's audit.
+
+1. **The access.** A row with no footprint whose declared `ManaTax` (#7755) is ward's, a fixed generic `{N}` with
+   `Counters` and no draw, is described by `wardTaxAccessLocked` (`FootprintWardTax`, "ward_tax"). The tax is plain data
+   that `TestDeclaredManaTaxesDoOnlyWhatTheyDeclare` already holds to doing only that, paid and declined. The item
+   writes the spell or ability its triggering event names (for a spell, its card's instance ID), spends the mana of
+   the player who controls it (`triggerAccess.manaOf`), emits the mana payment events and, on a decline, a counter and
+   a zone move, which can put a card into a graveyard. A payer with a mana ability that costs more than a tap, a payer
+   who has left the game, or a targeting item no longer on the stack keeps it undescribed.
+2. **`TriggerOrderReasonMana`** ("mana", a metric label too). Two items that spend one player's mana, or one that
+   spends it beside one that puts a permanent onto the battlefield under that player, untaps their lands or writes an
+   object they own or control, ask: "These triggers both ask <player> to pay mana", or "One of these triggers asks
+   <player> to pay mana, and another changes what they can pay with". Two wards on one spell beside a gain ask. A batch
+   of wards and taxes alone is still #7755's tax batch.
+3. **What it decides.** The payer chooses as the ward resolves, so `FootprintWardTax` is not in `footprintDecides`' list:
+   a described "you may draw" beside a ward still asks (#7821). It reveals nothing, so it is in `footprintReveals`'
+   list. A gain, a token or a counter beside a ward doesn't ask. Shapers' Sanctuary, #8342's own board, still asks
+   too: its row declares no footprint, and were it described, its "may" would be that #7821 case.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ward_8342_test.go` with probes in `effectstest/trigger_independence_ward_8342.go`:
+  Lightning Bolt at Rimeshield Frost Giant beside a "you gain 1 life" on the same targeting gives no prompt (on the
+  base it asked). A second ward, from a "creatures you control have ward {1}" probe, beside the gain asks, and so
+  does Shapers' Sanctuary beside the ward.
+- `game/trigger_order_why_test.go`: the mana reason's two sentences.
+
+**Back-out.** Returning false from `wardTaxAccessLocked` brings the prompts back.

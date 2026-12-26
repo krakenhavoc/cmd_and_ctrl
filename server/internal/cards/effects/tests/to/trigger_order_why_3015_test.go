@@ -61,10 +61,12 @@ func TestTheOrderPromptSaysWhyOnARealBoard(t *testing.T) {
 	t.Run("reactor: a draw watcher", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
-		effectstest.PushCatalogPermanent(g, me.ID, "Chasm Skulker", "Creature — Squid Horror", chasmSkulkerOracle, false)
+		// Sphinx's Tutelage's mill is targeted, so the check can't read
+		// the triggers it would add as items of the batch (#8152).
+		effectstest.PushCatalogPermanent(g, me.ID, "Sphinx's Tutelage", "Enchantment", effectstest.OracleByName("Sphinx's Tutelage"), false)
 		ch := enterTwo(t, g, "Llanowar Visionary", "Creature — Elf Druid Shaman", llanowarVisionaryOracle,
 			"Cauldron Familiar", "Creature — Bat", effectstest.CauldronFamiliarOracle)
-		wantWhy(t, ch, "Chasm Skulker watches cards being drawn.")
+		wantWhy(t, ch, "Sphinx's Tutelage watches cards being drawn.")
 	})
 	t.Run("undescribed: a trigger the game cannot read", func(t *testing.T) {
 		g := effectstest.NewCatalogGame(t)
