@@ -374,6 +374,12 @@ type CardFlowConfig struct {
 	// such a cast is priced as before the draw was declared: Champion of
 	// Dusk a flat body.
 	PriceSubtypeCountedDraws bool
+	// PriceDrawLife charges a draw declared DrawLosesLife the life its
+	// controller loses for each card (draw_life.go, #8385: Champion of
+	// Dusk's X life), at LifeCostValue, and a draw that would take the
+	// bot to 0 as a loss of the game. Off (BaselineConfig and
+	// `heuristic-without:PriceDrawLife`) the life is free, as before.
+	PriceDrawLife bool
 	// PriceSymmetricDraws prices a draw each player gets (Folio of
 	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
 	// can use, each opponent's X as a gift at the opposition weights.
@@ -612,6 +618,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceCountedDraws = true
 	// #8385: Champion of Dusk's Vampires.
 	c.PriceSubtypeCountedDraws = true
+	// #8385: and the X life it loses with them.
+	c.PriceDrawLife = true
 	c.PriceDrawRoom = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
@@ -740,6 +748,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
+	c.PriceDrawLife = false
 	c.PriceSymmetricDraws = false
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false

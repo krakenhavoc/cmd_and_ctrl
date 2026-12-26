@@ -22,7 +22,9 @@ import (
 //
 // The card declares its draw as a count of Vampires you control (#8385),
 // so the bot prices one card beside no other Vampire and four beside
-// three, and casts the Vampires it can first.
+// three, and casts the Vampires it can first. The X life it loses is
+// declared beside the draw (DrawLosesLife), so the bot pays it from its
+// life total too.
 //
 // No simplification.
 func init() {
@@ -30,7 +32,7 @@ func init() {
 		OracleID:     "5f7f0a38-fb7e-4ee8-a712-9aa911f17dae",
 		Name:         "Champion of Dusk",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{DrawsCounted: game.DrawCountSubtypeYouControl, DrawCountSubtype: "Vampire"},
+		Purpose:      game.Purpose{DrawsCounted: game.DrawCountSubtypeYouControl, DrawCountSubtype: "Vampire", DrawLosesLife: true},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Champion of Dusk — draw a card and lose 1 life for each Vampire you control", championOfDuskDrawAndLose),
 		},

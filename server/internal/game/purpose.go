@@ -158,6 +158,11 @@ type Purpose struct {
 	// DrawCountSubtype is the subtype DrawCountSubtypeYouControl counts
 	// ("Vampire", #8385). Empty for every other count.
 	DrawCountSubtype string
+	// DrawLosesLife is set beside a declared draw whose controller also
+	// loses 1 life for each card it draws, from the same count (#8385):
+	// Champion of Dusk's "you draw X cards and you lose X life". The life
+	// is an effect, not a cost (CR 118.1), so nothing else declares it.
+	DrawLosesLife bool
 	// EachPlayerDrawsX is set when each player, its controller among
 	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
 	// {T}: Each player draws X cards". Draws is then zero. A reader
@@ -3654,6 +3659,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		HalvesX:             p.HalvesX || o.HalvesX,
 		DrawsCounted:        p.DrawsCounted,
 		DrawCountSubtype:    p.DrawCountSubtype,
+		DrawLosesLife:       p.DrawLosesLife || o.DrawLosesLife,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,

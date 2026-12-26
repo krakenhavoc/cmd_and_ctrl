@@ -1,6 +1,7 @@
 package heuristic
 
 import (
+	"context"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
@@ -97,5 +98,29 @@ func TestMalakirBloodwitchGoesAfterTheWindowsVampires(t *testing.T) {
 	c = &planCandidate{card: bwo}
 	if po.orderSubtypeDrainLast(sto, c, []*planCandidate{c, {card: vamp}}) {
 		t.Error("switch off: the Bloodwitch is ordered")
+	}
+}
+
+// TestMalakirBloodwitchGoesLastOnItsWindow is the strength position
+// tribe-drain-90a3b57d-1883-s1 (seed 8386000's table, turn 11): twelve
+// mana, no Vampire out and six castable Vampires in hand. Leading with
+// the Bloodwitch drains each opponent 1; the bot casts a Vampire first,
+// and with PriceSubtypeDrains off it leads with the Bloodwitch.
+func TestMalakirBloodwitchGoesLastOnItsWindow(t *testing.T) {
+	in := loadStrengthInput(t, "tribe-drain-90a3b57d-1883-s1")
+	pick := func(cfg Config) string {
+		d, err := NewWithConfig(cfg).Decide(context.Background(), in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return in.Moves[d.Index].Label
+	}
+	if got := pick(DefaultConfig()); got == "Cast Malakir Bloodwitch" {
+		t.Errorf("the Bloodwitch was cast before the Vampires it counts")
+	}
+	off := DefaultConfig()
+	off.PriceSubtypeDrains = false
+	if got := pick(off); got != "Cast Malakir Bloodwitch" {
+		t.Errorf("switch off: %q, want the Bloodwitch first, as before #8385", got)
 	}
 }

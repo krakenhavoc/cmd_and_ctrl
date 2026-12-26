@@ -295,6 +295,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsCounted == game.DrawCountSubtypeYouControl) != (p.DrawCountSubtype != "") {
 		fail("sets DrawCountSubtype without DrawsCounted subtype_you_control, or that count without a subtype (#8385)")
 	}
+	if p.DrawLosesLife && p.Draws == 0 && !p.DrawsIsX && p.DrawsCounted == "" {
+		fail("sets DrawLosesLife without a draw of its controller's — the life lost is one for each card drawn (#8385)")
+	}
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
