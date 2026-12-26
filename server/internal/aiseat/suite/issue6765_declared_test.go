@@ -76,11 +76,16 @@ func TestLandChoiceSwitchesFixTheirWindows(t *testing.T) {
 		{"LandDropSubtypePays", func(c *heuristic.Config) { c.LandDropSubtypePays = false }, "judged-e9cdc226-1088-s3", ""},
 		{"IdleBounceLand", func(c *heuristic.Config) { c.IdleBounceLand = false }, "judged-7b511970-457-s3", ""},
 		{"LandDropSpareAbility", func(c *heuristic.Config) { c.LandDropSpareAbility = false }, "judged-e42a20b2-1755-s3", "judged-91ede471-944-s0"},
-		{"LandTwoTurnsMore", func(c *heuristic.Config) { c.LandTwoTurnsMore = false }, "judged-8a4c6df8-560-s1", "judged-1408f749-183-s1"},
+		// #8476's margin also takes Temple of Enlightenment's window (it
+		// spends two more over the two turns), so it goes off with this switch.
+		{"LandTwoTurnsMore", func(c *heuristic.Config) { c.LandTwoTurnsMore, c.LandTwoTurnsSpendsMore = false, false }, "judged-8a4c6df8-560-s1", "judged-1408f749-183-s1"},
 		{"DiscardLandBeforeDrop", func(c *heuristic.Config) { c.DiscardLandBeforeDrop = false }, "judged-364bb9b5-729-s3", ""},
 		{"LandfallPayoffFirst", func(c *heuristic.Config) { c.LandfallPayoffFirst = false }, "judged-5ba7b0b8-1129-s1", ""},
 		{"BattleLandEntry", func(c *heuristic.Config) { c.BattleLandEntry = false }, "judged-d5b862da-874-s0", ""},
 		{"LandDropNextTurnCasts", func(c *heuristic.Config) { c.LandDropNextTurnCasts = false }, "judged-8c347a60-211-s1", "judged-e4d27b79-262-s2"},
+		// #8476: two more mana value over two turns, with no commander in
+		// either order; LandTwoTurnsMore's window keeps its answer.
+		{"LandTwoTurnsSpendsMore", func(c *heuristic.Config) { c.LandTwoTurnsSpendsMore = false }, "judged-3f327f5a-423-s3", "judged-1408f749-183-s1"},
 	} {
 		if !agrees(heuristic.DefaultConfig(), c.fixes) {
 			t.Errorf("%s: %s misses with the switch on", c.name, c.fixes)

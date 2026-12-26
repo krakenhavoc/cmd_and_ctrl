@@ -605,6 +605,15 @@ type LandConfig struct {
 	// that order spends more over the two turns, not only as much, and
 	// casts the commander a turn earlier (land_two_turns.go, #6765).
 	LandTwoTurnsMore bool
+	// LandTwoTurnsSpendsMore lets LandDropTwoTurns play the tapped land
+	// now, commander or not, when that order spends at least
+	// landTwoTurnsSpendMargin more mana value over the two turns, still
+	// spends mana this turn and casts the commander no later
+	// (land_two_turns.go, #8476): Glacial Fortress before the Mountain
+	// that only held Pongify up, so turn 4 has white for Boss's
+	// Chauffeur. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:LandTwoTurnsSpendsMore`.
+	LandTwoTurnsSpendsMore bool
 	// ReturnBounceLand prices a bounce land put back from the graveyard by
 	// the tapped land it returns to hand (return_aftermath.go, #6699).
 	ReturnBounceLand bool
@@ -791,6 +800,8 @@ func landDefaults(c *LandConfig) {
 	c.LibraryTopLandFirst = true
 	c.LapsingLandFirst = true
 	c.LandTwoTurnsMore = true
+	// #8476: and when it spends two more, commander or not.
+	c.LandTwoTurnsSpendsMore = true
 	c.ReturnBounceLand = true
 	// #7652: a spare land goes to the loot that draws two for it.
 	c.CreditLandLoot = true
@@ -899,6 +910,7 @@ func landBaseline(c *LandConfig) {
 	c.LibraryTopLandFirst = false
 	c.LapsingLandFirst = false
 	c.LandTwoTurnsMore = false
+	c.LandTwoTurnsSpendsMore = false
 	c.ReturnBounceLand = false
 	c.CreditLandLoot = false
 	c.LandLootBeforeDrop = false

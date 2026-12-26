@@ -47,3 +47,34 @@ func TestTaplandNowPutsTheCommanderOnCurve(t *testing.T) {
 	off.LandDropTwoTurns = false
 	chooses(t, heuristic.NewWithConfig(off), moves, view(true, 40), fast.InstanceID)
 }
+
+// #8476, judged-3f327f5a-423-s3: turn 3 with an Island, a Mountain and a
+// colourless rock out. The Mountain in hand now casts the three-drop and
+// the blue one-drop (3 + 1), and next turn's tapped white-blue land leaves
+// no white, so only the blue two-drop is payable (2): 6. The tapped land
+// now casts the three-drop (3), and next turn's five mana with white cast
+// the white five-drop (5): 8. No commander is in either order, so only
+// LandTwoTurnsSpendsMore's margin plays the tapped land.
+func TestTaplandNowSpendsTwoMoreOverTwoTurns(t *testing.T) {
+	island := land(cardID(20), 0)
+	island.Name, island.TypeLine = "Island", "Basic Land — Island"
+	island.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{U}"}}
+	mountain := land(cardID(21), 0)
+	stone := rock(cardID(22), 0, "Mind Stone", "{2}", protocol.ManaAbilityView{Index: 0, TapCost: true, Produced: "{C}"})
+	fast := land(cardID(11), 0)
+	slow := land(cardID(10), 0)
+	slow.Name, slow.TypeLine = "Tapped White-Blue Land", "Land"
+	slow.ManaAbilities = []protocol.ManaAbilityView{{Index: 0, TapCost: true, Produced: "{W}"}, {Index: 1, TapCost: true, Produced: "{U}"}}
+	slow.Purpose = &protocol.PurposeView{LandEntry: "tapped"}
+	three := creature(cardID(12), 0, "Three-Drop", 3, 3, withCost("{2}{R}"))
+	one := creature(cardID(13), 0, "Blue One-Drop", 1, 1, withCost("{U}"))
+	two := creature(cardID(14), 0, "Blue Two-Drop", 2, 2, withCost("{1}{U}"))
+	five := creature(cardID(15), 0, "White Five-Drop", 5, 5, withCost("{4}{W}"))
+	view := newView([]protocol.PlayerView{newSeat(0, withHand(slow, fast, three, one, two, five)), newSeat(1)},
+		withTurn(3, 0, "precombat_main"), withBattlefield(island, mountain, stone))
+	moves := []legal.Move{passMove(0), landMove(t, 0, fast.InstanceID), landMove(t, 0, slow.InstanceID)}
+	chooses(t, heuristic.New(), moves, view, slow.InstanceID)
+	off := heuristic.DefaultConfig()
+	off.LandTwoTurnsSpendsMore = false
+	chooses(t, heuristic.NewWithConfig(off), moves, view, fast.InstanceID)
+}
