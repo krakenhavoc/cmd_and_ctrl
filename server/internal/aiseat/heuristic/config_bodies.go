@@ -849,6 +849,12 @@ type BodyConfig struct {
 	// next kill would draw while the bot has a creature for it
 	// (clamp_host.go, #7619). Off (the baseline) both are board value.
 	SacrificeReadsClamps bool
+	// ClampHandKeepsDraws keeps a clamp in hand at its card plus the cards
+	// its next kill draws (clampWorth) while the bot controls a creature,
+	// not its commander, that the clamp kills (clamp_hand_keep.go, #8349).
+	// Off (the baseline and `heuristic-without:ClampHandKeepsDraws`)
+	// Frantic Search threw Skullclamp and kept a 1/3 beside a 1/1.
+	ClampHandKeepsDraws bool
 	// IdleEquipWhileCreature prices an equip of an Equipment that is
 	// itself a creature, without reconfigure, below passing: it becomes
 	// unattached as soon as it attaches (CR 301.5c, CR 704.5n), so the
@@ -1113,6 +1119,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ClampFodderReturns = true
 	c.ClampKeepsUseful = true
 	c.SacrificeReadsClamps = true
+	// #8349: and keeps a clamp in hand for its draws.
+	c.ClampHandKeepsDraws = true
 	// #7585: a face-down cast keeps the turned-face-up trigger.
 	c.FaceDownKeepsFlip = true
 	// #7635: a face-down body's turned-up counters, and a lasting mark
@@ -1263,6 +1271,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.ClampFodderReturns = false
 	c.ClampKeepsUseful = false
 	c.SacrificeReadsClamps = false
+	c.ClampHandKeepsDraws = false
 	c.FaceDownKeepsFlip = false
 	c.PriceTurnedUpCounters = false
 	c.IdleEquipWhileCreature = false
