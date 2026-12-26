@@ -168,8 +168,9 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
-//   - Ventures below zero or anywhere but the card and its activated
-//     rows (#8338);
+//   - Ventures below zero or anywhere but the card, its activated
+//     rows and a triggered row that fires on its source attacking,
+//     dealing combat damage to a player or dying (#8338);
 //   - LoseLifeEachOpponentX anywhere but the card (#6594), GainLifeX
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
@@ -699,8 +700,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
-	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
-		fail("sets Ventures below zero or off the card and its activated rows — it is what the spell, the enters effect or the row does as it resolves (#8338)")
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && venturesFire(p.Fires)) {
+		fail("sets Ventures below zero, or off the card, its activated rows and a triggered row that fires on its source attacking, dealing combat damage to a player or dying — it is what the spell, the enters effect, the row or one firing does (#8338)")
 	}
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
@@ -841,6 +842,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.Kicked != nil || p.FaceUp != nil) && slot != PurposeOnCard {
 		fail("sets Kicked or FaceUp off the card — what a kicker or a turn face up adds is the card's own (#3762)")
 	}
+}
+
+// venturesFire reports whether a triggered row of frequency f may
+// declare Ventures beside it (#8338): one firing on its source attacking
+// (Triumphant Adventurer), dealing combat damage to a player (Yuan-Ti
+// Malison) or dying (Clattering Skeletons) ventures that many times.
+func venturesFire(f game.TriggerFrequency) bool {
+	return f == game.FiresSelfAttacks || f == game.FiresCombatDamageToPlayer || f == game.FiresSelfDies
 }
 
 // checkFires is the guard for Purpose.Fires and the fields that ride on

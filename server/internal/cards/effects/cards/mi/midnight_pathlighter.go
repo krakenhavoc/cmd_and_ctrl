@@ -27,7 +27,9 @@ func init() {
 			effects.CantBeBlockedExceptBy(effects.OnMatching(effects.And(effects.Creature(), effects.YouControl())), effects.Legendary(), "legendary creatures"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil, effects.VentureLabel("Midnight Pathlighter"), effects.Venture),
+			// #8338: once for each player its creatures hit, one venture each.
+			effects.TriggerWithPurpose(effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil, effects.VentureLabel("Midnight Pathlighter"), effects.Venture),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Ventures: 1}),
 		},
 	})
 }

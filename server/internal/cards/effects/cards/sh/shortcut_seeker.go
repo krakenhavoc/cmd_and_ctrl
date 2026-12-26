@@ -18,7 +18,9 @@ func init() {
 		Name:         "Shortcut Seeker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Shortcut Seeker"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Shortcut Seeker"), effects.Venture),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Ventures: 1}),
 		},
 	})
 }

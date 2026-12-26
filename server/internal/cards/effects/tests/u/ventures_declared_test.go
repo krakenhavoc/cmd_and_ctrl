@@ -66,6 +66,43 @@ func TestVenturesAreDeclared(t *testing.T) {
 	}
 }
 
+// TestVentureTriggersAreDeclared (#8338): a triggered row that ventures
+// on its source attacking, dealing combat damage to a player or dying
+// declares Ventures beside its Fires, so the bot prices the creature's
+// cast with them (venture_triggers.go).
+func TestVentureTriggersAreDeclared(t *testing.T) {
+	for _, c := range []struct {
+		name, oracle string
+		fires        game.TriggerFrequency
+	}{
+		{"Triumphant Adventurer", "6aac0ae4-d9a7-4c40-a39e-229186c84d74", game.FiresSelfAttacks},
+		{"Planar Ally", "9ae30bd5-b638-4647-b59d-ffe08e77c182", game.FiresSelfAttacks},
+		{"Yuan-Ti Malison", "f0e4dda1-2ffb-4353-a292-dcbc966967b4", game.FiresCombatDamageToPlayer},
+		{"Shortcut Seeker", "27cfa916-282d-476c-8ee9-ca7f0d84f551", game.FiresCombatDamageToPlayer},
+		{"Yuan-Ti Fang-Blade", "8ef06396-861d-4599-9976-6e5c04575456", game.FiresCombatDamageToPlayer},
+		{"Clattering Skeletons", "9e107382-f683-44ed-ada1-775d3ac79dd0", game.FiresSelfDies},
+		{"Midnight Pathlighter", "e49228d6-6488-4cbc-aa53-303afd3a549b", game.FiresCombatDamageToPlayer},
+	} {
+		s, ok := effects.Lookup(c.oracle)
+		if !ok {
+			t.Errorf("%s is not in the catalog", c.name)
+			continue
+		}
+		n := 0
+		for _, r := range s.Triggered {
+			if r.Purpose.Ventures != 0 {
+				n++
+				if r.Purpose.Ventures != 1 || r.Purpose.Fires != c.fires {
+					t.Errorf("%s's row declares %+v, want Ventures 1 beside Fires %s", c.name, r.Purpose, c.fires)
+				}
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s declares Ventures on %d triggered rows, want 1", c.name, n)
+		}
+	}
+}
+
 // TestVenturesRefusedOffTheCardAndItsRows (#8338).
 func TestVenturesRefusedOffTheCardAndItsRows(t *testing.T) {
 	refused := func(slot effects.PurposeSlot, p game.Purpose) (bad bool) {
@@ -74,7 +111,15 @@ func TestVenturesRefusedOffTheCardAndItsRows(t *testing.T) {
 		return false
 	}
 	if !refused(effects.PurposeOnTriggered, game.Purpose{Ventures: 1}) {
-		t.Error("Ventures on a triggered row was accepted")
+		t.Error("Ventures on a triggered row without Fires was accepted")
+	}
+	if !refused(effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Ventures: 1}) {
+		t.Error("Ventures on an end-step row was accepted")
+	}
+	for _, f := range []game.TriggerFrequency{game.FiresSelfAttacks, game.FiresCombatDamageToPlayer, game.FiresSelfDies} {
+		if refused(effects.PurposeOnTriggered, game.Purpose{Fires: f, Ventures: 1}) {
+			t.Errorf("Ventures beside Fires %s was refused", f)
+		}
 	}
 	if !refused(effects.PurposeOnCard, game.Purpose{Ventures: -1}) {
 		t.Error("Ventures below zero was accepted")

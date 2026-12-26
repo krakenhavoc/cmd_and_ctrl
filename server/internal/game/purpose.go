@@ -1259,7 +1259,10 @@ type Purpose struct {
 	// Ventures is how many times it ventures into the dungeon (CR
 	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
 	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
-	// an activated row of the controller's own does (Dungeon Map's 1).
+	// an activated row of the controller's own does (Dungeon Map's 1),
+	// or what one firing of a triggered row does, beside Fires
+	// self_attacks, combat_damage_to_player or self_dies (Triumphant
+	// Adventurer's, Yuan-Ti Malison's, Clattering Skeletons' 1).
 	// A reader prices each at the room it would enter, from the
 	// controller's dungeon on the board. Refused below zero and on
 	// every other slot.
