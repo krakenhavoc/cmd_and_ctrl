@@ -6794,6 +6794,9 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 		// ADR 0107 §1: the sweep is CR 704.3's "single event", so the
 		// per-event state-trigger check waits for it to finish, and the
 		// check below reads the board it settled on.
+		// CR 810.9, 810.10 (ADR 0248 §3): every life and poison change
+		// is on the team's shared total before anything reads it.
+		g.syncTeamTotalsLocked()
 		release := g.holdStateTriggersLocked()
 		fired, left := g.stateBasedActionsLocked()
 		release()
@@ -6884,7 +6887,8 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if drew && g.canLoseLocked(p, LossEmptyDraw) {
 		return LossEmptyDraw, true
 	}
-	// 704.5c: poison ≥ 10. Player.Counters is the S13.2 map; the
+	// 704.5c: poison ≥ 10; at a Two-Headed Giant table 704.6b's 15 for
+	// the team instead (poisonLethalLocked). Player.Counters is the S13.2 map; the
 	// legacy single-int Player.Poison field stays in sync via
 	// SetPoison so old action paths keep working.
 	poison := 0
@@ -6894,7 +6898,7 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if poison < p.Poison {
 		poison = p.Poison
 	}
-	if poison >= PoisonLethal+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
+	if poison >= g.poisonLethalLocked(p)+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
 		return LossPoison, true
 	}
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
@@ -6921,7 +6925,7 @@ func (g *Game) eliminatePlayerLocked(p *Player) {
 	// (their Hostage Taker left the battlefield with them; the crown
 	// they wore went to an opponent, CR 725.4). The return happens now,
 	// in the turn they left in, before the rotation below moves play on.
-	if g.survivingSeatsLocked() > 1 {
+	if g.survivingSidesLocked() > 1 {
 		g.resolveUntilReturnsLocked()
 	}
 	g.settleDeparturesLocked()
@@ -6949,7 +6953,7 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 	// #4912: what they had, before anything below takes it away. Their
 	// face-down exiled cards are revealed on the way out only when the
 	// departure does not end the game (the same test as below).
-	g.recordFinalBoardLocked(p, g.survivingSeatsLocked() > 1)
+	g.recordFinalBoardLocked(p, g.gameGoesOnWithoutLocked(p))
 	// #6123: and what they controlled, as copy sources with their
 	// last-known types, for a trigger on this loss that resolves after
 	// CR 800.4a has taken the objects out of the game.
@@ -6987,9 +6991,11 @@ func (g *Game) leaveGameLocked(p *Player, cause LossCause, source uuid.UUID) boo
 	// what the winner, the post-game screen and the replay look at.
 	// checkGameOverLocked leaves the turn cursor where it was for
 	// exactly the same reason. See ADR 0060 Decision 5.
-	if g.survivingSeatsLocked() > 1 {
+	if g.gameGoesOnWithoutLocked(p) {
 		g.leaveGameObjectsLocked(p.ID)
 	}
+	// CR 810.8a, 810.8b (ADR 0248 §4): the team leaves with them.
+	g.teamLeavesWithLocked(p, cause, source)
 	return true
 }
 
@@ -7046,7 +7052,7 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 	//
 	// Not on the departure that ENDS the game: that one keeps the
 	// final board as it was (ADR 0060 Decision 5).
-	if g.survivingSeatsLocked() > 1 && g.endControlEffectsForLocked(playerID) {
+	if g.gameGoesOnWithoutLocked(g.playerByIDLocked(playerID)) && g.endControlEffectsForLocked(playerID) {
 		g.RecomputeLayersIfStaleLocked()
 	}
 	if len(g.StackMeta) > 0 {

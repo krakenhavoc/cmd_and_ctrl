@@ -217,6 +217,10 @@ func (g *Game) checkGameOverLocked() bool {
 	if g.neighboursOutWinLocked() {
 		return true
 	}
+	// CR 810.8a (ADR 0248 §4): the last team standing wins as a team.
+	if g.lastTeamStandingLocked() {
+		return true
+	}
 	var last *Player
 	left := 0
 	for _, p := range g.Seats {

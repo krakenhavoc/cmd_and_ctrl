@@ -169,6 +169,8 @@ func (g *Game) cloneLocked() *Game {
 	// ADR 0059 Decision 10: the extra-turn queue is plain data. An undo
 	// past the Time Warp that queued a turn must un-queue it.
 	out.ExtraTurns = cloneExtraTurns(g.ExtraTurns)
+	// ADR 0248 §3: the team totals are plain data.
+	out.Teams = append([]TeamTotals(nil), g.Teams...)
 	out.NextExtraRef = g.NextExtraRef
 	// ADR 0059 Decision 10: the turn plan is plain data too. An undo
 	// past a Relentless Assault must take its phases back out.
@@ -955,6 +957,7 @@ func clonePlayer(p *Player) *Player {
 		NonDeckSpellsCast:           p.NonDeckSpellsCast,
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
+		Team:                        p.Team,
 	}
 	out.Library = cloneZone(p.Library)
 	out.Hand = cloneZone(p.Hand)
@@ -1519,6 +1522,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.PendingTriggers = src.PendingTriggers
 	g.DelayedTriggers = src.DelayedTriggers
 	g.ExtraTurns = src.ExtraTurns
+	g.Teams = src.Teams
 	g.NextExtraRef = src.NextExtraRef
 	g.TurnPlan = src.TurnPlan
 	g.NextPhaseID = src.NextPhaseID

@@ -907,6 +907,8 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 			p.ChangeLife(-lifeLoss)
 			g.noteLifeLostLocked(p.ID, lifeLoss)
 			g.invalidateLayersForLifeChangeLocked()
+			// CR 810.9 (ADR 0248 §3): and onto the team's shared total.
+			g.syncTeamTotalsLocked()
 		}
 		// CR 903.10a: combat damage from a commander accrues toward
 		// the 21-damage loss SBA.
@@ -922,6 +924,8 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 			p.ChangeLife(-lifeLoss)
 			g.noteLifeLostLocked(p.ID, lifeLoss)
 			g.invalidateLayersForLifeChangeLocked()
+			// CR 810.9 (ADR 0248 §3): and onto the team's shared total.
+			g.syncTeamTotalsLocked()
 		}
 	}
 	// ONE placement for infect and toxic together (ADR 0056 Decision

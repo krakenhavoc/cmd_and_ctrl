@@ -220,6 +220,10 @@ func (g *Game) applyPlayerCounterLocked(ev *ReplacementEvent) error {
 	}
 	setPlayerCounterLocked(p, ev.CounterName, next)
 	mirrorLegacyPlayerCounterLocked(p, ev.CounterName, next)
+	// CR 810.10 (ADR 0248 §3): poison is shared by the team.
+	if ev.CounterName == CounterPoison {
+		g.syncTeamTotalsLocked()
+	}
 	g.emitPlayerCounterDeltaLocked(ev.CounterPlayer, ev.CounterName, before, next, ev.CounterPlacer, ev.Source)
 	return nil
 }

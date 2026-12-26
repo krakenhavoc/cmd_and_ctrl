@@ -141,6 +141,10 @@ type Game struct {
 	// Seats is the ordered list of players. Index matches Turn.ActiveSeat.
 	Seats []*Player
 
+	// Teams is each team's shared totals as of the last sync (ADR 0248
+	// §3, team.go), nil at a table without teams. Plain data.
+	Teams []TeamTotals
+
 	// Shared zones. Owner is uuid.Nil.
 	//
 	// Battlefield holds every permanent the game currently treats as
@@ -1795,6 +1799,10 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if len(g.Seats) < MinPlayers {
 		return ErrNotEnoughPlayers
 	}
+	// ADR 0248 §1: a Two-Headed Giant table is two teams of two.
+	if err := g.checkTwoHeadedGiantStartLocked(); err != nil {
+		return err
+	}
 	// ADR 0216 §§1–2: a Planechase table checks its communal planar
 	// deck before anything moves, so a refused Start leaves the table
 	// as it was.
@@ -1858,6 +1866,8 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// ADR 0248 §2: the teams sit as the seats do.
+	g.assignTeamsLocked()
 	// ADR 0222 §3: a format that plays matches has one from here, read
 	// from the decks as they were registered.
 	g.openMatchLocked()
@@ -1943,6 +1953,9 @@ func (g *Game) beginPregameLocked() {
 			c.AddKnowersAll(g.commandZoneKnowersLocked(p, c, allSeatedIDs, secret))
 		}
 	}
+	// CR 103.4a, 810.4 (ADR 0248 §3): a team's shared life replaces
+	// each member's own starting life.
+	g.setUpTeamLifeLocked()
 	g.State = StateActive
 	g.MulligansOpen = true
 }

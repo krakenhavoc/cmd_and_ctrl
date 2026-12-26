@@ -54,6 +54,11 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnArchenemy() {
 		return game.TableSettings{}, game.ErrArchenemyNotOffered
 	}
+	// ADR 0248 §7: and Two-Headed Giant, until shared team turns and its
+	// client slices land.
+	if patch.TurnsOnTwoHeadedGiant() {
+		return game.TableSettings{}, game.ErrTwoHeadedGiantNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 

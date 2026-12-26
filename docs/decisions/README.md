@@ -250,6 +250,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0245 | [What a named option turns on](0245-what-a-named-option-turns-on.md) | Accepted |
 | 0246 | [Playing around open counter mana](0246-playing-around-open-counter-mana.md) | Accepted |
 | 0247 | [Draw-aware evaluation: the bot's own library, and opponents from public information only](0247-draw-aware-evaluation.md) | Accepted |
+| 0248 | [Two-Headed Giant and the team seam (CR 810, 805)](0248-two-headed-giant-and-the-team-seam.md) | Accepted |
 
 ## Picking a number
 

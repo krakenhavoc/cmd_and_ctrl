@@ -403,6 +403,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"LostToSinceLastWin": true,
 		// S8-33: the games won today, from before the table started.
 		"GamesWonOn": true,
+		// ADR 0248 §2: a restart (CR 727) is the same table, so the same
+		// teams; setUpTeamLifeLocked gives them their life afresh.
+		"Team": true,
 	}
 	reset := map[string]bool{
 		// S8-14: StartingLife is recomputed as the new game begins.
