@@ -192,6 +192,9 @@ type Purpose struct {
 	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
 	// card." 1. Not a payoff, but cards the library loses, which a nearly
 	// empty library cannot spare. A mill paid as a cost is MoveCost.Mill.
+	// An enters trigger that mills its controller declares it too (#8375):
+	// Deadbridge Chant's "When this enchantment enters, mill ten cards." 10,
+	// which a cast sets off.
 	SelfMills int
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):
@@ -1115,7 +1118,8 @@ type Purpose struct {
 	// turn, which it untaps (Overpowering Attack, Fury of the Horde), or
 	// the creatures untapped as it resolves, which it gives vigilance
 	// (Resurgence), or every creature its controller controls, which it
-	// untaps (#8300: Aggravated Assault's row). Empty says nothing, and a
+	// untaps (#8300: Aggravated Assault's row), or the attackers untapped
+	// at each combat this turn (#8300: Full Throttle). Empty says nothing, and a
 	// bot does not price the combat from it.
 	ExtraCombatAttackers ExtraCombatAttackers
 	// ExtraTurns is the extra turns its controller takes after this one
@@ -3925,4 +3929,11 @@ const (
 	// "untap all creatures you control"). Before the turn's first combat
 	// the added combat only comes first, so it is worth nothing there.
 	ExtraCombatUntapped ExtraCombatAttackers = "untapped"
+	// ExtraCombatEachCombat: the creatures that attacked this turn are
+	// untapped at the beginning of each combat this turn, so every
+	// creature its controller can attack with swings in each added combat
+	// (#8300: Full Throttle's "At the beginning of each combat this turn,
+	// untap all creatures that attacked this turn"). Cast before the
+	// turn's own combat, they swing in that one too.
+	ExtraCombatEachCombat ExtraCombatAttackers = "each_combat"
 )

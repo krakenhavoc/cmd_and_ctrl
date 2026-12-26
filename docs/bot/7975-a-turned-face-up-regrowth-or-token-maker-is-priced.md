@@ -17,6 +17,6 @@ count, at `Weights.Hand` each (`graveyardReturnValue`, as for a Class
 level). An empty graveyard adds nothing. `BaselineConfig()` turns it off,
 and `heuristic-without:PriceFaceUpReturns` does the same in the arena.
 The bigger face-up body of a manifested card (Curator Beastie's 6/6 under a
-2/2) is still unpriced. The controller's view carries no face-up
-characteristics, which #7975 leaves open.
+2/2) is priced by #8172's `PriceFaceUpBody`
+([entry](8172-a-face-down-permanent-is-turned-up-for-what-it-becomes.md)).
 [Measurement](../bot-measurements/7975-a-turned-face-up-regrowth.md).

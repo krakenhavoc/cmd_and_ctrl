@@ -48,7 +48,7 @@ func init() {
 		Name:             "From the Catacombs",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCardInGraveyard("target creature card from a graveyard", effects.Creature()),
-		Purpose:          effects.ForTargets(effects.Reanimates(0)),
+		Purpose:          game.Purpose{Targets: game.ForTargets(effects.Reanimates(0)), TakesInitiative: true}, // #8338
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Escape("{3}{B}{B}", 5)},
 		OnResolve:        fromTheCatacombsResolve,

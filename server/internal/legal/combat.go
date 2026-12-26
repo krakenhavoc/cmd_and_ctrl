@@ -701,7 +701,7 @@ func attackEnlistMoveLabel(g *game.Game, t game.AttackTargetRef, attacker string
 // one the declaration accepts: the symbols the tax actually lets life
 // pay, and game.CanPayLifeLocked (CR 119.4, CR 119.8).
 func (e *enumerator) attackTaxPayment(total game.ParsedCost) (autoTap bool, phyrexianLife int, ok bool) {
-	spend := game.ManaSpendContext{}
+	spend := game.EffectCostSpend(game.SpendPurposeUnknown) // #8371
 	pay := func(cost game.ParsedCost) (tap, ok bool) {
 		if e.p.ManaPool.CanPayFor(cost, 0, spend) {
 			return false, true

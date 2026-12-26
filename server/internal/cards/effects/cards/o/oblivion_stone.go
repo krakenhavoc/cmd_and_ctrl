@@ -29,7 +29,9 @@ func init() {
 				Label:   "{4}, {T}: Put a fate counter on target permanent.",
 				Purpose: game.Purpose{Answers: game.AnswerProtect},
 				Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
-				Targets: effects.TargetPermanent("target permanent"),
+				// The fate counter spares its pick from the second
+				// ability's wipe: it helps the permanent it picks (#6572).
+				Targets: effects.Beneficial(effects.TargetPermanent("target permanent")),
 				Effect: effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.AddCounter{Target: id, Kind: effects.RprB15FateCounter, N: 1}.Apply(ctx)
 				})),

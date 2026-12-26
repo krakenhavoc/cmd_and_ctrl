@@ -20,7 +20,7 @@ func init() {
 		Name:         "Laboratory Brute",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Laboratory Brute — mill four cards", effects.Do(effects.MillCards{N: 4})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Laboratory Brute — mill four cards", effects.Do(effects.MillCards{N: 4})), game.Purpose{SelfMills: 4}),
 		},
 	})
 }

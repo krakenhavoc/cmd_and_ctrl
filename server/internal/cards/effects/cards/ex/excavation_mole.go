@@ -21,7 +21,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Excavation Mole — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Excavation Mole — mill three cards", effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

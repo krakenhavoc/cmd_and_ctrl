@@ -67,6 +67,10 @@ func init() {
 			},
 			Targets: effects.TargetCreature("up to one target creature you own", effects.YouOwn()).WithCount(0, 1),
 			Key:     "Sword of Hearth and Home — exile a creature you own, then put it and a basic land onto the battlefield",
+			// #8372: the exile returns its pick at once, a flicker. The
+			// bot reads it (ownFlickerValue): a token is gone for good,
+			// and the Equipment on the pick falls off.
+			Purpose: effects.ForTargets(effects.FlickersTarget(0)),
 			Effect:  swordOfHearthAndHomeResolve,
 		}},
 		Activated: []effects.ActivatedAbility{

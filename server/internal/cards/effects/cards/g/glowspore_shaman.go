@@ -24,8 +24,8 @@ func init() {
 		Name:         "Glowspore Shaman",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Glowspore Shaman — mill three cards, then you may put a land card from your graveyard on top of your library",
-				effects.Do(effects.MillCards{N: 3}, effects.Instruction(glowsporeShamanPick))),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Glowspore Shaman — mill three cards, then you may put a land card from your graveyard on top of your library",
+				effects.Do(effects.MillCards{N: 3}, effects.Instruction(glowsporeShamanPick))), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

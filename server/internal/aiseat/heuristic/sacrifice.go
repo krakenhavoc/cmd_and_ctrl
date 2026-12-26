@@ -79,6 +79,10 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		if st.lockedGainToken(p.cfg, c) {
 			lost = min(lost, lockedGainTokenCost)
 		}
+		// #8354: the fourth Blood (spare_utility_token.go).
+		if p.spareUtilityToken(st, c, ids) {
+			lost = min(lost, spareUtilityTokenCost)
+		}
 		// #5085: a spare mana rock costs what is left of it
 		// (spare_mana.go).
 		lost = p.spareManaCost(st, c, ids, lost)

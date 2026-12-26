@@ -189,7 +189,8 @@ func (st *state) handKeepValue(cfg Config, c *protocol.CardView) float64 {
 		if st.decksItsCaster(cfg, c) || st.deadInHand(cfg, c) || (&Policy{cfg: cfg}).incarnationKills(st, c, "") {
 			return 0
 		}
-		return st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.wantedRockKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c)))))))
+		// #8349 (clamp_hand_keep.go): a clamp with an X/1 to kill keeps its draws.
+		return st.clampHandKeep(cfg, c, st.surplusRampKeep(cfg, c, st.graveyardDiscardKeep(cfg, c, st.selfReplacingDiscard(cfg, c, st.idleEquipmentKeep(cfg, c, st.wantedRockKeep(cfg, c, st.surplusRockKeep(cfg, c, st.nonlandKeepValue(cfg, c))))))))
 	}
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)

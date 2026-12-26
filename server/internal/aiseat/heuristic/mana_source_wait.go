@@ -63,8 +63,48 @@ func (p *Policy) manaSourceWaits(st *state, moves []legal.Move, m legal.Move) bo
 	if c == nil {
 		return false
 	}
+	if st.returnWaits(c, mana) {
+		return true
+	}
+	return p.cfg.ManaSourceKeepsBestReturn && p.betterReturnWaits(st, moves, m, ap, mana)
+}
+
+// returnWaits reports whether a card returned to the bot's hand is no use
+// now: a land with the drop used, or a spell the open mana can't pay for.
+func (st *state) returnWaits(c *protocol.CardView, mana int) bool {
 	if isLand(c) {
 		return !st.myTurn || st.seat.LandsPlayedThisTurn >= st.seat.LandDropsPerTurn
 	}
 	return manaValue(c.ManaCost, 0)-st.costReduction(c) > mana
+}
+
+// betterReturnWaits is #8365's Config.ManaSourceKeepsBestReturn: every
+// target of the row shares one sacrifice, so a target the bot can use now
+// waits too while another target of the same row waits at a higher price.
+// Atzocan Seer took back Sunfrill Imitator (+0.87) with Apex Altisaur's
+// return (+5.34) held for want of mana (judged-d6f6d9fa-2342-s1): the
+// Seer was gone and the Altisaur stayed in the graveyard for good.
+func (p *Policy) betterReturnWaits(st *state, moves []legal.Move, m legal.Move, ap activateParams, mana int) bool {
+	mine, priced := 0.0, false
+	for _, o := range moves {
+		if o.Kind != legal.KindActivate || (o.Cost != nil && o.Cost.Mana != "") {
+			continue
+		}
+		op := decode[activateParams](o.Params)
+		if op.SourceCardID != ap.SourceCardID || op.AbilityIndex != ap.AbilityIndex || len(op.Targets) != 1 || op.Targets[0].ID == ap.Targets[0].ID {
+			continue
+		}
+		c := st.graveyard[op.Targets[0].ID]
+		if c == nil || !st.returnWaits(c, mana) {
+			continue
+		}
+		if !priced {
+			mine, _ = p.valueOf(st, m)
+			priced = true
+		}
+		if v, _ := p.valueOf(st, o); v > mine && v > p.cfg.PassThreshold {
+			return true
+		}
+	}
+	return false
 }

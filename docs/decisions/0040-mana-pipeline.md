@@ -1721,3 +1721,39 @@ Tests: `cards/effects/tests/cm/costed_computed_output_test.go` has the Coffers, 
 develop. Its guards are Coffers left untapped for a {1}{B}, and Doubling Cube never planned, with or without mana
 floating. `game/autotap_costed_test.go`'s `TestComputedOutputIsPlannedOnlyWithAnEmptyPool` replaces
 `TestComputedOutputIsNotPlanned`.
+
+## Amendment 2026-12-26 — an effect's cost has a purpose of its own (#8371)
+
+**The gap.** Every cost an effect or a rule asks a player to pay, other than a cast, an activation and the purposes the
+2026-10-13 amendment and #6189 named, was paid and priced under the zero context. That covers a pay-unless or may-pay
+prompt (ward, "counter it unless its controller pays", Rhystic Study), an attack or block tax, a pay-to-prevent, a
+pay-to-cancel, a ransom, the planar die and Ignore's cost. The zero context is `SpendPurposeUnknown`, which every
+restriction refuses. That is right for mana made only for something (#352). But it is weaker than printed (CR 106.6)
+for the three clauses that forbid only a cast: Powerstone's "can't be spent to cast a nonartifact spell"
+(`ManaRestrictNotNonartifactSpell`), Thran Turbine's "can't be spent to cast spells" (`ManaRestrictNotCast`) and
+Heartwood Crafter's "can't be spent to cast spells from your hand" (`ManaRestrictNotFromHand`). #8090 admitted the named
+non-cast purposes to them. These payments are known to cast nothing too, yet they had no purpose to say so. A floating
+Powerstone {C} could not pay a ward {4}, so the spell was countered with the mana unspent.
+
+**The decision.** `SpendPurposeEffectCost` (`"effect_cost"`) is that purpose, and `EffectCostSpend(purpose)` is the one
+helper that builds it. It returns the payment's own purpose when it has one (a cumulative upkeep's,
+`PendingChoice.PaySpendPurpose`), and `effect_cost` otherwise. The payers (`payCostWithLifeSpendLocked`, the attack and
+block taxes, pay-to-prevent, pay-to-cancel, ransom, and `specialActionSpendContext`'s default arm) and the enumerator's
+matching probes (the `pay` answer, the either-branch and keyed options, waterbend, `attackTaxPayment`, and the
+pay-to-prevent, pay-to-cancel and ransom moves) all ask it, so an offered payment is one the engine accepts.
+
+- **Admitted by** the three no-cast clauses, beside the purposes #8090 lists.
+- **Refused by** every positive restriction, since none names it. The object tags (colorless, monocolored,
+  multicolored) and every keyed tag (`type:`, `subtype:`, `nottype:` and the rest) refuse it too, because there's no
+  object being paid for (`hasPaidForObject`).
+- **Not stored.** `PaySpendPurpose` stays empty on these prompts and is mapped when paid, so no snapshot changes.
+- **Not planned.** `plansRestricted` doesn't admit it, so the auto-tapper still taps no restricted source for these
+  payments. That's #8364's open question. The mana already in the pool pays.
+- **Unchanged:** `costAsPaidByLocked` (Chromatic Orrery's widening) is still asked with the zero context, which a
+  narrowed grant reads as naming no spell.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+Tests: `cards/effects/tests/p/powerstone_effect_cost_test.go`. It has the ward board, which fails on develop, a guard
+that cast-only mana is still not offered for a ward, and a matcher table over the no-cast, positive, object and keyed
+tags.

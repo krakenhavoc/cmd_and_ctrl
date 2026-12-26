@@ -17,6 +17,13 @@ type GraveyardConfig struct {
 	// library holds (self_mill.go, #7175). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-millsfree`.
 	MillsKeepLibrary bool
+	// CastMillsKeepLibrary declines a cast of a permanent whose enters
+	// trigger mills the bot's own library (an enters row's
+	// Purpose.SelfMills) when that mill would leave the library under the
+	// floor MillsKeepLibrary keeps (enters_self_mill.go, #8375: Deadbridge
+	// Chant at a library of 7). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:CastMillsKeepLibrary`.
+	CastMillsKeepLibrary bool
 	// ChargeIdleReturns charges a permanent's cast for its enters trigger
 	// that returns a card from the bot's graveyard when no card there is
 	// of its kind: Eternal Witness with an empty graveyard
@@ -386,6 +393,14 @@ type GraveyardConfig struct {
 	// five spells in the graveyard). Off (the baseline and
 	// `heuristic-without:PriceFaceUpReturns`) the return is unpriced.
 	PriceFaceUpReturns bool
+	// PriceFaceUpBody prices the turn_face_up special action by the
+	// creature the face-down permanent becomes, read off the controller's
+	// own CardView.FaceUp: its creature value less the 2/2's
+	// (face_up_body.go, #8172, data89: a cloaked Hellkite Tyrant was
+	// offered face up in 32 windows at +1.00 and turned up in round 11).
+	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
+	// keeps its flat price.
+	PriceFaceUpBody bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -439,6 +454,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardDrainFirst = true
 	// #7175: an optional self-mill keeps the library's floor.
 	c.MillsKeepLibrary = true
+	// #8375: and so does a cast whose enters trigger mills it.
+	c.CastMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
 	// #7150: a sacrifice the end step brings back, and what a returned
@@ -493,6 +510,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = true
 	// #7975: Den Protector's flip is priced by the card it returns.
 	c.PriceFaceUpReturns = true
+	// #8172: and by the creature it turns into.
+	c.PriceFaceUpBody = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -529,6 +548,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.BinnedCardReturnsItself = false
 	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
+	c.CastMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
@@ -550,4 +570,5 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepReanimationTarget = false
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
+	c.PriceFaceUpBody = false
 }

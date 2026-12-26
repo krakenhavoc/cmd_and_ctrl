@@ -67,6 +67,12 @@ type conformanceCase struct {
 	// trigger it queued, which must name that card, and holds it to
 	// declaring the card read.
 	died bool
+	// imprints is died for a step that exiles the dead card with its
+	// source and returns the cards already exiled with it
+	// (ExileDeadCardReturnOthers, #8298). An opponent's card is exiled
+	// with the source first, so the return has something to move, and the
+	// usual checks hold the step to its declaration.
+	imprints bool
 	// grants is a step that registers a keyword record on the item's
 	// subject and emits no event (TheEnteredGainsUntilEOT, #8128): it
 	// needs subject, the probe proves it did something by the subject's
@@ -197,6 +203,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// and "untap all lands you control", and Sword of Fire and Ice's
 	// "2 damage to any target" at a player.
 	"DamagedPlayerDiscardsStep": {step: effects.DamagedPlayerDiscardsStep{N: 1}, damaged: true},
+	// #8379: Sword of Body and Mind's "that player mills ten cards".
+	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
 	"UntapLandsYouControl": {step: effects.UntapLandsYouControl{},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.PushLand(g, me.ID, "Conformance Forest A")
@@ -212,7 +220,10 @@ var footprintConformanceCases = map[string]conformanceCase{
 				}
 			}
 		}},
-	"DamageChosenTargets":           {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
+	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
+	// #8298: Mimic Vat's "exile that card; if you do, return each other
+	// card exiled with it".
+	"ExileDeadCardReturnOthers":     {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
 	"TargetPlayerLosesItemAmount":   {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
 	"DrainEachOpponentGainTheTotal": {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
 	"ExileChosenTarget":             {step: effects.ExileChosenTarget{}, target: true},
@@ -591,6 +602,20 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 			}
 			var dead uuid.UUID
+			if c.imprints {
+				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
+				g.WithWriteLock(func() {
+					if err := g.DestroyPermanentForEffect(dead); err != nil {
+						t.Fatalf("destroying the creature: %v", err)
+					}
+					g.Exile.Cards = append(g.Exile.Cards, game.Card{InstanceID: uuid.New(), Name: "Conformance Imprinted",
+						TypeLine: "Creature — Bear", Owner: opp.ID, Controller: opp.ID,
+						ExiledWith: game.PermissionCardRef{ID: src, Epoch: source.ObjectEpoch}})
+				})
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventLTB, CardID: dead, LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
+				}
+			}
 			if c.died {
 				dead = effectstest.PushBattlefieldCreature(g, opp.ID)
 				g.WithWriteLock(func() {
@@ -700,6 +725,18 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Reads[dead] {
 					t.Error("the step reads the dead card and does not declare it")
+				}
+			case c.imprints:
+				if z := g.FindCardZoneForEffect(dead); z == nil || z.Kind != game.ZoneExile {
+					t.Errorf("the dead card is in %v, want exile", z)
+				}
+				for _, card := range g.Exile.Cards {
+					if card.Name == "Conformance Imprinted" {
+						t.Error("the card exiled with the source before is still in exile, want its owner's graveyard")
+					}
+				}
+				if len(emitted) == 0 {
+					t.Errorf("emitted no event: the probe did nothing, so it proves nothing")
 				}
 			case len(emitted) == 0:
 				t.Errorf("emitted no event: the probe did nothing, so it proves nothing")

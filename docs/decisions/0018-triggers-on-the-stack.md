@@ -7078,3 +7078,68 @@ wire or closure-field change.
   tests still find Feast and Famine beside War and Peace asking.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (forty-third) — Mimic Vat's imprint, with a footprint (#8298) · Accepted · S75
+
+The trig58 audit (#8298) found Mimic Vat's "Whenever a nontoken creature dies, you may exile that card. If you do,
+return each other card exiled with Mimic Vat to its owner's graveyard" written as a closure, so every death batch with
+it asked "The game can't yet compare Mimic Vat's trigger with the others", including one creature dying under Mimic
+Vat and Blood Artist.
+
+1. **`FootprintExileDeadCardWithSource`** ("exile_dead_card_with_source"): the card whose death triggered the item
+   (`Trigger.Event.CardID` on an `EventLTB`) is exiled from its graveyard with the item's source, and every other card
+   exiled with that source goes to its owner's graveyard. The dead card is read, and written while it is in a
+   graveyard; the item reads its own event (`ownReads`). The source is read and written: the link names it, so two
+   such items of one Vat tie on it ("These triggers both change Mimic Vat"), since which card stays exiled depends on
+   the order. Every card now exiled with the source (any object of it, a superset) is written. The graveyards of the
+   dead card's owner and of each returned card's owner are touched beyond a draw, the returned cards reach a graveyard
+   from exile (`graveyardFeed`), and the step emits `EventZoneMove`. Exiled cards are public, so it is in
+   `footprintReveals` and `footprintDecides`' lists: the row's "you may" is decided on what the board shows (#7821).
+   Writing the Vat doesn't make the item a rules item: its triggered and activated abilities don't change how other
+   items resolve (`objectInertLocked`).
+2. **The card.** Mimic Vat's row is now `OptionalAboutIt(On(…, Do(ExileDeadCardReturnOthers{})))`, with the same label,
+   question and slot, so its catalog ref is unchanged. The "if you do" tail keeps its key, `mimic-vat/return-others`
+   (an on-disk identity), now registered by `effects.ExileDeadCardReturnOthers`.
+3. **The argument.** One death under Mimic Vat beside a drain: the imprint touches the dead card, the Vat and the cards
+   exiled with it, and the drain only life totals, so every order is the same game. A batch of the Vat's items alone
+   is copies of one ability, which the #1511 skip doesn't ask about, as before.
+
+Fecundity's row on #8298 waits on the owner question there (a "may" whose chooser is the dying creature's controller).
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileDeadCardReturnOthers` exiles an opponent's dead creature card
+  from the graveyard and returns the card exiled with the source before, within its declaration.
+- `effects/tests/to/trigger_independence_mimic_vat_8298_test.go`: the row declares the step. One death under Mimic Vat
+  and Blood Artist gives no prompt (on the base it asked), the dead card is exiled and the old one returned. Wrath of
+  God over two creatures under Mimic Vat and Blood Artist still asks, on the Vat.
+
+**Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (forty-fourth) — the damaged player's mill, with a footprint (#8379) · Accepted · S75
+
+After #8346, Sword of Body and Mind's "you create a 2/2 green Wolf creature token and that player mills ten cards" was
+still undescribed: its mill was a closure on `Trigger.Event.Target`, so the Sword beside Ohran Frostfang's draw asked.
+
+1. **`FootprintDamagedPlayerMills`** ("damaged_player_mills"): the player the triggering damage was dealt to (the
+   forty-second amendment's `FootprintDamagedPlayerDiscards` player) mills N cards. It is `FootprintMill` for that
+   player: their library and graveyard are touched beyond a draw, the cards reach a graveyard from the library
+   (`graveyardFeed`), and it emits `EventMill` and `EventZoneMove`. A milled card is public, so `footprintReveals`
+   counts it; it decides nothing.
+2. **The card.** The row is now `Do(CreateToken{2/2 green Wolf}, DamagedPlayerMills{N: 10})`, with the same label and
+   slot, and declares `DamageWatch.CombatOnly` (#8177).
+3. **The argument.** The Wolf, the damaged player's mill and a draw of the controller's read nothing the others write.
+   A draw, mill or discard of the damaged player in the batch still asks.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamagedPlayerMills` mills the damaged opponent within its
+  declaration.
+- `effects/tests/to/trigger_independence_body_and_mind_8379_test.go`: the row declares both steps. Body and Mind beside
+  Ohran Frostfang gives no prompt (on the base it asked), with the Wolf, ten cards milled and the draw. Body and Mind
+  beside Feast and Famine still asks.
+
+**Back-out.** Restoring the closure brings the prompt back.

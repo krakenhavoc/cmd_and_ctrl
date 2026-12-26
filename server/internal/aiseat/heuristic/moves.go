@@ -1064,6 +1064,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					}
 					v += vv
 				}
+				// #8338: a row that takes the initiative, at the crown
+				// it takes (initiative_rows.go).
+				if iv := p.initiativeTakeValue(st, row.Purpose); iv > 0 {
+					if !purposed {
+						v, reason, purposed = 0, "activate (take the initiative)", true
+					}
+					v += iv
+				}
 			}
 			if tv, ok := p.teamPumpValue(st, src, row); ok {
 				if !purposed {
@@ -1604,6 +1612,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.xSearchWaits(st, card, cp) {
 		return xSearchDeclined, "cast declined: next turn's X searches for much more (#8076)"
 	}
+	// #8375 (enters_self_mill.go): a permanent whose enters trigger mills
+	// the library under the floor. Face down it has no such trigger.
+	if !castFaceDown(cp) && p.castMillsShort(st, card) {
+		return millCostDeclined, "cast declined: its enters trigger would mill the library too short (#8375)"
+	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).
@@ -1846,6 +1859,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8338: and each venture, at the room it would enter
 		// (venture_value.go).
 		v += p.ventureCastValue(st, card)
+		// #8338: and the initiative its spell text takes
+		// (initiative_rows.go).
+		v += p.initiativeSpellValue(st, card)
 		// #6921: an untargeted pick is removal at the pick the bot
 		// votes for (picked_removal.go).
 		if pv, pick := p.pickedRemovalValue(st, card); pick != nil {
@@ -2888,6 +2904,7 @@ func (p *Policy) turnedFaceUpValue(st *state, c *protocol.CardView) (float64, st
 func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionParams) (float64, string) {
 	v := p.cfg.SpecialActionValue
 	pumpNote := ""
+	bodyNote := ""
 	xNote := ""
 	if sp.XValue > 0 {
 		xNote = " for X=" + strconv.Itoa(sp.XValue)
@@ -2901,6 +2918,11 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 		pv, note := p.turnedFaceUpValue(st, c)
 		v += pv
 		pumpNote = note
+		// #8172: and the creature it becomes (face_up_body.go).
+		if bv := p.faceUpBodyValue(st, c); bv > 0 {
+			v += bv
+			bodyNote = " into " + c.FaceUp.Name
+		}
 	}
 	// S82: a morph cost paid with a card from hand or permanents returned
 	// to hand costs what those are worth, as a cast's costs do.
@@ -2915,7 +2937,7 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 		v -= st.selfReturnCost(st.bf[id])
 	}
 	if sp.Route == "morph" && strings.Contains(m.Label, "megamorph") {
-		return v * 1.1, "turn face up (megamorph, +1/+1 counter)"
+		return v * 1.1, "turn face up (megamorph, +1/+1 counter)" + bodyNote
 	}
-	return v, "special action: turn_face_up" + xNote + pumpNote
+	return v, "special action: turn_face_up" + xNote + bodyNote + pumpNote
 }

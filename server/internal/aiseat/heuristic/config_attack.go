@@ -261,6 +261,15 @@ type AttackConfig struct {
 	// Undermountain Adventurer is priced as its body. On in DefaultConfig;
 	// off in BaselineConfig.
 	PriceInitiativeCasts bool
+	// PriceInitiativeRows prices a spell or an activated row that makes
+	// the bot take the initiative (Purpose.TakesInitiative on the card or
+	// the row: From the Catacombs, Explore the Underdark, Dungeoneer's
+	// Pack; initiative_rows.go, #8338) at CrownCards cards while the bot
+	// doesn't hold it. Off, the arena's
+	// `heuristic-without:PriceInitiativeRows`, the spell is its proxy and
+	// the row the flat ActivateBase. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceInitiativeRows bool
 	// AttackDrawsCheckLibrary keeps home an attacker whose own
 	// mandatory attack trigger (a declared self_attacks row's Draws)
 	// draws the bot more cards than its library holds
@@ -387,6 +396,16 @@ type AttackConfig struct {
 	// every cast (mana_sink.go). Off (the baseline) the row keeps
 	// ActivateBase.
 	PriceExtraCombatRows bool
+	// PriceEachCombatUntaps prices a spell whose added combats each untap
+	// the creatures that attacked this turn (`each_combat`, Full
+	// Throttle's "at the beginning of each combat this turn, untap all
+	// creatures that attacked this turn"; extra_combat_cast.go, #8300) by
+	// the attacks of every creature that can swing in them, before combat
+	// or after it, with LethalBonus when they kill a seat. Off, the
+	// arena's `heuristic-without:PriceEachCombatUntaps`, the cast keeps the
+	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceEachCombatUntaps bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -988,6 +1007,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceCrownCasts = true
 	// #8332: and the initiative's.
 	c.PriceInitiativeCasts = true
+	// #8338: and a spell's or an activated row's.
+	c.PriceInitiativeRows = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -1022,6 +1043,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceExtraCombatCasts = true
 	// #8300: and an activated row's.
 	c.PriceExtraCombatRows = true
+	// #8300: and Full Throttle's, whose combats each untap the attackers.
+	c.PriceEachCombatUntaps = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1259,6 +1282,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceAttackDoubling = false
 	c.PriceCrownCasts = false
 	c.PriceInitiativeCasts = false
+	c.PriceInitiativeRows = false
 	c.AttackDrawsCheckLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
@@ -1279,6 +1303,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ExtraTurnSkipsCrackBack = false
 	c.PriceExtraCombatCasts = false
 	c.PriceExtraCombatRows = false
+	c.PriceEachCombatUntaps = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false

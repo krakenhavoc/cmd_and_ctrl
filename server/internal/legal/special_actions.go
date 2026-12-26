@@ -459,14 +459,15 @@ func turnFaceUpOffers(offers []game.SpecialAction) int {
 
 // payToCancelMoves offers each "… unless they pay {N} before that step"
 // payment waiting on the seat (#6220, game/pay_to_cancel.go) that it can
-// afford, priced with the zero spend context the engine pays it with. Any
+// afford, priced as an effect's cost (game.EffectCostSpend, #8371), as
+// the engine pays it. Any
 // time the seat has priority, split second or not: paying is neither a
 // cast nor an activation.
 func (e *enumerator) payToCancelMoves() {
 	g := e.g
 	for _, o := range g.PayToCancelOffersLocked(e.seat) {
 		cost, ok := g.PayToCancelCostForEffect(e.seat, o.ID)
-		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+		if !ok || !e.canPay(cost, 0, game.EffectCostSpend(game.SpendPurposeUnknown)) {
 			continue
 		}
 		label := "Pay " + o.Cost
@@ -489,14 +490,14 @@ func (e *enumerator) payToCancelMoves() {
 }
 
 // ransomMoves offers each ransom on a card the seat owns in exile (S9-12,
-// game/ransom.go) that it can afford, priced with the zero spend context
-// the engine pays it with. Any time the seat has priority, split second
+// game/ransom.go) that it can afford, priced as an effect's cost
+// (game.EffectCostSpend, #8371), as the engine pays it. Any time the seat has priority, split second
 // or not.
 func (e *enumerator) ransomMoves() {
 	g := e.g
 	for _, o := range g.RansomOffersLocked(e.seat) {
 		cost, ok := g.RansomCostForEffect(e.seat, o.CardID)
-		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+		if !ok || !e.canPay(cost, 0, game.EffectCostSpend(game.SpendPurposeUnknown)) {
 			continue
 		}
 		e.add(Move{
@@ -519,9 +520,10 @@ func (e *enumerator) ransomMoves() {
 // instant. If you do, prevent the next 1 damage that would be dealt to that
 // permanent or player this turn" payment the seat holds (S82, #5458,
 // Guardian Angel; game/pay_to_prevent.go) while the engine's timing allows
-// it and the seat can afford it, priced with the zero spend context the
-// engine pays it with. The payment may be made any number of times, so the
-// move stays on offer after it is taken.
+// it and the seat can afford it, priced as an effect's cost
+// (game.EffectCostSpend, #8371), as the engine pays it. The payment may
+// be made any number of times, so the move stays on offer after it is
+// taken.
 func (e *enumerator) payToPreventMoves() {
 	g := e.g
 	if !g.SpecialActionTimingOKLocked(e.seat, game.Card{}, game.SpecialActionPayToPrevent) {
@@ -529,7 +531,7 @@ func (e *enumerator) payToPreventMoves() {
 	}
 	for _, o := range g.PayToPreventOffersLocked(e.seat) {
 		cost, ok := g.PayToPreventCostForEffect(e.seat, o.Target)
-		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+		if !ok || !e.canPay(cost, 0, game.EffectCostSpend(game.SpendPurposeUnknown)) {
 			continue
 		}
 		label := "Pay " + o.Cost + ": prevent the next " + strconv.Itoa(o.Amount) + " damage to " + o.TargetName

@@ -30,6 +30,7 @@ func init() {
 			Label:        "{2}, {T}, Sacrifice this artifact: You take the initiative, gain 3 life, draw a card, and create a Treasure token. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{2}"), effects.TapCost(), effects.SacrificeThis()),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{TakesInitiative: true}, // #8338
 			Effect: effects.Do(
 				effects.TakeTheInitiative{},
 				effects.GainLife{Amount: 3},

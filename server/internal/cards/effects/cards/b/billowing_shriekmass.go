@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Billowing Shriekmass — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Billowing Shriekmass — mill three cards", effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
 		},
 		Static: []game.StaticAbility{effects.FraThresholdSelfPT(2, 1)},
 	})
