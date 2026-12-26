@@ -7259,3 +7259,31 @@ watches the extra token entering is a reactor on its own. No snapshot, wire or c
   Stridehangar still asks, because the Thopter is a creature; without the added entry it would not.
 
 **Back-out.** Removing the adders' `ScalesOnly` brings the prompts back.
+
+## Amendment 2026-12-26 (forty-sixth) — a God's own type removal doesn't type an entering token (#8383) · Accepted · S75
+
+The trig64 audit (#8383) found `boardChangesTypesLocked` reading any layer-4 static as one that could make an entering
+token a creature or a land, which turns off every entry filter (`EntryWatch.Creature`, the fortieth amendment; `Land`,
+#3556). A Theros God's "isn't a creature unless your devotion to X is five or more" is one, but it applies to the God
+alone. On seed 64640800, turn 4, Captain Lannery Storm's Treasure beside Goldspan Dragon's Treasure asked "Purphoros
+watches permanents entering the battlefield".
+
+1. **`StaticAbility.SelfOnly`** declares that `AppliesTo` is true of no object but the static's own source.
+   `boardChangesTypesLocked` reads past such a static: a token entering the battlefield is a new object, never the
+   source. Leaving it unset is always safe and costs a prompt.
+2. **Declared on** the Gods' devotion gates: `effects.GodUnlessDevotion`, `GodUnlessDevotionToColors`, and the
+   hand-written gates of Heliod, Sun-Crowned, Thassa, Deep-Dwelling and Thassa, God of the Sea.
+3. **The probe.** `TestSelfOnlyStaticsApplyToTheirSourceOnly` seeds each declaring card beside a second copy of it, a
+   Bear on each side and two tokens, and asks `AppliesTo` of each at low and at high devotion: true only of the source,
+   and of the source at least once. `TestAWrongSelfOnlyDeclarationIsCaught` shows it refuses a static over the
+   controller's creatures, over every card of its name, over tokens, and one that applies to nothing.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_god_self_type_8383_test.go`: Prosperous Innkeeper entering beside Purphoros,
+  Soul Warden and Impact Tremors gives no prompt (on the base it asked "Purphoros watches permanents entering the
+  battlefield"), and the opponent loses 3. Under March of the Machines the same board still asks.
+
+**Back-out.** Removing the `SelfOnly` skip in `boardChangesTypesLocked` brings the prompts back.
