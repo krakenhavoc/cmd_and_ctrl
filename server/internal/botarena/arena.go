@@ -10392,6 +10392,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 	}
 	sum := Summary{Config: describeConfig(cfg), Started: time.Now(), PerPolicy: map[string]*PolicyTotals{}}
 	acc := newRunAcc(len(cfg.Seats))
+	if cfg.TwoHeadedGiant {
+		acc.twoHeadedGiant()
+	}
 	started := time.Now()
 	for i := 0; i < cfg.Games; i++ {
 		if err := ctx.Err(); err != nil {
