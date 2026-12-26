@@ -273,6 +273,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		Counters:              map[string]int{"+1/+1": 1},
 		IsCommander:           true,
 		IsCompanion:           true,
+		IsSignatureSpell:      true,
 		AttractionLights:      []int{2, 6},
 		Sprocket:              2,
 		Stickers:              []StickerView{{Kind: "ability", Text: "Menace", TicketCost: 2, Sheet: "Night Brushwagg Ringmaster"}},

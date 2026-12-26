@@ -1167,8 +1167,15 @@
         {tokenMark.label}
       </span>
     {/if}
-    {#if card.is_commander}
+    {#if card.is_commander && !card.is_signature_spell}
       <span class="badge cmd" aria-hidden="true">CMD</span>
+    {/if}
+    {#if card.is_signature_spell}
+      <!-- #8522: an Oathbreaker deck's signature spell, where CMD sits on
+           its Oathbreaker. -->
+      <span class="badge cmd sig" title={L.signatureSpellBadge} aria-label={L.signatureSpellBadge}
+        >SIG</span
+      >
     {/if}
     {#if card.goaded_by}
       <span class="badge goad" title="goaded" aria-label="goaded">GOAD</span>

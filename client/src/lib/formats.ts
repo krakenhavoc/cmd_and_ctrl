@@ -13,7 +13,7 @@
 import { L } from "./labels";
 
 /** A format's wire name. */
-export type FormatID = "commander" | "standard" | "limited";
+export type FormatID = "commander" | "standard" | "oathbreaker" | "limited";
 
 export interface FormatInfo {
   id: FormatID;
@@ -59,6 +59,21 @@ const STANDARD: FormatInfo = {
     "https://archidekt.com/decks/123456\n\n— or paste the list —\n\nDeck:\n4 Llanowar Elves\n4 Giant Growth\n22 Forest\n...\n\nSideboard:\n2 Naturalize\n...",
 };
 
+// Oathbreaker (#8522): a planeswalker leads the deck, with an instant or
+// sorcery as its signature spell beside it in the command zone.
+const OATHBREAKER: FormatInfo = {
+  id: "oathbreaker",
+  name: L.formatOathbreaker,
+  blurb: "up to 4 players, 20 life, 60-card decks led by a planeswalker and its signature spell",
+  seats: 4,
+  startingLife: 20,
+  hasCommander: true,
+  deckRules:
+    "Every deck is validated against Oathbreaker rules — exactly 60 cards counting the Oathbreaker and its signature spell, singleton, the Oathbreaker's color identity, the Oathbreaker banned list — whichever way it arrives. List the planeswalker and the instant or sorcery under Commander or Signature Spell.",
+  pastePlaceholder:
+    "https://archidekt.com/decks/123456\n\n— or paste the list —\n\nOathbreaker:\n1 Chandra, Torch of Defiance\n\nSignature Spell:\n1 Lightning Bolt\n\nDeck:\n1 Sol Ring\n...",
+};
+
 // Limited is a draft's format (ADR 0222 §6, #5440): a table of it is
 // opened by a draft for one of its matches, with both decks already
 // seated. It is never in the picker and no deck is ever pasted for it,
@@ -76,7 +91,7 @@ const LIMITED: FormatInfo = {
 };
 
 /** Every format a table can be made in, in the order the picker lists them: Commander first. */
-export const FORMATS: readonly FormatInfo[] = [COMMANDER, STANDARD];
+export const FORMATS: readonly FormatInfo[] = [COMMANDER, STANDARD, OATHBREAKER];
 
 /** Every format a table can have, the picker's and a draft's. */
 const KNOWN: readonly FormatInfo[] = [...FORMATS, LIMITED];

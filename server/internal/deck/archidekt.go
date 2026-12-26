@@ -124,7 +124,8 @@ const (
 func archidektBoard(categories []string) board {
 	for _, cat := range categories {
 		switch strings.ToLower(strings.TrimSpace(cat)) {
-		case "commander":
+		case "commander", "oathbreaker", "signature spell":
+			// #8522: an Oathbreaker deck's two command-zone cards.
 			return boardCommander
 		case "sideboard":
 			return boardSideboard

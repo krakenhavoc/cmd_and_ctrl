@@ -59,7 +59,9 @@
         class="slot"
         title={card.known_by_you === false
           ? "Secret commander · command zone"
-          : `${card.name} · command zone`}
+          : card.is_signature_spell
+            ? `${card.name} · ${L.signatureSpellBadge} · command zone`
+            : `${card.name} · command zone`}
       >
         <Card {card} onClick={browse} />
         {#if tax > 0}

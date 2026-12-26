@@ -137,7 +137,11 @@ func parseSectionHeader(line string) (section, bool) {
 	// Headers end in ':' — strip for comparison.
 	lower := strings.ToLower(strings.TrimSuffix(line, ":"))
 	switch lower {
-	case "commander", "commanders":
+	case "commander", "commanders",
+		// #8522: an Oathbreaker list's signature spell. It is read as a
+		// command-zone row; the deck check tells the spell from the
+		// Oathbreaker by its type (oathbreaker.go).
+		"oathbreaker", "signature spell", "signature spells":
 		return sectionCommander, true
 	case "deck", "mainboard", "main", "main deck", "maindeck":
 		return sectionMain, true

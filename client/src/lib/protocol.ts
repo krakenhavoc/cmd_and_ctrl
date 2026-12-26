@@ -6781,6 +6781,9 @@ export interface CardView extends CastSurfaceView {
   // ADR 0172 §3: a deck's revealed companion, outside the game or after
   // it has come into the game. Public; drives the "Companion" badge.
   is_companion?: boolean;
+  // #8522: an Oathbreaker deck's signature spell. Public; drives the
+  // "Signature spell" tag in the command zone.
+  is_signature_spell?: boolean;
   // ADR 0207: the numbers lit up on an Attraction (CR 717.1), ascending.
   // A roll to visit that matches one visits it. Absent on every other card.
   attraction_lights?: number[];
