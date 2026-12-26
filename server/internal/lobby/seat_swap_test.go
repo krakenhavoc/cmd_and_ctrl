@@ -10,6 +10,9 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
 )
 
 func (s *seatRemoveStack) swap(t *testing.T, gameID, a, b uuid.UUID, token string) *http.Response {
@@ -107,5 +110,52 @@ func TestClientConfigReportsTwoHeadedGiantOffer(t *testing.T) {
 	}
 	if body.Features.TwoHeadedGiant != twoHeadedGiantOffered {
 		t.Fatalf("two_headed_giant = %v, want %v", body.Features.TwoHeadedGiant, twoHeadedGiantOffered)
+	}
+}
+
+// ADR 0248: the engine's Two-Headed Giant refusals reach the client as
+// the status its controls expect.
+func TestTwoHeadedGiantErrorStatuses(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want int
+	}{
+		{game.ErrTwoHeadedGiantNotOffered, http.StatusBadRequest},
+		{game.ErrTwoHeadedGiantLocked, http.StatusUnprocessableEntity},
+		{game.ErrTwoHeadedGiantSeats, http.StatusConflict},
+		{game.ErrTwoHeadedGiantArchenemy, http.StatusConflict},
+		{ErrSwapNotSeated, http.StatusUnprocessableEntity},
+		{ErrNotSeatArranger, http.StatusForbidden},
+	} {
+		rec := httptest.NewRecorder()
+		writeLobbyError(rec, tc.err)
+		if rec.Code != tc.want {
+			t.Errorf("%v: status %d, want %d", tc.err, rec.Code, tc.want)
+		}
+	}
+}
+
+// The lobby's GameMeta caches the engine's Two-Headed Giant setting, so
+// the list can pair a table's seats into teams. The option is turned on
+// in the engine directly while the lobby refuses it (ADR 0248 §7).
+func TestGameMetaCachesTwoHeadedGiant(t *testing.T) {
+	l := NewLobby(ws.NewRoomManager(quietLogger(), ""))
+	meta, err := l.Create("giants")
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := true
+	l.mu.Lock()
+	g := l.games[meta.ID].room.Game
+	l.mu.Unlock()
+	if err := g.UpdateSettings(uuid.Nil, game.SettingsPatch{TwoHeadedGiant: &on}); err != nil {
+		t.Fatal(err)
+	}
+	away := 5
+	if _, err := l.UpdateSettings(meta.ID, uuid.Nil, game.SettingsPatch{AwayAfter: &away}); err != nil {
+		t.Fatal(err)
+	}
+	if !mustGet(t, l, meta.ID).TwoHeadedGiant {
+		t.Fatal("GameMeta.TwoHeadedGiant is false after the engine turned the option on")
 	}
 }

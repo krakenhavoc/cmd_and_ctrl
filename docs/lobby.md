@@ -2089,7 +2089,7 @@ body, or `{}`, is the plain one. See [Scheduled tables](#scheduled-tables-adr-02
 | 400 | a body that is not JSON |
 | 403 | not a seat in this game |
 | 404 | game not found |
-| 409 | not enough players (min 2), or one or more seats haven't uploaded a deck, or a Planechase table whose communal planar deck the server cannot build (no card database, or fewer cards than CR 901.15a's minimum); or the table has been archived (`code: "game_closed"`); or seats are still held (`code: "seats_held"`) |
+| 409 | not enough players (min 2), or a Two-Headed Giant table without exactly four seats or with Archenemy on (ADR 0248), or one or more seats haven't uploaded a deck, or a Planechase table whose communal planar deck the server cannot build (no card database, or fewer cards than CR 901.15a's minimum); or the table has been archived (`code: "game_closed"`); or seats are still held (`code: "seats_held"`) |
 
 ### Rematch: `POST /games/{id}/rematch`, `/rematch/accept`, `/rematch/leave` (ADR 0164, #3285)
 
@@ -2849,7 +2849,7 @@ remove a seat may swap one: the host, the signed-in creator or an admin.
 Naming the same seat twice changes nothing. Returns the updated `GameMeta`.
 
 Seat order matters most at a Two-Headed Giant table
-(ADR 0248), whose teams come from
+([ADR 0248](decisions/0248-two-headed-giant-and-the-team-seam.md)), whose teams come from
 the seat: the first two seats are one team and the last two the other.
 Seats close up when one is freed, so a swap is the move that always works.
 A bot joins a team by being added (it takes the next free seat) and then

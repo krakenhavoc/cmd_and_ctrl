@@ -5396,6 +5396,10 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, ErrAlreadySeated),
 		errors.Is(err, ErrDeckNotUploaded),
 		errors.Is(err, game.ErrNotEnoughPlayers),
+		// ADR 0248: a Two-Headed Giant table starts with exactly four
+		// seats (CR 810.1) and without Archenemy.
+		errors.Is(err, game.ErrTwoHeadedGiantSeats),
+		errors.Is(err, game.ErrTwoHeadedGiantArchenemy),
 		// ADR 0216 §2: a Planechase table whose communal planar deck
 		// the server cannot build does not start.
 		errors.Is(err, game.ErrNoPlanarCards),
