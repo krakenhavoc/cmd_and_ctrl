@@ -60,6 +60,13 @@ type AnswerConfig struct {
 	// bot120). Off (the baseline and
 	// `heuristic-without:KeepSorceryAnswers`) only instants are kept.
 	KeepSorceryAnswers bool
+	// KeepOverloadAnswers holds the single-target cast of a card whose
+	// overload declares a sweep (Cyclonic Rift, Vandalblast, Damn) to
+	// KeepAnswers' whole bar, not a share of it (keep_overload.go, #8438,
+	// bot165). Off (the baseline and
+	// `heuristic-without:KeepOverloadAnswers`) the answers beside it share
+	// the bar with it.
+	KeepOverloadAnswers bool
 	// KeepAnswerThreat is the removal price a target needs for the bot's
 	// only instant answer (keep_answers.go).
 	KeepAnswerThreat float64
@@ -1250,6 +1257,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
 	c.KeepSorceryAnswers = true
+	// #8438: and an overload card on its own bar.
+	c.KeepOverloadAnswers = true
 	// #6696: a counter at Grave Pact by the creatures it takes.
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
@@ -1476,6 +1485,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
+	c.KeepOverloadAnswers = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
