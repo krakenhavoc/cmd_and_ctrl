@@ -421,7 +421,7 @@ func (g *Game) blockDefenderRefusalLocked(attacker, blocker *Card) BlockRefusal 
 	// CR 805.10d (ADR 0248 §7): under shared team turns either player of
 	// the defending team may block a creature attacking either of them,
 	// their planeswalkers or the battles they protect.
-	if defender != uuid.Nil && g.AreTeammates(defender, blocker.Controller) {
+	if g.DefendsWith(defender, blocker.Controller) {
 		return BlockOK
 	}
 	return BlockRefusal{Reason: BlockReasonNotDefending, Source: attacker.InstanceID}

@@ -166,6 +166,12 @@ type TableSettings struct {
 	// game is active: Start seats the teams. omitempty keeps every other
 	// table's snapshot byte-identical.
 	TwoHeadedGiant bool `json:"twoHeadedGiant,omitempty"`
+	// Emperor plays the game as the Emperor variant (CR 809, ADR 0250):
+	// two teams of three, an emperor between two generals, with limited
+	// ranges of influence and deployable creatures. Fixed once the game
+	// is active: Start seats the teams. omitempty keeps every other
+	// table's snapshot byte-identical.
+	Emperor bool `json:"emperor,omitempty"`
 	// Format is the table's format (ADR 0222 §1, format.go). Read it
 	// only through EffectiveFormat or FormatSpec: the stored zero value
 	// is Commander, which is what a snapshot written before the field
@@ -240,6 +246,9 @@ type SettingsPatch struct {
 	Archenemy *int `json:"archenemy,omitempty"`
 	// TwoHeadedGiant is refused after Start (ErrTwoHeadedGiantLocked).
 	TwoHeadedGiant *bool `json:"two_headed_giant,omitempty"`
+	// Emperor is refused after Start (ErrEmperorLocked), and on a table
+	// whose format seats two (ErrEmperorFormat).
+	Emperor *bool `json:"emperor,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
 	// seats are taken than the format has (ErrFormatSeats). A change
 	// with no StartingLife beside it also sets the format's own
@@ -368,6 +377,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.TwoHeadedGiant != nil && *patch.TwoHeadedGiant != g.Settings.TwoHeadedGiant && g.State != StateLobby {
 		return ErrTwoHeadedGiantLocked
 	}
+	if patch.Emperor != nil && *patch.Emperor != g.Settings.Emperor && g.State != StateLobby {
+		return ErrEmperorLocked
+	}
 	old := g.Settings
 	next := old
 	if patch.Format != nil {
@@ -381,7 +393,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 			if spec.DraftOnly || old.FormatSpec().DraftOnly {
 				return fmt.Errorf("%w: %s %q is set by a draft, not chosen", ErrInvalidSetting, SettingFormat, FormatLimited)
 			}
-			if len(g.Seats) > spec.MaxSeats {
+			if probe := (TableSettings{Format: storedFormat(spec.Format), Emperor: old.Emperor}); len(g.Seats) > probe.SeatCap() {
 				return ErrFormatSeats
 			}
 			next.Format = storedFormat(spec.Format)
@@ -443,6 +455,17 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.TwoHeadedGiant != nil {
 		next.TwoHeadedGiant = *patch.TwoHeadedGiant
 	}
+	if patch.Emperor != nil {
+		next.Emperor = *patch.Emperor
+	}
+	// ADR 0250 §1: six seats need a multiplayer format, and turning the
+	// option off must not leave more seats than the format has.
+	if next.Emperor && next.FormatSpec().MaxSeats < MaxPlayers {
+		return ErrEmperorFormat
+	}
+	if len(g.Seats) > next.SeatCap() {
+		return ErrFormatSeats
+	}
 	if patch.AwayAfter != nil {
 		next.AwayAfter = *patch.AwayAfter
 		if next.AwayAfter == 0 {
@@ -496,6 +519,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingCasual, strconv.FormatBool(old.Casual), strconv.FormatBool(next.Casual))
 	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
 	emit(SettingTwoHeadedGiant, strconv.FormatBool(old.TwoHeadedGiant), strconv.FormatBool(next.TwoHeadedGiant))
+	emit(SettingEmperor, strconv.FormatBool(old.Emperor), strconv.FormatBool(next.Emperor))
 	return nil
 }
 

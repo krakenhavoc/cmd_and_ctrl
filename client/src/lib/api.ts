@@ -71,6 +71,9 @@ export interface GameMeta {
   // #8521 (ADR 0248): a Two-Headed Giant table, whose seats pair into
   // teams (lib/teams.ts). Absent at a free-for-all table.
   two_headed_giant?: boolean;
+  // #8523 (ADR 0250): an Emperor table, six seats in two teams of three
+  // with the emperor in the middle (lib/teams.ts). Absent elsewhere.
+  emperor?: boolean;
   // How many seats the table's format has; absent at a four-seat table.
   // Read it through tableSeats (formats.ts).
   max_seats?: number;
@@ -407,6 +410,8 @@ export async function createGame(
     planechase?: boolean;
     // #8521 (ADR 0248): a Two-Headed Giant table, where the server offers it.
     twoHeadedGiant?: boolean;
+    // #8523 (ADR 0250): an Emperor table, where the server offers it.
+    emperor?: boolean;
     casual?: boolean;
     format?: string;
     // ADR 0222 §3: 3 for a best-of-three, at a format that plays matches.
@@ -421,6 +426,7 @@ export async function createGame(
     results?: boolean;
     planechase?: boolean;
     two_headed_giant?: boolean;
+    emperor?: boolean;
     casual?: boolean;
     format?: string;
     best_of?: number;
@@ -431,6 +437,7 @@ export async function createGame(
   if (opts.results) body.results = true;
   if (opts.planechase) body.planechase = true;
   if (opts.twoHeadedGiant) body.two_headed_giant = true;
+  if (opts.emperor) body.emperor = true;
   if (opts.casual) body.casual = true;
   if (opts.format && opts.format !== "commander") body.format = opts.format;
   if (opts.bestOf === 3) body.best_of = 3;

@@ -1,0 +1,417 @@
+package game
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math/rand/v2"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/google/uuid"
+)
+
+// emperor_test.go: the Emperor variant (ADR 0250), one test per cited
+// rule of the pinned CR (2026-09-25).
+
+// newEmperorLobby seats `seats` players with the option on.
+func newEmperorLobby(t *testing.T, seats int) *Game {
+	t.Helper()
+	g := NewGame()
+	on := true
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on}); err != nil {
+		t.Fatalf("UpdateSettings: %v", err)
+	}
+	for i := range seats {
+		if _, err := g.AddPlayer(fmt.Sprintf("P%d", i+1), buildTestDeck(fmt.Sprintf("Commander %d", i+1))); err != nil {
+			t.Fatalf("AddPlayer %d: %v", i+1, err)
+		}
+	}
+	return g
+}
+
+// newEmperorGame is a started six-seat Emperor game with every hand kept.
+func newEmperorGame(t *testing.T) *Game {
+	t.Helper()
+	g := newEmperorLobby(t, EmperorSeats)
+	if err := g.Start(rand.New(rand.NewPCG(1, 2))); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	keepAllFromStart(t, g)
+	return g
+}
+
+// CR 809.1: two teams of three. The table seats six only with the option
+// on, Start refuses any other count, and the option can't sit beside
+// another variant that seats the table or in a two-seat format.
+func TestEmperorStartRefusals(t *testing.T) {
+	g := newEmperorLobby(t, 5)
+	if err := g.Start(rand.New(rand.NewPCG(1, 2))); !errors.Is(err, ErrEmperorSeats) {
+		t.Errorf("5 seats: Start = %v, want ErrEmperorSeats", err)
+	}
+	if g.State != StateLobby {
+		t.Errorf("a refused Start moved the table to %s", g.State)
+	}
+	off := false
+	if err := g.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &off}); !errors.Is(err, ErrFormatSeats) {
+		t.Errorf("turning Emperor off with five seated = %v, want ErrFormatSeats", err)
+	}
+	if _, err := g.AddPlayer("P6", buildTestDeck("Commander 6")); err != nil {
+		t.Fatalf("sixth seat: %v", err)
+	}
+	if _, err := g.AddPlayer("P7", buildTestDeck("Commander 7")); !errors.Is(err, ErrGameFull) {
+		t.Errorf("seventh seat = %v, want ErrGameFull", err)
+	}
+	if got := g.SeatCap(); got != EmperorSeats {
+		t.Errorf("SeatCap %d, want %d", got, EmperorSeats)
+	}
+
+	// Without the option a Commander table still stops at four.
+	ffa := NewGame()
+	for i := range MaxPlayers {
+		if _, err := ffa.AddPlayer(fmt.Sprintf("Q%d", i), buildTestDeck("C")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := ffa.AddPlayer("Q5", buildTestDeck("C")); !errors.Is(err, ErrGameFull) {
+		t.Errorf("fifth seat without Emperor = %v, want ErrGameFull", err)
+	}
+
+	on := true
+	for name, patch := range map[string]SettingsPatch{
+		"two-headed giant": {TwoHeadedGiant: &on},
+		"archenemy":        {Archenemy: new(1)},
+	} {
+		g := newEmperorLobby(t, EmperorSeats)
+		if err := g.UpdateSettings(uuid.Nil, patch); err != nil {
+			t.Fatal(err)
+		}
+		if err := g.Start(rand.New(rand.NewPCG(1, 2))); !errors.Is(err, ErrEmperorVariant) {
+			t.Errorf("with %s: Start = %v, want ErrEmperorVariant", name, err)
+		}
+	}
+
+	std := NewGame()
+	f := FormatStandard
+	if err := std.UpdateSettings(uuid.Nil, SettingsPatch{Format: &f}); err != nil {
+		t.Fatal(err)
+	}
+	if err := std.UpdateSettings(uuid.Nil, SettingsPatch{Emperor: &on}); !errors.Is(err, ErrEmperorFormat) {
+		t.Errorf("Emperor at a Standard table = %v, want ErrEmperorFormat", err)
+	}
+}
+
+// CR 809.2: each team sits together with its emperor in the middle. CR
+// 809.7: nothing is shared, so each player keeps their own life total.
+func TestEmperorTeamsAndSeating(t *testing.T) {
+	g := newEmperorGame(t)
+	var teams []int
+	var emperors []int
+	for i, p := range g.Seats {
+		teams = append(teams, p.Team)
+		if g.IsEmperorLocked(p) {
+			emperors = append(emperors, i)
+		}
+		if p.Life != StartingLife {
+			t.Errorf("seat %d life %d, want its own %d", i, p.Life, StartingLife)
+		}
+	}
+	if want := []int{1, 1, 1, 2, 2, 2}; !slices.Equal(teams, want) {
+		t.Errorf("teams %v, want %v", teams, want)
+	}
+	if want := []int{1, 4}; !slices.Equal(emperors, want) {
+		t.Errorf("emperors on seats %v, want %v", emperors, want)
+	}
+	if len(g.Teams) != 0 {
+		t.Errorf("an Emperor table has shared team totals %+v", g.Teams)
+	}
+	if !g.AreTeammates(g.Seats[0].ID, g.Seats[2].ID) || g.IsOpponent(g.Seats[0].ID, g.Seats[1].ID) || !g.IsOpponent(g.Seats[2].ID, g.Seats[3].ID) {
+		t.Error("CR 102.3: a team's three players are teammates and the other team's are opponents")
+	}
+	teamDamage(t, g, g.Seats[0], 5)
+	if got := lives(g); !slices.Equal(got, []int{35, 40, 40, 40, 40, 40}) {
+		t.Errorf("after 5 to seat 0: %v, want only seat 0 lower", got)
+	}
+}
+
+// CR 809.3a, 801.2, 801.2b: an emperor's range of influence is 2 and a
+// general's 1, and every player is within their own.
+func TestEmperorRangesOfInfluence(t *testing.T) {
+	g := newEmperorGame(t)
+	reach := func(from int) []int {
+		var out []int
+		for i, p := range g.Seats {
+			if g.WithinInfluenceLocked(g.Seats[from].ID, p.ID) {
+				out = append(out, i)
+			}
+		}
+		return out
+	}
+	cases := map[int][]int{
+		0: {0, 1, 5},       // a general: one seat each way
+		1: {0, 1, 2, 3, 5}, // an emperor: two each way, never seat 4
+		2: {1, 2, 3},
+		4: {0, 2, 3, 4, 5},
+	}
+	for seat, want := range cases {
+		if got := reach(seat); !slices.Equal(got, want) {
+			t.Errorf("seat %d reaches %v, want %v", seat, got, want)
+		}
+	}
+	if r := g.RangeOfInfluenceLocked(g.Seats[1]); r != EmperorRangeOfInfluence {
+		t.Errorf("emperor range %d", r)
+	}
+	if r := g.RangeOfInfluenceLocked(g.Seats[3]); r != GeneralRangeOfInfluence {
+		t.Errorf("general range %d", r)
+	}
+	ffa := newFourPlayerActiveGame(t)
+	if ffa.RangeOfInfluenceLocked(ffa.Seats[0]) != 0 || !ffa.WithinInfluenceLocked(ffa.Seats[0].ID, ffa.Seats[2].ID) {
+		t.Error("a free-for-all table has no limited range")
+	}
+}
+
+// CR 801.4: a player, or an object controlled by a player, outside the
+// range of influence of a spell's or ability's controller can't be its
+// target.
+func TestEmperorTargetsOnlyWithinRange(t *testing.T) {
+	g := newEmperorGame(t)
+	src := TargetSource{Controller: g.Seats[1].ID}
+	if g.canPlayerBeTargetedByLocked(g.Seats[4], src) {
+		t.Error("the emperor on seat 1 can target the other emperor, three seats away")
+	}
+	if !g.canPlayerBeTargetedByLocked(g.Seats[3], src) {
+		t.Error("the emperor on seat 1 can't target the general on seat 3, two seats away")
+	}
+	var far, near uuid.UUID
+	g.WithWriteLock(func() {
+		far = pushReadyAttackerForTest(g, g.Seats[4].ID, "Far Bear", 2)
+		near = pushReadyAttackerForTest(g, g.Seats[3].ID, "Near Bear", 2)
+	})
+	spec := &TargetSpec{Zones: []ZoneKind{ZoneBattlefield}, Players: true}
+	if g.targetLegalLocked(src, spec, TargetRef{Kind: TargetCard, ID: far}) {
+		t.Error("a creature the far emperor controls is a legal target")
+	}
+	if !g.targetLegalLocked(src, spec, TargetRef{Kind: TargetCard, ID: near}) {
+		t.Error("a creature the near general controls is not a legal target")
+	}
+	general := TargetSource{Controller: g.Seats[0].ID}
+	if g.targetLegalLocked(general, spec, TargetRef{Kind: TargetPlayer, ID: g.Seats[4].ID}) || !g.targetLegalLocked(general, spec, TargetRef{Kind: TargetPlayer, ID: g.Seats[5].ID}) {
+		t.Error("the general on seat 0 should reach seat 5 and not seat 4")
+	}
+}
+
+// CR 809.3c (and 801.3): a player can attack only an opponent seated
+// immediately next to them, so an emperor between two generals can't
+// attack at all, and a general attacks the general beside them.
+func TestEmperorAttacksOnlyNextDoor(t *testing.T) {
+	g := newEmperorGame(t)
+	targets := func(seat int) []int {
+		var out []int
+		for _, tr := range g.AttackTargetsForEffect(g.Seats[seat].ID) {
+			if tr.Kind == AttackTargetPlayer {
+				out = append(out, g.playerByIDLocked(tr.ID).Seat)
+			}
+		}
+		return out
+	}
+	for seat, want := range map[int][]int{0: {5}, 1: nil, 2: {3}, 3: {2}, 4: nil, 5: {0}} {
+		if got := targets(seat); !slices.Equal(got, want) {
+			t.Errorf("seat %d may attack %v, want %v", seat, got, want)
+		}
+	}
+	if err := g.canAttackTargetLocked(g.Seats[1].ID, g.Seats[3].ID); !errors.Is(err, ErrIllegalAttackTarget) {
+		t.Errorf("the emperor attacking a general two seats away = %v, want ErrIllegalAttackTarget", err)
+	}
+	if err := g.canAttackTargetLocked(g.Seats[0].ID, g.Seats[1].ID); !errors.Is(err, ErrIllegalAttackTarget) {
+		t.Errorf("a general attacking their own emperor = %v, want ErrIllegalAttackTarget", err)
+	}
+}
+
+// CR 801.2c: who is within range is fixed as each turn begins. A general
+// who leaves mid-turn still stands between the emperor and the next seat
+// until the next turn begins; from then the emperor sits next to the
+// opposing general (CR 809.3c).
+func TestEmperorRangeIsFixedAsEachTurnBegins(t *testing.T) {
+	g := newEmperorGame(t)
+	if err := g.Concede(g.Seats[2].ID); err != nil {
+		t.Fatal(err)
+	}
+	if g.State != StateActive {
+		t.Fatalf("a general's concession ended the game (%s)", g.State)
+	}
+	if err := g.canAttackTargetLocked(g.Seats[1].ID, g.Seats[3].ID); err == nil {
+		t.Error("the emperor may attack seat 3 in the turn its general left")
+	}
+	for g.State == StateActive && g.Turn.Seq < 4 {
+		passTurnT(t, g)
+	}
+	if err := g.canAttackTargetLocked(g.Seats[1].ID, g.Seats[3].ID); err != nil {
+		t.Errorf("a later turn: the emperor attacking seat 3, now next to them = %v", err)
+	}
+	if !g.WithinInfluenceLocked(g.Seats[1].ID, g.Seats[4].ID) {
+		t.Error("a later turn: the other emperor, now two seats away, is out of range")
+	}
+}
+
+// CR 809.4: an emperor takes the first turn, and turn order goes to the
+// left. CR 103.8c: in this multiplayer game nobody skips the first draw.
+func TestEmperorGoesFirstAndTurnsGoLeft(t *testing.T) {
+	starts := map[int]bool{}
+	for seed := range uint64(12) {
+		// The lobby starts a table with the opening roll (ADR 0121).
+		g := newEmperorLobby(t, EmperorSeats)
+		if err := g.StartWithFirstPlayerRoll(rand.New(rand.NewPCG(seed+1, 2))); err != nil {
+			t.Fatalf("seed %d: StartWithFirstPlayerRoll: %v", seed, err)
+		}
+		if g.StartingSeat != 1 && g.StartingSeat != 4 {
+			t.Fatalf("seed %d: the first turn is seat %d's, not an emperor's", seed, g.StartingSeat)
+		}
+		starts[g.StartingSeat] = true
+	}
+	if len(starts) != 2 {
+		t.Errorf("12 seeds always started on %v; the emperor should be random", starts)
+	}
+	g := newEmperorGame(t)
+	first := g.StartingSeat
+	before := g.Seats[first].Hand.Size()
+	advanceToStepOfSeat(t, g, first, StepPrecombatMain)
+	if got := g.Seats[first].Hand.Size(); got != before+1 {
+		t.Errorf("the starting emperor's hand %d → %d, want one draw (CR 103.8c)", before, got)
+	}
+	var seats []int
+	for range 6 {
+		passTurnT(t, g)
+		seats = append(seats, g.Turn.ActiveSeat)
+	}
+	var want []int
+	for i := 1; i <= 6; i++ {
+		want = append(want, (first+i)%6)
+	}
+	if !slices.Equal(seats, want) {
+		t.Errorf("turn order %v, want %v", seats, want)
+	}
+	for i, p := range g.Seats {
+		if p.TurnsBegun != 1+boolInt(i == first) {
+			t.Errorf("seat %d has begun %d turns: a teammate's turn is not theirs", i, p.TurnsBegun)
+		}
+	}
+	g.WithWriteLock(func() {
+		active := g.Turn.ActiveSeat
+		mate := (active/3)*3 + (active+1)%3
+		if g.IsActiveTeamPlayerLocked(g.Seats[mate].ID) {
+			t.Error("a teammate of the active player is active (no shared turns)")
+		}
+	})
+}
+
+// CR 809.5b: a team loses when its emperor loses, and CR 809.5a: the
+// other team wins with its emperor. A general who already lost stays
+// lost (CR 104.3).
+func TestEmperorTeamLosesWithItsEmperor(t *testing.T) {
+	g := newEmperorGame(t)
+	if err := g.Concede(g.Seats[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	teamDamage(t, g, g.Seats[4], 40)
+	for _, s := range []int{3, 4, 5} {
+		if !g.Seats[s].Eliminated {
+			t.Errorf("seat %d is still in after its emperor lost", s)
+		}
+	}
+	if g.State != StateEnded || g.Outcome == nil {
+		t.Fatalf("state %s, want ended", g.State)
+	}
+	if got := g.Outcome.WinnerSeatList(); !slices.Equal(got, []int{1, 2}) {
+		t.Errorf("winners %v, want seats 1 and 2 (seat 0 conceded)", got)
+	}
+}
+
+// CR 809.5b read the other way: a general who loses leaves alone, and
+// their team plays on.
+func TestEmperorGeneralLosesAlone(t *testing.T) {
+	g := newEmperorGame(t)
+	teamDamage(t, g, g.Seats[3], 40)
+	if !g.Seats[3].Eliminated {
+		t.Fatal("the general at 0 life is still in")
+	}
+	for _, s := range []int{4, 5} {
+		if g.Seats[s].Eliminated {
+			t.Errorf("seat %d left with its general", s)
+		}
+	}
+	if g.State != StateActive {
+		t.Errorf("state %s, want the game to go on", g.State)
+	}
+}
+
+// CR 809.7 and 802.4a: nothing is shared, so a teammate does not block
+// for the attacked player, and one player's "can't lose" is their own.
+func TestEmperorTeammatesDoNotShareCombatOrGates(t *testing.T) {
+	g := newEmperorGame(t)
+	var attacker, blocker uuid.UUID
+	g.WithWriteLock(func() {
+		attacker = pushReadyAttackerForTest(g, g.Seats[2].ID, "Attacker", 2)
+		blocker = pushReadyAttackerForTest(g, g.Seats[4].ID, "Blocker", 2)
+		a := findBattlefieldCard(g, attacker)
+		a.AttackingTarget = g.Seats[3].ID
+		if g.defendsAgainstLocked(a, g.Seats[4].ID) {
+			t.Error("the emperor on seat 4 may block for the general on seat 3")
+		}
+		if r := g.blockDefenderRefusalLocked(a, findBattlefieldCard(g, blocker)); r.Reason == "" {
+			t.Error("a teammate's block was accepted")
+		}
+		if len(g.sharedTeammatesLocked(g.Seats[4])) != 0 {
+			t.Error("an Emperor team shares its game-end gates")
+		}
+	})
+}
+
+// The option and its team state survive a snapshot and a clone, and are
+// additive (#522): only an Emperor table writes them.
+func TestEmperorStateSurvivesASnapshotAndAClone(t *testing.T) {
+	g := newEmperorGame(t)
+	if err := g.Concede(g.Seats[2].ID); err != nil {
+		t.Fatal(err)
+	}
+	state := func(g *Game) string {
+		var teams []int
+		for _, p := range g.Seats {
+			teams = append(teams, p.Team)
+		}
+		return fmt.Sprintf("%v %v %b %v", teams, g.Settings.Emperor, g.InfluenceSeats, g.canAttackTargetLocked(g.Seats[1].ID, g.Seats[3].ID) == nil)
+	}
+	want := state(g)
+	raw, err := json.Marshal(g.CaptureSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{`"emperor":true`, `"influenceSeats":63`} {
+		if !strings.Contains(string(raw), key) {
+			t.Errorf("the snapshot has no %s", key)
+		}
+	}
+	var snap GameSnapshot
+	if err := json.Unmarshal(raw, &snap); err != nil {
+		t.Fatal(err)
+	}
+	r, err := snap.Restore()
+	if err != nil {
+		t.Fatalf("Restore: %v", err)
+	}
+	if got := state(r); got != want {
+		t.Errorf("restored %s, want %s", got, want)
+	}
+	if got := state(g.Clone()); got != want {
+		t.Errorf("cloned %s, want %s", got, want)
+	}
+	ffa, err := json.Marshal(newFourPlayerActiveGame(t).CaptureSnapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{`"emperor"`, `"influenceSeats"`} {
+		if strings.Contains(string(ffa), key) {
+			t.Errorf("a free-for-all snapshot carries %s", key)
+		}
+	}
+}

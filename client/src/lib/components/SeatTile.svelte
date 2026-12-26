@@ -86,6 +86,8 @@
     };
     /** A Two-Headed Giant table: the seat's team, 1 or 2. */
     team?: number;
+    /** An Emperor table: the seat's role, "Emperor" or "General" (ADR 0250). */
+    role?: string;
     /** The host's seat picker at a Two-Headed Giant table: swap with a taken seat. */
     swap?: {
       options: { id: string; label: string }[];
@@ -110,6 +112,7 @@
     addBot,
     befriend,
     team,
+    role,
     swap,
   }: Props = $props();
 
@@ -209,7 +212,7 @@
     <span class="seatno"
       ><i aria-hidden="true"></i>Seat {seat + 1}{#if team}<span class="team"
           >{L.teamName(team)}</span
-        >{/if}</span
+        >{/if}{#if role}<span class="team">{role}</span>{/if}</span
     >
     {#if preview}<span class="preview-mark">Preview</span>{/if}
   </span>

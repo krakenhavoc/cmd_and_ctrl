@@ -340,6 +340,10 @@ type SeatEval struct {
 	// (teams.go, Config.TeamAware): ScoreEval counts its Strength with
 	// the bot's own rather than against it (CR 102.3, 810.8a).
 	Teammate bool
+	// Emperor marks an emperor at an Emperor table (emperor.go,
+	// Config.EmperorAware): its strength counts EmperorWeight times in
+	// ScoreEval and its threat in the ranking (CR 809.5a–b).
+	Emperor bool
 
 	// CantLoseLife is true while 0 or less life can't make this seat
 	// lose the game (PlayerView.cant_lose includes "life" — a
@@ -1076,19 +1080,21 @@ func (w Weights) ScoreEval(evals map[string]*SeatEval, perspective string) float
 	var buf [8]float64
 	vals := buf[:0]
 	var max float64
-	own := me.Strength
+	own := me.Strength * emperorScale(me)
 	for id, e := range evals {
 		if id == perspective || e.Eliminated {
 			continue
 		}
+		// emperor.go: an emperor's fate is its team's (CR 809.5a–b).
+		s := e.Strength * emperorScale(e)
 		if e.Teammate {
 			// teams.go: the team wins or loses as one (CR 810.8a).
-			own += e.Strength
+			own += s
 			continue
 		}
-		vals = append(vals, e.Strength)
-		if len(vals) == 1 || e.Strength > max {
-			max = e.Strength
+		vals = append(vals, s)
+		if len(vals) == 1 || s > max {
+			max = s
 		}
 	}
 	slices.Sort(vals)
