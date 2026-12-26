@@ -96,16 +96,20 @@ func TestAutoTapPaysWithTwoBigKeepSourcesToKeepAHeldCard(t *testing.T) {
 }
 
 // The guard: with nothing held, the plan that taps fewer mana creatures
-// and utility rocks still wins (#6690), so the lands pay beside one of
-// them. Sol Ring is a plain rock, so with nothing held it and a
-// Channeler would tap the same number of Keep sources as now.
+// still wins (#6690), so the lands pay beside one of them. Sol Ring is a
+// plain rock, so with nothing held it and a Channeler would tap the same
+// number of Keep sources as now.
+//
+// tap63 (#8507): two Hedron Archives are no longer in this guard. The
+// Archive kept back beside two tapped lands has nothing left for its
+// {2}, so keeping it keeps nothing; TestAutoTapTwoHedronArchivesPayWhenNothingLeftFundsEither
+// has that board.
 func TestAutoTapBigKeepSourcesNothingHeldStillTapsTheLands(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		bigs []tap33Source
 	}{
 		{"two Kozilek's Channelers", []tap33Source{tap33Channeler, tap33Channeler}},
-		{"two Hedron Archives", []tap33Source{tap33Archive, tap33Archive}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, me, big, lands := tap33Board(t, false, tc.bigs...)
@@ -126,6 +130,26 @@ func TestAutoTapBigKeepSourcesNothingHeldStillTapsTheLands(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// tap63 (#8507): {4} from two Hedron Archives, a Mountain and a Forest,
+// nothing held. One Archive and both lands would leave the other Archive
+// untapped with nothing to fund its {2}: both Archives pay, two taps,
+// and the {R} and {G} stay open.
+func TestAutoTapTwoHedronArchivesPayWhenNothingLeftFundsEither(t *testing.T) {
+	g, me, big, lands := tap33Board(t, false, tap33Archive, tap33Archive)
+	effectstest.CastFromHandForTest(t, g, me, "Hedron Archive", "Artifact", "{4}", effectstest.B04HedronArchiveOracle,
+		game.CastSpellParams{Strict: true, AutoTap: true, FromZone: "hand"})
+	for _, id := range big {
+		if !tap33Tapped(t, g, id) {
+			t.Errorf("%s untapped: two {C}{C} sources pay {4}", effectstest.FindBattlefieldCardByID(g, id).Name)
+		}
+	}
+	for _, id := range lands {
+		if tap33Tapped(t, g, id) {
+			t.Errorf("%s tapped: the two Archives pay {4} alone", effectstest.FindBattlefieldCardByID(g, id).Name)
+		}
 	}
 }
 
