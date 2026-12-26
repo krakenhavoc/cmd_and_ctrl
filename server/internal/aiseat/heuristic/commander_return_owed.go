@@ -33,8 +33,9 @@ import (
 
 // commanderReturnOwed reports whether the commander card id, named
 // `name`, is owed a return to the battlefield by a delayed or a waiting
-// trigger.
-func (st *state) commanderReturnOwed(id, name string) bool {
+// trigger. skipLeaves is Config.CommanderSkipsLeavesReturns (#8481): an
+// opponent's "until it leaves the battlefield" exile is not owed.
+func (st *state) commanderReturnOwed(id, name string, skipLeaves bool) bool {
 	if id == "" {
 		return false
 	}
@@ -45,6 +46,10 @@ func (st *state) commanderReturnOwed(id, name string) bool {
 			continue
 		}
 		if d.Controller != st.me && strings.Contains(label, "under your control") {
+			continue
+		}
+		// #8481: an opponent's "until it leaves the battlefield" exile.
+		if skipLeaves && st.leavesReturnStuck(d) {
 			continue
 		}
 		for _, c := range d.Cards {

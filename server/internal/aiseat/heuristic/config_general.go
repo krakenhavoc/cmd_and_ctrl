@@ -444,6 +444,13 @@ type GeneralConfig struct {
 	// delayed_triggers and pending_triggers (commander_return_owed.go,
 	// #7784). Off (the baseline) it goes home and the return is lost.
 	CommanderAwaitsReturn bool
+	// CommanderSkipsLeavesReturns limits CommanderAwaitsReturn (#8481):
+	// an "until it leaves the battlefield" exile by an opponent's
+	// permanent that isn't a Saga (Grasp of Fate) is not a return owed,
+	// so the commander goes home (commander_leaves_return.go). Off (the
+	// baseline and `heuristic-without:CommanderSkipsLeavesReturns`) it
+	// waits in exile for that permanent to leave.
+	CommanderSkipsLeavesReturns bool
 	// StopCastLoops stops a loop of the bot's own casts: past
 	// castLoopCap casts of the same move in one turn it no longer offers
 	// itself that cast (cast_loop.go, data70: Oathsworn Vampire into
@@ -587,6 +594,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.DuplicateLegendCasts = true
 	// #7784: a commander owed a return to the battlefield waits for it.
 	c.CommanderAwaitsReturn = true
+	// #8481: but not for an opponent's Grasp of Fate to leave.
+	c.CommanderSkipsLeavesReturns = true
 	// data70: a loop of its own casts stops at castLoopCap.
 	c.StopCastLoops = true
 	// #8241: and so does a loop of its own activations.
@@ -669,6 +678,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceDiceIgnore = false
 	c.DuplicateLegendCasts = false
 	c.CommanderAwaitsReturn = false
+	c.CommanderSkipsLeavesReturns = false
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
 	c.CountLastOpponentOnce = false
