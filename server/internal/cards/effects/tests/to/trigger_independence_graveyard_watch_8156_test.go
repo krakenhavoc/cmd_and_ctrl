@@ -45,7 +45,7 @@ func TestGraveyardWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 			continue
 		}
 		for i, r := range d.Triggered {
-			if r.GraveyardWatch == (game.GraveyardWatch{}) {
+			if !r.GraveyardWatch.NotFromBattlefield {
 				continue
 			}
 			seen++

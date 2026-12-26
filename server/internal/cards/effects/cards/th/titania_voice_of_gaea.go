@@ -30,9 +30,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventLTB, game.EventMill}, effects.GitrogLandToGraveyard,
+			// Its zone moves are land cards put into your graveyard (#8403).
+			effects.GraveyardMovesOnly(effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventLTB, game.EventMill}, effects.GitrogLandToGraveyard,
 				"Titania, Voice of Gaea — you gain 2 life",
-				effects.Do(effects.GainLife{Amount: 2}))),
+				effects.Do(effects.GainLife{Amount: 2})))),
 			effects.InterveningIf(effects.S82BroB20TitaniaMeldReady{},
 				effects.AtYourUpkeep("Titania, Voice of Gaea — exile Titania and Argoth, Sanctum of Nature, then meld them into Titania, Gaea Incarnate",
 					effects.Do(effects.MeldWith{Partner: "Argoth, Sanctum of Nature", PartnerType: "land"}))),

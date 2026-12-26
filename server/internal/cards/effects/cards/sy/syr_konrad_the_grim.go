@@ -46,7 +46,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{MillPlan: true},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventDiscardCard, game.EventMill, game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// Its zone moves are creature cards into or out of a graveyard (#8403).
+			effects.GraveyardMovesOnly(effects.TriggerWithPurpose(effects.OnAny([]game.EventKind{game.EventLTB, game.EventDiscardCard, game.EventMill, game.EventZoneMove, game.EventCast}, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.Kind == game.EventLTB {
 					if ev.CardID == source.InstanceID {
 						return false // "another"
@@ -58,7 +59,7 @@ func init() {
 					effects.CreatureCardLeftYourGraveyard(ev, source, g)
 			}, "Syr Konrad, the Grim — 1 damage to each opponent", effects.Do(effects.DamageEachOpponent{N: 1})), game.Purpose{DeathPayoff: true, DeathPayoffOthersOnly: true, DeathPayoffAnyCreature: true, DeathPayoffCreatureCards: true, DamageEachOpponent: 1,
 				// #6767: "or a creature card leaves your graveyard".
-				GraveyardLeavePayoff: &game.GraveyardLeavePayoff{CreatureCards: true, DamageEachOpponent: 1}}),
+				GraveyardLeavePayoff: &game.GraveyardLeavePayoff{CreatureCards: true, DamageEachOpponent: 1}})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{B}: Each player mills a card.",

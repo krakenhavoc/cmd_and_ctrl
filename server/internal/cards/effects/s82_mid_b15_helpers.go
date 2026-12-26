@@ -53,5 +53,7 @@ func S82MidB15LandCardToYourGraveyard(label string, effect Effect) game.Triggere
 	t := OnAny([]game.EventKind{game.EventMill, game.EventZoneMove, game.EventLTB}, Cmdr2B13LandCardToYourGraveyard, label, effect)
 	t.OncePerBatch = true
 	t.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string { return ev.CardID.String() }
+	// Its zone moves are land cards put into your graveyard (#8403).
+	t.GraveyardWatch.GraveyardMovesOnly = true
 	return t
 }
