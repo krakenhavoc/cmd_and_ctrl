@@ -132,7 +132,7 @@ func (g *Game) attackParityCheckpointLocked() error {
 		untap := c.Tapped && g.attackTapsLocked(c)
 		g.removeFromCombatLocked(c)
 		if untap {
-			c.Tapped = false
+			g.setAttackTapLocked(c, false)
 		}
 	}
 	return nil
@@ -231,7 +231,7 @@ func (g *Game) UndeclareAttacker(playerID, attackerID uuid.UUID) error {
 	untap := c.Tapped && g.attackTapsLocked(c)
 	g.removeFromCombatLocked(c)
 	if untap {
-		c.Tapped = false
+		g.setAttackTapLocked(c, false)
 	}
 	return nil
 }

@@ -11545,7 +11545,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// tap — without it, the creature is tapped as a cost of
 			// attacking.
 			if g.attackTapsLocked(card) {
-				card.Tapped = true
+				g.setAttackTapLocked(card, true)
 			}
 			// A card declared as attacker can't simultaneously be a
 			// blocker — clearing the other field keeps the per-card
@@ -11836,7 +11836,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		// CR 508.1f: declaring an attacker taps it unless it has
 		// vigilance (CR 702.20).
 		if g.attackTapsLocked(card) {
-			card.Tapped = true
+			g.setAttackTapLocked(card, true)
 		}
 		// Attacking and blocking are mutually exclusive per card.
 		card.clearBlocking()

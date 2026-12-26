@@ -10,6 +10,13 @@ type StackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// CastPunisherReleasesHold lets held instant removal go at an opposing
+	// cast payoff that hurts the bot, or a doubler of one, while its
+	// trigger is on the stack in its controller's turn
+	// (cast_punisher_hold.go, #8506). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CastPunisherReleasesHold`.
+	CastPunisherReleasesHold bool
 	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
 	// chance an opponent facing its death casts an answer, while the
 	// bot's next swing already kills the one opponent left
@@ -209,6 +216,14 @@ type StackConfig struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterOneShotByEffect prices a noncreature permanent spell whose
+	// every ability row is activated and sacrifices it (the row's
+	// `sacrifice_self`) as a counter target like a nonpermanent spell of
+	// its mana value, not by its body (counter_one_shot.go, #8495): a free
+	// Fierce Guardianship no longer goes at a Wayfarer's Bauble. Off (the
+	// baseline and `heuristic-without:CounterOneShotByEffect`) it is
+	// priced as any utility permanent.
+	CounterOneShotByEffect bool
 	// CounterPricesLifeLoss adds, to what countering an opponent's spell
 	// is worth, the life it declares the bot loses (damage or life loss
 	// to each opponent or at the bot, at its X) on the life curve, and
@@ -274,6 +289,8 @@ func stackDefaults(c *StackConfig) {
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
+	// #8506: not from Guttersnipe pinging the bot in its own turn.
+	c.CastPunisherReleasesHold = true
 	// #6770: a counterspell guards a kill set up for next turn.
 	c.CounterGuardsKill = true
 	c.KillGuardValue = 8.0
@@ -291,6 +308,8 @@ func stackDefaults(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = true
 	// #7204: a counter saves an engine's yield, not its body alone.
 	c.CounterReadsYield = true
+	// #8495: a one-shot "sacrifice this" permanent by what it does.
+	c.CounterOneShotByEffect = true
 	// #8141: and the life a spell takes from the bot.
 	c.CounterPricesLifeLoss = true
 	// #7803: a triggered sweep dooms what it takes.
@@ -319,6 +338,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.HoldRemovalThroughStack = false
+	c.CastPunisherReleasesHold = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
 	c.CounterReanimations = false
@@ -328,6 +348,7 @@ func stackBaseline(c *StackConfig) {
 	c.RemovalPastCounter = false
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
+	c.CounterOneShotByEffect = false
 	c.CounterPricesLifeLoss = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false

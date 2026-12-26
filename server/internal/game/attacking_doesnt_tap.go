@@ -115,3 +115,28 @@ func (g *Game) attackTapsLocked(c *Card) bool {
 func (g *Game) AttackingDoesntTapForEffect(c *Card) bool {
 	return g.attackingDoesntTapLocked(c)
 }
+
+// setAttackTapLocked is the tap CR 508.1f's declaration makes, or the
+// untap that undoes it. Neither emits EventTapCard (attacking is not a
+// "becomes tapped" a tap watcher here counts), so the layer listener's
+// tap bump never sees them. Tap state is an AppliesTo input all the
+// same: Dragonlord Ojutai's "hexproof as long as it's untapped" must
+// end the moment it attacks, not at the next unrelated invalidation
+// (#8504), so the bump is made here.
+//
+// The bump is gated the way layer_listener.go's conditional bumps are:
+// only while some static ability is live (staticOnBattlefieldLocked),
+// since with none on the battlefield or in a command zone nothing can
+// read the tap. That also keeps a recompute away from a board of bare
+// test creatures whose characteristics a test set by hand.
+//
+// Caller must hold g.mu.
+func (g *Game) setAttackTapLocked(c *Card, tapped bool) {
+	if c.Tapped == tapped {
+		return
+	}
+	c.Tapped = tapped
+	if staticOnBattlefieldLocked(g, func(StaticAbility) bool { return true }) {
+		g.layerVersion.Add(1)
+	}
+}

@@ -297,6 +297,15 @@ type ManaConfig struct {
 	// Mind Stone was paid with the only Mountain before Bello. On in
 	// DefaultConfig; off in BaselineConfig.
 	RockKeepsRampTarget bool
+	// KeepHeldByWorth orders, under KeepManaSources, two held instants of
+	// one cost by what holding each is worth (held removal at its best
+	// opposing creature, a counterspell at CounterValue), so the reserve
+	// the cast can spare goes to the worthier (keep_mana_worth.go, #8513).
+	// Off, the arena's `heuristic-without:KeepHeldByWorth`, hand order
+	// broke the tie: An Offer You Can't Refuse kept the Island and
+	// Elspeth spent every white source of a held Swords to Plowshares. On
+	// in DefaultConfig; off in BaselineConfig.
+	KeepHeldByWorth bool
 	// RockTieColours breaks a tie between mana rocks of one price by the
 	// colours each makes that the hand or commander asks for, scored as
 	// landColorFit scores a land and scaled far below RampPerMana
@@ -587,6 +596,8 @@ func manaDefaults(c *ManaConfig) {
 	c.KeepManaSources = true
 	// #8120: and a rock's payment keeps the card it ramps into.
 	c.RockKeepsRampTarget = true
+	// #8513: the worthier held instant of one cost is kept first.
+	c.KeepHeldByWorth = true
 	// #8048: and between rocks of one price, the one that makes the colours the hand needs.
 	c.RockTieColours = true
 	// data25: and only when the rock keeps the held card's colours.
@@ -692,6 +703,7 @@ func manaBaseline(c *ManaConfig) {
 	c.LookPickFarDiscount = false
 	c.KeepManaSources = false
 	c.RockKeepsRampTarget = false
+	c.KeepHeldByWorth = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false
 	c.CleanupRockKeepsHold = false
