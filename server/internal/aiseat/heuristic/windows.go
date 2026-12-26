@@ -55,9 +55,11 @@ func (p *Policy) tapCreatureCost(st *state, c *protocol.CardView) float64 {
 	// attack too (tap_keep.go).
 	beforeAttacks := st.step == "precombat_main" || (p.cfg.TapKeepsBlockers && st.step == "begin_combat")
 	// #8010 (Config.TapUntapsOnOthersTurns): no block is lost by a
-	// creature that untaps before the next one (untap_others.go).
+	// creature that untaps before the next one (untap_others.go), nor
+	// (#8485, Config.TapSpendsDyingCreatures) by one that dies in this
+	// combat (tap_dying_blocker.go).
 	blocker := tappedBlocker
-	if p.untapsBeforeNextBlock(st, c) {
+	if p.tapLosesNoBlock(st, c) {
 		blocker = 0
 	}
 	if st.myTurn && beforeAttacks && couldAttack(c) {
