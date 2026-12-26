@@ -256,7 +256,7 @@ func (p *Policy) keepsDiscardToReturn(st *state, ch *protocol.PendingChoiceView)
 		return false
 	}
 	worth := st.returnedWorth(c)
-	if worth <= st.convertTokenValue(false) {
+	if worth <= st.convertTokenValue(p.cfg, false) {
 		return false
 	}
 	returns := func(id string) bool {
