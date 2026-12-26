@@ -457,6 +457,14 @@ type LethalConfig struct {
 	// off (the baseline and `heuristic-without:WideGangBeforeBlocks`) the
 	// one-to-one blocks always go first.
 	WideGangBeforeBlocks bool
+	// AssignSeparateKills declares the attackers no blocker can stop as
+	// the assignment that kills the most seats this turn, when that is two
+	// or more (lethal_assign.go, #3615 judged99): three flying Demons of 29,
+	// 28 and 25 power go at seats on 29, 27 and 20, not the 29 at the seat
+	// on 27 first. On in DefaultConfig; off (the baseline and
+	// `heuristic-without:AssignSeparateKills`) each attacker is priced
+	// alone.
+	AssignSeparateKills bool
 	// AttackCopyKill sends a creature whose attack trigger makes a token
 	// copy (Satya, Aetherflux Genius) when the copy's entry deals its power
 	// to any target and that kills an opponent (Pyrogoyf's 6 at a seat on
@@ -623,6 +631,7 @@ func lethalDefaults(c *LethalConfig) {
 	c.WideFindsGangKill = true
 	// #8497: and makes them before a cheap one-to-one block.
 	c.WideGangBeforeBlocks = true
+	c.AssignSeparateKills = true
 	// #7381: an attack trigger's token copy whose entry kills a seat.
 	c.AttackCopyKill = true
 	c.SwingAtLethalBurn = true
@@ -646,6 +655,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.OwedJoinsKill = false
 	c.WideFindsGangKill = false
 	c.WideGangBeforeBlocks = false
+	c.AssignSeparateKills = false
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
