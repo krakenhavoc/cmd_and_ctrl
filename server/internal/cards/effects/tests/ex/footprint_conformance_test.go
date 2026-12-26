@@ -142,6 +142,16 @@ type conformanceCase struct {
 	// (WhenYouDoIfSourceCounters below its threshold, #8576): it must
 	// emit nothing and declare its source read.
 	inert bool
+	// graveyardTarget puts a creature card of the controller's with this
+	// mana cost in their graveyard as the item's one card target, and
+	// experience gives them that many experience counters
+	// (ReturnChosenCardByExperience, #8581).
+	graveyardTarget string
+	experience      int
+	// promises is a step that grants its controller a next-spell promise
+	// and emits no event (GrantNextSpellPromise, #8581): the probe proves
+	// it did something by the new promise.
+	promises bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -324,6 +334,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8579: Frontier Warmonger's menace, on the attacker its event names
 	// (with attacked, grants checks the attacking source).
 	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
+	// #8581: Meren of Clan Nel Toth's end step, both ways, and
+	// Mycosynthwave's chaos.
+	"ReturnChosenCardByExperience:hand":        {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{2}{G}"},
+	"ReturnChosenCardByExperience:battlefield": {step: effects.ReturnChosenCardByExperience{}, graveyardTarget: "{1}", experience: 1},
+	"GrantNextSpellPromise":                    {step: effects.GrantNextSpellPromise{From: "probe", Promise: game.NextSpellPromise{AffinityFor: "Artifact", Text: "probe"}}, promises: true},
 	// #8487: Marauding Raptor's damage to the creature that entered, the
 	// 2/3 surviving it, and the same damage made lethal.
 	"DamageTheEnteredPermanent":        {step: effects.DamageTheEnteredPermanent{N: 2}, subject: true},
@@ -784,6 +799,16 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.targetPlayer {
 				item.Targets = []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}}
 			}
+			if c.graveyardTarget != "" {
+				card := game.Card{InstanceID: uuid.New(), Name: "Conformance Graveyard Bear", TypeLine: "Creature — Bear",
+					ManaCost: c.graveyardTarget, Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID}
+				me.Graveyard.PushTop(card)
+				item.Targets = []game.TargetRef{{Kind: game.TargetCard, ID: card.InstanceID}}
+				if me.Counters == nil {
+					me.Counters = map[string]int{}
+				}
+				me.Counters[game.CounterExperience] = c.experience
+			}
 			if c.departed {
 				g.WithWriteLock(func() {
 					if err := g.DestroyPermanentForEffect(src); err != nil {
@@ -1042,6 +1067,19 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[item.Targets[0].ID] {
 					t.Error("the step changes its target and does not declare it written")
+				}
+			case c.promises:
+				if len(emitted) > 0 {
+					t.Errorf("a next-spell promise emitted %v", emitted)
+				}
+				promised := false
+				for _, st := range me.Statics {
+					if st.NextSpell.Active && st.Label == "probe" {
+						promised = true
+					}
+				}
+				if !promised {
+					t.Error("no promise was granted: the probe did nothing, so it proves nothing")
 				}
 			case c.grants:
 				granted := subject
