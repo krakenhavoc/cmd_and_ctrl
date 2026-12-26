@@ -29,22 +29,13 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			// #6917: the two 3/3s it leaves are declared, so a bot's kill
 			// of it is priced less them.
-			effects.TriggerWithPurpose(effects.WhenThisDies("Wurmcoil Engine — create two 3/3 Wurms", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				for _, tmpl := range []game.Card{
-					effects.PhyrexianWurmDeathtouchToken(),
-					effects.PhyrexianWurmLifelinkToken(),
-				} {
-					if err := (effects.CreateToken{
-						Controller: item.Controller,
-						Template:   tmpl,
-						N:          1,
-					}).Apply(ctx); err != nil {
-						return err
-					}
-				}
-				return nil
-			}), game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
+			effects.TriggerWithPurpose(effects.WhenThisDies("Wurmcoil Engine — create two 3/3 Wurms",
+				// #8410: one Do of the two token steps, so the registry
+				// derives the row's footprint (a closure declared none).
+				effects.Do(
+					effects.CreateToken{Template: effects.PhyrexianWurmDeathtouchToken(), N: 1},
+					effects.CreateToken{Template: effects.PhyrexianWurmLifelinkToken(), N: 1},
+				)), game.Purpose{Fires: game.FiresSelfDies, Tokens: 2, CreatureTokens: 2, CreatureTokenPower: 3, CreatureTokenToughness: 3}),
 		},
 	})
 }
