@@ -700,6 +700,16 @@ type AttackConfig struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// KeepCountsLifelink reads that crack-back, for an attacker with
+	// lifelink, at the bot's life plus the attacker's power: its own hit
+	// gains that life in this combat, before any opponent swings
+	// (crack_lifelink.go, #8478). Not where the bot can't gain life, or
+	// where an untapped creature that could block it stops its damage
+	// first (first strike that kills it, protection from it). Archangel of
+	// Thune stayed home at 13 life with no flier to block her. Needs
+	// AttackKeepsBlockers. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:KeepCountsLifelink`.
+	KeepCountsLifelink bool
 	// AttackKeepsCastMana charges an attack with an untapped mana
 	// creature without vigilance the casts its mana pays for this turn
 	// (attack_cast_mana.go, #7191): what the bot's hand casts with the
@@ -1219,6 +1229,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackKeepsSavers = true
 	// #8454: a saver's tap waits for a save or real evasion.
 	c.SaverHoldsIdleTap = true
+	// #8478 (crack_lifelink.go).
+	c.KeepCountsLifelink = true
 	// #7630: one creature cannot block a menace attacker.
 	c.AttackReadsMenace = true
 	// #7644: a guard for a planeswalker or against poison, or a tap
@@ -1335,6 +1347,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
 	c.SaverHoldsIdleTap = false
+	c.KeepCountsLifelink = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false
