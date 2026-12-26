@@ -242,6 +242,12 @@ type Deck struct {
 	// Mainboard is the other 99 cards.
 	Mainboard []Card
 
+	// Preview marks a deck built around spoiled cards of a set that is
+	// not out yet (preview.go, #8363). Scryfall marks those cards
+	// not_legal until release, so the deck plays only at a Casual table:
+	// Load checks it as one, and the pickers say so.
+	Preview bool
+
 	// Companion is the card waiting outside the game (CR 702.139,
 	// ADR 0172), or nil. It is not one of the 100: Size, Cards and the
 	// singleton and identity checks leave it out, and Decklist writes it
@@ -299,14 +305,16 @@ func Every() []Deck {
 	out := make([]Deck, 0, len(all))
 	out = append(out, all...)
 	out = append(out, constructed...)
+	out = append(out, previewDecks...)
 	return out
 }
 
-// In returns the curated decks built for format, in picker order.
+// In returns the curated decks built for format, in picker order. The
+// preview decks (preview.go) are left out, so In(commander) is All().
 func In(format game.Format) []Deck {
 	want := format.Spec().Format
 	var out []Deck
-	for _, d := range Every() {
+	for _, d := range append(All(), constructed...) {
 		if d.FormatOf() == want {
 			out = append(out, d)
 		}
@@ -348,6 +356,11 @@ func Lookup(id string) (Deck, bool) {
 		}
 	}
 	for _, d := range constructed {
+		if d.ID == id {
+			return d, true
+		}
+	}
+	for _, d := range previewDecks {
 		if d.ID == id {
 			return d, true
 		}
@@ -454,7 +467,9 @@ func (d Deck) Load(idx *cards.Index) (*deck.List, error) {
 	if err := d.checkOracleIDs(list); err != nil {
 		return nil, err
 	}
-	if err := deck.Validate(list, d.FormatOf()); err != nil {
+	// A preview deck's spoiled cards are not legal until release, so it
+	// is checked as a Casual table checks it (Deck.Preview).
+	if err := deck.ValidateAt(list, deck.Table{Format: d.FormatOf(), Casual: d.Preview}); err != nil {
 		return nil, fmt.Errorf("decks: %s: %w", id, err)
 	}
 	return list, nil

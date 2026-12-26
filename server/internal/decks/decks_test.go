@@ -13,7 +13,7 @@ import (
 // and the tutorial pair (tutorial.go). Every per-deck invariant below
 // walks it, so a deck kept out of the pickers is not kept out of the
 // checks.
-func everyDeck() []Deck { return append(All(), tutorialDecks()...) }
+func everyDeck() []Deck { return append(append(All(), tutorialDecks()...), Preview()...) }
 
 // basicLandNames are the only cards allowed into a pre-built deck without a
 // catalog entry. They have none by design: game.ActivateManaAbility

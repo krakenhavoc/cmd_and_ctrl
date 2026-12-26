@@ -725,6 +725,20 @@ export const LABEL_SPECS = {
     owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
     doc: "the Casual table option (seam S7-32): the new-table form's box and the table settings switch that lets decks hold cards not legal in the table's format (Un, playtest, Alchemy, banned); locked once the game starts",
   }),
+  casualSettingSummary: label({
+    name: "Decks may hold cards not legal in the format: spoiled cards not released yet, Un, playtest, Alchemy and banned cards.",
+    kind: "text",
+    role: "paragraph",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "the line under the Casual table option (seam S7-32) in the new-table form and the table settings panel; it names spoiled cards first so a player knows a Casual table is where to try a set before release (#8363)",
+  }),
+  previewDeckNote: label({
+    name: "Preview: its spoiled cards are not released yet, so it plays only at a table with Casual: any card.",
+    kind: "text",
+    role: "paragraph",
+    owners: ["lib/components/DeckPicker.svelte"],
+    doc: "the deck picker's line under a pre-built preview deck (GET /decks `preview`, #8363): a deck built around a set's spoiled cards, which Scryfall marks not legal until release",
+  }),
   tableFormat: label({
     name: "Format",
     kind: "aria",

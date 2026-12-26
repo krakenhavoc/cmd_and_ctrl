@@ -416,7 +416,7 @@
       {#if lifeLocked}
         Fixed — the decks were checked when the game started.
       {:else}
-        Decks may hold cards not legal in the format: Un, playtest, Alchemy and banned cards.
+        {L.casualSettingSummary}
       {/if}
     </p>
   </section>

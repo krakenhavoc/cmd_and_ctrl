@@ -492,6 +492,7 @@
                 >{#if preCurrent.commander && !sameName(preCurrent.name, preCurrent.commander)}{" · "}{preCurrent.commander}{/if}{" · "}{cov.headline}{#if cov.tone !== "full" && cov.detail}{" · "}{cov.detail}{/if}
               </p>
               {#if preCurrent.summary}<p class="summary">{preCurrent.summary}</p>{/if}
+              {#if preCurrent.preview}<p class="summary preview-note">{L.previewDeckNote}</p>{/if}
             </div>
           </div>
           {#if imperfect.length > 0}
