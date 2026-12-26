@@ -99,6 +99,35 @@ func TestTwoHeadedGiantNotOfferedYet(t *testing.T) {
 	}
 }
 
+// ADR 0248: once offered, POST /games with the option makes a table
+// with it on, and the settings say so.
+func TestTwoHeadedGiantOfferedCreatesTheTable(t *testing.T) {
+	if !twoHeadedGiantOffered {
+		t.Skip("not offered on this server")
+	}
+	s := newSeatRemoveStack(t)
+	tok := adminToken(t, s.srv)
+	resp := postJSON(t, s.srv, "/games", tok, createGameRequest{Name: "giants", TwoHeadedGiant: true})
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("POST /games with two_headed_giant: status %d, want 201", resp.StatusCode)
+	}
+	var meta GameMeta
+	if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
+		t.Fatal(err)
+	}
+	if !meta.TwoHeadedGiant {
+		t.Fatal("the create response's meta has two_headed_giant off")
+	}
+	ts, err := s.l.Settings(meta.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ts.TwoHeadedGiant {
+		t.Fatal("the table's settings have two_headed_giant off")
+	}
+}
+
 func TestClientConfigReportsTwoHeadedGiantOffer(t *testing.T) {
 	rec := httptest.NewRecorder()
 	if err := clientConfig(Config{}, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {

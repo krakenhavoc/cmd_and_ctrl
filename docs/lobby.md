@@ -1248,10 +1248,11 @@ two, which the host arranges with
 [`POST /games/{id}/seats/swap`](#post-gamesidseatsswap-8521). It is applied
 through the engine's settings exactly as `PATCH /games/{id}/settings` with
 `{"two_headed_giant": true}` would. A refusal deletes the table and answers
-with the settings error. The option is not offered yet: until the engine's
-shared team turns are built, it is a 400 (`two-headed giant is not offered
-on this server yet`), and `GET /config` reports
-`features.two_headed_giant: false`, so the client does not draw it.
+with the settings error. `GET /config` reports whether the server offers
+it (`features.two_headed_giant`, the lobby's `twoHeadedGiantOffered`, on
+since the engine's shared team turns and the client's team readout
+landed); a server that does not answers 400 (`two-headed giant is not
+offered on this server yet`), and the client does not draw it.
 
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH

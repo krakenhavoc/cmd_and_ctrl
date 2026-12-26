@@ -2021,11 +2021,9 @@ func dispatch(g *game.Game, a Action) error {
 		// a.Caller is uuid.Nil for the admin, which is exactly what
 		// UpdateSettings records on the event. WHO may send this is
 		// decided before Dispatch (ADR 0075 §2.1).
-		// ADR 0248 §7: Two-Headed Giant is built in the engine but not
-		// offered until shared team turns and its client land.
-		if p.TurnsOnTwoHeadedGiant() {
-			return game.ErrTwoHeadedGiantNotOffered
-		}
+		// ADR 0248 §7: Two-Headed Giant is offered now that shared team
+		// turns and its client have landed; UpdateSettings still locks it
+		// at Start.
 		return g.UpdateSettings(a.Caller, p)
 
 	case TypeCounterSpell:

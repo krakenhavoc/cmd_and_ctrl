@@ -124,11 +124,13 @@ func (l *Lobby) Settings(id uuid.UUID) (game.TableSettings, error) {
 }
 
 // twoHeadedGiantOffered is whether this server lets a table turn the
-// Two-Headed Giant option on (#8521, ADR 0248). False until the
-// engine's shared team turns are built: the lobby then refuses the
-// option with game.ErrTwoHeadedGiantNotOffered, as it does Archenemy,
-// and GET /config tells the client not to draw it.
-const twoHeadedGiantOffered = false
+// Two-Headed Giant option on (#8521, ADR 0248). It was false until the
+// engine's shared team turns (ADR 0248 §7), the defending teammate's
+// blocks (CR 805.10d) and the client's team readout were built; while
+// false the lobby refuses the option with
+// game.ErrTwoHeadedGiantNotOffered, as it does Archenemy, and GET
+// /config tells the client not to draw it.
+const twoHeadedGiantOffered = true
 
 // syncFormatLocked copies the table's format and its seat cap from the
 // engine's settings onto the entry's meta (ADR 0222 §1). The engine is
