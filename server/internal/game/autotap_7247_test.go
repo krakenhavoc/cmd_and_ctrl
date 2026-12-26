@@ -41,6 +41,10 @@ var board7247Mana = map[string][]string{
 	"Mystic Gate": {"{C}", "{W/U}:{W|U}{W|U}"}, "Sunken Ruins": {"{C}", "{U/B}:{U|B}{U|B}"},
 	// tap60's boards (autotap_tap60_costed_pair_test.go).
 	"Orzhov Signet": {"{1}:{W}{B}"},
+	// judged97's board (autotap_costed_min_chain_test.go).
+	"Arcane Sanctum": {"{W|U|B}"}, "Tropical Island": {"{G|U}"},
+	"Boros Signet": {"{1}:{R}{W}"}, "Dimir Signet": {"{1}:{U}{B}"},
+	"Talisman of Curiosity": {"{C}", "!{G|U}"},
 }
 
 // board7247 seats a player in their main phase with `board` (comma
