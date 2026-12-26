@@ -1172,6 +1172,11 @@ const (
 	// resolves (a ward's payer), and another spends it too or changes
 	// what that player can pay with (#8342).
 	TriggerOrderReasonMana TriggerOrderReason = "mana"
+	// TriggerOrderReasonDecision: a described "you may" is decided as it
+	// resolves, and another item could change what its chooser knows by
+	// then (#7821's optionalOrderShows). Its sentence used to be the
+	// undescribed one, which named a row the check had described (#8342).
+	TriggerOrderReasonDecision TriggerOrderReason = "decision"
 )
 
 // TriggerOrderReasons is every TriggerOrderReason, in a fixed order.
@@ -1181,7 +1186,7 @@ func TriggerOrderReasons() []TriggerOrderReason {
 		TriggerOrderReasonReactor, TriggerOrderReasonRipple, TriggerOrderReasonElimination,
 		TriggerOrderReasonObjectTie, TriggerOrderReasonRules, TriggerOrderReasonLibrary,
 		TriggerOrderReasonMonarch, TriggerOrderReasonCharacteristic, TriggerOrderReasonCondition,
-		TriggerOrderReasonMana,
+		TriggerOrderReasonMana, TriggerOrderReasonDecision,
 	}
 }
 
@@ -1270,7 +1275,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 	}
 	if i, shows := optionalOrderShows(accs); shows {
-		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
+		return triggerOrderWhy{reason: TriggerOrderReasonDecision, card: g.whyCardNameLocked(items[i].SourceCardID), player: accs[i].chooser}
 	}
 	// A described "whenever a player draws" row on the board adds one
 	// item per card the batch draws, above the items still waiting

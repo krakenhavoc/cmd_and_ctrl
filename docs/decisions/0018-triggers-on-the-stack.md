@@ -7657,7 +7657,8 @@ targeting asked: Rimeshield Frost Giant beside Shapers' Sanctuary, in #8342's au
 3. **What it decides.** The payer chooses as the ward resolves, so `FootprintWardTax` is not in `footprintDecides`' list:
    a described "you may draw" beside a ward still asks (#7821). It reveals nothing, so it is in `footprintReveals`'
    list. A gain, a token or a counter beside a ward doesn't ask. Shapers' Sanctuary, #8342's own board, still asks
-   too: its row declares no footprint, and were it described, its "may" would be that #7821 case.
+   too: its row is described (a `Do` of `DrawCards`), and its "may" beside the ward is that #7821 case. (The amendment
+   after the sixtieth gives that prompt its own sentence.)
 
 ### Tests
 
@@ -7807,3 +7808,26 @@ naming the Axe. No snapshot, wire or closure-field change.
   named the converted row.
 
 **Back-out.** Restoring the closures, and dropping `monarch/draw`'s declaration, brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-third) — a sentence for a "you may" the order can inform (#8342) · Accepted · S75
+
+#7821's `optionalOrderShows` asks when a described "you may" sits beside an item that reveals something, or that
+decides as it resolves while the "may" reveals. It reported that prompt as `undescribed`, so Shapers' Sanctuary
+beside Rimeshield Frost Giant's ward said "The game can't yet compare Shapers' Sanctuary's trigger with the others",
+about a row the check had described. The decision is unchanged; only its reason and sentence are.
+
+1. **`TriggerOrderReasonDecision`** ("decision", a metric label too) is the reason `optionalOrderShows` gives. It names
+   the optional item's card and its chooser: "*Shapers' Sanctuary's* "you may" is decided as it resolves, and another of
+   these triggers could change what you (or the chooser's name) know(s) by then." With no card, "One of these
+   triggers' "you may" …"; with no chooser, "its player".
+2. **Why the order can show there.** Ward first, the warded player knows whether the Bolt was paid for when choosing
+   to draw; Sanctuary first, the Bolt's controller has seen the draw taken or declined when choosing to pay.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ward_8342_test.go`: Shapers' Sanctuary beside the ward asks with the new
+  sentence. Two more probes, "you draw a card" and "create a Food token" on the same targeting, beside the ward give no
+  prompt, which with the gain covers the done-when's three examples.
+- `game/trigger_order_why_test.go`: the decision reason's two sentences.
+
+**Back-out.** Returning `TriggerOrderReasonUndescribed` from `optionalOrderShows`' branch brings the old sentence back.
