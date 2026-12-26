@@ -117,7 +117,7 @@ func TestOwnLibraryNeedsTheSwitchAndThisSeatsDeck(t *testing.T) {
 	}
 	// With the switch off every consumer keeps its constant.
 	st.ownLib = nil
-	if st.landShareOr(0.4) != 0.4 || st.spellShareOr(3, 0.4) != 0.4 || !near(st.drawFindsLand(2, 0.36), 1-0.64*0.64) {
+	if st.libraryLandShare() != 0.4 || st.spellShareOr(3, 0.4) != 0.4 || !near(st.drawFindsLand(2, 0.36), 1-0.64*0.64) {
 		t.Error("a consumer moved off its constant with no model")
 	}
 }

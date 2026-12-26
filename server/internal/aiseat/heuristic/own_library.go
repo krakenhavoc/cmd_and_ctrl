@@ -145,11 +145,11 @@ func (m *ownLibrary) landCount() int {
 	return min(max(int(math.Round(m.lands)), 0), m.lib)
 }
 
-// landShareOr is the library's land share under the switch, and `base`
-// (the consumer's constant) without it.
-func (st *state) landShareOr(base float64) float64 {
+// libraryLandShare is the library's land share under the switch, and
+// millLandShare without it.
+func (st *state) libraryLandShare() float64 {
 	if st.ownLib == nil {
-		return base
+		return millLandShare
 	}
 	return st.ownLib.landShare()
 }
