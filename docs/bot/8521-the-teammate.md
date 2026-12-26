@@ -57,11 +57,43 @@ nothing without a teammate.
   target doomed (`stack_doom.go`, whoever cast it), so the bot does not spend a
   second removal spell on the same threat.
 
+- **A person as the teammate.** The all-in check counts the teammate's
+  creatures that haven't attacked yet only when the teammate is a bot
+  (`PlayerView.is_bot`, or a bot standing in for an away player). A person
+  may not follow the bot into an all-in, so their undeclared creatures are
+  never counted (`mateJoins`, `team_race.go`). Their declared attackers are
+  counted, since those are already in the attack.
+
+## Racing as a team
+
+**`Config.TeamRace`** (`aiseat/heuristic/team_race.go`; without it:
+`heuristic-without:TeamRace`) builds on `TeamCoordination`. It applies the same
+team reading to the two-turn race (`race.go`) and the attrition horizon
+(`attrition.go`), which make most attack decisions. It changes nothing without
+a teammate.
+
+- **NOW.** The teammate's declared attackers at either opponent are part of the
+  swing, and so are the bot's own attackers at the defender's teammate. All of
+  them come off one shared life (CR 805.10b, 810.9) and meet one pool of the
+  defending team's blockers (CR 805.10d).
+- **NEXT.** The teammate's creatures are banked to attack again next turn only
+  when the teammate is a bot (`mateJoins`). A person may hold back, so the race
+  never rests on their next attack. The creatures NEXT runs into are the whole
+  defending team's, not one seat's.
+- **The crack-back.** A swing that kills the defender kills its teammate too
+  (CR 810.8a), so neither of them cracks back. The teammate's untapped
+  creatures stay home and block with the bot's.
+- **Attrition.** An exchange takes the sure damage off both opponents' shared
+  life. The edge test, the creatures that die and the board after the
+  exchange are counted team against team.
+
 ## Measuring it
 
 `boteval arena --two-headed-giant` (`botarena.Config.TwoHeadedGiant`) sets the
 engine's option and seats four. The first two `--seats` specs are one team and
-the last two the other, in every game. `--rotate` swaps the teams' sides and the
+the last two the other, in every game. Every seat is marked a bot on the
+wire (`SetBot`), as the lobby's bot seats are, so a bot counts on its
+teammate as it would at a live table of bots. `--rotate` swaps the teams' sides and the
 chairs within each team, in a four-game cycle (`TeamOrder`,
 `botarena/teams.go`).
 

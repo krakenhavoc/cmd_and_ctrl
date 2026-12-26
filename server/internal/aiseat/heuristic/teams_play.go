@@ -132,9 +132,11 @@ func (st *state) teamOpponents() bool {
 // at def's team (CR 805.10b): untapped, not summoning sick, no defender,
 // not yet attacking. The teammate is a separate seat, so the bot has no
 // move list for them; one that is already attacking is counted by the
-// caller as committed.
+// caller as committed. Only a teammate the bot can count on to follow
+// (mateJoins, team_race.go): a person may not join an all-in, so a
+// person's undeclared creatures are never counted.
 func (st *state) mateSwing() []*protocol.CardView {
-	if !st.teamPlay() || !st.myTurn {
+	if !st.teamPlay() || !st.myTurn || !st.mateJoins() {
 		return nil
 	}
 	var out []*protocol.CardView

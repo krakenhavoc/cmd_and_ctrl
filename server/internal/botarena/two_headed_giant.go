@@ -22,5 +22,19 @@ func setTwoHeadedGiant(g *game.Game, on bool) error {
 	if err := g.UpdateSettings(g.Seats[0].ID, game.SettingsPatch{TwoHeadedGiant: &on}); err != nil {
 		return fmt.Errorf("botarena: two-headed giant: %w", err)
 	}
+	// Every arena seat is a bot, and at a team table the wire says so,
+	// as the lobby's bot seats do (PlayerView.IsBot): a bot counts on a
+	// teammate to join its plan only when that teammate is a bot too
+	// (#8521, heuristic team_race.go). Free-for-all tables are left as
+	// they were, so their measurements do not move.
+	for _, p := range g.Seats {
+		if err := g.SetBot(p.ID, arenaBotTier, ""); err != nil {
+			return fmt.Errorf("botarena: two-headed giant: mark %s a bot: %w", p.Name, err)
+		}
+	}
 	return nil
 }
+
+// arenaBotTier is the policy tier an arena seat is marked with where the
+// wire must say it is a bot (setTwoHeadedGiant).
+const arenaBotTier = "arena"
