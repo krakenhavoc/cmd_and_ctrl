@@ -90,10 +90,10 @@ func TestRareCastEngineLeavesOutTheLookedAtCards(t *testing.T) {
 	st := surveilTable(cfg)
 	st.seat.Graveyard.Cards = []protocol.CardView{engineTestCard("bird", "Creature — Bird", "{U}", "U"), engineTestCard("myr", "Artifact Creature — Myr", "{2}")}
 	myr := &st.seat.Graveyard.Cards[1]
-	if _, seen, of, _ := st.seenOfKind("colorless_creature", []*protocol.CardView{myr}); seen != 1 || of != 0 {
+	if _, seen, of, _ := st.seenOfKind("colorless_creature", "", []*protocol.CardView{myr}); seen != 1 || of != 0 {
 		t.Errorf("seen %d, %d of the kind; want 1 and 0", seen, of)
 	}
-	if _, seen, of, _ := st.seenOfKind("colorless_creature", nil); seen != 2 || of != 1 {
+	if _, seen, of, _ := st.seenOfKind("colorless_creature", "", nil); seen != 2 || of != 1 {
 		t.Errorf("seen %d, %d of the kind; want 2 and 1", seen, of)
 	}
 }

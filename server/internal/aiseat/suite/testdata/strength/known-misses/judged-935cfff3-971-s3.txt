@@ -1,1 +1,0 @@
-judged (target): Discard choice does not see a reanimation spell in hand that turns the discard into value. [#7242: the frozen view predates Persist's declaration and hand_from_graveyard; a live view discards it (TestDiscardSeesGainsOnItsWindows)]; chose "Currency Converter — discard a card: choose Hedron Crab"

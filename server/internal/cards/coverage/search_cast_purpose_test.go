@@ -79,9 +79,11 @@ func TestSearchesLibraryMatchesThePrintedCard(t *testing.T) {
 
 // castDrawWords and castTokenWords are a "whenever you cast" trigger that
 // does nothing but draw, or create creature tokens of a printed size,
-// with no condition beyond the kind of spell.
+// with no condition beyond the kind of spell. A capitalised kind is a
+// creature subtype, Purpose.FiresSubtype (#8385: Deeproot Waters'
+// "Merfolk spell").
 var (
-	castKindWords  = `^Whenever you cast an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery) )?spell, (?:you may )?`
+	castKindWords  = `^Whenever you cast an? (?:(artifact|enchantment|colorless creature|creature|noncreature|legendary|historic|instant or sorcery|[A-Z][a-z]+) )?spell, (?:you may )?`
 	castDrawWords  = regexp.MustCompile(castKindWords + `draw (a|two) cards?\.$`)
 	castTokenWords = regexp.MustCompile(castKindWords + `create an? (\d+)/(\d+) [^."]*creature token(?: with ([^."]*))?\.$`)
 	// castManifestWords is Ugin's Mastery's (#7331).
@@ -106,12 +108,22 @@ var castKinds = map[string]string{
 // it undeclared, with why.
 var undeclaredCastEngines = map[string]string{
 	"Type-03 Borg Vessel": "the trigger exists only at seven charge counters, which a card in hand does not have",
+	"Storyteller Pixie":   "an Adventure spell is the card's other face, which its type line does not name",
+}
+
+// castSubtype is the creature subtype a printed kind names, "" for none:
+// a capitalised word is one.
+func castSubtype(kind string) string {
+	if kind == "" || kind[0] < 'A' || kind[0] > 'Z' {
+		return ""
+	}
+	return kind
 }
 
 func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 	fx := loadOracleFixture(t)
 	type row struct {
-		kind             string
+		kind, sub        string
 		draws, tokens    int
 		manifests        int
 		power, toughness int
@@ -134,14 +146,14 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 				if m[2] == "two" {
 					n = 2
 				}
-				want = append(want, row{kind: castKinds[m[1]], draws: n})
+				want = append(want, row{kind: castKinds[m[1]], sub: castSubtype(m[1]), draws: n})
 			} else if m := castTokenWords.FindStringSubmatch(line); m != nil {
 				p, _ := strconv.Atoi(m[2])
 				q, _ := strconv.Atoi(m[3])
-				want = append(want, row{kind: castKinds[m[1]], tokens: 1, power: p, toughness: q,
+				want = append(want, row{kind: castKinds[m[1]], sub: castSubtype(m[1]), tokens: 1, power: p, toughness: q,
 					keywords: strings.ReplaceAll(m[4], " and ", ",")})
 			} else if m := castManifestWords.FindStringSubmatch(line); m != nil {
-				want = append(want, row{kind: castKinds[m[1]], manifests: 1})
+				want = append(want, row{kind: castKinds[m[1]], sub: castSubtype(m[1]), manifests: 1})
 			}
 		}
 		var got []row
@@ -152,7 +164,7 @@ func TestCastEngineRowsMatchThePrintedCard(t *testing.T) {
 			if p.Fires != game.FiresYouCast || (p.Draws == 0 && p.CreatureTokens == 0 && p.Manifests == 0) {
 				continue
 			}
-			got = append(got, row{p.CastSpells, p.Draws, p.CreatureTokens, p.Manifests, p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords})
+			got = append(got, row{p.CastSpells, p.FiresSubtype, p.Draws, p.CreatureTokens, p.Manifests, p.CreatureTokenPower, p.CreatureTokenToughness, p.CreatureTokenKeywords})
 		}
 		if why, ok := undeclaredCastEngines[spec.Name]; ok {
 			if len(got) != 0 || len(want) == 0 {

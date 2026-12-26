@@ -28,12 +28,14 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.OptionalDraw(
 				effects.WheneverYouCast(effects.Subtype("Druid"), name+" — draw a card",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.DrawCards{Player: item.Controller, N: 1}.Apply(effects.NewContext(g, item))
 					}),
 				name+" — draw a card?", 1),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Druid", Draws: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Tap seven untapped Druids you control: Gain control of all lands target player controls.",

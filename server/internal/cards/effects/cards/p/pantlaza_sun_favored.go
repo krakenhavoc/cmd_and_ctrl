@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Discovers:    true,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventETB, effects.AllOf(pantlazaDinosaurEntered, pantlazaNotYetThisTurn), label,
+			pantlazaEntryWatch(effects.Optional(effects.On(game.EventETB, effects.AllOf(pantlazaDinosaurEntered, pantlazaNotYetThisTurn), label,
 				func(g *game.Game, item *game.StackItem) error {
 					if effects.B28DoneThisTurn(g, item.SourceCardID, pantlazaDone) {
 						return nil
@@ -43,7 +43,7 @@ func init() {
 						return nil
 					}
 					return effects.Discover{N: info.Toughness}.Apply(ctx)
-				}), "Pantlaza, Sun-Favored — discover X, where X is that creature's toughness?"),
+				}), "Pantlaza, Sun-Favored — discover X, where X is that creature's toughness?")),
 		},
 	})
 }
@@ -70,4 +70,13 @@ const pantlazaDone = "Pantlaza, Sun-Favored — discovered this turn"
 // turn's discover has happened.
 func pantlazaNotYetThisTurn(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	return source != nil && !effects.B28DoneThisTurn(g, source.InstanceID, pantlazaDone)
+}
+
+// pantlazaEntryWatch declares the row's Dinosaur-you-control filter
+// (#8509). Pantlaza is a Dinosaur itself, so the filter covers its own
+// arrival, and the trigger-order check no longer reads it as reacting to
+// an opponent's Thopter.
+func pantlazaEntryWatch(t game.TriggeredAbility) game.TriggeredAbility {
+	t.EntryWatch = game.EntryWatch{YourControl: true, Subtypes: []string{"Dinosaur"}}
+	return t
 }

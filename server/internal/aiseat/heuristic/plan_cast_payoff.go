@@ -73,7 +73,7 @@ func paysOnCast(card *protocol.CardView, f *planCandidate) bool {
 		if r.Kind != "triggered" || r.Purpose == nil {
 			continue
 		}
-		if r.Purpose.Fires == "you_cast" && castIsOfKind(f.card, r.Purpose.CastSpells) {
+		if r.Purpose.Fires == "you_cast" && castIsOfKind(f.card, r.Purpose.CastSpells) && spellOfFiresSubtype(f.card, r.Purpose.FiresSubtype) {
 			return true
 		}
 		pay := r.Purpose.CastPayoff

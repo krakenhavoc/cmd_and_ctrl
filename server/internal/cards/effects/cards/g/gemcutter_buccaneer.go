@@ -54,14 +54,23 @@ func init() {
 			effects.AreAlsoEquipment("Treasures you control are Equipment in addition to their other types.", effects.TreasuresYouControl),
 			effects.Labelled(effects.GrantAbilities(effects.TreasuresYouControl, gemcutterPumpGrant, gemcutterEquipPirateGrant, gemcutterEquipGrant), "Treasures you control have \"Equipped creature gets +2/+0\", \"Equip Pirate {1}\" and \"Equip {3}\"."),
 		},
-		Triggered: []game.TriggeredAbility{
-			effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && (c.InstanceID == source.InstanceID || effects.IsPirate(game.ThroughTextOf(source, c)))
-			}, "Gemcutter Buccaneer — create a tapped Treasure", effects.Do(effects.CreateToken{
-				Template: effects.TappedTreasureToken(),
-				N:        1,
-			})), game.CreatureEnterPayoff{Tokens: 1, CreatureSubtype: "Pirate"}),
-		},
+		Triggered: []game.TriggeredAbility{gemcutterTreasure()},
 	})
+}
+
+// gemcutterTreasure is "whenever this creature or another Pirate you
+// control enters, create a tapped Treasure token". The row declares its
+// Pirate-you-control filter (#8509): the Buccaneer is a Pirate itself, so
+// the filter covers its own arrival, and the trigger-order check no
+// longer reads it as reacting to an opponent's Thopter.
+func gemcutterTreasure() game.TriggeredAbility {
+	t := effects.CreatureEnterPaying(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
+		return ok && (c.InstanceID == source.InstanceID || effects.IsPirate(game.ThroughTextOf(source, c)))
+	}, "Gemcutter Buccaneer — create a tapped Treasure", effects.Do(effects.CreateToken{
+		Template: effects.TappedTreasureToken(),
+		N:        1,
+	})), game.CreatureEnterPayoff{Tokens: 1, CreatureSubtype: "Pirate"})
+	t.EntryWatch = game.EntryWatch{YourControl: true, Subtypes: []string{"Pirate"}}
+	return t
 }

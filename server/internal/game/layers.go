@@ -207,6 +207,18 @@ type StaticAbility struct {
 	// (cards/effects) holds every declaration to it.
 	SelfOnly bool
 
+	// OwnAttackPermission declares that the static does nothing but let
+	// its own source attack as though it didn't have defender (a
+	// DefenderWaiver on its source alone): Thoughtbound Phantasm's "as
+	// long as it has three or more +1/+1 counters" (#8493). Attack
+	// legality is read only as attackers are declared (CR 508.1c), never
+	// by a spell or ability resolving, so the trigger-order check does
+	// not count it as rules-bearing (objectInertLocked): a counter on
+	// the source is then not a rules write. Leaving it unset is always
+	// safe and costs a prompt. TestOwnAttackPermissionStaticsOnlyWaive
+	// TheirSourcesDefender (cards/effects) holds every declaration to it.
+	OwnAttackPermission bool
+
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
 	// "other artifact creatures you control get +1/+1" (#7214, ADR

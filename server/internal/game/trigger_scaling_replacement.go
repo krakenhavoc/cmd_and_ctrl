@@ -118,7 +118,8 @@ func (g *Game) tokenAdderEntriesLocked(emits map[EventKind]bool) []footprintEntr
 			if !adds || !scalingReplacementSetAside(&r) {
 				continue
 			}
-			out = append(out, footprintEntry{controller: c.Controller, nonland: footprintTemplateNonland(tok), typeLine: tok.TypeLine, changeling: templateHasChangeling(tok)})
+			out = append(out, footprintEntry{controller: c.Controller, nonland: footprintTemplateNonland(tok), typeLine: tok.TypeLine, changeling: templateHasChangeling(tok),
+				token: true, power: tok.Power, powerKnown: templatePowerKnown(tok)})
 		}
 	}
 	return out

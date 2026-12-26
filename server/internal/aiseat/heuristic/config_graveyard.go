@@ -125,6 +125,13 @@ type GraveyardConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:SelfExilePickSkipsSource`.
 	SelfExilePickSkipsSource bool
+	// CoinPickNeedsReturn prices Athreos, Shroud-Veiled's coin-counter
+	// pick by the card it can bring back to the bot: nothing for a token,
+	// a commander, an indestructible creature or one already coined, an
+	// opposing creature's body, and half of the bot's own (coin_pick.go,
+	// #7627, judged-64c0fcbe-2989-s2). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:CoinPickNeedsReturn`.
+	CoinPickNeedsReturn bool
 	// RegrowthSkipsCastable prices the return of one of the bot's graveyard
 	// cards to its hand at 1 − FuelRecast of the card when the bot can
 	// already cast it from the graveyard (escape, flashback, Muldrotha's or
@@ -185,6 +192,14 @@ type GraveyardConfig struct {
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
 	// #7022). On in DefaultConfig.
 	ReanimateLeavesWithOwner bool
+	// ReturnSeesSurveilKill adds, to a returned creature card whose
+	// you_surveil rows deal or drain each opponent at least a live
+	// opponent's life, returnSurveilKillShare × LethalBonus per such
+	// opponent, once the bot has a surveil to make by its next turn
+	// (return_surveil_kill.go, #6699: Whispering Snitch with an opponent at
+	// 1 and Tocasia's Dig Site). On in DefaultConfig; off in
+	// BaselineConfig.
+	ReturnSeesSurveilKill bool
 	// PriceGraveyardToHand prices a graveyard pick whose clause puts the
 	// card, or a duplicate of it, into the bot's hand
 	// (TargetPurpose.ToHand, #7071, graveyard_to_hand.go) at what the
@@ -521,6 +536,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceGraveyardCopyCasts = true
 	// #7577: a self-exiling trigger is not aimed at its own source.
 	c.SelfExilePickSkipsSource = true
+	// #7627: Athreos's coin goes where it can bring a card back.
+	c.CoinPickNeedsReturn = true
 	// #7579: a card castable from the graveyard gains less from a regrowth.
 	c.RegrowthSkipsCastable = true
 	c.DelveIsLeftover = true
@@ -539,6 +556,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.ReturnReadsNonbasicDiscard = true
 	// #7022: not a card that leaves with the owner the bot kills.
 	c.ReanimateLeavesWithOwner = true
+	// #6699: a returned Whispering Snitch that pings the seat at 1 out.
+	c.ReturnSeesSurveilKill = true
 	// #7071: an opponent's graveyard card coming to the bot's hand.
 	c.PriceGraveyardToHand = true
 	// #7204: a held card's fuel price reads its alternative costs.
@@ -564,6 +583,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
+	c.ReturnSeesSurveilKill = false
 	c.PriceGraveyardToHand = false
 	c.SelfMillWeight = 0
 	c.ActivationReturnsTokenCost = false
@@ -607,6 +627,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ReturnReadsHandRoom = false
 	c.PriceGraveyardCopyCasts = false
 	c.SelfExilePickSkipsSource = false
+	c.CoinPickNeedsReturn = false
 	c.RegrowthSkipsCastable = false
 	c.DelveIsLeftover = false
 	c.FuelReadsAltCosts = false

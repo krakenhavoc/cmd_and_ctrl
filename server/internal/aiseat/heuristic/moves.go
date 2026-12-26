@@ -2000,7 +2000,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// the board the opponents' hands still hold.
 		// #8130 (wipe_reserve_pressure.go): less of it, the more of the
 		// bot's life the board it takes could swing for.
-		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares)
+		// #8470 (wipe_outs.go): and less again, the likelier the bot's
+		// own library gives it another wipe.
+		v -= st.wipeReserve(p.cfg, ps.sweeps) * st.wipeReserveShare(p.cfg, ps.sweeps, cp.XValue, ps.sweepSpares) * st.wipeOutsShare(p.cfg)
 		// #6712 (sweep_drains.go): and what the deaths drain from the bot.
 		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
 			if dv, refuse := p.sweepDrainCost(st, ps.sweeps, cp.XValue); refuse {

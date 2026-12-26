@@ -63,6 +63,7 @@ func OldB396MonstrousMayAttackDespiteDefender() game.StaticAbility {
 			return target.IsCreature() && SelfOnly(target, g, source)
 		})
 	s.ActiveWhen = Monstrous()
+	s.OwnAttackPermission = true // #8493
 	return s
 }
 

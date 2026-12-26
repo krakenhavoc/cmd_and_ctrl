@@ -160,7 +160,8 @@ func (p *Policy) attackTriggerValue(st *state, atk *protocol.CardView, target st
 			case "saddled_attacks":
 				fires = c.InstanceID == atk.InstanceID && atk.Saddled
 			case "creature_attacks":
-				fires = true
+				// #8385: Sanctum Seeker's fires on a Vampire's attack only.
+				fires = spellOfFiresSubtype(atk, pp.FiresSubtype)
 			case "you_attack":
 				fires = n == 1
 				if pp.AttackerMinPower > 0 {

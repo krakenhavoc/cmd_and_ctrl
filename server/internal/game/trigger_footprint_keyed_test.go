@@ -34,6 +34,10 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 // cards/effects/tests/ex/footprint_conformance_dies_returns_8284_test.go.
 var keyedFootprintCasesElsewhere = map[string]bool{
 	"undying/return": true, "persist/return": true, "oildying/return": true,
+	// #8488: granted offspring's copy needs the catalog's grant, and
+	// suspend's tick a card in exile, in
+	// cards/effects/tests/ex/footprint_conformance_keyed_8488_test.go.
+	"offspring/granted-token": true, "suspend/tick": true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {

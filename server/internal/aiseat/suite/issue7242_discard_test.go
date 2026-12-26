@@ -112,12 +112,17 @@ func withHandFromGraveyard(pos Position, rows ...protocol.HandFromGraveyardView)
 }
 
 // TestDiscardSeesGainsOnItsWindows pins #7242's Config.DiscardSeesGains
-// on three judged windows. Their frozen views predate what the price reads
-// (hand_from_graveyard, Lord Windgrace's and Persist's declarations), so
-// all three stay known misses; with the fields a live view now carries
-// (hand_from_graveyard_test.go in cards/effects/tests/g builds them from
-// the engine), today's heuristic makes the judge's discard, and with the
-// switch off it does not.
+// on three judged windows. Their frozen views predated what the price
+// reads (hand_from_graveyard, Lord Windgrace's and Persist's
+// declarations). bot186 stamped judged-7effab8e and judged-935cfff3 with
+// the set the engine builds for their hands and boards (the Forest for
+// Windgrace's −3; Overseer of the Damned and Hedron Crab for Persist), and
+// with Windgrace's and Currency Converter's live row purposes, so both pass
+// in the suite and stamping again here is a no-op. judged-14a6038e passes
+// through #7615's DiscardKeepsScarceColor. With the fields a live view now
+// carries (hand_from_graveyard_test.go in cards/effects/tests/g builds them
+// from the engine), today's heuristic makes the judge's discard, and with
+// the switch off it does not.
 func TestDiscardSeesGainsOnItsWindows(t *testing.T) {
 	reanimates := &[]protocol.TargetPurposeView{{Reanimates: true}}
 	stamps := map[string]func(Position) Position{

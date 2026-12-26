@@ -22,7 +22,7 @@ func init() {
 		ManaAbilities: []effects.ManaAbility{effects.PainlessColorless()},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{3}, {T}: Surveil 1.",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Surveil: 1}, // #6699: it sets off the you_surveil rows
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.Surveil{N: 1}.Apply(effects.NewContext(g, item))

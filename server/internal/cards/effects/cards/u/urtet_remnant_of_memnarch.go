@@ -29,9 +29,11 @@ func init() {
 		Name:         "Urtet, Remnant of Memnarch",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Subtype("Myr"),
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Subtype("Myr"),
 				"Urtet, Remnant of Memnarch — create a 1/1 colorless Myr artifact creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 colorless Myr artifact"), N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Myr", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 			effects.AtBeginningOfYourCombat("Urtet, Remnant of Memnarch — untap each Myr you control",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.B16UntapAllYouControlMatching(effects.NewContext(g, item), item.Controller,

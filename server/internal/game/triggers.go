@@ -102,11 +102,21 @@ type EntryWatch struct {
 	// "whenever another creature you control enters", #8340): Soul
 	// Warden, Impact Tremors, Prosperous Innkeeper's life row.
 	Creature bool
+	// Nontoken: only a nontoken permanent entering ("whenever a nontoken
+	// creature you control enters", Guardian Project, #8494). A token is
+	// a token wherever it is (CR 111.1), and no effect makes it a card.
+	Nontoken bool
+	// MinPower: only a creature whose power is at least this as it
+	// enters ("whenever a creature with power 4 or greater you control
+	// enters", Garruk's Uprising, #8494). Zero: no power filter. Read
+	// only beside Creature: a token's printed power counts only when no
+	// static or entry replacement on the board could change it.
+	MinPower int
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -891,6 +901,18 @@ type TriggeredAbility struct {
 	// entry, which TestEntersRowsMatchOnlyTheirOwnEntry probes for every
 	// catalog row that sets it.
 	Enters bool
+
+	// OwnEntry marks a row that watches EventETB beside other kinds and
+	// whose entry condition matches only its own object entering
+	// ("whenever ~ enters or attacks": Sun Titan, Omo, Queen of Vesuva,
+	// #8498). Set by effects.WhenThisEntersOrAttacks, WhenThisEntersOrDies
+	// and WhenThisEntersOrLeaves. Unlike Enters, the row is not used up
+	// once its object is on the battlefield, so the bot never reads it.
+	// The trigger-order check sets it aside for a batch whose only
+	// watched kind is a permanent entering (ownEntrySetAside), which
+	// TestEntersRowsMatchOnlyTheirOwnEntry probes for every catalog row
+	// that sets it.
+	OwnEntry bool
 
 	// NotHostTrigger marks an Equipment's row that watches only attacks or
 	// only damage and yet does not trigger on its equipped creature

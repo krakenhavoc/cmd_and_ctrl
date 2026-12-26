@@ -15,7 +15,8 @@ The bot counts its own mana from the view (§2, `plan.go`):
   stamps this on the move as `cost.mana`.
 - **Mana added during the turn:** a rock, a hasty dork, or a ramp spell
   whose lands enter untapped (`purpose.lands_untapped`) adds its mana
-  for the spells after it.
+  for the spells after it. A rock whose own row says "Enters tapped"
+  adds none this turn (`PlanSkipsTappedRockMana`, #8510).
 - **Lands a spell untaps** (`PlanLandRefunds`, `plan_land_refunds.go`,
   #6767): Frantic Search's "untap up to three lands"
   (`purpose.refunds_lands`) is mana back for the spells after it. The

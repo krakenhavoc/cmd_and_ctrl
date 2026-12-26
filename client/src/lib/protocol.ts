@@ -5521,6 +5521,9 @@ export interface PurposeView {
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
+  // #8385: a "you_cast" row's spells, or a "creature_attacks" row's
+  // attackers, narrowed to one creature subtype (Deeproot Waters "Merfolk").
+  fires_subtype?: string;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;

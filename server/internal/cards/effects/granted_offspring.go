@@ -44,12 +44,16 @@ func OffspringForSpellsYouCast(label string, spells CardPredicate, mana string) 
 	return gr
 }
 
+// GrantedOffspringTokenBodyKey is grantedOffspringTokenBody's on-disk
+// name, which game.keyedBodyFootprints declares the footprint of (#8488).
+const GrantedOffspringTokenBodyKey = "offspring/granted-token"
+
 // grantedOffspringTokenBody is the granted keyword's "create a token
 // that's a copy of it, except it's 1/1", OffspringToken's body under a
 // key of its own because the permanent has no catalog row for it. The
 // copy is of the permanent as it is, or as it last existed if it has left
 // (CR 608.2h). An on-disk key.
-var grantedOffspringTokenBody = game.SimpleDelayedBody("offspring/granted-token", func(g *game.Game, item *game.StackItem) error {
+var grantedOffspringTokenBody = game.SimpleDelayedBody(GrantedOffspringTokenBodyKey, func(g *game.Game, item *game.StackItem) error {
 	return CreateTokenCopy{
 		Controller: item.Controller,
 		Copy:       item.SourceCardID,
@@ -63,6 +67,10 @@ func init() {
 		Keyword:   OffspringKey,
 		Watches:   []game.EventKind{game.EventETB},
 		AppliesTo: Self,
+		// It fires only as its own permanent enters (Self), the promise
+		// the trigger-order check reads (#8488): the permanent has made
+		// that entry, so the row reacts to no other entry in the batch.
+		Enters: true,
 		Build: func(_ game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
 			return game.NewKeyedTriggeredItem(source, source.Name+" — offspring: create a 1/1 token copy of it",
 				grantedOffspringTokenBody, game.EffectParams{})

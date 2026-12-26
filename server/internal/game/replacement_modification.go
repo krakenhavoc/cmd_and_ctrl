@@ -60,6 +60,12 @@ const (
 	modificationAddTokens
 )
 
+// entersWithCounters reports whether the change makes a permanent enter
+// with counters (#8494): it can change the power that entry has.
+func (m ReplacementModification) entersWithCounters() bool {
+	return m.op == modificationEntersWithCounters || m.op == modificationEntersTappedWithCounters
+}
+
 // ReplacementModification is the ONE change a replacement effect makes to
 // its event, whatever the board and whatever its source. Two effects with
 // the same value are interchangeable on one event. The amount it reads and

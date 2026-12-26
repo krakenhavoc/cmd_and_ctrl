@@ -182,6 +182,20 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 			return "These triggers both ask " + who + " to pay mana."
 		}
 		return "One of these triggers asks " + who + " to pay mana, and another changes what " + they + " can pay with."
+	case TriggerOrderReasonDecision:
+		// #8342: the item is described; what can differ is what its
+		// chooser has seen when they answer its "you may".
+		who, knows := "its player", "knows"
+		if w.player == chooser {
+			who, knows = "you", "know"
+		} else if p := g.playerByIDLocked(w.player); p != nil && p.Name != "" {
+			who = p.Name
+		}
+		may := "One of these triggers' \"you may\""
+		if w.card != "" {
+			may = possessive(w.card) + " \"you may\""
+		}
+		return may + " is decided as it resolves, and another of these triggers could change what " + who + " " + knows + " by then."
 	case TriggerOrderReasonCharacteristic:
 		what := "What one of these triggers does"
 		if w.life != 0 {

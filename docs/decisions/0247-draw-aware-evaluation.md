@@ -41,3 +41,14 @@ A player at the table knows more than that about their own deck: they built it, 
 - The list is read once. A card that joins the deck mid-game (a card an opponent gives the bot to own, which is rare) is not counted, and one the bot loses ownership of still is. Both are spread by the scaling.
 - Names are matched as the view spells them. A card whose view name differs from its game name (a transformed double-faced card on the battlefield) is not subtracted, and its weight is spread by the scaling.
 - A human in the seat could also remember the cards they saw go to the bottom of the library, or a top card a scry left there. The model does not: it reads only where cards are now, and ADR 0033's rule that a policy keeps nothing between games is unchanged. A memory of the library's known cards would be a later amendment.
+
+## Amendment 1 (2026-12-26, #8470): outs to a wipe
+
+The Consequences above name "outs to a wipe" as a consumer the model did not have. This amendment adds it.
+
+1. **The list says which of the seat's cards are wipes.** `aiseat.DeckCard` gains `Wipe`. It is set when the card's catalog purpose, or one of its modes, declares a sweep (ADR 0126 §4) that is not of attacking creatures only (`deckCardWipes`, `aiseat/own_deck.go`). §1's other rules hold: the flag is read once, only for cards the seat owns, from the text a player knows of their own deck. It never says which copies are in the library.
+2. **The model counts the wipes left.** `ownLibrary.wipes` is the decklist's wipes less the bot's own wipes in sight, scaled like the rest of the model.
+3. **The reserve counts the outs.** Under `Config.WipeReserveCountsOuts` (`heuristic/wipe_outs.go`, in `config_lands.go`), #6658's `KeepWipeReserve` is scaled by the chance that the bot's next `wipeOutsDraws` (2) draws hold no wipe, hypergeometric on the model. Three wipes left in 70 cards keep about 92% of it, six about 84%. With the switch off, or with no list told, the reserve is whole. It is off in `BaselineConfig` and on in `DefaultConfig`. The head to head ([8470-wipe-outs.md](../bot-measurements/8470-wipe-outs.md)) changed no game's result over 1,152 games on the curated and precon tables, 288 / 576 on each (Elo +0, −28 to +28), because those decks hold few wipes. On #6658's judged window the decision moves the way the amendment intends.
+4. **Fairness.** `aiseat/own_deck_test.go` (`TestOwnDeckOfMarksTheSeatsWipes`) holds that another seat's wipe, even one in this seat's library, is not listed. `heuristic/wipe_outs_internal_test.go` holds that an opponent's wipes in every zone the view carries, including a library the view should never carry, leave the outs unchanged. It also holds that a list told for another seat is not used.
+
+What is left of the look-ahead request is #8474.

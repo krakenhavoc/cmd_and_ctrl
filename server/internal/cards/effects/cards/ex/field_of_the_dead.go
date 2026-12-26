@@ -42,17 +42,27 @@ func init() {
 			Produced: "{C}",
 			Label:    "Add {C}",
 		}},
-		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsLand() && effects.B04LandNamesControlled(g, source.Controller) >= 7
-			}, "Field of the Dead — create a 2/2 Zombie", effects.Do(effects.If{
-				// CR 603.4: the "if" is re-checked on resolution.
-				Cond: effects.CondBoard{Name: "seven or more lands with different names", Test: func(ctx *effects.Context) bool {
-					return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 7
-				}},
-				Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}},
-			})),
-		},
+		Triggered: []game.TriggeredAbility{fieldOfTheDeadZombie()},
 	})
+}
+
+// fieldOfTheDeadZombie is "whenever Field of the Dead or another land
+// enters under your control, if you control seven or more lands with
+// different names, create a 2/2 black Zombie creature token". The row
+// declares its land-you-control filter (#8509), so the trigger-order
+// check doesn't read it as reacting to the Zombie or a Clue a batch
+// makes beside it.
+func fieldOfTheDeadZombie() game.TriggeredAbility {
+	t := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
+		return ok && c.IsLand() && effects.B04LandNamesControlled(g, source.Controller) >= 7
+	}, "Field of the Dead — create a 2/2 Zombie", effects.Do(effects.If{
+		// CR 603.4: the "if" is re-checked on resolution.
+		Cond: effects.CondBoard{Name: "seven or more lands with different names", Test: func(ctx *effects.Context) bool {
+			return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 7
+		}},
+		Then: []effects.Applier{effects.CreateToken{Template: effects.TokenCard("2/2 black Zombie"), N: 1}},
+	}))
+	t.EntryWatch = game.EntryWatch{Land: true, YourControl: true}
+	return t
 }

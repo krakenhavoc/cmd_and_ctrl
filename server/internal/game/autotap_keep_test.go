@@ -194,7 +194,7 @@ func TestAutoTapKeepRank(t *testing.T) {
 	want := map[uuid.UUID]int8{elf: keepManaCreature, strip: keepUtility, forest: keepPlain}
 	g.ReadSnapshot(func() {
 		for _, c := range g.Battlefield.Cards {
-			if got := autoTapKeepRank(&c); got != want[c.InstanceID] {
+			if got := autoTapKeepRank(g, &c); got != want[c.InstanceID] {
 				t.Errorf("%s: keep rank %d, want %d", c.Name, got, want[c.InstanceID])
 			}
 		}

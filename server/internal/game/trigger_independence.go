@@ -320,6 +320,32 @@ const (
 	FootprintPlayerCounter FootprintKind = "player_counter"
 	// FootprintCreateToken: the controller creates N copies of Token.
 	FootprintCreateToken FootprintKind = "create_token"
+	// FootprintCreateTokenCopyOfSource: the controller creates one token
+	// that is a copy of the item's source, as it is or as it last existed
+	// (CR 707.2, CR 608.2h), except it's 1/1: offspring's "create a 1/1
+	// token copy of it" (CR 702.175a, #8488). The check reads the copy's
+	// definition as it reads a token template's, with two allowances. A
+	// "When this enters" row of the copy (TriggeredAbility.Enters) fires
+	// on the token's own entry and goes on the stack above the rest of the
+	// batch, so it always resolves right after this item: its steps are
+	// folded into this item's, from the short list foldableTokenEntryStep
+	// allows. A row that fires only on the token's own death is read as a
+	// template's is (#8409), and any other row that triggers from the
+	// battlefield as a token keyword trigger is: by the events it watches,
+	// which a batch that causes one keeps asking about. Anything else the
+	// copy carries, a static, a replacement other than its own entry's, a
+	// state trigger, or text the engine leaves to the table, keeps the
+	// batch asking.
+	FootprintCreateTokenCopyOfSource FootprintKind = "create_token_copy_of_source"
+	// FootprintRemoveTimeCounterFromSource: one time counter is removed
+	// from the item's source, a suspended card in exile (suspend's upkeep
+	// tick, CR 702.62a, #8488). The card is read, and its counters
+	// written; a card in exile bears no rules, so nothing else is. The
+	// removal emits EventCounterPlaced. Refused unless the card is
+	// suspended with two or more time counters: taking the last one
+	// triggers its free cast (SuspendLastCounterTrigger), which the batch
+	// would have to answer for.
+	FootprintRemoveTimeCounterFromSource FootprintKind = "remove_time_counter_from_source"
 	// FootprintInvestigate: the controller investigates N times
 	// (CR 701.16a, #5425): a FootprintCreateToken of the Clue in Token,
 	// and an EventInvestigate each time.
@@ -551,6 +577,15 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	"undying/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterPlusOne}},
 	"persist/return":  {{Kind: FootprintReturnSourceFromGraveyard, Counter: CounterMinusOne}},
 	"oildying/return": {{Kind: FootprintReturnSourceFromGraveyard, Counter: counterOilKind}},
+	// CR 702.175a: offspring a permanent gave the spell (Zinnia, Valley's
+	// Voice, #5428): "create a token that's a copy of it, except it's
+	// 1/1" (effects' grantedOffspringTokenBody, an on-disk name pinned
+	// by TestGrantedOffspringFootprintKeyNamesItsBody, #8488).
+	"offspring/granted-token": {{Kind: FootprintCreateTokenCopyOfSource, N: 1}},
+	// CR 702.62a: suspend's "at the beginning of your upkeep, if this card
+	// is suspended, remove a time counter from it" (suspendTick), for a
+	// card in exile with two or more (#8488).
+	"suspend/tick": {{Kind: FootprintRemoveTimeCounterFromSource}},
 }
 
 // KeyedBodyFootprint is the declared footprint of an engine keyword
@@ -628,6 +663,14 @@ type FootprintStep struct {
 	// does not react to a token with none of them (#8203).
 	TokenTypeLine   string
 	TokenChangeling bool
+	// TokenPower is a FootprintCreateToken step's template printed power,
+	// and TokenPowerKnown whether that number is a real one: a typed
+	// creature template with a numeric P/T and no counters of its own.
+	// False is the conservative value: the token might have any power.
+	// A watcher that declares a minimum power (EntryWatch.MinPower) does
+	// not react to a token known to be weaker (#8494).
+	TokenPower      int
+	TokenPowerKnown bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -669,7 +712,21 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
+		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
 	}
+}
+
+// templatePowerKnown reports whether a token template's Power is the
+// power the token has as it enters, before any static or replacement
+// (#8494): a typed creature template whose P/T is numeric (a nonzero
+// number, or a 0/0 the template declares printed) and which carries no
+// counters of its own. An X/X template the effect sizes, or a `*`, is
+// not known.
+func templatePowerKnown(tmpl Card) bool {
+	if tmpl.TypeLine == "" || !tmpl.IsCreature() || tmpl.VariableToughness || len(tmpl.Counters) > 0 {
+		return false
+	}
+	return tmpl.Power != 0 || tmpl.Toughness != 0 || tmpl.PrintedPTKnown
 }
 
 // templateHasChangeling reports whether a token template has changeling
@@ -843,6 +900,14 @@ type footprintEntry struct {
 	// footprint doesn't type: it might have any subtype (#8203).
 	typeLine   string
 	changeling bool
+	// token marks a token entering (#8494): a token step's, or a token
+	// adder's. False for a card the footprint returns or puts onto the
+	// battlefield, which is never a token.
+	token bool
+	// power is the entering token's template printed power, and
+	// powerKnown whether that is a real number (templatePowerKnown).
+	power      int
+	powerKnown bool
 }
 
 // mayHaveSubtype reports whether the entering permanent might have one
@@ -898,18 +963,28 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
 // permanent that the entry filter w of a row controlled by controller
 // sees: under controller when w.YourControl is set, a land when w.Land
-// is, and one with a subtype of w.Subtypes when it lists any (#8203).
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange bool) bool {
+// is, and one with a subtype of w.Subtypes when it lists any (#8203), a
+// nontoken one when w.Nontoken is, and one with power w.MinPower or
+// more when it is set (#8494). powerChanges is whether a static or an
+// entry replacement on the board could change an entering token's
+// power: then its printed power is not read.
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, powerChanges bool) bool {
 	if b.unknown {
 		return true
 	}
 	for _, e := range b.entries {
+		if w.Nontoken && e.token {
+			continue
+		}
+		if w.MinPower > 0 && e.powerKnown && !powerChanges && e.power < w.MinPower {
+			continue
+		}
 		if w.YourControl && e.controller != controller {
 			continue
 		}
@@ -1172,6 +1247,11 @@ const (
 	// resolves (a ward's payer), and another spends it too or changes
 	// what that player can pay with (#8342).
 	TriggerOrderReasonMana TriggerOrderReason = "mana"
+	// TriggerOrderReasonDecision: a described "you may" is decided as it
+	// resolves, and another item could change what its chooser knows by
+	// then (#7821's optionalOrderShows). Its sentence used to be the
+	// undescribed one, which named a row the check had described (#8342).
+	TriggerOrderReasonDecision TriggerOrderReason = "decision"
 )
 
 // TriggerOrderReasons is every TriggerOrderReason, in a fixed order.
@@ -1181,7 +1261,7 @@ func TriggerOrderReasons() []TriggerOrderReason {
 		TriggerOrderReasonReactor, TriggerOrderReasonRipple, TriggerOrderReasonElimination,
 		TriggerOrderReasonObjectTie, TriggerOrderReasonRules, TriggerOrderReasonLibrary,
 		TriggerOrderReasonMonarch, TriggerOrderReasonCharacteristic, TriggerOrderReasonCondition,
-		TriggerOrderReasonMana,
+		TriggerOrderReasonMana, TriggerOrderReasonDecision,
 	}
 }
 
@@ -1270,7 +1350,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 	}
 	if i, shows := optionalOrderShows(accs); shows {
-		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
+		return triggerOrderWhy{reason: TriggerOrderReasonDecision, card: g.whyCardNameLocked(items[i].SourceCardID), player: accs[i].chooser}
 	}
 	// A described "whenever a player draws" row on the board adds one
 	// item per card the batch draws, above the items still waiting
@@ -2752,12 +2832,26 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// A token enters under the control of the player who created
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
-		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling})
+		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
+		}
+	case FootprintRemoveTimeCounterFromSource:
+		c, ok := g.LookupCardForEffect(t.SourceCardID)
+		if z := g.findCardZoneLocked(t.SourceCardID); !ok || z == nil || z.Kind != ZoneExile || !CardIsSuspended(c) || c.Counters[CounterTime] < 2 {
+			return false
+		}
+		a.reads[t.SourceCardID] = true
+		a.writes[t.SourceCardID] = true
+		a.countersOn[t.SourceCardID] = true
+		a.emit(EventCounterPlaced)
+	case FootprintCreateTokenCopyOfSource:
+		if !g.addTokenCopyOfSourceLocked(a, t) {
+			return false
 		}
 	case FootprintCreateOneOfTokens:
 		// Every option, as if each were made: the union of what any
@@ -3058,8 +3152,25 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		rest.Replacements = nil
 		d = &rest
 	}
+	if len(d.Static) > 0 && allOwnAttackPermission(d.Static) {
+		rest := *d
+		rest.Static = nil
+		d = &rest
+	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// allOwnAttackPermission reports statics that each only let their own
+// source attack as though it didn't have defender
+// (StaticAbility.OwnAttackPermission, #8493).
+func allOwnAttackPermission(sts []StaticAbility) bool {
+	for i := range sts {
+		if !sts[i].OwnAttackPermission {
+			return false
+		}
+	}
+	return true
 }
 
 // allEntryOnly reports replacements that each apply only to their own
@@ -3777,10 +3888,29 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind, counters batchCoun
 	}
 	for _, t := range triggers {
 		if TriggerWatchesFromZone(t, zk) && triggerWatches(t.Watches, k) {
+			if zk == ZoneExile && k == EventCounterPlaced && suspendLastCounterSetAside(t, c, counters) {
+				continue
+			}
 			return true
 		}
 	}
 	return false
+}
+
+// suspendLastCounterSetAside reports whether suspend's "when the last time
+// counter is removed from this card" (SuspendLastCounterTrigger) on the
+// suspended card c in exile can be set aside for a batch that puts or
+// touches c's counters (#8488): it fires only on c's own time counters
+// reaching zero. Every item that touches counters says on what, and c
+// holds two or more time counters, so the one tick of an upkeep
+// (FootprintRemoveTimeCounterFromSource, which no batch holds twice for
+// one card) can't take the last one. A batch that touches no counter of
+// c is answered above, for every row that sees only its own counters.
+func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounters) bool {
+	if t.Key != SuspendFreeCastLabel || counters.unknown {
+		return false
+	}
+	return !counters.on[c.InstanceID] || c.Counters[CounterTime] >= 2
 }
 
 // entryWatchSetAsideLocked reports whether the trigger row t of the
@@ -3795,7 +3925,7 @@ func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind, counters batchCoun
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -3812,7 +3942,36 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		v := g.boardChangesTypesLocked()
 		*typesChange = &v
 	}
-	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange)
+	powerChanges := false
+	if t.EntryWatch.MinPower > 0 {
+		powerChanges = g.boardChangesEntryPowerLocked()
+	}
+	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges)
+}
+
+// boardChangesEntryPowerLocked reports whether something on the board
+// could give a token a power other than its template's as it enters
+// (#8494): a static that changes power or toughness, copies, or removes
+// abilities (layerStaticsLocked's pt), or a replacement on a permanent
+// that is undeclared or makes a permanent enter with counters. Blunt on
+// purpose: an anthem over another player's creatures still counts.
+//
+// Caller must hold g.mu.
+func (g *Game) boardChangesEntryPowerLocked() bool {
+	if g.layerStaticsLocked().pt {
+		return true
+	}
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.Modification.Declared() || r.Modification.entersWithCounters() {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // ownEntrySetAside reports whether the trigger row t of a permanent on
@@ -3823,7 +3982,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 // emits EventETB recorded what it puts onto the battlefield. Those are
 // new tokens, never the permanent the row is on.
 func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
-	if !t.Enters || entries.unknown {
+	if !(t.Enters || t.OwnEntry) || entries.unknown {
 		return false
 	}
 	for _, k := range t.Watches {
@@ -4377,4 +4536,111 @@ func defBearsRules(d *CardDef) (global, own bool) {
 		}
 	}
 	return global, own
+}
+
+// addTokenCopyOfSourceLocked reads a FootprintCreateTokenCopyOfSource step
+// into a (#8488): the token copy of t's source that offspring makes. The
+// copy is read off the source's copiable values as the item would read
+// them now (TokenCopySourceForEffect). It refuses a source the check can't
+// see the copy of: one gone, face down, a transforming card, one whose
+// copiable values carry a granted or removed ability, one whose text the
+// engine leaves to the table, and one whose definition holds anything
+// but what FootprintCreateTokenCopyOfSource allows.
+//
+// Caller must hold g.mu.
+func (g *Game) addTokenCopyOfSourceLocked(a *triggerAccess, t *StackItem) bool {
+	src, ok := g.TokenCopySourceForEffect(t.SourceCardID)
+	if !ok || src.FaceDown || src.Layout == LayoutTransform || len(src.GrantedAbilities) > 0 || len(src.CopyLostAbilities) > 0 {
+		return false
+	}
+	tmpl := Card{OracleID: src.OracleID, TokenKey: src.TokenKey, Name: src.Name, TypeLine: src.TypeLine}
+	if Unimplemented(tmpl) {
+		return false
+	}
+	key := catalogKeyOf(&tmpl)
+	// The copy's copiable values come from its source.
+	a.reads[t.SourceCardID] = true
+	var folded []FootprintStep
+	if d := catalogDef(key); d != nil {
+		rest := *d
+		rest.Triggered = nil
+		if len(rest.Replacements) > 0 && allEntryOnly(rest.Replacements) {
+			// Its own entry's replacement ("enters with N counters")
+			// applies to that entry alone, as objectInertLocked reads it.
+			rest.Replacements = nil
+		}
+		if global, own := defBearsRules(&rest); global || own {
+			return false
+		}
+		for i := range d.Triggered {
+			r := &d.Triggered[i]
+			switch {
+			case tokenRowOnlyOwnDeath(r):
+				for _, k := range r.Watches {
+					a.tokenWatches[k] = true
+				}
+			case r.Enters && r.State == "" && r.Build == nil && r.Targets == nil && r.Modes == nil && r.OptionalPrompt == nil && len(r.Footprint) > 0:
+				for _, s := range r.Footprint {
+					if !foldableTokenEntryStep(s) {
+						return false
+					}
+				}
+				folded = append(folded, r.Footprint...)
+			case r.State == "" && len(r.Watches) > 0 && battlefieldRow(r):
+				// Any other row of the copy's watches its events from the
+				// battlefield: read as a token keyword trigger is, it
+				// reacts to the batch only through an event it watches.
+				for _, k := range r.Watches {
+					a.tokenWatches[k] = true
+				}
+			default:
+				return false
+			}
+		}
+	}
+	for _, k := range tokenKeywordWatches(key, src.Keywords) {
+		a.tokenWatches[k] = true
+	}
+	// A token enters under its creator's control (CR 111.2).
+	a.entries = append(a.entries, footprintEntry{controller: t.Controller, nonland: footprintTemplateNonland(tmpl), typeLine: tmpl.TypeLine,
+		changeling: templateHasChangeling(Card{Keywords: src.Keywords})})
+	a.tokenStep = true
+	a.emit(EventTokenCreated, EventETB, EventZoneMove)
+	a.tokenStep = false
+	for _, s := range folded {
+		if !g.addFootprintStepLocked(a, t, s, nil) {
+			return false
+		}
+	}
+	return true
+}
+
+// battlefieldRow reports a row that triggers only while its object is on
+// the battlefield, the one zone a token exists in.
+func battlefieldRow(r *TriggeredAbility) bool {
+	for _, z := range r.Zones {
+		if z != ZoneBattlefield {
+			return false
+		}
+	}
+	return true
+}
+
+// foldableTokenEntryStep reports a step of a token copy's "When this
+// enters" row that FootprintCreateTokenCopyOfSource folds into the item
+// that makes the token (#8488). The row's own item has the token for its
+// source and no target, so only a step that reads neither its source,
+// its targets, its triggering event nor its own frozen amount means the
+// same thing resolved against the maker's item: one about its controller
+// alone.
+func foldableTokenEntryStep(s FootprintStep) bool {
+	if s.AmountFromItem || s.AmountFromSubject || len(s.Options) > 0 {
+		return false
+	}
+	switch s.Kind {
+	case FootprintCreateToken, FootprintInvestigate, FootprintDraw, FootprintGainLife,
+		FootprintScry, FootprintSurveil, FootprintMill, FootprintEnergy, FootprintPlayerCounter:
+		return true
+	}
+	return false
 }
