@@ -81,3 +81,41 @@ func (s CounterOnTheEntered) Apply(ctx *Context) error {
 func (s CounterOnTheEntered) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCounterOnSubject, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
 }
+
+// UntapTheEntered is "untap it" on a "whenever a permanent you control
+// enters tapped" row (Amulet of Vigor, #8538): the permanent whose
+// entering triggered the item is untapped, if it is still that object on
+// the battlefield (CR 400.7) and still tapped, as TheEnteredGainsUntilEOT
+// finds it. An item with no entering object, or one that left, does
+// nothing.
+//
+// Its footprint (game.FootprintUntapSubject) writes that object and
+// emits an untap.
+type UntapTheEntered struct{}
+
+func (s UntapTheEntered) Apply(ctx *Context) error {
+	item := ctx.Item
+	if item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventETB {
+		return nil
+	}
+	id := item.Trigger.Event.CardID
+	if o := item.Trigger.Object; o != nil {
+		c, ok := ctx.Game.LookupCardForEffect(o.ID)
+		if !ok || c.ObjectEpoch != o.Epoch {
+			return nil
+		}
+		id = o.ID
+	}
+	if !OnBattlefield(ctx.Game, id) {
+		return nil
+	}
+	if c, ok := ctx.Game.LookupCardForEffect(id); !ok || !c.Tapped {
+		return nil
+	}
+	return UntapTarget{Target: id}.Apply(ctx)
+}
+
+// Footprint: an untap of the entering object.
+func (s UntapTheEntered) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintUntapSubject}, true
+}

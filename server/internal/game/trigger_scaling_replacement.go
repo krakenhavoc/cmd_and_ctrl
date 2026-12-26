@@ -119,7 +119,7 @@ func (g *Game) tokenAdderEntriesLocked(emits map[EventKind]bool) []footprintEntr
 				continue
 			}
 			out = append(out, footprintEntry{controller: c.Controller, nonland: footprintTemplateNonland(tok), typeLine: tok.TypeLine, changeling: templateHasChangeling(tok),
-				token: true, power: tok.Power, powerKnown: templatePowerKnown(tok)})
+				token: true, power: tok.Power, powerKnown: templatePowerKnown(tok), untapped: !tok.Tapped})
 		}
 	}
 	return out

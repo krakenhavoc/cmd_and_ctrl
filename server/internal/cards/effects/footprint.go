@@ -77,11 +77,16 @@ func (s GainLifeEqualToSubject) Footprint() (game.FootprintStep, bool) {
 }
 
 // A tapped token is the same step: entering tapped changes only the new
-// token's own state and emits no event of its own. Counters or granted
+// token's own state and emits no event of its own, though it is not
+// known to enter untapped (TokenUntapped, #8538). Counters or granted
 // keywords on the token are not described, so such a spec has no
 // footprint.
 func (s CreateTokenAdvanced) Footprint() (game.FootprintStep, bool) {
-	return game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Spec.Template), s.Controller == uuid.Nil && s.N > 0 && len(s.Spec.Counters) == 0 && len(s.Spec.Keywords) == 0
+	step := game.FootprintTokenStep(game.FootprintCreateToken, s.N, s.Spec.Template)
+	if s.Spec.Tapped {
+		step.TokenUntapped = false
+	}
+	return step, s.Controller == uuid.Nil && s.N > 0 && len(s.Spec.Counters) == 0 && len(s.Spec.Keywords) == 0
 }
 
 func (s BecomeTheMonarch) Footprint() (game.FootprintStep, bool) {

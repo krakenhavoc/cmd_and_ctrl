@@ -38,6 +38,8 @@ type conformanceCase struct {
 	// subject gives the item a triggering event about a 2/3 creature of
 	// its controller's that just entered (GainLifeEqualToSubject).
 	subject bool
+	// tappedSubject taps that subject first, for an untap of it (#8538).
+	tappedSubject bool
 	// targetPlayer puts an opponent on the item as its one player
 	// target (TargetPlayerLosesLife).
 	targetPlayer bool
@@ -229,6 +231,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
 	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
 	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
+	// #8538: Amulet of Vigor's "untap it".
+	"UntapTheEntered": {step: effects.UntapTheEntered{}, subject: true, tappedSubject: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
@@ -626,9 +630,10 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.subject {
 				subject = effectstest.B21Push(g, me.ID, "Conformance Subject", "Creature — Elf", "", 2, 3)
 				var epoch int
-				for _, card := range g.Battlefield.Cards {
+				for i, card := range g.Battlefield.Cards {
 					if card.InstanceID == subject {
 						epoch = card.ObjectEpoch
+						g.Battlefield.Cards[i].Tapped = c.tappedSubject
 					}
 				}
 				item.Trigger = &game.TriggerContext{
