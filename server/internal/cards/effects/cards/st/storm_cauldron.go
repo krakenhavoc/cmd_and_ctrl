@@ -26,6 +26,8 @@ func init() {
 				return effects.B20LandTappedForMana(ev, g)
 			},
 			Key: "Storm Cauldron — return that land to its owner's hand",
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil || !effects.OnBattlefield(g, item.Trigger.Event.Source) {
 					return nil

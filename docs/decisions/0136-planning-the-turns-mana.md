@@ -1248,6 +1248,23 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `autotap_tap53_faces_test.go`. Dropping `alts` fails `TestAutoTapKeepsTheIslandForEachFaceOfAHeldCard` (all four layouts) and `TestAutoTapKeepsTheIslandForAHeldAdventuresInstantHalfOnAnOpponentsTurn`. Dropping `faces` fails the Fire // Ice case alone, since Fire stays payable either way. `TestAutoTapFacesGuards` passes both ways: nothing held, a single-faced `{U}`, and a land back face.
 
+### Amendment 2026-12-26: another permanent's toll on a tap for mana is pain or a lost untap ([#8386](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8386), [#8387](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8387))
+
+**Why.** #6994 priced City of Brass's own tap trigger as pain (`TapSelfDamage`). The same toll can sit on another permanent or a face-up plane, and the planner read it as nothing. In tap55's audit, on real catalog rows:
+- Under Tember City, an opponent's Manabarbs or an opponent's Overabundance, a `{1}` was paid with an Island for 1 life beside a Mind Stone. Under Tember City the planar die's `{1}` did the same.
+- On an opponent's turn under Price of Glory, a `{1}{U}` tapped both Islands, and both were destroyed, where an Island and the Mind Stone lose one.
+- Storm Cauldron (the land goes back to hand), an opponent's Vorinclex (it stays tapped) and an opponent's Mana Web (every Island taps) were tapped ahead of the rock in the same way.
+
+**What changes.**
+- **The toll.** A triggered row may declare a `TapToll` (`autotap_tap_toll.go`), data with no func. It names the damage dealt to the player who taps (`Damage`) or that the tapped permanent is lost or kept tapped (`Loss`). It also names what is watched: a land (the zero value), a nonbasic land, a land of one subtype, or an artifact. Two conditions narrow it: a tap by an opponent of the row's controller only (`OpponentsOnly`), and a tap off the tapper's own turn only (`OffTurnOnly`).
+- **Declared rows.** Damage: Manabarbs, Tember City, Burning Earth (nonbasic), Scald (Island) and Haunting Wind (artifact). Loss: Price of Glory (off turn), Storm Cauldron, and the opponent-only rows of Vorinclex, Mana Web, War's Toll and Treasure Nabber (artifact).
+- **The gather.** It reads every declared toll once (`tapTollsLocked`): the battlefield, a face-up vanguard or conspiracy, and a face-up plane. For a candidate whose ability taps, the damage is added to `Pain`, so it ranks with the painlands and counts against the plan's life budget, as #6994's does. A loss sets #1242's `Frozen`.
+- **Mana triggers.** Their damage counts too (`LandDamagesTapper`, `SourceDamagesTapper`: Barbflare Gremlin, Overabundance), and so does Winter's Night's `TappedSkipsNextUntap`, through the trigger mana a candidate carries (`triggerMana.pain`, `frozen`).
+
+**Never weaker or stronger.** Ordering only. Every trigger fires by its own `AppliesTo`, as before, on whatever tap the executor makes. The candidates and the cost are the same, so a cost that was payable stays payable, except where the life budget already refuses a painland: a land whose tap would deal lethal damage. A land that alone makes a colour is still tapped for it. Manual tapping is unchanged.
+
+**Back-out** is in `tests/m/mana_tap_toll_test.go`. Dropping the gather's reads fails `TestAutoTapPaysAroundAnOpponentsManabarbs`, `TestAutoTapPaysAroundTemberCity` (the planar die included), `TestAutoTapKeepsLandsFromPriceOfGloryOnAnOpponentsTurn`, `TestAutoTapKeepsLandsFromStormCauldron` and `TestAutoTapKeepsLandsFromAnOpponentsVorinclex`. Dropping `triggerMana.pain` fails `TestAutoTapPaysAroundAnOpponentsOverabundance`. `TestAutoTapIgnoresPriceOfGloryOnYourOwnTurn` and the guard halves pass both ways: the `{U}` only an Island makes, and your own Vorinclex as a doubler. `TestTapTollRowsDeclareTheirToll` pins each declaration, and `TestTapTollOfFilters` pins the filters.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).

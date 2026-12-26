@@ -1139,6 +1139,8 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
 	}
+	// The extra token a token adder makes beside each creation (#8382).
+	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
 	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}
@@ -3390,7 +3392,8 @@ func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventK
 // battlefield or an emblem could give a token entering the battlefield
 // a card type it was not printed with: a layer-4 type change (CR
 // 613.1d; Life and Limb makes every Saproling a Forest land) or a
-// layer-1 copy effect (CR 613.1a).
+// layer-1 copy effect (CR 613.1a). A static declaring SelfOnly is read
+// past: it applies to no object but its own source (#8383).
 // A continuing effect locks in the objects it applies to before the
 // token exists (CR 611.2c), and one that does not is a scoped effect
 // that makes the board opaque already.
@@ -3413,6 +3416,12 @@ func (g *Game) boardChangesTypesLocked() bool {
 				continue
 			}
 			for _, st := range d.Static {
+				// A static that applies only to its own source (a
+				// God's own type removal, #8383) never reaches a token
+				// that enters: that token is a new object.
+				if st.SelfOnly {
+					continue
+				}
 				if st.Layer == Layer4Type || st.Layer == Layer1Copy {
 					return true
 				}

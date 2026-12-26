@@ -1,0 +1,43 @@
+# ADR 0247 — Draw-aware evaluation: the bot's own library, and opponents from public information only
+
+**Status:** Accepted · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (#8362).
+**Numbering:** checked on 2026-12-26 after fetching every remote branch (853 refs) and listing `docs/decisions/` on each, as [README.md](README.md#picking-a-number) says. The highest number on any branch was 0246, so this is **0247**.
+**Builds on:** ADR 0033 §3 (a policy reads the seat's view and nothing else) and its rule that a policy keeps nothing between games, and ADR 0246 (an opponent's hidden cards estimated from what it has shown).
+
+## Context
+
+The owner asked on 2026-12-25 (#8362, answering #8277) for bots that "look ahead of what someone would draw so that they can make the best decision".
+
+The heuristic priced every draw off constants written for an average precon. A drawn card was a land at `drawnLandShare` (0.36: `draw_for_land.go`, and `revealed_lands.go`'s deck estimate), a milled card at `millLandShare` (0.40: `dredge.go`, `landfall.go`), and a free cast off the top hit at `cheapSpellShare` and `uncappedSpellShare` (`unused_rows.go`). A 30-land deck and a 42-land deck read the same, and so did the first draw of a game and the fortieth, after twenty lands had been played.
+
+A player at the table knows more than that about their own deck: they built it, so they know what the library still holds by taking the cards they can see away from the list. They know nothing of an opponent's library but what the table has shown. The bot's view (ADR 0033 §3) carries neither the list nor any library's contents, so the first of these needs a channel and the second must stay without one.
+
+## Decisions
+
+1. **A seat is told its own decklist, once, and nothing else.** `aiseat.OwnDeckReader` is an optional policy extension (`aiseat/own_deck.go`). At the seat's first decision the runner hands it `OwnDeckOf(game, seat)`:
+   - every non-token card the seat **owns** (CR 108.3), in any zone, and no card any other seat owns, wherever it is;
+   - as a multiset grouped by name and sorted by name (name, land or not, mana value, copies), so neither the library's order nor which cards are in the library rather than elsewhere can be read from it;
+   - once, so it says nothing about how the game has moved the cards since.
+
+   It is read from the game's zones under the read lock, not from the lobby's deck, so a stand-in seated mid-game is told the same list. It is found through `aiseat.Capability`, so it reaches the heuristic inside `rules.Filter` and the model tiers. The pinned baseline does not implement it and is never told. This is the one place the runner passes a policy something the view does not carry, and the only thing it carries is what a human in the seat knows before the game starts. `Input` is unchanged, and so is the type gate: no policy package imports `internal/game`.
+
+2. **The own-library model.** With `Config.DrawsReadOwnLibrary`, each decision the heuristic builds `ownLibrary` (`aiseat/heuristic/own_library.go`): the decklist less the seat's own cards it can see outside the library (hand, graveyard, command zone, battlefield, stack, exile, phased out; tokens and nameless face-down cards left out), scaled to the library's count on the view. The scaling spreads cards that left the library unseen (an opponent's face-down exile, a name the view spells differently) over what is left, and keeps the model from ever holding more cards than the library has. From it come the chance a card is a land, the share of nonland cards at a mana value or less, and the hypergeometric chance that n cards hold a land. The first consumers are the constants above:
+   - `libraryLandEstimate` (`revealed_lands.go`), and so the reveal-for-lands price and `revealFindsLand` (`searched_land_drop.go`);
+   - `draw_for_land.go`'s chance that a draw spell finds the land drop;
+   - `dredge.go`'s mill and dredged-land shares and `landfall.go`'s expected landfalls;
+   - `unused_rows.go`'s free-cast hit shares.
+
+   With the switch off, or with no list told for this seat, every consumer keeps its constant.
+
+3. **Opponents' draws are estimated from public information only.** No channel carries an opponent's decklist, library order or library contents to a policy, and none is to be added. An estimate of what an opponent may draw or hold reads only what the seat's view shows: cards seen this game, the visible commanders' colours, hand and library counts, and generic Commander base rates. ADR 0246's `counterChance` is the model for it. Where a future consumer needs an opponent's expected draw (an answer to a combo one draw away, #8277), it follows that pattern.
+
+4. **Fairness is tested at both ends.** `aiseat/own_deck_test.go` holds that the list holds no card another seat owns (even one in the seat's own hand), no token, the same list for any library order, and that the runner tells the policy once, through a wrapper, before its first decision, for its own seat. `heuristic/own_library_internal_test.go` holds that changing everything an opponent has, in every zone the view carries, leaves the model unchanged, and that a list told for another seat is not used. `TestPolicyPackagesDoNotImportGame` still walks every policy package.
+
+5. **A switch, measured before it ships.** `Config.DrawsReadOwnLibrary` lives in `config_lands.go`. It is off in `BaselineConfig`, and the arena seats it as `heuristic-with:DrawsReadOwnLibrary` / `heuristic-without:DrawsReadOwnLibrary`. It is on in `DefaultConfig`, because the 576-game head to head showed no regression: 287 of 574 decided games, 50.0% (95% CI 45.9–54.1%), Elo +0 (−28 to +28). The measurement is [8362-draws-read-the-own-library.md](../bot-measurements/8362-draws-read-the-own-library.md). Nothing changes on the wire, in a snapshot or in the catalog.
+
+## Consequences
+
+- The first consumers are narrow: land odds for draw spells and reveals, mill and dredge, landfall counts and free casts off the top. The owner's other examples (holding a counter because the bot likely draws gas, outs to a wipe) need consumers of their own, priced on the same model, each measured.
+- The list is read once. A card that joins the deck mid-game (a card an opponent gives the bot to own, which is rare) is not counted, and one the bot loses ownership of still is. Both are spread by the scaling.
+- Names are matched as the view spells them. A card whose view name differs from its game name (a transformed double-faced card on the battlefield) is not subtracted, and its weight is spread by the scaling.
+- A human in the seat could also remember the cards they saw go to the bottom of the library, or a top card a scry left there. The model does not: it reads only where cards are now, and ADR 0033's rule that a policy keeps nothing between games is unchanged. A memory of the library's known cards would be a later amendment.

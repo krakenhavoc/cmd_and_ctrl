@@ -119,6 +119,11 @@ type Policy struct {
 	// orderedTop is the card the policy last left on top of a library it
 	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
 	orderedTop *orderedTopMemo
+	// ownDeck is the seat's own decklist, as the runner handed it
+	// (SetOwnDeck, ADR 0247 §1), and ownDeckSeat the seat it is for. It
+	// is given, not learned, so Reset keeps it.
+	ownDeck     []aiseat.DeckCard
+	ownDeckSeat string
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -227,6 +232,9 @@ type state struct {
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
 	// for committedPower.
 	trimLethal bool
+	// ownLib is the bot's library as its own decklist reads it, or nil
+	// (Config.DrawsReadOwnLibrary, own_library.go, ADR 0247 §2).
+	ownLib *ownLibrary
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -717,6 +725,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
+	st.ownLib = p.ownLibraryFor(st)
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	p.noteSecondCasts(st)

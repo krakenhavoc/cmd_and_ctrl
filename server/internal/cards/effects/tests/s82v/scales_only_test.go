@@ -57,6 +57,12 @@ func scalesOnlyProbes(g *game.Game, kind game.ScaledEvent) []scalesOnlyProbe {
 					{Template: game.Card{Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1}, Count: n},
 				}}
 				out = append(out, scalesOnlyProbe{fmt.Sprintf("%d tokens for %v", n, p), ev, true})
+				// An artifact token, for an adder that sees only
+				// artifacts or Treasures (#8382).
+				treasure := game.ReplacementEvent{Kind: game.RepEventCreateTokens, TokenController: p, TokenGroups: []game.TokenGroup{
+					{Template: game.Card{Name: "Treasure", TypeLine: "Token Artifact — Treasure"}, Count: n},
+				}}
+				out = append(out, scalesOnlyProbe{fmt.Sprintf("%d Treasures for %v", n, p), treasure, true})
 			}
 		}
 	case game.ScaledLifeGain:
@@ -92,8 +98,9 @@ func reshapeBoard(g *game.Game) {
 // nothing, for a row of the catalog card with that oracle ID.
 func scalesOnlyProblems(t *testing.T, oracle, name string, r game.ReplacementEffect) (problems []string) {
 	t.Helper()
-	if !r.Modification.ScalesAmount() {
-		problems = append(problems, "its Modification is not a ModifyAdd or ModifyMultiply")
+	_, _, adds := r.Modification.AddsTokens()
+	if !r.Modification.ScalesAmount() && !(adds && r.ScalesOnly == game.ScaledTokenCreation) {
+		problems = append(problems, "its Modification is not a ModifyAdd or ModifyMultiply, or a ModifyAddTokens on a token creation")
 	}
 	if r.Optional {
 		problems = append(problems, "it is a may")
@@ -169,8 +176,9 @@ func TestScalesOnlyDeclarationsReadOnlyTheirEvent(t *testing.T) {
 		}
 	}
 	// Doubling Season's two rows, Hardened Scales, Parallel Lives,
-	// Anointed Procession, Angel of Vitality and Rhox Faithmender at least.
-	for kind, least := range map[game.ScaledEvent]int{game.ScaledCounterPlacement: 2, game.ScaledTokenCreation: 3, game.ScaledLifeGain: 2} {
+	// Anointed Procession, Angel of Vitality and Rhox Faithmender at least;
+	// the token adders (#8382) count toward the tokens.
+	for kind, least := range map[game.ScaledEvent]int{game.ScaledCounterPlacement: 2, game.ScaledTokenCreation: 8, game.ScaledLifeGain: 2} {
 		if declared[kind] < least {
 			t.Errorf("%d %s declarations found, want at least %d: the test has lost sight of the catalog", declared[kind], kind, least)
 		}

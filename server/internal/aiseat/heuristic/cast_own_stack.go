@@ -72,6 +72,11 @@ func (p *Policy) castWaitsForOwnStack(st *state, m legal.Move) bool {
 		if it.Kind == "spell" && p.cfg.CastWaitsForOwnManaSpell && st.manaPermanentSpell(it) {
 			adds = true
 		}
+		// #8397 (own_ramp.go): an item that makes Treasures or untapped
+		// lands as it resolves.
+		if p.cfg.CastWaitsForOwnRamp && st.itemAddsRamp(it) {
+			adds = true
+		}
 	}
 	return adds
 }

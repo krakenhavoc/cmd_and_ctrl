@@ -91,6 +91,12 @@ type LifeConfig struct {
 	// Apothecary's 2 for a noncreature token. Off (the zero value) prices
 	// a sacrifice by the permanent alone.
 	PriceSacrificePunishers bool
+	// SacrificePoisonWithoutCost charges PriceSacrificePunishers' poison
+	// to a move whose cost is only mana and a self-sacrifice, so it
+	// carries no legal.MoveCost (#8391, sacrifice_punisher_nocost.go): a
+	// Clue cracked at 8 poison under Bloodroot Apothecary. Off (the zero
+	// value) charges the poison only to a move with a MoveCost.
+	SacrificePoisonWithoutCost bool
 	// LifelinkTeamDrain prices a lifelink grant on the bot's attackers
 	// once they are declared by the damage each deals (blocked or not),
 	// as life at the bot's life price, plus what the bot's declared
@@ -327,6 +333,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceDrawPunishers = true
 	// #7023: a token sacrificed under Bloodroot Apothecary costs 2 poison.
 	c.PriceSacrificePunishers = true
+	// #8391: and to a Clue's crack, whose move carries no MoveCost.
+	c.SacrificePoisonWithoutCost = true
 	c.ReadPromptLife = true
 	c.PriceLifeGainPayoffs = true
 	// #6919: Vito's team lifelink is the damage it gains and drains.
@@ -417,6 +425,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.ReadPromptLife = false
 	c.PriceDrawPunishers = false
 	c.PriceSacrificePunishers = false
+	c.SacrificePoisonWithoutCost = false
 	// #4979: lifegain payoffs on a lifelink attack.
 	c.PriceLifeGainPayoffs = false
 	c.LifelinkTeamDrain = false

@@ -198,6 +198,15 @@ type StaticAbility struct {
 	DevotionGateColors    string
 	DevotionGateThreshold int
 
+	// SelfOnly declares that AppliesTo is true of no object but the
+	// static's own source: a God's "isn't a creature unless your devotion
+	// …" (#8383). The trigger-order check then knows the static can't give
+	// a token entering the battlefield a type (boardChangesTypesLocked),
+	// since that token is never the source. Leaving it unset is always
+	// safe and costs a prompt. TestSelfOnlyStaticsApplyToTheirSourceOnly
+	// (cards/effects) holds every declaration to it.
+	SelfOnly bool
+
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
 	// "other artifact creatures you control get +1/+1" (#7214, ADR

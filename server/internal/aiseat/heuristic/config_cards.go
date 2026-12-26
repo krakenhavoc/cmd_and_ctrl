@@ -483,6 +483,16 @@ type CardFlowConfig struct {
 	// PurposeView.ExiledCardForToken, exiled_card_tokens.go, #6665). Off
 	// (the baseline) the row is the flat ActivateBase.
 	PriceExiledCardTokens bool
+	// ConvertTreasureCompletesCast prices a converted land card's
+	// Treasure at a full mana source in the bot's own main phase, with
+	// the stack empty, when that one mana lets it cast a nonland card
+	// from its hand that its open mana cannot (convert_treasure_cast.go,
+	// #8389). Off, the arena's `heuristic-without:ConvertTreasureCompletesCast`,
+	// it is half a source whenever the bot's mana permanents, tapped or
+	// not, outnumber the hand's costs: Currency Converter looted for {2}
+	// with Tireless Tracker one mana short. On in DefaultConfig; off in
+	// BaselineConfig.
+	ConvertTreasureCompletesCast bool
 }
 
 // cardFlowDefaults sets the shipped values.
@@ -622,6 +632,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.CreditOwnDrawTriggers = true
 	// #6665: a card exiled with its source, traded for a token.
 	c.PriceExiledCardTokens = true
+	// #8389: and a land's Treasure that casts a hand card this turn.
+	c.ConvertTreasureCompletesCast = true
 }
 
 // cardFlowBaseline turns off what BaselineConfig leaves out.
@@ -700,4 +712,5 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.SurveilGrowsBoard = false
 	c.CreditOwnDrawTriggers = false
 	c.PriceExiledCardTokens = false
+	c.ConvertTreasureCompletesCast = false
 }

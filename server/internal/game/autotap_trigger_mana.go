@@ -84,6 +84,12 @@ type triggerMana struct {
 	// key names the firings, so two productions the judge answers alike
 	// compare equal.
 	key string
+	// pain is the damage the firings deal the tapper (Overabundance's
+	// SourceDamagesTapper, Barbflare Gremlin's LandDamagesTapper), and
+	// frozen whether one keeps the tapped permanent from untapping
+	// (Winter's Night's TappedSkipsNextUntap): tap55 (#8386, #8387).
+	pain   int
+	frozen bool
 }
 
 // triggerManaLocked asks the judge about `prod` and returns what its
@@ -106,6 +112,8 @@ func (g *Game) triggerManaLocked(prod ManaProduced, priceProduction bool) trigge
 		key.WriteByte('=')
 		key.WriteString(f.produced)
 		key.WriteByte(';')
+		tm.pain += f.landDamage + f.sourceDamage
+		tm.frozen = tm.frozen || f.skip
 		slots, err := ParseProducedMana(f.produced)
 		if err != nil {
 			continue
@@ -267,6 +275,8 @@ func (s tapSource) withPicksFixed(picks []int, choice []string) tapSource {
 // withTriggerMana is the candidate with `tm`'s slots appended as its
 // trigger slots.
 func (s tapSource) withTriggerMana(tm triggerMana) tapSource {
+	s.Pain += tm.pain
+	s.Frozen = s.Frozen || tm.frozen
 	if len(tm.slots) == 0 {
 		return s
 	}

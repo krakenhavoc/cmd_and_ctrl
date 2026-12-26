@@ -61,7 +61,9 @@ func init() {
 			},
 			// #7946: the suggestion plays it beside a doubler.
 			Modification: game.ModifyAddTokens(effects.RuleDefinedToken(effects.TreasureToken()), 1),
-			Label:        "Jolene, the Plunder Queen: an additional Treasure",
+			// AppliesTo reads the creation's controller and templates alone (#8382).
+			ScalesOnly: game.ScaledTokenCreation,
+			Label:      "Jolene, the Plunder Queen: an additional Treasure",
 		}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "Sacrifice five Treasures: Put five +1/+1 counters on Jolene.",

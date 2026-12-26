@@ -35,6 +35,8 @@ func init() {
 				return ok && land.Controller != source.Controller
 			},
 			Key: "Mana Web — tap all lands that player controls that could produce any type of mana that land could produce",
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true, OpponentsOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				tapped, ok := g.LookupCardForEffect(item.Trigger.Event.Source)

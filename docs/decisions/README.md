@@ -249,6 +249,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0244 | [A panic costs one table](0244-a-panic-costs-one-table.md) | Accepted |
 | 0245 | [What a named option turns on](0245-what-a-named-option-turns-on.md) | Accepted |
 | 0246 | [Playing around open counter mana](0246-playing-around-open-counter-mana.md) | Accepted |
+| 0247 | [Draw-aware evaluation: the bot's own library, and opponents from public information only](0247-draw-aware-evaluation.md) | Accepted |
 
 ## Picking a number
 

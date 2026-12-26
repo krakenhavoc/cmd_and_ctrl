@@ -2,7 +2,6 @@ package heuristic
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
@@ -97,7 +96,7 @@ func (p *Policy) drawForLandFirst(st *state, moves []legal.Move, d aiseat.Decisi
 			// The mana pays for both already: the turn plan's order.
 			continue
 		}
-		chance := 1 - math.Pow(1-drawnLandShare, float64(dps.draws))
+		chance := st.drawFindsLand(dps.draws, drawnLandShare)
 		if _, ok := payMana(withAnyMana(append([]manaUnit(nil), left...), landfall), castCost, nil); !ok {
 			if _, ok := payMana(withAnyMana(append([]manaUnit(nil), left...), landfall+1), castCost, nil); !ok {
 				continue

@@ -28,7 +28,7 @@ func (p *Policy) exiledCardTokenValue(st *state, src *protocol.CardView, row *pr
 		if c.ExiledWith != src.InstanceID {
 			continue
 		}
-		if v := st.convertTokenValue(isLand(c)); !found || v > best {
+		if v := st.convertTokenValue(p.cfg, isLand(c)); !found || v > best {
 			best, found = v, true
 		}
 	}

@@ -49,16 +49,18 @@ func (p *Policy) valueConvertPick(st *state, ch *protocol.PendingChoiceView, nam
 		if c == nil {
 			continue
 		}
-		v += st.convertTokenValue(isLand(c))
+		v += st.convertTokenValue(p.cfg, isLand(c))
 	}
 	return v, true
 }
 
 // convertTokenValue is the token a converted card makes: a Treasure for a
 // land card, a 2/2 creature token for any other.
-func (st *state) convertTokenValue(land bool) float64 {
+func (st *state) convertTokenValue(cfg Config, land bool) float64 {
 	if land {
-		if st.handNeedsMana() {
+		// #8389 (convert_treasure_cast.go): or one that casts a hand
+		// card this main phase.
+		if st.handNeedsMana() || st.treasureCompletesCast(cfg) {
 			return st.w.ManaSource
 		}
 		return st.w.ManaSource / 2

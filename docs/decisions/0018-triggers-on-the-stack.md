@@ -7227,3 +7227,63 @@ converted one at a time, with no further engine change. No snapshot, wire or clo
   - Charming Prince's exile bullet beside Soul Warden still asks.
 
 **Back-out.** Dropping the stamp (or the check's read of it) brings the prompts back.
+
+## Amendment 2026-12-26 (forty-seventh) — a token adder is not a reactor (#8382) · Accepted · S75
+
+The trig64 audit (#8382) found Stridehangar Automaton's "those tokens plus an additional 1/1 Thopter" read as a reactor
+to every token batch: 9 of 169 logged prompts asked "Stridehangar Automaton watches tokens being created", in Veyran,
+Murmuring Mystic, Third Path Iconoclast and Talrand batches of up to 10 triggers. The twenty-first amendment set aside a
+replacement that only scales its event's amount. A replacement that appends one fixed group of tokens to each creation
+it applies to, deciding from that creation alone, is the same case.
+
+1. **`ScalesOnly: ScaledTokenCreation` now also admits `ModifyAddTokens`.** `scalingReplacementSetAside` reads past a
+   mandatory battlefield replacement that watches only `EventTokenCreated` and declares either a scaling or a token
+   adder, provided the added token is inert (`tokenTemplateInert`, no keyword trigger).
+2. **The extra token is an entry.** It is a permanent entering under the adder's controller, so for any batch that
+   creates a token, `tokenAdderEntriesLocked` adds each adder's token to the batch's entries before the reactor rule
+   runs. An entry filter (`EntryWatch.Creature`, `Land`, `Subtypes`) then sees Stridehangar's Thopter beside a Treasure.
+   This is read whoever creates the token, which is wider than the adder's own filter and only costs a prompt.
+3. **Declared on:** Stridehangar Automaton (which now also declares its `Modification`), Xorn, Jolene, the Plunder Queen,
+   and `PlusAnAdditionalTokenReplacement` (Peregrin Took, Quina, Qu Gourmet). The conformance test
+   `TestScalesOnlyDeclarationsReadOnlyTheirEvent` accepts the adder and now also probes a Treasure creation, so a
+   filter that sees only artifacts or Treasures is shown to be stable.
+
+The argument: each item's creation gets the same extra token whichever order the items resolve in, and anything that
+watches the extra token entering is a reactor on its own. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_token_adder_8382_test.go`: an instant under Stridehangar Automaton, Murmuring
+  Mystic and Third Path Iconoclast gives no prompt (on the base it asked), with one Bird, one Soldier and one Thopter.
+  With Reckless Fireweaver it still asks. Prosperous Innkeeper's Treasure beside Soul Warden and Impact Tremors under
+  Stridehangar still asks, because the Thopter is a creature; without the added entry it would not.
+
+**Back-out.** Removing the adders' `ScalesOnly` brings the prompts back.
+
+## Amendment 2026-12-26 (forty-eighth) — a God's own type removal doesn't type an entering token (#8383) · Accepted · S75
+
+The trig64 audit (#8383) found `boardChangesTypesLocked` reading any layer-4 static as one that could make an entering
+token a creature or a land, which turns off every entry filter (`EntryWatch.Creature`, the fortieth amendment; `Land`,
+#3556). A Theros God's "isn't a creature unless your devotion to X is five or more" is one, but it applies to the God
+alone. On seed 64640800, turn 4, Captain Lannery Storm's Treasure beside Goldspan Dragon's Treasure asked "Purphoros
+watches permanents entering the battlefield".
+
+1. **`StaticAbility.SelfOnly`** declares that `AppliesTo` is true of no object but the static's own source.
+   `boardChangesTypesLocked` reads past such a static: a token entering the battlefield is a new object, never the
+   source. Leaving it unset is always safe and costs a prompt.
+2. **Declared on** the Gods' devotion gates: `effects.GodUnlessDevotion`, `GodUnlessDevotionToColors`, and the
+   hand-written gates of Heliod, Sun-Crowned, Thassa, Deep-Dwelling and Thassa, God of the Sea.
+3. **The probe.** `TestSelfOnlyStaticsApplyToTheirSourceOnly` seeds each declaring card beside a second copy of it, a
+   Bear on each side and two tokens, and asks `AppliesTo` of each at low and at high devotion: true only of the source,
+   and of the source at least once. `TestAWrongSelfOnlyDeclarationIsCaught` shows it refuses a static over the
+   controller's creatures, over every card of its name, over tokens, and one that applies to nothing.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_god_self_type_8383_test.go`: Prosperous Innkeeper entering beside Purphoros,
+  Soul Warden and Impact Tremors gives no prompt (on the base it asked "Purphoros watches permanents entering the
+  battlefield"), and the opponent loses 3. Under March of the Machines the same board still asks.
+
+**Back-out.** Removing the `SelfOnly` skip in `boardChangesTypesLocked` brings the prompts back.
