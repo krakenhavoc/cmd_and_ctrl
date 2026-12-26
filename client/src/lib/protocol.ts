@@ -5633,6 +5633,7 @@ export interface PurposeView {
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
   // "land_and_graveyard_land": its controller's lands plus the land cards in
   // its graveyard (#8292: Multani, Yavimaya's Avatar).
+  // #8451: with a printed toughness (Necrogoyf's 4), only the power counts.
   size_counts?:
     | "land"
     | "artifact"

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "e54c6fa9-59ca-47dc-9354-91681228371e",
 		Name:            "Splinterfright",
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsGraveyardCreatures}, // #8451
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Static: []game.StaticAbility{{

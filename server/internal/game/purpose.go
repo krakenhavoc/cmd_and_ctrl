@@ -528,7 +528,9 @@ type Purpose struct {
 	// toughness is one more), or the cards in its controller's hand
 	// (SizeCountsHand, #7617: Psychosis Crawler), or its controller's lands
 	// and the land cards in its graveyard (SizeCountsLandsAndGraveyardLands,
-	// #8292: Multani, Yavimaya's Avatar). Off the battlefield the
+	// #8292: Multani, Yavimaya's Avatar). A creature with a printed
+	// toughness counts only its power (#8451: Necrogoyf, Nightstalker
+	// Engine). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.

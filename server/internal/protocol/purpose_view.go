@@ -261,7 +261,8 @@ type PurposeView struct {
 	// Old Stickfingers); "all_graveyards_creature": in every player's
 	// (#6699: Mortivore; Lhurgoyf's toughness is one more); "hand": the cards in its
 	// controller's hand (#7617: Psychosis Crawler). Off the battlefield its
-	// `power` and `toughness` are absent.
+	// `power` and `toughness` are absent. A printed toughness (#8451:
+	// Necrogoyf's 4) means only the power counts.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls
 	// a land with one of these land types, space separated (#7442, March

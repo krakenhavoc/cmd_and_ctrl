@@ -102,7 +102,11 @@ func (st *state) returnedBody(c *protocol.CardView) *protocol.CardView {
 	body := *c
 	if kind := c.Purpose.SizeCounts; kind != "" {
 		n := st.sizeCount(c, kind)
-		body.Power, body.Toughness = n, n
+		body.Power = n
+		if c.Toughness == 0 {
+			// #8451: a printed toughness (Necrogoyf's 4) stays.
+			body.Toughness = n
+		}
 	}
 	if c.Purpose.EntryCounters != nil {
 		for _, ec := range *c.Purpose.EntryCounters {
