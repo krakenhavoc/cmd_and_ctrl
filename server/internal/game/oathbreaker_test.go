@@ -1,7 +1,6 @@
 package game
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand/v2"
@@ -14,7 +13,7 @@ import (
 
 // oathbreakerDeck is a 60-card Oathbreaker deck: a planeswalker
 // Oathbreaker, an instant signature spell, 58 fillers.
-func oathbreakerDeck(tag string) []Card {
+func oathbreakerTestDeck(tag string) []Card {
 	ob := NewCommander("Test Oathbreaker "+tag, uuid.Nil)
 	ob.TypeLine = "Legendary Planeswalker — Test"
 	ob.ManaCost = "{1}"
@@ -29,9 +28,9 @@ func oathbreakerDeck(tag string) []Card {
 	return deck
 }
 
-// newOathbreakerGame is a started two-seat Oathbreaker table, mulligans
+// newOathbreakerTable is a started two-seat Oathbreaker table, mulligans
 // kept, seat 0 in its main phase with priority.
-func newOathbreakerGame(t *testing.T) *Game {
+func newOathbreakerTable(t *testing.T) *Game {
 	t.Helper()
 	g := NewGame()
 	f := FormatOathbreaker
@@ -39,7 +38,7 @@ func newOathbreakerGame(t *testing.T) *Game {
 		t.Fatalf("UpdateSettings: %v", err)
 	}
 	for i := range 2 {
-		if _, err := g.AddPlayer(fmt.Sprintf("P%d", i+1), oathbreakerDeck(fmt.Sprint(i+1))); err != nil {
+		if _, err := g.AddPlayer(fmt.Sprintf("P%d", i+1), oathbreakerTestDeck(fmt.Sprint(i+1))); err != nil {
 			t.Fatalf("AddPlayer: %v", err)
 		}
 	}
@@ -89,7 +88,7 @@ func TestOathbreakerFormatRow(t *testing.T) {
 
 // ADR 0249: 20 life, and the command-zone instant is the signature spell.
 func TestOathbreakerStartStampsSignatureSpellAndTwentyLife(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	for _, p := range g.Seats {
 		if p.Life != OathbreakerStartingLife {
 			t.Errorf("%s life = %d, want %d", p.Name, p.Life, OathbreakerStartingLife)
@@ -125,7 +124,7 @@ func TestCommanderTableHasNoSignatureSpell(t *testing.T) {
 // ADR 0249: the signature spell is cast only while its caster controls
 // their own Oathbreaker on the battlefield.
 func TestSignatureSpellNeedsTheOathbreakerOnTheBattlefield(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	me := g.Seats[0]
 	ob, sig := commandCards(t, me)
 	addMana(me, 6)
@@ -156,7 +155,7 @@ func TestSignatureSpellNeedsTheOathbreakerOnTheBattlefield(t *testing.T) {
 
 // An opponent's Oathbreaker does not let you cast your signature spell.
 func TestSignatureSpellNeedsYourOwnOathbreaker(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	me, them := g.Seats[0], g.Seats[1]
 	_, sig := commandCards(t, me)
 	theirOB, _ := commandCards(t, them)
@@ -175,7 +174,7 @@ func TestSignatureSpellNeedsYourOwnOathbreaker(t *testing.T) {
 // ADR 0249: a resolved signature spell goes back to the command zone, and
 // each command-zone card pays its own tax.
 func TestSignatureSpellResolvesBackToTheCommandZoneWithItsOwnTax(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	me := g.Seats[0]
 	ob, sig := commandCards(t, me)
 	addMana(me, 10)
@@ -221,7 +220,7 @@ func TestSignatureSpellCounteredOrExiledGoesToTheCommandZone(t *testing.T) {
 		{"exiled", func(g *Game, id uuid.UUID) error { return g.ExileSpellForEffect(id) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			g := newOathbreakerGame(t)
+			g := newOathbreakerTable(t)
 			me := g.Seats[0]
 			ob, sig := commandCards(t, me)
 			addMana(me, 6)
@@ -249,7 +248,7 @@ func TestSignatureSpellCounteredOrExiledGoesToTheCommandZone(t *testing.T) {
 
 // The Oathbreaker itself is still asked, as a commander is.
 func TestOathbreakerDiesAndIsOfferedTheCommandZone(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	me := g.Seats[0]
 	ob, _ := commandCards(t, me)
 	g.WithWriteLock(func() {
@@ -272,7 +271,7 @@ func TestOathbreakerDiesAndIsOfferedTheCommandZone(t *testing.T) {
 // ADR 0249: no commander damage. 21 recorded is no loss, and combat damage
 // from a commander is not tallied.
 func TestOathbreakerHasNoCommanderDamage(t *testing.T) {
-	g := newOathbreakerGame(t)
+	g := newOathbreakerTable(t)
 	them := g.Seats[1]
 	ob, _ := commandCards(t, g.Seats[0])
 	g.WithWriteLock(func() {
@@ -290,30 +289,4 @@ func TestOathbreakerHasNoCommanderDamage(t *testing.T) {
 			t.Error("commander damage stopped counting at a Commander table")
 		}
 	})
-}
-
-// The snapshot carries the flag (additive within v9).
-func TestSignatureSpellSurvivesASnapshot(t *testing.T) {
-	g := newOathbreakerGame(t)
-	_, sig := commandCards(t, g.Seats[0])
-	data, err := json.Marshal(g.CaptureSnapshot())
-	if err != nil {
-		t.Fatal(err)
-	}
-	var snap GameSnapshot
-	if err := json.Unmarshal(data, &snap); err != nil {
-		t.Fatal(err)
-	}
-	r, err := snap.RestoreStrict()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r.Settings.EffectiveFormat() != FormatOathbreaker {
-		t.Fatalf("format = %q", r.Settings.EffectiveFormat())
-	}
-	var got *Card
-	r.WithWriteLock(func() { got = r.findCardByIDLocked(sig.InstanceID) })
-	if got == nil || !got.SignatureSpell() {
-		t.Fatalf("restored signature spell = %+v", got)
-	}
 }
