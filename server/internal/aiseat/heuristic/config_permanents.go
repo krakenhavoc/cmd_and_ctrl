@@ -263,6 +263,13 @@ type PermanentConfig struct {
 	// (the baseline and `heuristic-ownflickerflat`) such a pick keeps
 	// the flat OwnPermanentTarget.
 	OwnFlickersPriced bool
+	// FlickerChargesEquipment charges a declared flicker of the bot's own
+	// creature SpellPerMana per mana of the equip cost of each of the
+	// bot's Equipment attached to it, which falls off (CR 400.7,
+	// own_flicker_equipment.go, #8372). Off (the baseline), the
+	// Equipment is not counted, and a host with nothing to repeat ties
+	// declining an "up to one" flicker.
+	FlickerChargesEquipment bool
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
@@ -452,6 +459,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #7615: an edict's pick reads the battlefield.
 	c.SacrificePicksReadBoard = true
 	c.OwnFlickersPriced = true
+	// #8372: a flicker of a suited-up creature costs its Equipment.
+	c.FlickerChargesEquipment = true
 	c.RememberEnterPayoffs = true
 	// #7081: Grist's −2 by what it destroys less what it sacrifices.
 	c.PriceRowSacrificePayoffs = true
@@ -543,6 +552,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificeKeepsEngines = false
 	c.SacrificePicksReadBoard = false
 	c.OwnFlickersPriced = false
+	c.FlickerChargesEquipment = false
 	c.RememberEnterPayoffs = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false
