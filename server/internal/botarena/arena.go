@@ -3361,6 +3361,15 @@ const VariantBlockBarsBlind = "blockbarsblind"
 // BlockBarsBlindContestant is an arena name only.
 const BlockBarsBlindContestant = string(tiers.Heuristic) + "-" + VariantBlockBarsBlind
 
+// VariantAttackBarsBlind is today's heuristic letting a creature block an
+// attacker its own blocker-side rule refuses ("can't block creatures with
+// power 2 or less", Sidar Kondo of Jamuraa's), as before #8392's
+// Config.ReadAttackerBars, seated as `heuristic-attackbarsblind`.
+const VariantAttackBarsBlind = "attackbarsblind"
+
+// AttackBarsBlindContestant is an arena name only.
+const AttackBarsBlindContestant = string(tiers.Heuristic) + "-" + VariantAttackBarsBlind
+
 // VariantOverkillUncapped charges PushLeastPower's overkill per point
 // without a cap, as before #3615 judged38's Config.PushOverkillCapped,
 // seated as `heuristic-overkilluncapped`.
@@ -5941,6 +5950,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantLowLifePickBlind}, nil
 	case BlockBarsBlindContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantBlockBarsBlind}, nil
+	case AttackBarsBlindContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantAttackBarsBlind}, nil
 	case OverkillUncappedContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantOverkillUncapped}, nil
 	case OppTopFlatContestant:
@@ -7095,6 +7106,8 @@ func knownVariant(v string) bool {
 	case VariantLowLifePickBlind:
 		return true
 	case VariantBlockBarsBlind:
+		return true
+	case VariantAttackBarsBlind:
 		return true
 	case VariantNoLeftoverDiscards, VariantReshield, VariantFuelPrintedOnly, VariantKeepOneFlat, VariantEquipAsCreature, VariantFightBulletFlat, VariantRaceKeepsForcers, VariantShockPaysBlind, VariantClampTokenBody, VariantTapXFlat, VariantNoShroudWindow, VariantEquipLeavesFresh, VariantOverkillUncapped, VariantOppTopFlat, VariantLookAtTopFlat, VariantCounterBodyOnly, VariantFoodLifeBlind, VariantStrandPick, VariantIdleCostsKept, VariantLandBeforeDiscard, VariantOldLandChoice, VariantNoDrainGain, VariantFreeReturnLife, VariantTakesReanimationTarget, VariantNoReturnAftermath:
 		return true
@@ -9809,6 +9822,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantBlockBarsBlind:
 		h := heuristic.DefaultConfig()
 		h.ReadBlockerBars = false
+		opt.Heuristic = &h
+	case VariantAttackBarsBlind:
+		h := heuristic.DefaultConfig()
+		h.ReadAttackerBars = false
 		opt.Heuristic = &h
 	case VariantOverkillUncapped:
 		h := heuristic.DefaultConfig()

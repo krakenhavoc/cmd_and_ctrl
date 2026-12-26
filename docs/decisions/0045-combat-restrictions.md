@@ -5044,3 +5044,28 @@ Beast and a Wurm at a seat on 6 life, whose creatures all had power 2 or less, w
 
 The heuristic reads it in `couldBlock` with `Config.ReadBlockerBars` (`aiseat/heuristic/blocker_bars.go`). The arena seats it
 off as `heuristic-blockbarsblind`.
+
+## Amendment (2026-12-26, [#8392](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8392)): the blocker's side of a comparison of power is on the wire
+
+The amendment of 2026-12-23 put the attacker's side on the wire ("can't be blocked by creatures with power 2 or less"). A
+rule written from the blocker's side (Decision 11's `CantBlockAttackers`) was still a closure, so the bot's attack-side
+estimate (Decision 17) let a ground creature under Sidar Kondo of Jamuraa block a 1/1. In the `bot152` audit (seed
+1522000, turn 8) the Sidar seat kept thirteen 1/1 tokens home, though twelve of them could not be blocked at a seat on 13
+life.
+
+1. **The rule declares the attackers it refuses, and the engine enforces the declaration.** `BlockRule.AttackerBar`
+   (`game.AttackerBar`: a kind and an amount, read off the attacker's power) is the set as data and
+   `BlockRule.BindsBlocker` the blockers in scope. `BlockRuleBarringAttackers` builds `Pair` from the two, with the
+   `cant_block_attacker` reason. The kinds are `power_at_most` and `power_at_least`. The card constructors are
+   `CantBlockAttackersPowerAtMost` and `CantBlockAttackersPowerAtLeast`: Sidar Kondo, and the cards whose own rule is
+   "it can't block creatures with power N or greater" (Ironclaw Orcs, Brassclaw Orcs, Ironclaw Buzzardiers, Zurgo
+   Bellstriker, Orgg, Goblin Mutant) or "… N or less" (Cyclops Tyrant, Sunweb).
+2. **The view lists the rules that bind a creature as a blocker.** `CardView.CantBlockAttackers` (`cant_block_attackers`,
+   battlefield creatures only, omitted when empty) is read off the same walks (`Game.AttackerBarsForEffect`), so Sidar's
+   rule is listed on each opposing creature without flying or reach, and comes off one that gains flying.
+3. **Points 3 to 5 of the amendment of 2026-12-23 hold.** It sends the rule, not the attackers it refuses. A rule with no
+   bar is absent: "it can block only creatures with flying", Cowards and Warriors, colours. A new kind is additive.
+   Nothing here is game state.
+
+The heuristic reads it in `couldBlock` with `Config.ReadAttackerBars` (`aiseat/heuristic/blocker_bars.go`). The arena
+seats it off as `heuristic-attackbarsblind`.

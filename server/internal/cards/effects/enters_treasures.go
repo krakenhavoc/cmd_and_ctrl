@@ -26,7 +26,29 @@ func EntersTreasuresOf(t game.TriggeredAbility) int {
 		t.HasLegalTarget != nil || t.ActiveWhen.IsGate() || t.AppliesTo == nil || reflect.ValueOf(t.AppliesTo).Pointer() != selfPC {
 		return 0
 	}
-	steps, ok := DoStepsOf(t.Effect)
+	return treasureSteps(t.Effect)
+}
+
+// DeathTreasuresOf is the untapped Treasures row t makes for its
+// controller each time it resolves, when t is a death payoff
+// (Purpose.DeathPayoff: Pitiless Plunderer's "whenever another creature
+// you control dies"), judged84. The same reading as EntersTreasuresOf,
+// for a row of any trigger condition: 0 for one that asks, targets,
+// chooses a mode or is gated, and for an Effect that is not a Do of
+// primitives.
+func DeathTreasuresOf(t game.TriggeredAbility) int {
+	if !t.Purpose.DeathPayoff || t.Build != nil || t.OptionalPrompt != nil || t.Modes != nil || t.Targets != nil ||
+		t.TargetsFrom != nil || t.HasLegalTarget != nil || t.ActiveWhen.IsGate() {
+		return 0
+	}
+	return treasureSteps(t.Effect)
+}
+
+// treasureSteps is the untapped Treasures the CreateToken steps of a Do
+// make for the row's controller, 0 for an Effect that is not a Do of
+// primitives.
+func treasureSteps(e Effect) int {
+	steps, ok := DoStepsOf(e)
 	if !ok {
 		return 0
 	}
@@ -40,13 +62,15 @@ func EntersTreasuresOf(t game.TriggeredAbility) int {
 	return n
 }
 
-// classifyEntersTreasures sets EntersTreasures on every triggered row of
-// a definition, overwriting whatever the row carried.
+// classifyEntersTreasures sets EntersTreasures and DeathTreasures on
+// every triggered row of a definition, overwriting whatever the row
+// carried.
 func classifyEntersTreasures(d *game.CardDef) {
 	if d == nil {
 		return
 	}
 	for i := range d.Triggered {
 		d.Triggered[i].EntersTreasures = EntersTreasuresOf(d.Triggered[i])
+		d.Triggered[i].DeathTreasures = DeathTreasuresOf(d.Triggered[i])
 	}
 }

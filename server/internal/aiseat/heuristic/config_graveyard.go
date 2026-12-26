@@ -134,6 +134,16 @@ type GraveyardConfig struct {
 	// bounced the Forest Dryad token (activation_return_cost.go, #8069).
 	// On in DefaultConfig; off in BaselineConfig.
 	ActivationReturnsTokenCost bool
+	// ReturnReadsNonbasicDiscard charges a returned land the hand's
+	// likely discard on a row that declares DiscardsUnlessNonbasic
+	// (Wonderscape Sage's "Then discard a card unless that land had a
+	// nonbasic land type") when the land's type line shows no nonbasic
+	// land type, and an untapped land returnedUntappedCost more than a
+	// tapped one (activation_return_cost.go, #8369). Off, the arena's
+	// `heuristic-without:ReturnReadsNonbasicDiscard`, every land tied
+	// and the Sage returned a basic Forest over Urza's Tower. On in
+	// DefaultConfig; off in BaselineConfig.
+	ReturnReadsNonbasicDiscard bool
 	// SelfMillWeight is a card searched out into the graveyard (Entomb),
 	// in cards drawn: below one, because only a graveyard plan the
 	// policy cannot see makes it a card.
@@ -499,6 +509,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.DredgeLibraryFloor = 10
 	// #8069: a token returned to pay an activation is lost.
 	c.ActivationReturnsTokenCost = true
+	// #8369: a basic returned to Wonderscape Sage costs the discard.
+	c.ReturnReadsNonbasicDiscard = true
 	// #7022: not a card that leaves with the owner the bot kills.
 	c.ReanimateLeavesWithOwner = true
 	// #7071: an opponent's graveyard card coming to the bot's hand.
@@ -525,6 +537,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceGraveyardToHand = false
 	c.SelfMillWeight = 0
 	c.ActivationReturnsTokenCost = false
+	c.ReturnReadsNonbasicDiscard = false
 	// #3870: a mill cost, read as free before it.
 	c.PriceMillCost = false
 	c.SacrificeReturnsTarget = false

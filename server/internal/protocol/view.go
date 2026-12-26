@@ -4288,6 +4288,15 @@ type CardView struct {
 	// about anything else (a colour, Walls) is not here. Public;
 	// battlefield only; omitted when empty.
 	CantBeBlockedBy []BlockerBarView `json:"cant_be_blocked_by,omitempty"`
+	// CantBlockAttackers are the blocker-side rules that bind this
+	// creature now (#8392, blocker_bars_view.go): the attackers it can't
+	// block, as a comparison of their power. Sidar Kondo of Jamuraa's
+	// "creatures your opponents control without flying or reach can't
+	// block creatures with power 2 or less" is listed on each such
+	// creature, Ironclaw Orcs' "can't block creatures with power 2 or
+	// greater" on the Orcs. A rule about anything else is not here. Public;
+	// battlefield only; omitted when empty.
+	CantBlockAttackers []AttackerBarView `json:"cant_block_attackers,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7716,6 +7725,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampFaceDownLooks(g, &view.Battlefield)
 		stampBattlefieldCasts(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
+		stampHandLandProducesNow(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
 		stampZoneAbilities(g, view.Seats, &view.Exile)
 		stampStackAbilities(g, &view.Stack)
@@ -7728,6 +7738,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampHandAnthems(g, view.Seats)
 		stampKeywordGrants(g, &view.Battlefield)
 		stampBlockerBars(g, &view.Battlefield)
+		stampAttackerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -15759,6 +15770,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.KeywordGrants = nil
 	// #7550: and a "can't be blocked by" rule, which can be the card's own.
 	out.CantBeBlockedBy = nil
+	// #8392: and a blocker-side one.
+	out.CantBlockAttackers = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the
@@ -16672,6 +16685,60 @@ func stampDiscardByOpponent(g *game.Game, seats []PlayerView) {
 				break
 			}
 		}
+	}
+}
+
+// stampHandLandProducesNow sets ManaAbilityView.ProducesNow on each land
+// in a hand (judged84) as stampManaIfEntered sets it on a library
+// search's option: what each row whose computation reads only the board
+// would add if the land were played now, so Urza's Mine in hand beside an
+// Urza's Tower and an Urza's Power-Plant says "{C}{C}". A row's
+// activation condition is not stamped here: the hand card is not counted
+// yet, and the land drop is what would count it. Hand cards only;
+// FilterViewFor strips every other seat's hand, as for
+// stampDiscardByOpponent.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampHandLandProducesNow(g *game.Game, seats []PlayerView) {
+	for si := range seats {
+		seat := &seats[si]
+		owner, err := uuid.Parse(seat.ID)
+		if err != nil {
+			continue
+		}
+		p := g.PlayerByIDForEffect(owner)
+		if p == nil || p.Hand == nil {
+			continue
+		}
+		for ci := range seat.Hand.Cards {
+			cv := &seat.Hand.Cards[ci]
+			if len(cv.ManaAbilities) == 0 {
+				continue
+			}
+			for hi := range p.Hand.Cards {
+				card := &p.Hand.Cards[hi]
+				if card.InstanceID.String() != cv.InstanceID {
+					continue
+				}
+				if card.IsLand() {
+					stampManaProducesIfEntered(g, card, owner, cv.ManaAbilities)
+				}
+				break
+			}
+		}
+	}
+}
+
+// stampManaProducesIfEntered is stampManaIfEntered's ProducesNow alone
+// (judged84, stampHandLandProducesNow). Caller must hold g's read lock.
+func stampManaProducesIfEntered(g *game.Game, card *game.Card, controller uuid.UUID, views []ManaAbilityView) {
+	raw := game.ManaAbilitiesOf(card)
+	for i := range views {
+		r := views[i].Index
+		if r < 0 || r >= len(raw) || views[i].Produced != "" || !raw[r].ProducedReadsBoard && !raw[r].DerivesFromOtherSources {
+			continue
+		}
+		views[i].ProducesNow = game.ManaAbilityProducesLocked(g, controller, card.InstanceID, raw[r])
 	}
 }
 

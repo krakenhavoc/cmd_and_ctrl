@@ -174,11 +174,16 @@ func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 	through := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me && c.AttackingTarget == st.me {
+		if c.Controller != st.me && c.AttackingTarget == st.me && !st.leavesCombat(c.InstanceID) {
 			through += combatPower(c)
 		}
 	}
 	power := combatPower(atk)
+	if st.leavesCombat(id) {
+		// #8380 (combat_removal_pending.go): the bot's own Labyrinth
+		// already takes it out of combat.
+		power = 0
+	}
 	life := st.myEval.Life
 	saved := st.w.LifeCostValue(life, through) - st.w.LifeCostValue(life, through-power)
 	if through >= life {

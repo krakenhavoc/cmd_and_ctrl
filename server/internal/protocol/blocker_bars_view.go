@@ -39,3 +39,34 @@ func stampBlockerBars(g *game.Game, view *ZoneView) {
 		}
 	}
 }
+
+// AttackerBarView is one blocker-side rule on the wire (#8392): the
+// attackers this creature can't block.
+type AttackerBarView struct {
+	// Kind is "power_at_most" or "power_at_least": attackers whose power
+	// is Amount or less, or Amount or greater, can't be blocked by this
+	// creature.
+	Kind string `json:"kind"`
+	// Amount is the bound, 0 included.
+	Amount int `json:"amount"`
+}
+
+// stampAttackerBars sets CardView.CantBlockAttackers on each battlefield
+// creature a declared blocker-side bar binds (game.AttackerBarsForEffect).
+func stampAttackerBars(g *game.Game, view *ZoneView) {
+	if g == nil || g.Battlefield == nil || view == nil {
+		return
+	}
+	bars := g.AttackerBarsForEffect()
+	if len(bars) == 0 {
+		return
+	}
+	for i := range view.Cards {
+		if i >= len(g.Battlefield.Cards) {
+			break
+		}
+		for _, b := range bars[g.Battlefield.Cards[i].InstanceID] {
+			view.Cards[i].CantBlockAttackers = append(view.Cards[i].CantBlockAttackers, AttackerBarView{Kind: string(b.Kind), Amount: b.Amount})
+		}
+	}
+}

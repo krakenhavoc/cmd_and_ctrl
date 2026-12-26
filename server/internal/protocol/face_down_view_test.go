@@ -288,6 +288,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		LandTypeEffects:       []LandTypeEffectView{{Types: []string{"Island"}, Until: "until end of turn", Source: "Tidal Warrior"}},
 		KeywordGrants:         []KeywordGrantView{{Keyword: "first strike", Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
 		CantBeBlockedBy:       []BlockerBarView{{Kind: "power_at_most", Amount: &one}},
+		CantBlockAttackers:    []AttackerBarView{{Kind: "power_at_most", Amount: 2}},
 		Anthems:               []AnthemView{{Power: 1, Toughness: 1, Creatures: []string{"00000000-0000-4000-8000-0000000000e2"}}},
 		FaceDown:              true,
 		// An EXILE kind on purpose: a CR 708.2 permanent kind would

@@ -16,15 +16,15 @@ func TestActivationReturnCostChargesTokensOnly(t *testing.T) {
 	cfg := DefaultConfig()
 	st := &state{me: "me", w: cfg.Weights, bf: map[string]*protocol.CardView{"dryad": dryad, "island": island}}
 	p := &Policy{cfg: cfg}
-	if got := p.activationReturnCost(st, []string{"dryad"}); got <= 0 || got != st.selfReturnCost(dryad) {
+	if got := p.activationReturnCost(st, nil, []string{"dryad"}); got <= 0 || got != st.selfReturnCost(dryad) {
 		t.Errorf("token returned: cost %.2f, want its whole value %.2f", got, st.selfReturnCost(dryad))
 	}
-	if got := p.activationReturnCost(st, []string{"island"}); got != 0 {
+	if got := p.activationReturnCost(st, nil, []string{"island"}); got != 0 {
 		t.Errorf("card returned: cost %.2f, want 0", got)
 	}
 	off := cfg
 	off.ActivationReturnsTokenCost = false
-	if got := (&Policy{cfg: off}).activationReturnCost(st, []string{"dryad"}); got != 0 {
+	if got := (&Policy{cfg: off}).activationReturnCost(st, nil, []string{"dryad"}); got != 0 {
 		t.Errorf("switch off: cost %.2f, want 0", got)
 	}
 }

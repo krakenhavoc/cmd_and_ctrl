@@ -38,6 +38,15 @@ type BodyConfig struct {
 	// Ukkima, Stalking Shadow at -0.40 and clamped a creature it did not
 	// kill instead.
 	ClampCountsHostDraws bool
+	// ClampKillBeforeCast makes a clamp's killing equip priced over the
+	// bar before the decision's single cast when the mana left, with the
+	// untapped Treasures the bot's death payoffs make for the host
+	// (`death_treasures`), still pays for the cast (clamp_before_cast.go,
+	// judged84). Needs PriceClampDraws. Off (the baseline and
+	// `heuristic-without:ClampKillBeforeCast`) Aftermath Analyst took both
+	// lands, and Skullclamp beside two 1/1 Insects and Pitiless Plunderer
+	// went unused that turn.
+	ClampKillBeforeCast bool
 	// ProliferateAgesTheirs has a proliferate name an opponent's permanent
 	// whose only counters are age counters (proliferate_age.go, #7629). On
 	// in DefaultConfig; off in BaselineConfig and the arena's
@@ -1045,6 +1054,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.ClampKillsFirst = true
 	// #8007: a clamp's kill draws for every clamp on the host.
 	c.ClampCountsHostDraws = true
+	// judged84: Skullclamp's kill before a cast it leaves payable.
+	c.ClampKillBeforeCast = true
 	// #7243: a clamped creature's Equipment stays.
 	c.ClampKeepsEquipment = true
 	// #7629: a mana creature is not the first body given up.
@@ -1231,6 +1242,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceCounterMoves = false
 	c.ClampKillsFirst = false
 	c.ClampCountsHostDraws = false
+	c.ClampKillBeforeCast = false
 	c.ClampKeepsEquipment = false
 	c.ProliferateAgesTheirs = false
 	c.PriceLandAuras = false

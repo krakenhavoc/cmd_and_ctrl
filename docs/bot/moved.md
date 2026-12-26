@@ -282,6 +282,7 @@ This list is closed. A new entry is a new file and needs no line here.
 - [What a creature cast does besides its body (#7653, S75)](7653-what-a-creature-cast-does-besides-its-body.md)
 - [What the bot's own triggers and repeatable rows are worth (#7656, S75)](7656-what-the-bots-own-triggers-and-repeatable-rows-are-worth.md)
 - ["Can't be blocked by creatures with power 2 or less" (#7550, S75)](7550-cant-be-blocked-by-creatures-with-power-2-or-less.md)
+- ["Can't block creatures with power 2 or less" (#8392, S75)](8392-cant-block-creatures-with-power-2-or-less.md)
 - [Combat damage a prevention stops (#7610, S75)](7610-combat-damage-a-prevention-stops.md)
 - [A copy payment with nothing worth copying (#7532, S75)](7532-a-copy-payment-with-nothing-worth-copying.md)
 - [A ward listed as a bare keyword, and a suspect at a suspected creature (#7534, S75)](7534-a-ward-listed-as-a-bare-keyword-and-a-suspect-at-a-suspected.md)

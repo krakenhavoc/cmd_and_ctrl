@@ -49,6 +49,28 @@ func withComputedMana(v protocol.GameView, m *computedManaMemo) protocol.GameVie
 	return v
 }
 
+// withComputedHandMana is v with produces_now read as produced on the
+// cards in seat's own hand (judged84, Config.LandDropReadsComputedMana).
+// The server stamps it there only on a land, as what the land's
+// board-read row would add once played, so the land drop's mana reads
+// (withUntappedLand) count an Urza's Mine that completes Tron as the
+// {C}{C} it adds. The seats are copied only when a row changes.
+func withComputedHandMana(v protocol.GameView, seat string) protocol.GameView {
+	for i := range v.Seats {
+		if v.Seats[i].ID != seat {
+			continue
+		}
+		cards, ok := cardsWithComputedMana(v.Seats[i].Hand.Cards)
+		if !ok {
+			return v
+		}
+		v.Seats = slices.Clone(v.Seats)
+		v.Seats[i].Hand.Cards = cards
+		return v
+	}
+	return v
+}
+
 // cardsWithComputedMana is cards with produces_now read as produced, and
 // whether any row changed. The input is never written.
 func cardsWithComputedMana(cards []protocol.CardView) ([]protocol.CardView, bool) {
