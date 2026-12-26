@@ -18,7 +18,9 @@ import (
 // opponent casts A spell" — any spell, no type filter — needs no
 // event-count tally, just an ordinary EventCast with the actor being
 // anyone but the controller, and the OptionalPrompt gate makes the
-// "may" a real question rather than an assumed yes.
+// "may" a real question rather than an assumed yes. The counter is a
+// Do of CounterOnThis, so the row declares its footprint and a batch of
+// it beside Forgotten Ancient's counter doesn't ask for an order (#8511).
 //
 // No simplification.
 func init() {
@@ -32,14 +34,10 @@ func init() {
 				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
 			},
 			Key:    "Taurean Mauler — put a +1/+1 counter on this creature",
-			Effect: taureanMaulerAddCounter,
+			Effect: effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}),
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Taurean Mauler — put a +1/+1 counter on it?",
 			},
 		}},
 	})
-}
-
-func taureanMaulerAddCounter(g *game.Game, item *game.StackItem) error {
-	return effects.AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}.Apply(effects.NewContext(g, item))
 }
