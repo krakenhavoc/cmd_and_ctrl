@@ -2274,6 +2274,13 @@ func (st *state) biggestThreatOfColor(cfg Config, color string) float64 {
 					consider(threatOnTheStack + st.permanentValue(c))
 				}
 			}
+			// #8525 (protection_sweep_damage.go): a damage sweep of this
+			// colour, by the best of the bot's creatures it kills.
+			if cfg.ProtectionStopsSweepDamage {
+				if v, ok := st.damageSweepThreat(it); ok {
+					consider(threatOnTheStack + v)
+				}
+			}
 		}
 	}
 	for i := range st.view.Battlefield.Cards {

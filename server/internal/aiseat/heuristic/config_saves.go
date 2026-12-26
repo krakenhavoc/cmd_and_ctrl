@@ -150,6 +150,16 @@ type SaveConfig struct {
 	// the attack it adds, as #4302 did. Read only with
 	// PriceTemporaryEffects and PriceAnswers on.
 	PriceGrantSaves bool
+	// ProtectionStopsSweepDamage reads a protection grant as a save
+	// against a damage sweep (protection_sweep_damage.go, #8525): damage
+	// from a source with the quality is prevented (CR 702.16e), so
+	// protection from red keeps a creature through Blasphemous Act. Only
+	// where every threat to the creature is preventable damage from
+	// sources sharing a colour; the colour choice then counts the sweep.
+	// Mother of Runes passed under a red Blasphemous Act aimed at the
+	// bot's commander. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:ProtectionStopsSweepDamage`.
+	ProtectionStopsSweepDamage bool
 	// SweepSeesFreeSaves prices a destroy or damage sweep the bot casts
 	// without the opponents' permanents their controller saves for free:
 	// Selfless Spirit's indestructible, a declared `survive` row with a
@@ -328,6 +338,8 @@ func saveDefaults(c *SaveConfig) {
 	// #4312: a grant that saves a permanent, and evasion before
 	// blockers.
 	c.PriceGrantSaves = true
+	// #8525: protection prevents a damage sweep's damage.
+	c.ProtectionStopsSweepDamage = true
 	// #7123: Selfless Spirit keeps its controller's board through
 	// the bot's wipe.
 	c.SweepSeesFreeSaves = true
@@ -407,6 +419,7 @@ func saveDefaults(c *SaveConfig) {
 // saveBaseline turns off what BaselineConfig leaves out.
 func saveBaseline(c *SaveConfig) {
 	c.PriceGrantSaves = false
+	c.ProtectionStopsSweepDamage = false
 	// #2939 gap 3: a row that saves the bot's other permanents.
 	c.PriceSaveOthers = false
 	c.SweepSeesFreeSaves = false

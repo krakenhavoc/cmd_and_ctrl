@@ -23,7 +23,8 @@ import (
 //   - hexproof, shroud or protection keeps the permanent from what an
 //     opponent aims at it: the spell or ability has an illegal target as
 //     it resolves (CR 608.2b; CR 702.11b, 702.18a, 702.16b). Not from a
-//     sweep, which targets nothing. Protection from "the color of your
+//     sweep, which targets nothing, except that protection prevents a
+//     damage sweep's damage (CR 702.16e; protection_sweep_damage.go). Protection from "the color of your
 //     choice" keeps it only from coloured threats, and the bot names
 //     that colour (choices.go, biggestThreatOfColor);
 //   - indestructible keeps it from destruction and lethal damage
@@ -55,6 +56,11 @@ func (p *Policy) grantSave(st *state, c *protocol.CardView, pump *protocol.PumpV
 		return 0, false
 	}
 	share := st.grantShare(c, t, pump)
+	// #8525 (protection_sweep_damage.go): protection prevents a damage
+	// sweep's damage.
+	if share < 1 && p.cfg.ProtectionStopsSweepDamage && st.protectionStopsSweepDamage(t, pump) {
+		share = 1
+	}
 	if share <= 0 {
 		return 0, false
 	}
