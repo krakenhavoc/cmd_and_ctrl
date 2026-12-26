@@ -5483,6 +5483,10 @@ export interface PurposeView {
   // (Kami of Whispered Hopes' 1). Bot data; the client does not read them.
   equip_cost?: string;
   extra_plus_one_counters?: number;
+  // #8393: what the card lets its controller play from the top of their
+  // library (CR 401.5), projected from its own permission. Bot data; the
+  // client does not read it.
+  top_of_library_play?: TopOfLibraryPlayView;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;
@@ -7484,6 +7488,16 @@ export interface AbilityRowView {
 
 // The generic mana an AbilityRowView.discounts row takes off each spell
 // its controller casts that has every part set here.
+// #8393: what a card lets its controller play from the top of their
+// library (CR 401.5). Bot data; the client does not read it.
+export interface TopOfLibraryPlayView {
+  lands?: boolean;
+  spells?: boolean;
+  types?: string;
+  creature_types?: string;
+  narrow?: boolean;
+}
+
 export interface SpellDiscountView {
   amount: number;
   // Type-line words, space-separated; any one of them matches.

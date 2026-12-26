@@ -862,6 +862,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.ExtraPlusOneCounters < 0 {
 		fail("has a negative ExtraPlusOneCounters")
 	}
+	if p.TopOfLibraryPlay != nil {
+		fail("declares TopOfLibraryPlay — it is projected from the card's top-of-library permission, never declared (#8393)")
+	}
 	if p.EquipCost != "" {
 		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
 	}

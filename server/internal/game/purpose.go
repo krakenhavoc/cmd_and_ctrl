@@ -112,6 +112,11 @@ type Purpose struct {
 	// #7614): the type word of the permanents that make this spell {1}
 	// cheaper each ("Artifact"). Empty for every other card.
 	AffinityFor string
+	// TopOfLibraryPlay is projected from the card's own standing
+	// permission to play or cast cards from the top of its controller's
+	// library (CR 401.5, #8393): Mystic Forge, Future Sight, Courser of
+	// Kruphix. Nil for every other card, and never declared.
+	TopOfLibraryPlay *TopOfLibraryPlay
 	// EquipCost is projected from the card's own equip ability (CR 702.6a,
 	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
 	// price casting and equipping an Equipment still in hand. Empty for
@@ -3507,6 +3512,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	p.TopOfLibraryPlay = topOfLibraryPlayOf(d)
 	for i := range d.Activated {
 		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
 			p.EquipCost = a.Cost.Mana

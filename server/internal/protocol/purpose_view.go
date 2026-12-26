@@ -103,6 +103,10 @@ type PurposeView struct {
 	// controller has with this type word (CR 702.41a, #7614).
 	AffinityFor        string `json:"affinity_for,omitempty"`
 	ReturnsLandOnEntry bool   `json:"returns_land_on_entry,omitempty"`
+	// TopOfLibraryPlay: what the card lets its controller play from the
+	// top of their library (CR 401.5, #8393), projected from its own
+	// permission and sent on the card wherever it is.
+	TopOfLibraryPlay *TopOfLibraryPlayView `json:"top_of_library_play,omitempty"`
 	// EquipCost: the mana cost of the card's own equip ability
 	// (CR 702.6a, #7736), sent on the card wherever it is.
 	EquipCost string `json:"equip_cost,omitempty"`
@@ -1212,6 +1216,9 @@ func (p *PurposeView) Priced() bool {
 	// And what untaps a land that enters tapped, by the mana the turn plan
 	// counts (#7631, tapped_entries.go).
 	q.UntapsTappedEntries = ""
+	// Nor what a permanent lets its controller play from the top of their
+	// library, by its own price (#8393, top_of_library_play.go).
+	q.TopOfLibraryPlay = nil
 	// Nor a target that is only copied to a token: the cast keeps its
 	// proxy unless the legend rule takes the copy (#7575,
 	// copy_held_legend.go).
@@ -2195,6 +2202,10 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		v.CreatureAtDevotion = &DevotionGateView{Colors: dg.Colors, Threshold: dg.Threshold}
 	}
 	v.AffinityFor = p.AffinityFor
+	if tp := p.TopOfLibraryPlay; tp != nil {
+		v.TopOfLibraryPlay = &TopOfLibraryPlayView{Lands: tp.Lands, Spells: tp.Spells,
+			Types: tp.Types, CreatureTypes: tp.CreatureTypes, Narrow: tp.Narrow}
+	}
 	v.EquipCost = p.EquipCost
 	if rm := p.ResolutionMana; rm != nil {
 		v.ResolutionMana = &ResolutionManaView{Resolution: rm.Resolution, Mana: rm.Mana}
@@ -2318,4 +2329,18 @@ func derefPurpose(p *game.Purpose) game.Purpose {
 		return game.Purpose{}
 	}
 	return *p
+}
+
+// TopOfLibraryPlayView is PurposeView.TopOfLibraryPlay (#8393): a land
+// on top may be played (lands), a spell on top may be cast (spells) when
+// it has one of the card types in types (space-separated; empty is any
+// spell; "colorless" and "noncreature" are words of their own) and, when
+// creature_types is set, one of those creature types. narrow says the
+// permission has a clause these fields do not, so fewer cards qualify.
+type TopOfLibraryPlayView struct {
+	Lands         bool   `json:"lands,omitempty"`
+	Spells        bool   `json:"spells,omitempty"`
+	Types         string `json:"types,omitempty"`
+	CreatureTypes string `json:"creature_types,omitempty"`
+	Narrow        bool   `json:"narrow,omitempty"`
 }
