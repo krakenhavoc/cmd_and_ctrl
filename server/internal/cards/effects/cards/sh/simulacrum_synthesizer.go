@@ -18,7 +18,9 @@ import (
 // equipment after it is a Karnstruct. The entry scry is Temple's;
 // the Construct trigger reads the entering artifact's mana value off
 // the permanent (b15AnotherBigArtifactYouControlEntered — a token
-// with no cost is zero, so Treasures make nothing).
+// with no cost is zero, so Treasures make nothing). The row declares
+// that filter (EntryWatch, #8531), so the trigger-order check does not
+// read it as reacting to a Thopter or a Treasure a batch makes.
 //
 // The Construct is Urza's (UrzaConstructToken): the "+1/+1 for each
 // artifact you control" is the token's OWN static (ADR 0083), so it keeps
@@ -32,9 +34,17 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Simulacrum Synthesizer — scry 2", effects.Do(effects.Scry{N: 2})),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			simulacrumSynthesizerEntryWatch(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B15AnotherBigArtifactYouControlEntered(ev, source, g)
-			}, "Simulacrum Synthesizer — create a Construct", effects.Do(effects.CreateToken{Template: effects.UrzaConstructToken(), N: 1})),
+			}, "Simulacrum Synthesizer — create a Construct", effects.Do(effects.CreateToken{Template: effects.UrzaConstructToken(), N: 1}))),
 		},
 	})
+}
+
+// simulacrumSynthesizerEntryWatch declares the Construct row's filter:
+// an artifact entering under its controller with mana value 3 or
+// greater (#8531).
+func simulacrumSynthesizerEntryWatch(t game.TriggeredAbility) game.TriggeredAbility {
+	t.EntryWatch = game.EntryWatch{Artifact: true, YourControl: true, MinManaValue: 3}
+	return t
 }

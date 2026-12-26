@@ -8103,3 +8103,35 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+
+## Amendment 2026-12-26 (seventy-first) — "an artifact" and "mana value N or greater" entry filters (#8531) · Accepted · S75
+
+data115's round (#8531) found Simulacrum Synthesizer's "whenever another artifact you control with mana value 3 or
+greater enters" in a closure the check couldn't read, so Sai, Master Thopterist's Thopter beside Vedalken Archmage's
+draw asked "Simulacrum Synthesizer watches permanents entering the battlefield" five times in seed 11510803. The number
+follows the seventieth (data115-1, roll-up 120).
+
+1. **Two more filters on `EntryWatch`.** `Artifact`: only an artifact entering. A typed token template that doesn't
+   name artifact is not one, unless a static could change card types (`boardTypeChange.cardTypes`). `MinManaValue`:
+   only a permanent whose mana value is at least N as it enters. A token step now records its template's mana value
+   (`FootprintStep.TokenManaValue`) and whether it is known (`TokenManaValueKnown`: a typed template whose mana cost
+   reads, zero for one with none, CR 202.3a). Entries from a returned card, and token copies, stay unknown.
+2. **What can change the mana value.** Only a copy effect (CR 707.2). The template's value is not read when the board
+   has a Layer 1 or Layer 4 static (`cardTypes`), or a permanent with an undeclared replacement
+   (`boardHasUndeclaredReplacementLocked`): no declared `ReplacementModification` makes a permanent enter as a copy.
+3. **The cards.** Simulacrum Synthesizer's Construct row declares `{Artifact, YourControl, MinManaValue: 3}`. The
+   registry declares `{Artifact, YourControl}` for every row whose condition is `ArtifactEnteredUnderYourControl` or
+   `NeoB04ArtifactYouControlEntered` (Quicksmith Genius, Thopter Architect, Steelfin Whale and the other rows built on them), as it does
+   the creature predicates (#8340). What each row does is unchanged.
+
+### Tests
+
+- `game/trigger_independence_entry_artifact_mv_8531_test.go`: the filters and `templateManaValue`.
+- `effects/tests/to/trigger_independence_entry_artifact_mv_8531_test.go`: Sai's Thopter beside Vedalken Archmage's
+  draw gives no prompt with Simulacrum Synthesizer out (on the base it asked with data115's reason), and makes no
+  Construct.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes every `Artifact` row with a nonartifact creature, a land and an
+  opponent's artifact, and every `MinManaValue` row with artifacts of mana value N-1 and N.
+
+**Back-out.** Dropping the two fields brings the prompts back.

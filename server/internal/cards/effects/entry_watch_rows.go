@@ -20,13 +20,18 @@ var (
 	anotherCreatureEnteredPC                 = reflect.ValueOf(AnotherCreatureEntered).Pointer()
 	creatureEnteredUnderYourControlPC        = reflect.ValueOf(CreatureEnteredUnderYourControl).Pointer()
 	anotherCreatureEnteredUnderYourControlPC = reflect.ValueOf(AnotherCreatureEnteredUnderYourControl).Pointer()
+	// #8531: "whenever an artifact you control enters" (Quicksmith
+	// Genius, Thopter Architect, Steelfin Whale).
+	artifactEnteredUnderYourControlPC = reflect.ValueOf(ArtifactEnteredUnderYourControl).Pointer()
+	neoB04ArtifactYouControlEnteredPC = reflect.ValueOf(NeoB04ArtifactYouControlEntered).Pointer()
 )
 
 // CreatureEntryWatchOf reports the entry filter a row's condition
 // declares when the condition is one of the "a creature enters"
-// predicates and the row watches permanents entering: a creature, under
-// the row's controller for the "you control" ones. ok is false for any
-// other row.
+// predicates, or one of the "an artifact you control enters" ones
+// (#8531), and the row watches permanents entering: a creature, under
+// the row's controller for the "you control" ones, or an artifact under
+// the row's controller. ok is false for any other row.
 func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) {
 	if t.AppliesTo == nil || !slices.Contains(t.Watches, game.EventETB) {
 		return game.EntryWatch{}, false
@@ -36,6 +41,8 @@ func CreatureEntryWatchOf(t game.TriggeredAbility) (w game.EntryWatch, ok bool) 
 		return game.EntryWatch{Creature: true}, true
 	case creatureEnteredUnderYourControlPC, anotherCreatureEnteredUnderYourControlPC:
 		return game.EntryWatch{Creature: true, YourControl: true}, true
+	case artifactEnteredUnderYourControlPC, neoB04ArtifactYouControlEnteredPC:
+		return game.EntryWatch{Artifact: true, YourControl: true}, true
 	}
 	return game.EntryWatch{}, false
 }

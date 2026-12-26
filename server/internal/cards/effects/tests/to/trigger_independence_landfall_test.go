@@ -2,6 +2,7 @@ package teststo
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"slices"
 	"testing"
@@ -75,6 +76,17 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	myToken := effectstest.B21Push(g, me.ID, "Soldier", "Token Creature — Soldier", "", 6, 6)
 	weak := map[int]uuid.UUID{}
 	strong := map[int]uuid.UUID{}
+	// #8531: artifacts of a given mana value, an opponent's artifact.
+	theirArtifact := effectstest.PushCatalogPermanent(g, opp.ID, "Treasure", "Token Artifact — Treasure", "", false)
+	cheap := map[int]uuid.UUID{}
+	costly := map[int]uuid.UUID{}
+	artifactOfValue := func(name string, mv int) uuid.UUID {
+		return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+			InstanceID: uuid.New(), Name: name, TypeLine: "Artifact", ManaCost: fmt.Sprintf("{%d}", mv),
+			Owner: me.ID, Controller: me.ID,
+		})
+	}
+	artifactRows, matchedArtifact, matchedValue := 0, 0, 0
 	seen, matchedOwn, creatureRows, matchedCreature, matchedPower := 0, 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
@@ -138,6 +150,39 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				}
 				continue
 			}
+			if r.EntryWatch.Artifact {
+				// #8531: "an artifact enters" sees no creature or land that
+				// isn't one, "you control" no opponent's artifact, and "mana
+				// value n or greater" no artifact of mana value n-1.
+				artifactRows++
+				if r.EntryWatch.Land {
+					t.Errorf("%s row %d declares Land and Artifact, which the probes do not read together", key, i)
+				}
+				if applies(creature) || applies(myLand) {
+					t.Errorf("%s row %d declares an artifact watch but matches a nonartifact entering", key, i)
+				}
+				if r.EntryWatch.YourControl && applies(theirArtifact) {
+					t.Errorf("%s row %d declares \"you control\" but matches an opponent's artifact entering", key, i)
+				}
+				if n := r.EntryWatch.MinManaValue; n > 0 {
+					if _, ok := cheap[n]; !ok {
+						cheap[n] = artifactOfValue("Cheap Trinket", n-1)
+						costly[n] = artifactOfValue("Costly Relic", n)
+					}
+					if applies(cheap[n]) || applies(artifact) {
+						t.Errorf("%s row %d declares mana value %d or greater but matches an artifact of mana value %d", key, i, n, n-1)
+					}
+					if applies(costly[n]) {
+						matchedValue++
+					}
+				} else if applies(artifact) {
+					matchedArtifact++
+				}
+				continue
+			}
+			if r.EntryWatch.MinManaValue > 0 {
+				t.Errorf("%s row %d declares a mana value without Artifact, which the probes do not read", key, i)
+			}
 			seen++
 			if !r.EntryWatch.Land {
 				t.Errorf("%s row %d declares an entry watch without Land, Subtypes or Creature, which the check does not read", key, i)
@@ -163,6 +208,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if len(weak) > 0 && matchedPower == 0 {
 		t.Fatal("no power-filtered entry watch matched a creature of its power: the probe's creatures are wrong (#8494)")
+	}
+	if artifactRows == 0 || matchedArtifact == 0 || matchedValue == 0 {
+		t.Fatalf("%d artifact entry watches, %d matched an artifact entering, %d a costly one: the registry no longer classifies them (#8531)", artifactRows, matchedArtifact, matchedValue)
 	}
 	if creatureRows < 100 || matchedCreature == 0 {
 		t.Fatalf("%d creature entry watches, %d matched a creature entering: the registry no longer classifies them (#8340)", creatureRows, matchedCreature)
