@@ -39,3 +39,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 func (p *Policy) teamLossCard(st *state, c *protocol.CardView) bool {
 	return p.cfg.TeamLosses && st.mateCard(c)
 }
+
+// teamLossSeat reports whether seat id is the bot's teammate, to be priced
+// as the bot itself when a move harms it.
+func (p *Policy) teamLossSeat(st *state, id string) bool {
+	return p.cfg.TeamLosses && st.mate(id)
+}

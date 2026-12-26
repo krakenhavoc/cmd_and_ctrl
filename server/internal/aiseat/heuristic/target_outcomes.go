@@ -224,7 +224,8 @@ func (st *state) graveyardHateValue(cfg Config, targets []targetRef) float64 {
 				}
 			}
 		}
-		if t.ID == st.me {
+		// data119 (team_losses.go): nor the teammate's graveyard.
+		if t.ID == st.me || (cfg.TeamLosses && st.mate(t.ID)) {
 			v -= w + cfg.SelfTargetPenalty
 			continue
 		}
