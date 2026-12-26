@@ -81,30 +81,48 @@ export function bucketForBattlefield(c: CardView): BattlefieldBucket {
   return "other";
 }
 
-// SeatPosition is one of four quadrants on the table:
+// SeatPosition is one seat's place on the table. At four seats or
+// fewer they are four quadrants:
 //   - self          : bottom-right, upright (the viewer)
 //   - next          : bottom-left, upright (sits next to self)
 //   - across        : top-left, rotated 180° (two seats on, diagonal from self)
 //   - across_next   : top-right, rotated 180° (three seats on, directly across)
+// and at five and six seats (Emperor, #8605, ADR 0250 §7) two more:
+//   - far           : four seats on
+//   - far_next      : five seats on
+// The names are slots in turn order, not geometry: with five opponents
+// "across" sits in the bottom row of the quadrant layout (see
+// Board.svelte's grid templates and seatIsFlipped below).
 //
 // Quadrants — not rotated 90° edges — because a 3- or 4-player game
 // reads better when every panel is either upright (the bottom row) or
 // flipped (the top row, "across the table"). Card art on a side-
 // rotated panel was unreadable. Across-the-table flipping is the only
 // rotation we apply.
-export type SeatPosition = "self" | "next" | "across" | "across_next";
+export type SeatPosition = "self" | "next" | "across" | "across_next" | "far" | "far_next";
+
+/** The opponents' slots, in turn order after the viewer. */
+export const OPPONENT_POSITIONS: readonly SeatPosition[] = [
+  "next",
+  "across",
+  "across_next",
+  "far",
+  "far_next",
+];
 
 // SeatPlacements tells Board.svelte which seat goes where. Empty
 // quadrants stay null so the layout can collapse gracefully in 2- /
 // 3-player games rather than reserving empty space.
 export type SeatPlacements = Record<SeatPosition, PlayerView | null>;
 
-// seatPlacements assigns every seat to a quadrant. The viewer always
+// seatPlacements assigns every seat to a slot. The viewer always
 // lands at "self"; remaining seats fill clockwise from the viewer:
 //
-//   1 opponent  → across                            (2-player)
-//   2 opponents → next + across                     (3-player)
-//   3 opponents → next + across + across_next       (4-player)
+//   1 opponent  → across                                  (2-player)
+//   2 opponents → next + across                           (3-player)
+//   3 opponents → next + across + across_next             (4-player)
+//   4 opponents → next … far                              (5-player)
+//   5 opponents → next … far_next                         (6-player, Emperor)
 //
 // "Clockwise from self" matches the prior table-renderer ordering and
 // the way real Commander tables seat people: the next player to your
@@ -114,35 +132,56 @@ export type SeatPlacements = Record<SeatPosition, PlayerView | null>;
 // order really does run clockwise on screen).
 //
 // Spectators (no viewerID) fall back to original seat order across
-// self → next → across → across_next so the board still renders
-// something coherent.
+// self → next → across → … so the board still renders something
+// coherent.
 export function seatPlacements(seats: PlayerView[], viewerID: string | null): SeatPlacements {
-  const out: SeatPlacements = { self: null, next: null, across: null, across_next: null };
+  const out: SeatPlacements = {
+    self: null,
+    next: null,
+    across: null,
+    across_next: null,
+    far: null,
+    far_next: null,
+  };
   const selfIdx = viewerID ? seats.findIndex((s) => s.id === viewerID) : -1;
   if (selfIdx >= 0) {
     out.self = seats[selfIdx];
     const others = [...seats.slice(selfIdx + 1), ...seats.slice(0, selfIdx)];
-    let spots: SeatPosition[];
-    switch (others.length) {
-      case 1:
-        spots = ["across"];
-        break;
-      case 2:
-        spots = ["next", "across"];
-        break;
-      default:
-        spots = ["next", "across", "across_next"];
-    }
-    others.slice(0, 3).forEach((s, i) => {
+    const spots: readonly SeatPosition[] =
+      others.length === 1
+        ? ["across"]
+        : others.length === 2
+          ? ["next", "across"]
+          : OPPONENT_POSITIONS;
+    others.slice(0, spots.length).forEach((s, i) => {
       out[spots[i]] = s;
     });
     return out;
   }
-  const fallback: SeatPosition[] = ["self", "next", "across", "across_next"];
-  seats.slice(0, 4).forEach((s, i) => {
+  const fallback: SeatPosition[] = ["self", ...OPPONENT_POSITIONS];
+  seats.slice(0, fallback.length).forEach((s, i) => {
     out[fallback[i]] = s;
   });
   return out;
+}
+
+/**
+ * seatIsFlipped is whether an opponent's panel is drawn "across the
+ * table" (hand at the top edge): every opponent when they share one row
+ * (the row and focus layouts, or two opponents), otherwise the quadrant
+ * layout's top row. That row is across + across_next at four seats,
+ * across … far at five, and across_next … far_next at six, where across
+ * moves down beside next so the order runs clockwise round the screen.
+ */
+export function seatIsFlipped(
+  pos: SeatPosition,
+  opponents: number,
+  opponentsInARow: boolean,
+): boolean {
+  if (pos === "self") return false;
+  if (opponentsInARow || opponents <= 2) return true;
+  if (opponents >= 5) return pos === "across_next" || pos === "far" || pos === "far_next";
+  return pos !== "next";
 }
 
 // hoveredCard is the global "what is the cursor over right now"

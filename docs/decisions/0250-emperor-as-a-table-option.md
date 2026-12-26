@@ -93,13 +93,17 @@ Since it is an ordinary activated ability, it uses the stack, can be responded t
 
 The lobby takes `emperor` on `POST /games` and `PATCH /settings`. `GameMeta.emperor` and `max_seats` 6 come from the engine's settings, and `GET /config` reports `features.emperor`. The client has the create-form box and the settings-panel switch (`L.emperorSetting`), seat tiles that read "Emperor" or "General" (`L.emperorRole`, `L.generalRole`), and an Emperor or General tag on the board.
 
-**The option is not offered yet.** `game.EmperorOffered` is false. Until it flips, the lobby's settings route and the in-game `set_table_settings` action refuse the option (`ErrEmperorNotOffered`, 400), and the client doesn't draw the box. This is the same approach ADR 0231 took with Archenemy. The reason is the board: `seatPlacements` lays out at most three opponents (`next`, `across`, `across_next`), so at a six-seat table a player would see only three of their five opponents. A six-seat board layout is the next slice. Flipping the one constant offers the variant. Bots and the arena set the option on the engine directly.
+**Offered since #8605.** `game.EmperorOffered` was false until the board could draw six seats, and the lobby's settings route and the in-game `set_table_settings` action refused the option (`ErrEmperorNotOffered`, 400), the same approach ADR 0231 took with Archenemy. #8605 built the board and flipped the constant:
+- **Six seats on the board.** `SeatPosition` gains `far` and `far_next`, the fourth and fifth opponents in turn order (`OPPONENT_POSITIONS`, `client/src/lib/cardTypes.ts`). The row and focus layouts keep one row of opponents, now five columns. The quadrant layout keeps your panel half the bottom row, as at four seats: at six seats the two opponents after you share the other half and the other three run along the top, so the order still runs clockwise round the screen. `seatIsFlipped` says which panels are drawn across the table. A spectator gets a three-by-two grid.
+- **Range on the board.** `PlayerView.in_range` lists the other players within each player's range (CR 801.2c), and `PlayerView.attack_neighbours` the opponents they may attack (CR 809.3c). Each opponent's identity wears one mark against the viewer: `L.rangeAttackable`, `L.rangeIn` or `L.rangeOut` (`teams.ts influenceMark`). A teammate wears none. The team tag's tooltip names who is in that player's range.
+- `tests-e2e/tests/emperor-8605.spec.ts` makes the table in the create form, starts it, and checks every avatar at 820 and 1440 px in the row and quadrant layouts.
 
 ### 8. Wire and snapshot
 
 - `PlayerView.team`: 1 or 2, as at a Two-Headed Giant table.
 - `PlayerView.emperor`: true for the emperors.
 - `PlayerView.range_of_influence`: 2 or 1.
+- `PlayerView.in_range` and `PlayerView.attack_neighbours` (#8605): the players within the range, and the opponents next to the player.
 - `TableSettingsView.emperor`.
 - `GameView.teams` and `TurnView.active_team` stay absent, since there are no shared totals or team turns.
 
@@ -127,7 +131,7 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 
 ### 11. Later slices
 
-1. **The six-seat board** (client), then flip `EmperorOffered` ([#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605)).
+1. ~~**The six-seat board** (client), then flip `EmperorOffered`~~: done in [#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605) (§7).
 2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger:
    - "each opponent" and "each player" effects limited to the range (801.10), with ADR 0248's slice 2b adoption of `IsOpponent`;
    - choices of a player or object (801.5);
@@ -142,4 +146,4 @@ The one change is in the measurement. ADR 0148's ceiling was found with four-bot
 
 - An Emperor table is the first six-seat table. Every other table keeps MaxPlayers 4, and its snapshot is unchanged.
 - ADR 0248's team seam now separates having teams from sharing them. A later team variant picks which of the two it needs.
-- The variant is playable by bots, and measured in the arena, before humans can pick it. The board is the one thing left before it is offered.
+- The variant was playable by bots, and measured in the arena, before humans could pick it. Since #8605 the create form offers it.

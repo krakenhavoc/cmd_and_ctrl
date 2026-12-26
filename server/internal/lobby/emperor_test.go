@@ -39,6 +39,35 @@ func TestEmperorNotOfferedYet(t *testing.T) {
 	}
 }
 
+// #8605: once offered, POST /games with the option makes a table with it
+// on, six seats wide, and the settings say so.
+func TestEmperorOfferedCreatesTheTable(t *testing.T) {
+	if !emperorOffered {
+		t.Skip("not offered on this server")
+	}
+	s := newSeatRemoveStack(t)
+	tok := adminToken(t, s.srv)
+	resp := postJSON(t, s.srv, "/games", tok, createGameRequest{Name: "empire", Emperor: true})
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("POST /games with emperor: status %d, want 201", resp.StatusCode)
+	}
+	var meta GameMeta
+	if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
+		t.Fatal(err)
+	}
+	if !meta.Emperor || meta.MaxSeats != game.EmperorSeats {
+		t.Fatalf("the create response's meta has emperor %v, max_seats %d", meta.Emperor, meta.MaxSeats)
+	}
+	ts, err := s.l.Settings(meta.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ts.Emperor {
+		t.Fatal("the table's settings have emperor off")
+	}
+}
+
 func TestClientConfigReportsEmperorOffer(t *testing.T) {
 	rec := httptest.NewRecorder()
 	if err := clientConfig(Config{}, rec, httptest.NewRequest(http.MethodGet, "/config", nil)); err != nil {

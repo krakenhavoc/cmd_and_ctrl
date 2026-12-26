@@ -114,3 +114,35 @@ export function activeTeamSeats(
   if (!activeTeam) return [];
   return seats.filter((s) => s.team === activeTeam).sort((a, b) => a.seat - b.seat);
 }
+
+// Range of influence on the board (#8605, ADR 0250 §7). The server sends
+// each player's range as the other players within it (`in_range`, CR
+// 801.2c) and the opponents they may attack (`attack_neighbours`, CR
+// 809.3c); the board marks each opponent against the viewer's lists.
+
+/** How an opponent stands to the viewer at an Emperor table. */
+export type InfluenceMark = "attackable" | "in-range" | "out-of-range";
+
+/**
+ * influenceMark is the viewer's relation to `seat`: one they may attack,
+ * one within their range, or one outside it. Null for the viewer's own
+ * seat, a spectator, a teammate, and any table without limited ranges.
+ */
+export function influenceMark(
+  seats: readonly PlayerView[],
+  viewerID: string | null,
+  seat: PlayerView,
+): InfluenceMark | null {
+  if (!viewerID || seat.id === viewerID || seat.eliminated) return null;
+  const me = seats.find((s) => s.id === viewerID);
+  if (!me?.range_of_influence) return null;
+  if (me.team !== undefined && me.team === seat.team) return null;
+  if (me.attack_neighbours?.includes(seat.id)) return "attackable";
+  return me.in_range?.includes(seat.id) ? "in-range" : "out-of-range";
+}
+
+/** The names of the players within `seat`'s range, in seat order. */
+export function inRangeNames(seats: readonly PlayerView[], seat: PlayerView): string[] {
+  const ids = new Set(seat.in_range ?? []);
+  return seats.filter((s) => ids.has(s.id)).map((s) => s.name);
+}

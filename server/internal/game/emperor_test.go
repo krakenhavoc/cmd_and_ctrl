@@ -415,3 +415,33 @@ func TestEmperorStateSurvivesASnapshotAndAClone(t *testing.T) {
 		}
 	}
 }
+
+// #8605: the view's lists. InRangeIDsLocked is CR 801.2's range without
+// the player themself, and AttackNeighbourIDsLocked CR 809.3c's adjacent
+// opponents: none for an emperor between two generals, one for a general.
+func TestEmperorViewLists(t *testing.T) {
+	g := newEmperorGame(t)
+	ids := func(seats ...int) []string {
+		var out []string
+		for _, s := range seats {
+			out = append(out, g.Seats[s].ID.String())
+		}
+		return out
+	}
+	if got, want := g.InRangeIDsLocked(g.Seats[1]), ids(0, 2, 3, 5); !slices.Equal(got, want) {
+		t.Errorf("emperor in range %v, want %v", got, want)
+	}
+	if got, want := g.InRangeIDsLocked(g.Seats[0]), ids(1, 5); !slices.Equal(got, want) {
+		t.Errorf("general in range %v, want %v", got, want)
+	}
+	if got := g.AttackNeighbourIDsLocked(g.Seats[1]); len(got) != 0 {
+		t.Errorf("an emperor may attack %v, want nobody", got)
+	}
+	if got, want := g.AttackNeighbourIDsLocked(g.Seats[2]), ids(3); !slices.Equal(got, want) {
+		t.Errorf("general on seat 2 may attack %v, want %v", got, want)
+	}
+	ffa := newFourPlayerActiveGame(t)
+	if ffa.InRangeIDsLocked(ffa.Seats[0]) != nil || ffa.AttackNeighbourIDsLocked(ffa.Seats[0]) != nil {
+		t.Error("a free-for-all table lists a range")
+	}
+}

@@ -40,6 +40,7 @@
   // `data-seat-stand-in` so an arrow to or from a card it is not drawing
   // starts or ends on it (CombatArrows, boardAnchor.findStandIn).
 
+  import { influenceMark, inRangeNames } from "../../teams";
   import type { ActionPayload, ActionType, CardView, GameView, PlayerView } from "../../protocol";
   import { defendingPlayerOf } from "../../attackTargets";
   import { NO_LEGAL_ACTIONS, attackTargetOpen, type LegalActions } from "../../legalActions";
@@ -271,6 +272,8 @@
     {onDeclareAttack}
     {onTargetPlayer}
     {considering}
+    influence={influenceMark(view.seats, viewerID, seat)}
+    rangeNames={inRangeNames(view.seats, seat)}
   />
 {/snippet}
 

@@ -746,6 +746,27 @@ export const LABEL_SPECS = {
     owners: ["lib/teams.ts", `${BOARD}PlayerIdentity.svelte`],
     doc: "the tag on a general's seat at an Emperor table (CR 809.2, ADR 0250): a team's outer seats, who guard the emperor",
   }),
+  rangeAttackable: label({
+    name: "Can attack",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an opponent's seat at an Emperor table that sits next to you, the only opponents you may attack (CR 809.3c, #8605)",
+  }),
+  rangeIn: label({
+    name: "In range",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an opponent's seat at an Emperor table within your range of influence, so your spells and abilities can reach them (CR 801.2, 801.4, #8605)",
+  }),
+  rangeOut: label({
+    name: "Out of range",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an opponent's seat at an Emperor table outside your range of influence: you can't target them or what they control (CR 801.4, #8605)",
+  }),
   teamName: dynamicLabel({
     stem: "Team ",
     match: "prefix",
