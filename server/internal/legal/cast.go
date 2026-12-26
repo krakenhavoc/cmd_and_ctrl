@@ -2521,7 +2521,15 @@ func distributionWire(dist map[uuid.UUID]int) map[string]int {
 // move list. The returned slice is fresh: the pool comes from the
 // engine and must not be reordered under it.
 func (e *enumerator) cheapestFuelFirst(pool []uuid.UUID) []uuid.UUID {
-	return e.cheapestByFuel(pool, false)
+	return e.cheapestByFuel(pool, TargetCandidate{})
+}
+
+// cheapestDiscardCostFirst is cheapestFuelFirst for an activated ability's
+// discard cost (#8544): the policy is told the card would be discarded
+// (TargetCandidate.Discard), so it may credit what the card does in the
+// graveyard, and the payment offered is the one it would miss least.
+func (e *enumerator) cheapestDiscardCostFirst(pool []uuid.UUID) []uuid.UUID {
+	return e.cheapestByFuel(pool, TargetCandidate{Discard: true})
 }
 
 // cheapestTapFirst is cheapestFuelFirst for a cost that TAPS its
@@ -2529,17 +2537,21 @@ func (e *enumerator) cheapestFuelFirst(pool []uuid.UUID) []uuid.UUID {
 // creature, Battle Screech's three): the policy is asked what tapping
 // each costs (TargetCandidate.Tap), and the cheapest is tapped first.
 func (e *enumerator) cheapestTapFirst(pool []uuid.UUID) []uuid.UUID {
-	return e.cheapestByFuel(pool, true)
+	return e.cheapestByFuel(pool, TargetCandidate{Tap: true})
 }
 
-func (e *enumerator) cheapestByFuel(pool []uuid.UUID, tap bool) []uuid.UUID {
+// cheapestByFuel orders pool by the policy's OrderCostFuel, asking about
+// each card as `as` with its ID filled in.
+func (e *enumerator) cheapestByFuel(pool []uuid.UUID, as TargetCandidate) []uuid.UUID {
 	if e.opts.OrderCostFuel == nil || len(pool) < 2 {
 		return pool
 	}
 	out := append([]uuid.UUID(nil), pool...)
 	price := make(map[uuid.UUID]float64, len(out))
 	for _, id := range out {
-		price[id] = e.opts.OrderCostFuel(TargetCandidate{ID: id, Tap: tap})
+		c := as
+		c.ID = id
+		price[id] = e.opts.OrderCostFuel(c)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return price[out[i]] < price[out[j]] })
 	return out

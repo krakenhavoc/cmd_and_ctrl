@@ -4,7 +4,10 @@ import (
 	"context"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -101,5 +104,32 @@ func TestSurvivalBinsSheoldredWithLivingDeathInHand(t *testing.T) {
 	}
 	if act, pass := survivalValues(t, noDiscardCostGains(), ld); act > pass {
 		t.Errorf("with the switch off Survival is %.2f over pass %.2f: want the old decline", act, pass)
+	}
+}
+
+// The enumerator offers one discard payment, the seat's cheapest by its
+// fuel order (#2016), so the order must see the Exhume too: asked as a
+// discard, Sheoldred is cheaper than an Elvish Mystic, and asked as any
+// other cost (an exile from hand) she is not.
+func TestSurvivalOffersSheoldredWithExhumeInHand(t *testing.T) {
+	sheo, mystic := cardID(40), cardID(43)
+	m := creature(mystic, 0, "Elvish Mystic", 1, 1)
+	m.ManaCost = "{G}"
+	hand := []protocol.CardView{sheoldredInHand(sheo), m, exhume(cardID(41))}
+	bf := append([]protocol.CardView{survival(cardID(1))}, manaLandsAnyColour(5)...)
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(hand...)), newSeat(1)},
+		withBattlefield(bf...), withTurn(4, 0, "postcombat_main"))
+	in := input(0, v)
+	price := func(pol *heuristic.Policy, id string, discard bool) float64 {
+		return pol.CostFuelPrice(in)(legal.TargetCandidate{ID: uuid.MustParse(id), Discard: discard})
+	}
+	if s, e := price(heuristic.New(), sheo, true), price(heuristic.New(), mystic, true); s >= e {
+		t.Errorf("as a discard Sheoldred fuels at %.2f, Elvish Mystic %.2f: want Sheoldred offered first", s, e)
+	}
+	if s, e := price(heuristic.New(), sheo, false), price(heuristic.New(), mystic, false); s <= e {
+		t.Errorf("as an exile Sheoldred fuels at %.2f, Elvish Mystic %.2f: want her kept", s, e)
+	}
+	if s, e := price(noDiscardCostGains(), sheo, true), price(noDiscardCostGains(), mystic, true); s <= e {
+		t.Errorf("switch off, as a discard Sheoldred fuels at %.2f, Elvish Mystic %.2f: want the old order", s, e)
 	}
 }
