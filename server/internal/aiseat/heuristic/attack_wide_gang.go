@@ -31,8 +31,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 
 // wideGangs blocks unblocked attackers of swing with gangs of the unused
 // blockers, marking used and blocked, and returns what that changes the
-// swing's value by.
-func (p *Policy) wideGangs(st *state, def *SeatEval, swing, unpumped, blockers []*protocol.CardView, used, blocked []bool) float64 {
+// swing's value by. With lossless, only gangs that lose no blocker
+// (attack_wide_regang.go).
+func (p *Policy) wideGangs(st *state, def *SeatEval, swing, unpumped, blockers []*protocol.CardView, used, blocked []bool, lossless bool) float64 {
 	if !p.cfg.WideFindsGangKill {
 		return 0
 	}
@@ -64,7 +65,11 @@ func (p *Policy) wideGangs(st *state, def *SeatEval, swing, unpumped, blockers [
 			have[i] = free[gi]
 		}
 		lost := 0.0
-		for _, b := range st.losses(a, have) {
+		dead := st.losses(a, have)
+		if lossless && len(dead) > 0 {
+			continue
+		}
+		for _, b := range dead {
 			lost += p.tradedBlockerLoss(st, b, st.w.CombatValue(b))
 		}
 		killed := p.wideLoss(st, unpumped[ai])

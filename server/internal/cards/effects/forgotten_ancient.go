@@ -14,7 +14,8 @@ import (
 //	 counters from this creature onto other creatures."
 //
 // Any player's spell, the "you may" asked as the trigger goes on the
-// stack.
+// stack. The counter is a Do of CounterOnThis, so the row declares a
+// counter-on-source footprint (#8511).
 //
 // The upkeep move is chosen as it resolves (CR 608.2c): first which
 // other creatures receive counters, from every player's board (a
@@ -32,9 +33,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			Optional(On(game.EventCast, AnyPlayer, "Forgotten Ancient — put a +1/+1 counter on it",
-				func(g *game.Game, item *game.StackItem) error {
-					return AddCounter{Target: item.SourceCardID, Kind: game.CounterPlusOne, N: 1}.Apply(NewContext(g, item))
-				}),
+				Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 				"Forgotten Ancient — put a +1/+1 counter on it?"),
 			AtYourUpkeep("Forgotten Ancient — move any number of +1/+1 counters onto other creatures", forgottenAncientMove),
 		},

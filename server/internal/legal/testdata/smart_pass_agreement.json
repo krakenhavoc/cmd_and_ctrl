@@ -350,7 +350,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -514,7 +515,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           }
@@ -1113,7 +1115,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -1277,7 +1280,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -1883,7 +1887,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -1958,7 +1962,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -2122,7 +2127,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -2683,7 +2689,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -2758,7 +2764,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -2922,7 +2929,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -2972,6 +2980,9 @@
                   "min_power": 4
                 }
               }
+            ],
+            "abilities": [
+              "trample"
             ]
           },
           {
@@ -3587,7 +3598,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -3662,7 +3673,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -3826,7 +3838,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -4505,7 +4518,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -4669,7 +4683,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -5280,7 +5295,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -5444,7 +5460,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -6190,7 +6207,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -6354,7 +6372,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           }
@@ -6856,7 +6875,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -6931,7 +6950,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -7095,7 +7115,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -7145,6 +7166,9 @@
                   "min_power": 4
                 }
               }
+            ],
+            "abilities": [
+              "trample"
             ]
           },
           {
@@ -7707,7 +7731,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -7782,7 +7806,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -7946,7 +7971,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -8585,7 +8611,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -8660,7 +8686,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -8824,7 +8851,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -9412,7 +9440,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -9487,7 +9515,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -9651,7 +9680,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -10316,7 +10346,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -10480,7 +10511,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           }
@@ -11061,7 +11093,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -11225,7 +11258,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -11841,7 +11875,8 @@
                   "answers": [
                     "restrict"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           },
@@ -12005,7 +12040,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           }
@@ -32507,7 +32543,8 @@
                   "saves": {
                     "matches": "creatures"
                   }
-                }
+                },
+                "sacrifice_self": true
               }
             ],
             "abilities": [
@@ -33165,7 +33202,8 @@
                   "saves": {
                     "matches": "creatures"
                   }
-                }
+                },
+                "sacrifice_self": true
               }
             ],
             "abilities": [
@@ -33823,7 +33861,8 @@
                   "saves": {
                     "matches": "creatures"
                   }
-                }
+                },
+                "sacrifice_self": true
               }
             ],
             "abilities": [
@@ -34437,7 +34476,8 @@
                   "saves": {
                     "matches": "creatures"
                   }
-                }
+                },
+                "sacrifice_self": true
               }
             ],
             "abilities": [
@@ -36167,7 +36207,8 @@
                   "answers": [
                     "value"
                   ]
-                }
+                },
+                "sacrifice_self": true
               }
             ]
           }

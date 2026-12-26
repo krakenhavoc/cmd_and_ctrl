@@ -128,6 +128,10 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 	}
 	switch {
 	case sweep || aimed:
+	case cfg.CounterOneShotByEffect && oneShotPermanent(c):
+		// #8495 (counter_one_shot.go): Wayfarer's Bauble by the land it
+		// fetches, not its body.
+		v = counterSpellShare * cfg.SpellPerMana * float64(manaValue(c.ManaCost, item.XValue))
 	case isCreature(c) || isPermanentSpell(c):
 		// #7072 (aura_grant.go): an Aura by what it gives its host.
 		body := st.permanentValue(c) + st.auraGrantThreat(cfg, c, item)

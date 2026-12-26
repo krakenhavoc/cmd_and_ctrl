@@ -78,6 +78,13 @@ type AbilityRowView struct {
 	// (game.AbilityRow.SacrificeOutlet, #6610): Carrion Feeder's
 	// "Sacrifice a creature:". Absent on every other row.
 	SacrificeOutlet bool `json:"sacrifice_outlet,omitempty"`
+	// SacrificeSelf is true on an activated row whose cost sacrifices its
+	// own source (game.AbilityRow.SacrificeSelf, #8495): Wayfarer's
+	// Bauble's "{2}, {T}, Sacrifice this artifact:". The activation menu's
+	// ActivatedAbilityView.SacrificeSelf says the same, but only for a
+	// permanent on the battlefield; this row is on the stack and in hand
+	// too. Absent on every other row.
+	SacrificeSelf bool `json:"sacrifice_self,omitempty"`
 	// LocksOpponentsOnYourTurn is true on the static row "your opponents
 	// can't cast spells during your turn", every spell and no other
 	// condition (game.AbilityRow.LocksOpponentsOnYourTurn, #6696):
@@ -165,7 +172,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, SacrificeSelf: r.SacrificeSelf, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

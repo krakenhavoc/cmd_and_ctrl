@@ -79,6 +79,8 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	if k == nil {
 		return nil
 	}
+	// #8513 (keep_mana_worth.go): of two held of one cost, the worthier first.
+	p.orderHeldByWorth(st, k)
 	p.keepForcedAttackMana(st, k)
 	if p.cfg.PlanLandRefunds {
 		k.landsPay, k.nonland = st.landRefundSpells(), st.nonlandManaSources()

@@ -90,11 +90,13 @@ func (p *Policy) landDropOrder(st *state, m legal.Move) (float64, string) {
 		return v + 0.25, "land drop: this turn's mana goes unused, the bounce land now"
 	}
 	if p.cfg.LandDropByTurnMana && p.idleTapland(st, m, c) {
+		// #8492 (fetch_untap_later.go): Evolving Wilds before Fabled Passage.
+		later := p.fetchUntapLaterCost(st, m, c)
 		if p.cfg.IdleTaplandBeforeShock && p.landEntry(st, c) != "pay_life" {
 			// Before an idle shockland too, whatever the colours.
-			return v + 0.25 + taplandOverShock, "land drop: this turn's mana goes unused, the tapped land now"
+			return v + 0.25 + taplandOverShock - later, "land drop: this turn's mana goes unused, the tapped land now"
 		}
-		return v + 0.25, "land drop: this turn's mana goes unused, the tapped land now"
+		return v + 0.25 - later, "land drop: this turn's mana goes unused, the tapped land now"
 	}
 	if p.cfg.LandDropByTurnMana && p.cfg.LandDropBySpend && p.landEntersUntapped(st, c) && p.landBuysPlay(st, c) {
 		if (p.slowLandOnOffer(st, m) || p.lazyLandOnOffer(st, m)) && !p.taplandWaitsForThis(st, m, c) {

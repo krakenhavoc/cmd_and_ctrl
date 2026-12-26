@@ -449,6 +449,14 @@ type LethalConfig struct {
 	// `heuristic-without:WideFindsGangKill`) one blocker answers one
 	// attacker.
 	WideFindsGangKill bool
+	// WideGangBeforeBlocks lets that model also make its gangs that lose
+	// no blocker before its one-to-one blocks, and keep whichever answer
+	// gains the defender more (attack_wide_regang.go, #8497): a 2/2 first
+	// striker put in front of a 1/3 for one point of damage no longer
+	// stops the gang that kills Bello, the commander. Needs WideFindsGangKill. On in DefaultConfig;
+	// off (the baseline and `heuristic-without:WideGangBeforeBlocks`) the
+	// one-to-one blocks always go first.
+	WideGangBeforeBlocks bool
 	// AttackCopyKill sends a creature whose attack trigger makes a token
 	// copy (Satya, Aetherflux Genius) when the copy's entry deals its power
 	// to any target and that kills an opponent (Pyrogoyf's 6 at a seat on
@@ -613,6 +621,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.OwedJoinsKill = true
 	// attack_wide_gang.go: and the defender's gang blocks.
 	c.WideFindsGangKill = true
+	// #8497: and makes them before a cheap one-to-one block.
+	c.WideGangBeforeBlocks = true
 	// #7381: an attack trigger's token copy whose entry kills a seat.
 	c.AttackCopyKill = true
 	c.SwingAtLethalBurn = true
@@ -635,6 +645,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.SweepFinishesDamage = false
 	c.OwedJoinsKill = false
 	c.WideFindsGangKill = false
+	c.WideGangBeforeBlocks = false
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false

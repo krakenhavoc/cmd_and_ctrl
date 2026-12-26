@@ -5226,6 +5226,13 @@ row whose whole cost is sacrificing one creature, perhaps with life
 ("Sacrifice a creature:", Carrion Feeder). The server reads it off the
 cost; it is bot data a client may ignore.
 
+**`ability_rows[i].sacrifice_self`** (#8495) is `true` on an activated
+row whose cost sacrifices its own source ("{2}, {T}, Sacrifice this
+artifact:", Wayfarer's Bauble; a Clue). The server reads it off the cost.
+`activated_abilities[i].sacrifice_self` says the same for a permanent's
+activation menu; this one is on every row, on the stack and in hand too.
+It is bot data a client may ignore.
+
 **`ability_rows[i].locks_opponents_on_your_turn`** (#6696) is `true` on
 the static row "Your opponents can't cast spells during your turn"
 (Dragonlord Dromoka, Grand Abolisher, Voice of Victory): every spell, on

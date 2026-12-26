@@ -117,6 +117,12 @@ type AbilityRow struct {
 	// says the row can turn every creature its controller has into a
 	// death this turn without mana.
 	SacrificeOutlet bool
+	// SacrificeSelf is true on an activated row whose cost sacrifices its
+	// own source (ActivatedAbility.Cost.SacrificeSelf, #8495): Wayfarer's
+	// Bauble's "{2}, {T}, Sacrifice this artifact:", a Clue's draw. It is
+	// read off the row's cost, so the catalog declares nothing, and says
+	// that using the row ends the permanent.
+	SacrificeSelf bool
 	// LocksOpponentsOnYourTurn is true on the static row of "your
 	// opponents can't cast spells during your turn" (#6696, Dragonlord
 	// Dromoka), read off CastRestriction.LocksOpponentsOnYourTurn.
@@ -188,7 +194,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(a.Label, names, "Activated ability")
-		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose, SacrificeOutlet: sacrificeOutletRow(a)})
+		out = append(out, AbilityRow{Kind: AbilityRowActivated, Label: label, Generic: generic, Purpose: a.Purpose, SacrificeOutlet: sacrificeOutletRow(a), SacrificeSelf: a.Cost.SacrificeSelf})
 	}
 	return out
 }

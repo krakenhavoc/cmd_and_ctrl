@@ -372,6 +372,12 @@ type LandConfig struct {
 	// (the baseline and `heuristic-without:FetchUntapAtLands`) such a
 	// fetch always waits for the end step before the bot's turn.
 	FetchUntapAtLands bool
+	// FetchUntapLaterWaits plays, of two idle fetch lands whose land
+	// enters tapped now, the one whose land never untaps first (Evolving
+	// Wilds before Fabled Passage, whose land untaps at four lands:
+	// fetch_untap_later.go, #8492). Off (the baseline and
+	// `heuristic-without:FetchUntapLaterWaits`) the two tie.
+	FetchUntapLaterWaits bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -726,6 +732,8 @@ func landDefaults(c *LandConfig) {
 	c.FetchCountsItsLand = true
 	// #8482: and Fabled Passage's land is untapped once it is the fourth.
 	c.FetchUntapAtLands = true
+	// #8492: and the Passage goes after the Wilds.
+	c.FetchUntapLaterWaits = true
 	// #7184: a searched shockland pays for its life, and a searched
 	// basic counts next turn's casts.
 	c.SearchLandFit = true
@@ -873,6 +881,7 @@ func landBaseline(c *LandConfig) {
 	c.PriceFetchLandfall = false
 	c.FetchCountsItsLand = false
 	c.FetchUntapAtLands = false
+	c.FetchUntapLaterWaits = false
 	c.SacrificeSurplusLands = false
 	c.PriceGraveyardLands = false
 	c.LandReturnPayoffs = false

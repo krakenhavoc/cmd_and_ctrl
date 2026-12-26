@@ -78,6 +78,11 @@ func (p *Policy) holdsRemovalUnless(st *state, m legal.Move, fights func(id stri
 		// #6767 (stack_graveyard_kill.go): it kills the bot otherwise.
 		return false
 	}
+	if p.answersFiringPunisher(st, m) {
+		// #8506 (cast_punisher_hold.go): its controller's casts this turn
+		// hurt the bot before the window the hold waits for.
+		return false
+	}
 	if p.keepsAnswer(st, m, fights) {
 		// #6626 (keep_answers.go): the only answer, kept for a real threat.
 		return true

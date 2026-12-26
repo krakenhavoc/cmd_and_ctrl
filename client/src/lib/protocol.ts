@@ -7498,6 +7498,9 @@ export interface AbilityRowView {
   // #6610: true on an activated row whose whole cost is sacrificing one
   // creature, perhaps with life (Carrion Feeder). Bot data.
   sacrifice_outlet?: true;
+  // #8495: true on an activated row whose cost sacrifices its own source
+  // (Wayfarer's Bauble, a Clue). Bot data.
+  sacrifice_self?: true;
   // #6696: true on the static row "your opponents can't cast spells
   // during your turn" (Dragonlord Dromoka). Bot data.
   locks_opponents_on_your_turn?: true;
