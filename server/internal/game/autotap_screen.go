@@ -24,7 +24,11 @@ package game
 // a plan the planner searches as before, so the screen changes how fast a
 // refusal comes and never what is paid or what is refused.
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // screenSlot is one merged slot: the colours it can make and the source
 // kinds its mana carries ({S}, {L}, {Z}).
@@ -43,45 +47,62 @@ type screenSlot struct {
 func planCannotExist(sources []tapSource, cost ParsedCost, xValue int, onePerPermanent bool) bool {
 	cost = cost.unfolded()
 	// Merge each permanent's candidates, slot by slot.
+	//
+	// #8398: into one slice in first-seen order, each permanent's slots
+	// grown once, and a slot's first colours shared with the candidate's
+	// own (clipped, so a later colour copies them first). The screen runs
+	// before every solve, a dozen per held card on a turn-19 board, and
+	// its appends were half of the planner's slice growth.
 	type merged struct {
 		slots []screenSlot
 		mana  []int
 	}
-	byCard := make(map[uuid.UUID]*merged, len(sources))
-	order := make([]uuid.UUID, 0, len(sources))
+	ms := make([]merged, 0, len(sources))
+	var byCard map[uuid.UUID]int
+	if onePerPermanent {
+		byCard = make(map[uuid.UUID]int, len(sources))
+	}
+	nslots := 0
 	for i := range sources {
 		s := &sources[i]
-		key := s.CardID
-		if !onePerPermanent {
-			key = uuid.UUID{}
-			key[0], key[1], key[2], key[3] = 0xff, byte(i>>16), byte(i>>8), byte(i)
+		idx := -1
+		if onePerPermanent {
+			if j, ok := byCard[s.CardID]; ok {
+				idx = j
+			}
 		}
-		m := byCard[key]
-		if m == nil {
-			m = &merged{}
-			byCard[key] = m
-			order = append(order, key)
+		if idx < 0 {
+			idx = len(ms)
+			ms = append(ms, merged{})
+			if onePerPermanent {
+				byCard[s.CardID] = idx
+			}
+		}
+		m := &ms[idx]
+		if n := len(s.Slots) - len(m.slots); n > 0 {
+			m.slots = append(m.slots, make([]screenSlot, n)...)
+			m.mana = append(m.mana, make([]int, n)...)
+			nslots += n
 		}
 		for k, slot := range s.Slots {
-			for len(m.slots) <= k {
-				m.slots = append(m.slots, screenSlot{})
-				m.mana = append(m.mana, 0)
-			}
-			for _, o := range slot.Options {
-				if !colorOffered(m.slots[k].options, o) {
-					m.slots[k].options = append(m.slots[k].options, o)
+			if m.slots[k].options == nil {
+				m.slots[k].options = slices.Clip(slot.Options)
+			} else {
+				for _, o := range slot.Options {
+					if !colorOffered(m.slots[k].options, o) {
+						m.slots[k].options = append(m.slots[k].options, o)
+					}
 				}
 			}
 			m.slots[k].kinds |= s.slotKinds(k)
 			m.mana[k] = max(m.mana[k], slotMana(slot))
 		}
 	}
-	var slots []screenSlot
+	slots := make([]screenSlot, 0, nslots)
 	total := 0
-	for _, id := range order {
-		m := byCard[id]
-		slots = append(slots, m.slots...)
-		for _, n := range m.mana {
+	for i := range ms {
+		slots = append(slots, ms[i].slots...)
+		for _, n := range ms[i].mana {
 			total += n
 		}
 	}
@@ -112,11 +133,13 @@ func planCannotExist(sources []tapSource, cost ParsedCost, xValue int, onePerPer
 		}
 		return false
 	}
+	seen := make([]bool, len(slots))
 	for r, req := range cost.Required {
 		if req.AnyMana || req.isTwobrid() {
 			continue
 		}
-		if !augment(r, make([]bool, len(slots))) {
+		clear(seen)
+		if !augment(r, seen) {
 			return true
 		}
 	}

@@ -1,6 +1,9 @@
 package legal
 
 import (
+	"maps"
+	"reflect"
+	"slices"
 	"sort"
 
 	"github.com/google/uuid"
@@ -53,6 +56,46 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 	if keep == nil {
 		return nil
 	}
+	// #8398: once per payment, not once per move. The emitter asks this
+	// for every announcement of a cast, and on a wide board a targeted or
+	// modal spell is one announcement per target set and mode, each of
+	// which asked the same locks again: up to nine planner runs with the
+	// held-card climb apiece. Seed 1029's four-seat game spent three
+	// quarters of its five minutes here. Nothing the answer reads changes between the
+	// moves of one pass (the board is read-locked, the policy's price
+	// sees only the spell and its mana), so the first answer is the
+	// answer for every move that pays the same cost, at the same X, in
+	// the same spend context, with the same exclusions.
+	if !e.noKeepMemo {
+		for _, m := range e.keepMemo[spell] {
+			if m.x == x && reflect.DeepEqual(m.cost, cost) && reflect.DeepEqual(m.spend, spend) && reflect.DeepEqual(m.base, base) {
+				return slices.Clone(m.locks)
+			}
+		}
+	}
+	locks := e.keepLocksUncached(spell, cost, x, spend, base, keep)
+	e.keepAsked++
+	if !e.noKeepMemo {
+		if e.keepMemo == nil {
+			e.keepMemo = map[uuid.UUID][]keepLockMemo{}
+		}
+		e.keepMemo[spell] = append(e.keepMemo[spell], keepLockMemo{cost: cost, x: x, spend: spend, base: maps.Clone(base), locks: locks})
+	}
+	return slices.Clone(locks)
+}
+
+// keepLockMemo is one keepLocks answer of a pass, with what it was
+// asked about.
+type keepLockMemo struct {
+	cost  game.ParsedCost
+	x     int
+	spend game.ManaSpendContext
+	base  map[uuid.UUID]bool
+	locks []uuid.UUID
+}
+
+// keepLocksUncached is keepLocks' work, with `keep` the policy's price.
+func (e *enumerator) keepLocksUncached(spell uuid.UUID, cost game.ParsedCost, x int, spend game.ManaSpendContext, base map[uuid.UUID]bool, keep ManaKeepOrder) []uuid.UUID {
 	type priced struct {
 		id    uuid.UUID
 		price float64

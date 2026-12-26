@@ -1226,6 +1226,14 @@ type enumerator struct {
 	// the test and the benchmark that compare it with the probes it
 	// replaced.
 	noCastMemo bool
+	// keepMemo is the pass's keepLocks answers by spell (#8398): every
+	// announcement of one cast that pays the same way shares one. Off
+	// with noKeepMemo, for the test that compares the two. keepAsked
+	// counts the answers worked out rather than read back, for the test
+	// that bounds them.
+	keepMemo   map[uuid.UUID][]keepLockMemo
+	noKeepMemo bool
+	keepAsked  int
 	// costBars is the pass's answer to the "players can't pay life or
 	// sacrifice …" world rules (#6753), asked once on first use: the
 	// enumeration asks it per activated ability, and each ask walked the
