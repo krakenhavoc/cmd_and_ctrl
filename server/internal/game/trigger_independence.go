@@ -2437,10 +2437,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintEnergy, FootprintPlayerCounter:
 		a.emit(EventPlayerCounterPlaced)
 	case FootprintCreateToken, FootprintInvestigate:
-		if !tokenTemplateInert(s.TokenKey, s.TokenManual) {
+		selfDies, ok := tokenTemplateInert(s.TokenKey, s.TokenManual)
+		if !ok {
 			return false
 		}
 		for _, k := range tokenKeywordWatches(s.TokenKey, s.TokenKeywords) {
+			a.tokenWatches[k] = true
+		}
+		for _, k := range selfDies {
 			a.tokenWatches[k] = true
 		}
 		// A token enters under the control of the player who created
@@ -2640,19 +2644,40 @@ func tokenKeywordWatches(key string, keywords []string) []EventKind {
 // triggered ability (its own "when this enters" would react to its own
 // entry), no static, replacement or rules-bearing slot, and no printed
 // text the engine leaves to the table.
-func tokenTemplateInert(key string, manual bool) bool {
+//
+// The one triggered ability it allows is the token's own "when this
+// token dies" (TriggeredAbility.Dies on a row that watches only leaving
+// the battlefield: the Pest's "you gain 1 life", Mitotic Slime's
+// Oozes, #8409). Entering can't fire it, so the token is inert as it
+// enters; it fires only if the token leaves, which an item after its
+// maker could cause. Those rows' event kinds are returned, and the
+// caller adds them to the item's tokenWatches, as it does a keyword
+// trigger's (#3013): the batch then asks if another item makes a
+// permanent leave.
+func tokenTemplateInert(key string, manual bool) (selfDies []EventKind, ok bool) {
 	if manual {
-		return false
+		return nil, false
 	}
 	d := catalogDef(key)
 	if d == nil {
-		return true
+		return nil, true
 	}
-	if len(d.Triggered) > 0 {
-		return false
+	for i := range d.Triggered {
+		if !tokenRowOnlyOwnDeath(&d.Triggered[i]) {
+			return nil, false
+		}
+		selfDies = append(selfDies, d.Triggered[i].Watches...)
 	}
 	global, own := defBearsRules(d)
-	return !global && !own
+	return selfDies, !global && !own
+}
+
+// tokenRowOnlyOwnDeath reports a token row that fires only on its own
+// object's death: effects.WhenThisDies's Dies mark on a row that watches
+// leaving the battlefield and nothing else (WhenThisEntersOrDies, also
+// marked, watches entering too) and is no state trigger.
+func tokenRowOnlyOwnDeath(r *TriggeredAbility) bool {
+	return r.Dies && len(r.Watches) == 1 && r.Watches[0] == EventLTB && r.State == ""
 }
 
 // objectInertLocked reports whether changing the object (its zone or
