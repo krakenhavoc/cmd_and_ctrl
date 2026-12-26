@@ -8057,3 +8057,49 @@ change.
   base, each of the batches that no longer ask named the converted row.
 
 **Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-26 (seventieth) — combat-damage rows declare their filter, and a static that adds only subtypes leaves entry filters readable (#8529, #8530) · Accepted · S75
+
+data115's audit found two ways a batch that can't depend on its order still asked.
+
+1. **Kaust, and the rest of the bare combat-damage rows (#8529).** Kaust, Eyes of the Glade's "a creature you control
+   that was turned face up this turn deals combat damage to a player" row was `On(EventDealDamage, …)` without
+   `CombatDamageOnly`, so #8177's reactor rule read it as watching the noncombat damage of two pings. That was 12 prompts
+   in one game, Purphoros beside Agate Instigator. `effects.OnCombatDamage(when, label, effect)` is
+   `CombatDamageOnly(On(EventDealDamage, when, label, effect))`. All 125 catalog calls that passed a "deals combat
+   damage" predicate to a bare `On(EventDealDamage, …)` now use it. `TestDamageWatchRowsMatchOnlyCombatDamage` already
+   probes every declaration, so a predicate that matches noncombat damage fails it.
+2. **`StaticAbility.SubtypesOnly` (#8530).** `boardChangesTypesLocked` read every layer-4 static as one that could
+   give an entering token a card type it wasn't printed with. Beside Dryad of the Ilysian Grove ("lands you control are
+   every basic land type"), Tireless Tracker's Clue might have been a land, so its landfall batch with Tatyova asked
+   (13 prompts in 2 games). A static that declares `SubtypesOnly` changes no card type, supertype or all-creature-types
+   bit. `boardTypeChangesLocked` returns which of the two kinds the board's statics change. The land and creature
+   questions (`mayMatch`'s `Land` and `Creature`, and `entryJoinsReadSetLocked`'s land and creature set reads) read
+   only card-type changes. A subtype filter still counts a subtype change, because a land token can get "Forest"
+   from the Dryad. `boardChangesTypesLocked` keeps its old answer, either kind, for its other caller (a source's size).
+   The declarations are Dryad of the Ilysian Grove, Prismatic Omen, Urborg, Tomb of Yawgmoth, Stormtide Leviathan,
+   Realmwright's five, and the shared `EachLandIsAlso` (Yavimaya, Cradle of Growth; Swampbenders through
+   `AvB27LandsYouControlAreAlso`) and `S82OldB788EachLandIsAlso` (Blanket of Night).
+
+Leaving `SubtypesOnly` unset is always safe and costs a prompt. The probe's candidate list
+(`SUBTYPES_ONLY_CANDIDATES=1`) names about 180 more layer-4 statics that change only subtypes, such as creature-type
+grants on Equipment and Auras and "becomes a Mountain" land changers. They are left for when a batch beside one is
+seen asking. No snapshot, wire or closure-field change, and each card row keeps its label and slot.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_combat_damage_8529_test.go`: Kaust declares the filter. Impact Tremors and
+  Molten Gatekeeper beside an opponent's Kaust give no prompt, and neither do Purphoros and Agate Instigator beside it,
+  with 3 damage dealt. On the base each asked "Kaust watches damage."
+- `effects/tests/s82v/subtypes_only_static_test.go`: `TestSubtypesOnlyStaticsChangeNoCardType` applies every
+  declaration to six sample characteristics: no card type, supertype or all-creature-types bit changes, and some
+  subtype does. `TestAWrongSubtypesOnlyDeclarationIsCaught` refuses Life and Limb's land type, a type removal, every
+  creature type and a snow supertype.
+- `game/trigger_independence_subtypes_only_8530_test.go`: `mayMatch` beside a subtypes-only change reads a Clue as no
+  land and no creature, but as a possible Forest.
+- `effects/tests/to/trigger_independence_subtypes_only_8530_test.go`: a Forest played under Tireless Tracker and
+  Tatyova gives no prompt on a plain board or beside a Dryad, and does beside Life and Limb. On the base, the Dryad
+  board asked "Tireless Tracker watches permanents entering the battlefield."
+
+**Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
+`boardTypeChangesLocked`, brings the prompts back.

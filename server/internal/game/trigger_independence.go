@@ -1005,7 +1005,7 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange, false)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
@@ -1016,7 +1016,7 @@ func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesCha
 // more when it is set (#8494). powerChanges is whether a static or an
 // entry replacement on the board could change an entering token's
 // power: then its printed power is not read.
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, powerChanges bool) bool {
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges bool) bool {
 	if b.unknown {
 		return true
 	}
@@ -1030,13 +1030,13 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, 
 		if w.YourControl && e.controller != controller {
 			continue
 		}
-		if w.Land && e.nonland && !typesChange {
+		if w.Land && e.nonland && !tc.cardTypes {
 			continue
 		}
-		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, tc.any()) {
 			continue
 		}
-		if w.Creature && !e.mayBeCreature(typesChange) {
+		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
 			continue
 		}
 		return true
@@ -1073,10 +1073,10 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 	if a.emits[EventETB] && len(a.entries) == 0 {
 		return true
 	}
-	var typesChange *bool
-	changes := func() bool {
+	var typesChange *boardTypeChange
+	changes := func() boardTypeChange {
 		if typesChange == nil {
-			v := g.boardChangesTypesLocked()
+			v := g.boardTypeChangesLocked()
 			typesChange = &v
 		}
 		return *typesChange
@@ -1085,13 +1085,13 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 		if e.controller != b.controller {
 			continue
 		}
-		if b.landSetReads && (!e.nonland || changes()) {
+		if b.landSetReads && (!e.nonland || changes().cardTypes) {
 			return true
 		}
-		if b.creatureSetReads && e.mayBeCreature(changes()) {
+		if b.creatureSetReads && e.mayBeCreature(changes().cardTypes) {
 			return true
 		}
-		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes()) && e.mayHaveSubtype(b.subtypeReads, changes()) {
+		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes().cardTypes) && e.mayHaveSubtype(b.subtypeReads, changes().any()) {
 			return true
 		}
 	}
@@ -3919,7 +3919,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 	}
 	// Whether a static could give an entering token a type, read once
 	// and only for a batch with an entry filter to answer.
-	var typesChange *bool
+	var typesChange *boardTypeChange
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -4142,7 +4142,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // change. typesChange caches boardChangesTypesLocked.
 //
 // Caller must hold g.mu.
-func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
+func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 {
 		return false
 	}
@@ -4157,7 +4157,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		}
 	}
 	if *typesChange == nil {
-		v := g.boardChangesTypesLocked()
+		v := g.boardTypeChangesLocked()
 		*typesChange = &v
 	}
 	powerChanges := false
@@ -4424,6 +4424,28 @@ func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventK
 //
 // Caller must hold g.mu.
 func (g *Game) boardChangesTypesLocked() bool {
+	return g.boardTypeChangesLocked().any()
+}
+
+// boardTypeChange is what the statics on the board could do to the type
+// line of a token entering the battlefield (boardTypeChangesLocked):
+// give it a card type or supertype it was not printed with, or only a
+// subtype (StaticAbility.SubtypesOnly, #8530). A token that gains only a
+// subtype is still the land, creature or neither it was printed as.
+type boardTypeChange struct {
+	cardTypes, subtypes bool
+}
+
+// any reports whether the token's type line could change at all.
+func (tc boardTypeChange) any() bool { return tc.cardTypes || tc.subtypes }
+
+// boardTypeChangesLocked is boardChangesTypesLocked split by what the
+// statics change: a SubtypesOnly static (Dryad of the Ilysian Grove's
+// basic land types, #8530) sets subtypes and never cardTypes.
+//
+// Caller must hold g.mu.
+func (g *Game) boardTypeChangesLocked() boardTypeChange {
+	var tc boardTypeChange
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -4446,13 +4468,17 @@ func (g *Game) boardChangesTypesLocked() bool {
 				if st.SelfOnly {
 					continue
 				}
-				if st.Layer == Layer4Type || st.Layer == Layer1Copy {
-					return true
+				switch {
+				case st.Layer == Layer4Type && st.SubtypesOnly:
+					tc.subtypes = true
+				case st.Layer == Layer4Type || st.Layer == Layer1Copy:
+					tc.cardTypes = true
+					return tc
 				}
 			}
 		}
 	}
-	return false
+	return tc
 }
 
 // writtenObjectsRippleLocked reports whether changing one of the
