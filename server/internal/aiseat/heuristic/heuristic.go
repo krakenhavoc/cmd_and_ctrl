@@ -200,6 +200,13 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// searchPicked is set while a multi-card search pick is priced: the
+	// lands before the one being priced, which colorSources counts as
+	// the bot's own (search_pick_sources.go, #8412).
+	searchPicked []*protocol.CardView
+	// searchPickLast is the land searchPickNext saw last, moved into
+	// searchPicked before the next one is priced.
+	searchPickLast *protocol.CardView
 	// heldPricing is set while heldReturnValue prices the card a holder
 	// gives back, so a held card that itself holds one is not followed
 	// (held_steals.go, #8307).

@@ -99,6 +99,12 @@ func (st *state) colorSources() map[string]int {
 			have[k]++
 		}
 	}
+	// #8412: and the lands picked before this one in the same search.
+	for _, c := range st.searchPicked {
+		for k := range producedColors(c) {
+			have[k]++
+		}
+	}
 	return have
 }
 
