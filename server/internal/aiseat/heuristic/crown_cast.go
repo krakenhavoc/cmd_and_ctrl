@@ -23,9 +23,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // "When this enters, you take the initiative" (Purpose.TakesInitiative)
 // was read nowhere, so Undermountain Adventurer was a bare 3/4 for five.
 // The cast is priced at CrownCards cards while the bot doesn't hold the
-// initiative. Taken again it ventures again (CR 726.5), which is left
-// unpriced: the designation, not the room, is what the crown price
-// counts.
+// initiative. Taken again it ventures again (CR 726.5), which
+// initiative_retake.go prices under Config.PriceInitiativeRetakes.
 
 // crownCastValue is what c's enters crowns are worth: CrownCards cards for
 // each one the bot doesn't hold, and nothing for one it holds.
@@ -35,7 +34,9 @@ func (p *Policy) crownCastValue(st *state, c *protocol.CardView) float64 {
 	}
 	monarch := p.cfg.PriceCrownCasts && st.view.Monarch != st.me
 	initiative := p.cfg.PriceInitiativeCasts && st.view.Initiative != st.me
-	if !monarch && !initiative {
+	// #8338 (initiative_retake.go): the holder taking it again ventures.
+	retake := p.cfg.PriceInitiativeCasts && st.view.Initiative == st.me && p.cfg.PriceInitiativeRetakes
+	if !monarch && !initiative && !retake {
 		return 0
 	}
 	v := 0.0
@@ -51,6 +52,10 @@ func (p *Policy) crownCastValue(st *state, c *protocol.CardView) float64 {
 		if initiative && r.Purpose.TakesInitiative {
 			v += p.cfg.CrownCards * st.w.Hand
 			initiative = false
+		}
+		if retake && r.Purpose.TakesInitiative {
+			v += p.initiativeRetakeValue(st)
+			retake = false
 		}
 	}
 	return v

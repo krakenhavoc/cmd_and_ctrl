@@ -303,6 +303,15 @@ type AttackConfig struct {
 	// the row the flat ActivateBase. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceInitiativeRows bool
+	// PriceInitiativeRetakes prices a take of the initiative by a bot that
+	// already holds it (initiative_retake.go, #8338): no second
+	// designation, but the "whenever a player takes the initiative" venture
+	// into Undercity still triggers (CR 726.5), at VentureWeight of the room
+	// it enters. Read where PriceInitiativeCasts and PriceInitiativeRows
+	// price the take. Off, the arena's
+	// `heuristic-without:PriceInitiativeRetakes`, a retake is worth
+	// nothing, as before. On in DefaultConfig; off in BaselineConfig.
+	PriceInitiativeRetakes bool
 	// AttackDrawsCheckLibrary keeps home an attacker whose own
 	// mandatory attack trigger (a declared self_attacks row's Draws)
 	// draws the bot more cards than its library holds
@@ -1126,6 +1135,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceInitiativeCasts = true
 	// #8338: and a spell's or an activated row's.
 	c.PriceInitiativeRows = true
+	// #8338: and a retake's venture into Undercity.
+	c.PriceInitiativeRetakes = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -1425,6 +1436,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceCrownCasts = false
 	c.PriceInitiativeCasts = false
 	c.PriceInitiativeRows = false
+	c.PriceInitiativeRetakes = false
 	c.AttackDrawsCheckLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
