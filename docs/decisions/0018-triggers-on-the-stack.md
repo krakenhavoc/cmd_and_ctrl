@@ -8187,3 +8187,23 @@ still failed on the closure beside it.
   asked with the issue's reason), and Veiled Ascension and Cemetery Tampering beside one still ask.
 
 **Back-out.** Dropping the early return brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fourth) — the damaging creatures' controller draws, with a footprint (#8577) · Accepted · S75
+
+The trig84 audit (#8577) found Nelly Borca, Impulsive Accuser's "you and the controller of those creatures each draw a
+card" asking beside Puppet Master, String Puller's Treasure (11 prompts in 3 games): the row was a closure.
+
+1. **`FootprintDamagerControllerDraws`.** The player whose creatures dealt the triggering damage, the EventDealDamage's
+   Actor, draws N cards. It is `FootprintCasterDraws` (#8089) for a damage event: one player fixed by the event before
+   the batch exists, refused when the event is not damage or that player has left the game, and read like a draw
+   everywhere a caster's draw is.
+2. **`effects.TheDamagerControllerDraws`** declares it, and Nelly's row is `Do(DrawCards{N: 1},
+   TheDamagerControllerDraws{N: 1})`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_nelly_borca_8577_test.go`: a goaded creature's hit gives Nelly's draws and
+  Puppet Master's Treasure with no prompt (on the base it asked with the issue's reason), and under Smothering Tithe,
+  whose payment the check can't compare, it still asks. The footprint conformance probe has a case for the new step.
+
+**Back-out.** Restoring the closure brings the prompts back.

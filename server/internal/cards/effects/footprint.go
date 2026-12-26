@@ -140,6 +140,10 @@ func (s TheCasterDraws) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCasterDraws, N: s.N}, s.N > 0
 }
 
+func (s TheDamagerControllerDraws) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamagerControllerDraws, N: s.N}, s.N > 0
+}
+
 func (s TargetPlayerLosesLife) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintTargetPlayerLosesLife, N: s.N}, s.N > 0
 }
@@ -499,6 +503,26 @@ type TheDrawStepPlayerDraws struct {
 func (s TheDrawStepPlayerDraws) Apply(ctx *Context) error {
 	item := ctx.Item
 	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventBeginDrawStep {
+		return nil
+	}
+	drawer := item.Trigger.Event.Actor
+	if drawer == uuid.Nil || ctx.Game.PlayerByIDForEffect(drawer) == nil {
+		return nil
+	}
+	return ctx.Game.DrawNForEffect(drawer, s.N)
+}
+
+// TheDamagerControllerDraws is "the controller of those creatures draws
+// N cards" on a combat-damage row (Nelly Borca, Impulsive Accuser,
+// #8577): the player whose creatures dealt the damage, the triggering
+// EventDealDamage's Actor, draws N cards if they are still in the game.
+type TheDamagerControllerDraws struct {
+	N int
+}
+
+func (s TheDamagerControllerDraws) Apply(ctx *Context) error {
+	item := ctx.Item
+	if s.N <= 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventDealDamage {
 		return nil
 	}
 	drawer := item.Trigger.Event.Actor
