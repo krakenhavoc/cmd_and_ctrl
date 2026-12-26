@@ -164,6 +164,13 @@ type HandConfig struct {
 	// land does not cover {R}{W} (color_short.go, #7615). Off (the
 	// baseline), a source counts once for every colour it can make.
 	ShortPaysPipsOnce bool
+	// DiscardColorGapWeighs counts each coloured source a nonland hand
+	// card is short as two land drops in its discard keep value, not one
+	// (discard_color_gap.go, #7242): any land closes a generic gap, only a
+	// land of the colour closes a colour gap. Off (the baseline and
+	// `heuristic-without:DiscardColorGapWeighs`), both gaps cost one
+	// DistanceDiscount step a mana.
+	DiscardColorGapWeighs bool
 	// DiscardKeepsLastLand keeps the only land in hand at LastLandDiscard
 	// more while the bot has fewer than LandsWanted sources, in a discard
 	// it is told to make as in one that pays a cost (color_short.go,
@@ -460,6 +467,7 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsWantedRocks = true
 	// #7615: one source, one pip; and the last land in hand.
 	c.ShortPaysPipsOnce = true
+	c.DiscardColorGapWeighs = true
 	c.DiscardKeepsLastLand = true
 	// #7242: and a dead spell, spare ramp and a land with no drop.
 	c.DiscardSeesDeadCards = true
@@ -554,6 +562,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsCountedBodies = false
 	c.DiscardKeepsWantedRocks = false
 	c.ShortPaysPipsOnce = false
+	c.DiscardColorGapWeighs = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
 	c.DiscardSeesDeadSacrifices = false
