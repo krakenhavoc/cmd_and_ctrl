@@ -62,6 +62,5 @@ func init() {
 // airbenderAscensionCharged is "this enchantment has four or more quest
 // counters on it": false once it has left the battlefield.
 func AirbenderAscensionCharged(g *game.Game, id uuid.UUID) bool {
-	c, ok := g.LookupCardForEffect(id)
-	return ok && OnBattlefield(g, id) && c.Counters["quest"] >= 4
+	return SourceHasCounters(g, id, "quest", 4)
 }
