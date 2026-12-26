@@ -556,6 +556,26 @@ const (
 	// controller's graveyard (Walltop Sentries' "if there's a Lesson card
 	// in your graveyard").
 	FootprintCondGraveyard FootprintCond = "graveyard"
+	// FootprintCondOwnResolutions: how many times the item's own row has
+	// resolved this turn on its source object, this resolution counted
+	// (Tannuk, Memorial Ensign's "if this is the second time this ability
+	// has resolved this turn", #8534). Only that row resolving moves the
+	// count: another item of the row in the batch is interchangeable with
+	// this one (interchangeableItems), and a new one is put on the stack
+	// only by an event the row watches, which the reactor rule reads. A
+	// step that moves the source makes it a new object with a count of
+	// its own (CR 400.7), so the read is of the source.
+	FootprintCondOwnResolutions FootprintCond = "own_resolutions"
+	// FootprintCondOwnResolutionsAtMost: the item's own row has resolved
+	// N or fewer times this turn on its source object, this resolution
+	// counted (Rose Room Treasurer's "if this is the first or second time
+	// this ability has resolved this turn", #8534). The step's other
+	// branch is not described, so the check reads the item only when the
+	// count so far plus every item of the row in the batch is still N or
+	// less (triggerOrderConflictLocked): then each of them resolves as
+	// the guarded steps alone. It reads the source as
+	// FootprintCondOwnResolutions does.
+	FootprintCondOwnResolutionsAtMost FootprintCond = "own_resolutions_at_most"
 	// FootprintCondAttacked: the item's controller declared an attacker
 	// this turn (raid: Fire Nation Raider).
 	FootprintCondAttacked FootprintCond = "attacked"
@@ -875,6 +895,10 @@ type triggerAccess struct {
 	// item of the same ability may do something else
 	// (interchangeableItems, #7455).
 	ownReads bool
+	// ownResolutionsAtMost is a FootprintCondOwnResolutionsAtMost step's
+	// N: the item is described only while every item of its row in the
+	// batch resolves within the first N this turn (#8534). Zero: none.
+	ownResolutionsAtMost int
 	// boardReads is set when the item's intervening "if" reads the
 	// battlefield (FootprintCondBoard): another item that changes a
 	// permanent, puts one onto or off the battlefield, or changes what a
@@ -1381,6 +1405,9 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		a.source = t.SourceCardID
 		accs[i] = a
 	}
+	if i, past := g.ownResolutionsPastLocked(items, accs); past {
+		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(items[i].SourceCardID)}
+	}
 	// A state trigger the board check read past (#8153) still makes the
 	// batch ask when an item could make its state true: then it triggers
 	// partway through the batch, after some items and before others.
@@ -1874,10 +1901,45 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.boardReads = true
 	case FootprintCondGraveyard:
 		a.graveyardReads = true
+	case FootprintCondOwnResolutions:
+		a.reads[t.SourceCardID] = true
+	case FootprintCondOwnResolutionsAtMost:
+		if s.N <= 0 {
+			return false
+		}
+		a.reads[t.SourceCardID] = true
+		a.ownResolutionsAtMost = s.N
 	default:
 		return false
 	}
 	return true
+}
+
+// ownResolutionsPastLocked reports the first item whose
+// FootprintCondOwnResolutionsAtMost step the batch can take past its N
+// (#8534): its row has resolved this turn on its source object, plus the
+// items of that row in the batch, more than N times, so one of them
+// resolves as the branch the step leaves undescribed.
+//
+// Caller must hold g.mu.
+func (g *Game) ownResolutionsPastLocked(items []*StackItem, accs []triggerAccess) (int, bool) {
+	for i := range accs {
+		n := accs[i].ownResolutionsAtMost
+		if n == 0 {
+			continue
+		}
+		t := items[i]
+		k := 0
+		for _, o := range items {
+			if o.SourceCardID == t.SourceCardID && o.SourceEpoch == t.SourceEpoch && o.Label == t.Label {
+				k++
+			}
+		}
+		if g.ResolvedThisTurn(t.SourceCardID, t.Label)+k > n {
+			return i, true
+		}
+	}
+	return 0, false
 }
 
 // accessLifeDirection is the way an item moves life totals, folded across players.
@@ -3048,8 +3110,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.emit(EventHeadChefChanged)
 	case FootprintCondition:
 		// Increment's compares its own source with its own amount, which
-		// interchangeableItems compares; any other may read the event.
-		a.ownReads = a.ownReads || s.Cond != FootprintCondSourceSize
+		// interchangeableItems compares, and a count of the row's own
+		// resolutions reads nothing of the event (#8534); any other may
+		// read the event.
+		a.ownReads = a.ownReads || (s.Cond != FootprintCondSourceSize && s.Cond != FootprintCondOwnResolutions && s.Cond != FootprintCondOwnResolutionsAtMost)
 		return g.addConditionReadLocked(a, t, s)
 	case FootprintKeywordOnSubject:
 		// The object that entered, from the triggering event. No entry,

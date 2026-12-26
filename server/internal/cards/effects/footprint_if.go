@@ -147,6 +147,27 @@ func (c CondLifeGained) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondLifeGained, max(c.AtLeast, 1)), true
 }
 
+// CondThisResolution is "if this is the Nth time this ability has
+// resolved this turn" (Tannuk, Memorial Ensign, #8534): the engine's
+// per-object tally of the item's own row (Game.ResolvedThisTurn, keyed on
+// its stack label), which counts the resolution in progress. Only the row
+// resolving moves it (game.FootprintCondOwnResolutions). Nth 0 means 1.
+//
+// It is not an intervening "if" (CR 603.4): it is checked only as the
+// item resolves. Write it after the row's first step, never as the first:
+// a Do that opens with an If declares that If's condition as the row's
+// intervening "if" (rowInterveningIf).
+type CondThisResolution struct{ Nth int }
+
+func (c CondThisResolution) Holds(ctx *Context) bool {
+	item := ctx.Item
+	return item != nil && ctx.Game.ResolvedThisTurn(item.SourceCardID, item.Label) == max(c.Nth, 1)
+}
+
+func (c CondThisResolution) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondOwnResolutions, max(c.Nth, 1)), true
+}
+
 // CondLifeLost is "if you lost [N or more] life this turn".
 // AtLeast 0 means 1.
 type CondLifeLost struct{ AtLeast int }

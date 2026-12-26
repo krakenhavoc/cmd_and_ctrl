@@ -21,6 +21,12 @@ import (
 // 603.12 reflexive trigger that picks any target as it goes on the stack
 // and carries X.
 //
+// The row is a Do step that declares its footprint (#8534): the Treasure,
+// read only while every item of the row in the batch is within the first
+// two resolutions this turn. Its condition is the shared "another
+// creature you control enters" predicate, so the registry declares its
+// creature entry filter (#8340).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -28,29 +34,23 @@ func init() {
 		Name:         "Rose Room Treasurer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return effects.B13AnotherCreatureYouControlEntered(ev, source, g)
-			}, roseRoomTreasurerLabel, roseRoomTreasurerResolves),
+			effects.On(game.EventETB, effects.AnotherCreatureEnteredUnderYourControl, roseRoomTreasurerLabel, effects.Do(effects.WhileResolvedAtMost{
+				N:    2,
+				Then: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}},
+				Otherwise: effects.MayPayX{
+					Cost:  "{X}",
+					Label: "Rose Room Treasurer",
+					Buys:  "deal X damage to any target",
+					Goal:  effects.XAsHighAsYouCan,
+					Unit:  game.PayAmountDamage,
+					Then:  roseRoomTreasurerPaid,
+				},
+			})),
 		},
 	})
 }
 
 const roseRoomTreasurerLabel = "Rose Room Treasurer — create a Treasure token, or you may pay {X} to deal X damage to any target"
-
-func roseRoomTreasurerResolves(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if g.ResolvedThisTurn(item.SourceCardID, roseRoomTreasurerLabel) <= 2 {
-		return effects.CreateToken{Template: effects.TreasureToken(), N: 1}.Apply(ctx)
-	}
-	return effects.MayPayX{
-		Cost:  "{X}",
-		Label: "Rose Room Treasurer",
-		Buys:  "deal X damage to any target",
-		Goal:  effects.XAsHighAsYouCan,
-		Unit:  game.PayAmountDamage,
-		Then:  roseRoomTreasurerPaid,
-	}.Apply(ctx)
-}
 
 // roseRoomTreasurerPaid is the paid half, keyed: the X paid rides the prompt.
 var roseRoomTreasurerPaid = effects.PayUnlessBranches("pay-unless/rose-room-treasurer-damage",

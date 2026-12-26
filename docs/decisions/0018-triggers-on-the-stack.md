@@ -8103,3 +8103,40 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+
+## Amendment 2026-12-26 (seventy-second) — a row's count of its own resolutions (#8534) · Accepted · S75
+
+trig80's audit (#8534) found two rows that count their own resolutions this turn in closures: Tannuk, Memorial Ensign's
+landfall ("1 damage to each opponent; if this is the second time this ability has resolved this turn, draw a card", 29
+prompts in 8 games) and Rose Room Treasurer's Alliance ("create a Treasure if this is the first or second time …
+Otherwise, you may pay {X}", 13 prompts in 4 games). Every batch they sat in asked "The game can't yet compare X's
+trigger". The number follows `feat/trig83-1`'s seventy-first; the roll-up lane numbers them in the order it takes them.
+
+1. **`FootprintCondOwnResolutions`.** The count is the engine's per-object tally of the item's own row
+   (`Game.ResolvedThisTurn`, the resolution in progress counted). Only that row resolving moves it. Another item of
+   the row in the batch is interchangeable with this one, so the condition doesn't set `ownReads`. A new item of the
+   row is put on the stack only by an event the row watches, which the reactor rule reads. A step that moves the
+   source makes it a new object with its own count (CR 400.7), so the condition reads the source. In `effects` it is
+   `CondThisResolution{Nth}` inside an `If`, and its `Then` steps are declared as if they run, as for any `If`.
+2. **`FootprintCondOwnResolutionsAtMost`.** `WhileResolvedAtMost{N, Then, Otherwise}` runs `Then` while the count is N
+   or less, and `Otherwise` after that. `Otherwise` is not described. So the check reads the item only when the count
+   so far, plus every item of the row in the batch, is still N or less (`ownResolutionsPastLocked`). Then each of those
+   items resolves as `Then` alone. Past that, the batch asks as before.
+3. **The cards.** Tannuk's row is `Do(DamageEachOpponent{1}, If{CondThisResolution{2}, DrawCards{1}})`. Rose Room
+   Treasurer's row is `Do(WhileResolvedAtMost{2, CreateToken Treasure, MayPayX …})`, and its condition is now the
+   shared `AnotherCreatureEnteredUnderYourControl`, so the registry declares its creature entry filter (#8340). What
+   each row does is unchanged. Rose Room's third and later resolutions, the {X} payment and its reflexive damage to
+   any target, still ask.
+
+### Tests
+
+- `game/trigger_condition_own_resolutions_8534_test.go`: both conditions read only the source and keep two items of the
+  row interchangeable, and the at-most form counts the row's items in the batch.
+- `effects/tests/to/trigger_independence_own_resolutions_8534_test.go`: Tannuk beside Courser of Kruphix's gain or
+  Rampaging Baloths' Beast gives no prompt (on the base it asked with the audit's reason), still asks with Niv-Mizzet,
+  Parun watching the draw, and draws on the second land only. Rose Room's Treasure beside Soul Warden's gain gives no
+  prompt on its first and second resolutions (on the base it asked), and its third still asks.
+- `footprint_conformance_test.go`: `If:this-resolution` and `WhileResolvedAtMost`.
+
+**Back-out.** Restoring the two closures brings the prompts back.

@@ -326,7 +326,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 		func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
 			g.SpellsCastThisTurn = map[uuid.UUID]game.CastTally{me.ID: {Total: 2}}
 		}),
-	"If:no-spells-cast": ifCase(effects.CondNoSpellsCast{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}, nil),
+	// #8534: Tannuk's "if this is the second time this ability has
+	// resolved this turn": the probe's item resolved once before.
+	"If:this-resolution": ifCase(effects.CondThisResolution{Nth: 2}, effects.DrawCards{N: 1},
+		func(_ *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			g.NoteDoneThisTurn(src, "Footprint conformance probe")
+			g.NoteDoneThisTurn(src, "Footprint conformance probe")
+		}),
+	// #8534: Rose Room Treasurer's Treasure, on its first resolution.
+	"WhileResolvedAtMost": {step: effects.WhileResolvedAtMost{N: 2, Then: []effects.Applier{effects.CreateToken{Template: effects.TreasureToken(), N: 1}}}},
+	"If:no-spells-cast":   ifCase(effects.CondNoSpellsCast{}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}, nil),
 	"If:monarch": ifCase(effects.CondMonarch{}, effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1},
 		func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) { g.Monarch = me.ID }),
 	"If:source":   ifCase(effects.CondFewerCountersOnThis{Kind: game.CounterPlusOne, N: 3}, effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, nil),

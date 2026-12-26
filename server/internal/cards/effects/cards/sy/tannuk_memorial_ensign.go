@@ -21,6 +21,11 @@ import (
 // again. The damage is dealt even if Tannuk has left the battlefield, as
 // it last existed (CR 608.2h), and the draw needs nothing of it.
 //
+// The row is Do steps, so it declares its footprint (#8534): the damage
+// to each opponent, then the draw behind CondThisResolution, declared as
+// if it runs. A batch of Tannuk beside items that touch neither goes on
+// with no order prompt.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -28,20 +33,12 @@ func init() {
 		Name:         "Tannuk, Memorial Ensign",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying(tannukMemorialEnsignLabel, game.LandfallPayoff{DamageEachOpponent: 1}, tannukMemorialEnsignLandfall),
+			effects.LandfallPaying(tannukMemorialEnsignLabel, game.LandfallPayoff{DamageEachOpponent: 1}, effects.Do(
+				effects.DamageEachOpponent{N: 1},
+				effects.If{Cond: effects.CondThisResolution{Nth: 2}, Then: []effects.Applier{effects.DrawCards{N: 1}}},
+			)),
 		},
 	})
 }
 
 const tannukMemorialEnsignLabel = "Tannuk, Memorial Ensign — landfall: 1 damage to each opponent, and a card the second time this turn"
-
-func tannukMemorialEnsignLandfall(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if err := (effects.DamageEachOpponent{N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	if g.ResolvedThisTurn(item.SourceCardID, tannukMemorialEnsignLabel) != 2 {
-		return nil
-	}
-	return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
-}
