@@ -110,8 +110,11 @@ func TestCounterAWipeByWhatItCostsTheBot(t *testing.T) {
 	}
 }
 
-// An opponent's counter at the bot's own spell is fought with what is
-// held, whatever the bot's spell is: no reserve in a counter war.
+// An opponent's counter at the bot's own spell was fought with what is
+// held, whatever the bot's spell is: no reserve in a counter war. Since
+// #8483 (Config.CounterWarByStake) a Divination, three mana of cards
+// (1.80), is below the keep bar, so the Counterspell waits for a threat;
+// with the switch off the war is fought as before.
 func TestCounterWarIsNotKept(t *testing.T) {
 	mineOnStack := spell(cardID(40), 0, "Divination", "{2}{U}")
 	mineOnStack.TypeLine = "Sorcery"
@@ -120,8 +123,13 @@ func TestCounterWarIsNotKept(t *testing.T) {
 	in.View.Stack.Cards = append([]protocol.CardView{mineOnStack}, in.View.Stack.Cards...)
 	in.View.Stack.Count = len(in.View.Stack.Cards)
 	in.View.StackItems = append([]protocol.StackItemView{{ID: "item-mine", Kind: "spell", Controller: mineOnStack.Controller, SourceCardID: mineOnStack.InstanceID}}, in.View.StackItems...)
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Counter it" {
-		t.Errorf("in a counter war the heuristic chose %q, want to counter the Negate", got)
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+		t.Errorf("in a counter war over a Divination the heuristic chose %q, want the counter kept", got)
+	}
+	off := heuristic.DefaultConfig()
+	off.CounterWarByStake = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got != "Counter it" {
+		t.Errorf("CounterWarByStake off, in a counter war the heuristic chose %q, want to counter the Negate", got)
 	}
 }
 
