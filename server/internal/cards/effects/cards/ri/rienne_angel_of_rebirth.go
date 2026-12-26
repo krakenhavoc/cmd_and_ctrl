@@ -1,8 +1,6 @@
 package cardsri
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -47,13 +45,11 @@ func init() {
 				dead, ok := effects.DiedCreature(ev, g)
 				return ok && effects.LeftUnderControlOf(ev, dead) == source.Controller && effects.LeftMulticolored(ev, dead)
 			}, "Rienne, Angel of Rebirth — return it to its owner's hand at the beginning of the next end step",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.ScheduleDelayedTrigger{
-						Label: "Rienne, Angel of Rebirth — return the creature card to its owner's hand",
-						Cards: []uuid.UUID{item.Trigger.Event.CardID},
-						Body:  effects.ReturnListedGraveyardToHandBody,
-					}.Apply(effects.NewContext(g, item))
-				}),
+				// #8089's step, so the row declares a footprint (#8462).
+				effects.Do(effects.ScheduleForTheDeadCard{
+					Label: "Rienne, Angel of Rebirth — return the creature card to its owner's hand",
+					Body:  effects.ReturnListedGraveyardToHandBody,
+				})),
 		},
 	})
 }

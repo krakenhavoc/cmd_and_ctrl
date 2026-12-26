@@ -7505,3 +7505,37 @@ closure-field change.
   the battlefield and the nonwhite cards in their owners' hands. A returning Charming Prince still asks.
 
 **Back-out.** Dropping the two declarations brings the end-step prompts back.
+
+## Amendment 2026-12-26 (fifty-fifth) — Valakut Exploration's linked impulse exile, with a footprint (#8460) · Accepted · S75
+
+The trig71 audit (#8460) found Valakut Exploration's landfall "exile the top card of your library. You may play that card
+for as long as it remains exiled" written as a closure, so 4 land drops in 2 arena games asked "The game can't yet
+compare Valakut Exploration's trigger with the others". Three of them sat beside only Evolution Sage's proliferate and
+Courser of Kruphix's life (seed 7172004, T5–T7). The number follows the fifty-second (#8089, roll-up 111).
+
+1. **A third window for the twenty-sixth amendment's step.** `effects.ExileTopYouMayPlay` gains
+   `ImpulseWhileExiledWithSource`: the controller exiles the top N cards of their own library, linked to the item's
+   source (`ExileTopLinked`), and may play them for as long as they remain exiled. It declares the same
+   `FootprintImpulseExile` as the other two windows: a beyond-draw touch of that library and an exile zone move.
+2. **The argument.** The play permission names only the cards the step exiled, as before. The link is keyed by the
+   source and the item's label (`B27ExiledWith`), and only a later row of the same card reads it (Valakut's end-step
+   sweep, which triggers on its own event and is never in a landfall batch). Two of the same source's items in one batch
+   only add cards to it. So the link is read by no step of the batch, and a land drop beside rows that touch neither the
+   library nor exile gives the same game in every order. A mill, draw, scry, surveil or other impulse exile of the same
+   library still ties on it and asks (Icetill Explorer), as does an exile watcher.
+3. **The card.** The landfall row is now `Do(ExileTopYouMayPlay{N: 1, Window: ImpulseWhileExiledWithSource})`, with
+   the same label and slot, so its catalog ref and the end-step sweep's linked read are unchanged. What the row does is
+   unchanged.
+
+Lotus Cobra's "add one mana of any color" landfall, seen beside it, has no footprint and keeps asking. No snapshot, wire
+or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: the new window stays within its declaration.
+- `effects/tests/to/trigger_independence_valakut_linked_impulse_8460_test.go`: a land drop under Valakut Exploration,
+  Courser of Kruphix and Evolution Sage gives no prompt (on the base it asked), exiles one card and gains 1. Beside
+  Icetill Explorer's mill it still asks. `effects/tests/u/valakut_exploration_test.go` and the restore test in
+  `effects/tests/t/tail_leftovers_restore_test.go` still pass.
+
+**Back-out.** Restoring the closure brings the prompts back.

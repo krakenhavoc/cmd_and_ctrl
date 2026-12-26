@@ -261,7 +261,8 @@ type PurposeView struct {
 	// Old Stickfingers); "all_graveyards_creature": in every player's
 	// (#6699: Mortivore; Lhurgoyf's toughness is one more); "hand": the cards in its
 	// controller's hand (#7617: Psychosis Crawler). Off the battlefield its
-	// `power` and `toughness` are absent.
+	// `power` and `toughness` are absent. A printed toughness (#8451:
+	// Necrogoyf's 4) means only the power counts.
 	SizeCounts string `json:"size_counts,omitempty"`
 	// NeedsLandTypes: the spell does nothing unless its controller controls
 	// a land with one of these land types, space separated (#7442, March
@@ -329,6 +330,10 @@ type PurposeView struct {
 	// returns it at once, which a targeted item misses and a sweep does
 	// not (#8241, Aethergeode Miner).
 	SurviveBlinksSelf bool `json:"survive_blinks_self,omitempty"`
+	// SurvivePhasesOut: its `survive` answer phases its controller's
+	// permanents out, which an exile, bounce or −N/−N sweep misses too
+	// (#8453, Teferi's Protection).
+	SurvivePhasesOut bool `json:"survive_phases_out,omitempty"`
 	// RemovesByBounce: its removal of its target permanent returns it to
 	// its owner's hand (#7088, Into the Roil), which indestructible does
 	// not answer.
@@ -866,6 +871,11 @@ type PurposeView struct {
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// SubtypeDrain: as it enters, each opponent loses X life, X the
+	// permanents of this subtype its controller controls, it among them,
+	// and its controller gains the life lost (#8385): Malakir Bloodwitch
+	// "Vampire".
+	SubtypeDrain string `json:"subtype_drain,omitempty"`
 	// EachPlayerLosesLifeShare: as it enters, each player, its controller
 	// among them, loses 1/N of their life, rounded up, N this number
 	// (#8333): Dire Fleet Ravager's 3.
@@ -1163,7 +1173,7 @@ func (p *PurposeView) Priced() bool {
 	// How a removal removes and when a survive holds qualify Answers
 	// (#6789).
 	q.RemovesByExile, q.SurviveNeedsGift, q.RemovesByBounce = false, false, false
-	q.SurviveBlinksSelf = false
+	q.SurviveBlinksSelf, q.SurvivePhasesOut = false, false
 	// Nor does a loyalty ability's destroy, read by the walker's cast
 	// (#6715, landing_ability.go).
 	q.DestroysTarget = false
@@ -1217,6 +1227,10 @@ func (p *PurposeView) Priced() bool {
 	// And a venture, by its own price (#8338, venture_value.go): the
 	// cast or the row keeps the price it had, and the room is added.
 	q.Ventures = 0
+	// And a drain counted by a subtype, by its own price (#8385,
+	// subtype_drain.go): the cast keeps the price it had, and the drain
+	// is added.
+	q.SubtypeDrain = ""
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
@@ -1969,6 +1983,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandsFromHand:               p.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift,
 		SurviveBlinksSelf:           p.SurviveBlinksSelf,
+		SurvivePhasesOut:            p.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce,
 		Discards:                    p.Discards,
 		DiscardsHand:                p.DiscardsHand,
@@ -2024,6 +2039,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		HalvesX:                     p.HalvesX,
 		Ventures:                    p.Ventures,
 		DevotionDrain:               p.DevotionDrain,
+		SubtypeDrain:                p.SubtypeDrain,
 		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,

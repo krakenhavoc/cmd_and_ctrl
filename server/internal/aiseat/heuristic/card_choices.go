@@ -230,7 +230,8 @@ func (st *state) nonlandKeepValue(cfg Config, c *protocol.CardView) float64 {
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)
 	}
-	return st.spellKeepValue(cfg, c, st.manaSources(), "")
+	// #7242 (discard_color_gap.go): a card far from its colours.
+	return st.spellKeepValue(cfg, c, st.manaSources(), "") * st.colorGapKeep(cfg, c)
 }
 
 // spellKeepValue is a nonland card's keep value, with the land

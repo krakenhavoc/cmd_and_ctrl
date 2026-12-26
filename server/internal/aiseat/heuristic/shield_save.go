@@ -27,6 +27,10 @@ import (
 //     `survive` and not `protect` saves nothing from a threat that
 //     exiles, bounces or shrinks (threats.beyondDestroy): a free
 //     Flawless Maneuver was cast under Utter End and Path to Exile.
+//     With Config.ShieldSweepSkipsHexproof (#8453) a shield that declares
+//     both saves nothing from a sweep that exiles, bounces or shrinks
+//     (threats.sweepBeyondDestroy) unless it declares SurvivePhasesOut:
+//     Dawn's Truce was cast under Toxic Deluge.
 //   - COMBAT DAMAGE AT THE BOT. After blockers are declared, a spell that
 //     declares `prevent` prevents the combat damage the unblocked
 //     attackers would deal the bot. When that damage, or one commander's,
@@ -132,6 +136,12 @@ func (p *Policy) shieldSave(st *state, card *protocol.CardView, cp castParams) (
 			if p.cfg.ShieldSkipsExile && !protect && t.beyondDestroy {
 				// #8046: indestructible doesn't stop an exile, a bounce
 				// or −N/−N.
+				continue
+			}
+			if p.cfg.ShieldSweepSkipsHexproof && protect && t.sweepBeyondDestroy && !pv.SurvivePhasesOut {
+				// #8453: hexproof doesn't stop a sweep, and the survive
+				// beside it (indestructible) doesn't stop one that
+				// exiles, bounces or shrinks. Phasing does.
 				continue
 			}
 			saved += t.chance * st.permanentValue(c)

@@ -120,13 +120,11 @@ func init() {
 }
 
 // valakutExplorationLandfall is the landfall half: exile the
-// controller's own top card and let them play it for as long as it
-// remains exiled — no turn limit, unlike ordinary impulse draw.
-func valakutExplorationLandfall(g *game.Game, item *game.StackItem) error {
-	return effects.ExileTopLinked(effects.NewContext(g, item), item.Controller, 1, &game.CastPermission{
-		Duration: game.WhileInZoneDuration(),
-	}, game.KeyedTail{})
-}
+// controller's own top card, linked to this enchantment, and let them
+// play it for as long as it remains exiled — no turn limit, unlike
+// ordinary impulse draw. A Do step, so the row declares #8129's impulse
+// footprint (#8460).
+var valakutExplorationLandfall = effects.Do(effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseWhileExiledWithSource})
 
 // valakutExplorationRecordExiled is the end-step ability's fill-in
 // Build: it writes the cards exiled with this enchantment, as they are

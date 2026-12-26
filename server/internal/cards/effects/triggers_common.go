@@ -777,6 +777,19 @@ func WithEntrySubtypes(t game.TriggeredAbility, yourControl bool, subtypes ...st
 	return t
 }
 
+// WithEntryCreature declares t's entry filter as data (game.EntryWatch,
+// #8452): t triggers only as a creature enters, under its controller's
+// control when yourControl is set ("whenever another creature you
+// control with power 2 or less enters"). It is for a row whose condition
+// is its own closure, which #8340's registry (entry_watch_rows.go) can't
+// read. The filter may be wider than the closure, never narrower:
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it.
+func WithEntryCreature(t game.TriggeredAbility, yourControl bool) game.TriggeredAbility {
+	t.EntryWatch.Creature = true
+	t.EntryWatch.YourControl = yourControl
+	return t
+}
+
 // WheneverAnotherCreatureEntersUnderYourControl — "Whenever another
 // creature you control enters".
 func WheneverAnotherCreatureEntersUnderYourControl(label string, effect Effect) game.TriggeredAbility {

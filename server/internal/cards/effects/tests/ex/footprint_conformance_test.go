@@ -125,10 +125,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8129: Stella Lee's impulse draw, both windows.
 	"ExileTopYouMayPlay":                 {step: effects.ExileTopYouMayPlay{N: 2}},
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
-	"Scry":                               {step: effects.Scry{N: 2}},
-	"Surveil":                            {step: effects.Surveil{N: 2}},
-	"GetEnergy":                          {step: effects.GetEnergy{N: 2}},
-	"CreateToken":                        {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	// #8460: Valakut Exploration's, linked to its source.
+	"ExileTopYouMayPlay:while-exiled-with-source": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseWhileExiledWithSource}},
+	"Scry":        {step: effects.Scry{N: 2}},
+	"Surveil":     {step: effects.Surveil{N: 2}},
+	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
+	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// #8159: Ruin Crab's "each opponent mills three cards".
 	"MillEachOpponent": {step: effects.MillEachOpponent{N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the

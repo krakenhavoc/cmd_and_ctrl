@@ -56,13 +56,11 @@ func init() {
 				return effects.B19AnotherNontokenCreatureYouControlDied(ev, source, g)
 			},
 			Key: "Liesa, Forgotten Archangel — return that card to hand at the next end step",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.ScheduleDelayedTrigger{
-					Label: "Liesa, Forgotten Archangel — return the creature card to its owner's hand",
-					Cards: []uuid.UUID{item.Trigger.Event.CardID},
-					Body:  effects.ReturnListedGraveyardToHandBody,
-				}.Apply(effects.NewContext(g, item))
-			},
+			// #8089's step, so the row declares a footprint (#8462).
+			Effect: effects.Do(effects.ScheduleForTheDeadCard{
+				Label: "Liesa, Forgotten Archangel — return the creature card to its owner's hand",
+				Body:  effects.ReturnListedGraveyardToHandBody,
+			}),
 		}},
 		Replacements: []game.ReplacementEffect{{
 			Watches:     []game.EventKind{game.EventZoneMove},

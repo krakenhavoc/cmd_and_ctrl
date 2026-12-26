@@ -34,7 +34,7 @@ func init() {
 		Name:         "Guardian Project",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.TriggerWithPurpose(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				if !ok || !c.IsCreature() || effects.IsToken(c) {
 					return false
@@ -55,7 +55,7 @@ func init() {
 					}
 				}
 				return true
-			}, "Guardian Project — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Guardian Project — draw a card", effects.Do(effects.DrawCards{N: 1})), true),
 				// #6719: a card for each nontoken creature that enters
 				// under its control (ADR 0241), so an opponent's Project
 				// is priced as the draw engine it is.

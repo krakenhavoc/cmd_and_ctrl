@@ -55,6 +55,19 @@ kills with the saver home. The filter sits in front of `decideAttack`, and
 the attack dry run uses it too. `heuristic-saversattack` seats today's
 heuristic with it off.
 
+The same saver's own {T} grant waits for a use (#8454,
+`Config.SaverHoldsIdleTap`, `saver_idle_tap.go`). On its own turn the bot
+tapped Mother of Runes for protection that shut out no blocker, at #4302's
+"spare mana in combat" bar or in its main phase. She was still tapped on
+the next seat's turn and could not save Aurelia from Blasphemous Act. Now
+a saver's grant on the bot's own permanent is priced at `emptyActivation`,
+below a pass, unless it saves its pick from the stack or from combat
+damage (`grantSave`), or is protection on an attacker, after attacks and
+before blocks, that shuts out every blocker its defender could use
+(`protectionAgainst`). Before attacks the grant waits for the attack, and
+`protectionOpensKill` still takes one that opens a kill.
+`heuristic-without:SaverHoldsIdleTap` seats today's heuristic with it off.
+
 An attacker is also charged for the other jobs it does untapped (#7644,
 `Config.AttackKeepsHomeJobs`, `attack_home_jobs.go`), when one of them is
 worth more than the life the crack-back takes. A planeswalker that lives

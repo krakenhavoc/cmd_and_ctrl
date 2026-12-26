@@ -528,7 +528,9 @@ type Purpose struct {
 	// toughness is one more), or the cards in its controller's hand
 	// (SizeCountsHand, #7617: Psychosis Crawler), or its controller's lands
 	// and the land cards in its graveyard (SizeCountsLandsAndGraveyardLands,
-	// #8292: Multani, Yavimaya's Avatar). Off the battlefield the
+	// #8292: Multani, Yavimaya's Avatar). A creature with a printed
+	// toughness counts only its power (#8451: Necrogoyf, Nightstalker
+	// Engine). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -648,6 +650,14 @@ type Purpose struct {
 	// untargeted sweep resolves and dies to it. A reader prices the
 	// survive against a targeted item only. Declared on the row only.
 	SurviveBlinksSelf bool
+	// SurvivePhasesOut is set on a spell whose `survive` answer phases its
+	// controller's permanents out (#8453): Teferi's Protection's "all
+	// permanents you control phase out". A phased-out permanent is treated
+	// as though it doesn't exist (CR 702.26b), so a sweep that exiles,
+	// bounces or gives −N/−N misses it, where indestructible, the other
+	// `survive` a shield beside `protect` declares (Heroic Intervention),
+	// answers a destroy alone. Declared on the card only.
+	SurvivePhasesOut bool
 	// RemovesByBounce is set on a spell whose removal of its target
 	// permanent returns it to its owner's hand (#7088): Into the Roil,
 	// Repulse. Indestructible does not answer it either (CR 702.12b
@@ -1263,6 +1273,14 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// SubtypeDrain is set on a permanent whose enters effect makes each
+	// opponent lose X life, X the permanents of this subtype its
+	// controller controls, the permanent itself among them, and gives its
+	// controller the life lost that way (#8385): Malakir Bloodwitch
+	// "Vampire". Like DevotionDrain it names what the reader counts.
+	// Refused off the card and beside DevotionDrain or
+	// LoseLifeEachOpponentX.
+	SubtypeDrain string
 	// EachPlayerLosesLifeShare is set on a permanent whose enters effect
 	// makes each player, its controller among them, lose 1/N of their
 	// life, rounded up, N this number (#8333): Dire Fleet Ravager's 3.
@@ -3668,6 +3686,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LandsFromHand:               p.LandsFromHand || o.LandsFromHand,
 		SurviveNeedsGift:            p.SurviveNeedsGift || o.SurviveNeedsGift,
 		SurviveBlinksSelf:           p.SurviveBlinksSelf || o.SurviveBlinksSelf,
+		SurvivePhasesOut:            p.SurvivePhasesOut || o.SurvivePhasesOut,
 		RemovesByBounce:             p.RemovesByBounce || o.RemovesByBounce,
 		Discards:                    p.Discards + o.Discards,
 		DiscardsUnlessNonbasic:      p.DiscardsUnlessNonbasic + o.DiscardsUnlessNonbasic,

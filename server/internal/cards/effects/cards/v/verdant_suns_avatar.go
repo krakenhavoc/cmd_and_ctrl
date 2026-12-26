@@ -29,8 +29,9 @@ func init() {
 		Name:         "Verdant Sun's Avatar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			Key:     "Verdant Sun's Avatar — gain life equal to its toughness",
+			Watches:    []game.EventKind{game.EventETB},
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
+			Key:        "Verdant Sun's Avatar — gain life equal to its toughness",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()

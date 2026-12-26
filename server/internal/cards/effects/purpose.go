@@ -174,7 +174,9 @@ import (
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
+//     naming a letter outside WUBRG (#6724), SubtypeDrain anywhere but
+//     the card or beside DevotionDrain or LoseLifeEachOpponentX (#8385),
+//     EachPlayerLosesLifeShare
 //     anywhere but the card or below 2 (#8333), WinsGame anywhere but
 //     the card, of an unknown kind or without what its kind counts
 //     (#8277), a DamageBonus anywhere
@@ -719,6 +721,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if p.LoseLifeEachOpponentX {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
 		}
+	}
+	if p.SubtypeDrain != "" && (slot != PurposeOnCard || p.DevotionDrain != "" || p.LoseLifeEachOpponentX) {
+		fail("sets SubtypeDrain off the card, or beside DevotionDrain or LoseLifeEachOpponentX — it is a permanent's enters drain counted by one subtype (#8385)")
 	}
 	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
 		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")

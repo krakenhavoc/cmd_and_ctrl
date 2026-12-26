@@ -59,10 +59,12 @@ func TestThrillingDiscoveryPitchesTwoWeakCards(t *testing.T) {
 	}
 }
 
-// A hand of strong cards only is worth more than three unseen ones.
+// A hand of strong cards only is worth more than three unseen ones. The
+// cards are blue, as the ten Islands are: a hand two sources short of its
+// colour is no strong hand (discard_color_gap.go, #7242).
 func TestThrillingDiscoveryKeepsAStrongHand(t *testing.T) {
 	big := func(id string, name string) protocol.CardView {
-		return creature(id, 0, name, 6, 6, keywords("flying", "trample"), func(c *protocol.CardView) { c.ManaCost = "{4}{G}{G}" })
+		return creature(id, 0, name, 6, 6, keywords("flying", "trample"), func(c *protocol.CardView) { c.ManaCost = "{4}{U}{U}" })
 	}
 	hand := []protocol.CardView{big(cardID(1), "Dragon A"), big(cardID(2), "Dragon B"), big(cardID(3), "Dragon C"), big(cardID(4), "Dragon D")}
 	in := rummageChoice(t, hand)

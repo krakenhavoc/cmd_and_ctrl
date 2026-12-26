@@ -925,6 +925,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.circusReturnValue(st, ch, cp.CardIDs); ok {
 			return v, "return our flyers for their power in cards"
 		}
+		// #8402: Abdel Adrian's exile for Soldiers (abdel_exile.go).
+		if v, ok := p.exileForSoldiersValue(st, ch, cp.CardIDs); ok {
+			return v, "exile what a Soldier beats until Abdel leaves"
+		}
 		// #7365: Myr Battlesphere's tap X for X damage (tap_x_hit.go).
 		if v, ok := p.tapXHitValue(st, ch, cp.CardIDs, lookup); ok {
 			return v, "tap X for X damage"

@@ -66,6 +66,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		// stack.
 		return restackedValue, "the same activation is already on the stack"
 	}
+	// #8454 (saver_idle_tap.go): Mother of Runes keeps her tap for a
+	// save or for evasion that matters.
+	if p.idleSaverTap(st, m) {
+		return emptyActivation, "a saver's tap that gains nothing now keeps its save"
+	}
 	// #3615 judged26 (payment_target.go): the mana payment sacrifices
 	// every pick, as the cost does above.
 	if p.paymentTakesTargets(st, m) {

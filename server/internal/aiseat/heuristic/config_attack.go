@@ -718,6 +718,15 @@ type AttackConfig struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// SaverHoldsIdleTap prices a saver's {T} grant (tapSaver) at
+	// emptyActivation where it gains nothing now: it saves no pick from
+	// the stack or from combat damage, and its protection shuts out no
+	// seat's blockers before blocks (saver_idle_tap.go, #8454). Mother
+	// of Runes was tapped on the bot's turn for protection a flier did not
+	// need, and could not save the commander from the next seat's
+	// Blasphemous Act. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:SaverHoldsIdleTap`.
+	SaverHoldsIdleTap bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -1208,6 +1217,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackKeepsCastMana = true
 	// #7538: a creature whose tap saves one stays home but for a kill.
 	c.AttackKeepsSavers = true
+	// #8454: a saver's tap waits for a save or real evasion.
+	c.SaverHoldsIdleTap = true
 	// #7630: one creature cannot block a menace attacker.
 	c.AttackReadsMenace = true
 	// #7644: a guard for a planeswalker or against poison, or a tap
@@ -1323,6 +1334,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
+	c.SaverHoldsIdleTap = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false

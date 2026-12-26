@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e034a02d-3482-44eb-90dc-c38be104197f",
 		Name:         "Necrogoyf",
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsAllGraveyardCreatures}, // #8451
 		Completeness: effects.CompletenessFull,
 		Madness:      "{1}{B}{B}",
 		Static: []game.StaticAbility{{

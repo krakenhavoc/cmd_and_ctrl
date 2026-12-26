@@ -154,6 +154,7 @@ PurposeView.steals
 PurposeView.strips_protection
 PurposeView.survive_blinks_self
 PurposeView.survive_needs_gift
+PurposeView.survive_phases_out
 PurposeView.target_counters
 PurposeView.team_base_x
 PurposeView.team_base_x_hand

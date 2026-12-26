@@ -43,10 +43,10 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Energy: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()
-			}, "Aetherstorm Roc — you get {E}", effects.Do(effects.GetEnergy{N: 1})),
+			}, "Aetherstorm Roc — you get {E}", effects.Do(effects.GetEnergy{N: 1})), true),
 			attack,
 		},
 	})

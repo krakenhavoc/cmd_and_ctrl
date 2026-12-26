@@ -420,6 +420,13 @@ type BodyConfig struct {
 	// baseline and the arena's `heuristic-without:PriceCountedBodies`) it
 	// is a 0/0, as its card in hand reads.
 	PriceCountedBodies bool
+	// PriceCountedPower counts a Purpose.SizeCounts creature whose
+	// toughness is printed and only its power is a count (Necrogoyf's
+	// */4, Nightstalker Engine's */3; cast_size.go, #8451): its power is
+	// the count and its toughness stays. Off (the baseline and
+	// `heuristic-without:PriceCountedPower`) a nonzero toughness in the
+	// view leaves the card a 0/4 however full the graveyards are.
+	PriceCountedPower bool
 	// PriceOffspring prices a cast that pays an offspring cost with the 1/1
 	// token copy it makes (offspring.go, #7653). Off (the baseline and the
 	// arena's `heuristic-without:PriceOffspring`) the paid cast prices as
@@ -1014,6 +1021,7 @@ func bodyDefaults(c *BodyConfig) {
 	// #7977: a counter's payment to the countered player.
 	c.CounterPaysBack = true
 	c.PriceCountedBodies = true
+	c.PriceCountedPower = true
 	c.PriceOffspring = true
 	c.PriceTokenDoublers = true
 	// #6658, #6719: an engine is priced with the board it grows.
@@ -1236,6 +1244,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CommanderReadsTeamGrowth = false
 	c.CounterPaysBack = false
 	c.PriceCountedBodies = false
+	c.PriceCountedPower = false
 	c.PriceOffspring = false
 	c.PriceTokenDoublers = false
 	c.PriceEngineGrowth = false

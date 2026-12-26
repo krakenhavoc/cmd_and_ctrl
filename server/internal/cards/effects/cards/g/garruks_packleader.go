@@ -24,10 +24,10 @@ func init() {
 		Name:         "Garruk's Packleader",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OptionalDraw(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && c.CurrentPower() >= 3
-			}, "Garruk's Packleader — draw a card", effects.Do(effects.DrawCards{N: 1})), "Garruk's Packleader — draw a card?", 1),
+			}, "Garruk's Packleader — draw a card", effects.Do(effects.DrawCards{N: 1})), true), "Garruk's Packleader — draw a card?", 1),
 		},
 	})
 }
