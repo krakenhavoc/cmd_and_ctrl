@@ -928,6 +928,8 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// untapped board could pay for is still stranded.
 	best = g.swapTwoHeldLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)
+	// tap66 (#8566): a {2/R} pip paid as {2} by lands a held card can spare.
+	best = g.twobridHeldLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)
 }
