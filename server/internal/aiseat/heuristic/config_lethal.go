@@ -471,6 +471,21 @@ type LethalConfig struct {
 	AttackTowardKill bool
 	// NextKillBonus is what setting up next turn's kill is worth.
 	NextKillBonus float64
+	// CommanderTrackFocus keeps the bot's commander hitting the open seat
+	// that already carries its damage: the attacker's focus bonus goes to
+	// the open seat needing the fewest of its hits, and a hit at a seat
+	// with its damage earns NextKillBonus by the share of the hits it
+	// saves (commander_track.go, #8551). Off (the baseline and
+	// `heuristic-without:CommanderTrackFocus`) the seat is the threat
+	// weighting's and the table focus's.
+	CommanderTrackFocus bool
+	// CommanderTrackHits is the most hits a seat can still need for the
+	// commander's track there to count: a commander further from the kill
+	// than this has no commander-damage plan to keep.
+	CommanderTrackHits int
+	// CommanderTrackThreat is how close the track seat's threat scale must
+	// be to the focus seat's (as a share of it) for the focus to move.
+	CommanderTrackThreat float64
 	// SwingAtLethalBurn swings at an opponent whose token makers and
 	// creature-enter damage kill the bot next turn, when the swing kills
 	// that opponent or makes it block with the creatures the tokens are
@@ -629,6 +644,10 @@ func lethalDefaults(c *LethalConfig) {
 	// #6609: damage that sets up next turn's kill.
 	c.AttackTowardKill = true
 	c.NextKillBonus = 3.0
+	// #8551: the commander keeps hitting the seat with its damage.
+	c.CommanderTrackFocus = true
+	c.CommanderTrackHits = 6
+	c.CommanderTrackThreat = 0.75
 	c.LethalBonus = 25.00
 	c.FinishLife = 3
 	// #7365: Myr Battlesphere taps its Myr for the damage.
@@ -649,6 +668,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AttackCopyKill = false
 	c.SwingAtLethalBurn = false
 	c.AttackTowardKill = false
+	c.CommanderTrackFocus = false
 	c.PunisherKill = false
 	c.PriceFinishers = false
 	// #7697: a team pump counted the creatures that paid for it.
