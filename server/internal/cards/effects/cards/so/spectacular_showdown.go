@@ -24,12 +24,17 @@ import (
 // caster's own included, then goads each one that got it: the printed card
 // goads your own creatures too, by you, until your next turn.
 //
+// The pick declares a lasting benefit (#8434): the counter stays, so a
+// policy prices casting it at an opponent's creature as a gift to that
+// creature, not as removal (#7635, #8250). The goad is not declared.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "b6f61b77-d571-4508-a5e8-435b4e097f3a",
 		Name:             "Spectacular Showdown",
 		Completeness:     effects.CompletenessFull,
+		Purpose:          effects.ForTargets(effects.LastingBenefit(0, 0, 0, "double strike")),
 		Targets:          effects.TargetCreature("target creature"),
 		AlternativeCosts: []game.AlternativeCost{effects.Overload("{4}{R}{R}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
