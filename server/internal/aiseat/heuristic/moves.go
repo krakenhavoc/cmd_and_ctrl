@@ -1354,7 +1354,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #8069: a token returned to pay the cost is gone
 		// (activation_return_cost.go).
-		v -= p.activationReturnCost(st, cp.ReturnIDs)
+		v -= p.activationReturnCost(st, rowAt(src, cp.AbilityIndex), cp.ReturnIDs)
 		// #1600: a permanent exiled to pay the cost leaves the board as
 		// surely as a sacrificed one, so it costs the same.
 		for _, id := range cp.ExilePermanentIDs {
