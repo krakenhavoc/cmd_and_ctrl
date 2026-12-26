@@ -272,6 +272,13 @@ type AnswerConfig struct {
 	// attack_sweep.go reads it and such a sweep reads as Partial alone.
 	// On in DefaultConfig; off in BaselineConfig.
 	SweepSparesKeyword bool
+	// SweepSparesCounter reads a sweep's declared SparesCounter
+	// (only_keyword_sweep.go, #8368): Oblivion Stone's wipe removes no
+	// permanent with a fate counter, and takes every other nonland
+	// permanent whole, so #8077's SweepStopsNextKill counts it too. Off,
+	// the arena's `heuristic-without:SweepSparesCounter`, the wipe reads
+	// as Partial alone. On in DefaultConfig; off in BaselineConfig.
+	SweepSparesCounter bool
 	// DoomedLifeOutlets lets a sacrifice whose only other cost is a
 	// little life (Warren Soultrader's "Pay 1 life, Sacrifice another
 	// creature") take SacrificeDyingAnyway's bar, as a free outlet's
@@ -1264,6 +1271,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.SweepOnlyKeyword = true
 	// #8191: "each creature without flying" spares the fliers.
 	c.SweepSparesKeyword = true
+	// #8368: and SparesCounter.
+	c.SweepSparesCounter = true
 	// The mixed-table study (#3615): Warren Soultrader's 1 life.
 	c.DoomedLifeOutlets = true
 	// #7372: no dying-anyway bar for a token made in response.
@@ -1326,6 +1335,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.DeclaredRemovalDooms = false
 	c.SweepOnlyKeyword = false
 	c.SweepSparesKeyword = false
+	c.SweepSparesCounter = false
 	c.DoomedLifeOutlets = false
 	c.DoomedAtFirstSight = false
 	c.DoomedCounters = false

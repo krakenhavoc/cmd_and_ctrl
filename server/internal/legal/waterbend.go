@@ -169,13 +169,14 @@ func (e *enumerator) waterbendAbilityPayment(
 
 // waterbendPayUnlessPayment is the pay_unless half (#1311): whether the
 // chooser can pay the prompt's cost with some taps plus mana, and with
-// which taps. Zero spend context, matching payCostLocked — a
-// pay-unless cost is neither a cast nor an activation (#352).
+// which taps. An effect's cost (game.EffectCostSpend), matching
+// payCostLocked — a pay-unless cost is neither a cast nor an activation
+// (#352, #8371).
 func (e *enumerator) waterbendPayUnlessPayment(c *game.PendingChoice, cost game.ParsedCost) ([]uuid.UUID, bool) {
 	tc := c.PayTapCost()
 	options := e.g.WaterbendOptionsForEffect(e.seat, uuid.Nil, tc)
 	return e.waterbendPayment(options, game.WaterbendBudget(tc, cost, 0), func(taps []uuid.UUID) bool {
-		return e.canPayExcluding(game.WaterbendReduced(cost, 0, len(taps)), 0, game.ManaSpendContext{},
+		return e.canPayExcluding(game.WaterbendReduced(cost, 0, len(taps)), 0, game.EffectCostSpend(game.SpendPurposeUnknown),
 			game.WithAutoTapExclusions(nil, taps))
 	})
 }

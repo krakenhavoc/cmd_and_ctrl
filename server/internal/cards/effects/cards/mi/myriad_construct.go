@@ -53,6 +53,8 @@ func init() {
 				return nil
 			},
 			Label: "Myriad Construct: if kicked, enters with a +1/+1 counter for each nonbasic land your opponents control",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesTarget, effects.SelfTargetedByASpell,

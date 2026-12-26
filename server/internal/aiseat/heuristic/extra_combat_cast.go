@@ -30,6 +30,13 @@ import (
 //     Config.PriceExtraCombatRows through extraCombatRowValue). Worth
 //     nothing before combat, as "attacked" is; after it, each one is one
 //     attack more, whether it attacked or stayed home.
+//   - "each_combat": the creatures that attacked this turn are untapped at
+//     the beginning of each combat this turn, and the bot's untapped ones
+//     can attack too (#8300: Full Throttle's two added combats). Before
+//     combat each one that can attack swings in every added combat and in
+//     the turn's own; after it, each one that attacked or stayed home
+//     swings in every added combat. Priced under
+//     Config.PriceEachCombatUntaps; off, the cast keeps the proxy.
 //
 // An attack is priced as the attack planner prices it (attackValue, the
 // attacker untapped), at whichever opponent the added attacks are worth
@@ -78,6 +85,19 @@ func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
 			c := &st.view.Battlefield.Cards[i]
 			if c.Controller == st.me && isCreature(c) && (!c.SummoningSick || hasKeyword(c, "haste")) &&
 				!hasKeyword(c, "defender") && combatPower(c) > 0 {
+				attackers = append(attackers, readied(c))
+			}
+		}
+	case extraCombatEachCombat:
+		// #8300: off, the declaration is read nowhere, as before.
+		if !p.cfg.PriceEachCombatUntaps {
+			return 0, false
+		}
+		attacked := st.attackedThisTurn()
+		for i := range st.view.Battlefield.Cards {
+			c := &st.view.Battlefield.Cards[i]
+			if c.Controller == st.me && isCreature(c) && (!c.Tapped || attacked[c.InstanceID]) &&
+				(!c.SummoningSick || hasKeyword(c, "haste")) && !hasKeyword(c, "defender") && combatPower(c) > 0 {
 				attackers = append(attackers, readied(c))
 			}
 		}
@@ -132,6 +152,8 @@ const (
 	extraCombatAttacked = "attacked"
 	extraCombatVigilant = "vigilant"
 	extraCombatUntapped = "untapped"
+	// #8300: Full Throttle.
+	extraCombatEachCombat = "each_combat"
 )
 
 // readied is c untapped and attacking nobody: how it stands as an added

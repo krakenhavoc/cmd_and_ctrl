@@ -29,14 +29,18 @@ func init() {
 				Label:   "{4}, {T}: Put a fate counter on target permanent.",
 				Purpose: game.Purpose{Answers: game.AnswerProtect},
 				Cost:    effects.Plus(effects.ManaCost("{4}"), effects.TapCost()),
-				Targets: effects.TargetPermanent("target permanent"),
+				// The fate counter spares its pick from the second
+				// ability's wipe: it helps the permanent it picks (#6572).
+				Targets: effects.Beneficial(effects.TargetPermanent("target permanent")),
 				Effect: effects.Do(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 					return effects.AddCounter{Target: id, Kind: effects.RprB15FateCounter, N: 1}.Apply(ctx)
 				})),
 			},
 			{
+				// The wipe declares the counter it spares (#8368), so a
+				// reader sees which permanents a fate counter keeps.
 				Label:   "{5}, {T}, Sacrifice this artifact: Destroy each nonland permanent without a fate counter on it, then remove all fate counters from all permanents.",
-				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true}},
+				Purpose: game.Purpose{Answers: game.AnswerRemove, Sweep: game.Sweep{Matches: game.SweepNonlandPermanents, How: game.SweepDestroy, Partial: true, SparesCounter: effects.RprB15FateCounter}},
 				Cost:    effects.Plus(effects.ManaCost("{5}"), effects.TapCost(), effects.SacrificeThis()),
 				Effect:  effects.RprB15DestroyUnfatedThenClear,
 			},

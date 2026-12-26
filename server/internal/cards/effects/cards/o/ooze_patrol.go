@@ -26,14 +26,14 @@ func init() {
 		Name:         "Ooze Patrol",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Ooze Patrol — mill two cards, then a +1/+1 counter for each artifact and/or creature card in your graveyard",
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Ooze Patrol — mill two cards, then a +1/+1 counter for each artifact and/or creature card in your graveyard",
 				effects.Do(effects.MillCards{N: 2}, effects.Instruction(func(ctx *effects.Context) error {
 					n := effects.DftABArtifactOrCreatureCardsInGraveyard(ctx.Game, ctx.Controller())
 					if n == 0 {
 						return nil
 					}
 					return effects.CounterOnThis{Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}))),
+				}))), game.Purpose{SelfMills: 2}),
 		},
 	})
 }

@@ -190,6 +190,15 @@ type ManaConfig struct {
 	// `heuristic-without:ManaSourceWaitsForUse`) the row is taken whenever
 	// it clears the bar, with the turn's mana spent too.
 	ManaSourceWaitsForUse bool
+	// ManaSourceKeepsBestReturn also holds a target of that "return a
+	// card from your graveyard" row the bot could use now while another
+	// target of the same row waits at a higher price: every target shares
+	// one sacrifice (mana_source_wait.go, #8365). Atzocan Seer took back
+	// Sunfrill Imitator (+0.87) with Apex Altisaur's return (+5.34) held.
+	// Off (the baseline and the arena's
+	// `heuristic-without:ManaSourceKeepsBestReturn`) each target waits or
+	// not alone.
+	ManaSourceKeepsBestReturn bool
 	// SpareRockHoldsInstants keeps a mana rock from being spare while the
 	// mana open covers the instants in hand together only with it
 	// (spare_rock_instants.go, #7276): Mind Stone was cashed in with
@@ -526,6 +535,7 @@ func manaDefaults(c *ManaConfig) {
 	c.HandRockMatchesMana = true
 	c.HandRockNextTurn = true
 	c.ManaSourceWaitsForUse = true
+	c.ManaSourceKeepsBestReturn = true
 	c.SpareRockHoldsInstants = true
 	// #6764: a rock is no keeper past the mana wanted.
 	c.SurplusRocks = true
@@ -640,6 +650,7 @@ func manaBaseline(c *ManaConfig) {
 	c.HandRockMatchesMana = false
 	c.HandRockNextTurn = false
 	c.ManaSourceWaitsForUse = false
+	c.ManaSourceKeepsBestReturn = false
 	c.SpareRockHoldsInstants = false
 	c.SurplusRocks = false
 	c.OneShotCountersNotSinks = false

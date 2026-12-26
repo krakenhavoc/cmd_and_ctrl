@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "13bad22a-6ba3-4197-8658-e47049a1cf1f",
 		Name:         "Explore the Underdark",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2},
+		Purpose:      game.Purpose{SearchesLibrary: true, Lands: 2, TakesInitiative: true}, // #8338
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			you := item.Controller
 			return effects.SearchLibrary{

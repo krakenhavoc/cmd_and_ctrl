@@ -5653,9 +5653,10 @@ export interface PurposeView {
   extra_combat?: number;
   // #8287, #8300: who attacks in those phases: "attacked" (the creatures
   // that attacked this turn, untapped by it), "vigilant" (the untapped
-  // ones, given vigilance) or "untapped" (every creature its controller
-  // controls, untapped by it).
-  extra_combat_attackers?: "attacked" | "vigilant" | "untapped";
+  // ones, given vigilance), "untapped" (every creature its controller
+  // controls, untapped by it) or "each_combat" (the creatures that
+  // attacked this turn, untapped at each combat this turn).
+  extra_combat_attackers?: "attacked" | "vigilant" | "untapped" | "each_combat";
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip
   // (CR 614.10).
@@ -6017,6 +6018,8 @@ export interface SweepView {
   spares_keyword?: string;
   // #8100: only creatures of the class with this keyword are removed.
   only_keyword?: string;
+  // #8368: permanents with a counter of this kind are spared.
+  spares_counter?: string;
   opponents_only?: boolean;
   // #8025: the sweep happens only at an announced X of at least this.
   min_x?: number;
@@ -6820,6 +6823,13 @@ export interface CardView extends CastSurfaceView {
   // Stamped per-viewer by the server; equals `face_down && known_by_you`.
   // True means "draw the real face plus a face-down badge".
   face_visible?: boolean;
+  /**
+   * #8172: the printed card under a face-down permanent, on its
+   * controller's own view alone (CR 708.5). The object's own name, type
+   * line and P/T stay the public 2/2. Never sent to an opponent, a
+   * look-grant holder, a spectator or a replay.
+   */
+  face_up?: FaceUpView;
   // A phased-out permanent (CR 702.26, #1199, ADR 0084). Always true
   // on a card in `GameView.phased_out` and absent everywhere else, so
   // it is redundant with the zone the card arrived in — carried so a
@@ -8197,4 +8207,14 @@ export interface PrintingOverrideView {
   artist?: string;
   set?: string;
   set_name?: string;
+}
+
+/** #8172: CardView.face_up, the card under the controller's own face-down permanent. */
+export interface FaceUpView {
+  name: string;
+  type_line?: string;
+  colors?: string[];
+  power?: number;
+  toughness?: number;
+  abilities?: string[];
 }

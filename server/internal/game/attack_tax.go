@@ -605,8 +605,10 @@ func (g *Game) attackTaxAffordableLocked(payer uuid.UUID, price AttackTaxPrice, 
 	// the Phyrexian symbols the player said they would pay with life
 	// leave the mana cost, exactly as the payer strikes them.
 	cost = g.costAsPaidByLocked(payer, ManaSpendContext{}, cost, 0)
-	cost, _ = PhyrexianLifePlan(cost, p.ManaPool, ManaSpendContext{}, params.PhyrexianLife)
-	if p.ManaPool.CanPayFor(cost, 0, ManaSpendContext{}) {
+	// #8371: a tax is an effect's cost, paid under EffectCostSpend.
+	spend := EffectCostSpend(SpendPurposeUnknown)
+	cost, _ = PhyrexianLifePlan(cost, p.ManaPool, spend, params.PhyrexianLife)
+	if p.ManaPool.CanPayFor(cost, 0, spend) {
 		return nil
 	}
 	if params.AutoTap {
@@ -616,14 +618,14 @@ func (g *Game) attackTaxAffordableLocked(payer uuid.UUID, price AttackTaxPrice, 
 		}
 		// ADR 0118 §1: the pool and the plan together, as the
 		// payment (payAbilityManaCostLocked) will pay it.
-		if _, _, ok := g.autoTapTopUpMemoLocked(payer, cost, 0, ManaSpendContext{}, excluded, 0, true, nil, true); ok {
+		if _, _, ok := g.autoTapTopUpMemoLocked(payer, cost, 0, spend, excluded, 0, true, nil, true); ok {
 			return nil
 		}
 	}
 	return &AttackTaxUnpaidError{
 		Cost: price.Cost,
 		Life: price.Life,
-		Err:  &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, 0, ManaSpendContext{})},
+		Err:  &InsufficientManaError{Missing: p.ManaPool.MissingFor(cost, 0, spend)},
 	}
 }
 
@@ -727,7 +729,7 @@ func (g *Game) payAttackTaxLocked(payer uuid.UUID, price AttackTaxPrice, params 
 		Strict:        true,
 		AutoTap:       params.AutoTap,
 		PhyrexianLife: params.PhyrexianLife,
-	}, ManaSpendContext{}, excluded)
+	}, EffectCostSpend(SpendPurposeUnknown), excluded)
 	if err != nil {
 		return &AttackTaxUnpaidError{Cost: price.Cost, Life: price.Life, Err: err}
 	}

@@ -22,6 +22,7 @@ func init() {
 		OracleID:     "f1b36dde-9cde-46c8-8d5a-9ad93feba41f",
 		Name:         "Mirkwood Pathmaker",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsLands}, // #8378
 		Static:       []game.StaticAbility{hobA2LandsPT()},
 	})
 }

@@ -1763,3 +1763,23 @@ func printsNoTurnFaceUp(c Card) bool {
 	alt := FaceDownCastFor(faceUpCatalogKey(c))
 	return alt != nil && alt.FaceDown != nil && alt.FaceDown.NoTurnFaceUp
 }
+
+// FaceUpPrintedOf is the printed card underneath a face-down permanent:
+// what its controller sees when they look at it (CR 708.5, #8172), and
+// what it becomes when it is turned face up (CR 708.8) before any
+// effect applies. ok is false for every card that is not a CR 708.2
+// object right now, a face-down card in exile included.
+//
+// It is the protocol layer's read for the controller's own view and
+// nobody else's: the answer names the card, so FilterViewFor promotes
+// it onto the wire for the permanent's controller alone. It reads the
+// card and no game state, as faceUpCatalogKey does, and it does not
+// change what the object is: every rules reader still sees the 2/2.
+func FaceUpPrintedOf(c *Card) (Characteristic, bool) {
+	if c == nil || !c.faceDownPermanent() {
+		return Characteristic{}, false
+	}
+	up := *c
+	up.ClearFaceDown()
+	return printedFresh(&up), true
+}

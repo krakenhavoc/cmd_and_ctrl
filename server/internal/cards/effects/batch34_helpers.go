@@ -567,11 +567,13 @@ func B34UntapAllCreaturesYouControl(g *game.Game, item *game.StackItem) error {
 	return B16UntapAllYouControlMatching(NewContext(g, item), item.Controller, func(c game.Card) bool { return c.IsCreature() })
 }
 
-// b34CreateTokens is "create N <token>s" as a trigger body.
+// b34CreateTokens is "create N <token>s" as a trigger body, under the
+// item's controller. It is an effects.Do of the CreateToken primitive, so
+// the registry declares its footprint as it does for every other token
+// row and the trigger-order check can compare it (#8374). Before, it was
+// a closure, and every batch with Sporemound's Saproling asked.
 func B34CreateTokens(template func() game.Card, n int) func(g *game.Game, item *game.StackItem) error {
-	return func(g *game.Game, item *game.StackItem) error {
-		return CreateToken{Controller: item.Controller, Template: template(), N: n}.Apply(NewContext(g, item))
-	}
+	return Do(CreateToken{Template: template(), N: n})
 }
 
 // b34ReturnChosenGraveyardCardToHand is Auroral Procession's body

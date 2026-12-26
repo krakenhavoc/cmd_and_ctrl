@@ -42,12 +42,12 @@ func init() {
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.B06SelfETB,
 			Key:       effects.B25VoraciousHydraLabel,
-			Effect:    func(*game.Game, *game.StackItem) error { return nil },
+			// #8381: an empty Do and a doubling written as a step, so the
+			// registry declares the doubling bullet's footprint.
+			Effect: effects.Do(),
 			Modes: effects.ChooseOne(
-				effects.ModeDoing("Double the number of +1/+1 counters on this creature.", nil,
-					func(item *game.StackItem, ctx *effects.Context, _ int) error {
-						return effects.B23DoublePlusOneCountersOn(ctx, item.SourceCardID)
-					}),
+				effects.ModeSteps("Double the number of +1/+1 counters on this creature.", nil,
+					effects.DoubleCountersOnThis{Kind: game.CounterPlusOne}),
 				effects.ModeDoing("This creature fights target creature you don't control.",
 					effects.TargetCreature("target creature you don't control", effects.OpponentControls()),
 					func(item *game.StackItem, ctx *effects.Context, occ int) error {

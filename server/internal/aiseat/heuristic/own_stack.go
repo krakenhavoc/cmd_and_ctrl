@@ -92,6 +92,14 @@ const restackedValue = -1.0
 // the first finding its pick gone or the job done. A pick that stacks is
 // left alone: damage (stack_doom.go sums it), a pump, a change until end
 // of turn, and any pick of a player.
+//
+// With Config.RestacksAcrossCopies (#8376) the pending item may come from
+// another permanent of the bot's with the same row, and a pick the row only
+// restricts until end of turn (restrictionPick) counts as one a second
+// resolution adds nothing to. In data101 (seed 10110500, round 10) three
+// Endbringers' "{C}, {T}: Target creature can't attack or block this turn"
+// went at one Ancient Stone Idol, the second and third with the first still
+// on the stack, over the table's two other blockers.
 func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
 	if m.Kind != legal.KindActivate || len(st.view.StackItems) == 0 {
 		return false
@@ -117,19 +125,35 @@ func (p *Policy) repeatsOwnStackItem(st *state, m legal.Move) bool {
 	if row == nil || row.Label == "" || rowAnswers(row, "pump") {
 		return false
 	}
+	copies := p.cfg.RestacksAcrossCopies
 	for _, t := range ap.Targets {
-		if t.Kind != "card" || !restackPick(entryAt(row.Purpose, t.Slot)) {
+		e := entryAt(row.Purpose, t.Slot)
+		if t.Kind != "card" || (!restackPick(e) && (!copies || !restrictionPick(e))) {
 			return false
 		}
 	}
 	for i := range st.view.StackItems {
 		it := &st.view.StackItems[i]
-		if it.Controller == st.me && it.Kind == "activated" && it.SourceCardID == ap.SourceCardID &&
+		if it.Controller == st.me && it.Kind == "activated" && (it.SourceCardID == ap.SourceCardID || copies) &&
 			it.Label == row.Label && sameTargets(it.Targets, ap.Targets) {
 			return true
 		}
 	}
 	return false
+}
+
+// restrictionPick reports whether e only restricts its pick until end of
+// turn (Config.RestacksAcrossCopies, #8376): Endbringer's "Target creature
+// can't attack or block this turn", a "can't block" clause. A second
+// resolution restricts nothing more. A pick whose power or toughness
+// changes, by a number or by X, or that is dealt damage, adds up, and is
+// left alone.
+func restrictionPick(e *protocol.TargetPurposeView) bool {
+	if e == nil || e.UntilEndOfTurn != targetHarm || e.Damage != 0 || e.DamageIsX || e.DamagePerTapped != 0 ||
+		e.PumpPowerIsX || e.PumpToughnessIsX {
+		return false
+	}
+	return e.Pump == nil || (e.Pump.Power == 0 && e.Pump.Toughness == 0)
 }
 
 // grantOnStack reports whether ap activates a row with no picks that

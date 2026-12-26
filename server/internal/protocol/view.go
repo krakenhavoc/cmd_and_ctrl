@@ -4317,6 +4317,16 @@ type CardView struct {
 	// real face plus a face-down badge when it is true and a card
 	// back when it is not. Added by ADR 0069.
 	FaceVisible bool `json:"face_visible,omitempty"`
+	// FaceUp is the printed card underneath a face-down permanent, on the
+	// view of the permanent's CONTROLLER alone (#8172, CR 708.5): what a
+	// player sees when they peek at their own morph, disguise, manifest
+	// or cloak. Every other viewer, an opponent, a look-grant holder, a
+	// spectator, the admin view and a replay, gets nothing: the object
+	// is still the public 2/2 for all of them, and `name`, `type_line`
+	// and `power`/`toughness` above stay that 2/2 for the controller
+	// too. Stamped by stampFaceUpFor and never trusted from the input.
+	// Battlefield only; absent on a face-up card.
+	FaceUp *FaceUpView `json:"face_up,omitempty"`
 	// PhasedOut marks a card in the `phased_out` zone (CR 702.26,
 	// #1199, ADR 0084). Always true there and absent everywhere else,
 	// so the bit is redundant with the zone it arrived in — carried
@@ -4373,6 +4383,12 @@ type CardView struct {
 	// cleared by redactCardForViewer, so it never reaches the wire, a
 	// replay or the log.
 	lookers map[string]bool
+
+	// faceUp is FaceUp before the controller check: built by viewOfCard
+	// for every face-down permanent and promoted by stampFaceUpFor.
+	// Unexported, so neither the unfiltered view, a replay file nor the
+	// log ever carries it.
+	faceUp *FaceUpView
 
 	// libraryTop marks the card the CR 401.5 standing visibility rule
 	// currently applies to — the top of its owner's library, under a
@@ -14736,7 +14752,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// S11-09: and a face-down permanent's cast from the battlefield
 		// (spellmorph) is its controller's, stamped for them alone
 		// (stampBattlefieldCasts).
-		Battlefield: applyLenderKnowersFor(applyAbilityOffersFor(applyCastStampsFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, playingFor...), viewerID, seatIDs),
+		Battlefield: stampFaceUpFor(applyLenderKnowersFor(applyAbilityOffersFor(applyCastStampsFor(redactZone(v.Battlefield, isKnower), viewerID, playingFor...), viewerID, playingFor...), viewerID, seatIDs), viewerID, controlled),
 		// #1865: a spell's stack abilities (Lightning Storm) are every
 		// seat's to activate, each with its own rows (stampStackAbilities).
 		Stack: applyCastStampsFor(redactZone(v.Stack, isKnower), viewerID, playingFor...),
@@ -15533,6 +15549,12 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.knowers = nil
 	out.lookers = nil
 	out.KnownByYou = known
+	// #8172: promoted afterwards, for the controller alone, never
+	// trusted from the input; and nothing to promote for a non-knower.
+	out.FaceUp = nil
+	if !known {
+		out.faceUp = nil
+	}
 	// #671: stamped afterwards, on the owner's own hand only, never
 	// trusted from the input.
 	out.KnownBySeats = nil
@@ -16198,6 +16220,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		// token, which is what keeps the field additive.
 		TokenText: game.TokenTextOf(c),
 	}
+	view.faceUp = viewOfFaceUp(c)
 	if c.AttackingTarget != uuid.Nil {
 		view.AttackingTarget = c.AttackingTarget.String()
 	}

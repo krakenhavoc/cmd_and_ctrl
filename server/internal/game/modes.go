@@ -101,6 +101,21 @@ type ModeOption struct {
 	// data, never persisted: a stack item records the chosen indexes,
 	// and the weight is read back off the card. Added by #4786.
 	Pawprints int
+
+	// Footprint is what this bullet does, step by step, in the vocabulary
+	// the trigger-order independence check reads (ADR 0018's forty-sixth
+	// amendment, #8381): the footprint of an untargeted bullet written
+	// with effects.ModeSteps whose every step declares one, on a modal
+	// triggered row whose own Effect is an empty effects.Do. The check
+	// reads the chosen bullets' footprints in printed order (CR 608.2c),
+	// as the item will resolve them. Nil means the check cannot describe
+	// the bullet, and a batch whose item chose it keeps its prompt.
+	//
+	// ENGINE-OWNED, like TriggeredAbility.Footprint: the catalog registry
+	// derives it as it files each definition (effects.classifyFootprint)
+	// and overwrites whatever an option carried. Catalog data, never
+	// persisted.
+	Footprint []FootprintStep
 }
 
 // ModeSpec declares a modal spell's or ability's choice.

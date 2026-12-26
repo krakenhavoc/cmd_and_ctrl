@@ -90,7 +90,34 @@ const (
 	// pay-unless payment with a purpose of its own; every other one is
 	// SpendPurposeUnknown, which no restricted mana may pay (#352).
 	SpendPurposeCumulativeUpkeep ManaSpendPurpose = "cumulative_upkeep"
+
+	// SpendPurposeEffectCost is paying a cost an effect or a rule asks a
+	// player to pay that is not a cast, an activation or one of the
+	// purposes above (#8371): a pay-unless or may-pay prompt (ward,
+	// "counter it unless its controller pays", Rhystic Study, Smothering
+	// Tithe), an attack or block tax (Ghostly Prison), a pay-to-prevent,
+	// a pay-to-cancel, a ransom, the planar die and Ignore's cost. It is
+	// known to cast nothing, so the negative clauses that forbid only a
+	// cast (Powerstone's "can't be spent to cast a nonartifact spell",
+	// Thran Turbine's "can't be spent to cast spells") admit it. No
+	// positive restriction names it, so mana made only for something
+	// else (#352) still cannot pay it, and it has no object being paid
+	// for (hasPaidForObject). Never stored: PendingChoice.PaySpendPurpose
+	// stays empty on these prompts and EffectCostSpend maps it here.
+	SpendPurposeEffectCost ManaSpendPurpose = "effect_cost"
 )
+
+// EffectCostSpend is the spend context a cost an effect or a rule demands
+// is paid and priced under (#8371): `purpose` when the payment has one of
+// its own (a cumulative upkeep's), else SpendPurposeEffectCost. The payers
+// and the legal-move enumerator ask it alike, so an offered payment is one
+// the engine accepts.
+func EffectCostSpend(purpose ManaSpendPurpose) ManaSpendContext {
+	if purpose == SpendPurposeUnknown {
+		purpose = SpendPurposeEffectCost
+	}
+	return ManaSpendContext{Purpose: purpose}
+}
 
 // Restriction tag constants and constructors. Card files build tags
 // with these rather than typing string literals, so a typo is a
@@ -1225,13 +1252,13 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return true
 	case ManaRestrictNotCast:
 		switch ctx.Purpose {
-		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep:
+		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep, SpendPurposeEffectCost:
 			return true
 		}
 		return false
 	case ManaRestrictNotFromHand:
 		switch ctx.Purpose {
-		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep:
+		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep, SpendPurposeEffectCost:
 			return true
 		case SpendPurposeCast:
 			return ctx.CastFrom != "" && ctx.CastFrom != ZoneHand
@@ -1245,7 +1272,7 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		switch ctx.Purpose {
 		// #8090: every known payment that casts no spell, as for
 		// ManaRestrictNotCast; only a nonartifact cast is forbidden.
-		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep:
+		case SpendPurposeActivate, SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep, SpendPurposeEffectCost:
 			return true
 		case SpendPurposeCast:
 			return containsFold(ctx.Types, "Artifact")
@@ -1267,7 +1294,9 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.hasPaidForObject() && distinctColorCount(ctx.Colors) >= 2
 	}
 	key, value, ok := strings.Cut(r, ":")
-	if !ok || value == "" || ctx.Purpose == SpendPurposeUnknown {
+	// #8371: a keyed tag reads the object being paid for, and an effect's
+	// cost has none.
+	if !ok || value == "" || ctx.Purpose == SpendPurposeUnknown || ctx.Purpose == SpendPurposeEffectCost {
 		return false
 	}
 	if key == "nottype" {
@@ -1458,7 +1487,7 @@ func containsFold(xs []string, want string) bool {
 // face up (#3172): its face-down self has no colour a restriction should
 // read as "colorless".
 func (ctx ManaSpendContext) hasPaidForObject() bool {
-	return ctx.Purpose != SpendPurposeUnknown && ctx.Purpose != SpendPurposeTurnFaceUp && ctx.Purpose != SpendPurposeForetell
+	return ctx.Purpose != SpendPurposeUnknown && ctx.Purpose != SpendPurposeTurnFaceUp && ctx.Purpose != SpendPurposeForetell && ctx.Purpose != SpendPurposeEffectCost
 }
 
 // ManaAbilityRestrictionsLocked is the spend restrictions one activation

@@ -263,6 +263,13 @@ type PermanentConfig struct {
 	// (the baseline and `heuristic-ownflickerflat`) such a pick keeps
 	// the flat OwnPermanentTarget.
 	OwnFlickersPriced bool
+	// FlickerChargesEquipment charges a declared flicker of the bot's own
+	// creature SpellPerMana per mana of the equip cost of each of the
+	// bot's Equipment attached to it, which falls off (CR 400.7,
+	// own_flicker_equipment.go, #8372). Off (the baseline), the
+	// Equipment is not counted, and a host with nothing to repeat ties
+	// declining an "up to one" flicker.
+	FlickerChargesEquipment bool
 	// RememberEnterPayoffs reads a returning graveyard creature's
 	// declared creature_enters damage (Witty Roastmaster, #6923) from
 	// the rows the policy saw on a card of the same name earlier in the
@@ -406,6 +413,17 @@ type PermanentConfig struct {
 	// Off (the baseline and `heuristic-without:OwnFlickerRepeatsEnters`)
 	// such a pick keeps the flat own-permanent price.
 	OwnFlickerRepeatsEnters bool
+	// PriceSpareUtilityTokens prices a utility token (Blood, Clue, Food,
+	// Map) sacrificed to pay a cost at spareUtilityTokenCost (0.30) when
+	// the bot keeps at least SpareUtilityTokenKeep others of its name
+	// (spare_utility_token.go, #8354). Off (the baseline and
+	// `heuristic-without:PriceSpareUtilityTokens`) the eleventh Blood cost
+	// its board value, 1.60, and Laurine's goad was paid with Thought
+	// Vessel instead.
+	PriceSpareUtilityTokens bool
+	// SpareUtilityTokenKeep is how many copies of a utility token the bot
+	// keeps at their full price under PriceSpareUtilityTokens.
+	SpareUtilityTokenKeep int
 }
 
 // permanentDefaults sets the shipped values.
@@ -452,6 +470,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #7615: an edict's pick reads the battlefield.
 	c.SacrificePicksReadBoard = true
 	c.OwnFlickersPriced = true
+	// #8372: a flicker of a suited-up creature costs its Equipment.
+	c.FlickerChargesEquipment = true
 	c.RememberEnterPayoffs = true
 	// #7081: Grist's −2 by what it destroys less what it sacrifices.
 	c.PriceRowSacrificePayoffs = true
@@ -505,6 +525,9 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceDelayedFlickers = true
 	// #8029: and repeats its enters trigger.
 	c.OwnFlickerRepeatsEnters = true
+	// #8354: the fourth Blood is paid before the last rock.
+	c.PriceSpareUtilityTokens = true
+	c.SpareUtilityTokenKeep = 3
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -543,6 +566,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificeKeepsEngines = false
 	c.SacrificePicksReadBoard = false
 	c.OwnFlickersPriced = false
+	c.FlickerChargesEquipment = false
 	c.RememberEnterPayoffs = false
 	c.PriceRowSacrificePayoffs = false
 	c.SacrificePayoffReadsLeftSource = false
@@ -567,4 +591,6 @@ func permanentBaseline(c *PermanentConfig) {
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
+	c.PriceSpareUtilityTokens = false
+	c.SpareUtilityTokenKeep = 0
 }

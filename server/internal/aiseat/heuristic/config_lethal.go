@@ -376,6 +376,12 @@ type LethalConfig struct {
 	// `heuristic-without:SweepStopsNextKill`) a wipe at low life is priced
 	// by the board it takes, as at any life.
 	SweepStopsNextKill bool
+	// ActivatedSweepStopsNextKill gives an activated sweep (Oblivion
+	// Stone's wipe, a planeswalker's minus) SweepStopsNextKill's bonus,
+	// as a cast one gets it (sweep_stops_kill.go, #8368, bot149). Off
+	// (the baseline and `heuristic-without:ActivatedSweepStopsNextKill`)
+	// only a cast sweep is priced by the lethal attack it stops.
+	ActivatedSweepStopsNextKill bool
 	// DrainBeforeSwing starts a drain kill from the fodder's deaths
 	// alone (creatures with no drain row, not the commander) when it
 	// kills at least one seat and as many as the all-in swing alone,
@@ -574,6 +580,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.AltWinMetFloor = altWinMetFloor
 	// #8077: at low life, the wipe that stops the next lethal attack.
 	c.SweepStopsNextKill = true
+	// #8368: and an activated one.
+	c.ActivatedSweepStopsNextKill = true
 	// #6724: a fodder drain kill comes before the swing.
 	c.DrainBeforeSwing = true
 	// #6610: a drain that wins the game starts at any window.
@@ -675,6 +683,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.AltWinNearShare = 0
 	c.AltWinMetFloor = 0
 	c.SweepStopsNextKill = false
+	c.ActivatedSweepStopsNextKill = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false
 	c.DamageByKills = false

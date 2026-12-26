@@ -233,7 +233,7 @@ func (g *Game) performPayToPreventLocked(p *Player, target uuid.UUID, params Spe
 	if _, err := g.payAbilityManaCostLocked(p, gr.source, name, cost, ActivateAbilityParams{
 		Strict:  params.Strict,
 		AutoTap: params.AutoTap,
-	}, ManaSpendContext{}, nil); err != nil {
+	}, EffectCostSpend(SpendPurposeUnknown), nil); err != nil {
 		return err
 	}
 	label := name + ": prevent the next " + strconv.Itoa(gr.mod.Amount) + " damage"

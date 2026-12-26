@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Venomous Hierophant — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Venomous Hierophant — mill three cards", effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

@@ -52049,6 +52049,15 @@
             "face_down": true,
             "face_down_kind": "morphed",
             "face_visible": true,
+            "face_up": {
+              "name": "Willbender",
+              "type_line": "Creature — Human Wizard",
+              "colors": [
+                "U"
+              ],
+              "power": 1,
+              "toughness": 2
+            },
             "known_by_you": true,
             "battle_x": 0,
             "battle_y": 0,

@@ -211,6 +211,16 @@ wipeValue = ScoreEval(after) − ScoreEval(before) − Hand
 
 A modal wipe (Farewell) carries a `purpose` per mode, and an overloaded one (Damn, Cyclonic Rift) carries it on the overload's `alternative_costs` entry, so the move the bot is offered is priced by the mode or cost it names.
 
+#### Amendment 2026-12-26: heads-up, the last opponent counts once (owner decision)
+
+#8116 (bot99's board-wipe audit, seed 9900300 round 9): heads-up at 33 life to 27, with ten tokens against Gonti, Cold-Eyed Selkie and Lobelia and three cards to none, the bot cast Blasphemous Act. It took 15.0 off the bot's board and 12.66 off the opponent's, and the bot later died to Gonti's commander damage. The cause is the paragraph above: `ScoreEval` subtracts `OpponentMean` (1.0) times the opponents' mean Strength and `OpponentMax` (0.5) times the strongest, and with one opponent left the mean and the max are the same seat. That seat was counted 1.5 times against the bot's own once, so any wipe that cost the bot less than 1.5 times what it cost the opponent read as a gain, however far ahead the bot was: 29.36 − 1.5 × 20.95 = −2.07 before, (29.36 − 15.0) − 1.5 × (20.95 − 12.66) = +1.93 after. Capping the opposing commander at its recast price, which the issue first proposed, did not move the window and lost two suite positions.
+
+The owner's decision (Ian, 2026-12-25, on #8116): **count once.** When the mean and the max opponent are the same seat, `ScoreEval` counts that seat once, at `OpponentMean`, so both sides weigh 1×. The owner chose this over weighing only a sweep's own losses at 1.5×, so it moves every heads-up decision, not just wipes: a heads-up gift, burn at the face or a symmetric draw (Loran of the Third Path's "you and target opponent each draw a card", now worth nothing either way) is priced at 1× too. A table of three or more seats is unchanged.
+
+As built (`score.go`, `Config.CountLastOpponentOnce`, on in `DefaultConfig()`, off in `BaselineConfig()` and `heuristic-without:CountLastOpponentOnce`): `NewWithConfig` copies the switch into the policy's `Weights`, and `ScoreEval` with exactly one opponent not eliminated returns `me − OpponentMean × that opponent`. The Blasphemous Act window's change to the score goes from +3.99 to −2.34, and the bot casts a creature instead. The window is the strength suite's `judged-250e3fda-1518-s3`.
+
+Measured on develop `f517d34bb` (roll-up 102), 2026-12-26 UTC, the precon decks from the `work/s82-cards` dump, lockstep, both seatings of every deal, Wilson 95%. Against develop pinned with `scripts/pin-heuristic.sh`, six precon tables, deals 786000–786047, 576 games: 291 / 285, 50.5% (46.4–54.6), Elo +4. Heads-up against `heuristic-without:CountLastOpponentOnce`, six two-seat precon lineups, deals 787000–787031, 384 games: 199 / 185, 51.8% (46.8–56.8), Elo +13; deals won both ways 11 / 4. The strength suite passes 2689 of 2894 positions (2687 for the pin), with no new miss. It removes a clearly wrong decision and loses nothing measurable, so it is on in `DefaultConfig()`. Details in [the measurement](../bot-measurements/8116-heads-up-the-last-opponent-counts-once.md).
+
 ### 5. Spend what would be wasted: the leftover-mana and end-step windows
 
 Ranked fourth. It covers the cheap untargeted spells, the tap abilities and the loots.

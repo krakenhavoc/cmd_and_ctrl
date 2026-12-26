@@ -108,7 +108,7 @@ func (g *Game) performRansomLocked(p *Player, cardID uuid.UUID, params SpecialAc
 	if _, err := g.payAbilityManaCostLocked(p, cardID, name, cost, ActivateAbilityParams{
 		Strict:  params.Strict,
 		AutoTap: params.AutoTap,
-	}, ManaSpendContext{}, nil); err != nil {
+	}, EffectCostSpend(SpendPurposeUnknown), nil); err != nil {
 		return err
 	}
 	if err := g.putExiledIntoHandLocked(p.ID, cardID, cardID); err != nil {

@@ -158,6 +158,10 @@ type Weights struct {
 	// happens to be first in seat order.
 	OpponentMean float64
 	OpponentMax  float64
+	// lastOpponentOnce is Config.CountLastOpponentOnce, which
+	// NewWithConfig copies here: with one opponent left, that seat is
+	// weighed OpponentMean alone, not OpponentMean + OpponentMax (#8116).
+	lastOpponentOnce bool
 
 	// ThreatLifeRev is per point of life an opponent is MISSING,
 	// for threat ranking only: a player at 12 is a more attractive
@@ -1085,6 +1089,11 @@ func (w Weights) ScoreEval(evals map[string]*SeatEval, perspective string) float
 	n := len(vals)
 	if n == 0 {
 		return me.Strength
+	}
+	if n == 1 && w.lastOpponentOnce {
+		// #8116, ADR 0126 §4 (amended 2026-12-26): heads-up the mean and
+		// the max are the same seat, so it is counted once.
+		return me.Strength - w.OpponentMean*max
 	}
 	return me.Strength - w.OpponentMean*(sum/float64(n)) - w.OpponentMax*max
 }

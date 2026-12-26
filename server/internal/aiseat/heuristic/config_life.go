@@ -189,6 +189,15 @@ type LifeConfig struct {
 	// arena's `heuristic-blindpunishers`) Folio for X=1 into a seat on 1
 	// under the bot's Crawler priced as a gift and was passed.
 	PriceOwnDrawPunishers bool
+	// PriceSharedDrawPunishers prices the bot's own cast of a shared-draw
+	// permanent whose opponent_draw row hits every drawer, its controller
+	// too (DrawerAnyPlayer: Spiteful Visions), with the life it takes from
+	// each live opponent's draws over engineTurns turns, less the life the
+	// bot's own draws cost it on LifeCostValue's curve
+	// (shared_draw_punishers.go, #8373). Off (BaselineConfig and
+	// `heuristic-without:PriceSharedDrawPunishers`) the row is unpriced and
+	// the card is a Howling Mine, as before.
+	PriceSharedDrawPunishers bool
 	// PriceSymmetricDamage refuses the cast of a symmetric upkeep damage
 	// engine (Descent into Avernus, symmetric_damage.go, #6793) that
 	// kills the bot no later than it kills every live opponent. Off (the
@@ -342,6 +351,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.PriceUpkeepLifeRows = true
 	// #6724: Folio of Fancies under the bot's own Scrawling Crawler.
 	c.PriceOwnDrawPunishers = true
+	// #8373: Spiteful Visions' damage to every drawer.
+	c.PriceSharedDrawPunishers = true
 	// #6793: a symmetric damage engine is a race the bot must win.
 	c.PriceSymmetricDamage = true
 	// #6918: Syr Konrad does not see his own death.
@@ -421,6 +432,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PriceResolutionLife = false
 	c.PriceUpkeepLifeRows = false
 	c.PriceOwnDrawPunishers = false
+	c.PriceSharedDrawPunishers = false
 	c.PriceSymmetricDamage = false
 	c.DrainOthersOnly = false
 	c.DrainCountsSacrificeGain = false

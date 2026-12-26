@@ -25,8 +25,12 @@ func init() {
 		OracleID:     "71faaee5-70ff-449c-85c8-560eb189a0a7",
 		Name:         "Unexplained Absence",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.Cmdr2S38SeatClauses(),
+		// judged83: an exile, and each pick's controller cloaks a 2/2,
+		// declared as that pick's return as Reality Shift's manifest is
+		// (#6724, #7894).
+		Purpose: game.Purpose{Answers: game.AnswerRemove, RemovesByExile: true,
+			Targets: unexplainedAbsenceReturns()},
+		Targets: effects.Cmdr2S38SeatClauses(),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var ids []uuid.UUID
 			for _, t := range ctx.LegalTargets() {
@@ -40,6 +44,15 @@ func init() {
 			return ctx.Game.ExileCardsKeyedForEffect(ids, ctx.Tail(unexplainedAbsenceCloak))
 		},
 	})
+}
+
+// unexplainedAbsenceReturns is one face-down 2/2 return per seat clause.
+func unexplainedAbsenceReturns() *game.TargetPurposes {
+	var ts []game.TargetPurpose
+	for k := 0; k < game.MaxPlayers; k++ {
+		ts = append(ts, effects.RemovalReturning(k, game.TargetReturn{FaceDown: 1}))
+	}
+	return game.ForTargets(ts...)
 }
 
 var unexplainedAbsenceCloak = effects.MassTail("mass/unexplained-absence-cloak", func(ctx *effects.Context, swept []game.Card, _ int) error {

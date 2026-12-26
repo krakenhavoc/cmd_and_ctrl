@@ -159,7 +159,8 @@ type PurposeView struct {
 	// targets (#7627, Tezzeret the Seeker's +1).
 	UntapsTargets bool `json:"untaps_targets,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
-	// library that many cards (#7175, Skola Grovedancer).
+	// library that many cards (#7175, Skola Grovedancer), or an enters
+	// trigger that does (#8375, Deadbridge Chant).
 	SelfMills int `json:"self_mills,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
 	// killing its controller the turn it enters (#7116, Selfless Squire),
@@ -630,7 +631,9 @@ type PurposeView struct {
 	// (the creatures that attacked this turn, untapped by it) or
 	// "vigilant" (the creatures untapped as it resolves, given vigilance)
 	// or "untapped" (every creature its controller controls, untapped by
-	// it: #8300, Aggravated Assault).
+	// it: #8300, Aggravated Assault) or "each_combat" (the creatures that
+	// attacked this turn, untapped at each combat this turn: #8300, Full
+	// Throttle).
 	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
@@ -1817,6 +1820,10 @@ type SweepView struct {
 	// removed ("destroy all creatures with flying", #8100). Sent with
 	// partial; with it, the class and the keyword are the whole set.
 	OnlyKeyword string `json:"only_keyword,omitempty"`
+	// SparesCounter: permanents with at least one counter of this kind
+	// are spared (Oblivion Stone's fate counters, #8368). Sent with
+	// partial; with it, the class less those permanents is the whole set.
+	SparesCounter string `json:"spares_counter,omitempty"`
 	// OpponentsOnly: only permanents its controller's opponents
 	// control are removed.
 	OpponentsOnly bool `json:"opponents_only,omitempty"`
@@ -2283,6 +2290,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			DefendingPlayer: s.DefendingPlayer,
 			SparesKeyword:   s.SparesKeyword,
 			OnlyKeyword:     s.OnlyKeyword,
+			SparesCounter:   s.SparesCounter,
 			OpponentsOnly:   s.OpponentsOnly,
 			MinX:            s.MinX,
 			Partial:         s.Partial,

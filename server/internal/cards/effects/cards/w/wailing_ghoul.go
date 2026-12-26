@@ -20,7 +20,7 @@ func init() {
 		Name:         "Wailing Ghoul",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Wailing Ghoul — mill two cards", effects.Do(effects.MillCards{N: 2})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Wailing Ghoul — mill two cards", effects.Do(effects.MillCards{N: 2})), game.Purpose{SelfMills: 2}),
 		},
 	})
 }

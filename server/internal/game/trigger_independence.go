@@ -111,6 +111,15 @@ const (
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
+	// FootprintDoubleCountersOnSource: as many counters of kind Counter
+	// on the item's source as it has as the item resolves, if it is still
+	// on the battlefield ("double the number of +1/+1 counters on this
+	// creature", CR 701.10e; Mossborn Hydra's landfall, Primordial Hydra's
+	// upkeep, #8377). The amount reads only the source's own counters, so
+	// it touches what FootprintCounterOnSource touches: another item that
+	// writes or reads the source still asks. The counters are placed as
+	// any counter is, through the replacements that scale them.
+	FootprintDoubleCountersOnSource FootprintKind = "double_counters_on_source"
 	// FootprintCounterOnEachSubtype: N counters of kind Counter on each
 	// creature the item's controller controls with subtype Subtype, as
 	// the source's text names it (CR 612.2), read as the item resolves
@@ -220,6 +229,25 @@ const (
 	// planeswalker can destroy it, which the step does not describe. The
 	// same damage-source questions as FootprintDamageEachOpponent.
 	FootprintDamageTargetPlayer FootprintKind = "damage_target_player"
+	// FootprintExileDeadCardWithSource: the card whose death triggered the
+	// item (Trigger.Event.CardID on an EventLTB) is exiled from its
+	// graveyard with the item's source, and every other card exiled with
+	// that source goes to its owner's graveyard (Mimic Vat's "you may
+	// exile that card. If you do, return each other card exiled with
+	// Mimic Vat to its owner's graveyard", #8298). The dead card, the
+	// source and every card now exiled with it are read and written, so
+	// two such items of one source tie on it: which card stays exiled
+	// depends on the order. The graveyards of the dead card's owner and
+	// of each returned card's owner are touched beyond a draw.
+	FootprintExileDeadCardWithSource FootprintKind = "exile_dead_card_with_source"
+	// FootprintDamagedPlayerMills: the player the triggering damage was
+	// dealt to, the item's Trigger.Event.Target on an EventDealDamage,
+	// mills N cards (Sword of Body and Mind's "that player mills ten
+	// cards", #8379). It is FootprintMill for that player: their library
+	// and graveyard are touched beyond a draw, the cards reach a graveyard
+	// from the library, and a milled card is public, so footprintReveals
+	// counts the step.
+	FootprintDamagedPlayerMills FootprintKind = "damaged_player_mills"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -1640,7 +1668,21 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		return triggerAccess{}, false
 	}
 	row, _, outcome := resolveTriggeredAbilityRef(*t.Params.Ability)
-	if outcome != abilityRefMatched || len(row.Footprint) == 0 {
+	if outcome != abilityRefMatched {
+		return triggerAccess{}, false
+	}
+	footprint := row.Footprint
+	if row.Modes != nil {
+		// A modal trigger's bullets were chosen as it was put on the
+		// stack (CR 603.3c), and it resolves them in printed order
+		// (CR 608.2c): its footprint is theirs, when each chosen one
+		// declares one (#8381).
+		var ok bool
+		if footprint, ok = chosenModesFootprint(row, t); !ok {
+			return triggerAccess{}, false
+		}
+	}
+	if len(footprint) == 0 {
 		return triggerAccess{}, false
 	}
 	// Unknown: a mode clause or chosen modes, a clause built from the
@@ -1652,7 +1694,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if p := row.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
 		return triggerAccess{}, false
 	}
-	if row.Modes != nil || row.TargetsFrom != nil || row.TargetsFromReadsBoard || len(t.Modes) > 0 {
+	if row.TargetsFrom != nil || row.TargetsFromReadsBoard || (row.Modes == nil && len(t.Modes) > 0) {
 		return triggerAccess{}, false
 	}
 	// A Build fill-in (owner answer to ADR 0018's #2884 question,
@@ -1665,7 +1707,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	}
 	params := t.Params
 	params.Ability = nil
-	if comparesItemAmount(row.Footprint) || readsItemAmount(row.Footprint) {
+	if comparesItemAmount(footprint) || readsItemAmount(footprint) {
 		// The amount a FootprintCondSourceSize step compares with, or an
 		// AmountFromItem step loses (#8064), is a constant of the item,
 		// frozen as it was put on the stack, as an X from its cast is
@@ -1694,7 +1736,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		// CR 608.2b: a target's legality is read through the layers.
 		a.traitReads = true
 	}
-	for i, s := range row.Footprint {
+	for i, s := range footprint {
 		// The outermost "if" is the row's first step, and the one its
 		// declared condition answers for.
 		a.condHolds = i == 0 && len(s.PlayerReads) > 0 && g.triggerConditionHoldsLocked(row, t)
@@ -1703,9 +1745,34 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		}
 	}
 	g.markRulesLocked(&a)
-	a.steps = row.Footprint
+	a.steps = footprint
 	a.optional = row.OptionalPrompt != nil
 	return a, true
+}
+
+// chosenModesFootprint is a modal trigger item's footprint: each chosen
+// bullet's declared footprint, in printed order (CR 608.2c), or false when
+// one has none or the item chose nothing. The registry declares a
+// bullet's footprint only on a row whose own body is an empty Do and only
+// for an untargeted bullet (effects.classifyFootprint), so the bullets are
+// the whole of what the item does.
+func chosenModesFootprint(row TriggeredAbility, t *StackItem) ([]FootprintStep, bool) {
+	if row.Modes == nil || len(row.Footprint) > 0 || len(t.Modes) == 0 {
+		return nil, false
+	}
+	var out []FootprintStep
+	for _, occ := range PrintedModeOrder(t.Modes) {
+		opt := t.Modes[occ]
+		if opt < 0 || opt >= len(row.Modes.Options) {
+			return nil, false
+		}
+		fp := row.Modes.Options[opt].Footprint
+		if len(fp) == 0 {
+			return nil, false
+		}
+		out = append(out, fp...)
+	}
+	return out, true
 }
 
 // optionalOrderShows reports the first optional item of a batch whose
@@ -1764,11 +1831,11 @@ func footprintReveals(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
-			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
+			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource:
 		default:
 			return true
 		}
@@ -1785,12 +1852,12 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills:
 		default:
 			return true
 		}
@@ -2049,7 +2116,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[you] |= lifeDown
 		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
-	case FootprintCounterOnSource:
+	case FootprintCounterOnSource, FootprintDoubleCountersOnSource:
+		if s.Kind == FootprintDoubleCountersOnSource && s.Counter == "" {
+			return false
+		}
 		a.countersOn[t.SourceCardID] = true
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
@@ -2147,6 +2217,43 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[target] |= lifeDown
 		a.lifeLoss[target] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintExileDeadCardWithSource:
+		// The dead card, from the triggering exit. No exit, or one that
+		// names no card: refused. It is exiled only from a graveyard, so
+		// it is written only while it is in one.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventLTB || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		dead := t.Trigger.Event.CardID
+		a.reads[dead] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(dead); ok {
+			if z := g.findCardZoneLocked(dead); z != nil && z.Kind == ZoneGraveyard {
+				a.writes[dead] = true
+				a.cards[c.Owner] = true
+				a.beyondDraw[c.Owner] = true
+			}
+		}
+		// The link names the source: two items of one source tie here.
+		src := t.SourceCardID
+		a.reads[src] = true
+		if z := g.findCardZoneLocked(src); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[src] = true
+		}
+		// Every card exiled with the source, whatever object of it
+		// exiled it: the most the return can send to a graveyard.
+		if g.Exile != nil {
+			for i := range g.Exile.Cards {
+				c := &g.Exile.Cards[i]
+				if c.ExiledWith.ID == src {
+					a.writes[c.InstanceID] = true
+					a.cards[c.Owner] = true
+					a.beyondDraw[c.Owner] = true
+				}
+			}
+		}
+		a.graveyardFeed = true
+		a.emit(EventZoneMove)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
@@ -2257,6 +2364,20 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[who] |= lifeDown
 		a.lifeLoss[who] += s.N
 		a.emit(EventChangeLife)
+	case FootprintDamagedPlayerMills:
+		// FootprintDamagedPlayerDiscards' player: no damage event, a
+		// target that isn't a player, or one who has left: refused.
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventDealDamage {
+			return false
+		}
+		victim := g.playerByIDLocked(t.Trigger.Event.Target)
+		if victim == nil || victim.Eliminated {
+			return false
+		}
+		a.cards[victim.ID] = true
+		a.beyondDraw[victim.ID] = true
+		a.graveyardFeed = true
+		a.emit(EventMill, EventZoneMove)
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true

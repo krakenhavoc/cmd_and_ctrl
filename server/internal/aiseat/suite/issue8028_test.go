@@ -18,7 +18,12 @@ import (
 func TestBot80OpposingFlickerPositions(t *testing.T) {
 	all := loadStrength(t)
 	off := map[string]func(*heuristic.Config){
-		"judged-499f2075-2114-s3": func(c *heuristic.Config) { c.FlickerSparesEntersPicks = false },
+		// #8116's CountLastOpponentOnce also leaves the Avenger alone
+		// heads-up, so it is off with the switch.
+		"judged-499f2075-2114-s3": func(c *heuristic.Config) {
+			c.FlickerSparesEntersPicks = false
+			c.CountLastOpponentOnce = false
+		},
 		"judged-0f29d021-2014-s2": nil,
 	}
 	var positions []Position
