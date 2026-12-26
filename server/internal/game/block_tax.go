@@ -608,7 +608,7 @@ func (g *Game) payBlockTaxLocked(seat uuid.UUID, params DeclareBlockersParams) e
 		Strict:        true,
 		AutoTap:       params.AutoTap,
 		PhyrexianLife: params.PhyrexianLife,
-	}, ManaSpendContext{}, excluded); err != nil {
+	}, EffectCostSpend(SpendPurposeUnknown), excluded); err != nil {
 		return &BlockTaxUnpaidError{Cost: price.Cost, Err: err}
 	}
 	if err := g.payBlockTaxLifeLocked(seat, source, price); err != nil {

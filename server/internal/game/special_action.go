@@ -1067,7 +1067,8 @@ func SpecialActionKindBuilt(kind SpecialActionKind) bool {
 }
 
 // specialActionSpendContext is what the mana a special action spends
-// is spent ON. The zero context — matching no restricted mana — for
+// is spent ON. An effect's cost (EffectCostSpend, #8371: no positive
+// restriction pays it, and a clause that forbids only casting does) for
 // every kind but unlock, whose cost is "an unlock cost" (CR 709.5e):
 // mana restricted to "unlock doors" pays it (Smoky Lounge, Creeping
 // Peeper), and mana restricted to casting does not (ADR 0103); turn
@@ -1083,7 +1084,9 @@ func specialActionSpendContext(kind SpecialActionKind) ManaSpendContext {
 	case SpecialActionForetell:
 		return ManaSpendContext{Purpose: SpendPurposeForetell}
 	}
-	return ManaSpendContext{}
+	// #8371: every other kind's cost (the planar die, Ignore, a
+	// pay-to-prevent) casts nothing.
+	return EffectCostSpend(SpendPurposeUnknown)
 }
 
 // SpecialActionSpendContext is specialActionSpendContext for the

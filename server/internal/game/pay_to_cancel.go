@@ -141,7 +141,7 @@ func (g *Game) performPayToCancelLocked(p *Player, id uuid.UUID, params SpecialA
 	if _, err := g.payAbilityManaCostLocked(p, dt.SourceCardID, name, cost, ActivateAbilityParams{
 		Strict:  params.Strict,
 		AutoTap: params.AutoTap,
-	}, ManaSpendContext{}, nil); err != nil {
+	}, EffectCostSpend(SpendPurposeUnknown), nil); err != nil {
 		return err
 	}
 	g.DelayedTriggers = slices.DeleteFunc(slices.Clone(g.DelayedTriggers), func(d *DelayedTrigger) bool { return d != nil && d.ID == id })

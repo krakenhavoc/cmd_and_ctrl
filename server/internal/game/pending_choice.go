@@ -5084,7 +5084,7 @@ func (g *Game) resolvePayUnless(choiceID, chooserID uuid.UUID, apply bool, tapID
 			return ErrInvalidParam
 		}
 		if p := g.playerByIDLocked(chooserID); p != nil {
-			spend := ManaSpendContext{Purpose: choice.PaySpendPurpose}
+			spend := EffectCostSpend(choice.PaySpendPurpose)
 			cost := g.costAsPaidByLocked(chooserID, spend, WaterbendReduced(frame.cost, 0, len(tapIDs)), 0)
 			_, life, err := g.strikePhyrexianLifeLocked(p, g.cardNameLocked(choice.Source), cost, spend, phyrexianLife, nil)
 			if err != nil {
@@ -5208,7 +5208,7 @@ func (g *Game) answerPayUnlessLocked(idx int, choice *PendingChoice, chooserID u
 	if apply {
 		if p := g.playerByIDLocked(chooserID); p != nil {
 			cost := WaterbendReduced(manaCost, 0, len(tapIDs))
-			paid, spent = g.payCostWithLifeSpendLocked(p, cost, choice.Source, unionIDs(tapIDs), phyrexianLife, choice.LifeCost, ManaSpendContext{Purpose: choice.PaySpendPurpose})
+			paid, spent = g.payCostWithLifeSpendLocked(p, cost, choice.Source, unionIDs(tapIDs), phyrexianLife, choice.LifeCost, EffectCostSpend(choice.PaySpendPurpose))
 			if paid {
 				g.payTapPermanentsCostLocked(chooserID, tapIDs)
 				// #5276, CR 701.67c: a waterbend payment (a ward's
@@ -5357,6 +5357,11 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 	// Study tax too — every cost the player pays. A narrowed grant
 	// (Oath of Nissa's planeswalker spells) does not: the zero context
 	// names no spell.
+	// #8371: a payment with no purpose of its own is an effect's cost,
+	// which mana that only may not CAST something pays (Powerstone).
+	if spend.Purpose == SpendPurposeUnknown {
+		spend = EffectCostSpend(SpendPurposeUnknown)
+	}
 	cost = g.costAsPaidByLocked(p.ID, spend, cost, 0)
 	cost, lifeOwed, err := g.strikePhyrexianLifeLocked(p, g.cardNameLocked(source), cost, spend, phyrexianLife, nil)
 	if err != nil {

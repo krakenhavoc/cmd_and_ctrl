@@ -358,10 +358,10 @@ func (e *enumerator) choiceMoves() bool {
 					branch := action.Either[i]
 					if branch.Kind == game.PayActionMana {
 						// #4566: a mana branch is affordable as a plain
-						// mana pay-unless is (zero spend context, #352),
-						// through the one probe every mana move asks.
+						// mana pay-unless is (an effect's cost, #352,
+						// #8371), through the one probe every mana move asks.
 						cost, err := game.ParseCost(branch.Mana)
-						if err != nil || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+						if err != nil || !e.canPay(cost, 0, game.EffectCostSpend(game.SpendPurposeUnknown)) {
 							continue
 						}
 					} else if !g.PayActionCanPayForEffect(c.Chooser, &branch) {
@@ -515,11 +515,12 @@ func (e *enumerator) choiceMoves() bool {
 				if c.PayTapCost().Empty() {
 					// The prompt's own spend context, matching
 					// payCostLocked: a pay-unless cost is neither a
-					// cast nor an activation, so restricted mana
-					// cannot fund it (#352) — except a cumulative
-					// upkeep's, whose purpose Snowfall's mana names
-					// (#6189).
-					spend := game.ManaSpendContext{Purpose: c.PaySpendPurpose}
+					// cast nor an activation, so mana restricted to
+					// either cannot fund it (#352), while mana that
+					// only may not cast something can (#8371,
+					// Powerstone); a cumulative upkeep's has the
+					// purpose Snowfall's mana names (#6189).
+					spend := game.EffectCostSpend(c.PaySpendPurpose)
 					canPay = e.canPay(cost, 0, spend)
 					if !canPay {
 						// ADR 0131 §2: a printed {B/P}, or a {B} under
@@ -1038,13 +1039,13 @@ func (e *enumerator) choiceMoves() bool {
 				// be. The queue offered only the ones the chooser could
 				// pay, but the board can move before the answer, so
 				// each is asked again here through the probe every
-				// pay_unless move asks (zero spend context, matching
-				// payCostLocked) and left out when it can no longer be
+				// pay_unless move asks (an effect's cost, matching
+				// payCostLocked, #8371) and left out when it can no longer be
 				// paid (#544). It carries its price as MoveCost.Mana.
 				price := moveCost(opt.LifeCost, 0)
 				if opt.ManaCost != "" {
 					cost, err := game.ParseCost(opt.ManaCost)
-					if err != nil || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+					if err != nil || !e.canPay(cost, 0, game.EffectCostSpend(game.SpendPurposeUnknown)) {
 						continue
 					}
 					if price == nil {
