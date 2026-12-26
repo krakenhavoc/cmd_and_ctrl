@@ -934,6 +934,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			if p.fogBeforeRemoval(st, src, row) {
 				return shieldLethalSave, "fog: sacrificed to prevent a lethal attack's combat damage"
 			}
+			// save_row_combat.go (Config.SaveRowsSaveCombatDeaths): after
+			// blocks, the bot's creatures this combat's damage kills.
+			if answerOnly {
+				if v, ok := p.saveRowCombatValue(st, src, row); ok {
+					return v, "save: keeps my creatures through combat damage"
+				}
+			}
 			if answerOnly && len(st.view.StackItems) == 0 {
 				return valueInResponse, "defensive answer: nothing on the stack to answer"
 			}

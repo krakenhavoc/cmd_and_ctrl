@@ -15,6 +15,14 @@ type SaveConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ShieldSavesCombatDeaths`.
 	ShieldSavesCombatDeaths bool
+	// SaveRowsSaveCombatDeaths prices an activation that declares
+	// `survive` for its controller's permanents (a Saves class: Selfless
+	// Spirit's sacrifice), once blockers are declared, by the bot's
+	// creatures the combat damage would kill (save_row_combat.go, #8491). Off
+	// (the baseline and `heuristic-without:SaveRowsSaveCombatDeaths`) it
+	// waited for a stack item, so Adeline and eleven blockers died with
+	// Selfless Spirit untapped.
+	SaveRowsSaveCombatDeaths bool
 	// ShieldsTakeTeamTricks makes a shield spell of an untargeted team
 	// indestructible or protection instant whose pump declares no amount,
 	// such as Make a Stand (shield_team_trick.go, #8205). On in
@@ -354,6 +362,7 @@ func saveDefaults(c *SaveConfig) {
 	c.PriceShieldSaves = true
 	// #8204: and by the creatures combat would kill.
 	c.ShieldSavesCombatDeaths = true
+	c.SaveRowsSaveCombatDeaths = true
 	// #8205: Make a Stand is such a shield.
 	c.ShieldsTakeTeamTricks = true
 	// #8217: and a Sawhorn Nemesis that chose the bot.
@@ -418,6 +427,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldsStand = false
 	c.PriceShieldSaves = false
 	c.ShieldSavesCombatDeaths = false
+	c.SaveRowsSaveCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
 	c.CountsDamageDoublers = false
 	c.ReadsStackAttackPumps = false
