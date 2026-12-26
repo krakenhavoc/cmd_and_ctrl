@@ -46,7 +46,7 @@ func isAttackBounce(card *protocol.CardView) bool {
 // the chance it is: zero with no opponent able to attack for the bot's
 // life.
 func (p *Policy) attackBounceHoldValue(st *state) (float64, float64) {
-	if p.lethalAttackReach(st) {
+	if p.heldLethalReach(st) {
 		return shieldLethalSave - st.w.Hand, holdLethalChance
 	}
 	return 0, 0

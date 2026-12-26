@@ -85,10 +85,10 @@ func plainFog(card *protocol.CardView, cp castParams) bool {
 // is, against the largest attack one opponent can make before the bot's
 // next turn. Zero when that costs less than half the bot's life.
 func (p *Policy) halfLifeFogHold(st *state) (float64, float64) {
-	if p.lethalAttackReach(st) {
+	if p.heldLethalReach(st) {
 		return shieldLethalSave - st.w.Hand, holdLethalChance
 	}
-	if st.costsHalfLife(p.attackReach(st)) {
+	if st.costsHalfLife(p.heldAttackReach(st)) {
 		return halfLifeSave - st.w.Hand, holdLethalChance
 	}
 	return 0, 0

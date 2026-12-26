@@ -643,7 +643,7 @@ func (p *Policy) shieldHoldValue(st *state) (float64, float64) {
 			wipe = holdWipeChance
 		}
 	}
-	if p.lethalAttackReach(st) {
+	if p.heldLethalReach(st) {
 		lethal = holdLethalChance
 	}
 	saved := wipe*board + lethal*shieldLethalSave
