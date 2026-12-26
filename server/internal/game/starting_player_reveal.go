@@ -141,7 +141,11 @@ func (g *Game) nextStartingPlayerOfferLocked(after int, origin uuid.UUID) (start
 // Caller must hold g.mu in write mode.
 func (g *Game) becomeStartingSeatLocked(seat int) {
 	old := g.StartingSeat
-	if seat == old || seat < 0 || seat >= len(g.Seats) {
+	if seat < 0 || seat >= len(g.Seats) {
+		return
+	}
+	// CR 805.3 (ADR 0248 §7): a team plays first, on its primary seat.
+	if seat = g.teamStartingSeatLocked(seat); seat == old {
 		return
 	}
 	if p := g.Seats[old]; p != nil && p.TurnsBegun > 0 {

@@ -329,6 +329,9 @@ func (g *Game) chooseNextTurnExceptLocked(declined []uuid.UUID) (paused bool) {
 			// CR 800.4k: their turn doesn't begin, so a debt they owe
 			// can never be spent.
 			g.dropTurnSkipsOfSeatLocked(seat)
+		} else if g.teamTurnPassesSeatLocked(seat) {
+			// CR 805.4 (ADR 0248 §7): the team takes its turn on its
+			// primary player's seat; this seat's turn is that one.
 		} else if source, ok := g.consumeTurnSkipLocked(seat); ok {
 			// CR 614.10a: a skipped turn is not taken. It does not
 			// count toward TurnsBegun (nothing began), so "until your
@@ -432,6 +435,11 @@ func (g *Game) noteTurnBegunLocked(seat int) {
 		return
 	}
 	g.Seats[seat].TurnsBegun++
+	// CR 805.4 (ADR 0248 §7): the team's turn is each of its players'
+	// turn, so "until your next turn" ends for both.
+	for _, q := range g.TeammatesLocked(g.Seats[seat]) {
+		q.TurnsBegun++
+	}
 }
 
 // onTurnBeganLocked clears the per-turn caches as a turn begins. It
@@ -501,6 +509,12 @@ func (g *Game) onTurnBeganLocked() {
 	if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) && g.Seats[g.Turn.ActiveSeat] != nil {
 		active := g.Seats[g.Turn.ActiveSeat]
 		active.UndosRemaining = g.Settings.UndoLimit
+		// ADR 0248 §7: the team's turn began for each of its players.
+		team := map[uuid.UUID]bool{active.ID: true}
+		for _, q := range g.activeTeammatesLocked() {
+			q.UndosRemaining = g.Settings.UndoLimit
+			team[q.ID] = true
+		}
 		// CR 302.6 keys summoning sickness to the controller's most
 		// recent turn beginning, not to the untap action. A skipped or
 		// canceled untap step (Stasis) must not leave last turn's
@@ -515,7 +529,7 @@ func (g *Game) onTurnBeganLocked() {
 				continue
 			}
 			for i := range zone.Cards {
-				if zone.Cards[i].Controller == active.ID {
+				if team[zone.Cards[i].Controller] {
 					zone.Cards[i].SummonedThisTurn = false
 				}
 			}

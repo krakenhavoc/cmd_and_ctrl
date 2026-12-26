@@ -1021,6 +1021,18 @@ func (g *Game) performUntapStepLocked(seat int) (paused bool) {
 	g.dayNightTurnCheckLocked()
 	g.RecomputeLayersIfStaleLocked()
 	ids := g.untapStepSetLocked(activePlayer)
+	// CR 805.4 (ADR 0248 §7): it is the team's untap step, so each
+	// teammate's permanents untap too (their phasing first, as above).
+	// The CR 502.3 determination below is asked of the active seat for
+	// the whole set.
+	for _, q := range g.activeTeammatesLocked() {
+		g.performPhasingLocked(q.ID)
+		g.RecomputeLayersIfStaleLocked()
+		ids = appendNewIDs(ids, g.untapStepSetLocked(q.ID))
+		g.consumeUntapSkipsLocked(q.ID)
+		g.consumePlayerUntapSkipsLocked(q.ID)
+		g.spendReturnsAtUntapLocked(q.ID)
+	}
 	// Markers are consumed for the actual step even when their card was
 	// already upright and therefore absent from this set. Kept before any
 	// emits so listeners cannot observe a half-used step.

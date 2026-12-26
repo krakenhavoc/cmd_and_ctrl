@@ -336,7 +336,7 @@ func (g *Game) defendedAttackersLocked(defender uuid.UUID) []*Card {
 		if c.AttackingTarget == uuid.Nil {
 			continue
 		}
-		if g.defendingPlayerForAttackerLocked(c) == defender {
+		if g.defendsAgainstLocked(c, defender) {
 			out = append(out, c)
 		}
 	}
@@ -365,7 +365,7 @@ func (g *Game) anyBlockRequirementLocked(defender uuid.UUID) bool {
 				}
 			}
 		}
-		if c.AttackingTarget != uuid.Nil && g.defendingPlayerForAttackerLocked(c) == defender {
+		if c.AttackingTarget != uuid.Nil && g.defendsAgainstLocked(c, defender) {
 			return true
 		}
 	}

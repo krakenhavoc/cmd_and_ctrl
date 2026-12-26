@@ -4952,7 +4952,9 @@ func (g *Game) SorcerySpeedOpenLocked(playerID uuid.UUID) bool {
 	if g.stackHasItemsLocked() {
 		return false
 	}
-	if g.activeSeatIDLocked() != playerID {
+	// CR 805.4a (ADR 0248 §7): under shared team turns either player of
+	// the active team may.
+	if !g.IsActiveTeamPlayerLocked(playerID) {
 		return false
 	}
 	return true
