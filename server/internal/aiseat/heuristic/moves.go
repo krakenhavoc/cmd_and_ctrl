@@ -2003,6 +2003,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
 		}
+		// #8414 (empty_cast.go): an "up to" spell cast with no target.
+		if untargetedEmptyCast(p.cfg, card, cp) {
+			return emptyReturnValue, "cast declined: with no target it does nothing"
+		}
 		// #8012 (own_return_value.go): and the creatures it returns.
 		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {
 			v += rv

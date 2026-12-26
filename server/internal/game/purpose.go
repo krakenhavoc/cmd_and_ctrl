@@ -328,7 +328,8 @@ type Purpose struct {
 	// was aimed at, so the reader asks whom. Refused off an activated row.
 	RemovesAttacker bool
 	// EmptyWhen names a board on which an activated row does nothing for
-	// its controller, so its cost buys nothing (#7613).
+	// its controller, so its cost buys nothing (#7613). On the card it is
+	// EmptyWithoutTargets alone (#8414).
 	EmptyWhen EmptyCase
 	// TargetMills is set on an activated row whose whole effect is that
 	// its target player mills that many cards (#7613): Nephalia
@@ -1842,12 +1843,18 @@ const (
 	// (Geier Reach Sanitarium), so with no other card in hand its
 	// controller keeps nothing.
 	EmptyWithoutHand EmptyCase = "without_hand"
+	// EmptyWithoutTargets: declared on a spell card, whose every target
+	// clause is "up to" and whose whole effect is on what they pick
+	// (Finale of Promise's "up to one target instant card and/or up to one
+	// target sorcery card from your graveyard"), so cast with no target it
+	// does nothing (#8414).
+	EmptyWithoutTargets EmptyCase = "without_targets"
 )
 
 // Known reports whether e is one of the declared cases.
 func (e EmptyCase) Known() bool {
 	switch e {
-	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand:
+	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand, EmptyWithoutTargets:
 		return true
 	}
 	return false

@@ -254,6 +254,13 @@ type GeneralConfig struct {
 	// stack, +1/+1 counters on a noncreature, a loot with no hand. Off
 	// (the baseline) such a row keeps its price.
 	RefuseEmptyWhen bool
+	// RefuseUntargetedEmptyCast prices below the pass the cast of a spell
+	// that declares it does nothing with no target (Purpose.EmptyWhen
+	// "without_targets": Finale of Promise) when the cast picks none
+	// (empty_cast.go, #8414). Off (the baseline, and the arena's
+	// `heuristic-without:RefuseUntargetedEmptyCast`) such a cast keeps the
+	// flat cast price, which climbs with X.
+	RefuseUntargetedEmptyCast bool
 	// PriceCastLockout charges a cast that bars the bot's other spells
 	// this turn (Conduit of Worlds' graveyard cast) the best spell from
 	// its hand or command zone it could pay for instead (cast_lockout.go,
@@ -494,6 +501,8 @@ func generalDefaults(c *GeneralConfig) {
 	// #7613: no activation that does nothing on this board, and no
 	// mana for a mill without a plan.
 	c.RefuseEmptyWhen = true
+	// #8414: nor a spell cast with no target when it does nothing then.
+	c.RefuseUntargetedEmptyCast = true
 	// #7643: a cast that is the turn's last costs the best it bars.
 	c.PriceCastLockout = true
 	c.IdleCombatRows = true
@@ -607,6 +616,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.RefuseEmptyActivations = false
 	c.RefuseEmptyCopyRows = false
 	c.RefuseEmptyWhen = false
+	c.RefuseUntargetedEmptyCast = false
 	c.PriceCastLockout = false
 	c.IdleCombatRows = false
 	c.PriceNamedOptions = false

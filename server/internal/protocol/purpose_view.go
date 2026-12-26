@@ -78,7 +78,8 @@ type PurposeView struct {
 	RemovesAttacker bool `json:"removes_attacker,omitempty"`
 	// EmptyWhen names the board on which an activated row does nothing
 	// (#7613): "without_combat", "under_own_copy", "on_noncreature" or
-	// "without_hand" (game.EmptyCase).
+	// "without_hand" (game.EmptyCase). On a spell card it is
+	// "without_targets" (#8414): cast with no target, it does nothing.
 	EmptyWhen string `json:"empty_when,omitempty"`
 	// TargetMills: the row's whole effect is that its target player mills
 	// that many cards (#7613): Nephalia Drownyard's 3.

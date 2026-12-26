@@ -29,11 +29,15 @@ import (
 // are made as each spell is cast, before the next one is, which is the
 // order the casts and copies could be answered in no differently: nothing
 // resolves in between.
+//
+// Cast with no target, both clauses picking none, it does nothing, which
+// the card declares (EmptyWhen "without_targets", #8414).
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d6fafb50-9531-4fbf-bb1e-ebb4dd39281c",
 		Name:         "Finale of Promise",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{EmptyWhen: game.EmptyWithoutTargets},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("up to one target instant card with mana value X or less from your graveyard",
 				effects.Instant(), effects.YouOwn()).WithCount(0, 1).WithManaValueAtMostX(),
