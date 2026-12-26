@@ -1204,6 +1204,11 @@ type tapSource struct {
 	Slots  []ProducedManaEntry
 	Frozen bool
 
+	// OffIdentity is a WUBRG bitmask of the colours outside the payer's
+	// commander colour identity (stampOffIdentity, #8559). The generic
+	// order counts them for nothing. Zero without a known identity.
+	OffIdentity uint8
+
 	// Sacrifices marks a source whose mana ability eats the source
 	// as part of its cost (#1215) — a Treasure, a Lotus Petal. The
 	// planner takes one only when nothing else can pay: it is the
@@ -1893,12 +1898,52 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		}
 	}
 	if landsOnly {
-		return out
+		return stampOffIdentity(out, identity)
 	}
 	// #5896: the costed pass walks the same piles for a card whose mana
 	// ability owes mana as well as its exile (Jack-o'-Lantern's "{1},
 	// Exile this card from your graveyard"), through the costed picker.
-	return gatherManaZoneSources(g, controller, excluded, wish.kindSet(), identity, priceProduction, costed, out)
+	return stampOffIdentity(gatherManaZoneSources(g, controller, excluded, wish.kindSet(), identity, priceProduction, costed, out), identity)
+}
+
+// stampOffIdentity marks the colours outside the payer's commander
+// colour identity on every candidate (tap65, #8559). Nothing in a
+// Commander deck has a pip of such a colour, so a source makes it only
+// for a generic cost: a stolen Castle Ardenvale's {W} in a Temur deck
+// (#6204), or a donated permanent. The generic order counts the colour
+// for nothing, as it counts {C}, so the Castle pays a generic before an
+// Island. A game with no commander, or one whose commander's colours are
+// unknown, is stamped with nothing and is unchanged.
+func stampOffIdentity(out []tapSource, identity commanderIdentity) []tapSource {
+	if identity.State != identityKnown || len(out) == 0 {
+		return out
+	}
+	var off uint8
+	for k, c := range "WUBRG" {
+		if !containsColor(identity.Colors, string(c)) {
+			off |= 1 << k
+		}
+	}
+	if off == 0 {
+		return out
+	}
+	for i := range out {
+		out[i].OffIdentity = off
+	}
+	return out
+}
+
+// genericColourCount is the number of colours in `had` that count in
+// the generic order: every one but those outside the payer's commander
+// identity (stampOffIdentity).
+func genericColourCount(had [5]bool, off uint8) int {
+	n := 0
+	for k, ok := range had {
+		if ok && off&(1<<k) == 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // gatherManaZoneSources is gatherTapSources' NON-BATTLEFIELD half
@@ -4146,6 +4191,7 @@ func tierForGeneric(s tapSource) int {
 // half for the same reason.
 func permanentGenericTiers(sources []tapSource) map[uuid.UUID]int {
 	colors := make(map[uuid.UUID][5]bool, len(sources))
+	off := make(map[uuid.UUID]uint8, len(sources))
 	for i := range sources {
 		had := colors[sources[i].CardID]
 		for _, slot := range sources[i].Slots {
@@ -4156,16 +4202,11 @@ func permanentGenericTiers(sources []tapSource) map[uuid.UUID]int {
 			}
 		}
 		colors[sources[i].CardID] = had
+		off[sources[i].CardID] = sources[i].OffIdentity
 	}
 	out := make(map[uuid.UUID]int, len(colors))
 	for id, had := range colors {
-		n := 0
-		for _, ok := range had {
-			if ok {
-				n++
-			}
-		}
-		out[id] = n
+		out[id] = genericColourCount(had, off[id])
 	}
 	return out
 }
