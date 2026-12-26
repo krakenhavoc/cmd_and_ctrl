@@ -91,7 +91,15 @@ func (p *Policy) CostFuelPrice(in aiseat.Input) legal.CostFuelOrder {
 		// proxy the rest of the policy uses. Zero for every other cost.
 		// #8143 (doomed_fuel.go): a permanent leaving anyway is offered first.
 		id := c.ID.String()
-		return p.doomedFuel(st, id, p.fuelValue(st, id)) - p.cfg.SpellPerMana*float64(c.Saves)
+		v := p.doomedFuel(st, id, p.fuelValue(st, id)) - p.cfg.SpellPerMana*float64(c.Saves)
+		if c.Discard {
+			// #8544 (discard_cost_gains.go): a discard cost's card is
+			// offered by what it loses less what it does in the
+			// graveyard, so Survival offers the Sheoldred an Exhume in
+			// hand returns, the payment discardsCost then prices.
+			v -= p.discardCostGains(st, []string{id})
+		}
+		return v
 	}
 }
 

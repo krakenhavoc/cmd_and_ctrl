@@ -934,6 +934,11 @@ type TargetCandidate struct {
 	// cost would TAP rather than spend (ADR 0135 §1: a tap alternative
 	// cost). The policy prices tapping it, not losing it.
 	Tap bool
+	// Discard is true when a CostFuelOrder is asked about a card an
+	// activated ability's discard cost would discard (#8544: Survival of
+	// the Fittest's "Discard a creature card"). The card goes to its
+	// owner's graveyard, so the policy may credit what it does there.
+	Discard bool
 	// Saves is how much generic mana spending this candidate saves the
 	// cast (ADR 0135 §4, owner decision 5): an emerge payment's
 	// reduction, the sacrificed permanent's mana value as the pricer
