@@ -46,6 +46,9 @@ export interface AppConfig {
   // option, on any deployment ("features.two_headed_giant"). False on
   // every failure path, which hides the option.
   twoHeadedGiant: boolean;
+  // #8523 (ADR 0250 §7): whether this server offers the Emperor option
+  // ("features.emperor"). False on every failure path.
+  emperor: boolean;
 }
 
 export const NO_FEATURES: DevFeatures = {
@@ -63,6 +66,7 @@ export const PROD_CONFIG: AppConfig = {
   shops: [],
   support: NO_SUPPORT,
   twoHeadedGiant: false,
+  emperor: false,
 };
 
 const store = guardedWritable<AppConfig>(PROD_CONFIG, "appConfig");
@@ -101,6 +105,15 @@ export const twoHeadedGiantOffered: Readable<boolean> = guardedDerived(
   false,
 );
 
+// emperorOffered is whether the create form and the table settings draw
+// the Emperor option (#8523).
+export const emperorOffered: Readable<boolean> = guardedDerived(
+  store,
+  ($c) => $c.emperor,
+  "emperorOffered",
+  false,
+);
+
 // parseConfig narrows an untrusted JSON body onto AppConfig. Anything
 // unexpected degrades to the production default rather than throwing,
 // so a server that grows a new field (or an older one that lacks a
@@ -118,10 +131,11 @@ export function parseConfig(body: unknown): AppConfig {
   >;
   // Not a dev surface: the server says whether it offers the option.
   const twoHeadedGiant = raw.two_headed_giant === true;
+  const emperor = raw.emperor === true;
   // Only the exact string "dev" opts in. Unknown env names are prod.
   if (b.env !== "dev") {
-    return shops.length > 0 || hasSupport || twoHeadedGiant
-      ? { ...PROD_CONFIG, shops, support, twoHeadedGiant }
+    return shops.length > 0 || hasSupport || twoHeadedGiant || emperor
+      ? { ...PROD_CONFIG, shops, support, twoHeadedGiant, emperor }
       : PROD_CONFIG;
   }
   return {
@@ -135,6 +149,7 @@ export function parseConfig(body: unknown): AppConfig {
     shops,
     support,
     twoHeadedGiant,
+    emperor,
   };
 }
 

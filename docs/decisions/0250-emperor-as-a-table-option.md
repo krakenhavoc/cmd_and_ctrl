@@ -1,0 +1,145 @@
+# ADR 0250 — Emperor as a table option (CR 809, 801, 804)
+
+**Status:** Accepted · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520), issue [#8523](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8523)).
+**Numbering:** checked on 2026-12-26 at 21:34Z after `git fetch --prune`, with the loop in [README.md](README.md#picking-a-number) over `docs/decisions/` on all 878 remote heads. The highest number in use was 0249 (Oathbreaker), and no comment on #8520–#8524 claimed a higher one, so this ADR is **0250**. Star ([#8524](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8524)) was asked on #8523 to take 0251 or higher.
+**Builds on:** [ADR 0248](0248-two-headed-giant-and-the-team-seam.md) (the team seam: `Player.Team`, `IsOpponent`, `AreTeammates`, the team's departure and win), [ADR 0231](0231-archenemy-as-a-table-option.md) (an option built before it is offered), [ADR 0093](0093-granted-abilities.md) (a layer-6 granted ability), [ADR 0148](0148-capacity-limits-for-a-public-launch.md) (the table-load cap) and [ADR 0041](0041-game-persistence.md) (additive snapshots).
+
+---
+
+## Context
+
+Ian asked for Emperor on 2026-12-26 (epic #8520), after Two-Headed Giant, whose team seam it reuses. It is the first table above four seats.
+
+The rules come from the pinned text (`MagicCompRules 20260925.txt`, "effective as of September 25, 2026", `work/s82-cards:cr.txt`). Every number below was checked against it:
+
+- **CR 809.1.** Two or more teams of three players each.
+- **CR 809.2.** Each team sits together. Its emperor sits in the middle, and the other two are generals.
+- **CR 809.3a.** The range of influence is limited to 2 for emperors and 1 for generals (rule 801).
+- **CR 809.3b.** Emperor games use the deploy creatures option (rule 804).
+- **CR 809.3c.** A player can attack only an opponent seated immediately next to them, a planeswalker that player controls, or a battle that player protects.
+- **CR 809.4.** Randomly determine which emperor goes first. Turn order goes to the players' left.
+- **CR 809.5a–c.** A team wins if its emperor wins, loses if its emperor loses, and draws if its emperor draws.
+- **CR 809.6a.** The seating puts no emperor within another emperor's range.
+- **CR 809.7.** A team's resources are not shared. Teammates may review each other's hands. Teammates can't manipulate each other's cards or permanents.
+- **CR 801.2.** A range of influence is measured in player seats, and it covers spells, abilities, effects, damage dealing, attacking, making choices and winning the game. **801.2b**: a player is always within their own range. **801.2c**: who is within each range is determined as each turn begins. **801.2d**: an object is within range if its controller is (a battle, also if its protector is).
+- **CR 801.3.** Creatures can attack only opponents within their controller's range.
+- **CR 801.4.** Objects and players outside a player's range can't be the targets of spells or abilities that player controls.
+- **CR 804.2.** Each creature has "{T}: Target teammate gains control of this creature. Activate only as a sorcery."
+- **CR 102.3.** A player's teammates are the other players on their team, and their opponents are every player not on it.
+- **CR 103.8c.** In a multiplayer game other than Two-Headed Giant, no player skips the draw step of their first turn.
+
+## Decision
+
+### 1. The option and the six-seat table
+
+`TableSettings.Emperor` (`emperor`, `omitempty`). It is locked at Start (`ErrEmperorLocked`), logged as the `emperor` settings line, and sent on the wire as `TableSettingsView.emperor`.
+
+- **Six seats.** `TableSettings.SeatCap()` is six with the option on and the format's otherwise. `MaxPlayers` stays 4: every other table is unchanged, and `MaxTableSeats` (6) sizes the per-seat arrays (earned designations, planar ascension). `AddPlayer` and the lobby's `max_seats` read `SeatCap`.
+- **Start refuses** a table without exactly six seats (`ErrEmperorSeats`, CR 809.1), and Emperor beside Archenemy or Two-Headed Giant (`ErrEmperorVariant`), since each seats the table its own way. Emperor is checked first.
+- **Patch refusals.** The option can't be turned on in a two-seat format (`ErrEmperorFormat`), and it can't be turned off while more seats are taken than the format has (`ErrFormatSeats`).
+- **Format.** Any multiplayer format. Commander's rules apply as usual: each player has their own life total (40) and their own commander damage (CR 903.10a), because CR 809.7 shares nothing.
+
+Only CR 809.1's standard size is built: two teams of three. CR 809.6's larger teams need a bigger table than this beta has.
+
+### 2. Teams, emperors and generals
+
+`Player.Team` comes from the seat, as in ADR 0248 §2: seats 0–2 are team 1 and seats 3–5 team 2. The middle seat of each, 1 and 4, is its emperor (`IsEmperorLocked`). Around the table that reads general, **emperor**, general, general, **emperor**, general. So the two teams' generals sit next to each other on both sides, and each emperor's range of 2 reaches both opposing generals but never the other emperor, which is CR 809.6a's seating.
+
+The lobby moves a player between roles by moving their seat (`SwapSeats`, from #8521). A bot can take any seat, so a bot can be an emperor or a general.
+
+The team seam needed one split. ADR 0248 read "the game has teams" as "the teams share life and turns". `teamsInPlayLocked` now means any teams, and `sharedTeamLocked` (`Game.SharesTeamTurns`) means Two-Headed Giant's shared life, poison and turns. Every shared-team rule asks the second:
+- shared turns, and the teammate as an active player;
+- the first-draw skip (CR 103.8b; Emperor follows 103.8c);
+- 15 poison;
+- the defending team's combined block (`DefendsWith`; at an Emperor table only the attacked player blocks, CR 802.4a);
+- one player's "can't lose" or "can't win" covering the team (`sharedTeammatesLocked`);
+- `GameView.teams` and `TurnView.active_team`.
+
+Hands follow CR 809.7: a teammate's hand is shown to its partners, through the same `teammateViewer` as CR 810.5.
+
+### 3. Range of influence: attacking and targeting
+
+`RangeOfInfluenceLocked(p)` is 2 for an emperor and 1 for a general, and 0 (no limit) at every other table. `WithinInfluenceLocked(of, who)` counts seats the shorter way round the table. A player is always within their own range (CR 801.2b).
+
+**Turn begin (CR 801.2c).** Distances are counted around `Game.InfluenceSeats`, the seats still in the game as the turn began, which `noteTurnBegunLocked` records. A general who leaves mid-turn therefore still stands between their emperor and the next seat until the next turn begins. From then on the emperor sits next to the opposing general.
+
+**This slice enforces two parts of CR 801:**
+- **Attacking (CR 809.3c, which is narrower than 801.3).** `mayAttackPlayerLocked` lets a player attack only an opponent at distance 1, or a planeswalker or battle whose defending player is at distance 1. `canAttackTargetLocked` and `AttackTargetsForEffect` both ask it. So the client's picker, the legal-move enumerator and the declaration verb agree. An emperor between two generals can't attack at all.
+- **Targeting (CR 801.4).** `canPlayerBeTargetedByLocked` and `canBeTargetedWithLocked` refuse a player or object outside the range of the source's controller. Those are the gates both the target enumeration and the legality check (at announce and on resolution, CR 608.2b) already go through. An object is placed with its controller on the battlefield and on the stack, and with its owner elsewhere. A battle is also in range through its protector (CR 801.2d). An ability on the stack is placed with its controller.
+
+**"Target opponent" (CR 102.3).** `effects.Opponent()` now asks `IsOpponent`, so at any team table a teammate is no longer a legal "target opponent". This is part of ADR 0248's slice 2b. At a free-for-all table it is "another player", as before.
+
+### 4. Turn order and the first turn (CR 809.4)
+
+Every player takes their own turn, and turns go to the left in seat order. There are no shared turns. The opening roll picks a seat at random, and that seat's team's emperor takes the first turn (`emperorStartingSeatLocked`, called where Two-Headed Giant's primary seat is). With teams of equal size, each emperor is equally likely to go first. No player skips their first draw (CR 103.8c).
+
+### 5. Winning and losing (CR 809.5)
+
+- **A team loses with its emperor (809.5b).** `teamLeavesWithLocked`, ADR 0248's one door for a team's departure, takes an emperor's teammates out with the same cause. A general who loses or concedes leaves alone (CR 800.4a), and their team plays on.
+- **A team wins with its emperor (809.5a).** The last team standing ends the game (ADR 0248 §4), and its players still in the game are the winners (`GameOutcome.WinnerSeats`). A general who had already lost stays lost (CR 104.3).
+- **The game-end gates are not shared.** A general's Platinum Angel doesn't keep the emperor in the game.
+- **Commander damage** is per player, as it is everywhere.
+
+### 6. Deploy creatures (CR 804.2)
+
+The rules, not a card, give every creature the ability. It is a layer-6 grant, built the same way cipher's is (ADR 0093; `cipher.go`):
+- `deployContinuousEffectsLocked` is one more source list in the layer pass. It applies `DeployCreaturesGrantKey` (`rules/deploy-creatures`) to every creature on the battlefield while an Emperor game is under way.
+- `effects/deploy_creatures.go` files the bundle under `game.GrantKey`, the way a counter kind files its bundles: `{T}`, `SorcerySpeed`, target a player who `Teammate()` admits, and an indefinite `GainControlForEffect` on resolution.
+- The key is an on-disk identity: a stack item and a snapshot name it, so it is never renamed.
+
+Since it is an ordinary activated ability, it uses the stack, can be responded to, and is re-checked as it resolves (CR 608.2b). The teammate must be in range (CR 801.4), and the creature arrives with summoning sickness (CR 302.6). Nothing new is persisted: the grant is re-derived from the setting on every layer pass. The closure ratchet doesn't move.
+
+### 7. Lobby and client: built, not yet offered
+
+The lobby takes `emperor` on `POST /games` and `PATCH /settings`. `GameMeta.emperor` and `max_seats` 6 come from the engine's settings, and `GET /config` reports `features.emperor`. The client has the create-form box and the settings-panel switch (`L.emperorSetting`), seat tiles that read "Emperor" or "General" (`L.emperorRole`, `L.generalRole`), and an Emperor or General tag on the board.
+
+**The option is not offered yet.** `game.EmperorOffered` is false. Until it flips, the lobby's settings route and the in-game `set_table_settings` action refuse the option (`ErrEmperorNotOffered`, 400), and the client doesn't draw the box. This is the same approach ADR 0231 took with Archenemy. The reason is the board: `seatPlacements` lays out at most three opponents (`next`, `across`, `across_next`), so at a six-seat table a player would see only three of their five opponents. A six-seat board layout is the next slice. Flipping the one constant offers the variant. Bots and the arena set the option on the engine directly.
+
+### 8. Wire and snapshot
+
+- `PlayerView.team`: 1 or 2, as at a Two-Headed Giant table.
+- `PlayerView.emperor`: true for the emperors.
+- `PlayerView.range_of_influence`: 2 or 1.
+- `TableSettingsView.emperor`.
+- `GameView.teams` and `TurnView.active_team` stay absent, since there are no shared totals or team turns.
+
+All of these are public, and absent at every other table.
+
+The snapshot adds `settings.emperor` and `influenceSeats`, alongside ADR 0248's `seats[].team`. Both are written only at an Emperor table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. A binary from before them restores an Emperor game as a team game without ranges, deploy or the emperor's loss rule. That is weaker, never stronger, until the next deploy.
+
+### 9. The bot
+
+`Config.EmperorAware` (on by default; the arena's `heuristic-without:EmperorAware`) does three things:
+- **It weights the emperors.** Each emperor's strength counts `EmperorWeight` (2) times in `ScoreEval`, and its threat counts the same in the opponent ranking. The bot's own emperor counts on its side and the other team's against it (CR 809.5a–b). The opposing emperor therefore ranks first as a focus whenever the rules let the bot reach it.
+- **The emperor deploys.** When the bot is an emperor with no opponent beside it to attack (CR 809.3c), it deploys its strongest creature to a general who has one (CR 804.2). A bot with no such reason never deploys. Without the switch the bot never deploys at all.
+- **Team play without shared life.** ADR 0248's team reads (`Config.TeamAware`) apply at an Emperor table with two exceptions. An attacker aimed at a teammate is not one aimed at the bot (no shared life). The teammate's creatures don't block for the bot, and the teammate's turn is not the bot's (no shared turns).
+
+Arena runs pass `--emperor` (`botarena.Config.Emperor`). The first three specs are one team and the last three the other. `EmperorTeamOrder` swaps the sides and turns the emperor's chair within each team over six games. The team tally and teammate fire are reported as for Two-Headed Giant.
+
+### 10. Capacity (ADR 0148)
+
+ADR 0148's load is per seat, so a six-seat table needs no new code: it weighs `2 + 6 × seat weight`.
+- A table of six humans weighs 8, against 6 for four humans.
+- A table of six bots weighs 14, against 10 for four bots. The default cap of 180 holds 12 six-bot tables instead of 18 four-bot ones.
+- A bot seat at an Emperor table is refused at the cap like any bot seat, and a create reserves its table's cost as before.
+
+The one change is in the measurement. ADR 0148's ceiling was found with four-bot tables, so if Emperor tables become common, a load test of six-bot tables should check the bot weight before the cap is trusted at them. No default changes now.
+
+### 11. Later slices
+
+1. **The six-seat board** (client), then flip `EmperorOffered` ([#8605](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8605)).
+2. **The rest of CR 801.** Until each lands, the per-table reading applies, which is weaker than the rules require, never stronger:
+   - "each opponent" and "each player" effects limited to the range (801.10), with ADR 0248's slice 2b adoption of `IsOpponent`;
+   - choices of a player or object (801.5);
+   - triggers whose event happens out of range (801.7);
+   - Auras and Equipment attached out of range (801.8, 801.9);
+   - "you win the game" making only the opponents in range lose (801.14);
+   - draws (801.15, 809.5c);
+   - activating an ability of an object out of range (801.6).
+3. **CR 809.7's "teammates can't manipulate each other's cards"**, beyond the deploy ability, which is allowed.
+
+## Consequences
+
+- An Emperor table is the first six-seat table. Every other table keeps MaxPlayers 4, and its snapshot is unchanged.
+- ADR 0248's team seam now separates having teams from sharing them. A later team variant picks which of the two it needs.
+- The variant is playable by bots, and measured in the arena, before humans can pick it. The board is the one thing left before it is offered.

@@ -216,11 +216,13 @@ func digest(r GameResult) GameDigest {
 // ADR 0052's "record with each run" list, minus the model's quant,
 // which no API exposes and an operator writes into Note.
 type ConfigSummary struct {
-	Seats      []SeatSpec    `json:"seats"`
-	Games      int           `json:"games"`
-	Seed       uint64        `json:"seed"`
-	Rotate     bool          `json:"rotate"`
-	Lockstep   bool          `json:"lockstep"` // Config.Lockstep: did the seeds fix the games, or only the deals?
+	Seats    []SeatSpec `json:"seats"`
+	Games    int        `json:"games"`
+	Seed     uint64     `json:"seed"`
+	Rotate   bool       `json:"rotate"`
+	Lockstep bool       `json:"lockstep"` // Config.Lockstep: did the seeds fix the games, or only the deals?
+	// Emperor is Config.Emperor: the run played Emperor tables (ADR 0250).
+	Emperor    bool          `json:"emperor,omitempty"`
 	TurnBudget int           `json:"turn_budget"`
 	Wall       time.Duration `json:"wall_ns"`
 	Stall      time.Duration `json:"stall_ns"`
@@ -262,6 +264,7 @@ func describeConfig(cfg Config) ConfigSummary {
 		MaxThink: cfg.MaxThink, Think: cfg.Think, MaxTokens: cfg.MaxTokens,
 		Routine: cfg.Models.Routine, Frontier: frontierOf(cfg),
 		HasIndex: cfg.Index != nil, ReplayDir: cfg.ReplayDir, Revision: revision(), Note: cfg.Note, Temperature: cfg.Temperature,
+		Emperor: cfg.Emperor,
 	}
 	if cfg.DecisionLog != nil {
 		c.DecisionLog = cfg.DecisionLog.Dir()
@@ -647,7 +650,11 @@ func (s Summary) Markdown() string {
 
 	if t := s.Teams; t != nil {
 		// teams.go: a Two-Headed Giant run.
-		b.WriteString("\n### Two-Headed Giant teams\n\n")
+		if c.Emperor {
+			b.WriteString("\n### Emperor teams\n\n")
+		} else {
+			b.WriteString("\n### Two-Headed Giant teams\n\n")
+		}
 		b.WriteString("| team | wins | of games | 95% CI |\n|---|---:|---:|---|\n")
 		labels := make([]string, 0, len(t.Wins))
 		for l := range t.Wins {

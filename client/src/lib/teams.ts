@@ -16,13 +16,43 @@ export function teamOfSeat(seat: number): 1 | 2 {
   return seat < 2 ? 1 : 2;
 }
 
+// Emperor teams (#8523, ADR 0250 §2): three adjacent seats, seats 1–3
+// and 4–6, the middle one of each its emperor and the other two its
+// generals, as the server seats them.
+
+/** The team of a 0-based seat at an Emperor table. */
+export function emperorTeamOfSeat(seat: number): 1 | 2 {
+  return seat < 3 ? 1 : 2;
+}
+
+/** Whether a 0-based seat is an emperor's at an Emperor table. */
+export function isEmperorSeat(seat: number): boolean {
+  return seat % 3 === 1;
+}
+
+/** The team of a 0-based seat at a team table, or undefined at any other. */
+export function teamOfTableSeat(
+  g: { two_headed_giant?: boolean; emperor?: boolean },
+  seat: number,
+): number | undefined {
+  if (g.emperor) return emperorTeamOfSeat(seat);
+  if (g.two_headed_giant) return teamOfSeat(seat);
+  return undefined;
+}
+
+/** The role label of a 0-based seat at an Emperor table, or undefined. */
+export function roleOfTableSeat(g: { emperor?: boolean }, seat: number): string | undefined {
+  if (!g.emperor) return undefined;
+  return isEmperorSeat(seat) ? L.emperorRole : L.generalRole;
+}
+
 /**
  * Whether the viewer may swap seats at this table: POST
  * /games/{id}/seats/swap's rule, the host, the creator or an admin, at
  * an unstarted Two-Headed Giant table.
  */
 export function canArrangeTeams(g: GameMeta, viewer: SeatRemovalViewer): boolean {
-  if (g.state !== "lobby" || g.two_headed_giant !== true) return false;
+  if (g.state !== "lobby" || (g.two_headed_giant !== true && g.emperor !== true)) return false;
   return viewer.isAdmin || viewer.mySeat?.is_host === true || g.is_creator === true;
 }
 
@@ -33,7 +63,7 @@ export function swapOptions(g: GameMeta, p: SeatInfo): { id: string; label: stri
     .sort((a, b) => a.seat - b.seat)
     .map((o) => ({
       id: o.player_id,
-      label: `Seat ${o.seat + 1} · ${L.teamName(teamOfSeat(o.seat))} · ${seatName(o)}`,
+      label: `Seat ${o.seat + 1} · ${L.teamName(teamOfTableSeat(g, o.seat) ?? teamOfSeat(o.seat))}${roleOfTableSeat(g, o.seat) ? ` · ${roleOfTableSeat(g, o.seat)}` : ""} · ${seatName(o)}`,
     }));
 }
 

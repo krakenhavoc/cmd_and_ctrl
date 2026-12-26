@@ -33,9 +33,9 @@
     type UploadDeckResponse,
   } from "../lib/api";
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
-  import { twoHeadedGiantOffered } from "../lib/env";
+  import { emperorOffered, twoHeadedGiantOffered } from "../lib/env";
   import { L } from "../lib/labels";
-  import { canArrangeTeams, swapOptions, teamOfSeat } from "../lib/teams";
+  import { canArrangeTeams, roleOfTableSeat, swapOptions, teamOfTableSeat } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
   import { SCHEDULE_NEW_HASH } from "../lib/scheduled";
@@ -331,6 +331,8 @@
   // #8521 (ADR 0248): a Two-Headed Giant table, drawn only where the
   // server offers it. Any format may play it (ADR 0248 §1).
   let wantTwoHeadedGiant = $state(false);
+  // #8523 (ADR 0250): an Emperor table, where the server offers it.
+  let wantEmperor = $state(false);
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
@@ -737,6 +739,7 @@
         results: $community.results === true && wantResults,
         planechase: wantPlanechase && newFormat === "commander",
         twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
+        emperor: $emperorOffered && wantEmperor && !wantTwoHeadedGiant,
         casual: wantCasual,
       });
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
@@ -1765,6 +1768,16 @@
             </span>
           </label>
         {/if}
+        {#if $emperorOffered}
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantEmperor} disabled={wantTwoHeadedGiant} />
+            <span>
+              {L.emperorSetting}
+              <span class="setup-sum">six seats, two teams of three, each guarding its emperor</span
+              >
+            </span>
+          </label>
+        {/if}
         {#if newFormat === "commander"}
           <label class="use-setup">
             <input type="checkbox" bind:checked={wantPlanechase} />
@@ -1950,7 +1963,8 @@
                         you={myNo === p.seat}
                         botChip={p.is_bot ? botChipText(p, botOptions?.tiers ?? []) : ""}
                         moment={shown ? { landed: shown.landed === p.seat } : undefined}
-                        team={g.two_headed_giant ? teamOfSeat(p.seat) : undefined}
+                        team={teamOfTableSeat(g, p.seat)}
+                        role={roleOfTableSeat(g, p.seat)}
                         swap={canArrangeTeams(g, { isAdmin, mySeat: mySeat(g) })
                           ? {
                               options: swapOptions(g, p),
@@ -1988,7 +2002,8 @@
                       <SeatTile
                         seat={i}
                         p={null}
-                        team={g.two_headed_giant ? teamOfSeat(i) : undefined}
+                        team={teamOfTableSeat(g, i)}
+                        role={roleOfTableSeat(g, i)}
                         oninvite={invitesPlayers(g)
                           ? (el) => toggleInviteMenu(g, el, i)
                           : undefined}

@@ -6479,6 +6479,12 @@ type Config struct {
 	// game (TeamOrder, teams.go), Pressure on, and each game's TeamFire
 	// and team winner in the Summary. Off by default.
 	TwoHeadedGiant bool
+	// Emperor plays every game as an Emperor table (CR 809, ADR 0250,
+	// #8523): the option on before any seat is added, six seats,
+	// cfg.Seats[0..2] one team and [3..5] the other, the middle chair of
+	// each its emperor (EmperorTeamOrder, teams.go), Pressure on, and the
+	// team tally and teammate fire in the Summary. Off by default.
+	Emperor bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -6492,7 +6498,7 @@ const (
 )
 
 func (c Config) withDefaults() Config {
-	if c.TwoHeadedGiant {
+	if c.TwoHeadedGiant || c.Emperor {
 		// teams.go: TeamFire is read off the pressure record.
 		c.Pressure = true
 	}
@@ -6528,8 +6534,11 @@ func (c Config) Validate() error {
 	if len(c.Seats) < 2 {
 		return fmt.Errorf("botarena: need at least 2 seats, got %d", len(c.Seats))
 	}
-	if len(c.Seats) > game.MaxPlayers {
-		return fmt.Errorf("botarena: %d seats, the engine seats at most %d", len(c.Seats), game.MaxPlayers)
+	if max := game.MaxPlayers; len(c.Seats) > max && !c.Emperor {
+		return fmt.Errorf("botarena: %d seats, the engine seats at most %d", len(c.Seats), max)
+	}
+	if c.Emperor && (len(c.Seats) != EmperorSeats || c.TwoHeadedGiant) {
+		return fmt.Errorf("botarena: an Emperor table seats %d and is no Two-Headed Giant table, got %d seats", EmperorSeats, len(c.Seats))
 	}
 	if c.Games < 1 {
 		return fmt.Errorf("botarena: need at least 1 game, got %d", c.Games)
@@ -7415,6 +7424,11 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	}
 
 	g := game.NewGame()
+	// ADR 0250: an Emperor table seats six, so the option comes before
+	// the seats.
+	if err := setEmperor(g, cfg.Emperor); err != nil {
+		return GameResult{}, err
+	}
 	for pos := 0; pos < n; pos++ {
 		spec := cfg.Seats[order[pos]]
 		list, err := seatDeck(cfg, spec)
@@ -10367,6 +10381,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 		if cfg.TwoHeadedGiant {
 			order = TeamOrder(i, cfg.Rotate)
 		}
+		if cfg.Emperor {
+			order = EmperorTeamOrder(i, cfg.Rotate)
+		}
 		res, err := Play(ctx, cfg, cfg.Seed+uint64(i), order)
 		if err != nil {
 			// Finalised exactly like the cancellation path above. The
@@ -10402,7 +10419,7 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 			sum.Autopass.merge(res.Autopass)
 		}
 		sum.Games = append(sum.Games, digest(res))
-		if cfg.TwoHeadedGiant {
+		if cfg.TwoHeadedGiant || cfg.Emperor {
 			sum.Teams = sum.Teams.add(res)
 		}
 	}
@@ -10423,6 +10440,9 @@ func finishSummary(sum *Summary, acc *runAcc, cfg Config, started time.Time) {
 		// teams.go: TeamOrder also cycles every four games, so the
 		// warning below holds as it is.
 		sum.Config.Chairs = TeamChairCounts(played, cfg.Rotate)
+	}
+	if cfg.Emperor {
+		sum.Config.Chairs = EmperorChairCounts(played, cfg.Rotate)
 	}
 	sum.Config.ChairWarning = ChairBalanceWarning(len(cfg.Seats), played, cfg.Rotate)
 }

@@ -1415,6 +1415,11 @@ type createGameRequest struct {
 	// A refusal (the option not offered yet) deletes the table, as a
 	// refused casual does.
 	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
+	// Emperor makes the table an Emperor table (#8523, ADR 0250),
+	// applied through the engine's UpdateSettings exactly as PATCH
+	// /games/{id}/settings with {"emperor": true} would. A refusal (the
+	// option not offered yet) deletes the table, as for Two-Headed Giant.
+	Emperor bool `json:"emperor,omitempty"`
 	// Casual turns on the "Casual: any card" option (seam S7-32,
 	// #8042), applied through the engine's UpdateSettings exactly as
 	// PATCH /games/{id}/settings with {"casual": true} would. A refusal
@@ -1731,6 +1736,19 @@ func createGameWith(limit, ipLimit *ratelimit.Limiter) lobbyHandler {
 				return terr
 			}
 			out.TwoHeadedGiant = true
+		}
+		if body.Emperor {
+			actor := uuid.Nil
+			if out.Seat != nil {
+				actor = out.Seat.PlayerID
+			}
+			on := true
+			if _, eerr := c.Lobby.UpdateSettings(meta.ID, actor, game.SettingsPatch{Emperor: &on}); eerr != nil {
+				_ = c.Lobby.Delete(meta.ID)
+				return eerr
+			}
+			out.Emperor = true
+			out.MaxSeats = game.EmperorSeats
 		}
 		if body.Casual {
 			// Seam S7-32 (#8042): before any deck is uploaded, so the
@@ -5400,6 +5418,10 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		// seats (CR 810.1) and without Archenemy.
 		errors.Is(err, game.ErrTwoHeadedGiantSeats),
 		errors.Is(err, game.ErrTwoHeadedGiantArchenemy),
+		// ADR 0250: an Emperor table starts with exactly six seats (CR
+		// 809.1) and no other seating variant.
+		errors.Is(err, game.ErrEmperorSeats),
+		errors.Is(err, game.ErrEmperorVariant),
 		// ADR 0216 §2: a Planechase table whose communal planar deck
 		// the server cannot build does not start.
 		errors.Is(err, game.ErrNoPlanarCards),
@@ -5448,11 +5470,12 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// disabling the control.
 	case errors.Is(err, game.ErrInvalidSetting),
 		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat),
-		errors.Is(err, game.ErrTwoHeadedGiantNotOffered):
+		errors.Is(err, game.ErrTwoHeadedGiantNotOffered),
+		errors.Is(err, game.ErrEmperorNotOffered), errors.Is(err, game.ErrEmperorFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
 		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrRanksLocked), errors.Is(err, game.ErrArchenemyLocked),
-		errors.Is(err, game.ErrTwoHeadedGiantLocked),
+		errors.Is(err, game.ErrTwoHeadedGiantLocked), errors.Is(err, game.ErrEmperorLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

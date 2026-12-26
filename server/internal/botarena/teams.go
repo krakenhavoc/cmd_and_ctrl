@@ -28,6 +28,59 @@ const TwoHeadedGiantSeats = game.TwoHeadedGiantSeats
 // 2 (ADR 0248's seating).
 func TeamOfPosition(p int) int { return p/2 + 1 }
 
+// TeamOfPositionAt is position p's team at a team table of `seats`
+// seats: TeamOfPosition at four, and at an Emperor table's six (ADR
+// 0250) p/3 + 1.
+func TeamOfPositionAt(p, seats int) int {
+	if seats == EmperorSeats {
+		return p/game.EmperorTeamSize + 1
+	}
+	return TeamOfPosition(p)
+}
+
+// EmperorSeats is the table size an Emperor game needs (CR 809.1: two
+// teams of three).
+const EmperorSeats = game.EmperorSeats
+
+// EmperorTeamOrder is TeamOrder for an Emperor run (ADR 0250): cfg.Seats
+// [0..2] are always one team and [3..5] the other. Over six games each
+// team sits on each side three times, and each spec of a team takes the
+// middle chair, the emperor's, once on each side. Without rotate it is
+// the identity.
+func EmperorTeamOrder(game int, rotate bool) []int {
+	out := []int{0, 1, 2, 3, 4, 5}
+	if !rotate {
+		return out
+	}
+	g := ((game % 6) + 6) % 6
+	shift := (g / 2) % 3
+	rot := func(base int) []int {
+		return []int{base + shift%3, base + (shift+1)%3, base + (shift+2)%3}
+	}
+	a, b := rot(0), rot(3)
+	if g&1 == 1 { // the teams change sides
+		a, b = b, a
+	}
+	return append(a, b...)
+}
+
+// EmperorChairCounts is ChairCounts for an Emperor run's EmperorTeamOrder.
+func EmperorChairCounts(games int, rotate bool) [][]int {
+	if games <= 0 {
+		return nil
+	}
+	out := make([][]int, EmperorSeats)
+	for k := range out {
+		out[k] = make([]int, EmperorSeats)
+	}
+	for i := 0; i < games; i++ {
+		for pos, k := range EmperorTeamOrder(i, rotate) {
+			out[k][pos]++
+		}
+	}
+	return out
+}
+
 // TeamOrder is the seating for game i of a Two-Headed Giant run: like
 // Order, TeamOrder(i, rotate)[p] is the spec in chair p, but cfg.Seats[0]
 // and [1] are always one team and [2] and [3] the other. Over four games
@@ -68,7 +121,8 @@ func TeamFireOf(r GameResult) TeamFire {
 	if r.Pressure == nil {
 		return f
 	}
-	mate := func(a, b int) bool { return a != b && TeamOfPosition(a) == TeamOfPosition(b) }
+	n := len(r.Seats)
+	mate := func(a, b int) bool { return a != b && TeamOfPositionAt(a, n) == TeamOfPositionAt(b, n) }
 	sum := func(m [][]int) int {
 		n := 0
 		for a := range m {
@@ -98,7 +152,7 @@ func TeamWinner(r GameResult) int {
 	}
 	team := 0
 	for _, w := range ws {
-		t := TeamOfPosition(w)
+		t := TeamOfPositionAt(w, len(r.Seats))
 		if team != 0 && t != team {
 			return 0
 		}

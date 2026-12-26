@@ -22,7 +22,7 @@ import "github.com/google/uuid"
 // keyword that the seat controls, unless a permanent already did.
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) planarEarnedDesignationKeysLocked(d *earnedDesignation, keyed *[MaxPlayers]uuid.UUID, waiting *[MaxPlayers]bool) {
+func (g *Game) planarEarnedDesignationKeysLocked(d *earnedDesignation, keyed *[MaxTableSeats]uuid.UUID, waiting *[MaxTableSeats]bool) {
 	if g.PlanarFaceUp == nil {
 		return
 	}
@@ -32,7 +32,7 @@ func (g *Game) planarEarnedDesignationKeysLocked(d *earnedDesignation, keyed *[M
 			continue
 		}
 		for s, p := range g.Seats {
-			if s >= MaxPlayers || !waiting[s] || p.ID != c.Controller {
+			if s >= MaxTableSeats || !waiting[s] || p.ID != c.Controller {
 				continue
 			}
 			if keyed[s] == uuid.Nil {

@@ -195,6 +195,11 @@ type GameMeta struct {
 	// ADR 0248): its seats pair into teams, the first two seats and the
 	// last two. A cache of the engine's table settings, like Format.
 	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
+	// Emperor is whether the table plays the Emperor variant (#8523, ADR
+	// 0250): six seats in two teams of three, seats 1–3 and 4–6, each
+	// with its emperor in the middle. A cache of the engine's table
+	// settings, like Format.
+	Emperor bool `json:"emperor,omitempty"`
 	// MaxSeats is how many seats the table's format has, omitted at a
 	// four-seat table.
 	MaxSeats int `json:"max_seats,omitempty"`

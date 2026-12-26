@@ -43,6 +43,15 @@ type GeneralConfig struct {
 	// no teams it changes nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
 	TeamAware bool
+	// EmperorAware plays an Emperor table (ADR 0250, #8523, emperor.go):
+	// an emperor's strength and threat count EmperorWeight times, since
+	// a team wins and loses with its emperor (CR 809.5a–b); and an
+	// emperor with no opponent beside it to attack (CR 809.3c) deploys
+	// its creatures to a general who has one (CR 804.2). Without it the
+	// bot never deploys. At any other table it changes nothing. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:EmperorAware`.
+	EmperorAware bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -572,6 +581,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
+	c.EmperorAware = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -678,6 +688,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
+	c.EmperorAware = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

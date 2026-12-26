@@ -898,6 +898,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// CR 702.99a (#3867): a card encoded on a creature gives it cipher's
 	// triggered ability. One more source list; see cipher.go.
 	out = append(out, g.cipherContinuousEffectsLocked()...)
+	// CR 804.2 (ADR 0250 §6): at an Emperor table every creature has the
+	// deploy ability. One more source list; see emperor.go.
+	out = append(out, g.deployContinuousEffectsLocked()...)
 	// S82 seam S10-14 (#6479): an Equipment's bonuses lent past the
 	// creature it equips (The Kami Knight). One more source list; see
 	// shared_equipment_bonuses.go.

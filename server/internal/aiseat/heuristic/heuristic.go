@@ -292,6 +292,10 @@ type state struct {
 	// teams is every seat's team at a team table, nil otherwise or with
 	// Config.TeamAware off (teams.go).
 	teams map[string]int
+	// sharedTeam is a team table whose teams share life and turns
+	// (Two-Headed Giant, CR 805, 810); false at an Emperor table, whose
+	// players keep their own (CR 809.7).
+	sharedTeam bool
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
@@ -737,6 +741,13 @@ func (p *Policy) newState(in aiseat.Input) *state {
 			st.teams = seatTeams(v)
 			st.evals = withTeammates(st.evals, st.mates)
 		}
+		// #8523: shared life and shared turns are Two-Headed Giant's
+		// (CR 805, 810), not every team's: an Emperor team has neither.
+		// Every team table but Emperor's is Two-Headed Giant's.
+		st.sharedTeam = st.mates != nil && !emperorTable(v)
+	}
+	if p.cfg.EmperorAware {
+		st.evals = withEmperors(st.evals, v)
 	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
@@ -760,7 +771,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	// #8521: under shared team turns the next turn may be the team's.
 	ns := nextTurnSeat(v)
-	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.sameTeam(v.Seats[ns].ID, st.me))
+	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || (st.sharedTeam && st.sameTeam(v.Seats[ns].ID, st.me)))
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
 	// #5405: an upkeep an effect added after a phase (Obeka, Splitter of
@@ -850,6 +861,39 @@ func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 // attack of a CR 508.1d requirement included, then chooses among the
 // rest, and the answer is mapped back onto in.Moves.
 func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
+	if emperorTable(&in.View) {
+		// emperor.go (#8523): deploy on purpose, or not at all.
+		if p.cfg.EmperorAware {
+			if i := deployMove(in); i >= 0 {
+				return aiseat.Decision{Index: i, Reason: "deploy: arm the general beside an opponent (CR 804.2, 809.3c)"}, nil, nil
+			}
+		}
+		run, idx := withoutDeployMoves(in)
+		d, plan, err := p.decideTeams(ctx, run)
+		return remapDecision(d, plan, idx), plan, err
+	}
+	return p.decideTeams(ctx, in)
+}
+
+// remapDecision maps a decision made on a filtered move list back onto
+// the original list's indices (idx nil: nothing was filtered).
+func remapDecision(d aiseat.Decision, plan []aiseat.PlanMember, idx []int) aiseat.Decision {
+	if idx == nil {
+		return d
+	}
+	if d.Index >= 0 && d.Index < len(idx) {
+		d.Index = idx[d.Index]
+	}
+	for i := range plan {
+		if plan[i].Index >= 0 && plan[i].Index < len(idx) {
+			plan[i].Index = idx[plan[i].Index]
+		}
+	}
+	return d
+}
+
+// decideTeams is decide without the team's own attacks (teams.go).
+func (p *Policy) decideTeams(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
 	if !p.cfg.TeamAware {
 		return p.decideAll(ctx, in)
 	}

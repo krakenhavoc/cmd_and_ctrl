@@ -625,6 +625,10 @@ func (g *Game) canBeTargetedByLocked(c *Card, zone ZoneKind, src TargetSource) b
 // canBeTargetedBy, because a rule about a graveyard is about a card the
 // object's own keywords never reach (CR 601.2c, 101.2).
 func (g *Game) canBeTargetedWithLocked(rs targetingRestrictions, c *Card, zone ZoneKind, src TargetSource) bool {
+	// CR 801.4 (ADR 0250 §3): nor can an object outside that range.
+	if !g.objectWithinInfluenceLocked(src.Controller, c, zone) {
+		return false
+	}
 	if rs.refuses(g, c, zone, src) {
 		return false
 	}

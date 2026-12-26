@@ -3396,6 +3396,14 @@ export interface PlayerView {
   // absent at a table without teams. life and poison already carry the
   // team's shared totals (CR 810.9a, 810.10a). Public.
   team?: number;
+  // ADR 0250 §8: true for a team's emperor at an Emperor table (CR
+  // 809.2); the team's other players are its generals. Absent
+  // elsewhere. Public.
+  emperor?: boolean;
+  // ADR 0250 §3: the player's range of influence in seats (CR 801.2,
+  // 809.3a), 2 for an emperor and 1 for a general; absent at a table
+  // without limited ranges. Public.
+  range_of_influence?: number;
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
@@ -8148,6 +8156,9 @@ export interface TableSettingsView {
   // once the game is active; the lobby refuses it until shared team turns
   // and its client land.
   two_headed_giant?: boolean;
+  // ADR 0250: the Emperor option (CR 809). Absent is off. Fixed once the
+  // game is active; the lobby refuses it until the board draws six seats.
+  emperor?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).

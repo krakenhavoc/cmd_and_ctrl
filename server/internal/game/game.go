@@ -22,6 +22,11 @@ const (
 	MaxPlayers = 4
 )
 
+// MaxTableSeats is the most seats any table has: an Emperor table's six
+// (CR 809.1, ADR 0250 §1). Every other table stays within MaxPlayers.
+// A per-seat array is sized by this.
+const MaxTableSeats = EmperorSeats
+
 // State is the lifecycle state of a game.
 type State string
 
@@ -144,6 +149,11 @@ type Game struct {
 	// Teams is each team's shared totals as of the last sync (ADR 0248
 	// §3, team.go), nil at a table without teams. Plain data.
 	Teams []TeamTotals
+	// InfluenceSeats is the seats in the game as this turn began, at an
+	// Emperor table (CR 801.2c, ADR 0250 §3): ranges of influence and
+	// "seated immediately next to" are counted around them. Zero at any
+	// other table. Plain data.
+	InfluenceSeats SeatSet
 
 	// Shared zones. Owner is uuid.Nil.
 	//
@@ -1627,7 +1637,7 @@ func (g *Game) AddPlayer(name string, deck []Card) (*Player, error) {
 	}
 	// The format's seat cap (ADR 0222 §1): four in Commander, as it
 	// always was, two at a Standard table.
-	if len(g.Seats) >= g.Settings.FormatSpec().MaxSeats {
+	if len(g.Seats) >= g.Settings.SeatCap() {
 		return nil, ErrGameFull
 	}
 
@@ -1801,6 +1811,11 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	}
 	if len(g.Seats) < MinPlayers {
 		return ErrNotEnoughPlayers
+	}
+	// ADR 0250 §1: an Emperor table is two teams of three, and seats
+	// the table its own way, so it is asked first.
+	if err := g.checkEmperorStartLocked(); err != nil {
+		return err
 	}
 	// ADR 0248 §1: a Two-Headed Giant table is two teams of two.
 	if err := g.checkTwoHeadedGiantStartLocked(); err != nil {

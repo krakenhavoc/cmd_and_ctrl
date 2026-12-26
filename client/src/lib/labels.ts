@@ -725,6 +725,27 @@ export const LABEL_SPECS = {
     owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
     doc: "the Two-Headed Giant table option (#8521, ADR 0248): the new-table form's box and the table settings switch, two teams of two with a shared life total; locked once the game starts; drawn only where the server offers it",
   }),
+  emperorSetting: label({
+    name: "Emperor variant",
+    kind: "text",
+    role: "checkbox",
+    owners: ["lib/components/TableSettingsPanel.svelte", "routes/Lobby.svelte"],
+    doc: "the Emperor table option (#8523, ADR 0250): the new-table form's box and the table settings switch, six seats in two teams of three with an emperor between two generals; locked once the game starts; drawn only where the server offers it",
+  }),
+  emperorRole: label({
+    name: "Emperor",
+    kind: "text",
+    role: "generic",
+    owners: ["lib/teams.ts", `${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on an emperor's seat at an Emperor table (CR 809.2, ADR 0250): the middle seat of a team, whose loss is the team's",
+  }),
+  generalRole: label({
+    name: "General",
+    kind: "text",
+    role: "generic",
+    owners: ["lib/teams.ts", `${BOARD}PlayerIdentity.svelte`],
+    doc: "the tag on a general's seat at an Emperor table (CR 809.2, ADR 0250): a team's outer seats, who guard the emperor",
+  }),
   teamName: dynamicLabel({
     stem: "Team ",
     match: "prefix",

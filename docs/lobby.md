@@ -1254,6 +1254,21 @@ since the engine's shared team turns and the client's team readout
 landed); a server that does not answers 400 (`two-headed giant is not
 offered on this server yet`), and the client does not draw it.
 
+`emperor` is optional. `true` makes the table an Emperor table (#8523,
+[ADR 0250](decisions/0250-emperor-as-a-table-option.md)): six seats in two
+teams of three, seats 1–3 and 4–6, each with its emperor in the middle seat,
+which the host arranges with the same seat swap. It raises the table's
+`max_seats` to 6, and is applied through the engine's settings exactly as
+`PATCH /games/{id}/settings` with `{"emperor": true}` would. It needs a
+multiplayer format (400, `emperor needs a multiplayer format`), can't be
+turned off while more seats are taken than the format has (422), and
+`start` refuses it without exactly six seats or beside Archenemy or
+Two-Headed Giant (409). `GET /config` reports whether the server offers it
+(`features.emperor`, `game.EmperorOffered`). It is **off** until the board
+can draw six seats (ADR 0250 §7): a server that does not offer it answers
+400 (`emperor is not offered on this server yet`), and the client does not
+draw it.
+
 `casual` is optional. `true` turns on the **Casual: any card** option (seam
 S7-32, #8042), applied through the engine's settings exactly as `PATCH
 /games/{id}/settings` with `{"casual": true}` would, before any deck is
@@ -2861,7 +2876,9 @@ Naming the same seat twice changes nothing. Returns the updated `GameMeta`.
 
 Seat order matters most at a Two-Headed Giant table
 ([ADR 0248](decisions/0248-two-headed-giant-and-the-team-seam.md)), whose teams come from
-the seat: the first two seats are one team and the last two the other.
+the seat: the first two seats are one team and the last two the other. At an
+Emperor table ([ADR 0250](decisions/0250-emperor-as-a-table-option.md)) seats 1–3 and
+4–6 are the teams, and the middle seat of each, 2 and 5, is its emperor.
 Seats close up when one is freed, so a swap is the move that always works.
 A bot joins a team by being added (it takes the next free seat) and then
 swapped.

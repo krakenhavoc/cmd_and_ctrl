@@ -117,6 +117,8 @@ type arenaFlags struct {
 	// (ADR 0248, #8521): --seats' first two specs one team, the last two
 	// the other.
 	twoHeadedGiant bool
+	// emperor plays every game as an Emperor table (ADR 0250, #8523).
+	emperor bool
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -161,6 +163,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	printJSON := fs.Bool("json", false, "print the summary as JSON to stdout")
 	oracleText := fs.Bool("oracle-text", false, "install the dump's Oracle text as the live server does (game.OracleRulesText, #7942), so smart auto-pass's readings of a spell's text (#7334, #7357, #7396, #7540) are measured; the text also feeds the engine, so it can change games: compare runs with the same setting. Needs --dump")
 	format := fs.String("format", "", "the table's format (ADR 0222 §1): empty for Commander, or a format name such as oathbreaker (ADR 0249), whose games need decks of that format")
+	emperor := fs.Bool("emperor", false, "play every game as an Emperor table (CR 809, ADR 0250): six seats, the first three specs one team and the last three the other in every game, the middle chair of each its emperor (--rotate swaps the teams' sides and turns the emperor's chair), pressure recorded, and the team tally and teammate fire in the report")
 	twoHeadedGiant := fs.Bool("two-headed-giant", false, "play every game as a Two-Headed Giant table (CR 810, ADR 0248): four seats, the first two specs one team and the last two the other in every game (--rotate swaps the teams' sides and chairs), pressure recorded, and the team tally and teammate fire in the report")
 	planechase := fs.Bool("planechase", false, "play every game as a Planechase table (ADR 0216): the table's Planechase option on, and the communal planar deck drawn from the dump's planes and phenomena, as the live server does. Needs --dump")
 	pressure := fs.Bool("pressure", false, "record per-seat pressure (#8030): each turn's attacks, damage, life loss, removal and targeting by source and victim seat, beside both threat reads' leader, in games.jsonl; `boteval pressure` sums it")
@@ -188,7 +191,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
 		decLog: *decLog, decMode: *decMode,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
-		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant,
+		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant, emperor: *emperor,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -366,7 +369,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		Temperature: a.temperature,
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
 		DecisionLog: dl, Log: log, Autopass: a.autopass, Pressure: a.pressure,
-		Planechase: a.planechase, Format: game.Format(a.format), TwoHeadedGiant: a.twoHeadedGiant,
+		Planechase: a.planechase, Format: game.Format(a.format), TwoHeadedGiant: a.twoHeadedGiant, Emperor: a.emperor,
 	}
 	// botarena.Config.Runner's zero BlockGrace means "production's
 	// 4s", so an operator asking for none has to be spelled with a

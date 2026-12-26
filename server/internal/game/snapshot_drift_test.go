@@ -148,6 +148,9 @@ var gameFields = plan(
 	// ADR 0248 §3: each team's shared totals as of the last sync. Plain
 	// data.
 	"Teams", carried, "",
+	// ADR 0250 §3: who was in the game as the turn began (CR 801.2c).
+	// Plain data.
+	"InfluenceSeats", carried, "",
 	// ADR 0059 Decisions 3 and 10: the rest of the turn and its phase-id
 	// counter. Plain data. planAt is derived: it names the cursor the
 	// plan describes, and restore stamps it from the restored cursor.

@@ -437,9 +437,12 @@ func (g *Game) noteTurnBegunLocked(seat int) {
 	g.Seats[seat].TurnsBegun++
 	// CR 805.4 (ADR 0248 §7): the team's turn is each of its players'
 	// turn, so "until your next turn" ends for both.
-	for _, q := range g.TeammatesLocked(g.Seats[seat]) {
+	for _, q := range g.sharedTeammatesLocked(g.Seats[seat]) {
 		q.TurnsBegun++
 	}
+	// CR 801.2c (ADR 0250 §3): who is within each player's range of
+	// influence is fixed as each turn begins.
+	g.noteInfluenceSeatsLocked()
 }
 
 // onTurnBeganLocked clears the per-turn caches as a turn begins. It

@@ -433,7 +433,15 @@ func AnotherTarget(build func(other CardPredicate) *game.TargetSpec) func(game.T
 
 // Opponent passes for players other than the caster.
 func Opponent() PlayerPredicate {
-	return func(_ *game.Game, caster uuid.UUID, p *game.Player) bool { return p.ID != caster }
+	// CR 102.3: at a table with teams a teammate is not an opponent (ADR
+	// 0248 §6, ADR 0250 §2). At a free-for-all table this is "another
+	// player", as it always was.
+	return func(g *game.Game, caster uuid.UUID, p *game.Player) bool {
+		if g == nil {
+			return p.ID != caster
+		}
+		return g.IsOpponent(caster, p.ID)
+	}
 }
 
 // --- spec constructors ------------------------------------------

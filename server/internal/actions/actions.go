@@ -2024,6 +2024,11 @@ func dispatch(g *game.Game, a Action) error {
 		// ADR 0248 §7: Two-Headed Giant is offered now that shared team
 		// turns and its client have landed; UpdateSettings still locks it
 		// at Start.
+		// ADR 0250 §7: Emperor is built but not offered until the board
+		// draws six seats.
+		if p.TurnsOnEmperor() && !game.EmperorOffered {
+			return game.ErrEmperorNotOffered
+		}
 		return g.UpdateSettings(a.Caller, p)
 
 	case TypeCounterSpell:

@@ -248,7 +248,17 @@ func validateFormat(f Format) error {
 func (g *Game) SeatCap() int {
 	g.mu.RLock()
 	defer g.mu.RUnlock()
-	return g.Settings.FormatSpec().MaxSeats
+	return g.Settings.SeatCap()
+}
+
+// SeatCap is how many seats a table with these settings has: its
+// format's (ADR 0222 §1), or the Emperor variant's six (CR 809.1, ADR
+// 0250 §1), which is the only table above MaxPlayers.
+func (s TableSettings) SeatCap() int {
+	if s.Emperor && s.FormatSpec().MaxSeats >= MaxPlayers {
+		return EmperorSeats
+	}
+	return s.FormatSpec().MaxSeats
 }
 
 // HasCommander reports whether any seat brought a commander: the

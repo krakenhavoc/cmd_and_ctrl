@@ -110,7 +110,7 @@ func (st *state) ally(id string) bool {
 // 810.4, 810.9), at its teammate. A planeswalker's or battle's ID is
 // neither.
 func (st *state) atUs(target string) bool {
-	return target != "" && (target == st.me || st.mates[target])
+	return target != "" && (target == st.me || (st.sharedTeam && st.mates[target]))
 }
 
 // mateCard reports whether permanent c is controlled by the bot's
@@ -202,5 +202,5 @@ func (st *state) isActive(id string) bool {
 	if as < 0 || as >= len(v.Seats) {
 		return false
 	}
-	return v.Seats[as].ID == id || st.sameTeam(v.Seats[as].ID, id)
+	return v.Seats[as].ID == id || (st.sharedTeam && st.sameTeam(v.Seats[as].ID, id))
 }

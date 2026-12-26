@@ -311,7 +311,7 @@ func (e *enumerator) combatMoves() {
 			// defending teammate with no attacker of its own still
 			// owes its declaration, so it must be offered "No blocks"
 			// (#8521: every 2HG table stalled here without this).
-			if d := g.DefendingPlayerForAttackerForEffect(c.InstanceID); d == e.seat || g.AreTeammates(d, e.seat) {
+			if g.DefendsWith(g.DefendingPlayerForAttackerForEffect(c.InstanceID), e.seat) {
 				attackers = append(attackers, c)
 			}
 		}

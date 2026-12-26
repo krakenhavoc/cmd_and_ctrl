@@ -305,7 +305,7 @@ func (g *Game) canLoseLocked(p *Player, cause LossCause) bool {
 	}
 	// CR 810.8a (ADR 0248 §4): "If an effect says that a player can't
 	// lose the game, that player's team can't lose the game."
-	for _, q := range g.TeammatesLocked(p) {
+	for _, q := range g.sharedTeammatesLocked(p) {
 		if !q.Eliminated && !g.playerCanLoseLocked(q, cause) {
 			return false
 		}
@@ -334,7 +334,7 @@ func (g *Game) playerCanLoseLocked(p *Player, cause LossCause) bool {
 func (g *Game) winGateLocked(p *Player) (source uuid.UUID, blocked bool) {
 	// CR 810.8a (ADR 0248 §4): "If an effect says that a player can't
 	// win the game, that player's team can't win the game."
-	for _, q := range g.TeammatesLocked(p) {
+	for _, q := range g.sharedTeammatesLocked(p) {
 		if q.Eliminated {
 			continue
 		}

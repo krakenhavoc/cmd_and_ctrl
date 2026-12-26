@@ -371,7 +371,18 @@
     <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
     <!-- #8521 (ADR 0248): the seat's Two-Headed Giant team. Teammates
          share their life and poison, so both show the team's totals. -->
-    {#if seat.team}
+    {#if seat.team && seat.range_of_influence}
+      <!-- #8523 (ADR 0250): an Emperor table's team and role. Nothing is
+           shared; the team loses when its emperor does (CR 809.5b). -->
+      <span
+        class="tag team"
+        data-dice-avoid
+        title={seat.emperor
+          ? `reaches ${seat.range_of_influence} seats each way; the team loses if this player loses`
+          : `reaches ${seat.range_of_influence} seat each way; guards the team's emperor`}
+        >{L.teamName(seat.team)} · {seat.emperor ? L.emperorRole : L.generalRole}</span
+      >
+    {:else if seat.team}
       <span
         class="tag team"
         data-dice-avoid
@@ -465,9 +476,11 @@
       onpointerdown={() => expand?.press(seat.id)}
       aria-label={attackTargetable
         ? `attack ${displayLabel}`
-        : seat.team
-          ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
-          : `${displayLabel}, ${seat.life} life`}
+        : seat.team && seat.range_of_influence
+          ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.emperor ? L.emperorRole : L.generalRole}, ${seat.life} life`
+          : seat.team
+            ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
+            : `${displayLabel}, ${seat.life} life`}
     >
       {#if isBot}
         <span class="avatar bot-mark" aria-hidden="true">

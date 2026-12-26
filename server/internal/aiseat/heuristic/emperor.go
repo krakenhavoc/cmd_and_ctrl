@@ -1,0 +1,200 @@
+package heuristic
+
+import (
+	"strings"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// emperor.go — the bot at an Emperor table (ADR 0250, #8523,
+// Config.EmperorAware).
+//
+// CR 809.5a–b: a team wins if its emperor wins and loses if its emperor
+// loses. A general is the emperor's guard: losing one is a setback,
+// losing the emperor is the game. So:
+//
+//   - every emperor's strength counts EmperorWeight times in ScoreEval,
+//     the bot's own team's emperor on the bot's side and the other team's
+//     against it, so a trade that hurts the opposing emperor (or spares
+//     the bot's) is worth more than the same trade on a general; and the
+//     opposing emperor ranks first in the threat model.
+//   - CR 809.3c lets a player attack only an opponent next to them, and
+//     an emperor starts between its two generals, so it can't attack at
+//     all. CR 804.2 gives every creature "{T}: Target teammate gains
+//     control of this creature. Activate only as a sorcery." The emperor
+//     hands its creatures to a general who has an opponent beside them;
+//     nobody else deploys, and the bot never deploys otherwise (a creature
+//     passed back and forth is a tapped creature twice).
+//
+// The team predicate itself is teams.go's (PlayerView.Team). Everything
+// here reads protocol.GameView; nothing imports internal/game (AGENTS.md
+// §5).
+
+// EmperorWeight is how much more an emperor's strength counts than a
+// general's (CR 809.5a–b: the team's fate is its emperor's).
+const EmperorWeight = 2.0
+
+// deployRefPrefix is the deploy ability's row ref: the bundle game
+// files as game.DeployCreaturesGrantKey ("rules/deploy-creatures"),
+// spelled as a granted-ability ref (ADR 0093 Decision 5).
+const deployRefPrefix = "grant:rules/deploy-creatures:"
+
+// deployParams is the part of an activate move the deploy filter reads.
+type deployParams struct {
+	SourceCardID string      `json:"source_card_id"`
+	Ref          string      `json:"ref"`
+	Targets      []targetRef `json:"targets"`
+}
+
+// isDeployMove reports whether m activates a creature's CR 804.2 deploy
+// ability.
+func isDeployMove(m legal.Move) bool {
+	if m.Kind != legal.KindActivate {
+		return false
+	}
+	return strings.HasPrefix(decode[deployParams](m.Params).Ref, deployRefPrefix)
+}
+
+// emperorTable reports whether the view is an Emperor table: some seat
+// has a limited range of influence.
+func emperorTable(v *protocol.GameView) bool {
+	for i := range v.Seats {
+		if v.Seats[i].RangeOfInfluence > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// hasAdjacentOpponent reports whether seat i has an opponent seated
+// immediately next to it among the players still in the game: the one
+// CR 809.3c lets it attack.
+func hasAdjacentOpponent(v *protocol.GameView, i int) bool {
+	var ring []int
+	for k := range v.Seats {
+		if !v.Seats[k].Eliminated {
+			ring = append(ring, k)
+		}
+	}
+	at := -1
+	for k, s := range ring {
+		if s == i {
+			at = k
+		}
+	}
+	if at < 0 || len(ring) < 2 {
+		return false
+	}
+	me := v.Seats[i].Team
+	for _, d := range []int{-1, 1} {
+		n := ring[(at+d+len(ring))%len(ring)]
+		if t := v.Seats[n].Team; n != i && (me == 0 || t != me) {
+			return true
+		}
+	}
+	return false
+}
+
+// deployMove is the deploy the bot makes now, or -1: the strongest
+// creature of a bot that has no opponent beside it, to a teammate who
+// has one (the emperor arming a general). It reads the moves the engine
+// offers, so timing (sorcery speed), the {T} cost and the target's range
+// are already the engine's.
+func deployMove(in aiseat.Input) int {
+	v := &in.View
+	me := in.Seat.String()
+	mi := -1
+	for i := range v.Seats {
+		if v.Seats[i].ID == me {
+			mi = i
+		}
+	}
+	if mi < 0 || hasAdjacentOpponent(v, mi) {
+		return -1
+	}
+	front := map[string]bool{}
+	for i := range v.Seats {
+		s := &v.Seats[i]
+		if s.ID != me && s.Team != 0 && s.Team == v.Seats[mi].Team && !s.Eliminated && hasAdjacentOpponent(v, i) {
+			front[s.ID] = true
+		}
+	}
+	if len(front) == 0 {
+		return -1
+	}
+	power := map[string]int{}
+	for i := range v.Battlefield.Cards {
+		c := &v.Battlefield.Cards[i]
+		power[c.InstanceID] = c.Power
+	}
+	best, bestPower := -1, 0
+	for i := range in.Moves {
+		if !isDeployMove(in.Moves[i]) {
+			continue
+		}
+		p := decode[deployParams](in.Moves[i].Params)
+		if len(p.Targets) != 1 || !front[p.Targets[0].ID] {
+			continue
+		}
+		// A creature with no power is no use at the front; it stays home.
+		if pw := power[p.SourceCardID]; pw > bestPower {
+			best, bestPower = i, pw
+		}
+	}
+	return best
+}
+
+// withoutDeployMoves is in without its deploy moves, and the map from
+// the kept moves' indices back to in.Moves' (nil when none was dropped).
+func withoutDeployMoves(in aiseat.Input) (aiseat.Input, []int) {
+	kept := make([]legal.Move, 0, len(in.Moves))
+	idx := make([]int, 0, len(in.Moves))
+	for i := range in.Moves {
+		if isDeployMove(in.Moves[i]) {
+			continue
+		}
+		kept = append(kept, in.Moves[i])
+		idx = append(idx, i)
+	}
+	if len(kept) == len(in.Moves) || len(kept) == 0 {
+		return in, nil
+	}
+	in.Moves = kept
+	return in, idx
+}
+
+// withEmperors is evals with each emperor's entry copied and marked
+// Emperor, so ScoreEval and Threat weigh it (the map and the other
+// entries are shared with the caller's).
+func withEmperors(evals map[string]*SeatEval, v *protocol.GameView) map[string]*SeatEval {
+	emperors := map[string]bool{}
+	for i := range v.Seats {
+		if v.Seats[i].Emperor {
+			emperors[v.Seats[i].ID] = true
+		}
+	}
+	if len(emperors) == 0 {
+		return evals
+	}
+	out := make(map[string]*SeatEval, len(evals))
+	for id, e := range evals {
+		if e != nil && emperors[id] {
+			cp := *e
+			cp.Emperor = true
+			e = &cp
+		}
+		out[id] = e
+	}
+	return out
+}
+
+// emperorScale is how much e's strength and threat count (EmperorWeight
+// for an emperor, 1 otherwise).
+func emperorScale(e *SeatEval) float64 {
+	if e != nil && e.Emperor {
+		return EmperorWeight
+	}
+	return 1
+}

@@ -691,6 +691,11 @@ func (g *Game) canPlayerBeTargetedByLocked(p *Player, src TargetSource) bool {
 	if p == nil {
 		return true
 	}
+	// CR 801.4 (ADR 0250 §3): a player outside the range of influence of
+	// the source's controller can't be its target.
+	if !g.WithinInfluenceLocked(src.Controller, p.ID) {
+		return false
+	}
 	// #5718: "players can't be the targets of spells or activated
 	// abilities" (Peace Talks) -- a table-wide record, asked before the
 	// player's own abilities (targeting_bar_table.go).
