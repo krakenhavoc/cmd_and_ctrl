@@ -127,6 +127,13 @@ type LifeWatch struct {
 	// gain life"), whatever else the row asks (the first time each turn,
 	// during your turn).
 	YouGain bool
+	// OpponentFirstLossOnTheirTurn: only an opponent of the row's
+	// controller losing life during their own turn, and only the first
+	// time that turn ("whenever an opponent loses life for the first time
+	// during each of their turns", Valgavoth, Harrower of Souls, #8580).
+	// Such a row triggers at most once a turn, on the active player's
+	// first loss.
+	OpponentFirstLossOnTheirTurn bool
 }
 
 // GraveyardWatch declares what a row that watches cards changing zones

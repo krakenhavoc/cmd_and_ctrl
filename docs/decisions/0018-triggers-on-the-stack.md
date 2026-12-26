@@ -8103,3 +8103,78 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fifth) — a "first time during each of their turns" life-loss row, read as one item of the batch (#8580) · Accepted · S75
+
+trig84's audit found Valgavoth, Harrower of Souls ("whenever an opponent loses life for the first time during each of
+their turns, put a +1/+1 counter on Valgavoth and draw a card") read as a reactor to any loss of life. Every batch that
+made the drawing opponent lose life asked "Valgavoth watches life totals": 9 prompts in 2 games, Scrawling Crawler's
+loss beside Fate Unraveler's damage on the same player. Its own row was a closure too (5 more).
+
+1. **`LifeWatch.OpponentFirstLossOnTheirTurn`.** A row that declares it promises its `AppliesTo` matches only an
+   opponent of its controller losing life during that opponent's own turn, the first time that turn. Valgavoth
+   declares it. `TestFirstLossLifeWatchRowsMatchOnlyTheirFilter` probes every declaration with its controller's loss,
+   the active opponent's gain, another opponent's loss and an opponent's loss on the controller's turn.
+2. **`inducedFirstLossItemsLocked`**, beside #8152's `inducedDrawItemsLocked`. When every item says whose life it
+   changes and the batch lowers the life of at most one player:
+   - if that player isn't the active player, isn't an opponent of the row's controller, or has lost life this turn
+     already, or nobody loses life, the row can't trigger and the reactor rule sets it aside;
+   - otherwise it triggers exactly once whatever the order, after whichever item makes the first loss. Its item is
+     built the way the harvester builds it and read as one more item of the batch, which must commute with all of
+     them, as #8152's draw items must. The row needs no "you may", target, mode, Build or intervening "if", and its
+     item must declare a footprint that changes no life total. An item that draws is refused while draw watchers'
+     items are already being read as part of the batch, because those were counted without its draw.
+
+   A batch that lowers two players' life, or a life total it doesn't name, keeps the reactor rule's prompt.
+3. Valgavoth's body is `Do(CounterOnThis{+1/+1, 1}, DrawCards{1})`. `CounterOnThis` goes through `AddCounter`, which
+   asks the #1432 new-object question, so it does what `B35PutCounterOnSelf` did.
+
+The other "first time each turn" life-loss rows in the catalog are "whenever **you** lose life for the first time each
+turn" (Vengeful Warchief, Gonti's Machinations, Intermediate Chirography). They aren't tied to the active player, so
+this flag doesn't cover them. A sibling flag could, with the same at-most-once argument. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_first_loss_8580_test.go`: on an opponent's turn, the Crawler's loss and the
+  Unraveler's damage on the drawing opponent under my Valgavoth give no prompt. Valgavoth gets one counter and I draw
+  one. After the opponent's first loss of the turn the batch doesn't ask either, and Valgavoth stays at one counter.
+  Two opponents drawing, so two players losing life, still asks. On the base the first two asked "Valgavoth watches
+  life totals."
+
+**Back-out.** Dropping the `inducedFirstLossItemsLocked` call brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-sixth) — "When you do, if this has N or more counters", declared while it can't happen (#8576) · Accepted · S75
+
+Earthbender Ascension's landfall ("put a quest counter on this enchantment. When you do, if it has four or more quest
+counters on it, put a +1/+1 counter on target creature you control. It gains trample until end of turn") made its
+reflexive trigger in an `Instruction`, which declares nothing. So every landfall batch with it asked "can't yet compare
+Earthbender Ascension's trigger": 30 prompts in 4 games, most beside Druid Class's gain.
+
+1. **`FootprintReflexiveIfSourceCounters`** (`effects.WhenYouDoIfSourceCounters`). It declares "When you do, if this
+   has N or more `Counter` counters on it" (CR 603.12, with the intervening "if" of CR 603.4). The reflexive trigger
+   isn't described: its target is chosen as it goes on the stack, above the batch's other items, so beside a token
+   maker or a counter doubler the order can show. The step is accepted only while the source, with the counters this
+   item's own `FootprintCounterOnSource` steps add (`triggerAccess.sourceCounters`), holds fewer than N. Then it can't
+   be made this resolution, and the row is a counter on itself. A source that has left can't make it.
+2. The step reads the source and marks the item `ownReads`, so the item isn't skipped as interchangeable. Any other
+   item that could put a counter on the source writes it and conflicts. That covers a second landfall of the same
+   Ascension beside another item, a proliferate, or a counter on a target. Two landfalls of one Ascension and nothing
+   else are identical items, whose order can't show.
+3. `effects.SourceHasCounters` is the shared check. `AirbenderAscensionCharged` now calls it.
+
+**Not shared with #8489's "when you do" (Aetherstorm Roc).** The Roc's reflexive trigger follows a payment that can
+always be made, so its steps would have to be declared. This step declares only when the reflexive trigger can't
+happen. A described reflexive item, read like #8152's induced items, would serve both and is left for #8489.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_reflexive_quest_8576_test.go`: with 0 or 2 quest counters, a land played
+  under Ascension and Druid Class gives no prompt. The counter lands, the gain happens, and no creature gets a
+  counter. With 3 or 5 it asks. With 2 and two lands entering together beside Druid Class, it asks. On the base the
+  first asked "can't yet compare Earthbender Ascension's trigger."
+- `effects/tests/ex/footprint_conformance_test.go`: a `WhenYouDoIfSourceCounters` case on a source with two quest
+  counters. A new `inert` mark holds a step that is declared only where it does nothing to emitting nothing and
+  declaring its source read.
+
+**Back-out.** Returning Earthbender Ascension's row to its `Instruction` brings the prompts back.

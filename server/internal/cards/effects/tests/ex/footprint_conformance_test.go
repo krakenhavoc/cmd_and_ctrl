@@ -105,6 +105,10 @@ type conformanceCase struct {
 	// something by the source's power instead, and holds it to declaring
 	// the source written.
 	silent bool
+	// inert is a step declared only where it does nothing
+	// (WhenYouDoIfSourceCounters below its threshold, #8576): it must
+	// emit nothing and declare its source read.
+	inert bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -151,6 +155,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"BecomeHeadChef":    {step: effects.BecomeHeadChef{}},
 	"GetPlayerCounters": {step: effects.GetPlayerCounters{Kind: effects.CounterAcorn, N: 2}},
 	"CounterOnThis":     {step: effects.CounterOnThis{Kind: game.CounterPlusOne, N: 2}},
+	// #8576: Earthbender Ascension's "When you do, if it has four or more
+	// quest counters on it", on a source with two: the step is declared
+	// only while it can't make its reflexive trigger, so it does nothing.
+	"WhenYouDoIfSourceCounters": {step: effects.WhenYouDoIfSourceCounters{Kind: "quest", AtLeast: 4,
+		Label: "conformance — when you do", Body: effects.AntManCounterBody}, inert: true,
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+			if err := g.AddCounterForEffect(src, "quest", 2); err != nil {
+				t.Fatalf("quest counters on the source: %v", err)
+			}
+		}},
 	// #8151: Thermo-Alchemist's "untap this creature", on a tapped source.
 	"UntapThis": {step: effects.UntapThis{}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
 		if err := g.TapTargetForEffect(src); err != nil {
@@ -760,6 +774,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if got := effectstest.EffectivePower(t, g, src); got <= pumpPower {
 					t.Errorf("the source's power went %d → %d: the probe did nothing, so it proves nothing", pumpPower, got)
+				}
+			case c.inert:
+				if len(emitted) > 0 {
+					t.Errorf("emitted %v: a step declared only where it does nothing did something", emitted)
+				}
+				if !decl.Reads[src] {
+					t.Error("the step reads its source's counters and does not declare it read")
 				}
 			case c.silent:
 				if powerAfter == powerBefore {

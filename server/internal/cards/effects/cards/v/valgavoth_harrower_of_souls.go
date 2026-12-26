@@ -29,6 +29,11 @@ import (
 // Life lost to a prevented or zero-point event never emits an event,
 // so it can't start the turn's count.
 //
+// The row declares its filter (LifeWatch.OpponentFirstLossOnTheirTurn,
+// #8580) and its steps (a counter on itself, a draw), so the
+// trigger-order check knows it triggers at most once a turn: a batch
+// whose losses all fall on one drawing opponent doesn't ask.
+//
 // The trigger declares SourceCounters 1 (judged58): what a sweep below
 // it on the stack leaves of Valgavoth counts the counter first.
 //
@@ -54,14 +59,10 @@ func init() {
 					}
 					return effects.B18LifeLostThisTurn(g, ev.Target) == lost
 				},
-				Key: "Valgavoth, Harrower of Souls — put a +1/+1 counter on it and draw a card",
-				Effect: effects.Do(
-					// The draw waits for a prompt the counter asks (CR 608.2c, #4155).
-					effects.Instruction(func(ctx *effects.Context) error {
-						return effects.B35PutCounterOnSelf(ctx.Game, ctx.Item)
-					}),
-					effects.DrawCards{N: 1},
-				),
+				Key:       "Valgavoth, Harrower of Souls — put a +1/+1 counter on it and draw a card",
+				LifeWatch: game.LifeWatch{OpponentFirstLossOnTheirTurn: true},
+				// The draw waits for a prompt the counter asks (CR 608.2c, #4155).
+				Effect: effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}, effects.DrawCards{N: 1}),
 			}, game.Purpose{SourceCounters: 1}),
 		},
 	})

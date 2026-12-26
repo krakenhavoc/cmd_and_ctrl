@@ -137,3 +137,42 @@ func (r ReflexiveTrigger) Apply(ctx *Context) error {
 func WhenYouDo(label string, body game.BodyRef) ReflexiveTrigger {
 	return ReflexiveTrigger{Label: label, Body: body}
 }
+
+// WhenYouDoIfSourceCounters is "When you do, if this has AtLeast or more
+// Kind counters on it, <Body>" (Earthbender Ascension's landfall, #8576):
+// the reflexive trigger (CR 603.12) is made only if the source is on the
+// battlefield with that many counters as this step runs, after the
+// parent's earlier steps have put theirs on it. That is the intervening
+// "if" (CR 603.4) checked as the trigger is made; the body checks it
+// again as it resolves.
+//
+// It declares game.FootprintReflexiveIfSourceCounters, which the
+// trigger-order check accepts only while the threshold can't be reached
+// this resolution. The reflexive trigger itself, a target chosen as it
+// goes on the stack above the batch's other items, is not described.
+type WhenYouDoIfSourceCounters struct {
+	Kind    string
+	AtLeast int
+	Label   string
+	Body    game.BodyRef
+}
+
+func (s WhenYouDoIfSourceCounters) Apply(ctx *Context) error {
+	if !SourceHasCounters(ctx.Game, ctx.Source(), s.Kind, s.AtLeast) {
+		return nil
+	}
+	return WhenYouDo(s.Label, s.Body).Apply(ctx)
+}
+
+func (s WhenYouDoIfSourceCounters) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintReflexiveIfSourceCounters, Counter: s.Kind, N: s.AtLeast},
+		s.Kind != "" && s.AtLeast > 0 && s.Label != "" && s.Body.Key() != ""
+}
+
+// SourceHasCounters reports whether the permanent id is on the
+// battlefield with n or more counters of kind on it: false once it has
+// left.
+func SourceHasCounters(g *game.Game, id uuid.UUID, kind string, n int) bool {
+	c, ok := g.LookupCardForEffect(id)
+	return ok && OnBattlefield(g, id) && c.Counters[kind] >= n
+}
