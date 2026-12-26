@@ -12,6 +12,15 @@ type BlockConfig struct {
 	// early and blocked nothing. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:FlashReleaseNeedsABlock`.
 	FlashReleaseNeedsABlock bool
+	// FlashReleaseSkipsRefusedTrades narrows FlashReleaseNeedsABlock's
+	// "kill it": a block that kills the attacker and loses the flash
+	// creature releases it only when the block decision would make that
+	// trade, by the life saved and the kill against the creature and
+	// cardTradeCost (flash_block_release.go's flashTradeTaken, #8420).
+	// Off (BaselineConfig and the arena's
+	// `heuristic-without:FlashReleaseSkipsRefusedTrades`) any trade
+	// releases it.
+	FlashReleaseSkipsRefusedTrades bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -722,6 +731,8 @@ func blockDefaults(c *BlockConfig) {
 	c.HorizonKeepsPlayableExile = true
 	// #7791: an attack releases it only for a block worth making.
 	c.FlashReleaseNeedsABlock = true
+	// #8420: and a trade only when the block would make it.
+	c.FlashReleaseSkipsRefusedTrades = true
 	// #7139: a planeswalker a block keeps alive is worth its board value at
 	// the loyalty left.
 	c.BlockKeepsWalkerAlive = true
@@ -961,6 +972,7 @@ func blockBaseline(c *BlockConfig) {
 	c.ShieldsMakeBlockers = false
 	c.HorizonKeepsPlayableExile = false
 	c.FlashReleaseNeedsABlock = false
+	c.FlashReleaseSkipsRefusedTrades = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.BlockPricesDeathTokens = false
