@@ -6469,6 +6469,12 @@ type Config struct {
 	// (ADR 0216). The caller installs game.PlanarCards; with none,
 	// Start refuses (game.ErrNoPlanarCards). Off by default.
 	Planechase bool
+	// TwoHeadedGiant plays every game as a Two-Headed Giant table (CR
+	// 810, ADR 0248, #8521): the table option on before Start, four seats,
+	// cfg.Seats[0] and [1] one team and [2] and [3] the other in every
+	// game (TeamOrder, teams.go), Pressure on, and each game's TeamFire
+	// and team winner in the Summary. Off by default.
+	TwoHeadedGiant bool
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -6482,6 +6488,10 @@ const (
 )
 
 func (c Config) withDefaults() Config {
+	if c.TwoHeadedGiant {
+		// teams.go: TeamFire is read off the pressure record.
+		c.Pressure = true
+	}
 	if c.TurnBudget <= 0 {
 		c.TurnBudget = defaultTurnBudget
 	}
@@ -6519,6 +6529,9 @@ func (c Config) Validate() error {
 	}
 	if c.Games < 1 {
 		return fmt.Errorf("botarena: need at least 1 game, got %d", c.Games)
+	}
+	if c.TwoHeadedGiant && len(c.Seats) != TwoHeadedGiantSeats {
+		return fmt.Errorf("botarena: a Two-Headed Giant table seats %d, got %d", TwoHeadedGiantSeats, len(c.Seats))
 	}
 	for i, s := range c.Seats {
 		if _, err := tiers.Parse(string(s.Tier)); err != nil {
@@ -7413,6 +7426,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		return GameResult{}, err
 	}
 	if err := setPlanechase(g, cfg.Planechase); err != nil {
+		return GameResult{}, err
+	}
+	if err := setTwoHeadedGiant(g, cfg.TwoHeadedGiant); err != nil {
 		return GameResult{}, err
 	}
 	// The same two-stream seeding the whole-game tests use, so an
@@ -10338,7 +10354,11 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 			finishSummary(&sum, acc, cfg, started)
 			return sum, err
 		}
-		res, err := Play(ctx, cfg, cfg.Seed+uint64(i), Order(len(cfg.Seats), i, cfg.Rotate))
+		order := Order(len(cfg.Seats), i, cfg.Rotate)
+		if cfg.TwoHeadedGiant {
+			order = TeamOrder(i, cfg.Rotate)
+		}
+		res, err := Play(ctx, cfg, cfg.Seed+uint64(i), order)
 		if err != nil {
 			// Finalised exactly like the cancellation path above. The
 			// games that DID play can be hours of evidence, and
@@ -10373,6 +10393,9 @@ func Run(ctx context.Context, cfg Config, sink func(GameResult)) (Summary, error
 			sum.Autopass.merge(res.Autopass)
 		}
 		sum.Games = append(sum.Games, digest(res))
+		if cfg.TwoHeadedGiant {
+			sum.Teams = sum.Teams.add(res)
+		}
 	}
 	finishSummary(&sum, acc, cfg, started)
 	return sum, nil
@@ -10387,5 +10410,10 @@ func finishSummary(sum *Summary, acc *runAcc, cfg Config, started time.Time) {
 	acc.fill(sum, len(cfg.Seats))
 	played := len(sum.Games)
 	sum.Config.Chairs = ChairCounts(len(cfg.Seats), played, cfg.Rotate)
+	if cfg.TwoHeadedGiant {
+		// teams.go: TeamOrder also cycles every four games, so the
+		// warning below holds as it is.
+		sum.Config.Chairs = TeamChairCounts(played, cfg.Rotate)
+	}
 	sum.Config.ChairWarning = ChairBalanceWarning(len(cfg.Seats), played, cfg.Rotate)
 }
