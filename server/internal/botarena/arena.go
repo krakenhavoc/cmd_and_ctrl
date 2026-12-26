@@ -6469,6 +6469,10 @@ type Config struct {
 	// (ADR 0216). The caller installs game.PlanarCards; with none,
 	// Start refuses (game.ErrNoPlanarCards). Off by default.
 	Planechase bool
+	// Format is the table's format (ADR 0222 §1), set in the lobby
+	// before the starting life: "" is Commander. An Oathbreaker run
+	// (ADR 0249) deals Oathbreaker decks.
+	Format game.Format
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -7408,6 +7412,11 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		if _, err := g.AddPlayer(name, list); err != nil {
 			return GameResult{}, fmt.Errorf("botarena: add player %s: %w", name, err)
 		}
+	}
+	// The format first: changing it resets the starting life to the
+	// format's own, which an explicit StartingLife then overrides.
+	if err := setFormat(g, cfg.Format); err != nil {
+		return GameResult{}, err
 	}
 	if err := setStartingLife(g, cfg.StartingLife); err != nil {
 		return GameResult{}, err

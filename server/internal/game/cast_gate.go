@@ -421,5 +421,10 @@ func (g *Game) CastGateLocked(caster uuid.UUID, card Card, zone ZoneKind, params
 	if cond := CastConditionFor(card); cond != nil && !cond(g, caster, card) {
 		return &CantCastError{Reason: CastConditionLabelFor(card)}
 	}
+	// ADR 0249: an Oathbreaker signature spell, only while its caster
+	// controls their Oathbreaker (oathbreaker.go).
+	if err := g.signatureSpellRefusalLocked(caster, card); err != nil {
+		return err
+	}
 	return nil
 }

@@ -41,7 +41,7 @@ import (
 //
 // Caller must hold g.mu.
 func (g *Game) damageCountsAsCommanderDamageLocked(ev *ReplacementEvent, t *damageTail, p *Player) {
-	if ev.DamageAmount <= 0 || p == nil {
+	if ev.DamageAmount <= 0 || p == nil || !g.commanderDamageCountsLocked() {
 		return
 	}
 	src := g.findBattlefieldCardLocked(ev.DamageSource)

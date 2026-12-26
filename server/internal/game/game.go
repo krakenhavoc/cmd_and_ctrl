@@ -1588,6 +1588,9 @@ func NewGame() *Game {
 		shieldCounterPreventsDamageReplacement,
 		// #4575, CR 122.1h. Appended, never inserted, for the same reason.
 		finalityCounterReplacement,
+		// ADR 0249: an Oathbreaker signature spell goes home from
+		// anywhere but the stack. Appended, never inserted.
+		signatureSpellZoneReplacement,
 	)
 	return g
 }
@@ -1933,6 +1936,8 @@ func (g *Game) beginPregameLocked() {
 		// own starting life total for the rest of the game.
 		p.Life = vanguardStartingLife(p, rankStartingLife(p, base)) + g.commanderPregameLifeLocked(p)
 		p.StartingLife = p.Life
+		// ADR 0249: an Oathbreaker table's signature spells.
+		g.stampSignatureSpellsLocked(p)
 		// S10-02: a new game asks its start-of-game choices afresh.
 		p.TypeEquivalences = nil
 		p.DeclinedTokenTreatments = nil
