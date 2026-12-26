@@ -1283,6 +1283,16 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Never weaker or stronger.** Ordering only (#1212). The candidates and the cost are the same, so no payment the planner finds is lost. Where the sources left can fund the ability, the utility source is kept back as before. Manual tapping is unchanged.
 
+### Amendment 2026-12-26: a costed plan is trimmed to its own permanents ([#8546](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8546))
+
+**Why.** `betterCostedLocked`'s climb leaves out one planned permanent at a time, and the costed planner then books a costed ability again over the rest. In tap64's audit (real catalog rows, every pre-tapped subset of each board tried), Swamp, Twilight Mire and Gruul Signet paid `{B}{R}` beside a Treasure and floated a `{G}`. With the Mire left out, the planner booked Swamp, Graven Cairns and the Signet, which also taps three, so Swamp into Graven Cairns, which pays exactly, was never tried. Every alternative also scored the same, and nothing preferred the plan that taps fewer permanents. The same shape funded Rakdos Signet from Sol Ring beside two Talismans of Impulse, floating a `{C}` where a Talisman's `{C}` funds it exactly.
+
+**What changes.** `trimCostedOwnLocked` (`autotap_costed_trim.go`) is #7320's `trimOwnLocked` for a costed plan. While the plan makes more than the cost, it solves over the plan's own permanents with one of them left out. It moves to the plan that taps fewer permanents, spends nothing the plan does not, and scores highest among those. The climb trims each alternative before it scores it. A plan that scores the same as the best so far is taken when it taps fewer permanents (`costedTrimBetter`). Last, after the swap, the best plan is itself trimmed.
+
+**Never weaker or stronger.** Ordering only: the same cost from a subset of the plan's own candidates, under the climb's thrift rule, carried out on a clone first (`planFundsLocked`). A caller's locks and exclusions are kept, the affordability probe skips it, and manual tapping is unchanged. On 6,000 random boards from tap64's pool, 4 payments changed. One taps one permanent fewer and floats nothing, and keeps both held cards payable. One taps one fewer and floats nothing, and its two held cards would then cost a Treasure or life, which the held-cards judge scores the same. Two swap one filter land or one Signet for another of the same yield.
+
+**Back-out** is in `tests/m/mana_filter_trim_test.go`. Dropping the trim fails `TestAutoTapFundsOneFilterLandExactlyBesideATreasure` (the Swamp and Blood Crypt orders) and `TestAutoTapFundsASignetFromATalismanBesideSolRing`. `TestAutoTapFundsOneFilterLandExactlyWithNoTreasure` is the guard and passes both ways.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
