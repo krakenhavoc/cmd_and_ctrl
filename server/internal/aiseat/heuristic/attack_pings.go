@@ -35,6 +35,11 @@ import (
 type attackPingRow struct {
 	dmg  int
 	cols []string
+	// loss is the life one firing makes the defender lose, no damage so
+	// no amplifier, and sub the attackers' subtype that fires it, ""
+	// for any (#8385: Sanctum Seeker's 1 for each attacking Vampire).
+	loss int
+	sub  string
 }
 
 // attackPingRows lists the bot's creature_attacks rows on the
@@ -53,8 +58,11 @@ func (st *state) attackPingRows() []attackPingRow {
 		}
 		for ri := range c.AbilityRows {
 			r := &c.AbilityRows[ri]
-			if r.Kind == "triggered" && r.Purpose != nil && r.Purpose.Fires == "creature_attacks" && r.Purpose.DamageDefender > 0 {
-				out = append(out, attackPingRow{dmg: r.Purpose.DamageDefender, cols: c.Colors})
+			if r.Kind != "triggered" || r.Purpose == nil || r.Purpose.Fires != "creature_attacks" {
+				continue
+			}
+			if pp := r.Purpose; pp.DamageDefender > 0 || pp.FiresSubtype != "" && pp.LoseLifeEachOpponent > 0 {
+				out = append(out, attackPingRow{dmg: pp.DamageDefender, cols: c.Colors, loss: pp.LoseLifeEachOpponent, sub: pp.FiresSubtype})
 			}
 		}
 	}
@@ -73,13 +81,9 @@ func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.Da
 	if len(rows) == 0 {
 		return 0
 	}
-	declared := 0
 	for _, a := range attackers {
 		if a.Controller != st.me {
 			return 0
-		}
-		if !strings.HasPrefix(a.InstanceID, "attack-token:") {
-			declared++
 		}
 	}
 	amps := st.ampsOf(st.me)
@@ -88,7 +92,18 @@ func attackPings(st *state, attackers []*protocol.CardView, extra []*protocol.Da
 	}
 	total := 0
 	for _, r := range rows {
-		total += declared * ampDamage(r.dmg, r.cols, amps)
+		declared := 0
+		for _, a := range attackers {
+			if !strings.HasPrefix(a.InstanceID, "attack-token:") && spellOfFiresSubtype(a, r.sub) {
+				declared++
+			}
+		}
+		if r.dmg > 0 {
+			total += declared * ampDamage(r.dmg, r.cols, amps)
+		}
+		if r.sub != "" {
+			total += declared * r.loss
+		}
 	}
 	return total
 }

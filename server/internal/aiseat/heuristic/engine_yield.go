@@ -153,6 +153,9 @@ func (st *state) firingRowYield(cfg Config, c *protocol.CardView, pp *protocol.P
 			}
 		}
 		return v
+	case "creature_attacks":
+		// #8385 (subtype_triggers.go): Sanctum Seeker's Vampires.
+		return st.subtypeAttackYield(cfg, c, pp, once)
 	case "opponent_cast":
 		// #6719 (draw_engines.go): Rhystic Study.
 		return st.opponentCastYield(cfg, once, len(st.opps))

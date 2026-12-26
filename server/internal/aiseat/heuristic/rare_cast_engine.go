@@ -74,7 +74,7 @@ func (st *state) rareEngineValue(cfg Config, c *protocol.CardView, looked []*pro
 			return 0, false
 		}
 		once := st.castFiring(cfg, r.Purpose)
-		held, seen, of, faceDown := st.seenOfKind(r.Purpose.CastSpells, looked)
+		held, seen, of, faceDown := st.seenOfKind(r.Purpose.CastSpells, r.Purpose.FiresSubtype, looked)
 		if once <= 0 || faceDown || seen < rareCastSeen || float64(of) >= rareCastShare*float64(seen) {
 			return 0, false
 		}
@@ -90,7 +90,7 @@ func (st *state) rareEngineValue(cfg Config, c *protocol.CardView, looked []*pro
 // (seen), how many of them are spells of kind (of), and how many of those
 // are in its hand (held). faceDown reports a face-down permanent it
 // controls.
-func (st *state) seenOfKind(kind string, but []*protocol.CardView) (held, seen, of int, faceDown bool) {
+func (st *state) seenOfKind(kind, sub string, but []*protocol.CardView) (held, seen, of int, faceDown bool) {
 	count := func(c *protocol.CardView, hand bool) {
 		if c.Name == "" || c.IsToken || c.FaceDown || isLand(c) || c.Owner != st.me {
 			return
@@ -101,7 +101,7 @@ func (st *state) seenOfKind(kind string, but []*protocol.CardView) (held, seen, 
 			}
 		}
 		seen++
-		if castKindMatches(c, kind) || (kind == "colorless_creature" && castsFaceDown(c)) {
+		if (castKindMatches(c, kind) || (kind == "colorless_creature" && castsFaceDown(c))) && spellOfFiresSubtype(c, sub) {
 			of++
 			if hand {
 				held++

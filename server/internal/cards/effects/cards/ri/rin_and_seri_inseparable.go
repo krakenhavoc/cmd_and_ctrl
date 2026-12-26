@@ -25,10 +25,13 @@ func init() {
 		Name:         "Rin and Seri, Inseparable",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.OfCreatureType("Dog"), "Rin and Seri, Inseparable — create a 1/1 green Cat creature token",
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.OfCreatureType("Dog"), "Rin and Seri, Inseparable — create a 1/1 green Cat creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Cat"), N: 1})),
-			effects.WheneverYouCast(effects.OfCreatureType("Cat"), "Rin and Seri, Inseparable — create a 1/1 white Dog creature token",
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Dog", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.OfCreatureType("Cat"), "Rin and Seri, Inseparable — create a 1/1 white Dog creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Dog"), N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Cat", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}{G}{W}, {T}: Rin and Seri deals damage to any target equal to the number of Dogs you control. You gain life equal to the number of Cats you control.",

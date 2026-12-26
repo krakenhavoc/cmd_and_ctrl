@@ -21,7 +21,9 @@ func init() {
 		Name:         "Jarvis, Earth's Mightiest Butler",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.HasSubtype("Hero"), "Jarvis — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.HasSubtype("Hero"), "Jarvis — draw a card", effects.Do(effects.DrawCards{N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Hero", Draws: 1}),
 		},
 	})
 }

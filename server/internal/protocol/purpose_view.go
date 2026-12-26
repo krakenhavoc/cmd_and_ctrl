@@ -599,6 +599,11 @@ type PurposeView struct {
 	// "colorless_creature" (#7331) spells; empty is any spell. Not an
 	// amount: Priced ignores it.
 	CastSpells string `json:"cast_spells,omitempty"`
+	// FiresSubtype narrows a "you_cast" row to spells of a subtype (a
+	// creature type, or an Aura) and a "creature_attacks" row to attacking
+	// creatures of it (#8385): Deeproot Waters "Merfolk", Sanctum Seeker
+	// "Vampire". Not an amount: Priced ignores it.
+	FiresSubtype string `json:"fires_subtype,omitempty"`
 	// Manifests is the cards one firing manifests from the top of the
 	// controller's library, each a face-down 2/2 (#7331, CR 701.40a).
 	// Read by the cast engines' prices alone: Priced ignores it.
@@ -1013,7 +1018,7 @@ func (p *PurposeView) Priced() bool {
 	// How often a row fires is not what it does, and a card's counter
 	// statics are read by the permanent's cast price alone (#6595).
 	q.Fires, q.DoublesPlusOneCounters, q.CreatureEntryCounters = "", false, 0
-	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells = 0, false, ""
+	q.AttackersAtLeast, q.OncePerTurn, q.CastSpells, q.FiresSubtype = 0, false, "", ""
 	q.AttackerMinPower = 0
 	// And an attack trigger's counted damage, by the attack it adds to
 	// (#7638, attack_counted_damage.go).
@@ -2116,6 +2121,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		OwnReturnDraws:              p.OwnReturnDraws,
 		SacrificedNoncreatureToken:  p.SacrificedNoncreatureToken,
 		CastSpells:                  p.CastSpells,
+		FiresSubtype:                p.FiresSubtype,
 		Manifests:                   p.Manifests,
 		DamageEachOpponentCastMV:    p.DamageEachOpponentCastMV,
 		TargetCounters:              p.TargetCounters,

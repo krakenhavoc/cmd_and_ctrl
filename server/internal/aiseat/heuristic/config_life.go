@@ -132,6 +132,14 @@ type LifeConfig struct {
 	// `heuristic-without:PriceSubtypeDrains`) the drain is not seen, as
 	// before it was declared.
 	PriceSubtypeDrains bool
+	// PriceSubtypeTriggers reads a trigger narrowed to a creature subtype
+	// (Purpose.FiresSubtype, subtype_triggers.go, #8385): Deeproot Waters'
+	// token for each Merfolk spell as a cast engine, and Sanctum Seeker's
+	// drain for each attacking Vampire in the Seeker's cast price and in
+	// the swing. Off (BaselineConfig and
+	// `heuristic-without:PriceSubtypeTriggers`) such a row reads as
+	// undeclared, as before it was declared.
+	PriceSubtypeTriggers bool
 	// PriceLifeShareLoss prices a permanent whose enters effect makes
 	// each player lose a share of their life (Purpose.EachPlayerLosesLifeShare,
 	// Dire Fleet Ravager's third, #8333): each opponent's loss at
@@ -353,6 +361,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.DevotionDrains = true
 	// #8385: Malakir Bloodwitch's drain by the Vampires.
 	c.PriceSubtypeDrains = true
+	// #8385: Deeproot Waters' Merfolk and Sanctum Seeker's Vampires.
+	c.PriceSubtypeTriggers = true
 	// #8333: Dire Fleet Ravager's third of each player's life.
 	c.PriceLifeShareLoss = true
 	// #6762: a locked life total and protection from everything.
@@ -443,6 +453,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.NextSpellLifeShare = 0
 	c.DevotionDrains = false
 	c.PriceSubtypeDrains = false
+	c.PriceSubtypeTriggers = false
 	c.PriceLifeShareLoss = false
 	c.PunisherKillsSeat = false
 	c.LifeGainReadsLock = false

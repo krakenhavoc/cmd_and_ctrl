@@ -577,6 +577,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #7823: a multikicker's payoff reads as it did before.
 		in.View = withoutKickedEach(in.View)
 	}
+	if !p.cfg.PriceSubtypeTriggers {
+		// #8385: a trigger narrowed to a subtype reads as undeclared.
+		in.View = withoutSubtypeTriggers(in.View)
+	}
 	v := &in.View
 	st := &state{
 		landChoices:        in.Moves,

@@ -1020,6 +1020,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	default:
 		fail("sets CastSpells to an unknown kind of spell " + strconv.Quote(p.CastSpells) + " (#7080)")
 	}
+	if p.FiresSubtype != "" && p.Fires != game.FiresYouCast && p.Fires != game.FiresCreatureAttacks {
+		fail("sets FiresSubtype on a row that fires neither on its controller casting a spell nor on each creature its controller attacks with (#8385)")
+	}
 	if p.DamageEachOpponentCastMV && p.Fires != game.FiresYouCast {
 		fail("sets DamageEachOpponentCastMV on a row that does not fire on its controller casting a spell (#7080)")
 	}

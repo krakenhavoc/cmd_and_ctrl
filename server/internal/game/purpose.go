@@ -1101,6 +1101,13 @@ type Purpose struct {
 	// (Alchemist's Talent 3) is any spell that mana from a Treasure was
 	// spent to cast. CastSpellsColorlessCreature (#7331) is Ugin's Mastery's.
 	CastSpells string
+	// FiresSubtype narrows a you_cast row to spells of a subtype, a
+	// creature type or Kor Spiritdancer's Aura, and a creature_attacks row
+	// to attacking creatures of it (#8385): Deeproot Waters' "whenever you
+	// cast a Merfolk spell" is "Merfolk", Sanctum Seeker's "whenever a
+	// Vampire you control attacks" is "Vampire". Refused unless Fires is
+	// one of those two.
+	FiresSubtype string
 	// Manifests is the cards one firing manifests from the top of its
 	// controller's library (#7331, CR 701.40a): Ugin's Mastery 1. Each is
 	// a face-down 2/2 creature and no token, so Tokens and CreatureTokens
@@ -3786,6 +3793,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.ReflectsDamageOf = cmp.Or(p.ReflectsDamageOf, o.ReflectsDamageOf)
 	out.SacrificerPoison, out.SacrificedNoncreatureToken = p.SacrificerPoison, p.SacrificedNoncreatureToken
 	out.CastSpells = p.CastSpells
+	out.FiresSubtype = p.FiresSubtype
 	out.PlayerSacrifices = cmp.Or(p.PlayerSacrifices, o.PlayerSacrifices)
 	out.SacrificedWithout = cmp.Or(p.SacrificedWithout, o.SacrificedWithout)
 	if out.Fires == "" {
@@ -3795,6 +3803,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.GainLifeThatMuch = o.GainLifeThatMuch
 		out.SacrificerPoison, out.SacrificedNoncreatureToken = o.SacrificerPoison, o.SacrificedNoncreatureToken
 		out.CastSpells = o.CastSpells
+		out.FiresSubtype = o.FiresSubtype
 	}
 	out.DamageEachOpponentCastMV = p.DamageEachOpponentCastMV || o.DamageEachOpponentCastMV
 	out.TargetCounters = p.TargetCounters + o.TargetCounters

@@ -25,9 +25,11 @@ func init() {
 		Name:         "Lys Alana Huntmaster",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.Optional(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17ElfSpellCastByYou(ev, source, g)
 			}, "Lys Alana Huntmaster — create a 1/1 green Elf Warrior", effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1})), "Lys Alana Huntmaster — create a 1/1 Elf Warrior?"),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Elf", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }

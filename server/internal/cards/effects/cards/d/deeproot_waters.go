@@ -39,7 +39,9 @@ func init() {
 		Name:         "Deeproot Waters",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Subtype("Merfolk"),
+			// #8385: what each Merfolk spell gives, so the bot prices the
+			// engine by the Merfolk it casts after it.
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Subtype("Merfolk"),
 				"Deeproot Waters — create a 1/1 blue Merfolk with hexproof",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.CreateToken{
@@ -48,6 +50,8 @@ func init() {
 						N:          1,
 					}.Apply(effects.NewContext(g, item))
 				}),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Merfolk", Tokens: 1, CreatureTokens: 1,
+					CreatureTokenPower: 1, CreatureTokenToughness: 1, CreatureTokenKeywords: "hexproof"}),
 		},
 	})
 }
