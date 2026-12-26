@@ -709,7 +709,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// enters purposes (Old One Eye's Tyranid).
 			v += p.searchEntersValue(st, ch, c)
 			if byHand {
-				v += st.tutorHandValue(p.cfg, ch, c, &answers)
+				// #8528 (tutor_reanimation.go): a reanimation spell is
+				// worth the creature it would return.
+				v += max(st.tutorHandValue(p.cfg, ch, c, &answers), p.tutorReanimationValue(st, c))
 				continue
 			}
 			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {

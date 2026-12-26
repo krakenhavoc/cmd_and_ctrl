@@ -72,6 +72,14 @@ type CardFlowConfig struct {
 	// that says "revealed, to hand" or nothing, so its pick was priced as
 	// a board piece. On in DefaultConfig; off in BaselineConfig.
 	TutorPicksReadSearchDest bool
+	// TutorPricesReanimation prices a targeted reanimation spell a tutor
+	// to hand offers (Dread Return, Reanimate, Animate Dead) at the best
+	// creature card it would return from the bot's own graveyard, past
+	// the ones the reanimation spells already in hand take
+	// (tutor_reanimation.go, #8528). Off, Razaketh took Grave Titan over
+	// Dread Return with Elesh Norn in the graveyard. On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:TutorPricesReanimation`.
+	TutorPricesReanimation bool
 	// TutorPicksSkipTutors caps an instant or sorcery tutor offered by a
 	// tutor's pick to hand or top below the best other card the same
 	// search could take (tutor_chain.go, #8471): #8456's keep floor priced
@@ -641,6 +649,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorPicksByHand = true
 	// #8411: whatever the search's source, by where it puts the card.
 	c.TutorPicksReadSearchDest = true
+	// #8528: and a reanimation spell by the creature it would return.
+	c.TutorPricesReanimation = true
 	// #8471: and a tutor it finds is worth less than what that would find.
 	c.TutorPicksSkipTutors = true
 	// #7623: removal picked into hand is worth what it removes.
@@ -751,6 +761,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
 	c.TutorPicksReadSearchDest = false
+	c.TutorPricesReanimation = false
 	c.TutorPicksSkipTutors = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false
