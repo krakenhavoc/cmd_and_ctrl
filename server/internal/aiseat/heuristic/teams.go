@@ -79,11 +79,25 @@ func (st *state) mate(id string) bool {
 // sameTeam reports whether seats a and b are different players of one
 // team, read with Config.TeamAware (st.mates is nil without it).
 func (st *state) sameTeam(a, b string) bool {
-	if st.mates == nil || a == b {
+	if st.teams == nil || a == b {
 		return false
 	}
-	ta := teamOf(st.view, a)
-	return ta != 0 && ta == teamOf(st.view, b)
+	ta := st.teams[a]
+	return ta != 0 && ta == st.teams[b]
+}
+
+// seatTeams is every seat's team off the wire, nil at a table with none.
+func seatTeams(v *protocol.GameView) map[string]int {
+	var out map[string]int
+	for i := range v.Seats {
+		if s := &v.Seats[i]; s.Team != 0 {
+			if out == nil {
+				out = map[string]int{}
+			}
+			out[s.ID] = s.Team
+		}
+	}
+	return out
 }
 
 // ally reports whether seat id is the bot or its teammate.

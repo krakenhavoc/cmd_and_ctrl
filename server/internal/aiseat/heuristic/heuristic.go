@@ -289,6 +289,9 @@ type state struct {
 	// mates is the bot's teammates at a team table (teams.go, #8521,
 	// Config.TeamAware); nil at a free-for-all table.
 	mates map[string]bool
+	// teams is every seat's team at a team table, nil otherwise or with
+	// Config.TeamAware off (teams.go).
+	teams map[string]int
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
@@ -726,6 +729,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	}
 	if p.cfg.TeamAware {
 		st.mates = teamMates(v, st.me)
+		if st.mates != nil {
+			st.teams = seatTeams(v)
+		}
 	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
