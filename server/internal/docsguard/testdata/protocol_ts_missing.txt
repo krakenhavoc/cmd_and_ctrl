@@ -184,6 +184,7 @@ SweepView.spares_chosen_type
 TargetMaxByPickView
 TargetPurposeView.animates
 TargetPurposeView.copies
+TargetPurposeView.counters_per_controlled
 TargetPurposeView.damage_is_cast_mv
 TargetPurposeView.exile_counter_at
 TargetPurposeView.flickers

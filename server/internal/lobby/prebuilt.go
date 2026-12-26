@@ -45,6 +45,10 @@ type prebuiltDeckInfo struct {
 	// "standard", or omitted for Commander. The picker offers the
 	// decks of the table's format.
 	Format string `json:"format,omitempty"`
+	// Preview marks a deck built around spoiled cards of a set that is
+	// not out yet (decks.Deck.Preview, #8363): it plays only at a Casual
+	// table, and the picker says so. Omitted for every other deck.
+	Preview bool `json:"preview,omitempty"`
 	// Colors is the deck's colour identity as single WUBRG letters,
 	// so the picker can render pips without parsing the list.
 	Colors []string `json:"colors,omitempty"`
@@ -110,6 +114,7 @@ func prebuiltDeckCatalog(c Config) []prebuiltDeckInfo {
 			Summary:        d.Summary,
 			Commander:      d.Commander.Name,
 			Format:         format,
+			Preview:        d.Preview,
 			Colors:         colors,
 			CommanderCards: commanderCards,
 			CardCount:      d.Size(),

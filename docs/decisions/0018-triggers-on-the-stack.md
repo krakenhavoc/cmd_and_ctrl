@@ -7954,3 +7954,49 @@ is used up once its object is on the battlefield, and so can't go on a row that 
 - `TestEntersRowsMatchOnlyTheirOwnEntry` probes every `OwnEntry` row's entry condition against other objects entering.
 
 **Back-out.** Dropping the field brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-eighth) — proliferate, with a footprint (#8464) · Accepted · S75
+
+The trig71 audit (#8464) found Evolution Sage's "Landfall — proliferate" asking beside other landfall rows (seed
+7172004 T5–T7): "The game can't yet compare Evolution Sage's trigger with the others". To proliferate is to choose any
+number of permanents and players that have a counter, and give each another counter of each kind already there
+(CR 701.34a). So the step reads every counter on the board and on every player as it resolves, and writes the ones
+chosen. The number follows roll-up 117's sixty-seventh (#8498). No other remote branch used sixty-eighth.
+
+1. **`FootprintProliferate`** ("proliferate"): the item's controller proliferates once. Every permanent with a counter
+   now is read and written, and its counters are recorded (`countersOn`), so a "whenever counters are put on this"
+   row is read as for any counter step. The step emits `EventCounterPlaced`, `EventPlayerCounterPlaced` and
+   `EventProliferate`, so a counter watcher or a "whenever you proliferate" row is the reactor rule's.
+2. **The set.** `triggerAccess.counterSetReads` marks the read of the whole set. An item ties with it, as a reactor
+   naming the proliferating card, if it can change what may be chosen (`counterSetSeesLocked`): it puts a counter on a
+   permanent or a player (energy and player counters included), puts a permanent onto or off the battlefield, writes a
+   permanent, or changes the rules. A player who could leave the game takes their permanents and counters with them, so
+   the elimination rule counts the set read as it counts a board condition. A gain, a draw, a mill, a scry or an exile
+   from a library touches none of these.
+3. **The pick.** The choice is made as the item resolves. As with the sixty-first's mana colour, a choice made after its
+   controller has seen a hidden card can follow that card. So the step also ties with an item that touches that
+   player's library, hand or graveyard, draws for them, or has a step in `footprintReveals`. `footprintDecides` counts
+   it, so an optional item beside it asks as before.
+4. **Refusals.** The step is refused, and the item is undescribed, while a counter it could add has a rule of its own: a
+   poison counter on a player still in the game (CR 704.5c), a -1/-1 counter or another that lowers toughness on a
+   permanent (CR 704.5f, CR 704.5q), a lore counter (CR 714.2b), or charge counters on a Spacecraft (its station).
+5. **The primitive.** `effects.Proliferate` declares the step for its plain form only: no explicit choice, no other
+   proliferating player and no `ThenTail`. Evolution Sage's row declares it, with no change to its label or slot, so its
+   catalog ref is unchanged.
+
+**Not covered.** Evolution Sage beside Valakut Exploration and Courser of Kruphix, the batch #8464 names, still asks:
+Valakut's exile shows the Sage's controller a card before they choose (rule 3). Whether a proliferate choice should be
+exempt from the pick rule is an owner question on #8464. "Proliferate twice" and a proliferate with a tail (Tezzeret's
+Gambit's draw) keep asking. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `Proliferate` over a creature with a +1/+1 counter and a player with
+  an experience counter, every candidate chosen, stays within its declaration. The probe answers a proliferate prompt.
+- `effects/tests/to/trigger_independence_proliferate_8464_test.go`: Evolution Sage's row declares one proliferate step.
+  Beside Courser of Kruphix, and beside Lotus Cobra, a land drop gives no prompt (on the base both asked), and the
+  proliferate still adds its counter. Beside Sazh's Chocobo's +1/+1 counter, Nissa, Worldsoul Speaker's energy,
+  Earthbender Ascension's quest counter and Valakut Exploration's exile it still asks, as a described item. With a
+  poison counter on a player it asks as undescribed.
+
+**Back-out.** Dropping `Proliferate`'s declaration brings the prompts back.

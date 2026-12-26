@@ -1536,6 +1536,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// better {T} row waits for a later window.
 		take = -1
 	}
+	if p.takeSpendsSinkForX(st, moves, take, takeVal, sink, sinkVal) {
+		// data114 (sink_before_x.go): an X spell leaves nothing for a
+		// sink worth more; the sink goes first.
+		take = -1
+	}
 	if crack, crackVal := p.waitingCrack(st, moves, vals); p.takeSpendsCrack(st, moves, take, takeVal, crack, crackVal) {
 		// judged81 (crack_mana.go): the activation spends the mana a Clue
 		// waiting for the leftover window needs.

@@ -1787,6 +1787,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 				fail(fmt.Sprintf("names a LifeLossPerControlled subtype on slot %d that is not one lowercase word (#7584)", e.Slot))
 			}
 		}
+		if sub := e.CountersPerControlled; sub != "" {
+			if e.Lasting != game.TargetBenefit {
+				fail(fmt.Sprintf("sets CountersPerControlled on slot %d without a Lasting benefit (#8447)", e.Slot))
+			}
+			if sub != strings.ToLower(sub) || strings.ContainsAny(sub, " \t—") {
+				fail(fmt.Sprintf("names a CountersPerControlled type on slot %d that is not one lowercase word (#8447)", e.Slot))
+			}
+		}
 		if e.DamageIsX && e.Damage != 0 {
 			fail(fmt.Sprintf("sets both Damage and DamageIsX on slot %d", e.Slot))
 		}

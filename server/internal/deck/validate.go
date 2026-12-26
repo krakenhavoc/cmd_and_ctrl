@@ -510,10 +510,16 @@ func notLegalCommanderMessage(c cards.Card, casual bool) string {
 	switch {
 	case canLeadADeck(c) && !casual:
 		why = "it is not legal in the commander format"
-		if c.Legalities["commander"] == "banned" {
-			why = "it is banned in the commander format"
+		legal := c.Legalities["commander"]
+		switch {
+		case legal == "banned":
+			why = "it is banned in the commander format" + casualHint
+		case unreleased(c, legal):
+			why = fmt.Sprintf("it is not released yet (it comes out %s), so it is not legal in the commander format%s",
+				c.ReleasedAt, casualPreviewHint)
+		default:
+			why += casualHint
 		}
-		why += casualHint
 	case !strings.Contains(types, "Legendary") && isLegendaryCard(c):
 		why = "only its front face counts, and that is not a legendary creature"
 	case !strings.Contains(types, "Legendary"):
@@ -541,7 +547,7 @@ func commanderPoolViolation(c cards.Card, casual bool) *Violation {
 	return &Violation{
 		Code:    CodeNotLegalInFormat,
 		Card:    c.Name,
-		Message: fmt.Sprintf("%q is not legal in the commander format (status: %q)%s", c.Name, legal, casualHint),
+		Message: notLegalMessage(c, "commander", legal),
 	}
 }
 

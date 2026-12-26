@@ -1660,7 +1660,9 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 				}
 				// #6796 (Config.BlockCommanderDamage): the commander's
 				// own track, when it is the nearer.
-				if cv := p.commanderSaved(st, atk, p.blockConnects(atk, have), saved); cv > sv {
+				connects := p.blockConnects(atk, have)
+				waits := p.commanderChumpWaits(st, atk, adding, gang, connects)
+				if cv := p.commanderSaved(st, atk, connects, saved, waits); cv > sv {
 					sv = cv
 					calmed, chump = 0, false
 					reason = "block for commander damage"

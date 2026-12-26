@@ -30,8 +30,12 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // atk is worth on its commander-damage track, where `through` is what it
 // connects for without this block. Zero for a non-commander or with the
 // switch off.
-func (p *Policy) commanderSaved(st *state, atk *protocol.CardView, through, saved int) float64 {
-	if !p.cfg.BlockCommanderDamage || atk == nil || !atk.IsCommander || st.seat == nil || saved <= 0 {
+//
+// With Config.CommanderChumpWaits (#8542, block_cmdr_chump.go) a chump by
+// the bot's own commander that can wait a turn (waits) adds nothing here:
+// the same chump next turn saves the same points of the track.
+func (p *Policy) commanderSaved(st *state, atk *protocol.CardView, through, saved int, waits bool) float64 {
+	if !p.cfg.BlockCommanderDamage || atk == nil || !atk.IsCommander || st.seat == nil || saved <= 0 || waits {
 		return 0
 	}
 	left := st.commanderTrack(atk)

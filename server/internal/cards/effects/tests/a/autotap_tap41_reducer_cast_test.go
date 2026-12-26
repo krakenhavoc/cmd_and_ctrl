@@ -70,10 +70,14 @@ func TestAutoTapKeepsTheIslandForACardTheReducerBeingCastBringsIntoReach(t *test
 	tap41Cast(t, g, me, emry, "Emry after Foundry Inspector")
 }
 
-// Guard (#6690): with nothing held, the three Islands pay and the utility
-// rock stays untapped, as before.
-func TestAutoTapReducerCastStillSparesMindStoneWithNothingHeld(t *testing.T) {
-	g, me, _, stone, inspector := tap41InspectorBoard(t)
+// With nothing held, three Islands paying the {3} would leave nothing for
+// Mind Stone's {1} draw, so keeping the rock back (#6690) keeps nothing.
+// tap63 (#8507): Mind Stone pays, and an Island's {U} stays open.
+func TestAutoTapReducerCastPaysWithMindStoneWhenNothingLeftFundsIt(t *testing.T) {
+	g, me, islands, stone, inspector := tap41InspectorBoard(t)
 	tap41Cast(t, g, me, inspector, "Foundry Inspector")
-	assertTapped(t, g, stone, false, "Mind Stone")
+	assertTapped(t, g, stone, true, "Mind Stone")
+	if n := tap41UntappedIslands(t, g, islands); n != 1 {
+		t.Fatalf("untapped Islands after Foundry Inspector = %d, want 1", n)
+	}
 }

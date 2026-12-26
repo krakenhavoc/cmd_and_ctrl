@@ -709,7 +709,9 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// enters purposes (Old One Eye's Tyranid).
 			v += p.searchEntersValue(st, ch, c)
 			if byHand {
-				v += st.tutorHandValue(p.cfg, ch, c, &answers)
+				// #8528 (tutor_reanimation.go): a reanimation spell is
+				// worth the creature it would return.
+				v += max(st.tutorHandValue(p.cfg, ch, c, &answers), p.tutorReanimationValue(st, c))
 				continue
 			}
 			if p.cfg.PriceGraveyardSearch && p.cfg.GraveyardPickByUse && intoYourGraveyard(ch) {
@@ -2272,6 +2274,13 @@ func (st *state) biggestThreatOfColor(cfg Config, color string) float64 {
 			for _, ref := range it.Targets {
 				if c := st.bf[ref.ID]; c != nil && c.Controller == st.me {
 					consider(threatOnTheStack + st.permanentValue(c))
+				}
+			}
+			// #8525 (protection_sweep_damage.go): a damage sweep of this
+			// colour, by the best of the bot's creatures it kills.
+			if cfg.ProtectionStopsSweepDamage {
+				if v, ok := st.damageSweepThreat(it); ok {
+					consider(threatOnTheStack + v)
 				}
 			}
 		}

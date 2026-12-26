@@ -112,6 +112,7 @@ func stampActivating(sources []tapSource, wish *autoTapWish) {
 	if wish == nil {
 		return
 	}
+	stampEmptyKeep(sources, wish)
 	if wish.spend.Purpose == SpendPurposeActivate && wish.spend.Object != uuid.Nil {
 		for i := range sources {
 			if sources[i].CardID == wish.spend.Object && !sources[i].LeavesHand {

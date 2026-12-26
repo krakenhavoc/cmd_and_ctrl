@@ -238,7 +238,7 @@ func companionViolations(list *List, spec game.FormatSpec, casual bool) []Violat
 		vs = append(vs, Violation{
 			Code:    CodeCompanionNotLegal,
 			Card:    c.Name,
-			Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)%s", c.Name, spec.Deck.Legality, legal, casualHint),
+			Message: notLegalMessage(*c, spec.Deck.Legality, legal),
 		})
 	}
 	if len(list.Commanders) == 1 || len(list.Commanders) == 2 {

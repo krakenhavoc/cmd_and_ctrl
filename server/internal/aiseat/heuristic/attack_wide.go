@@ -245,6 +245,9 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 		v -= p.swingTaxHeldCost(st, def.ID, len(members))
 	}
 	// #7191: and the casts the members' mana pays for (attack_cast_mana.go).
+	// #8502: and the attack-count triggers its size sets off
+	// (attack_wide_punisher.go).
+	v -= p.widePunishCost(st, len(members))
 	return v - p.swingHomeCost(st, members) - p.castManaCost(st, members), through
 }
 
@@ -300,7 +303,7 @@ func (p *Policy) swingHomeCost(st *state, members []*protocol.CardView) float64 
 // wideAttack declares the plan's next member at its seat.
 func (p *Policy) wideAttack(st *state, moves []legal.Move, plan *widePlan) (int, string, bool) {
 	rp := &racePlan{target: plan.target, swing: plan.members}
-	rp.reason = fmt.Sprintf("attack: a swing of %d at a seat with fewer blockers, %d through (+%.2f)",
+	rp.reason = fmt.Sprintf(wideReasonPrefix+"%d at a seat with fewer blockers, %d through (+%.2f)",
 		len(plan.members), plan.through, plan.value)
 	d, ok := p.raceAttack(st, moves, rp)
 	return d.Index, d.Reason, ok

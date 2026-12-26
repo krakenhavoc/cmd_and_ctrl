@@ -142,6 +142,11 @@ func (p *Policy) attackPunisherGate(st *state, moves []legal.Move, d aiseat.Deci
 	if p.lethalPush(st, def) {
 		return d, false
 	}
+	// #8502: a member of a swing priced with this firing
+	// (attack_wide_punisher.go).
+	if p.widePlanSends(st, moves, d) {
+		return d, false
+	}
 	declared, declaredPower := declaredAgainst(st, def.ID, p.cfg.FocusNeedsValue)
 	if v, _ := p.attackValue(st, atk, def, declared, declaredPower); v < cost {
 		return stop(fmt.Sprintf("which costs %.2f, more than the attack adds (%.2f)", cost, v))

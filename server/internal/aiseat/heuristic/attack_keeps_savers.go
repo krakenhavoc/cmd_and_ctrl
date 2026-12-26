@@ -38,23 +38,33 @@ func tapSaver(c *protocol.CardView) bool {
 		if !ab.TapCost || ab.SacrificeSelf || ab.Purpose == nil {
 			continue
 		}
-		pp := ab.Purpose
-		targeted := pp.Targets != nil && len(*pp.Targets) > 0
-		if (pp.Declares("protect") || pp.Declares("survive")) && (targeted || pp.Saves != nil) {
+		if savesPurpose(ab.Purpose) {
 			return true
 		}
-		if !targeted {
+	}
+	return false
+}
+
+// savesPurpose reports whether an activation's declared purpose saves a
+// creature: it grants a target protection, hexproof, shroud or
+// indestructible until end of turn, or declares a `protect` or `survive`
+// answer for a target or for its controller's other permanents.
+func savesPurpose(pp *protocol.PurposeView) bool {
+	targeted := pp.Targets != nil && len(*pp.Targets) > 0
+	if (pp.Declares("protect") || pp.Declares("survive")) && (targeted || pp.Saves != nil) {
+		return true
+	}
+	if !targeted {
+		return false
+	}
+	for _, e := range *pp.Targets {
+		if e.UntilEndOfTurn != targetBenefit || e.Pump == nil {
 			continue
 		}
-		for _, e := range *pp.Targets {
-			if e.UntilEndOfTurn != targetBenefit || e.Pump == nil {
-				continue
-			}
-			for _, k := range e.Pump.Keywords {
-				switch k {
-				case "protection", "hexproof", "shroud", "indestructible":
-					return true
-				}
+		for _, k := range e.Pump.Keywords {
+			switch k {
+			case "protection", "hexproof", "shroud", "indestructible":
+				return true
 			}
 		}
 	}

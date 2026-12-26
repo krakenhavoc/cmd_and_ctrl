@@ -406,6 +406,12 @@ type autoTapWish struct {
 	// answers "could this held card still be paid for without life?".
 	// A budget, not a gather switch, so the memo is shared.
 	painless bool
+
+	// emptyKeep is the Keep-ranked utility sources a finished plan left
+	// untapped for an ability nothing left could use (tap63, #8507): a
+	// gather under this wish ranks them plain (stampEmptyKeep). Set only
+	// on emptyKeepLocked's copy, which gathers without the pass's memo.
+	emptyKeep map[uuid.UUID]bool
 }
 
 // autoTapWishFor assembles the wish for a cast paid under `ctx`, with the
