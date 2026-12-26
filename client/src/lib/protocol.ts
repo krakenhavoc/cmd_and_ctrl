@@ -3786,10 +3786,6 @@ export interface PlayerView {
   // hand's cards reach every seat face up, cards drawn later included.
   // Absent when the hand is as hidden as any other.
   hand_revealed?: string[];
-  // ADR 0248 (#8521): this seat's Two-Headed Giant team, 1 or 2; omitted
-  // at a free-for-all table. Teammates share a value, and `life` and
-  // `poison` already carry the team's shared totals (CR 810.4, 810.10).
-  team?: number;
   // ADR 0057 (#749, CR 104.3): the "can't lose the game" / "can't win
   // the game" gates on this seat. `cant_lose` lists the causes that
   // can't make this player lose right now ("life", "empty_draw",
@@ -8138,9 +8134,6 @@ export interface TableSettingsView {
   // ADR 0216 §1: a Planechase table (a communal planar deck and the
   // planar die). Absent is off. Fixed once the game is active.
   planechase?: boolean;
-  // ADR 0248 (#8521): a Two-Headed Giant table. Absent is off. Fixed once
-  // the game is active.
-  two_headed_giant?: boolean;
   // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
   // Absent is off. Fixed once the game is active.
   vanguard?: boolean;

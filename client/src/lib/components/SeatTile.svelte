@@ -583,6 +583,9 @@
     min-height: 32px;
     font: inherit;
     font-size: 12px;
+    /* Native select: explicit colours for Windows dark mode. */
+    background-color: var(--surface-sunken);
+    color: var(--fg);
   }
   .befriend {
     display: flex;
