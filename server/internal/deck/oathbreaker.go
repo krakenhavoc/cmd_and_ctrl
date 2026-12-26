@@ -44,7 +44,34 @@ const (
 	// CodeTooManySignatureSpells flags more than one signature spell
 	// for one Oathbreaker.
 	CodeTooManySignatureSpells = "too_many_signature_spells"
+	// CodeNotAnOathbreakerDeck flags a list built for another format: no
+	// planeswalker and no signature spell among its command-zone rows.
+	// It is the only violation reported, in place of the card-by-card
+	// ones, which would only bury it.
+	CodeNotAnOathbreakerDeck = "not_an_oathbreaker_deck"
 )
+
+// notAnOathbreakerDeckMessage is the one message a list built for another
+// format gets at an Oathbreaker table. Player-facing.
+const notAnOathbreakerDeckMessage = "This isn't an Oathbreaker deck: its command zone has no planeswalker and no signature spell. " +
+	"An Oathbreaker deck is exactly 60 cards, led by a planeswalker under Oathbreaker: and one instant or sorcery under Signature Spell:. " +
+	"Paste an Oathbreaker list, or make a table of this deck's format instead."
+
+// looksLikeAnotherFormat reports whether a list is not an attempt at an
+// Oathbreaker deck at all: none of its command-zone rows is a
+// planeswalker or a signature spell. A Commander deck (a creature
+// commander) and a Standard deck (no commander) both are.
+func looksLikeAnotherFormat(walkers, spells []cards.Card) bool {
+	if len(spells) > 0 {
+		return false
+	}
+	for _, w := range walkers {
+		if isPlaneswalkerCard(w) {
+			return false
+		}
+	}
+	return true
+}
 
 // isSignatureSpellCard reports whether a command-zone row is a signature
 // spell rather than a commander: an instant or sorcery card, which no
@@ -100,6 +127,12 @@ func oathbreakerPoolViolation(c cards.Card, spec game.FormatSpec, casual bool) *
 func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 	var vs []Violation
 	walkers, spells := oathbreakerParts(list)
+	if looksLikeAnotherFormat(walkers, spells) {
+		return &ValidationError{Violations: []Violation{{
+			Code:    CodeNotAnOathbreakerDeck,
+			Message: notAnOathbreakerDeckMessage,
+		}}}
+	}
 
 	// The Oathbreaker: one planeswalker card.
 	switch len(walkers) {
