@@ -35,15 +35,10 @@ func init() {
 			// #6723: declared, so the bot's all-in sees the Vampires
 			// its attack grows.
 			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Edgar Markov — a +1/+1 counter on each Vampire you control",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, id := range effects.PermanentsControlledByMatching(g, item.Controller, effects.Subtype("Vampire")) {
-						if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx.AsGroupMember()); err != nil {
-							return err
-						}
-					}
-					return nil
-				}), game.Purpose{
+				// #8609: a Do of Cordial Vampire's step, so the row
+				// declares its footprint and an attack beside another
+				// independent trigger is not asked about the order.
+				effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"})), game.Purpose{
 				Fires:           game.FiresSelfAttacks,
 				TeamPump:        &game.Pump{Power: 1, Toughness: 1},
 				TeamPumpSubtype: "Vampire",
