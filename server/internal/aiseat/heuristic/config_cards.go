@@ -64,6 +64,14 @@ type CardFlowConfig struct {
 	// seven-mana Kindred Dominance on turn 1 on one land. On in
 	// DefaultConfig; off in BaselineConfig.
 	TutorPicksByHand bool
+	// TutorPicksReadSearchDest lets TutorPicksByHand read the prompt's
+	// search_dest (tutor_hand.go, #8411): a search to hand, or one card to
+	// the top of the library, is a tutor to hand or top whatever its
+	// source. A creature's own trigger (Goblin Matron, Imperial Recruiter,
+	// Stoneforge Mystic) has no stack card declaring Tutors and a reason
+	// that says "revealed, to hand" or nothing, so its pick was priced as
+	// a board piece. On in DefaultConfig; off in BaselineConfig.
+	TutorPicksReadSearchDest bool
 	// LookPicksPriceAnswers prices creature removal taken from a look into
 	// hand at what it would remove, not by its mana value
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
@@ -614,6 +622,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LibraryPicksByHand = true
 	// #8068: and a tutor's pick to hand or top.
 	c.TutorPicksByHand = true
+	// #8411: whatever the search's source, by where it puts the card.
+	c.TutorPicksReadSearchDest = true
 	// #7623: removal picked into hand is worth what it removes.
 	c.LookPicksPriceAnswers = true
 	// #7147: a looked-at removal is worth what it would remove.
@@ -720,6 +730,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
+	c.TutorPicksReadSearchDest = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false
