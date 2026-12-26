@@ -306,7 +306,12 @@ func (e *enumerator) combatMoves() {
 			if c.AttackingTarget == uuid.Nil {
 				continue
 			}
-			if g.DefendingPlayerForAttackerForEffect(c.InstanceID) == e.seat {
+			// CR 805.10d (ADR 0248 §7): or at the seat's defending
+			// teammate, whose attackers this seat may block too. A
+			// defending teammate with no attacker of its own still
+			// owes its declaration, so it must be offered "No blocks"
+			// (#8521: every 2HG table stalled here without this).
+			if d := g.DefendingPlayerForAttackerForEffect(c.InstanceID); d == e.seat || g.AreTeammates(d, e.seat) {
 				attackers = append(attackers, c)
 			}
 		}
