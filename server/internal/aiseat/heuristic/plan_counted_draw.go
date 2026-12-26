@@ -34,9 +34,12 @@ func (p *Policy) orderCountedDrawsLast(st *state, cands []*planCandidate) {
 		if len(c.adds) > 0 {
 			continue
 		}
-		kind := castPurpose(c.card, decode[castParams](c.move.Params)).drawsCounted
+		ps := castPurpose(c.card, decode[castParams](c.move.Params))
+		if ps.drawsCounted == drawsSubtypeYouControl && !p.cfg.PriceSubtypeCountedDraws {
+			continue
+		}
 		for _, f := range cands {
-			if f != c && st.addsToCountedDraw(kind, f.card) {
+			if f != c && st.addsToCountedDraw(ps, f.card) {
 				c.class, c.baseClass = planCountedDrawClass, planCountedDrawClass
 				break
 			}
@@ -46,11 +49,15 @@ func (p *Policy) orderCountedDrawsLast(st *state, cands []*planCandidate) {
 
 // addsToCountedDraw reports whether casting creature c adds one to a
 // draw that counts `kind` on the bot's board.
-func (st *state) addsToCountedDraw(kind string, c *protocol.CardView) bool {
+func (st *state) addsToCountedDraw(ps purposeSet, c *protocol.CardView) bool {
+	if ps.drawsCounted == drawsSubtypeYouControl {
+		// #8385 (subtype_draws.go): any permanent of the subtype counts.
+		return st.subtypeDrawCounts(c, ps.drawCountSubtype)
+	}
 	if c == nil || !isCreature(c) {
 		return false
 	}
-	switch kind {
+	switch ps.drawsCounted {
 	case "creatures":
 		return true
 	case "creatures_with_plus_one_counter":
@@ -72,10 +79,11 @@ func (st *state) entersWithPlusOneCounter(c *protocol.CardView) bool {
 // with a +1/+1 counter (its enters trigger resolves with the Judge on
 // the battlefield).
 func (p *Policy) countedDrawSelf(st *state, ps purposeSet, self *protocol.CardView) float64 {
-	if !p.cfg.PlanCountedDrawsLast || self == nil || !isCreature(self) || isLand(self) {
+	if !p.cfg.PlanCountedDrawsLast || self == nil || !isCreature(self) || isLand(self) ||
+		ps.drawsCounted == drawsSubtypeYouControl && !p.cfg.PriceSubtypeCountedDraws {
 		return 0
 	}
-	if st.addsToCountedDraw(ps.drawsCounted, self) {
+	if st.addsToCountedDraw(ps, self) {
 		return 1
 	}
 	return 0

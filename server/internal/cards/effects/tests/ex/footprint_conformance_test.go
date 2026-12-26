@@ -230,10 +230,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageChosenTargets": {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
 	// #8298: Mimic Vat's "exile that card; if you do, return each other
 	// card exiled with it".
-	"ExileDeadCardReturnOthers":     {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
-	"TargetPlayerLosesItemAmount":   {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
-	"DrainEachOpponentGainTheTotal": {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
-	"ExileChosenTarget":             {step: effects.ExileChosenTarget{}, target: true},
+	"ExileDeadCardReturnOthers": {step: effects.ExileDeadCardReturnOthers{}, imprints: true},
+	// #8089: Math is for Blockers' "exile it; return it at its owner's
+	// next declare attackers step", the attacker being the item's source.
+	"ExileAttackerReturnAtOwnersAttack": {step: effects.ExileAttackerReturnAtOwnersAttack{}, attacked: true},
+	"TargetPlayerLosesItemAmount":       {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
+	"DrainEachOpponentGainTheTotal":     {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
+	"ExileChosenTarget":                 {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},

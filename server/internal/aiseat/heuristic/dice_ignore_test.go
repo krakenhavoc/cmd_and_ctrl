@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
@@ -16,6 +17,20 @@ import (
 // one answer per roll labelled as game/dice_roll.go labels it, and returns
 // the label chosen with the switch on and with it off.
 func diceIgnoreAnswers(t *testing.T, roller int, dice string, rolls ...string) (now, off string) {
+	t.Helper()
+	in := diceIgnoreQuestion(t, roller, dice, rolls...)
+	old := withConfig(func(c *heuristic.Config) { c.PriceDiceIgnore = false })
+	return chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, old, in))
+}
+
+// diceIgnoreInput is seat 0's own planar dice question.
+func diceIgnoreInput(t *testing.T, rolls ...string) aiseat.Input {
+	t.Helper()
+	return diceIgnoreQuestion(t, 0, "planar dice", rolls...)
+}
+
+// diceIgnoreQuestion is the engine's question to seat 0 about roller's dice.
+func diceIgnoreQuestion(t *testing.T, roller int, dice string, rolls ...string) aiseat.Input {
 	t.Helper()
 	opts := make([]protocol.PickOptionView, len(rolls))
 	for i, r := range rolls {
@@ -32,9 +47,7 @@ func diceIgnoreAnswers(t *testing.T, roller int, dice string, rolls ...string) (
 	for i, o := range opts {
 		moves[i] = choiceMove(t, 0, "ignore", o.Label, map[string]any{"option_index": i})
 	}
-	in := input(0, v, moves...)
-	old := withConfig(func(c *heuristic.Config) { c.PriceDiceIgnore = false })
-	return chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, old, in))
+	return input(0, v, moves...)
 }
 
 // The seed-8087200 dice: the chaos is kept, so the blank is ignored. With

@@ -270,6 +270,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.defensePickValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8423: demonstrate's opponent copy (demonstrate_pick.go).
+		if v, why, ok := p.demonstrateOpponentValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: "choose a player / an opponent" (choose_player.go).
 		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
@@ -1441,6 +1445,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
+			// #8300: Hellkite Charger's added combat
+			// (extra_combat_payment.go).
+			if decline, why, ok := p.extraCombatPayment(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			// #6635: the bot's own upkeep cost (upkeep_cost.go).
 			if decline, why, ok := p.ownUpkeepCost(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply

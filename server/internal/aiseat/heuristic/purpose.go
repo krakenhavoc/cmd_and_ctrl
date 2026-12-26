@@ -71,8 +71,11 @@ type purposeSet struct {
 	// down (#7138, Hydroid Krasis): drawnCards takes X/2.
 	halvesX      bool
 	drawsCounted string
-	pileSplit    int
-	counted      bool
+	// drawCountSubtype is the subtype a "subtype_you_control" count
+	// counts (#8385, Champion of Dusk's Vampires).
+	drawCountSubtype string
+	pileSplit        int
+	counted          bool
 	// eachDrawsX is set when each player draws the announced X (#6714,
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
@@ -189,7 +192,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		ps.drawsX = ps.drawsX || p.DrawsIsX
 		ps.halvesX = ps.halvesX || p.DrawsIsX && p.HalvesX
 		if p.DrawsCounted != "" {
-			ps.drawsCounted = p.DrawsCounted
+			ps.drawsCounted, ps.drawCountSubtype = p.DrawsCounted, p.DrawCountSubtype
 		}
 		ps.pileSplit += p.PileSplit
 	}
@@ -370,6 +373,10 @@ func (p *Policy) purposePriced(ps purposeSet) bool {
 	}
 	if ps.drawsCounted == drawsOpponentsLostLife && !p.cfg.LifeLossDrawsAfterCombat {
 		// #7620: priced as it was before the draw was declared.
+		return false
+	}
+	if ps.drawsCounted == drawsSubtypeYouControl && !p.cfg.PriceSubtypeCountedDraws {
+		// #8385: priced as it was before the draw was declared.
 		return false
 	}
 	if (ps.rummageDraws != 0 || ps.rummageDiscards != 0) && !p.cfg.PriceMayRummage {

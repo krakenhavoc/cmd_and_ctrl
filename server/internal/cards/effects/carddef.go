@@ -164,6 +164,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			RiderSelfLifeGain:         a.GainLife,
 			RiderGainLifeX:            a.GainLifeX,
 			RiderOpponentLifeGain:     a.OpponentsGainLife,
+			RiderSacrificeWhenOutOf:   a.SacrificeWhenOutOf,
 			TriggerOpponentDamage:     a.PingOpponentsTrigger,
 			PreRider:                  a.PreRider,
 			Random:                    a.Random,
@@ -188,7 +189,9 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 // manaRider is the built ability's rider: the declared Rider, the
 // PainRider a PainToYou declaration stands for (#2392), the
 // GainLifeRider a GainLife declaration stands for (#4185), or the
-// opponent-facing rider OpponentsGainLife stands for (#4189). Register
+// opponent-facing rider OpponentsGainLife stands for (#4189), or the
+// SacrificeWhenOutOfRider a SacrificeWhenOutOf declaration stands for
+// (#8134). Register
 // refuses a spec that sets two, so at most one is non-zero here.
 // PingOpponentsTrigger is not among them: it is a triggered ability
 // (CR 605.1b), grown as a Triggered row by manaActivationTriggers.
@@ -201,6 +204,9 @@ func manaRider(a ManaAbility) func(g *game.Game, controller, source uuid.UUID) e
 	}
 	if a.OpponentsGainLife > 0 {
 		return EachOpponentGainsLifeRider(a.OpponentsGainLife)
+	}
+	if a.SacrificeWhenOutOf != "" {
+		return SacrificeWhenOutOfRider(a.SacrificeWhenOutOf)
 	}
 	return a.Rider
 }

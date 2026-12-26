@@ -284,8 +284,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsIsX || p.DrawsCounted != "") && p.Draws != 0 {
 		fail("sets Draws beside DrawsIsX or DrawsCounted — a counted or X draw has no printed number (#6593)")
 	}
-	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife {
-		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter or opponents_lost_life (#6593, #6790, #6655, #7620)")
+	if c := p.DrawsCounted; c != "" && c != game.DrawCountCreatures && c != game.DrawCountGreatestPowerNonHuman && c != game.DrawCountGreatestPower && c != game.DrawCountSacrificedPower && c != game.DrawCountCreaturesWithPlusOneCounter && c != game.DrawCountOpponentsLostLife && c != game.DrawCountSubtypeYouControl {
+		fail("names a DrawsCounted other than creatures, greatest_power_non_human, greatest_power, sacrificed_power, creatures_with_plus_one_counter, opponents_lost_life or subtype_you_control (#6593, #6790, #6655, #7620, #8385)")
+	}
+	if (p.DrawsCounted == game.DrawCountSubtypeYouControl) != (p.DrawCountSubtype != "") {
+		fail("sets DrawCountSubtype without DrawsCounted subtype_you_control, or that count without a subtype (#8385)")
 	}
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")

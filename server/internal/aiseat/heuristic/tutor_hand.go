@@ -32,6 +32,17 @@ import (
 // too. A pick whose candidates are all lands (Expedition Map, Sylvan
 // Scrying) keeps the search pricing: its colour, entry and landfall reads
 // are what tell those lands apart.
+//
+// #8411 (Config.TutorPicksReadSearchDest): a permanent's own trigger or
+// activation has no stack card that declares Tutors, and its reason says
+// "revealed, to hand" (Goblin Matron, Stoneforge Mystic) or names no
+// destination (Imperial Recruiter, Trophy Mage). Its pick was priced as a
+// board piece, which cuts a card more than a mana short by one flat step
+// and counts no land in hand. So Matron on three lands took a six-drop
+// over a castable Rabblemaster, and Imperial Recruiter with two lands in
+// hand took Goblin Instigator over Siege-Gang Commander. The prompt's
+// search_dest (#7184) says where the card goes whatever the source: hand,
+// or one card on top of the library.
 
 // tutorPicksByHand reports whether search ch is a tutor to hand or top
 // whose candidates Config.TutorPicksByHand prices as cards in hand.
@@ -49,11 +60,30 @@ func (st *state) tutorPicksByHand(cfg Config, ch *protocol.PendingChoiceView) bo
 	if !spell {
 		return false
 	}
+	// #8411: the prompt says where the card goes, whatever asked for it.
+	if cfg.TutorPicksReadSearchDest && searchToHandOrTop(ch) {
+		return true
+	}
 	if src := st.stack[ch.Source]; src != nil && src.Purpose != nil {
 		return src.Purpose.Tutors > 0 && src.Purpose.TutorsOntoBattlefield == 0
 	}
 	r := strings.ToLower(ch.Reason)
 	return strings.Contains(r, "to your hand")
+}
+
+// searchToHandOrTop reports whether search ch puts what it takes into the
+// bot's hand, or one card onto the top of its library (Vampiric Tutor's
+// "then shuffle and put that card on top"), by its search_dest (#7184). A
+// pile of several cards for the library (Gifts Ungiven, Intuition) is
+// split by an opponent, not drawn, so it is left out.
+func searchToHandOrTop(ch *protocol.PendingChoiceView) bool {
+	switch ch.SearchDest {
+	case "hand":
+		return true
+	case "library":
+		return ch.SearchMax == 1
+	}
+	return false
 }
 
 // tutorPickBase is what c, taken by a tutor into hand or onto the top of

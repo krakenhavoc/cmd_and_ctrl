@@ -720,13 +720,13 @@ func Register(spec Spec) {
 			panic(fmt.Sprintf("effects.Register: %q mana ability %d: GainLife and OpponentsGainLife must be positive", spec.Name, i))
 		}
 		riders := 0
-		for _, set := range []bool{ma.Rider != nil, ma.PainToYou > 0, ma.GainLife > 0, ma.OpponentsGainLife > 0} {
+		for _, set := range []bool{ma.Rider != nil, ma.PainToYou > 0, ma.GainLife > 0, ma.OpponentsGainLife > 0, ma.SacrificeWhenOutOf != ""} {
 			if set {
 				riders++
 			}
 		}
 		if riders > 1 {
-			panic(fmt.Sprintf("effects.Register: %q mana ability %d: Rider, PainToYou, GainLife and OpponentsGainLife each build the rider — set one", spec.Name, i))
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d: Rider, PainToYou, GainLife, OpponentsGainLife and SacrificeWhenOutOf each build the rider — set one", spec.Name, i))
 		}
 		// #4928: the trigger is grown from the row's label, so a row with
 		// none could never be told apart from its siblings.

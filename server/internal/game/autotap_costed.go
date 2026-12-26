@@ -348,8 +348,37 @@ func (g *Game) autoTapCostedPooledLocked(
 	// walk refuses it (payPlannedManaCostLocked), so a plan that booked
 	// it there would be refused after planning. Weaker, never wrong.
 	wish = wish.withoutRestricted()
-	costed := gatherSources(g, p.ID, excluded, wish, true)
-	costed = netPositiveCosted(costed)
+	gathered := gatherSources(g, p.ID, excluded, wish, true)
+	// tap57: a row that costs more than it makes but makes a colour
+	// (School of the Unseen's "{2}, {T}: Add one mana of any color") is
+	// tried only when the search without it finds no plan, so every
+	// payment the planner made before is made exactly as before.
+	// The search sorts and filters its candidates in place, and so does
+	// netPositiveCosted, so each pass gets its own copy.
+	lossy := lossyColorCosted(gathered)
+	positive := netPositiveCosted(append([]tapSource(nil), gathered...))
+	withLossy := append(append([]tapSource(nil), positive...), lossy...)
+	plan, ok := g.searchCostedFromLocked(p, pool, positive, cost, xValue, excluded, wish, keep)
+	if ok || len(lossy) == 0 {
+		return plan, ok
+	}
+	return g.searchCostedFromLocked(p, pool, withLossy, cost, xValue, excluded, wish, keep)
+}
+
+// searchCostedFromLocked is autoTapCostedPooledLocked's search over the
+// costed candidates `costed`, already gathered and pruned.
+//
+// Caller must hold g.mu.
+func (g *Game) searchCostedFromLocked(
+	p *Player,
+	pool ManaPool,
+	costed []tapSource,
+	cost ParsedCost,
+	xValue int,
+	excluded map[uuid.UUID]bool,
+	wish *autoTapWish,
+	keep func(tapSource) bool,
+) (tapPlan, bool) {
 	if len(costed) == 0 {
 		return nil, false
 	}
@@ -476,6 +505,35 @@ func netPositiveCosted(in []tapSource) []tapSource {
 	return out
 }
 
+// lossyColorCosted is the costed candidates netPositiveCosted drops
+// that still make a colour (tap57). "{2}, {T}: Add one mana of any
+// color" (School of the Unseen, Celestial Prism) shrinks the pool but
+// changes its colour, so two Forests and School of the Unseen pay {U}.
+// The costed planner adds them only as its last try.
+func lossyColorCosted(in []tapSource) []tapSource {
+	var out []tapSource
+	for _, s := range in {
+		if len(s.Slots) < s.Cost.Generic+len(s.Cost.Required) && makesAColor(s.Slots) {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// makesAColor reports whether any of the slots can make a white, blue,
+// black, red or green mana.
+func makesAColor(slots []ProducedManaEntry) bool {
+	for _, slot := range slots {
+		for _, o := range slot.Options {
+			switch o {
+			case "W", "U", "B", "R", "G":
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // floatingSources is the floating pool as costed-solver sources: one
 // single-slot source per unrestricted, rider-free mana (N per run,
 // #3041). Restricted
@@ -509,7 +567,7 @@ func costedShapeKey(s tapSource) string {
 		b.WriteString(strings.Join(slot.Options, ","))
 	}
 	b.WriteString("|" + s.OneColor + "|" + strings.Join(s.DifferentColors, ",") + "|" + strconv.Itoa(s.Pain) + "|" + strconv.Itoa(s.Energy))
-	for _, bit := range []bool{s.Frozen, s.Sacrifices, s.SacrificesCreature, s.SacrificesLand, s.Wanted, s.GrantedCreature, s.Table} {
+	for _, bit := range []bool{s.Frozen, s.Sacrifices, s.SacrificesCreature, s.SacrificesLand, s.Wanted, s.GrantedCreature, s.Table, s.Depletes} {
 		if bit {
 			b.WriteString("1")
 		} else {

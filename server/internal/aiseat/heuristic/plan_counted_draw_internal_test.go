@@ -84,7 +84,7 @@ func TestArmorcraftJudgeCountsItsOwnCounter(t *testing.T) {
 	if n := p.countedDrawSelf(st, ps, judge); n != 1 {
 		t.Errorf("the Judge itself: %v, want 1 (Grumgully's counter)", n)
 	}
-	if !st.addsToCountedDraw(ps.drawsCounted, birds) {
+	if !st.addsToCountedDraw(ps, birds) {
 		t.Error("Birds enters with Grumgully's counter, so it adds to the count")
 	}
 	// A creature already carrying a counter counts.

@@ -29,7 +29,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Hellkite Charger — pay {5}{R}{R} for an additional combat", func(g *game.Game, item *game.StackItem) error {
+			// #8300: the combat it adds is the attackers', untapped.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Hellkite Charger — pay {5}{R}{R} for an additional combat", func(g *game.Game, item *game.StackItem) error {
 				return effects.MayPay{
 					Chooser:    item.Controller,
 					Cost:       "{5}{R}{R}",
@@ -37,7 +38,7 @@ func init() {
 					Then:       HellkiteChargerExtraCombat,
 					InThisStep: true,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			}), game.Purpose{ExtraCombat: 1, ExtraCombatAttackers: game.ExtraCombatAttacked}),
 		},
 	})
 }

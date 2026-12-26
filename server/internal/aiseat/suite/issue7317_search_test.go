@@ -22,6 +22,10 @@ func TestSearchSeesEnterPayoffsOnItsWindow(t *testing.T) {
 	// themselves, which takes it here too; off, so only the triggers its
 	// entry fires are measured.
 	off.SearchPricesEnters = false
+	// #8411's TutorPicksReadSearchDest prices Matron's pick to hand as a
+	// card in hand, which counts the tokens as well; off, for the same
+	// reason.
+	off.TutorPicksReadSearchDest = false
 	for _, p := range loadStrength(t) {
 		if p.ID != id {
 			continue

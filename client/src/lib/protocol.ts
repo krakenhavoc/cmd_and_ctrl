@@ -5512,6 +5512,8 @@ export interface PurposeView {
   // pile split (Fact or Fiction 5).
   draws_is_x?: boolean;
   draws_counted?: string;
+  // #8385: the subtype a "subtype_you_control" draw counts ("Vampire").
+  draw_count_subtype?: string;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;
@@ -7469,6 +7471,9 @@ export interface AbilityRowView {
   // judged84: the untapped Treasures a death-payoff row is sure to make
   // each time it resolves (Pitiless Plunderer). Bot data.
   death_treasures?: number;
+  // #8337: true on a plane's chaos ability, the row the planar die's chaos
+  // face triggers (Academy at Tolaria West's "discard your hand"). Bot data.
+  chaos?: true;
   // #7871: on a static row that makes artifacts enter tapped: everyone's
   // (Root Maze) or its controller's opponents' (Kismet). Bot data.
   taps_artifacts?: "all" | "opponents";
