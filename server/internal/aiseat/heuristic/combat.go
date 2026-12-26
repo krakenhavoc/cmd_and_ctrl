@@ -1148,7 +1148,12 @@ func (p *Policy) attackValueOf(st *state, atk *protocol.CardView, def *SeatEval,
 	// blockers could stop draw them.
 	var blockable []*protocol.CardView
 	if p.cfg.AttackGangPastDeclared {
-		blockable = blockableDeclared(st, def.ID, blockers, p.cfg.FocusNeedsValue)
+		blockable = blockableDeclared(st, def.ID, atk, blockers, p.cfg.FocusNeedsValue)
+		if len(blockable) > declared {
+			// A caller that prices the attacker as if fewer were declared
+			// (the extra combat's swing) keeps its count.
+			blockable = blockable[:declared]
+		}
 		free = len(blockers) - len(blockable)
 	}
 	exposed := false

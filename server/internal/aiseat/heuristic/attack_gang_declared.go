@@ -35,13 +35,13 @@ import (
 //     gives up, on its life curve. At Sai's seat that is the Automaton's
 //     1 damage against Sai's worth, and the gang is the block.
 
-// blockableDeclared is the declared attackers at defender, as
-// declaredAgainst counts them, that one of blockers could block.
-func blockableDeclared(st *state, defender string, blockers []*protocol.CardView, powered bool) []*protocol.CardView {
+// blockableDeclared is the declared attackers at defender other than
+// atk, as declaredAgainst counts them, that one of blockers could block.
+func blockableDeclared(st *state, defender string, atk *protocol.CardView, blockers []*protocol.CardView, powered bool) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me || c.AttackingTarget != defender {
+		if c.Controller != st.me || c.AttackingTarget != defender || c.InstanceID == atk.InstanceID {
 			continue
 		}
 		if powered && combatPower(c) <= 0 {
