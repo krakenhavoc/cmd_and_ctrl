@@ -19,6 +19,14 @@ type AttackConfig struct {
 	// removal whoever the attacker attacks. On in DefaultConfig; off in
 	// BaselineConfig.
 	CombatRemovalAimsAtMe bool
+	// PendingCombatRemoval reads an attacker that the bot's own pending
+	// activation of a RemovesAttacker row (Labyrinth of Skophos) targets
+	// as out of combat (combat_removal_pending.go, #8380): its combat
+	// damage at the bot no longer counts toward a second answer's lethal
+	// credit or the damage removing it saves. Off,
+	// `heuristic-without:PendingCombatRemoval`, the attacker is priced as
+	// still attacking. On in DefaultConfig; off in BaselineConfig.
+	PendingCombatRemoval bool
 	// HoldOpensAttackMin is what the attack a held removal's pick opens
 	// must gain for the bot to cast it in its own main phase anyway
 	// (hold_removal.go, #6719). DefaultConfig's 1.50 is five damage at
@@ -966,6 +974,8 @@ type AttackConfig struct {
 func attackDefaults(c *AttackConfig) {
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
 	c.CombatRemovalAimsAtMe = true
+	// #8380: an attacker the bot's own Labyrinth already takes.
+	c.PendingCombatRemoval = true
 	c.PriceExert = true
 	c.ExertCostWeight = 1.00
 	// #6922: Aurelia's five-attacker trigger.
@@ -1212,6 +1222,7 @@ func attackDefaults(c *AttackConfig) {
 // attackBaseline turns off what BaselineConfig leaves out.
 func attackBaseline(c *AttackConfig) {
 	c.CombatRemovalAimsAtMe = false
+	c.PendingCombatRemoval = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
 	// ADR 0130 §9: exert, never taken before it.

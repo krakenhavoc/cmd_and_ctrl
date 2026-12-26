@@ -452,6 +452,11 @@ type state struct {
 	// stackExileKnown is Config.StackExileIgnoresIndestructible for
 	// stackHarmToBesides (stack_doom.go, data70).
 	stackExileKnown bool
+	// pendingCombatRemoval is Config.PendingCombatRemoval for
+	// incomingCombatDamage (combat_removal_pending.go, #8380), and
+	// leaving the attackers it reads, built on first use.
+	pendingCombatRemoval bool
+	leaving              map[string]bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -589,6 +594,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		itemRemovalKnown:   p.cfg.ThreatReadsItemRemoval,
 		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
 		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
+		// #8380 (combat_removal_pending.go).
+		pendingCombatRemoval: p.cfg.PendingCombatRemoval,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).

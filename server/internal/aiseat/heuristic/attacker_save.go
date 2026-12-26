@@ -44,7 +44,7 @@ func (st *state) incomingCombatDamage(skip map[string]bool) (int, bool) {
 	lethal := false
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
-		if a.AttackingTarget != st.me || skip[a.InstanceID] {
+		if a.AttackingTarget != st.me || skip[a.InstanceID] || st.leavesCombat(a.InstanceID) {
 			continue
 		}
 		through := combatDamage(a)
