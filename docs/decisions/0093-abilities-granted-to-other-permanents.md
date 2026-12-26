@@ -321,6 +321,11 @@ sacrifice-cost sources. A granted mana ability on a noncreature permanent (a For
 Lantern) is an ordinary source and is planned normally. The per-ability candidate fix above stays in
 PR 2 either way.
 
+*Narrowed 2026-12-26 (#8486):* a granted row on a creature that has a `{T}` mana row of its own
+(Birds of Paradise under Llanowar) is planned like that creature's own row. The creature is tapped
+for mana either way, so the grant taps no body the planner would not already tap. A creature with no
+mana row of its own stays in the last-resort tier.
+
 ## Decision 7 — Grants from a resolving spell or ability are DATA: `ScopedGrant`
 
 Until-end-of-turn grants (Feign Death, Retraction Helix, Fake Your Own Death), "for as long as"

@@ -1389,7 +1389,9 @@ type tapSource struct {
 	// every body on the board into the first source the planner
 	// reached for. A creature's OWN mana ability (Llanowar Elves) is an
 	// ordinary source, as it always was, and so is a noncreature's
-	// grant (a Forest under Chromatic Lantern).
+	// grant (a Forest under Chromatic Lantern). tap61 (#8486): so is
+	// a grant on a creature that has a {T} mana row of its own, which
+	// is tapped for mana either way (Birds of Paradise under Llanowar).
 	GrantedCreature bool
 
 	// FreeOncePerTurn marks a candidate whose mana ability costs its
@@ -1698,6 +1700,18 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		} else {
 			cands = g.autoTapAbilitiesGatedFor(controller, c, wish.restrictedSpend(), &imposed)
 		}
+		// tap61 (#8486): a creature with a {T} mana row of its own is
+		// tapped for mana either way, so a row granted to it taps no body
+		// the planner would not already tap (Birds of Paradise under
+		// Llanowar). Only a creature with no such row keeps ADR 0093
+		// Decision 6's last-resort tier for its granted mana.
+		ownTapRow := false
+		for _, cand := range cands {
+			if !cand.granted && cand.ab.TapCost {
+				ownTapRow = true
+				break
+			}
+		}
 		for _, cand := range cands {
 			picked := &cand.ab
 			// tap45: a computed output only while the pool is empty
@@ -1849,7 +1863,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				Ref:           cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.
-				GrantedCreature: cand.granted && c.IsCreature(),
+				GrantedCreature: cand.granted && c.IsCreature() && !ownTapRow,
 				// #1621: the picker accepted an ability with no {T} and
 				// no sacrifice, which it does only for a costless
 				// once-each-turn one.
