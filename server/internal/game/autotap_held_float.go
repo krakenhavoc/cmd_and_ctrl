@@ -188,10 +188,11 @@ func (g *Game) heldNowLocked(controller uuid.UUID, c *Card, zone ZoneKind) bool 
 	return g.inOwnMainPhaseLocked(controller) || g.heldInstantSpeedLocked(controller, c, zone)
 }
 
-// inOwnMainPhaseLocked reports whether it is `controller`'s turn and a
+// inOwnMainPhaseLocked reports whether it is `controller`'s turn (their
+// team's, under shared team turns: tap67, #8599) and a
 // main phase, an added one included.
 //
 // Caller must hold g.mu.
 func (g *Game) inOwnMainPhaseLocked(controller uuid.UUID) bool {
-	return g.activePlayerIDLocked() == controller && PhaseKindOf(PhaseOf(g.Turn.Step)) == PhaseKindMain
+	return g.IsActiveTeamPlayerLocked(controller) && PhaseKindOf(PhaseOf(g.Turn.Step)) == PhaseKindMain
 }

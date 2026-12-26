@@ -196,7 +196,9 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 // still counts as paid.
 func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	p := g.playerByIDLocked(controller)
-	if p == nil || p.Hand == nil || g.activePlayerIDLocked() != controller || g.LandDropsRemainingLocked(controller) <= 0 {
+	// tap67 (#8599): at a shared-team-turns table the teammate is active
+	// too, with a land drop of their own (CR 805.4a, 805.4c).
+	if p == nil || p.Hand == nil || !g.IsActiveTeamPlayerLocked(controller) || g.LandDropsRemainingLocked(controller) <= 0 {
 		return nil
 	}
 	var out [][]string
