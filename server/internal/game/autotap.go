@@ -1132,6 +1132,12 @@ func sortTapSources(sources []tapSource) {
 		if sources[i].Restricted != sources[j].Restricted {
 			return sources[i].Restricted
 		}
+		// tap61 (#8484): a row that removes a counter from its source
+		// after one that costs only a tap. Above Keep, so Birds of Paradise
+		// pays a {W} before a Vivid land's charge counter does.
+		if sources[i].SpendsCounter != sources[j].SpendsCounter {
+			return !sources[i].SpendsCounter
+		}
 		// #6690: a plain source before a utility land or rock, and that
 		// before a mana creature. Above restrictiveness, so a dual pays a
 		// {G} before an Elf that makes only {G}.
@@ -1218,6 +1224,16 @@ type tapSource struct {
 	// untaps could pay. The activation that takes the last counter also
 	// sets Sacrifices.
 	Depletes bool
+
+	// SpendsCounter marks a row whose cost removes a counter from its
+	// source (tap61, #8484): a Vivid land's or Tendo Ice Bridge's
+	// "{T}, Remove a charge counter: Add one mana of any color", Mirrodin's
+	// Core's. The land stays, but the counter is gone for every later turn,
+	// so among sources equal on the tiers, the riders and the restriction it
+	// comes after a row that costs only its tap: Truga Jungle's grant on the
+	// same land, an Island, a Reflecting Pool or Birds of Paradise. Above
+	// #6690's Keep, because a tap comes back next turn and a counter does not.
+	SpendsCounter bool
 
 	// SacrificesCreature marks a Sacrifices source that is a CREATURE
 	// (#1242) — an Eldrazi Spawn, an Eldrazi Scion. Never set without
@@ -1826,9 +1842,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// only the one that sacrifices it, ranks there.
 				SacrificesLand: (picked.SacrificeCost || depletes) && c.IsLand() && !c.IsCreature(),
 				Depletes:       depletes,
-				Taps:           picked.TapCost,
-				Pair:           manaPairRowOf(picked),
-				Ref:            cand.ref,
+				// tap61 (#8484): the counter the row removes.
+				SpendsCounter: picked.RemoveCounters != nil,
+				Taps:          picked.TapCost,
+				Pair:          manaPairRowOf(picked),
+				Ref:           cand.ref,
 				// ADR 0093 Decision 6 (owner decision): a creature's
 				// GRANTED mana is a last resort.
 				GrantedCreature: cand.granted && c.IsCreature(),
@@ -3526,6 +3544,7 @@ func sameGenericGroup(a, b tapSource) bool {
 		a.ReadsColor == b.ReadsColor &&
 		a.HandDemand == b.HandDemand &&
 		a.Keep == b.Keep &&
+		a.SpendsCounter == b.SpendsCounter &&
 		a.Doomed == b.Doomed
 }
 
@@ -3867,6 +3886,7 @@ type genericRank struct {
 	rider      int8 // #3853: -1 fires, +1 held back
 	reads      bool // #3853: makes a colour the spell reads
 	restricted bool // #3874: restricted mana this cast may spend
+	counter    bool // tap61 #8484: the row removes a counter from its source
 	demand     int  // #3604: distinct colours the hand still wants
 	keep       int8 // #6690: a utility source or a mana creature
 	doomed     bool // #6856: the cast sacrifices its permanent
@@ -3894,6 +3914,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		rider:      s.RiderRank,
 		reads:      s.ReadsColor,
 		restricted: s.Restricted,
+		counter:    s.SpendsCounter,
 		demand:     s.HandDemand,
 		keep:       s.Keep,
 		doomed:     s.Doomed,
@@ -4031,7 +4052,13 @@ func cmpGenericAbove(a, b genericRank) int {
 	// #3874: restricted mana this cast may spend goes before mana
 	// any cast could, above the hand's demand: the Ziggurat's {G}
 	// can pay for no noncreature spell in that hand.
-	return firstIf(a.restricted, b.restricted)
+	if c := firstIf(a.restricted, b.restricted); c != 0 {
+		return c
+	}
+	// tap61 (#8484): a counter row after a tap-only one, as in the
+	// coloured comparator. Above the hand's demand: a generic pip paid off
+	// a charge counter spends what no later turn gets back.
+	return firstIf(!a.counter, !b.counter)
 }
 
 // cmpGenericBelow is the generic order's keys below the hand's demand.
