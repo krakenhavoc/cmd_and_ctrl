@@ -8091,7 +8091,7 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 - `effects/tests/to/trigger_independence_combat_damage_8529_test.go`: Kaust declares the filter. Impact Tremors and
   Molten Gatekeeper beside an opponent's Kaust give no prompt, and neither do Purphoros and Agate Instigator beside it,
   with 3 damage dealt. On the base each asked "Kaust watches damage."
-- `effects/tests/s82v/subtypes_only_static_test.go`: `TestSubtypesOnlyStaticsChangeNoCardType` applies every
+- `effects/tests/st/subtypes_only_static_test.go`: `TestSubtypesOnlyStaticsChangeNoCardType` applies every
   declaration to six sample characteristics: no card type, supertype or all-creature-types bit changes, and some
   subtype does. `TestAWrongSubtypesOnlyDeclarationIsCaught` refuses Life and Limb's land type, a type removal, every
   creature type and a snow supertype.
