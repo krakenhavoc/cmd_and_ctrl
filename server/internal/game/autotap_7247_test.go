@@ -39,6 +39,8 @@ var board7247Mana = map[string][]string{
 	// tap59's boards (autotap_tap59_two_swaps_test.go).
 	"Swamp": {"{B}"}, "Scrubland": {"{W|B}"}, "Dimir Aqueduct": {"{U}{B}"},
 	"Mystic Gate": {"{C}", "{W/U}:{W|U}{W|U}"}, "Sunken Ruins": {"{C}", "{U/B}:{U|B}{U|B}"},
+	// tap60's boards (autotap_tap60_costed_pair_test.go).
+	"Orzhov Signet": {"{1}:{W}{B}"},
 }
 
 // board7247 seats a player in their main phase with `board` (comma
