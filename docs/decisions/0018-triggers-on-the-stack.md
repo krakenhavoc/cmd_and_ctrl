@@ -8000,3 +8000,60 @@ Gambit's draw) keep asking. No snapshot, wire or closure-field change.
   poison counter on a player it asks as undescribed.
 
 **Back-out.** Dropping `Proliferate`'s declaration brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-ninth) — a destroyed target, and damage to the creature that entered, with footprints (#8487) · Accepted · S75
+
+The trig74 audit (#8487) found three hand-written closures that asked for an order beside items that touch none of what
+they touch: 14 of its 143 `trigger_order` prompts. This amendment describes two of them. The number follows the
+sixty-eighth (#8464, roll-up 119).
+
+1. **Bladegriff Prototype** ("destroy target nonland permanent of that player's choice that one of your opponents
+   controls"): **`FootprintDestroyTargets`** ("destroy_targets"). Each card target still on the battlefield is written;
+   a nontoken card goes to its owner's graveyard, so the step touches that player's cards, and the move emits
+   `EventZoneMove`, `EventLTB` and `EventUnattach`. An indestructible target isn't destroyed (CR 702.12b), which does less
+   than the step declares. A target with a regeneration shield is refused, since the shield taps it and removes it from
+   combat instead (CR 701.19a), which the step doesn't describe. That is why `knownBuiltinReplacementLabels` can keep
+   setting the shield aside. Umbra armor is a catalog replacement on the Aura, which the reactor rule already sees. The
+   target is chosen as the item is put on the stack (CR 603.3d), so it doesn't matter that the damaged player chose it.
+   Primitive: `effects.DestroyChosenTarget`. Like `FootprintExileTargets`, it needs a declared target clause.
+2. **Marauding Raptor** ("this creature deals 2 damage to it. If a Dinosaur is dealt damage this way, this creature
+   gets +2/+0 until end of turn"): **`FootprintDamageSubject`** ("damage_subject"), on the twenty-fifth and fifty-third
+   amendments' subject (the entering object, `Trigger.Object`). The subject is read, and while it is still that object on the
+   battlefield it is written. The step emits `EventDealDamage`. Where the damage is lethal it destroys the subject as
+   state-based actions follow (CR 704.5g, CR 704.5h), so then the step also emits the departure's kinds and touches the
+   owner's cards (`footprintDamageMayKillLocked`: a deathtouch source, an unknown toughness, or the damage already marked
+   plus N reaching the subject's toughness through the layers). Damage that can't kill declares no departure, so a
+   "whenever a creature dies" watcher such as Skullclamp doesn't keep a 3/3's batch asking. The source is read as a
+   damage step's source is, through the tail for damage to a permanent (`footprintDamagePermanentSourceLocked`).
+   Deathtouch only destroys, so it is allowed. Lifelink, infect and wither do more, so they are refused, and so is a
+   subject with a regeneration shield. The subject's characteristics are read through the layers (`charReads`), because
+   its toughness decides whether it dies and the rider reads its types. The Dinosaur rider is the card's existing
+   recipient tail (`recipient/marauding-raptor-dinosaur-pump`, an on-disk key, kept). The primitive's
+   `ThenPumpsSource` says the tail can do no more than pump the source, so the footprint adds a `FootprintPumpSource` of
+   2, counted as if it runs. Primitive: `effects.DamageTheEnteredPermanent`. It also drops a subject that left and came
+   back as a new object (CR 400.7), which the closure hit. The Raptor's condition is now the shared
+   `effects.AnotherCreatureEnteredUnderYourControl`, the same test as its inline closure, so the registry declares its
+   creature entry filter (#8340) and a token that isn't a creature doesn't make the Raptor a reactor.
+
+Each card row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Yuma, Proud Protector's "you may sacrifice a land. If you do, draw a card" is a choice made as it
+resolves, through `MaySacrificeOne`. In every batch the issue lists, the other item is a draw for the same player
+(Garruk's Uprising, Guardian Project). That player could decide whether to sacrifice after seeing that card, which
+#7821's rule (`optionalOrderShows`) counts as an order that shows. So those six prompts are real choices, and Yuma keeps
+asking, footprint or not. Chitterspitter (sixty-second amendment) is the same case. No snapshot, wire or closure-field
+change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DestroyChosenTarget`, and `DamageTheEnteredPermanent` with damage
+  the subject survives and with lethal damage, each resolve within their declarations.
+- `effects/tests/to/trigger_independence_closures_8487_test.go`: both rows declare their steps. A Grizzly Bears entering
+  under Marauding Raptor and Soul Warden gives no prompt. It takes the 2 damage, I gain 1, and when it's typed a Dinosaur
+  the Raptor gets +2. Beside Good-Fortune Unicorn, whose counter can save the creature, it still asks. Bladegriff and an
+  outlaw connecting beside Olivia, Opulent Outlaw give no prompt: the opponent's Bear is destroyed and the Treasure made.
+  At a Bear with a regeneration shield, it still asks. Under Raptor, Soul Warden and an unattached Skullclamp, a 3/3
+  entering gives no prompt and a 3/2 still asks, naming Skullclamp. The Raptor's row declares its entry filter. On the
+  base, each of the batches that no longer ask named the converted row.
+
+**Back-out.** Restoring the two closures brings the prompts back.
