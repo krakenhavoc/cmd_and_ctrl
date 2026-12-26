@@ -112,7 +112,7 @@ func (p *Policy) handGrantSaves(st *state, atk, b *protocol.CardView) bool {
 			continue
 		}
 		e := (*c.Purpose.Targets)[0]
-		if e.UntilEndOfTurn != targetBenefit || e.Pump == nil || !grantOutlasts(b, e.Pump, []*protocol.CardView{atk}, combatPower(atk)) {
+		if e.UntilEndOfTurn != targetBenefit || e.Pump == nil || !grantOutlasts(b, e.Pump, []*protocol.CardView{atk}, p.grantDamage(atk)) {
 			continue
 		}
 		if c.LegalTargets == nil || !slices.Contains(c.LegalTargets.Cards, b.InstanceID) {

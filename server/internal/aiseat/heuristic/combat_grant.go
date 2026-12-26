@@ -44,7 +44,7 @@ func (p *Policy) combatGrantSave(st *state, c *protocol.CardView, pump *protocol
 		return 0, false
 	}
 	foes, dmg, dies := combatDeath(st, c)
-	if !dies || !grantOutlasts(c, pump, foes, dmg) {
+	if !dies || !grantOutlasts(c, pump, foes, p.grantDeathDamage(c, foes, dmg)) {
 		return 0, false
 	}
 	return st.permanentValue(c), true
@@ -162,7 +162,7 @@ func (p *Policy) heldGrantSaves(st *state, atk, b *protocol.CardView) bool {
 	if sources <= 0 {
 		return false
 	}
-	return grantOutlasts(b, p.heldPumpFor(st, b, atk), []*protocol.CardView{atk}, combatPower(atk))
+	return grantOutlasts(b, p.heldPumpFor(st, b, atk), []*protocol.CardView{atk}, p.grantDamage(atk))
 }
 
 // heldGrants counts the bot's grant activations that can target b now.
@@ -194,7 +194,7 @@ func (p *Policy) heldPumpFor(st *state, b, atk *protocol.CardView) *protocol.Pum
 			if pump == nil {
 				continue
 			}
-			if grantOutlasts(b, pump, []*protocol.CardView{atk}, combatPower(atk)) {
+			if grantOutlasts(b, pump, []*protocol.CardView{atk}, p.grantDamage(atk)) {
 				return pump
 			}
 			any = pump

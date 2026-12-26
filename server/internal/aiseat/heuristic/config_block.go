@@ -745,6 +745,12 @@ type BlockConfig struct {
 	// a blocker that survives costs nothing, and Valgavoth (8/6) blocks a
 	// 5/5 wither attacker and is a 3/1 for good.
 	BlockChargesWither bool
+	// GrantsReadDoubleStrike has the toughness-grant checks and the
+	// block's trick risk read a double striker's combat damage as twice
+	// its power (CR 702.4b; grant_double_strike.go, #8564). Off (the
+	// baseline) they read it once, so a +2/+2 is cast on a 3/4 blocker
+	// that a 3/3 double striker still kills.
+	GrantsReadDoubleStrike bool
 }
 
 // blockDefaults sets the shipped values.
@@ -949,6 +955,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockPricesSizeGrowth = true
 	// #7726: and a surviving blocker its wither and infect counters.
 	c.BlockChargesWither = true
+	// #8564: a double striker's second hit in the grant checks.
+	c.GrantsReadDoubleStrike = true
 }
 
 // blockBaseline turns off what BaselineConfig leaves out.
@@ -1063,4 +1071,5 @@ func blockBaseline(c *BlockConfig) {
 	c.ReadAttackerBars = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
+	c.GrantsReadDoubleStrike = false
 }
