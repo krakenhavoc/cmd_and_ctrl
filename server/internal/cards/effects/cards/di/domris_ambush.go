@@ -1,8 +1,6 @@
 package cardsdi
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,7 +21,7 @@ func init() {
 		OracleID:     "a481f910-59a8-48b0-a8e4-c24675e1a67d",
 		Name:         "Domri's Ambush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      effects.CounterThenBitePurpose(1), // #8308
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetPermanent("target creature or planeswalker you don't control", effects.Or(effects.Creature(), effects.Planeswalker()), effects.OpponentControls()),

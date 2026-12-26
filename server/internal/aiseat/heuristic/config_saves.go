@@ -52,6 +52,17 @@ type SaveConfig struct {
 	// #6770, the owner's decision of 2026-12-24). On in DefaultConfig; off in
 	// BaselineConfig.
 	FogSavesHalfLife bool
+	// FogHoldSkipsAttackers reads a held fog's attack (shieldHoldValue,
+	// halfLifeFogHold, attackBounceHoldValue) with only the bot's creatures
+	// that will be home to block: in its own first main phase, a creature
+	// it can attack with this turn (no vigilance, not summoning sick) is
+	// not counted (fog_hold_blockers.go, #8274, the owner's decision of
+	// 2026-12-25). Off, the arena's `heuristic-without:FogHoldSkipsAttackers`,
+	// any creature halved the opposing non-evasive power, and the bot
+	// tapped out for its commander over a held Riot Control, swung with
+	// every creature and died to 19. On in DefaultConfig; off in
+	// BaselineConfig.
+	FogHoldSkipsAttackers bool
 	// ShieldSpendTieBreak charges a shield spell's cast a small tie-break
 	// for what it spends (shield_spend.go, #8047): ShieldManaTieBreak a
 	// mana it pays and ShieldBreadthTieBreak each defensive answer it
@@ -335,6 +346,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldSkipsExile = true
 	// #6770: and against half the bot's life, not only all of it.
 	c.FogSavesHalfLife = true
+	// #8274: and its blockers are the ones that stay home.
+	c.FogHoldSkipsAttackers = true
 	// #8047: and the cheapest, narrowest of equal shields first.
 	c.ShieldSpendTieBreak = true
 	// #7116: a shield is held against commander damage, and may be a flash
@@ -388,6 +401,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
+	c.FogHoldSkipsAttackers = false
 	c.ShieldSpendTieBreak = false
 	c.HoldCommanderShields = false
 	c.ShieldCommanderAfterCombat = false

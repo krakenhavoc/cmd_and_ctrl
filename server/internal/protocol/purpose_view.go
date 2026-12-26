@@ -855,6 +855,9 @@ type PurposeView struct {
 	// among them, loses 1/N of their life, rounded up, N this number
 	// (#8333): Dire Fleet Ravager's 3.
 	EachPlayerLosesLifeShare int `json:"each_player_loses_life_share,omitempty"`
+	// WinsGame: the card wins its controller the game when this
+	// condition holds (CR 104.2b, #8277): Felidar Sovereign's 40 life.
+	WinsGame *WinConditionView `json:"wins_game,omitempty"`
 	// DamageBonus: while it is on the battlefield, the damage its
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
@@ -1190,6 +1193,9 @@ func (p *PurposeView) Priced() bool {
 	// And a share of each player's life, by its own price (#8333,
 	// life_share_loss.go): the card's cast is priced as before.
 	q.EachPlayerLosesLifeShare = 0
+	// And an alternate win, by its own reader (#8277, alt_win.go): it
+	// is a threat to answer, not something the card's cast does.
+	q.WinsGame = nil
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
@@ -1418,6 +1424,9 @@ type TargetPurposeView struct {
 	// move's picks in the other slots, as their damage's source (#6700,
 	// Bite Down). Declared on the biter's slot.
 	Bites bool `json:"bites,omitempty"`
+	// BiterCounters: the +1/+1 counters the biter gets before it bites
+	// (#8308, Archdruid's Charm 1), so the bite is its grown power.
+	BiterCounters int `json:"biter_counters,omitempty"`
 }
 
 // ExileLendsView is game.ExileLends on the wire (#7588).
@@ -1459,6 +1468,17 @@ type TargetReturnView struct {
 type SavesView struct {
 	Matches string `json:"matches"`
 	Partial bool   `json:"partial,omitempty"`
+}
+
+// WinConditionView is game.WinCondition on the wire (#8277): what an
+// alternate win counts. Kind is one of game.WinConditionKind's names;
+// N, Counter, Type and Color are the parts that kind reads.
+type WinConditionView struct {
+	Kind    string `json:"kind"`
+	N       int    `json:"n,omitempty"`
+	Counter string `json:"counter,omitempty"`
+	Type    string `json:"type,omitempty"`
+	Color   string `json:"color,omitempty"`
 }
 
 // DamageBonusView is game.DamageBonus on the wire (#6638): each damage
@@ -2097,6 +2117,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			TokensOnly: sg.TokensOnly, OpponentsLoseFlying: sg.OpponentsLoseFlying,
 		}
 	}
+	if w := p.WinsGame; w != nil {
+		v.WinsGame = &WinConditionView{Kind: string(w.Kind), N: w.N, Counter: w.Counter, Type: w.Type, Color: w.Color}
+	}
 	if db := p.DamageBonus; db != nil {
 		v.DamageBonus = &DamageBonusView{Plus: db.Plus, Times: db.Times, Colors: db.Colors, HalvesTaken: db.HalvesTaken, PlusOneCounterSources: db.PlusOneCounterSources, OpponentsLifeOnOwnTurn: db.OpponentsLifeOnOwnTurn}
 	}
@@ -2177,6 +2200,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				Exiles: t.Exiles, ExileGrows: t.ExileGrows,
 				ExileCounterAt: t.ExileCounterAt, // #6763
 				UntilEndOfTurn: string(t.UntilEndOfTurn), Lasting: string(t.Lasting), Bites: t.Bites,
+				BiterCounters:           t.BiterCounters,                                                                   // #8308
 				PhasesOut:               t.PhasesOut,                                                                       // #6788
 				Flickers:                t.Flickers,                                                                        // #7086
 				MakesTokenCopy:          t.MakesTokenCopy,                                                                  // #7575

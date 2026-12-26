@@ -990,6 +990,123 @@ describe("the order kinds are sheets", () => {
     expect(barButton("Resolve in this order")!.disabled).toBe(true);
   });
 
+  // #8084: a wipe under four Blood Artists is one row with a count, and a
+  // row or one trigger of it moves to the front in one click.
+  describe("a long batch with repeats is grouped (#8084)", () => {
+    const board = [
+      ...["a1", "a2", "a3", "a4"].map((id) => card(`c-${id}`, "Blood Artist")),
+      card("c-gp", "Grave Pact"),
+      card("c-z1", "Zulaport Cutthroat"),
+      card("c-z2", "Zulaport Cutthroat"),
+    ];
+    const batch = [
+      ...["a1", "a2", "a3", "a4"].map((id) => ({
+        id,
+        label: "Drain 1",
+        source_card_id: `c-${id}`,
+      })),
+      { id: "gp", label: "Each other player sacrifices", source_card_id: "c-gp" },
+      { id: "z1", label: "Drain 1", source_card_id: "c-z1" },
+      { id: "z2", label: "Drain 1", source_card_id: "c-z2" },
+    ];
+    const all = batch.map((o) => o.id);
+    const grouped = (extra: Partial<PendingChoiceView> = {}) =>
+      mount(
+        snap(
+          { kind: "trigger_order", trigger_options: batch, trigger_order_suggested: all, ...extra },
+          { battlefield: board },
+        ),
+      );
+    const button = (name: string) => inSheet("button").find((b) => nameOf(b) === name);
+    const rows = () =>
+      inSheet("li.trigger-run").map((li) =>
+        (li.querySelector(".prompt-opt")!.textContent ?? "").replace(/\s+/g, " ").trim(),
+      );
+
+    it("shows one row per run of identical triggers, with a count", () => {
+      grouped();
+      expectSheet("Order your triggers");
+      expect(rows()).toEqual([
+        "1–4 Drain 1 ×4 Blood Artist",
+        "5 Each other player sacrifices Grave Pact",
+        "6–7 Drain 1 ×2 Zulaport Cutthroat",
+      ]);
+      // The row at the front cannot move further forward.
+      expect(
+        button(L.moveTriggersToFront("Blood Artist: Drain 1", 4))!.hasAttribute("disabled"),
+      ).toBe(true);
+      // A single trigger has no "one of them" button.
+      expect(
+        button(L.moveOneTriggerToFront("Grave Pact: Each other player sacrifices")),
+      ).toBeUndefined();
+    });
+
+    it("To front moves a row in one click; the answer names every trigger once", () => {
+      const { sent } = grouped();
+      const pact = button(L.moveTriggersToFront("Grave Pact: Each other player sacrifices", 1))!;
+      expect(pact.tagName).toBe("BUTTON");
+      click(pact);
+      expect(rows()[0]).toBe("1 Each other player sacrifices Grave Pact");
+      click(button(L.moveTriggersToFront("Zulaport Cutthroat: Drain 1", 2))!);
+      click(barButton("Resolve in this order")!);
+      expect(sent[0].params).toEqual({
+        choice_id: "choice-1",
+        order: ["z1", "z2", "gp", "a1", "a2", "a3", "a4"],
+      });
+    });
+
+    it("1 to front moves one trigger of a group, and splits the row", () => {
+      const { sent } = grouped();
+      click(button(L.moveOneTriggerToFront("Zulaport Cutthroat: Drain 1"))!);
+      expect(rows()).toEqual([
+        "1 Drain 1 Zulaport Cutthroat",
+        "2–5 Drain 1 ×4 Blood Artist",
+        "6 Each other player sacrifices Grave Pact",
+        "7 Drain 1 Zulaport Cutthroat",
+      ]);
+      keyFromBody("Enter");
+      expect(sent[0].params).toEqual({
+        choice_id: "choice-1",
+        order: ["z1", "a1", "a2", "a3", "a4", "gp", "z2"],
+      });
+    });
+
+    it("a row still toggles out and back, and with no suggestion the rows place the batch", () => {
+      const { sent } = grouped({ trigger_order_suggested: undefined });
+      expect(barButton("Resolve in this order")!.disabled).toBe(true);
+      expect(rows()).toEqual([
+        "· Drain 1 ×4 Blood Artist",
+        "· Each other player sacrifices Grave Pact",
+        "· Drain 1 ×2 Zulaport Cutthroat",
+      ]);
+      click(button("select Grave Pact: Each other player sacrifices")!);
+      click(button("select all 2 Zulaport Cutthroat: Drain 1")!);
+      click(button("select all 4 Blood Artist: Drain 1")!);
+      click(button("deselect all 2 Zulaport Cutthroat: Drain 1")!);
+      click(button("select all 2 Zulaport Cutthroat: Drain 1")!);
+      click(barButton("Resolve in this order")!);
+      expect(sent[0].params).toEqual({
+        choice_id: "choice-1",
+        order: ["gp", "a1", "a2", "a3", "a4", "z1", "z2"],
+      });
+    });
+
+    it("a short batch keeps one row per trigger", () => {
+      mount(
+        snap(
+          {
+            kind: "trigger_order",
+            trigger_options: batch.slice(0, 4),
+            trigger_order_suggested: all.slice(0, 4),
+          },
+          { battlefield: board },
+        ),
+      );
+      expect(inSheet("li.trigger-run")).toHaveLength(0);
+      expect(inSheet("button.prompt-opt")).toHaveLength(4);
+    });
+  });
+
   it("replacement_order without a suggestion opens empty and has no Auto-order", () => {
     mount(snap({ kind: "replacement_order", replacement_options: opts }));
     expect(barButton(L.autoOrder)).toBeFalsy();

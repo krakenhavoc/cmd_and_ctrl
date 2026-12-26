@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "aa286dd5-aa19-446d-9003-684d81eb57ca",
 		Name:         "Laboratory Maniac",
 		Completeness: CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinDrawFromEmptyLibrary}},
 		Replacements: []game.ReplacementEffect{WinInsteadOfDrawingFromAnEmptyLibrary("Laboratory Maniac")},
 	})
 }

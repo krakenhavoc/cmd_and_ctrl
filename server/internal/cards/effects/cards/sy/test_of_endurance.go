@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "ffdad8fb-69ee-40d3-b2eb-b0aee0a5becc",
 		Name:         "Test of Endurance",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinLifeAtLeast, N: 50}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && effects.R40LifeAtLeast(g, source.Controller, 50)

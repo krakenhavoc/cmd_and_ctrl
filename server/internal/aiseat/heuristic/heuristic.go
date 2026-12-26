@@ -140,6 +140,9 @@ type Policy struct {
 	// turns a key spell waited on them (Config.WaryOfOpenCounters,
 	// counter_wary.go).
 	counterSeen *counterMemo
+	// secondCasts is the casts of second-cast win cards each seat has
+	// made this game (Config.PriceAltWins, alt_win.go, #8277).
+	secondCasts *secondCastMemo
 }
 
 // New returns a heuristic policy with the default tuning.
@@ -182,6 +185,7 @@ func (p *Policy) Reset() {
 	p.enterSeen, p.enterGame = nil, ""
 	p.doomWitness = nil
 	p.counterSeen = nil
+	p.secondCasts = nil
 }
 
 // state is everything one decision needs, computed once. Building it
@@ -276,6 +280,10 @@ type state struct {
 	// priced sacrifices for its alternative cost (alt_cost_sacrifice.go,
 	// #7976). Nil outside that pricing.
 	altPaid map[string]bool
+	// secondCasts is Policy.secondCasts' counts as this decision began:
+	// the casts each seat has made of a card declaring a second_cast win,
+	// by "seat|name" (alt_win.go, #8277). Read only.
+	secondCasts map[string]int
 
 	// bf, mine, stack, graveyard, exile index the view by instance ID.
 	// `mine` is the bot's own hand and command zone — the only
@@ -705,6 +713,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	p.noteLibrary(st)
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
+	p.noteSecondCasts(st)
 	return st
 }
 

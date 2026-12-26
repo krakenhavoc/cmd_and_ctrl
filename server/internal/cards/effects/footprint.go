@@ -177,7 +177,7 @@ func FootprintOfRow(t game.TriggeredAbility) []game.FootprintStep {
 		for _, step := range more {
 			// A step that acts on the chosen target needs a declared
 			// target clause to choose it from.
-			if (step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintTargetPlayerLosesLife) && t.Targets == nil {
+			if (step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintTargetPlayerLosesLife || step.Kind == game.FootprintDamageTargetPlayer) && t.Targets == nil {
 				return nil
 			}
 		}

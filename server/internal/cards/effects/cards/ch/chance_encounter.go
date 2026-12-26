@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "8bd33b5c-0777-41ef-9e17-fb30ce69ec25",
 		Name:         "Chance Encounter",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSelfCountersAtLeast, N: 10, Counter: "luck"}},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverYouWinACoinFlip("Chance Encounter — put a luck counter on it", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "luck", N: 1}.Apply(effects.NewContext(g, item))

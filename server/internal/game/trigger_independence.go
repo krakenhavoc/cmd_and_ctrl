@@ -191,6 +191,35 @@ const (
 	// source was tapped (CR 701.26b: an untapped permanent does not
 	// untap).
 	FootprintUntapSource FootprintKind = "untap_source"
+	// FootprintUntapLandsYouControl: every land the item's controller
+	// controls untaps (Sword of Feast and Famine's "you untap all lands
+	// you control", #8346). Each such land is read and written, and the
+	// set itself is read (triggerAccess.landSetReads): an item that can
+	// put a permanent onto the battlefield under that player asks, as
+	// FootprintCounterOnEachCreature's does. It emits EventUntapCard for
+	// each land that was tapped (CR 701.26b).
+	FootprintUntapLandsYouControl FootprintKind = "untap_lands_you_control"
+	// FootprintDamagedPlayerDiscards: the player the triggering damage
+	// was dealt to, the item's Trigger.Event.Target on an
+	// EventDealDamage, discards N cards of their choice (Sword of Feast
+	// and Famine's "that player discards a card", #8346). That player's
+	// hand and graveyard are touched beyond a draw, so a draw, mill or
+	// discard of theirs in the same batch asks. The check reads it only
+	// while every card in that player's hand and library is one a
+	// discard moves to the graveyard and nothing more
+	// (discardPoolInertLocked): a card with madness, a discard
+	// replacement or an ability that works from a hidden zone, or one
+	// the engine doesn't run, keeps the prompt. The hand and library are
+	// read together, so whether the prompt appears says nothing about
+	// which of the player's hidden cards is in their hand.
+	FootprintDamagedPlayerDiscards FootprintKind = "damaged_player_discards"
+	// FootprintDamageTargetPlayer: the item's source deals N damage to
+	// its chosen target, read only while that target is a player still
+	// in the game (Sword of Fire and Ice's "2 damage to any target",
+	// #8346). A card target keeps the prompt: damage to a creature or a
+	// planeswalker can destroy it, which the step does not describe. The
+	// same damage-source questions as FootprintDamageEachOpponent.
+	FootprintDamageTargetPlayer FootprintKind = "damage_target_player"
 	// FootprintDraw: the controller draws N cards.
 	FootprintDraw FootprintKind = "draw"
 	// FootprintMill: the controller mills N cards.
@@ -610,6 +639,10 @@ type triggerAccess struct {
 	// counts every creature under the item's controller as it resolves
 	// (#8341): subtypeReads with no subtype.
 	creatureSetReads bool
+	// landSetReads is set when a FootprintUntapLandsYouControl step
+	// untaps every land under the item's controller as it resolves
+	// (#8346): a land entering before it is untapped, one after is not.
+	landSetReads bool
 	// tokenWatches are the event kinds the keyword triggers of a token
 	// the item creates watch. Such a token enters partway through the
 	// batch, so it sees the events of the items after it and not of
@@ -1180,7 +1213,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// resolves (#8298), and a puts a permanent onto the battlefield
 	// under that player: one entering before b is counted, one after is
 	// not. An entry the footprint does not place is read as anyone's.
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads) && a.entersUnder(b.controller) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads) && a.entersUnder(b.controller) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -1734,7 +1767,8 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition:
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer:
 		default:
 			return true
 		}
@@ -1755,7 +1789,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
-			FootprintImpulseExile, FootprintUntapSource, FootprintCondition:
+			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer:
 		default:
 			return true
 		}
@@ -2057,6 +2092,61 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.traitReads = true
 		a.creatureSetReads = true
 		a.emit(EventCounterPlaced)
+	case FootprintUntapLandsYouControl:
+		// UntapAllLandsControlledBy's read: every land the controller
+		// controls, through the layers. Each is written; the set itself
+		// is read.
+		for i := range g.Battlefield.Cards {
+			c := &g.Battlefield.Cards[i]
+			if c.Controller == you && c.IsLand() {
+				a.reads[c.InstanceID] = true
+				a.writes[c.InstanceID] = true
+			}
+		}
+		a.traitReads = true
+		a.landSetReads = true
+		a.emit(EventUntapCard)
+	case FootprintDamagedPlayerDiscards:
+		// The player the triggering damage was dealt to. No damage
+		// event, a target that isn't a player, or one who has left the
+		// game: refused.
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventDealDamage {
+			return false
+		}
+		victim := g.playerByIDLocked(t.Trigger.Event.Target)
+		if victim == nil || victim.Eliminated || !g.discardPoolInertLocked(victim) {
+			return false
+		}
+		a.cards[victim.ID] = true
+		a.beyondDraw[victim.ID] = true
+		// The card goes from a hand to a graveyard, so a graveyard
+		// watch (#8156) keeps asking.
+		a.graveyardFeed = true
+		a.emit(EventDiscardCard, EventZoneMove)
+	case FootprintDamageTargetPlayer:
+		// The first target, which must be a player (TargetAny's choice).
+		// A card target is damage to a permanent: refused.
+		if s.N <= 0 || len(targets) > 0 {
+			return false
+		}
+		var target uuid.UUID
+		for _, ref := range t.Targets {
+			if ref.Kind == TargetPlayer {
+				target = ref.ID
+				break
+			}
+		}
+		victim := g.playerByIDLocked(target)
+		if target == uuid.Nil || victim == nil || victim.Eliminated {
+			return false
+		}
+		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
+			return false
+		}
+		a.playerReads[target] = true
+		a.life[target] |= lifeDown
+		a.lifeLoss[target] += s.N
+		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {

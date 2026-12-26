@@ -1,8 +1,6 @@
 package cardsex
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -25,7 +23,7 @@ func init() {
 		OracleID:     "fbfa19ca-98bb-4c7d-a04e-920a8aafb031",
 		Name:         "Felling Blow",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove}, // one-sided fight, as Bite Down (#4734)
+		Purpose:      effects.CounterThenBitePurpose(1), // one-sided fight after its counter (#4734, #8308)
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature you control", effects.YouControl()),
 			effects.TargetCreature("target creature an opponent controls", effects.OpponentControls()),

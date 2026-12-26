@@ -83,6 +83,10 @@ type conformanceCase struct {
 	// amount is the item's Params.Amount, as a row's Build freezes it
 	// (Gap8DrainItemAmount).
 	amount int
+	// damaged gives the item a triggering combat damage event: its
+	// source dealt 2 combat damage to an opponent
+	// (DamagedPlayerDiscardsStep, #8346).
+	damaged bool
 	// attacked gives the item a triggering attack event: its source
 	// attacking an opponent (DamageAttackedPlayer, #7754).
 	attacked bool
@@ -189,6 +193,26 @@ var footprintConformanceCases = map[string]conformanceCase{
 			effectstest.B21Push(g, me.ID, "Conformance Bear B", "Creature — Bear", "", 2, 2)
 			effectstest.B21Push(g, g.Seats[1].ID, "Conformance Bear C", "Creature — Bear", "", 2, 2)
 		}},
+	// #8346: Sword of Feast and Famine's "that player discards a card"
+	// and "untap all lands you control", and Sword of Fire and Ice's
+	// "2 damage to any target" at a player.
+	"DamagedPlayerDiscardsStep": {step: effects.DamagedPlayerDiscardsStep{N: 1}, damaged: true},
+	"UntapLandsYouControl": {step: effects.UntapLandsYouControl{},
+		board: func(g *game.Game, me *game.Player) {
+			effectstest.PushLand(g, me.ID, "Conformance Forest A")
+			effectstest.PushLand(g, me.ID, "Conformance Forest B")
+			effectstest.PushLand(g, g.Seats[1].ID, "Conformance Forest C")
+		},
+		setup: func(t *testing.T, g *game.Game, _ *game.Player, _ uuid.UUID) {
+			for _, c := range g.Battlefield.Cards {
+				if c.IsLand() {
+					if err := g.TapTargetForEffect(c.InstanceID); err != nil {
+						t.Fatalf("tapping %s: %v", c.Name, err)
+					}
+				}
+			}
+		}},
+	"DamageChosenTargets":           {step: effects.DamageChosenTargets{N: 2}, targetPlayer: true},
 	"TargetPlayerLosesItemAmount":   {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
 	"DrainEachOpponentGainTheTotal": {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
 	"ExileChosenTarget":             {step: effects.ExileChosenTarget{}, target: true},
@@ -466,6 +490,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 			err = g.ResolveScry(c.ID, c.Chooser, c.ScryCards, nil)
 		case game.PendingChoiceSurveil:
 			err = g.ResolveSurveil(c.ID, c.Chooser, c.ScryCards, nil)
+		case game.PendingChoiceChooseCards:
+			// A discard (#8346): the first card offered.
+			err = g.ResolveChooseCards(c.ID, c.Chooser, c.ChooseCards[:1])
 		case game.PendingChoiceOptionPick:
 			// Food or Treasure: the first answer.
 			err = g.ResolveOptionPick(c.ID, c.Chooser, 0)
@@ -536,6 +563,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.attacked {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventAttack, CardID: src, Actor: me.ID, Target: opp.ID},
+				}
+			}
+			if c.damaged {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventDealDamage, Source: src, Target: opp.ID, Amount: 2, Combat: true},
 				}
 			}
 			if c.drew {

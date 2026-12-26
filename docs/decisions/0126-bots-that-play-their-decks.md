@@ -3334,3 +3334,18 @@ Coercive Recruiter steals a creature for the turn whenever a Pirate enters. No d
 1. **A declared drain is priced on each seat's life curve** when a creature is sacrificed to pay for a spell, as a targeted life loss is. The flat credit is the floor, so nothing changes while no seat is close to dead.
 2. **Only a cast is read this way.** An activated outlet can wait until its drains kill, and keeps the flat credit.
 3. **The commander keeps the flat credit.** §7's other case, a big creature, is not excluded: its board value is still charged in full, and only an opponent close to dead can outweigh it.
+
+## Amendment 2026-12-25 (#8308): a bite that grows its biter first
+
+**Status:** Accepted. The code is in the PR that adds this section, behind one `Config` switch, `PriceBiterCounters`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceBiterCounters` is `DefaultConfig()` with it off.
+**Issue:** [#8308](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8308). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** the amendment of 2026-12-18 (#6700, a bite's damage comes from the biter).
+
+### The problem
+
+Archdruid's Charm's second bullet ("put a +1/+1 counter on target creature you control. It deals damage equal to its power to target creature you don't control") declared only `remove`, so every recipient was priced as removed. In bot136's counters audit (seed 1361006, turn 8) the bot cast it at a 4/4 Beast for +7.26, with no biter of more than 3 power after the counter, and the Beast lived. `Bites` couldn't be declared: the 2026-12-18 amendment refuses it beside another amount on its slot, and the biter's power as it stands is one short.
+
+### Decision
+
+1. **`TargetPurpose.BiterCounters`** (`biter_counters` on the wire), only beside `Bites` and never below zero: the +1/+1 counters the biter gets before it bites. `effects.CounterThenBitePurpose(n)` declares it on a card. Felling Blow and Domri's Ambush declare 1, and so does Archdruid's Charm on its second bullet's own purpose (`ModeWithPurpose`). Hunt the Weak, Outmuscle, Struggle for Skemfar, Colossal Collision and Vigorbloom Charm declare nothing yet. Some of them fight, which `Bites` doesn't say.
+2. **The bite reads the grown power** (`PriceBiterCounters`, `aiseat/heuristic/bites.go`): the recipient is priced through `damageCardValue` at the biter's power plus its declared counters, unless the biter can't have counters. A recipient that power doesn't kill is a chip, not removal.

@@ -5924,6 +5924,9 @@ export interface TargetPurposeView {
   // #6700: the picked creature deals damage equal to its power to the
   // move's picks in the other slots, as their source (Bite Down).
   bites?: boolean;
+  // #8308: the +1/+1 counters the biter gets before it bites
+  // (#8308, Archdruid's Charm 1), so the bite is its grown power.
+  biter_counters?: number;
   // #7575: the clause makes its caster a token that is a plain copy of the
   // picked permanent, legendary when it is (Stolen Identity).
   makes_token_copy?: boolean;

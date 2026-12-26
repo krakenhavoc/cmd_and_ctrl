@@ -20,6 +20,17 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // to the biter's power from the biter (damageCardValue: removal if it
 // kills, a chip if not), nothing at all when the recipient has
 // protection from the biter. Off, both picks keep the removal price.
+//
+// #8308 (Config.PriceBiterCounters): a bite whose biter gets +1/+1
+// counters first declares them (`biter_counters`), and the damage is the
+// grown power. Archdruid's Charm's bullet ("put a +1/+1 counter on target
+// creature you control. It deals damage equal to its power to target
+// creature you don't control") declared only `remove`, so every recipient
+// was priced as removed: bot136's seed 1361006, turn 8, cast it at a 4/4
+// Beast with a biter of at most 3 power after the counter (+7.26), and the
+// Beast lived. It now prices that pick as a chip, and a recipient the
+// grown power kills as removal. Off (`heuristic-without:PriceBiterCounters`)
+// the bite reads the biter's power as it stands.
 
 // biterOf is the creature a move's declared biter pick names, nil when
 // the switch is off or no pick declares one.
@@ -38,10 +49,30 @@ func (p *Policy) biterOf(st *state, targets []targetRef, entryOf func(targetRef)
 	return nil
 }
 
+// biterCounters is the +1/+1 counters the move's biter gets before it
+// bites (#8308, Config.PriceBiterCounters): Archdruid's Charm's 1. Zero
+// with the switch off, for a biter that can't have counters, and when no
+// pick declares any.
+func (p *Policy) biterCounters(biter *protocol.CardView, targets []targetRef, entryOf func(targetRef) *protocol.TargetPurposeView) int {
+	if !p.cfg.PriceBiterCounters || biter == nil || biter.CantHaveCounters {
+		return 0
+	}
+	for _, t := range targets {
+		if t.ID != biter.InstanceID {
+			continue
+		}
+		if e := entryOf(t); e != nil && e.Bites {
+			return max(e.BiterCounters, 0)
+		}
+	}
+	return 0
+}
+
 // biteValue prices one pick of a bite: the biter itself at nothing, any
-// other permanent as the biter's damage to it. False for a pick the view
-// does not show on the battlefield, which keeps its old price.
-func (p *Policy) biteValue(st *state, biter *protocol.CardView, t targetRef) (float64, bool) {
+// other permanent as the biter's damage to it, at its power grown by the
+// grow counters it gets first. False for a pick the view does not show on
+// the battlefield, which keeps its old price.
+func (p *Policy) biteValue(st *state, biter *protocol.CardView, grow int, t targetRef) (float64, bool) {
 	if t.ID == biter.InstanceID {
 		return 0, true
 	}
@@ -53,5 +84,5 @@ func (p *Policy) biteValue(st *state, biter *protocol.CardView, t targetRef) (fl
 	if protectedFrom(c, biter) {
 		return 0, true
 	}
-	return p.damageCardValue(st, t.ID, max(biter.Power, 0), biter)
+	return p.damageCardValue(st, t.ID, max(biter.Power+grow, 0), biter)
 }

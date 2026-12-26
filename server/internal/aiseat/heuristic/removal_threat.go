@@ -193,6 +193,8 @@ func (st *state) threatRemovalValue(cfg Config, c *protocol.CardView, full float
 	if lethal {
 		v = max(v, cfg.LethalClockFloor)
 	}
+	// #8277 (alt_win.go): Felidar Sovereign at 40 life.
+	v = max(v, st.altWinFloor(cfg, c, c.Controller, false))
 	if share := st.engineKillShare(cfg, c); share > 0 {
 		// #6719 (token_engine_lethal.go): Krenko beside Purphoros.
 		// #7633 (draw_punisher_lethal.go): Scrawling Crawler at 4 life.

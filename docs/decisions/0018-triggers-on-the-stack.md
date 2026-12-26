@@ -7026,3 +7026,55 @@ or closure-field change.
   (on the base both asked), with two counters on each creature. Hornet Queen under Cathars' Crusade still asks.
 
 **Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (forty-second) — the Swords' discard, untap and targeted damage, with footprints (#8346) · Accepted · S75
+
+The trig60 audit (#8346) found the Swords' "whenever equipped creature deals combat damage to a player" rows written as
+closures, so every combat-damage batch with one of them asked "The game can't yet compare Sword of Feast and Famine's
+trigger with the others". That included Sword of Feast and Famine beside Ohran Frostfang's "draw a card", where the
+discard, the untap and the draw are the same in every order.
+
+1. **`FootprintDamagedPlayerDiscards`** ("damaged_player_discards"): the player the triggering damage was dealt to (the
+   item's `Trigger.Event.Target` on an `EventDealDamage`) discards N cards of their choice. That player's hand and
+   graveyard are touched beyond a draw (`cards`, `beyondDraw`), so a draw, mill or discard of theirs in the batch asks;
+   the card goes to a graveyard from a hand (`graveyardFeed`); and it emits `EventDiscardCard` and `EventZoneMove`, so a
+   discard watcher is the reactor rule's. It is not in `footprintReveals` or `footprintDecides`: the card is shown and
+   the player chooses, so an optional item beside it keeps asking (#7821).
+   - **The hidden pool.** A card can make a discard more than a move to the graveyard: madness exiles it and offers a
+     cast (CR 702.35a), a discard replacement puts it elsewhere (Obstinate Baloth), and an ability that works from a
+     hidden zone or the graveyard can trigger on it. Any of those puts a new item on the stack between the batch's
+     items. The check can't know which card will be picked, and it must not tell the table what a hand holds. So the
+     step is read only while **every card in that player's hand and library** is plain (`discardPoolInertLocked`):
+     the engine runs it, it has no replacement, no discard-by-an-opponent rule, no madness, and no triggered or static
+     ability that works outside the battlefield. Whether the prompt appears then says only that the player's unseen
+     cards, together, include such a card, which is a fact about their deck, not their hand.
+2. **`FootprintUntapLandsYouControl`** ("untap_lands_you_control"): every land the item's controller controls untaps.
+   Each is read and written, the set is read (`triggerAccess.landSetReads`), and an item that can put a permanent onto
+   the battlefield under that player asks, as the forty-first amendment's counters do. It emits `EventUntapCard`.
+3. **`FootprintDamageTargetPlayer`** ("damage_target_player"): the item's source deals N damage to its chosen target,
+   read only while that target is a player still in the game. A card target keeps the prompt: damage to a creature or
+   planeswalker can destroy it, which the step doesn't describe. The source is read as `FootprintDamageEachOpponent`'s
+   is. A row that declares it needs a target clause, like `FootprintTargetPlayerLosesLife`.
+4. **The cards.** Sword of Feast and Famine's row is now `Do(DamagedPlayerDiscardsStep{N: 1}, UntapLandsYouControl{})`,
+   and Sword of Fire and Ice's `Do(DamageChosenTargets{N: 2}, DrawCards{N: 1})`, with the same labels and slots, so their
+   catalog refs are unchanged. Both rows and Ohran Frostfang's now declare `DamageWatch.CombatOnly` (#8177): each
+   matches only combat damage, so none of them is a reactor to Fire and Ice's own 2 damage.
+5. **The argument.** The damaged player's discard, the controller's untap, damage to a player and a draw read nothing
+   the others write. Feast and Famine beside War and Peace still asks (#8325): War and Peace counts that player's hand,
+   and has no footprint.
+
+The other Swords (Body and Mind, Light and Shadow, Truth and Justice, War and Peace) are not converted. No snapshot,
+wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DamagedPlayerDiscardsStep` (a discard by the damaged opponent),
+  `UntapLandsYouControl` (the controller's two tapped lands untap and the opponent's doesn't) and `DamageChosenTargets`
+  (2 damage to a player target) stay within their declarations.
+- `effects/tests/to/trigger_independence_swords_8346_test.go`: both rows declare their steps. Feast and Famine beside
+  Ohran Frostfang, and Fire and Ice aimed at the damaged player beside Ohran, give no prompt (on the base both asked),
+  with the discard, the untap, the damage and the draws all landing. Fire and Ice aimed at a creature still asks, and so
+  does Feast and Famine with Basking Rootwalla (madness) in the damaged player's hand or in their library. The trig60
+  tests still find Feast and Famine beside War and Peace asking.
+
+**Back-out.** Restoring the closures brings the prompts back.

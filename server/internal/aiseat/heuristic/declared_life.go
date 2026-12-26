@@ -82,6 +82,15 @@ func (p *Policy) declaredRowLife(st *state, m legal.Move) float64 {
 // attackReach is the most combat damage one opponent's creatures deal the
 // bot in an attack, as lethalAttackReach counts it.
 func (p *Policy) attackReach(st *state) int {
+	if st.myEval == nil {
+		return 0
+	}
+	return p.attackReachWith(st, st.myEval.CreatureCount > 0)
+}
+
+// attackReachWith is attackReach with half of the non-evasive power
+// blocked when blocks is true.
+func (p *Policy) attackReachWith(st *state, blocks bool) int {
 	if st.myEval == nil || st.myEval.CantLoseLife {
 		return 0
 	}
@@ -93,7 +102,7 @@ func (p *Policy) attackReach(st *state) int {
 			continue
 		}
 		reach := s.Power
-		if st.myEval.CreatureCount > 0 {
+		if blocks {
 			reach = s.EvasivePower + (s.Power-s.EvasivePower)/2
 		}
 		most = max(most, reach)

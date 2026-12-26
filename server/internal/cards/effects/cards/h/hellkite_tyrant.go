@@ -32,6 +32,7 @@ func init() {
 		OracleID:        "d9b066ff-9519-415c-ae17-bfea703c9889",
 		Name:            "Hellkite Tyrant",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinControlsAtLeast, N: 20, Type: "Artifact"}},
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
