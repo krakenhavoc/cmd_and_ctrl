@@ -31,7 +31,8 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Murmuration — for each spell you've cast this turn, create a 1/2 blue Bird with flying named Storm Crow",
-				effects.Cmdr2S41StormCrowForEachSpell),
+				// #8461: a Do step with a footprint.
+				effects.Do(effects.CreateTokensForEachSpellYouCastThisTurn{Template: effects.TokenCard("1/2 blue Bird with flying named Storm Crow")})),
 		},
 	})
 }

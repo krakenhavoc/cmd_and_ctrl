@@ -42,9 +42,9 @@ func init() {
 // dranaHit is Drana's trigger, declared (#6724): one firing puts a
 // +1/+1 counter on each attacking creature its controller controls.
 func dranaHit() game.TriggeredAbility {
-	t := effects.WheneverThisDealsCombatDamageToAPlayer("Drana — a +1/+1 counter on each attacking creature you control", func(g *game.Game, item *game.StackItem) error {
-		return effects.B13PutCounterOnEach(effects.NewContext(g, item), effects.B13AttackingCreaturesYouControl(g, item.Controller))
-	})
+	// #8461: a Do step with a footprint.
+	t := effects.WheneverThisDealsCombatDamageToAPlayer("Drana — a +1/+1 counter on each attacking creature you control",
+		effects.Do(effects.CounterOnEachAttackingCreatureYouControl{}))
 	t.Purpose = game.Purpose{Fires: game.FiresCombatDamageToPlayer, AttackerCounters: 1}
 	return t
 }

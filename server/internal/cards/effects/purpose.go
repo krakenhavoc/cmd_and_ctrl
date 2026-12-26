@@ -334,6 +334,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.LandsUntapped > p.Lands {
 		fail("says more lands enter untapped (LandsUntapped) than it puts onto the battlefield (Lands) (ADR 0136 §2)")
 	}
+	if p.LandsUntappedAtLands < 0 || p.LandsUntappedAtLands > 0 && p.Lands <= p.LandsUntapped {
+		fail("sets LandsUntappedAtLands below zero, or with no land that enters tapped (Lands not above LandsUntapped) (#8482)")
+	}
 	if p.Aura != "" && slot != PurposeOnCard {
 		fail("sets Aura off the card — whether an Aura helps or hurts its host is the card's own (#3309)")
 	}

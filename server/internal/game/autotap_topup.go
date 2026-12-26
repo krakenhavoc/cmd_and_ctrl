@@ -508,6 +508,12 @@ func (g *Game) autoTapTopUpMemoLocked(
 	if alt := g.painlessHalfLocked(controller, plan, short, x, excluded, wish); !samePlan(alt, plan) && g.planFundsLocked(p, alt, short, cost, xValue, ctx) {
 		plan = alt
 	}
+	// tap60 (#8466): a held card the plan strands, kept by a payment from
+	// another set of permanents more than one choice away
+	// (autotap_held_subset.go).
+	if alt, altShort, ok := g.heldSubsetLocked(p, plan, cost, xValue, excluded, wish); ok && g.planFundsLocked(p, alt, altShort, cost, xValue, ctx) {
+		plan, short = alt, altShort
+	}
 	return plan, short, true
 }
 

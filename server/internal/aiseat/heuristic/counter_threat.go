@@ -180,8 +180,9 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 // pitched card is a second), shared among the counters the bot can point
 // at that spell and scaled by threatsToCome, while an opponent still
 // holds a card. A counter that
-// protects a spell of the bot's is never kept. A kept cast is treated as
-// held removal (hold_removal.go): not the window's best move.
+// protects a spell of the bot's is never kept, unless that spell is worth
+// less than the same bar (Config.CounterWarByStake, #8483). A kept cast is
+// treated as held removal (hold_removal.go): not the window's best move.
 func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 	if !p.cfg.PriceCounterThreat || p.cfg.KeepCounterThreat <= 0 || m.Kind != legal.KindCast {
 		return false
@@ -230,6 +231,12 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 			continue
 		}
 		v, war, ok := st.counterThreatOf(p.cfg, sc)
+		bar := p.cfg.KeepCounterThreat * reserve * float64(cards) / float64(max(st.countersAt[t.ID], 1))
+		if ok && war && st.warStakeKept(p.cfg, sc, bar) {
+			// #8483 (counter_war_stake.go): the bot's spell it would
+			// save is worth less than the counter kept.
+			continue
+		}
 		if !ok || war || st.takesMyCommander(p.cfg, sc) {
 			return false
 		}
@@ -240,7 +247,7 @@ func (p *Policy) keepsCounter(st *state, m legal.Move) bool {
 				return false
 			}
 		}
-		if v >= p.cfg.KeepCounterThreat*reserve*float64(cards)/float64(max(st.countersAt[t.ID], 1)) {
+		if v >= bar {
 			return false
 		}
 	}

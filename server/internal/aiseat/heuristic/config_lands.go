@@ -364,6 +364,14 @@ type LandConfig struct {
 	// one it sacrifices count, and under pressure the fetch stays
 	// uncracked. On in DefaultConfig; off in BaselineConfig.
 	FetchCountsItsLand bool
+	// FetchUntapAtLands counts a fetch's tapped land as untapped when the
+	// row declares the land count at which it untaps (Fabled Passage's
+	// LandsUntappedAtLands 4) and the bot's lands after the fetch reach it
+	// (fetch_untap_at_lands.go, #8482). The main phase's fetch timing
+	// (fetchNeededNow, fetchBeforeCast) then sees its mana this turn. Off
+	// (the baseline and `heuristic-without:FetchUntapAtLands`) such a
+	// fetch always waits for the end step before the bot's turn.
+	FetchUntapAtLands bool
 	// SacrificeSurplusLands prices a land given up for a declared
 	// sacrifice payoff (Yuma, Proud Protector's draw, #6984) at a
 	// surplus land's keep value (landWantedValue past LandsWanted) once
@@ -709,6 +717,8 @@ func landDefaults(c *LandConfig) {
 	c.PriceEntersLandTokens = true
 	// #8239: a fetch's land is a mana source it did not have.
 	c.FetchCountsItsLand = true
+	// #8482: and Fabled Passage's land is untapped once it is the fourth.
+	c.FetchUntapAtLands = true
 	// #7184: a searched shockland pays for its life, and a searched
 	// basic counts next turn's casts.
 	c.SearchLandFit = true
@@ -853,6 +863,7 @@ func landBaseline(c *LandConfig) {
 	c.LandfallQuestCounters = false
 	c.PriceFetchLandfall = false
 	c.FetchCountsItsLand = false
+	c.FetchUntapAtLands = false
 	c.SacrificeSurplusLands = false
 	c.PriceGraveyardLands = false
 	c.LandReturnPayoffs = false

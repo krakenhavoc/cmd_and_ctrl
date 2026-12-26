@@ -625,3 +625,29 @@ func (ExileChosenTarget) Apply(ctx *Context) error {
 	}
 	return nil
 }
+
+// "Add one mana of any color" in a triggered ability that uses the stack
+// (Lotus Cobra's landfall, CR 605.1b, #8463): mana for its controller's
+// pool, declared as game.FootprintAddMana. Only the plain printed form:
+// no other player, no count form, no spend restriction and no rider
+// (a rider is a spend trigger the step does not describe). ManaPick is
+// set when a slot offers more than one colour, picked as the item
+// resolves.
+func (s AddMana) Footprint() (game.FootprintStep, bool) {
+	if s.Player != uuid.Nil || len(s.Amount.Options) > 0 || len(s.Restrictions) > 0 || len(s.Riders) > 0 || s.Produced == "" {
+		return game.FootprintStep{}, false
+	}
+	slots, err := game.ParseProducedMana(s.Produced)
+	if err != nil || len(slots) == 0 {
+		return game.FootprintStep{}, false
+	}
+	step := game.FootprintStep{Kind: game.FootprintAddMana}
+	for _, slot := range slots {
+		if slot.Distinct > 0 || len(slot.Amounts) > 0 || len(slot.Options) == 0 {
+			return game.FootprintStep{}, false
+		}
+		step.N++
+		step.ManaPick = step.ManaPick || len(slot.Options) > 1
+	}
+	return step, true
+}

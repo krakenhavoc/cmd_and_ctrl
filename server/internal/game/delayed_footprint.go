@@ -82,6 +82,38 @@ func DelayedBodyIsObjectKeyed(key string) bool {
 	return delayedBodyIsObjectKeyed(key)
 }
 
+// delayedBodyControllerKeyed holds the bodies whose declaration acts on
+// the player their trigger names in Params.Player, read only while that
+// player is the item's controller (the monarch's end-step draw, #8461).
+// Filled at init beside delayedBodyFootprints and never reached from a
+// Game.
+var delayedBodyControllerKeyed = map[string]bool{}
+
+// FootprintOfController is Footprint for a body that acts on the player
+// its trigger names in Params.Player and reads no other param. The steps
+// are the item's controller's, so the check reads the item only while
+// Params is exactly that player.
+func (r BodyRef) FootprintOfController(steps ...FootprintStep) BodyRef {
+	r = r.Footprint(steps...)
+	effectRegistryMu.Lock()
+	defer effectRegistryMu.Unlock()
+	delayedBodyControllerKeyed[r.key] = true
+	return r
+}
+
+// delayedBodyIsControllerKeyed reports whether a body's declaration is
+// read off Params.Player, through its alias.
+func delayedBodyIsControllerKeyed(key string) bool {
+	effectRegistryMu.RLock()
+	defer effectRegistryMu.RUnlock()
+	return delayedBodyControllerKeyed[resolveEffectAlias(key)]
+}
+
+// DelayedBodyIsControllerKeyed is delayedBodyIsControllerKeyed, for tests.
+func DelayedBodyIsControllerKeyed(key string) bool {
+	return delayedBodyIsControllerKeyed(key)
+}
+
 // delayedBodyFootprintOf is the declaration for a body key, through its
 // alias.
 func delayedBodyFootprintOf(key string) ([]FootprintStep, bool) {
@@ -128,6 +160,7 @@ var delayedItemPlainFields = map[string]bool{
 // body's declaration, with the cards it lists as the steps' targets.
 func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (triggerAccess, bool) {
 	var object uuid.UUID
+	paramsChecked := false
 	if delayedBodyIsObjectKeyed(t.Body) {
 		// The object the body acts on, and nothing else in Params.
 		o := t.Params.Object
@@ -135,6 +168,13 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 			return triggerAccess{}, false
 		}
 		object = o.ID
+	} else if delayedBodyIsControllerKeyed(t.Body) {
+		// The player the body acts on is the controller, and Params
+		// carries nothing else (#8461).
+		if !reflect.DeepEqual(t.Params, EffectParams{Player: t.Controller}) {
+			return triggerAccess{}, false
+		}
+		paramsChecked = true
 	} else if !reflect.ValueOf(t.Params).IsZero() {
 		return triggerAccess{}, false
 	}
@@ -142,7 +182,7 @@ func (g *Game) delayedTriggerAccessLocked(t *StackItem, steps []FootprintStep) (
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
 		name := ty.Field(i).Name
-		if name == "Params" && object != uuid.Nil {
+		if name == "Params" && (object != uuid.Nil || paramsChecked) {
 			continue // checked above
 		}
 		if !delayedItemPlainFields[name] && !v.Field(i).IsZero() {

@@ -1,8 +1,6 @@
 package cardsap
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -34,6 +32,8 @@ import (
 // still on the battlefield. An opponent with an empty library exiles
 // nothing.
 //
+// The end step row is a Do step that declares its footprint (#8461).
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -53,30 +53,14 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourEndStep("Arvinox, the Mind Flail — exile the bottom card of each opponent's library face down; you may cast permanent spells from among them",
-				arvinoxExileBottoms),
+				effects.Do(effects.ExileBottomOfEachOpponentsLibraryFaceDown{Permission: game.CastPermission{
+					CastOnly:   true,
+					AnyColor:   true,
+					Duration:   game.WhileInZoneDuration(),
+					Filter:     game.PermissionFilter{NonLandPermanentOnly: true},
+					SourceName: "Arvinox, the Mind Flail",
+					Label:      "For as long as it remains exiled, you may cast it if it's a permanent spell, spending mana as though it were mana of any color",
+				}})),
 		},
-	})
-}
-
-// arvinoxExileBottoms is Arvinox's end step trigger resolving.
-func arvinoxExileBottoms(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	var ids []uuid.UUID
-	for _, opp := range ctx.Opponents() {
-		p := g.PlayerByIDForEffect(opp)
-		if p == nil || p.Library == nil || len(p.Library.Cards) == 0 {
-			continue
-		}
-		// Index 0 is the bottom (Zone.Bottom).
-		ids = append(ids, p.Library.Cards[0].InstanceID)
-	}
-	return g.ExileCardsFaceDownWithPermissionForEffect(ids, item.Controller, game.CastPermission{
-		CastOnly:   true,
-		AnyColor:   true,
-		Duration:   game.WhileInZoneDuration(),
-		Filter:     game.PermissionFilter{NonLandPermanentOnly: true},
-		Source:     item.SourceCardID,
-		SourceName: "Arvinox, the Mind Flail",
-		Label:      "For as long as it remains exiled, you may cast it if it's a permanent spell, spending mana as though it were mana of any color",
 	})
 }

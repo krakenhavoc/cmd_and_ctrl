@@ -96,18 +96,6 @@ func Cmdr2S41BirdsYouControl(target *game.Card, _ *game.Game, source *game.Card)
 		target.HasSubtype(source.TextSubtype("Bird"))
 }
 
-// cmdr2S41StormCrowForEachSpell is Murmuration's end-step effect: one 1/2
-// blue Bird token named Storm Crow for each spell its controller has cast
-// this turn (the per-turn cast tally, which counts every spell cast, from any
-// zone, countered or not).
-func Cmdr2S41StormCrowForEachSpell(g *game.Game, item *game.StackItem) error {
-	n := g.CastTallyFor(item.Controller).Total
-	if n <= 0 {
-		return nil
-	}
-	return CreateToken{Template: TokenCard("1/2 blue Bird with flying named Storm Crow"), N: n}.Apply(NewContext(g, item))
-}
-
 // cmdr2S41FoundryCheapInstantOrSorcery is Forger's Foundry's spend filter:
 // the mana paid for an instant or sorcery spell with mana value 3 or less.
 func Cmdr2S41FoundryCheapInstantOrSorcery(g *game.Game, _ uuid.UUID, paidFor game.Card) bool {

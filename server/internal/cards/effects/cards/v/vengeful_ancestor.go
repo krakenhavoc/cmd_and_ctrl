@@ -43,7 +43,8 @@ func init() {
 				Watches:   []game.EventKind{game.EventAttack},
 				AppliesTo: vengefulAncestorGoadedAttacker,
 				Key:       "Vengeful Ancestor — the goaded attacker deals 1 damage to its controller",
-				Effect:    vengefulAncestorDamageGoadedAttacker,
+				// #8461: a Do step with a footprint.
+				Effect: effects.Do(effects.AttackerDamagesItsController{N: 1}),
 			},
 		},
 	})
@@ -56,19 +57,4 @@ func init() {
 func vengefulAncestorGoadedAttacker(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 	c, ok := g.LookupCardForEffect(ev.CardID)
 	return ok && c.Goaded()
-}
-
-// vengefulAncestorDamageGoadedAttacker reads the attacking creature
-// back off the item's carried trigger event (ADR 0041 P9) and has it
-// deal 1 damage to its own controller.
-func vengefulAncestorDamageGoadedAttacker(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	id := item.Trigger.Event.CardID
-	c, ok := g.LookupCardForEffect(id)
-	if !ok {
-		return nil
-	}
-	return effects.DealDamage{Source: id, Target: c.Controller, Amount: 1}.Apply(effects.NewContext(g, item))
 }
