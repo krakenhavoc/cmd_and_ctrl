@@ -42,6 +42,10 @@ export interface AppConfig {
   // #3558: the optional Ko-fi and Patreon links. Empty (the default, and
   // every failure path) shows none.
   support: Support;
+  // #8521 (ADR 0248): whether this server offers the Two-Headed Giant
+  // option, on any deployment ("features.two_headed_giant"). False on
+  // every failure path, which hides the option.
+  twoHeadedGiant: boolean;
 }
 
 export const NO_FEATURES: DevFeatures = {
@@ -58,6 +62,7 @@ export const PROD_CONFIG: AppConfig = {
   features: NO_FEATURES,
   shops: [],
   support: NO_SUPPORT,
+  twoHeadedGiant: false,
 };
 
 const store = guardedWritable<AppConfig>(PROD_CONFIG, "appConfig");
@@ -87,6 +92,15 @@ export function devFeature(name: keyof DevFeatures): Readable<boolean> {
   return guardedDerived(store, ($c) => $c.features[name] === true, `devFeature:${name}`, false);
 }
 
+// twoHeadedGiantOffered is whether the create form and the table
+// settings draw the Two-Headed Giant option (#8521).
+export const twoHeadedGiantOffered: Readable<boolean> = guardedDerived(
+  store,
+  ($c) => $c.twoHeadedGiant,
+  "twoHeadedGiantOffered",
+  false,
+);
+
 // parseConfig narrows an untrusted JSON body onto AppConfig. Anything
 // unexpected degrades to the production default rather than throwing,
 // so a server that grows a new field (or an older one that lacks a
@@ -98,14 +112,18 @@ export function parseConfig(body: unknown): AppConfig {
   const shops = parseShops(b.shops);
   const support = parseSupport(b.support);
   const hasSupport = Object.keys(support).length > 0;
-  // Only the exact string "dev" opts in. Unknown env names are prod.
-  if (b.env !== "dev") {
-    return shops.length > 0 || hasSupport ? { ...PROD_CONFIG, shops, support } : PROD_CONFIG;
-  }
   const raw = (typeof b.features === "object" && b.features !== null ? b.features : {}) as Record<
     string,
     unknown
   >;
+  // Not a dev surface: the server says whether it offers the option.
+  const twoHeadedGiant = raw.two_headed_giant === true;
+  // Only the exact string "dev" opts in. Unknown env names are prod.
+  if (b.env !== "dev") {
+    return shops.length > 0 || hasSupport || twoHeadedGiant
+      ? { ...PROD_CONFIG, shops, support, twoHeadedGiant }
+      : PROD_CONFIG;
+  }
   return {
     env: "dev",
     features: {
@@ -116,6 +134,7 @@ export function parseConfig(body: unknown): AppConfig {
     },
     shops,
     support,
+    twoHeadedGiant,
   };
 }
 

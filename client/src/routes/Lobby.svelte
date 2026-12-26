@@ -20,6 +20,7 @@
     removeBotSeat,
     removeSeat,
     replayURL,
+    swapSeats,
     patchTableSettings,
     rotateInvite,
     startGame,
@@ -32,7 +33,9 @@
     type UploadDeckResponse,
   } from "../lib/api";
   import { inviteURL, reclaimURL, spectatorInviteURL, navigate, route } from "../lib/router";
+  import { twoHeadedGiantOffered } from "../lib/env";
   import { L } from "../lib/labels";
+  import { canArrangeTeams, swapOptions, teamOfSeat } from "../lib/teams";
   import NewTableRow from "../lib/components/NewTableRow.svelte";
   import ScheduledSection from "../lib/components/ScheduledSection.svelte";
   import { SCHEDULE_NEW_HASH } from "../lib/scheduled";
@@ -325,6 +328,9 @@
   // Seam S7-32 (#8042): "Casual: any card" from the start, the same
   // `casual` table setting the Settings panel changes.
   let wantCasual = $state(false);
+  // #8521 (ADR 0248): a Two-Headed Giant table, drawn only where the
+  // server offers it. Any format may play it (ADR 0248 §1).
+  let wantTwoHeadedGiant = $state(false);
   // ADR 0222 §1: the new table's format. Commander unless the creator
   // picks another; the last setup is offered only for the format it
   // was captured at, so the two can never disagree.
@@ -586,6 +592,27 @@
     }
   }
 
+  // #8521: the host moves a seat at a Two-Headed Giant table, which is
+  // how a player or a bot changes team. A refusal shows where a removal's
+  // would.
+  let swapBusy = $state(false);
+
+  async function onSwapSeats(gameID: string, a: string, b: string): Promise<void> {
+    swapBusy = true;
+    removeError = null;
+    try {
+      await swapSeats(gameID, a, b);
+      await refresh();
+    } catch (err) {
+      removeError = {
+        gameID,
+        message: err instanceof LobbyApiError ? err.message : "could not move the seat",
+      };
+    } finally {
+      swapBusy = false;
+    }
+  }
+
   function botDeckName(id: string | undefined): string {
     if (!id) return "";
     return botOptions?.decks.find((d) => d.id === id)?.name ?? id;
@@ -709,6 +736,7 @@
         lfg: $community.lfg === true && !lfgCreateBlocked && wantLFG,
         results: $community.results === true && wantResults,
         planechase: wantPlanechase && newFormat === "commander",
+        twoHeadedGiant: $twoHeadedGiantOffered && wantTwoHeadedGiant,
         casual: wantCasual,
       });
       if (meta.invite_token) recentInvites.set(meta.id, meta.invite_token);
@@ -1728,6 +1756,15 @@
             </span>
           </label>
         {/if}
+        {#if $twoHeadedGiantOffered}
+          <label class="use-setup">
+            <input type="checkbox" bind:checked={wantTwoHeadedGiant} />
+            <span>
+              {L.twoHeadedGiantSetting}
+              <span class="setup-sum">two teams of two, each with a shared life total</span>
+            </span>
+          </label>
+        {/if}
         {#if newFormat === "commander"}
           <label class="use-setup">
             <input type="checkbox" bind:checked={wantPlanechase} />
@@ -1913,6 +1950,14 @@
                         you={myNo === p.seat}
                         botChip={p.is_bot ? botChipText(p, botOptions?.tiers ?? []) : ""}
                         moment={shown ? { landed: shown.landed === p.seat } : undefined}
+                        team={g.two_headed_giant ? teamOfSeat(p.seat) : undefined}
+                        swap={canArrangeTeams(g, { isAdmin, mySeat: mySeat(g) })
+                          ? {
+                              options: swapOptions(g, p),
+                              disabled: swapBusy || removeBusy || botBusy,
+                              onswap: (other) => void onSwapSeats(g.id, p.player_id, other),
+                            }
+                          : undefined}
                         pick={seat?.player_id === p.player_id && offersDeck(g)
                           ? {
                               expanded: panel === "deck",
@@ -1943,6 +1988,7 @@
                       <SeatTile
                         seat={i}
                         p={null}
+                        team={g.two_headed_giant ? teamOfSeat(i) : undefined}
                         oninvite={invitesPlayers(g)
                           ? (el) => toggleInviteMenu(g, el, i)
                           : undefined}

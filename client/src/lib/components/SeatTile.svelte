@@ -27,6 +27,11 @@
   // account: the lobby view carries no account ids. Once asked, the tile
   // says where it stands (Request sent, Friends) instead.
   //
+  // At a Two-Headed Giant table (#8521, ADR 0248) the badge carries the
+  // seat's team, and the host may move a seated player with `swap`: a
+  // small picker of the other taken seats, since a team is two adjacent
+  // seats and a swap is the move that always works.
+  //
   // While the table's ready-check moment plays (ADR 0212 §2, `moment`),
   // a ready tile's check pops in seat order and the tile whose deck just
   // landed gets one brief ring. The page sets `moment` only under full
@@ -79,6 +84,14 @@
       note?: string;
       onclick: () => void;
     };
+    /** A Two-Headed Giant table: the seat's team, 1 or 2. */
+    team?: number;
+    /** The host's seat picker at a Two-Headed Giant table: swap with a taken seat. */
+    swap?: {
+      options: { id: string; label: string }[];
+      disabled: boolean;
+      onswap: (playerID: string) => void;
+    };
   }
 
   const {
@@ -96,6 +109,8 @@
     inviteExpanded = false,
     addBot,
     befriend,
+    team,
+    swap,
   }: Props = $props();
 
   const ready = $derived(text?.ready === true);
@@ -140,6 +155,25 @@
       {@render info()}
     </div>
   {/if}
+  {#if p && swap && swap.options.length > 0}
+    <span class="swap">
+      <select
+        aria-label={L.seatSwap(seatName(p))}
+        disabled={swap.disabled}
+        value=""
+        onchange={(e) => {
+          const id = e.currentTarget.value;
+          e.currentTarget.value = "";
+          if (id) swap.onswap(id);
+        }}
+      >
+        <option value="" disabled>Swap seats with…</option>
+        {#each swap.options as o (o.id)}
+          <option value={o.id}>{o.label}</option>
+        {/each}
+      </select>
+    </span>
+  {/if}
   {#if remove}
     <button
       type="button"
@@ -172,7 +206,11 @@
     {:else if you && !ready && !preview}
       <span class="bigplus" aria-hidden="true"><Icon name="plus" size={20} /></span>
     {/if}
-    <span class="seatno"><i aria-hidden="true"></i>Seat {seat + 1}</span>
+    <span class="seatno"
+      ><i aria-hidden="true"></i>Seat {seat + 1}{#if team}<span class="team"
+          >{L.teamName(team)}</span
+        >{/if}</span
+    >
     {#if preview}<span class="preview-mark">Preview</span>{/if}
   </span>
 {/snippet}
@@ -529,6 +567,22 @@
     white-space: nowrap;
     font-size: 12px;
     color: var(--fg-muted);
+  }
+  .team {
+    margin-left: 2px;
+    padding-left: 6px;
+    border-left: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  }
+  /* The host's seat picker sits under the face, inside the tile. */
+  .swap {
+    display: block;
+    padding: 0 10px 10px;
+  }
+  .swap select {
+    width: 100%;
+    min-height: 32px;
+    font: inherit;
+    font-size: 12px;
   }
   .befriend {
     display: flex;

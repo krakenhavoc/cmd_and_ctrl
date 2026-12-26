@@ -369,6 +369,16 @@
        so each is its own line as before; one wrapping line when seated. -->
   <div class="name-line">
     <span class="name" data-dice-avoid title={ownLabel}>{displayLabel}</span>
+    <!-- #8521 (ADR 0248): the seat's Two-Headed Giant team. Teammates
+         share their life and poison, so both show the team's totals. -->
+    {#if seat.team}
+      <span
+        class="tag team"
+        data-dice-avoid
+        title="shares its life total and poison counters with its teammate"
+        >{L.teamName(seat.team)}</span
+      >
+    {/if}
     <!-- ADR 0075 §2.1: the table's host, visible to everyone. It is a
        seat ROLE — who may change the house rules and spawn — and is
        unrelated to the monarch, whose crown sits in the marker column
@@ -455,7 +465,9 @@
       onpointerdown={() => expand?.press(seat.id)}
       aria-label={attackTargetable
         ? `attack ${displayLabel}`
-        : `${displayLabel}, ${seat.life} life`}
+        : seat.team
+          ? `${displayLabel}, ${L.teamName(seat.team)}, ${seat.life} shared life`
+          : `${displayLabel}, ${seat.life} life`}
     >
       {#if isBot}
         <span class="avatar bot-mark" aria-hidden="true">
@@ -1490,6 +1502,10 @@
   .tag.elim {
     color: var(--danger);
     border-color: rgba(255, 122, 122, 0.4);
+  }
+  .tag.team {
+    margin-top: 0;
+    margin-bottom: 2px;
   }
   .tag.host {
     display: inline-flex;
