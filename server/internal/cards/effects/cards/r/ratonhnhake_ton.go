@@ -54,7 +54,7 @@ func init() {
 			},
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Ratonhnhaké꞉ton — create a 1/1 black Assassin creature token with menace; when you do, return target Equipment card from your graveyard to the battlefield, then attach it to that token",
 				ratonhnhaketonToken),
 		},

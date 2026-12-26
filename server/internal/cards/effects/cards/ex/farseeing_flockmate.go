@@ -25,7 +25,7 @@ import (
 const farseeingFlockmateGrant = "farseeing-flockmate/combat-damage-surveil"
 
 func farseeingFlockmateSurveil() game.TriggeredAbility {
-	return effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerPlaneswalkerOrBattle,
+	return effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerPlaneswalkerOrBattle,
 		"Farseeing Flockmate — surveil 1", effects.Do(effects.Surveil{N: 1}))
 }
 

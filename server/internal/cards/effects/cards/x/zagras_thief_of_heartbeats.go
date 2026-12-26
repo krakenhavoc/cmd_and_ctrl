@@ -31,7 +31,7 @@ func init() {
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		Static:            []game.StaticAbility{deathtouch},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.S82OldB091CreatureYouControlDealtCombatDamageToAPlaneswalker,
+			effects.OnCombatDamage(effects.S82OldB091CreatureYouControlDealtCombatDamageToAPlaneswalker,
 				"Zagras, Thief of Heartbeats — destroy that planeswalker",
 				effects.S82OldB091DestroyTheDamagedPermanent),
 		},

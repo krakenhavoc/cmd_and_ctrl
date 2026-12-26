@@ -20,6 +20,8 @@ func S82OldB788EachLandIsAlso(subtype, label string) game.StaticAbility {
 	return game.StaticAbility{
 		Layer: game.Layer4Type,
 		Label: label,
+		// #8530: a land subtype only, never a card type.
+		SubtypesOnly: true,
 		AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 			return target.IsLand()
 		},

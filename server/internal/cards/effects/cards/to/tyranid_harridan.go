@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Ward(effects.WardMana("{4}"), "Tyranid Harridan — ward {4}"),
-			effects.On(game.EventDealDamage, effects.GapB193ThisOrAnotherTyranidDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.GapB193ThisOrAnotherTyranidDealtCombatDamageToAPlayer,
 				"Tyranid Harridan — create a 1/1 blue Tyranid Gargoyle creature token with flying",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 blue Tyranid Gargoyle with flying"), N: 1})),
 		},

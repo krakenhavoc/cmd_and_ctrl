@@ -77,6 +77,8 @@ func init() {
 			{
 				Layer: game.Layer4Type,
 				Label: "Each land is a Swamp in addition to its other land types.",
+				// #8530: a land subtype only, never a card type.
+				SubtypesOnly: true,
 				// "Each land" — every land on the battlefield, not
 				// just the controller's. Reading IsLand through the
 				// effective view is deliberate: a permanent that

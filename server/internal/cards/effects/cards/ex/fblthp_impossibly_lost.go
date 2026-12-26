@@ -31,7 +31,7 @@ func init() {
 		Name:         "Fblthp, Impossibly Lost",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, effects.RfCreatureBOpponentDealtCombatDamageOnYourTurn,
+			effects.OncePerBatch(effects.OnCombatDamage(effects.RfCreatureBOpponentDealtCombatDamageOnYourTurn,
 				"Fblthp, Impossibly Lost — draw two cards, win if your library is empty, shuffle Fblthp into your library",
 				effects.RfCreatureBFblthpImpossiblyLostResolve)),
 		},

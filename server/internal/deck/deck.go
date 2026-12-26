@@ -389,6 +389,16 @@ func (l *List) ToGameCards() []game.Card {
 			out = append(out, seatPartnerCopy(c, other))
 			continue
 		}
+		// #8522: an Oathbreaker deck's signature spell is listed with
+		// the commanders and seated beside them. It keeps IsCommander,
+		// so the engine's command-zone cast and per-card tax apply to
+		// it, and IsSignatureSpell says which of the two it is.
+		if isSignatureSpellCard(c) {
+			card := l.seatedCard(c, true)
+			card.IsSignatureSpell = true
+			out = append(out, card)
+			continue
+		}
 		out = append(out, l.seatedCard(c, true))
 	}
 	for _, c := range l.Mainboard {

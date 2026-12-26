@@ -24,7 +24,7 @@ func init() {
 		Name:         "Rith, the Awakener Avatar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ACreatureYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ACreatureYouControlDealtCombatDamageToAPlayer,
 				"Rith, the Awakener Avatar — you may pay {5}; if you do, create a 5/5 red Dragon creature token with flying",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

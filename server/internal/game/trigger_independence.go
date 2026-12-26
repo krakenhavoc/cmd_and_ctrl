@@ -164,6 +164,32 @@ const (
 	FootprintCounterOnTargets FootprintKind = "counter_on_targets"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
+	// FootprintDestroyTargets: destroy the permanent the item targets
+	// (Bladegriff Prototype's "destroy target nonland permanent of that
+	// player's choice that one of your opponents controls", #8487). The
+	// target is written while it is on the battlefield; a nontoken card
+	// goes to its owner's graveyard, so the step touches that player's
+	// cards, and the move emits a zone move, a departure and an unattach.
+	// An indestructible target is not destroyed (CR 702.12b), which does
+	// less than the step declares. A target with a regeneration shield is
+	// refused: the shield taps it and removes it from combat instead (CR
+	// 701.19c), which the step does not describe.
+	FootprintDestroyTargets FootprintKind = "destroy_targets"
+	// FootprintDamageSubject: the item's source deals N damage to the
+	// permanent whose entering triggered the item (its Trigger.Object on
+	// an EventETB), if it is still that object on the battlefield
+	// (Marauding Raptor's "this creature deals 2 damage to it", #8487).
+	// FootprintCounterOnSubject's object: it is read, and written while
+	// it is there. The damage emits EventDealDamage. Where it is lethal
+	// (footprintDamageMayKillLocked) it destroys the object as
+	// state-based actions follow (CR 704.5g, CR 704.5h), so the step
+	// also emits that departure's kinds and touches its owner's cards. The source is read as a
+	// damage step's source is, and damage that does more than mark
+	// damage (lifelink, infect, wither) is refused. So is a subject with
+	// a regeneration shield. The subject's characteristics are read
+	// through the layers (charReads): its toughness says whether it
+	// dies, and a rider may read its types.
+	FootprintDamageSubject FootprintKind = "damage_subject"
 	// FootprintSacrificeTargets: its controller sacrifices each permanent
 	// the item lists that they still control (a delayed "sacrifice it at
 	// the beginning of the next end step", #8038). A nontoken card goes to
@@ -979,7 +1005,7 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange, false)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, boardTypeChange{cardTypes: typesChange}, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
@@ -990,7 +1016,7 @@ func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesCha
 // more when it is set (#8494). powerChanges is whether a static or an
 // entry replacement on the board could change an entering token's
 // power: then its printed power is not read.
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, powerChanges bool) bool {
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, tc boardTypeChange, powerChanges bool) bool {
 	if b.unknown {
 		return true
 	}
@@ -1004,13 +1030,13 @@ func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, 
 		if w.YourControl && e.controller != controller {
 			continue
 		}
-		if w.Land && e.nonland && !typesChange {
+		if w.Land && e.nonland && !tc.cardTypes {
 			continue
 		}
-		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, typesChange) {
+		if len(w.Subtypes) > 0 && !e.mayHaveSubtype(w.Subtypes, tc.any()) {
 			continue
 		}
-		if w.Creature && !e.mayBeCreature(typesChange) {
+		if w.Creature && !e.mayBeCreature(tc.cardTypes) {
 			continue
 		}
 		return true
@@ -1047,10 +1073,10 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 	if a.emits[EventETB] && len(a.entries) == 0 {
 		return true
 	}
-	var typesChange *bool
-	changes := func() bool {
+	var typesChange *boardTypeChange
+	changes := func() boardTypeChange {
 		if typesChange == nil {
-			v := g.boardChangesTypesLocked()
+			v := g.boardTypeChangesLocked()
 			typesChange = &v
 		}
 		return *typesChange
@@ -1059,13 +1085,13 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 		if e.controller != b.controller {
 			continue
 		}
-		if b.landSetReads && (!e.nonland || changes()) {
+		if b.landSetReads && (!e.nonland || changes().cardTypes) {
 			return true
 		}
-		if b.creatureSetReads && e.mayBeCreature(changes()) {
+		if b.creatureSetReads && e.mayBeCreature(changes().cardTypes) {
 			return true
 		}
-		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes()) && e.mayHaveSubtype(b.subtypeReads, changes()) {
+		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes().cardTypes) && e.mayHaveSubtype(b.subtypeReads, changes().any()) {
 			return true
 		}
 	}
@@ -2219,8 +2245,9 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
-		case FootprintCounterOnSubject:
-			// Counters on the entering object (#8439): it reveals nothing.
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject:
+			// Counters on or damage to the entering object (#8439,
+			// #8487), or a destroyed target: it reveals nothing.
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -2243,8 +2270,9 @@ func footprintReveals(steps []FootprintStep) bool {
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
-		case FootprintCounterOnSubject:
-			// Counters on the entering object (#8439): it decides nothing.
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject:
+			// Counters on or damage to the entering object (#8439,
+			// #8487), or a destroyed target: it decides nothing.
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets,
@@ -2714,6 +2742,53 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[id] = true
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintDestroyTargets:
+		// The destroy route skips a target that has left (#8487).
+		for _, id := range targets {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok {
+				continue
+			}
+			if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+				continue
+			}
+			if !g.footprintDestroyableLocked(id) {
+				return false
+			}
+			a.writes[id] = true
+			if !c.IsToken() {
+				a.cards[c.Owner] = true
+			}
+		}
+		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintDamageSubject:
+		// FootprintCounterOnSubject's object, refused the same way.
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		a.ownReads = true
+		a.charReads = true
+		c, ok := g.LookupCardForEffect(subject.ID)
+		if !ok || c.ObjectEpoch != subject.Epoch {
+			break
+		}
+		if z := g.findCardZoneLocked(subject.ID); z == nil || z.Kind != ZoneBattlefield {
+			break
+		}
+		deathtouch, ok := g.footprintDamagePermanentSourceLocked(a, t.SourceCardID)
+		if !ok || !g.footprintDestroyableLocked(subject.ID) {
+			return false
+		}
+		a.writes[subject.ID] = true
+		a.emit(EventDealDamage)
+		if g.footprintDamageMayKillLocked(subject.ID, s.N, deathtouch) {
+			if !c.IsToken() {
+				a.cards[c.Owner] = true
+			}
+			a.emit(EventZoneMove, EventLTB, EventUnattach)
+		}
 	case FootprintExileEventAttacker:
 		// The attacker, from the triggering attack. No attack, or one
 		// that names no card: refused. The item reads its own event (two
@@ -3069,6 +3144,57 @@ func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) b
 	a.reads[source] = true
 	a.traitReads = true
 	return true
+}
+
+// footprintDamagePermanentSourceLocked is footprintDamageSourceLocked
+// for damage to a permanent (#8487): the source's traits as the damage
+// tail to a permanent reads them. Deathtouch only destroys, which the
+// step declares; lifelink gains life and infect or wither puts -1/-1
+// counters, which it does not, so those are refused.
+//
+// Caller must hold g.mu.
+func (g *Game) footprintDamagePermanentSourceLocked(a *triggerAccess, source uuid.UUID) (deathtouch, ok bool) {
+	tail := g.effectDamageTailLocked(damageTailPermanent, source, nil)
+	if tail.lifelinkTo != uuid.Nil || tail.result.Infect || tail.result.Wither {
+		return false, false
+	}
+	a.reads[source] = true
+	a.traitReads = true
+	return tail.deathtouch, true
+}
+
+// footprintDamageMayKillLocked reports whether n damage to the permanent
+// id can destroy it as state-based actions follow (CR 704.5g, CR
+// 704.5h): from a deathtouch source, or n with the damage already marked
+// reaching its toughness through the layers. A toughness the engine
+// doesn't know counts as lethal. The step that asks reads the
+// permanent's characteristics (charReads), so another item that changes
+// its toughness, or a static that reads it, ties with that step: the
+// answer holds in every order of the batch (#8487).
+//
+// Caller must hold g.mu.
+func (g *Game) footprintDamageMayKillLocked(id uuid.UUID, n int, deathtouch bool) bool {
+	c := findBattlefieldCard(g, id)
+	if c == nil {
+		return false
+	}
+	if deathtouch || !c.ToughnessIsKnown() {
+		return true
+	}
+	return c.DamageMarked+n >= c.CurrentToughness()
+}
+
+// footprintDestroyableLocked reports a permanent whose destruction is
+// only a move to its owner's graveyard, as far as its own state says: no
+// regeneration shield, which would tap it and remove it from combat
+// instead (CR 701.19a). A replacement printed on another permanent
+// (umbra armor) is the reactor rule's, which sees every catalog
+// replacement watching the zone move (#8487).
+//
+// Caller must hold g.mu.
+func (g *Game) footprintDestroyableLocked(id uuid.UUID) bool {
+	c := findBattlefieldCard(g, id)
+	return c == nil || c.RegenerationShields == 0
 }
 
 // effectManaReplacedLocked reports a replacement on the board that would
@@ -3724,8 +3850,9 @@ var characteristicModKinds = map[ModKind]bool{
 // knownBuiltinReplacementLabels are the engine's own replacement effects
 // the check sets aside, each for a reason that needs no board read:
 // CR 903.9's commander move asks the commander's owner whatever the
-// order; a regeneration shield replaces destruction, which no step
-// does; protection's damage prevention and a locked life total need a
+// order; a regeneration shield replaces destruction, and the two steps
+// that destroy (FootprintDestroyTargets, and FootprintDamageSubject's
+// lethal damage) refuse a permanent that has one (#8487); protection's damage prevention and a locked life total need a
 // player with protection or a lock, which is a player static or a
 // rules-bearing slot and makes the board opaque already.
 var knownBuiltinReplacementLabels = map[string]bool{
@@ -3740,6 +3867,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 	astrotoriumJunkyardReplacement.Label: true,
 	// The scrapheap does the same for a Contraption card.
 	contraptionScrapheapReplacement.Label: true,
+	// ADR 0249: a signature spell goes to the command zone, never into
+	// a graveyard, hand or library a step could read; and only at an
+	// Oathbreaker table.
+	signatureSpellZoneReplacement.Label: true,
 	// The entry-counters grant exists only while a player static does,
 	// and any player static makes the board opaque already.
 	playerEntryCountersReplacement.Label: true,
@@ -3788,7 +3919,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 	}
 	// Whether a static could give an entering token a type, read once
 	// and only for a batch with an entry filter to answer.
-	var typesChange *bool
+	var typesChange *boardTypeChange
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -4011,7 +4142,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 // change. typesChange caches boardChangesTypesLocked.
 //
 // Caller must hold g.mu.
-func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
+func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
 	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 {
 		return false
 	}
@@ -4026,7 +4157,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		}
 	}
 	if *typesChange == nil {
-		v := g.boardChangesTypesLocked()
+		v := g.boardTypeChangesLocked()
 		*typesChange = &v
 	}
 	powerChanges := false
@@ -4293,6 +4424,28 @@ func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventK
 //
 // Caller must hold g.mu.
 func (g *Game) boardChangesTypesLocked() bool {
+	return g.boardTypeChangesLocked().any()
+}
+
+// boardTypeChange is what the statics on the board could do to the type
+// line of a token entering the battlefield (boardTypeChangesLocked):
+// give it a card type or supertype it was not printed with, or only a
+// subtype (StaticAbility.SubtypesOnly, #8530). A token that gains only a
+// subtype is still the land, creature or neither it was printed as.
+type boardTypeChange struct {
+	cardTypes, subtypes bool
+}
+
+// any reports whether the token's type line could change at all.
+func (tc boardTypeChange) any() bool { return tc.cardTypes || tc.subtypes }
+
+// boardTypeChangesLocked is boardChangesTypesLocked split by what the
+// statics change: a SubtypesOnly static (Dryad of the Ilysian Grove's
+// basic land types, #8530) sets subtypes and never cardTypes.
+//
+// Caller must hold g.mu.
+func (g *Game) boardTypeChangesLocked() boardTypeChange {
+	var tc boardTypeChange
 	zones := []*Zone{g.Battlefield}
 	for _, p := range g.Seats {
 		if p != nil {
@@ -4315,13 +4468,17 @@ func (g *Game) boardChangesTypesLocked() bool {
 				if st.SelfOnly {
 					continue
 				}
-				if st.Layer == Layer4Type || st.Layer == Layer1Copy {
-					return true
+				switch {
+				case st.Layer == Layer4Type && st.SubtypesOnly:
+					tc.subtypes = true
+				case st.Layer == Layer4Type || st.Layer == Layer1Copy:
+					tc.cardTypes = true
+					return tc
 				}
 			}
 		}
 	}
-	return false
+	return tc
 }
 
 // writtenObjectsRippleLocked reports whether changing one of the

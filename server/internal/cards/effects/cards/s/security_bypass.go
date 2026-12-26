@@ -33,7 +33,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: securityBypassConnive,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 					"Security Bypass — it connives", effects.Do(effects.Instruction(effects.SourceConnives))),
 			},
 			Text: "Whenever this creature deals combat damage to a player, it connives.",

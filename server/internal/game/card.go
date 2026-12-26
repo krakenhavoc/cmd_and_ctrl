@@ -2054,6 +2054,9 @@ type Card struct {
 	// nothing.
 	IsSideboard bool
 
+	// IsSignatureSpell lives in the bool block at the end of Card, for
+	// alignment.
+
 	// AstrotoriumBack marks a card with the Astrotorium card back (CR
 	// 717.1): an Attraction card. It is a fact about the physical card,
 	// stamped by the importer from the printed type line, so it holds
@@ -2704,6 +2707,18 @@ type Card struct {
 	// SleeveTransformedInLibraryForEffect; never cleared, since the card
 	// stays upside down in its sleeve. See sleeved_transformed.go.
 	SleevedTransformed bool
+
+	// IsSignatureSpell marks an Oathbreaker deck's signature spell
+	// (#8522): the instant or sorcery that starts the game in the command
+	// zone beside its Oathbreaker. It routes the card into the command
+	// zone when the deck is seated, and stays on the card in every zone,
+	// as a commander's designation does (CR 903.3). The deck importer
+	// sets IsCommander on it too, so the command-zone cast and the
+	// per-card tax (Player.CommanderCasts) reach it; this flag tells it
+	// from the Oathbreaker. The rules that read it (casting only while
+	// its Oathbreaker is on the battlefield, the return to the command
+	// zone) belong to the Oathbreaker engine slice.
+	IsSignatureSpell bool
 
 	// ArtifactTextRef records whether the card's printed rules text
 	// uses the word artifact or Contraption, per ArtifactTextRefInText

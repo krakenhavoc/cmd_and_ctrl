@@ -40,7 +40,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Whispersteel Dagger — you may cast a creature spell from that player's graveyard this turn, spending mana as though it were mana of any color",
 				whispersteelDaggerGrant),
 		},

@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "first strike", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToACreature,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToACreature,
 				"Mirri the Cursed — put a +1/+1 counter on Mirri", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})

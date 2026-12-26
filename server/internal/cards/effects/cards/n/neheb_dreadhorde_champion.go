@@ -30,7 +30,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Neheb, Dreadhorde Champion — you may discard any number of cards; if you do, draw that many and add that much {R}",
 				func(g *game.Game, item *game.StackItem) error {
 					hand := len(effects.AllHandCardIDs(g, item.Controller))

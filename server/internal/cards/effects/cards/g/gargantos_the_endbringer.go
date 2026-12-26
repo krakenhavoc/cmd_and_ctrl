@@ -38,7 +38,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourStep(game.StepUpkeep, "Gargantos, the Endbringer — double the +1/+1 counters on it", gargantosDouble),
-			effects.On(game.EventDealDamage, gargantosDealtCombatDamageToAnOpponent,
+			effects.OnCombatDamage(gargantosDealtCombatDamageToAnOpponent,
 				"Gargantos, the Endbringer — that much damage to each other opponent", gargantosEcho),
 		},
 	})

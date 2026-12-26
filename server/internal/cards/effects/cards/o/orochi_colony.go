@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Lands: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
+			effects.Optional(effects.OnCombatDamage(effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
 				"Orochi Colony — search your library for a basic land card, put it onto the battlefield tapped, then shuffle",
 				effects.Cmdr2B15SearchBasicLand("Orochi Colony — search for a basic land card", true)),
 				"Orochi Colony — search your library for a basic land card?"),

@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Dreadhorde Butcher — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 			effects.EerieDiesWithPower("Dreadhorde Butcher — it deals damage equal to its power to any target", effects.TargetAny(),
 				effects.OldB167SourceDealsItsLastKnownPower),

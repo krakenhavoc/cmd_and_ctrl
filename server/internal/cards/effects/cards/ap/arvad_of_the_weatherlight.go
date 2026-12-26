@@ -28,7 +28,7 @@ func init() {
 		Name:         "Arvad of the Weatherlight",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAnOpponent, label,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAnOpponent, label,
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.PutFromHandOntoBattlefield{
 						Player:   item.Controller,

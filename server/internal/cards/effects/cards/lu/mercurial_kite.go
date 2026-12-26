@@ -22,7 +22,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Mercurial Kite — tap that creature; it doesn't untap during its controller's next untap step"
-	t := effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToACreature, label,
+	t := effects.OnCombatDamage(effects.ThisDealtCombatDamageToACreature, label,
 		func(g *game.Game, item *game.StackItem) error {
 			obj := item.Params.Object
 			if obj.ID == uuid.Nil || !effects.OnBattlefield(g, obj.ID) || g.ObjectEpochForEffect(obj.ID) != obj.Epoch {

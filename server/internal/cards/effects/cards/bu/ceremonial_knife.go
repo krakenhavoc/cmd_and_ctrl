@@ -24,7 +24,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grantKey,
 			Triggered: []game.TriggeredAbility{
-				effects.OncePerBatch(effects.On(game.EventDealDamage, effects.S82Vow03ThisDealtCombatDamage,
+				effects.OncePerBatch(effects.OnCombatDamage(effects.S82Vow03ThisDealtCombatDamage,
 					"Ceremonial Knife — create a Blood token", effects.Do(effects.S82Vow03CreateBlood(1)))),
 			},
 			Text: "Whenever this creature deals combat damage, create a Blood token.",

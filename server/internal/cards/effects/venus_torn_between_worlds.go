@@ -33,7 +33,7 @@ func init() {
 				AtBatchEnd: ThatMuchDamage(),
 				Effect:     strengthOfWillCounters,
 			},
-			On(game.EventDealDamage, YourCreatureWithACounterDealtCombatDamageToAPlayer,
+			OnCombatDamage(YourCreatureWithACounterDealtCombatDamageToAPlayer,
 				"Venus — you may pay {U} to draw a card", func(g *game.Game, item *game.StackItem) error {
 					return MayPay{
 						Chooser:  item.Controller,

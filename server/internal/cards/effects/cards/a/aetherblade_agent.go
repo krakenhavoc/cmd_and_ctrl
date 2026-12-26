@@ -41,7 +41,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.TriggerWithPurpose(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+			effects.TriggerWithPurpose(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 				"Gitaxian Mindstinger — draw a card", effects.Do(effects.DrawCards{N: 1})), game.Purpose{Draws: 1}),
 		},
 	})

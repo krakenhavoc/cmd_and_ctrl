@@ -51,7 +51,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ModifiedCreatureDealtCombatDamageToPlayer, "Kodama of the West Tree — search for a basic land", func(g *game.Game, item *game.StackItem) error {
+			effects.OnCombatDamage(effects.ModifiedCreatureDealtCombatDamageToPlayer, "Kodama of the West Tree — search for a basic land", func(g *game.Game, item *game.StackItem) error {
 				return effects.B07SearchBasicOntoBattlefield(g, item, item.Controller, true, false,
 					"Kodama of the West Tree — a basic land, tapped")
 			}),

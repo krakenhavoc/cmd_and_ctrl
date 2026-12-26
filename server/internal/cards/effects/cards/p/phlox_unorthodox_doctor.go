@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.YourCreatureWithACounterDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.YourCreatureWithACounterDealtCombatDamageToAPlayer,
 				"Phlox, Unorthodox Doctor — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

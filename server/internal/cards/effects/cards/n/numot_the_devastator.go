@@ -20,7 +20,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+	t := effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 		"Numot — you may pay {2}{R}; if you do, destroy up to two target lands",
 		func(g *game.Game, item *game.StackItem) error {
 			return effects.MayPay{

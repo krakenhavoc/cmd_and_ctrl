@@ -28,7 +28,7 @@ func init() {
 		Purpose:          game.Purpose{Draws: 1},
 		AlternativeCosts: []game.AlternativeCost{effects.Bestow("{5}{U}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.OldB395ThisOrEnchantedDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.OldB395ThisOrEnchantedDealtCombatDamageToAPlayer,
 				"Thassa's Emissary — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 		Static: []game.StaticAbility{effects.PumpAttached(3, 3)},

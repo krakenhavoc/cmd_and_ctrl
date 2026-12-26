@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"vigilance", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
 				"Marcus, Mutant Mayor — draw a card if that creature has a +1/+1 counter on it; otherwise put a +1/+1 counter on it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

@@ -42,7 +42,7 @@ func init() {
 			Answers:  game.AnswerSacOutlet,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ACreatureYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ACreatureYouControlDealtCombatDamageToAPlayer,
 				"Pep, Raucous Raider — exile the top card of that player's library; it perpetually becomes an artifact if it's a nonland permanent card; until end of turn you may play it",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

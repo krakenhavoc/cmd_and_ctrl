@@ -31,6 +31,9 @@ func init() {
 			{
 				Label: "Lands you control are every basic land type in addition to their other types.",
 				Layer: game.Layer4Type,
+				// #8530: basic land types only, never a card type, so a
+				// landfall batch beside it is still read.
+				SubtypesOnly: true,
 				AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 					return target.IsLand() && target.Controller == source.Controller
 				},

@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 					"Storrev — return target creature or planeswalker card in your graveyard that wasn't put there this combat to your hand",
 					effects.ReturnTargetCardToHand),
 				effects.TargetCardInGraveyard("target creature or planeswalker card in your graveyard that wasn't put there this combat",

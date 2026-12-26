@@ -15,6 +15,6 @@ func s82Rpr29VampireDealtCombatDamage(ev game.Event, source *game.Card, _ game.C
 // combat damage to a player, put a +1/+1 counter on it" (Rakish Heir,
 // Stensia Masquerade).
 func S82Rpr29VampireCounterTrigger(name string) game.TriggeredAbility {
-	return On(game.EventDealDamage, s82Rpr29VampireDealtCombatDamage,
+	return OnCombatDamage(s82Rpr29VampireDealtCombatDamage,
 		name+" — put a +1/+1 counter on that Vampire", S82Mom09CounterOnThatCreature)
 }

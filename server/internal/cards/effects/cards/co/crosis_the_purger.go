@@ -31,7 +31,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Crosis — you may pay {2}{B}; if you do, choose a color, then that player reveals their hand and discards all cards of that color",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

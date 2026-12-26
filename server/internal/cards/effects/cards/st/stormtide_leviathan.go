@@ -31,6 +31,8 @@ func init() {
 			{
 				Label: "All lands are Islands in addition to their other types.",
 				Layer: game.Layer4Type,
+				// #8530: a land subtype only, never a card type.
+				SubtypesOnly: true,
 				AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 					return target.IsLand()
 				},

@@ -26,7 +26,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"double strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.GapB126TribeDealtCombatDamageToAPlayer("Goblin", "Orc"),
+			effects.OnCombatDamage(effects.GapB126TribeDealtCombatDamageToAPlayer("Goblin", "Orc"),
 				"Moria Marauder — exile the top card of your library; you may play it this turn",
 				func(g *game.Game, item *game.StackItem) error {
 					_, err := effects.B12ImpulseExileForTurn(g, item, 1)

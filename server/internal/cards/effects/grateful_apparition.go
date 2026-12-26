@@ -20,7 +20,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			OnCombatDamage(ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Grateful Apparition — proliferate", Do(Proliferate{})),
 		},
 	})

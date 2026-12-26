@@ -28,7 +28,7 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Snake"}, Others: true, YoursOnly: true}, 2, 2),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, effects.ChkB1SnakeDealtCombatDamageToAPlayer,
+			effects.OptionalDraw(effects.OnCombatDamage(effects.ChkB1SnakeDealtCombatDamageToAPlayer,
 				"Seshiro the Anointed — draw a card", effects.Do(effects.DrawCards{N: 1})),
 				"Seshiro the Anointed — draw a card?", 1),
 		},

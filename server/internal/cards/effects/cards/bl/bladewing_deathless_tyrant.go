@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Bladewing, Deathless Tyrant — for each creature card in your graveyard, create a 2/2 Zombie Knight with menace",
 				effects.Do(effects.CreateTokensForEach{
 					Template: effects.TokenCard("2/2 black Zombie Knight with menace"),

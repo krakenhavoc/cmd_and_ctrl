@@ -19,7 +19,7 @@ func init() {
 		Name:         "Psychic Frog",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Psychic Frog — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{

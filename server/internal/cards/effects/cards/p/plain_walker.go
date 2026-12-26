@@ -46,7 +46,7 @@ func init() {
 			return false
 		})},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Plain Walker — planeswalk", func(g *game.Game, item *game.StackItem) error {
 					if g.Planechase == nil {
 						return nil

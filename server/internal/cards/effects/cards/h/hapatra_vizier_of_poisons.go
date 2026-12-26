@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.Targeting(
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 					"Hapatra — you may put a -1/-1 counter on target creature", effects.PutACounterOnTheTarget(game.CounterMinusOne)),
 				effects.Harmful(effects.TargetCreature("target creature"))),
 				"Hapatra — put a -1/-1 counter on the target creature?"),

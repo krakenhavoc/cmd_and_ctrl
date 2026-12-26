@@ -38,7 +38,7 @@ func init() {
 				}, "Araña, Heart of the Spider — put a +1/+1 counter on target attacking creature",
 					effects.Do(effects.Instruction(effects.CounterOnFirstCreatureTarget))),
 				effects.TargetCreature("target attacking creature", effects.AttackingCreature()))),
-			effects.On(game.EventDealDamage, effects.ModifiedCreatureDealtCombatDamageToPlayer, "Araña, Heart of the Spider — exile the top card of your library; you may play it this turn",
+			effects.OnCombatDamage(effects.ModifiedCreatureDealtCombatDamageToPlayer, "Araña, Heart of the Spider — exile the top card of your library; you may play it this turn",
 				effects.OutpostSiegeImpulse),
 		},
 	})

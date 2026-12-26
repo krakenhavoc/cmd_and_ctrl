@@ -132,6 +132,9 @@ type PurposeView struct {
 	// Dusk's Vampires, #8385). Draws is then zero.
 	DrawsCounted     string `json:"draws_counted,omitempty"`
 	DrawCountSubtype string `json:"draw_count_subtype,omitempty"`
+	// DrawLosesLife: its controller also loses 1 life for each card the
+	// declared draw draws (#8385): Champion of Dusk.
+	DrawLosesLife bool `json:"draw_loses_life,omitempty"`
 	// ManaCounted names what a spell that only adds mana, one amount for
 	// each, counts as it resolves (#7242): "creatures" (its controller's:
 	// Battle Hymn), "creature_cards_in_your_graveyard" (Songs of the
@@ -1950,6 +1953,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
 		DrawCountSubtype:            p.DrawCountSubtype,
+		DrawLosesLife:               p.DrawLosesLife,
 		ManaCounted:                 string(p.ManaCounted),
 		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,

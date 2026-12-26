@@ -53,7 +53,7 @@ func init() {
 			TribalKeywordGrant(TribeFilter{Tribes: []string{"Horror"}, YoursOnly: true}, "menace"),
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, nghaHorrorDealtCombatDamageToAPlayer, nghaMillLabel, nghaMillThatMany),
+			OnCombatDamage(nghaHorrorDealtCombatDamageToAPlayer, nghaMillLabel, nghaMillThatMany),
 			Targeting(
 				AtYourEndStep(nghaReanimateLabel, ReturnFirstLegalGraveyardTargetUnderYourControl),
 				TargetCardInGraveyard("target artifact or creature card in an opponent's graveyard that was put there from their library this turn",

@@ -81,17 +81,16 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	}
 
 	tries := 0
-	consider := func(c tapPlan, ok bool) bool {
+	consider := func(c tapPlan, ok bool) {
 		tries++
 		if !ok || samePlan(c, best) {
-			return false
+			return
 		}
 		sc, th := score(c)
-		if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
-			return false
+		if !th.noDearerThan(firstThrift) || !costedTrimBetter(sc, c, bestScore, best) {
+			return
 		}
 		best, bestScore = c, sc
-		return true
 	}
 	// #6834's filter first: no Keep and no dear candidate at all.
 	consider(g.autoTapCostedKeepingLocked(p, cost, xValue, excluded, wish, plainSource))
@@ -164,8 +163,11 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 				if !ok {
 					continue
 				}
+				// tap64 (#8546): an alternative that still makes more than
+				// the cost is trimmed to its own permanents first.
+				alt = g.trimCostedOwnLocked(p, cost, xValue, excluded, wish, all, score, alt)
 				sc, th := score(alt)
-				if !th.noDearerThan(firstThrift) || !sc.better(bestScore) {
+				if !th.noDearerThan(firstThrift) || !costedTrimBetter(sc, alt, bestScore, best) {
 					continue
 				}
 				// The big source's try never spends one more Keep source,
@@ -173,7 +175,7 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 				if i == bigAt && sc.keep > bestScore.keep {
 					continue
 				}
-				if nextPlan == nil || sc.better(nextScore) {
+				if nextPlan == nil || costedTrimBetter(sc, alt, nextScore, nextPlan) {
 					nextPlan, nextScore, nextOut = alt, sc, out
 				}
 			}
@@ -189,6 +191,9 @@ func (g *Game) betterCostedLocked(p *Player, plan tapPlan, cost ParsedCost, xVal
 	if bestScore.payable < len(j.held) || bestScore.keep > 0 {
 		best, bestScore = g.swapCostedLocked(p, cost, xValue, excluded, wish, all, score, best, bestScore, firstThrift)
 	}
+	// tap64 (#8546): last, the plan trimmed to its own permanents, taken
+	// when it scores no worse and taps fewer.
+	consider(g.trimCostedOwnLocked(p, cost, xValue, excluded, wish, all, score, best), true)
 	if samePlan(best, plan) {
 		return nil, false
 	}

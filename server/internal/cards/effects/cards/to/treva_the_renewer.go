@@ -23,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Treva, the Renewer — you may pay {2}{W}; if you do, choose a color and gain 1 life for each permanent of that color",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

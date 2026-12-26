@@ -36,7 +36,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, StrixhavenCreatureDealtCombatDamageToYou,
+			OnCombatDamage(StrixhavenCreatureDealtCombatDamageToYou,
 				"Strixhaven Stadium — remove a point counter from this artifact",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)
@@ -45,7 +45,7 @@ func init() {
 					}
 					return AddCounter{Target: ctx.Source(), Kind: point, N: -1}.Apply(ctx)
 				}),
-			On(game.EventDealDamage, strixhavenYourCreatureDealtCombatDamageToAnOpponent,
+			OnCombatDamage(strixhavenYourCreatureDealtCombatDamageToAnOpponent,
 				"Strixhaven Stadium — put a point counter on this artifact; then if it has ten or more, remove them all and that player loses the game",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := NewContext(g, item)

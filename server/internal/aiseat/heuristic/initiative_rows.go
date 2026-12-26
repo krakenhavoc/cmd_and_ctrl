@@ -15,16 +15,19 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // Loot Dispute now declares it on its enters row and is priced by
 // crownCastValue under PriceInitiativeCasts. The other three declare it
 // on the card or the row and are priced here: CrownCards cards while the
-// bot doesn't hold the initiative, nothing while it does. The venture
-// into Undercity that taking it causes (CR 726.5) is left unpriced, as
-// #8332 left it.
+// bot doesn't hold the initiative. While it does, taking it again is the
+// venture into Undercity it causes (CR 726.5, initiative_retake.go).
 
 // initiativeTakeValue is what taking the initiative is worth to the bot
 // now, for a purpose that declares it: zero with the switch off, without
 // the declaration, or while the bot holds it.
 func (p *Policy) initiativeTakeValue(st *state, pv *protocol.PurposeView) float64 {
-	if !p.cfg.PriceInitiativeRows || pv == nil || !pv.TakesInitiative || st.view == nil || st.view.Initiative == st.me {
+	if !p.cfg.PriceInitiativeRows || pv == nil || !pv.TakesInitiative || st.view == nil {
 		return 0
+	}
+	if st.view.Initiative == st.me {
+		// #8338 (initiative_retake.go): taken again, it ventures again.
+		return p.initiativeRetakeValue(st)
 	}
 	return p.cfg.CrownCards * st.w.Hand
 }

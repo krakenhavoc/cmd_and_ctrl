@@ -45,7 +45,7 @@ func init() {
 					}
 					return nil
 				}),
-			effects.On(game.EventDealDamage, effects.SetzerVehicleDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.SetzerVehicleDealtCombatDamageToAPlayer,
 				"The Thanos-Copter — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{

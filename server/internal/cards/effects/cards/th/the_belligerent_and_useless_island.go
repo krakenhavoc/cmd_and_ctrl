@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 				"The Belligerent and Useless Island — draw a card, then discard a card",
 				func(g *game.Game, item *game.StackItem) error { return effects.LootOne(g, item, 1) }),
 		},

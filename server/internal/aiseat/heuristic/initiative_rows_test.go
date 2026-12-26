@@ -62,10 +62,11 @@ func TestInitiativeSpellPricesTheInitiative(t *testing.T) {
 }
 
 // The bot holding it already: the spell takes no designation, and the 3/3
-// is cast.
+// is cast. The venture into Undercity a retake causes is
+// initiative_retake_test.go's, held off here.
 func TestInitiativeSpellIsNothingToTheHolder(t *testing.T) {
 	v, moves := underdarkWindow(t, 0)
-	on, off := valueOf(t, heuristic.New(), v, 1, moves...), valueOf(t, noInitiativeRows(), v, 1, moves...)
+	on, off := valueOf(t, noInitiativeRetakes(), v, 1, moves...), valueOf(t, noInitiativeRows(), v, 1, moves...)
 	if on != off {
 		t.Errorf("holding the initiative: Explore the Underdark scored %.2f, %.2f off; want the same", on, off)
 	}
@@ -88,7 +89,7 @@ func TestInitiativeRowPricesTheInitiative(t *testing.T) {
 			v.Initiative = seatID(holder).String()
 		}
 		moves := []legal.Move{passMove(0), activateMove(t, 0, pack.InstanceID, "Dungeoneer's Pack: "+label, nil)}
-		on, off := valueOf(t, heuristic.New(), v, 1, moves...), valueOf(t, noInitiativeRows(), v, 1, moves...)
+		on, off := valueOf(t, noInitiativeRetakes(), v, 1, moves...), valueOf(t, noInitiativeRows(), v, 1, moves...)
 		if holder < 0 && on <= off+1 {
 			t.Errorf("Dungeoneer's Pack scored %.2f, %.2f off: want the crown in place of ActivateBase", on, off)
 		}

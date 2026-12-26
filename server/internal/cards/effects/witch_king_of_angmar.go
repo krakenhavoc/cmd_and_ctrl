@@ -41,7 +41,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			TriggerEdictOf(game.EdictOpponents, OncePerBatch(On(game.EventDealDamage, CreatureDealtCombatDamageToYou,
+			TriggerEdictOf(game.EdictOpponents, OncePerBatch(OnCombatDamage(CreatureDealtCombatDamageToYou,
 				"Witch-king of Angmar — each opponent sacrifices a creature that dealt combat damage to you this turn; the Ring tempts you",
 				witchKingEdict))),
 		},

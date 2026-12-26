@@ -74,8 +74,11 @@ type purposeSet struct {
 	// drawCountSubtype is the subtype a "subtype_you_control" count
 	// counts (#8385, Champion of Dusk's Vampires).
 	drawCountSubtype string
-	pileSplit        int
-	counted          bool
+	// drawLosesLife: its controller loses 1 life for each card the draw
+	// draws (#8385, Champion of Dusk, draw_life.go).
+	drawLosesLife bool
+	pileSplit     int
+	counted       bool
 	// eachDrawsX is set when each player draws the announced X (#6714,
 	// symmetric_draw.go): the bot's X is its own draw, each opponent's a
 	// gift.
@@ -194,6 +197,7 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 		if p.DrawsCounted != "" {
 			ps.drawsCounted, ps.drawCountSubtype = p.DrawsCounted, p.DrawCountSubtype
 		}
+		ps.drawLosesLife = ps.drawLosesLife || p.DrawLosesLife
 		ps.pileSplit += p.PileSplit
 	}
 	ps.eachDrawsX = ps.eachDrawsX || p.EachPlayerDrawsX
@@ -424,7 +428,10 @@ func (p *Policy) purposeValue(st *state, ps purposeSet, x int, self *protocol.Ca
 		}
 		// #6593: the cards drawn, counted on this board, and those past
 		// the hand-size room at a quarter (draw_value.go).
-		v += p.drawsValue(st, st.drawnCards(ps, x, p.cfg.PricePileHalf)+p.countedDrawSelf(st, ps, self), self)
+		drawn := st.drawnCards(ps, x, p.cfg.PricePileHalf) + p.countedDrawSelf(st, ps, self)
+		v += p.drawsValue(st, drawn, self)
+		// #8385 (draw_life.go): the life it loses for each of them.
+		v -= p.drawLifeCost(st, ps, drawn)
 		// #6714: a draw each player gets (symmetric_draw.go).
 		v += p.symmetricDrawValue(st, ps, x, self)
 		// #8056 (revealed_lands.go): the lands a reveal is expected to

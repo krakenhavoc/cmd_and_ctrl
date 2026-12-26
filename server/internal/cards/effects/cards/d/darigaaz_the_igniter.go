@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Darigaaz, the Igniter — you may pay {2}{R}; if you do, choose a color, that player reveals their hand and Darigaaz deals damage to them equal to the number of cards of that color",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

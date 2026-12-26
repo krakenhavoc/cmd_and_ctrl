@@ -767,6 +767,20 @@ export const LABEL_SPECS = {
     owners: ["lib/formats.ts"],
     doc: "the limited format's name (ADR 0222 §6, #5440): the format of a table a draft opens for one of its matches; never in the format picker",
   }),
+  formatOathbreaker: label({
+    name: "Oathbreaker",
+    kind: "text",
+    role: "radio",
+    owners: ["lib/formats.ts"],
+    doc: "the Oathbreaker format's name (#8522): the format picker's radio, an Oathbreaker table's chip and rules line, and an Oathbreaker deck's tag in the pickers",
+  }),
+  signatureSpellBadge: label({
+    name: "signature spell",
+    kind: "aria",
+    role: "generic",
+    owners: [`${BOARD}Card.svelte`, `${BOARD}CommandStrip.svelte`],
+    doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, and the command-zone slot's title beside the Oathbreaker",
+  }),
   matchBestOfOne: label({
     name: "Best of one",
     kind: "text",

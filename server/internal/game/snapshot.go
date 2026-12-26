@@ -1359,6 +1359,10 @@ type cardSnapshot struct {
 	// file written before companions could be seated. An older binary
 	// drops it and loses only the badge.
 	IsCompanion bool `json:"isCompanion,omitempty"`
+	// IsSignatureSpell is Card.IsSignatureSpell (#8522, Oathbreaker).
+	// Additive within the version; absent means not a signature spell,
+	// which is every card in every file written before Oathbreaker.
+	IsSignatureSpell bool `json:"isSignatureSpell,omitempty"`
 	// IsSideboard is Card.IsSideboard (ADR 0191 §3). Additive within
 	// v8; absent means not a sideboard card. An older binary drops it
 	// and loses nothing it read.
@@ -3755,6 +3759,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		RememberedChoice:           c.RememberedChoice,
 		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
+		IsSignatureSpell:           c.IsSignatureSpell,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
@@ -5105,6 +5110,7 @@ func restoreCard(c *cardSnapshot) Card {
 		RememberedChoice:           c.RememberedChoice,
 		CommanderOf:                c.CommanderOf,
 		IsCompanion:                c.IsCompanion,
+		IsSignatureSpell:           c.IsSignatureSpell,
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
