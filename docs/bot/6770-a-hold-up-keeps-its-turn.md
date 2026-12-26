@@ -27,3 +27,6 @@ With `Config.HoldUpKeepsTurn` (`holdup_turn.go`; off is
 `TestAHoldUpIsKeptInTheSecondMainPhase` replays both windows of that turn on
 one Policy. A single frozen window can't show it, because the memo comes from
 the earlier window, so this is a unit test rather than a strength position.
+
+The measurement is in
+[../bot-measurements/6770-a-hold-up-keeps-its-turn.md](../bot-measurements/6770-a-hold-up-keeps-its-turn.md).
