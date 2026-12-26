@@ -583,6 +583,11 @@ type LandConfig struct {
 	// LandDropSpareAbility prefers a land with an activated ability once
 	// the bot has the mana it wants (land_choice.go, #6765).
 	LandDropSpareAbility bool
+	// LandDropNextTurnCasts breaks a tie between untapped land drops from
+	// hand by what each one casts over this turn and the next, with the
+	// best other land in hand played next turn: the commander sooner,
+	// then more mana value (land_next_turn.go, #8436).
+	LandDropNextTurnCasts bool
 	// LibraryTopLandFirst plays a land offered from the top of the bot's
 	// library (Oracle of Mul Daya, Courser of Kruphix) before a land in
 	// its hand, which stays for a later drop (land_library_top.go, #7989).
@@ -780,6 +785,8 @@ func landDefaults(c *LandConfig) {
 	c.LandDropSubtypePays = true
 	c.IdleBounceLand = true
 	c.LandDropSpareAbility = true
+	// #8436: the untapped land that casts the commander next turn.
+	c.LandDropNextTurnCasts = true
 	// #7989: the land on top of the library before the one in hand.
 	c.LibraryTopLandFirst = true
 	c.LapsingLandFirst = true

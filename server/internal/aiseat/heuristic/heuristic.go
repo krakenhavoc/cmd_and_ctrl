@@ -269,6 +269,8 @@ type state struct {
 	// landTwoTurns caches taplandNowOverTwoTurns by "slow/fast" land
 	// instances (#6765).
 	landTwoTurns map[string]bool
+	// landNextTurn caches landNextTurnScore by land instance (#8436).
+	landNextTurn map[string]nextTurnScore
 	w            Weights
 	me           string
 	view         *protocol.GameView
