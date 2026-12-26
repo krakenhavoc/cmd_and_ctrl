@@ -438,6 +438,15 @@ type BlockConfig struct {
 	// (block_credits.go, #6796). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockcredits`.
 	BlockCommanderDamage bool
+	// CommanderChumpWaits gives no commander-damage price to a chump by
+	// the bot's own commander of an opposing commander without trample
+	// whose hit doesn't finish the commander-damage track this combat: the
+	// same chump next turn stops the same hit, so only the life it saves
+	// counts
+	// (block_cmdr_chump.go, #8542, judged96). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CommanderChumpWaits`.
+	CommanderChumpWaits bool
 	// CrackBackCommanderDamage counts an opposing commander whose next
 	// unblocked hit takes the bot's commander damage from it to the
 	// lethal setting as a lethal crack-back: in crackBackThreat (the
@@ -855,6 +864,7 @@ func blockDefaults(c *BlockConfig) {
 	// #6796: commander damage and the blocker's own death value.
 	c.BlockDeathCredits = true
 	c.BlockCommanderDamage = true
+	c.CommanderChumpWaits = true
 	c.CrackBackCommanderDamage = true
 	// #6791: a lone blocker their board can answer.
 	c.CrackBackAnswered = true
@@ -975,6 +985,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockTradeCosts = false
 	c.BlockDeathCredits = false
 	c.BlockCommanderDamage = false
+	c.CommanderChumpWaits = false
 	c.CrackBackCommanderDamage = false
 	c.CrackBackAnswered = false
 	c.BlockNextAttack = false
