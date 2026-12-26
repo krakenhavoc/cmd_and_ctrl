@@ -73,6 +73,19 @@ func (e *enumerator) keepLocks(spell uuid.UUID, cost game.ParsedCost, x int, spe
 			}
 		}
 	}
+	// #8427: a sacrifice-a-land cast (Harrow) is one move per land it
+	// may sacrifice, and each move's exclusions name a different land, so
+	// the memo above never matched: a ramp deck's 25 lands were 25 lock
+	// lists in every priority window. Two interchangeable lands give the
+	// planner the same problem up to swapping their IDs, so an answer
+	// for one is the answer for the other with the two swapped.
+	if !e.noKeepMemo && !e.noKeepSwap {
+		if locks, ok := e.keepLocksBySwap(spell, cost, x, spend, base, keep); ok {
+			e.keepSwapped++
+			e.keepMemo[spell] = append(e.keepMemo[spell], keepLockMemo{cost: cost, x: x, spend: spend, base: maps.Clone(base), locks: locks})
+			return slices.Clone(locks)
+		}
+	}
 	locks := e.keepLocksUncached(spell, cost, x, spend, base, keep)
 	e.keepAsked++
 	if !e.noKeepMemo {
@@ -92,6 +105,119 @@ type keepLockMemo struct {
 	spend game.ManaSpendContext
 	base  map[uuid.UUID]bool
 	locks []uuid.UUID
+}
+
+// keepLocksBySwap derives a lock list from one the pass already worked
+// out for the same payment whose exclusions differ from `base` only in
+// one land swapped for an interchangeable one (#8427): the same name,
+// oracle and state, read off the cards themselves, with nothing
+// attached to either and the same price from the policy. The derived
+// list is that answer with the two lands swapped, and it is offered
+// only if the cast is still affordable with it excluded, so a derived
+// lock never turns an offered cast into one the engine refuses (#544).
+// What it gives up is which of two interchangeable lands a lock names.
+func (e *enumerator) keepLocksBySwap(spell uuid.UUID, cost game.ParsedCost, x int, spend game.ManaSpendContext, base map[uuid.UUID]bool, keep ManaKeepOrder) ([]uuid.UUID, bool) {
+	cast := ManaKeepCast{Spell: spell, Mana: castManaCost(cost, x)}
+	for _, m := range e.keepMemo[spell] {
+		if m.x != x || len(m.base) != len(base) || !reflect.DeepEqual(m.cost, cost) || !reflect.DeepEqual(m.spend, spend) {
+			continue
+		}
+		was, now, ok := swappedExclusion(m.base, base)
+		if !ok || !e.interchangeableLands(was, now) {
+			continue
+		}
+		if keep(cast, TargetCandidate{ID: was}) != keep(cast, TargetCandidate{ID: now}) {
+			continue
+		}
+		locks := make([]uuid.UUID, len(m.locks))
+		for i, id := range m.locks {
+			switch id {
+			case now:
+				locks[i] = was
+			case was:
+				locks[i] = now
+			default:
+				locks[i] = id
+			}
+		}
+		if len(locks) > 0 {
+			excluded := maps.Clone(base)
+			for _, id := range locks {
+				excluded[id] = true
+			}
+			if !e.canPayExcluding(cost, x, spend, excluded) {
+				continue
+			}
+		}
+		return locks, true
+	}
+	return nil, false
+}
+
+// swappedExclusion is the one ID `from` names that `to` does not (was)
+// and the one `to` names that `from` does not (now), with the same
+// meaning in both; false unless the two maps differ in exactly that.
+func swappedExclusion(from, to map[uuid.UUID]bool) (was, now uuid.UUID, ok bool) {
+	for id, v := range from {
+		w, in := to[id]
+		if in && w == v {
+			continue
+		}
+		if in || was != uuid.Nil {
+			return uuid.Nil, uuid.Nil, false
+		}
+		was = id
+	}
+	for id, v := range to {
+		if _, in := from[id]; in {
+			continue
+		}
+		if now != uuid.Nil || from[was] != v {
+			return uuid.Nil, uuid.Nil, false
+		}
+		now = id
+	}
+	return was, now, was != uuid.Nil && now != uuid.Nil
+}
+
+// interchangeableLands reports whether two of the seat's lands on the
+// battlefield are the same permanent but for their identity: every
+// field of the card equal once its instance ID, printing, timestamps,
+// table position and who has seen it are set aside, and nothing
+// attached to either.
+func (e *enumerator) interchangeableLands(a, b uuid.UUID) bool {
+	var ca, cb *game.Card
+	for i := range e.g.Battlefield.Cards {
+		c := &e.g.Battlefield.Cards[i]
+		switch c.InstanceID {
+		case a:
+			ca = c
+		case b:
+			cb = c
+		}
+	}
+	if ca == nil || cb == nil || ca.Controller != e.seat || !ca.IsLand() || ca.Name == "" || ca.FaceDown {
+		return false
+	}
+	if len(e.g.AttachmentsOf(a)) > 0 || len(e.g.AttachmentsOf(b)) > 0 {
+		return false
+	}
+	return reflect.DeepEqual(landIdentityAside(*ca), landIdentityAside(*cb))
+}
+
+// landIdentityAside is a card with the fields that tell two copies of
+// one land apart, and change nothing a payment reads, cleared.
+func landIdentityAside(c game.Card) game.Card {
+	c.InstanceID = uuid.Nil
+	c.ScryfallID = ""
+	c.Printed = nil
+	c.PrintingOverride = nil
+	c.KnownBy = nil
+	c.BattleX, c.BattleY = 0, 0
+	c.EnteredBattlefieldAt = 0
+	c.EntryOrdinal = 0
+	c.ObjectEpoch = 0
+	return c
 }
 
 // keepLocksUncached is keepLocks' work, with `keep` the policy's price.
