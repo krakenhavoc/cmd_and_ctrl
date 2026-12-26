@@ -48,7 +48,7 @@ func keepPermanentsTapped(plan tapPlan, sources []tapSource) int {
 			continue
 		}
 		seen[e.CardID] = true
-		if s, ok := sourceFor(sources, e); ok && s.Keep != keepPlain {
+		if s, ok := sourceFor(sources, e); ok && s.keepLike() {
 			n++
 		}
 	}

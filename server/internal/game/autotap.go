@@ -682,7 +682,7 @@ func spendsOf(plan tapPlan, sources []tapSource) planSpends {
 				continue
 			}
 			out.dear = out.dear || dearSource(sources[i])
-			out.keep = out.keep || sources[i].Keep != keepPlain
+			out.keep = out.keep || sources[i].keepLike()
 		}
 	}
 	return out
