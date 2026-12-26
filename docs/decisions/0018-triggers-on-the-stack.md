@@ -7471,8 +7471,8 @@ No snapshot, wire or closure-field change. The rows keep their keys, and the Hen
 #8089's Agyrem rows schedule one delayed return per dead creature (the twenty-third amendment's
 `FootprintScheduleForEventCard`), so a wipe under the plane no longer asks. The returns themselves declared nothing, so
 the end step asked again: seed 4501000 ordered 11 returns at T6 end, and a wipe of two white and three nonwhite
-creatures asked "The game can't yet compare Agyrem's trigger with the others". The number follows the fifty-second on
-`feat/trig68-1`, queued on #6980.
+creatures asked "The game can't yet compare Agyrem's trigger with the others". The number follows the fifty-third on
+`feat/trig69-2` (#8439), taken first in roll-up 113.
 
 1. **`FootprintReturnFromGraveyard`** ("return_from_graveyard"): each card the item lists that is still in a graveyard
    returns to the battlefield under its owner's control (CR 603.7). The card is read and written, its owner's cards are
