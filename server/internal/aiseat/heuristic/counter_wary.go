@@ -331,6 +331,10 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 	if alt >= 0 {
 		return aiseat.Decision{Index: alt, Reason: fmt.Sprintf("hold %s, %s: %s (+%.2f)", card.Name, why, moves[alt].Label, altVal)}, true
 	}
+	if q, ok := p.counterQueueCast(st, moves, d.Index, card, cost, why); ok {
+		// #8459 (counter_wary_queue.go): the lesser key spell goes now.
+		return q, true
+	}
 	pass := passOrDecline(moves)
 	if pass < 0 {
 		return d, false
