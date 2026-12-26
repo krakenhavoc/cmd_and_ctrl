@@ -155,6 +155,34 @@ var footprintConformanceCases = map[string]conformanceCase{
 			t.Fatalf("seeding the source's counters: %v", err)
 		}
 	}},
+	// #8463: Lotus Cobra's "add one mana of any color", and a fixed
+	// colour.
+	"AddMana":       {step: effects.AddMana{Produced: "{W|U|B|R|G}"}},
+	"AddMana:fixed": {step: effects.AddMana{Produced: "{G}{G}"}},
+	// #8461: Drana's counters on attackers, with the source attacking.
+	"CounterOnEachAttackingCreatureYouControl": {step: effects.CounterOnEachAttackingCreatureYouControl{}, setup: func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID) {
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == src {
+				c.AttackingTarget = g.Seats[1].ID
+			}
+		}
+	}},
+	// #8461: Murmuration's Storm Crows, two spells cast this turn.
+	"CreateTokensForEachSpellYouCastThisTurn": {step: effects.CreateTokensForEachSpellYouCastThisTurn{Template: effects.TokenCard("1/2 blue Bird with flying named Storm Crow")}, setup: func(t *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+		g.SpellsCastThisTurn = map[uuid.UUID]game.CastTally{me.ID: {Total: 2}}
+	}},
+	// #8461: Arvinox's face-down exile of each opponent's bottom card.
+	"ExileBottomOfEachOpponentsLibraryFaceDown": {step: effects.ExileBottomOfEachOpponentsLibraryFaceDown{Permission: game.CastPermission{
+		CastOnly: true, AnyColor: true, Duration: game.WhileInZoneDuration(), Filter: game.PermissionFilter{NonLandPermanentOnly: true},
+	}}, board: func(g *game.Game, me *game.Player) {
+		for _, p := range g.Seats {
+			if p != me {
+				effectstest.B02TopOfLibrary(p, "Conformance Bottom", "Creature — Bear")
+			}
+		}
+	}},
+	// #8461: Vengeful Ancestor's ping, the source attacking.
+	"AttackerDamagesItsController": {step: effects.AttackerDamagesItsController{N: 1}, attacked: true},
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},
@@ -418,7 +446,7 @@ func hasVariantCase(name string) bool {
 
 // confPlayer is what a footprint can say about a player.
 type confPlayer struct {
-	life, energy             int
+	life, energy, mana       int
 	counters                 string
 	library, hand, graveyard []uuid.UUID
 }
@@ -473,7 +501,7 @@ func captureConformance(g *game.Game) confState {
 			continue
 		}
 		s.players[p.ID] = confPlayer{
-			life: p.Life, energy: p.Energy, counters: countersKey(p.Counters),
+			life: p.Life, energy: p.Energy, mana: p.ManaPool.Total(), counters: countersKey(p.Counters),
 			library: zoneIDs(p.Library), hand: zoneIDs(p.Hand), graveyard: zoneIDs(p.Graveyard),
 		}
 		add(p.Library, "library", p.ID)
@@ -523,6 +551,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceOptionPick:
 			// Food or Treasure: the first answer.
 			err = g.ResolveOptionPick(c.ID, c.Chooser, 0)
+		case game.PendingChoiceMana:
+			// A mana colour (#8463): the first one offered.
+			err = g.ResolveManaChoice(c.ID, c.Chooser, c.ColorOptions[0])
 		default:
 			t.Fatalf("the step opened a %q prompt this test cannot answer", c.Kind)
 		}
@@ -771,6 +802,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					!decl.Cards[id] && !touchesOnlyWrites(b, a, decl) {
 					t.Errorf("player %s's library, hand or graveyard changed undeclared", id)
 				}
+				if a.mana != b.mana && !decl.ManaPools[id] {
+					t.Errorf("player %s's mana pool changed (%d → %d) undeclared", id, b.mana, a.mana)
+				}
 				if (a.energy != b.energy || a.counters != b.counters) && !decl.Emits[game.EventPlayerCounterPlaced] {
 					t.Errorf("player %s's counters changed (%d/%q → %d/%q) undeclared", id, b.energy, b.counters, a.energy, a.counters)
 				}
@@ -846,6 +880,12 @@ func footprintDeclarationOfSteps(g *game.Game, item *game.StackItem, steps []gam
 			out.Emits[k] = true
 		}
 		out.Monarch = out.Monarch || d.Monarch
+		for k := range d.ManaPools {
+			if out.ManaPools == nil {
+				out.ManaPools = map[uuid.UUID]bool{}
+			}
+			out.ManaPools[k] = true
+		}
 		out.Entries = append(out.Entries, d.Entries...)
 	}
 	return out, true

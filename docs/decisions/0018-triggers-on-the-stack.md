@@ -7713,3 +7713,97 @@ No snapshot, wire or closure-field change. The rows keep their keys.
 
 **Back-out.** Dropping the `OnSelf` branch in `declaredZoneRowWatches`, and the `entryJoinsReadSetLocked` test in
 `accessesConflictLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-first) — adding mana in a trigger that uses the stack, with a footprint (#8463) · Accepted · S75
+
+The trig71 audit (#8463) found Lotus Cobra's "Landfall — whenever a land you control enters, add one mana of any color"
+asking beside other landfall rows in 6 prompts in 3 games (seeds 7171000 and 7172002, T4 and T5): "The game can't yet
+compare Lotus Cobra's trigger with the others". Beside Courser of Kruphix's 1 life, every order gives the same mana and
+the same life. The trigger uses the stack because it isn't a mana ability (CR 605.1b). Its mana stays in its controller's
+pool until the step ends (CR 106.4), and every item of a batch resolves within that step. The number follows the
+sixtieth (#8475, #8477, roll-up 115).
+
+1. **`FootprintAddMana`** ("add_mana"): N mana is added to the item's controller's pool. The step writes only that
+   player's pool (`triggerAccess.manaPools`), which no described step reads or spends: a "you may pay" or a tax is
+   undescribed or the tax rule's (#7755). Each mana emits `EventManaAdded`, so a "whenever mana is added" watcher is the
+   reactor rule's. `ManaPick` marks mana whose colour is picked as the item resolves ("any color"). Fixed-colour mana is
+   no choice.
+2. **The pick.** A colour picked after its controller has seen a hidden card can follow that card. So an item whose
+   `manaPick` is set ties with one that touches that player's library, hand or graveyard, draws for them, or has a
+   step in `footprintReveals`. Such a pair asks "can't yet compare", naming the mana's source. `footprintDecides` counts a
+   picked step, so an optional item beside it asks as before. Lotus Cobra beside Tatyova's draw still asks.
+3. **Replacements.** The step describes the mana as printed. While a replacement on the board would apply to mana an
+   effect of the item's source adds to that pool (CR 106.12b, `replaceProducedManaLocked` with `fromTap` false), the step
+   is refused and the item is undescribed. Mana Reflection, Damping Sphere and Reality Twist apply only to tapping for
+   mana and don't refuse it.
+4. **The primitive.** `effects.AddMana` declares the step for its plain form only: the item's controller, a `Produced`
+   string of one-colour or pick slots, no count form, no "N mana of any one color", no "different colors", no spend
+   restriction and no rider. Rider mana is a spend trigger the step doesn't describe. 38 catalog triggered rows (35 cards) declare
+   it, Lotus Cobra's among them, with no change to their labels or slots, so their catalog refs are unchanged.
+
+**Not covered.** A count-form or rider row (`AddMana.Amount`, `KeepManaUntilEndOfTurn`) keeps asking. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `AddMana` with a pick and with fixed colours each add only to their
+  controller's pool, within their declarations. The probe now compares each player's pool total and answers a mana pick.
+- `effects/tests/to/trigger_independence_lotus_cobra_mana_8463_test.go`: Lotus Cobra's row declares one picked `add_mana`
+  step. Beside Courser of Kruphix, and beside Courser and Rampaging Baloths, a land drop gives no prompt (on the base
+  both asked), with the mana in the pool afterwards. Beside Tatyova's draw it still asks.
+
+**Back-out.** Dropping `AddMana`'s declaration brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-second) — four closures and the monarch's draw, with footprints (#8461) · Accepted · S75
+
+The data108 arena round (#8461) found five hand-written closures that asked for an order every turn beside items that
+touch none of what they touch: 25 of its 175 `trigger_order` prompts. This amendment describes four of them, and the
+monarch's end-step draw, which sat undescribed beside two of them. The number follows the sixty-first (#8463).
+
+1. **Drana, Liberator of Malakir** ("a +1/+1 counter on each attacking creature you control"): `FootprintStep.Attacking`
+   narrows the forty-first amendment's `FootprintCounterOnEachCreature` to the attacking creatures the controller
+   controls. Each is read and written, as before. A permanent put onto the battlefield isn't attacking (CR 506.3), so
+   the step doesn't read the set of creatures as one an entry can grow (`creatureSetReads` stays unset). A creature that
+   leaves the battlefield is an object tie. Primitive: `effects.CounterOnEachAttackingCreatureYouControl`.
+2. **Murmuration** ("for each spell you've cast this turn, create a 1/2 Storm Crow"): a `FootprintCreateToken` step with
+   `AmountFromCastCount`. The count is the controller's cast tally as the item resolves. No described step casts a spell,
+   so no other item of the batch can change it. Primitive: `effects.CreateTokensForEachSpellYouCastThisTurn`.
+3. **Arvinox, the Mind Flail** ("exile the bottom card of each opponent's library face down; you may cast permanent
+   spells from among them"): **`FootprintExileBottomEachOpponent`** ("exile_bottom_each_opponent"). Each opponent still in
+   the game has their library touched beyond a draw, as `FootprintImpulseExile` touches its controller's, and the step
+   emits `EventZoneMove`. It isn't in `footprintReveals`' list, so an optional item beside it asks. Primitive:
+   `effects.ExileBottomOfEachOpponentsLibraryFaceDown`, with the closure's permission.
+4. **Vengeful Ancestor** ("a goaded creature attacks: it deals 1 damage to its controller"):
+   **`FootprintEventAttackerDamagesController`** ("event_attacker_damages_controller"). The attacker the item's
+   `EventAttack` names is the damage source, read as `FootprintDamageController` reads the item's source
+   (`footprintDamageSourceLocked`: a lifelink, infect or wither question refuses it). Its controller's life goes down.
+   The step is read only while the attacker is on the battlefield and its controller is in the game. Primitive:
+   `effects.AttackerDamagesItsController`.
+5. **The monarch's draw** (CR 725.2, body `monarch/draw`): `BodyRef.FootprintOfController` declares a delayed body that
+   acts on the player in `Params.Player`. The check reads it only while `Params` is exactly the item's controller, and
+   the monarch's trigger is always created that way. The body declares one `FootprintDraw`. `MonarchDrawBody` is
+   exported for the conformance test.
+
+Each card row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Chitterspitter's "you may sacrifice a token; if you do, an acorn counter" is a "you may" decided as it
+resolves. Beside Scrawling Crawler's "each player draws a card" its controller decides after seeing the card, which
+#7821's rule (`optionalOrderShows`) counts as an order that shows. So it keeps asking, footprint or not. Vengeful
+Ancestor's batches in data108 also held Curse of Opulence's "create a Gold token; the attacking opponent does the same"
+(a closure in `effects.CurseYouAndEachAttackingOpponent`), and Martial Impetus's pump of the other attackers. The first
+is still undescribed, and the second ties on any goaded attacker it pumps, so those batches still ask, now naming the
+Curse. Drana's data108 batches held Bloodforged Battle-Axe's token copy of itself, also a closure, so they still ask,
+naming the Axe. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: the four primitives each resolve within their declarations.
+  `footprint_conformance_delayed_test.go`: `monarch/draw` resolves within its declaration (new `listsController`).
+- `effects/tests/to/trigger_independence_closures_8461_test.go`: each of the four rows declares its step. At the end
+  step, Murmuration (2 spells cast) beside the monarch's draw gives no prompt, two Storm Crows and the card. So does
+  Arvinox beside Brightcap Badger and the monarch's draw, with one card exiled face down per opponent and the Saproling.
+  Drana and a 2/2 attacking beside Ohran Frostfang give no prompt at first-strike damage, with a counter on each and
+  Ohran's card. Vengeful Ancestor beside Curse of Opulence still asks, naming only the Curse. On the base, each of these
+  named the converted row.
+
+**Back-out.** Restoring the closures, and dropping `monarch/draw`'s declaration, brings the prompts back.

@@ -47,6 +47,10 @@ const (
 	// card the trigger lists and in Params.Object (Agyrem's end-step
 	// returns, #8089): the controller's creature card.
 	listsGraveyardObject
+	// listsController: the body acts on the player its trigger names in
+	// Params.Player, the item's controller (BodyRef.FootprintOfController:
+	// the monarch's end-step draw, #8461).
+	listsController
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -66,6 +70,7 @@ var delayedConformanceCases = map[string]delayedLists{
 	effects.ReturnExiledWithAPlusOneCounterBody.Key():    listsExiled,
 	cardsa.AgyremReturnToBattlefieldBody.Key():           listsGraveyardObject,
 	cardsa.AgyremReturnToHandBody.Key():                  listsGraveyardObject,
+	game.MonarchDrawBody.Key():                           listsController,
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -93,6 +98,8 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			var cards []uuid.UUID
 			var params game.EffectParams
 			switch lists {
+			case listsController:
+				params.Player = me.ID
 			case listsObject:
 				id := effectstest.PushBattlefieldCreature(g, me.ID)
 				c, _ := g.LookupCardForEffect(id)
@@ -147,6 +154,9 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			objectKeyed := lists == listsObject || lists == listsGraveyardObject
 			if objectKeyed != game.DelayedBodyIsObjectKeyed(key) {
 				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", objectKeyed, game.DelayedBodyIsObjectKeyed(key))
+			}
+			if (lists == listsController) != game.DelayedBodyIsControllerKeyed(key) {
+				t.Fatalf("the case names the controller: %v; the body is controller-keyed: %v", lists == listsController, game.DelayedBodyIsControllerKeyed(key))
 			}
 			// The steps' listed card is the object for an object-keyed
 			// body, as delayedTriggerAccessLocked reads it. The body reads
@@ -243,6 +253,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
 		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
+		game.MonarchDrawBody,
 	} {
 		if b.Key() == key {
 			return b
