@@ -26,7 +26,7 @@ import (
 //     and counters go at the other team and a pump may go at either of
 //     the bot's team.
 //   - an attack at the teammate, its planeswalker or a battle it
-//     protects is never declared (withoutTeamAttacks), whatever the
+//     protects is never declared (withoutTeamAttackMoves), whatever the
 //     engine offers.
 //   - CR 810.4 and 810.9 give a team one shared life total, and CR
 //     805.10d lets the defending team block an attacker aimed at either
