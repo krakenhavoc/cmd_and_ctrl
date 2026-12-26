@@ -28,7 +28,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Dream-Thief's Bandana — look at the top card of their library, then exile it face down; you may play it",
-				effects.Cmdr2S45ExileTopFaceDownToPlay),
+				effects.Do(effects.DamagedPlayerExilesTopToPlay{})), // a declared step (#8545)
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{1}"),

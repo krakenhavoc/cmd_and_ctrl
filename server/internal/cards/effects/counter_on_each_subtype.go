@@ -50,15 +50,29 @@ func (s CounterOnEachOfTypeYouControl) Footprint() (game.FootprintStep, bool) {
 // Its footprint is the token step's, with the count read off the item
 // (game.FootprintStep.AmountFromItem): the count is a constant of the
 // item, and no other item of the batch can change it.
+//
+// OrEventAmount reads the triggering event's Amount when the item carries
+// none: a row that began freezing the count after items of it were
+// already saved on a stack (Old Gnawbone, #8545) still restores them
+// whole. The footprint is the same: the event, too, is a constant of the
+// item.
 type CreateTokensForItemAmount struct {
-	Template game.Card
+	Template      game.Card
+	OrEventAmount bool
 }
 
 func (s CreateTokensForItemAmount) Apply(ctx *Context) error {
-	if ctx.Item == nil || ctx.Item.Params.Amount <= 0 {
+	if ctx.Item == nil {
 		return nil
 	}
-	return CreateToken{Template: s.Template, N: ctx.Item.Params.Amount}.Apply(ctx)
+	n := ctx.Item.Params.Amount
+	if n == 0 && s.OrEventAmount && ctx.Item.Trigger != nil {
+		n = ctx.Item.Trigger.Event.Amount
+	}
+	if n <= 0 {
+		return nil
+	}
+	return CreateToken{Template: s.Template, N: n}.Apply(ctx)
 }
 
 func (s CreateTokensForItemAmount) Footprint() (game.FootprintStep, bool) {

@@ -252,6 +252,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamagedPlayerDiscardsStep": {step: effects.DamagedPlayerDiscardsStep{N: 1}, damaged: true},
 	// #8379: Sword of Body and Mind's "that player mills ten cards".
 	"DamagedPlayerMills": {step: effects.DamagedPlayerMills{N: 2}, damaged: true},
+	// #8545: Gonti's and Dream-Thief's Bandana's face-down exile of that
+	// player's top card.
+	"DamagedPlayerExilesTopToPlay": {step: effects.DamagedPlayerExilesTopToPlay{}, damaged: true},
 	"UntapLandsYouControl": {step: effects.UntapLandsYouControl{},
 		board: func(g *game.Game, me *game.Player) {
 			effectstest.PushLand(g, me.ID, "Conformance Forest A")

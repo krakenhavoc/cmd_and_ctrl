@@ -8032,3 +8032,35 @@ Skullclamp on the counter's creature or on Valet, where its "whenever equipped c
   anthem) are caught, and Toralf's Hammer's narrowed pump is filed without the flag.
 
 **Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-second) — Gonti's exile, Witty Roastmaster's ping and Old Gnawbone's Treasures, with footprints (#8545) · Accepted · S75
+
+The data114 round (#8545) found four closures with no footprint naming 26 of 291 prompts. This amendment describes
+three of them.
+
+1. **Gonti, Canny Acquisitor and Dream-Thief's Bandana** ("look at the top card of that player's library, then exile
+   it face down; you may play it"): **`FootprintDamagedPlayerExilesTop`** ("damaged_player_exiles_top"). The player is
+   `FootprintDamagedPlayerMills`' player, the item's `Trigger.Event.Target` on an EventDealDamage. Their library is
+   touched beyond a draw, as `FootprintExileBottomEachOpponent` touches each opponent's, and the step emits
+   EventZoneMove. The card is seen by the item's controller only, so the step isn't in `footprintReveals`' list.
+   Primitive: `effects.DamagedPlayerExilesTopToPlay`, which calls the closure it replaces.
+2. **Witty Roastmaster** ("1 damage to each opponent"): Purphoros's `effects.DamageEachOpponent{N: 1}`.
+3. **Old Gnawbone** ("create that many Treasures"): its Build freezes the damage into `Params.Amount`, and the row is
+   `effects.CreateTokensForItemAmount` (the thirty-eighth amendment's `AmountFromItem` token step). Its new
+   `OrEventAmount` reads the event's amount for an item saved before the freeze, so a restored stack is unchanged.
+
+Each row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Ghirapur Grand Prix's "X counters, where X is your speed", and Old Gnawbone beside speed's increase:
+the `speed/increase` body declares no footprint, and a speed that reaches 4 partway through a batch can turn on a
+"Max speed" ability, so describing it needs its own argument.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_footprints_8545_test.go`: the four rows declare their steps. Witty Roastmaster
+  beside Purphoros, Old Gnawbone beside Sword of Body and Mind, and Gonti beside Old Gnawbone give no prompt (on the
+  base each asked). Gonti beside Sword of Body and Mind's mill of the same library still asks. An Old Gnawbone item with
+  no frozen amount makes as many Treasures as its event's damage.
+- `footprint_conformance_test.go` has a case for `DamagedPlayerExilesTopToPlay`.
+
+**Back-out.** Restoring the three closures brings the prompts back.

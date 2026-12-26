@@ -102,3 +102,22 @@ func (s DamagedPlayerMills) Apply(ctx *Context) error {
 func (s DamagedPlayerMills) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintDamagedPlayerMills, N: s.N}, s.N > 0
 }
+
+// DamagedPlayerExilesTopToPlay is "look at the top card of that player's
+// library, then exile it face down; you may play that card for as long as
+// it remains exiled", where that player is the one the triggering damage
+// was dealt to (Gonti, Canny Acquisitor; Dream-Thief's Bandana). It is
+// Cmdr2S45ExileTopFaceDownToPlay as a step. Its footprint is
+// game.FootprintDamagedPlayerExilesTop (#8545).
+type DamagedPlayerExilesTopToPlay struct{}
+
+func (DamagedPlayerExilesTopToPlay) Apply(ctx *Context) error {
+	if ctx.Item == nil {
+		return nil
+	}
+	return Cmdr2S45ExileTopFaceDownToPlay(ctx.Game, ctx.Item)
+}
+
+func (DamagedPlayerExilesTopToPlay) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintDamagedPlayerExilesTop}, true
+}
