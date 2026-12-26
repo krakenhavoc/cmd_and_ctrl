@@ -29,6 +29,10 @@ func init() {
 		Name:             "Terminus",
 		Completeness:     CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{Miracle("{W}")},
+		// #8396: every creature leaves for its library, declared as an
+		// exile sweep (#8148's Terminus, End of the Line): indestructible
+		// and regeneration save none, and a token is gone.
+		Purpose: game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepExile}},
 		OnResolve: func(item *game.StackItem, ctx *Context) error {
 			return TuckAllCreaturesToBottomByOwner(ctx, item, "Terminus — put these on the bottom of your library in any order")
 		},
