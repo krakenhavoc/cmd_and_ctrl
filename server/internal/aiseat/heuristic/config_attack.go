@@ -85,6 +85,15 @@ type AttackConfig struct {
 	// token). Off, the may keeps its default yes. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-equipfollowsentry`.
 	EquipStaysOnAttacker bool
+	// EquipTakesCheaperRow prices an equip at idleEquipMove when another
+	// offered equip of the same Equipment onto the same host costs
+	// strictly less mana (equip_cheaper_row.go, #8418: under Puresteel
+	// Paladin's Equip {0}, Kaldra Compleat's own Equip {7} tied it at
+	// +0.90 and, offered first, was the one paid). Off, both rows keep
+	// their price and the first offered wins the tie. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:EquipTakesCheaperRow`.
+	EquipTakesCheaperRow bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -1121,6 +1130,8 @@ func attackDefaults(c *AttackConfig) {
 	// #8065: and a held kill is cast before its pick outgrows it.
 	c.ReleaseBeforeOutgrow = true
 	c.EquipStaysOnAttacker = true
+	// #8418: an equip takes the cheapest row that does the same.
+	c.EquipTakesCheaperRow = true
 	// #7089: removal at an attacker is credited with the kill it stops.
 	c.CreditAttackerRemoval = true
 	c.EvasiveAttackSave = true
@@ -1373,6 +1384,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackBounceSweepsBoard = false
 	c.ReleaseBeforeOutgrow = false
 	c.EquipStaysOnAttacker = false
+	c.EquipTakesCheaperRow = false
 	c.CreditAttackerRemoval = false
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false

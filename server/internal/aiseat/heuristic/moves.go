@@ -432,6 +432,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			!(p.cfg.PriceColoredSweeps && sweepsAtZeroX(rowPurpose(st.bf[cp.SourceCardID], cp.AbilityIndex))) {
 			return zeroXActivation, "activate for X=0"
 		}
+		// #8418: another offered row equips the same host for less mana
+		// (equip_cheaper_row.go).
+		if p.costlierEquipRow(st, cp) {
+			return idleEquipMove, "equip: a cheaper equip row does the same"
+		}
 		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).
 		if p.cfg.PriceNinjutsu {
 			if v, why, ok := p.ninjutsuValue(st, cp); ok {
