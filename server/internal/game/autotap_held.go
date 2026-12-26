@@ -190,8 +190,10 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 // tap30 (#7767): only a land that could tap for it this turn. A land
 // whose own entry is always tapped (Barren Moor, a guildgate) is left
 // out, and so is one that would be a summoning-sick creature (Dryad
-// Arbor, CR 302.6). A conditional entry (a checkland, a fastland, a
-// shockland's life) still counts, as before.
+// Arbor, CR 302.6). tap56: a conditional entry (a checkland, a
+// fastland, a slowland, a battle land, a bond land, a reveal land) is
+// read against the board (landEntersTappedNowLocked); a shockland's life
+// still counts as paid.
 func landDropColors(g *Game, controller uuid.UUID) [][]string {
 	p := g.playerByIDLocked(controller)
 	if p == nil || p.Hand == nil || g.activePlayerIDLocked() != controller || g.LandDropsRemainingLocked(controller) <= 0 {
@@ -210,10 +212,10 @@ func landDropColors(g *Game, controller uuid.UUID) [][]string {
 
 // landTapsTheTurnItIsPlayedLocked reports whether land `c`, played from
 // hand by `controller` now, could tap for mana this turn: it doesn't
-// always enter tapped, and it isn't a creature that summoning sickness
+// enter tapped on this board, and it isn't a creature that summoning sickness
 // stops tapping.
 func landTapsTheTurnItIsPlayedLocked(g *Game, c Card, controller uuid.UUID) bool {
-	if CardPurposeOfPtr(&c).LandEntry == "tapped" {
+	if landEntersTappedNowLocked(g, &c, controller) {
 		return false
 	}
 	c.Controller = controller
