@@ -751,6 +751,15 @@ type Options struct {
 	// enumerates as before.
 	SmallestSetPerCard bool
 
+	// EveryOpeningBottom, with OrderTargets, offers every answer to the
+	// London mulligan's bottom pick (CR 103.5), past the per-source cap
+	// (#8590, openingBottomLimit in opening_bottom.go). The walk spent
+	// its 12 moves in hand order, so a pick of 2 of 7 was offered only
+	// pairs holding the hand's first or second card, and a pick of 3 of
+	// 7 offered 12 of 35. False, the default and what every non-bot
+	// caller passes, enumerates as before.
+	EveryOpeningBottom bool
+
 	// OrderCostFuel prices the cards a CARD-SHAPED COST would eat —
 	// the blue card Force of Will pitches, the five cards an Uro
 	// escapes with — so the payment the enumerator offers first is the

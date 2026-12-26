@@ -235,6 +235,15 @@ type SmallestSetsOfferer interface {
 	SmallestSetPerCard() bool
 }
 
+// OpeningBottomsOfferer is an optional Policy extension (#8590). A policy
+// that implements it and answers true is offered every answer to the
+// London mulligan's bottom pick, past the per-source cap
+// (legal.Options.EveryOpeningBottom). Without it a pick of 2 of 7 is
+// offered 12 of its 21 pairs, in hand order.
+type OpeningBottomsOfferer interface {
+	EveryOpeningBottom() bool
+}
+
 // Policy decides. Decide must respect ctx — the runner imposes a
 // hard deadline and falls back when it expires — and must be safe to
 // call from one goroutine at a time per seat.

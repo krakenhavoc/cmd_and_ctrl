@@ -157,6 +157,12 @@ func (p *Policy) SmallestSetPerCard() bool { return p.cfg.SmallestSetPerCard }
 
 var _ aiseat.SmallestSetsOfferer = (*Policy)(nil)
 
+// EveryOpeningBottom is aiseat.OpeningBottomsOfferer (#8590):
+// Config.EveryOpeningBottom.
+func (p *Policy) EveryOpeningBottom() bool { return p.cfg.EveryOpeningBottom }
+
+var _ aiseat.OpeningBottomsOfferer = (*Policy)(nil)
+
 // compile-time proof that the heuristic really is a TargetOrderer.
 // Without it the runner's type assertion would silently answer false
 // after a signature change and the ordering would quietly stop

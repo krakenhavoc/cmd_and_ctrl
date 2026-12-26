@@ -1150,7 +1150,7 @@ func (e *enumerator) choiceMoves() bool {
 			// still reaches the valid pairs instead of spending the
 			// whole budget on singles (#544, and
 			// TestChooseCardsReachesValidPairsPastTheBudget).
-			sets := e.filteredCombos(e.cardSetPickPool(c), c.ChooseMin, c.ChooseMax, e.opts.MaxExpansionPerSource,
+			sets := e.filteredCombos(e.cardSetPickPool(c), c.ChooseMin, c.ChooseMax, e.openingBottomLimit(c, e.opts.MaxExpansionPerSource),
 				func(set []uuid.UUID) bool { return g.ChooseCardsPickLegalLocked(c, set) })
 			if c.ChooseMin > 0 && len(sets) == 0 {
 				// #7521: the walk ran out of budget before it met a set

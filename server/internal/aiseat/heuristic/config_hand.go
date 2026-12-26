@@ -309,6 +309,21 @@ type HandConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-floodbottoms`.
 	OpeningBottomSpells bool
+	// OpeningBottomPlays prices a London mulligan keep that holds no
+	// spell its own kept lands can cast below one that holds such a
+	// spell (opening_bottom_plays.go, #8590): seed 10000101 kept three
+	// lands with Ripjaw Raptor and Hulking Raptor and put both
+	// three-drops on the bottom. Off (the baseline and
+	// `heuristic-without:OpeningBottomPlays`) the keep is priced card by
+	// card, as before.
+	OpeningBottomPlays bool
+	// EveryOpeningBottom asks the enumerator to offer every answer to the
+	// London mulligan's bottom pick (#8590,
+	// legal.Options.EveryOpeningBottom): seed 10000101's pick of 2 of 7
+	// was offered 12 of its 21 pairs, none of them keeping Topography
+	// Tracker. Off (the baseline and `heuristic-without:EveryOpeningBottom`)
+	// the pick is offered the walk's first 12.
+	EveryOpeningBottom bool
 	// OpeningRampCoversLand counts the ramp a keep of six or more holds
 	// (a mana rock or land search its lands cast early) as the last of
 	// its wanted lands, so a fourth land beside Sol Ring is a surplus
@@ -507,6 +522,8 @@ func handDefaults(c *HandConfig) {
 	// The London mulligan's bottom keeps the opening's ramp.
 	c.OpeningBottom = true
 	c.OpeningBottomSpells = true
+	c.OpeningBottomPlays = true
+	c.EveryOpeningBottom = true
 	c.OpeningRampCoversLand = true
 	// bot28: Sol Ring over a Talisman in the bottom pick.
 	c.OpeningRampByMana = true
@@ -591,6 +608,8 @@ func handBaseline(c *HandConfig) {
 	c.DiscardBySources = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false
+	c.OpeningBottomPlays = false
+	c.EveryOpeningBottom = false
 	c.OpeningRampCoversLand = false
 	c.OpeningRampByMana = false
 	c.IncarnationDiscardKill = false
