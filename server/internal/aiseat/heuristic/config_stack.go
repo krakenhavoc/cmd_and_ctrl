@@ -10,6 +10,13 @@ type StackConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-removalonstack`.
 	HoldRemovalThroughStack bool
+	// CastPunisherReleasesHold lets held instant removal go at an opposing
+	// cast payoff that hurts the bot, or a doubler of one, while its
+	// trigger is on the stack in its controller's turn
+	// (cast_punisher_hold.go, #8506). On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:CastPunisherReleasesHold`.
+	CastPunisherReleasesHold bool
 	// CounterGuardsKill holds a counterspell at KillGuardValue, at the
 	// chance an opponent facing its death casts an answer, while the
 	// bot's next swing already kills the one opponent left
@@ -282,6 +289,8 @@ func stackDefaults(c *StackConfig) {
 	// #6691: an opponent's stack item releases it only when the item
 	// targets its pick.
 	c.HoldRemovalThroughStack = true
+	// #8506: not from Guttersnipe pinging the bot in its own turn.
+	c.CastPunisherReleasesHold = true
 	// #6770: a counterspell guards a kill set up for next turn.
 	c.CounterGuardsKill = true
 	c.KillGuardValue = 8.0
@@ -329,6 +338,7 @@ func stackBaseline(c *StackConfig) {
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
 	c.HoldRemovalThroughStack = false
+	c.CastPunisherReleasesHold = false
 	c.CounterGuardsKill = false
 	c.CounterGuardsLife = false
 	c.CounterReanimations = false
