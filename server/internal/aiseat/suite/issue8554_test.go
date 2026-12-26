@@ -1,0 +1,55 @@
+package suite
+
+import (
+	"context"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+)
+
+// TestOutletKeepsTheCommander8554 pins judged97's 9700300 round-9 window
+// (#8554): Teysa Karlov, just recast, and Yawgmoth, Thran Physician the
+// bot's only creatures, nothing on the stack. With
+// Config.OutletChargesCommander the bot keeps its commander; off, it
+// sacrifices her for a card and a -1/-1 counter on Purphoros, as develop
+// did.
+func TestOutletKeepsTheCommander8554(t *testing.T) {
+	pos := issue7652Position(t, "judged-e4121da6-1613-s0")
+	run := func(cfg heuristic.Config) Result {
+		return Run(context.Background(), []Position{pos}, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]
+	}
+	if r := run(heuristic.DefaultConfig()); r.Outcome != OutcomeAgree {
+		t.Errorf("today's heuristic chose %s (%s), want a pass", r.Label, r.Reason)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.OutletChargesCommander = false
+	if r := run(cfg); r.Outcome != OutcomeRejectHit {
+		t.Errorf("with the switch off the heuristic chose %s (%s), not the sacrifice; the switch is not what fixes it", r.Label, r.Reason)
+	}
+}
+
+// TestOutletChargesTheCommander8554 is the 9700304 round-6 window, a known
+// miss (#8557: Yawgmoth's -1/-1 counter is priced as removal of a 6/5).
+// The recast charge still lowers the sacrifice of Teysa by what it costs:
+// the move's price falls, and the counter's removal price is what is left.
+func TestOutletChargesTheCommander8554(t *testing.T) {
+	pos := issue7652Position(t, "judged-f4c94d59-1029-s0")
+	priceOf := func(cfg heuristic.Config) float64 {
+		d, tr, err := heuristic.NewWithConfig(cfg).DecideTraced(context.Background(), pos.Input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range tr.Candidates {
+			if c.Index == d.Index {
+				return c.Value
+			}
+		}
+		t.Fatalf("no candidate price for %q", d.Reason)
+		return 0
+	}
+	off := heuristic.DefaultConfig()
+	off.OutletChargesCommander = false
+	if on, was := priceOf(heuristic.DefaultConfig()), priceOf(off); on >= was-1 {
+		t.Errorf("the sacrifice of Teysa is priced %+.2f with the charge and %+.2f without; want the recast's charge off it", on, was)
+	}
+}
