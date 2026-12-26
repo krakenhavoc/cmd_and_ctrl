@@ -66,7 +66,7 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 			return false
 		}
 		bc := st.bf[t.ID]
-		if bc == nil || bc.Controller == st.me || !removalPick(card, cp, t) || fights(bc.InstanceID) {
+		if bc == nil || bc.Controller == st.me || !p.keptRemovalPick(card, cp, t) || fights(bc.InstanceID) {
 			return false
 		}
 		if e := castEntryFor(card, cp, t); e != nil && (e.Damage > 0 || e.DamageIsX || e.DamagePerTapped > 0) {
