@@ -219,6 +219,31 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// FixedPT declares a layer-7c static that adds the same fixed amount
+	// to the power and toughness of the one object its source is attached
+	// to, and reads nothing else: Skullclamp's "equipped creature gets
+	// +1/-1" (effects.PumpAttached, #8540). Its output changes only when
+	// its source does, or its source's attachment, so the trigger-order
+	// check does not read a counter, a draw or a life change elsewhere as
+	// one that can change it (characteristicReadConflict). Leaving it
+	// unset is always safe and costs a prompt.
+	// TestFixedPTStaticsAddAFixedAmountToTheirHost (cards/effects) holds
+	// every declaration to it.
+	FixedPT bool
+
+	// ReadsCreaturesOnly declares a layer-7 static whose output, and the
+	// objects it applies to, depend only on which creatures are on the
+	// battlefield (their controllers, types and base power and toughness)
+	// and on its source's attachment: never on taps, counters, hands,
+	// libraries, graveyards, life totals, mana or the turn. Sword of the
+	// Squeak's "+1/+1 for each creature you control with base power or
+	// toughness 1" (#8540). The tax-batch check reads it: paying a tax by
+	// tapping, drawing for one, or a spell countered by one changes none
+	// of that. Leaving it unset is always safe and costs a prompt.
+	// TestReadsCreaturesOnlyStaticsIgnoreTapsCardsAndLife (cards/effects)
+	// holds every declaration to it.
+	ReadsCreaturesOnly bool
+
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
 	// "other artifact creatures you control get +1/+1" (#7214, ADR
