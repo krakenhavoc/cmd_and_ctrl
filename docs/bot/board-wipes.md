@@ -12,6 +12,8 @@ ScoreEval(with the swept permanents removed) − ScoreEval(now) − Hand
 `ScoreEval` weighs the opposition by `OpponentMean` and `OpponentMax`,
 so a wipe into the table's leader is worth a lot, and a wipe into the
 bot's own winning board is worth less than nothing.
+Heads-up the last opponent is counted once, as the bot's own board is
+([#8116](8116-heads-up-the-last-opponent-counts-once.md)).
 
 - A destroy sweep spares an indestructible permanent.
 - Damage and −N/−N spare a creature whose toughness is above the amount.
