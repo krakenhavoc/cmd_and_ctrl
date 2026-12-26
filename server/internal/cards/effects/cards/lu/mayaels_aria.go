@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "6cb9ca93-e0bb-4758-bf0d-c9a8fce5f11f",
 		Name:         "Mayael's Aria",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerValue},
+		Purpose:      game.Purpose{Answers: game.AnswerValue, WinsGame: &game.WinCondition{Kind: game.WinPowerAtLeast, N: 20}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Mayael's Aria — counters, life, then the win",
 				effects.Do(effects.Instruction(mayaelsAriaResolve))),

@@ -19,6 +19,7 @@ func init() {
 		OracleID:     "dc9d1d0c-5310-460a-a3cd-1ff1f4f83c8f",
 		Name:         "Mortal Combat",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinGraveyardCreaturesAtLeast, N: 20}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return ev.Actor == source.Controller && effects.S82OldD004CreatureCardsInYourGraveyardAtLeast(g, source.Controller, 20)

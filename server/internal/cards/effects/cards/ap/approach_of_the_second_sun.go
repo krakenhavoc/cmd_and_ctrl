@@ -35,6 +35,7 @@ func init() {
 		OracleID:     "e4125377-34c0-4b54-bdf8-4e88f5d24565",
 		Name:         "Approach of the Second Sun",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSecondCast}},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if item.CastFromZone == game.ZoneHand &&
 				approachCastsThisGame(ctx.Game, ctx.Controller(), ctx.Source()) >= 1 {

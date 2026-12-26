@@ -172,7 +172,9 @@ import (
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
 //     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
-//     anywhere but the card or below 2 (#8333), a DamageBonus anywhere
+//     anywhere but the card or below 2 (#8333), WinsGame anywhere but
+//     the card, of an unknown kind or without what its kind counts
+//     (#8277), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCreaturesShrink anywhere but the card, below
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
@@ -710,6 +712,14 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
 		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
+	}
+	if w := p.WinsGame; w != nil {
+		if slot != PurposeOnCard {
+			fail("sets WinsGame off the card — it is the card's alternate win (#8277)")
+		}
+		if msg := winConditionProblem(*w); msg != "" {
+			fail(msg)
+		}
 	}
 	if db := p.DamageBonus; db != nil {
 		if slot != PurposeOnCard {
@@ -2532,4 +2542,31 @@ func LifeGainPaying(t game.TriggeredAbility, pays game.LifeGainPayoff) game.Trig
 // form a declared creature type takes.
 func oneLowerWord(s string) bool {
 	return s == strings.ToLower(s) && !strings.ContainsAny(s, " \t—")
+}
+
+// winConditionProblem is why a WinsGame declaration is refused, or ""
+// (#8277).
+func winConditionProblem(w game.WinCondition) string {
+	switch w.Kind {
+	case game.WinLifeAtLeast, game.WinGraveyardCreaturesAtLeast, game.WinControlsNamedAtLeast, game.WinHandExactly, game.WinPowerAtLeast:
+		if w.N <= 0 {
+			return "declares a WinsGame " + string(w.Kind) + " without its number (#8277)"
+		}
+	case game.WinSelfCountersAtLeast:
+		if w.N <= 0 || w.Counter == "" {
+			return "declares a WinsGame self_counters_at_least without its number or counter kind (#8277)"
+		}
+	case game.WinControlsAtLeast:
+		if w.N <= 0 || w.Type == "" {
+			return "declares a WinsGame controls_at_least without its number or type (#8277)"
+		}
+	case game.WinDevotionCoversLibrary:
+		if w.Color == "" || strings.Trim(w.Color, "WUBRG") != "" {
+			return "declares a WinsGame devotion_covers_library without a WUBRG colour (#8277)"
+		}
+	case game.WinDrawFromEmptyLibrary, game.WinSecondCast:
+	default:
+		return "declares a WinsGame of unknown kind " + string(w.Kind) + " (#8277)"
+	}
+	return ""
 }

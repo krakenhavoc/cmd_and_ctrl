@@ -351,6 +351,24 @@ type LethalConfig struct {
 	// priced at least LethalClockFloor. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
 	DrainLoopLethal bool
+	// PriceAltWins reads a card's declared alternate win
+	// (Purpose.WinsGame, alt_win.go, #8277): removal at an opposing
+	// permanent whose win holds now is priced at least AltWinMetFloor
+	// times LethalClockFloor, and one a step away at least
+	// LethalClockFloor; a counter at an opposing spell whose win holds
+	// as it enters (Thassa's Oracle on a small library, a second
+	// Approach of the Second Sun) or one step from it, the same. Off (the
+	// baseline and `heuristic-without:PriceAltWins`) an opponent's
+	// Felidar Sovereign at 44 life is priced as a 4/6.
+	PriceAltWins bool
+	// AltWinNearShare is how far from its threshold an alternate win is
+	// still "one step away", as a share of the threshold, at least 1:
+	// 0.1 is Felidar Sovereign at 36 life, Simic Ascendancy at 18.
+	AltWinNearShare float64
+	// AltWinMetFloor is the removal and counter floor of an alternate
+	// win that holds now, in LethalClockFloors: it wins at its
+	// controller's next check against every seat, not only the bot.
+	AltWinMetFloor float64
 	// SweepStopsNextKill gives a cast sweep LethalBonus at
 	// Weights.DangerLife or less when the creatures it removes are what
 	// makes the next opponent's lethal attack lethal (sweep_stops_kill.go,
@@ -550,6 +568,10 @@ func lethalDefaults(c *LethalConfig) {
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
 	c.DrainLoopLethal = true
+	// #8277: a Felidar Sovereign at 40 life wins at the next upkeep.
+	c.PriceAltWins = true
+	c.AltWinNearShare = altWinNearShare
+	c.AltWinMetFloor = altWinMetFloor
 	// #8077: at low life, the wipe that stops the next lethal attack.
 	c.SweepStopsNextKill = true
 	// #6724: a fodder drain kill comes before the swing.
@@ -649,6 +671,9 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
 	c.DrainLoopLethal = false
+	c.PriceAltWins = false
+	c.AltWinNearShare = 0
+	c.AltWinMetFloor = 0
 	c.SweepStopsNextKill = false
 	c.DrainBeforeSwing = false
 	c.DrainWinsNow = false

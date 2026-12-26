@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "45aeac84-4705-4179-be3f-b31bde844ea0",
 		Name:         "Azor's Elocutors",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSelfCountersAtLeast, N: 5, Counter: "filibuster"}},
 		Triggered: []game.TriggeredAbility{
 			effects.AtYourUpkeep("Azor's Elocutors — put a filibuster counter on it, then if it has five or more, you win the game", func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)

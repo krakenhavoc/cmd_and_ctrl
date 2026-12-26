@@ -41,6 +41,7 @@ func init() {
 		OracleID:     "1de1b591-a73f-4974-b507-8c63e07a0868",
 		Name:         "Thassa's Oracle",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinDevotionCoversLibrary, Color: "U"}},
 		Triggered: []game.TriggeredAbility{{
 			Watches:   []game.EventKind{game.EventETB},
 			AppliesTo: effects.Self,

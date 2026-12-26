@@ -24,6 +24,7 @@ func init() {
 		OracleID:     "6f34ee2c-6e0b-4c71-9bdd-6ac55a323849",
 		Name:         name,
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinControlsAtLeast, N: 20, Type: "Creature"}},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("you control twenty or more creatures", func(g *game.Game, you uuid.UUID) bool {
 				n := 0
