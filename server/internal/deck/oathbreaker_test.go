@@ -64,6 +64,14 @@ func TestOathbreakerFormatRow(t *testing.T) {
 	if !ok {
 		t.Fatal("no oathbreaker format row")
 	}
+	if !spec.Oathbreaker || !spec.NoCommanderDamage {
+		t.Errorf("spec = %+v; want the Oathbreaker and no-commander-damage flags", spec)
+	}
+	for _, other := range game.Formats() {
+		if other.Format != game.FormatOathbreaker && (other.Oathbreaker || other.NoCommanderDamage) {
+			t.Errorf("%s carries an Oathbreaker flag", other.Format)
+		}
+	}
 	if spec.StartingLife != 20 || spec.MaxSeats != game.MaxPlayers || !spec.CommanderExpected {
 		t.Errorf("spec = %+v; want 20 life, %d seats, a commander", spec, game.MaxPlayers)
 	}
