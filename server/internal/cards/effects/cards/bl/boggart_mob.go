@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			boggartMobChampion.Trigger("Boggart Mob"),
-			effects.Optional(effects.On(game.EventDealDamage, effects.S82OldB556AGoblinYouControlDealtCombatDamageToAPlayer,
+			effects.Optional(effects.OnCombatDamage(effects.S82OldB556AGoblinYouControlDealtCombatDamageToAPlayer,
 				"Boggart Mob — you may create a 1/1 black Goblin Rogue creature token",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 black Goblin Rogue"), N: 1})),
 				"Boggart Mob — create a 1/1 black Goblin Rogue?"),

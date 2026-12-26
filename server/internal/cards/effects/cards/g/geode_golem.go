@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Geode Golem — you may cast your commander from the command zone without paying its mana cost",
 				func(g *game.Game, item *game.StackItem) error {
 					effects.OfferFreeCommanderCast(effects.NewContext(g, item), "Geode Golem")

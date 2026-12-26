@@ -398,6 +398,9 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #8447: counters counted at resolution, beside whatever
+			// else the entry does (counted_counters.go).
+			cards += p.countedCountersValue(st, t, e)
 			// #7635: a counter that stays and removes nothing
 			// (lasting_marks.go).
 			if v, ok := p.lastingMarkValue(st, t, e); ok {

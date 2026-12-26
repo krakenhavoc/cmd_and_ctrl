@@ -36,11 +36,19 @@ describe("formatOf", () => {
   });
 
   it("lists Commander first, with the server's numbers", () => {
-    expect(FORMATS.map((f) => f.id)).toEqual(["commander", "standard"]);
+    expect(FORMATS.map((f) => f.id)).toEqual(["commander", "standard", "oathbreaker"]);
     expect(formatOf("commander")).toMatchObject({ seats: 4, startingLife: 40, hasCommander: true });
     expect(formatOf("standard")).toMatchObject({ seats: 2, startingLife: 20, hasCommander: false });
     expect(formatOf("commander").name).toBe("Commander");
     expect(formatOf("standard").name).toBe("Standard");
+    // #8522: Oathbreaker, game.FormatOathbreaker's numbers.
+    expect(formatOf("oathbreaker")).toMatchObject({
+      seats: 4,
+      startingLife: 20,
+      hasCommander: true,
+      name: "Oathbreaker",
+    });
+    expect(formatOf("oathbreaker").deckRules).toMatch(/exactly 60 cards/);
   });
 
   it("keeps the Commander deck copy and gives Standard its own", () => {

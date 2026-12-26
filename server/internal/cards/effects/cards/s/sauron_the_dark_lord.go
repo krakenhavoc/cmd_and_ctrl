@@ -42,7 +42,7 @@ func init() {
 			effects.Ward(effects.WardSacrifice("a legendary artifact or legendary creature", effects.Legendary(), effects.Or(effects.Artifact(), effects.Creature())),
 				"Sauron, the Dark Lord — ward, sacrifice a legendary artifact or legendary creature"),
 			effects.On(game.EventCast, effects.AnOpponentCast(nil), "Sauron, the Dark Lord — amass Orcs 1", effects.Do(effects.Amass{Subtype: "Orc", N: 1})),
-			effects.On(game.EventDealDamage, anArmyYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(anArmyYouControlDealtCombatDamageToAPlayer,
 				"Sauron, the Dark Lord — the Ring tempts you", effects.Do(effects.TheRingTemptsYou{})),
 			effects.WheneverTheRingTemptsYou("Sauron, the Dark Lord — you may discard your hand and draw four cards", sauronTheDarkLordWheel),
 		},

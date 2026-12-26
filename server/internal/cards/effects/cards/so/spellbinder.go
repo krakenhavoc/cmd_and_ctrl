@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Spellbinder — you may exile an instant card from your hand", effects.OldD067SpellbinderImprint),
-			effects.Optional(effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
+			effects.Optional(effects.OnCombatDamage(effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Spellbinder — you may copy the exiled card and cast the copy without paying its mana cost",
 				effects.CopyExiledWithAndCast),
 				"Spellbinder — copy the exiled card?"),

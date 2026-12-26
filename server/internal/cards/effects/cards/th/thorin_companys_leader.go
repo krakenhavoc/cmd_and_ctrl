@@ -30,7 +30,7 @@ func init() {
 		Name:         "Thorin, Company's Leader",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, thorinDwarfDealtCombatDamageToPlayerOrBattle,
+			effects.OnCombatDamage(thorinDwarfDealtCombatDamageToPlayerOrBattle,
 				"Thorin, Company's Leader — create two Treasure tokens",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 2})),
 		},

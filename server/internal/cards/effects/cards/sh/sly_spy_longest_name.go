@@ -25,7 +25,7 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				name+" — that player reveals their hand; you choose a card from it with the longest name and they discard it",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

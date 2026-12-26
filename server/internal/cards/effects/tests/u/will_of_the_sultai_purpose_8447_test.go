@@ -25,4 +25,9 @@ func TestWillOfTheSultaiCountersBulletIsABenefit(t *testing.T) {
 	if tp.Slot != 0 || tp.Lasting != game.TargetBenefit || tp.UntilEndOfTurn != game.TargetBenefit || tp.Pump == nil || len(tp.Pump.Keywords) != 1 || tp.Pump.Keywords[0] != "trample" {
 		t.Errorf("the counters bullet declares %+v", tp)
 	}
+	// The X is one counter per land the caster controls, counted at
+	// resolution.
+	if tp.CountersPerControlled != "land" {
+		t.Errorf("the counters bullet counts %q; want \"land\"", tp.CountersPerControlled)
+	}
 }

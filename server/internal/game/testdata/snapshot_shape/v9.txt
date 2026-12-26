@@ -449,6 +449,7 @@ battlefield.cards[].instanceId	custom(uuid.UUID)
 battlefield.cards[].isCommander	bool
 battlefield.cards[].isCompanion	bool
 battlefield.cards[].isSideboard	bool
+battlefield.cards[].isSignatureSpell	bool
 battlefield.cards[].keywords	array
 battlefield.cards[].keywordsOnlyText	number:uint8
 battlefield.cards[].keywords[]	string
@@ -1647,6 +1648,7 @@ delayedTriggers[].copiesSpell.card.instanceId	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.isCommander	bool
 delayedTriggers[].copiesSpell.card.isCompanion	bool
 delayedTriggers[].copiesSpell.card.isSideboard	bool
+delayedTriggers[].copiesSpell.card.isSignatureSpell	bool
 delayedTriggers[].copiesSpell.card.keywords	array
 delayedTriggers[].copiesSpell.card.keywordsOnlyText	number:uint8
 delayedTriggers[].copiesSpell.card.keywords[]	string
@@ -3293,6 +3295,7 @@ enteringTokens[].instanceId	custom(uuid.UUID)
 enteringTokens[].isCommander	bool
 enteringTokens[].isCompanion	bool
 enteringTokens[].isSideboard	bool
+enteringTokens[].isSignatureSpell	bool
 enteringTokens[].keywords	array
 enteringTokens[].keywordsOnlyText	number:uint8
 enteringTokens[].keywords[]	string
@@ -4565,6 +4568,7 @@ exile.cards[].instanceId	custom(uuid.UUID)
 exile.cards[].isCommander	bool
 exile.cards[].isCompanion	bool
 exile.cards[].isSideboard	bool
+exile.cards[].isSignatureSpell	bool
 exile.cards[].keywords	array
 exile.cards[].keywordsOnlyText	number:uint8
 exile.cards[].keywords[]	string
@@ -15290,6 +15294,7 @@ frozenEntries[].event.keywordActionTail.armyToken.instanceId	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.isCommander	bool
 frozenEntries[].event.keywordActionTail.armyToken.isCompanion	bool
 frozenEntries[].event.keywordActionTail.armyToken.isSideboard	bool
+frozenEntries[].event.keywordActionTail.armyToken.isSignatureSpell	bool
 frozenEntries[].event.keywordActionTail.armyToken.keywords	array
 frozenEntries[].event.keywordActionTail.armyToken.keywordsOnlyText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.keywords[]	string
@@ -18988,6 +18993,7 @@ frozenEntries[].event.millTail.run.planned[].instanceId	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].isCommander	bool
 frozenEntries[].event.millTail.run.planned[].isCompanion	bool
 frozenEntries[].event.millTail.run.planned[].isSideboard	bool
+frozenEntries[].event.millTail.run.planned[].isSignatureSpell	bool
 frozenEntries[].event.millTail.run.planned[].keywords	array
 frozenEntries[].event.millTail.run.planned[].keywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.planned[].keywords[]	string
@@ -20116,6 +20122,7 @@ frozenEntries[].event.millTail.run.seen[].instanceId	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].isCommander	bool
 frozenEntries[].event.millTail.run.seen[].isCompanion	bool
 frozenEntries[].event.millTail.run.seen[].isSideboard	bool
+frozenEntries[].event.millTail.run.seen[].isSignatureSpell	bool
 frozenEntries[].event.millTail.run.seen[].keywords	array
 frozenEntries[].event.millTail.run.seen[].keywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.seen[].keywords[]	string
@@ -23817,6 +23824,7 @@ frozenEntries[].event.tokenGroups[].template.instanceId	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.isCommander	bool
 frozenEntries[].event.tokenGroups[].template.isCompanion	bool
 frozenEntries[].event.tokenGroups[].template.isSideboard	bool
+frozenEntries[].event.tokenGroups[].template.isSignatureSpell	bool
 frozenEntries[].event.tokenGroups[].template.keywords	array
 frozenEntries[].event.tokenGroups[].template.keywordsOnlyText	number:uint8
 frozenEntries[].event.tokenGroups[].template.keywords[]	string
@@ -25807,6 +25815,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.instanceId	custom(uuid
 frozenEntries[].event.tokensAfterMove[].groups[].template.isCommander	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.isCompanion	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.isSideboard	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.isSignatureSpell	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.keywords	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.keywordsOnlyText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.keywords[]	string
@@ -26949,6 +26958,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].instanceId	custom(uuid.
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].isCommander	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].isCompanion	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].isSideboard	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].isSignatureSpell	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].keywords	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].keywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].keywords[]	string
@@ -28077,6 +28087,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].instanceId	custom(uuid.UUI
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].isCommander	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].isCompanion	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].isSideboard	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].isSignatureSpell	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].keywords	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].keywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].keywords[]	string
@@ -33587,6 +33598,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].instanceId	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].isCommander	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].isCompanion	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].isSideboard	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].isSignatureSpell	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].keywords	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].keywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].keywords[]	string
@@ -36559,6 +36571,7 @@ lastKnownStack[].card.instanceId	custom(uuid.UUID)
 lastKnownStack[].card.isCommander	bool
 lastKnownStack[].card.isCompanion	bool
 lastKnownStack[].card.isSideboard	bool
+lastKnownStack[].card.isSignatureSpell	bool
 lastKnownStack[].card.keywords	array
 lastKnownStack[].card.keywordsOnlyText	number:uint8
 lastKnownStack[].card.keywords[]	string
@@ -38255,6 +38268,7 @@ match.decks[].fixed[].instanceId	custom(uuid.UUID)
 match.decks[].fixed[].isCommander	bool
 match.decks[].fixed[].isCompanion	bool
 match.decks[].fixed[].isSideboard	bool
+match.decks[].fixed[].isSignatureSpell	bool
 match.decks[].fixed[].keywords	array
 match.decks[].fixed[].keywordsOnlyText	number:uint8
 match.decks[].fixed[].keywords[]	string
@@ -39381,6 +39395,7 @@ match.decks[].main[].instanceId	custom(uuid.UUID)
 match.decks[].main[].isCommander	bool
 match.decks[].main[].isCompanion	bool
 match.decks[].main[].isSideboard	bool
+match.decks[].main[].isSignatureSpell	bool
 match.decks[].main[].keywords	array
 match.decks[].main[].keywordsOnlyText	number:uint8
 match.decks[].main[].keywords[]	string
@@ -40510,6 +40525,7 @@ match.decks[].side[].instanceId	custom(uuid.UUID)
 match.decks[].side[].isCommander	bool
 match.decks[].side[].isCompanion	bool
 match.decks[].side[].isSideboard	bool
+match.decks[].side[].isSignatureSpell	bool
 match.decks[].side[].keywords	array
 match.decks[].side[].keywordsOnlyText	number:uint8
 match.decks[].side[].keywords[]	string
@@ -50055,6 +50071,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.instanceId	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.isCommander	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.isCompanion	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.isSideboard	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.isSignatureSpell	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.keywords	array
 movesAwaitingTokens[].keywordActionTail.armyToken.keywordsOnlyText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.keywords[]	string
@@ -53753,6 +53770,7 @@ movesAwaitingTokens[].millTail.run.planned[].instanceId	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].isCommander	bool
 movesAwaitingTokens[].millTail.run.planned[].isCompanion	bool
 movesAwaitingTokens[].millTail.run.planned[].isSideboard	bool
+movesAwaitingTokens[].millTail.run.planned[].isSignatureSpell	bool
 movesAwaitingTokens[].millTail.run.planned[].keywords	array
 movesAwaitingTokens[].millTail.run.planned[].keywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].keywords[]	string
@@ -54881,6 +54899,7 @@ movesAwaitingTokens[].millTail.run.seen[].instanceId	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].isCommander	bool
 movesAwaitingTokens[].millTail.run.seen[].isCompanion	bool
 movesAwaitingTokens[].millTail.run.seen[].isSideboard	bool
+movesAwaitingTokens[].millTail.run.seen[].isSignatureSpell	bool
 movesAwaitingTokens[].millTail.run.seen[].keywords	array
 movesAwaitingTokens[].millTail.run.seen[].keywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].keywords[]	string
@@ -58582,6 +58601,7 @@ movesAwaitingTokens[].tokenGroups[].template.instanceId	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.isCommander	bool
 movesAwaitingTokens[].tokenGroups[].template.isCompanion	bool
 movesAwaitingTokens[].tokenGroups[].template.isSideboard	bool
+movesAwaitingTokens[].tokenGroups[].template.isSignatureSpell	bool
 movesAwaitingTokens[].tokenGroups[].template.keywords	array
 movesAwaitingTokens[].tokenGroups[].template.keywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.keywords[]	string
@@ -60572,6 +60592,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.instanceId	custom(uuid
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.isCommander	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.isCompanion	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.isSideboard	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.isSignatureSpell	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.keywords	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.keywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.keywords[]	string
@@ -61714,6 +61735,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].instanceId	custom(uuid.
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].isCommander	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].isCompanion	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].isSideboard	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].isSignatureSpell	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].keywords	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].keywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].keywords[]	string
@@ -62842,6 +62864,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].instanceId	custom(uuid.UUI
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].isCommander	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].isCompanion	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].isSideboard	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].isSignatureSpell	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].keywords	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].keywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].keywords[]	string
@@ -68352,6 +68375,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].instanceId	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].isCommander	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].isCompanion	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].isSideboard	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].isSignatureSpell	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].keywords	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].keywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].keywords[]	string
@@ -71326,6 +71350,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.instanceId	custom(uuid.UU
 pendingChoices[].attackSplit.settled.chosen[].template.isCommander	bool
 pendingChoices[].attackSplit.settled.chosen[].template.isCompanion	bool
 pendingChoices[].attackSplit.settled.chosen[].template.isSideboard	bool
+pendingChoices[].attackSplit.settled.chosen[].template.isSignatureSpell	bool
 pendingChoices[].attackSplit.settled.chosen[].template.keywords	array
 pendingChoices[].attackSplit.settled.chosen[].template.keywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.keywords[]	string
@@ -72474,6 +72499,7 @@ pendingChoices[].attackSplit.settled.groups[].template.instanceId	custom(uuid.UU
 pendingChoices[].attackSplit.settled.groups[].template.isCommander	bool
 pendingChoices[].attackSplit.settled.groups[].template.isCompanion	bool
 pendingChoices[].attackSplit.settled.groups[].template.isSideboard	bool
+pendingChoices[].attackSplit.settled.groups[].template.isSignatureSpell	bool
 pendingChoices[].attackSplit.settled.groups[].template.keywords	array
 pendingChoices[].attackSplit.settled.groups[].template.keywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.keywords[]	string
@@ -74444,6 +74470,7 @@ pendingChoices[].attackSplit.template.instanceId	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.isCommander	bool
 pendingChoices[].attackSplit.template.isCompanion	bool
 pendingChoices[].attackSplit.template.isSideboard	bool
+pendingChoices[].attackSplit.template.isSignatureSpell	bool
 pendingChoices[].attackSplit.template.keywords	array
 pendingChoices[].attackSplit.template.keywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.template.keywords[]	string
@@ -76056,6 +76083,7 @@ pendingChoices[].copyWalk.src.instanceId	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.isCommander	bool
 pendingChoices[].copyWalk.src.isCompanion	bool
 pendingChoices[].copyWalk.src.isSideboard	bool
+pendingChoices[].copyWalk.src.isSignatureSpell	bool
 pendingChoices[].copyWalk.src.keywords	array
 pendingChoices[].copyWalk.src.keywordsOnlyText	number:uint8
 pendingChoices[].copyWalk.src.keywords[]	string
@@ -94878,6 +94906,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.instanceId	
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.isCommander	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.isCompanion	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.isSideboard	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.isSignatureSpell	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.keywords	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.keywords[]	string
@@ -98576,6 +98605,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].instanceId	custo
 pendingChoices[].replacementResume.event.millTail.run.planned[].isCommander	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].isCompanion	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].isSideboard	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].isSignatureSpell	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].keywords	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].keywords[]	string
@@ -99704,6 +99734,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].instanceId	custom(u
 pendingChoices[].replacementResume.event.millTail.run.seen[].isCommander	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].isCompanion	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].isSideboard	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].isSignatureSpell	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].keywords	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].keywords[]	string
@@ -103405,6 +103436,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.instanceId	custo
 pendingChoices[].replacementResume.event.tokenGroups[].template.isCommander	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.isCompanion	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.isSideboard	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.isSignatureSpell	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.keywords	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.keywords[]	string
@@ -105395,6 +105427,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.ins
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.isCommander	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.isCompanion	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.isSideboard	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.isSignatureSpell	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.keywords	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.keywords[]	string
@@ -106537,6 +106570,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].inst
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].isCommander	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].isCompanion	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].isSideboard	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].isSignatureSpell	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].keywords	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].keywords[]	string
@@ -107665,6 +107699,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].instanc
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].isCommander	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].isCompanion	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].isSideboard	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].isSignatureSpell	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].keywords	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].keywords[]	string
@@ -113175,6 +113210,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].instanceId
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].isCommander	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].isCompanion	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].isSideboard	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].isSignatureSpell	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].keywords	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].keywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].keywords[]	string
@@ -116919,6 +116955,7 @@ pendingChoices[].targetWalk.frame.source.instanceId	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.isCommander	bool
 pendingChoices[].targetWalk.frame.source.isCompanion	bool
 pendingChoices[].targetWalk.frame.source.isSideboard	bool
+pendingChoices[].targetWalk.frame.source.isSignatureSpell	bool
 pendingChoices[].targetWalk.frame.source.keywords	array
 pendingChoices[].targetWalk.frame.source.keywordsOnlyText	number:uint8
 pendingChoices[].targetWalk.frame.source.keywords[]	string
@@ -118676,6 +118713,7 @@ pendingChoices[].triggerExtra.source.instanceId	custom(uuid.UUID)
 pendingChoices[].triggerExtra.source.isCommander	bool
 pendingChoices[].triggerExtra.source.isCompanion	bool
 pendingChoices[].triggerExtra.source.isSideboard	bool
+pendingChoices[].triggerExtra.source.isSignatureSpell	bool
 pendingChoices[].triggerExtra.source.keywords	array
 pendingChoices[].triggerExtra.source.keywordsOnlyText	number:uint8
 pendingChoices[].triggerExtra.source.keywords[]	string
@@ -120420,6 +120458,7 @@ pendingChoices[].triggerFrame.source.instanceId	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.isCommander	bool
 pendingChoices[].triggerFrame.source.isCompanion	bool
 pendingChoices[].triggerFrame.source.isSideboard	bool
+pendingChoices[].triggerFrame.source.isSignatureSpell	bool
 pendingChoices[].triggerFrame.source.keywords	array
 pendingChoices[].triggerFrame.source.keywordsOnlyText	number:uint8
 pendingChoices[].triggerFrame.source.keywords[]	string
@@ -122507,6 +122546,7 @@ phasedOut.cards[].instanceId	custom(uuid.UUID)
 phasedOut.cards[].isCommander	bool
 phasedOut.cards[].isCompanion	bool
 phasedOut.cards[].isSideboard	bool
+phasedOut.cards[].isSignatureSpell	bool
 phasedOut.cards[].keywords	array
 phasedOut.cards[].keywordsOnlyText	number:uint8
 phasedOut.cards[].keywords[]	string
@@ -123641,6 +123681,7 @@ planechase.deck.cards[].instanceId	custom(uuid.UUID)
 planechase.deck.cards[].isCommander	bool
 planechase.deck.cards[].isCompanion	bool
 planechase.deck.cards[].isSideboard	bool
+planechase.deck.cards[].isSignatureSpell	bool
 planechase.deck.cards[].keywords	array
 planechase.deck.cards[].keywordsOnlyText	number:uint8
 planechase.deck.cards[].keywords[]	string
@@ -124772,6 +124813,7 @@ planechase.faceUp.cards[].instanceId	custom(uuid.UUID)
 planechase.faceUp.cards[].isCommander	bool
 planechase.faceUp.cards[].isCompanion	bool
 planechase.faceUp.cards[].isSideboard	bool
+planechase.faceUp.cards[].isSignatureSpell	bool
 planechase.faceUp.cards[].keywords	array
 planechase.faceUp.cards[].keywordsOnlyText	number:uint8
 planechase.faceUp.cards[].keywords[]	string
@@ -126188,6 +126230,7 @@ resolving.card.instanceId	custom(uuid.UUID)
 resolving.card.isCommander	bool
 resolving.card.isCompanion	bool
 resolving.card.isSideboard	bool
+resolving.card.isSignatureSpell	bool
 resolving.card.keywords	array
 resolving.card.keywordsOnlyText	number:uint8
 resolving.card.keywords[]	string
@@ -128115,6 +128158,7 @@ seats[].attractionDeck.cards[].instanceId	custom(uuid.UUID)
 seats[].attractionDeck.cards[].isCommander	bool
 seats[].attractionDeck.cards[].isCompanion	bool
 seats[].attractionDeck.cards[].isSideboard	bool
+seats[].attractionDeck.cards[].isSignatureSpell	bool
 seats[].attractionDeck.cards[].keywords	array
 seats[].attractionDeck.cards[].keywordsOnlyText	number:uint8
 seats[].attractionDeck.cards[].keywords[]	string
@@ -129469,6 +129513,7 @@ seats[].command.cards[].instanceId	custom(uuid.UUID)
 seats[].command.cards[].isCommander	bool
 seats[].command.cards[].isCompanion	bool
 seats[].command.cards[].isSideboard	bool
+seats[].command.cards[].isSignatureSpell	bool
 seats[].command.cards[].keywords	array
 seats[].command.cards[].keywordsOnlyText	number:uint8
 seats[].command.cards[].keywords[]	string
@@ -130602,6 +130647,7 @@ seats[].companion.cards[].instanceId	custom(uuid.UUID)
 seats[].companion.cards[].isCommander	bool
 seats[].companion.cards[].isCompanion	bool
 seats[].companion.cards[].isSideboard	bool
+seats[].companion.cards[].isSignatureSpell	bool
 seats[].companion.cards[].keywords	array
 seats[].companion.cards[].keywordsOnlyText	number:uint8
 seats[].companion.cards[].keywords[]	string
@@ -131733,6 +131779,7 @@ seats[].contraptionDeck.cards[].instanceId	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].isCommander	bool
 seats[].contraptionDeck.cards[].isCompanion	bool
 seats[].contraptionDeck.cards[].isSideboard	bool
+seats[].contraptionDeck.cards[].isSignatureSpell	bool
 seats[].contraptionDeck.cards[].keywords	array
 seats[].contraptionDeck.cards[].keywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].keywords[]	string
@@ -132869,6 +132916,7 @@ seats[].departedPermanents[].source.instanceId	custom(uuid.UUID)
 seats[].departedPermanents[].source.isCommander	bool
 seats[].departedPermanents[].source.isCompanion	bool
 seats[].departedPermanents[].source.isSideboard	bool
+seats[].departedPermanents[].source.isSignatureSpell	bool
 seats[].departedPermanents[].source.keywords	array
 seats[].departedPermanents[].source.keywordsOnlyText	number:uint8
 seats[].departedPermanents[].source.keywords[]	string
@@ -134026,6 +134074,7 @@ seats[].emblems.cards[].instanceId	custom(uuid.UUID)
 seats[].emblems.cards[].isCommander	bool
 seats[].emblems.cards[].isCompanion	bool
 seats[].emblems.cards[].isSideboard	bool
+seats[].emblems.cards[].isSignatureSpell	bool
 seats[].emblems.cards[].keywords	array
 seats[].emblems.cards[].keywordsOnlyText	number:uint8
 seats[].emblems.cards[].keywords[]	string
@@ -135259,6 +135308,7 @@ seats[].graveyard.cards[].instanceId	custom(uuid.UUID)
 seats[].graveyard.cards[].isCommander	bool
 seats[].graveyard.cards[].isCompanion	bool
 seats[].graveyard.cards[].isSideboard	bool
+seats[].graveyard.cards[].isSignatureSpell	bool
 seats[].graveyard.cards[].keywords	array
 seats[].graveyard.cards[].keywordsOnlyText	number:uint8
 seats[].graveyard.cards[].keywords[]	string
@@ -136388,6 +136438,7 @@ seats[].hand.cards[].instanceId	custom(uuid.UUID)
 seats[].hand.cards[].isCommander	bool
 seats[].hand.cards[].isCompanion	bool
 seats[].hand.cards[].isSideboard	bool
+seats[].hand.cards[].isSignatureSpell	bool
 seats[].hand.cards[].keywords	array
 seats[].hand.cards[].keywordsOnlyText	number:uint8
 seats[].hand.cards[].keywords[]	string
@@ -137522,6 +137573,7 @@ seats[].junkyard.cards[].instanceId	custom(uuid.UUID)
 seats[].junkyard.cards[].isCommander	bool
 seats[].junkyard.cards[].isCompanion	bool
 seats[].junkyard.cards[].isSideboard	bool
+seats[].junkyard.cards[].isSignatureSpell	bool
 seats[].junkyard.cards[].keywords	array
 seats[].junkyard.cards[].keywordsOnlyText	number:uint8
 seats[].junkyard.cards[].keywords[]	string
@@ -138686,6 +138738,7 @@ seats[].library.cards[].instanceId	custom(uuid.UUID)
 seats[].library.cards[].isCommander	bool
 seats[].library.cards[].isCompanion	bool
 seats[].library.cards[].isSideboard	bool
+seats[].library.cards[].isSignatureSpell	bool
 seats[].library.cards[].keywords	array
 seats[].library.cards[].keywordsOnlyText	number:uint8
 seats[].library.cards[].keywords[]	string
@@ -139875,6 +139928,7 @@ seats[].schemeDeck.cards[].instanceId	custom(uuid.UUID)
 seats[].schemeDeck.cards[].isCommander	bool
 seats[].schemeDeck.cards[].isCompanion	bool
 seats[].schemeDeck.cards[].isSideboard	bool
+seats[].schemeDeck.cards[].isSignatureSpell	bool
 seats[].schemeDeck.cards[].keywords	array
 seats[].schemeDeck.cards[].keywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].keywords[]	string
@@ -141006,6 +141060,7 @@ seats[].scrapheap.cards[].instanceId	custom(uuid.UUID)
 seats[].scrapheap.cards[].isCommander	bool
 seats[].scrapheap.cards[].isCompanion	bool
 seats[].scrapheap.cards[].isSideboard	bool
+seats[].scrapheap.cards[].isSignatureSpell	bool
 seats[].scrapheap.cards[].keywords	array
 seats[].scrapheap.cards[].keywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].keywords[]	string
@@ -142136,6 +142191,7 @@ seats[].sideboard.cards[].instanceId	custom(uuid.UUID)
 seats[].sideboard.cards[].isCommander	bool
 seats[].sideboard.cards[].isCompanion	bool
 seats[].sideboard.cards[].isSideboard	bool
+seats[].sideboard.cards[].isSignatureSpell	bool
 seats[].sideboard.cards[].keywords	array
 seats[].sideboard.cards[].keywordsOnlyText	number:uint8
 seats[].sideboard.cards[].keywords[]	string
@@ -143761,6 +143817,7 @@ stack.cards[].instanceId	custom(uuid.UUID)
 stack.cards[].isCommander	bool
 stack.cards[].isCompanion	bool
 stack.cards[].isSideboard	bool
+stack.cards[].isSignatureSpell	bool
 stack.cards[].keywords	array
 stack.cards[].keywordsOnlyText	number:uint8
 stack.cards[].keywords[]	string

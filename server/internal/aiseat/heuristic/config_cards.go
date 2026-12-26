@@ -72,6 +72,14 @@ type CardFlowConfig struct {
 	// that says "revealed, to hand" or nothing, so its pick was priced as
 	// a board piece. On in DefaultConfig; off in BaselineConfig.
 	TutorPicksReadSearchDest bool
+	// TutorPricesReanimation prices a targeted reanimation spell a tutor
+	// to hand offers (Dread Return, Reanimate, Animate Dead) at the best
+	// creature card it would return from the bot's own graveyard, past
+	// the ones the reanimation spells already in hand take
+	// (tutor_reanimation.go, #8528). Off, Razaketh took Grave Titan over
+	// Dread Return with Elesh Norn in the graveyard. On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:TutorPricesReanimation`.
+	TutorPricesReanimation bool
 	// TutorPicksSkipTutors caps an instant or sorcery tutor offered by a
 	// tutor's pick to hand or top below the best other card the same
 	// search could take (tutor_chain.go, #8471): #8456's keep floor priced
@@ -366,6 +374,12 @@ type CardFlowConfig struct {
 	// such a cast is priced as before the draw was declared: Champion of
 	// Dusk a flat body.
 	PriceSubtypeCountedDraws bool
+	// PriceDrawLife charges a draw declared DrawLosesLife the life its
+	// controller loses for each card (draw_life.go, #8385: Champion of
+	// Dusk's X life), at LifeCostValue, and a draw that would take the
+	// bot to 0 as a loss of the game. Off (BaselineConfig and
+	// `heuristic-without:PriceDrawLife`) the life is free, as before.
+	PriceDrawLife bool
 	// PriceSymmetricDraws prices a draw each player gets (Folio of
 	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
 	// can use, each opponent's X as a gift at the opposition weights.
@@ -604,6 +618,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceCountedDraws = true
 	// #8385: Champion of Dusk's Vampires.
 	c.PriceSubtypeCountedDraws = true
+	// #8385: and the X life it loses with them.
+	c.PriceDrawLife = true
 	c.PriceDrawRoom = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
@@ -641,6 +657,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.TutorPicksByHand = true
 	// #8411: whatever the search's source, by where it puts the card.
 	c.TutorPicksReadSearchDest = true
+	// #8528: and a reanimation spell by the creature it would return.
+	c.TutorPricesReanimation = true
 	// #8471: and a tutor it finds is worth less than what that would find.
 	c.TutorPicksSkipTutors = true
 	// #7623: removal picked into hand is worth what it removes.
@@ -730,6 +748,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
 	c.PriceSubtypeCountedDraws = false
+	c.PriceDrawLife = false
 	c.PriceSymmetricDraws = false
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
@@ -751,6 +770,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
 	c.TutorPicksReadSearchDest = false
+	c.TutorPricesReanimation = false
 	c.TutorPicksSkipTutors = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false

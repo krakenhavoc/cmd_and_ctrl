@@ -26,7 +26,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Purpose:         game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepBounce, Partial: true}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Dromar, the Banisher — you may pay {2}{U}; if you do, choose a color and return all creatures of that color to their owners' hands",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{

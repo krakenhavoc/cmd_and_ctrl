@@ -71,6 +71,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if p.idleSaverTap(st, m) {
 		return emptyActivation, "a saver's tap that gains nothing now keeps its save"
 	}
+	// #8518 (saver_tap_cost.go): nor is her tap spent as another
+	// activation's cost.
+	if p.tapCostTakesSaver(st, m) {
+		return emptyActivation, "its cost taps a saver, who keeps her save"
+	}
 	// #3615 judged26 (payment_target.go): the mana payment sacrifices
 	// every pick, as the cost does above.
 	if p.paymentTakesTargets(st, m) {
@@ -1371,6 +1376,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// ADR 0126 §7: priced by the chance the bot would have kept
 		// each permanent, less its death payoffs (sacrifice.go).
 		v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
+		// #8554: and the bot's commander its recast (outlet_commander.go).
+		v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
 		v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 		// #4799: an Equipment unattached to pay the cost stays on the
 		// board and can be attached again, so it costs part of itself,
@@ -2212,6 +2219,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		v += st.discardPayoff(p.cfg, st.mine[id])
 	}
 	v -= p.sacrificeCost(st, cp.SacrificeIDs) + p.costLandColors(st, cp.SacrificeIDs)
+	// #8554: and the bot's commander its recast (outlet_commander.go).
+	v -= p.outletCommanderCharge(st, cp.SacrificeIDs)
 	v += p.clampSacrificeCredit(st, cp.SacrificeIDs)
 	// #7634: and what those deaths drain, at the life it is drained from
 	// (cast_death_drain.go).

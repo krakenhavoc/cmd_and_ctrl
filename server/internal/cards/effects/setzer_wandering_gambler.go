@@ -31,7 +31,7 @@ func init() {
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			WhenThisEnters("Setzer, Wandering Gambler — create The Blackjack", Do(CreateToken{Template: BlackjackToken(), N: 1})),
-			On(game.EventDealDamage, SetzerVehicleDealtCombatDamageToAPlayer,
+			OnCombatDamage(SetzerVehicleDealtCombatDamageToAPlayer,
 				"Setzer, Wandering Gambler — flip a coin",
 				Do(FlipACoin{Question: "Setzer, Wandering Gambler — call the coin flip"})),
 			WheneverYouWinACoinFlip("Setzer, Wandering Gambler — create two tapped Treasure tokens", setzerTappedTreasures),

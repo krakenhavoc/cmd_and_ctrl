@@ -491,6 +491,17 @@ before combat is not preferred to a cast for that, and one priced above
 `InstantThreshold` in a combat step can still spend mana a postcombat
 cast wanted.
 
+**A sink worth more goes before an X spell** (#8532, `SinkBeforeXSpell`,
+`sink_before_x.go`). Sink-last has the sink spend what the casts leave, and
+an X spell leaves nothing: it is offered at its largest X. In the bot's own
+turn, when the window's take is a cast with X of 1 or more, priced below
+the best sink, and paying it would leave that sink unpayable, the take
+waits and the sink goes. The X spell is offered again for the X that's
+left. In data114, Stonecoil Serpent for X=8 (+15.16) had taken the seven
+sources of Bristly Bill's doubling (+55.10), and Aggressive Biomancy for
+X=5 (+6.40) those of Deepfathom Skulker's unblockable (+27.10). A cast with
+no X is unchanged.
+
 **A mana sink waits for the stack** (#6692, `SinkWaitsForStack`,
 `sink_stack.go`). With anything on the stack the sorcery-speed casts that
 would have outbid a sink are not on offer, so "taken only when nothing else

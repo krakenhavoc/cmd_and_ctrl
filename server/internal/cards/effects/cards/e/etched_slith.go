@@ -77,7 +77,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				etchedSlithName+" — put a +1/+1 counter on it; when you do, you may remove a counter from another target permanent or opponent",
 				etchedSlithGrow),
 		},

@@ -29,7 +29,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: furnaceReinsGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 					"Furnace Reins — create a Treasure token",
 					effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
 			},

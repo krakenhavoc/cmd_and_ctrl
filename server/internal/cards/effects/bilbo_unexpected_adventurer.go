@@ -28,7 +28,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			Targeting(
-				On(game.EventDealDamage, ThisDealtCombatDamageToAPlayerOrBattle,
+				OnCombatDamage(ThisDealtCombatDamageToAPlayerOrBattle,
 					"Bilbo, Unexpected Adventurer — put a nonland permanent card with mana value 3 or less from a graveyard onto the battlefield",
 					HobB8ReturnTargetGraveyardCardToBattlefield),
 				TargetCardInGraveyard("up to one target nonland permanent card with mana value 3 or less in a graveyard",

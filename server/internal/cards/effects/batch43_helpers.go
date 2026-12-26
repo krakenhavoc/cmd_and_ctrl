@@ -258,7 +258,7 @@ func B43AttachedCreatureDealtCombatDamage(ev game.Event, source *game.Card, _ ga
 // are two combat damage steps (CR 510.4), so a double striker triggers
 // in each.
 func WheneverEquippedCreatureDealsCombatDamage(label string, effect Effect) game.TriggeredAbility {
-	return OncePerBatch(On(game.EventDealDamage, B43AttachedCreatureDealtCombatDamage, label, effect))
+	return OncePerBatch(OnCombatDamage(B43AttachedCreatureDealtCombatDamage, label, effect))
 }
 
 // b43AttachedCreature is "equipped creature" read off the Equipment —

@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.RestrictSelf(game.CantBeBlocked)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Ghastlord of Fugue — that player reveals their hand; you choose a card from it and they exile it",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

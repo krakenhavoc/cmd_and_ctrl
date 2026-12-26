@@ -34,7 +34,7 @@ func init() {
 				effects.WheneverThisDealsCombatDamageToAPlayer(
 					"Risona, Asari Commander — put an indestructible counter on it",
 					effects.Do(effects.CounterOnThis{Kind: game.CounterIndestructible, N: 1}))),
-			effects.OncePerBatch(effects.On(game.EventDealDamage, effects.CreatureDealtCombatDamageToYou,
+			effects.OncePerBatch(effects.OnCombatDamage(effects.CreatureDealtCombatDamageToYou,
 				"Risona, Asari Commander — remove an indestructible counter from Risona",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
 					src := ctx.Source()

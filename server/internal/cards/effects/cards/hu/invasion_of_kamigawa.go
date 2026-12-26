@@ -34,7 +34,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 				"Rooftop Saboteurs — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

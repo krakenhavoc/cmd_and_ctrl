@@ -26,7 +26,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WheneverThisDealsCombatDamageToAPlayer("Bladegriff Prototype — destroy target nonland permanent of that player's choice that one of your opponents controls",
-					effects.DestroyFirstLegalCardTarget),
+					effects.Do(effects.DestroyChosenTarget{})),
 				effects.Harmful(effects.OfThatPlayersChoice(effects.TargetPermanent("target nonland permanent of that player's choice that one of your opponents controls", effects.Nonland(), effects.Not(effects.YouControl()))))),
 		},
 	})

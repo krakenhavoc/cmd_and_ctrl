@@ -43,7 +43,7 @@ func init() {
 }
 
 func jovenAndChandlerHit() game.TriggeredAbility {
-	return effects.Targeting(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAnOpponent,
+	return effects.Targeting(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAnOpponent,
 		"Joven and Chandler — destroy target artifact that player controls", effects.DestroyFirstLegalTarget),
 		effects.ControlledByThatPlayer(effects.TargetPermanent("target artifact that player controls", effects.Artifact())))
 }

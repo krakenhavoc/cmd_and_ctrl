@@ -132,6 +132,9 @@ type PurposeView struct {
 	// Dusk's Vampires, #8385). Draws is then zero.
 	DrawsCounted     string `json:"draws_counted,omitempty"`
 	DrawCountSubtype string `json:"draw_count_subtype,omitempty"`
+	// DrawLosesLife: its controller also loses 1 life for each card the
+	// declared draw draws (#8385): Champion of Dusk.
+	DrawLosesLife bool `json:"draw_loses_life,omitempty"`
 	// ManaCounted names what a spell that only adds mana, one amount for
 	// each, counts as it resolves (#7242): "creatures" (its controller's:
 	// Battle Hymn), "creature_cards_in_your_graveyard" (Songs of the
@@ -1465,6 +1468,11 @@ type TargetPurposeView struct {
 	// end with the turn (a counter, a type) cuts for the picked
 	// permanent's controller (#6757). Absent when the entry declares none.
 	Lasting string `json:"lasting,omitempty"`
+	// CountersPerControlled: beside a Lasting benefit, the pick gets one
+	// +1/+1 counter for each permanent of this lowercase type or subtype
+	// the row's controller controls, counted at resolution (#8447, Will of
+	// the Sultai's "land").
+	CountersPerControlled string `json:"counters_per_controlled,omitempty"`
 	// Bites: the picked creature deals damage equal to its power to the
 	// move's picks in the other slots, as their damage's source (#6700,
 	// Bite Down). Declared on the biter's slot.
@@ -1945,6 +1953,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
 		DrawCountSubtype:            p.DrawCountSubtype,
+		DrawLosesLife:               p.DrawLosesLife,
 		ManaCounted:                 string(p.ManaCounted),
 		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,
@@ -2276,7 +2285,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 				DamageIsCastMV: t.DamageIsCastMV,
 				// #7584
 				LifeLossPerControlled: t.LifeLossPerControlled,
-				DamageKicked:          t.DamageKicked, // #7780
+				CountersPerControlled: t.CountersPerControlled, // #8447
+				DamageKicked:          t.DamageKicked,          // #7780
 				// #6719
 				DamageIsEnteredPower: t.DamageIsEnteredPower,
 			}

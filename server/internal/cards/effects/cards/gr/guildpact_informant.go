@@ -21,7 +21,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Guildpact Informant — proliferate", effects.Do(effects.Proliferate{})),
 		},
 	})

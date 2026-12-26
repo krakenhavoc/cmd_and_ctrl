@@ -329,6 +329,16 @@ type PermanentConfig struct {
 	// Faerie Mastermind to counter the Infernal Grasp aimed at it, and
 	// its tapped commander Dragonlord Ojutai to counter an Imperiosaur.
 	AltCostSacrificeLoss bool
+	// OutletChargesCommander charges the bot's own commander, sacrificed
+	// to pay an activated ability's or a spell's cost (Yawgmoth's "Pay 1
+	// life, Sacrifice another creature", Deadly Dispute), what
+	// sacrificeLoss charges an edict for it: CommanderBonus and the tax
+	// of the recast, less the chance it dies anyway
+	// (outlet_commander.go, #8554). Off (the baseline and
+	// `heuristic-without:OutletChargesCommander`) the bot gave Teysa
+	// Karlov to Yawgmoth for a card and a -1/-1 counter the turn it
+	// recast her.
+	OutletChargesCommander bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -420,6 +430,14 @@ type PermanentConfig struct {
 	// own wipe while Skeleton Pirate and Cordial Vampire died for nothing
 	// (outlet_last.go, #7853, judged59).
 	OutletSacrificesLast bool
+	// KeepLastOutlet charges a sacrifice of the bot's only free sacrifice
+	// outlet, while it is not dying anyway, Config.DeathPayoff for each
+	// death payoff that stays, per creature that stays (up to
+	// outletFodderCap). Off (the baseline and
+	// `heuristic-without:KeepLastOutlet`) Viscera Seer, tapped under
+	// Kinjalli's Sunwing, scried off itself beside Syr Konrad and
+	// Falkenrath Noble (last_outlet.go, #3615 bot192).
+	KeepLastOutlet bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -496,6 +514,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceSacrificeLoss = true
 	// #7976: an alternative cost's sacrifice is a sacrifice.
 	c.AltCostSacrificeLoss = true
+	// #8554: an outlet's or a cost's sacrifice of the commander costs its recast.
+	c.OutletChargesCommander = true
 	// #6595: a planeswalker's loyalty and an Altar's outlet.
 	c.PricePlaneswalkerLoyalty = true
 	c.PriceSacOutlets = true
@@ -535,6 +555,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceKeepLegs = true
 	// #7853: under a wipe, an outlet sacrifices itself last.
 	c.OutletSacrificesLast = true
+	// bot192: the last free outlet keeps itself.
+	c.KeepLastOutlet = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -590,6 +612,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePayoffReadsLeftSource = false
 	c.PriceSacrificeLoss = false
 	c.AltCostSacrificeLoss = false
+	c.OutletChargesCommander = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
 	c.PriceSacOutlets = false
@@ -607,6 +630,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceTypedEnterTriggers = false
 	c.PriceKeepLegs = false
 	c.OutletSacrificesLast = false
+	c.KeepLastOutlet = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false

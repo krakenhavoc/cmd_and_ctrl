@@ -1946,8 +1946,10 @@ type ReplacementEffect struct {
 
 	// Preemptive declares a RULES-LEVEL shield that applies before
 	// any other applicable replacement, with no CR 616 ordering
-	// prompt. Exactly one effect sets it: protection's damage
-	// prevention (CR 702.16e, builtin_replacements.go).
+	// prompt. Two effects set it: protection's damage prevention (CR
+	// 702.16e, builtin_replacements.go), and an Oathbreaker signature
+	// spell's return to the command zone, which the format puts ahead
+	// of every other replacement (ADR 0249, oathbreaker.go).
 	//
 	// It exists because "which of these applies first?" has an
 	// observable answer even when the event ends the same way.

@@ -129,7 +129,13 @@ export function prebuiltTile(deck: PrebuiltDeck): DeckTile {
           "not as printed",
           `${plural(short, "card")} in this deck ${short === 1 ? "is" : "are"} simplified or not yet reviewed`,
         )),
-    haystack: [deck.name, commander, deck.archetype ?? "", deck.summary ?? ""]
+    haystack: [
+      deck.name,
+      commander,
+      deck.archetype ?? "",
+      deck.summary ?? "",
+      deck.preview ? "preview spoiled" : "",
+    ]
       .join(" ")
       .toLowerCase(),
   };

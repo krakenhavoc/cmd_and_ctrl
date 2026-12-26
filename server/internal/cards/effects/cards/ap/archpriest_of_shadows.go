@@ -45,7 +45,7 @@ func init() {
 
 func archpriestOfShadowsTrigger() game.TriggeredAbility {
 	return effects.Targeting(
-		effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+		effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 			"Archpriest of Shadows — return target creature card from your graveyard to the battlefield",
 			effects.ReturnFirstLegalGraveyardTargetToBattlefield),
 		effects.TargetCreatureInYourGraveyard())

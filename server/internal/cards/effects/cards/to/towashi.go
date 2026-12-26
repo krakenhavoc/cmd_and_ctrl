@@ -32,7 +32,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: towashiDraw,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 					"Towashi — this creature dealt combat damage: draw a card", effects.Do(effects.DrawCards{N: 1})),
 			},
 			Text: "Whenever this creature deals combat damage to a player or planeswalker, draw a card.",

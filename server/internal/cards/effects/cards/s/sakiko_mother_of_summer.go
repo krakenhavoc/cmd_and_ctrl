@@ -24,7 +24,7 @@ import (
 // No simplification.
 func init() {
 	const label = "Sakiko, Mother of Summer — add that much {G}; you don't lose this mana as steps and phases end"
-	t := effects.On(game.EventDealDamage, effects.GapB103CreatureYouControlDealtCombatDamageToAPlayer, label,
+	t := effects.OnCombatDamage(effects.GapB103CreatureYouControlDealtCombatDamageToAPlayer, label,
 		func(g *game.Game, item *game.StackItem) error {
 			if item.Params.Amount <= 0 {
 				return nil

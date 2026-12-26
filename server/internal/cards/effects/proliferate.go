@@ -126,3 +126,10 @@ func WheneverYouProliferate(label string, effect Effect) game.TriggeredAbility {
 func BeneficialProliferateChoice(g *game.Game, controller uuid.UUID) (cards []uuid.UUID, players []uuid.UUID) {
 	return g.ProliferateSuggestionForEffect(controller)
 }
+
+// Footprint declares a plain proliferate (#8464): the item's controller
+// chooses as it resolves, with nothing after it. An explicit choice, a
+// different proliferating player or a tail is left undescribed.
+func (p Proliferate) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintProliferate}, p.Controller == uuid.Nil && p.Cards == nil && p.Players == nil && p.ThenTail.IsZero()
+}

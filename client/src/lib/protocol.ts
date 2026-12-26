@@ -5518,6 +5518,9 @@ export interface PurposeView {
   draws_counted?: string;
   // #8385: the subtype a "subtype_you_control" draw counts ("Vampire").
   draw_count_subtype?: string;
+  // #8385: its controller also loses 1 life for each card the declared
+  // draw draws (Champion of Dusk's "you lose X life").
+  draw_loses_life?: boolean;
   // #8385: an enters drain of each opponent counted by the permanents of
   // this subtype its controller controls (Malakir Bloodwitch "Vampire").
   subtype_drain?: string;
@@ -6781,6 +6784,9 @@ export interface CardView extends CastSurfaceView {
   // ADR 0172 §3: a deck's revealed companion, outside the game or after
   // it has come into the game. Public; drives the "Companion" badge.
   is_companion?: boolean;
+  // #8522: an Oathbreaker deck's signature spell. Public; drives the
+  // "Signature spell" tag in the command zone.
+  is_signature_spell?: boolean;
   // ADR 0207: the numbers lit up on an Attraction (CR 717.1), ascending.
   // A roll to visit that matches one visits it. Absent on every other card.
   attraction_lights?: number[];

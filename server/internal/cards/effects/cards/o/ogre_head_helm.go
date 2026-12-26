@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 2)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
 				"Ogre-Head Helm — you may sacrifice it to discard your hand and draw three", ogreHeadHelmMaySacrifice),
 		},
 		Activated: effects.Reconfigure("{3}"),

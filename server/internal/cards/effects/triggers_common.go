@@ -933,6 +933,15 @@ func CombatDamageOnly(t game.TriggeredAbility) game.TriggeredAbility {
 	return t
 }
 
+// OnCombatDamage is On(game.EventDealDamage, when, …) for a when that
+// matches only combat damage (a "deals combat damage" condition), with
+// the filter declared (CombatDamageOnly, #8529): Kaust, Eyes of the Glade
+// and the rest of the catalog's bare combat-damage rows asked for an
+// order beside two pings, whose noncombat damage they never see.
+func OnCombatDamage(when When, label string, effect Effect) game.TriggeredAbility {
+	return CombatDamageOnly(On(game.EventDealDamage, when, label, effect))
+}
+
 // AnExhaustAbility — the activation event is of an ability that
 // prints the exhaust keyword. Reads the bit the announcement stamped
 // (game.Event.Exhaust) rather than going back to the source's ability

@@ -48,7 +48,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: syggWanderwineGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 					"Sygg, Wanderwine Wisdom — draw a card", effects.Do(effects.DrawCards{N: 1})),
 			},
 			Text: "Whenever this creature deals combat damage to a player or planeswalker, draw a card.",

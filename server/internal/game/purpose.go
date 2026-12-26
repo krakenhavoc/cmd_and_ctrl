@@ -158,6 +158,11 @@ type Purpose struct {
 	// DrawCountSubtype is the subtype DrawCountSubtypeYouControl counts
 	// ("Vampire", #8385). Empty for every other count.
 	DrawCountSubtype string
+	// DrawLosesLife is set beside a declared draw whose controller also
+	// loses 1 life for each card it draws, from the same count (#8385):
+	// Champion of Dusk's "you draw X cards and you lose X life". The life
+	// is an effect, not a cost (CR 118.1), so nothing else declares it.
+	DrawLosesLife bool
 	// EachPlayerDrawsX is set when each player, its controller among
 	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
 	// {T}: Each player draws X cards". Draws is then zero. A reader
@@ -2435,6 +2440,14 @@ type TargetPurpose struct {
 	// The zero value is "not declared". A change that also removes,
 	// damages or exiles the target declares nothing here.
 	Lasting TargetEffect
+	// CountersPerControlled makes the +1/+1 counters a Lasting benefit
+	// puts on the pick an amount counted at resolution (#8447): one for
+	// each permanent of this lowercase type or subtype the spell's or
+	// ability's controller controls ("land" on Will of the Sultai's "Put X
+	// +1/+1 counters on target creature, where X is the number of lands
+	// you control"). A reader counts from the view, as it does for
+	// LifeLossPerControlled. Declared only beside a Lasting benefit.
+	CountersPerControlled string
 	// Bites is set when the picked creature deals damage equal to its
 	// power to the move's picks in the other slots (#6700): Bite Down's
 	// "target creature you control deals damage equal to its power to
@@ -2685,7 +2698,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && t.CountersPerControlled == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -3646,6 +3659,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		HalvesX:             p.HalvesX || o.HalvesX,
 		DrawsCounted:        p.DrawsCounted,
 		DrawCountSubtype:    p.DrawCountSubtype,
+		DrawLosesLife:       p.DrawLosesLife || o.DrawLosesLife,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,

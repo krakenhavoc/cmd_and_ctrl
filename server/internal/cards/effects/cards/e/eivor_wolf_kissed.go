@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Eivor, Wolf-Kissed — mill that many cards; you may put a Saga card and/or a land card from among them onto the battlefield",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

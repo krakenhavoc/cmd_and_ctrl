@@ -56,6 +56,11 @@ export interface PrebuiltDeck {
   commander?: string;
   /** The format the deck is built for (ADR 0222 §2); absent for Commander. */
   format?: string;
+  /**
+   * A deck built around spoiled cards of a set that is not out yet
+   * (#8363): it plays only at a Casual table. Absent for every other deck.
+   */
+  preview?: boolean;
   /** WUBRG letters. */
   colors?: string[];
   /**

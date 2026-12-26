@@ -29,7 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.StrixhavenCreatureDealtCombatDamageToYou,
+			effects.OnCombatDamage(effects.StrixhavenCreatureDealtCombatDamageToYou,
 				"Contested Game Ball — the attacking player gains control of this artifact and untaps it",
 				contestedGameBallSteal),
 		},

@@ -53,7 +53,7 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.S82Vow03ThisDealtCombatDamage,
+			effects.OnCombatDamage(effects.S82Vow03ThisDealtCombatDamage,
 				"Living Lore — you may sacrifice it, then you may cast the exiled card without paying its mana cost",
 				effects.Do(effects.MayChoice{
 					Question: "Living Lore — sacrifice it to cast the exiled card without paying its mana cost?",

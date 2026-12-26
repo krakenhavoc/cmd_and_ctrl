@@ -39,6 +39,9 @@ func ParseMoxfield(raw []byte) (name string, entries []Entry, err error) {
 			Sideboard  moxfieldBoard `json:"sideboard"`
 			Commanders moxfieldBoard `json:"commanders"`
 			Companions moxfieldBoard `json:"companions"`
+			// #8522: an Oathbreaker deck's signature spell, read as a
+			// command-zone row (oathbreaker.go).
+			SignatureSpells moxfieldBoard `json:"signatureSpells"`
 			// ADR 0207 §2: the Attraction deck. Its rows are read as
 			// main-deck rows; Resolve routes Attraction cards to the
 			// Attraction deck by type line.
@@ -57,6 +60,7 @@ func ParseMoxfield(raw []byte) (name string, entries []Entry, err error) {
 	}
 
 	entries = append(entries, collectMoxfieldBoard(doc.Boards.Commanders, func(e *Entry) { e.IsCommander = true })...)
+	entries = append(entries, collectMoxfieldBoard(doc.Boards.SignatureSpells, func(e *Entry) { e.IsCommander = true })...)
 	// ADR 0172 §1: the companions board is the deck's companion.
 	// Moxfield usually lists the same card on the sideboard board as
 	// well; Resolve drops that copy (settleCompanionSideboard).

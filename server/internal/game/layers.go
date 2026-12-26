@@ -219,6 +219,17 @@ type StaticAbility struct {
 	// TheirSourcesDefender (cards/effects) holds every declaration to it.
 	OwnAttackPermission bool
 
+	// SubtypesOnly declares that Apply changes no object's card types,
+	// supertypes or all-creature-types bit, only its subtypes: Dryad of
+	// the Ilysian Grove's "lands you control are every basic land type in
+	// addition to their other types" (#8530). The trigger-order check then
+	// knows the static can't make an entering token a land or a creature
+	// (boardTypeChangesLocked), though it may still give one a subtype.
+	// Leaving it unset is always safe and costs a prompt.
+	// TestSubtypesOnlyStaticsChangeNoCardType (cards/effects) holds every
+	// declaration to it.
+	SubtypesOnly bool
+
 	// Anthem is printed metadata for a layer-7c static that gives each
 	// creature it applies to +Power/+Toughness (CR 613.4c): a lord's
 	// "other artifact creatures you control get +1/+1" (#7214, ADR

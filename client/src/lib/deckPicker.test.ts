@@ -303,3 +303,10 @@ describe("tilePreview: your seat while you browse (§1)", () => {
     expect(p.name).toBe("Forge and Fury");
   });
 });
+
+describe("a preview deck (#8363)", () => {
+  it("is found by searching for preview or spoiled, and an ordinary deck is not", () => {
+    expect(prebuiltTile(prebuilt({}, { preview: true })).haystack).toContain("preview spoiled");
+    expect(prebuiltTile(prebuilt({})).haystack).not.toContain("spoiled");
+  });
+});

@@ -95,7 +95,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			theRingLine(2, On(game.EventAttack, yourRingBearerAttacked, TheRingLootLabel, theRingLoot)),
 			theRingLine(3, theRingBlockerTrigger()),
-			theRingLine(4, On(game.EventDealDamage, yourRingBearerDealtCombatDamageToAPlayer, TheRingLoseLifeLabel, theRingEachOpponentLosesThree)),
+			theRingLine(4, OnCombatDamage(yourRingBearerDealtCombatDamageToAPlayer, TheRingLoseLifeLabel, theRingEachOpponentLosesThree)),
 		},
 		// The evasion is a CR 509.1b restriction, checked as blockers
 		// are declared (ADR 0114 §5). The emblem exists only once the

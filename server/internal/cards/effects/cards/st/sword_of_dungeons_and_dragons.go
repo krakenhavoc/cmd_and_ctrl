@@ -38,7 +38,7 @@ func init() {
 			effects.GrantToAttached("protection from Rogues", "protection from Clerics"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Sword of Dungeons & Dragons — create a 4/4 Dragon with flying and roll a d20; repeat on a 20",
 				func(g *game.Game, item *game.StackItem) error {
 					return swordOfDungeonsAndDragonsProcess(effects.NewContext(g, item))

@@ -28,7 +28,7 @@ func init() {
 		Completeness:  effects.CompletenessFull,
 		ManaAbilities: []effects.ManaAbility{effects.ColorlessTapRow()},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.StrixhavenCreatureDealtCombatDamageToYou,
+			effects.OnCombatDamage(effects.StrixhavenCreatureDealtCombatDamageToYou,
 				"Contested War Zone — the creature's controller gains control of this land",
 				contestedWarZoneSteal),
 		},

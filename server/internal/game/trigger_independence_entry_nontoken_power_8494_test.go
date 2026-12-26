@@ -35,7 +35,7 @@ func TestEntryWatchNontokenAndMinPowerFilters(t *testing.T) {
 		{"a returned card, power 4", card, uprising, false, true},
 	} {
 		b := batchEntries{entries: []footprintEntry{c.e}}
-		if got := b.mayMatch(me, c.w, false, c.powerChanges); got != c.want {
+		if got := b.mayMatch(me, c.w, boardTypeChange{}, c.powerChanges); got != c.want {
 			t.Errorf("%s: mayMatch = %v, want %v", c.name, got, c.want)
 		}
 	}

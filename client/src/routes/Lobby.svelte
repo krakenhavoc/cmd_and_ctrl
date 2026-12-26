@@ -1741,9 +1741,7 @@
           <input type="checkbox" bind:checked={wantCasual} />
           <span>
             {L.casualSetting}
-            <span class="setup-sum"
-              >decks may hold cards not legal in the format: Un, playtest, Alchemy and banned cards</span
-            >
+            <span class="setup-sum">{L.casualSettingSummary}</span>
           </span>
         </label>
         {#if createError}

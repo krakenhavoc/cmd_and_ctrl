@@ -28,7 +28,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+	t := effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 		"Rankle, Master of Pranks — choose any number", func(*game.Game, *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseN("Choose any number", 0, 3,
 		effects.ModeSteps("Each player discards a card.", nil,

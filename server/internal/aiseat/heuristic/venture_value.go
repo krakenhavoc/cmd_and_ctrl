@@ -28,6 +28,14 @@ import (
 // nextVentureValue is what one venture is worth to the bot now, before
 // VentureWeight.
 func (st *state) nextVentureValue() float64 {
+	return st.nextVentureValueInto("")
+}
+
+// nextVentureValueInto is nextVentureValue for a venture into the dungeon
+// keyed `into` (CR 701.49d: "venture into Undercity"): a marker in any
+// dungeon still advances there, and one in no dungeon or in a bottommost
+// room enters `into`. Empty is a plain venture.
+func (st *state) nextVentureValueInto(into string) float64 {
 	var d *protocol.DungeonView
 	for i := range st.view.Seats {
 		if st.view.Seats[i].ID == st.me {
@@ -53,6 +61,9 @@ func (st *state) nextVentureValue() float64 {
 			}
 			return best
 		}
+	}
+	if into != "" {
+		return st.ventureDungeonValue(into)
 	}
 	// No dungeon, or the bottommost room: the venture enters a new one
 	// (the venture-into-only Undercity is not on offer, CR 701.49d).

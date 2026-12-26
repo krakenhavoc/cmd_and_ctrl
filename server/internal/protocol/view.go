@@ -4209,6 +4209,11 @@ type CardView struct {
 	// outside the game or after it has come into the game. Public: the
 	// card was revealed to the table. The client's "Companion" badge.
 	IsCompanion bool `json:"is_companion,omitempty"`
+	// IsSignatureSpell marks an Oathbreaker deck's signature spell
+	// (#8522): the client tags it in the command zone. Public like
+	// IsCommander, and cleared with it for a viewer who may not see the
+	// card.
+	IsSignatureSpell bool `json:"is_signature_spell,omitempty"`
 	// AttractionLights are the numbers lit up on an Attraction (CR
 	// 717.1, ADR 0207 §6): a die result that matches one visits it.
 	// Printing data, so redacted with the rest of a hidden card's
@@ -15669,6 +15674,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.Counters = nil
 	out.IsCommander = false
 	out.IsCompanion = false
+	out.IsSignatureSpell = false
 	out.AttractionLights = nil
 	out.Sprocket = 0
 	out.Stickers = nil
@@ -16228,6 +16234,8 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		StartingLoyalty: viewStartingLoyalty(c, typeLine),
 		IsCommander:     c.IsCommander,
 		IsCompanion:     c.IsCompanion,
+		// #8522: an Oathbreaker deck's signature spell.
+		IsSignatureSpell: c.IsSignatureSpell,
 		// ADR 0207: printed, like the name.
 		AttractionLights: append([]int(nil), c.AttractionLights...),
 		// The Contraption's sprocket, public where it is.

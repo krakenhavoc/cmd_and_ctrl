@@ -239,8 +239,19 @@ type Deck struct {
 	// one card rather than a slice.
 	Commander Card
 
+	// SignatureSpell is an Oathbreaker deck's second command-zone card
+	// (ADR 0249), beside its Oathbreaker in Commander. Empty in every
+	// other format.
+	SignatureSpell Card
+
 	// Mainboard is the other 99 cards.
 	Mainboard []Card
+
+	// Preview marks a deck built around spoiled cards of a set that is
+	// not out yet (preview.go, #8363). Scryfall marks those cards
+	// not_legal until release, so the deck plays only at a Casual table:
+	// Load checks it as one, and the pickers say so.
+	Preview bool
 
 	// Companion is the card waiting outside the game (CR 702.139,
 	// ADR 0172), or nil. It is not one of the 100: Size, Cards and the
@@ -299,14 +310,16 @@ func Every() []Deck {
 	out := make([]Deck, 0, len(all))
 	out = append(out, all...)
 	out = append(out, constructed...)
+	out = append(out, previewDecks...)
 	return out
 }
 
-// In returns the curated decks built for format, in picker order.
+// In returns the curated decks built for format, in picker order. The
+// preview decks (preview.go) are left out, so In(commander) is All().
 func In(format game.Format) []Deck {
 	want := format.Spec().Format
 	var out []Deck
-	for _, d := range Every() {
+	for _, d := range append(All(), constructed...) {
 		if d.FormatOf() == want {
 			out = append(out, d)
 		}
@@ -352,6 +365,11 @@ func Lookup(id string) (Deck, bool) {
 			return d, true
 		}
 	}
+	for _, d := range previewDecks {
+		if d.ID == id {
+			return d, true
+		}
+	}
 	return Deck{}, false
 }
 
@@ -361,6 +379,9 @@ func (d Deck) Cards() []Card {
 	out := make([]Card, 0, len(d.Mainboard))
 	if d.HasCommander() {
 		out = append(out, d.Commander)
+	}
+	if d.SignatureSpell.Name != "" {
+		out = append(out, d.SignatureSpell)
 	}
 	out = append(out, d.Mainboard...)
 	return out
@@ -384,6 +405,9 @@ func (d Deck) Size() int {
 	if d.HasCommander() {
 		n = d.Commander.Copies()
 	}
+	if d.SignatureSpell.Name != "" {
+		n += d.SignatureSpell.Copies()
+	}
 	for _, c := range d.Mainboard {
 		n += c.Copies()
 	}
@@ -401,6 +425,12 @@ func (d Deck) Decklist() string {
 	if d.HasCommander() {
 		b.WriteString("Commander:\n")
 		fmt.Fprintf(&b, "%d %s\n", d.Commander.Copies(), d.Commander.Name)
+		b.WriteString("\n")
+	}
+	if d.SignatureSpell.Name != "" {
+		// ADR 0249: a second command-zone section.
+		b.WriteString("Signature Spell:\n")
+		fmt.Fprintf(&b, "%d %s\n", d.SignatureSpell.Copies(), d.SignatureSpell.Name)
 		b.WriteString("\n")
 	}
 	b.WriteString("Deck:\n")
@@ -454,7 +484,9 @@ func (d Deck) Load(idx *cards.Index) (*deck.List, error) {
 	if err := d.checkOracleIDs(list); err != nil {
 		return nil, err
 	}
-	if err := deck.Validate(list, d.FormatOf()); err != nil {
+	// A preview deck's spoiled cards are not legal until release, so it
+	// is checked as a Casual table checks it (Deck.Preview).
+	if err := deck.ValidateAt(list, deck.Table{Format: d.FormatOf(), Casual: d.Preview}); err != nil {
 		return nil, fmt.Errorf("decks: %s: %w", id, err)
 	}
 	return list, nil

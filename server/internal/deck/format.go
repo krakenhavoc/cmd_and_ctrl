@@ -131,7 +131,7 @@ func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 				vs = append(vs, Violation{
 					Code:    CodeNotLegalInFormat,
 					Card:    c.Name,
-					Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)%s", c.Name, rules.Legality, legal, casualHint),
+					Message: notLegalMessage(c, rules.Legality, legal),
 				})
 			}
 		}

@@ -28,7 +28,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{1}{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.Optional(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				name+" — you may sacrifice it; if you do, that player discards three cards",
 				effects.SacrificeThisThen("then/haunted-cadaver-discard-three", func(ctx *effects.Context) error {
 					return effects.DamagedPlayerDiscards(ctx.Game, ctx.Item, 3, name)

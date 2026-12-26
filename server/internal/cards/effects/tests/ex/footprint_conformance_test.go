@@ -127,7 +127,16 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileTopYouMayPlay:until-next-turn": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseUntilEndOfYourNextTurn}},
 	// #8460: Valakut Exploration's, linked to its source.
 	"ExileTopYouMayPlay:while-exiled-with-source": {step: effects.ExileTopYouMayPlay{N: 1, Window: effects.ImpulseWhileExiledWithSource}},
-	"Scry":        {step: effects.Scry{N: 2}},
+	"Scry": {step: effects.Scry{N: 2}},
+	// A proliferate (#8464) over a creature with a +1/+1 counter and a
+	// player with an experience counter, every candidate chosen.
+	"Proliferate": {step: effects.Proliferate{}, board: func(g *game.Game, me *game.Player) {
+		grown := effectstest.PushBattlefieldCreature(g, me.ID)
+		g.WithWriteLock(func() {
+			_ = g.AddCounterForEffect(grown, game.CounterPlusOne, 1)
+			me.Counters = map[string]int{"experience": 1}
+		})
+	}},
 	"Surveil":     {step: effects.Surveil{N: 2}},
 	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
 	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
@@ -214,6 +223,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
+	// #8487: Marauding Raptor's damage to the creature that entered, the
+	// 2/3 surviving it, and the same damage made lethal.
+	"DamageTheEnteredPermanent":        {step: effects.DamageTheEnteredPermanent{N: 2}, subject: true},
+	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
+	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
+	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
@@ -551,6 +566,9 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceOptionPick:
 			// Food or Treasure: the first answer.
 			err = g.ResolveOptionPick(c.ID, c.Chooser, 0)
+		case game.PendingChoiceProliferate:
+			// Every permanent and player offered (#8464).
+			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
 		case game.PendingChoiceMana:
 			// A mana colour (#8463): the first one offered.
 			err = g.ResolveManaChoice(c.ID, c.Chooser, c.ColorOptions[0])

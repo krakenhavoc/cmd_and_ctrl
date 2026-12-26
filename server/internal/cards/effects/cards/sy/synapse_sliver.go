@@ -18,7 +18,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, effects.ACreatureOfTypeDealtCombatDamageToAPlayer("Sliver"),
+	t := effects.OnCombatDamage(effects.ACreatureOfTypeDealtCombatDamageToAPlayer("Sliver"),
 		"Synapse Sliver — its controller may draw a card",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)

@@ -27,7 +27,7 @@ func init() {
 			GrantToAttached("menace"),
 		},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
+			OnCombatDamage(ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
 				"Komainu Battle Armor — goad each creature that player controls", KomainuBattleArmorGoad),
 		},
 		Activated: Reconfigure("{4}"),

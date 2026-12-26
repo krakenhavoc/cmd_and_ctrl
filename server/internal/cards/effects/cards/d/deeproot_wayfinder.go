@@ -25,7 +25,7 @@ func init() {
 		Name:         "Deeproot Wayfinder",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 				"Deeproot Wayfinder — surveil 1, then you may return a land card from your graveyard to the battlefield tapped",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

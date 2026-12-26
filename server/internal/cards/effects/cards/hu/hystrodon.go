@@ -26,7 +26,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{1}{G}{G}")},
 		Purpose:          game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer, name+" — you may draw a card",
+			effects.OptionalDraw(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer, name+" — you may draw a card",
 				effects.Do(effects.DrawCards{N: 1})), name+" — draw a card?", 1),
 		},
 	})

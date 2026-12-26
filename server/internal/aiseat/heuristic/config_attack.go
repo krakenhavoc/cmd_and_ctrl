@@ -303,6 +303,15 @@ type AttackConfig struct {
 	// the row the flat ActivateBase. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceInitiativeRows bool
+	// PriceInitiativeRetakes prices a take of the initiative by a bot that
+	// already holds it (initiative_retake.go, #8338): no second
+	// designation, but the "whenever a player takes the initiative" venture
+	// into Undercity still triggers (CR 726.5), at VentureWeight of the room
+	// it enters. Read where PriceInitiativeCasts and PriceInitiativeRows
+	// price the take. Off, the arena's
+	// `heuristic-without:PriceInitiativeRetakes`, a retake is worth
+	// nothing, as before. On in DefaultConfig; off in BaselineConfig.
+	PriceInitiativeRetakes bool
 	// AttackDrawsCheckLibrary keeps home an attacker whose own
 	// mandatory attack trigger (a declared self_attacks row's Draws)
 	// draws the bot more cards than its library holds
@@ -383,6 +392,13 @@ type AttackConfig struct {
 	// where nothing can block it does not join a swing at a seat that can
 	// (#7611). Off (the baseline) the swing reads only its own price.
 	WideKeepsOpenSeats bool
+	// WidePricesPunishers prices a swing of several attackers
+	// (attack_wide.go) with the opponents' attack-count triggers its
+	// size sets off (Aurelia, the Law Above), and sends a member of a
+	// swing so priced past AttackPunishers' gate (#8502,
+	// attack_wide_punisher.go). Off (the baseline) the swing is planned
+	// without them and the gate can stop it after its first members.
+	WidePricesPunishers bool
 	// WideSwingTakesCrown adds to a whole swing (attack_wide.go) the
 	// monarch and the initiative its connecting damage takes from the
 	// defender, CrownCards cards each, as #7225's AttackForCrown prices a
@@ -746,6 +762,16 @@ type AttackConfig struct {
 	// Blasphemous Act. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-without:SaverHoldsIdleTap`.
 	SaverHoldsIdleTap bool
+	// TapCostKeepsSavers prices at emptyActivation an activation whose
+	// cost taps one of the bot's untapped savers (tapSaver) other than
+	// its own source: a crew, a waterbend or a "tap an untapped creature
+	// you control" (saver_tap_cost.go, #8518). Mother of Runes crewed a
+	// 3/3 flier at 40 life and protected nothing for the turn cycle. Not
+	// where the bot's swing kills a seat this turn, where a creature
+	// attacks the bot, or where the saver dies in this combat anyway. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TapCostKeepsSavers`.
+	TapCostKeepsSavers bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -1109,6 +1135,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceInitiativeCasts = true
 	// #8338: and a spell's or an activated row's.
 	c.PriceInitiativeRows = true
+	// #8338: and a retake's venture into Undercity.
+	c.PriceInitiativeRetakes = true
 	// #7563: no attack whose own trigger decks the bot.
 	c.AttackDrawsCheckLibrary = true
 	// #3615: Aetherize answers an attack, not a board.
@@ -1132,6 +1160,7 @@ func attackDefaults(c *AttackConfig) {
 	// #8017: a race's leftover attacker kills a planeswalker.
 	c.RaceSpareKillsWalker = true
 	c.WideKeepsOpenSeats = true
+	c.WidePricesPunishers = true
 	// #8267: a swing that connects takes the crown.
 	c.WideSwingTakesCrown = true
 	c.AttackGangFullWorth = true
@@ -1239,6 +1268,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackKeepsSavers = true
 	// #8454: a saver's tap waits for a save or real evasion.
 	c.SaverHoldsIdleTap = true
+	// #8518: a crew or tap cost doesn't spend a saver's tap.
+	c.TapCostKeepsSavers = true
 	// #8478 (crack_lifelink.go).
 	c.KeepCountsLifelink = true
 	// #7630: one creature cannot block a menace attacker.
@@ -1358,6 +1389,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
 	c.SaverHoldsIdleTap = false
+	c.TapCostKeepsSavers = false
 	c.KeepCountsLifelink = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
@@ -1404,6 +1436,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceCrownCasts = false
 	c.PriceInitiativeCasts = false
 	c.PriceInitiativeRows = false
+	c.PriceInitiativeRetakes = false
 	c.AttackDrawsCheckLibrary = false
 	c.PriceAttackerSweeps = false
 	c.PriceNinjutsu = false
@@ -1418,6 +1451,7 @@ func attackBaseline(c *AttackConfig) {
 	c.WalkerKillBeforeAttrition = false
 	c.RaceSpareKillsWalker = false
 	c.WideKeepsOpenSeats = false
+	c.WidePricesPunishers = false
 	c.WideSwingTakesCrown = false
 	c.AttackGangFullWorth = false
 	c.ReserveYieldsToCrackBack = false

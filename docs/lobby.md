@@ -2594,6 +2594,16 @@ image route's, and `GET /cards/{id}/image` wants a session, as does this
 route, so a visitor with no session gets neither the id nor the art (ADR
 0092 decision 1). The signed-out Decks page does not ask for this route.
 
+`preview: true` marks a preview deck (#8363): one built around spoiled
+cards of a set that is not out yet (today *Tides of the Deep*, led by
+Xeketh, Revenist Faithful, from Nauctis: The Sunken Realm). Scryfall marks
+those cards `not_legal` until release, so the deck seats only at a table
+with the Casual option (seam S7-32); at any other table the deck check
+refuses each spoiled card saying it is not released yet, when it comes out,
+and that a Casual table plays it now. The field is absent for every other
+deck. A preview deck is in this list and in `GET /bot/options`, but not in
+the bot arena's catalog. The picker shows a line saying so under it.
+
 `cards` is the whole list, commander first, one row per distinct card
 with its copies. It feeds the optional "Play this deck in paper" shop
 links ([ADR 0179](decisions/0179-shop-links-for-real-cards.md) §7); it

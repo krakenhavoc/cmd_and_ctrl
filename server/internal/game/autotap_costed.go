@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -481,7 +482,7 @@ func searchCostedChains(costed, ordinary, floating []tapSource, cost ParsedCost,
 		}
 		return nil, false
 	}
-	for size := 1; size <= len(costed) && size <= maxCostedChain; size++ {
+	for size := minCostedChain(costed, ordinary, floating, cost, xValue); size <= len(costed) && size <= maxCostedChain; size++ {
 		if plan, ok := try(size); ok {
 			return plan, true, false, budget
 		}
@@ -1048,4 +1049,55 @@ func (g *Game) payPlannedManaCostLocked(p *Player, source Card, ab *ManaAbilityS
 		return spent, true
 	}
 	return p.ManaPool.SpendManaFor(cost, 0, ctx)
+}
+
+// minCostedChain is the shortest chain searchCostedChains need try
+// (judged97): no chain shorter makes the mana the cost needs, so the
+// search skips those lengths instead of spending its budget on them.
+//
+// The Ur-Dragon's {6}{W}{U}{B}{R}{G} beside six lands, four Signets and
+// a Talisman of Curiosity is eleven mana from eleven sources, and every
+// Signet has to be in the chain. The search tried every chain of one,
+// two and three Signets first, none of which can make eleven mana, and
+// ran out of AutoTapBudget before it reached the four that pay: the
+// move list dropped the cast the bot had just cast two rocks for.
+//
+// The bound counts, never undercounts, what a chain of k costed sources
+// can make: every ordinary permanent's most productive candidate, the
+// floating mana, and the k largest net gains (mana made less mana owed)
+// among the costed candidates. A permanent that is both an ordinary and
+// a costed candidate is counted twice, which only lowers the bound. So
+// a length is skipped only when no chain of it could pay, every plan the
+// search found before is found again in the same order, and a search
+// that ran out of budget on the short chains now reaches the long ones.
+func minCostedChain(costed, ordinary, floating []tapSource, cost ParsedCost, xValue int) int {
+	need := cost.totalManaWithX(xValue)
+	have := len(floating)
+	best := map[uuid.UUID]int{}
+	for _, o := range ordinary {
+		best[o.CardID] = max(best[o.CardID], len(o.Slots))
+	}
+	for _, n := range best {
+		have += n
+	}
+	if have >= need {
+		return 1
+	}
+	gains := make([]int, 0, len(costed))
+	for _, c := range costed {
+		if g := len(c.Slots) - c.Cost.Generic - c.Cost.requiredCount(); g > 0 {
+			gains = append(gains, g)
+		}
+	}
+	slices.Sort(gains)
+	slices.Reverse(gains)
+	for k, g := range gains {
+		have += g
+		if have >= need {
+			return k + 1
+		}
+	}
+	// No chain makes enough; the search tries the longest and fails as
+	// before.
+	return max(1, min(len(costed), maxCostedChain))
 }

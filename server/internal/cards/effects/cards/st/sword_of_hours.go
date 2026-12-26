@@ -35,7 +35,7 @@ func init() {
 			effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
 				return effects.AttachedCreatureAttacked(ev, source)
 			}, "Sword of Hours — put a +1/+1 counter on equipped creature", swordOfHoursCounter),
-			effects.OncePerBatch(effects.On(game.EventDealDamage, effects.B43AttachedCreatureDealtCombatDamage,
+			effects.OncePerBatch(effects.OnCombatDamage(effects.B43AttachedCreatureDealtCombatDamage,
 				"Sword of Hours — roll a d12, if the result is greater than the damage dealt or is 12, double the +1/+1 counters on that creature", swordOfHoursRoll)),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},

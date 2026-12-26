@@ -26,7 +26,7 @@ func init() {
 		Name:         "Dream-Thief's Bandana",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Dream-Thief's Bandana — look at the top card of their library, then exile it face down; you may play it",
 				effects.Cmdr2S45ExileTopFaceDownToPlay),
 		},

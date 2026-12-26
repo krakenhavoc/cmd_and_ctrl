@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Lightning Skelemental — that player discards two cards",
 				func(g *game.Game, item *game.StackItem) error {
 					g.QueueDiscardChoiceForEffect(game.DiscardPrompt{

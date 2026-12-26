@@ -28,7 +28,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "double strike"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.GapB103CreatureYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.GapB103CreatureYouControlDealtCombatDamageToAPlayer,
 				"Angel of Destiny — you and that player each gain that much life",
 				func(g *game.Game, item *game.StackItem) error {
 					ev := item.Trigger.Event

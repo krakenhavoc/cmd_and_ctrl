@@ -295,6 +295,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.DrawsCounted == game.DrawCountSubtypeYouControl) != (p.DrawCountSubtype != "") {
 		fail("sets DrawCountSubtype without DrawsCounted subtype_you_control, or that count without a subtype (#8385)")
 	}
+	if p.DrawLosesLife && p.Draws == 0 && !p.DrawsIsX && p.DrawsCounted == "" {
+		fail("sets DrawLosesLife without a draw of its controller's — the life lost is one for each card drawn (#8385)")
+	}
 	if p.TutorsOntoBattlefield < 0 || p.TutorsOntoBattlefield > p.Tutors {
 		fail("says more cards searched out go onto the battlefield (TutorsOntoBattlefield) than it searches out (Tutors), or below zero (#6665)")
 	}
@@ -1785,6 +1788,14 @@ func checkTargetPurposes(name, where string, p game.Purpose, stmt *game.TargetSp
 			}
 			if sub != strings.ToLower(sub) || strings.ContainsAny(sub, " \t—") {
 				fail(fmt.Sprintf("names a LifeLossPerControlled subtype on slot %d that is not one lowercase word (#7584)", e.Slot))
+			}
+		}
+		if sub := e.CountersPerControlled; sub != "" {
+			if e.Lasting != game.TargetBenefit {
+				fail(fmt.Sprintf("sets CountersPerControlled on slot %d without a Lasting benefit (#8447)", e.Slot))
+			}
+			if sub != strings.ToLower(sub) || strings.ContainsAny(sub, " \t—") {
+				fail(fmt.Sprintf("names a CountersPerControlled type on slot %d that is not one lowercase word (#8447)", e.Slot))
 			}
 		}
 		if e.DamageIsX && e.Damage != 0 {
