@@ -32,6 +32,9 @@ func (p *Policy) pushAttackValue(st *state, atk *protocol.CardView, seat string)
 		// push_least.go: damage past the kill is worth nothing here.
 		if need, ok := pushNeed(st, seat, base); ok && gain > need {
 			return p.cfg.LethalBonus + float64(need)*p.cfg.DamageToOpponent - p.overkillCharge(gain-need)
+		} else if ok {
+			// push_fodder.go: power the seat's blockers soak up.
+			return p.cfg.LethalBonus + float64(max(gain, 0))*p.cfg.DamageToOpponent - p.idlePowerCharge(atk, gain)
 		}
 	}
 	return p.cfg.LethalBonus + float64(max(gain, 0))*p.cfg.DamageToOpponent

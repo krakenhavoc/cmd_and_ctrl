@@ -344,6 +344,15 @@ type LethalConfig struct {
 	// kept the Hydra home. On in DefaultConfig; off in BaselineConfig and
 	// the arena's `heuristic-overkilluncapped`.
 	PushOverkillCapped bool
+	// PushSparesPower charges an attacker in the push PushOverkill for
+	// each point of its power the kill does not use, a body the seat's
+	// blockers soak up included, so its chump fodder is the smallest
+	// attackers and the bigger ones are left for a second kill this turn
+	// (push_fodder.go, #8500). Needs PushLeastPower. Off, at a seat on 1
+	// behind three chump blockers, Deekah (3/3) went first of four
+	// 1/1 Fractals' equals, and the seat on 8 the rest would have killed
+	// lived. On in DefaultConfig; off in BaselineConfig.
+	PushSparesPower bool
 	// DrainLoopLethal reads an opponent holding both halves of a life
 	// drain loop (Sanguine Bond and Exquisite Blood, drain_loop.go,
 	// #8011): a sweep whose deaths make anyone but that seat lose life
@@ -570,6 +579,8 @@ func lethalDefaults(c *LethalConfig) {
 	c.PushOverkill = 0.05
 	// judged38: the overkill charge never sinks a kill below a pass.
 	c.PushOverkillCapped = true
+	// #8500: and the fodder for the kill is the least power.
+	c.PushSparesPower = true
 	// #3615: one all-in kill at a time, and no overkill.
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
@@ -678,6 +689,7 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushLeastPower = false
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
+	c.PushSparesPower = false
 	c.DrainLoopLethal = false
 	c.PriceAltWins = false
 	c.AltWinNearShare = 0

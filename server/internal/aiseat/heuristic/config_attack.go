@@ -613,6 +613,14 @@ type AttackConfig struct {
 	// `heuristic-without:AttackOutnumberTrades`) only a free kill exposes
 	// an outnumbering attacker, and a blocker is lost at its body.
 	AttackOutnumberTrades bool
+	// AttackGangPastDeclared counts against an attacker's blockers only
+	// the declared attackers they could block, and weighs a gang that
+	// kills it even when the gang leaves a declared attacker unblocked,
+	// charged that attacker's damage (attack_gang_declared.go, #8501).
+	// Off, fliers declared at a ground board made Sai, Master Thopterist
+	// "outnumbers their blockers", and two blockers killed it. On in
+	// DefaultConfig; off in BaselineConfig.
+	AttackGangPastDeclared bool
 	// RaceEndsSoonest changes which swing the two-turn race and the
 	// attrition horizon send among the ones that qualify (#2400). Off
 	// (the zero value) sends the smallest: the shortest prefix of the
@@ -1189,6 +1197,8 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceNeedsPower = true
 	c.GangAwareAttacks = true
 	c.PriceOutnumberLoss = true
+	// #8501: fliers don't draw a ground board's blocks.
+	c.AttackGangPastDeclared = true
 	// #7851: and a trade the defender takes.
 	c.AttackOutnumberTrades = true
 	c.RaceEndsSoonest = true
@@ -1318,6 +1328,7 @@ func attackBaseline(c *AttackConfig) {
 	c.RaceNeedsPower = false
 	c.GangAwareAttacks = false
 	c.PriceOutnumberLoss = false
+	c.AttackGangPastDeclared = false
 	c.AttackOutnumberTrades = false
 	// #2400: the race and the attrition horizon sent the smallest swing
 	// that qualifies, and counted the free answer the #2310 way.
