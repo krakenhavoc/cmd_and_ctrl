@@ -7451,6 +7451,9 @@ export interface AbilityRowView {
   // #7871: the untapped Treasures such a row is sure to make for its
   // controller (Prosperous Innkeeper). Bot data.
   enters_treasures?: number;
+  // judged84: the untapped Treasures a death-payoff row is sure to make
+  // each time it resolves (Pitiless Plunderer). Bot data.
+  death_treasures?: number;
   // #7871: on a static row that makes artifacts enter tapped: everyone's
   // (Root Maze) or its controller's opponents' (Kismet). Bot data.
   taps_artifacts?: "all" | "opponents";

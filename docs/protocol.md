@@ -5279,7 +5279,10 @@ may ignore.
 many untapped Treasures it is sure to make for its controller (Prosperous
 Innkeeper `1`). A row that makes them tapped, that asks, targets or has a
 condition, or that makes a number the board decides (Dockside
-Extortionist) leaves it out. **`ability_rows[i].taps_artifacts`** is on a
+Extortionist) leaves it out. **`ability_rows[i].death_treasures`**
+(judged84) is the same count on a death-payoff row: the untapped Treasures
+it is sure to make each time it resolves (Pitiless Plunderer `1`).
+**`ability_rows[i].taps_artifacts`** is on a
 static row that makes artifacts enter tapped, Treasures included: `"all"`
 (Root Maze) or `"opponents"`, relative to the row's controller (Kismet,
 Blind Obedience). Additive, `v` unmoved, no snapshot change; both are bot

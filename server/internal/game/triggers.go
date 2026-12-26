@@ -867,6 +867,14 @@ type TriggeredAbility struct {
 	// `ability_rows` entry for the bot, whose turn plan may spend that
 	// mana on its next cast (#7871). The engine never reads it.
 	EntersTreasures int
+	// DeathTreasures is how many untapped Treasures a death_payoff row
+	// (Purpose.DeathPayoff) makes for its controller each time it
+	// resolves, with no choice, target or condition (Pitiless Plunderer
+	// 1, judged84). ENGINE-OWNED, read off the row's Effect as
+	// EntersTreasures is (effects.classifyEntersTreasures). Projected
+	// onto the row's `ability_rows` entry for the bot, which may spend
+	// that mana after a death it causes. The engine never reads it.
+	DeathTreasures int
 
 	// TurnedUp marks a row that triggers only as its own object is turned
 	// face up, or as it enters or is turned face up (Ainok Survivalist,

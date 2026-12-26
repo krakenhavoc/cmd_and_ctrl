@@ -1030,6 +1030,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.clampKillBeforeCast(st, in.Moves, d, plan); ok {
+		// judged84 (clamp_before_cast.go): the killing equip first, when
+		// the cast is still paid for after it.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.freeHandCastFirst(st, in.Moves, d, plan); ok {
 		// #7974 (free_hand_cast_first.go): it casts the decision's card
 		// free.
