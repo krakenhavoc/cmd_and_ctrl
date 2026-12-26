@@ -28,14 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.F003WheneverYouRollThePlanarDie("Ten Wizards Mountain — put a +1/+1 counter on up to one target creature",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := effects.B16FirstLegalTargetCard(ctx)
-					if !ok {
-						return nil
-					}
-					return effects.AddCounter{Target: t, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-				}), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+				effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			effects.WheneverChaosEnsues("Ten Wizards Mountain — creatures you control gain flying until end of turn",
 				effects.Do(effects.GrantKeywordUntilEOT{
 					Match:    effects.And(effects.Creature(), effects.YouControl()),

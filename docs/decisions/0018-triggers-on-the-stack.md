@@ -7396,3 +7396,42 @@ wire or closure-field change.
   owner's next turn.
 
 **Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-second) — a counter on a chosen target, with a footprint (#8089) · Accepted · S75
+
+#8089 lists Ten Wizards Mountain's "put a +1/+1 counter on up to one target creature" among the planar rows with no
+footprint, and Strixhaven Rivalry's "whenever you cast a spell that shares a color with your college" row says the
+same words. Both were closures, so a white spell cast under Strixhaven Rivalry by a Lorehold player with Balefire Liege
+asked "The game can't yet compare Strixhaven Rivalry's trigger with the others" beside the Liege's "you gain 3 life".
+The number follows the fiftieth, which `feat/trig66-1` and `feat/trig67-1` (both queued on #6980) each claim; the
+fifty-first is left for whichever of them is renumbered.
+
+1. **`FootprintCounterOnTargets`** ("counter_on_targets"): N counters of kind `Counter` on the first card among the
+   item's targets still legal as it resolves (CR 608.2b). It is `FootprintCounterOnSource` for a chosen target: each
+   card target is read (its legality, through the layers, is read already), each one still on the battlefield is
+   written and recorded in `countersOn`, and the step emits `EventCounterPlaced`. A card that has left the battlefield
+   gets nothing, as `AddCounter` does nothing for it. A step with no counter kind or no count is refused. The kind is in
+   `footprintReveals`' and `footprintDecides`' lists, as `FootprintCounterOnSource` is.
+2. **The step.** `effects.CounterOnChosenTarget{Kind, N}` declares it. Ten Wizards Mountain's planar-die row and
+   Strixhaven Rivalry's cast row are now `Do(CounterOnChosenTarget{Kind: +1/+1, N: 1})`, with the same labels, slots
+   and target clauses, so their catalog refs are unchanged. What the rows do is unchanged.
+3. **The argument.** One counter on one creature, beside an item that touches neither that creature nor anything a
+   counter on it can change (a gain, a draw, a counter on another creature): every order gives the same game. An item
+   that writes or reads the same creature ties on it and asks. A target that bears rules (a static, such as Balefire
+   Liege's pumps) is a rules change and asks, as any write to such a permanent does. A watcher of counters placed is a
+   reactor and asks.
+
+Ten Wizards Mountain's chaos roll still asks: its flying grant to the creatures you control has no footprint, and with
+one it would tie with the counter on any creature of yours (the keyword-record write class #8089 names). No snapshot,
+wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterOnChosenTarget` puts its counter on the target only, within
+  its declaration.
+- `effects/tests/to/trigger_independence_counter_target_8089_test.go`: a white spell under Strixhaven Rivalry
+  (Lorehold) with Balefire Liege and a Bear gives no prompt with the Bear targeted (on the base it asked); the Bear gets
+  its counter and the caster gains 3. With the Liege itself targeted it still asks. `effects/tests/s82m` and
+  `effects/tests/p` still pass Strixhaven Rivalry's and Ten Wizards Mountain's own tests.
+
+**Back-out.** Restoring the closures brings the prompts back.

@@ -40,17 +40,7 @@ func init() {
 			}),
 			effects.Targeting(effects.WheneverYouCast(sharesAColorWithYourCollege(),
 				"Strixhaven Rivalry — put a +1/+1 counter on up to one target creature",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind == game.TargetCard {
-							if err := (effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
-								return err
-							}
-						}
-					}
-					return nil
-				}), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
+				effects.Do(effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1})), effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 			effects.Targeting(effects.WheneverChaosEnsues("Strixhaven Rivalry — double the number of each kind of counter on any number of target permanents you control",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
