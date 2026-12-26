@@ -55,7 +55,8 @@ func TestNecromancyPricesAnOpponentsCreatureCard(t *testing.T) {
 		t.Errorf("Necromancy over Drana is %.2f, %.2f with the switch off: want her added", on, off)
 	}
 	empty := necromancyWindow(t, true, "precombat_main")
-	if e := rankValue(t, heuristic.New(), empty, castNecromancy); !nearly(e, off) {
+	idleUncharged := withConfig(func(c *heuristic.Config) { c.ChargeIdleReanimations = false })
+	if e := rankValue(t, idleUncharged, empty, castNecromancy); !nearly(e, off) {
 		t.Errorf("Necromancy over empty graveyards is %.2f, want the bare %.2f", e, off)
 	}
 }

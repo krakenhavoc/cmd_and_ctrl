@@ -30,6 +30,13 @@ type GraveyardConfig struct {
 	// (idle_return.go, #6655). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:ChargeIdleReturns`.
 	ChargeIdleReturns bool
+	// ChargeIdleReanimations charges a noncreature permanent's cast whose
+	// value is its enters reanimation (Purpose.EntersReanimates:
+	// Necromancy) its body and the card kept for later when no graveyard
+	// it takes from holds a card of its kind (idle_return.go, #8547). On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ChargeIdleReanimations`.
+	ChargeIdleReanimations bool
 	// ChargeIdleGraveyardCasts charges a permanent's cast for its enters
 	// trigger that casts a card it picks from a graveyard when no
 	// graveyard it names holds one: Dire Fleet Daredevil with no instant
@@ -513,6 +520,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.CastMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
+	// #8547: nor a Necromancy with no creature card in any graveyard.
+	c.ChargeIdleReanimations = true
 	// #8424: nor one with no graveyard spell to cast.
 	c.ChargeIdleGraveyardCasts = true
 	// #7150: a sacrifice the end step brings back, and what a returned
@@ -621,6 +630,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
+	c.ChargeIdleReanimations = false
 	c.ChargeIdleGraveyardCasts = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
