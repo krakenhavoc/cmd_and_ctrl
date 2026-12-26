@@ -567,6 +567,11 @@ type heldScore struct {
 	// or a mana creature is not tapped now to spare life on a held card
 	// that may never be cast.
 	painless int
+	// free is how many of the payable held cards the sources left could
+	// still pay for with neither life nor a source the payment sacrifices
+	// (tap65 #8556, heldFreeCount). It ranks just after painless, so it
+	// only breaks a tie there: a held card left only to a Treasure.
+	free int
 	// faces is how many faces of the held cards that have more than one
 	// are payable, each face counted (tap53, #8345): Fire // Ice
 	// payable as Fire and as Ice counts 2. Zero when none has more.
@@ -611,6 +616,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.painless != b.painless {
 		return a.painless > b.painless
+	}
+	if a.free != b.free {
+		return a.free > b.free
 	}
 	if a.faces != b.faces {
 		return a.faces > b.faces
@@ -776,6 +784,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	// tap48: last, as it spends the most solves: which of them the
 	// sources left pay for without life.
 	sc.painless = j.heldPainlessCount(alone, out, sources)
+	sc.free = j.heldFreeCount(alone, out, sources, sc.painless)
 	sc.faces = j.facesPayable(out)
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
