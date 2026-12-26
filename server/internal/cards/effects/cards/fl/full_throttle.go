@@ -30,6 +30,9 @@ func init() {
 		OracleID:     "3c2f87eb-b0f4-4578-b143-6fba313a82ec",
 		Name:         "Full Throttle",
 		Completeness: effects.CompletenessFull,
+		// #8300: two added combats, each untapping the turn's attackers,
+		// priced by the attacks they add (extra_combat_cast.go).
+		Purpose: game.Purpose{ExtraCombat: 2, ExtraCombatAttackers: game.ExtraCombatEachCombat},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if err := (effects.AddPhases{
 				Anchor: game.PhaseAnchor{Kind: game.AnchorThisMainPhase},

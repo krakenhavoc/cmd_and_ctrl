@@ -396,6 +396,16 @@ type AttackConfig struct {
 	// every cast (mana_sink.go). Off (the baseline) the row keeps
 	// ActivateBase.
 	PriceExtraCombatRows bool
+	// PriceEachCombatUntaps prices a spell whose added combats each untap
+	// the creatures that attacked this turn (`each_combat`, Full
+	// Throttle's "at the beginning of each combat this turn, untap all
+	// creatures that attacked this turn"; extra_combat_cast.go, #8300) by
+	// the attacks of every creature that can swing in them, before combat
+	// or after it, with LethalBonus when they kill a seat. Off, the
+	// arena's `heuristic-without:PriceEachCombatUntaps`, the cast keeps the
+	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceEachCombatUntaps bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -1033,6 +1043,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceExtraCombatCasts = true
 	// #8300: and an activated row's.
 	c.PriceExtraCombatRows = true
+	// #8300: and Full Throttle's, whose combats each untap the attackers.
+	c.PriceEachCombatUntaps = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1291,6 +1303,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ExtraTurnSkipsCrackBack = false
 	c.PriceExtraCombatCasts = false
 	c.PriceExtraCombatRows = false
+	c.PriceEachCombatUntaps = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false
