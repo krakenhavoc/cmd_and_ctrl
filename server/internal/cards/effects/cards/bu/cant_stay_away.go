@@ -31,6 +31,7 @@ func init() {
 			effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3)),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{W}{B}")},
+		Purpose:          effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || !ctx.IsTargetLegal(item.Targets[0]) {
 				return nil

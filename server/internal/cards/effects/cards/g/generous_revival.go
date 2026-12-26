@@ -28,6 +28,7 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{4}{W}")},
 		Targets: effects.TargetCardInGraveyard("target creature card with mana value 3 or less from your graveyard",
 			effects.YouOwn(), effects.Creature(), effects.ManaValueLE(3)),
+		Purpose:   effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: effects.ReturnTargetCreatureWithPlusOneCounter,
 	})
 }

@@ -27,6 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Gift:         effects.GiftACard(),
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),
+		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			n := 0
 			if ctx.GiftPromised() {

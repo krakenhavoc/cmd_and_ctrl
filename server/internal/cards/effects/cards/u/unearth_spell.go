@@ -24,6 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card with mana value 3 or less in your graveyard", effects.Creature(), effects.ManaValueLE(3), effects.YouOwn()),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},
+		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			_, _ = effects.ReanimateSingleTarget(ctx, ctx.Controller())
 			return nil

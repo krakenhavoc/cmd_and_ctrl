@@ -25,7 +25,7 @@ func init() {
 		OracleID:          "b545e26f-2034-409c-80cc-51b72e75e6e4",
 		Name:              "Thwart the Grave",
 		Completeness:      effects.CompletenessFull,
-		Purpose:           game.Purpose{Answers: game.AnswerValue},
+		Purpose:           game.Purpose{Answers: game.AnswerValue, Targets: game.ForTargets(effects.Reanimates(0), effects.Reanimates(1))},
 		SelfCostModifiers: []game.CostModifier{effects.S82OldB089PartyCostReduction()},
 		Targets: effects.Clauses(
 			effects.TargetCardInGraveyard("target creature card from your graveyard", effects.YouOwn(), effects.Creature()),

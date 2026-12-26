@@ -23,6 +23,7 @@ func init() {
 		Name:         "Edgar's Awakening",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCardInGraveyard("target creature card from your graveyard", effects.Creature(), effects.YouOwn()),
+		Purpose:      effects.ForTargets(effects.Reanimates(0)),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error { return effects.ReturnTargetCardToTheBattlefield(ctx.Item, ctx) }),
 		),
