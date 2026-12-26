@@ -293,6 +293,16 @@ type GeneralConfig struct {
 	PriceBlackMarketModes bool
 	PriceTwoStreamsChoice bool
 	PriceCircusReturns    bool
+	// PriceExileForSoldiers prices Abdel Adrian, Gorion's Ward's enters
+	// pick ("exile any number of other nonland permanents you control
+	// until Abdel Adrian leaves the battlefield; a 1/1 Soldier for each")
+	// by each pick's Soldier against the permanent it takes off the
+	// battlefield until it comes back, and never exiles a noncreature
+	// permanent: its own Background, an Oblivion Ring (abdel_exile.go,
+	// #8402). Off (the baseline and `heuristic-without:PriceExileForSoldiers`)
+	// every answer is the flat 0.5, so the enumerator's "choose nothing"
+	// stands.
+	PriceExileForSoldiers bool
 	// RareCastEngines prices a noncreature "whenever you cast a <kind>
 	// spell" permanent a surveil looks at by what its trigger is expected
 	// to give, when the bot's own cards are seldom of the kind
@@ -511,6 +521,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceBlackMarketModes = true
 	c.PriceTwoStreamsChoice = true
 	c.PriceCircusReturns = true
+	// #8402: Abdel Adrian's exile for Soldiers.
+	c.PriceExileForSoldiers = true
 	// #7073: an opponent's damage amplifier is priced by its damage.
 	c.PriceOpponentAmps = true
 	// #7331: nor is an engine nothing fires worth a draw.
@@ -623,6 +635,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceBlackMarketModes = false
 	c.PriceTwoStreamsChoice = false
 	c.PriceCircusReturns = false
+	c.PriceExileForSoldiers = false
 	c.PriceOpponentAmps = false
 	c.RareCastEngines = false
 	c.BenefitsNoThreat = false
