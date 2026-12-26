@@ -29,6 +29,9 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 var constructed = []Deck{
 	standardGoblinRush,
 	standardOvergrowth,
+	// ADR 0249 (oathbreaker.go).
+	oathbreakerChandraBolt,
+	oathbreakerGarrukOverrun,
 }
 
 // Goblin Rush: mono-red aggro. Cheap Goblins that hit from turn one,

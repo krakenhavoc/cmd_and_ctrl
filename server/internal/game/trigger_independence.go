@@ -3653,6 +3653,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 	astrotoriumJunkyardReplacement.Label: true,
 	// The scrapheap does the same for a Contraption card.
 	contraptionScrapheapReplacement.Label: true,
+	// ADR 0249: a signature spell goes to the command zone, never into
+	// a graveyard, hand or library a step could read; and only at an
+	// Oathbreaker table.
+	signatureSpellZoneReplacement.Label: true,
 	// The entry-counters grant exists only while a player static does,
 	// and any player static makes the board opaque already.
 	playerEntryCountersReplacement.Label: true,

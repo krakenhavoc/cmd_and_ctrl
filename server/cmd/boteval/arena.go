@@ -21,6 +21,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/tiers"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/botarena"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // arena.go is `boteval arena`: N headless bot-vs-bot games and the
@@ -110,6 +111,8 @@ type arenaFlags struct {
 	// planechase turns the table's Planechase option on (ADR 0216), with
 	// the dump's planar rows as the communal planar deck.
 	planechase bool
+	// format is the table's format (--format), "" for Commander.
+	format string
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -153,6 +156,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	printMD := fs.Bool("md", false, "print the Markdown report to stdout (the default when neither --md nor --json is given)")
 	printJSON := fs.Bool("json", false, "print the summary as JSON to stdout")
 	oracleText := fs.Bool("oracle-text", false, "install the dump's Oracle text as the live server does (game.OracleRulesText, #7942), so smart auto-pass's readings of a spell's text (#7334, #7357, #7396, #7540) are measured; the text also feeds the engine, so it can change games: compare runs with the same setting. Needs --dump")
+	format := fs.String("format", "", "the table's format (ADR 0222 §1): empty for Commander, or a format name such as oathbreaker (ADR 0249), whose games need decks of that format")
 	planechase := fs.Bool("planechase", false, "play every game as a Planechase table (ADR 0216): the table's Planechase option on, and the communal planar deck drawn from the dump's planes and phenomena, as the live server does. Needs --dump")
 	pressure := fs.Bool("pressure", false, "record per-seat pressure (#8030): each turn's attacks, damage, life loss, removal and targeting by source and victim seat, beside both threat reads' leader, in games.jsonl; `boteval pressure` sums it")
 	autopass := fs.Bool("autopass", false, "measure smart auto-pass (#4734 slice 8): read every priority window through the browser's rule at the default settings and report stops, passes, false stops and missed answers by window kind")
@@ -179,7 +183,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
 		decLog: *decLog, decMode: *decMode,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
-		planechase: *planechase,
+		planechase: *planechase, format: *format,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -357,7 +361,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		Temperature: a.temperature,
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
 		DecisionLog: dl, Log: log, Autopass: a.autopass, Pressure: a.pressure,
-		Planechase: a.planechase,
+		Planechase: a.planechase, Format: game.Format(a.format),
 	}
 	// botarena.Config.Runner's zero BlockGrace means "production's
 	// 4s", so an operator asking for none has to be spelled with a

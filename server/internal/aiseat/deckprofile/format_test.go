@@ -17,8 +17,14 @@ func TestProfileNamesTheDecksFormat(t *testing.T) {
 			t.Fatalf("%s: no profile", d.ID)
 		}
 		if d.HasCommander() {
-			if p.Format != "" {
-				t.Errorf("%s: a Commander deck's profile names the format %q", d.ID, p.Format)
+			// ADR 0249: an Oathbreaker deck has a commander too, and its
+			// profile names its format; a Commander deck's names none.
+			want := ""
+			if f := string(d.FormatOf()); f != "commander" {
+				want = f
+			}
+			if p.Format != want {
+				t.Errorf("%s: profile format %q, want %q", d.ID, p.Format, want)
 			}
 			if !strings.Contains(p.Archetype, "Your commander is "+d.Commander.Name) {
 				t.Errorf("%s: the plan does not name the commander: %q", d.ID, p.Archetype)

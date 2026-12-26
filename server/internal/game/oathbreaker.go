@@ -1,0 +1,160 @@
+package game
+
+import (
+	"github.com/google/uuid"
+)
+
+// oathbreaker.go is the Oathbreaker format in the engine (ADR 0249,
+// #8522). Oathbreaker is not in the Comprehensive Rules. Its rules are
+// the format's own, at oathbreakermtg.org/rules (read for ADR 0249 on
+// 2026-12-26; the ADR says how), and where they borrow Commander's they
+// use Commander's rules by analogy (CR 903):
+//
+//   - Each player's command zone holds an Oathbreaker (a planeswalker)
+//     and a signature spell (an instant or sorcery). Both are commanders
+//     to the engine (Card.IsCommander), so each is cast from the command
+//     zone and each pays its own tax: {2} more for each earlier cast of
+//     THAT card from the command zone (CR 903.8 by analogy).
+//     Player.CommanderCasts is keyed by card, so the two taxes are
+//     already separate.
+//   - The Oathbreaker goes home as a commander does (CR 903.9 by
+//     analogy): its owner MAY put it into the command zone.
+//   - The signature spell can be cast only while its owner controls
+//     their Oathbreaker on the battlefield (signatureSpellRefusalLocked,
+//     read by CastGateLocked, so the cast, the bot's enumerator and the
+//     view's castable flag all agree).
+//   - If the signature spell would go anywhere but the stack or the
+//     command zone, it goes to the command zone instead. That is not a
+//     choice, and the format says it takes precedence over other
+//     replacements (buyback is its example): signatureSpellZoneReplacement
+//     is Preemptive, and the stack exit routes it home before any
+//     resolution exit is offered (routeStackCardToGraveyardLocked).
+//   - There is no commander damage (FormatSpec.NoCommanderDamage).
+//   - 20 life and 60-card decks (the format row in format.go).
+//
+// Nothing here adds a field reachable from Game but the one card flag,
+// Card.IsSignatureSpell, which the snapshot carries additively.
+
+// OathbreakerStartingLife is each player's starting life total at an
+// Oathbreaker table (ADR 0249).
+const OathbreakerStartingLife = 20
+
+// OathbreakerDeckSize is the exact size of an Oathbreaker deck, the
+// Oathbreaker and the signature spell included (ADR 0249).
+const OathbreakerDeckSize = 60
+
+// signatureSpellNoOathbreaker is the cast gate's reason when a signature
+// spell is cast without its Oathbreaker on the battlefield. Player-facing.
+const signatureSpellNoOathbreaker = "You can cast your signature spell only while your Oathbreaker is on the battlefield under your control"
+
+// SignatureSpell reports whether c is an Oathbreaker deck's signature
+// spell: stamped so, and still a commander card (a token or a copy is
+// neither, CR 903.3 by analogy).
+func (c *Card) SignatureSpell() bool {
+	return c != nil && c.IsSignatureSpell && c.IsCommander && !c.IsToken()
+}
+
+// isOathbreakerTableLocked reports whether the table plays Oathbreaker.
+func (g *Game) isOathbreakerTableLocked() bool {
+	return g.Settings.FormatSpec().Oathbreaker
+}
+
+// stampSignatureSpellsLocked marks p's signature spell as the game
+// begins at an Oathbreaker table: the command-zone commander card whose
+// type line is an instant or a sorcery. The deck check
+// (deck.validateOathbreaker) has already said there is one of each; a
+// table that skipped it (a sandbox deck) just gets every such card
+// stamped. At any other table it clears the stamp, so a restarted game
+// whose format changed in the lobby holds no stale one.
+//
+// Caller must hold g.mu (write).
+func (g *Game) stampSignatureSpellsLocked(p *Player) {
+	if p == nil || p.Command == nil {
+		return
+	}
+	oath := g.isOathbreakerTableLocked()
+	for i := range p.Command.Cards {
+		c := &p.Command.Cards[i]
+		c.IsSignatureSpell = oath && c.IsCommander && !c.IsToken() && (c.IsInstant() || c.IsSorcery())
+	}
+}
+
+// controlsOwnOathbreakerLocked reports whether player controls their
+// own Oathbreaker on the battlefield: a commander card of theirs that is
+// not their signature spell.
+//
+// Caller must hold g.mu.
+func (g *Game) controlsOwnOathbreakerLocked(player uuid.UUID) bool {
+	if g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.IsCommander && !c.SignatureSpell() && !c.IsToken() &&
+			c.Controller == player && c.CommanderPlayer() == player {
+			return true
+		}
+	}
+	return false
+}
+
+// signatureSpellRefusalLocked is the Oathbreaker clause of the cast gate:
+// a signature spell can be cast only while its caster controls their own
+// Oathbreaker on the battlefield. Nil for every other card.
+//
+// Caller must hold g.mu.
+func (g *Game) signatureSpellRefusalLocked(caster uuid.UUID, card Card) *CantCastError {
+	if !card.SignatureSpell() || g.controlsOwnOathbreakerLocked(caster) {
+		return nil
+	}
+	return &CantCastError{Reason: signatureSpellNoOathbreaker}
+}
+
+// commanderDamageCountsLocked reports whether a commander's damage is
+// tallied at this table (CR 903.10a). Oathbreaker has none.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderDamageCountsLocked() bool {
+	return !g.Settings.FormatSpec().NoCommanderDamage
+}
+
+// signatureSpellZoneReplacement sends a signature spell that would go
+// anywhere but the stack or the command zone to its owner's command zone
+// instead (ADR 0249). Mandatory, and Preemptive, because the format puts
+// it ahead of every other replacement.
+var signatureSpellZoneReplacement = ReplacementEffect{
+	Watches:    []EventKind{EventZoneMove, EventDiscardCard},
+	Preemptive: true,
+	AppliesTo: func(ev *ReplacementEvent, g *Game, _ *Card) bool {
+		if !isExitMove(ev.Kind) {
+			return false
+		}
+		switch ev.NewZone {
+		case ZoneCommand, ZoneStack:
+			return false
+		}
+		card, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok || !card.SignatureSpell() {
+			return false
+		}
+		owner := g.playerByIDLocked(card.CommanderPlayer())
+		return owner != nil && !owner.Eliminated
+	},
+	Replace: func(ev *ReplacementEvent, g *Game, _ *Card) error {
+		card, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok {
+			return nil
+		}
+		ev.NewZone = ZoneCommand
+		ev.NewZoneOwner = card.CommanderPlayer()
+		return nil
+	},
+	Controller: func(ev *ReplacementEvent, g *Game, _ *Card) uuid.UUID {
+		card, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok {
+			return uuid.Nil
+		}
+		return card.CommanderPlayer()
+	},
+	Label: "Signature spell returns to the command zone",
+}

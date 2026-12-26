@@ -239,6 +239,11 @@ type Deck struct {
 	// one card rather than a slice.
 	Commander Card
 
+	// SignatureSpell is an Oathbreaker deck's second command-zone card
+	// (ADR 0249), beside its Oathbreaker in Commander. Empty in every
+	// other format.
+	SignatureSpell Card
+
 	// Mainboard is the other 99 cards.
 	Mainboard []Card
 
@@ -362,6 +367,9 @@ func (d Deck) Cards() []Card {
 	if d.HasCommander() {
 		out = append(out, d.Commander)
 	}
+	if d.SignatureSpell.Name != "" {
+		out = append(out, d.SignatureSpell)
+	}
 	out = append(out, d.Mainboard...)
 	return out
 }
@@ -384,6 +392,9 @@ func (d Deck) Size() int {
 	if d.HasCommander() {
 		n = d.Commander.Copies()
 	}
+	if d.SignatureSpell.Name != "" {
+		n += d.SignatureSpell.Copies()
+	}
 	for _, c := range d.Mainboard {
 		n += c.Copies()
 	}
@@ -401,6 +412,12 @@ func (d Deck) Decklist() string {
 	if d.HasCommander() {
 		b.WriteString("Commander:\n")
 		fmt.Fprintf(&b, "%d %s\n", d.Commander.Copies(), d.Commander.Name)
+		b.WriteString("\n")
+	}
+	if d.SignatureSpell.Name != "" {
+		// ADR 0249: a second command-zone section.
+		b.WriteString("Signature Spell:\n")
+		fmt.Fprintf(&b, "%d %s\n", d.SignatureSpell.Copies(), d.SignatureSpell.Name)
 		b.WriteString("\n")
 	}
 	b.WriteString("Deck:\n")

@@ -5720,6 +5720,13 @@ func (g *Game) routeStackCardToGraveyardLocked(c Card, item *StackItem, resolved
 	// What follows the move, as a registered tail (#4361 S11b): the
 	// paradigm trigger, rebound's, the counter, the Adventure's grant.
 	var then KeyedTail
+	if c.SignatureSpell() {
+		// ADR 0249: a signature spell leaving the stack goes to its
+		// owner's command zone, ahead of every other exit (buyback,
+		// rebound, flashback's exile), which the format says it beats.
+		r.Dst, r.DstOwner = ZoneCommand, c.CommanderPlayer()
+		return g.routeCardKeyedLocked(r, then)
+	}
 	if resolved && spellHasParadigm(c, item) {
 		// CR 702.192a: the spell exiles itself as part of its own
 		// resolution, so nothing is left for flashback, rebound,
@@ -6897,7 +6904,7 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if poison >= PoisonLethal+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
 		return LossPoison, true
 	}
-	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
+	if g.commanderDamageCountsLocked() && p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
 		return LossCommanderDamage, true
 	}
 	// S10-20: "a player who's been dealt 20 psychic damage loses the
