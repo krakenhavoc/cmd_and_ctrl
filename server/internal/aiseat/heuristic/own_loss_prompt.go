@@ -49,7 +49,8 @@ func (p *Policy) declineOwnLoss(st *state, ch *protocol.PendingChoiceView) bool 
 	life := 0
 	for _, t := range item.Targets {
 		c := st.bf[t.ID]
-		if t.Kind != "card" || c == nil || c.Controller != st.me {
+		// data119 (team_losses.go): or the teammate's permanent.
+		if t.Kind != "card" || c == nil || (c.Controller != st.me && !p.teamLossCard(st, c)) {
 			return false
 		}
 		if hasKeyword(c, "indestructible") {

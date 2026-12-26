@@ -43,6 +43,14 @@ type GeneralConfig struct {
 	// no teams it changes nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
 	TeamAware bool
+	// TeamLosses, with TeamAware, prices what a move costs the bot's
+	// teammate as a cost to the bot (team_losses.go, data119): removal,
+	// damage and a "you may destroy" aimed at the teammate's permanent,
+	// a drain or graveyard hate aimed at the teammate, and the creature
+	// an "each player sacrifices" enters trigger takes from it. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamLosses`.
+	TeamLosses bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -572,6 +580,8 @@ func generalDefaults(c *GeneralConfig) {
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
+	// data119: and the teammate's losses are the bot's.
+	c.TeamLosses = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -678,6 +688,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
+	c.TeamLosses = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

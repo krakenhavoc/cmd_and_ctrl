@@ -3213,13 +3213,17 @@ func (e *enumerator) fullestSets(cands []game.TargetRef, lo, hi int, keys setRul
 }
 
 // candidateIsOwn reports whether a target candidate is on the
-// enumerating seat's side: the seat itself, or a card it controls.
+// enumerating seat's side: the seat itself, or a card it controls. At a
+// team table (ADR 0248) a teammate and its cards are on that side too
+// (CR 102.3): data119 saw Lord Windgrace's −11 offered "six opposing
+// permanents" that held the teammate's two planeswalkers, and no set of
+// the other team's alone (seed 1190200).
 func (e *enumerator) candidateIsOwn(c game.TargetRef) bool {
 	if c.Kind == game.TargetPlayer {
-		return c.ID == e.seat
+		return c.ID == e.seat || e.g.AreTeammates(c.ID, e.seat)
 	}
 	ctl, ok := e.g.ControllerOfCardForEffect(c.ID)
-	return ok && ctl == e.seat
+	return ok && (ctl == e.seat || e.g.AreTeammates(ctl, e.seat))
 }
 
 // isOneOfSets reports whether set holds the same picks, in the same

@@ -562,8 +562,9 @@ func (p *Policy) damageCardValue(st *state, id string, dmg int, source *protocol
 	if c == nil {
 		return 0, false
 	}
-	mine := st.countsAsMine(c) // #6924, #7840
-	dealt := dmg               // before what the stack adds
+	// #6924, #7840; data119 (team_losses.go): and the teammate's.
+	mine := st.countsAsMine(c) || p.teamLossCard(st, c)
+	dealt := dmg // before what the stack adds
 	switch {
 	case isCreature(c):
 		value := st.w.CreatureValue(c)
