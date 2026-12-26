@@ -7881,3 +7881,76 @@ the bodies' on-disk names are unchanged.
   the tick of the last counter still asks.
 
 **Back-out.** Removing the two `keyedBodyFootprints` entries brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-fifth) — "nontoken" and "power N or greater" entry filters (#8494) · Accepted · S75
+
+The trig74 audit (#8494) found Guardian Project's "whenever a nontoken creature you control enters" and Garruk's
+Uprising's "whenever a creature with power 4 or greater you control enters" in closures the check couldn't read, so a
+batch that made a 0/1 Plant or a 3/3 Golem asked "X watches permanents entering the battlefield" (seeds 7474101 t16,
+7474103 t7 and t13). The number follows the sixty-fourth (trig76-1, #8488), after trig72-1's sixty-first and sixty-second (roll-up
+116) and trig77-1's sixty-third.
+
+1. **Two more filters on `EntryWatch`.** `Nontoken`: only a nontoken permanent entering. A token is a token wherever it
+   is (CR 111.1), so a token step's entry never matches it. `MinPower`: only a creature whose power is at least N as it
+   enters. A token step now records its template's printed power (`FootprintStep.TokenPower`) and whether that number
+   is real (`TokenPowerKnown`: a typed creature template, numeric P/T, no counters of its own; an X/X or `*` is not).
+   Entries from a returned card stay untyped: they might be anything.
+2. **What can change the power.** The printed power is not read when the board has a static that changes power or
+   toughness, copies or removes abilities (`layerStaticsLocked().pt`), or a permanent with an undeclared replacement or
+   one that makes a permanent enter with counters (`boardChangesEntryPowerLocked`). It is blunt: an anthem over another
+   player's creatures still counts.
+3. **The cards.** Guardian Project's row adds `WithEntryNontoken`. Garruk's Uprising's "another creature" row declares
+   `WithEntryCreature(…, true)` and `WithEntryMinPower(…, 4)`, and its own "when it enters, if …" row declares `Enters`.
+   What each row does is unchanged.
+
+### Tests
+
+- `game/trigger_independence_entry_nontoken_power_8494_test.go`: the filters and `templatePowerKnown`.
+- `effects/tests/to/trigger_independence_entry_nontoken_power_8494_test.go`: Beskir Shieldmate's 1/1 Warrior beside
+  Blood Artist's drain gives no prompt under either card (on the base it asked), and still asks beside Glorious Anthem.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes every `Nontoken` row with a token creature and every `MinPower` row
+  with creatures of power N-1 and N.
+
+**Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-sixth) — a static that only waives its own source's defender (#8493) · Accepted · S75
+
+The trig74 audit (#8493) found 15 prompts saying "Thoughtbound Phantasm's trigger changes the rules the other triggers
+resolve under": its +1/+1 counter beside Mirko, Obsessive Theorist's. `objectInertLocked` counted any static as
+rules-bearing, and Phantasm's only static is "as long as it has three or more +1/+1 counters, it can attack as though it
+didn't have defender".
+
+1. **`StaticAbility.OwnAttackPermission`.** It declares a static that adds only a `DefenderWaiver`, and only to its own
+   source. Attack legality is read only as attackers are declared (CR 508.1c), never by a spell or ability resolving,
+   so an object whose statics are all of this kind is read as inert, and a counter on it is not a rules write.
+2. **Where it is set.** `effects.AvB18CanAttackAsThoughNoDefenderWhile` (Phantasm and about twenty others) and
+   `OldB396MonstrousMayAttackDespiteDefender` (Colossus of Akros). High Alert reuses the first helper with its own
+   "creatures you control" AppliesTo, so it clears the flag.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_own_attack_permission_8493_test.go`: Phantasm's counter beside Mirko's gives
+  no prompt (on the base it asked with the issue's reason). Given an anthem whose condition reads its counters, it
+  still asks. A probe holds every declaration to "applies to no other creature, and changes nothing but defender
+  waivers". It caught High Alert.
+
+**Back-out.** Dropping the field brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-seventh) — an "enters or attacks" row's own entry (#8498) · Accepted · S75
+
+The trig72 audit (#8498) found that Omo, Queen of Vesuva's "whenever Omo enters or attacks" read as a reaction to
+Brightcap Badger's Saproling (seed 10810300). `ownEntrySetAside` read only `Enters`, which also tells the bot that a row
+is used up once its object is on the battlefield, and so can't go on a row that also watches attacks.
+
+1. **`TriggeredAbility.OwnEntry`.** It declares a row that watches EventETB beside other kinds and whose entry
+   condition matches only its own object. `ownEntrySetAside` accepts it as it does `Enters`: the row is set aside only
+   when every kind it watches that the batch causes is EventETB. The bot never reads it.
+2. **Where it is set.** `effects.WhenThisEntersOrAttacks`, `WhenThisEntersOrDies` and `WhenThisEntersOrLeaves`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_enters_or_attacks_8498_test.go`: Beskir Shieldmate's Warrior beside Blood
+  Artist and Omo gives no prompt (on the base it asked), and still asks beside Soul Warden.
+- `TestEntersRowsMatchOnlyTheirOwnEntry` probes every `OwnEntry` row's entry condition against other objects entering.
+
+**Back-out.** Dropping the field brings the prompts back.

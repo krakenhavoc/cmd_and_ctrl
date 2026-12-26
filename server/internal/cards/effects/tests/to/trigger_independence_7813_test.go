@@ -163,11 +163,16 @@ func TestEntersRowsMatchOnlyTheirOwnEntry(t *testing.T) {
 			continue
 		}
 		for i, r := range d.Triggered {
-			if !r.Enters {
+			if !r.Enters && !r.OwnEntry {
 				continue
 			}
 			seen++
-			if !slices.Equal(r.Watches, []game.EventKind{game.EventETB}) {
+			// #8498: an OwnEntry row watches more than EventETB, and only
+			// its entry condition is probed here.
+			if r.OwnEntry && !slices.Contains(r.Watches, game.EventETB) {
+				t.Errorf("%s row %d (%s) sets OwnEntry but watches %v", key, i, r.Key, r.Watches)
+			}
+			if r.Enters && !slices.Equal(r.Watches, []game.EventKind{game.EventETB}) {
 				t.Errorf("%s row %d (%s) sets Enters but watches %v", key, i, r.Key, r.Watches)
 			}
 			if r.AppliesTo == nil {

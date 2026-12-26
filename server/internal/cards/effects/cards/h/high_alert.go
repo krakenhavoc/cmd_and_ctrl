@@ -50,6 +50,8 @@ func highAlertDefenderWaiver() game.StaticAbility {
 	ab := effects.AvB18CanAttackAsThoughNoDefenderWhile(
 		"Creatures you control can attack as though they didn't have defender.",
 		func(*game.Game, *game.Card) bool { return true })
+	// It waives every creature's defender, not only its source's (#8493).
+	ab.OwnAttackPermission = false
 	ab.AppliesTo = func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.IsCreature() && target.Controller == source.Controller
 	}

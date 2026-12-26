@@ -663,6 +663,14 @@ type FootprintStep struct {
 	// does not react to a token with none of them (#8203).
 	TokenTypeLine   string
 	TokenChangeling bool
+	// TokenPower is a FootprintCreateToken step's template printed power,
+	// and TokenPowerKnown whether that number is a real one: a typed
+	// creature template with a numeric P/T and no counters of its own.
+	// False is the conservative value: the token might have any power.
+	// A watcher that declares a minimum power (EntryWatch.MinPower) does
+	// not react to a token known to be weaker (#8494).
+	TokenPower      int
+	TokenPowerKnown bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -704,7 +712,21 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 		Kind: kind, N: n, TokenKey: key, TokenManual: manual, TokenKeywords: keywords,
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
+		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
 	}
+}
+
+// templatePowerKnown reports whether a token template's Power is the
+// power the token has as it enters, before any static or replacement
+// (#8494): a typed creature template whose P/T is numeric (a nonzero
+// number, or a 0/0 the template declares printed) and which carries no
+// counters of its own. An X/X template the effect sizes, or a `*`, is
+// not known.
+func templatePowerKnown(tmpl Card) bool {
+	if tmpl.TypeLine == "" || !tmpl.IsCreature() || tmpl.VariableToughness || len(tmpl.Counters) > 0 {
+		return false
+	}
+	return tmpl.Power != 0 || tmpl.Toughness != 0 || tmpl.PrintedPTKnown
 }
 
 // templateHasChangeling reports whether a token template has changeling
@@ -878,6 +900,14 @@ type footprintEntry struct {
 	// footprint doesn't type: it might have any subtype (#8203).
 	typeLine   string
 	changeling bool
+	// token marks a token entering (#8494): a token step's, or a token
+	// adder's. False for a card the footprint returns or puts onto the
+	// battlefield, which is never a token.
+	token bool
+	// power is the entering token's template printed power, and
+	// powerKnown whether that is a real number (templatePowerKnown).
+	power      int
+	powerKnown bool
 }
 
 // mayHaveSubtype reports whether the entering permanent might have one
@@ -933,18 +963,28 @@ type batchEntries struct {
 // whether a static on the board could give an entering token a type it
 // was not printed with: then every entry might be a land.
 func (b batchEntries) mayLetALandEnter(controller uuid.UUID, underOnly, typesChange bool) bool {
-	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange)
+	return b.mayMatch(controller, EntryWatch{Land: true, YourControl: underOnly}, typesChange, false)
 }
 
 // mayMatch reports whether the batch could put onto the battlefield a
 // permanent that the entry filter w of a row controlled by controller
 // sees: under controller when w.YourControl is set, a land when w.Land
-// is, and one with a subtype of w.Subtypes when it lists any (#8203).
-func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange bool) bool {
+// is, and one with a subtype of w.Subtypes when it lists any (#8203), a
+// nontoken one when w.Nontoken is, and one with power w.MinPower or
+// more when it is set (#8494). powerChanges is whether a static or an
+// entry replacement on the board could change an entering token's
+// power: then its printed power is not read.
+func (b batchEntries) mayMatch(controller uuid.UUID, w EntryWatch, typesChange, powerChanges bool) bool {
 	if b.unknown {
 		return true
 	}
 	for _, e := range b.entries {
+		if w.Nontoken && e.token {
+			continue
+		}
+		if w.MinPower > 0 && e.powerKnown && !powerChanges && e.power < w.MinPower {
+			continue
+		}
 		if w.YourControl && e.controller != controller {
 			continue
 		}
@@ -2792,7 +2832,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// A token enters under the control of the player who created
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
-		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling})
+		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -3111,8 +3152,25 @@ func (g *Game) objectInertLocked(id uuid.UUID) bool {
 		rest.Replacements = nil
 		d = &rest
 	}
+	if len(d.Static) > 0 && allOwnAttackPermission(d.Static) {
+		rest := *d
+		rest.Static = nil
+		d = &rest
+	}
 	global, own := defBearsRules(d)
 	return !global && !own
+}
+
+// allOwnAttackPermission reports statics that each only let their own
+// source attack as though it didn't have defender
+// (StaticAbility.OwnAttackPermission, #8493).
+func allOwnAttackPermission(sts []StaticAbility) bool {
+	for i := range sts {
+		if !sts[i].OwnAttackPermission {
+			return false
+		}
+	}
+	return true
 }
 
 // allEntryOnly reports replacements that each apply only to their own
@@ -3867,7 +3925,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **bool) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -3884,7 +3942,36 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 		v := g.boardChangesTypesLocked()
 		*typesChange = &v
 	}
-	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange)
+	powerChanges := false
+	if t.EntryWatch.MinPower > 0 {
+		powerChanges = g.boardChangesEntryPowerLocked()
+	}
+	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges)
+}
+
+// boardChangesEntryPowerLocked reports whether something on the board
+// could give a token a power other than its template's as it enters
+// (#8494): a static that changes power or toughness, copies, or removes
+// abilities (layerStaticsLocked's pt), or a replacement on a permanent
+// that is undeclared or makes a permanent enter with counters. Blunt on
+// purpose: an anthem over another player's creatures still counts.
+//
+// Caller must hold g.mu.
+func (g *Game) boardChangesEntryPowerLocked() bool {
+	if g.layerStaticsLocked().pt {
+		return true
+	}
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.Modification.Declared() || r.Modification.entersWithCounters() {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // ownEntrySetAside reports whether the trigger row t of a permanent on
@@ -3895,7 +3982,7 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 // emits EventETB recorded what it puts onto the battlefield. Those are
 // new tokens, never the permanent the row is on.
 func ownEntrySetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
-	if !t.Enters || entries.unknown {
+	if !(t.Enters || t.OwnEntry) || entries.unknown {
 		return false
 	}
 	for _, k := range t.Watches {

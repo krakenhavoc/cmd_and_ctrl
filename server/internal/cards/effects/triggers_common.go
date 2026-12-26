@@ -684,7 +684,9 @@ func WhenThisDies(label string, effect Effect) game.TriggeredAbility {
 // WhenThisEntersOrAttacks — "Whenever ~ enters or attacks": one
 // ability, two conditions (Sun Titan).
 func WhenThisEntersOrAttacks(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventETB, game.EventAttack}, Self, label, effect)
+	t := OnAny([]game.EventKind{game.EventETB, game.EventAttack}, Self, label, effect)
+	t.OwnEntry = true // #8498
+	return t
 }
 
 // WhenThisEntersOrDies — "When ~ enters or dies": one ability, two
@@ -694,6 +696,7 @@ func WhenThisEntersOrDies(label string, effect Effect) game.TriggeredAbility {
 		return B22SelfEnteredOrDied(ev, source)
 	}, label, effect)
 	t.Dies = true
+	t.OwnEntry = true // #8498
 	return t
 }
 
@@ -701,7 +704,9 @@ func WhenThisEntersOrDies(label string, effect Effect) game.TriggeredAbility {
 // one ability, two conditions; leaving is any exit, not only dying
 // (Subterranean Shambler).
 func WhenThisEntersOrLeaves(label string, effect Effect) game.TriggeredAbility {
-	return OnAny([]game.EventKind{game.EventETB, game.EventLTB}, Self, label, effect)
+	t := OnAny([]game.EventKind{game.EventETB, game.EventLTB}, Self, label, effect)
+	t.OwnEntry = true // #8498
+	return t
 }
 
 // WhenThisLeaves — "When ~ leaves the battlefield": any exit, not only
@@ -787,6 +792,25 @@ func WithEntrySubtypes(t game.TriggeredAbility, yourControl bool, subtypes ...st
 func WithEntryCreature(t game.TriggeredAbility, yourControl bool) game.TriggeredAbility {
 	t.EntryWatch.Creature = true
 	t.EntryWatch.YourControl = yourControl
+	return t
+}
+
+// WithEntryNontoken declares that t sees only a nontoken permanent
+// entering (game.EntryWatch.Nontoken, #8494): "whenever a nontoken
+// creature you control enters" (Guardian Project). The probe in
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it.
+func WithEntryNontoken(t game.TriggeredAbility) game.TriggeredAbility {
+	t.EntryWatch.Nontoken = true
+	return t
+}
+
+// WithEntryMinPower declares that t sees only a creature with power n or
+// greater entering (game.EntryWatch.MinPower, #8494): "whenever a
+// creature with power 4 or greater you control enters" (Garruk's
+// Uprising). It is read beside WithEntryCreature's filter. The probe in
+// TestEntryWatchRowsMatchOnlyTheirFilter holds every declared row to it.
+func WithEntryMinPower(t game.TriggeredAbility, n int) game.TriggeredAbility {
+	t.EntryWatch.MinPower = n
 	return t
 }
 

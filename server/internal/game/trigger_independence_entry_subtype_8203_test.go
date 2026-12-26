@@ -36,7 +36,7 @@ func TestBatchEntriesAnswerASubtypeFilter(t *testing.T) {
 		{"an entry with no type line", batchEntries{entries: []footprintEntry{{controller: me, nonland: true}}}, squeak, false, true},
 		{"an entry no footprint describes", batchEntries{unknown: true}, squeak, false, true},
 	} {
-		if got := c.b.mayMatch(me, c.w, c.typesChange); got != c.want {
+		if got := c.b.mayMatch(me, c.w, c.typesChange, false); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}
