@@ -410,6 +410,8 @@ type state struct {
 	protectionEvades bool
 	// blockerBars is Config.ReadBlockerBars (#7550) for couldBlock.
 	blockerBars bool
+	// attackerBars is Config.ReadAttackerBars (#8392) for couldBlock.
+	attackerBars bool
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
@@ -625,7 +627,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
 		// #7550 (blocker_bars.go).
-		blockerBars: p.cfg.ReadBlockerBars,
+		blockerBars:  p.cfg.ReadBlockerBars,
+		attackerBars: p.cfg.ReadAttackerBars,
 		// #7270 (opponent_cards.go).
 		castsTheirCards:   p.cfg.CastSeesOpponentCards,
 		wardReadsRow:      p.cfg.WardCostReadsRow,

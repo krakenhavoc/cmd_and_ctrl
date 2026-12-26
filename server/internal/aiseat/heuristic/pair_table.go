@@ -22,6 +22,7 @@ type pairTable struct {
 	board                   *protocol.CardView
 	cards                   int
 	protection, blockerBars bool
+	attackerBars            bool
 
 	at map[*protocol.CardView]int // the view's creatures
 	// ans is, per defending seat, the answer for each attacker (row) and
@@ -36,7 +37,7 @@ func (st *state) makePairTable() {
 	}
 	t := &pairTable{
 		view: st.view, board: &st.view.Battlefield.Cards[0], cards: len(st.view.Battlefield.Cards),
-		protection: st.protectionEvades, blockerBars: st.blockerBars,
+		protection: st.protectionEvades, blockerBars: st.blockerBars, attackerBars: st.attackerBars,
 		at: map[*protocol.CardView]int{}, ans: map[string][]uint8{},
 	}
 	for i := range st.view.Battlefield.Cards {
@@ -51,7 +52,8 @@ func (st *state) makePairTable() {
 func (t *pairTable) reads(st *state) bool {
 	return t != nil && t.view == st.view && st.noBlock == nil &&
 		t.cards == len(st.view.Battlefield.Cards) && t.board == &st.view.Battlefield.Cards[0] &&
-		t.protection == st.protectionEvades && t.blockerBars == st.blockerBars
+		t.protection == st.protectionEvades && t.blockerBars == st.blockerBars &&
+		t.attackerBars == st.attackerBars
 }
 
 // cell is where the answer for atk and blk at defender is kept, or nil when

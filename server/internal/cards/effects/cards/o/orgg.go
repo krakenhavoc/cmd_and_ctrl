@@ -28,7 +28,7 @@ func init() {
 			effects.CantAttackIfDefendingPlayerControls(game.PermanentQuery{Types: []string{"creature"}, Untapped: true}.WithPowerAtLeast(3)),
 		},
 		BlockRules: []game.BlockRule{
-			effects.CantBlockAttackers(effects.OnSelf(), effects.OnMatching(effects.And(effects.Creature(), effects.PowerGE(3))),
+			effects.CantBlockAttackersPowerAtLeast(effects.OnSelf(), 3,
 				"it can't block creatures with power 3 or greater"),
 		},
 	})

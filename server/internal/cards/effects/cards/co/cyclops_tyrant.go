@@ -22,7 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"intimidate"},
 		BlockRules: []game.BlockRule{
-			effects.CantBlockAttackers(effects.OnSelf(), effects.OnMatching(effects.And(effects.Creature(), effects.PowerLE(2))),
+			effects.CantBlockAttackersPowerAtMost(effects.OnSelf(), 2,
 				"it can't block creatures with power 2 or less"),
 		},
 	})

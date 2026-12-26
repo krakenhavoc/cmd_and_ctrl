@@ -250,6 +250,22 @@ func CantBlockAttackers(blockers, attackers BlockScope, label string) game.Block
 	}
 }
 
+// CantBlockAttackersPowerAtMost — "<blockers> can't block creatures with
+// power N or less" (Sidar Kondo of Jamuraa). CantBlockAttackers with
+// PowerLE on the attackers, except that it also tells the view which
+// attackers each blocker can't block (#8392, game/blocker_bars.go), so use
+// it for this wording. `label` is the whole clause, as CantBlockAttackers'.
+func CantBlockAttackersPowerAtMost(blockers BlockScope, n int, label string) game.BlockRule {
+	return game.BlockRuleBarringAttackers(blockers, game.AttackerBar{Kind: game.AttackerPowerAtMost, Amount: n}, label)
+}
+
+// CantBlockAttackersPowerAtLeast — "<blockers> can't block creatures with
+// power N or greater" (Ironclaw Orcs). The other bound of
+// CantBlockAttackersPowerAtMost.
+func CantBlockAttackersPowerAtLeast(blockers BlockScope, n int, label string) game.BlockRule {
+	return game.BlockRuleBarringAttackers(blockers, game.AttackerBar{Kind: game.AttackerPowerAtLeast, Amount: n}, label)
+}
+
 // CantBlockOrBeBlockedBy — "<scope> can't block or be blocked by
 // <other>" (Avatar Kuruk's Spirit token: "This token can't block or be
 // blocked by non-Spirit creatures"). Two rules, one per side of the

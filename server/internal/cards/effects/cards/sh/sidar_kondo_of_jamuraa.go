@@ -16,7 +16,8 @@ import (
 // Flanking is the keyword token, which the engine triggers from
 // (game/flanking.go, #5784); the row beside it is the retired pre-#5784
 // trigger, kept for restore (RetiredFlankingRow). The static is a blocker-side block
-// rule (CantBlockAttackers): blockers are your opponents' creatures with
+// rule (CantBlockAttackersPowerAtMost, which also puts it on the view,
+// #8392): blockers are your opponents' creatures with
 // neither flying nor reach, read live through the layers; the attackers
 // it protects are any creatures with power 2 or less, whoever controls
 // them, so Sidar Kondo protects his own team and any other attacker
@@ -32,9 +33,9 @@ func init() {
 		PrintedKeywords: []string{game.KeywordFlanking},
 		Triggered:       []game.TriggeredAbility{effects.RetiredFlankingRow("Sidar Kondo of Jamuraa")},
 		BlockRules: []game.BlockRule{
-			effects.CantBlockAttackers(
+			effects.CantBlockAttackersPowerAtMost(
 				effects.OnMatching(effects.And(effects.Creature(), effects.OpponentControls(), effects.WithoutKeyword("flying"), effects.WithoutKeyword("reach"))),
-				effects.OnMatching(effects.And(effects.Creature(), effects.PowerLE(2))),
+				2,
 				"creatures your opponents control without flying or reach can't block creatures with power 2 or less"),
 		},
 	})

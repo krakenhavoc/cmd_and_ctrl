@@ -1291,6 +1291,11 @@ func couldBlockNow(st *state, defender string, atk, blk *protocol.CardView) bool
 		// power 2 or less".
 		return false
 	}
+	if st != nil && st.attackerBars && blockerBarredFrom(blk, atk) {
+		// #8392 (blocker_bars.go): "can't block creatures with power 2
+		// or less".
+		return false
+	}
 	if hasKeyword(atk, "fear") && !isArtifact(blk) && !hasColor(blk, "B") {
 		return false
 	}

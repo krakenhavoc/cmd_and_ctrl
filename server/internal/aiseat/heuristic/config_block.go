@@ -666,6 +666,14 @@ type BlockConfig struct {
 	// any untapped creature may block it, and Questing Beast was priced as
 	// chumped by a 1/1.
 	ReadBlockerBars bool
+	// ReadAttackerBars reads a blocker's "can't block creatures with power
+	// 2 or less" and the other blocker-side comparisons of power off the
+	// view (blocker_bars.go, #8392), so couldBlock leaves the barred
+	// attackers alone. Off (the baseline and the arena's
+	// `heuristic-attackbarsblind`) a ground creature under Sidar Kondo of
+	// Jamuraa may block a 1/1, and thirteen tokens stayed home at a seat on
+	// 13 life.
+	ReadAttackerBars bool
 	// BlockPricesSizeGrowth charges a blocker the bot loses whose size is a
 	// count (Purpose.SizeCounts: Old Stickfingers' creature cards in its
 	// graveyard, Lumra's lands) as the body it grows to over the next
@@ -865,6 +873,8 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockKillReturnsDying = true
 	// #7550: a 1/1 can't block Questing Beast.
 	c.ReadBlockerBars = true
+	// #8392: nor a ground creature a 1/1 under Sidar Kondo.
+	c.ReadAttackerBars = true
 	// #7730: a blocker whose size is a count is charged its growth.
 	c.BlockPricesSizeGrowth = true
 	// #7726: and a surviving blocker its wither and infect counters.
@@ -973,6 +983,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockKillReturns = false
 	c.BlockKillReturnsDying = false
 	c.ReadBlockerBars = false
+	c.ReadAttackerBars = false
 	c.BlockPricesSizeGrowth = false
 	c.BlockChargesWither = false
 }

@@ -166,6 +166,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		"heuristic-nosacrificekills (today's heuristic making its main-phase drain kills without the tokens the deaths make or the checks that the deaths happen, as before #6610)",
 		"heuristic-blockignoresselfsave (today's heuristic crediting a block the whole kill of an attacker that can save itself for free, Yahenni's sacrifice-a-creature indestructible, as before #7477)",
 		"heuristic-blockbarsblind (today's heuristic letting any untapped creature block an attacker that can't be blocked by creatures with power 2 or less, as before #7550)",
+		"heuristic-attackbarsblind (today's heuristic letting a creature block an attacker its blocker-side rule refuses, Sidar Kondo's can't block creatures with power 2 or less, as before #8392)",
 	} {
 		fs.Lookup("seats").Usage += ", " + v
 	}

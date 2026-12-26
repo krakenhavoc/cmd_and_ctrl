@@ -4288,6 +4288,15 @@ type CardView struct {
 	// about anything else (a colour, Walls) is not here. Public;
 	// battlefield only; omitted when empty.
 	CantBeBlockedBy []BlockerBarView `json:"cant_be_blocked_by,omitempty"`
+	// CantBlockAttackers are the blocker-side rules that bind this
+	// creature now (#8392, blocker_bars_view.go): the attackers it can't
+	// block, as a comparison of their power. Sidar Kondo of Jamuraa's
+	// "creatures your opponents control without flying or reach can't
+	// block creatures with power 2 or less" is listed on each such
+	// creature, Ironclaw Orcs' "can't block creatures with power 2 or
+	// greater" on the Orcs. A rule about anything else is not here. Public;
+	// battlefield only; omitted when empty.
+	CantBlockAttackers []AttackerBarView `json:"cant_block_attackers,omitempty"`
 	// FaceDown reflects Card.FaceDown — a card flipped face-down
 	// by morph / manifest / mutate-bottom (CR 708). Distinct from
 	// KnownByYou: a face-down creature is face-down to everyone
@@ -7728,6 +7737,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 		stampHandAnthems(g, view.Seats)
 		stampKeywordGrants(g, &view.Battlefield)
 		stampBlockerBars(g, &view.Battlefield)
+		stampAttackerBars(g, &view.Battlefield)
 		stampDefenderRefusals(g, &view.Battlefield)
 		stampCombatCosts(g, &view.Battlefield)
 		stampCrewedAndSaddledBy(g, &view.Battlefield)
@@ -15759,6 +15769,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.KeywordGrants = nil
 	// #7550: and a "can't be blocked by" rule, which can be the card's own.
 	out.CantBeBlockedBy = nil
+	// #8392: and a blocker-side one.
+	out.CantBlockAttackers = nil
 	// #660: a hand ability quotes the card's text as loudly as its
 	// mana cost — "Cycling {3}" on an opponent's face-down hand card
 	// would name the Triome. It is also the only ability list on the
