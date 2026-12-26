@@ -76,3 +76,20 @@ func TestFlashReleaseReadsEntryCountersIsOnOnlyInDefaultConfig(t *testing.T) {
 		t.Error("BaselineConfig reads the held cast's entry counters; want it off")
 	}
 }
+
+// The cast price reads the declared counters too (PriceEntryCounters):
+// at X=8 the 9/9 is worth more than the 1/1 the undeclared card was.
+func TestWanShiTongCastPriceSeesItsCounters(t *testing.T) {
+	price := func(c protocol.CardView) float64 {
+		v := newView([]protocol.PlayerView{newSeat(0, withHand(c)), newSeat(1), newSeat(2), newSeat(3)},
+			withBattlefield(islands(10)...), withTurn(9, 0, "precombat_main"))
+		v.Turn.PriorityHolder = 0
+		in := input(0, v, passMove(0), castWanShiTong(t, 8))
+		return rankValue(t, heuristic.New(), in, in.Moves[1].Label)
+	}
+	with, without := price(wanShiTongWithCounters()), price(wanShiTong(true))
+	t.Logf("X=8: with counters %.2f, without %.2f", with, without)
+	if with <= without {
+		t.Errorf("X=8 with its counters is priced %.2f, not above the 1/1's %.2f", with, without)
+	}
+}
