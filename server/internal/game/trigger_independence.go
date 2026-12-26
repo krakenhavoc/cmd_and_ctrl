@@ -1543,6 +1543,12 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
+	// The counters an entry-counter replacement read past as a reactor
+	// puts on what enters (#8535).
+	if g.entryCountersEmitLocked(emits, entries) {
+		emits[EventCounterPlaced] = true
+		counters.unknown = true
+	}
 	if card, kind, reacts := g.reactorLocked(emits, entries, lives, drawers, counters, induced); reacts {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: card, event: kind}
 	}

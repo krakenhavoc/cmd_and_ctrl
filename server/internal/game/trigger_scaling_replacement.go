@@ -30,6 +30,15 @@ const (
 	// delta, watched as EventChangeLife). Never a loss: a loss amplifier
 	// changes who can be brought to 0.
 	ScaledLifeGain ScaledEvent = "life_gain"
+	// ScaledEntryCounters: the counters an entering permanent gets as it
+	// enters (RepEventMove onto the battlefield, watched as
+	// EventZoneMove), with a ModifyEntersWithCounters modification:
+	// Grumgully's "each other non-Human creature you control enters with
+	// an additional +1/+1 counter on it" (#8535). The counters are part
+	// of the entry (CR 614.1c), so each item's entry gets them in either
+	// order. They are still counters put on a permanent (CR 122.6), which
+	// the caller adds to what the batch emits (entryCountersEmitLocked).
+	ScaledEntryCounters ScaledEvent = "entry_counters"
 )
 
 // scaledEventWatch is the one event kind each ScaledEvent is watched as.
@@ -37,6 +46,7 @@ var scaledEventWatch = map[ScaledEvent]EventKind{
 	ScaledCounterPlacement: EventCounterPlaced,
 	ScaledTokenCreation:    EventTokenCreated,
 	ScaledLifeGain:         EventChangeLife,
+	ScaledEntryCounters:    EventZoneMove,
 }
 
 // ScalesAmount reports whether m adds a printed number to, or multiplies
@@ -68,11 +78,58 @@ func scalingReplacementSetAside(r *ReplacementEffect) bool {
 	if r.ScalesOnly == "" || r.Optional {
 		return false
 	}
-	if !r.Modification.ScalesAmount() && !(r.ScalesOnly == ScaledTokenCreation && addedTokenInert(r.Modification)) {
+	if r.ScalesOnly == ScaledEntryCounters {
+		if r.Modification.op != modificationEntersWithCounters || r.Modification.n < 1 {
+			return false
+		}
+	} else if !r.Modification.ScalesAmount() && !(r.ScalesOnly == ScaledTokenCreation && addedTokenInert(r.Modification)) {
 		return false
 	}
 	want, ok := scaledEventWatch[r.ScalesOnly]
 	return ok && len(r.Watches) == 1 && r.Watches[0] == want
+}
+
+// AddsEntryCounters reports whether m makes a permanent enter with n
+// additional counters of one kind (ModifyEntersWithCounters), and
+// returns the kind and n.
+func (m ReplacementModification) AddsEntryCounters() (string, int, bool) {
+	if m.op != modificationEntersWithCounters || m.n < 1 {
+		return "", 0, false
+	}
+	return m.counter, m.n, true
+}
+
+// entryCountersEmitLocked reports whether a battlefield entry-counter
+// replacement that reactorLocked reads past (ScaledEntryCounters, #8535)
+// may put counters on a permanent the batch puts onto the battlefield: a
+// creature under the replacement's controller, as far as the entries
+// say. Those counters are put on it as it enters (CR 122.6), so the
+// caller records the batch as putting counters, on objects it can't
+// name: a row that watches counters being put still reacts. Blunt on
+// purpose: it doesn't read the replacement's own filter (non-Human).
+//
+// Caller must hold g.mu.
+func (g *Game) entryCountersEmitLocked(emits map[EventKind]bool, entries batchEntries) bool {
+	if !(emits[EventETB] || emits[EventZoneMove]) || CatalogReplacements == nil || g.Battlefield == nil {
+		return false
+	}
+	var typesChange *boardTypeChange
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(c)) {
+			if r.ScalesOnly != ScaledEntryCounters || !scalingReplacementSetAside(&r) {
+				continue
+			}
+			if typesChange == nil {
+				v := g.boardTypeChangesLocked()
+				typesChange = &v
+			}
+			if entries.mayMatch(c.Controller, EntryWatch{Creature: true, YourControl: true}, *typesChange, false) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // AddsTokens reports whether m appends a fixed group of a printed token
