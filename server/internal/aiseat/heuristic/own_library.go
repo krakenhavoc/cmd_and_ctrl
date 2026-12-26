@@ -1,0 +1,195 @@
+package heuristic
+
+import (
+	"math"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// own_library.go is Config.DrawsReadOwnLibrary (ADR 0247 §2, #8362): the
+// bot's expected draws come from its own decklist, not from a base rate.
+//
+// Before it, every guess about what the bot's library holds was a
+// constant written for an average precon: a drawn card is a land at
+// drawnLandShare (0.36, draw_for_land.go, revealed_lands.go), a milled one
+// at millLandShare (0.40, dredge.go, landfall.go), and a free cast off
+// the top hits at cheapSpellShare and uncappedSpellShare (unused_rows.go).
+// A 30-land deck and a 42-land deck were read the same, and so were the
+// first draw of a game and the fortieth, after twenty lands had been
+// played.
+//
+// The runner hands the policy its decklist once (aiseat.OwnDeckReader,
+// ADR 0247 §1). Each decision the library is that list less the bot's own
+// cards it can see outside the library (hand, graveyard, command zone,
+// battlefield, stack, exile, phased out), which is what a player who
+// built the deck knows. Cards that left the library unseen (an
+// opponent's face-down exile, a name the view spells differently) are
+// spread over what is left: the model is scaled to the library's count,
+// so it never holds more cards than the view says the library has.
+//
+// Nothing here reads another seat. An opponent's draws stay with the
+// public-information estimates (ADR 0247 §3; ADR 0246's counterChance).
+//
+// Off (DefaultConfig until measured, BaselineConfig, and the arena's
+// `heuristic-without:DrawsReadOwnLibrary`) every consumer keeps its
+// constant.
+
+// ownLibrary is the expected make-up of the bot's library: its size on
+// the view and the expected number of lands and of nonland cards at each
+// mana value in it.
+type ownLibrary struct {
+	lib   int
+	lands float64
+	// spellsAt[i] is the expected nonland cards of mana value i, the
+	// last one counting that value and above.
+	spellsAt [ownLibraryMaxMV + 1]float64
+}
+
+// ownLibraryMaxMV is the last mana value ownLibrary.spellsAt keeps apart.
+const ownLibraryMaxMV = 10
+
+// SetOwnDeck is aiseat.OwnDeckReader: the runner hands the policy its
+// seat's decklist before the first decision (ADR 0247 §1).
+func (p *Policy) SetOwnDeck(seat uuid.UUID, deck []aiseat.DeckCard) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.ownDeckSeat = seat.String()
+	p.ownDeck = append([]aiseat.DeckCard(nil), deck...)
+}
+
+// ownLibraryFor builds the decision's ownLibrary, or nil when the switch
+// is off, the policy was not told this seat's deck, or the view shows no
+// library to read.
+func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
+	if !p.cfg.DrawsReadOwnLibrary || len(p.ownDeck) == 0 || p.ownDeckSeat != st.me ||
+		st.seat == nil || st.seat.Library.Kind != "library" || st.seat.Library.Count <= 0 {
+		return nil
+	}
+	seen := map[string]int{}
+	count := func(z *protocol.ZoneView) {
+		for i := range z.Cards {
+			c := &z.Cards[i]
+			if c.IsToken || c.Name == "" || c.Owner != st.me {
+				continue
+			}
+			seen[c.Name]++
+		}
+	}
+	count(&st.seat.Hand)
+	count(&st.seat.Graveyard)
+	count(&st.seat.Command)
+	if st.view != nil {
+		count(&st.view.Battlefield)
+		count(&st.view.Stack)
+		count(&st.view.Exile)
+		count(&st.view.PhasedOut)
+	}
+	var lands, total float64
+	var spells [ownLibraryMaxMV + 1]float64
+	for _, d := range p.ownDeck {
+		left := d.Count - seen[d.Name]
+		if left <= 0 {
+			continue
+		}
+		total += float64(left)
+		if d.Land {
+			lands += float64(left)
+			continue
+		}
+		spells[min(max(d.ManaValue, 0), ownLibraryMaxMV)] += float64(left)
+	}
+	if total <= 0 {
+		return nil
+	}
+	lib := st.seat.Library.Count
+	scale := float64(lib) / total
+	m := &ownLibrary{lib: lib, lands: lands * scale}
+	for i := range spells {
+		m.spellsAt[i] = spells[i] * scale
+	}
+	return m
+}
+
+// landShare is the chance that one card of the library is a land.
+func (m *ownLibrary) landShare() float64 {
+	if m == nil || m.lib <= 0 {
+		return 0
+	}
+	return min(m.lands/float64(m.lib), 1)
+}
+
+// spellShare is the chance that one card of the library is a nonland
+// card of mana value maxMV or less, or of any mana value when maxMV < 0.
+func (m *ownLibrary) spellShare(maxMV int) float64 {
+	if m == nil || m.lib <= 0 {
+		return 0
+	}
+	if maxMV < 0 {
+		maxMV = ownLibraryMaxMV
+	}
+	var n float64
+	for i := 0; i <= min(maxMV, ownLibraryMaxMV); i++ {
+		n += m.spellsAt[i]
+	}
+	return min(n/float64(m.lib), 1)
+}
+
+// landCount is the lands the library is expected to hold, rounded.
+func (m *ownLibrary) landCount() int {
+	if m == nil {
+		return 0
+	}
+	return min(max(int(math.Round(m.lands)), 0), m.lib)
+}
+
+// landShareOr is the library's land share under the switch, and `base`
+// (the consumer's constant) without it.
+func (st *state) landShareOr(base float64) float64 {
+	if st.ownLib == nil {
+		return base
+	}
+	return st.ownLib.landShare()
+}
+
+// spellShareOr is the library's share of nonland cards of mana value
+// maxMV or less (any, for maxMV < 0) under the switch, and `base`
+// without it.
+func (st *state) spellShareOr(maxMV int, base float64) float64 {
+	if st.ownLib == nil {
+		return base
+	}
+	return st.ownLib.spellShare(maxMV)
+}
+
+// drawFindsLand is the chance that n cards drawn hold at least one land:
+// hypergeometric on the library under the switch, and independent draws
+// at `base` without it.
+func (st *state) drawFindsLand(n int, base float64) float64 {
+	if n <= 0 {
+		return 0
+	}
+	if st.ownLib == nil {
+		return 1 - math.Pow(1-base, float64(n))
+	}
+	return hypergeomAny(st.ownLib.lib, st.ownLib.landCount(), n)
+}
+
+// hypergeomAny is the chance that n cards taken from lib, `hits` of them
+// hits, hold at least one hit.
+func hypergeomAny(lib, hits, n int) float64 {
+	if lib <= 0 || hits <= 0 || n <= 0 {
+		return 0
+	}
+	n = min(n, lib)
+	miss := 1.0
+	for i := 0; i < n; i++ {
+		miss *= float64(lib-hits-i) / float64(lib-i)
+		if miss <= 0 {
+			return 1
+		}
+	}
+	return 1 - miss
+}

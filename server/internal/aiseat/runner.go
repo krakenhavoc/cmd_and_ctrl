@@ -230,6 +230,10 @@ type Runner struct {
 	bc     Broadcaster
 	log    *slog.Logger
 
+	// deckGiven is set once giveOwnDeck has run (ADR 0247 §1). The
+	// runner's goroutine only.
+	deckGiven bool
+
 	decisions, applied, rejected, fallbacks, passes atomic.Int64
 	improvisations, improvRefused                   atomic.Int64
 	rejMu                                           sync.Mutex
@@ -587,6 +591,8 @@ func (r *Runner) step(ctx context.Context) bool {
 				return true
 			}
 		}
+		// The seat's own decklist, once (own_deck.go, ADR 0247 §1).
+		r.giveOwnDeck()
 		// The decision, with the policy's view built from the seat's
 		// filtered projection only.
 		in := Input{

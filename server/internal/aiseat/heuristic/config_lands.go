@@ -530,6 +530,12 @@ type LandConfig struct {
 	// #8056). Off (the baseline and the arena's
 	// `heuristic-without:PriceRevealedLands`) it keeps its proxy price.
 	PriceRevealedLands bool
+	// DrawsReadOwnLibrary reads the bot's expected draws off its own
+	// decklist, less its own cards it can see, in place of the base rates
+	// drawnLandShare, millLandShare, cheapSpellShare and uncappedSpellShare
+	// (own_library.go, ADR 0247 §2, #8362). Off (the baseline and the
+	// arena's `heuristic-without:DrawsReadOwnLibrary`) the constants stand.
+	DrawsReadOwnLibrary bool
 	// ShockPayNeedsTarget leaves out of a shockland's "pay 2 life so it
 	// enters untapped?" a hand card whose spell needs a target it has none
 	// of now (handCardHasNoTarget, as LandSpellNeedsTarget reads the land
@@ -860,6 +866,7 @@ func landBaseline(c *LandConfig) {
 	c.CashSpareDrawLands = false
 	c.PriceSearchedLandDrop = false
 	c.PriceRevealedLands = false
+	c.DrawsReadOwnLibrary = false
 	c.ShockPayNeedsTarget = false
 	c.PutSeesLandSubtype = false
 	c.LandOnTopOfUncastable = false

@@ -1,0 +1,209 @@
+package aiseat_test
+
+import (
+	"context"
+	"math/rand/v2"
+	"sort"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/ws"
+)
+
+// own_deck_test.go holds ADR 0247 §1's fairness line: the decklist a bot
+// seat is told is its own deck and nothing else. No card another seat
+// owns, no library order, no token.
+
+// secretDeck is a deck whose every name is one no other test deck uses,
+// so a leak of it into another seat's list is visible by name.
+func secretDeck(owner uuid.UUID) []game.Card {
+	deck := []game.Card{}
+	cmdr := game.NewCommander("Secret Commander", owner)
+	cmdr.TypeLine = "Legendary Creature — Spy"
+	cmdr.ManaCost = "{2}{U}"
+	deck = append(deck, cmdr)
+	for i := 0; i < 14; i++ {
+		c := game.NewCard("Island", owner)
+		c.TypeLine = "Basic Land — Island"
+		deck = append(deck, c)
+	}
+	for i := 0; i < 16; i++ {
+		c := game.NewCard("Secret Plan", owner)
+		c.TypeLine = "Sorcery"
+		c.ManaCost = "{3}{U}"
+		deck = append(deck, c)
+	}
+	return deck
+}
+
+// newSecretRoom seats monoRedDeck at seat 0 and secretDeck at seat 1.
+func newSecretRoom(t *testing.T) *ws.Room {
+	t.Helper()
+	g := game.NewGame()
+	if _, err := g.AddPlayer("Bot0", monoRedDeck(uuid.Nil)); err != nil {
+		t.Fatalf("AddPlayer: %v", err)
+	}
+	if _, err := g.AddPlayer("Bot1", secretDeck(uuid.Nil)); err != nil {
+		t.Fatalf("AddPlayer: %v", err)
+	}
+	if err := g.Start(rand.New(rand.NewPCG(7, 8))); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	return ws.NewRoom(g, testLogger(), "")
+}
+
+var secretNames = map[string]bool{"Secret Commander": true, "Island": true, "Secret Plan": true}
+
+func checkOwnRedDeck(t *testing.T, deck []aiseat.DeckCard) {
+	t.Helper()
+	want := map[string]aiseat.DeckCard{
+		"Bear":           {Name: "Bear", ManaValue: 2, Count: 10},
+		"Commander Bear": {Name: "Commander Bear", ManaValue: 3, Count: 1},
+		"Lightning Bolt": {Name: "Lightning Bolt", ManaValue: 1, Count: 6},
+		"Mountain":       {Name: "Mountain", Land: true, Count: 14},
+	}
+	if !sort.SliceIsSorted(deck, func(i, j int) bool { return deck[i].Name < deck[j].Name }) {
+		t.Errorf("the list is not sorted by name, so it could carry an order: %+v", deck)
+	}
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range deck {
+		if secretNames[d.Name] {
+			t.Errorf("another seat's card %q reached this seat's decklist", d.Name)
+		}
+		if _, dup := got[d.Name]; dup {
+			t.Errorf("%q is listed twice", d.Name)
+		}
+		got[d.Name] = d
+	}
+	if len(got) != len(want) {
+		t.Errorf("decklist = %+v, want %+v", deck, want)
+	}
+	for name, w := range want {
+		if got[name] != w {
+			t.Errorf("%s = %+v, want %+v", name, got[name], w)
+		}
+	}
+}
+
+// TestOwnDeckOfIsTheSeatsOwnCardsOnly: the list counts every card the
+// seat owns wherever it is, and no card another seat owns, even one in
+// the seat's own hand; tokens are not part of a deck.
+func TestOwnDeckOfIsTheSeatsOwnCardsOnly(t *testing.T) {
+	room := newSecretRoom(t)
+	g := room.Game
+	me, them := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		// One of the other seat's library cards in this seat's hand (a
+		// steal), and a token this seat owns on the battlefield.
+		stolen := them.Library.Cards[0]
+		them.Library.Cards = them.Library.Cards[1:]
+		me.Hand.Cards = append(me.Hand.Cards, stolen)
+		tok := game.NewCard("Goblin", me.ID)
+		tok.TypeLine = "Token Creature — Goblin"
+		g.Battlefield.Cards = append(g.Battlefield.Cards, tok)
+		// And one of this seat's cards in exile: still its own.
+		mine := me.Library.Cards[0]
+		me.Library.Cards = me.Library.Cards[1:]
+		g.Exile.Cards = append(g.Exile.Cards, mine)
+	})
+	checkOwnRedDeck(t, aiseat.OwnDeckOf(g, me.ID))
+	for _, d := range aiseat.OwnDeckOf(g, them.ID) {
+		if !secretNames[d.Name] {
+			t.Errorf("seat 1's list holds %q, which it does not own", d.Name)
+		}
+	}
+	if got := aiseat.OwnDeckOf(g, uuid.New()); len(got) != 0 {
+		t.Errorf("a seat that is not at the table is told %+v", got)
+	}
+}
+
+// TestOwnDeckOfDoesNotDependOnLibraryOrder: two shuffles of the same
+// deck give the same list, so the list says nothing about the order.
+func TestOwnDeckOfDoesNotDependOnLibraryOrder(t *testing.T) {
+	a, b := newSecretRoom(t).Game, newSecretRoom(t).Game
+	b.WithWriteLock(func() {
+		lib := b.Seats[0].Library.Cards
+		for i, j := 0, len(lib)-1; i < j; i, j = i+1, j-1 {
+			lib[i], lib[j] = lib[j], lib[i]
+		}
+	})
+	da, db := aiseat.OwnDeckOf(a, a.Seats[0].ID), aiseat.OwnDeckOf(b, b.Seats[0].ID)
+	if len(da) != len(db) {
+		t.Fatalf("%+v != %+v", da, db)
+	}
+	for i := range da {
+		if da[i] != db[i] {
+			t.Errorf("entry %d: %+v != %+v", i, da[i], db[i])
+		}
+	}
+}
+
+// deckReader is a scripted policy that records SetOwnDeck.
+type deckReader struct {
+	scripted
+	mu    sync.Mutex
+	calls int
+	seat  uuid.UUID
+	deck  []aiseat.DeckCard
+	early bool // SetOwnDeck came after a decision
+	dec   int
+}
+
+func (d *deckReader) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
+	d.mu.Lock()
+	d.dec++
+	d.mu.Unlock()
+	return d.scripted.Decide(ctx, in)
+}
+
+func (d *deckReader) SetOwnDeck(seat uuid.UUID, deck []aiseat.DeckCard) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.calls++
+	d.seat, d.deck = seat, deck
+	d.early = d.dec > 0
+}
+
+// wrapped is a wrapper policy, as rules.Filter and model.Policy are.
+type wrapped struct{ inner aiseat.Policy }
+
+func (w wrapped) Name() string { return "wrapped" }
+func (w wrapped) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, error) {
+	return w.inner.Decide(ctx, in)
+}
+func (w wrapped) Unwrap() aiseat.Policy { return w.inner }
+
+// TestRunnerTellsThePolicyItsOwnDeckOnce: through a wrapper, before its
+// first decision, once, with its own seat and its own cards only.
+func TestRunnerTellsThePolicyItsOwnDeckOnce(t *testing.T) {
+	room := newSecretRoom(t)
+	g := room.Game
+	bot := g.Seats[0]
+	pol := &deckReader{scripted: scripted{prefer: []string{"Keep"}}}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	startBot(t, ctx, room, bot.ID, wrapped{inner: pol}, aiseat.Config{MaxThink: time.Second}, nil, testLogger())
+	waitFor(t, "a decision", func() bool {
+		pol.mu.Lock()
+		defer pol.mu.Unlock()
+		return pol.dec >= 1
+	})
+	waitFor(t, "the hand kept", func() bool { return handKept(g, bot.ID) })
+	pol.mu.Lock()
+	defer pol.mu.Unlock()
+	if pol.calls != 1 {
+		t.Fatalf("SetOwnDeck called %d times, want 1", pol.calls)
+	}
+	if pol.early {
+		t.Errorf("SetOwnDeck came after the first decision")
+	}
+	if pol.seat != bot.ID {
+		t.Errorf("told seat %s, want %s", pol.seat, bot.ID)
+	}
+	checkOwnRedDeck(t, pol.deck)
+}

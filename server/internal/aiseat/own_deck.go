@@ -1,0 +1,115 @@
+package aiseat
+
+import (
+	"sort"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// own_deck.go is ADR 0247 §1 (#8362): a bot seat is told its own
+// decklist, once, the way a player who sleeved the deck knows it.
+//
+// A policy reads the seat's filtered view and nothing else (ADR 0033 §3),
+// and the view shows the library as a count. A human in the seat knows
+// more than that: they built the deck, so they know which cards are
+// still in the library by taking the ones they can see away from the
+// list. OwnDeckReader is the one channel that carries that knowledge to
+// a policy, and it carries exactly the list:
+//
+//   - only the cards the seat OWNS (CR 108.3), never another seat's;
+//   - as a multiset sorted by name, so the library's order, and which
+//     cards are in the library rather than elsewhere, cannot be read
+//     from it;
+//   - once, at the seat's first decision, so it says nothing about how
+//     the game has moved the cards since.
+//
+// Tokens are not part of a deck and are left out. The policy works out
+// what its library still holds from the list and its own view
+// (heuristic/own_library.go); nothing here is re-read during the game.
+
+// DeckCard is one distinct card of a seat's own deck: its name as the
+// view shows it, whether it is a land, its mana value, and how many
+// copies the deck holds.
+type DeckCard struct {
+	Name      string
+	Land      bool
+	ManaValue int
+	Count     int
+}
+
+// OwnDeckReader is an optional Policy extension (ADR 0247 §1): a policy
+// that implements it is handed its seat's own decklist before its first
+// decision. A policy that does not implement it is never told.
+type OwnDeckReader interface {
+	SetOwnDeck(seat uuid.UUID, deck []DeckCard)
+}
+
+// OwnDeckOf is the decklist of the cards seat owns in g: every non-token
+// card it owns, in any zone, grouped by name and sorted. It takes the
+// game's read lock.
+//
+// It reads the zones the game holds, not the deck the lobby was given,
+// so a seat installed mid-game (a stand-in) is told the same list. A
+// card another seat owns is never counted, wherever it is: the
+// fairness tests in own_deck_test.go hold that.
+func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
+	if g == nil {
+		return nil
+	}
+	byName := map[string]*DeckCard{}
+	add := func(z *game.Zone) {
+		if z == nil {
+			return
+		}
+		for i := range z.Cards {
+			c := &z.Cards[i]
+			if c.Owner != seat || c.IsToken() || c.Name == "" {
+				continue
+			}
+			d := byName[c.Name]
+			if d == nil {
+				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue()}
+				byName[c.Name] = d
+			}
+			d.Count++
+		}
+	}
+	g.ReadSnapshot(func() {
+		for _, p := range g.Seats {
+			if p == nil || p.ID != seat {
+				continue
+			}
+			add(p.Library)
+			add(p.Hand)
+			add(p.Graveyard)
+			add(p.Command)
+		}
+		add(g.Battlefield)
+		add(g.Stack)
+		add(g.Exile)
+		add(g.PhasedOut)
+	})
+	out := make([]DeckCard, 0, len(byName))
+	for _, d := range byName {
+		out = append(out, *d)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
+	return out
+}
+
+// giveOwnDeck hands the policy its seat's decklist at the first
+// decision, when the game has dealt its cards. It runs on the runner's
+// goroutine only.
+func (r *Runner) giveOwnDeck() {
+	if r.deckGiven {
+		return
+	}
+	r.deckGiven = true
+	reader, ok := Capability[OwnDeckReader](r.policy)
+	if !ok || r.room == nil {
+		return
+	}
+	reader.SetOwnDeck(r.seat, OwnDeckOf(r.room.Game, r.seat))
+}
