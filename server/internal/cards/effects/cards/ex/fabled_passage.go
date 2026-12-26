@@ -35,8 +35,9 @@ func init() {
 		Name:         "Fabled Passage",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Then if you control four or more lands, untap that land.",
-			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 1},
+			Label: "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Then if you control four or more lands, untap that land.",
+			// #8482: its land untaps once it is the fourth.
+			Purpose: game.Purpose{Answers: game.AnswerValue, Lands: 1, LandsUntappedAtLands: 4},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Effect:  fabledPassageFetch,
 		}},

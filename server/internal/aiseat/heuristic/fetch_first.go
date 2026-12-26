@@ -69,12 +69,13 @@ func (p *Policy) untappedFetch(st *state, m legal.Move) bool {
 	}
 	src := st.bf[ap.SourceCardID]
 	row := rowAt(src, ap.AbilityIndex)
-	if src == nil || row == nil || row.Purpose == nil || row.Purpose.LandsUntapped <= 0 {
+	if src == nil || row == nil || row.Purpose == nil {
 		return false
 	}
 	var ps purposeSet
 	ps.add(row.Purpose)
-	return st.fetchRow(src, row, ps)
+	// #8482 (fetch_untap_at_lands.go): or Fabled Passage's at four lands.
+	return p.fetchLandsUntapped(st, src, row, ps) > 0 && st.fetchRow(src, row, ps)
 }
 
 // uncastableInHand reports whether a nonland card in the bot's hand or

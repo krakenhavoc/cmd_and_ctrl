@@ -710,6 +710,12 @@ type Purpose struct {
 	// it fetches still enters tapped, which the reader cannot know
 	// before the search.
 	LandsUntapped int
+	// LandsUntappedAtLands is the land count at which the Lands that
+	// enter tapped are untapped after all: Fabled Passage's "then if you
+	// control four or more lands, untap that land" is 4, with the found
+	// land counted and the sacrificed Passage not (#8482). Zero when no
+	// such clause; the reader compares it with the board.
+	LandsUntappedAtLands int
 	// RefundsLands is the N of "untap up to N lands", the free-spell
 	// cycle's clause (#6767): Frantic Search 3, Snap 2, or a permanent's
 	// enters trigger, Peregrine Drake 5. The turn plan counts the lands'

@@ -660,6 +660,19 @@ func TestFabledPassageUntapsAtFourLands(t *testing.T) {
 	}
 }
 
+// #8482: the row declares the four lands at which its land untaps, which
+// the bot's fetch timing reads, and counts that land as tapped otherwise.
+func TestFabledPassageDeclaresItsUntapAtFourLands(t *testing.T) {
+	spec, ok := effects.Lookup(effectstest.FabledPassageOracle)
+	if !ok || len(spec.Activated) != 1 {
+		t.Fatalf("Fabled Passage is not registered with one activated row")
+	}
+	p := spec.Activated[0].Purpose
+	if p.Lands != 1 || p.LandsUntapped != 0 || p.LandsUntappedAtLands != 4 {
+		t.Errorf("purpose lands %d, untapped %d, untapped at %d lands; want 1, 0 and 4", p.Lands, p.LandsUntapped, p.LandsUntappedAtLands)
+	}
+}
+
 // The cost is tap + sacrifice and nothing else — no life, unlike the
 // Zendikar fetchlands. A stray component would make the card worse
 // than printed; a missing one, better.

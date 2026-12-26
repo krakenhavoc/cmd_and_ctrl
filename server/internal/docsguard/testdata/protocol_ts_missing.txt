@@ -124,6 +124,7 @@ PurposeView.land_entry_basics_at_least
 PurposeView.land_entry_other_lands_at_least
 PurposeView.land_entry_unless_land_types
 PurposeView.lands_from_hand
+PurposeView.lands_untapped_at_lands
 PurposeView.lose_life_that_much
 PurposeView.loses_life_target_mana_value
 PurposeView.manifests

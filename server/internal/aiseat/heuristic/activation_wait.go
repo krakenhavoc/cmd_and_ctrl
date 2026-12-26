@@ -141,7 +141,8 @@ func (p *Policy) fetchNeededNow(st *state, moves []legal.Move, src *protocol.Car
 	if st.landfallPayoff(p.cfg) > 0 || st.landfallCastOnOffer(moves) {
 		return true
 	}
-	n := ps.landsUntapped
+	// #8482 (fetch_untap_at_lands.go): Fabled Passage's at four lands.
+	n := p.fetchLandsUntapped(st, src, row, ps)
 	if n <= 0 {
 		return false
 	}

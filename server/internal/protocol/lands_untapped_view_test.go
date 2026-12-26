@@ -43,3 +43,18 @@ func TestPurposeViewCarriesRefundsLands(t *testing.T) {
 		t.Error("refunds_lands alone is priced")
 	}
 }
+
+// #8482: Fabled Passage's "untap that land" at four lands rides the
+// purpose as `lands_untapped_at_lands`, beside its one land.
+func TestPurposeViewCarriesLandsUntappedAtLands(t *testing.T) {
+	b, err := json.Marshal(viewOfPurpose(game.Purpose{Lands: 1, LandsUntappedAtLands: 4}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(b); got != `{"lands":1,"lands_untapped_at_lands":4}` {
+		t.Errorf("wire = %s", got)
+	}
+	if v := viewOfPurpose(game.Purpose{LandsUntappedAtLands: 4}); v != nil && v.Priced() {
+		t.Error("lands_untapped_at_lands alone is priced")
+	}
+}
