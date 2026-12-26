@@ -694,7 +694,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 			read = append(read, s)
 		}
 		t.rider += int(s.RiderRank)
-		if s.Keep != keepPlain {
+		if s.keepLike() {
 			sc.keep++
 		}
 	}

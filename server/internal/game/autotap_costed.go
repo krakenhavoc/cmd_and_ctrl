@@ -305,7 +305,18 @@ func cheapSource(s tapSource) bool { return !dearSource(s) }
 // plainSource is the candidate filter of #6834's costed retry: a cheap
 // candidate (cheapSource) with no Keep rank (#6690), so the plan it
 // finds leaves every utility land, rock and mana creature untapped.
-func plainSource(s tapSource) bool { return cheapSource(s) && s.Keep == keepPlain }
+// tap63 (#8484): nor a row that removes a counter (keepLike), so the
+// retry does not trade Birds of Paradise's tap for a Vivid land's charge
+// counter.
+func plainSource(s tapSource) bool { return cheapSource(s) && !s.keepLike() }
+
+// keepLike reports whether booking the candidate spends what #6690's Keep
+// steps weigh: a tap of a utility source or a mana creature (Keep), or a
+// counter removed from its source (SpendsCounter, tap63 #8484). A tap
+// comes back next turn and a counter does not, so a counter row counts
+// at least as dear as a Keep source, and between the two the order
+// (SpendsCounter above Keep in both comparators) decides.
+func (s tapSource) keepLike() bool { return s.Keep != keepPlain || s.SpendsCounter }
 
 // autoTapCostedKeepingLocked is autoTapCostedLocked over the candidates
 // `keep` accepts (every candidate when it is nil). #6779's retry passes
