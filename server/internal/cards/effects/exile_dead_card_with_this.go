@@ -54,3 +54,22 @@ func (ExileDeadCardReturnOthers) Apply(ctx *Context) error {
 func (ExileDeadCardReturnOthers) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintExileDeadCardWithSource}, true
 }
+
+// ExileTheDiscardedCard is "exile that card from your graveyard" on a
+// "whenever you discard a card" row (Bag of Holding, Currency Converter):
+// the card the triggering discard names, exiled linked to the item's
+// source while it is still the object that was discarded
+// (ExileFromGraveyardIfStillThere, CR 400.7, CR 607.2a). Its footprint is
+// game.FootprintExileDiscardedCard (ADR 0018, #8508).
+type ExileTheDiscardedCard struct{}
+
+func (ExileTheDiscardedCard) Apply(ctx *Context) error {
+	if ctx.Item == nil || ctx.Item.Trigger == nil || ctx.Item.Trigger.Event.Kind != game.EventDiscardCard {
+		return nil
+	}
+	return ExileFromGraveyardIfStillThere(ctx.Game, ctx.Item, ctx.Item.Trigger.Event.CardID)
+}
+
+func (ExileTheDiscardedCard) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintExileDiscardedCard}, true
+}

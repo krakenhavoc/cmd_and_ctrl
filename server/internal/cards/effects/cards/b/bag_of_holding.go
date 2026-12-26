@@ -56,12 +56,8 @@ func init() {
 			},
 			Key:     bagOfHoldingExileLabel,
 			Purpose: game.Purpose{ExilesDiscard: game.ExilesDiscardAlways},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				return effects.ExileFromGraveyardIfStillThere(g, item, item.Trigger.Event.CardID)
-			},
+			// A Do step that declares its footprint (#8508).
+			Effect: effects.Do(effects.ExileTheDiscardedCard{}),
 		}},
 		Activated: []effects.ActivatedAbility{
 			{

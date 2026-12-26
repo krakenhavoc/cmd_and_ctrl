@@ -364,6 +364,19 @@ const (
 	// depends on the order. The graveyards of the dead card's owner and
 	// of each returned card's owner are touched beyond a draw.
 	FootprintExileDeadCardWithSource FootprintKind = "exile_dead_card_with_source"
+	// FootprintExileDiscardedCard: the card whose discard triggered the
+	// item (Trigger.Event.CardID on an EventDiscardCard) is exiled from
+	// its graveyard, linked to the item's source, if it is still the
+	// object that was discarded (Bag of Holding's and Currency
+	// Converter's "exile that card from your graveyard", #8508). The card
+	// and the source are read, the card is written while it is in a
+	// graveyard, and so is the source while it is on the battlefield: two
+	// such items of one discard tie on the card, since the first to
+	// resolve takes it and links it to its own source. The card's
+	// owner's graveyard is touched beyond a draw, so a reader of
+	// graveyards ties. An exiled graveyard card was already public, so
+	// the step reveals nothing.
+	FootprintExileDiscardedCard FootprintKind = "exile_discarded_card"
 	// FootprintDamagedPlayerMills: the player the triggering damage was
 	// dealt to, the item's Trigger.Event.Target on an EventDealDamage,
 	// mills N cards (Sword of Body and Mind's "that player mills ten
@@ -2554,7 +2567,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
 		default:
 			return true
@@ -2580,7 +2593,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileDiscardedCard, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintDamagedPlayerExilesTop:
 		case FootprintAddMana:
@@ -3011,6 +3024,30 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[target] |= lifeDown
 		a.lifeLoss[target] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintExileDiscardedCard:
+		// The discarded card, from the triggering discard. No discard,
+		// or one that names no card: refused. It is exiled only from a
+		// graveyard, so it is written only while it is in one.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventDiscardCard || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		card := t.Trigger.Event.CardID
+		a.reads[card] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(card); ok {
+			if z := g.findCardZoneLocked(card); z != nil && z.Kind == ZoneGraveyard {
+				a.writes[card] = true
+				a.cards[c.Owner] = true
+				a.beyondDraw[c.Owner] = true
+			}
+		}
+		// The exile is linked to the source (CR 607.2a).
+		src := t.SourceCardID
+		a.reads[src] = true
+		if z := g.findCardZoneLocked(src); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[src] = true
+		}
+		a.emit(EventZoneMove)
 	case FootprintExileDeadCardWithSource:
 		// The dead card, from the triggering exit. No exit, or one that
 		// names no card: refused. It is exiled only from a graveyard, so
