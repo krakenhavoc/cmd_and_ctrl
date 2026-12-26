@@ -668,6 +668,13 @@ type BodyConfig struct {
 	// arena's `heuristic-without:CounterWaitCountsQueue`) each key spell
 	// meets the one-turn test alone, and both wait.
 	CounterWaitCountsQueue bool
+	// CounterHoldActivatesLoyalty lets a key spell held for a later turn
+	// by WaryOfOpenCounters take the best loyalty activation priced over
+	// PassThreshold before its pass (counter_wary_activate.go, #8619): no
+	// counter answers an activation, and the turn's activation is lost
+	// with the main phase. Off (the baseline and the arena's
+	// `heuristic-without:CounterHoldActivatesLoyalty`) the hold passes.
+	CounterHoldActivatesLoyalty bool
 	// CounterWarByStake keeps a counter that would only protect a spell
 	// of the bot's from an opponent's counter when that spell's stake,
 	// what it would do for the bot, is below the KeepCounterThreat bar
@@ -1129,6 +1136,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.ReadKnownCounters = true
 	// #8459: and two waiting key spells count the turn's queue.
 	c.CounterWaitCountsQueue = true
+	c.CounterHoldActivatesLoyalty = true
 	// #8483: and a counter war is fought only over a spell worth it.
 	c.CounterWarByStake = true
 	// #6612: a buff Aura is worth a share of its host.
@@ -1311,6 +1319,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.WaryOfOpenCounters = false
 	c.ReadKnownCounters = false
 	c.CounterWaitCountsQueue = false
+	c.CounterHoldActivatesLoyalty = false
 	c.CounterWarByStake = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false
