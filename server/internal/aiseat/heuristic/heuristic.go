@@ -731,6 +731,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		st.mates = teamMates(v, st.me)
 		if st.mates != nil {
 			st.teams = seatTeams(v)
+			st.evals = withTeammates(st.evals, st.mates)
 		}
 	}
 	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)

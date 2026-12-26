@@ -131,3 +131,27 @@ func TestTheOtherDefenderBlocksForItsTeammate(t *testing.T) {
 		t.Errorf("switch off chose %q, want the open seat; the test no longer shows the difference", got)
 	}
 }
+
+// var2hg3's first 2HG arena game (seed 2, round 9): the bot Bolted its
+// own teammate, the seat its declared-purpose damage read as an opponent
+// in reach. The team's 3 life is the bot's own: the Bolt goes at the
+// other team.
+func TestBurnNeverGoesAtTheTeammate(t *testing.T) {
+	bolt := spell(cardID(20), 0, "Lightning Bolt", "{R}")
+	bolt.TargetMode = "any"
+	dmg := []protocol.TargetPurposeView{{Slot: 0, Damage: 3}}
+	bolt.Purpose = &protocol.PurposeView{Targets: &dmg}
+	seats := teamSeats(3, 30)
+	seats[0].Hand.Cards = []protocol.CardView{bolt}
+	v := newView(seats, withBattlefield(land(cardID(100), 0)), withTurn(9, 0, "precombat_main"))
+	v.Turn.PriorityHolder = 0
+	in := input(0, v, passMove(0),
+		castMove(t, 0, bolt.InstanceID, "Bolt Seat1", playerTarget(1)),
+		castMove(t, 0, bolt.InstanceID, "Bolt Seat2", playerTarget(2)))
+	if got := chose(t, in, decide(t, teamPolicy(true), in)); got == "Bolt Seat1" {
+		t.Errorf("chose %q, want no Bolt at the teammate", got)
+	}
+	if got := chose(t, in, decide(t, teamPolicy(false), in)); got != "Bolt Seat1" {
+		t.Errorf("switch off chose %q, want the teammate in reach; the test no longer shows the difference", got)
+	}
+}

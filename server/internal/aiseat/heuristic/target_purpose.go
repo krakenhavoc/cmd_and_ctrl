@@ -490,6 +490,9 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 			// purposeValue counts it for an untargeted loot.
 			x += st.resolutionDiscardPayoff(p.cfg, g.discards, self)
 			x -= st.w.MarginalLife(e.Life) * float64(g.damage)
+		} else if st.mate(seat) {
+			// #8521 (teams.go): the teammate's life is the bot's.
+			x -= st.w.MarginalLife(e.Life) * float64(g.damage)
 		} else {
 			x -= p.cfg.DamageToOpponent * float64(g.damage)
 			// #6763 (target_outcomes.go): damage at a seat in danger
@@ -504,7 +507,7 @@ func (p *Policy) giftsValue(st *state, gifts map[string]*giftAmounts, self *prot
 		// deals damage is read this way (DamageByLethality); a life loss
 		// alone keeps the low-life penalty lifeChange prices.
 		if g.damage > 0 && !e.CantLoseLife && g.damage+g.lifeLoss-g.lifeGain >= e.Life {
-			if seat == st.me {
+			if st.ally(seat) {
 				lethal -= p.cfg.LethalBonus
 			} else {
 				lethal += p.cfg.LethalBonus

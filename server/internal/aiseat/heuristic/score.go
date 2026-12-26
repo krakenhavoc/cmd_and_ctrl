@@ -336,6 +336,10 @@ type SeatEval struct {
 	Hand       int
 	Library    int
 	Eliminated bool
+	// Teammate marks the evaluating bot's teammate at a team table
+	// (teams.go, Config.TeamAware): ScoreEval counts its Strength with
+	// the bot's own rather than against it (CR 102.3, 810.8a).
+	Teammate bool
 
 	// CantLoseLife is true while 0 or less life can't make this seat
 	// lose the game (PlayerView.cant_lose includes "life" — a
@@ -1072,8 +1076,14 @@ func (w Weights) ScoreEval(evals map[string]*SeatEval, perspective string) float
 	var buf [8]float64
 	vals := buf[:0]
 	var max float64
+	own := me.Strength
 	for id, e := range evals {
 		if id == perspective || e.Eliminated {
+			continue
+		}
+		if e.Teammate {
+			// teams.go: the team wins or loses as one (CR 810.8a).
+			own += e.Strength
 			continue
 		}
 		vals = append(vals, e.Strength)
@@ -1088,14 +1098,14 @@ func (w Weights) ScoreEval(evals map[string]*SeatEval, perspective string) float
 	}
 	n := len(vals)
 	if n == 0 {
-		return me.Strength
+		return own
 	}
 	if n == 1 && w.lastOpponentOnce {
 		// #8116, ADR 0126 §4 (amended 2026-12-26): heads-up the mean and
 		// the max are the same seat, so it is counted once.
-		return me.Strength - w.OpponentMean*max
+		return own - w.OpponentMean*max
 	}
-	return me.Strength - w.OpponentMean*(sum/float64(n)) - w.OpponentMax*max
+	return own - w.OpponentMean*(sum/float64(n)) - w.OpponentMax*max
 }
 
 // Threat ranks an opponent as a place to point damage and removal:
