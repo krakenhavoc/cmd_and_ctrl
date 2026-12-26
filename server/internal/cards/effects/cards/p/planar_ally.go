@@ -19,7 +19,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks(effects.VentureLabel("Planar Ally"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks(effects.VentureLabel("Planar Ally"), effects.Venture),
+				game.Purpose{Fires: game.FiresSelfAttacks, Ventures: 1}),
 		},
 	})
 }

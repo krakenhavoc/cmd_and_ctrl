@@ -1,6 +1,10 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"slices"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // race_gang.go is Config.RaceFindsGangKill (#7545): the race's model of
 // the defender sees a gang block that kills the attacker worth the most.
@@ -39,7 +43,7 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 		if d.blockedMine[a.InstanceID] && !d.survives(st, def.ID, a) {
 			continue
 		}
-		gang := p.anchoredGang(st, def, a, blockers)
+		gang := p.anchoredGang(st, def, a, blockers, false)
 		if gang == nil {
 			continue
 		}
@@ -61,7 +65,7 @@ func (p *Policy) gangTheBest(st *state, def *SeatEval, swing, blockers []*protoc
 // anchoredGang is the cheapest group of blockers, by index, that kills a
 // for less than it is worth with one of them living through a's damage
 // alone. Nil when there is none.
-func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, blockers []*protocol.CardView) []int {
+func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, blockers []*protocol.CardView, menaceJoins bool) []int {
 	var could []int
 	for bi, b := range blockers {
 		if couldBlock(st, def.ID, a, b) {
@@ -93,6 +97,13 @@ func (p *Policy) anchoredGang(st *state, def *SeatEval, a *protocol.CardView, bl
 			}
 			for _, j := range join {
 				gang, have = append(gang, at[j]), append(have, cands[j])
+			}
+		}
+		if menace && len(gang) < 2 && menaceJoins {
+			// #8490: one blocker kills it, but menace needs a second
+			// (CR 702.111b): the one that costs least joins.
+			if j := st.menaceJoin(a, have, blockers, could, bi); j >= 0 {
+				gang, have = append(gang, j), append(have, blockers[j])
 			}
 		}
 		if menace && len(gang) < 2 {
@@ -134,4 +145,21 @@ func (p *Policy) defenceValue(st *state, def *SeatEval, swing []*protocol.CardVi
 		}
 	}
 	return v
+}
+
+// menaceJoin is the blocker out of could, other than bi, whose joining
+// the block on menace attacker a costs the defender least (lossValue),
+// or -1 when there is none (#8490, Config.MenaceGangJoins).
+func (st *state) menaceJoin(a *protocol.CardView, have, blockers []*protocol.CardView, could []int, bi int) int {
+	best, bestCost := -1, 0.0
+	for _, ci := range could {
+		if ci == bi {
+			continue
+		}
+		cost := st.lossValue(a, append(slices.Clone(have), blockers[ci]))
+		if best < 0 || cost < bestCost {
+			best, bestCost = ci, cost
+		}
+	}
+	return best
 }

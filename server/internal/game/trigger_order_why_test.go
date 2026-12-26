@@ -87,6 +87,10 @@ func TestEveryTriggerOrderReasonHasASentence(t *testing.T) {
 		TriggerOrderReasonMonarch: {
 			{"", triggerOrderWhy{reason: TriggerOrderReasonMonarch}, "These triggers both make you the monarch."},
 		},
+		TriggerOrderReasonMana: {
+			{"both", triggerOrderWhy{reason: TriggerOrderReasonMana, both: true}, "These triggers both ask a player to pay mana."},
+			{"one", triggerOrderWhy{reason: TriggerOrderReasonMana}, "One of these triggers asks a player to pay mana, and another changes what they can pay with."},
+		},
 		TriggerOrderReasonCharacteristic: {
 			{"copies of one trigger", triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: "Righteous Valkyrie", life: lifeUp, identical: true},
 				"The first life gain can change Righteous Valkyrie's bonus, which another trigger counts."},

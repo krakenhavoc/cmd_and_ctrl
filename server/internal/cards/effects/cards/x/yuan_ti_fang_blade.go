@@ -20,7 +20,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"deathtouch"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Yuan-Ti Fang-Blade"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Yuan-Ti Fang-Blade"), effects.Venture),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Ventures: 1}),
 		},
 	})
 }

@@ -1790,6 +1790,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 	}
 	var v float64
+	// effectV is what the resolved spell itself is worth, which each
+	// storm copy repeats (#8334, storm_copies.go).
+	var effectV float64
 	reason := "cast"
 	if cp.AlternativeCost != "" {
 		reason = "cast (" + cp.AlternativeCost + ")"
@@ -1864,7 +1867,8 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// permanents keeps none of its own value (helpful_cast_pick.go).
 			// #7635: a face-down cast at the body it turns up as
 			// (face_down_counters.go).
-			v += p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			effectV = p.resolvedValueFor(st, p.faceDownBody(st, card, cp), cp.XValue, ps, false, len(targets) > 0)
+			v += effectV
 		}
 		// #6594: a team pump on the card is worth the attack it makes
 		// this turn, and the kill (finisher.go).
@@ -2242,6 +2246,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		}
 	}
 	v += targetV
+	// #8334: and each copy storm makes of it (storm_copies.go).
+	if sv := p.stormCopiesValue(st, card, effectV, targetV); sv > 0 {
+		v += sv
+		reason += " (with its storm copies)"
+	}
 	// #4976: Hatred's X is paid in life and is the +X/+0 priced above.
 	if life, refuse := p.pumpXLifeCost(st, card, cp, targets); refuse {
 		return suicideValue, "cast declined: the life its X pays would take it below the floor"

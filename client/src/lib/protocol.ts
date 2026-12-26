@@ -3586,6 +3586,10 @@ export interface PlayerView {
   // grant is already summed in. Normally 1 / 0.
   land_drops_per_turn?: number;
   lands_played_this_turn?: number;
+  // #8334: how many spells this seat has cast this turn (copies are
+  // not cast, CR 707.10). Absent at 0. Storm (CR 702.40a) counts the
+  // spells every seat cast before it this turn.
+  spells_cast_this_turn?: number;
   // S15: per-player mana pool, in insertion order, as runs of one
   // colour (#3041): `color` is an uppercase mana letter ("W", "U",
   // "B", "R", "G", "C") and `count` how many of it sit together.

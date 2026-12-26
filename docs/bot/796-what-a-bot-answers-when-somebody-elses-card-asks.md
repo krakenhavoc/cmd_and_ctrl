@@ -268,7 +268,14 @@ an opponent's return puts it "under your control", or a waiting trigger in
 "… — return <its name>" (Supernatural Stamina, undying). Sent home, it would
 be a new object (CR 400.7), the return would find nothing, and the next cast
 from the command zone would cost {2} more (CR 903.8). Off with
-`heuristic-without:CommanderAwaitsReturn`.
+`heuristic-without:CommanderAwaitsReturn`. One delayed record is not a
+return owed (`CommanderSkipsLeavesReturns`, #8481): an "until it leaves the
+battlefield" exile (CR 610.3, a record with no `at` and no `on`) whose source
+is an opponent's permanent that isn't a Saga, such as Grasp of Fate. That
+return waits on the opponent's own permanent leaving, so the commander goes
+home. A Saga leaves after its last chapter and the bot's own source is its own
+to remove, so both still wait. Off with
+`heuristic-without:CommanderSkipsLeavesReturns`.
 
 **The other "may" replacements (`optional_replacement`, `entry_pay_life`,
 `copy_target`, #2390).** Until #2390 the heuristic said yes to every

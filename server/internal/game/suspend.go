@@ -251,7 +251,9 @@ func SuspendLastCounterTrigger() TriggeredAbility {
 	return TriggeredAbility{
 		Zones:   []ZoneKind{ZoneExile},
 		Watches: []EventKind{EventCounterPlaced},
-		Key:     SuspendFreeCastLabel,
+		// #8477: it sees only the counters removed from this card.
+		CounterWatch: CounterWatch{OnSelf: true},
+		Key:          SuspendFreeCastLabel,
 		AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
 			return ev.Target == source.InstanceID && ev.Label == CounterTime && ev.Amount == 0
 		},

@@ -28,7 +28,9 @@ func init() {
 			}, "first strike"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks(effects.VentureLabel("Triumphant Adventurer"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks(effects.VentureLabel("Triumphant Adventurer"), effects.Venture),
+				game.Purpose{Fires: game.FiresSelfAttacks, Ventures: 1}),
 		},
 	})
 }

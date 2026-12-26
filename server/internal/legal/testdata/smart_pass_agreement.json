@@ -26249,7 +26249,8 @@
           "undos_remaining": 1,
           "max_hand_size": 7,
           "land_drops_per_turn": 1,
-          "lands_played_this_turn": 0
+          "lands_played_this_turn": 0,
+          "spells_cast_this_turn": 3
         }
       ],
       "battlefield": {
@@ -42821,7 +42822,8 @@
           "undos_remaining": 1,
           "max_hand_size": 7,
           "land_drops_per_turn": 1,
-          "lands_played_this_turn": 0
+          "lands_played_this_turn": 0,
+          "spells_cast_this_turn": 1
         },
         {
           "id": "00000466-0000-4000-8000-000000000000",
@@ -43531,7 +43533,8 @@
           "undos_remaining": 1,
           "max_hand_size": 7,
           "land_drops_per_turn": 1,
-          "lands_played_this_turn": 0
+          "lands_played_this_turn": 0,
+          "spells_cast_this_turn": 1
         },
         {
           "id": "00000466-0000-4000-8000-000000000000",

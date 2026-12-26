@@ -20,7 +20,9 @@ func init() {
 		Name:         "Clattering Skeletons",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisDies(effects.VentureLabel("Clattering Skeletons"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WhenThisDies(effects.VentureLabel("Clattering Skeletons"), effects.Venture),
+				game.Purpose{Fires: game.FiresSelfDies, Ventures: 1}),
 		},
 	})
 }

@@ -685,6 +685,15 @@ type AttackConfig struct {
 	// `heuristic-without:RaceFirstStrikeGang`) every gang has a blocker that
 	// survives alone.
 	RaceFirstStrikeGang bool
+	// MenaceGangJoins lets the wide swing's gang that kills a menace
+	// attacker with one blocker take a second one (attack_wide_gang.go,
+	// race_gang.go, #8490): menace needs two blockers (CR 702.111b), and
+	// the cheapest other blocker that can block it joins. The race's
+	// gangs (raceGangs) do not read it yet. Off (the baseline and
+	// `heuristic-without:MenaceGangJoins`) such a gang was dropped, so a
+	// menace attacker that any one blocker kills was priced unblockable:
+	// Satya 3/5 went at two Oblivion Sowers 5/8 as "6 through".
+	MenaceGangJoins bool
 	// AttackOpenSeats sends an attacker that has a legal seat with
 	// nothing able to block it only at such a seat, unless the whole
 	// swing kills the other seat this turn, and points an attack a
@@ -700,6 +709,16 @@ type AttackConfig struct {
 	// kills is lost at its board value. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-noblockersathome`.
 	AttackKeepsBlockers bool
+	// KeepCountsLifelink reads that crack-back, for an attacker with
+	// lifelink, at the bot's life plus the attacker's power: its own hit
+	// gains that life in this combat, before any opponent swings
+	// (crack_lifelink.go, #8478). Not where the bot can't gain life, or
+	// where an untapped creature that could block it stops its damage
+	// first (first strike that kills it, protection from it). Archangel of
+	// Thune stayed home at 13 life with no flier to block her. Needs
+	// AttackKeepsBlockers. On in DefaultConfig; off in BaselineConfig and
+	// the arena's `heuristic-without:KeepCountsLifelink`.
+	KeepCountsLifelink bool
 	// AttackKeepsCastMana charges an attack with an untapped mana
 	// creature without vigilance the casts its mana pays for this turn
 	// (attack_cast_mana.go, #7191): what the bot's hand casts with the
@@ -1209,6 +1228,7 @@ func attackDefaults(c *AttackConfig) {
 	c.RaceFindsGangKill = true
 	// bot62: first strikers that kill it together, none alone.
 	c.RaceFirstStrikeGang = true
+	c.MenaceGangJoins = true
 	// #6609: an attacker goes at a seat it connects with.
 	c.AttackOpenSeats = true
 	// #6608: an attacker is worth what it blocks next turn.
@@ -1219,6 +1239,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackKeepsSavers = true
 	// #8454: a saver's tap waits for a save or real evasion.
 	c.SaverHoldsIdleTap = true
+	// #8478 (crack_lifelink.go).
+	c.KeepCountsLifelink = true
 	// #7630: one creature cannot block a menace attacker.
 	c.AttackReadsMenace = true
 	// #7644: a guard for a planeswalker or against poison, or a tap
@@ -1330,11 +1352,13 @@ func attackBaseline(c *AttackConfig) {
 	c.AttritionPricesCommander = false
 	c.RaceFindsGangKill = false
 	c.RaceFirstStrikeGang = false
+	c.MenaceGangJoins = false
 	c.AttackOpenSeats = false
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
 	c.SaverHoldsIdleTap = false
+	c.KeepCountsLifelink = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false

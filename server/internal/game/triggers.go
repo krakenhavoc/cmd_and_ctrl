@@ -151,6 +151,17 @@ type DamageWatch struct {
 	CombatOnly bool
 }
 
+// CounterWatch declares what a row that watches counters sees, so the
+// trigger-order check can read its filter without calling AppliesTo
+// (#8477).
+type CounterWatch struct {
+	// OnSelf: only a counter put on or removed from the row's own object
+	// ("whenever a time counter is removed from this card", suspend's
+	// "when the last time counter is removed from it"), whatever else the
+	// row asks.
+	OnSelf bool
+}
+
 // TriggeredAbility declares one auto-fire trigger on a catalog card.
 // Cards declare a list (effects.Spec.Triggered) — typical creatures
 // have zero entries, ETB-trigger creatures have one or two.
@@ -206,6 +217,16 @@ type TriggeredAbility struct {
 	// EventDealDamage, which TestDamageWatchRowsMatchOnlyCombatDamage
 	// probes for every catalog row that declares one.
 	DamageWatch DamageWatch
+
+	// CounterWatch is the filter of a row that watches counters, declared
+	// as data beside its AppliesTo (ADR 0018's sixtieth amendment,
+	// #8477). The zero value declares nothing. Suspend's last-counter row,
+	// an exile countdown's and effects.WheneverACounterIsRemovedFromThis
+	// set it. It is a promise the trigger-order check relies on
+	// (reactorLocked): AppliesTo matches no counter event on another
+	// object, which TestCounterWatchRowsMatchOnlyTheirOwnObject probes
+	// for every catalog row that declares one.
+	CounterWatch CounterWatch
 
 	// ManaTax declares, as data beside Effect, that the row is a fixed
 	// mana tax ("unless that player pays {2}") and what a decline does
@@ -298,6 +319,15 @@ type TriggeredAbility struct {
 	// trigger names its ROW (AbilityRef), not its condition. Empty means
 	// "not a state trigger".
 	State string
+
+	// StateWatch declares what a state trigger's condition reads, for the
+	// trigger-order check (trigger_independence.go, ADR 0018's
+	// fifty-seventh amendment, #8153): nil for a condition it can't read,
+	// which keeps every batch on the board asking. Only the registry's
+	// constructors set it, beside the condition they file, so it says
+	// what that condition reads and no more. Plain data: never on a
+	// snapshot, no func.
+	StateWatch *StateWatch
 
 	// AppliesTo decides whether this specific event triggers this
 	// specific source card. Receives a live pointer to the source on
@@ -1845,4 +1875,20 @@ func (g *Game) counterCountBeforeLocked(ev Event) int {
 		}
 	}
 	return 0
+}
+
+// StateWatch is the declared read of a state trigger's condition
+// (TriggeredAbility.StateWatch, #8153). ControlsNo is "when you control
+// no <permanents matching the query>" (Covetous Dragon's artifacts,
+// Barbarian Outcast's Swamps), read through the source's text (CR
+// 612.2); Other excludes the source itself ("no other creatures").
+//
+// The state becomes true only when a permanent matching the query that
+// the source's controller controls stops being one: it leaves the
+// battlefield, changes controller, or loses a characteristic the query
+// reads. A permanent entering, or anything done to another player's
+// permanents, a life total or a hand, can't make it true.
+type StateWatch struct {
+	ControlsNo PermanentQuery
+	Other      bool
 }

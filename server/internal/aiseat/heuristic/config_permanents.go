@@ -36,6 +36,13 @@ type PermanentConfig struct {
 	// VentureWeight is the share of a room's venture.go price one venture
 	// is worth on a cast or a row (venture_value.go).
 	VentureWeight float64
+	// PriceVentureTriggers adds to a creature's cast its triggered rows'
+	// ventures (venture_triggers.go, #8338): Triumphant Adventurer's on
+	// each attack, Yuan-Ti Malison's on each hit, Clattering Skeletons'
+	// on its death, each at PriceVentures' room times the firings expected
+	// over the window. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:PriceVentureTriggers`.
+	PriceVentureTriggers bool
 	// PriceIdleCrew prices crewing a Vehicle below passing when the crew
 	// can pay off nothing this turn: the Vehicle is already a creature,
 	// or no attack (the bot's turn) or block (an opponent's) is left
@@ -438,6 +445,7 @@ func permanentDefaults(c *PermanentConfig) {
 	// #8338: a venture is worth half the room it would enter.
 	c.PriceVentures = true
 	c.VentureWeight = 0.5
+	c.PriceVentureTriggers = true
 	c.PriceGodDevotion = true
 	c.PriceTokenPayoffs = true
 	c.PriceCastEnterPayoffs = true
@@ -543,6 +551,7 @@ func permanentDefaults(c *PermanentConfig) {
 func permanentBaseline(c *PermanentConfig) {
 	c.PriceVentures = false
 	c.VentureWeight = 0
+	c.PriceVentureTriggers = false
 	c.PriceGodDevotion = false
 	// §7, sacrifice outlets (PR 8).
 	c.SacrificeDyingAnyway = false

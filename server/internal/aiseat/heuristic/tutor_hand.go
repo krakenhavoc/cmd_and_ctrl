@@ -120,5 +120,10 @@ func (st *state) tutorHandValue(cfg Config, ch *protocol.PendingChoiceView, c *p
 		*answers++
 		base = max(base, a)
 	}
-	return max(st.tutorBoardValue(cfg, c, base, true), st.lookAnswerValue(cfg, c))
+	v := max(st.tutorBoardValue(cfg, c, base, true), st.lookAnswerValue(cfg, c))
+	// #8471 (tutor_chain.go): a tutor is worth less than what it finds.
+	if limit, ok := st.tutorChainCap(cfg, ch, c); ok {
+		v = min(v, limit)
+	}
+	return v
 }

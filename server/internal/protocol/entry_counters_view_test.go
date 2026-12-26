@@ -27,6 +27,9 @@ func TestEntryCountersComeOnlyFromReliableCatalogShapes(t *testing.T) {
 		// #7811: Everflowing Chalice's charge counter per kick is reliable
 		// (the kicks times one), so it crosses as amount_per_kick.
 		{"Multikick", "0a79237e-0811-4a8a-bd4d-db3ca91bff22", "charge", 0, false, 1},
+		// #8455: Wan Shi Tong, Librarian's enters trigger puts X +1/+1
+		// counters on it (EntersTriggerXCounters).
+		{"Enters trigger X", "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59", "+1/+1", 0, true, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := rowsFixtureCard("Unrelated fixture name", "Creature", tc.oracle, me.ID)
