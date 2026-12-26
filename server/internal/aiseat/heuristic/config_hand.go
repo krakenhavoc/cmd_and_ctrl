@@ -134,6 +134,14 @@ type HandConfig struct {
 	DiscardKeepsVehicles bool
 
 	DiscardKeepsScarceColor bool
+	// DiscardKeepsTutors keeps an instant or sorcery tutor to hand
+	// (Demonic, Diabolic, Vampiric Tutor) at least at the best keep price
+	// of the bot's other nonland hand cards (discard_tutor.go, #8456).
+	// Off, it kept DiscardSpellPerMana a mana, and the cleanup pitched
+	// Demonic Tutor at 2.00 below every creature in the hand. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:DiscardKeepsTutors`.
+	DiscardKeepsTutors bool
 	// DiscardKeepsCountedBodies keeps a creature card whose size is a
 	// count (Ulvenwald Hydra's lands, Mortivore's graveyard creatures,
 	// the Tarmogoyf family's card types) at the size it would have if
@@ -444,6 +452,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
 	c.DiscardKeepsScarceColor = true
+	// #8456: and a tutor the card it would find.
+	c.DiscardKeepsTutors = true
 	// #8378: and a counted size at its count.
 	c.DiscardKeepsCountedBodies = true
 	// #8224: and a rock it still wants.
@@ -540,6 +550,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
+	c.DiscardKeepsTutors = false
 	c.DiscardKeepsCountedBodies = false
 	c.DiscardKeepsWantedRocks = false
 	c.ShortPaysPipsOnce = false
