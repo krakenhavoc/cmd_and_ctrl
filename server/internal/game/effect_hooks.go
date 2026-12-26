@@ -984,6 +984,21 @@ type ManaAbilityShape struct {
 	// nothing else.
 	RiderOpponentLifeGain int
 
+	// RiderSacrificeWhenOutOf is the counter kind whose absence sacrifices
+	// the source once this row's cost has removed one, when Rider is
+	// exactly "If there are no <kind> counters on this land, sacrifice it"
+	// (effects.ManaAbility.SacrificeWhenOutOf builds both): the Mercadian
+	// Masques depletion lands' "depletion", Gemstone Mine's "mining".
+	// Empty for an opaque rider, or none.
+	//
+	// Declared for the auto-tapper (#8134), as RiderSelfDamage is. Each
+	// activation spends one of the land's last uses, as a Treasure's
+	// does, so the planner taps such a source only when nothing that
+	// untaps could pay (tapSource.Depletes), and the activation that takes
+	// the last counter counts as a sacrifice. Set it with Rider or with
+	// nothing else.
+	RiderSacrificeWhenOutOf string `json:",omitempty"`
+
 	// TriggerOpponentDamage is the damage each opponent of the ability's
 	// controller takes from a TRIGGERED ability that activating this row
 	// triggers: Zhur-Taa Druid's "Whenever you tap this creature for mana,

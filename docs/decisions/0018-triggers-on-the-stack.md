@@ -7356,3 +7356,43 @@ names this one engine read.
   - The Witch beside Guttersnipe and Soul Warden still asks, and so does the wipe under Cathars' Crusade.
 
 **Back-out.** Restoring `len(d.Triggered) > 0` as a refusal in `tokenTemplateInert` brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-first) — Math is for Blockers' exile of an attacker, with a footprint (#8089) · Accepted · S75
+
+The trig51 audit (#8089) found Math is for Blockers' "Whenever a nontoken creature attacks, exile it. Return it to the
+battlefield under its owner's control tapped and attacking at the beginning of that player's next declare attackers
+step" written as a closure, so 6 batches in one Planechase game (seed 5151204, T5–T10) asked "The game can't yet compare
+Math is for Blockers (Plane)'s trigger with the others". The number follows the forty-ninth on `feat/trig65-4`, queued
+on #6980.
+
+1. **`FootprintExileEventAttacker`** ("exile_event_attacker"): the creature the item's triggering `EventAttack` names
+   (`Trigger.Event.CardID`) is exiled, and once it is in exile one delayed trigger is created naming it (CR 603.7a). The
+   exile is `FootprintExileTargets`' for that one card: it is read and written, the item reads its own event
+   (`ownReads`), and the step emits `EventZoneMove`, `EventLTB` and `EventUnattach`. Creating the delayed trigger emits
+   nothing and changes nothing else; the return is ordered on its own when it triggers, as #8089's
+   `FootprintScheduleForEventCard` argued, so the order two were created in never shows. A card that is not on the
+   battlefield as the batch is read also touches its owner's cards, since the exile takes a card from any zone. No
+   attack event, or one naming no card, is refused. The step is in `footprintReveals` and `footprintDecides`' lists,
+   as `FootprintExileTargets` is.
+2. **The card.** The plane's attack row is now `Do(ExileAttackerReturnAtOwnersAttack{})`, with the same label and slot,
+   so its catalog ref is unchanged. Its tail (`tail/gap8-g003-math-is-for-blockers-exiled`), delayed body
+   (`gap8-g003-math-is-for-blockers/return`) and attack pick (`option-pick/gap8-g003-math-is-for-blockers-attacks`) keep
+   their keys, which are on-disk identities, and are now registered by `effects`. What the row does is unchanged.
+3. **The argument.** Math's exile beside another attack trigger that touches neither the attacker nor anything a
+   departure can change (Moonrise Cleric's "you gain 1 life"): every order gives the same game. An attack trigger that
+   writes the same creature (Operations Officer's counter on itself) ties on it and asks. Exiling a permanent with a
+   static (Goldspan Dragon, whose Treasures lose its mana grant) is a rules change and asks, as any exile does.
+
+Ten Wizards Mountain, Agyrem's end-step returns, the chaos rows and the other planes on #8089 stay open. No snapshot,
+wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ExileAttackerReturnAtOwnersAttack` exiles the attacking source and
+  schedules its return, within its declaration.
+- `effects/tests/to/trigger_independence_math_8089_test.go`: Moonrise Cleric and a Bear attacking under Math give no
+  prompt (on the base it asked), both are exiled and the controller gains 1. Operations Officer and Goldspan Dragon
+  attacking still ask. `effects/tests/g/gap8_g003_cards_test.go` still returns the exiled creature attacking on its
+  owner's next turn.
+
+**Back-out.** Restoring the closure brings the prompts back.

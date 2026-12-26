@@ -49,6 +49,14 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// TapRowKeepsHeldTapRow (#8428, tap_row_wait.go) drops a take that is
+	// a {T} row while a {T} row of the same permanent worth more waits for
+	// a later window (the main phase, or a held activation's window), so
+	// tapping for the cheaper row does not throw the better one away. Off
+	// (the baseline and `heuristic-without:TapRowKeepsHeldTapRow`),
+	// Endbringer pinged a player in its own upkeep (+3.90) while its
+	// can't-block row at Drakuseth (+13.23) waited for the main phase.
+	TapRowKeepsHeldTapRow bool
 	// WaitForMainFromHand extends WaitForMain to the plays from hand that
 	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
 	// another permanent lets the bot make at instant speed, and cycling
@@ -264,6 +272,15 @@ type TimingConfig struct {
 	// face-up plane declaring a sweep row. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:RollSpareManaDie`.
 	RollSpareManaDie bool
+	// PriceChaosRows prices a planar die roll by the face-up planes'
+	// chaos rows (chaos_price.go, #8337): a declared sweep through
+	// sweepCostBy, a "discard your hand" by the bot's hand, at the chaos
+	// face's 1-in-6 odds. The free roll is skipped when the chaos costs
+	// more than the flat price, RollSpareManaDie's paid roll reads the
+	// same price in place of its two gates, and PriceDiceIgnore keeps a
+	// chaos only when it is worth keeping. Off in BaselineConfig and
+	// `heuristic-without:PriceChaosRows`.
+	PriceChaosRows bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -411,6 +428,7 @@ func timingDefaults(c *TimingConfig) {
 	c.RollDieBeforeHold = true
 	// #8328: and a paid roll with the mana the turn would lose.
 	c.RollSpareManaDie = true
+	c.PriceChaosRows = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -474,6 +492,7 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnRamp = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
+	c.TapRowKeepsHeldTapRow = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
 	// data98: and a graveyard card's instant-speed activation.
@@ -520,6 +539,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
+	c.PriceChaosRows = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
@@ -553,6 +573,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
 	c.ActivationsWaitForMain = false
+	c.TapRowKeepsHeldTapRow = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false

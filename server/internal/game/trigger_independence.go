@@ -173,6 +173,20 @@ const (
 	// it. The delayed trigger it leaves is ordered on its own when it
 	// triggers, so the order two of them were created in never shows.
 	FootprintScheduleForEventCard FootprintKind = "schedule_for_event_card"
+	// FootprintExileEventAttacker: the creature the item's triggering
+	// EventAttack names (Trigger.Event.CardID) is exiled, and once it is
+	// in exile one delayed trigger is created naming it, to return it
+	// under its owner's control at that player's next declare attackers
+	// step (Math is for Blockers' "exile it. Return it to the battlefield
+	// ... at the beginning of that player's next declare attackers step",
+	// CR 603.7a, #8089). The exile is FootprintExileTargets' for that one
+	// card: it is read and written, and the move emits a zone move, a
+	// departure and an unattach. Creating the delayed trigger emits
+	// nothing and changes nothing else; it is ordered on its own when it
+	// triggers, so the order two of them were created in never shows. A
+	// card no longer on the battlefield as the batch is read touches its
+	// owner's cards too, since the exile takes it from any zone.
+	FootprintExileEventAttacker FootprintKind = "exile_event_attacker"
 	// FootprintKeywordOnSubject: the permanent whose entering triggered
 	// the item (its Trigger.Object on an EventETB) gains keywords until
 	// end of turn, a layer-6 record pinned to that object, if it is still
@@ -1849,7 +1863,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker:
 		default:
 			return true
 		}
@@ -1871,7 +1885,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
-			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills:
+			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
+			FootprintExileEventAttacker:
 		default:
 			return true
 		}
@@ -2277,6 +2292,26 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintExileTargets:
 		for _, id := range targets {
 			a.writes[id] = true
+		}
+		a.emit(EventZoneMove, EventLTB, EventUnattach)
+	case FootprintExileEventAttacker:
+		// The attacker, from the triggering attack. No attack, or one
+		// that names no card: refused. The item reads its own event (two
+		// of them name different creatures).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventAttack || t.Trigger.Event.CardID == uuid.Nil {
+			return false
+		}
+		id := t.Trigger.Event.CardID
+		a.reads[id] = true
+		a.writes[id] = true
+		a.ownReads = true
+		if z := g.findCardZoneLocked(id); z == nil || z.Kind != ZoneBattlefield {
+			c, ok := g.LookupCardForEffect(id)
+			if !ok {
+				return false
+			}
+			a.cards[c.Owner] = true
+			a.beyondDraw[c.Owner] = true
 		}
 		a.emit(EventZoneMove, EventLTB, EventUnattach)
 	case FootprintSacrificeTargets:

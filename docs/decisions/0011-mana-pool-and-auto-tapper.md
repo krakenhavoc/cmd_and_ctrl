@@ -1018,3 +1018,51 @@ ability form.
 - **Snapshot.** No change.
 
 Cards: Pili-Pala (Full). Tests: `game/mana_untap_cost_test.go` and `cards/effects/tests/p/pili_pala_test.go`.
+
+## Amendment 2026-12-26 — a land sacrificed when its last counter goes is a last resort (#8134, S75)
+
+Owner decision (2026-12-25, on #8134). It replaces amendment 2026-10-21 §2 for
+six lands: Gemstone Mine and the five Mercadian Masques depletion lands
+(Hickory Woodlot, Peat Bog, Remote Farm, Sandstone Needle, Saprazzan Skerry).
+Auto-pay may use them, but only when no other source can pay. §2 still holds
+for Temple of Cyclical Time, Twitching Doll, Runaway Steam-Kin, Vexing
+Puzzlebox, Solar Array and Yuna.
+
+- **The rider is declared.** "If there are no <kind> counters on this land,
+  sacrifice it" is `effects.ManaAbility.SacrificeWhenOutOf` (built as
+  `SacrificeWhenOutOfRider`), carried to the planner as
+  `ManaAbilityShape.RiderSacrificeWhenOutOf`, as `PainToYou` and `GainLife`
+  are. `riderDeclared` accepts it. Gemstone Mine's mining counter is now a
+  `RemoveCounters` cost, as the depletion lands' already was; its old rider
+  key stays registered so a restore that names it still resolves.
+- **The order.** Every use of such a land spends one of its last, so the row
+  is `tapSource.Depletes` and shares the sacrifice tier (`lastResort`): a
+  source that untaps always pays first. Inside the tier it ranks as a
+  sacrificed land (`SacrificesLand`, tap51 #8266): after a Treasure, a Gold or
+  a Lotus Petal, before an Eldrazi Spawn. That holds for every use, not only
+  the one that takes the last counter.
+- **The preview.** The activation that takes the last counter sets
+  `Sacrifices`, so the plan entry reads as a sacrifice; an earlier one is a
+  tap.
+- **The move list** now counts these lands, because the planner pays with them
+  (the #544 invariant is unchanged).
+- **Manual activation** is unchanged.
+
+Tests: `cards/effects/tests/cr/depletion_autotap_test.go`.
+
+## Amendment 2026-12-26 — a filter that costs more than it makes is a last try (#8430, S75)
+
+The costed planner (#2455) dropped every row that makes fewer mana than it
+costs (`netPositiveCosted`), because activating it can only shrink the pool.
+It also changes the pool's colour, so School of the Unseen's "{2}, {T}: Add
+one mana of any color" beside two Forests is the only `{U}` on the board.
+
+- A costed row that makes fewer mana than it costs but can make a colour
+  (`lossyColorCosted`) joins the search only when the search without it
+  finds no plan. Every payment the planner made before is made the same way.
+- A lossy row that makes only `{C}` is still dropped.
+- Nothing else changes: the costed planner's other exclusions, and the
+  heuristics that weigh an alternative costed plan (`betterCostedLocked`,
+  `lessDearCostedLocked`), keep the old prune.
+
+Tests: `cards/effects/tests/l/lossy_filter_autotap_test.go`.

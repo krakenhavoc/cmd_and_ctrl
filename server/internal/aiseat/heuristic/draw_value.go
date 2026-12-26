@@ -26,6 +26,8 @@ import (
 //     activation's cost sacrifices (#6790, Greater Good);
 //   - DrawsCounted "creatures_with_plus_one_counter": its creatures with
 //     a +1/+1 counter (#6655, Armorcraft Judge);
+//   - DrawsCounted "subtype_you_control": its permanents of the declared
+//     subtype (#8385, Champion of Dusk, subtype_draws.go);
 //   - PileSplit n: the pile the bot keeps of an opponent's split. The
 //     bot takes the pile worth more, so whatever the split, it keeps at
 //     least half of what the n cards are worth: n/2 cards, 2.5 of 5
@@ -73,6 +75,10 @@ func (st *state) drawnCards(ps purposeSet, x int, pileHalf bool) float64 {
 				n++
 			}
 		})
+	}
+	if ps.drawsCounted == drawsSubtypeYouControl {
+		// #8385 (subtype_draws.go): Champion of Dusk's Vampires.
+		n += float64(st.permanentsOfSubtype(ps.drawCountSubtype))
 	}
 	if ps.drawsCounted == drawsOpponentsLostLife {
 		// #7620 (after_combat_rows.go): Kaito, Bane of Nightmares' 0.

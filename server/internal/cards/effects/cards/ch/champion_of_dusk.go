@@ -20,12 +20,17 @@ import (
 // now says. The cards come first and the life second, in the printed
 // order, from the one X.
 //
+// The card declares its draw as a count of Vampires you control (#8385),
+// so the bot prices one card beside no other Vampire and four beside
+// three, and casts the Vampires it can first.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5f7f0a38-fb7e-4ee8-a712-9aa911f17dae",
 		Name:         "Champion of Dusk",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{DrawsCounted: game.DrawCountSubtypeYouControl, DrawCountSubtype: "Vampire"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Champion of Dusk — draw a card and lose 1 life for each Vampire you control", championOfDuskDrawAndLose),
 		},

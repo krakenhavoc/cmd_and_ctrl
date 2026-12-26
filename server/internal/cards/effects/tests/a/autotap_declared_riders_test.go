@@ -346,12 +346,15 @@ func TestGreatHengeUnderRotFlyIsSpentAfterAForest(t *testing.T) {
 // every move the enumerator offers carries auto_tap and is accepted as it
 // stands (the #544 invariant), so a cast the planner cannot pay is not
 // offered. Each is still an ordinary mana source by hand.
+//
+// Gemstone Mine left this table on 2026-12-26 (#8134, owner decision): it
+// and the depletion lands are a last resort now
+// (tests/cr/depletion_autotap_test.go).
 func TestSourcesWhoseRiderUsesAResourceStayManual(t *testing.T) {
 	for _, tc := range []struct {
 		name, typeLine, oracle, cost string
 		counters                     map[string]int
 	}{
-		{"Gemstone Mine", "Land", "0c828f10-4775-492f-9224-1e2814ad2cad", "{W}", map[string]int{"mining": 3}},
 		{"Twitching Doll", "Artifact Creature — Spider Toy", "fd6e1967-237a-41f6-bbf4-2c869f9447c8", "{W}", nil},
 		{"Temple of Cyclical Time", "Land", cardso.OjerPakpatiqOracleID + "#1", "{U}", map[string]int{"time": 3}},
 		{"Runaway Steam-Kin", "Creature — Elemental", "eb414a8f-566f-4635-80a1-77b2e18ac8dc", "{R}", map[string]int{"+1/+1": 3}},

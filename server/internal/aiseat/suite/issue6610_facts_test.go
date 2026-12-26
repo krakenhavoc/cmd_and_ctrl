@@ -9,8 +9,9 @@ import (
 )
 
 // TestKills6610WithTheirRowsStamped pins three of #6610's windows whose
-// frozen views predate the declaration each needs, so as captured they
-// stay known misses. With the rows the server sends now: Blood Pact kills
+// frozen views predated the declaration each needs. bot163 stamped those
+// rows onto the frozen files (additively), so they now pass in the suite;
+// stamping again here is a no-op. With the rows the server sends now: Blood Pact kills
 // through Spiteful Visions, the Dinosaurs attack through Wrathful Raptors,
 // and Aurelia's fifth-attacker damage kills the seat on 3, so the Dragons
 // go elsewhere. Each is missed with its switch off, and Blood Pact with

@@ -151,6 +151,15 @@ func (st *state) ownDamagePayoff(keyword bool) bool {
 // for keeps its price, and so does a fight whose picks are not a creature
 // of the bot's and an opponent's.
 //
+// Config.FightPayoffReadsOutcome (#8429, data105) prices the fight while
+// the bot has such a payoff too: fightValue plus ActivateBase for the
+// payoff, as ownFightRowValue prices its own fights. Without it every
+// fighter was priced as removing the victim: in seed 10520403 Wayta sent
+// Kinjalli's Sunwing 4/2 into a 7/7 Patron of the Vein (+4.51) and Strong,
+// the Brutish Thespian 13/13 into a 22/22 Havoc Eater (+32.31, the same
+// price as Wayta 1/5's own fight), because Strong's enrage was on the
+// board. Both fighters died and both victims lived.
+//
 // It returns rowTargets without the fight's picks, the fight's value, and
 // whether it priced the fight.
 func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []targetRef) ([]targetRef, float64, bool) {
@@ -183,7 +192,8 @@ func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []t
 		fighter.Controller != st.me || victim.Controller == st.me {
 		return rowTargets, 0, false
 	}
-	if st.ownDamagePayoff(p.cfg.FightRowsReadEnrage) {
+	payoff := st.ownDamagePayoff(p.cfg.FightRowsReadEnrage)
+	if payoff && !p.cfg.FightPayoffReadsOutcome {
 		return rowTargets, 0, false
 	}
 	if damageKills(victim, fighter, max(victim.Power, 0)) && (diesRow(fighter) || p.myDeathValue(st, fighter) > 0) {
@@ -192,6 +202,13 @@ func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []t
 	v, ok := p.fightValue(st, fighter, []targetRef{{Kind: "card", ID: victim.InstanceID}})
 	if !ok {
 		return rowTargets, 0, false
+	}
+	if payoff {
+		// #8429 (Config.FightPayoffReadsOutcome): the damage pays, so the
+		// fight is worth the row's flat price on top of what it does, the
+		// way ownFightRowValue prices a fight between its own creatures,
+		// and not the victim's removal whatever the powers.
+		v += p.cfg.ActivateBase
 	}
 	rest := make([]targetRef, 0, len(rowTargets))
 	for _, t := range rowTargets {

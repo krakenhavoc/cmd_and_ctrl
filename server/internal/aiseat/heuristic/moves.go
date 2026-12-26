@@ -2860,6 +2860,10 @@ func (p *Policy) valueOfPlanarDie(st *state) (float64, string) {
 	if cost := st.view.Planechase.DieCost; cost != "{0}" {
 		return -1, "planar die costs " + cost
 	}
+	if p.cfg.PriceChaosRows {
+		// #8337 (chaos_price.go): and the face-up planes' chaos.
+		return p.chaosRollValue(st)
+	}
 	return p.cfg.SpecialActionValue, "roll the free planar die"
 }
 

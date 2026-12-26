@@ -132,6 +132,12 @@ type ChoiceConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noplayerchoices`.
 	PricePlayerChoices bool
+	// PriceDemonstrateOpponent gives demonstrate's "choose an opponent to
+	// also copy the spell" to the weakest opponent by SeatEval.Strength
+	// (demonstrate_pick.go, #8423). Off (the baseline and the arena's
+	// `heuristic-without:PriceDemonstrateOpponent`) every opponent scores
+	// the same and the first offered gets the copy.
+	PriceDemonstrateOpponent bool
 	// DeclineOwnLoss declines a "you may destroy target …" of the bot's own
 	// aimed at its own permanent when the loss is more than the life it
 	// gains (own_loss_prompt.go, #7617).
@@ -294,6 +300,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PriceGifts = true
 	// #3615: a harm goes to the leader, a benefit to the weakest.
 	c.PricePlayerChoices = true
+	// #8423: demonstrate's copy goes to the weakest opponent.
+	c.PriceDemonstrateOpponent = true
 	// #7617: a yes is priced by what it costs the bot.
 	c.DeclineOwnLoss = true
 	c.PriceTapOffers = true
@@ -360,6 +368,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.BeneficialSelfPick = false
 	c.PriceGifts = false
 	c.PricePlayerChoices = false
+	c.PriceDemonstrateOpponent = false
 	c.DeclineOwnLoss = false
 	c.PriceTapOffers = false
 	c.DeclineHeadsUpAttackBars = false

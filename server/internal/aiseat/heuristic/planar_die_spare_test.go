@@ -50,25 +50,32 @@ func TestSpareManaDieGuards(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		in   func(t *testing.T) aiseat.Input
+		// old is one of #8328's two plane gates, which hold only with
+		// PriceChaosRows off; chaos_price_test.go has the priced ones.
+		old bool
 	}{
-		{"the first main phase", func(t *testing.T) aiseat.Input { return spareDieTable(t, "precombat_main", "{1}", 3) }},
-		{"fewer untapped lands than the cost", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{2}", 1) }},
-		{"an instant in hand", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{1}", 3, bolt) }},
+		{"the first main phase", func(t *testing.T) aiseat.Input { return spareDieTable(t, "precombat_main", "{1}", 3) }, false},
+		{"fewer untapped lands than the cost", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{2}", 1) }, false},
+		{"an instant in hand", func(t *testing.T) aiseat.Input { return spareDieTable(t, "postcombat_main", "{1}", 3, bolt) }, false},
 		{"a plane whose row discards the hand", func(t *testing.T) aiseat.Input {
 			in := spareDieTable(t, "postcombat_main", "{1}", 3)
 			in.View.Planechase.FaceUp = []protocol.CardView{{InstanceID: cardID(61), Name: "Academy at Tolaria West", TypeLine: "Plane — Dominaria",
 				AbilityRows: []protocol.AbilityRowView{{Kind: "triggered", Label: "Discard your hand"}}}}
 			return in
-		}},
+		}, true},
 		{"a plane that declares a sweep", func(t *testing.T) aiseat.Input {
 			in := spareDieTable(t, "postcombat_main", "{1}", 3)
 			in.View.Planechase.FaceUp = []protocol.CardView{sweepPlane}
 			return in
-		}},
+		}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := tc.in(t)
-			if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Pass priority" {
+			p := heuristic.New()
+			if tc.old {
+				p = withoutChaosPrice()
+			}
+			if got := chose(t, in, decide(t, p, in)); got != "Pass priority" {
 				t.Fatalf("chose %q, want the pass", got)
 			}
 		})

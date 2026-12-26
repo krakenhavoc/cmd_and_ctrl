@@ -58,6 +58,11 @@ type AbilityRowView struct {
 	// Plunderer 1. Absent on every other row, and on one that makes them
 	// tapped or only if something holds.
 	DeathTreasures int `json:"death_treasures,omitempty"`
+	// Chaos is true on a plane's chaos ability, the triggered row the
+	// planar die's chaos face and "chaos ensues" trigger
+	// (game.AbilityRow.Chaos, CR 311.7, #8337): Academy at Tolaria
+	// West's "discard your hand". Absent on every other row.
+	Chaos bool `json:"chaos,omitempty"`
 	// TapsArtifacts is on a static row that makes artifacts enter tapped
 	// (game.AbilityRow.TapsArtifacts, #7871): "all" (Root Maze) or
 	// "opponents", relative to the row's controller (Kismet). Absent on
@@ -160,7 +165,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, Chaos: r.Chaos, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

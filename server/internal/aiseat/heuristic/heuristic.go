@@ -1517,6 +1517,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// activation whose mana it spends.
 		take = -1
 	}
+	if p.takeTapsWaitingRow(st, moves, take, takeVal, []int{waited, heldAct}, []float64{waitedVal, heldActVal}) {
+		// #8428 (tap_row_wait.go): the take taps the permanent whose
+		// better {T} row waits for a later window.
+		take = -1
+	}
 	if crack, crackVal := p.waitingCrack(st, moves, vals); p.takeSpendsCrack(st, moves, take, takeVal, crack, crackVal) {
 		// judged81 (crack_mana.go): the activation spends the mana a Clue
 		// waiting for the leftover window needs.
@@ -1547,6 +1552,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	}
 	if take < 0 && sink >= 0 && p.sinkSpendsReserve(st, moves, sink, sinkVal) {
 		// #7083 (held_spend.go): or a held shield's or counterspell's.
+		sink = -1
+	}
+	if take < 0 && sink >= 0 && p.takeTapsWaitingRow(st, moves, sink, sinkVal, []int{waited, heldAct}, []float64{waitedVal, heldActVal}) {
+		// #8428 (tap_row_wait.go): nor a sink.
 		sink = -1
 	}
 	if take < 0 && sink >= 0 {

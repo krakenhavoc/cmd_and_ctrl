@@ -64,6 +64,14 @@ type CardFlowConfig struct {
 	// seven-mana Kindred Dominance on turn 1 on one land. On in
 	// DefaultConfig; off in BaselineConfig.
 	TutorPicksByHand bool
+	// TutorPicksReadSearchDest lets TutorPicksByHand read the prompt's
+	// search_dest (tutor_hand.go, #8411): a search to hand, or one card to
+	// the top of the library, is a tutor to hand or top whatever its
+	// source. A creature's own trigger (Goblin Matron, Imperial Recruiter,
+	// Stoneforge Mystic) has no stack card declaring Tutors and a reason
+	// that says "revealed, to hand" or nothing, so its pick was priced as
+	// a board piece. On in DefaultConfig; off in BaselineConfig.
+	TutorPicksReadSearchDest bool
 	// LookPicksPriceAnswers prices creature removal taken from a look into
 	// hand at what it would remove, not by its mana value
 	// (library_pick_answer.go, #7623). Needs LibraryPicksByHand. On in
@@ -343,6 +351,14 @@ type CardFlowConfig struct {
 	// proxy it had when it declared nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nodrawcount`.
 	PriceCountedDraws bool
+	// PriceSubtypeCountedDraws prices a draw declared as a count of the
+	// permanents of a subtype its controller controls (DrawsCounted
+	// "subtype_you_control", subtype_draws.go, #8385) by the bot's tribe,
+	// the entering card among them, and casts the tribe first. Off
+	// (BaselineConfig and `heuristic-without:PriceSubtypeCountedDraws`)
+	// such a cast is priced as before the draw was declared: Champion of
+	// Dusk a flat body.
+	PriceSubtypeCountedDraws bool
 	// PriceSymmetricDraws prices a draw each player gets (Folio of
 	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
 	// can use, each opponent's X as a gift at the opposition weights.
@@ -579,6 +595,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #6593: a draw of X, of a count or of a pile is priced by its
 	// cards, and a card past the hand-size room by a quarter.
 	c.PriceCountedDraws = true
+	// #8385: Champion of Dusk's Vampires.
+	c.PriceSubtypeCountedDraws = true
 	c.PriceDrawRoom = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
@@ -614,6 +632,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.LibraryPicksByHand = true
 	// #8068: and a tutor's pick to hand or top.
 	c.TutorPicksByHand = true
+	// #8411: whatever the search's source, by where it puts the card.
+	c.TutorPicksReadSearchDest = true
 	// #7623: removal picked into hand is worth what it removes.
 	c.LookPicksPriceAnswers = true
 	// #7147: a looked-at removal is worth what it would remove.
@@ -700,6 +720,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawFitsMana = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
+	c.PriceSubtypeCountedDraws = false
 	c.PriceSymmetricDraws = false
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false
@@ -720,6 +741,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.ImpulseNeedsMana = false
 	c.LibraryPicksByHand = false
 	c.TutorPicksByHand = false
+	c.TutorPicksReadSearchDest = false
 	c.LookPicksPriceAnswers = false
 	c.LookWantsAnswer = false
 	c.TutorReadsBoard = false

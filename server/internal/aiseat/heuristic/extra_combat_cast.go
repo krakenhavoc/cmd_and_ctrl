@@ -114,7 +114,14 @@ func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
 		return 0, true
 	}
 	// The precombat main is followed by the turn's own combat.
-	combatAhead := st.step == "precombat_main"
+	return p.extraCombatAttacks(st, attackers, ps.extraCombat, st.step == "precombat_main"), true
+}
+
+// extraCombatAttacks is what extra added combats with attackers, readied,
+// are worth at the opponent they are worth most against. combatAhead says
+// the turn's own combat still deals its damage first, so a kill it makes
+// alone is not the added combats'.
+func (p *Policy) extraCombatAttacks(st *state, attackers []*protocol.CardView, extra int, combatAhead bool) float64 {
 	best := 0.0
 	for _, o := range st.opps {
 		if o.Eliminated || o.NoDamage {
@@ -126,12 +133,12 @@ func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
 				v += av
 			}
 		}
-		v *= float64(ps.extraCombat)
+		v *= float64(extra)
 		// The kill is the added combat's only when the turn's own combat
 		// still to come doesn't make it: before combat the vigilant team
 		// swings once without the spell.
 		through := unblockedPower(st, o.ID, attackers, defenderBlockers(st, o.ID))
-		swings := ps.extraCombat
+		swings := extra
 		if combatAhead {
 			if through >= o.Life {
 				swings = 0
@@ -144,7 +151,7 @@ func (p *Policy) extraCombatValue(st *state, ps purposeSet) (float64, bool) {
 		}
 		best = max(best, v)
 	}
-	return best, true
+	return best
 }
 
 // The declared values of Purpose.ExtraCombatAttackers.

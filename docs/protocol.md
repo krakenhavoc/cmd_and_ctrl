@@ -4783,7 +4783,8 @@ Every field is omitted when zero.
 |---|---|---|
 | `draws` | cards its controller draws (on an `any_player` row, the activator) | Night's Whisper 2 |
 | `draws_is_x` | on a card or a spell's mode: its controller draws the X the cast announces, so `draws` stays absent (#6593) | Pull from Tomorrow, Sphinx's Revelation |
-| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593), `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) `sacrificed_power` (the power of the creature an activated row's cost sacrifices: Greater Good, #6790) `creatures_with_plus_one_counter` (its creatures with a +1/+1 counter: Armorcraft Judge, #6655) or `opponents_lost_life` (its controller's opponents who lost life this turn: Kaito, Bane of Nightmares' 0, #7620) | Shamanic Revelation `creatures` |
+| `draws_counted` | on a card, a spell's mode or an activated row: what a draw counted at resolution counts, so `draws` stays absent: `creatures` (a card for each creature its controller controls), `greatest_power_non_human` (the greatest power among its non-Human creatures) (#6593), `greatest_power` (the greatest power among its creatures: Garruk, Primal Hunter's −3, #6790) `sacrificed_power` (the power of the creature an activated row's cost sacrifices: Greater Good, #6790) `creatures_with_plus_one_counter` (its creatures with a +1/+1 counter: Armorcraft Judge, #6655) `opponents_lost_life` (its controller's opponents who lost life this turn: Kaito, Bane of Nightmares' 0, #7620) or `subtype_you_control` (the permanents of `draw_count_subtype` its controller controls, the entering card among them: Champion of Dusk, #8385) | Shamanic Revelation `creatures` |
+| `draw_count_subtype` | beside `draws_counted` `subtype_you_control`: the subtype it counts (#8385) | Champion of Dusk `Vampire` |
 | `mana_counted` | on a card: what a spell that only adds mana, one amount for each, counts as it resolves: `creatures` (its controller's), `creature_cards_in_your_graveyard` or `creatures_of_subtype` (every creature of `mana_count_subtype` on the battlefield). With none it does nothing, so the bot gives the card up first (#7242) | Battle Hymn, Songs of the Damned, Brightstone Ritual (`Goblin`) |
 | `pile_split` | on a card or a spell's mode: the cards it reveals for an opponent to split into two piles, one of which goes to its controller's hand (#6593) | Fact or Fiction 5 |
 | `controller_loses_life` | life the source's controller loses; `any_player` activated rows (ADR 0106), and `your_first_main` (#7654) and `your_upkeep` (#8168) triggered rows only | Xantcha 2, Black Market Connections 6, Phyrexian Arena 1 |
@@ -5290,6 +5291,12 @@ condition, or that makes a number the board decides (Dockside
 Extortionist) leaves it out. **`ability_rows[i].death_treasures`**
 (judged84) is the same count on a death-payoff row: the untapped Treasures
 it is sure to make each time it resolves (Pitiless Plunderer `1`).
+**`ability_rows[i].chaos`** (#8337) is `true` on a plane's chaos ability
+(CR 311.7): the triggered row the planar die's chaos face, or a resolving
+"chaos ensues", triggers (Academy at Tolaria West's "discard your hand").
+The server reads it off the events the row watches; it is absent on every
+other row, additive, `v` unmoved, no snapshot change, and bot data a client
+may ignore.
 **`ability_rows[i].taps_artifacts`** is on a
 static row that makes artifacts enter tapped, Treasures included: `"all"`
 (Root Maze) or `"opponents"`, relative to the row's controller (Kismet,

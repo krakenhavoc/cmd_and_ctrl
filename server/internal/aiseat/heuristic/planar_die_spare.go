@@ -61,7 +61,7 @@ func (p *Policy) rollSpareManaDie(st *state, moves []legal.Move, d aiseat.Decisi
 		return d, false
 	}
 	n, ok := genericDieCost(st.view.Planechase.DieCost)
-	if !ok || n == 0 || st.untappedManaLands() < n || st.instantInHand() || st.planeDeclaresSweep() {
+	if !ok || n == 0 || st.untappedManaLands() < n || st.instantInHand() || p.spareRollHurts(st) {
 		return d, false
 	}
 	for i, m := range moves {
@@ -71,6 +71,16 @@ func (p *Policy) rollSpareManaDie(st *state, moves []legal.Move, d aiseat.Decisi
 		return aiseat.Decision{Index: i, Reason: fmt.Sprintf("%s with mana the turn would lose (%s)", m.Label, st.view.Planechase.DieCost)}, true
 	}
 	return d, false
+}
+
+// spareRollHurts is the plane gate: with Config.PriceChaosRows the
+// face-up planes' priced chaos (chaos_price.go, #8337), else the two rows
+// planeDeclaresSweep can tell hurt the bot.
+func (p *Policy) spareRollHurts(st *state) bool {
+	if p.cfg.PriceChaosRows {
+		return st.chaosHurts(p.cfg)
+	}
+	return st.planeDeclaresSweep()
 }
 
 // genericDieCost is the N of a "{N}" die cost.

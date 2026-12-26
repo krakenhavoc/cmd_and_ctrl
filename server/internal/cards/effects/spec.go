@@ -3178,6 +3178,17 @@ type ManaAbility struct {
 	// GainLife or OpponentsGainLife; Register refuses two.
 	OpponentsGainLife int
 
+	// SacrificeWhenOutOf is "If there are no <kind> counters on this land,
+	// sacrifice it" after the "Add …" clause, declared as data: the counter
+	// kind the row's cost removes ("depletion" for the Mercadian Masques
+	// depletion lands, "mining" for Gemstone Mine). Register builds the
+	// Rider with SacrificeWhenOutOfRider(kind), and the built ability
+	// carries the kind (game.ManaAbilityShape.RiderSacrificeWhenOutOf) so
+	// the auto-tapper plans the source, as its last resort, and the move
+	// list counts its mana (#8134). Set one of Rider, PainToYou, GainLife,
+	// OpponentsGainLife or this; Register refuses two.
+	SacrificeWhenOutOf string
+
 	// PingOpponentsTrigger is a TRIGGERED ability printed beside this mana
 	// ability: "this creature deals N damage to each opponent", fired by
 	// activating this row. Two printed shapes say it: Zhur-Taa Druid's

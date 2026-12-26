@@ -279,7 +279,7 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 	if !ok {
 		return d, false
 	}
-	risk, top := p.counterRisk(st)
+	risk, top := p.counterRiskFor(st, card)
 	if risk < counterWaryRisk || top == nil {
 		return d, false
 	}
@@ -308,7 +308,7 @@ func (p *Policy) counterWary(st *state, moves []legal.Move, d aiseat.Decision) (
 			if jcost.total() >= cost {
 				continue
 			}
-			if p.cfg.BaitPassesWaitTest && p.keyWouldWait(st, jk, risk, vals[j], jcp.FromZone == "command") {
+			if p.cfg.BaitPassesWaitTest && p.keyWouldWait(st, jk, p.baitRisk(st, jk, risk), vals[j], jcp.FromZone == "command") {
 				// #8142 (counter_wary_bait.go): no bait the rule would hold.
 				continue
 			}

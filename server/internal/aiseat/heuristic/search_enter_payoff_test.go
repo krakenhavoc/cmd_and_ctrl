@@ -50,8 +50,11 @@ func TestASearchCountsTheEnterTriggersTheCardAndItsTokensFire(t *testing.T) {
 			in := goblinSearch(t, tc.dest, tc.lands, tc.hand, tc.board...)
 			// #8111's SearchPricesEnters prices Goblin Gang's three tokens
 			// themselves; off here, so only the triggers they fire count.
-			checkPick(t, in, withConfig(searchPricesEntersOff), tc.want)
-			checkPick(t, in, withConfig(func(c *heuristic.Config) { searchEnterFlat(c); searchPricesEntersOff(c) }), big)
+			// #8411's TutorPicksReadSearchDest prices a pick to hand as a
+			// card in hand, which counts the tokens too; off, so the pick
+			// keeps the search pricing these cases were written against.
+			checkPick(t, in, withConfig(func(c *heuristic.Config) { searchPricesEntersOff(c); tutorDestBlind(c) }), tc.want)
+			checkPick(t, in, withConfig(func(c *heuristic.Config) { searchEnterFlat(c); searchPricesEntersOff(c); tutorDestBlind(c) }), big)
 		})
 	}
 }

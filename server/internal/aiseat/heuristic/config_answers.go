@@ -806,6 +806,14 @@ type AnswerConfig struct {
 	// price. Off (the baseline and `heuristic-without:FightRowsReadOutcome`)
 	// the victim is priced as removed whatever the powers.
 	FightRowsReadOutcome bool
+	// FightPayoffReadsOutcome (#8429, own_fight_row.go) keeps
+	// FightRowsReadOutcome's price while the bot has a payoff for its
+	// creatures being dealt damage: the fight's outcome plus ActivateBase
+	// for the payoff. Off (the baseline and
+	// `heuristic-without:FightPayoffReadsOutcome`) any damage payoff on the
+	// board priced the victim as removed whatever the powers, so Wayta
+	// sent a 13/13 into a 22/22 at +32.31.
+	FightPayoffReadsOutcome bool
 	// FightReflectsDamage prices an activated fight row whose fighter is
 	// the bot's own creature with a damaged_payoff row that deals "that
 	// much damage" (Brash Taunter, #7892, #3615 data71): the damage the
@@ -1185,6 +1193,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.FightRowsHarmOwn = true
 	c.FightRowsReadEnrage = true
 	c.FightRowsReadOutcome = true
+	c.FightPayoffReadsOutcome = true
 	c.FightReflectsDamage = true
 	// #6719: Seal of Cleansing waits for a threat.
 	c.OneShotAnswersWait = true
@@ -1429,6 +1438,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.FightRowsHarmOwn = false
 	c.FightRowsReadEnrage = false
 	c.FightRowsReadOutcome = false
+	c.FightPayoffReadsOutcome = false
 	c.FightReflectsDamage = false
 	c.OneShotAnswersWait = false
 	c.PriceTargetOutcomes = false

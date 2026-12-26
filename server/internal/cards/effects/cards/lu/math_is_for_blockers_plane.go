@@ -45,80 +45,12 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && c.IsCreature() && !c.IsToken()
 			}, name+" — exile it; return it to the battlefield under its owner's control tapped and attacking at the beginning of its owner's next declare attackers step",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					ctx := effects.NewContext(g, item)
-					return effects.ExileTarget{Target: item.Trigger.Event.CardID, ThenTail: ctx.ItemTail(mathIsForBlockersExiled)}.Apply(ctx)
-				}),
+				// A Do of ExileAttackerReturnAtOwnersAttack, which declares
+				// its footprint (#8089), with the same label and slot; the
+				// tail and the delayed body keep their keys.
+				effects.Do(effects.ExileAttackerReturnAtOwnersAttack{})),
 			effects.Targeting(effects.WheneverChaosEnsues(name+" — goad target creature", effects.GoadTheFirstTarget),
 				effects.TargetCreature("target creature")),
 		},
 	})
-}
-
-// mathIsForBlockersExiled schedules the return once the creature is in exile.
-// An on-disk key: never renamed, never reused.
-var mathIsForBlockersExiled = effects.CardTail("tail/gap8-g003-math-is-for-blockers-exiled", func(ctx *effects.Context, o game.TailOutcome) error {
-	if len(o.IDs) == 0 {
-		return nil
-	}
-	c, ok := ctx.Game.LookupCardForEffect(o.IDs[0])
-	if !ok {
-		return nil
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:                 game.StepDeclareAttackers,
-		Controller:         c.Owner,
-		ControllerTurnOnly: true,
-		AfterThisTurn:      true,
-		Label:              "Math is for Blockers — return it to the battlefield tapped and attacking",
-		Cards:              []uuid.UUID{c.InstanceID},
-		Body:               mathIsForBlockersReturnBody,
-		Params:             game.EffectParams{Object: game.ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}},
-	}.Apply(ctx)
-})
-
-// mathIsForBlockersReturnBody is the delayed trigger's resolution. An on-disk
-// key: never renamed, never reused.
-var mathIsForBlockersReturnBody = game.DelayedBody("gap8-g003-math-is-for-blockers/return", func(g *game.Game, item *game.StackItem, p game.EffectParams) error {
-	id := p.Object.ID
-	c, ok := g.LookupCardForEffect(id)
-	if !ok || c.ObjectEpoch != p.Object.Epoch {
-		return nil
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
-		return nil
-	}
-	targets := g.AttackTargetsForEffect(item.Controller)
-	switch len(targets) {
-	case 0:
-		return mathIsForBlockersPut(g, item.Controller, id, uuid.Nil)
-	case 1:
-		return mathIsForBlockersPut(g, item.Controller, id, targets[0].ID)
-	}
-	pick := effects.AttackPick(effects.NewContext(g, item), "Math is for Blockers — what does it attack?", id, effects.AttackTargetIDs(targets), mathIsForBlockersAttacks)
-	pick.WithItem = true
-	return pick.Apply(effects.NewContext(g, item))
-})
-
-// mathIsForBlockersAttacks is the answer to "what does it attack?". An
-// on-disk key: never renamed, never reused.
-var mathIsForBlockersAttacks = effects.OptionPickThen("option-pick/gap8-g003-math-is-for-blockers-attacks", func(ctx *effects.Context, r game.OptionPicked) error {
-	if len(r.Carry) < 2 {
-		return nil
-	}
-	card, targets := r.Carry[0], r.Carry[1:]
-	if z := ctx.Game.FindCardZoneForEffect(card); z == nil || z.Kind != game.ZoneExile {
-		return nil
-	}
-	return mathIsForBlockersPut(ctx.Game, ctx.Controller(), card, effects.AttackPicked(r, targets))
-})
-
-// mathIsForBlockersPut moves the card from exile, tapped and attacking
-// `attacking` (uuid.Nil: not attacking), under `controller`'s control.
-func mathIsForBlockersPut(g *game.Game, controller, card, attacking uuid.UUID) error {
-	return g.PutOntoBattlefieldTogetherKeyedForEffect([]game.BatchEntry{{CardID: card, From: game.ZoneExile}},
-		game.ZoneEntryOptions{Controller: controller, Tapped: true, Attacking: attacking}, game.KeyedTail{})
 }
