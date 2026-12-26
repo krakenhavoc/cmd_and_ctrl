@@ -22,6 +22,13 @@ import (
 // worth to the bot, each of mana value at most maxMV (0 is no limit). self
 // is the card that does it, which does not return itself.
 func (st *state) eachReanimatesValue(n, maxMV int, self *protocol.CardView) float64 {
+	return st.eachReanimatesValueWith(n, maxMV, self, nil)
+}
+
+// eachReanimatesValueWith is eachReanimatesValue with the cards `extra`
+// also in the bot's graveyard: a discard that would put them there
+// (#8544, discard_cost_gains.go).
+func (st *state) eachReanimatesValueWith(n, maxMV int, self *protocol.CardView, extra []*protocol.CardView) float64 {
 	if n <= 0 || st.view == nil || st.evals[st.me] == nil {
 		return 0
 	}
@@ -46,6 +53,13 @@ func (st *state) eachReanimatesValue(n, maxMV int, self *protocol.CardView) floa
 				c = st.returnedBody(c)
 			}
 			back = append(back, st.w.CreatureValue(c))
+		}
+		if s.ID == st.me {
+			for _, c := range extra {
+				if isCreature(c) && (maxMV <= 0 || manaValue(c.ManaCost, 0) <= maxMV) {
+					back = append(back, st.w.CreatureValue(st.returnedBody(c)))
+				}
+			}
 		}
 		slices.Sort(back)
 		g := 0.0

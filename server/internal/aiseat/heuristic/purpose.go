@@ -850,7 +850,9 @@ func (p *Policy) discardsCost(st *state, sourceID string, ids []string) float64 
 		}
 		v -= st.discardPayoff(p.cfg, st.mine[id])
 	}
-	return v
+	// #8544 (discard_cost_gains.go): and what the discards do in the
+	// graveyard.
+	return v - p.discardCostGains(st, ids)
 }
 
 // keywordCounters are the keyword counters (CR 122.1b) whose second
