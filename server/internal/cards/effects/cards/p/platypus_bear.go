@@ -35,7 +35,7 @@ func init() {
 				}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Platypus-Bear — mill two cards", effects.Do(effects.MillCards{N: 2})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Platypus-Bear — mill two cards", effects.Do(effects.MillCards{N: 2})), game.Purpose{SelfMills: 2}),
 		},
 	})
 }

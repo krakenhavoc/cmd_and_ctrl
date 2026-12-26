@@ -16,7 +16,7 @@ func init() {
 		Name:         "Deadbridge Chant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Deadbridge Chant — mill ten cards", effects.Do(effects.MillCards{N: 10})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Deadbridge Chant — mill ten cards", effects.Do(effects.MillCards{N: 10})), game.Purpose{SelfMills: 10}),
 			effects.AtYourUpkeep("Deadbridge Chant — return a random graveyard card", func(g *game.Game, item *game.StackItem) error {
 				ids := effects.GraveyardIDs(g, item.Controller, nil)
 				pick := effects.RandomPick(effects.NewContext(g, item), ids, 1)

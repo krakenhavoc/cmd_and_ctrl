@@ -24,7 +24,7 @@ func init() {
 		Name:         "Pothole Mole",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Pothole Mole — mill three cards, then you may return a land card from your graveyard to your hand",
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Pothole Mole — mill three cards, then you may return a land card from your graveyard to your hand",
 				effects.Do(effects.MillCards{N: 3}, effects.Instruction(func(ctx *effects.Context) error {
 					return effects.ReturnChosenFromGraveyard{
 						Player:   ctx.Controller(),
@@ -33,7 +33,7 @@ func init() {
 						Max:      1,
 						ToHand:   true,
 					}.Apply(ctx)
-				}))),
+				}))), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

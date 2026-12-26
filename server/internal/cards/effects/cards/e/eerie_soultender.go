@@ -24,7 +24,7 @@ func init() {
 		Name:         "Eerie Soultender",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Eerie Soultender — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Eerie Soultender — mill three cards", effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{B}, Exile this card from your graveyard: Return another target creature card from your graveyard to your hand.",

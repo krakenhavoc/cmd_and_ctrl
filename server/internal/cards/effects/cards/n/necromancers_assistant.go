@@ -21,7 +21,7 @@ func init() {
 		Name:         "Necromancer's Assistant",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Necromancer's Assistant — mill three cards", effects.Do(effects.MillCards{N: 3})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Necromancer's Assistant — mill three cards", effects.Do(effects.MillCards{N: 3})), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

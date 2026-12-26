@@ -24,14 +24,14 @@ func init() {
 		Name:         "Moldgraf Millipede",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Moldgraf Millipede — mill three cards, then put a +1/+1 counter on it for each creature card in your graveyard",
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Moldgraf Millipede — mill three cards, then put a +1/+1 counter on it for each creature card in your graveyard",
 				effects.Do(effects.MillCards{N: 3}, effects.Instruction(func(ctx *effects.Context) error {
 					n, _ := effects.Cmdr2S30CreatureCardsIn(ctx.Game, ctx.Controller())
 					if n == 0 {
 						return nil
 					}
 					return effects.CounterOnThis{Kind: game.CounterPlusOne, N: n}.Apply(ctx)
-				}))),
+				}))), game.Purpose{SelfMills: 3}),
 		},
 	})
 }

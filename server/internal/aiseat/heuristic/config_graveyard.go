@@ -17,6 +17,13 @@ type GraveyardConfig struct {
 	// library holds (self_mill.go, #7175). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-millsfree`.
 	MillsKeepLibrary bool
+	// CastMillsKeepLibrary declines a cast of a permanent whose enters
+	// trigger mills the bot's own library (an enters row's
+	// Purpose.SelfMills) when that mill would leave the library under the
+	// floor MillsKeepLibrary keeps (enters_self_mill.go, #8375: Deadbridge
+	// Chant at a library of 7). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:CastMillsKeepLibrary`.
+	CastMillsKeepLibrary bool
 	// ChargeIdleReturns charges a permanent's cast for its enters trigger
 	// that returns a card from the bot's graveyard when no card there is
 	// of its kind: Eternal Witness with an empty graveyard
@@ -447,6 +454,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.GraveyardDrainFirst = true
 	// #7175: an optional self-mill keeps the library's floor.
 	c.MillsKeepLibrary = true
+	// #8375: and so does a cast whose enters trigger mills it.
+	c.CastMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
 	// #7150: a sacrifice the end step brings back, and what a returned
@@ -539,6 +548,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.BinnedCardReturnsItself = false
 	c.GraveyardDrainFirst = false
 	c.MillsKeepLibrary = false
+	c.CastMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false

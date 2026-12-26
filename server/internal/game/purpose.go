@@ -192,6 +192,9 @@ type Purpose struct {
 	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
 	// card." 1. Not a payoff, but cards the library loses, which a nearly
 	// empty library cannot spare. A mill paid as a cost is MoveCost.Mill.
+	// An enters trigger that mills its controller declares it too (#8375):
+	// Deadbridge Chant's "When this enchantment enters, mill ten cards." 10,
+	// which a cast sets off.
 	SelfMills int
 	// ShieldsController is set on a flash permanent that keeps combat
 	// damage from killing its controller the turn it enters (#7116):

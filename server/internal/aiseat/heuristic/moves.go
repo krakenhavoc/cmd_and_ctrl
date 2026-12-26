@@ -1612,6 +1612,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 	if p.xSearchWaits(st, card, cp) {
 		return xSearchDeclined, "cast declined: next turn's X searches for much more (#8076)"
 	}
+	// #8375 (enters_self_mill.go): a permanent whose enters trigger mills
+	// the library under the floor. Face down it has no such trigger.
+	if !castFaceDown(cp) && p.castMillsShort(st, card) {
+		return millCostDeclined, "cast declined: its enters trigger would mill the library too short (#8375)"
+	}
 	// #6596: a shield over the bot's side (Teferi's Protection) is worth
 	// what it saves from the stack or from combat, and less than passing
 	// when it saves nothing (shield_save.go).

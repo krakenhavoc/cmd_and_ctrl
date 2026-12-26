@@ -21,8 +21,8 @@ func init() {
 		PrintedKeywords: []string{"deathtouch"},
 		Completeness:    effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Mire Triton — mill two cards and gain 2 life",
-				effects.Do(effects.MillCards{N: 2}, effects.GainLife{Amount: 2})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Mire Triton — mill two cards and gain 2 life",
+				effects.Do(effects.MillCards{N: 2}, effects.GainLife{Amount: 2})), game.Purpose{SelfMills: 2}),
 		},
 	})
 }

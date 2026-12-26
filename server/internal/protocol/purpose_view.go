@@ -159,7 +159,8 @@ type PurposeView struct {
 	// targets (#7627, Tezzeret the Seeker's +1).
 	UntapsTargets bool `json:"untaps_targets,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
-	// library that many cards (#7175, Skola Grovedancer).
+	// library that many cards (#7175, Skola Grovedancer), or an enters
+	// trigger that does (#8375, Deadbridge Chant).
 	SelfMills int `json:"self_mills,omitempty"`
 	// ShieldsController: a flash permanent that keeps combat damage from
 	// killing its controller the turn it enters (#7116, Selfless Squire),

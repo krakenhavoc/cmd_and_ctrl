@@ -23,7 +23,7 @@ func init() {
 		Name:         "Snooping Newsie",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Snooping Newsie — mill two cards", effects.Do(effects.MillCards{N: 2})),
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Snooping Newsie — mill two cards", effects.Do(effects.MillCards{N: 2})), game.Purpose{SelfMills: 2}),
 		},
 		Static: []game.StaticAbility{effects.SncSelfPT(1, 1), effects.SncSelfKeywords("lifelink")},
 	})
