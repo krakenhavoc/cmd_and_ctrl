@@ -160,10 +160,13 @@ func (p *Policy) countersSeenBy(seat string) int {
 	return p.counterSeen.bySeat[seat]
 }
 
-// mayCastBlue reports whether seat's deck can hold blue cards: true
-// unless its commanders are all visible and none of them is blue. The
+// mayCastBlue reports whether seat's deck can hold blue cards.
+func (st *state) mayCastBlue(seat string) bool { return st.mayCastColor(seat, "U") }
+
+// mayCastColor reports whether seat's deck can hold cards of color: true
+// unless its commanders are all visible and none of them has it. The
 // wire carries no colour identity, so a commander's colours stand in.
-func (st *state) mayCastBlue(seat string) bool {
+func (st *state) mayCastColor(seat, color string) bool {
 	found := false
 	for i := range st.view.Seats {
 		s := &st.view.Seats[i]
@@ -176,7 +179,7 @@ func (st *state) mayCastBlue(seat string) bool {
 				continue
 			}
 			found = true
-			if hasColor(c, "U") {
+			if hasColor(c, color) {
 				return true
 			}
 		}
@@ -187,7 +190,7 @@ func (st *state) mayCastBlue(seat string) bool {
 			continue
 		}
 		found = true
-		if hasColor(c, "U") {
+		if hasColor(c, color) {
 			return true
 		}
 	}

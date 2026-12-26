@@ -351,6 +351,21 @@ type LethalConfig struct {
 	// priced at least LethalClockFloor. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:DrainLoopLethal`.
 	DrainLoopLethal bool
+	// OneDrawFromLoop prices an opponent one piece from a drain loop
+	// (one_draw_win.go, #8587, ADR 0247 amendment 3): it holds one half
+	// on the battlefield, and the chance it draws or holds the other by
+	// its next turn is read from public information only (a half the bot
+	// has seen in its hand, its colours, its hand and library counts,
+	// the halves it has already lost, and oneDrawLoopDeckShare). Removal
+	// at the lone half, and a counter at it as a spell, are priced at
+	// LethalClockFloor times min(1, chance / OneDrawWinShare). Needs
+	// DrainLoopLethal. Off (the baseline and
+	// `heuristic-without:OneDrawFromLoop`) a lone Sanguine Bond is an
+	// enchantment of no special worth, whatever the bot has seen.
+	OneDrawFromLoop bool
+	// OneDrawWinShare is the chance of completing a win by the next turn
+	// that OneDrawFromLoop prices at the full lethal-threat level.
+	OneDrawWinShare float64
 	// PriceAltWins reads a card's declared alternate win
 	// (Purpose.WinsGame, alt_win.go, #8277): removal at an opposing
 	// permanent whose win holds now is priced at least AltWinMetFloor
@@ -605,6 +620,9 @@ func lethalDefaults(c *LethalConfig) {
 	c.TrimLethalPush = true
 	// #8011: an assembled Sanguine Bond loop is the game.
 	c.DrainLoopLethal = true
+	// #8587: and one piece from it, from public information.
+	c.OneDrawFromLoop = true
+	c.OneDrawWinShare = oneDrawWinShare
 	// #8277: a Felidar Sovereign at 40 life wins at the next upkeep.
 	c.PriceAltWins = true
 	c.AltWinNearShare = altWinNearShare
@@ -720,6 +738,8 @@ func lethalBaseline(c *LethalConfig) {
 	c.PushOverkill = 0
 	c.PushOverkillCapped = false
 	c.DrainLoopLethal = false
+	c.OneDrawFromLoop = false
+	c.OneDrawWinShare = 0
 	c.PriceAltWins = false
 	c.AltWinNearShare = 0
 	c.AltWinMetFloor = 0
