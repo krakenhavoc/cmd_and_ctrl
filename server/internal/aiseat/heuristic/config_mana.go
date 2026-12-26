@@ -524,6 +524,14 @@ type ManaConfig struct {
 	// mana. Off (the baseline and `heuristic-without:TakeKeepsCrackMana`)
 	// Tocasia's Dig Site's surveil took the mana three Clues needed.
 	TakeKeepsCrackMana bool
+	// SinkBeforeXSpell (data114, sink_before_x.go) takes a mana sink
+	// before an X spell that would spend the sink's mana, when one
+	// activation of the sink is worth more than the X spell. Sink-last
+	// lets the sink spend what the casts leave, and an X spell leaves
+	// nothing. Off (the baseline and
+	// `heuristic-without:SinkBeforeXSpell`) Stonecoil Serpent for X=8
+	// took the mana of Bristly Bill's doubling of the team's counters.
+	SinkBeforeXSpell bool
 }
 
 // manaDefaults sets the shipped values.
@@ -653,6 +661,8 @@ func manaDefaults(c *ManaConfig) {
 	c.IdleRockPaysKicker = true
 	// judged81: an activation keeps a waiting Clue's mana.
 	c.TakeKeepsCrackMana = true
+	// data114: a sink worth more goes before the X spell.
+	c.SinkBeforeXSpell = true
 }
 
 // manaBaseline turns off what BaselineConfig leaves out.
@@ -731,4 +741,5 @@ func manaBaseline(c *ManaConfig) {
 	c.RockCountsCastCounters = false
 	c.IdleRockPaysKicker = false
 	c.TakeKeepsCrackMana = false
+	c.SinkBeforeXSpell = false
 }
