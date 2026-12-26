@@ -33,13 +33,17 @@ func init() {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
 			},
 			Key: "Old Gnawbone — create that many Treasures",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.CreateToken{
-					Controller: item.Controller,
-					Template:   effects.TreasureToken(),
-					N:          item.Trigger.Event.Amount,
-				}.Apply(effects.NewContext(g, item))
+			// "That many" is the damage the event dealt, frozen into the
+			// item as it triggers, so the row is a declared token step
+			// whose count is the item's (#8545). An item stacked before
+			// the freeze carries no amount and reads the event, as the
+			// row always did.
+			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) *game.StackItem {
+				item := game.NewTriggeredItem(source, "Old Gnawbone — create that many Treasures")
+				item.Params.Amount = ev.Amount
+				return item
 			},
+			Effect: effects.Do(effects.CreateTokensForItemAmount{Template: effects.TreasureToken(), OrEventAmount: true}),
 		}},
 	})
 }

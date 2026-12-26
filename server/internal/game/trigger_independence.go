@@ -448,6 +448,16 @@ const (
 	// exile touches its controller's (FootprintImpulseExile), and the
 	// step counts as showing its controller a hidden card.
 	FootprintExileBottomEachOpponent FootprintKind = "exile_bottom_each_opponent"
+	// FootprintDamagedPlayerExilesTop: the top card of the library of the
+	// player the triggering damage was dealt to (the item's
+	// Trigger.Event.Target on an EventDealDamage) is exiled face down, and
+	// the item's controller may play it (Gonti, Canny Acquisitor;
+	// Dream-Thief's Bandana; #8545). It is FootprintExileBottomEachOpponent
+	// for that one player and their top card: their library is touched
+	// beyond a draw, so a draw, mill, manifest or another exile of it ties
+	// with the step, and the card moves to exile. The card is seen only by
+	// the item's controller, so the step isn't in footprintReveals' list.
+	FootprintDamagedPlayerExilesTop FootprintKind = "damaged_player_exiles_top"
 )
 
 // FootprintCond names the state an intervening "if" reads (#3033). The
@@ -2316,7 +2326,8 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
-			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent:
+			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
+			FootprintDamagedPlayerExilesTop:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
 			// resolves; mana of a fixed colour is no choice (#8463).
@@ -2959,6 +2970,19 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.beyondDraw[victim.ID] = true
 		a.graveyardFeed = true
 		a.emit(EventMill, EventZoneMove)
+	case FootprintDamagedPlayerExilesTop:
+		// FootprintDamagedPlayerMills' player, and the face-down exile of
+		// FootprintExileBottomEachOpponent (#8545).
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventDealDamage {
+			return false
+		}
+		victim := g.playerByIDLocked(t.Trigger.Event.Target)
+		if victim == nil || victim.Eliminated {
+			return false
+		}
+		a.cards[victim.ID] = true
+		a.beyondDraw[victim.ID] = true
+		a.emit(EventZoneMove)
 	case FootprintMill:
 		a.cards[you] = true
 		a.beyondDraw[you] = true
