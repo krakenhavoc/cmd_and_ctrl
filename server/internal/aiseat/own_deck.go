@@ -30,13 +30,18 @@ import (
 // (heuristic/own_library.go); nothing here is re-read during the game.
 
 // DeckCard is one distinct card of a seat's own deck: its name as the
-// view shows it, whether it is a land, its mana value, and how many
-// copies the deck holds.
+// view shows it, whether it is a land, its mana value, whether it is a
+// wipe, and how many copies the deck holds.
 type DeckCard struct {
 	Name      string
 	Land      bool
 	ManaValue int
-	Count     int
+	// Wipe is set when the card, or one of its modes, declares a sweep
+	// (ADR 0126 §4) that is not of attacking creatures only (#8470): a
+	// card the deck's builder knows clears a board. It is read off the
+	// card's own catalog row, the text a player knows of their own deck.
+	Wipe  bool
+	Count int
 }
 
 // OwnDeckReader is an optional Policy extension (ADR 0247 §1): a policy
@@ -70,7 +75,7 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 			}
 			d := byName[c.Name]
 			if d == nil {
-				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue()}
+				d = &DeckCard{Name: c.Name, Land: c.IsLand(), ManaValue: c.ManaValue(), Wipe: deckCardWipes(c)}
 				byName[c.Name] = d
 			}
 			d.Count++
@@ -97,6 +102,26 @@ func OwnDeckOf(g *game.Game, seat uuid.UUID) []DeckCard {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
+}
+
+// deckCardWipes reports whether c declares a board sweep (#8470): its
+// purpose's Sweep, or any mode's, of anything but attacking creatures
+// (Aetherize is a combat answer, as wipe_reserve.go reads it).
+func deckCardWipes(c *game.Card) bool {
+	wipe := func(s game.Sweep) bool {
+		return !s.IsZero() && s.Matches != game.SweepAttackingCreatures
+	}
+	if wipe(game.CardPurposeOfPtr(c).Sweep) {
+		return true
+	}
+	if spec := game.ModeSpecFor(game.CatalogKey(*c)); spec != nil {
+		for i := range spec.Options {
+			if wipe(spec.Options[i].Purpose.Sweep) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // giveOwnDeck hands the policy its seat's decklist at the first

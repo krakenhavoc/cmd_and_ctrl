@@ -85,7 +85,7 @@ func (p *Policy) ManaKeep(in aiseat.Input) legal.ManaKeepOrder {
 	}
 	if p.cfg.RockKeepsRampTarget {
 		// #8120: a rock's payment keeps the card it ramps into.
-		k.rocks, k.ramps = st.rockRampTargets(manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana})
+		k.rocks, k.ramps = st.rockRampTargets(manaModel{filterLands: p.cfg.PlanFilterLands, triggerMana: p.cfg.PlanTriggerMana, tappedRocks: p.cfg.PlanSkipsTappedRockMana})
 	}
 	return func(cast legal.ManaKeepCast, c legal.TargetCandidate) float64 {
 		return k.price(cast.Spell.String(), cast.Mana, c.ID.String())

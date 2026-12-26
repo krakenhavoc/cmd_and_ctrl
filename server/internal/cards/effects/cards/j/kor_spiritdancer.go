@@ -39,9 +39,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.OptionalDraw(effects.On(game.EventCast, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B18SpellCastByYouIsAura(ev, source, g)
 			}, "Kor Spiritdancer — draw a card", effects.Do(effects.DrawCards{N: 1})), "Kor Spiritdancer — draw a card?", 1),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Aura", Draws: 1}),
 		},
 	})
 }

@@ -7657,7 +7657,8 @@ targeting asked: Rimeshield Frost Giant beside Shapers' Sanctuary, in #8342's au
 3. **What it decides.** The payer chooses as the ward resolves, so `FootprintWardTax` is not in `footprintDecides`' list:
    a described "you may draw" beside a ward still asks (#7821). It reveals nothing, so it is in `footprintReveals`'
    list. A gain, a token or a counter beside a ward doesn't ask. Shapers' Sanctuary, #8342's own board, still asks
-   too: its row declares no footprint, and were it described, its "may" would be that #7821 case.
+   too: its row is described (a `Do` of `DrawCards`), and its "may" beside the ward is that #7821 case. (The sixty-third
+   amendment gives that prompt its own sentence.)
 
 ### Tests
 
@@ -7807,3 +7808,149 @@ naming the Axe. No snapshot, wire or closure-field change.
   named the converted row.
 
 **Back-out.** Restoring the closures, and dropping `monarch/draw`'s declaration, brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-third) — a sentence for a "you may" the order can inform (#8342) · Accepted · S75
+
+#7821's `optionalOrderShows` asks when a described "you may" sits beside an item that reveals something, or that
+decides as it resolves while the "may" reveals. It reported that prompt as `undescribed`, so Shapers' Sanctuary
+beside Rimeshield Frost Giant's ward said "The game can't yet compare Shapers' Sanctuary's trigger with the others",
+about a row the check had described. The decision is unchanged; only its reason and sentence are.
+
+1. **`TriggerOrderReasonDecision`** ("decision", a metric label too) is the reason `optionalOrderShows` gives. It names
+   the optional item's card and its chooser: "*Shapers' Sanctuary's* "you may" is decided as it resolves, and another of
+   these triggers could change what you (or the chooser's name) know(s) by then." With no card, "One of these
+   triggers' "you may" …"; with no chooser, "its player".
+2. **Why the order can show there.** Ward first, the warded player knows whether the Bolt was paid for when choosing
+   to draw; Sanctuary first, the Bolt's controller has seen the draw taken or declined when choosing to pay.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_ward_8342_test.go`: Shapers' Sanctuary beside the ward asks with the new
+  sentence. Two more probes, "you draw a card" and "create a Food token" on the same targeting, beside the ward give no
+  prompt, which with the gain covers the done-when's three examples.
+- `game/trigger_order_why_test.go`: the decision reason's two sentences.
+
+**Back-out.** Returning `TriggerOrderReasonUndescribed` from `optionalOrderShows`' branch brings the old sentence back.
+
+## Amendment 2026-12-26 (sixty-fourth) — offspring's token copy and suspend's upkeep tick, with footprints (#8488) · Accepted · S75
+
+The trig74 audit (#8488) found two keyword triggers the engine derives, with no catalog row and no footprint: the
+offspring Zinnia, Valley's Voice gives a creature spell ("create a token that's a copy of it, except it's 1/1", CR
+702.175a) and suspend's "at the beginning of your upkeep, … remove a time counter from it" (CR 702.62a). 14 prompts in
+16 games asked "The game can't yet compare X's trigger". The number follows the sixty-third (trig77-1,
+#8342), after trig72-1's sixty-first and sixty-second (roll-up 116).
+
+1. **`FootprintCreateTokenCopyOfSource`** (`create_token_copy_of_source`), declared for granted offspring's keyed body
+   `offspring/granted-token` in `keyedBodyFootprints`. The copy is read off the source's copiable values as the body
+   reads them (`TokenCopySourceForEffect`), and the source is read. The check reads the copy's definition as a token
+   template's (#3013, #8409), with two allowances:
+   - A "When this enters" row of the copy (`TriggeredAbility.Enters`) fires on the token's own entry and goes on the
+     stack above the rest of the batch, so it always resolves right after the item that made the token. Its steps are
+     folded into that item's footprint, when each is one about its controller alone (a token, a Clue, a draw, life
+     gain, scry, surveil, mill, energy or a player counter: `foldableTokenEntryStep`). A step that reads its source,
+     its targets, its event or its own amount means something else on the maker's item, and is refused.
+   - Any other row that triggers from the battlefield is read as a token keyword trigger is: by the events it watches,
+     and a batch that causes one of them keeps asking.
+   A static, a replacement other than its own entry's, a state trigger, a granted or removed copiable ability, a
+   transforming or face-down source, or text the engine leaves to the table keeps the batch asking. So Blade Splicer's
+   and Thopter Engineer's copies, which bring a keyword grant, still ask: reading a static that enters mid-batch is the
+   keyword-record write class #8089 names.
+2. **`FootprintRemoveTimeCounterFromSource`** (`remove_time_counter_from_source`), declared for `suspend/tick`. The card
+   is read and its counters written; a card in exile bears no rules. It is refused unless the card is suspended with two
+   or more time counters: taking the last one triggers the free cast, which the batch would have to answer for.
+   The sixtieth amendment already sets aside a card's own-counter rows for a batch that touches none of its counters.
+   For the tick's own card, suspend's "when the last time counter is removed" row (`SuspendLastCounterTrigger`) is
+   set aside when every counter step in the batch says what it touches and the card holds two or more time counters
+   (`suspendLastCounterSetAside`): one upkeep ticks a card once. Watcher of Hours' "whenever a time counter is removed from this card, surveil 1" is a reactor
+   and keeps its batches asking: its surveil resolves between the tick and the rest.
+3. **Two rows marked `Enters`.** Granted offspring's own trigger (`AppliesTo: Self`) and Jacked Rabbit's ravenous draw
+   (Self, and a cast X a token never has) fire only on their own entry, the promise `ownEntrySetAside` reads and
+   `TestEntersRowsMatchOnlyTheirOwnEntry` probes. What either does is unchanged.
+
+The printed `effects.OffspringToken` row is still a closure and keeps asking. No snapshot, wire or closure-field change;
+the bodies' on-disk names are unchanged.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_keyed_8488_test.go`: each body's real item stays within its declaration.
+- `effects/tests/to/trigger_independence_offspring_8488_test.go`: Hanged Executioner cast with granted offspring gives
+  no prompt (on the base it asked) and makes two Spirits; Jacked Rabbit for X = 5 beside its ravenous draw gives none and
+  draws one. Blade Splicer's copy, which brings a static, still asks.
+- `effects/tests/to/trigger_independence_suspend_tick_8488_test.go`: a suspended Mox Tantalite with three counters
+  beside Phyrexian Arena gives no prompt (it asked) and ends with two; another player's suspended card doesn't react;
+  the tick of the last counter still asks.
+
+**Back-out.** Removing the two `keyedBodyFootprints` entries brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-fifth) — "nontoken" and "power N or greater" entry filters (#8494) · Accepted · S75
+
+The trig74 audit (#8494) found Guardian Project's "whenever a nontoken creature you control enters" and Garruk's
+Uprising's "whenever a creature with power 4 or greater you control enters" in closures the check couldn't read, so a
+batch that made a 0/1 Plant or a 3/3 Golem asked "X watches permanents entering the battlefield" (seeds 7474101 t16,
+7474103 t7 and t13). The number follows the sixty-fourth (trig76-1, #8488), after trig72-1's sixty-first and sixty-second (roll-up
+116) and trig77-1's sixty-third.
+
+1. **Two more filters on `EntryWatch`.** `Nontoken`: only a nontoken permanent entering. A token is a token wherever it
+   is (CR 111.1), so a token step's entry never matches it. `MinPower`: only a creature whose power is at least N as it
+   enters. A token step now records its template's printed power (`FootprintStep.TokenPower`) and whether that number
+   is real (`TokenPowerKnown`: a typed creature template, numeric P/T, no counters of its own; an X/X or `*` is not).
+   Entries from a returned card stay untyped: they might be anything.
+2. **What can change the power.** The printed power is not read when the board has a static that changes power or
+   toughness, copies or removes abilities (`layerStaticsLocked().pt`), or a permanent with an undeclared replacement or
+   one that makes a permanent enter with counters (`boardChangesEntryPowerLocked`). It is blunt: an anthem over another
+   player's creatures still counts.
+3. **The cards.** Guardian Project's row adds `WithEntryNontoken`. Garruk's Uprising's "another creature" row declares
+   `WithEntryCreature(…, true)` and `WithEntryMinPower(…, 4)`, and its own "when it enters, if …" row declares `Enters`.
+   What each row does is unchanged.
+
+### Tests
+
+- `game/trigger_independence_entry_nontoken_power_8494_test.go`: the filters and `templatePowerKnown`.
+- `effects/tests/to/trigger_independence_entry_nontoken_power_8494_test.go`: Beskir Shieldmate's 1/1 Warrior beside
+  Blood Artist's drain gives no prompt under either card (on the base it asked), and still asks beside Glorious Anthem.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes every `Nontoken` row with a token creature and every `MinPower` row
+  with creatures of power N-1 and N.
+
+**Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-sixth) — a static that only waives its own source's defender (#8493) · Accepted · S75
+
+The trig74 audit (#8493) found 15 prompts saying "Thoughtbound Phantasm's trigger changes the rules the other triggers
+resolve under": its +1/+1 counter beside Mirko, Obsessive Theorist's. `objectInertLocked` counted any static as
+rules-bearing, and Phantasm's only static is "as long as it has three or more +1/+1 counters, it can attack as though it
+didn't have defender".
+
+1. **`StaticAbility.OwnAttackPermission`.** It declares a static that adds only a `DefenderWaiver`, and only to its own
+   source. Attack legality is read only as attackers are declared (CR 508.1c), never by a spell or ability resolving,
+   so an object whose statics are all of this kind is read as inert, and a counter on it is not a rules write.
+2. **Where it is set.** `effects.AvB18CanAttackAsThoughNoDefenderWhile` (Phantasm and about twenty others) and
+   `OldB396MonstrousMayAttackDespiteDefender` (Colossus of Akros). High Alert reuses the first helper with its own
+   "creatures you control" AppliesTo, so it clears the flag.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_own_attack_permission_8493_test.go`: Phantasm's counter beside Mirko's gives
+  no prompt (on the base it asked with the issue's reason). Given an anthem whose condition reads its counters, it
+  still asks. A probe holds every declaration to "applies to no other creature, and changes nothing but defender
+  waivers". It caught High Alert.
+
+**Back-out.** Dropping the field brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-seventh) — an "enters or attacks" row's own entry (#8498) · Accepted · S75
+
+The trig72 audit (#8498) found that Omo, Queen of Vesuva's "whenever Omo enters or attacks" read as a reaction to
+Brightcap Badger's Saproling (seed 10810300). `ownEntrySetAside` read only `Enters`, which also tells the bot that a row
+is used up once its object is on the battlefield, and so can't go on a row that also watches attacks.
+
+1. **`TriggeredAbility.OwnEntry`.** It declares a row that watches EventETB beside other kinds and whose entry
+   condition matches only its own object. `ownEntrySetAside` accepts it as it does `Enters`: the row is set aside only
+   when every kind it watches that the batch causes is EventETB. The bot never reads it.
+2. **Where it is set.** `effects.WhenThisEntersOrAttacks`, `WhenThisEntersOrDies` and `WhenThisEntersOrLeaves`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_enters_or_attacks_8498_test.go`: Beskir Shieldmate's Warrior beside Blood
+  Artist and Omo gives no prompt (on the base it asked), and still asks beside Soul Warden.
+- `TestEntersRowsMatchOnlyTheirOwnEntry` probes every `OwnEntry` row's entry condition against other objects entering.
+
+**Back-out.** Dropping the field brings the prompts back.

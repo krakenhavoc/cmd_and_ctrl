@@ -18,6 +18,11 @@ const (
 	IndependenceTargetedProbe = "test-8342-targeted-probe"
 	// IndependenceWardProbe: "Creatures you control have ward {1}".
 	IndependenceWardProbe = "test-8342-ward-probe"
+	// IndependenceTargetedDrawProbe: the same watch, "you draw a card": a
+	// declared draw that isn't a "may".
+	IndependenceTargetedDrawProbe = "test-8342-targeted-draw-probe"
+	// IndependenceTargetedTokenProbe: the same watch, "create a Food token".
+	IndependenceTargetedTokenProbe = "test-8342-targeted-token-probe"
 )
 
 func opponentTargetsACreatureYouControl(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
@@ -35,6 +40,22 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBecomesTarget, opponentTargetsACreatureYouControl,
 				"Independence Targeted Probe — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+		},
+	})
+	effects.Register(effects.Spec{
+		OracleID: IndependenceTargetedDrawProbe,
+		Name:     "Independence Targeted Draw Probe",
+		Triggered: []game.TriggeredAbility{
+			effects.On(game.EventBecomesTarget, opponentTargetsACreatureYouControl,
+				"Independence Targeted Draw Probe — you draw a card", effects.Do(effects.DrawCards{N: 1})),
+		},
+	})
+	effects.Register(effects.Spec{
+		OracleID: IndependenceTargetedTokenProbe,
+		Name:     "Independence Targeted Token Probe",
+		Triggered: []game.TriggeredAbility{
+			effects.On(game.EventBecomesTarget, opponentTargetsACreatureYouControl,
+				"Independence Targeted Token Probe — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 		},
 	})
 	effects.Register(effects.Spec{

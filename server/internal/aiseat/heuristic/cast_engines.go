@@ -34,7 +34,14 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // it fires on and what one firing gives.
 type castEngineRowValue struct {
 	kind string
+	// sub is the row's FiresSubtype (#8385, subtype_triggers.go).
+	sub  string
 	once float64
+}
+
+// matches reports whether casting c sets the row off.
+func (r castEngineRowValue) matches(c *protocol.CardView) bool {
+	return castKindMatches(c, r.kind) && spellOfFiresSubtype(c, r.sub)
 }
 
 // castFiring is what one firing of a you_cast row gives.
@@ -69,7 +76,7 @@ func (st *state) castPayoffs(cfg Config, c *protocol.CardView) float64 {
 			continue
 		}
 		for i := range b.AbilityRows {
-			if r := &b.AbilityRows[i]; castEngineRow(r) && castKindMatches(c, r.Purpose.CastSpells) {
+			if r := &b.AbilityRows[i]; castEngineRow(r) && rowSpellMatches(c, r.Purpose) {
 				v += st.castFiring(cfg, r.Purpose)
 			}
 		}
@@ -98,13 +105,13 @@ func (p *Policy) orderCastEnginesFirst(st *state, cands []*planCandidate) {
 			if !castEngineRow(r) {
 				continue
 			}
-			row := castEngineRowValue{kind: r.Purpose.CastSpells, once: st.castFiring(p.cfg, r.Purpose)}
+			row := castEngineRowValue{kind: r.Purpose.CastSpells, sub: r.Purpose.FiresSubtype, once: st.castFiring(p.cfg, r.Purpose)}
 			if row.once <= 0 {
 				continue
 			}
 			e.castEngines = append(e.castEngines, row)
 			for _, o := range cands {
-				if o != e && !o.instant && castKindMatches(o.card, row.kind) {
+				if o != e && !o.instant && row.matches(o.card) {
 					e.class = planCastEngineClass
 				}
 			}
@@ -126,7 +133,7 @@ func castEngineLift(cands []*planCandidate, order []int, mask uint) float64 {
 				continue
 			}
 			for _, row := range cands[i].castEngines {
-				if castKindMatches(o.card, row.kind) {
+				if row.matches(o.card) {
 					v += row.once
 				}
 			}

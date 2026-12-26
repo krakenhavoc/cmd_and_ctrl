@@ -133,7 +133,7 @@ func TestAutoTapCountsACyclingLandAsPlain(t *testing.T) {
 	gruul := pushBattlefieldForTest(g, p.ID, "Gruul Signet", "Artifact", "zz-gruul")
 
 	g.ReadSnapshot(func() {
-		if got := autoTapKeepRank(findBattlefieldCard(g, thicket)); got != keepPlain {
+		if got := autoTapKeepRank(g, findBattlefieldCard(g, thicket)); got != keepPlain {
 			t.Errorf("Sheltered Thicket keep rank %d, want plain: cycling does not work on the battlefield", got)
 		}
 	})

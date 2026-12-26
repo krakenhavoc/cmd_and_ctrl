@@ -26,8 +26,10 @@ func init() {
 		Name:         "Madame Hydra",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverYouCast(effects.Subtype("Villain"), "Madame Hydra — create a 2/1 black Villain creature token with menace",
+			// #8385: what each such cast gives, so the bot prices it by the tribe.
+			effects.TriggerWithPurpose(effects.WheneverYouCast(effects.Subtype("Villain"), "Madame Hydra — create a 2/1 black Villain creature token with menace",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("2/1 black Villain with menace"), N: 1})),
+				game.Purpose{Fires: game.FiresYouCast, FiresSubtype: "Villain", Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 2, CreatureTokenToughness: 1, CreatureTokenKeywords: "menace"}),
 		},
 	})
 }

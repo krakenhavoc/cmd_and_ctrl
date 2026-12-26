@@ -70,7 +70,7 @@ func (p *Policy) refundedDrawPayoffs(st *state, m legal.Move) float64 {
 			extra += b.Purpose.InstantSorceryExtraTriggers
 		}
 		for i := range b.AbilityRows {
-			if r := &b.AbilityRows[i]; castEngineRow(r) && !r.Purpose.OncePerTurn && castKindMatches(card, r.Purpose.CastSpells) {
+			if r := &b.AbilityRows[i]; castEngineRow(r) && !r.Purpose.OncePerTurn && rowSpellMatches(card, r.Purpose) {
 				v += st.castFiring(p.cfg, r.Purpose)
 			}
 		}

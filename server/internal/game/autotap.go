@@ -1690,7 +1690,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 		keep, keepAsked := keepPlain, false
 		keepOf := func() int8 {
 			if !keepAsked {
-				keep, keepAsked = autoTapKeepRank(&c), true
+				keep, keepAsked = autoTapKeepRank(g, &c), true
 			}
 			return keep
 		}

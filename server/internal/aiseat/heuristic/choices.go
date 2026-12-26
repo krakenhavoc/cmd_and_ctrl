@@ -476,6 +476,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.selfExilePickValue(st, ch, targets); ok {
 			return v, "pick target: not the card the trigger exiles"
 		}
+		// #7627: Athreos's coin counter, by the card it can bring back
+		// (coin_pick.go).
+		if v, ok := p.coinPickValue(st, ch, targets); ok {
+			return v, "pick target: a creature the coin can bring back"
+		}
 		// #7099: a copy's new target, by what the copied spell does to
 		// it (copy_retarget.go).
 		if v, ok := p.copyRetargetValue(st, ch, targets); ok {

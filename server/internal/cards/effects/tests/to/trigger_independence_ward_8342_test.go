@@ -42,6 +42,25 @@ func TestWardBesideAGainDoesNotAsk(t *testing.T) {
 	}
 }
 
+// The done-when's other two cases, a draw and a token (#8342, trig77):
+// neither touches the Bolt or its controller's mana, and neither is a
+// "may", so every order is the same game.
+func TestWardBesideADrawOrATokenDoesNotAsk(t *testing.T) {
+	for _, probe := range []struct{ name, oracle string }{
+		{"Independence Targeted Draw Probe", effectstest.IndependenceTargetedDrawProbe},
+		{"Independence Targeted Token Probe", effectstest.IndependenceTargetedTokenProbe},
+	} {
+		t.Run(probe.name, func(t *testing.T) {
+			warded, ch := boltTheGiant(t, func(g *game.Game, warded *game.Player) {
+				effectstest.PushCatalogPermanent(g, warded.ID, probe.name, "Enchantment", probe.oracle, false)
+			})
+			if ch != nil {
+				t.Fatalf("ward beside %s asked %s: %q", probe.name, warded.Name, ch.TriggerOrderWhy)
+			}
+		})
+	}
+}
+
 // Two wards on one Bolt beside the gain: both write the Bolt and spend its
 // controller's mana, so the footprint check asks. (A batch of the two
 // wards alone is #7755's tax batch, whose order decides nothing: one
@@ -58,9 +77,12 @@ func TestTwoWardsOnOneSpellBesideAGainAsk(t *testing.T) {
 }
 
 // The issue's board: Shapers' Sanctuary's "you may draw a card" beside the
-// ward still asks. The Sanctuary's own row declares no footprint; and were
-// it described, its "may draw" beside the ward, whose payer decides as it
-// resolves, is what #7821 still asks about.
+// ward still asks. The Sanctuary's row is described (a Do of DrawCards),
+// but its "may draw" beside the ward, whose payer decides as it resolves,
+// is what #7821 still asks about: in one order the warded player knows
+// whether the Bolt was paid for before choosing, in the other the Bolt's
+// controller sees the draw before paying. The sentence says so (trig77)
+// rather than calling the row undescribed.
 func TestWardBesideShapersSanctuaryStillAsks(t *testing.T) {
 	_, ch := boltTheGiant(t, func(g *game.Game, warded *game.Player) {
 		effectstest.PushCatalogPermanent(g, warded.ID, "Shapers' Sanctuary", "Enchantment", effectstest.OracleByName("Shapers' Sanctuary"), false)
@@ -68,5 +90,8 @@ func TestWardBesideShapersSanctuaryStillAsks(t *testing.T) {
 	if ch == nil {
 		t.Fatal("ward beside Shapers' Sanctuary didn't ask")
 	}
-	t.Logf("%q", ch.TriggerOrderWhy)
+	const want = "Shapers' Sanctuary's \"you may\" is decided as it resolves, and another of these triggers could change what you know by then."
+	if ch.TriggerOrderWhy != want {
+		t.Fatalf("why = %q, want %q", ch.TriggerOrderWhy, want)
+	}
 }

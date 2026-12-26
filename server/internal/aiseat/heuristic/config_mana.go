@@ -313,6 +313,16 @@ type ManaConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-rockholdcount`.
 	RockKeepsHoldColours bool
+	// CleanupRockKeepsHold holds rockBeforeHold's cleanup path to the
+	// hold too: a rock the cleanup would discard is cast before a hold's
+	// pass only when the held cards' colours stay payable
+	// (rockKeepsHoldColours), and a creature without haste adds nothing to
+	// the reserve's count, since it can't tap the turn it enters (CR
+	// 302.6) (rock_hold_cleanup.go, #8505). Delighted Halfling was paid
+	// with the only Forest beside a held Krosan Grip and Counterspell, so
+	// the Grip was stranded (judged95's seed 9510102). On in
+	// DefaultConfig; off in BaselineConfig.
+	CleanupRockKeepsHold bool
 	// CrackOneShots charges nothing for a permanent whose only use is a
 	// row that sacrifices it (Wayfarer's Bauble, a Clue) when that row
 	// is made in a leftover window, where its mana would otherwise go
@@ -581,6 +591,8 @@ func manaDefaults(c *ManaConfig) {
 	c.RockTieColours = true
 	// data25: and only when the rock keeps the held card's colours.
 	c.RockKeepsHoldColours = true
+	// #8505: and the cleanup's rock too, and a summoning-sick dork makes nothing.
+	c.CleanupRockKeepsHold = true
 	c.CrackOneShots = true
 	// #6666: a one-shot permanent's cast keeps its card.
 	c.PriceOneShotCasts = true
@@ -682,6 +694,7 @@ func manaBaseline(c *ManaConfig) {
 	c.RockKeepsRampTarget = false
 	c.RockTieColours = false
 	c.RockKeepsHoldColours = false
+	c.CleanupRockKeepsHold = false
 	c.CrackOneShots = false
 	c.PriceOneShotCasts = false
 	// #4980: a row's mana on its nth resolution was not priced.

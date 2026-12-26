@@ -93,7 +93,12 @@ func (p *Policy) spendCards(st *state, mm manaModel) []spendCard {
 		}
 		sc := spendCard{id: card.InstanceID, cost: cost, commander: zone == "command"}
 		if p.cfg.LandSpendRocks {
-			sc.adds = castAddsMana(card, purposeSet{}, mm)
+			// A rock's adds are its mana next turn too (withCastSources),
+			// when one that enters tapped has untapped: #8510's
+			// this-turn reading is not this model's.
+			two := mm
+			two.tappedRocks = false
+			sc.adds = castAddsMana(card, purposeSet{}, two)
 		}
 		out = append(out, sc)
 	}

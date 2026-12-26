@@ -114,3 +114,16 @@ and every held card payable before must still be payable
 (`rock_hold_colours.go`). A rock the cleanup would discard keeps the
 count, since it is spent either way. `heuristic-rockholdcount` turns it
 off; `BaselineConfig` leaves it off.
+
+`Config.CleanupRockKeepsHold` (#8505, judged95) closes that exception.
+The rock goes into the discard either way, but paying for it can still
+take the colour the hold needs. In seed 9510102, round 7, simic-ramp
+held Krosan Grip and Counterspell on Forest, three Islands and Strip
+Mine. The pass cast Delighted Halfling "discarded at cleanup otherwise",
+and the Forest, the only green, paid its {G}, so the Grip was stranded.
+The count was wrong too: `rockLeaves` added the Halfling's mana as made
+at once, but a creature can't tap the turn it enters unless it has haste
+(CR 302.6). With the switch on, a rock the cleanup would discard passes
+the colour check as well, and a creature without haste adds nothing to
+the count (`rock_hold_cleanup.go`). `heuristic-without:CleanupRockKeepsHold`
+turns it off; `BaselineConfig` leaves it off.

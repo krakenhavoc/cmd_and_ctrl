@@ -30,6 +30,14 @@ import (
 // in response leaves no card. The ongoing clause is not an intervening
 // if: its power test is what the entering creature triggers on.
 func init() {
+	// "When Garruk's Uprising enters, if you control a creature with power
+	// 4 or greater, draw a card." It triggers only as the Uprising itself
+	// enters (#8494), which Enters declares to the trigger-order check.
+	entersDraw := effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return ev.CardID == source.InstanceID &&
+			effects.YouControlPowerFourOrGreater(g, source.Controller)
+	}, "Garruk's Uprising — draw a card", effects.DrawIfYouControlPowerFourOrGreater)
+	entersDraw.Enters = true
 	effects.Register(effects.Spec{
 		OracleID:     "3127ae9b-a7a7-43ec-89d7-688f8445b33d",
 		Name:         "Garruk's Uprising",
@@ -56,11 +64,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return ev.CardID == source.InstanceID &&
-					effects.YouControlPowerFourOrGreater(g, source.Controller)
-			}, "Garruk's Uprising — draw a card", effects.DrawIfYouControlPowerFourOrGreater),
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			entersDraw,
+			// #8494: the filter as data, so a token too weak to trigger it
+			// doesn't make a batch ask for an order.
+			effects.WithEntryMinPower(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
@@ -68,7 +75,7 @@ func init() {
 				return ok && c.IsCreature() &&
 					c.Controller == source.Controller &&
 					c.CurrentPower() >= 4
-			}, "Garruk's Uprising — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Garruk's Uprising — draw a card", effects.Do(effects.DrawCards{N: 1})), true), 4),
 		},
 	})
 }

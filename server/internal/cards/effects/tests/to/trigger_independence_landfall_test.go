@@ -71,7 +71,11 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	theirLand := effectstest.PushCatalogPermanent(g, opp.ID, "Forest", "Basic Land — Forest", "", false)
 	myLand := effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
 	theirCreature := effectstest.B21Push(g, opp.ID, "Grizzly Bears", "Creature — Bear", "", 2, 2)
-	seen, matchedOwn, creatureRows, matchedCreature := 0, 0, 0, 0
+	// #8494: a token creature, for a "nontoken" filter.
+	myToken := effectstest.B21Push(g, me.ID, "Soldier", "Token Creature — Soldier", "", 6, 6)
+	weak := map[int]uuid.UUID{}
+	strong := map[int]uuid.UUID{}
+	seen, matchedOwn, creatureRows, matchedCreature, matchedPower := 0, 0, 0, 0, 0
 	for _, key := range effectstest.ProductionDefKeys {
 		d := effects.Defs[key]
 		if d == nil {
@@ -112,6 +116,23 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 				if r.EntryWatch.YourControl && applies(theirCreature) {
 					t.Errorf("%s row %d declares \"you control\" but matches an opponent's creature entering", key, i)
 				}
+				if r.EntryWatch.Nontoken && applies(myToken) {
+					t.Errorf("%s row %d declares \"nontoken\" but matches a token creature entering", key, i)
+				}
+				if n := r.EntryWatch.MinPower; n > 0 {
+					// #8494: "power n or greater" sees no creature of power n-1,
+					// and does see one of power n.
+					if _, ok := weak[n]; !ok {
+						weak[n] = effectstest.B21Push(g, me.ID, "Weakling", "Creature — Human", "", n-1, n+2)
+						strong[n] = effectstest.B21Push(g, me.ID, "Brute", "Creature — Giant", "", n, n)
+					}
+					if applies(weak[n]) {
+						t.Errorf("%s row %d declares power %d or greater but matches a creature of power %d", key, i, n, n-1)
+					}
+					if applies(strong[n]) {
+						matchedPower++
+					}
+				}
 				if applies(creature) {
 					matchedCreature++
 				}
@@ -139,6 +160,9 @@ func TestEntryWatchRowsMatchOnlyTheirFilter(t *testing.T) {
 	}
 	if matchedOwn == 0 {
 		t.Fatal("no entry-watch row matched its own controller's land: the probe's events are wrong")
+	}
+	if len(weak) > 0 && matchedPower == 0 {
+		t.Fatal("no power-filtered entry watch matched a creature of its power: the probe's creatures are wrong (#8494)")
 	}
 	if creatureRows < 100 || matchedCreature == 0 {
 		t.Fatalf("%d creature entry watches, %d matched a creature entering: the registry no longer classifies them (#8340)", creatureRows, matchedCreature)

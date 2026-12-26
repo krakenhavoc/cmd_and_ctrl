@@ -44,7 +44,9 @@ func AvB18ThisVehicleDied(ev game.Event, source *game.Card, _ game.Characteristi
 // while cond holds for the source, read live at declaration. The keyword
 // stays (CR 702.3b is waived, not removed).
 func AvB18CanAttackAsThoughNoDefenderWhile(label string, cond func(g *game.Game, source *game.Card) bool) game.StaticAbility {
-	return DefenderWaiverStatic(label, func(target *game.Card, g *game.Game, source *game.Card) bool {
+	s := DefenderWaiverStatic(label, func(target *game.Card, g *game.Game, source *game.Card) bool {
 		return target.IsCreature() && SelfOnly(target, g, source) && cond(g, source)
 	})
+	s.OwnAttackPermission = true // #8493
+	return s
 }

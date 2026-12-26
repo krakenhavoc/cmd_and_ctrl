@@ -91,6 +91,10 @@ func TestEveryTriggerOrderReasonHasASentence(t *testing.T) {
 			{"both", triggerOrderWhy{reason: TriggerOrderReasonMana, both: true}, "These triggers both ask a player to pay mana."},
 			{"one", triggerOrderWhy{reason: TriggerOrderReasonMana}, "One of these triggers asks a player to pay mana, and another changes what they can pay with."},
 		},
+		TriggerOrderReasonDecision: {
+			{"card", triggerOrderWhy{reason: TriggerOrderReasonDecision, card: "Shapers' Sanctuary"}, "Shapers' Sanctuary's \"you may\" is decided as it resolves, and another of these triggers could change what its player knows by then."},
+			{"no card", triggerOrderWhy{reason: TriggerOrderReasonDecision}, "One of these triggers' \"you may\" is decided as it resolves, and another of these triggers could change what its player knows by then."},
+		},
 		TriggerOrderReasonCharacteristic: {
 			{"copies of one trigger", triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: "Righteous Valkyrie", life: lifeUp, identical: true},
 				"The first life gain can change Righteous Valkyrie's bonus, which another trigger counts."},

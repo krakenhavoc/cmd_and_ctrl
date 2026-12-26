@@ -119,10 +119,13 @@ func (p *Policy) rockBeforeHold(st *state, moves []legal.Move, d aiseat.Decision
 	best := -1
 	for i := range moves {
 		m := moves[i]
-		if !p.holdRock(st, m, anyHold) || (!anyHold && !p.cleanupDiscards(st, m)) || !st.rockLeaves(m, keep) {
+		if !p.holdRock(st, m, anyHold) || (!anyHold && !p.cleanupDiscards(st, m)) || !p.holdRockLeaves(st, m, keep) {
 			continue
 		}
-		if anyHold && !p.cleanupDiscards(st, m) && !p.rockKeepsHoldColours(st, moves, i) {
+		if (anyHold || p.cfg.CleanupRockKeepsHold) && (p.cfg.CleanupRockKeepsHold || !p.cleanupDiscards(st, m)) &&
+			!p.rockKeepsHoldColours(st, moves, i) {
+			// #8505 (rock_hold_cleanup.go): a rock the cleanup would
+			// discard keeps the held cards' colours too.
 			continue
 		}
 		if best < 0 || repeatableMana(st.castSource(decode[castParams](m.Params).InstanceID)) >

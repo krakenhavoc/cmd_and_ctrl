@@ -1265,6 +1265,14 @@ Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves 
 
 **Back-out** is in `tests/m/mana_tap_toll_test.go`. Dropping the gather's reads fails `TestAutoTapPaysAroundAnOpponentsManabarbs`, `TestAutoTapPaysAroundTemberCity` (the planar die included), `TestAutoTapKeepsLandsFromPriceOfGloryOnAnOpponentsTurn`, `TestAutoTapKeepsLandsFromStormCauldron` and `TestAutoTapKeepsLandsFromAnOpponentsVorinclex`. Dropping `triggerMana.pain` fails `TestAutoTapPaysAroundAnOpponentsOverabundance`. `TestAutoTapIgnoresPriceOfGloryOnYourOwnTurn` and the guard halves pass both ways: the `{U}` only an Island makes, and your own Vorinclex as a doubler. `TestTapTollRowsDeclareTheirToll` pins each declaration, and `TestTapTollOfFilters` pins the filters.
 
+### Amendment 2026-12-26: a utility ability whose activation condition is unmet keeps nothing ([#8503](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8503))
+
+**Why.** #6690's Keep ranks a land or rock with a non-mana activated ability after plain sources, so its ability stays open. Arch of Orazca's draw is "Activate only if you have the city's blessing" (CR 602.5b). Without the blessing it can't be activated, but the Arch was still kept back. A `{1}{B}` from the Arch, a Swamp and a Mountain was paid with the Mountain and the Swamp, so the Mountain's `{R}` was gone for the rest of the turn. Beside Sol Ring, a lone `{1}` floated a `{C}` that the Arch would have paid exactly. The Arch is in all four Lost Caverns of Ixalan Commander precons. tap62's precon-source sweep found it in 8 of the 18 payments that left fewer colours or less mana than another payment of no more taps, life, sacrifices or held cards.
+
+**What changes.** `autoTapKeepRank` skips an ability whose `Condition` is false as the board stands, as it already skips one that works only from the hand (#6996). With no other battlefield ability, the permanent ranks as a plain source. The condition is read now: a condition the paid spell would meet on resolving is not foreseen.
+
+**Never weaker or stronger.** Ordering only (#1212). The candidates and the cost are the same, and with the blessing the Arch is kept back as before.
+
 ## Measurements
 
 PRs 4c and 5 add their rows under PR 2's baseline, and PR 6 records the exit run against P1–P7. PRs 4, 4b and 4d reported theirs in their pull requests (#2752, #2776, #2778).
