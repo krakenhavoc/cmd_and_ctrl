@@ -904,6 +904,14 @@ type Purpose struct {
 	// battlefield (#7331: Charnel Serenade, Concoct). What the surveil
 	// bins is among the cards it can return. Refused off the card.
 	SurveilsThenReturnsCreature bool
+	// ReturnsTopCreatureForTurn: the spell returns the top creature card
+	// of its controller's graveyard (the last one put there, CR 404.2) to
+	// the battlefield, the creature gains haste until end of turn, and it
+	// is exiled at the beginning of the next end step (#8541: Corpse
+	// Dance, Shallow Grave). The card is found as the spell resolves, so
+	// with no creature card in that graveyard the spell does nothing.
+	// Refused off the card.
+	ReturnsTopCreatureForTurn bool
 	// DiscardPayoff is set on a TRIGGERED row that pays out whenever
 	// its controller discards a card it matches: Mary Read and Anne
 	// Bonny's Treasure for an Island, Pirate or Vehicle card, Marauding
@@ -3763,6 +3771,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		ReturnedToughness:           cmp.Or(p.ReturnedToughness, o.ReturnedToughness),
 		ReturnedKeywords:            cmp.Or(p.ReturnedKeywords, o.ReturnedKeywords),
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature || o.SurveilsThenReturnsCreature,
+		ReturnsTopCreatureForTurn:   p.ReturnsTopCreatureForTurn || o.ReturnsTopCreatureForTurn,
 		DiscardPayoff:               p.DiscardPayoff,
 		OnOpponentDiscard:           p.OnOpponentDiscard,
 		LandfallPayoff:              p.LandfallPayoff,

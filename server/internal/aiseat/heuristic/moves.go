@@ -2056,6 +2056,14 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
 		}
+		// #8541 (top_creature_return.go): Corpse Dance's top creature
+		// card, or nothing to return.
+		if g, ok := p.topCreatureReturn(st, card); ok {
+			if g == nil {
+				return emptyReturnValue, "cast declined: its graveyard holds no creature card to return"
+			}
+			v += p.topCreatureTurnValue(st, g)
+		}
 		// #8414 (empty_cast.go): an "up to" spell cast with no target.
 		if untargetedEmptyCast(p.cfg, card, cp) {
 			return emptyReturnValue, "cast declined: with no target it does nothing"

@@ -143,6 +143,7 @@ PurposeView.removes_by_bounce
 PurposeView.removes_by_exile
 PurposeView.returns_goaded_to_opponent
 PurposeView.returns_target pending
+PurposeView.returns_top_creature_for_turn
 PurposeView.reveals_top_drains
 PurposeView.sacrifice_payoff
 PurposeView.sacrificed_noncreature_token

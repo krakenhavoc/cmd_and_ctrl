@@ -274,6 +274,14 @@ type GraveyardConfig struct {
 	// `heuristic-without:EnterReanimateAnyGraveyard`) such a card's
 	// trigger is left out, and Necromancy is a bare enchantment.
 	EnterReanimateAnyGraveyard bool
+	// PriceTopCreatureReturns prices a spell that returns the top
+	// creature card of the bot's graveyard for the turn (Purpose.
+	// ReturnsTopCreatureForTurn: Corpse Dance, Shallow Grave) by what
+	// that creature does with haste this turn, and declines it with no
+	// creature card there (top_creature_return.go, #8541). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceTopCreatureReturns`.
+	PriceTopCreatureReturns bool
 	// PriceGraveyardReturns prices a graveyard row that declares
 	// returns_source (encore, unearth, Skeleton Crew) by the creature it
 	// gets back, in place of the flat ActivateBase (#7009,
@@ -480,6 +488,9 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceEnterReanimation = true
 	// #8238: and Necromancy's from any graveyard.
 	c.EnterReanimateAnyGraveyard = true
+	// #8541: Corpse Dance by its top creature card, and not into an
+	// empty graveyard.
+	c.PriceTopCreatureReturns = true
 	// #7009: encore, unearth and Skeleton Crew by what they return.
 	c.PriceGraveyardReturns = true
 	// #8024: the cap keeps a graveyard's biggest cards.
@@ -605,6 +616,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.OwnReturnPricesCreatures = false
 	c.PriceEnterReanimation = false
 	c.EnterReanimateAnyGraveyard = false
+	c.PriceTopCreatureReturns = false
 	c.PriceGraveyardReturns = false
 	c.GraveyardTargetOrder = false
 	c.DrainCountsReturns = false

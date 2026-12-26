@@ -470,6 +470,11 @@ type PurposeView struct {
 	// battlefield (#7331: Charnel Serenade, Concoct). Not priced: only the
 	// surveil's own answer reads it.
 	SurveilsThenReturnsCreature bool `json:"surveils_then_returns_creature,omitempty"`
+	// ReturnsTopCreatureForTurn: the spell returns the top creature card
+	// of its controller's graveyard to the battlefield with haste, and
+	// exiles it at the beginning of the next end step (#8541: Corpse
+	// Dance, Shallow Grave). Not an amount: Priced ignores it.
+	ReturnsTopCreatureForTurn bool `json:"returns_top_creature_for_turn,omitempty"`
 	// LoseLifeEachOpponent is the life each opponent loses on one
 	// firing of a triggered row: one death of a death_payoff row
 	// (Zulaport Cutthroat 1), or one firing of a `fires` row (#6610).
@@ -1127,6 +1132,9 @@ func (p *PurposeView) Priced() bool {
 	// Nor does what a spell returns after its surveil (#7331,
 	// binned_returns.go): the cast keeps its proxy.
 	q.SurveilsThenReturnsCreature = false
+	// Nor the top creature card it returns for the turn (#8541,
+	// top_creature_return.go): its own reader prices it.
+	q.ReturnsTopCreatureForTurn = false
 	// Nor what it surveils (#7150, surveil_growth.go).
 	q.Surveil = 0
 	// A row's self-mill is cards the library loses, not a payoff (#7175).
@@ -2042,6 +2050,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReturnedToughness:           p.ReturnedToughness,
 		ReturnedKeywords:            p.ReturnedKeywords,
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
+		ReturnsTopCreatureForTurn:   p.ReturnsTopCreatureForTurn,
 		ExtraCombat:                 p.ExtraCombat,
 		ExtraCombatAttackers:        string(p.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns,

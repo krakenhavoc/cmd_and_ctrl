@@ -121,6 +121,7 @@ import (
 //   - EachPlayerReanimates off the card or below one, or
 //     EachPlayerReanimatesMaxMV without it (#7579);
 //   - SurveilsThenReturnsCreature off the card (#7331);
+//   - ReturnsTopCreatureForTurn off the card (#8541);
 //   - ReturnsGraveyardCreatures off the card, or without a Sweep that
 //     sacrifices every creature (#6923);
 //   - ReturnsOwnGraveyard off the card (#7709), and a returned size or
@@ -453,6 +454,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	// triggered row, which says it fires on the attack.
 	if p.SurveilsThenReturnsCreature && slot != PurposeOnCard {
 		fail("sets SurveilsThenReturnsCreature off the card — it is what a spell does as it resolves (#7331)")
+	}
+	if p.ReturnsTopCreatureForTurn && slot != PurposeOnCard {
+		fail("sets ReturnsTopCreatureForTurn off the card — it is what a spell does as it resolves (#8541)")
 	}
 	if p.DoublesTeamCounters && slot != PurposeOnActivated && !(slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks) {
 		fail("sets DoublesTeamCounters off an activated row of its controller's own or a self_attacks trigger — it doubles the counters on the activator's creatures (#6595, #6921)")
