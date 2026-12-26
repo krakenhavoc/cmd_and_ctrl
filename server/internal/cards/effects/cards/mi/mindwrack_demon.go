@@ -32,7 +32,7 @@ func init() {
 					if effects.DrcDeliriumMet(ctx.Game, ctx.Controller()) {
 						return nil
 					}
-					return effects.YouLoseLife(4)(ctx)
+					return effects.YouLoseLife(4).Apply(ctx)
 				}))),
 		},
 	})

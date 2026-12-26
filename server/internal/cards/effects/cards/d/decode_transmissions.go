@@ -32,7 +32,7 @@ func init() {
 				if effects.Void(ctx.Game) {
 					return effects.EachOpponentLosesLife{N: 2}.Apply(ctx)
 				}
-				return effects.YouLoseLife(2)(ctx)
+				return effects.YouLoseLife(2).Apply(ctx)
 			}),
 		),
 	})

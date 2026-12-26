@@ -61,7 +61,7 @@ func init() {
 					if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
 						return err
 					}
-					return effects.YouLoseLife(2)(ctx)
+					return effects.YouLoseLife(2).Apply(ctx)
 				},
 			},
 		},

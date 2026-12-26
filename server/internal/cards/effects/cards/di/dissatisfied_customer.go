@@ -34,7 +34,7 @@ var dissatisfiedCustomerRolled = effects.CardTail("dice/dissatisfied-customer", 
 		return nil
 	}
 	if r := effects.DiceResult(o); r >= 1 && r <= 3 {
-		return effects.YouLoseLife(r)(ctx)
+		return effects.YouLoseLife(r).Apply(ctx)
 	}
 	return nil
 })
