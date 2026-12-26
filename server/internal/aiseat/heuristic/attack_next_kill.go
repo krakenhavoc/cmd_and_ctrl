@@ -151,7 +151,7 @@ func (st *state) killTracks(def *SeatEval, seat *protocol.PlayerView) []killTrac
 	if len(poisonSwing) > 0 {
 		pReach = unblockedPower(st, def.ID, poisonSwing, blockers)
 	}
-	out = append(out, killTrack{name: "poison", left: poisonLethal - seat.Poison, declared: declared(poison), counts: poison, reach: pReach})
+	out = append(out, killTrack{name: "poison", left: st.poisonLimit() - seat.Poison, declared: declared(poison), counts: poison, reach: pReach})
 	cmdrLethal := 21
 	if s := st.view.Settings; s != nil && s.CommanderDamage > 0 {
 		cmdrLethal = s.CommanderDamage

@@ -390,6 +390,21 @@ func plainAttack(m legal.Move) bool {
 // decideAttack picks one attacker to declare, or reports that the bot
 // is done attacking this turn.
 func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, bool) {
+	d, ok := p.decideAttackAny(st, moves)
+	// #8521 (teams_play.go): a commander's attack stays on the opponent
+	// its commander damage is on.
+	if ok {
+		if j := st.commanderTarget(moves, d.Index); j >= 0 {
+			d.Index = j
+			d.Reason += " (at the opponent its commander damage is on)"
+		}
+	}
+	return d, ok
+}
+
+// decideAttackAny is decideAttack before a commander's attack is moved
+// onto the opponent its commander damage is on.
+func (p *Policy) decideAttackAny(st *state, moves []legal.Move) (aiseat.Decision, bool) {
 	if len(st.opps) == 0 {
 		return aiseat.Decision{}, false
 	}
@@ -426,6 +441,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 	if keepHome > 0 && p.reserveGuardsNothing(st) {
 		// #7640 (home_worth.go).
 		keepHome = 0
+	}
+	// #8521 (teams_play.go): the teammate's untapped creatures stand at
+	// home too (CR 805.10d).
+	if keepHome > 0 {
+		keepHome = max(keepHome-len(st.mateHome()), 0)
 	}
 	// #3615 judged28: the bodies the reserve counts (attack_reserve.go).
 	bodies := p.reserveBodies(st, len(available))
@@ -821,7 +841,9 @@ func declaredAgainst(st *state, defender string, powered bool) (count, power int
 		if powered && combatPower(c) <= 0 {
 			continue
 		}
-		if c.Controller == st.me && c.AttackingTarget == defender {
+		// #8521 (teams_play.go): at a team table the team's attackers at
+		// the defending team, one pool of blockers.
+		if st.ourAttacker(c) && st.atTeamOf(c.AttackingTarget, defender) {
 			count++
 			power += combatPower(c)
 		}
@@ -901,8 +923,10 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	}
 	blockers := defenderBlockers(st, def.ID)
 	// The swing is what is already committed to this seat plus
-	// everything still able to join it.
-	var attackers []*protocol.CardView
+	// everything still able to join it. elsewhere is the team's attackers
+	// at def's teammate (#8521): they take the same life but no commander
+	// damage or poison from def.
+	var attackers, elsewhere []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
 		if c.Controller != st.me || !isCreature(c) {
@@ -920,6 +944,9 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 		}
 		if committed || joinable {
 			attackers = append(attackers, c)
+		} else if st.atTeamOf(c.AttackingTarget, def.ID) {
+			// #8521 (teams_play.go): at def's teammate, off one life.
+			elsewhere = append(elsewhere, c)
 		}
 	}
 
@@ -944,6 +971,21 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	// #7058: the activated team pumps its open mana pays for
 	// (activated_pumps_kill.go).
 	attackers = st.withActivatedPumps(attackers)
+	// #8521 (teams_play.go): and the teammate's, declared or still able
+	// to join the team's one attack (CR 805.10b).
+	if st.teamPlay() {
+		for i := range st.view.Battlefield.Cards {
+			if c := &st.view.Battlefield.Cards[i]; st.mate(c.Controller) && isCreature(c) {
+				switch {
+				case c.AttackingTarget == def.ID:
+					attackers = append(attackers, c)
+				case st.atTeamOf(c.AttackingTarget, def.ID):
+					elsewhere = append(elsewhere, c)
+				}
+			}
+		}
+		attackers = append(attackers, st.mateSwing()...)
+	}
 	// #6728: commander damage and poison kill a seat this turn too
 	// (kill_tracks.go), whatever its life.
 	if p.trackKill(st, def, attackers) {
@@ -954,6 +996,7 @@ func (p *Policy) lethalPushAs(st *state, def *SeatEval, as *protocol.CardView) b
 	if def.CantLoseLife {
 		return false
 	}
+	attackers = append(attackers, elsewhere...)
 	if p.cfg.SearchLethal {
 		// #6610: double strike and protection count (lethal_search.go).
 		return lethalCombat(st, def.ID, attackers, blockers) >= def.Life

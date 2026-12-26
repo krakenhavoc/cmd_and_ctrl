@@ -43,6 +43,17 @@ type GeneralConfig struct {
 	// no teams it changes nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
 	TeamAware bool
+	// TeamCoordination plays a Two-Headed Giant table with the teammate,
+	// on top of TeamAware (#8521, teams_play.go): the crack-back is one
+	// pooled swing at the team's shared life (CR 805.10a, 810.9) met by
+	// both teammates' blockers (CR 805.10d), the all-in check counts the
+	// team's attack at the whole opposing team (CR 805.10b), a team loses
+	// to fifteen poison (CR 810.8d), damage at either opponent is worth
+	// the same, and a commander attacks the opponent its commander damage
+	// is on (CR 903.10a). It does nothing without a teammate. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:TeamCoordination`.
+	TeamCoordination bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -572,6 +583,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
+	c.TeamCoordination = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -678,6 +690,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
+	c.TeamCoordination = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false
