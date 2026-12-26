@@ -246,3 +246,39 @@ func TestOwnDeckOfMarksTheSeatsWipes(t *testing.T) {
 		t.Errorf("another seat's wipe in this seat's library reached its list")
 	}
 }
+
+// TestOwnDeckOfMarksTheSeatsAnyCardTutors (#8588): a card whose catalog
+// row declares a search for any card is TutorsAnyCard; a tutor whose
+// search names a card type (Mystical Tutor) is not, and another seat's
+// tutor is not listed.
+func TestOwnDeckOfMarksTheSeatsAnyCardTutors(t *testing.T) {
+	const (
+		oracleDemonicTutor  = "82004860-e589-4e38-8d61-8c0210e4ea39"
+		oracleMysticalTutor = "fb81f95c-70f8-4eb7-8d15-15d0ae23ec03"
+	)
+	room := newSecretRoom(t)
+	g := room.Game
+	me, them := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		dt := game.NewCard("Demonic Tutor", me.ID)
+		dt.OracleID, dt.TypeLine, dt.ManaCost = oracleDemonicTutor, "Sorcery", "{1}{B}"
+		mt := game.NewCard("Mystical Tutor", me.ID)
+		mt.OracleID, mt.TypeLine, mt.ManaCost = oracleMysticalTutor, "Instant", "{U}"
+		theirs := game.NewCard("Their Demonic Tutor", them.ID)
+		theirs.OracleID, theirs.TypeLine, theirs.ManaCost = oracleDemonicTutor, "Sorcery", "{1}{B}"
+		me.Library.Cards = append(me.Library.Cards, dt, mt, theirs)
+	})
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+		got[d.Name] = d
+	}
+	if !got["Demonic Tutor"].TutorsAnyCard {
+		t.Errorf("Demonic Tutor = %+v, want TutorsAnyCard", got["Demonic Tutor"])
+	}
+	if got["Mystical Tutor"].TutorsAnyCard {
+		t.Errorf("Mystical Tutor (instant or sorcery only) = %+v, want no TutorsAnyCard", got["Mystical Tutor"])
+	}
+	if _, leak := got["Their Demonic Tutor"]; leak {
+		t.Errorf("another seat's tutor in this seat's library reached its list")
+	}
+}

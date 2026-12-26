@@ -74,7 +74,7 @@ func init() {
 		OracleID:     "16cd0b90-f70c-4efa-b252-8de8784ef9a3",
 		Name:         "Imperial Seal",
 		Completeness: CompletenessFull,
-		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1},
+		Purpose:      game.Purpose{SearchesLibrary: true, Tutors: 1, TutorsAnyCard: 1},
 		OnResolve: ResolveSteps(
 			// "Search your library for a card, then shuffle and put that card on
 			// top. You lose 2 life." No reveal, any card. The life loss is the next

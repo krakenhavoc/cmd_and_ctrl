@@ -756,6 +756,15 @@ type Purpose struct {
 	// make (Elfhame Sanctuary's upkeep). With TutorsOntoBattlefield,
 	// never more than Tutors.
 	TutorsLandToHand int
+	// TutorsAnyCard is how many of those Tutors can find any card ("Search
+	// your library for a card"), into the hand or onto the top of the
+	// library (#8588): Demonic Tutor 1, Vampiric Tutor 1. Zero for a search
+	// with a card type or a quality in it (Mystical Tutor's "instant or
+	// sorcery", Worldly Tutor's creature), for one whose card goes
+	// elsewhere (Beseech the Mirror's exile), and for one that may not
+	// happen (Rhystic Tutor) or may lose the card (Gamble). With
+	// TutorsOntoBattlefield and TutorsLandToHand, never more than Tutors.
+	TutorsAnyCard int
 	// RevealsLandsToHand is how many cards from the top of its
 	// controller's library it reveals, putting every land card among them
 	// into the hand (#8056): Mulch 4. Not a search: it may find no land,
@@ -3756,6 +3765,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		Tutors:                      p.Tutors + o.Tutors,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield + o.TutorsOntoBattlefield,
 		TutorsLandToHand:            p.TutorsLandToHand + o.TutorsLandToHand,
+		TutorsAnyCard:               p.TutorsAnyCard + o.TutorsAnyCard,
 		RevealsLandsToHand:          p.RevealsLandsToHand + o.RevealsLandsToHand,
 		SelfMillTutor:               p.SelfMillTutor + o.SelfMillTutor,
 		Tokens:                      p.Tokens + o.Tokens,

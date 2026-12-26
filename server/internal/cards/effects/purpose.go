@@ -32,6 +32,8 @@ import (
 //   - TutorsOntoBattlefield below zero or more than Tutors (#6665);
 //   - TutorsLandToHand below zero, or with TutorsOntoBattlefield more
 //     than Tutors (#7632);
+//   - TutorsAnyCard below zero, or with TutorsOntoBattlefield and
+//     TutorsLandToHand more than Tutors (#8588);
 //   - ControllerLosesLife anywhere but an any-player activated row,
 //     where the activator and the controller differ (ADR 0106), or a
 //     your_first_main or your_upkeep trigger, where it is the life the
@@ -304,6 +306,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TutorsLandToHand < 0 || p.TutorsLandToHand > 0 && p.TutorsLandToHand+max(p.TutorsOntoBattlefield, 0) > p.Tutors {
 		fail("says more cards searched out are lands put into the hand (TutorsLandToHand) than it searches out (Tutors) and does not put onto the battlefield, or below zero (#7632)")
+	}
+	if p.TutorsAnyCard < 0 || p.TutorsAnyCard > 0 && p.TutorsAnyCard+max(p.TutorsOntoBattlefield, 0)+max(p.TutorsLandToHand, 0) > p.Tutors {
+		fail("says more cards searched out can be any card (TutorsAnyCard) than it searches out (Tutors) to the hand or the top as other than a land, or below zero (#8588)")
 	}
 	if p.RevealsLandsToHand < 0 {
 		fail("reveals fewer than zero cards for their lands (RevealsLandsToHand, #8056)")

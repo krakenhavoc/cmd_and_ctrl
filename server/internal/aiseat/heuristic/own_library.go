@@ -47,6 +47,10 @@ type ownLibrary struct {
 	// wipes is the expected cards in it that clear a board
 	// (aiseat.DeckCard.Wipe, #8470).
 	wipes float64
+	// names is the decklist's wipes and tutors for any card by name, for
+	// the bot's own hand to be read against (#8588). It is built once per
+	// list told, so two models of one list share it.
+	names *ownDeckNames
 	// spellsAt[i] is the expected nonland cards of mana value i, the
 	// last one counting that value and above.
 	spellsAt [ownLibraryMaxMV + 1]float64
@@ -62,6 +66,26 @@ func (p *Policy) SetOwnDeck(seat uuid.UUID, deck []aiseat.DeckCard) {
 	defer p.mu.Unlock()
 	p.ownDeckSeat = seat.String()
 	p.ownDeck = append([]aiseat.DeckCard(nil), deck...)
+	p.ownNames = namesOfDeck(deck)
+}
+
+// ownDeckNames is the names of a decklist's wipes and of its tutors for
+// any card (aiseat.DeckCard.Wipe and TutorsAnyCard, #8588).
+type ownDeckNames struct {
+	wipes, anyTutors map[string]bool
+}
+
+func namesOfDeck(deck []aiseat.DeckCard) *ownDeckNames {
+	n := &ownDeckNames{wipes: map[string]bool{}, anyTutors: map[string]bool{}}
+	for _, d := range deck {
+		if d.Wipe {
+			n.wipes[d.Name] = true
+		}
+		if d.TutorsAnyCard {
+			n.anyTutors[d.Name] = true
+		}
+	}
+	return n
 }
 
 // ownLibraryFor builds the decision's ownLibrary, or nil when the switch
@@ -113,7 +137,7 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 	}
 	lib := st.seat.Library.Count
 	scale := float64(lib) / total
-	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale}
+	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale, names: p.ownNames}
 	for i := range spells {
 		m.spellsAt[i] = spells[i] * scale
 	}

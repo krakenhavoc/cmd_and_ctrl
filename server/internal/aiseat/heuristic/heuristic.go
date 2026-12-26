@@ -127,6 +127,8 @@ type Policy struct {
 	// is given, not learned, so Reset keeps it.
 	ownDeck     []aiseat.DeckCard
 	ownDeckSeat string
+	// ownNames is ownDeck's wipes and tutors for any card by name (#8588).
+	ownNames *ownDeckNames
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "6dfb50d7-359b-4644-90e3-7ecdacee7c12",
 		Name:         "Scheming Symmetry",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tutors: 1},
+		Purpose:      game.Purpose{Tutors: 1, TutorsAnyCard: 1},
 		Targets:      effects.TargetPlayer("two target players").WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
