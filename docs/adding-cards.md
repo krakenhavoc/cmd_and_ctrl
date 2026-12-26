@@ -3530,6 +3530,15 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   counters (an untap beside them is left unsaid), with a printed number of
   them; one that also pumps until end of turn declares `BenefitUntilEOT`.
   `TestLastingPumpsMatchTheirWords` holds it to the oracle fixture.
+- **-1/-1 counters put on one target** are `LastingShrink(slot, n)`, a
+  lasting harm whose Pump is −n/−n: Yawgmoth, Thran Physician's "put a
+  -1/-1 counter on up to one target creature" is
+  `ForTargets(LastingShrink(0, 1))`
+  ([#8557](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8557)).
+  Under `PriceLastingShrinks` the bot prices the pick as removal only when
+  the counters kill it, and otherwise by what they shrink. Keep
+  `AnswerRemove` beside it. A row that adds damage, divides its counters or
+  picks several targets with different counts declares none.
 - **`TeamPump`** goes on an activated row of the controller's own whose
   whole effect is "creatures you control get +N/+M and/or gain
   [keywords] until end of turn", with the printed amounts: Purphoros, God

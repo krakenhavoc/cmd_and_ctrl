@@ -43,10 +43,7 @@ func init() {
 const auroraShifterGrant = "aurora-shifter/this-ability"
 
 func auroraShifterDamageTrigger() game.TriggeredAbility {
-	return effects.WheneverThisDealsCombatDamageToAPlayer("Aurora Shifter — you get that many {E}",
-		func(g *game.Game, item *game.StackItem) error {
-			return effects.GetEnergy{N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-		})
+	return effects.WheneverThisDealsCombatDamageToAPlayer("Aurora Shifter — you get that many {E}", effects.YouGetThatManyEnergy)
 }
 
 func auroraShifterCombatTrigger() game.TriggeredAbility {

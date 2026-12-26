@@ -73,6 +73,11 @@ type crackRead struct {
 // crack-back, given whether the bot is the lowest seat. A nil o has no
 // signal of its own.
 func (st *state) crackFocusChance(o *SeatEval, lowest bool) float64 {
+	if st.teamOpponents() {
+		// #8521 (teams_play.go): the opposing team's attack is always at
+		// the bot's team (CR 805.10a).
+		return 1
+	}
 	n := max(len(st.opps), 1)
 	miss := 1 - 1/float64(n)
 	if lowest {

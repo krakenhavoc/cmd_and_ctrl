@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "cf5b1cf9-dcd3-44d1-b8b2-338651ebb2a1",
 		Name:         "Blight Rot",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.LastingShrink(0, 4))},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

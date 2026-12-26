@@ -29,11 +29,7 @@ func init() {
 		OracleID:     "6ede28a7-57ea-47d6-a5fb-b0f061da2689",
 		Name:         "Sword of the Squeak",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{
-			effects.PumpAttachedPer(1, 1, func(g *game.Game, source *game.Card) int {
-				return effects.Cmdr2B21BasePTCount(g, source.Controller, func(p, t int) bool { return p == 1 || t == 1 })
-			}),
-		},
+		Static:       []game.StaticAbility{swordOfTheSqueakPump()},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventETB},
 			// #8203: the trigger-order check reads the filter as data.
@@ -61,4 +57,15 @@ func init() {
 		}},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{2}")},
 	})
+}
+
+// swordOfTheSqueakPump counts only creatures on the battlefield by their
+// base power and toughness, which a tap, a draw, a counter or a life
+// change can't alter (game.StaticAbility.ReadsCreaturesOnly, #8540).
+func swordOfTheSqueakPump() game.StaticAbility {
+	st := effects.PumpAttachedPer(1, 1, func(g *game.Game, source *game.Card) int {
+		return effects.Cmdr2B21BasePTCount(g, source.Controller, func(p, t int) bool { return p == 1 || t == 1 })
+	})
+	st.ReadsCreaturesOnly = true
+	return st
 }

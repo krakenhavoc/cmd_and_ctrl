@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "0040db73-ac11-4c15-a1ac-5a2c4c085f09",
 		Name:         "Instill Infection",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Draws: 1, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 		Targets:      effects.Harmful(effects.TargetCreature("target creature")),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

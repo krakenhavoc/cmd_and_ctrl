@@ -32,7 +32,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverOneOrMoreCreaturesYouControlDealCombatDamageToAPlayer(nil,
 				"Gonti, Canny Acquisitor — look at the top card of that player's library, then exile it face down; you may play it",
-				effects.Cmdr2S45ExileTopFaceDownToPlay),
+				effects.Do(effects.DamagedPlayerExilesTopToPlay{})), // a declared step (#8545)
 		},
 	})
 }

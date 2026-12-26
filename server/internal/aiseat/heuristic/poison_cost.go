@@ -24,10 +24,16 @@ const poisonLifeEquivalent = 2
 // A payment that reaches ten counters is not priced here; that is a loss
 // of the game, and costValue refuses it outright.
 func (w Weights) PoisonCostValue(poison, pay int) float64 {
+	return w.poisonCostTo(poison, pay, poisonLethal)
+}
+
+// poisonCostTo is PoisonCostValue on a track that ends at limit counters
+// (fifteen for a Two-Headed Giant team, teams_play.go).
+func (w Weights) poisonCostTo(poison, pay, limit int) float64 {
 	if pay <= 0 {
 		return 0
 	}
-	room := poisonLethal - poison
+	room := limit - poison
 	if room <= pay {
 		room = pay + 1
 	}
@@ -40,7 +46,7 @@ func poisonCostLethal(st *state, n int) bool {
 	if n <= 0 || st.seat == nil {
 		return false
 	}
-	return st.seat.Poison+n >= poisonLethal
+	return st.seat.Poison+n >= st.poisonLimit()
 }
 
 // poisonCostValue is the price of getting n poison counters, as a number
@@ -49,5 +55,5 @@ func poisonCostValue(st *state, n int) float64 {
 	if n <= 0 || st.seat == nil {
 		return 0
 	}
-	return st.w.PoisonCostValue(st.seat.Poison, n)
+	return st.w.poisonCostTo(st.seat.Poison, n, st.poisonLimit())
 }

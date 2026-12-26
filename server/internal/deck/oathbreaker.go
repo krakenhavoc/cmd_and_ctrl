@@ -18,8 +18,9 @@ import (
 // spell is an instant or sorcery card inside the Oathbreaker's colour
 // identity; one copy of each card but basic lands; and every card
 // inside the Oathbreaker's colour identity. The shared commander rules
-// are reused: colour identity is CR 903.4's and the singleton rule is CR
-// 903.5b's, exceptions and all (deckCopyLimit). The banned list is
+// are reused: colour identity is CR 903.4's, the rule that every card
+// sits inside the commander's identity is CR 903.5c's, and the singleton
+// rule is CR 903.5b's, exceptions and all (deckCopyLimit). The banned list is
 // Scryfall's "oathbreaker" legality, the way every other format's pool
 // is read (game.FormatOathbreaker's DeckRules.Legality).
 //
@@ -43,7 +44,34 @@ const (
 	// CodeTooManySignatureSpells flags more than one signature spell
 	// for one Oathbreaker.
 	CodeTooManySignatureSpells = "too_many_signature_spells"
+	// CodeNotAnOathbreakerDeck flags a list built for another format: no
+	// planeswalker and no signature spell among its command-zone rows.
+	// It is the only violation reported, in place of the card-by-card
+	// ones, which would only bury it.
+	CodeNotAnOathbreakerDeck = "not_an_oathbreaker_deck"
 )
+
+// notAnOathbreakerDeckMessage is the one message a list built for another
+// format gets at an Oathbreaker table. Player-facing.
+const notAnOathbreakerDeckMessage = "This isn't an Oathbreaker deck: its command zone has no planeswalker and no signature spell. " +
+	"An Oathbreaker deck is exactly 60 cards, led by a planeswalker under Oathbreaker: and one instant or sorcery under Signature Spell:. " +
+	"Paste an Oathbreaker list, or make a table of this deck's format instead."
+
+// looksLikeAnotherFormat reports whether a list is not an attempt at an
+// Oathbreaker deck at all: none of its command-zone rows is a
+// planeswalker or a signature spell. A Commander deck (a creature
+// commander) and a Standard deck (no commander) both are.
+func looksLikeAnotherFormat(walkers, spells []cards.Card) bool {
+	if len(spells) > 0 {
+		return false
+	}
+	for _, w := range walkers {
+		if isPlaneswalkerCard(w) {
+			return false
+		}
+	}
+	return true
+}
 
 // isSignatureSpellCard reports whether a command-zone row is a signature
 // spell rather than a commander: an instant or sorcery card, which no
@@ -99,6 +127,12 @@ func oathbreakerPoolViolation(c cards.Card, spec game.FormatSpec, casual bool) *
 func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 	var vs []Violation
 	walkers, spells := oathbreakerParts(list)
+	if looksLikeAnotherFormat(walkers, spells) {
+		return &ValidationError{Violations: []Violation{{
+			Code:    CodeNotAnOathbreakerDeck,
+			Message: notAnOathbreakerDeckMessage,
+		}}}
+	}
 
 	// The Oathbreaker: one planeswalker card.
 	switch len(walkers) {
@@ -144,7 +178,7 @@ func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 	}
 
 	// The Oathbreaker's colour identity (CR 903.4) bounds the signature
-	// spell and every card in the deck.
+	// spell and every card in the deck (CR 903.5c's rule, by analogy).
 	allowed := map[string]struct{}{}
 	if len(walkers) == 1 {
 		for _, col := range commanderColorIdentity(walkers[0]) {

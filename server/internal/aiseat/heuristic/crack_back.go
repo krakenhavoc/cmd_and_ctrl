@@ -68,6 +68,13 @@ func (p *Policy) crackBackRead(st *state, home []*protocol.CardView, skip map[st
 	}
 	r, pool, weight := p.crackBackSwings(st, home, skip)
 	share := 1 / float64(max(len(st.opps), 1))
+	if st.teamOpponents() {
+		// #8521 (teams_play.go): every opposing attacker comes at the
+		// team's one life (CR 805.10a, 810.9), met by both teammates'
+		// blockers (CR 805.10d).
+		share = 1
+		home = st.withMateHome(home)
+	}
 	if p.cfg.CrackBackTrample {
 		r.eq = crackThrough(st, pool, home, weight) * share
 		return r
@@ -100,7 +107,7 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		poison = st.seat.Poison
 	}
 	cantLose := st.myEval != nil && st.myEval.CantLoseLife
-	budget := max(poisonLethal-poison, 1)
+	budget := max(st.poisonLimit()-poison, 1)
 	perPoison := float64(max(life, 1)) / float64(budget)
 	weight = func(a *protocol.CardView) float64 {
 		w := float64(toxic(a)) * perPoison
@@ -116,6 +123,13 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		}
 		return w + float64(combatPower(a))
 	}
+	// #8521 (teams_play.go): the opposing team swings once, together, at
+	// both teammates' blockers.
+	team := st.teamOpponents()
+	if team {
+		home = st.withMateHome(home)
+	}
+	var teamSwing []*protocol.CardView
 	for _, o := range st.opps {
 		var theirs []*protocol.CardView
 		for i := range st.view.Battlefield.Cards {
@@ -131,27 +145,45 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		}
 		theirs = st.activatedGrown(o.ID, theirs) // #7546 (crack_back_growth.go)
 		pool = append(pool, theirs...)
-		lost, poisoned, cmdrDead := 0, 0, false
-		for _, a := range crackUnblocked(st, theirs, home, weight) {
-			cmdrDead = cmdrDead || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
-			if hasKeyword(a, "infect") {
-				poisoned += combatPower(a)
-			} else {
-				lost += combatPower(a)
-			}
-			poisoned += toxic(a)
+		if team {
+			teamSwing = append(teamSwing, theirs...)
+			continue
 		}
-		if cantLose {
-			lost = 0
+		s, kills := p.crackSwingOf(st, theirs, home, weight, life, budget, cantLose)
+		r.swings = append(r.swings, s)
+		if kills {
+			killers++
 		}
-		lost = p.gangAbsorbedLoss(st, theirs, home, lost) // #8419
-		r.swings = append(r.swings, crackSwing{lost: lost, poison: poisoned, commander: cmdrDead})
-		if (!cantLose && lost >= life) || poisoned >= budget || cmdrDead {
+	}
+	if team {
+		s, kills := p.crackSwingOf(st, teamSwing, home, weight, life, budget, cantLose)
+		r.swings = append(r.swings, s)
+		if kills {
 			killers++
 		}
 	}
 	r.killers, r.life, r.budget = killers, life, budget
 	return r, pool, weight
+}
+
+// crackSwingOf is one swing of theirs at the bot's home: what gets
+// through, and whether it kills.
+func (p *Policy) crackSwingOf(st *state, theirs, home []*protocol.CardView, weight func(*protocol.CardView) float64, life, budget int, cantLose bool) (crackSwing, bool) {
+	lost, poisoned, cmdrDead := 0, 0, false
+	for _, a := range crackUnblocked(st, theirs, home, weight) {
+		cmdrDead = cmdrDead || (p.cfg.CrackBackCommanderDamage && st.cmdrKills(a))
+		if hasKeyword(a, "infect") {
+			poisoned += combatPower(a)
+		} else {
+			lost += combatPower(a)
+		}
+		poisoned += toxic(a)
+	}
+	if cantLose {
+		lost = 0
+	}
+	lost = p.gangAbsorbedLoss(st, theirs, home, lost) // #8419
+	return crackSwing{lost: lost, poison: poisoned, commander: cmdrDead}, (!cantLose && lost >= life) || poisoned >= budget || cmdrDead
 }
 
 // attackPumped is one opponent's attackers as their own attack triggers
@@ -325,7 +357,11 @@ func (p *Policy) crackCost(st *state, eq float64, killers int) float64 {
 	if st.myEval != nil {
 		life = st.myEval.Life
 	}
-	return st.w.lifeLossCost(life, eq) + p.cfg.CrackBackDeath*float64(killers)/float64(max(len(st.opps), 1))
+	n := max(len(st.opps), 1)
+	if st.teamOpponents() {
+		n = 1 // #8521: the opposing team's one swing (teams_play.go)
+	}
+	return st.w.lifeLossCost(life, eq) + p.cfg.CrackBackDeath*float64(killers)/float64(n)
 }
 
 // lifeLossCost is Weights.LifeCostValue for a fractional loss, and not

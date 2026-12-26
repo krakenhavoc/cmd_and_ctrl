@@ -2026,7 +2026,8 @@ type ReplacementEffect struct {
 
 	// ScalesOnly declares that this effect only scales the amount of one
 	// kind of event (ScaledCounterPlacement, ScaledTokenCreation,
-	// ScaledLifeGain), as Modification says, and that AppliesTo decides
+	// ScaledLifeGain), or adds counters to an entry (ScaledEntryCounters,
+	// #8535), as Modification says, and that AppliesTo decides
 	// from that event alone: its own object's characteristics and
 	// controller, the creating or gaining player, and the source's
 	// controller. Never a count of the board, the turn's history ("the

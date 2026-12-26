@@ -74,11 +74,6 @@ func nellyBorcaAccuse(g *game.Game, item *game.StackItem) error {
 
 // nellyBorcaBothDraw draws a card for Nelly's controller and one for
 // the player whose creatures dealt the damage, read off the carried
-// trigger event.
-func nellyBorcaBothDraw(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	if err := (effects.DrawCards{Player: ctx.Controller(), N: 1}).Apply(ctx); err != nil {
-		return err
-	}
-	return effects.DrawCards{Player: ctx.Trigger().Event.Actor, N: 1}.Apply(ctx)
-}
+// trigger event. Both steps declare their draw (#8577), so the row has
+// a footprint for the trigger-order check.
+var nellyBorcaBothDraw = effects.Do(effects.DrawCards{N: 1}, effects.TheDamagerControllerDraws{N: 1})

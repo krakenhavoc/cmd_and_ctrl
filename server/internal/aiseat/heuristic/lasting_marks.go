@@ -35,6 +35,11 @@ func (p *Policy) lastingMarkValue(st *state, t targetRef, e *protocol.TargetPurp
 	if !p.cfg.PriceLastingMarks || e == nil || e.Lasting == "" {
 		return 0, false
 	}
+	// #8557 (lasting_shrinks.go): -1/-1 counters, priced by whether they
+	// kill, or with that switch off as the removal they were priced as.
+	if lastingShrink(e) != nil {
+		return 0, false
+	}
 	c := st.bf[t.ID]
 	if c == nil {
 		return 0, false

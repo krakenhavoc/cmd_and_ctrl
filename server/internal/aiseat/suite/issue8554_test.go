@@ -2,6 +2,7 @@ package suite
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
@@ -28,23 +29,24 @@ func TestOutletKeepsTheCommander8554(t *testing.T) {
 	}
 }
 
-// TestOutletChargesTheCommander8554 is the 9700304 round-6 window, a known
-// miss (#8557: Yawgmoth's -1/-1 counter is priced as removal of a 6/5).
-// The recast charge still lowers the sacrifice of Teysa by what it costs:
-// the move's price falls, and the counter's removal price is what is left.
+// TestOutletChargesTheCommander8554 is the 9700304 round-6 window. The
+// recast charge lowers the sacrifice of Teysa by what it costs: the price
+// of the counter on Covetous Dragon, the move develop chose, falls. (#8557
+// prices that counter as the shrink it is, so the bot now casts Doomed
+// Traveler: TestYawgmothCounterIsNotRemoval8557.)
 func TestOutletChargesTheCommander8554(t *testing.T) {
 	pos := issue7652Position(t, "judged-f4c94d59-1029-s0")
 	priceOf := func(cfg heuristic.Config) float64 {
-		d, tr, err := heuristic.NewWithConfig(cfg).DecideTraced(context.Background(), pos.Input)
+		_, tr, err := heuristic.NewWithConfig(cfg).DecideTraced(context.Background(), pos.Input)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, c := range tr.Candidates {
-			if c.Index == d.Index {
+			if strings.HasSuffix(pos.Input.Moves[c.Index].Label, "targeting Covetous Dragon") {
 				return c.Value
 			}
 		}
-		t.Fatalf("no candidate price for %q", d.Reason)
+		t.Fatal("no candidate price for the counter on Covetous Dragon")
 		return 0
 	}
 	off := heuristic.DefaultConfig()
