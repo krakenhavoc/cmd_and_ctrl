@@ -151,6 +151,17 @@ type DamageWatch struct {
 	CombatOnly bool
 }
 
+// CounterWatch declares what a row that watches counters sees, so the
+// trigger-order check can read its filter without calling AppliesTo
+// (#8477).
+type CounterWatch struct {
+	// OnSelf: only a counter put on or removed from the row's own object
+	// ("whenever a time counter is removed from this card", suspend's
+	// "when the last time counter is removed from it"), whatever else the
+	// row asks.
+	OnSelf bool
+}
+
 // TriggeredAbility declares one auto-fire trigger on a catalog card.
 // Cards declare a list (effects.Spec.Triggered) — typical creatures
 // have zero entries, ETB-trigger creatures have one or two.
@@ -206,6 +217,16 @@ type TriggeredAbility struct {
 	// EventDealDamage, which TestDamageWatchRowsMatchOnlyCombatDamage
 	// probes for every catalog row that declares one.
 	DamageWatch DamageWatch
+
+	// CounterWatch is the filter of a row that watches counters, declared
+	// as data beside its AppliesTo (ADR 0018's sixtieth amendment,
+	// #8477). The zero value declares nothing. Suspend's last-counter row,
+	// an exile countdown's and effects.WheneverACounterIsRemovedFromThis
+	// set it. It is a promise the trigger-order check relies on
+	// (reactorLocked): AppliesTo matches no counter event on another
+	// object, which TestCounterWatchRowsMatchOnlyTheirOwnObject probes
+	// for every catalog row that declares one.
+	CounterWatch CounterWatch
 
 	// ManaTax declares, as data beside Effect, that the row is a fixed
 	// mana tax ("unless that player pays {2}") and what a decline does

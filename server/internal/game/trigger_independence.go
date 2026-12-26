@@ -3542,7 +3542,7 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 		for _, zk := range triggerZones.zonesFor(k) {
 			for _, z := range g.triggerZonesOfKindLocked(zk) {
 				for i := range z.Cards {
-					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k) {
+					if triggerZones.declares(CatalogKey(z.Cards[i])) && declaredZoneRowWatches(z.Cards[i], zk, k, counters) {
 						return whyCardName(z.Cards[i]), k, true
 					}
 				}
@@ -3616,8 +3616,29 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 // zone, so it doesn't react to a token entering. Its zone-granted rows
 // count too, and a card the check can't read (no rows, a suspend or
 // exile countdown) counts as watching.
-func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind) bool {
-	if CatalogTriggers == nil || c.SuspendGranted || c.ExileCountdown.Active() {
+func declaredZoneRowWatches(c Card, zk ZoneKind, k EventKind, counters batchCounters) bool {
+	if CatalogTriggers == nil {
+		return true
+	}
+	// A counter batch whose footprints say where every counter goes, none
+	// of them on this card, reaches no row of it that sees only its own
+	// counters (CounterWatch.OnSelf, #8477): suspend's last-counter row,
+	// an exile countdown's, Watcher of Hours' surveil. Their upkeep rows
+	// watch the upkeep, which no item causes.
+	if k == EventCounterPlaced && !counters.unknown && !counters.on[c.InstanceID] {
+		c.Controller = c.Owner
+		triggers := append(TriggersForCard(c), zoneGrantedTriggersOf(&c)...)
+		if len(triggers) == 0 {
+			return true
+		}
+		for _, t := range triggers {
+			if TriggerWatchesFromZone(t, zk) && triggerWatches(t.Watches, k) && !t.CounterWatch.OnSelf {
+				return true
+			}
+		}
+		return false
+	}
+	if c.SuspendGranted || c.ExileCountdown.Active() {
 		return true
 	}
 	c.Controller = c.Owner
@@ -3869,10 +3890,12 @@ func (b *batchCounters) add(a *triggerAccess) {
 // FiresCountersOnSelf: Exemplar of Light's "whenever you put one or more
 // +1/+1 counters on this creature"; #8208): a counter being put is the
 // only kind it watches that the batch causes, every item that puts
-// counters says on what, and none is self.
-// TestCountersOnSelfRowsMatchOnlyTheirFilter holds every such row to it.
+// counters says on what, and none is self. A row that declares
+// CounterWatch.OnSelf (#8477) is read the same way.
+// TestCountersOnSelfRowsMatchOnlyTheirFilter and
+// TestCounterWatchRowsMatchOnlyTheirOwnObject hold every such row to it.
 func countersOnSelfSetAside(t TriggeredAbility, self uuid.UUID, emits map[EventKind]bool, counters batchCounters) bool {
-	if t.Purpose.Fires != FiresCountersOnSelf || counters.unknown || counters.on[self] {
+	if (t.Purpose.Fires != FiresCountersOnSelf && !t.CounterWatch.OnSelf) || counters.unknown || counters.on[self] {
 		return false
 	}
 	for _, k := range t.Watches {

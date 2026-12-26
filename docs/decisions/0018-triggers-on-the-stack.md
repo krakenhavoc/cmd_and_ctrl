@@ -7668,3 +7668,48 @@ targeting asked: Rimeshield Frost Giant beside Shapers' Sanctuary, in #8342's au
 - `game/trigger_order_why_test.go`: the mana reason's two sentences.
 
 **Back-out.** Returning false from `wardTaxAccessLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (sixtieth) — a row that watches only its own counters, and a typed entry beside a set read (#8475, #8477) · Accepted · S75
+
+The trig74 audit played 16 curated four-seat games (seeds 7474000–007 and 7474100–107) and found 143 order prompts.
+Two families asked where no order could show.
+
+**A suspended card watched everything (#8477).** `declaredZoneRowWatches` read any exiled card with `SuspendGranted`
+or an active `ExileCountdown` as watching every event kind, and Watcher of Hours' "whenever a time counter is removed
+from it, surveil 1" declared nothing narrower than `EventCounterPlaced`. A suspended Watcher of Hours therefore made
+every batch of +1/+1 counters on the battlefield ask "Watcher of Hours watches counters being put on permanents"
+(14 prompts).
+
+1. **`TriggeredAbility.CounterWatch{OnSelf}`**: the row's `AppliesTo` matches only a counter event whose `Target` is
+   its own object. Suspend's last-counter row (CR 702.62a), an exile countdown's last-counter row and
+   `effects.WheneverACounterIsRemovedFromThis` set it.
+2. For an `EventCounterPlaced` batch whose footprints say where every counter goes (`batchCounters` known), with none
+   on the exiled card, `declaredZoneRowWatches` reads the card's rows instead of the marker shortcut, and a row that
+   declares `OnSelf` is set aside. The upkeep rows of suspend and a countdown watch `EventBeginUpkeep`, which no item
+   causes. Any other event kind keeps the shortcut. On the battlefield, `countersOnSelfSetAside` reads `OnSelf` as it
+   reads `FiresCountersOnSelf` (#8208).
+
+**Any entry joined a set read (#8475).** Avenger of Zendikar's two rows were closures. They are now a `Do` of
+`CreateTokensForEach` ("a 0/1 Plant for each land you control") and `CounterOnEachOfTypeYouControl{Plant}`. The
+#8298 rule then asked beside any item that puts a permanent onto the battlefield under the reader's controller, so a
+Clue from Tireless Tracker still asked. `entryJoinsReadSetLocked` now asks only when an entry could join the set:
+a creature with one of `subtypeReads`, any creature for `creatureSetReads`, a land for `landSetReads`. An unrecorded
+entry, an untyped one and every token under a type-changing static (`boardChangesTypesLocked`) still count as
+anything.
+
+No snapshot, wire or closure-field change. The rows keep their keys.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_suspended_counters_8477_test.go`: Nesting Dovehawk's counter beside Impact
+  Tremors, with Watcher of Hours suspended or a card given suspend, gives no prompt (on the base it asked). The time
+  counters are untouched. Beside Cordial Vampire's counters, which don't name their objects, it still asks.
+  `TestCounterWatchRowsMatchOnlyTheirOwnObject` probes every `OnSelf` row, catalog and engine, with counter events on
+  another object.
+- `effects/tests/to/trigger_independence_avenger_8475_test.go`: both rows declare their steps. Avenger's landfall
+  beside Tireless Tracker gives no prompt (on the base it asked), and Khalni Garden's Plant beside it still asks. Avenger
+  entering under Guardian Project no longer names Avenger, but it still asks, because Guardian Project's "nontoken"
+  filter is not declared.
+
+**Back-out.** Dropping the `OnSelf` branch in `declaredZoneRowWatches`, and the `entryJoinsReadSetLocked` test in
+`accessesConflictLocked`, brings the prompts back.
