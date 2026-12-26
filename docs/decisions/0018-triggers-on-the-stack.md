@@ -7322,7 +7322,6 @@ No snapshot, wire or closure-field change.
 
 **Back-out.** Removing `graveyardMovesSetAside` from `reactorLocked` brings the prompts back.
 
-
 ## Amendment 2026-12-26 (fiftieth) — a token's own "when this token dies" leaves it inert as it enters (#8409) · Accepted · S75
 
 **Context.** The rule above said that a token step is declared only for a template whose definition has no
