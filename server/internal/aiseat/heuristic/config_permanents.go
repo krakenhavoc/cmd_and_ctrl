@@ -10,6 +10,13 @@ type PermanentConfig struct {
 	// rock on offer goes before such a cast (idle_enters.go, #6655). On
 	// in DefaultConfig; off in BaselineConfig.
 	ChargeIdleEnters bool
+	// IdleEntersReadsEntersMark charges an {X} permanent at X=0 only for a
+	// triggered row the view marks as its enters row (AbilityRowView.Enters,
+	// #7637), not for the first unmarked trigger whatever fires it
+	// (idle_enters.go, #7711). Off (the baseline and the arena's
+	// `heuristic-without:IdleEntersReadsEntersMark`) the first triggered row
+	// that is not a dies or exert row is charged.
+	IdleEntersReadsEntersMark bool
 	// PriceLandingAbility adds to a planeswalker's cast the best removal it
 	// can use the turn it lands (landing_ability.go, #6715). On in
 	// DefaultConfig; off in BaselineConfig and the arena's `heuristic-
@@ -490,6 +497,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.DeathsAnyCreature = true
 	// #6655: an enters effect that does nothing now.
 	c.ChargeIdleEnters = true
+	// #7711: only the row the view marks as the enters row is charged.
+	c.IdleEntersReadsEntersMark = true
 	// #6715: a walker's cast counts the removal it lands with.
 	c.PriceLandingAbility = true
 	// #7633: or the sweep.
@@ -578,6 +587,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceEngineYield = false
 	c.DeathsAnyCreature = false
 	c.ChargeIdleEnters = false
+	c.IdleEntersReadsEntersMark = false
 	c.PriceLandingAbility = false
 	c.PriceLandingSweep = false
 	c.PriceIdleCrew = false
