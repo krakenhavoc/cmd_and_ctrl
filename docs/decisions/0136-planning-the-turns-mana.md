@@ -1261,6 +1261,16 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 
 **Back-out** is in `autotap_tap49_together_test.go`. Dropping the `together` comparison fails `TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether`. `TestAutoTapWithOneHeldBlueSpellIsUnchanged` is the guard and passes both ways.
 
+### Amendment 2026-12-26: the held-cards climb re-splits an alternative that costs more life ([#8555](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8555))
+
+**Why.** Beside Mana Confluence or City of Brass, a `{1}{U}` was paid with a Forest and Yavimaya Coast's painful `{U}`, and a held `{G}` then costs Confluence's life too. Confluence's `{U}` and the Coast's painless `{C}` pay the same point now and keep the Forest. The climb left the Forest out, the planner booked the Coast's `{U}` and Confluence's `{1}` (two points), and the thrift rule refused it. #7919's re-split (`painlessHalfLocked`) runs on the finished plan only.
+
+**What changes.** In `climbHeldLocked`, an alternative that costs more life than the plan it climbs from is passed through `painlessHalfLocked`. The re-split is kept only when it costs less life and books no source sacrificed for its mana (`tapSource.lastResort`) that the climb's first plan does not book (`sacrificesBeyond`), so a point of life is never traded for a Treasure.
+
+**Never weaker or stronger.** Ordering only: the alternative still has to pass `heldThrift.noDearerThan` and `heldScore.better`. On 1,500 random boards (basics, the ten painlands, City of Brass, Mana Confluence, shocks, Twilight Mire, Sol Ring, Mind Stone, Treasures, 0 to 2 held instants), 5 payments changed: one keeps a held `{3}` free at the same life, two float a mana fewer at the same life, and two with nothing held keep Mind Stone (a Keep source) and tap Confluence at the same life. None spends a Treasure or more life.
+
+**Back-out** is in `cards/effects/tests/a/autotap_tap65_painland_held_test.go`: the Confluence, City of Brass and two-Coast boards fail without it, and the nothing-held guard passes both ways.
+
 ### Amendment 2026-12-25: a held card is weighed at every face it may be cast as ([#8345](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8345))
 
 **Why.** The held-cards judge weighed a hand card at one cost: its front face. A split card's right half (CR 709.3), an adventure's instant or sorcery half (CR 715.3), a modal DFC's spell back face (CR 712.11) and a prototype's inset cost (CR 718.3) are other ways to cast the same card, and none was weighed. In tap53's audit, Mind Stone's `{1}` from Island, Mountain and Mountain tapped the only Island beside a held Fire // Ice, a held adventure card with a `{U}` instant half, a modal DFC with a `{U}` instant back face, and a prototype with a `{U}` inset. A Mountain pays the same `{1}` and keeps the blue face castable. On an opponent's turn an adventure creature without flash isn't castable, so its card was dropped from the judge entirely, even though its instant half is castable then. About 330 Commander cards have such a face (149 adventures, 123 split cards, 38 spell-backed modal DFCs, 19 prototypes).

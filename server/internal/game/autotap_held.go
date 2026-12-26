@@ -1319,6 +1319,7 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 	sources []tapSource, best tapPlan, bestScore heldScore,
 	accept func(heldScore, heldThrift) bool, better func(a heldScore, at heldThrift, b heldScore, bt heldThrift) bool) (tapPlan, heldScore) {
 	_, bestThrift := j.judge(best, sources)
+	first := best
 	left := map[uuid.UUID]bool{}
 	tries := 0
 	for improved := true; improved && tries < heldSearchCap; {
@@ -1370,6 +1371,21 @@ func (g *Game) climbHeldLocked(j *heldJudge, controller uuid.UUID, short ParsedC
 				alt, ok, _ := g.autoTapWishedDearLocked(controller, short, 0, ex, wish)
 				if !ok {
 					continue
+				}
+				// tap65 (#8555): an alternative that costs more life than the
+				// plan it climbs from is re-split as the finished plan is
+				// (#7919's painless half). With the Forest left out, a {1}{U}
+				// beside Mana Confluence booked Yavimaya Coast's {U} and
+				// Confluence's {1}, two points; Confluence's {U} and the
+				// Coast's {C} pay one, as the plan did, and the Forest stays
+				// for a held {G}. Only when the re-split costs less life and
+				// sacrifices nothing the first plan did not: a point of life
+				// is not traded for a Treasure.
+				if pain := planPain(alt, sources); pain > planPain(best, sources) {
+					if split := g.painlessHalfLocked(controller, alt, short, 0, ex, wish); !samePlan(split, alt) &&
+						planPain(split, sources) < pain && !sacrificesBeyond(split, first, sources) {
+						alt = split
+					}
 				}
 				// tap39 (#8058): the planner's generic recruit takes the
 				// one-mana sources first and a bounce land last, so with
@@ -1486,4 +1502,18 @@ func samePlan(a, b tapPlan) bool {
 		}
 	}
 	return true
+}
+
+// sacrificesBeyond reports whether `plan` books a source sacrificed for its
+// mana (tapSource.lastResort) that `base` does not book (tap65, #8555).
+func sacrificesBeyond(plan, base tapPlan, sources []tapSource) bool {
+	for _, e := range plan {
+		if base.hasCard(e.CardID) {
+			continue
+		}
+		if s, ok := sourceFor(sources, e); ok && s.lastResort() {
+			return true
+		}
+	}
+	return false
 }
