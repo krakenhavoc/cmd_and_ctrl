@@ -98,11 +98,15 @@ type EntryWatch struct {
 	// Squeak's "a Hamster, Mouse, Rat, or Squirrel you control", #8203).
 	// Empty: no subtype filter.
 	Subtypes []string
+	// Creature: only a creature entering ("whenever a creature enters",
+	// "whenever another creature you control enters", #8340): Soul
+	// Warden, Impact Tremors, Prosperous Innkeeper's life row.
+	Creature bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

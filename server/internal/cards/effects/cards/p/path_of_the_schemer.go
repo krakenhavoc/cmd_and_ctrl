@@ -45,14 +45,15 @@ func init() {
 					return nil
 				}
 				ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-					Chooser:  item.Controller,
-					Source:   item.SourceCardID,
-					Question: "Path of the Schemer — put a creature card from a graveyard onto the battlefield under your control (it's also an artifact)",
-					Cards:    candidates,
-					Min:      1,
-					Max:      1,
-					ThenKey:  pathOfTheSchemerPicked,
-					Asked:    game.NewAskedItem(item),
+					Chooser:     item.Controller,
+					Source:      item.SourceCardID,
+					Question:    "Path of the Schemer — put a creature card from a graveyard onto the battlefield under your control (it's also an artifact)",
+					Destination: game.ChooseOntoBattlefield, // #8329
+					Cards:       candidates,
+					Min:         1,
+					Max:         1,
+					ThenKey:     pathOfTheSchemerPicked,
+					Asked:       game.NewAskedItem(item),
 				})
 				return nil
 			}),

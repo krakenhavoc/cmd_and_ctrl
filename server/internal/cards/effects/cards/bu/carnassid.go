@@ -24,7 +24,7 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}: Regenerate this creature.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.ManaCost("{1}{G}"),
 			Effect:  effects.RegenerateThisSource,
 		}},

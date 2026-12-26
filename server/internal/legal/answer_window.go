@@ -126,6 +126,17 @@ import (
 //     unblocked attacker is dealt no combat damage, CR 510.1b);
 //     never animate or makes_blocker, since blockers are declared
 //     (CR 509.1).
+//     In the first-strike damage step only creatures still to deal
+//     regular combat damage can hurt anything (CR 510.4, #8347): a
+//     creature of yours counts for the saving kinds only while one it
+//     fights is still to deal damage, an unblocked attacker at you
+//     counts only while it is, and pump and combat_grant need a
+//     creature of yours still in danger or still to deal damage.
+//     In both steps a creature of yours is in danger only while the
+//     creatures it fights could deal it lethal damage (#8356,
+//     Game.CombatCouldBeLethalForEffect), so a save, a sacrifice outlet
+//     or a fog waits for one that could die. Owner answer 4 reads every
+//     blocked or blocking creature, as before.
 //
 // An activated row whose pump raises only power (powerOnlyPump, #7077)
 // matches `pump` only where power counts: a creature of yours attacking,
@@ -570,7 +581,7 @@ func (w *answerWindow) readOwnTop(g *game.Game, seat uuid.UUID) {
 	if !w.ownTopInert && ownTriggerSweepsYou(g, seat, top) {
 		kinds := sweepSavingKinds(abilitySweeps(g, top))
 		w.matched |= kinds
-		w.sweepReach = true
+		w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 		w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 	}
 	if src, ok := g.LookupCardForEffect(top.SourceCardID); ok {
@@ -1178,13 +1189,13 @@ func (w *answerWindow) readStackEntries(g *game.Game, seat uuid.UUID, entries []
 		if !targeted && e.spell() && untargetedSpellReaches(g, seat, e) {
 			kinds := sweepSavingKinds(spellSweeps(e))
 			w.matched |= kinds
-			w.sweepReach = true
+			w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 		if e.item != nil && abilityReaches(g, seat, e.item) {
 			kinds := sweepSavingKinds(abilitySweeps(g, e.item))
 			w.matched |= kinds
-			w.sweepReach = true
+			w.sweepReach = w.sweepReach || kinds.Has(game.AnswerPump)
 			w.surviveWide = w.surviveWide || kinds.Has(game.AnswerSurvive)
 		}
 	}
@@ -1312,19 +1323,44 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		}
 	case game.StepDeclareBlockers, game.StepFirstStrikeDamage:
 		w.combatStep = true
-		var blocking, blocked, attacking, unblockedAtYou, atCreature bool
+		// #8347: after first-strike damage, only a creature still to deal
+		// regular damage can hurt anything (CR 510.4), so a creature of
+		// the seat's counts below only while it is in danger or can still
+		// deal damage itself. #8356: in either step, a creature is in
+		// danger only while what it fights could deal it lethal damage
+		// (Game.CombatCouldBeLethalForEffect).
+		fs := g.Turn.Step == game.StepFirstStrikeDamage
+		// fighting is set by a creature of the seat's a pump or a combat
+		// grant still changes something for: every one blocking or
+		// attacking in declare blockers, and after first-strike damage one
+		// in danger or still to deal damage.
+		var blocking, blocked, fighting, unblockedAtYou, atCreature bool
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == seat && c.BlockingTarget != uuid.Nil {
+			risk, live := true, true
+			if c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) {
+				// #8356: in danger only while what it fights could deal it
+				// lethal damage, in either step.
+				risk = g.CombatCouldBeLethalForEffect(c.InstanceID)
+				if fs {
+					live = g.DealsRegularCombatDamageForEffect(c.InstanceID)
+				}
+			}
+			if c.Controller == seat && (c.BlockingTarget != uuid.Nil || c.AttackingTarget != uuid.Nil) && (risk || live) {
+				fighting = true
+			}
+			if c.Controller == seat && c.BlockingTarget != uuid.Nil && risk {
 				blocking = true
 			}
 			if c.AttackingTarget == uuid.Nil {
 				continue
 			}
 			if c.Controller == seat {
-				attacking = true
 				if g.BlockedAttackerForEffect(c.InstanceID) {
-					blocked = true
+					// ownBlocked is every blocked attacker of the seat's,
+					// in danger or not: owner answer 4 and the Ballista
+					// rule (outsideDamageVerdict) read it as before.
+					blocked = blocked || risk
 					if w.ownBlocked == nil {
 						w.ownBlocked = map[uuid.UUID]bool{}
 					}
@@ -1337,7 +1373,8 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 					w.ownUnblockedAttackers[c.InstanceID] = true
 				}
 			}
-			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
+			if g.DefendingPlayerForAttackForEffect(c.AttackingTarget) == seat && g.UnblockedAttackerForEffect(c.InstanceID) &&
+				(!fs || g.DealsRegularCombatDamageForEffect(c.InstanceID)) {
 				unblockedAtYou = true
 				if c.AttackingTarget == seat {
 					w.unblockedAtPlayer = true
@@ -1357,7 +1394,7 @@ func (w *answerWindow) readCombat(g *game.Game, seat uuid.UUID) {
 		if blocking || blocked {
 			w.matched |= game.AnswerProtect | game.AnswerSurvive | game.AnswerSacOutlet | game.AnswerPrevent
 		}
-		if blocking || attacking {
+		if fighting {
 			w.matched |= game.AnswerPump | game.AnswerCombatGrant
 			w.powerPump = true
 		}
@@ -1608,6 +1645,9 @@ func (w *answerWindow) activationVerdict(p game.Purpose, targetsStack bool, sour
 		matched &^= game.AnswerCombatGrant
 	}
 	if p.Answers.Has(game.AnswerSurvive) && p.Saves != nil && !w.surviveWide && !w.savesATarget(p.Saves, source) {
+		matched &^= game.AnswerSurvive
+	}
+	if p.Answers.Has(game.AnswerSurvive) && p.SurvivesSourceOnly && !w.surviveWide && !w.savesItsSource(source) {
 		matched &^= game.AnswerSurvive
 	}
 	return w.verdictMatching(matched, p.Answers, targetsStack, self)

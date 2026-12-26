@@ -544,6 +544,10 @@ func TestSpmB16ShowAndTellEveryPlayerMayPutOneCardFromHand(t *testing.T) {
 	if len(ask.ChooseCards) != 2 || slices.Contains(ask.ChooseCards, myInstant) || slices.Contains(ask.ChooseCards, myWalker) {
 		t.Fatalf("candidates %v, want the two creature cards only", ask.ChooseCards)
 	}
+	// #8329: the bot prices the put by it rather than as a discard.
+	if ask.ChooseDestination != game.ChooseOntoBattlefield {
+		t.Errorf("destination %q, want %q", ask.ChooseDestination, game.ChooseOntoBattlefield)
+	}
 	if err := g.ResolveChooseCards(ask.ID, me.ID, []uuid.UUID{myCreature, myOther}); err == nil {
 		t.Fatal("two cards were accepted: each player puts one")
 	}

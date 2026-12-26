@@ -49,15 +49,16 @@ func init() {
 						return dancePatheticMarionetteToGraveyards(ctx, revealed, uuid.Nil)
 					}
 					g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-						Chooser:  item.Controller,
-						Source:   item.SourceCardID,
-						Question: name + " — choose a revealed creature card to put onto the battlefield under your control",
-						Cards:    hits,
-						Min:      1,
-						Max:      1,
-						ThenKey:  dancePatheticMarionettePicked,
-						Carry:    revealed,
-						Asked:    game.NewAskedItem(item),
+						Chooser:     item.Controller,
+						Source:      item.SourceCardID,
+						Question:    name + " — choose a revealed creature card to put onto the battlefield under your control",
+						Destination: game.ChooseOntoBattlefield, // #8329
+						Cards:       hits,
+						Min:         1,
+						Max:         1,
+						ThenKey:     dancePatheticMarionettePicked,
+						Carry:       revealed,
+						Asked:       game.NewAskedItem(item),
 					})
 					return nil
 				}),

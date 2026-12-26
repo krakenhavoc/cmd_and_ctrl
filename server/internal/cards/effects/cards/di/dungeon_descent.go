@@ -33,6 +33,7 @@ func init() {
 			Label:        "{4}, {T}, Tap an untapped legendary creature you control: Venture into the dungeon. Activate only as a sorcery.",
 			Cost:         effects.Plus(effects.ManaCost("{4}"), effects.TapCost(), effects.TapAnUntapped("an untapped legendary creature you control", effects.Creature(), effects.Legendary())),
 			SorcerySpeed: true,
+			Purpose:      game.Purpose{Ventures: 1}, // #8338
 			Effect:       effects.Venture,
 		}},
 	})

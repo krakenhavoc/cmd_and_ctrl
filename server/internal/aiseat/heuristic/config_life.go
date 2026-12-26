@@ -54,6 +54,12 @@ type LifeConfig struct {
 	// for it (own_cast_life.go, #7061). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-owncastlifefree`.
 	ChargeOwnCastLife bool
+	// PriceCastPunishers charges a cast the life an opponent's per-cast
+	// punisher may take for it, the spell's mana value under Kaervek the
+	// Merciless, and refuses one that costs the bot its last life
+	// (cast_punisher.go, #8273). On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:PriceCastPunishers`.
+	PriceCastPunishers bool
 	// PriceSylvanPick prices Sylvan Library's pick by what each card is
 	// worth to put back or buy at 4 life, a land past this turn's land drops
 	// at half, and declines to pay for such a land (sylvan_pick.go, #7302).
@@ -112,6 +118,15 @@ type LifeConfig struct {
 	// Off (the baseline and the arena's `heuristic-nodevotiondrains`)
 	// the drain is not seen, as before.
 	DevotionDrains bool
+	// PriceLifeShareLoss prices a permanent whose enters effect makes
+	// each player lose a share of their life (Purpose.EachPlayerLosesLifeShare,
+	// Dire Fleet Ravager's third, #8333): each opponent's loss at
+	// DamageToOpponent and any kill, less the bot's own loss on its life
+	// curve, on a cast, a return and each encore copy
+	// (life_share_loss.go). Off (the baseline and
+	// `heuristic-without:PriceLifeShareLoss`) the enters loss is not
+	// seen, as before.
+	PriceLifeShareLoss bool
 	// PunisherKillsSeat sends no attacker at a seat an attack-count
 	// trigger (Aurelia, the Law Above) kills before blocks, when the
 	// attack reaches the trigger's count without it
@@ -311,6 +326,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.NextSpellLifeShare = 0.5
 	// #6724: Gray Merchant's drain is a kill on board.
 	c.DevotionDrains = true
+	// #8333: Dire Fleet Ravager's third of each player's life.
+	c.PriceLifeShareLoss = true
 	// #6762: a locked life total and protection from everything.
 	c.ReadLockedLife = true
 	c.PunisherKillsSeat = true
@@ -378,6 +395,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.TokenRowsPayLife = true
 	// #8193: a Food another row sacrifices is not eaten for life.
 	c.FoodKeptAsFuel = true
+	// #8273: a cast under an opponent's Kaervek costs its mana value.
+	c.PriceCastPunishers = true
 }
 
 // lifeBaseline turns off what BaselineConfig leaves out.
@@ -393,6 +412,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PriceNextSpellLife = false
 	c.NextSpellLifeShare = 0
 	c.DevotionDrains = false
+	c.PriceLifeShareLoss = false
 	c.PunisherKillsSeat = false
 	c.LifeGainReadsLock = false
 	c.ReadLockedLife = false
@@ -415,6 +435,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.ReadLifeGainLock = false
 	c.PricePlayerPickGains = false
 	c.ChargeOwnCastLife = false
+	c.PriceCastPunishers = false
 	c.PriceSylvanPick = false
 	c.PunisherPickAtBest = false
 	c.OfferXLifeSteps = false

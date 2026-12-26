@@ -221,6 +221,10 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 		dmg *= st.threatDamageScale(def.ID)
 	}
 	v += dmg + pingV
+	if !lethal {
+		// #8267 (crown_wide.go): and the crown the damage takes.
+		v += p.wideCrownValue(st, def, through)
+	}
 	if lethal {
 		v += p.cfg.LethalBonus
 	} else {

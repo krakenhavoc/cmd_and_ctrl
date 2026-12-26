@@ -6769,3 +6769,260 @@ No snapshot, wire or closure-field change.
   triggers matters". Zulaport Cutthroat, and a return and a sacrifice of one creature, still ask.
 
 **Back-out.** Dropping the three declarations brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-fifth) — the player who cast the spell draws, with a footprint (#8089) · Accepted · S75
+
+The trig51 audit (#8089) saw Coal Hill School's "whenever a player casts a historic spell, that player draws a card" in
+three prompts, among them two draws for the same player (a cast beside Mesa Enchantress's draw, seed 5151104 T9).
+The row was a closure, so every batch it joined asked.
+
+1. **One step.** `FootprintCasterDraws` ("caster_draws"): the player who cast the spell that triggered the item, the
+   triggering `EventCast`'s Actor, draws N cards. It is read as `FootprintDrawStepPlayerDraws` (seventh amendment) and
+   `FootprintLeaverControllerDraws` (twenty-second) are, for that one player, and only while the event is a cast and
+   the player is in the game; anything else is refused. The primitive is `effects.TheCasterDraws`; Coal Hill School's
+   draw row is now `Do(TheCasterDraws{N: 1})`, keeping its slot and so its catalog ref.
+2. **The argument** is the twenty-second amendment's. The caster is fixed by the triggering event before the batch
+   exists, so the step draws for the same player in every order, and two draws commute. A draw watcher still reacts,
+   and a caster who would draw from an empty library is still the elimination rule's. The plane being in the command
+   zone changes nothing the step reads.
+3. **Not covered.** Coal Hill School's chaos return, Ten Wizards Mountain's two rows, Takenuma's chaos bounce and
+   Agyrem's end-step returns still declare no footprint (#8089 stays open for them).
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheCasterDraws` draws for the caster and does nothing else.
+- `effects/tests/to/trigger_independence_coal_hill_8089_test.go`: an artifact cast under Coal Hill School with Vedalken
+  Archmage out resolves with no prompt and the caster draws two. On the base it asked "The game can't tell whether the
+  order of these triggers matters". Scrawling Crawler on the board, or a caster with an empty library, still asks.
+
+**Back-out.** Restoring Coal Hill School's closure body brings the prompt back.
+
+## Amendment 2026-12-25 (thirty-sixth) — undying's and persist's return, with a footprint (#8284) · Accepted · S75
+
+The trig58 audit (death triggers under mass removal) found that a sweeper over an undying or persist creature asked for
+an order whenever any other death trigger joined the batch: Wrath of God over Young Wolf and Blood Artist asked "The game
+can't yet compare Young Wolf's trigger with the others". The dies-return bodies (`undying/return`, `persist/return`,
+`oildying/return`, `undying_persist.go`) are engine keyword triggers with no catalog row and no declaration.
+
+1. **One step.** `FootprintReturnSourceFromGraveyard` ("return_source_from_graveyard"), with `Counter`: the item's own
+   card, while it is still the graveyard object it became as it died (CR 400.7e), returns to the battlefield under its
+   owner's control with one counter of that kind (CR 702.93a, CR 702.79a). The three bodies declare it in
+   `keyedBodyFootprints`, keyed by their on-disk names (the body values reach the table through the engine, an
+   initialization cycle; `TestDiesReturnFootprintKeysNameTheirBodies` pins the names).
+2. **What it reads and writes.** It reads its card. Its intervening "if" reads the departed permanent's last-known
+   counters (CR 603.4), the same frozen record the trigger was put on the stack with, so nothing in the batch can change
+   it: a failed condition, or a card no longer the same graveyard object, is an item that does nothing. Otherwise it
+   writes the card, touches its owner's graveyard, records one entry under the owner, and emits an entry, a zone move
+   and a counter placed.
+3. **What it refuses.** The returning card is read by the eighteenth amendment's rule (`returningCardInertLocked`): a
+   card that brings a triggered ability of its own (Kitchen Finks, Geralf's Messenger, Murderous Redcap), a static, a
+   replacement beyond its own "enters tapped" or "enters with counters", text left to the table, or a legend rule
+   choice leaves the item undescribed, and the batch asks as before. So does a persist creature with toughness 1 or
+   less, which its -1/-1 counter kills at once (CR 704.5f).
+4. **What still asks.** Undying and persist on one card (a persist creature beside Mikaeus, the Unhallowed's grant) both
+   read and write that card, so the batch asks: "These triggers both change …". An entry watcher on the board (Impact
+   Tremors) is the reactor rule's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`: each of the three bodies, made by a real death,
+  resolves within its declaration, and the card is back with one counter.
+- `game/dies_return_footprint_test.go`: the table's keys are the bodies' own, with the right counter.
+- `effects/tests/to/trigger_independence_dies_returns_8284_test.go`: Wrath of God over Blood Artist, Young Wolf and two
+  Bears resolves with no prompt (on the base it asked), and so do two plain undying creatures. A persist creature with
+  Mikaeus's undying, Impact Tremors beside the wolf, and a 1/1 persist creature still ask.
+
+**Back-out.** Dropping the three `keyedBodyFootprints` entries brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-seventh) — the dying creature's controller loses life, with a footprint (#8295) · Accepted · S75
+
+The trig58 audit found Massacre Wurm's "whenever a creature an opponent controls dies, that player loses 2 life" and
+Archfiend of the Dross's "…, its controller loses 2 life" written as closures with `Params.Player`. So a wipe that killed
+an opponent's creatures beside any other death trigger asked: Massacre Wurm and Blood Artist over two of an opponent's
+Bears gave a 6-item prompt, "The game can't yet compare Massacre Wurm's trigger with the others".
+
+1. **One step.** `FootprintLeaverControllerLosesLife` ("leaver_controller_loses_life"): the player who controlled the
+   departing permanent as it last existed (CR 603.10a), the triggering `EventLTB`'s stamp, loses N life. It is read as
+   `FootprintLeaverControllerDraws` (twenty-second amendment) is, only from a stamped exit and while that player is in
+   the game, and the loss is `FootprintLoseLifeEachOpponent`'s for that one player. The primitive is
+   `effects.TheLeaverControllerLosesLife`. Both rows are now `Do(TheLeaverControllerLosesLife{N: 2})`, keeping their
+   slots and so their catalog refs.
+2. **The argument** is the twenty-second amendment's. The loser is fixed by the triggering event before the batch exists,
+   so the step costs the same player the same life in every order. Losses commute with losses and with other players'
+   gains. A loss that can take that player to 0 partway through is still the elimination rule's, and a life watcher on
+   the board is still the reactor rule's.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `TheLeaverControllerLosesLife` costs the exit's controller 2 life
+  and does nothing else.
+- `effects/tests/to/trigger_independence_leaver_loses_life_8295_test.go`: both rows declare the step. Wrath of God over
+  Massacre Wurm (or Archfiend of the Dross), Blood Artist and an opponent's two Bears resolves with no prompt, and the
+  opponent loses 8 (on the base it asked). With the opponent at 3 it still asks, for the elimination reason.
+
+**Back-out.** Restoring the two closure rows brings the prompt back.
+
+## Amendment 2026-12-25 (thirty-eighth) — counters on each creature of a type, and tokens counted off the item, with footprints (#8298) · Accepted · S75
+
+The trig58 audit found four death payoffs with no footprint, so a wipe over any of them beside another death trigger
+asked "The game can't yet compare X's trigger with the others". Two of them fit a step: Cordial Vampire's "put a +1/+1
+counter on each Vampire you control" was a closure, and Elenda, the Dusk Rose's "create X 1/1 Vampire tokens, where X is
+Elenda's power" was a closure over the X her `Build` froze. Wrath of God over Elenda, Blood Artist and a Bear beside an
+opponent's two Bears gave a 10-item prompt.
+
+1. **`FootprintCounterOnEachSubtype`** ("counter_on_each_subtype", with the new `FootprintStep.Subtype`): N counters of
+   kind `Counter` on each creature the item's controller controls with the subtype, as the source's text names it (CR
+   612.2, read through `TextReaderForEffect`, which answers a departed source's last words). The check reads the
+   creatures through the layers as the item would resolve now: each is read and written, so another item that touches
+   one is an object tie, and the item sets `traitReads`. The set itself is read: an item that can put a permanent onto
+   the battlefield under that player (an entry it records under them, or an entry it does not place) asks, as the
+   reactor rule does, with the sentence "<card> watches permanents entering the battlefield". The entry is not
+   filtered by subtype; an entry of another type still asks. The primitive is `effects.CounterOnEachOfTypeYouControl`,
+   and Cordial Vampire's row is now `Do(CounterOnEachOfTypeYouControl{Subtype: "Vampire"})`.
+2. **`FootprintCreateToken` with `AmountFromItem`**: the token step whose count is the item's `Params.Amount`, as the
+   S82 drain and Sanguine Bond's loss read theirs (#8064). The count is frozen as the trigger is put on the stack (Elenda's
+   last-known power, CR 603.10a, 608.2h), so no item of the batch can change it, and the token step reads nothing else.
+   The primitive is `effects.CreateTokensForItemAmount`; Elenda's death row keeps its `Build` and is now
+   `Do(CreateTokensForItemAmount{…})`. Both rows keep their slots and so their catalog refs.
+3. **The argument.** After a wipe every Vampire is gone, so Cordial Vampire's counters land on nothing in every order,
+   and Elenda's counters on herself find no Elenda; the tokens she leaves are the same tokens in every order. Counters
+   on living Vampires beside a drain that reads none of them are the same counters in every order. Where the order
+   shows it still asks: Elenda dying under a living Cordial Vampire puts Vampires onto the battlefield that the counters
+   reach only if her trigger resolves first.
+
+Fecundity (a "may" decided by the dying creature's controller) and Mimic Vat (an optional exile and the artifact's own
+exile pile) are not described: each needs a design of its own, recorded on #8298.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterOnEachOfTypeYouControl` puts a counter on the
+  controller's two Vampires and not the opponent's, and `CreateTokensForItemAmount` makes the item's two tokens, each
+  within its declaration.
+- `effects/tests/to/trigger_independence_vampire_payoffs_8298_test.go`: both rows declare the steps. Wrath of God over
+  Cordial Vampire and Blood Artist, or over Elenda and Blood Artist, resolves with no prompt (on the base both asked), and
+  a Bear dying under Cordial Vampire and Blood Artist too. Elenda dying alone under a living Cordial Vampire still asks.
+
+**Back-out.** Restoring the two closure effects brings the prompts back.
+
+## Amendment 2026-12-25 (thirty-ninth) — exalted's pump of its attacker, with a footprint (#8335) · Accepted · S75
+
+The trig60 audit of attack triggers found that exalted has no footprint. So a lone attack under an exalted permanent
+asked "The game can't yet compare Akrasan Squire's trigger with the others" whenever another attack trigger fired with
+it. A Bear attacking alone under two Akrasan Squires, with Hellrider on the battlefield, asked for an order of two
++1/+1s on the Bear and Hellrider's 1 damage to the defender. Exalted is an engine keyword trigger (`exalted/pump`,
+CR 702.83a) whose item pins the attacker in `Params.Object` by instance ID and object epoch. `keyedBodyFootprints`
+declared only prowess, and `keyedTriggerAccessLocked` refused every item with `Params` set.
+
+1. **`FootprintPumpObject`** ("pump_object"): the object the item names in `Params.Object` gets +N/+N until end of turn,
+   a layer-7c record pinned to it, if it is still that object on the battlefield (CR 400.7). The step reads that object
+   and the item's source, which names the record, and pumps the object only while it is the same object on the
+   battlefield. As for `FootprintPumpSource`, `markRulesLocked` counts the pumped object as written, and a pump of a
+   rules-bearing object sets `pumpRules`.
+2. **`keyedBodyFootprints`** declares `exalted/pump` as one `FootprintPumpObject` with N 1. `keyedTriggerAccessLocked`
+   accepts `Params` holding the attacker and nothing else, only for a body whose footprint has that step. Any other
+   param is still refused.
+3. **Two `Commutes` items are not compared with each other.** `triggerOrderConflictLocked` skips a pair whose items
+   both pass `commutesForOrdering`, the pairwise form of the #1511 skip. Two exalted instances from two sources both
+   pump the one lone attacker, an object tie the check would otherwise ask about, and #1511 already argues they leave
+   the same board in either order. Each is still compared with every other item of the batch.
+4. **The argument** is prowess's (#3013). Each exalted instance reads only whether its pinned attacker is still the same
+   object, and writes only a +1/+1 to it. Registering the record emits no event. An item that reads or writes the
+   attacker (a fight, a count of its power, Krenko, Tin Street Kingpin's "tokens equal to Krenko's power") still ties
+   with it, and an undescribed item still asks.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `game/trigger_footprint_keyed_test.go`: the keyed-body conformance case builds exalted's item for a probe that attacks
+  alone, resolves it, and finds only the declared +1/+1 on the attacker.
+- `effects/tests/to/trigger_independence_exalted_trig60_test.go`: a Bear attacking alone under two Akrasan Squires and
+  Hellrider goes on with no prompt (on the base it asked). The defender loses 1 and the Bear is a 4/4. Krenko attacking
+  alone beside an Akrasan Squire still asks.
+
+**Back-out.** Removing the `exalted/pump` row from `keyedBodyFootprints` and the pairwise `Commutes` skip brings the
+prompts back.
+
+## Amendment 2026-12-25 (fortieth) — a creature filter on an entry watcher (#8340) · Accepted · S75
+
+The trig61 audit (#8340) of batches where several permanents enter at once found that a "whenever a creature enters"
+row is a reactor for any entry. Prosperous Innkeeper entering beside Soul Warden and Impact Tremors asked "Soul Warden
+watches permanents entering the battlefield." for its Treasure, and so did Living End with Pitiless Plunderer's
+Treasure beside Mulldrifter's draw and Soul Warden's gain. Nothing in play could see the Treasure, so every order was
+the same game. The rows' conditions are the catalog's three "a creature enters" predicates
+(`effects.AnotherCreatureEntered`, `CreatureEnteredUnderYourControl`, `AnotherCreatureEnteredUnderYourControl`), which
+about 130 card files use.
+
+1. **One declaration.** `EntryWatch.Creature`: the row sees only a creature entering. It sits beside `Land`,
+   `YourControl` (#3556) and `Subtypes` (#8203). The registry declares it, with `YourControl` for the "you control"
+   predicates, on any row that watches `EventETB` and whose condition is one of the three
+   (`effects.classifyEntryWatch`, which reads the condition by code pointer as `classifyEnters` does for #8019). It
+   never changes a filter a card file declared. A row whose condition wraps a predicate in a closure of its own is
+   not declared, and it is read as before. `TestEntryWatchRowsMatchOnlyTheirFilter` probes every declared row: none
+   may match a Treasure or a land entering, and for `YourControl` none may match an opponent's creature. The test
+   also fails if fewer than 100 rows declare the filter.
+2. **The set-aside.** `entryWatchSetAsideLocked` reads it as it reads the other filters. `batchEntries.mayMatch`
+   skips an entry whose token template is typed and names no creature type (`footprintEntry.mayBeCreature`). An entry
+   whose footprint doesn't type it might be a creature: a return from a graveyard or from exile, or a delayed return.
+   So might every entry while a layer-4 or copy static is on the board (`boardChangesTypesLocked`), since March of the
+   Machines makes a Treasure a creature as it enters.
+3. **The argument.** A creature-entry watcher triggers only on a creature entering, which is what its probe holds it to. A batch that puts only
+   noncreature permanents onto the battlefield gives it nothing to trigger on in any order, so it can't make the order
+   show. Where the order shows it still asks: Hornet Queen's Insects beside Soul Warden and Impact Tremors, and
+   Prosperous Innkeeper under March of the Machines.
+
+This narrows decision 3 of the #3013 amendment ("watchers: no change for now") in the way the #3556, #7820, #8156 and
+#8177 amendments do: a watcher that declares its filter is read by it. Watchers without a declared filter are counted
+by event kind, as before. No snapshot, wire or closure-field change: the field is plain data on a catalog row.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_creature_entry_8340_test.go`: Prosperous Innkeeper beside Soul Warden and
+  Impact Tremors, and Living End with Pitiless Plunderer, Mulldrifter and Soul Warden, give no prompt (on the base
+  both asked). Hornet Queen beside the same two, and Innkeeper under March of the Machines, still ask.
+- The tests that used Soul Warden or Impact Tremors as their unfiltered watcher now use Reckless Fireweaver, which
+  sees the Treasure. They also say the creature watcher no longer asks: `TestATreasureBatchDoesNotAskBesideSoulWarden`,
+  `TestProvisionerDoesNotAskBesideACreatureEntryWatcher` and `TestSolemnInPlayBesideSoulWardenDoesNotAsk`.
+
+**Back-out.** Removing `classifyEntryWatch` from `FileDef` brings the prompts back, and the probe fails on its row count.
+
+## Amendment 2026-12-25 (forty-first) — counters on each creature you control, with a footprint (#8341) · Accepted · S75
+
+The trig61 audit (#8341) found Cathars' Crusade's "Whenever a creature you control enters, put a +1/+1 counter on each
+creature you control" written as a closure, so every batch it was in asked "The game can't yet compare Cathars'
+Crusade's trigger with the others". That included Raise the Alarm under Cathars' Crusade and Soul Warden (two Crusade
+and two Soul Warden triggers), and Empty the Warrens under Cathars' Crusade and Impact Tremors.
+
+1. **`FootprintCounterOnEachCreature`** ("counter_on_each_creature"): N counters of kind `Counter` on each creature the
+   item's controller controls. It's the thirty-eighth amendment's `FootprintCounterOnEachSubtype` without a subtype.
+   The check reads the creatures through the layers as the item would resolve now: each is read and written, so
+   another item that touches one is an object tie, and the item sets `traitReads`. The set itself is read
+   (`triggerAccess.creatureSetReads`). An item that can put a permanent onto the battlefield under that player asks,
+   as the subtype step does, with "<card> watches permanents entering the battlefield". The primitive is
+   `effects.CounterOnEachCreatureYouControl`. Cathars' Crusade's row is now
+   `Do(CounterOnEachCreatureYouControl{N: 1})`, with the same label and slot, so its catalog ref is unchanged.
+2. **The argument.** Counters on the controller's creatures beside a gain or damage to opponents, which read none of
+   them, are the same counters in every order. Two Crusade triggers put the same counters on the same creatures in
+   either order. Where the order shows it still asks: under Cathars' Crusade, Hornet Queen's four Insects get the
+   counter for the Queen only if her token trigger resolves first.
+
+The other rows that call `B11PutCountersOnEachCreatureYouControl` from a closure are not converted. No snapshot, wire
+or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `CounterOnEachCreatureYouControl` puts a counter on each of the
+  controller's two Bears and not on the opponent's, within its declaration.
+- `effects/tests/to/trigger_independence_cathars_crusade_8341_test.go`: the row declares the step. Raise the Alarm under
+  Cathars' Crusade and Soul Warden, and Empty the Warrens under Cathars' Crusade and Impact Tremors, give no prompt
+  (on the base both asked), with two counters on each creature. Hornet Queen under Cathars' Crusade still asks.
+
+**Back-out.** Restoring the closure brings the prompts back.

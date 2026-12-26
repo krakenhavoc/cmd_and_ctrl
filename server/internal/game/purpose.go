@@ -90,6 +90,11 @@ type Purpose struct {
 	// Mountain"), with LandEntry left empty. The reader looks at its
 	// controller's hand.
 	LandEntryRevealsLandTypes string
+	// LandEntryOpponentsAtLeast is projected from a land's own "enters
+	// tapped unless you have N or more opponents" (the bond lands,
+	// #8246): N, with LandEntry left empty. The reader counts its
+	// controller's opponents still in the game (CR 800.4a).
+	LandEntryOpponentsAtLeast int
 	// FetchesLands is projected from a land's own activated row that
 	// sacrifices the land and declares Lands (a fetch land, #7224): how
 	// many lands the row puts onto the battlefield. FetchLife is the
@@ -313,6 +318,12 @@ type Purpose struct {
 	// flying, its controller may pay {1}". A reader holds it outside
 	// combat; the row's Answers say what it does under an attack.
 	NeedsAttackers bool
+	// RemovesAttacker is set on an activated row whose whole effect
+	// removes its target attacking creature from combat (CR 506.4):
+	// Labyrinth of Skophos's "Remove target attacking or blocking creature
+	// from combat" (#8302). The damage it stops is whatever that attacker
+	// was aimed at, so the reader asks whom. Refused off an activated row.
+	RemovesAttacker bool
 	// EmptyWhen names a board on which an activated row does nothing for
 	// its controller, so its cost buys nothing (#7613).
 	EmptyWhen EmptyCase
@@ -503,7 +514,9 @@ type Purpose struct {
 	// Old Stickfingers) or in all graveyards
 	// (SizeCountsAllGraveyardCreatures: Mortivore, and Lhurgoyf, whose
 	// toughness is one more), or the cards in its controller's hand
-	// (SizeCountsHand, #7617: Psychosis Crawler). Off the battlefield the
+	// (SizeCountsHand, #7617: Psychosis Crawler), or its controller's lands
+	// and the land cards in its graveyard (SizeCountsLandsAndGraveyardLands,
+	// #8292: Multani, Yavimaya's Avatar). Off the battlefield the
 	// view shows such a `*` as 0 (CR 208.2a says otherwise), so a reader
 	// that prices the card coming back counts them itself. Declared on
 	// the card only.
@@ -521,6 +534,12 @@ type Purpose struct {
 	// at. Read off the card's target statement by CardPurposeOf, never
 	// declared.
 	TargetsSpell bool
+	// Storm is how many storm triggers the spell has (CR 702.40a; two
+	// are two separate counts, CR 702.40b): each copies it once for every
+	// other spell cast before it this turn (#8330). A reader that orders
+	// a turn's casts now knows to cast it after the rest. Read off the
+	// card's triggered rows by CardPurposeOf, never declared.
+	Storm int
 	// RemovesByExile is set on a spell whose removal of its target
 	// permanent exiles it (#6789): Deadly Rollick, Swords to Plowshares.
 	// Indestructible and regeneration do not answer it, so a reader does
@@ -757,6 +776,23 @@ type Purpose struct {
 	// a card at the beginning of their end step until combat damage takes
 	// the crown. effects.WhenThisEntersYouBecomeTheMonarch declares it.
 	BecomesMonarch bool
+	// CantLoseAtLife is set on a spell whose fateful hour stops its
+	// controller losing the game this turn: N when "if you have N or less
+	// life, you can't lose life this turn, you can't lose the game this
+	// turn, and your opponents can't win the game this turn" (Courageous
+	// Resolve 5, #8286). The condition is read on resolution, so above N
+	// the clause does nothing. Declared on the card only; the engine never
+	// reads it. The bot casts the spell at N or less life while an
+	// opponent can still make it lose life this turn.
+	CantLoseAtLife int
+	// TakesInitiative is set on a row that makes its controller take the
+	// initiative (CR 726): "When this enters, you take the initiative" on
+	// Undermountain Adventurer, Seasoned Dungeoneer and the rest
+	// (#8332). Taking it ventures into Undercity, even for a player who
+	// already has it (CR 726.5), and its holder ventures again at each of
+	// their upkeeps until combat damage takes it.
+	// effects.WhenThisEntersYouTakeTheInitiative declares it.
+	TakesInitiative bool
 	// Sweep marks a board wipe and says which permanents it removes
 	// (ADR 0126 §4). The zero Sweep is "not a wipe".
 	Sweep Sweep
@@ -1074,6 +1110,14 @@ type Purpose struct {
 	// ExtraCombat is the additional combat phases it adds ("after this
 	// phase, there is an additional combat phase"): Combat Celebrant 1.
 	ExtraCombat int
+	// ExtraCombatAttackers says which of its controller's creatures can
+	// attack in those phases (#8287): the creatures that attacked this
+	// turn, which it untaps (Overpowering Attack, Fury of the Horde), or
+	// the creatures untapped as it resolves, which it gives vigilance
+	// (Resurgence), or every creature its controller controls, which it
+	// untaps (#8300: Aggravated Assault's row). Empty says nothing, and a
+	// bot does not price the combat from it.
+	ExtraCombatAttackers ExtraCombatAttackers
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7): Capture of Jingzhou 1, Magosi's fourth ability 1. The
 	// CASTER's own turns, as Draws is the caster's own cards; "target
@@ -1097,6 +1141,11 @@ type Purpose struct {
 	// damage that would be dealt to its source this turn: Oketra's
 	// Avenger. Refused off a triggered or activated row.
 	PreventCombatDamageToSelf bool
+	// ShieldsAttacker is set when it untaps its target attacking creature
+	// and prevents all combat damage dealt to and by it this turn: Maze of
+	// Ith (#8255). The damage it stops is whatever that attacker was aimed
+	// at, so the reader asks whom. Only beside AnswerPrevent.
+	ShieldsAttacker bool
 	// DamageToCreature is the damage it deals to one target creature:
 	// Glorybringer's 4.
 	DamageToCreature int
@@ -1184,6 +1233,14 @@ type Purpose struct {
 	// takes X/2 where it would take X. Refused without one of them, and
 	// off the card.
 	HalvesX bool
+	// Ventures is how many times it ventures into the dungeon (CR
+	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
+	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
+	// an activated row of the controller's own does (Dungeon Map's 1).
+	// A reader prices each at the room it would enter, from the
+	// controller's dungeon on the board. Refused below zero and on
+	// every other slot.
+	Ventures int
 	// DevotionDrain is set on a permanent whose enters
 	// effect makes each opponent lose X life, X its controller's
 	// devotion (CR 700.5) to these colour letters, counted with the
@@ -1193,6 +1250,13 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// EachPlayerLosesLifeShare is set on a permanent whose enters effect
+	// makes each player, its controller among them, lose 1/N of their
+	// life, rounded up, N this number (#8333): Dire Fleet Ravager's 3.
+	// The amounts are read off every life total before any is lost (CR
+	// 608.2c), so a reader counts each seat's from its own total.
+	// Refused off the card and below 2.
+	EachPlayerLosesLifeShare int
 	// DamageBonus is set on a permanent that makes the damage its
 	// controller's sources deal to opponents bigger while it is on the
 	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a
@@ -1232,7 +1296,10 @@ type Purpose struct {
 	// its controller's next turn each of them attacks each combat if
 	// able, and a player other than the caster if able. The engine's goad
 	// does it; this only says so, so a reader can price the attacks it
-	// turns away. Refused off the card.
+	// turns away. Refused off the card. A creature card whose enter
+	// trigger makes the same two requirements of every opposing creature
+	// until its controller's next turn declares it too (#8291: Kardur,
+	// Doomscourge), since casting it does the same.
 	GoadsOpponents bool
 	// ReturnsGoadedToOpponent is set on a spell that returns a creature
 	// card from an opponent's graveyard to the battlefield under that
@@ -1338,6 +1405,12 @@ type Purpose struct {
 	// Replacement. A card that doubles every player's tokens (Primal
 	// Vigor) declares none.
 	DoublesTokens bool
+	// DoublesDamageToChosen: a source's damage to the player chosen as
+	// this permanent entered, or to a permanent that player controls, is
+	// doubled (#8217): Sawhorn Nemesis. The player is the card's
+	// CardView.chosen_player_id. Declared on the card slot only, of a card
+	// whose Spec has a Replacement, as DoublesTokens.
+	DoublesDamageToChosen bool
 	// ExtraPlusOneCounters: whenever one or more +1/+1 counters would be
 	// put on a permanent its controller controls, that many plus this
 	// many are put on it instead (#7736): Kami of Whispered Hopes' 1.
@@ -1646,6 +1719,17 @@ type Purpose struct {
 	// Refused off an activated row, and on one that declares neither
 	// answer.
 	Saves *Saves
+	// SurvivesSourceOnly is set on an activated `survive` row whose
+	// indestructible or regeneration is of its own source and nothing
+	// else (#8243): Mondrak, Glory Dominus's "Put an indestructible
+	// counter on Mondrak." A nil Saves promises the same, but about 129
+	// catalog rows cover more without declaring Saves, so smart auto-pass
+	// narrows only the rows that say so: under an opponent's item aimed at
+	// another permanent of yours, `survive` matches nothing. A sweep, an
+	// edict or a combat that involves the seat still matches, as for
+	// Saves (#7396). Server-side only: internal/legal reads it; it is not
+	// on the wire. Only beside AnswerSurvive, without Saves.
+	SurvivesSourceOnly bool
 
 	// Aura says which way an Aura cuts for the permanent it enchants
 	// (#3309): a buff helps its host (Rancor), a curse hurts it
@@ -1863,7 +1947,10 @@ const (
 	// FiresOpponentCast: once for each spell an opponent of its
 	// controller casts (#6719; Rhystic Study's "whenever an opponent
 	// casts a spell"). The row's amounts are what one firing gives its
-	// controller when the caster does not pay.
+	// controller when the caster does not pay. A row may declare only a
+	// target that takes the cast spell's mana value (#8273; Kaervek the
+	// Merciless's TargetPurpose.DamageIsCastMV), which the caster reads
+	// as damage its cast may take.
 	FiresOpponentCast TriggerFrequency = "opponent_cast"
 	// FiresBecomesLevel: once, when its Class becomes the level that
 	// gates it (#7080; Wizard Class's "When this Class becomes level 2,
@@ -1909,6 +1996,13 @@ const (
 	// fires too: every reader of one would count the tokens. The row's
 	// amounts are what one firing does.
 	FiresYourNontokenCreatureDies TriggerFrequency = "your_nontoken_creature_dies"
+	// FiresOpponentNontokenCreatureDies: once for each nontoken creature an
+	// opponent of its controller controls that dies (#8305; Overseer of the
+	// Damned's "whenever a nontoken creature an opponent controls dies,
+	// create a tapped 2/2 black Zombie"). FiresOpponentCreatureDies with the
+	// tokens left out, so a reader never counts a token's death. The row's
+	// amounts are what one firing does.
+	FiresOpponentNontokenCreatureDies TriggerFrequency = "opponent_nontoken_creature_dies"
 	// FiresOpponentLosesLife: once for each life-loss event of an
 	// opponent of its controller, damage included (#8011; Exquisite
 	// Blood's "whenever an opponent loses life, you gain that much
@@ -1925,7 +2019,7 @@ const (
 // Known reports whether f is one of the declared frequencies.
 func (f TriggerFrequency) Known() bool {
 	switch f {
-	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies:
+	case FiresYourUpkeep, FiresOpponentUpkeep, FiresEachUpkeep, FiresYourFirstMain, FiresOpponentDraw, FiresCombatDamageToPlayer, FiresCreatureEnters, FiresLifeGain, FiresSelfAttacks, FiresYouSurveil, FiresYouAttack, FiresYouAttackPlayer, FiresSelfDies, FiresSelfLeaves, FiresCreatureAttacks, FiresPlayerAttacks, FiresSaddledAttacks, FiresYourCombat, FiresYourEndStep, FiresOpponentSacrifice, FiresOpponentCast, FiresBecomesLevel, FiresYouCast, FiresYouDraw, FiresOpponentArtifactDies, FiresOpponentCreatureDies, FiresOpponentSearch, FiresCountersOnSelf, FiresOpponentLosesLife, FiresOpponentSecondDraw, FiresYourNontokenCreatureDies, FiresOpponentNontokenCreatureDies:
 		return true
 	}
 	return false
@@ -2383,6 +2477,10 @@ const (
 	SizeCountsAllGraveyardCreatures = "all_graveyards_creature"
 	// SizeCountsHand is the cards in its controller's hand (#7617).
 	SizeCountsHand = "hand"
+	// SizeCountsLandsAndGraveyardLands is the lands its controller
+	// controls plus the land cards in its controller's graveyard (#8292:
+	// Multani, Yavimaya's Avatar).
+	SizeCountsLandsAndGraveyardLands = "land_and_graveyard_land"
 )
 
 // MovesGraveyardCard reports whether the entry says where a picked
@@ -3283,6 +3381,18 @@ func picksOnlyTheStack(ts *TargetSpec) bool {
 	return ts.ClauseCount() > 0
 }
 
+// stormRowsOf counts d's storm triggers (Purpose.Storm): the rows
+// effects.Storm builds, which fire from the stack as the spell is cast.
+func stormRowsOf(d *CardDef) int {
+	n := 0
+	for i := range d.Triggered {
+		if d.Triggered[i].Key == stormRowKey && d.Triggered[i].FromStack {
+			n++
+		}
+	}
+	return n
+}
+
 // declaredPurpose is the definition's own Purpose, zero when it declares
 // none.
 func (d *CardDef) declaredPurpose() Purpose {
@@ -3335,6 +3445,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 	p.FaceUp = d.faceUpPurpose()
 	p.FlashCleanupSacrifice = d.FlashWithCleanupSacrifice
 	p.TargetsSpell = picksOnlyTheStack(d.Targets)
+	p.Storm = stormRowsOf(d)
 	if p.OpponentsCreaturesShrink != 0 && c.HasLostAllAbilities() {
 		// #7150: a permanent that lost its abilities (CR 613.1f) shrinks
 		// nothing, and lists no static row either.
@@ -3389,6 +3500,8 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.LandEntryBasicsAtLeast = d.Replacements[0].SelfUntappedWithBasicsAtLeast
 			// A reveal land's only replacement.
 			p.LandEntryRevealsLandTypes = d.Replacements[0].SelfUntappedRevealingLandTypes
+			// #8246: a bond land's only replacement.
+			p.LandEntryOpponentsAtLeast = d.Replacements[0].SelfUntappedWithOpponentsAtLeast
 		}
 		for _, r := range d.Replacements {
 			if r.SelfEntersTapped {
@@ -3476,6 +3589,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		PowerCountsCreatures:        p.PowerCountsCreatures || o.PowerCountsCreatures,
 		SizeCounts:                  cmp.Or(p.SizeCounts, o.SizeCounts),
 		TargetsSpell:                p.TargetsSpell || o.TargetsSpell,
+		Storm:                       max(p.Storm, o.Storm),
 		RemovesByExile:              p.RemovesByExile || o.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget || o.DestroysTarget,
 		StunsTarget:                 p.StunsTarget + o.StunsTarget,
@@ -3533,9 +3647,11 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		LifeGainPayoff:              p.LifeGainPayoff,
 		Pump:                        p.Pump,
 		ExtraCombat:                 p.ExtraCombat + o.ExtraCombat,
+		ExtraCombatAttackers:        cmp.Or(p.ExtraCombatAttackers, o.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns + o.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns + o.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf || o.PreventCombatDamageToSelf,
+		ShieldsAttacker:             p.ShieldsAttacker || o.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature + o.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent + o.DamageEachOpponent,
 		DamageDefender:              p.DamageDefender + o.DamageDefender,
@@ -3587,6 +3703,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out.GraveyardReturn = cmp.Or(p.GraveyardReturn, o.GraveyardReturn)
 	out.DoublesPlusOneCounters = p.DoublesPlusOneCounters || o.DoublesPlusOneCounters
 	out.DoublesTokens = p.DoublesTokens || o.DoublesTokens
+	out.DoublesDamageToChosen = p.DoublesDamageToChosen || o.DoublesDamageToChosen
 	out.ExtraPlusOneCounters = p.ExtraPlusOneCounters + o.ExtraPlusOneCounters
 	out.PickedRemoval = p.PickedRemoval
 	if out.PickedRemoval.IsZero() {
@@ -3713,4 +3830,25 @@ const (
 	// returns each nontoken creature its controller controls without
 	// flying as it dies (#8176: Luminous Broodmoth).
 	ReturnsDyingNonflying = "nonflying"
+)
+
+// ExtraCombatAttackers is Purpose.ExtraCombatAttackers (#8287).
+type ExtraCombatAttackers string
+
+const (
+	// ExtraCombatAttacked: the creatures that attacked this turn attack
+	// again, untapped by the effect ("Untap all creatures that attacked
+	// this turn", "untap each creature you control"). Worth nothing before
+	// the turn's first combat.
+	ExtraCombatAttacked ExtraCombatAttackers = "attacked"
+	// ExtraCombatVigilant: the creatures untapped as it resolves can
+	// attack, with vigilance, in the added combat and in the turn's own
+	// (Resurgence).
+	ExtraCombatVigilant ExtraCombatAttackers = "vigilant"
+	// ExtraCombatUntapped: every creature its controller controls is
+	// untapped by it and can attack in the added combat, whether it
+	// attacked this turn or stayed home (#8300: Aggravated Assault's
+	// "untap all creatures you control"). Before the turn's first combat
+	// the added combat only comes first, so it is worth nothing there.
+	ExtraCombatUntapped ExtraCombatAttackers = "untapped"
 )

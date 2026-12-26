@@ -73,6 +73,12 @@ func (p *Policy) manaSink(st *state, m legal.Move) bool {
 	if _, ok := p.resolutionManaValue(st, m); ok {
 		return false
 	}
+	// #8300 (extra_combat_cast.go): a row's added combat is the turn's
+	// attacks, not a spend of what the casts leave. Taken last, the
+	// creature cast first leaves Aggravated Assault's five mana short.
+	if p.cfg.PriceExtraCombatRows && extraCombatRow(row) {
+		return false
+	}
 	return true
 }
 

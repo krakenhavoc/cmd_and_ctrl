@@ -142,6 +142,21 @@ func (st *state) sizeCount(c *protocol.CardView, kind string) int {
 		}
 		return n
 	}
+	if kind == "land_and_graveyard_land" {
+		// #8292: my lands and the land cards in my graveyard (Multani,
+		// Yavimaya's Avatar).
+		for _, b := range st.bf {
+			if b.Controller == st.me && isLand(b) {
+				n++
+			}
+		}
+		for _, g := range st.myGraveyardCards() {
+			if isLand(g) {
+				n++
+			}
+		}
+		return n
+	}
 	if kind == "all_graveyards_creature" {
 		// #6699: every player's, again without c (Lhurgoyf, Mortivore).
 		for id, g := range st.graveyard {
@@ -174,6 +189,9 @@ func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64
 	v := p.entersValue(st, c, ps) + p.enterRemovalValue(st, entersRemoves(c)) + p.enterDestroyValue(st, c)
 	drain, _ := p.xDrainCastValue(st, c, 0)
 	v += drain
+	// #8333 (life_share_loss.go).
+	share, _ := p.lifeShareLossValue(st, c, 1)
+	v += share
 	if isCreature(c) && body.Toughness <= 0 && c.Purpose != nil && (c.Purpose.EntryCounters != nil || c.Purpose.SizeCounts != "") {
 		// It dies as it enters (CR 704.5f): Mikaeus, the Lunarch at X = 0.
 		return v

@@ -26,16 +26,52 @@ import (
 
 // sweepSavingKinds is what an opponent's sweep, read as `sweeps` (ok
 // false when what it does can't be read), lets the saving kinds answer.
+//
+// #8281: `pump` (power and toughness) saves a permanent only from damage
+// or a toughness cut (CR 704.5f, 704.5g), and `prevent` only from damage
+// (CR 615). A sweep that only destroys, exiles or bounces leaves both
+// out: Elspeth, Sun's Champion's "Destroy all creatures with power 4 or
+// greater" is nothing a +1/+1 counter saves anything from. A sacrifice
+// (an edict) keeps them for now: what answers an edict waits on #7915.
 func sweepSavingKinds(sweeps []game.Sweep, ok bool) game.Answers {
 	if !ok || len(sweeps) == 0 {
 		return savingAnswers
 	}
+	kinds := savingAnswers &^ (game.AnswerSurvive | game.AnswerPump | game.AnswerPrevent)
 	for _, s := range sweeps {
 		if sweepCouldDestroy(s) {
-			return savingAnswers
+			kinds |= game.AnswerSurvive
+		}
+		if sweepToughnessCounts(s) {
+			kinds |= game.AnswerPump
+		}
+		if sweepCouldDamage(s) {
+			kinds |= game.AnswerPrevent
 		}
 	}
-	return savingAnswers &^ game.AnswerSurvive
+	return kinds
+}
+
+// sweepToughnessCounts reports whether a higher toughness could save a
+// permanent from the sweep (#8281): it deals damage, cuts toughness,
+// makes players sacrifice (#7915), or does something not declared.
+func sweepToughnessCounts(s game.Sweep) bool {
+	switch s.How {
+	case game.SweepDestroy, game.SweepExile, game.SweepBounce:
+		return false
+	}
+	return true
+}
+
+// sweepCouldDamage reports whether preventing damage could save a
+// permanent from the sweep (#8281): it deals damage, makes players
+// sacrifice (#7915), or does something not declared.
+func sweepCouldDamage(s game.Sweep) bool {
+	switch s.How {
+	case game.SweepDestroy, game.SweepExile, game.SweepBounce, game.SweepMinus:
+		return false
+	}
+	return true
 }
 
 // sweepCouldDestroy reports whether indestructible or regeneration could

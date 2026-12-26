@@ -316,6 +316,7 @@ The floating pool is unchanged: a pool run on the wire has no restriction, so re
 
 1. **Plain**, the default: a basic, a dual, a Sol Ring.
 2. **Utility:** a noncreature permanent with an activated ability that is not a mana ability (Strip Mine, Kessig Wolf Run, Mind Stone). Once it is tapped for mana, that ability waits until it untaps.
+   Since 2026-12-25 ([#8275](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8275)) it is also a permanent with a mana row that has a mana cost and an output computed from the board (Nykthos, Shrine to Nyx; Cabal Stronghold; Crypt of Agadeem). Tapped for its plain row, it gives up the big row for the turn: a {1} paid with Nykthos's {C} beside three Islands at devotion 4 left 3 mana where an Island left 4. A filter land's fixed output is not computed and keeps the plain rank.
 3. **Mana creature:** a creature tapped for its own mana ability. It cannot attack, or block until its controller untaps. A creature's granted mana (Cryptolith Rite) is already a last resort.
 
 Both comparators rank lower `Keep` first. In the coloured pass the key sits below the wish, the once-a-turn, hand, sacrifice, energy, pain and frozen tiers, the spell's riders and restricted mana, and above restrictiveness, so a dual land pays a {G} before an Elf. In the generic recruit it sits below the same tiers and below item 2's hand demand, and above colour count. So a Forest pays a {1} before a Mind Stone. A Treasure, a painland's coloured half or a once-a-turn ability is still never spent to keep an Elf untapped, and an Island a held Counterspell needs is kept over the Elf. `sameGenericGroup` includes `Keep`, so item 1's fit swap never crosses it.
@@ -1229,6 +1230,23 @@ PRs 2 and 3 can be built in parallel. The owner's answers leave this plan as it 
 **Never weaker or stronger.** Ordering only: the swap is asked in one more case, and it moves only to a plan of the same cost from the same candidates that the held-cards judge ranks higher and that spends nothing dearer.
 
 **Back-out** is in `autotap_tap49_together_test.go`. Dropping the `together` comparison fails `TestAutoTapKeepsCommandTowerSoTwoHeldBlueSpellsAreCastTogether`. `TestAutoTapWithOneHeldBlueSpellIsUnchanged` is the guard and passes both ways.
+
+### Amendment 2026-12-25: a held card is weighed at every face it may be cast as ([#8345](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8345))
+
+**Why.** The held-cards judge weighed a hand card at one cost: its front face. A split card's right half (CR 709.3), an adventure's instant or sorcery half (CR 715.3), a modal DFC's spell back face (CR 712.11) and a prototype's inset cost (CR 718.3) are other ways to cast the same card, and none was weighed. In tap53's audit, Mind Stone's `{1}` from Island, Mountain and Mountain tapped the only Island beside a held Fire // Ice, a held adventure card with a `{U}` instant half, a modal DFC with a `{U}` instant back face, and a prototype with a `{U}` inset. A Mountain pays the same `{1}` and keeps the blue face castable. On an opponent's turn an adventure creature without flash isn't castable, so its card was dropped from the judge entirely, even though its instant half is castable then. About 330 Commander cards have such a face (149 adventures, 123 split cards, 38 spell-backed modal DFCs, 19 prototypes).
+
+**What changes.**
+- **Faces.** `heldCard` gains `alts`: the costs of the card's other castable faces (`heldOtherFacesLocked`, `autotap_held_faces.go`). Each face is priced as the cast would be (`priceCastLocked` with that face) and read at its own timing (`heldCastableLocked`, `heldNowLocked` on the faced copy).
+- **Payable.** A held card is payable when any of its faces is (`heldJudge.payable`). When the front can't be cast now, its first castable face stands in for it.
+- **Counted faces.** `heldScore` gains `faces`, ranked after `painless` and before `left`: each face of each multi-face held card that is payable on its own. Fire // Ice payable as both Fire and Ice counts 2, so a plan that keeps both halves outranks one that keeps only Fire.
+- **Early return.** The first plan is returned at once only if it keeps as many faces payable as the untapped board does (`boardFaces`, asked only when a held card has another face). The swap also runs when it keeps fewer.
+- **Demand.** `demand` counts each colour at the most pips any one face prints of it (`heldColorPips`).
+
+Left out: a land face (played, not cast), a fused cast (CR 702.102, both halves at once), and a card cast from the graveyard or exile, which tap47's permissions already price. In the joint check (`together`), a card is summed at the face it is weighed at.
+
+**Never weaker or stronger.** Ordering only, as every held-cards preference is: the same cost from the same candidates, spending nothing dearer, carried out on a clone first. A board where no held card has a second face spends no extra solve and pays exactly as before. Manual tapping is unchanged.
+
+**Back-out** is in `autotap_tap53_faces_test.go`. Dropping `alts` fails `TestAutoTapKeepsTheIslandForEachFaceOfAHeldCard` (all four layouts) and `TestAutoTapKeepsTheIslandForAHeldAdventuresInstantHalfOnAnOpponentsTurn`. Dropping `faces` fails the Fire // Ice case alone, since Fire stays payable either way. `TestAutoTapFacesGuards` passes both ways: nothing held, a single-faced `{U}`, and a land back face.
 
 ## Measurements
 

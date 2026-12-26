@@ -25,6 +25,8 @@ func init() {
 		OracleID:     "e68dc47c-692f-4420-9799-eee104017273",
 		Name:         "Temur Ascendancy",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Static: []game.StaticAbility{{
 			Label:          "Creatures you control have haste.",
 			GrantsKeywords: []string{"haste"}, // #7498, ADR 0242

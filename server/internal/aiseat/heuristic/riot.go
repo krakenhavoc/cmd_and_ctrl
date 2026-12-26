@@ -50,9 +50,16 @@ func (st *state) riotWantsHaste(ch *protocol.PendingChoiceView) bool {
 }
 
 // riotValue scores one answer: `apply` true is the counter.
-func (st *state) riotValue(ch *protocol.PendingChoiceView, apply *bool) (float64, string) {
+func (p *Policy) riotValue(st *state, ch *protocol.PendingChoiceView, apply *bool) (float64, string) {
 	counter := apply != nil && *apply
 	if st.riotWantsHaste(ch) {
+		if p.riotHasteIdle(st, ch) {
+			// #8306 (riot_price.go).
+			if counter {
+				return 1, "riot: the +1/+1 counter (it outweighs this turn's attack)"
+			}
+			return 0.5, "riot: haste (the attack is worth less than the counter)"
+		}
 		if counter {
 			return 0.5, "riot: the counter (it could attack now)"
 		}

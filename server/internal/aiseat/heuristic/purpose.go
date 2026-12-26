@@ -114,6 +114,11 @@ type purposeSet struct {
 	// Weights.Turn, outside hasAmounts' PricePurposes block, because the
 	// weight itself is the switch (zero in BaselineConfig).
 	turns int
+	// extraCombat is the additional combat phases it adds, and
+	// extraCombatAttackers who attacks in them (#8287,
+	// extra_combat_cast.go). Priced under Config.PriceExtraCombatCasts.
+	extraCombat          int
+	extraCombatAttackers string
 	// creatureTokens is how many of tokens are creatures, and tokensPer
 	// the subtype a count-at-resolution row makes one token per
 	// controlled creature of (#3165, token_payoff.go). Priced under
@@ -224,6 +229,10 @@ func (ps *purposeSet) add(p *protocol.PurposeView) {
 	ps.extraLands += p.ExtraLandDrops
 	ps.impulse += p.Impulse
 	ps.turns += p.ExtraTurns - p.SkipsTurns
+	ps.extraCombat += p.ExtraCombat
+	if p.ExtraCombatAttackers != "" {
+		ps.extraCombatAttackers = p.ExtraCombatAttackers
+	}
 	ps.riders.add(p)
 	if p.Sweep != nil {
 		ps.sweeps = append(ps.sweeps, *p.Sweep)
@@ -647,6 +656,13 @@ func (st *state) sweepValueFor(cfg Config, sweeps []protocol.SweepView, x int, s
 			loss[id] += a
 		}
 	}
+	// #8305 (sweep_opposing_tokens.go): the tokens other seats make from
+	// their opponents' deaths.
+	if cfg.PriceSweepOpposingDeathTokens {
+		for id, a := range st.sweepOpposingTokensLoss(sweeps, x, spares) {
+			loss[id] += a
+		}
+	}
 	// #7682 (sweep_returns.go): and what the sweep itself gives back.
 	for id, g := range st.sweepReturns(cfg, sweeps, takes) {
 		loss[id] -= g.value
@@ -787,6 +803,9 @@ func (p *Policy) discardCost(st *state, id string, castID string, discards []str
 		// discard_held.go: a removal card held for a pick costs that pick.
 		v = max(v, st.heldPickValue(id))
 	}
+	// #8232 (discard_dead_sacrifice.go): a card its own sacrifice keeps
+	// from being cast is worth less to keep.
+	v *= p.deadSacrificeShare(st, c)
 	if isLand(c) && p.cfg.LastLandDiscard != 0 && mana < p.cfg.LandsWanted && st.seat != nil {
 		kept := 0
 		for i := range st.seat.Hand.Cards {

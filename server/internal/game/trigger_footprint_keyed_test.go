@@ -22,11 +22,23 @@ var keyedFootprintCases = map[string]func(g *Game, src *Card) *StackItem{
 	prowessPumpBody.key: func(g *Game, src *Card) *StackItem {
 		return prowessTrigger.Build(Event{}, src, Characteristic{}, g)
 	},
+	// The probe attacks alone with its own exalted (trig60).
+	exaltedPumpBody.key: func(g *Game, src *Card) *StackItem {
+		return exaltedTrigger.Build(Event{Kind: EventAttack, Actor: src.Controller, CardID: src.InstanceID}, src, Characteristic{}, g)
+	},
+}
+
+// keyedFootprintCasesElsewhere are the bodies whose conformance case
+// needs the catalog: undying's, persist's and oildying's return resolve
+// from a graveyard after a real death (#8284), in
+// cards/effects/tests/ex/footprint_conformance_dies_returns_8284_test.go.
+var keyedFootprintCasesElsewhere = map[string]bool{
+	"undying/return": true, "persist/return": true, "oildying/return": true,
 }
 
 func TestEveryKeyedFootprintBodyHasAConformanceCase(t *testing.T) {
 	for _, body := range KeyedFootprintBodies() {
-		if _, ok := keyedFootprintCases[body]; !ok {
+		if _, ok := keyedFootprintCases[body]; !ok && !keyedFootprintCasesElsewhere[body] {
 			t.Errorf("keyedBodyFootprints declares %q and keyedFootprintCases has no case for it", body)
 		}
 	}
@@ -84,7 +96,7 @@ func TestKeyedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 	for _, body := range bodies {
 		build := keyedFootprintCases[body]
 		if build == nil {
-			continue // reported by TestEveryKeyedFootprintBodyHasAConformanceCase
+			continue // elsewhere, or reported by TestEveryKeyedFootprintBodyHasAConformanceCase
 		}
 		t.Run(body, func(t *testing.T) {
 			g := newActiveGame(t)

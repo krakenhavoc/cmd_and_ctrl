@@ -92,15 +92,16 @@ var rampantFrogantuaMilled = effects.CardTail("rampant-frogantua/after-mill", fu
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Rampant Frogantua — put any number of land cards from among them onto the battlefield tapped",
-		Cards:    lands,
-		Min:      0,
-		Max:      len(lands),
-		LiveZone: game.ZoneGraveyard,
-		ThenKey:  rampantFrogantuaPick,
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Rampant Frogantua — put any number of land cards from among them onto the battlefield tapped",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       lands,
+		Min:         0,
+		Max:         len(lands),
+		LiveZone:    game.ZoneGraveyard,
+		ThenKey:     rampantFrogantuaPick,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

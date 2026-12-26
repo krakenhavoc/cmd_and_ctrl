@@ -21,6 +21,11 @@ import (
 // Each player is asked in APNAP order whether to draw (MayChoice), and
 // the life is gained after the last answer by exactly the players who
 // drew.
+//
+// #8310: the row declares EachPlayerDraws, as Temple Bell's does (#7764),
+// so the heuristic prices each opponent's card as a gift instead of
+// tapping it at the flat activation price. Each opponent is taken to
+// draw: each one may, and a card is worth more than declining.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ce6a85b5-e249-4582-a6be-ce200da5fd53",
@@ -28,7 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}: Each player may draw a card, then each player who drew a card this way gains 1 life",
-			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Purpose: game.Purpose{Answers: game.AnswerValue, EachPlayerDraws: 1}, // #8310
 			Cost:    effects.TapCost(),
 			Effect:  effects.B20EachPlayerDrawsAndGainsOne,
 		}},

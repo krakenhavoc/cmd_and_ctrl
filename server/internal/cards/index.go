@@ -408,7 +408,15 @@ func attachMeldResults(byID map[uuid.UUID]Card, byName map[string]Card, byOracle
 type CardFace struct {
 	// Artist is this face's illustrator; the two sides of a
 	// double-faced card are often by different artists (#2982).
-	Artist     string            `json:"artist,omitempty"`
+	Artist string `json:"artist,omitempty"`
+	// OracleID and Layout are the face's own oracle_id and layout,
+	// which Scryfall sets only on a reversible_card's faces (the
+	// record's own are null and "reversible_card"). Read by Load's
+	// soleReversibles pass (ADR 0034, #8282); empty on every other face
+	// and then omitted on the wire. A string, not a uuid.UUID, so that
+	// omitempty can drop it (no omitzero, #1492).
+	OracleID   string            `json:"oracle_id,omitempty"`
+	Layout     string            `json:"layout,omitempty"`
 	Name       string            `json:"name"`
 	FlavorName string            `json:"flavor_name,omitempty"`
 	TypeLine   string            `json:"type_line"`
@@ -664,6 +672,7 @@ func (i *Index) Load(path string) (int, error) {
 		return 0, fmt.Errorf("read closing token: %w", err)
 	}
 
+	soleReversibles(loaded, byName, byAlias, byOracle)
 	attachMeldResults(loaded, byName, byOracle)
 	hist := printHistories(loaded)
 	patchPrintHistory(loaded, hist)

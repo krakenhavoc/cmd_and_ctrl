@@ -53,15 +53,16 @@ func lastMarchPutCreatures(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   item.SourceCardID,
-		Question: "Last March of the Ents — put any number of creature cards from your hand onto the battlefield",
-		Cards:    candidates,
-		Min:      0,
-		Max:      len(candidates),
-		ThenKey:  lastMarchPutPick,
-		LiveZone: game.ZoneHand,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      item.SourceCardID,
+		Question:    "Last March of the Ents — put any number of creature cards from your hand onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         len(candidates),
+		ThenKey:     lastMarchPutPick,
+		LiveZone:    game.ZoneHand,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

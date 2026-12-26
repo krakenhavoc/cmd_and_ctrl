@@ -29,7 +29,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B}, Sacrifice an Elf: Regenerate Rhys.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{B}"), effects.SacrificeN(1, "an Elf", effects.HasSubtype("Elf"))),
 			Effect:  effects.RegenerateThisSource,
 		}},

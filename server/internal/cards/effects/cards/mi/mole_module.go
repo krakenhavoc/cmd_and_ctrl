@@ -65,16 +65,17 @@ var moleModuleMilled = effects.CardTail("mole-module/after-mill", func(ctx *effe
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    ctx.Item.Controller,
-		FromPlayer: ctx.Item.Controller,
-		Source:     ctx.Item.SourceCardID,
-		Question:   "Mole Module — you may put a permanent card from among them onto the battlefield",
-		Cards:      candidates,
-		Min:        0,
-		Max:        1,
-		ThenKey:    effects.B17ReanimatePicked,
-		LiveZone:   game.ZoneGraveyard,
-		Asked:      game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Item.Controller,
+		FromPlayer:  ctx.Item.Controller,
+		Source:      ctx.Item.SourceCardID,
+		Question:    "Mole Module — you may put a permanent card from among them onto the battlefield",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       candidates,
+		Min:         0,
+		Max:         1,
+		ThenKey:     effects.B17ReanimatePicked,
+		LiveZone:    game.ZoneGraveyard,
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 })

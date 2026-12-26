@@ -3381,7 +3381,14 @@ and on an activated row as `Purpose:` beside its `Label` (a loot is
   `LandEntry` is projected from the registered replacement shape, rather
   than declared: `SelfEntersTapped` and `SelfEntersTappedWithCounters`
   carry an unconditional self-tap marker. Conditional entries leave it
-  absent; do not set that marker on a conditional replacement.
+  absent; do not set that marker on a conditional replacement. A
+  conditional entry the bot should read is built with its stamped
+  constructor (`EntersTappedUnlessOtherLandsAtMost`,
+  `EntersTappedUnlessOtherLandsAtLeast`, `SelfEntersTappedUnlessLandTyped`,
+  `SelfEntersTappedUnlessTwoOrMoreBasics`,
+  `SelfEntersTappedUnlessTwoOrMoreOpponents`), or stamps the same field
+  on its row. A bare `EntersTappedUnless(func)` projects nothing, and the
+  bot reads the land as unknown (#8246).
 - **Entry counters** are projected as `purpose.entry_counters` from
   `b10EntersWithCounters`, `SelfEntersTappedWithCounters` (fixed counts),
   and `XCounters` (announced X), without executing replacement functions
@@ -9390,6 +9397,18 @@ triggering draw step, #7984),
 `TheLeaverControllerDraws` (a "whenever a creature leaves the
 battlefield" row's "its controller draws N cards", read off the
 triggering exit's controller as the creature last existed, #8089),
+`TheCasterDraws` (a "whenever a player casts" row's "that player draws
+N cards", read off the triggering cast's caster; Coal Hill School,
+#8089),
+`TheLeaverControllerLosesLife` (a "whenever a creature an opponent
+controls dies" row's "that player loses N life", read off the
+triggering exit's controller; Massacre Wurm, Archfiend of the Dross,
+#8295),
+`CounterOnEachOfTypeYouControl` ("put a +1/+1 counter on each <type>
+you control", read as it resolves; Cordial Vampire, #8298),
+`CreateTokensForItemAmount` ("create X tokens" with X frozen into the
+item's `Params.Amount` by the row's `Build`; Elenda, the Dusk Rose,
+#8298),
 `ScheduleForTheDeadCard` (a "whenever a creature dies, return it … at
 the beginning of the next end step" row: one delayed trigger with your
 `Body` for the card the triggering exit moved, if it is still in a
@@ -9448,7 +9467,10 @@ needs a case in `footprint_conformance_test.go`, which resolves it and
 fails on anything it changes or emits beyond its declaration. An engine
 keyword trigger has no catalog row: prowess's footprint is declared in
 `game.keyedBodyFootprints`, keyed by its stack body, and each body there
-needs a case in `game/trigger_footprint_keyed_test.go`. A delayed
+needs a case in `game/trigger_footprint_keyed_test.go` (undying's,
+persist's and oildying's return, which resolve from a graveyard, have
+theirs in `effects/tests/ex/footprint_conformance_dies_returns_8284_test.go`,
+#8284). A delayed
 trigger's body declares its footprint beside its registration with
 `.Footprint(...)` (`SacrificeListedCardsBody`, #8038; a flicker's return
 declares `FootprintReturnExiled`, #8039), and each one needs
@@ -9477,7 +9499,12 @@ yourControl, "Dragon")` (#8203; Sword of the Squeak, Dragon's Hoard,
 Puresteel Paladin). The check then sets it aside beside tokens whose
 template has none of them. `TestEntryWatchSubtypeRowsMatchOnlyTheirFilter`
 (`effects/tests/to`) probes every declared row against its
-`AppliesTo`.
+`AppliesTo`. A row whose condition is `effects.AnotherCreatureEntered`,
+`CreatureEnteredUnderYourControl` or `AnotherCreatureEnteredUnderYourControl`
+(Soul Warden, Impact Tremors) gets `EntryWatch.Creature` from the
+registry, so write the condition as one of those rather than a closure
+around it (#8340). The check then sets it aside beside a Treasure, Food
+or Clue.
 
 **Combat declarations (#830, #859):** BOTH combat declarations
 announce once, at their **lock-in** — the first priority boundary of
@@ -15761,6 +15788,13 @@ stored on the caster as a `PlayerStatic` with an until-end-of-turn
 duration. Concession is never gated, and the last player standing always
 wins (CR 104.2a). See [ADR 0057](decisions/0057-win-and-lose-by-effect.md)
 and its 2026-09-24 amendment.
+
+**Tell the bot when a fateful hour applies** (#8286). A spell whose "this
+turn" gates apply only at a life total ("Fateful hour — If you have 5 or less
+life, …") also declares `Purpose: game.Purpose{CantLoseAtLife: 5}` on the card
+(Courageous Resolve). The engine never reads it; the heuristic casts the spell
+at that life when an opponent can still make it lose this turn.
+`effects.Register` refuses the field off the card or below zero.
 
 ### Extra turns (#753, ADR 0059)
 

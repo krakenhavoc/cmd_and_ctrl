@@ -205,7 +205,9 @@ and could attack (it has no defender), and the +1/+1 counter otherwise.
 Unleash always takes the counter, unless it is an opponent's turn and the
 entering creature would be the bot's only untapped creature, which a
 counter would stop from blocking (CR 702.98a). See
-`aiseat/heuristic/riot.go`.
+`aiseat/heuristic/riot.go`. With `RiotPricesHaste` (#8306), haste in the
+bot's own main phase also has to buy an attack worth the counter, or a kill:
+[8306-riot-takes-haste-only-for-an-attack-worth-the-counter.md](8306-riot-takes-haste-only-for-an-attack-worth-the-counter.md).
 
 **Read ahead (`entry_read_ahead`, #2123).** The bot starts every
 read-ahead Saga on chapter I, so it gets every chapter the Saga prints.

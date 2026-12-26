@@ -280,6 +280,10 @@ func TestS701RealityShapingEachPlayerMayPutAPermanentCard(t *testing.T) {
 			t.Fatalf("the next question is not %s's", p.Name)
 		}
 		pc := g.PendingChoices[0]
+		// #8324: the pick is put, and the prompt says so.
+		if pc.ChooseDestination != game.ChooseOntoBattlefield {
+			t.Errorf("%s's prompt declares destination %q, want %q", p.Name, pc.ChooseDestination, game.ChooseOntoBattlefield)
+		}
 		for _, c := range pc.ChooseCards {
 			if c == instants[p.ID] {
 				t.Errorf("%s was offered an instant", p.Name)

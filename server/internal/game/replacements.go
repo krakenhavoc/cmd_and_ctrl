@@ -1719,6 +1719,11 @@ type ReplacementEffect struct {
 	// space-separated ("Swamp Mountain"). Read by the card-purpose
 	// projection; never used to execute the replacement.
 	SelfUntappedRevealingLandTypes string
+	// SelfUntappedWithOpponentsAtLeast is printed metadata for a land's
+	// "enters tapped unless you have N or more opponents" (the bond lands,
+	// #8246): N, set by the shared constructor. Read by the card-purpose
+	// projection; never used to execute the replacement.
+	SelfUntappedWithOpponentsAtLeast int
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount

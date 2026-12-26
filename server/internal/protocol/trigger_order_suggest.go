@@ -112,6 +112,11 @@ import (
 // attacking creatures misses tokens that don't enter attacking (#7181:
 // Orochi Soul-Reaver's manifest and Drana).
 //
+// On combat damage, a count of an opponent's hand (Sword of War and
+// Peace's damage) goes before that player's discard (Sword of Feast and
+// Famine), and a draw before a count of its controller's hand (War and
+// Peace's life gain), both counted as they resolve (trig60).
+//
 // A loss of a share of a life total that includes the controller goes
 // before that player's life gain unless the share is lethal (#7197: Dire
 // Fleet Ravager after Lamentation). A feeder of only another player's
@@ -139,6 +144,12 @@ import (
 // or "double Tifa Lockhart's power", reads the power it doubles (CR
 // 701.10b), so counters and pumps go before it (#8150: Bristly Bill
 // before Mightform Harmonizer, Ouroboroid before Neyith of the Dire Hunt).
+//
+// On an attack, tokens that enter tapped and attacking (Hero of
+// Bladehold's Soldiers, Adeline's Humans, myriad's copies) go before battle
+// cry's "each other attacking creature gets +1/+0", which pumps the
+// attackers there as it resolves, and battle cry and exalted go before
+// Krenko, Tin Street Kingpin's "tokens equal to Krenko's power" (trig60).
 //
 // None of it changes what a trigger does, only which resolves first, and
 // a suggestion is display: the answer is validated as any other order.
@@ -185,10 +196,21 @@ type TriggerTraits struct {
 	// ordered: like Graveyard, the caller fills it from the view.
 	DrawsOnEmptyHand bool
 	HandEmpty        bool
-	LandFromHand     bool
-	Filters          bool
-	GainsLife        int
-	LosesLife        int
+	// CountsOwnHand is an amount its controller's hand sets as the
+	// trigger resolves (CR 608.2h), "you gain 1 life for each card in
+	// your hand" (Sword of War and Peace), so a draw first adds to it.
+	// CountsOpponentHand is one another player's hand sets, "damage to
+	// that player equal to the number of cards in their hand", and
+	// OpponentDiscards a discard by such a player, "that player discards
+	// a card" (Sword of Feast and Famine), which first takes one from
+	// the count (trig60).
+	CountsOwnHand      bool
+	CountsOpponentHand bool
+	OpponentDiscards   bool
+	LandFromHand       bool
+	Filters            bool
+	GainsLife          int
+	LosesLife          int
 	// LosesLifeShare is the denominator of a share of its controller's
 	// life total the trigger takes, "each player loses a third of their
 	// life, rounded up" (3), "you lose half your life, rounded up" (2),
@@ -691,6 +713,12 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 		t.DiscardsHand = true
 	}
 	t.RefillsHand = has("draw that many") || has("draws that many")
+	t.CountsOwnHand = has("for each card in your hand") || has("number of cards in your hand")
+	t.CountsOpponentHand = !has("each player") && (has("number of cards in their hand") ||
+		has("number of cards in that player's hand") || has("for each card in that player's hand") ||
+		has("number of cards in defending player's hand") || has("number of cards in target opponent's hand"))
+	t.OpponentDiscards = has("that player discards") || has("defending player discards") ||
+		has("each opponent discards") || has("target opponent discards")
 	// Captain James T. Kirk's "choose one. If you have no cards in hand,
 	// choose one or more instead" reads the hand as its modes are chosen
 	// (CR 603.3c), before any trigger of the batch resolves.
@@ -954,7 +982,7 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	t.ReadsBoardPower = t.ReadsPower && (pu != nil && pu.DrawsAtPower > 0 || has("greatest power") ||
 		has("total power") || has("power among") || has("with power"))
 	t.CountsAttacking = t.CountsCreatures && (has("each attacking creature") || has("each other attacking creature") ||
-		has("number of attacking creatures you control") || has("attacking creatures you control gain ")) && !has("each creature you control") &&
+		has("number of attacking creatures you control") || has("attacking creatures you control gain ") || attackersPump(text)) && !has("each creature you control") &&
 		!has("number of creatures") && !has("for each creature") && !has("for each other creature")
 	t.MakesAttackers = t.MakesCreatures && (has("and attacking") || has("that's attacking") || has("that are attacking"))
 	t.CountsTapped = t.CountsCreatures && countsTapped.MatchString(text)
@@ -2094,6 +2122,25 @@ func readsNamedPower(text string) bool {
 			return true
 		}
 	}
+	// trig60: Krenko, Tin Street Kingpin's "Goblin tokens equal to
+	// Krenko's power" and Jacked Rabbit's "equal to Jacked Rabbit's
+	// power" read their source's power as they resolve, so a battle cry
+	// or exalted pump on it first is more tokens.
+	for rest := text; ; {
+		i := strings.Index(rest, "equal to ")
+		if i < 0 {
+			break
+		}
+		rest = rest[i+len("equal to "):]
+		clause, _, _ := strings.Cut(rest, ".")
+		j := strings.Index(clause, "'s power")
+		if j < 0 {
+			continue
+		}
+		if namedOwner(clause[:j]) {
+			return true
+		}
+	}
 	for rest := text; ; {
 		i := strings.Index(rest, "x is ")
 		if i < 0 {
@@ -2118,6 +2165,23 @@ func readsNamedPower(text string) bool {
 			return true
 		}
 	}
+}
+
+// namedOwner reports whether owner, the words before "'s power" after
+// "equal to", names one creature by its name or as "this creature": not
+// "that creature", "the sacrificed creature", "target creature",
+// "equipped creature" or "enchanted creature", and no more than four
+// words, so a clause like "the number of …" is not read as one.
+func namedOwner(owner string) bool {
+	if owner == "" || strings.ContainsAny(owner, ";:,") || len(strings.Fields(owner)) > 4 {
+		return false
+	}
+	for _, p := range []string{"that ", "the ", "equipped ", "enchanted ", "target ", "a ", "an ", "each ", "another ", "its "} {
+		if strings.HasPrefix(owner, p) {
+			return false
+		}
+	}
+	return true
 }
 
 // doublesPower reports a doubling of a creature's power, "double its
@@ -2595,13 +2659,33 @@ func boardCount(text string) (counts, creaturesOnly bool) {
 		// Throne of the God-Pharaoh's "equal to the number of tapped
 		// creatures you control" (#7404).
 		strings.Contains(text, "number of tapped creatures") ||
-		strings.Contains(text, "for each other attacking creature")
+		strings.Contains(text, "for each other attacking creature") ||
+		// trig60: battle cry's "each other attacking creature gets
+		// +1/+0" (Hero of Bladehold) and "attacking creatures you
+		// control get +1/+1" pump the attackers there as they resolve
+		// (CR 611.2c), so a token that enters attacking first is pumped.
+		attackersPump(text)
 	others := strings.Contains(text, "for each token") || strings.Contains(text, "number of artifacts")
 	if !strings.Contains(text, " this way") && !strings.Contains(text, "flip a coin for each creature") {
 		creatures = creatures || countsKind(text, "for each creature") || countsKind(text, "for each other creature")
 		others = others || countsKind(text, "for each artifact")
 	}
 	return creatures || others, creatures && !others
+}
+
+// attackersPump reports a pump of every attacking creature (or every
+// other one) until end of turn, whose set is fixed as it resolves (CR
+// 611.2c): "each other attacking creature gets +1/+0" (battle cry),
+// "each attacking creature gets +1/+0", "attacking creatures you control
+// get +1/+1" (trig60).
+func attackersPump(text string) bool {
+	for _, p := range []string{"each other attacking creature gets +", "each attacking creature gets +",
+		"attacking creatures you control get +", "other attacking creatures get +", "attacking creatures get +"} {
+		if strings.Contains(text, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // pluralCountersOnEach reports "+1/+1 counters on each …" that is not
@@ -2874,6 +2958,19 @@ var triggerOrderRules = []triggerOrderRule{
 		// Smellerbee's "discard your hand" takes anyway (seed 880305,
 		// turn 6). A loot draws first, so it waits for the hand to go.
 		return b2f(a.Discards && !a.Draws && !a.DiscardsHand && b.DiscardsHand)
+	}},
+	{"a count of an opponent's hand before they discard", func(a, b TriggerTraits, _ int) float64 {
+		// trig60: Sword of War and Peace's "damage to that player equal
+		// to the number of cards in their hand" before Sword of Feast and
+		// Famine's "that player discards a card".
+		return b2f(a.CountsOpponentHand && !a.OpponentDiscards && b.OpponentDiscards)
+	}},
+	{"draws before what counts your hand", func(a, b TriggerTraits, _ int) float64 {
+		// trig60: Sword of Fire and Ice's or Ohran Frostfang's draw
+		// before Sword of War and Peace's "you gain 1 life for each card
+		// in your hand". A loot's discard takes one back, so it keeps
+		// its place.
+		return b2f(a.Draws && !a.Discards && !a.DiscardsHand && b.CountsOwnHand && !b.Draws)
 	}},
 	{"scry before draws", func(a, b TriggerTraits, _ int) float64 {
 		return b2f(a.Filters && b.Draws && !a.Draws)
@@ -3694,6 +3791,9 @@ func stampTriggerOrderSuggestions(v *GameView) {
 			}
 			traits[i] = TriggerTraitsOf(item, triggerRowPurpose(v, item))
 			traits[i].Graveyard, traits[i].HandEmpty = yard, handEmpty
+			if sourceLeftBattlefield(v, item) {
+				withoutDepartedSourcePower(&traits[i])
+			}
 			items[i] = item
 		}
 		// #7394: Genesis Chamber's Myr is its controller's own when the
@@ -3716,6 +3816,41 @@ func stampTriggerOrderSuggestions(v *GameView) {
 		if sorted {
 			c.TriggerOrderSuggestedWhy = TriggerOrderSuggestedWhy(ordered, life)
 		}
+	}
+}
+
+// sourceLeftBattlefield reports whether a pending trigger's source is
+// no longer on the battlefield: a dies or leaves trigger (Juri, Master
+// of the Revue's "When Juri dies"), whose source is read as it last
+// existed there (CR 608.2h). A trigger with no source is not one.
+func sourceLeftBattlefield(v *GameView, item *StackItemView) bool {
+	if item.SourceCardID == "" {
+		return false
+	}
+	for i := range v.Battlefield.Cards {
+		if v.Battlefield.Cards[i].InstanceID == item.SourceCardID {
+			return false
+		}
+	}
+	return true
+}
+
+// withoutDepartedSourcePower takes a trigger whose source has left the
+// battlefield out of the power rules where they read that source
+// (#8285). Its read of its own power is of the power the source had as
+// it last existed on the battlefield (CR 608.2h), which no counter or
+// pump that lands afterwards changes: "When Juri dies, it deals damage
+// equal to its power" deals the same after Cordial Vampire's counters
+// as before them. And a counter or pump that lands only on its source
+// lands on nothing: the source is gone (CR 400.7). A read of other
+// creatures' power, and a counter on other creatures, keep their
+// rules.
+func withoutDepartedSourcePower(t *TriggerTraits) {
+	if t.ReadsOwnPower {
+		t.ReadsPower, t.ReadsOwnPower, t.ReadsBoardPower = false, false, false
+	}
+	if t.BoostsSelf {
+		t.MakesCounters, t.Pumps, t.BoostsSelf = false, false, false
 	}
 }
 

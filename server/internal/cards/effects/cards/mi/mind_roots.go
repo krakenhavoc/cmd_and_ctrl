@@ -63,16 +63,17 @@ var mindRootsLands = game.RegisterDiscardThen("choose-cards/mind-roots-lands", f
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    r.Item.Controller,
-		FromPlayer: r.Player,
-		Source:     r.Source,
-		Question:   "Mind Roots — put up to one land card discarded this way onto the battlefield tapped under your control",
-		Cards:      lands,
-		Min:        0,
-		Max:        1,
-		LiveZone:   game.ZoneGraveyard,
-		ThenKey:    mindRootsPut,
-		Asked:      game.NewAskedItem(r.Item),
+		Chooser:     r.Item.Controller,
+		FromPlayer:  r.Player,
+		Source:      r.Source,
+		Question:    "Mind Roots — put up to one land card discarded this way onto the battlefield tapped under your control",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       lands,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneGraveyard,
+		ThenKey:     mindRootsPut,
+		Asked:       game.NewAskedItem(r.Item),
 	})
 	return nil
 })

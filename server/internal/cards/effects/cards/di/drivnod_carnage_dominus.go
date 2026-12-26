@@ -38,7 +38,7 @@ func init() {
 		TriggerDoublers: []game.TriggerDoubler{doubler},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B/P}{B/P}, Exile three creature cards from your graveyard: Put an indestructible counter on Drivnod, Carnage Dominus.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{B/P}{B/P}"), effects.ExileFromGraveyard(3, "three creature cards", func(c game.Card) bool { return c.IsCreature() })),
 			Effect:  effects.PutIndestructibleCounterOnSource(),
 		}},

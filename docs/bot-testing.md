@@ -81,7 +81,10 @@ deal; games are lockstep, so a seed replays move for move. A game is one
 trial with one winner, so the report gives the current side's share of
 decided games against a null of 50%, its Wilson 95% interval, and the
 Elo difference 400·log10(p/(1−p)) with the interval mapped the same way.
-It also breaks the result down by table and by deck, and counts the
+The winner is the last seat standing, or the one player an effect made
+win with others still in the game (Thassa's Oracle, Felidar Sovereign).
+A game several players won at once (Team-Up!) has no one winner and
+counts as undecided; its `winners` field lists them (#8316). It also breaks the result down by table and by deck, and counts the
 deal-pairs one policy won in both seatings (the deal swung on the
 policy) against the split ones (the deck or chair decided it). Two
 identical policies give exactly 50%, every pair split

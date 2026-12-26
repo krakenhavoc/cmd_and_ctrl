@@ -23,6 +23,10 @@ import (
 // creature, TeamCounters 1 on each Vampire, so a bot sees what a trade
 // with this on the table feeds its controller.
 //
+// The effect is a Do of CounterOnEachOfTypeYouControl (#8298), which
+// declares its footprint, so a wipe that kills every Vampire beside
+// other death payoffs is not asked about the order.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -32,7 +36,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B17SelfOrAnotherCreatureDied(ev, source, g)
-			}, "Cordial Vampire — a +1/+1 counter on each Vampire you control", effects.B17PutCounterOnEachVampireYouControl),
+			}, "Cordial Vampire — a +1/+1 counter on each Vampire you control", effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Vampire"})),
 				game.Purpose{DeathPayoff: true, DeathPayoffAnyCreature: true, TeamCounters: 1, TeamSubtype: "Vampire"}),
 		},
 	})

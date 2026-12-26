@@ -35,7 +35,7 @@ func init() {
 		OracleID:     "926ce6a2-7bdd-4380-ac65-bc902ba0c284",
 		Name:         "Thran Portal",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.EntersTappedUnless(effects.OtherLandsAtMost(2))},
+		Replacements: []game.ReplacementEffect{effects.EntersTappedUnlessOtherLandsAtMost(2)},
 		AsEnters:     effects.ChooseBasicLandTypeAsEnters("Thran Portal"),
 		Static: append(thisLandIsTheChosenTypeInAddition(),
 			effects.ManaAbilitiesOfThisPermanentCostLife(1)),

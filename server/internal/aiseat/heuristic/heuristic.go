@@ -189,6 +189,14 @@ func (p *Policy) Reset() {
 // under a millisecond on a four-player board, which is what keeps
 // the policy inside MaxThink with room to spare.
 type state struct {
+	// heldPricing is set while heldReturnValue prices the card a holder
+	// gives back, so a held card that itself holds one is not followed
+	// (held_steals.go, #8307).
+	heldPricing bool
+	// targetsStay is set while a move that changes its pick on the
+	// battlefield is priced: a holder it changes gives nothing back
+	// (held_steals.go, #8307).
+	targetsStay bool
 	// choiceWindow is set while decideChoice prices the answers to a
 	// pending choice, whose every answer is a pick: no hold is on offer
 	// (rock_removal_turns.go, #8103).
@@ -502,6 +510,9 @@ type state struct {
 	// stackDestroyRows is Config.StackDestroyRows for stackHarmTo
 	// (stack_destroy_rows.go, #7831).
 	stackDestroyRows bool
+	// damageDoublers is Config.CountsDamageDoublers for damageToMeFactor
+	// (#8217).
+	damageDoublers bool
 	// stackSelfSacrifice is Config.StackSelfSacrifice for stackHarmTo
 	// (self_sacrifice_doom.go, #7963).
 	stackSelfSacrifice bool
@@ -676,6 +687,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(st.step == "precombat_main" || st.step == "postcombat_main")
 	stackEmpty := len(v.Stack.Cards) == 0 && len(v.StackItems) == 0
 	st.stackDestroyRows = p.cfg.StackDestroyRows
+	st.damageDoublers = p.cfg.CountsDamageDoublers
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
 	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
 	st.leftover = stackEmpty &&
@@ -1001,6 +1013,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		// cast, which the next window offers again.
 		d, plan = d2, nil
 	}
+	if d2, ok := p.rollSpareManaDie(st, in.Moves, d); ok {
+		// #8328 (planar_die_spare.go): a paid planar die with the mana
+		// the turn's last main phase would lose.
+		d, plan = d2, nil
+	}
 	if d2, ok := p.freeCastFirst(st, in.Moves, d); ok {
 		// #7616 (main_phase_casts.go): it spends no mana.
 		d, plan = d2, nil
@@ -1163,12 +1180,15 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			continue
 		}
 		if p.waitsOffTurn(st, moves, moves[i]) || p.manaSourceWaits(st, moves, moves[i]) ||
-			p.activationWaitsForOwnStack(st, moves[i]) || p.faceUpTapWaits(st, moves[i]) {
+			p.activationWaitsForOwnStack(st, moves[i]) || p.activationWaitsForOwnPermanent(st, moves[i]) ||
+			p.faceUpTapWaits(st, moves[i]) {
 			// #7217 (activation_wait.go): a free instant-speed activation
 			// that gives nothing usable this turn waits. #7624
 			// (mana_source_wait.go): so does one that spends a mana source.
 			// #7671 (activation_own_stack.go): and one the bot's own items
-			// on the stack can only make better. #7644 (face_up_tapper.go):
+			// on the stack can only make better. #8350
+			// (activation_own_permanent.go): and one whose mana a planned
+			// cast after the bot's own permanent spell wants. #7644 (face_up_tapper.go):
 			// a face-down attacker is turned up after blocks.
 			if v > threshold && (heldAct < 0 || v > heldActVal) {
 				heldAct, heldActVal = i, v
@@ -1368,6 +1388,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		passIdx = indexOfKind(moves, legal.KindFinishBlocks)
 	}
 	d, plan, pl, searched, chosen := p.decidePlan(ctx, st, moves, vals, best, bestVal, threshold, leftover)
+	if chosen && p.planSpendsNinjaHold(st, moves, pl, heldNinja, heldNinjaVal) {
+		// #8272 (ninja_hold_casts.go): the plan's first cast spends the
+		// mana of a cast held for this combat's ninjutsu, worth more.
+		d, plan, chosen = aiseat.Decision{}, nil, false
+	}
 	if searched {
 		// ADR 0136's amendment of 2026-10-09: a mana source the turn's
 		// mana cannot pay for beside the chosen line, weighed against it
@@ -1403,6 +1428,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			return aiseat.Decision{Index: i, Reason: fmt.Sprintf("cast idle mana source, leftover mana (+%.2f)", p.cfg.LeftoverThreshold)}, nil
 		}
 	}
+	if e, eVal, why, ok := p.takeKeepsExpiring(st, moves, vals, threshold, take, takeVal); ok {
+		// judged81 (expiring_cast.go): the take's card waits a turn; the
+		// expiring cast's would be lost.
+		take, takeVal, takeReason = e, eVal, why
+	}
 	// #7084: held removal only. A held draw or flash creature is priced
 	// at its whole cast, which the next window still makes.
 	heldIdx := []int{heldRem}
@@ -1411,6 +1441,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if p.takeSpendsHeld(st, moves, take, takeVal, heldIdx, heldVals) {
 		// #7084 (held_spend.go): at instant speed the take waits while
 		// it would leave a held card worth more uncastable.
+		take = -1
+	}
+	if p.takeSpendsFlashHold(st, moves, take, takeVal, heldFlash, heldFlashVal) {
+		// #8268 (flash_hold_take.go): or the held flash creature's.
 		take = -1
 	}
 	if p.activationSpendsNinjaHold(st, moves, take, takeVal, heldNinja, heldNinjaVal) {
@@ -1423,9 +1457,19 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 		// keeps its mana for the blockers step.
 		take = -1
 	}
+	if p.castSpendsNinjaHold(st, moves, take, takeVal, heldNinja, heldNinjaVal) {
+		// #8272 (ninja_hold_casts.go): so does a cast, when the held cast
+		// is worth more.
+		take = -1
+	}
 	if p.takeSpendsWaiting(st, moves, take, takeVal, waitAct, waitActVal) {
 		// #6770 (activation_answer.go): the take is worth less than the
 		// activation whose mana it spends.
+		take = -1
+	}
+	if crack, crackVal := p.waitingCrack(st, moves, vals); p.takeSpendsCrack(st, moves, take, takeVal, crack, crackVal) {
+		// judged81 (crack_mana.go): the activation spends the mana a Clue
+		// waiting for the leftover window needs.
 		take = -1
 	}
 	xNote := ""
@@ -1458,6 +1502,10 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 	if take < 0 && sink >= 0 {
 		// #4559: the sink spends what nothing else wanted.
 		take, takeVal, takeReason = sink, sinkVal, sinkReason+", mana sink last"
+	}
+	if j, ok := p.castBeforeStorm(st, moves, vals, take, threshold); ok {
+		// #8330 (plan_storm.go): a storm spell waits for a cast it copies for.
+		take, takeVal, takeReason = j, vals[j], "cast before the storm spell "+moves[take].Label
 	}
 	if take >= 0 {
 		return aiseat.Decision{Index: take, Reason: fmt.Sprintf("%s (+%.2f)", takeReason, takeVal)}, nil

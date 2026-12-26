@@ -61,13 +61,14 @@ func init() {
 					return nil
 				}
 				g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-					Chooser:  item.Controller,
-					Source:   item.SourceCardID,
-					Question: name + " — you may put a token from your graveyard or hand onto the battlefield",
-					Cards:    ids,
-					Min:      0,
-					Max:      1,
-					ThenKey:  claireDLoonTokenPicked,
+					Chooser:     item.Controller,
+					Source:      item.SourceCardID,
+					Question:    name + " — you may put a token from your graveyard or hand onto the battlefield",
+					Destination: game.ChooseOntoBattlefield, // #8329
+					Cards:       ids,
+					Min:         0,
+					Max:         1,
+					ThenKey:     claireDLoonTokenPicked,
 				})
 				return nil
 			},

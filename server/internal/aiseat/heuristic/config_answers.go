@@ -143,6 +143,12 @@ type AnswerConfig struct {
 	// baseline and `heuristic-without:PriceTapEntries`) an opposing pick is
 	// priced as removal.
 	PriceTapEntries bool
+	// HeadsUpGoadNeedsHold prices a goad, heads-up, at nothing on a
+	// creature none of the bot's untapped creatures holds: with nobody
+	// else to attack, its attack comes at the bot (goad_heads_up.go,
+	// bot132). Off (the baseline and `heuristic-without:HeadsUpGoadNeedsHold`),
+	// such a goad keeps the tap share of the blocker it taps.
+	HeadsUpGoadNeedsHold bool
 	// OpenedAttackBeatsOthers counts a tap or a "can't block" before attacks
 	// only for what the attack it opens is worth over the best attack the
 	// bot already has at another player (cant_block.go, #7627). Off (the
@@ -176,6 +182,19 @@ type AnswerConfig struct {
 	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
 	StealOwnDeclined bool
+	// PriceHeldSteals prices removal at an opponent's permanent that holds
+	// one of the bot's own cards "for as long as" it stays (Sower of
+	// Temptation) with the card that comes back (held_steals.go, #8307:
+	// Swords at its own Kamber over the Sower). On in DefaultConfig; off
+	// in BaselineConfig and `heuristic-without:PriceHeldSteals`.
+	PriceHeldSteals bool
+	// PriceOwnHolders prices the death of the bot's own holder (its Sower
+	// of Temptation) in combat with the opponent's card it holds, and
+	// reads such an attacker as exposed to any free blocker that kills it
+	// (held_steals.go, #8317: the Sower at Ugin past Atraxa). On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:PriceOwnHolders`.
+	PriceOwnHolders bool
 	// DamagePicksReadCombat prices a trigger's or a copy's target by the
 	// damage that lands beside it: a point at a seat the swing kills with none
 	// to spare is worth its margin, and a copy counts the copies still to be
@@ -610,6 +629,14 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-nosweepaftermath`.
 	PriceSweepAftermath bool
+	// PriceSweepOpposingDeathTokens gives each seat a sweep's price the
+	// creature tokens its opponent_creature_dies and
+	// opponent_nontoken_creature_dies rows make from the sweep's deaths of
+	// its opponents' creatures, times its death_extra_triggers (Overseer of
+	// the Damned's Zombies; sweep_opposing_tokens.go, #8305). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceSweepOpposingDeathTokens`.
+	PriceSweepOpposingDeathTokens bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -1091,6 +1118,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceActivatedSweepDrains = true
 	// #7090: a sweep's deaths make tokens and edicts.
 	c.PriceSweepAftermath = true
+	// #8305: and the tokens other seats make from their opponents' deaths.
+	c.PriceSweepOpposingDeathTokens = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
 	// #7781: a removal cast's own picks come after opponents'.
@@ -1195,6 +1224,8 @@ func answerDefaults(c *AnswerConfig) {
 	// #7627, #7629: declared taps and edicts, the attack a tap opens, and
 	// a Seal kept for a creature.
 	c.PriceTapEntries = true
+	// bot132: heads-up, a goad only of an attack the bot holds.
+	c.HeadsUpGoadNeedsHold = true
 	c.OpenedAttackBeatsOthers = true
 	c.PriceEdictEntries = true
 	c.SealsKeepForCreatures = true
@@ -1202,6 +1233,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.DamageFeedsPayoffs = true
 	// #7022: a stolen permanent leaves with its owner.
 	c.StealLeavesWithOwner = true
+	c.PriceHeldSteals = true
+	c.PriceOwnHolders = true
 	// #7782: a steal at its own permanent does nothing.
 	c.StealOwnDeclined = true
 	// #7099: a pick in combat reads the damage already coming.
@@ -1336,6 +1369,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceForeignPermanentPicks = false
 	c.PriceActivatedSweepDrains = false
 	c.PriceSweepAftermath = false
+	c.PriceSweepOpposingDeathTokens = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
@@ -1393,11 +1427,14 @@ func answerBaseline(c *AnswerConfig) {
 	c.ThreatenBoardOutlets = false
 	c.AimEdictsByLoss = false
 	c.PriceTapEntries = false
+	c.HeadsUpGoadNeedsHold = false
 	c.OpenedAttackBeatsOthers = false
 	c.PriceEdictEntries = false
 	c.SealsKeepForCreatures = false
 	c.DamageFeedsPayoffs = false
 	c.StealLeavesWithOwner = false
+	c.PriceHeldSteals = false
+	c.PriceOwnHolders = false
 	c.StealOwnDeclined = false
 	c.DamagePicksReadCombat = false
 	c.DamageKillsWalker = false

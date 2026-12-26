@@ -62,6 +62,7 @@ import (
 //     hand or battlefield, or with a negative life; and on an activated
 //     row, a mana price that is not the row's own mana cost (#7242);
 //   - NeedsAttackers off an activated row (#7573);
+//   - RemovesAttacker off an activated row (#8302);
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
 //     MillPlan anywhere but the card (#7613);
@@ -164,11 +165,14 @@ import (
 //     fires as its source attacks (Goreclaw, #6608),
 //     one that gives nothing, or one that takes power or toughness away
 //     (#4320); TeamPumpPerCreature or TeamPumpMinPower without a TeamPump;
+//   - Ventures below zero or anywhere but the card and its activated
+//     rows (#8338);
 //   - LoseLifeEachOpponentX anywhere but the card (#6594), GainLifeX
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), a DamageBonus anywhere
+//     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
+//     anywhere but the card or below 2 (#8333), a DamageBonus anywhere
 //     but the card, adding nothing or naming a letter outside WUBRG
 //     (#6638), OpponentsCreaturesShrink anywhere but the card, below
 //     zero or on a card with no Static (#7150), OpponentsCantBlock
@@ -202,7 +206,7 @@ import (
 //     nothing one firing does; EnteringCounters, EnteringDamage or
 //     DrawsAtPower off a creature_enters row, DrawsAtPower without Draws and
 //     EnteringCounters, LoseLifeThatMuch off a life_gain row;
-//     DoublesPlusOneCounters, DoublesTokens or ExtraPlusOneCounters off the card or on
+//     DoublesPlusOneCounters, DoublesTokens, DoublesDamageToChosen (#8217) or ExtraPlusOneCounters off the card or on
 //     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
 //     Replacement.
@@ -393,7 +397,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.DeathPayoffCreatureCards && !p.DeathPayoff {
 		fail("sets DeathPayoffCreatureCards without DeathPayoff — it widens a death payoff to creature cards put into a graveyard (#7566)")
 	}
-	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand)) {
+	if p.SizeCounts != "" && (slot != PurposeOnCard || (p.SizeCounts != game.SizeCountsLands && p.SizeCounts != game.SizeCountsArtifacts && p.SizeCounts != game.SizeCountsGraveyardCreatures && p.SizeCounts != game.SizeCountsAllGraveyardCreatures && p.SizeCounts != game.SizeCountsHand && p.SizeCounts != game.SizeCountsLandsAndGraveyardLands)) {
 		fail(fmt.Sprintf("sets SizeCounts %q off the card, or naming none of lands, artifacts, graveyard creature cards and the hand (#6699, #7730, #7617)", p.SizeCounts))
 	}
 	if w := p.EntersDrawsWith; w != "" && (slot != PurposeOnCard || (w != game.EntersDrawsWithPower4 && w != game.EntersDrawsWithArtifact)) {
@@ -626,6 +630,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.NeedsAttackers && slot != PurposeOnActivated {
 		fail("sets NeedsAttackers off an activated row — it says the row does nothing while no creature is attacking (#7573)")
 	}
+	if p.RemovesAttacker && slot != PurposeOnActivated {
+		fail("sets RemovesAttacker off an activated row — it says the row takes its target attacker out of combat (#8302)")
+	}
 	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
 		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")
 	}
@@ -672,11 +679,15 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	checkAnswerBits(p.Answers, fail)
 	checkSaves(p, slot, fail)
+	checkSurvivesSourceOnly(p, slot, fail)
 	if p.AwakenLand != 0 && slot != PurposeOnAltCost {
 		fail("sets AwakenLand off an alternative cost — it is what an awaken offer adds (ADR 0135 §3)")
 	}
 	checkPump(p.Pump, fail)
 	checkTeamPump(p, slot, fail)
+	if p.Ventures < 0 || p.Ventures != 0 && slot != PurposeOnCard && slot != PurposeOnActivated {
+		fail("sets Ventures below zero or off the card and its activated rows — it is what the spell, the enters effect or the row does as it resolves (#8338)")
+	}
 	if p.LoseLifeEachOpponentX && slot != PurposeOnCard {
 		fail("sets LoseLifeEachOpponentX off the card — it is the announced X of a spell (#6594)")
 	}
@@ -696,6 +707,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if p.LoseLifeEachOpponentX {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
 		}
+	}
+	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
+		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
 	}
 	if db := p.DamageBonus; db != nil {
 		if slot != PurposeOnCard {
@@ -769,6 +783,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EntersSteals != "" && slot != PurposeOnCard) || (p.EntersStealsUpToX && p.EntersSteals == "") {
 		fail("sets EntersSteals off the card, or EntersStealsUpToX without it (#7654)")
 	}
+	if p.CantLoseAtLife < 0 || (p.CantLoseAtLife != 0 && slot != PurposeOnCard) {
+		fail("sets CantLoseAtLife below zero or off the card — it is the spell's own fateful hour (#8286)")
+	}
 	checkFires(p, slot, fail)
 	checkDiscardPayoff(p.DiscardPayoff, fail)
 	checkDiscardPayoff(p.OnOpponentDiscard, fail)
@@ -819,6 +836,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.DoublesTokens && slot != PurposeOnCard {
 		fail("sets DoublesTokens off the card — it is the card's own static (#7654)")
+	}
+	if p.DoublesDamageToChosen && slot != PurposeOnCard {
+		fail("sets DoublesDamageToChosen off the card — it is the card's own replacement (#8217)")
 	}
 	if (p.DoublesPlusOneCounters || p.CreatureEntryCounters != 0 || p.ExtraPlusOneCounters != 0) && slot != PurposeOnCard {
 		fail("sets DoublesPlusOneCounters, ExtraPlusOneCounters or CreatureEntryCounters off the card — each is the card's own static (#6595, #7736)")
@@ -1107,6 +1127,23 @@ func checkSaves(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if !slices.Contains(game.SweepMatches, s.Matches) {
 		fail(fmt.Sprintf("sets Saves to the unknown class %q", s.Matches))
+	}
+}
+
+// checkSurvivesSourceOnly is checkPurpose's half for SurvivesSourceOnly
+// (#8243): an activated survive row that names no class of its own.
+func checkSurvivesSourceOnly(p game.Purpose, slot PurposeSlot, fail func(string)) {
+	if !p.SurvivesSourceOnly {
+		return
+	}
+	if !onActivated(slot) {
+		fail("sets SurvivesSourceOnly off an activated row — it narrows a survive row's save to its source (#8243)")
+	}
+	if !p.Answers.Has(game.AnswerSurvive) {
+		fail("sets SurvivesSourceOnly without AnswerSurvive — it narrows the survive answer it sits beside (#8243)")
+	}
+	if p.Saves != nil {
+		fail("sets SurvivesSourceOnly beside Saves — a row covers its source alone or a class, not both (#8243)")
 	}
 }
 
@@ -1427,6 +1464,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.DoublesTokens && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesTokens but has no Replacement: the purpose says what the replacement does (#7654)", name))
+	}
+	if spec.Purpose.DoublesDamageToChosen && len(spec.Replacements) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q declares DoublesDamageToChosen but has no Replacement: the purpose says what the replacement does (#8217)", name))
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))

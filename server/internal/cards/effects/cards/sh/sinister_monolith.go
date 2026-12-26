@@ -33,6 +33,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:        "{T}, Pay 2 life, Sacrifice this artifact: Draw two cards. Activate only as a sorcery.",
+			Purpose:      game.Purpose{Draws: 2},
 			Cost:         effects.Plus(effects.TapCost(), effects.PayLife(2), effects.SacrificeThis()),
 			SorcerySpeed: true,
 			Effect:       effects.Do(effects.DrawCards{N: 2}),

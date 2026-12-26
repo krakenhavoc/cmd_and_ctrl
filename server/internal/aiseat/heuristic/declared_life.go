@@ -54,6 +54,12 @@ func (p *Policy) declaredRowLife(st *state, m legal.Move) float64 {
 	}
 	var ps purposeSet
 	ps.add(rowPurpose(src, ap.AbilityIndex))
+	if p.fetchCountsItsLand(st, src, rowAt(src, ap.AbilityIndex), ps) && !p.lifeEntersReach(st, m.Cost.Life) {
+		// #8239 (fetch_own_land.go): a fetch's point buys a land that
+		// taps for the rest of the game, at the life it is paid at. The
+		// land is its payoff, so the proxy goes as for any declared row.
+		return -p.cfg.LifePayoff * float64(paid)
+	}
 	var flat float64
 	if !p.purposePriced(ps) {
 		switch {
@@ -92,7 +98,8 @@ func (p *Policy) attackReach(st *state) int {
 		}
 		most = max(most, reach)
 	}
-	return most
+	// #8217 (damage_doubler.go): a Sawhorn Nemesis that chose the bot.
+	return most * st.damageToMeFactor()
 }
 
 // riderRowPaysLife reports whether a row that prices nothing else declares

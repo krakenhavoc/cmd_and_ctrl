@@ -1,6 +1,7 @@
 package decks
 
 import (
+	"reflect"
 	"sort"
 	"strings"
 	"testing"
@@ -630,6 +631,56 @@ func TestYouOnlyShieldsDeclarePreventsOnlyDamageToYou(t *testing.T) {
 	if strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("cards declaring PreventsOnlyDamageToYou:\n got %q\nwant %q", got, want)
 	}
+}
+
+// TestSourceOnlySavesDeclareSurvivesSourceOnly pins which rows declare
+// SurvivesSourceOnly (#8243): each such row's indestructible or
+// regeneration is of its own source alone, so smart auto-pass doesn't
+// stop for it under removal aimed at another permanent of yours. The
+// rule is read off the row's body: "Regenerate this creature."
+// (RegenerateThisSource, RegenerateThisWithRider) and "Put an
+// indestructible counter on <this>" (PutIndestructibleCounterOnSource)
+// save nothing but the source. Every survive row with such a body and
+// no Saves declares the flag, and no row with another body does: a row
+// that covers a class, its host or its payment must not be here.
+func TestSourceOnlySavesDeclareSurvivesSourceOnly(t *testing.T) {
+	selfOnly := map[uintptr]bool{
+		reflect.ValueOf(effects.RegenerateThisSource).Pointer():               true,
+		reflect.ValueOf(effects.RegenerateThisWithRider).Pointer():            true,
+		reflect.ValueOf(effects.PutIndestructibleCounterOnSource()).Pointer(): true,
+	}
+	declared := 0
+	check := func(card string, ab effects.ActivatedAbility) {
+		if ab.Effect == nil {
+			return
+		}
+		body := selfOnly[reflect.ValueOf(ab.Effect).Pointer()]
+		p := ab.Purpose
+		switch {
+		case p.SurvivesSourceOnly && !body:
+			t.Errorf("%s: %q declares SurvivesSourceOnly, but its body saves more than its source (or isn't one this test knows)", card, ab.Label)
+		case !p.SurvivesSourceOnly && body && p.Answers.Has(game.AnswerSurvive) && p.Saves == nil:
+			t.Errorf("%s: %q saves only its source but doesn't declare SurvivesSourceOnly", card, ab.Label)
+		}
+		if p.SurvivesSourceOnly {
+			declared++
+		}
+	}
+	for _, spec := range effects.All() {
+		for _, ab := range spec.Activated {
+			check(spec.Name, ab)
+		}
+		for _, grant := range spec.Grants {
+			for _, ab := range grant.Activated {
+				check(spec.Name, ab)
+			}
+		}
+	}
+	// The census only climbs as rows learn the flag (#8243).
+	if declared < 104 {
+		t.Errorf("only %d rows declare SurvivesSourceOnly, want at least 104", declared)
+	}
+	t.Logf("%d rows declare SurvivesSourceOnly", declared)
 }
 
 // TestCombatOnlyFogsDeclarePreventsCombatDamageOnly pins which rows

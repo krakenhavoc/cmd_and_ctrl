@@ -197,6 +197,15 @@ type HandConfig struct {
 	// KeepBestPick, which notes the held casts); off in BaselineConfig
 	// and the arena's `heuristic-discardsheld`.
 	DiscardKeepsHeldPick bool
+	// DiscardSeesDeadSacrifices charges a spell's additional-cost discard
+	// of a hand card whose own sacrifice cost finds nothing the bot would
+	// give up for it (every permanent its sacrifice can take costs at
+	// least what the card is worth) half its card value
+	// (discard_dead_sacrifice.go, #8232: Thrill of Possibility pitching a
+	// Deadly Dispute whose only sacrifice is the seat's last creature).
+	// Off (the baseline and `heuristic-without:DiscardSeesDeadSacrifices`)
+	// the discard costs its whole card value.
+	DiscardSeesDeadSacrifices bool
 	// ReleaseBeforeCleanup casts, in the bot's own end step, a held
 	// instant (removal, a flash creature) that the cleanup's discard to
 	// hand size would throw away, at LeftoverThreshold
@@ -233,6 +242,16 @@ type HandConfig struct {
 	// the hand's first two cards whatever they were. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-nodiscardorder`.
 	OrderDiscards bool
+	// CleanupPricesKeptHand prices the cleanup discard against the hand
+	// the discard keeps (cleanup_kept_hand.go, #8314): each card a subset
+	// throws away is priced as if it alone were added back to the cards
+	// the subset keeps, and the hand is ordered for the enumerator by
+	// greedy elimination with re-pricing. Off, each card was priced
+	// against the whole hand, so after Upheaval every land in hand saw the
+	// other seven as future drops and all eight were discarded at four
+	// sources. On in DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:CleanupPricesKeptHand`.
+	CleanupPricesKeptHand bool
 	// DiscardBySources prices a land the bot might discard (the cleanup
 	// discard, a loot, a rummage) by its mana sources, tapped or not,
 	// rather than its untapped mana (card_choices.go, #3615): tapped out
@@ -434,6 +453,9 @@ func handDefaults(c *HandConfig) {
 	c.CastBeforeLoot = true
 	// #7177: a held removal card is no free discard.
 	c.DiscardKeepsHeldPick = true
+	// #8232: a card its own sacrifice keeps from being cast is a cheap
+	// discard.
+	c.DiscardSeesDeadSacrifices = true
 	// #6969: no instant held into the cleanup's discard.
 	c.ReleaseBeforeCleanup = true
 	// #7608: a spare card is discarded before held removal.
@@ -443,6 +465,8 @@ func handDefaults(c *HandConfig) {
 	c.LeftoverSpareRockCasts = true
 	// #6592: the cleanup discard is offered cheapest-to-keep first.
 	c.OrderDiscards = true
+	// #8314: priced against the hand the discard keeps.
+	c.CleanupPricesKeptHand = true
 	// The London mulligan's bottom keeps the opening's ramp.
 	c.OpeningBottom = true
 	c.OpeningBottomSpells = true
@@ -510,6 +534,7 @@ func handBaseline(c *HandConfig) {
 	c.ShortPaysPipsOnce = false
 	c.DiscardKeepsLastLand = false
 	c.DiscardSeesDeadCards = false
+	c.DiscardSeesDeadSacrifices = false
 	c.DiscardSeesGains = false
 	c.DiscardSeesCheapFlashback = false
 	c.PriceOpponentDiscards = false
@@ -521,6 +546,7 @@ func handBaseline(c *HandConfig) {
 	c.LeftoverDiscardCasts = false
 	c.LeftoverSpareRockCasts = false
 	c.OrderDiscards = false
+	c.CleanupPricesKeptHand = false
 	c.DiscardBySources = false
 	c.OpeningBottom = false
 	c.OpeningBottomSpells = false

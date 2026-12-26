@@ -14,7 +14,8 @@ import (
 func TestBlocks7636Positions(t *testing.T) {
 	off := map[string]func(*heuristic.Config){
 		"judged-02de36a7-1645-s1": func(c *heuristic.Config) { c.BlockOwnDeathTokens = false },
-		"judged-ef9d7636-1151-s3": func(c *heuristic.Config) { c.BlockCashesCards = false },
+		// #8175's BlockChumpBeforeUntap chumps the Crook there too: both go off.
+		"judged-ef9d7636-1151-s3": func(c *heuristic.Config) { c.BlockCashesCards, c.BlockChumpBeforeUntap = false, false },
 	}
 	seen := 0
 	for _, p := range loadStrength(t) {

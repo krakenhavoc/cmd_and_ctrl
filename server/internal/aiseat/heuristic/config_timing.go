@@ -57,6 +57,13 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:WaitForMainFromHand`.
 	WaitForMainFromHand bool
+	// WaitForMainFromGraveyard extends WaitForMain to an instant-speed
+	// activation of a card in the bot's own graveyard that costs mana
+	// (waitmain_graveyard.go): Skeleton Crew's {5}{B} return in the bot's
+	// upkeep tapped the mana a Commit at a 16/16 needed, and the bot died
+	// to that creature with Commit in hand. On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:WaitForMainFromGraveyard`.
+	WaitForMainFromGraveyard bool
 	// WaitPastTriggers holds WaitForMain's casts and activations in the
 	// bot's own upkeep and draw step when the stack holds only triggered
 	// abilities that target nothing, as with an empty stack (waitmain.go,
@@ -188,6 +195,17 @@ type TimingConfig struct {
 	// (held_spend.go, #7084). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-instantspendsheld`.
 	InstantKeepsHeldMana bool
+	// TakeKeepsFlashMana extends InstantKeepsHeldMana, in the bot's own
+	// turn, to the flash creature the window holds for the end step before
+	// the bot's next turn (flash_hold.go): a take that would leave it
+	// uncastable waits unless
+	// it is worth more than holdRemovalShare of the held card
+	// (flash_hold_take.go, #8268). Off,
+	// `heuristic-without:TakeKeepsFlashMana`, a held flash card was left
+	// out as "the next window still makes it", so Cemetery Reaper's
+	// activation in the bot's own combat left a held Ancient Stone Idol
+	// uncastable for five rounds.
+	TakeKeepsFlashMana bool
 	// InstantKeepsHeldX makes an instant-speed cast, activation or mana
 	// sink wait when it would shrink the X of a draw held for the end step
 	// before the bot's turn (Pull from Tomorrow) by more than it is worth
@@ -233,6 +251,13 @@ type TimingConfig struct {
 	// #8102): the roll spends none of the held mana, and the turn's free
 	// roll is not thrown away. On in DefaultConfig; off in BaselineConfig.
 	RollDieBeforeHold bool
+	// RollSpareManaDie pays for a planar die roll in the bot's own last
+	// main phase with the lands its turn would otherwise leave untapped
+	// (planar_die_spare.go, #8328): a pass without a hold, no instant or
+	// flash card in hand, N untapped mana lands for the {N} roll, and no
+	// face-up plane declaring a sweep row. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:RollSpareManaDie`.
+	RollSpareManaDie bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -350,6 +375,13 @@ type TimingConfig struct {
 	// cards in its own graveyard, or makes creature tokens while an
 	// item adds mana or cards (activation_own_stack.go, #7671).
 	ActivationWaitsForOwnStack bool
+	// ActivationWaitsForOwnPermanent holds, on the bot's own turn with only
+	// its own items on the stack and one of them a permanent spell, an
+	// activation costing mana: the spell's casts after it are sorcery-speed
+	// and not on offer until it resolves (activation_own_permanent.go,
+	// #8350). Off in BaselineConfig and
+	// `heuristic-without:ActivationWaitsForOwnPermanent`.
+	ActivationWaitsForOwnPermanent bool
 }
 
 // timingDefaults sets the shipped values.
@@ -363,6 +395,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldFlashSacrifice = true
 	// #8102: and the free planar die is rolled before a hold.
 	c.RollDieBeforeHold = true
+	// #8328: and a paid roll with the mana the turn would lose.
+	c.RollSpareManaDie = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -409,6 +443,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldUpChargesRows = true
 	// #7084: an instant-speed spend keeps a held card's mana.
 	c.InstantKeepsHeldMana = true
+	// #8268: and the mana of a held flash creature.
+	c.TakeKeepsFlashMana = true
 	// #6770: an instant-speed spend keeps a held X draw's X.
 	c.InstantKeepsHeldX = true
 	// #7115: a special action does not spend a held answer's mana.
@@ -422,6 +458,8 @@ func timingDefaults(c *TimingConfig) {
 	c.ActivationsWaitForMain = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
+	// data98: and a graveyard card's instant-speed activation.
+	c.WaitForMainFromGraveyard = true
 	// #6719: untargeted triggers on the stack leave nothing to answer.
 	c.WaitPastTriggers = true
 	// #6681: a plus loyalty ability is used in the end step.
@@ -444,6 +482,8 @@ func timingDefaults(c *TimingConfig) {
 	c.SinkWaitsOnOwnStack = true
 	// #7671: weak activations made too early or at too high a price.
 	c.ActivationWaitsForOwnStack = true
+	// #8350: and one that spends a planned cast's mana under its own spell.
+	c.ActivationWaitsForOwnPermanent = true
 }
 
 // timingBaseline turns off what BaselineConfig leaves out.
@@ -461,6 +501,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldInstantPumps = false
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
+	c.RollSpareManaDie = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
@@ -485,6 +526,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.InstantKeepsHeldMana = false
+	c.TakeKeepsFlashMana = false
 	c.InstantKeepsHeldX = false
 	c.HoldUpChargesSpecials = false
 	c.FetchForEndStepDraw = false
@@ -492,6 +534,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
+	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false
 	c.LoyaltyInEndStep = false
 	c.HoldKeepsColours = false
@@ -500,4 +543,5 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldOnLastingMana = false
 	c.SinkWaitsOnOwnStack = false
 	c.ActivationWaitsForOwnStack = false
+	c.ActivationWaitsForOwnPermanent = false
 }

@@ -54,14 +54,15 @@ func init() {
 					return nil
 				}
 				ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-					Chooser:  ctx.Controller(),
-					Source:   ctx.Source(),
-					Question: "Kastral, the Windcrested — you may put a Bird creature card from your hand or graveyard onto the battlefield with a finality counter on it",
-					Cards:    cards,
-					Min:      0,
-					Max:      1,
-					ThenKey:  kastralPut,
-					Asked:    game.NewAskedItem(ctx.Item),
+					Chooser:     ctx.Controller(),
+					Source:      ctx.Source(),
+					Question:    "Kastral, the Windcrested — you may put a Bird creature card from your hand or graveyard onto the battlefield with a finality counter on it",
+					Destination: game.ChooseOntoBattlefield, // #8329
+					Cards:       cards,
+					Min:         0,
+					Max:         1,
+					ThenKey:     kastralPut,
+					Asked:       game.NewAskedItem(ctx.Item),
 				})
 				return nil
 			}),

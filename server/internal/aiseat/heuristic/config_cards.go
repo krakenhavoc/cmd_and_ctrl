@@ -139,6 +139,17 @@ type CardFlowConfig struct {
 	// land is put while lands are wanted (and still put after). Off
 	// (the zero value) prices the prompt as a discard of the named card.
 	PricePutsFromHand bool
+	// PricePutsFromCommandZone reads the bot's own commanders in the
+	// command zone as candidates of such a put (#8324,
+	// put_command_zone.go): The Command Zone's "other players may put
+	// their commander from the command zone onto the battlefield". A
+	// commander named is worth what it adds on the battlefield; one left
+	// keeps nothing, since it stays castable only for its cost and tax.
+	// Off (BaselineConfig and the arena's
+	// `heuristic-without:PricePutsFromCommandZone`) no reader knows the
+	// candidates, so every answer scores the same and the first, "choose
+	// nothing", stands.
+	PricePutsFromCommandZone bool
 	// SearchEnterPayoffs adds, to a card searched for, what the bot's own
 	// declared creature-enter rows pay for its entry and for the creature
 	// tokens it declares, when it comes soon (search_enter_payoff.go,
@@ -176,6 +187,14 @@ type CardFlowConfig struct {
 	// `heuristic-without:PriceSharedDrawEngines`) it is priced as before,
 	// as its controller's alone.
 	PriceSharedDrawEngines bool
+	// PriceSharedDrawCasts charges the bot's own cast of a DrawStepDraws
+	// permanent (Howling Mine, Rites of Flourishing, Kami of the Crescent
+	// Moon) the cards it gives each live opponent over engineTurns turns,
+	// as gifts, less what the bot's draw punishers take from them
+	// (shared_draw_casts.go, #8309). Off (BaselineConfig and
+	// `heuristic-without:PriceSharedDrawCasts`) the cast takes the flat
+	// permanent price, as before.
+	PriceSharedDrawCasts bool
 	// PriceDrawEngines counts what a card-draw engine yields that the
 	// rows above leave out (draw_engines.go, #6719): an `opponent_cast`
 	// row (Rhystic Study) for the bot's own cast and as an opponent's
@@ -476,6 +495,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #8154: and a capped search offers the cards it wants most.
 	c.SearchOrderByPick = true
 	c.PricePutsFromHand = true
+	// #8324: and a put of the bot's own commander from the command zone.
+	c.PricePutsFromCommandZone = true
 	c.SearchEnterPayoffs = true
 	// #8194: and a copy of the card exiled with Mimic Vat.
 	c.PriceExiledCopyTokens = true
@@ -485,6 +506,7 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceEnterExileEach = true
 	// #7717: removing a Howling Mine costs the bot its own cards.
 	c.PriceSharedDrawEngines = true
+	c.PriceSharedDrawCasts = true
 	// #6719: and a draw engine's opponent_cast and draws_at_power rows.
 	c.PriceDrawEngines = true
 	// #6790: the library is a clock.
@@ -613,12 +635,14 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false
+	c.PricePutsFromCommandZone = false
 	c.SearchEnterPayoffs = false
 	c.PriceExiledCopyTokens = false
 	c.PriceBattlefieldTutors = false
 	c.BattlefieldTutorWeight = 0
 	c.PriceEnterExileEach = false
 	c.PriceSharedDrawEngines = false
+	c.PriceSharedDrawCasts = false
 	c.PriceDrawEngines = false
 	c.PriceLibraryClock = false
 	c.DrawsKeepNextTurn = false

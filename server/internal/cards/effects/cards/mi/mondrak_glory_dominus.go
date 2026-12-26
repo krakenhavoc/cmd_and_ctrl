@@ -40,7 +40,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{W/P}{W/P}, Sacrifice two other artifacts and/or creatures: Put an indestructible counter on Mondrak.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{1}{W/P}{W/P}"), effects.SacrificeAnotherN(2, "two other artifacts and/or creatures", effects.Or(effects.Artifact(), effects.Creature()))),
 			Effect:  effects.PutIndestructibleCounterOnSource(),
 		}},

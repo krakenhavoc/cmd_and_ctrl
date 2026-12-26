@@ -194,7 +194,10 @@ func (g *Game) triggerOrderSentenceLocked(w triggerOrderWhy, chooser uuid.UUID) 
 	return "The order of these triggers can change how they resolve."
 }
 
-// whyCardNameLocked is the name of any card the game knows, or "".
+// whyCardNameLocked is the name of any card the game knows, or "". A
+// face-up plane or phenomenon is in the command zone outside the card
+// index, so it is looked up there (#8089): its rows trigger as a
+// permanent's do (CR 901.7), and the sentence names it the same way.
 //
 // Caller must hold g.mu.
 func (g *Game) whyCardNameLocked(id uuid.UUID) string {
@@ -203,6 +206,9 @@ func (g *Game) whyCardNameLocked(id uuid.UUID) string {
 	}
 	if c, ok := g.LookupCardForEffect(id); ok {
 		return whyCardName(c)
+	}
+	if c, ok := g.faceUpPlanarCardLocked(id); ok {
+		return whyCardName(*c)
 	}
 	return ""
 }

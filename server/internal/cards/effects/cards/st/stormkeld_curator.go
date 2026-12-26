@@ -88,14 +88,15 @@ func stormkeldCuratorAsk(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  item.Controller,
-		Source:   host,
-		Question: "Stormkeld Curator — put any number of Aura cards from your graveyard and/or hand onto the battlefield attached to it",
-		Cards:    ids,
-		Min:      0,
-		Max:      len(ids),
-		ThenKey:  stormkeldCuratorPut,
-		Carry:    []uuid.UUID{host},
+		Chooser:     item.Controller,
+		Source:      host,
+		Question:    "Stormkeld Curator — put any number of Aura cards from your graveyard and/or hand onto the battlefield attached to it",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       ids,
+		Min:         0,
+		Max:         len(ids),
+		ThenKey:     stormkeldCuratorPut,
+		Carry:       []uuid.UUID{host},
 	})
 	return nil
 }

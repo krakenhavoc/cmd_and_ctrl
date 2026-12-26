@@ -2748,6 +2748,10 @@ func gameCreator(c Config, w http.ResponseWriter, r *http.Request) error {
 //	?face=<int>              — optional. The printed face being cast
 //	                            (ADR 0034). A modal DFC's back face
 //	                            has its own mana cost.
+//	?fuse=1                   — optional (tap53). A fused cast of a
+//	                            split card with fuse (ADR 0103): both
+//	                            halves' costs, as cast_spell's
+//	                            `fuse: true` pays them (CR 702.102c).
 //	?x=<int>                  — optional. Caller-supplied X value
 //	                            for spells with {X} in their cost.
 //	                            Defaults to 0.
@@ -3109,6 +3113,17 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 			return params, httpError(http.StatusBadRequest, "face must be a non-negative integer")
 		}
 		params.Face = v
+	}
+	// tap53 (#8344): a FUSED cast of a split card (CR 702.102a, ADR
+	// 0103) pays both halves' costs (CR 702.102c). Without it the
+	// preview priced the left half alone and planned a payment one half
+	// short of the cast its button sends.
+	if fs := q.Get("fuse"); fs != "" {
+		v, err := strconv.ParseBool(fs)
+		if err != nil {
+			return params, httpError(http.StatusBadRequest, "fuse must be a boolean")
+		}
+		params.Fuse = v
 	}
 	if os := q.Get("optional_costs"); os != "" {
 		for _, raw := range strings.Split(os, ",") {

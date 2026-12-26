@@ -46,6 +46,9 @@ export interface AutoTapCastParams {
   splicePayments?: SplicePaymentChoice[];
   tapIDs?: string[];
   face?: number;
+  // tap53: a FUSED cast of a split card (ADR 0103) pays both halves'
+  // costs (CR 702.102c). Sent as `fuse=1`; the face stays 0.
+  fuse?: boolean;
   // #1242: the cards and permanents named to the additional cost.
   // They change what the auto-tapper may spend on it — the server will
   // not crack the Eldrazi Spawn a cast offers to Village Rites, so the
@@ -112,6 +115,7 @@ export function castPreviewParams(choices: CastChoices | null | undefined): Auto
   }
   if (choices.tapIDs && choices.tapIDs.length > 0) out.tapIDs = [...choices.tapIDs];
   if (choices.face) out.face = choices.face;
+  if (choices.fuse) out.fuse = true;
   if (choices.sacrificeIDs && choices.sacrificeIDs.length > 0) {
     out.sacrificeIDs = [...choices.sacrificeIDs];
   }
@@ -217,6 +221,7 @@ export function castPreviewParamsFromPayload(
   if (typeof payload.face === "number" && Number.isInteger(payload.face) && payload.face > 0) {
     out.face = payload.face;
   }
+  if (payload.fuse === true) out.fuse = true;
   const sacs = stringIDs(payload.sacrifice_ids);
   if (sacs.length > 0) out.sacrificeIDs = sacs;
   const discards = stringIDs(payload.discard_ids);

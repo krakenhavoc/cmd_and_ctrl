@@ -34,7 +34,7 @@ func init() {
 		OracleID:     "7c2a4fe5-43e8-4e20-bef2-0278d18afc4b",
 		Name:         "Shifting Woodland",
 		Completeness: effects.CompletenessFull,
-		Replacements: []game.ReplacementEffect{effects.EntersTappedUnless(effects.OtherLandsWithSubtypeAtLeast("forest", 1))},
+		Replacements: []game.ReplacementEffect{shiftingWoodlandEntry()},
 		ManaAbilities: []effects.ManaAbility{{
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{G}",
@@ -50,4 +50,13 @@ func init() {
 			Effect: effects.SelfBecomesCopyOfTarget("Shifting Woodland — becomes a copy until end of turn"),
 		}},
 	})
+}
+
+// shiftingWoodlandEntry is "This land enters tapped unless you control a
+// Forest." with the Forest stamped on the row, as a checkland's is, so the
+// card's purpose says when the land enters untapped (#8246).
+func shiftingWoodlandEntry() game.ReplacementEffect {
+	r := effects.EntersTappedUnless(effects.OtherLandsWithSubtypeAtLeast("forest", 1))
+	r.SelfUntappedWithLandTypes = "Forest"
+	return r
 }

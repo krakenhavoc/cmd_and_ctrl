@@ -154,12 +154,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 	// The cleanup-step discard is its own action type, not a pending
 	// choice: pitch whatever the bot wants least.
 	if m.Type == legal.TypeDiscardSelection {
-		var v float64
-		for _, id := range decode[discardSelectionParams](m.Params).CardIDs {
-			// discard_order.go orders the hand by the same price, so
-			// the subset scored highest here is offered first (#6592).
-			v -= st.discardKeepPrice(p.cfg, id)
-		}
+		// discard_order.go orders the hand by the same price, so the
+		// subset scored highest here is offered first (#6592); with
+		// CleanupPricesKeptHand each card is priced against the hand the
+		// subset keeps (#8314, cleanup_kept_hand.go).
+		v := -st.keptHandCost(p.cfg, decode[discardSelectionParams](m.Params).CardIDs)
 		// #7242: what the discard gets the bot (discard_gains.go).
 		v += p.discardGains(st, nil, decode[discardSelectionParams](m.Params).CardIDs)
 		return v, "discard to hand size"
@@ -232,6 +231,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// #7442: "choose a nonbasic land type" for the bot's own lands
 		// (land_type_pick.go).
 		if v, why, ok := st.ownLandTypePickValue(p.cfg, ch, cp.OptionIndex); ok {
+			return v, why
+		}
+		// #8336: High and Dry Black Market's modes and Two Streams
+		// Facility's choice (planar_prompts.go).
+		if v, why, ok := p.planarPromptValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
 		// #6901: a Food or a Treasure (food_treasure.go).
@@ -307,7 +311,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			return v, why
 		}
 	case choiceEntryRiot:
-		return st.riotValue(ch, cp.Apply)
+		return p.riotValue(st, ch, cp.Apply)
 	case choiceTurnSkipOrder:
 		return turnSkipOrderValue(ch, cp.Apply)
 	case choiceDamageAssignment:
@@ -908,6 +912,11 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, ok := p.faceUpGiftValue(st, ch, cp.CardIDs); ok {
 			return v, "turn our own face up for free"
 		}
+		// #8336: Circus of the Sun's return for its power in cards
+		// (planar_prompts.go).
+		if v, ok := p.circusReturnValue(st, ch, cp.CardIDs); ok {
+			return v, "return our flyers for their power in cards"
+		}
 		// #7365: Myr Battlesphere's tap X for X damage (tap_x_hit.go).
 		if v, ok := p.tapXHitValue(st, ch, cp.CardIDs, lookup); ok {
 			return v, "tap X for X damage"
@@ -921,6 +930,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			// #7241: the death payoffs it keeps fire (sacrifice_pick.go).
 			v += p.sacrificePickPayoffs(st, cp.CardIDs)
 			return v, "sacrifice the least"
+		}
+		// #8313: phase out what an opponent threatens (phase_out_pick.go).
+		if v, ok := p.phaseOutPickValue(st, ch, cp.CardIDs); ok {
+			return v, "phase out what is threatened"
 		}
 		// #4683: a blight's pick puts -1/-1 counters on the named
 		// creature. Give them to the creature they cost least.
@@ -1161,6 +1174,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		}
 		// #6920: Rhystic Study's "draw a card?" (may_draw.go).
 		if v, why, ok := p.mayDrawAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
+			return v, why
+		}
+		// #8331: City Hall's Treasures, heads-up (attack_bar_offer.go).
+		if v, why, ok := p.attackBarOfferAnswer(st, ch, cp.Apply != nil && *cp.Apply); ok {
 			return v, why
 		}
 		// #7617: Charismatic Conqueror's "tap it?" (tap_offer.go).

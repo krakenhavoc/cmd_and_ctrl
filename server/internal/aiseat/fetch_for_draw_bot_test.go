@@ -27,7 +27,9 @@ func TestHeuristicSeatFetchesForFactOrFiction(t *testing.T) {
 		t.Errorf("the bot made %v, want the Strand and then Fact or Fiction", got)
 	}
 	off := on
-	off.FetchForEndStepDraw = false
+	// #8239's FetchCountsItsLand cracks the Strand for its own land here,
+	// and Fact or Fiction follows; off, the board is the draw's alone.
+	off.FetchForEndStepDraw, off.FetchCountsItsLand = false, false
 	if got := fetchForDrawEndStep(t, off); slices.Contains(got, "Cast Fact or Fiction") {
 		t.Errorf("with FetchForEndStepDraw off the bot made %v; this board no longer shows the problem", got)
 	}

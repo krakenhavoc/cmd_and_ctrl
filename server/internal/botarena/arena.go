@@ -7268,10 +7268,15 @@ type GameResult struct {
 	Seats  []SeatResult `json:"seats"`
 	Turns  int          `json:"turns"`
 	State  game.State   `json:"state"`
-	// Winner is the POSITION of the single survivor, or -1 when the
-	// game ended without one (turn budget, wall clock, stall, or a
-	// genuine multi-survivor end).
-	Winner  int           `json:"winner"`
+	// Winner is the POSITION of the single survivor, or of the one
+	// player an effect made win with others still in the game (#8316),
+	// or -1 when the game ended without one (turn budget, wall clock,
+	// stall, a draw, or several winners at once).
+	Winner int `json:"winner"`
+	// Winners is every winning position when several players won the
+	// game at once (Team-Up!, Princess Twilight Sparkle); Winner is then
+	// -1 (#8316, effect_winner.go). Empty otherwise.
+	Winners []int         `json:"winners,omitempty"`
 	Elapsed time.Duration `json:"elapsed_ns"`
 	// Stalled is true when the table stopped committing moves. It is
 	// REPORTED, not fatal: a stalled game still played twenty turns
@@ -7307,6 +7312,9 @@ type GameResult struct {
 
 // WinnerLabel is the tally key of the winning spec, or "" for none.
 func (r GameResult) WinnerLabel() string {
+	if r.Winner < 0 && len(r.Winners) > 0 {
+		return r.sharedWinnerLabel()
+	}
 	for _, s := range r.Seats {
 		if s.Position == r.Winner {
 			return s.Spec.Label()
@@ -7529,17 +7537,13 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 	snap := g.Snapshot()
 	res.State, res.Turns, res.Elapsed = snap.State, snap.Turn.Round, time.Since(started)
 	g.ReadSnapshot(func() {
-		live, alive := -1, 0
 		for i, p := range g.Seats {
 			seats[i].Life, seats[i].Eliminated = p.Life, p.Eliminated
 			seats[i].LossCause = string(p.LossCause)
-			if !p.Eliminated {
-				live, alive = i, alive+1
-			}
 		}
-		if alive == 1 {
-			res.Winner = live
-		}
+		// #8316 (effect_winner.go): the last seat standing, or the
+		// player an effect made win.
+		res.Winner, res.Winners = resultWinners(g.Seats, g.Outcome)
 	})
 	for i := range seats {
 		seats[i].Runner = runners[i].Stats()

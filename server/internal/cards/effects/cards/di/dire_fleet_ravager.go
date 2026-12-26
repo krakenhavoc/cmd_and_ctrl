@@ -22,6 +22,8 @@ func init() {
 		Name:            "Dire Fleet Ravager",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"menace", "deathtouch"},
+		// #8333: what the enters trigger takes from each player's life.
+		Purpose: game.Purpose{EachPlayerLosesLifeShare: 3},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Dire Fleet Ravager — each player loses a third of their life, rounded up",
 				effects.Cmdr2B05EachPlayerLosesAThirdOfTheirLife),

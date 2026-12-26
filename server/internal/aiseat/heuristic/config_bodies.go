@@ -637,6 +637,15 @@ type BodyConfig struct {
 	// and the arena's `heuristic-without:AnimateNeedsUntapped`) the row
 	// keeps ActivateBase.
 	AnimateNeedsUntapped bool
+	// PriceLandAnimation prices a creature land's own animation row by
+	// the fight the new creature makes (land_animate.go, #8351, #8352):
+	// in the bot's own precombat main phase and beginning of combat, the
+	// animated land's best attack; in an opponent's declare attackers
+	// step, shieldLethalSave when the land as one more blocker turns
+	// lethal combat damage into damage the bot survives. Off (the
+	// baseline and `heuristic-without:PriceLandAnimation`) the row keeps
+	// the flat ActivateBase, the turn's last mana sink.
+	PriceLandAnimation bool
 	// PriceXPumps reads a benefit until end of turn whose power or
 	// toughness is the announced X (TargetPurpose.PumpPowerIsX and
 	// PumpToughnessIsX, #4976, pump_x.go) at the move's X: Tyvar's Stand
@@ -1057,6 +1066,8 @@ func bodyDefaults(c *BodyConfig) {
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
 	c.AnimateNeedsUntapped = true
+	// #8351, #8352: a creature land animates to attack or to block lethal.
+	c.PriceLandAnimation = true
 	// #7041: populate and proliferate.
 	c.PricePopulateProliferate = true
 	c.PopulateMakesNewToken = true
@@ -1225,6 +1236,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
 	c.AnimateNeedsUntapped = false
+	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.
 	c.PriceXPumps = false
 	c.PricePopulateProliferate = false

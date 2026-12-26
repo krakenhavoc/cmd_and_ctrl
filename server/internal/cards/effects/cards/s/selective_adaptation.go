@@ -132,16 +132,17 @@ func selectiveAdaptationStep(ctx *effects.Context, revealed, chosen []uuid.UUID,
 		return selectiveAdaptationFinish(ctx, revealed, chosen, perms[0])
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Selective Adaptation — put one of the chosen cards onto the battlefield (the other chosen cards go into your hand)",
-		Cards:    perms,
-		Min:      1,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  selectiveAdaptationBattlefield,
-		Carry:    selectiveAdaptationEncode(revealed, chosen),
-		Asked:    game.NewAskedItem(ctx.Item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Selective Adaptation — put one of the chosen cards onto the battlefield (the other chosen cards go into your hand)",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       perms,
+		Min:         1,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     selectiveAdaptationBattlefield,
+		Carry:       selectiveAdaptationEncode(revealed, chosen),
+		Asked:       game.NewAskedItem(ctx.Item),
 	})
 	return nil
 }

@@ -96,6 +96,7 @@ PurposeView.drawer_any_player
 PurposeView.drawer_loses_life
 PurposeView.draws_at_power
 PurposeView.each_player_draws_x
+PurposeView.each_player_loses_life_share
 PurposeView.entering_counters
 PurposeView.entering_damage
 PurposeView.enters_draws_with pending
@@ -165,6 +166,7 @@ PurposeView.untaps_lands
 PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
 PurposeView.upkeep_sacrifices_self_without_creature
+PurposeView.ventures
 RematchView.accepted
 RematchView.left
 ReplayAnnotation

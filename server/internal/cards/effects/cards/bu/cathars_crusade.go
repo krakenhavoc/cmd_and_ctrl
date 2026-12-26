@@ -19,6 +19,10 @@ import (
 // printed. Counters go through AddCounter, so Doubling Season and
 // Hardened Scales apply to each one.
 //
+// The row is a Do of CounterOnEachCreatureYouControl (#8341), which
+// declares its footprint, so tokens entering beside Soul Warden or
+// Impact Tremors don't ask for a trigger order.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -26,9 +30,7 @@ func init() {
 		Name:         "Cathars' Crusade",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.CreatureEnteredUnderYourControl, "Cathars' Crusade — a +1/+1 counter on each creature you control", func(g *game.Game, item *game.StackItem) error {
-				return effects.B11PutCountersOnEachCreatureYouControl(g, item, 1)
-			}),
+			effects.On(game.EventETB, effects.CreatureEnteredUnderYourControl, "Cathars' Crusade — a +1/+1 counter on each creature you control", effects.Do(effects.CounterOnEachCreatureYouControl{N: 1})),
 		},
 	})
 }

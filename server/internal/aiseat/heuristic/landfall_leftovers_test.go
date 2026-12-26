@@ -169,8 +169,15 @@ func TestAFetchPaysTheLandfallPayoffs(t *testing.T) {
 	bare, bareOff := fetchRank(t, cfg, misty), fetchRank(t, off, misty)
 	with, withOff := fetchRank(t, cfg, misty, tatyova(cardID(2), 0)), fetchRank(t, off, misty, tatyova(cardID(2), 0))
 	t.Logf("Misty: %.2f / %.2f bare (on / off), %.2f / %.2f with Tatyova", bare, bareOff, with, withOff)
-	if bare != bareOff || bare != cfg.ActivateBase {
-		t.Errorf("a fetch with no payoff is %.2f on and %.2f off, want the flat %.2f", bare, bareOff, cfg.ActivateBase)
+	// #8239 (fetch_own_land_test.go): FetchCountsItsLand adds the land
+	// the fetch puts down; without it the fetch is the flat price.
+	plain := cfg
+	plain.FetchCountsItsLand = false
+	if barePlain := fetchRank(t, plain, misty); barePlain != bareOff || barePlain != cfg.ActivateBase {
+		t.Errorf("a fetch with no payoff is %.2f on and %.2f off, want the flat %.2f", barePlain, bareOff, cfg.ActivateBase)
+	}
+	if bare <= cfg.ActivateBase {
+		t.Errorf("a fetch with no payoff is %.2f with FetchCountsItsLand, want its land above the flat %.2f", bare, cfg.ActivateBase)
 	}
 	if bare <= cfg.PassThreshold {
 		t.Errorf("a fetch with no payoff %.2f is under PassThreshold: it would stop being cracked", bare)

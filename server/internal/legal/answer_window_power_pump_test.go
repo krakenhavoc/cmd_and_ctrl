@@ -45,7 +45,8 @@ func pumpRelic(name string, team bool, p game.Pump) game.Card {
 
 func TestAnswersNowPowerOnlyPumpMatchesOnlyWherePowerCounts(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
-	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
+	// #8281: a damage sweep, which toughness answers.
+	pyroclasm := game.Card{Name: "Pyroclasm", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: oraclePyroclasmPS}
 	mystery := game.Card{Name: "Mystery Sorcery", TypeLine: "Sorcery", ManaCost: "{2}{B}"}
 
 	type rows struct{ power, team, full, keyword uuid.UUID }
@@ -77,7 +78,7 @@ func TestAnswersNowPowerOnlyPumpMatchesOnlyWherePowerCounts(t *testing.T) {
 			pushSpellAW(b.g, b.active, mystery)
 		}), false, true},
 		{"an opponent's declared creature sweep", onTheirMain(func(t *testing.T, b *kindBoard) {
-			pushSpellAW(b.g, b.active, wrath)
+			pushSpellAW(b.g, b.active, pyroclasm)
 		}), false, true},
 		{"an opponent's Murder on your creature", onTheirMain(func(t *testing.T, b *kindBoard) {
 			pushSpellAW(b.g, b.active, murder, game.TargetRef{Kind: game.TargetCard, ID: b.bear})

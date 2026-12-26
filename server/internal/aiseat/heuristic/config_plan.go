@@ -66,6 +66,12 @@ type PlanConfig struct {
 	// BaselineConfig and the arena's
 	// `heuristic-without:PlanHandDiscardsLast`.
 	PlanHandDiscardsLast bool
+	// PlanStormLast puts a spell with storm (Purpose.Storm) after the
+	// turn plan's other casts, so each one cast before it is a copy
+	// (plan_storm.go, #8330: Elemental Eruption cast before Winged Boots
+	// made one Dragon, not two). Off (BaselineConfig and
+	// `heuristic-without:PlanStormLast`) §4's order takes it by value.
+	PlanStormLast bool
 	// FlashBeforeSearch casts a flash permanent that pays out whenever an
 	// opponent searches their library (Archivist of Oghma) in response to
 	// an opponent's search on the stack, priced with what it gives, rather
@@ -298,6 +304,13 @@ type PlanConfig struct {
 	// the Treasure. Off (the baseline) the plan counts no such mana, and
 	// the bot cast the dearer creature and stranded the Innkeeper.
 	PlanEnterTreasures bool
+	// TakeKeepsExpiringCast (judged81, expiring_cast.go): on the bot's own
+	// turn, a take that would leave a cast whose grant ends this turn
+	// unpayable makes that cast instead, when it is worth more than half
+	// the take. Off (the baseline and
+	// `heuristic-without:TakeKeepsExpiringCast`) Nevinyrral's Disk took
+	// the mana of a Commander's Sphere that left exile at the turn's end.
+	TakeKeepsExpiringCast bool
 }
 
 // planDefaults sets the shipped values.
@@ -346,6 +359,7 @@ func planDefaults(c *PlanConfig) {
 	c.PriceFirstMainRows = true
 	// #7634: the rest of the hand before Windfall.
 	c.PlanHandDiscardsLast = true
+	c.PlanStormLast = true
 	// #6696: Archivist of Oghma in response to a search.
 	c.FlashBeforeSearch = true
 	c.DeckingMillBeforeMain = true
@@ -373,6 +387,8 @@ func planDefaults(c *PlanConfig) {
 	c.PlanLandfallTwoTurns = true
 	// #7871: Prosperous Innkeeper's Treasure pays for the next cast.
 	c.PlanEnterTreasures = true
+	// judged81: a cast its grant ends this turn goes before one from hand.
+	c.TakeKeepsExpiringCast = true
 }
 
 // planBaseline turns off what BaselineConfig leaves out.
@@ -407,6 +423,7 @@ func planBaseline(c *PlanConfig) {
 	c.LoyaltyBeforeCast = false
 	c.PriceFirstMainRows = false
 	c.PlanHandDiscardsLast = false
+	c.PlanStormLast = false
 	c.FlashBeforeSearch = false
 	c.DeckingMillBeforeMain = false
 	c.RampCreatureWaits = false
@@ -420,4 +437,5 @@ func planBaseline(c *PlanConfig) {
 	c.PlanDiscountTwoTurns = false
 	c.PlanLandfallTwoTurns = false
 	c.PlanEnterTreasures = false
+	c.TakeKeepsExpiringCast = false
 }

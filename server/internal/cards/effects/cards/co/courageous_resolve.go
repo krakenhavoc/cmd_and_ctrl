@@ -32,6 +32,8 @@ func init() {
 			Draws:   1,
 			Answers: game.AnswerProtect,
 			Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "protection")),
+			// #8286: the fateful hour, for the bot.
+			CantLoseAtLife: 5,
 		},
 		Targets: effects.TargetCreature("up to one target creature you control", effects.YouControl()).WithCount(0, 1),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

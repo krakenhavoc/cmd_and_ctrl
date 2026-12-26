@@ -4968,12 +4968,119 @@ reads either. An opponent's such trigger aimed at your item is read as a
 Counterspell at it is: it matches `protect`, and only a row that makes
 spells uncounterable answers it. It also stops counting as a harmless item
 for #7173's and #7906's buried readings. A face-down permanent's ward {2}
-is a keyed body with no catalog row and is not read yet. The hold-priority
-toggle, the stops grid and manual priority are unchanged.
+is a keyed body with no catalog row, so it is read by its body key,
+`game.FaceDownWardBodyKey` (#8269). The hold-priority toggle, the stops
+grid and manual priority are unchanged.
 
 **Tests.** `TestAnswersNowProtectUnderATriggerThatCountersYourSpell`
 (internal/legal) fails on develop: Veil of Summer reads `true` under a ward
-trigger and under Vexing Bauble's trigger at your spell, and `false` under a
-ward trigger at another opponent's spell. Teferi's Protection and Heroic
+trigger, a face-down permanent's ward {2} and Vexing Bauble's trigger at
+your spell, and `false` under a ward trigger at another opponent's spell. Teferi's Protection and Heroic
 Intervention read `false` throughout. Server-side only; no wire or snapshot
 change.
+
+### Amendment of 2026-12-25 (#8281): a pump or a fog answers only a sweep that deals damage or cuts toughness
+
+**Context.** #7704 narrowed `survive` by what a sweep does (`Sweep.How`), but
+`pump` and `prevent` still matched under every sweep. Power and toughness save
+a creature only from damage or a toughness cut (CR 704.5f, 704.5g), and a
+prevention effect stops only damage (CR 615). pass54's audit saw Steel
+Overseer's +1/+1 counters held at `answers_now: true` under an opponent's
+Elspeth, Sun's Champion −3, "Destroy all creatures with power 4 or greater",
+where a counter can only push your creatures into the sweep.
+
+**Decision.** `sweepSavingKinds` leaves `pump` out of the saving kinds for a
+sweep whose every declared `How` is destroy, exile or bounce. It leaves
+`prevent` out for one whose every `How` is destroy, exile, bounce or a -X/-X
+cut. `sweepReach`, which lets a self-counters row (#7227) match under a
+sweep, is set only by a sweep that keeps `pump`. Damage sweeps, undeclared
+sweeps and untargeted spells that declare no sweep are unchanged. A sacrifice
+sweep (an edict) is unchanged too, because what answers an edict waits on
+#7915. The hold-priority toggle, the stops grid and manual priority are
+unchanged.
+
+**Tests.** `TestAnswersNowPumpReadsWhatASweepDoes` (internal/legal) fails on
+develop: Steel Overseer and Evolution Witness's adapt are `false` under Day of
+Judgment and `true` under Pyroclasm. #7704's table
+(`TestAnswersNowSurviveReadsWhatASweepDoes`) now expects the new kinds. The
+change is server-side only, with no wire or snapshot change.
+
+### Amendment of 2026-12-25 (#8347): after first-strike damage, only creatures still to deal damage keep combat answers
+
+**Problem.** The first-strike damage step matched combat the way declare
+blockers does: a creature of yours blocking or blocked matched `protect`,
+`survive`, `sac_outlet` and `prevent`, and an unblocked attacker at you
+matched `protect` and `prevent`. After that step's damage, though, only
+creatures that had neither first strike nor double strike as it began, and
+creatures with double strike, deal combat damage again (CR 510.4). So when
+your first striker had killed its blocker, when your blocker had survived a
+first striker without double strike, or when a first striker had already
+hit you unblocked, Selfless Spirit, a regeneration row or a Fog was
+`answers_now: true` with nothing left for it to answer. pass56 counted 27
+such stops in 16 games and the bot used none of them.
+
+**Decision.** In the first-strike damage step, a creature of the seat's
+counts for the saving kinds only while a creature it fights (an attacker
+it blocks, or a creature blocking it) is still to deal regular combat
+damage. An unblocked attacker at the seat counts for `protect` and
+`prevent` only while it is still to deal regular damage. `pump` and
+`combat_grant` match while a creature of the seat's in combat is either
+still in danger or still to deal damage itself. "Still to deal regular
+damage" is the engine's own record (`Game.DealsRegularCombatDamageForEffect`,
+which reads `participatesInStepLocked`), so a creature that loses first
+strike in the window still counts. Declare blockers is unchanged. Owner
+answer 4 ("Sacrifice this creature" on an attacking or blocking creature),
+an opponent's item on the stack, the hold-priority toggle, the stops grid
+and manual priority are unchanged.
+
+**Tests.** `TestAnswersNowFirstStrikeDone` (internal/legal) fails on
+develop. Your first striker that killed its blocker matches nothing, and
+an opponent's first striker that hit you unblocked matches nothing. A
+double striker keeps `pump` and `combat_grant`, a first striker whose
+blocker survived keeps every kind, and a regular attacker beside the first
+striker keeps `protect` and `prevent`. `TestAnswersNowByKind`'s new case
+reads your blocker after a first striker as `pump` and `combat_grant`
+only. The smart-pass agreement fixture gains
+`first_strike_step_your_blocker_survive_done` (pass), and its blocker
+frame now faces a double striker. Server-side only; no wire or snapshot
+change.
+
+### Amendment of 2026-12-25 (#8356): a blocked or blocking creature is in danger only while its fight could kill it
+
+**Problem.** In declare blockers and the first-strike damage step, a
+creature of yours that was blocking or blocked matched `protect`,
+`survive`, `sac_outlet` and `prevent`, whatever it fought. Edgar Markov
+(8/8) blocked by a 1/1 held Viscera Seer, and an Archangel of Thune blocked
+by a 2/2 Wolf held Teferi's Protection. A save, a sacrifice outlet or a fog
+for a creature the fight can't kill answers nothing in that combat.
+
+**Decision.** In both steps, a creature of the seat's that is blocking or
+blocked counts for those four kinds only while the creatures it fights
+could deal it lethal combat damage (`Game.CombatCouldBeLethalForEffect`).
+Those creatures are the attackers it blocks, or the creatures blocking
+it. Each one counts at its full combat damage, as if it assigned all of
+it to this creature, so a split among blockers (CR 510.1c) never
+undercounts. It counts once per damage step still to come: twice for
+double strike and three times for triple strike in declare blockers, and
+after first-strike damage only for a creature still to deal regular
+damage (#8347). Any damage from a deathtouch source is lethal
+(CR 702.2c). Damage already marked counts against the threshold
+(CR 704.5g). Prevention and protection aren't read, so a creature they
+would save still keeps the stop. The board is read as it is: a pump or a
+keyword an opponent gives one of those creatures goes on the stack, and
+the seat gets priority again in the same step once it resolves
+(CR 117.3b, 117.4), so the read is made again then. Unchanged: `pump` and
+`combat_grant`, the unblocked-attacker reads (#7261, #7702), owner
+answer 4 (ADR 0142; `ownBlocked` still holds every blocked attacker,
+#7300), the Ballista rule (#7457), an opponent's item on the stack, the
+hold-priority toggle, the stops grid and manual priority.
+
+**Tests.** `TestAnswersNowCombatLethal` (internal/legal) fails on
+develop: your 5/5 blocking a 2/2, your 5/5 blocked by a 2/2 and by a 0/4
+wall match only `pump` and `combat_grant`. An even trade, a deathtoucher,
+a double striker and a bigger blocker keep every kind.
+`TestAnswersNowCombatLethalTwoBlockers` adds two blockers' damage, and
+`TestAnswersNowCombatLethalKeepsOwnerAnswer4` keeps Ranger-Captain's
+self-sacrifice. `TestAnswersNowProtectWithABlockToo`'s attacker gains
+deathtouch so its blocker is still in danger. Server-side only; no wire or
+snapshot change.

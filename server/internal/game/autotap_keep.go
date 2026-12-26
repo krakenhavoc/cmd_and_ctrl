@@ -67,6 +67,19 @@ func autoTapKeepRank(c *Card) int8 {
 			return keepUtility
 		}
 	}
+	// tap51 (#8275): a mana row with a mana cost and a computed output
+	// (Nykthos's devotion, Cabal Stronghold's basic Swamps, Crypt of
+	// Agadeem's graveyard) is the land's use besides its plain row. A
+	// {1} paid with Nykthos's {C} beside three Islands at devotion 4
+	// leaves 3 mana where an Island leaves 4: the Islands can no longer
+	// fund the {2}. Ranked as a utility land, so a plain source pays
+	// first; a filter land's fixed output is not computed and keeps
+	// its rank.
+	for _, ab := range manaAbilitiesOf(c) {
+		if ab.ManaCost != "" && ab.ProducedFunc != nil {
+			return keepUtility
+		}
+	}
 	return keepPlain
 }
 

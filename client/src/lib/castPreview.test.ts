@@ -154,6 +154,20 @@ describe("the preview and the cast name the same cast", () => {
   });
 });
 
+describe("a fused split cast (tap53)", () => {
+  // CR 702.102c: a fused cast pays both halves, so the retry's preview
+  // has to be told the cast is fused, as the pickers' preview is.
+  it("carries fuse to the preview, both ways", () => {
+    const choices: CastChoices = { fuse: true };
+    expect(castPreviewParams(choices)).toEqual({ fuse: true });
+    const payload: Record<string, unknown> = { instance_id: "turn-burn" };
+    applyCastChoices(payload, choices);
+    expect(payload.fuse).toBe(true);
+    expect(castPreviewParamsFromPayload(payload)).toEqual(castPreviewParams(choices));
+    expect(castPreviewParamsFromPayload({ fuse: "yes" })).toEqual({});
+  });
+});
+
 describe("splice payments (#4159)", () => {
   const choices: CastChoices = {
     splices: ["talon"],

@@ -20,9 +20,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:        "0e3f9345-d986-4d60-a343-45598ab59aff",
-		Name:            "Nadaar, Selfless Paladin",
-		Completeness:    effects.CompletenessFull,
+		OracleID:     "0e3f9345-d986-4d60-a343-45598ab59aff",
+		Name:         "Nadaar, Selfless Paladin",
+		Completeness: effects.CompletenessFull,
+		// #8338: it ventures into the dungeon once.
+		Purpose:         game.Purpose{Ventures: 1},
 		PrintedKeywords: []string{"vigilance"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersOrAttacks(effects.VentureLabel("Nadaar, Selfless Paladin"), effects.Venture),

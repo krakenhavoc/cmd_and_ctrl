@@ -32,6 +32,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		// #7213: the trigger's target takes the cast spell's mana value in
 		// damage, which the bot reads to price only what that damage kills.
+		// #8273: it fires on each spell an opponent casts, so a caster
+		// reads the damage its own cast may take.
 		Triggered: []game.TriggeredAbility{effects.TriggerWithPurpose(game.TriggeredAbility{
 			Watches: []game.EventKind{game.EventCast},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
@@ -49,6 +51,9 @@ func init() {
 				return item
 			},
 			Effect: effects.DealAmountFromParamsToFirstTarget,
-		}, effects.ForTargets(game.TargetPurpose{Slot: 0, DamageIsCastMV: true}))},
+		}, game.Purpose{
+			Fires:   game.FiresOpponentCast,
+			Targets: game.ForTargets(game.TargetPurpose{Slot: 0, DamageIsCastMV: true}),
+		})},
 	})
 }

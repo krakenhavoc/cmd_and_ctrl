@@ -70,7 +70,14 @@ type heldCard struct {
 	card uuid.UUID
 	zone ZoneKind
 
-	cost   ParsedCost
+	cost ParsedCost
+	// alts is what the card's other faces cost, each one it may be cast
+	// as from its zone right now (tap53, #8345): an adventure's
+	// instant half, a split card's right half, a modal DFC's spell back
+	// face, a prototype's inset. The card stays castable when any of
+	// them is payable (heldJudge.payable). Nil for a single-faced card,
+	// an ability, and a card cast from the graveyard or exile.
+	alts   []ParsedCost
 	colors [5]bool
 	// tapSelf is the permanent a held ability's cost taps (tap24): it
 	// must stay untapped, and it can't pay toward its own cost. Nil for a
@@ -123,19 +130,40 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			} else if c.ManaCost == "" {
 				continue
 			}
-			if !g.heldCastableLocked(controller, &c, z.Kind) {
-				continue // #7678: not before the player's permanents untap
+			// tap53 (#8345): the card's other faces, each at its own price
+			// and its own timing.
+			var alts []ParsedCost
+			altsNow := false
+			if !offHand {
+				alts, altsNow = g.heldOtherFacesLocked(controller, &c, z.Kind)
 			}
-			parsed, ok := pricer.cost(&c, z.Kind)
-			if !ok {
-				continue
+			h := heldCard{card: c.InstanceID, zone: z.Kind}
+			front := g.heldCastableLocked(controller, &c, z.Kind) // #7678: not before the player's permanents untap
+			if front {
+				if parsed, ok := pricer.cost(&c, z.Kind); ok {
+					h.cost = parsed.unfolded()
+					h.cost.XSlots = 0
+					h.now = g.heldNowLocked(controller, &c, z.Kind)
+				} else {
+					front = false
+				}
 			}
-			h := heldCard{card: c.InstanceID, zone: z.Kind, cost: parsed.unfolded(), now: g.heldNowLocked(controller, &c, z.Kind)}
-			h.cost.XSlots = 0
-			for _, r := range h.cost.Required {
-				for _, opt := range r.Options {
-					if k := strings.Index("WUBRG", opt); len(opt) == 1 && k >= 0 {
-						h.colors[k] = true
+			if !front {
+				if len(alts) == 0 {
+					continue
+				}
+				h.cost, alts = alts[0], alts[1:]
+			}
+			h.alts = alts
+			h.now = h.now || altsNow
+			pips := false
+			for _, cost := range append([]ParsedCost{h.cost}, h.alts...) {
+				pips = pips || len(cost.Required) > 0 || (cost.Generic > 0 && restricted.admits(c, z.Kind))
+				for _, r := range cost.Required {
+					for _, opt := range r.Options {
+						if k := strings.Index("WUBRG", opt); len(opt) == 1 && k >= 0 {
+							h.colors[k] = true
+						}
 					}
 				}
 			}
@@ -144,7 +172,7 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 			// Only a cost of generic mana alone is indifferent to which
 			// sources are left, unless restricted mana may pay for it
 			// (tap44, heldRestricted).
-			if len(h.cost.Required) > 0 || (h.cost.Generic > 0 && restricted.admits(c, z.Kind)) {
+			if pips {
 				out = append(out, h)
 			}
 		}
@@ -367,12 +395,17 @@ func (j *heldJudge) payable(h heldCard, out map[uuid.UUID]bool) bool {
 		_, _, ok := j.g.autoTapPairedLocked(j.controller, pairedAsk{shorts: []ParsedCost{c}, p: p, cost: c, probe: true}, out, wish)
 		return ok
 	}
-	costs := []ParsedCost{h.cost}
+	// tap53 (#8345): any face the card may be cast as.
+	faces := append([]ParsedCost{h.cost}, h.alts...)
+	costs := faces
 	if h.now && j.useFloat && len(j.float) > 0 {
 		// #7905 (owner decision, 2026-12-24): the mana this payment
 		// leaves floating pays toward a held card the player could cast
 		// before the step ends (CR 500.4).
-		costs = append(costs, lessFloat(h.cost, j.float)...)
+		costs = append([]ParsedCost(nil), faces...)
+		for _, face := range faces {
+			costs = append(costs, lessFloat(face, j.float)...)
+		}
 	}
 	for _, cost := range costs {
 		if cost.Generic == 0 && len(cost.Required) == 0 {
@@ -423,6 +456,8 @@ func (j *heldJudge) together(alone []heldCard, out map[uuid.UUID]bool) int {
 	sort.SliceStable(cards, func(a, b int) bool { return cards[a].cost.ManaValue() < cards[b].cost.ManaValue() })
 	sum := cards[0]
 	sum.cost.Required = append([]ColorRequirement(nil), sum.cost.Required...)
+	// A sum is of the costs counted, not of any other face (tap53).
+	sum.alts = nil
 	n++
 	for i, h := range cards[1:] {
 		if i+1 >= heldTogetherCap {
@@ -530,7 +565,11 @@ type heldScore struct {
 	// or a mana creature is not tapped now to spare life on a held card
 	// that may never be cast.
 	painless int
-	left     int // mana the untapped sources can still make (#6933)
+	// faces is how many faces of the held cards that have more than one
+	// are payable, each face counted (tap53, #8345): Fire // Ice
+	// payable as Fire and as Ice counts 2. Zero when none has more.
+	faces int
+	left  int // mana the untapped sources can still make (#6933)
 	// restricted is the mana the untapped sources could add only to some
 	// spells (Ancient Ziggurat's, tap17 #7325): it breaks a tie in left.
 	restricted int
@@ -570,6 +609,9 @@ func (a heldScore) better(b heldScore) bool {
 	}
 	if a.painless != b.painless {
 		return a.painless > b.painless
+	}
+	if a.faces != b.faces {
+		return a.faces > b.faces
 	}
 	if a.left != b.left {
 		return a.left > b.left
@@ -693,7 +735,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
 		}
-		for k, n := range colorPips(h.cost) {
+		for k, n := range heldColorPips(h) {
 			pips[k] += n
 		}
 		snowPips += snowPipCount(h.cost)
@@ -732,6 +774,7 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	// tap48: last, as it spends the most solves: which of them the
 	// sources left pay for without life.
 	sc.painless = j.heldPainlessCount(alone, out, sources)
+	sc.faces = j.facesPayable(out)
 	counted := map[uuid.UUID]bool{}
 	var makes [5]int
 	byColor := map[uuid.UUID][5]bool{}
@@ -830,7 +873,15 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 		sources: heldSourceMemo(g, wish), paid: &short}
 	best := plan
 	bestScore, bestThrift := j.judge(plan, sources)
-	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.painless == len(held) && bestScore.keep == 0 && !over {
+	// tap53 (#8345): and, beside a held card with more than one face, as
+	// many of its faces payable as the untapped board pays.
+	boardFaces := 0
+	if heldHasFaces(held) {
+		boardFaces, _ = j.boardFaces(sources)
+		bestScore, bestThrift = j.judge(plan, sources)
+	}
+	if bestScore.payable == len(held) && bestScore.together == len(held) && bestScore.painless == len(held) && bestScore.keep == 0 && !over &&
+		bestScore.faces >= boardFaces {
 		return plan
 	}
 	firstThrift := bestThrift
@@ -868,7 +919,7 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	// moved. Swapping one planned permanent for one specific unplanned one
 	// (a Forest for Arch of Orazca, a Swamp for the Plains a held Doomed
 	// Traveler needs) reaches the plan a player paying by hand would pick.
-	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.painless < sc.payable || sc.keep > 0 {
+	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.painless < sc.payable || sc.keep > 0 || sc.faces < boardFaces {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
 	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)

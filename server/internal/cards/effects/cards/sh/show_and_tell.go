@@ -51,16 +51,17 @@ func showAndTellAskNext(ctx *effects.Context, order, picks []uuid.UUID) error {
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:  player,
-			Source:   item.SourceCardID,
-			Question: "Show and Tell — you may put an artifact, creature, enchantment, or land card from your hand onto the battlefield",
-			Cards:    candidates,
-			Min:      0,
-			Max:      1,
-			ThenKey:  showAndTellPick,
-			LiveZone: game.ZoneHand,
-			Carry:    effects.PackIDLists(order[i+1:], picks),
-			Asked:    game.NewAskedItem(item),
+			Chooser:     player,
+			Source:      item.SourceCardID,
+			Question:    "Show and Tell — you may put an artifact, creature, enchantment, or land card from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       candidates,
+			Min:         0,
+			Max:         1,
+			ThenKey:     showAndTellPick,
+			LiveZone:    game.ZoneHand,
+			Carry:       effects.PackIDLists(order[i+1:], picks),
+			Asked:       game.NewAskedItem(item),
 		})
 		return nil
 	}

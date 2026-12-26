@@ -52,6 +52,10 @@ type PurposeView struct {
 	// enters tapped" (#7612), the land types space-separated ("Swamp
 	// Mountain"); land_entry is then empty, since the hand decides.
 	LandEntryRevealsLandTypes string `json:"land_entry_reveals_land_types,omitempty"`
+	// LandEntryOpponentsAtLeast: a bond land's "enters tapped unless you
+	// have two or more opponents" (#8246), N; land_entry is then empty,
+	// since the table decides.
+	LandEntryOpponentsAtLeast int `json:"land_entry_opponents_at_least,omitempty"`
 	// FetchesLands: a fetch land's own row sacrifices it to put N lands
 	// onto the battlefield, N (#7224). FetchLife is the life that costs.
 	FetchesLands int `json:"fetches_lands,omitempty"`
@@ -69,6 +73,9 @@ type PurposeView struct {
 	// NeedsAttackers: the row reads only the creatures attacking as it
 	// resolves, and does nothing while none is (#7573).
 	NeedsAttackers bool `json:"needs_attackers,omitempty"`
+	// RemovesAttacker: the row's whole effect removes its target
+	// attacking creature from combat (Labyrinth of Skophos, #8302).
+	RemovesAttacker bool `json:"removes_attacker,omitempty"`
 	// EmptyWhen names the board on which an activated row does nothing
 	// (#7613): "without_combat", "under_own_copy", "on_noncreature" or
 	// "without_hand" (game.EmptyCase).
@@ -254,6 +261,11 @@ type PurposeView struct {
 	// TargetsSpell: every target clause of the spell picks from the stack
 	// (#6699), a counterspell or a redirect.
 	TargetsSpell bool `json:"targets_spell,omitempty"`
+	// Storm: how many storm triggers the spell has (CR 702.40, #8330),
+	// each a copy for every other spell cast before it this turn. Read
+	// off the card's rows, never declared. Not an amount of this purpose,
+	// so Priced does not count it.
+	Storm int `json:"storm,omitempty"`
 	// RemovesByExile: its removal of its target permanent exiles it
 	// (#6789, Deadly Rollick), which indestructible does not answer.
 	RemovesByExile bool `json:"removes_by_exile,omitempty"`
@@ -384,6 +396,13 @@ type PurposeView struct {
 	// BecomesMonarch: the row makes its controller the monarch ("When
 	// this enters, you become the monarch", #8104).
 	BecomesMonarch bool `json:"becomes_monarch,omitempty"`
+	// CantLoseAtLife: the spell's fateful hour stops its controller losing
+	// the game this turn at this life or less (Courageous Resolve 5,
+	// #8286). Declared on the card.
+	CantLoseAtLife int `json:"cant_lose_at_life,omitempty"`
+	// TakesInitiative: the row makes its controller take the initiative
+	// ("When this enters, you take the initiative").
+	TakesInitiative bool `json:"takes_initiative,omitempty"`
 	// Sweep is present on a board wipe.
 	Sweep *SweepView `json:"sweep,omitempty"`
 	// PickedRemoval is present on a spell that removes one permanent
@@ -475,7 +494,9 @@ type PurposeView struct {
 	// "opponent_artifact_dies" (#7080), "opponent_search" (#6696, each
 	// search of an opponent's own library), "counters_on_self" (#7618,
 	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
-	// (#7952, a nontoken creature its controller controls), "you_surveil"
+	// (#7952, a nontoken creature its controller controls),
+	// "opponent_nontoken_creature_dies" (#8305, a nontoken creature an
+	// opponent of its controller controls), "you_surveil"
 	// (#7150), "opponent_upkeep" or "each_upkeep" (#7617),
 	// "opponent_loses_life" (#8011, each life loss of an opponent of its
 	// controller's), once per event. The row's other amounts are what one
@@ -587,6 +608,10 @@ type PurposeView struct {
 	// DoublesTokens: on a card, tokens created under its controller's
 	// control are doubled (#7654, Parallel Lives).
 	DoublesTokens bool `json:"doubles_tokens,omitempty"`
+	// DoublesDamageToChosen: on a card, a source's damage to the player
+	// named by its chosen_player_id, or to a permanent that player
+	// controls, is doubled (#8217): Sawhorn Nemesis.
+	DoublesDamageToChosen bool `json:"doubles_damage_to_chosen,omitempty"`
 	// ExtraPlusOneCounters: on a card, +1/+1 counters put on its
 	// controller's permanents are that many plus this many (#7736):
 	// Kami of Whispered Hopes' 1.
@@ -601,6 +626,12 @@ type PurposeView struct {
 	Pump *PumpView `json:"pump,omitempty"`
 	// ExtraCombat is the additional combat phases it adds.
 	ExtraCombat int `json:"extra_combat,omitempty"`
+	// ExtraCombatAttackers is who attacks in them (#8287): "attacked"
+	// (the creatures that attacked this turn, untapped by it) or
+	// "vigilant" (the creatures untapped as it resolves, given vigilance)
+	// or "untapped" (every creature its controller controls, untapped by
+	// it: #8300, Aggravated Assault).
+	ExtraCombatAttackers string `json:"extra_combat_attackers,omitempty"`
 	// ExtraTurns is the extra turns its controller takes after this one
 	// (CR 500.7, ADR 0188 Decision 10).
 	ExtraTurns int `json:"extra_turns,omitempty"`
@@ -609,6 +640,10 @@ type PurposeView struct {
 	// PreventCombatDamageToSelf: it prevents all combat damage that
 	// would be dealt to its source this turn.
 	PreventCombatDamageToSelf bool `json:"prevent_combat_damage_to_self,omitempty"`
+	// ShieldsAttacker: it untaps its target attacking creature and
+	// prevents all combat damage dealt to and by it this turn (Maze of
+	// Ith, #8255).
+	ShieldsAttacker bool `json:"shields_attacker,omitempty"`
 	// DamageToCreature is the damage it deals to one target creature.
 	DamageToCreature int `json:"damage_to_creature,omitempty"`
 	// DamageEachOpponent is the damage it deals to each opponent.
@@ -809,10 +844,17 @@ type PurposeView struct {
 	// HalvesX: its draws_is_x and gain_life_x amounts are half the
 	// announced X, rounded down (#7138): Hydroid Krasis.
 	HalvesX bool `json:"halves_x,omitempty"`
+	// Ventures: how many times it ventures into the dungeon as it
+	// resolves (#8338): Bar the Gate's 1, Dungeon Map's row's 1.
+	Ventures int `json:"ventures,omitempty"`
 	// DevotionDrain: as it enters, each opponent loses X life, X its
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// EachPlayerLosesLifeShare: as it enters, each player, its controller
+	// among them, loses 1/N of their life, rounded up, N this number
+	// (#8333): Dire Fleet Ravager's 3.
+	EachPlayerLosesLifeShare int `json:"each_player_loses_life_share,omitempty"`
 	// DamageBonus: while it is on the battlefield, the damage its
 	// controller's sources deal an opponent or an opponent's permanent
 	// is bigger (#6638): Torbran's +2 for a red source.
@@ -831,7 +873,8 @@ type PurposeView struct {
 	ForcesOpponentsAttack bool `json:"forces_opponents_attack,omitempty"`
 	// GoadsOpponents: on a spell, every creature its controller's
 	// opponents control is goaded as it resolves (#7154): Disrupt
-	// Decorum.
+	// Decorum. On a creature card, its enter trigger does the same
+	// (#8291): Kardur, Doomscourge.
 	GoadsOpponents bool `json:"goads_opponents,omitempty"`
 	// ReturnsGoadedToOpponent: on a spell, it returns a creature card from
 	// an opponent's graveyard under that opponent's control, goaded and
@@ -966,6 +1009,9 @@ func (p *PurposeView) Priced() bool {
 	q.PlayerSacrifices, q.SacrificedWithout = "", ""
 	// Nor when the row does something (#7573, idle_combat_rows.go).
 	q.NeedsAttackers = false
+	// Nor whose attacker it takes out of combat, which the pick reads
+	// (#8302, combat_removal_pick.go).
+	q.RemovesAttacker = false
 	// A team counter doubling is read by its own price, which a Config
 	// may leave off (team_counters.go).
 	q.DoublesTeamCounters = false
@@ -978,6 +1024,11 @@ func (p *PurposeView) Priced() bool {
 	// Nor the crown an enters row takes, which the cast reads
 	// (crown_cast.go, #8104).
 	q.BecomesMonarch = false
+	// Nor a fateful hour's can't-lose, which the cast reads
+	// (fateful_hour.go, #8286).
+	q.CantLoseAtLife = 0
+	// Nor the initiative it takes (crown_cast.go).
+	q.TakesInitiative = false
 	// Nor the lands a spell takes back to hand, which a dredge offer's
 	// price reads (dredge.go, #6764).
 	q.ReturnsLandsToHand = 0
@@ -1054,6 +1105,8 @@ func (p *PurposeView) Priced() bool {
 	// Or its steal, or a token doubling (#7654, enter_steal.go,
 	// token_doubling.go).
 	q.EntersSteals, q.EntersStealsUpToX, q.DoublesTokens = "", false, false
+	// Nor does a damage doubler's chosen player (#8217, damage_doubler.go).
+	q.DoublesDamageToChosen = false
 	// And one that exiles a permanent of each opponent (#7986,
 	// enter_exile_each.go).
 	q.EntersExilesEachOpponent = false
@@ -1081,6 +1134,8 @@ func (p *PurposeView) Priced() bool {
 	q.PowerCountsCreatures = false
 	// Nor does what a size counts, or that a spell targets a spell (#6699).
 	q.SizeCounts, q.TargetsSpell = "", false
+	// Nor storm, which orders the turn plan's casts (#8330, plan_storm.go).
+	q.Storm = 0
 	// Nor does what a spell needs to do anything (#7442).
 	q.NeedsLandTypes = ""
 	// Nor does a whole-hand discard, which only orders casts (#7634).
@@ -1132,9 +1187,15 @@ func (p *PurposeView) Priced() bool {
 	// And a hit's halving, by the block it prices (#6791,
 	// block_halving.go): the card's cast is priced as before.
 	q.HalvesLife = false
+	// And a share of each player's life, by its own price (#8333,
+	// life_share_loss.go): the card's cast is priced as before.
+	q.EachPlayerLosesLifeShare = 0
 	// And a hit's counters on the attackers, by the swing they add to
 	// (#6724, first_strike_counters.go).
 	q.AttackerCounters = 0
+	// And a venture, by its own price (#8338, venture_value.go): the
+	// cast or the row keeps the price it had, and the room is added.
+	q.Ventures = 0
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
@@ -1794,11 +1855,13 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LandEntryOtherLandsAtLeast:  p.LandEntryOtherLandsAtLeast,
 		LandEntryBasicsAtLeast:      p.LandEntryBasicsAtLeast,
 		LandEntryRevealsLandTypes:   p.LandEntryRevealsLandTypes,
+		LandEntryOpponentsAtLeast:   p.LandEntryOpponentsAtLeast,
 		FetchesLands:                p.FetchesLands,
 		FetchLife:                   p.FetchLife,
 		NeedsExiledCard:             p.NeedsExiledCard,
 		ExiledCardForToken:          p.ExiledCardForToken,
 		NeedsAttackers:              p.NeedsAttackers,
+		RemovesAttacker:             p.RemovesAttacker,
 		EmptyWhen:                   string(p.EmptyWhen),
 		TargetMills:                 p.TargetMills,
 		EachOpponentMills:           p.EachOpponentMills,
@@ -1845,6 +1908,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		SizeCounts:                  p.SizeCounts,
 		NeedsLandTypes:              p.NeedsLandTypes,
 		TargetsSpell:                p.TargetsSpell,
+		Storm:                       p.Storm,
 		RemovesByExile:              p.RemovesByExile,
 		DestroysTarget:              p.DestroysTarget,
 		StunsTarget:                 p.StunsTarget,
@@ -1884,6 +1948,8 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TokensCounted:               string(p.TokensCounted),
 		Energy:                      p.Energy,
 		BecomesMonarch:              p.BecomesMonarch,
+		CantLoseAtLife:              p.CantLoseAtLife,
+		TakesInitiative:             p.TakesInitiative,
 		DeathPayoff:                 p.DeathPayoff,
 		DeathPayoffAnyCreature:      p.DeathPayoffAnyCreature,
 		DeathPayoffOthersOnly:       p.DeathPayoffOthersOnly,
@@ -1896,9 +1962,11 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ReturnedKeywords:            p.ReturnedKeywords,
 		SurveilsThenReturnsCreature: p.SurveilsThenReturnsCreature,
 		ExtraCombat:                 p.ExtraCombat,
+		ExtraCombatAttackers:        string(p.ExtraCombatAttackers),
 		ExtraTurns:                  p.ExtraTurns,
 		SkipsTurns:                  p.SkipsTurns,
 		PreventCombatDamageToSelf:   p.PreventCombatDamageToSelf,
+		ShieldsAttacker:             p.ShieldsAttacker,
 		DamageToCreature:            p.DamageToCreature,
 		DamageEachOpponent:          p.DamageEachOpponent,
 		DamageEachOpponentPower:     p.DamageEachOpponentPower,
@@ -1911,7 +1979,9 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		LoseLifeEachOpponentX:       p.LoseLifeEachOpponentX,
 		GainLifeX:                   p.GainLifeX,
 		HalvesX:                     p.HalvesX,
+		Ventures:                    p.Ventures,
 		DevotionDrain:               p.DevotionDrain,
+		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,
 		ForcesOpponentsAttack:       p.ForcesOpponentsAttack,
@@ -1985,6 +2055,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		TreasureExtraMana:           p.TreasureExtraMana,
 		DoublesPlusOneCounters:      p.DoublesPlusOneCounters,
 		DoublesTokens:               p.DoublesTokens,
+		DoublesDamageToChosen:       p.DoublesDamageToChosen,
 		ExtraPlusOneCounters:        p.ExtraPlusOneCounters,
 		CreatureEntryCounters:       p.CreatureEntryCounters,
 

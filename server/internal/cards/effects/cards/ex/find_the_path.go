@@ -23,7 +23,7 @@ func init() {
 		Name:         "Find the Path",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.EnchantLand(),
-		Purpose:      game.Purpose{Aura: game.AuraBenefit},
+		Purpose:      game.Purpose{Aura: game.AuraBenefit, Ventures: 1}, // #8338
 		Grants: []effects.AbilityGrant{{
 			Key:  grant,
 			Text: "{T}: Add {G}{G}.",

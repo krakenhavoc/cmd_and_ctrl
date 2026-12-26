@@ -71,15 +71,16 @@ func sistersOfStoneDeathReturn(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Sisters of Stone Death — put a creature card exiled with it onto the battlefield under your control",
-		Cards:    cands,
-		Min:      1,
-		Max:      1,
-		ThenKey:  sistersOfStoneDeathPicked,
-		LiveZone: game.ZoneExile,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Sisters of Stone Death — put a creature card exiled with it onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       cands,
+		Min:         1,
+		Max:         1,
+		ThenKey:     sistersOfStoneDeathPicked,
+		LiveZone:    game.ZoneExile,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

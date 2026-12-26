@@ -51,7 +51,7 @@ func S82OldB510TargetGainsRow(cost game.AbilityCost, costText, clause, keyword s
 func S82OldB510RegenerateRow(label string, cost game.AbilityCost) ActivatedAbility {
 	return ActivatedAbility{
 		Label:   label,
-		Purpose: game.Purpose{Answers: game.AnswerSurvive},
+		Purpose: game.Purpose{Answers: game.AnswerSurvive, SurvivesSourceOnly: true},
 		Cost:    cost,
 		Effect:  RegenerateThisSource,
 	}

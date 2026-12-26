@@ -65,16 +65,17 @@ func owlbearCubLook(g *game.Game, item *game.StackItem) error {
 		return g.PutOnBottomInRandomOrderForEffect(player, game.ZoneLibrary, looked)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   ctx.Source(),
-		Question: "Owlbear Cub — you may put a creature card from among them onto the battlefield tapped and attacking that player (the rest go to the bottom in a random order)",
-		Cards:    creatures,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  owlbearCubPicked,
-		Carry:    append([]uuid.UUID{attacked}, looked...),
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      ctx.Source(),
+		Question:    "Owlbear Cub — you may put a creature card from among them onto the battlefield tapped and attacking that player (the rest go to the bottom in a random order)",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       creatures,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     owlbearCubPicked,
+		Carry:       append([]uuid.UUID{attacked}, looked...),
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

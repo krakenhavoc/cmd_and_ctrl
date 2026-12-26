@@ -78,17 +78,18 @@ func onlyIKnowNext(ctx *effects.Context, remaining []string, chosen []uuid.UUID)
 			continue
 		}
 		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:   you,
-			Source:    ctx.Source(),
-			Question:  "Only I Know What Awaits — you may put a " + t + " card from your hand onto the battlefield",
-			Cards:     cands,
-			Min:       0,
-			Max:       1,
-			LiveZone:  game.ZoneHand,
-			ThenKey:   onlyIKnowPick,
-			Carry:     chosen,
-			CarryWord: strings.Join(remaining, ","),
-			Asked:     game.NewAskedItem(ctx.Item),
+			Chooser:     you,
+			Source:      ctx.Source(),
+			Question:    "Only I Know What Awaits — you may put a " + t + " card from your hand onto the battlefield",
+			Destination: game.ChooseOntoBattlefield, // #8329
+			Cards:       cands,
+			Min:         0,
+			Max:         1,
+			LiveZone:    game.ZoneHand,
+			ThenKey:     onlyIKnowPick,
+			Carry:       chosen,
+			CarryWord:   strings.Join(remaining, ","),
+			Asked:       game.NewAskedItem(ctx.Item),
 		})
 		return nil
 	}

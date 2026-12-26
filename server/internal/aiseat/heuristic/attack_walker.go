@@ -83,10 +83,12 @@ func (p *Policy) walkerAttackValue(st *state, atk, w *protocol.CardView) (float6
 
 	// The defender's best block: the loyalty it keeps, plus the
 	// attacker it kills, less the blocker it loses.
-	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") {
+	// #8317 (held_steals.go): a Sower holding a card is worth a block,
+	// whatever the other attackers draw.
+	if len(blockers) == 0 || len(blockers) <= declared && !hasKeyword(atk, "menace") && !p.holderExposed(st, atk, blockers) {
 		return v, "attack planeswalker: " + reason + ", undefended", true
 	}
-	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk)
+	killed := max(st.w.CombatValue(atk), st.permanentValue(atk)) + p.commanderDeath(atk) + st.ownHeldValue(p.cfg, atk)
 	worst := 0.0
 	for _, b := range blockers {
 		gain := v

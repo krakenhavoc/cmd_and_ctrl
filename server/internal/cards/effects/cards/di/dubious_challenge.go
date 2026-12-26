@@ -85,16 +85,17 @@ var dubiousChallengeExiled = game.RegisterChooseCardsThen("choose-cards/dubious-
 		return nil
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:    r.Carry[0],
-		FromPlayer: player,
-		Source:     r.Source,
-		Question:   "Dubious Challenge — you may choose one of the exiled cards and put it onto the battlefield under your control",
-		Cards:      exiled,
-		Min:        0,
-		Max:        1,
-		LiveZone:   game.ZoneExile,
-		ThenKey:    dubiousChallengeChosen,
-		Carry:      []uuid.UUID{player},
+		Chooser:     r.Carry[0],
+		FromPlayer:  player,
+		Source:      r.Source,
+		Question:    "Dubious Challenge — you may choose one of the exiled cards and put it onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       exiled,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneExile,
+		ThenKey:     dubiousChallengeChosen,
+		Carry:       []uuid.UUID{player},
 	})
 	return nil
 })

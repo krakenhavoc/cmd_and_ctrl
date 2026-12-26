@@ -27,6 +27,8 @@ func init() {
 		OracleID:     "ad9b7fbc-61c8-43ee-a65c-99206fd1e4df",
 		Name:         "Maelstrom Wanderer",
 		Completeness: effects.CompletenessFull,
+		// #8294: the kill search reads the haste it gives the team.
+		Purpose: game.Purpose{StandingGrant: &game.StandingGrant{Pump: game.Pump{Keywords: []string{"haste"}}}},
 		Triggered: []game.TriggeredAbility{
 			effects.Cascade(),
 			effects.Cascade(),

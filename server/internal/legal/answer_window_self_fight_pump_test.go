@@ -43,7 +43,8 @@ func selfGrantCreature(name string, p game.Pump) game.Card {
 
 func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 	murder := game.Card{Name: "Murder", TypeLine: "Instant", ManaCost: "{1}{B}{B}", OracleID: oracleMurder}
-	wrath := game.Card{Name: "Wrath of God", TypeLine: "Sorcery", ManaCost: "{2}{W}{W}", OracleID: oracleWrathOfGodAW}
+	// #8281: a damage sweep, which toughness answers.
+	pyroclasm := game.Card{Name: "Pyroclasm", TypeLine: "Sorcery", ManaCost: "{1}{R}", OracleID: oraclePyroclasmPS}
 
 	faultRiders := game.Card{Name: "Fault Riders", TypeLine: "Creature — Human Soldier", ManaCost: "{2}{R}",
 		Power: 2, Toughness: 2, OracleID: oracleFaultRiders}
@@ -112,10 +113,10 @@ func TestAnswersNowSelfFightPumpMatchesOnlyItsOwnFight(t *testing.T) {
 			givePriority(b.g, b.seat)
 			return b, r
 		}, want{true, true, true, true}, nil},
-		{"an opponent's Wrath of God", func(t *testing.T) (*kindBoard, rows) {
+		{"an opponent's Pyroclasm", func(t *testing.T) (*kindBoard, rows) {
 			b, r := setup(t, 1)
 			advanceTo(t, b.g, game.StepPrecombatMain)
-			pushSpellAW(b.g, b.active, wrath)
+			pushSpellAW(b.g, b.active, pyroclasm)
 			givePriority(b.g, b.seat)
 			return b, r
 		}, want{false, true, false, true}, nil},

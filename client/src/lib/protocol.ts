@@ -5425,6 +5425,9 @@ export interface PurposeView {
   // your hand; if you don't, it enters tapped": the land types it names,
   // space-separated, with land_entry absent (the hand decides).
   land_entry_reveals_land_types?: string;
+  // #8246: a bond land's "enters tapped unless you have two or more
+  // opponents": N, with land_entry absent (the table decides).
+  land_entry_opponents_at_least?: number;
   // A fetch land's own row sacrifices it to put N lands onto the
   // battlefield: N, and the life the row costs (#7224).
   fetches_lands?: number;
@@ -5441,6 +5444,9 @@ export interface PurposeView {
   // An activated row that reads only the creatures attacking as it
   // resolves, and does nothing while none is (#7573).
   needs_attackers?: boolean;
+  // #8302: the row's whole effect removes its target attacking creature
+  // from combat (Labyrinth of Skophos).
+  removes_attacker?: boolean;
   // #7613: the board on which an activated row does nothing, the cards its
   // target player mills, and a card that wants opponents milled.
   empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
@@ -5545,6 +5551,12 @@ export interface PurposeView {
   // #8104: the row makes its controller the monarch ("When this enters,
   // you become the monarch").
   becomes_monarch?: boolean;
+  // #8286: a fateful hour that stops its controller losing the game this
+  // turn, at this life or less (Courageous Resolve 5). Declared on the card.
+  cant_lose_at_life?: number;
+  // #8332: the row makes its controller take the initiative ("When this
+  // enters, you take the initiative").
+  takes_initiative?: boolean;
   sweep?: SweepView;
   death_payoff?: boolean;
   // #6595: the death_payoff row also fires on another player's
@@ -5588,7 +5600,15 @@ export interface PurposeView {
   // creature cards in its controller's graveyard (Old Stickfingers), or
   // those in all graveyards (Lhurgoyf, Mortivore).
   // "hand": the cards in its controller's hand (#7617: Psychosis Crawler).
-  size_counts?: "land" | "artifact" | "graveyard_creature" | "all_graveyards_creature" | "hand";
+  // "land_and_graveyard_land": its controller's lands plus the land cards in
+  // its graveyard (#8292: Multani, Yavimaya's Avatar).
+  size_counts?:
+    | "land"
+    | "artifact"
+    | "graveyard_creature"
+    | "all_graveyards_creature"
+    | "hand"
+    | "land_and_graveyard_land";
   // #7617: an upkeep trigger makes the player whose upkeep it is sacrifice
   // one permanent of this kind (Sheoldred, Whispering One).
   player_sacrifices?: "creature";
@@ -5614,6 +5634,9 @@ export interface PurposeView {
   copies_creature?: CopiesCreatureView;
   // #6699: every target of the spell is on the stack (a counterspell).
   targets_spell?: boolean;
+  // #8330: how many storm triggers the spell has (CR 702.40), read off its
+  // rows: each copies it once per other spell cast before it this turn.
+  storm?: number;
   // #6610: the life each opponent loses on one firing of a triggered
   // row (one death of a death_payoff row: Zulaport Cutthroat 1).
   lose_life_each_opponent?: number;
@@ -5628,12 +5651,20 @@ export interface PurposeView {
     one_of?: string[];
   };
   extra_combat?: number;
+  // #8287, #8300: who attacks in those phases: "attacked" (the creatures
+  // that attacked this turn, untapped by it), "vigilant" (the untapped
+  // ones, given vigilance) or "untapped" (every creature its controller
+  // controls, untapped by it).
+  extra_combat_attackers?: "attacked" | "vigilant" | "untapped";
   // ADR 0188 Decision 10 (#3566): extra turns its controller takes
   // after this one (CR 500.7) and next turns it makes them skip
   // (CR 614.10).
   extra_turns?: number;
   skips_turns?: number;
   prevent_combat_damage_to_self?: boolean;
+  // #8255: it untaps its target attacking creature and prevents the combat
+  // damage dealt to and by it (Maze of Ith).
+  shields_attacker?: boolean;
   damage_to_creature?: number;
   damage_each_opponent?: number;
   life_gain?: number;
@@ -5787,6 +5818,9 @@ export interface PurposeView {
   enters_steals?: string;
   enters_steals_up_to_x?: boolean;
   doubles_tokens?: boolean;
+  // #8217: on a card, damage to the player its chosen_player_id names, or
+  // to a permanent that player controls, is doubled (Sawhorn Nemesis).
+  doubles_damage_to_chosen?: boolean;
   // #6767: on a row that hurts each opponent whenever cards leave its
   // controller's graveyard (Syr Konrad, the Grim), what one trigger does.
   graveyard_leave_payoff?: GraveyardLeavePayoffView;
@@ -7145,6 +7179,9 @@ export interface CardView extends CastSurfaceView {
   // Absent at zero. Same lifecycle, PUBLIC/redaction and rendering
   // module as chosen_color above.
   chosen_number?: number;
+  // #8217: the player chosen as this permanent entered (Sawhorn Nemesis,
+  // True-Name Nemesis). Public; absent when none was chosen.
+  chosen_player_id?: string;
   // #6097, #5948: what this permanent's abilities have noted for it, in
   // order — Long List of the Ents' creature types, The Toymaker's Trap's
   // numbers already chosen, the number Duelists' Convocation
@@ -7417,6 +7454,8 @@ export interface SpellDiscountView {
   color?: string;
   // The least printed power the spell must have.
   min_power?: number;
+  // #8288: true when the spell must have no colour (Ugin, the Ineffable).
+  colorless?: boolean;
 }
 
 // Whose creatures an AbilityRowView.stops_deaths row reaches, relative to

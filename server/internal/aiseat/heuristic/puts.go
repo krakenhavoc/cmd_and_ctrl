@@ -73,12 +73,19 @@ func (p *Policy) valuePutOntoBattlefield(st *state, ch *protocol.PendingChoiceVi
 	// #7656 (put_spare_drop.go): the turn's own drop plays its lands.
 	dropPlays := p.dropPlaysPut(st, ch)
 	var v float64
+	// #8324 (put_command_zone.go): and the bot's own commanders in the
+	// command zone, which keep nothing.
+	commanders := p.commandZonePuts(st)
 	for i := range ch.Options {
 		c := held[ch.Options[i].InstanceID]
 		if c == nil {
-			return 0, false
+			c = commanders[ch.Options[i].InstanceID]
+			if c == nil {
+				return 0, false
+			}
+		} else {
+			v += st.handKeepValue(p.cfg, c)
 		}
-		v += st.handKeepValue(p.cfg, c)
 		if slices.Contains(named, c.InstanceID) && !(dropPlays && isLand(c)) {
 			v += p.putGain(st, c, tapped)
 		}

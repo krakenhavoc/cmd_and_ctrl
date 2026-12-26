@@ -21,6 +21,13 @@ type SaveConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:ShieldsTakeTeamTricks`.
 	ShieldsTakeTeamTricks bool
+	// CountsDamageDoublers doubles the combat damage coming at the bot for
+	// each permanent that declares DoublesDamageToChosen with the bot as
+	// its chosen player (damage_doubler.go, #8217): Sawhorn Nemesis. It is
+	// read by combatDamageComing (a shield's save) and attackReach (a life
+	// payment's price). Off (the baseline and
+	// `heuristic-without:CountsDamageDoublers`) the damage is read undoubled.
+	CountsDamageDoublers bool
 	// ShieldsWithExtras prices a spell that declares `prevent` and
 	// ShieldsController as a shield against the combat damage coming at
 	// the bot, whatever else it declares (shield_save.go, #7169): Take the
@@ -193,6 +200,14 @@ type SaveConfig struct {
 	// (attack_shield_hold.go, #8197). Needs PriceShieldSaves. Off (the
 	// baseline) the mana is spent before blockers.
 	AttackKeepsShield bool
+	// MazeAimsAtMe declines a Maze of Ith row's pick of an opponent's
+	// attacker aimed at another player or at a permanent the bot doesn't
+	// control (maze_pick.go, #8255): the shield stops that player's damage
+	// and leaves the Maze tapped for the round. Off,
+	// `heuristic-without:MazeAimsAtMe`, the pick is priced by the
+	// attacker's threat whoever it attacks. On in DefaultConfig; off in
+	// BaselineConfig.
+	MazeAimsAtMe bool
 	// CastReadsWard declines a cast whose pick is an opponent's
 	// permanent with a ward the bot cannot pay once the spell is paid
 	// for, since the ward counters it (ward_cast.go, #7275, #3615
@@ -260,6 +275,15 @@ type SaveConfig struct {
 	// the whole creature from either, and two Aetherstorm Rocs refunding
 	// the energy kept the Miner blinking under Kozilek's Return.
 	BlinkSurvivesTargetsOnly bool
+	// FatefulHourSaves casts a spell whose fateful hour stops the bot
+	// losing the game this turn (Purpose.CantLoseAtLife: Courageous
+	// Resolve 5) at that life or less on an opponent's turn, when an
+	// opponent can still make it lose that life this turn: lethal combat
+	// damage after blocks, a loss on the stack, or opponents' ping rows
+	// (fateful_hour.go, #8286). Off (the baseline and
+	// `heuristic-without:FatefulHourSaves`) it is priced as its draw and
+	// grant, and at 1 life the bot passed it under a Walking Ballista.
+	FatefulHourSaves bool
 }
 
 // saveDefaults sets the shipped values.
@@ -288,6 +312,8 @@ func saveDefaults(c *SaveConfig) {
 	c.WardCostReadsRow = true
 	// #8197: a fog's mana waits for the blockers step.
 	c.AttackKeepsShield = true
+	// #8255: a Maze only at an attacker aimed at the bot.
+	c.MazeAimsAtMe = true
 	c.CastReadsWard = true
 	// #7829 (ward_activate.go, ward_targets.go).
 	c.ActivateReadsWard = true
@@ -301,6 +327,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldSavesCombatDeaths = true
 	// #8205: Make a Stand is such a shield.
 	c.ShieldsTakeTeamTricks = true
+	// #8217: and a Sawhorn Nemesis that chose the bot.
+	c.CountsDamageDoublers = true
 	// #7169: a fog that does something else too.
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
@@ -329,6 +357,7 @@ func saveDefaults(c *SaveConfig) {
 	c.OwnFlickerSaves = true
 	// #8241: a blink of its own source doesn't outlast a sweep.
 	c.BlinkSurvivesTargetsOnly = true
+	c.FatefulHourSaves = true
 }
 
 // saveBaseline turns off what BaselineConfig leaves out.
@@ -347,6 +376,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ProtectionReadsCombat = false
 	c.WardCostReadsRow = false
 	c.AttackKeepsShield = false
+	c.MazeAimsAtMe = false
 	c.CastReadsWard = false
 	c.ActivateReadsWard = false
 	c.WardReadsAttached = false
@@ -354,6 +384,7 @@ func saveBaseline(c *SaveConfig) {
 	c.PriceShieldSaves = false
 	c.ShieldSavesCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
+	c.CountsDamageDoublers = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false
@@ -367,4 +398,5 @@ func saveBaseline(c *SaveConfig) {
 	c.GiftPicksSaveNothing = false
 	c.OwnFlickerSaves = false
 	c.BlinkSurvivesTargetsOnly = false
+	c.FatefulHourSaves = false
 }

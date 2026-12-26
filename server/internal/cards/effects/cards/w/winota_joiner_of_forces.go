@@ -69,16 +69,17 @@ func winotaLook(g *game.Game, item *game.StackItem) error {
 		return g.PutOnBottomInRandomOrderForEffect(player, game.ZoneLibrary, looked)
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  player,
-		Source:   ctx.Source(),
-		Question: "Winota, Joiner of Forces — you may put a Human creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
-		Cards:    humans,
-		Min:      0,
-		Max:      1,
-		LiveZone: game.ZoneLibrary,
-		ThenKey:  winotaPicked,
-		Carry:    looked,
-		Asked:    game.NewAskedItem(item),
+		Chooser:     player,
+		Source:      ctx.Source(),
+		Question:    "Winota, Joiner of Forces — you may put a Human creature card from among them onto the battlefield tapped and attacking (the rest go to the bottom in a random order)",
+		Destination: game.ChooseOntoBattlefieldTapped, // #8329
+		Cards:       humans,
+		Min:         0,
+		Max:         1,
+		LiveZone:    game.ZoneLibrary,
+		ThenKey:     winotaPicked,
+		Carry:       looked,
+		Asked:       game.NewAskedItem(item),
 	})
 	return nil
 }

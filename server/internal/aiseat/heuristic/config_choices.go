@@ -139,6 +139,14 @@ type ChoiceConfig struct {
 	// PriceTapOffers answers an opponent's "tap it, or I create a token"
 	// by what the tap costs against the token (tap_offer.go, #7617).
 	PriceTapOffers bool
+	// DeclineHeadsUpAttackBars declines City Hall's "create two tapped
+	// Treasure tokens? (you then can't attack the planar controller during
+	// your next turn)" when the planar controller is the bot's only
+	// living opponent and it has an attacker (attack_bar_offer.go,
+	// #8331). Off (BaselineConfig and the arena's
+	// `heuristic-without:DeclineHeadsUpAttackBars`) every such offer is
+	// taken, as before.
+	DeclineHeadsUpAttackBars bool
 	// PlayerBulletHelpsPick prices a chosen mode's player pick that the
 	// bullet helps (declared Beneficial, or "target player gains N life")
 	// by the help (player_bullets.go, #7451): at the bot, the life it
@@ -146,6 +154,13 @@ type ChoiceConfig struct {
 	// the arena's `heuristic-playerbulletdamage`) such a pick is priced as
 	// damage at that player.
 	PlayerBulletHelpsPick bool
+	// CursePicksLastingSeat prices an Aura cast at a player (a Curse) by
+	// the seat's leader premium and how much of a lasting life total it
+	// has, not as damage at that player, and declines one at the bot
+	// itself (curse_player.go, bot132). Off (the baseline and
+	// `heuristic-without:CursePicksLastingSeat`), the pick is priced as
+	// burn: the finishing bonus at a seat on 3.
+	CursePicksLastingSeat bool
 	// OrderDamageReplacements answers a CR 616.1 replacement-order prompt
 	// whose options all modify damage (double, triple, prevent half,
 	// prevent N, prevent all) with the order that leaves the least damage
@@ -234,6 +249,21 @@ type ChoiceConfig struct {
 	// never taken and the bot picks the least bad candidate, as when the
 	// move list did not offer it.
 	DeclineUpToPicks bool
+	// RiotPricesHaste answers riot's "a +1/+1 counter or haste" in the
+	// bot's own turn before attackers by what each buys (riot_price.go,
+	// #8306): haste only when this turn's attack with it is worth more
+	// than the counters it would keep, or haste turns the team's swing
+	// lethal. Off (the baseline and `heuristic-without:RiotPricesHaste`)
+	// riot takes haste whenever the creature could attack: Grumgully,
+	// Taurean Mauler and Gyre Sage took haste and stayed home.
+	RiotPricesHaste bool
+	// PricePhaseOutPicks prices a phase-out pick (Ripples of Potential,
+	// Change of Plans; the `phase_out` destination) by what it saves: a
+	// permanent an opposing attacker or stack item threatens is phased
+	// out, and the rest are kept (phase_out_pick.go, #8313). Off (the
+	// baseline and `heuristic-without:PricePhaseOutPicks`) "choose
+	// nothing" wins at the flat score.
+	PricePhaseOutPicks bool
 }
 
 // choiceDefaults sets the shipped values.
@@ -267,6 +297,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	// #7617: a yes is priced by what it costs the bot.
 	c.DeclineOwnLoss = true
 	c.PriceTapOffers = true
+	// #8331: and City Hall's Treasures are declined heads-up.
+	c.DeclineHeadsUpAttackBars = true
 	// #7629: no removal at what the bot's own spell already takes.
 	c.OwnSpellTakesPick = true
 	// #6719: a pick by what the trigger does, and an Aura on a land.
@@ -278,6 +310,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.PriceOpponentGifts = true
 	// #7451: a modal bullet's helping player pick is priced as help.
 	c.PlayerBulletHelpsPick = true
+	// bot132: a Curse goes on a seat that keeps it.
+	c.CursePicksLastingSeat = true
 	// #7460: damage replacements in the order that leaves the least.
 	c.OrderDamageReplacements = true
 	// judged37: a keep-one-of-each sweep takes all but the kept set.
@@ -303,6 +337,10 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.ChosenTypeKeepsMost = true
 	// #7651: "up to one target" is declined when every pick hurts.
 	c.DeclineUpToPicks = true
+	// #8306: riot's haste only for an attack worth the counter.
+	c.RiotPricesHaste = true
+	// #8313: Ripples of Potential phases out what is threatened.
+	c.PricePhaseOutPicks = true
 }
 
 // choiceBaseline turns off what BaselineConfig leaves out.
@@ -324,11 +362,13 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.PricePlayerChoices = false
 	c.DeclineOwnLoss = false
 	c.PriceTapOffers = false
+	c.DeclineHeadsUpAttackBars = false
 	c.OwnSpellTakesPick = false
 	c.PickByOutcome = false
 	c.PriceSwitchPicks = false
 	c.PriceOpponentGifts = false
 	c.PlayerBulletHelpsPick = false
+	c.CursePicksLastingSeat = false
 	c.OrderDamageReplacements = false
 	c.PriceKeepOneOfEach = false
 	c.PickCountsTargetsPermanents = false
@@ -341,4 +381,6 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.HelpfulCastSparesOpponents = false
 	c.ChosenTypeKeepsMost = false
 	c.DeclineUpToPicks = false
+	c.RiotPricesHaste = false
+	c.PricePhaseOutPicks = false
 }

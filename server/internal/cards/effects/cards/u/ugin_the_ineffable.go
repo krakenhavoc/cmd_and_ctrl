@@ -17,7 +17,8 @@ import (
 //	 −3: Destroy target permanent that's one or more colors."
 //
 // The discount is Eye of Ugin's, generic-only and read off the spell being
-// cast (a spell with any colour is not discounted). The +1 exiles the top card
+// cast (a spell with any colour is not discounted), declared for the bot's
+// turn plan (#8288). The +1 exiles the top card
 // face down and linked to Ugin (ExileHiddenLinkedForEffect: its controller may
 // look at it, nobody else may), then creates the Spirit whether or not a card
 // was exiled. "That token" is the one the creating effect made (a token tail is
@@ -35,8 +36,9 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		StartingLoyalty: 4,
 		CostModifiers: []game.CostModifier{
-			effects.CostsLess(2, "Colorless spells you cast cost {2} less to cast.",
+			effects.DeclaresDiscount(effects.CostsLess(2, "Colorless spells you cast cost {2} less to cast.",
 				effects.YourSpell(), func(q game.CostQuery) bool { return q.Card.IsColorless() }),
+				game.SpellDiscount{Amount: 2, Colorless: true}),
 		},
 		Activated: []effects.ActivatedAbility{
 			{

@@ -56,14 +56,15 @@ var lordOfTheVoidExiled = effects.CardTail("tail/lord-of-the-void-exiled", func(
 		return nil
 	}
 	ctx.Game.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-		Chooser:  ctx.Controller(),
-		Source:   ctx.Source(),
-		Question: "Lord of the Void — put a creature card exiled this way onto the battlefield under your control",
-		Cards:    creatures,
-		Min:      1,
-		Max:      1,
-		LiveZone: game.ZoneExile,
-		ThenKey:  lordOfTheVoidPicked,
+		Chooser:     ctx.Controller(),
+		Source:      ctx.Source(),
+		Question:    "Lord of the Void — put a creature card exiled this way onto the battlefield under your control",
+		Destination: game.ChooseOntoBattlefield, // #8329
+		Cards:       creatures,
+		Min:         1,
+		Max:         1,
+		LiveZone:    game.ZoneExile,
+		ThenKey:     lordOfTheVoidPicked,
 	})
 	return nil
 })

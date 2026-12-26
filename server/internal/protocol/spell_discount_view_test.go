@@ -28,3 +28,24 @@ func TestSpellDiscountAndAffinityCrossOnTheWire(t *testing.T) {
 		t.Errorf("Emry's purpose = %+v, want affinity_for Artifact", v.Purpose)
 	}
 }
+
+// #8288: a colorless discount crosses as `colorless` (Ugin, the Ineffable).
+func TestColorlessSpellDiscountCrossesOnTheWire(t *testing.T) {
+	g := buildActiveGame(t)
+	me := g.Seats[0]
+	ugin := rowsFixtureCard("Ugin, the Ineffable", "Legendary Planeswalker — Ugin", "18bdc181-9592-4147-81fb-7f83ce137f70", me.ID)
+	ugin.AddKnower(me.ID)
+	g.WithWriteLock(func() { me.Hand.PushTop(ugin) })
+	g.BumpLayerVersionForTest()
+	zones := seatZones(ViewOfGameFor(g, me.ID.String()), me.ID.String())
+
+	var got *SpellDiscountView
+	for _, r := range findCardView(t, zones, ugin.InstanceID).AbilityRows {
+		if r.Discounts != nil {
+			got = r.Discounts
+		}
+	}
+	if want := (SpellDiscountView{Amount: 2, Colorless: true}); got == nil || *got != want {
+		t.Errorf("Ugin's discounts = %+v, want %+v", got, want)
+	}
+}

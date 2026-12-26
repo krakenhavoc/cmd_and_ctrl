@@ -40,7 +40,7 @@ func (p *Policy) waitsForMain(st *state, m legal.Move) bool {
 	if p.closesBeforeMain(st, m) || p.deckingMillNow(st, m) {
 		return false
 	}
-	if p.activationWaitsForMain(st, m) || p.handPlayWaitsForMain(st, m) || p.countWaitsForMain(st, m) {
+	if p.activationWaitsForMain(st, m) || p.handPlayWaitsForMain(st, m) || p.graveyardPlayWaitsForMain(st, m) || p.countWaitsForMain(st, m) {
 		return true
 	}
 	return p.cfg.WaitForMain && p.beforeMain(st) && m.Kind == legal.KindCast && p.instantSpeed(st, m) &&

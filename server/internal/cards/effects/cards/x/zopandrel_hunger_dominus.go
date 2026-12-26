@@ -54,7 +54,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{G/P}{G/P}, Sacrifice two other creatures: Put an indestructible counter on Zopandrel.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive | game.AnswerSacOutlet, SurvivesSourceOnly: true},
 			Cost:    effects.Plus(effects.ManaCost("{G/P}{G/P}"), effects.SacrificeAnotherN(2, "two other creatures", effects.Creature())),
 			Effect:  effects.PutIndestructibleCounterOnSource(),
 		}},
