@@ -113,3 +113,21 @@ func TestTeamAwareIsInertWithoutTeams(t *testing.T) {
 		t.Errorf("free-for-all: on chose %q, off %q", chose(t, in, on), chose(t, in, off))
 	}
 }
+
+// CR 805.10d: seat 3's untapped 6/6 blocks for its teammate, so seat 2's
+// empty board is no open door for the bot's 3/3.
+func TestTheOtherDefenderBlocksForItsTeammate(t *testing.T) {
+	v := newView(teamSeats(30, 30),
+		withBattlefield(
+			creature(cardID(1), 0, "Centaur Courser", 3, 3),
+			creature(cardID(2), 3, "Craw Wurm", 6, 6),
+		),
+		withTurn(9, 0, "declare_attackers"))
+	in := input(0, v, passMove(0), attackMove(t, 0, cardID(1), 2), attackMove(t, 0, cardID(1), 3))
+	if got := chose(t, in, decide(t, teamPolicy(true), in)); strings.HasPrefix(got, "Attack") {
+		t.Errorf("chose %q, want no attack into the Wurm's block", got)
+	}
+	if got := chose(t, in, decide(t, teamPolicy(false), in)); got != "Attack Seat2 with "+cardID(1) {
+		t.Errorf("switch off chose %q, want the open seat; the test no longer shows the difference", got)
+	}
+}

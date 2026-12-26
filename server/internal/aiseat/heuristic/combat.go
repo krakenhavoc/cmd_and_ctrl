@@ -830,12 +830,15 @@ func declaredAgainst(st *state, defender string, powered bool) (count, power int
 }
 
 // defenderBlockers lists a seat's untapped creatures — everything it
-// could put in front of an attacker.
+// could put in front of an attacker. At a team table that is its
+// teammate's too: the defending team blocks together, any of its
+// creatures in front of an attacker at either defending player (CR
+// 805.10d, teams.go).
 func defenderBlockers(st *state, seat string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == seat && isCreature(c) && !c.Tapped {
+		if (c.Controller == seat || st.sameTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
 			out = append(out, c)
 		}
 	}
