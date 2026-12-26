@@ -2402,6 +2402,15 @@ const VariantNoEOTDraws = "noeotdraws"
 // NoEOTDrawsContestant is an arena name only.
 const NoEOTDrawsContestant = string(tiers.Heuristic) + "-" + VariantNoEOTDraws
 
+// VariantNoSigWait is today's heuristic casting an Oathbreaker's
+// face-only signature spell whenever it clears the bar, as before
+// #8522's end-step hold (Config.SignatureSpellWaits false), seated as
+// `heuristic-nosigwait`.
+const VariantNoSigWait = "nosigwait"
+
+// NoSigWaitContestant is an arena name only.
+const NoSigWaitContestant = string(tiers.Heuristic) + "-" + VariantNoSigWait
+
 // VariantNoFlashHold is today's heuristic casting a flash creature
 // whenever it clears the bar, as before #6680's hold for the opponents'
 // turns (Config.HoldFlashCreatures false), seated as
@@ -5043,6 +5052,7 @@ const PinnedContestant = pinned.Name
 // `heuristic-keeponeshots` (#6759) is one too.
 // `heuristic-noholdup` (#6596) is one too.
 // `heuristic-noeotdraws` (#6593) is one too.
+// `heuristic-nosigwait` (#8522) is one too.
 // `heuristic-nodiscardorder` (#6592) is one too.
 // `heuristic-nokeepmana` (#6677, #6678) is one too.
 // `heuristic-noidlecrew` (#6615) is one too, and so is
@@ -5720,6 +5730,8 @@ func ParseContestant(s string) (SeatSpec, error) {
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoHoldUp}, nil
 	case NoEOTDrawsContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoEOTDraws}, nil
+	case NoSigWaitContestant:
+		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoSigWait}, nil
 	case NoFlashHoldContestant:
 		return SeatSpec{Tier: tiers.Heuristic, Variant: VariantNoFlashHold}, nil
 	case NoDiscardOrderContestant:
@@ -6735,7 +6747,7 @@ func knownVariant(v string) bool {
 		return true
 	case VariantHoldsOnceOffered:
 		return true
-	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
+	case VariantNoDrawCount, VariantNoHoldRemoval, VariantNoHoldUp, VariantNoEOTDraws, VariantNoSigWait, VariantNoFlashHold, VariantNoLoyaltyEOT, VariantRemovalOnStack, VariantOpensOnStack, VariantNoBaseX, VariantNoHandX, VariantNoRowSacPayoffs:
 		return true
 	case VariantChipOpenings, VariantLeftoverAnswers, VariantBenefitThreats, VariantNoBites, VariantLandfallDecks, VariantSearchDecks, VariantEarlyDeaths:
 		return true
@@ -8701,6 +8713,10 @@ func newSeat(cfg Config, spec SeatSpec, seed uint64, pos int) (aiseat.Policy, se
 	case VariantNoEOTDraws:
 		h := heuristic.DefaultConfig()
 		h.HoldDrawsForEndStep = false
+		opt.Heuristic = &h
+	case VariantNoSigWait:
+		h := heuristic.DefaultConfig()
+		h.SignatureSpellWaits = false
 		opt.Heuristic = &h
 	case VariantNoFlashHold:
 		h := heuristic.DefaultConfig()

@@ -112,6 +112,13 @@ type TimingConfig struct {
 	// (eot_draws.go, #6593). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-noeotdraws`.
 	HoldDrawsForEndStep bool
+	// SignatureSpellWaits casts an Oathbreaker deck's instant signature
+	// spell aimed only at players, short of lethal, in the end step
+	// before the bot's turn rather than in its own turn: the spell comes
+	// back to the command zone, so its mana is all it costs
+	// (signature_spell_hold.go, #8522). On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-nosigwait`.
+	SignatureSpellWaits bool
 	// EndStepDrawLadder makes the main-phase hold of an X draw (Pull
 	// from Tomorrow) weigh each X it could be held at beside the best
 	// development the rest of the mana casts, and develop first when
@@ -457,6 +464,9 @@ func timingDefaults(c *TimingConfig) {
 	// #6593: a draw instant is cast in the end step before the bot's
 	// turn.
 	c.HoldDrawsForEndStep = true
+	// #8522: an Oathbreaker's face-only signature spell waits for the
+	// end step before the bot's turn too.
+	c.SignatureSpellWaits = true
 	// #6770: the held draw's X leaves room for development.
 	c.EndStepDrawLadder = true
 	// #6593: the end step's cast of a held draw is worth more than
@@ -561,6 +571,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldThroughEquip = false
 	c.HoldUpMana = false
 	c.HoldDrawsForEndStep = false
+	c.SignatureSpellWaits = false
 	c.EndStepDrawLadder = false
 	c.EndStepDrawRoom = false
 	c.HoldSelectionForEndStep = false

@@ -480,7 +480,10 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			continue
 		}
 		cp := decode[castParams](m.Params)
-		if cp.FromZone != "" && cp.FromZone != "hand" {
+		// #8522 (signature_spell_hold.go): an Oathbreaker's instant
+		// signature spell in the command zone is a hold card too.
+		sig := p.signatureHoldCast(st, cp)
+		if cp.FromZone != "" && cp.FromZone != "hand" && !sig {
 			continue
 		}
 		card := st.castCard(cp)
@@ -501,6 +504,14 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			continue
 		}
 		switch {
+		case sig && vals[i] > p.cfg.PassThreshold:
+			// #8522: the signature spell, ahead of held removal (whose
+			// damage spells add no hold card here): is cast before the bot's
+			// next untap at the latest (the end step before its turn), at a
+			// face if nothing better. Its mana is worth keeping open for
+			// the share held removal's is: what is lost by spending it is
+			// this round's cast, not the card.
+			add(holdCard{card: card, cost: cost, kind: holdSure, value: holdRemovalShare * vals[i], chance: 1, pick: removalHoldPick(card, cp)})
 		case p.holdsRemoval(st, m):
 			// Held removal kept #6599's rule (no hold card) until #6770:
 			// as a hold card it was counted twice beside another removal

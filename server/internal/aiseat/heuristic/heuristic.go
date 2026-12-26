@@ -1217,9 +1217,11 @@ func (p *Policy) decideGeneral(ctx context.Context, st *state, moves []legal.Mov
 			}
 			continue
 		}
-		if !once && p.holdsDraw(st, moves[i]) {
+		if !once && (p.holdsDraw(st, moves[i]) || p.holdsSignatureSpell(st, moves[i])) {
 			// #6593 (eot_draws.go): a draw instant waits for the end
-			// step before the bot's turn, its mana kept open.
+			// step before the bot's turn, its mana kept open. #8522
+			// (signature_spell_hold.go): so does an Oathbreaker's
+			// face-only signature spell.
 			if v > threshold && (heldDraw < 0 || v > heldDrawVal) {
 				heldDraw, heldDrawVal = i, v
 			}
