@@ -721,6 +721,18 @@ type FootprintStep struct {
 	// entering tapped (EntryWatch.Tapped) does not react to such a token
 	// (#8538).
 	TokenUntapped bool
+	// TokenAttacking marks a FootprintCreateToken step whose tokens enter
+	// tapped and attacking the player the item's triggering attack is at
+	// (CR 506.3c: Soaring Lightbringer's Glimmer, #8537). The check reads
+	// the step only from an attack at a player still in the game. The
+	// tokens join the attacking creatures, which a set of attackers read
+	// as it resolves can count (attackingSetReads).
+	TokenAttacking bool
+	// TokenForAttacker marks such a step whose tokens are created by the
+	// attacking player, the triggering attack's Actor, not the item's
+	// controller (Combat Calligrapher's "that attacking player creates",
+	// #8537).
+	TokenForAttacker bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -865,6 +877,11 @@ type triggerAccess struct {
 	// counts every creature under the item's controller as it resolves
 	// (#8341): subtypeReads with no subtype.
 	creatureSetReads bool
+	// attackingSetReads is set when a FootprintCounterOnEachCreature step
+	// with Attacking counts the attacking creatures under the item's
+	// controller as it resolves (#8461): a token another item creates
+	// attacking under that player joins the set (#8537).
+	attackingSetReads bool
 	// landSetReads is set when a FootprintUntapLandsYouControl step
 	// untaps every land under the item's controller as it resolves
 	// (#8346): a land entering before it is untapped, one after is not.
@@ -969,6 +986,8 @@ type footprintEntry struct {
 	// step's that declares TokenUntapped, or a token adder's untapped
 	// template.
 	untapped bool
+	// attacking marks a token that enters attacking (#8537).
+	attacking bool
 }
 
 // withoutUntapped is b without the entries known to enter untapped, for
@@ -1094,7 +1113,8 @@ func (a *triggerAccess) entersUnder(p uuid.UUID) bool {
 // entryJoinsReadSetLocked reports whether a can put onto the
 // battlefield, under b's controller, a permanent that one of b's set
 // reads counts as it resolves (#8475): a creature with one of
-// b.subtypeReads, any creature for b.creatureSetReads, a land for
+// b.subtypeReads, any creature for b.creatureSetReads, a creature
+// entering attacking for b.attackingSetReads (#8537), a land for
 // b.landSetReads. An item that emits an entry without recording it, and
 // an entry whose type the footprint doesn't know, may be anything; so
 // may every entering token while a static on the board could give it a
@@ -1121,6 +1141,9 @@ func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
 			return true
 		}
 		if b.creatureSetReads && e.mayBeCreature(changes().cardTypes) {
+			return true
+		}
+		if b.attackingSetReads && e.attacking && e.mayBeCreature(changes().cardTypes) {
 			return true
 		}
 		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes().cardTypes) && e.mayHaveSubtype(b.subtypeReads, changes().any()) {
@@ -1601,7 +1624,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	// place is read as anyone's, and one it does not type as anything;
 	// a typed token outside b's set (a Clue beside Avenger of Zendikar's
 	// Plants) is set aside (#8475).
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads || b.attackingSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
@@ -2652,9 +2675,11 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.traitReads = true
-		// Only attacking creatures: nothing entering joins the set (CR
-		// 506.3), so an entry doesn't change it (#8461).
+		// Only attacking creatures: a permanent put onto the
+		// battlefield isn't attacking (CR 506.3), so only a token created
+		// attacking joins the set (#8461, #8537).
 		a.creatureSetReads = a.creatureSetReads || !s.Attacking
+		a.attackingSetReads = a.attackingSetReads || s.Attacking
 		a.emit(EventCounterPlaced)
 	case FootprintUntapLandsYouControl:
 		// UntapAllLandsControlledBy's read: every land the controller
@@ -3024,10 +3049,28 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.tokenWatches[k] = true
 		}
 		// A token enters under the control of the player who created
-		// it (CR 111.2), the item's controller: no token step declares
-		// another.
-		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped})
+		// it (CR 111.2), the item's controller, or the attacking player
+		// for a step that declares TokenForAttacker (#8537).
+		creator := you
+		if s.TokenAttacking || s.TokenForAttacker {
+			// From an attack at a player still in the game only: the
+			// tokens attack that player (CR 506.3c).
+			if t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+				return false
+			}
+			if p := g.playerByIDLocked(t.Trigger.Event.Target); p == nil || p.Eliminated {
+				return false
+			}
+			if s.TokenForAttacker {
+				p := g.playerByIDLocked(t.Trigger.Event.Actor)
+				if p == nil || p.Eliminated {
+					return false
+				}
+				creator = p.ID
+			}
+		}
+		a.entries = append(a.entries, footprintEntry{controller: creator, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped, attacking: s.TokenAttacking})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false

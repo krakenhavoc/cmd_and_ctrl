@@ -8132,3 +8132,29 @@ t8), and its own trigger asked beside anything (Skeleton Crew's token, 8080204 t
   tapped land; `TestFootprintStepsDoOnlyWhatTheyDeclare` probes `UntapTheEntered` on a tapped subject.
 
 **Back-out.** Restoring Amulet of Vigor's closure and dropping its `EntryWatch` brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-first) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
+
+The trig80 audit (#8537) found 16 prompts in 6 games from Combat Calligrapher ("that attacking player creates a tapped
+2/1 white and black Inkling … that's attacking that opponent") and Soaring Lightbringer ("create a 1/1 white Glimmer
+enchantment creature token that's tapped and attacking that player"), both closures (seeds 8080106 t7, 8080104 t6).
+
+1. **`TokenAttacking` and `TokenForAttacker`** on a `FootprintCreateToken` step (`effects.CreateTokensAttackingThatPlayer`):
+   the tokens enter tapped and attacking the player the triggering attack is at (CR 506.3c), and with
+   `TokenForAttacker` under the attacking player, the attack's Actor (CR 111.2), not the item's controller. The step is
+   read only from an attack at a player still in the game. Each token is an entry under its creator, marked attacking.
+2. **The attacking creatures are a set that grows.** `FootprintCounterOnEachCreature` with `Attacking` (Drana, #8461)
+   read the set as closed, since a permanent put onto the battlefield isn't attacking. A token created attacking does
+   join it: the step now records `attackingSetReads`, and an item that puts a creature entering attacking under that
+   player conflicts with it (`entryJoinsReadSetLocked`). Wingmate Roc's "gain 1 life for each attacking creature" is
+   still a closure, and asks.
+3. **Where it is set.** Combat Calligrapher's and Soaring Lightbringer's rows are now `Do(CreateTokensAttackingThatPlayer{…})`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_attacking_tokens_8537_test.go`: Calligrapher beside Lightbringer gives no
+  prompt and makes two tapped tokens attacking the opponent (on the base it asked); a seat attacking two opponents of
+  another seat's Calligrapher gets one Inkling at each; Lightbringer beside Wingmate Roc still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: both forms of `CreateTokensAttackingThatPlayer`.
+
+**Back-out.** Restoring the two closures brings the prompts back.
