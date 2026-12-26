@@ -655,7 +655,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			// round (attack_spread.go).
 			if s := p.spreadScale(st, ap.Target); s != 1 {
 				f *= s
-				reason += fmt.Sprintf(" (hit this round ×%.2f)", s)
+				if p.spreadExcess(st, ap.Target) > 0 {
+					reason += fmt.Sprintf(" (hit this round ×%.2f)", s)
+				} else {
+					reason += fmt.Sprintf(" (worn down ×%.2f)", s)
+				}
 			}
 			if f != 1 {
 				v += float64(combatPower(atk)*p.attackDamageFactor(st, ap.Target)) * p.cfg.DamageToOpponent * (f - 1)

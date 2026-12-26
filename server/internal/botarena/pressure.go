@@ -105,6 +105,8 @@ var attackTags = []struct{ key, in string }{
 	{"focus", "(focus)"}, {"threat", "(threat ×"}, {"runaway leader", "(runaway leader)"},
 	// #7943: Config.SpreadAttacks' discount at a seat hit hard this round.
 	{"spread", "(hit this round ×"},
+	// #7943: Config.SpreadCumulative's, at a seat worn down over the game.
+	{"worn", "(worn down ×"},
 }
 
 // pressureWatch samples the threat reads on the first decision of each

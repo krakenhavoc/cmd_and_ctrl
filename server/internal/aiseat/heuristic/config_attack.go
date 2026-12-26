@@ -542,6 +542,23 @@ type AttackConfig struct {
 	// (attack_spread.go); a line already under way is finished. Off, the
 	// race at such a seat is only weighed a turn slower.
 	SpreadSkipsPlans bool
+	// SpreadCumulative extends Config.SpreadAttacks across rounds
+	// (attack_spread.go, #7943): a seat whose life is below the other
+	// opponents' average has taken the table's harm over the game, and
+	// each point it is behind takes SpreadCumWeight off a point of
+	// ordinary damage there, on top of this round's excess and down to
+	// the same SpreadFloor. SpreadCumHardHit or more behind reads as hit
+	// hard. A kill is not scaled. Off in BaselineConfig and the arena's
+	// `heuristic-without:SpreadCumulative`.
+	SpreadCumulative bool
+	// SpreadCumWeight is the share of a point of damage's worth each
+	// point of life behind the other opponents' average takes off
+	// (Config.SpreadCumulative).
+	SpreadCumWeight float64
+	// SpreadCumHardHit is the life behind the other opponents' average at
+	// which a seat reads as hit hard (Config.SpreadCumulative); 0 leaves
+	// hit hard to this round's excess alone.
+	SpreadCumHardHit int
 	// AttackStrikeOrder reads each blocker an attack could meet the way
 	// combat damage is dealt, first strike, double strike and deathtouch
 	// included (strike_order.go, #3615), where attackValue read power
@@ -1159,6 +1176,10 @@ func attackDefaults(c *AttackConfig) {
 	c.SpreadFloor = 0.25
 	c.SpreadHardHit = 3
 	c.SpreadSkipsPlans = true
+	// #7943: and less at a seat the table has worn down over the game.
+	c.SpreadCumulative = true
+	c.SpreadCumWeight = 0.08
+	c.SpreadCumHardHit = 3
 	// #3615: an attack meets its blockers in damage-step order.
 	c.AttackStrikeOrder = true
 	c.DamageToOpponent = 0.30
@@ -1404,6 +1425,7 @@ func attackBaseline(c *AttackConfig) {
 	c.ThreatWeightedAttacks = false
 	c.SpreadAttacks = false
 	c.SpreadSkipsPlans = false
+	c.SpreadCumulative = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false
 	c.LoneAttackGrants = false

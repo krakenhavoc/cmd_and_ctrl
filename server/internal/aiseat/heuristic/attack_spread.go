@@ -72,17 +72,50 @@ func (p *Policy) spreadExcess(st *state, def string) float64 {
 // spreadExcess, never below SpreadFloor.
 func (p *Policy) spreadScale(st *state, def string) float64 {
 	x := p.spreadExcess(st, def)
-	if x <= 0 {
+	c := p.spreadBehind(st, def)
+	if x <= 0 && c <= 0 {
 		return 1
 	}
-	return max(1-p.cfg.SpreadWeight*x, p.cfg.SpreadFloor)
+	return max(1-p.cfg.SpreadWeight*x-p.cfg.SpreadCumWeight*c, p.cfg.SpreadFloor)
+}
+
+// spreadBehind is how far seat def's life is below the average life of
+// the bot's other live opponents (Config.SpreadCumulative): the harm
+// the table has done it over every round so far, not only this one. 0
+// with the knob off, with one opponent, or when def is not behind.
+func (p *Policy) spreadBehind(st *state, def string) float64 {
+	if !p.cfg.SpreadAttacks || !p.cfg.SpreadCumulative || st.view == nil || len(st.opps) < 2 {
+		return 0
+	}
+	s := st.seatByID(def)
+	if s == nil {
+		return 0
+	}
+	var sum float64
+	n := 0
+	for _, o := range st.opps {
+		if o.ID == def {
+			continue
+		}
+		if os := st.seatByID(o.ID); os != nil {
+			sum += float64(os.Life)
+			n++
+		}
+	}
+	if n == 0 {
+		return 0
+	}
+	return max(sum/float64(n)-float64(s.Life), 0)
 }
 
 // hitHard reports whether def has lost SpreadHardHit or more life past
 // the other opponents' average this round: no open door for the
 // open-seat rules.
 func (p *Policy) hitHard(st *state, def string) bool {
-	return p.cfg.SpreadHardHit > 0 && p.spreadExcess(st, def) >= float64(p.cfg.SpreadHardHit)
+	if p.cfg.SpreadHardHit > 0 && p.spreadExcess(st, def) >= float64(p.cfg.SpreadHardHit) {
+		return true
+	}
+	return p.cfg.SpreadCumHardHit > 0 && p.spreadBehind(st, def) >= float64(p.cfg.SpreadCumHardHit)
 }
 
 // hitHardLast moves the seats hitHard reports behind the rest, each
@@ -90,7 +123,7 @@ func (p *Policy) hitHard(st *state, def string) bool {
 // seat with a line, tries a seat the table already hit hard only when
 // no other seat has one.
 func (p *Policy) hitHardLast(st *state, order []*SeatEval) []*SeatEval {
-	if p.cfg.SpreadHardHit <= 0 || !p.cfg.SpreadAttacks {
+	if (p.cfg.SpreadHardHit <= 0 && p.cfg.SpreadCumHardHit <= 0) || !p.cfg.SpreadAttacks {
 		return order
 	}
 	var hard []*SeatEval
