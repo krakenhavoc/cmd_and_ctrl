@@ -214,6 +214,17 @@ type TriggeredAbility struct {
 	// that pays the same mana for nothing. Zero on every other row.
 	TapSelfDamage int
 
+	// TapToll declares, as data beside AppliesTo, that this row watches
+	// another player's or its own controller's permanent being tapped for
+	// mana and charges whoever tapped it: damage (Manabarbs, Tember City),
+	// or the permanent itself (Price of Glory destroys it, Storm Cauldron
+	// returns it, an opponent's Vorinclex keeps it tapped). The trigger is
+	// unchanged and still fires by its own AppliesTo; only the auto-tapper
+	// reads the toll, to rank such a source with the painlands or behind
+	// an untap it would miss (tap55, #8386, #8387). The zero value
+	// declares nothing.
+	TapToll TapToll
+
 	// CountersEventSpell declares, as data beside the Effect, that this
 	// row's effect counters the spell whose cast triggered it ("Whenever
 	// a player casts …, counter that spell": Chalice of the Void,

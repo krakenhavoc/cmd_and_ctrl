@@ -38,6 +38,8 @@ func init() {
 				return ok && c.IsLand() && c.Tapped && effects.OnBattlefield(g, c.InstanceID)
 			},
 			Key: label,
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true, OpponentsOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				player := effects.TriggeringActor(item)
 				if player == uuid.Nil {

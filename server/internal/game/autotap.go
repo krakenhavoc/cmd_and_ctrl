@@ -1606,6 +1606,11 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 	// never for the costed pass, and never while Word of Command limits
 	// the player to their own lands.
 	piracy := !costed && !landsOnly && wish.castSpend() != nil && g.MayTapForeignLandsLocked(controller)
+	// tap55 (#8386, #8387): another permanent's toll on a tap for mana
+	// (Manabarbs, Price of Glory), read once per gather. Nil on nearly
+	// every board.
+	tolls := g.tapTollsLocked()
+	active := g.activePlayerIDLocked()
 	for _, c := range g.Battlefield.Cards {
 		foreign := c.Controller != controller
 		if foreign && (!piracy || !c.IsLand()) {
@@ -1785,7 +1790,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #1242: Frozen is a claim about an UNTAP the source would
 				// miss, so it is asked only of a source this plan taps. A
 				// sacrifice-only source is gone, not tapped.
-				Frozen:             picked.TapCost && sourceFrozenLocked(g, c, restrictions, controller),
+				Frozen:             picked.TapCost && (sourceFrozenLocked(g, c, restrictions, controller) || tapTollLoss(tolls, c, controller, active)),
 				Wanted:             wanted,
 				Sacrifices:         picked.SacrificeCost,
 				SacrificesCreature: picked.SacrificeCost && c.IsCreature(),
@@ -1801,7 +1806,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// once-each-turn one.
 				FreeOncePerTurn: autoTapFreeOncePerTurn(*picked),
 				// #2392: life the payment spends.
-				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked),
+				Pain:  picked.LifeCost + picked.RiderSelfDamage + g.selfLifeGainLossLocked(controller, c.InstanceID, picked) + tapTriggerSelfDamage(&c, picked) + tapTollDamage(tolls, c, picked, controller, active),
 				Table: picked.touchesOpponents(),
 				// ADR 0129 §5: energy the payment spends.
 				Energy: picked.EnergyCost,

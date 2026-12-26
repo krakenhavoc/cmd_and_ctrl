@@ -22,6 +22,8 @@ func init() {
 	t := effects.OnAny([]game.EventKind{game.EventTapCard, game.EventActivateAbility, game.EventManaAbilityActivated},
 		effects.OldB885HauntingWindWhen, label, effects.OldB885HauntingWindDamage)
 	t.Build = effects.OldB885HauntingWindBuild(label)
+	// tap55 (#8386): an artifact tapped for mana costs its controller 1 life.
+	t.TapToll = game.TapToll{Damage: 1, Of: game.TapTollArtifact}
 	effects.Register(effects.Spec{
 		OracleID:     "cbd2d38b-6402-44b7-ba27-d854268e31d0",
 		Name:         "Haunting Wind",

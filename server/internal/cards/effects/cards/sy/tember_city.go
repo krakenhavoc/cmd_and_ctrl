@@ -29,6 +29,8 @@ func init() {
 					return effects.B20LandTappedForMana(ev, g)
 				},
 				Key: "Tember City — 1 damage to the player who tapped a land for mana",
+				// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+				TapToll: game.TapToll{Damage: 1},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					player := item.Trigger.Event.Actor
 					if p := g.PlayerByIDForEffect(player); p == nil || p.Eliminated {

@@ -1,0 +1,148 @@
+package game
+
+import "github.com/google/uuid"
+
+// autotap_tap_toll.go — tap55 (#8386, #8387): what another permanent's
+// trigger charges for a tap for mana.
+//
+// City of Brass's own "whenever this becomes tapped" damage has been pain
+// since #6994 (TriggeredAbility.TapSelfDamage). The same toll can sit on
+// another permanent or on a face-up plane: Manabarbs and Tember City deal 1
+// damage to whoever taps a land for mana, Price of Glory destroys a land
+// tapped off its controller's turn, and an opponent's Vorinclex keeps it
+// tapped through the next untap step. The planner read every such land as
+// free and spent it ahead of a Mind Stone that pays the same for nothing.
+//
+// A row declares its toll (TriggeredAbility.TapToll). The planner adds the
+// damage to the candidate's Pain, so it ranks with the painlands and counts
+// against the plan's life budget (#2392), and ranks a lost or locked
+// permanent with #1242's Frozen, behind every source that costs only its
+// tap. ORDERING ONLY: the trigger fires by its own AppliesTo, as it always
+// has, on the tap the executor makes, and a land that alone makes a colour
+// is still tapped for it.
+
+// TapTollObject is what a TapToll watches being tapped for mana.
+type TapTollObject uint8
+
+const (
+	// TapTollLand is a land (the zero value: Manabarbs).
+	TapTollLand TapTollObject = iota
+	// TapTollArtifact is an artifact (Haunting Wind, Treasure Nabber).
+	TapTollArtifact
+)
+
+// TapToll is TriggeredAbility.TapToll: data, no func, so the closure
+// census does not move.
+type TapToll struct {
+	// Damage is the damage dealt to the player who tapped it.
+	Damage int
+	// Loss marks a toll that takes the tapped permanent or keeps it
+	// tapped: destroyed, returned to hand, stolen, or kept from untapping.
+	Loss bool
+	// Of is what is watched; Nonbasic narrows a land to one without the
+	// basic supertype (Burning Earth), Subtype to one with that subtype
+	// (Scald's Island).
+	Of       TapTollObject
+	Nonbasic bool
+	Subtype  string
+	// OpponentsOnly: only a tap by an opponent of the row's controller
+	// (Vorinclex, Mana Web, War's Toll, Treasure Nabber).
+	OpponentsOnly bool
+	// OffTurnOnly: only a tap made when it is not the tapping player's
+	// turn (Price of Glory).
+	OffTurnOnly bool
+}
+
+func (t TapToll) declared() bool { return t.Damage > 0 || t.Loss }
+
+// boundTapToll is a declared toll with the controller of its source.
+type boundTapToll struct {
+	toll       TapToll
+	controller uuid.UUID
+}
+
+// tapTollsLocked is every declared toll in play: the battlefield's rows,
+// a face-up vanguard's or conspiracy's (CR 902.7) and a face-up plane's
+// (CR 901.7). Nil on nearly every board.
+//
+// Caller must hold g.mu (a read lock is enough).
+func (g *Game) tapTollsLocked() []boundTapToll {
+	if g.Battlefield == nil {
+		return nil
+	}
+	var out []boundTapToll
+	add := func(c *Card) {
+		for _, t := range triggersOf(c) {
+			if t.TapToll.declared() {
+				out = append(out, boundTapToll{toll: t.TapToll, controller: c.Controller})
+			}
+		}
+	}
+	for i := range g.Battlefield.Cards {
+		add(&g.Battlefield.Cards[i])
+	}
+	for _, c := range g.commandZoneRuleSourcesLocked() {
+		add(c)
+	}
+	for _, c := range g.planarManaTriggerSourcesLocked() {
+		add(c)
+	}
+	return out
+}
+
+// tapTollOf is what tapping `c` for mana costs `tapper` under `tolls`: the
+// damage it takes and whether the permanent is lost or kept tapped.
+// `active` is the active player.
+func tapTollOf(tolls []boundTapToll, c *Card, tapper, active uuid.UUID) (damage int, loss bool) {
+	for _, b := range tolls {
+		t := b.toll
+		switch t.Of {
+		case TapTollLand:
+			if !c.IsLand() {
+				continue
+			}
+		case TapTollArtifact:
+			if !c.IsArtifact() {
+				continue
+			}
+		}
+		if t.Nonbasic && c.HasSupertype("basic") {
+			continue
+		}
+		if t.Subtype != "" && !c.HasSubtype(t.Subtype) {
+			continue
+		}
+		if t.OpponentsOnly && b.controller == tapper {
+			continue
+		}
+		if t.OffTurnOnly && active == tapper {
+			continue
+		}
+		damage += t.Damage
+		loss = loss || t.Loss
+	}
+	return damage, loss
+}
+
+// tapTollDamage is the damage the tolls deal `controller` for tapping `c`
+// with `picked`: zero unless the ability taps it (CR 106.12: only an
+// ability with {T} in its cost taps a permanent for mana). `c` by value,
+// as sourceFrozenLocked takes it, so the gather's loop copy stays off the
+// heap.
+func tapTollDamage(tolls []boundTapToll, c Card, picked *ManaAbilityShape, controller, active uuid.UUID) int {
+	if len(tolls) == 0 || picked == nil || !picked.TapCost {
+		return 0
+	}
+	d, _ := tapTollOf(tolls, &c, controller, active)
+	return d
+}
+
+// tapTollLoss reports whether a toll takes `c` or keeps it tapped when
+// `controller` taps it for mana. The caller asks only of a tap.
+func tapTollLoss(tolls []boundTapToll, c Card, controller, active uuid.UUID) bool {
+	if len(tolls) == 0 {
+		return false
+	}
+	_, loss := tapTollOf(tolls, &c, controller, active)
+	return loss
+}

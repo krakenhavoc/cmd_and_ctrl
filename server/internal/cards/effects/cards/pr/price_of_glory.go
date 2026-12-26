@@ -31,6 +31,8 @@ func init() {
 				return effects.B20LandTappedForMana(ev, g) && priceOfGloryNotTheirTurn(g, ev.Actor)
 			},
 			Key: "Price of Glory — destroy that land",
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true, OffTurnOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ev := item.Trigger.Event
 				if !priceOfGloryNotTheirTurn(g, ev.Actor) {

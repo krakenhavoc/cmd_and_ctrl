@@ -44,8 +44,10 @@ func init() {
 				c, ok := g.LookupCardForEffect(ev.Source)
 				return ok && c.IsArtifact() && c.Tapped && effects.OnBattlefield(g, c.InstanceID)
 			},
-			Key:   label,
-			Build: effects.BuildPinnedToEventSource(label),
+			Key: label,
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true, Of: game.TapTollArtifact, OpponentsOnly: true},
+			Build:   effects.BuildPinnedToEventSource(label),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ref := item.Params.Object
 				c, ok := g.LookupCardForEffect(ref.ID)
