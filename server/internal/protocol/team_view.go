@@ -63,3 +63,17 @@ func activeTeamOf(g *game.Game) int {
 	}
 	return 0
 }
+
+// teammateViewer reports whether viewerID is a teammate of p (CR 102.3):
+// another seat with the same nonzero team.
+func teammateViewer(seats []PlayerView, viewerID string, p PlayerView) bool {
+	if p.Team == 0 || viewerID == "" || viewerID == p.ID {
+		return false
+	}
+	for _, s := range seats {
+		if s.ID == viewerID {
+			return s.Team == p.Team
+		}
+	}
+	return false
+}

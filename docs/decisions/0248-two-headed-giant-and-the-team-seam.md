@@ -81,21 +81,35 @@ CR 903.10a counts combat damage "dealt to" a player, and CR 810.9 says damage ha
 ### 6. Opponents, teammates and hands
 
 - **Opponents and teammates.** `IsOpponent(a, b)` and `AreTeammates(a, b)` (CR 102.3), with `TeammatesLocked(p)`, are the team map that ADR 0231 §6 left for later. At a free-for-all table every other player is an opponent, as before. The engine's existing "another player" checks adopt the predicate in slice 2b. There are well over a hundred of them, in the engine and the card helpers, and the option isn't offered until they have. Slice 1 uses the predicate wherever a team rule depends on it: the game-end gates (§4).
-- **Hands.** Teammates may look at each other's hands (CR 810.5), so in slice 2 the view filter shows a teammate's hand to its teammate.
+- **Hands.** Teammates may look at each other's hands (CR 810.5). From slice 2, `FilterViewFor` shows each player the cards of their teammate's hand that the teammate knows (`teammateViewer`).
 
 ### 7. Shared team turns (slice 2)
 
-Turns rotate by team (CR 805.4). The active seat is the active team's primary player, and its teammate is active too:
-- Each of them untaps, draws (805.4b) and may play a land (805.4c).
-- Either may cast a sorcery.
-- The team that plays first skips its first draw (CR 103.8b, 810.6).
+Turns rotate by team (CR 805.4). `Turn.ActiveSeat` stays one seat: the active team's primary player. The rotation passes the teammate's seat the way it passes a seat that has left (`teamTurnPassesSeatLocked`), so turns go team 1, team 2, team 1. The team that plays first takes its turn on its primary seat, whichever of its players won the roll (CR 805.3, `teamStartingSeatLocked`).
 
-Priority still passes seat by seat in turn order. All four seats passing in succession is the same as both teams passing in succession (CR 805.5b). Each team's two passes are its pass, and either teammate may act while their team holds priority (805.5a).
+The teammate is an active player too. `IsActiveTeamPlayerLocked` is what the turn structure asks, and so does the legal-move enumerator's `isActiveSeat`. With it, the teammate:
+- has the team's turn begin for them: their `TurnsBegun`, so "until your next turn" ends for both; their summoning sickness; their undo budget;
+- has their permanents untap and phase in the team's untap step;
+- draws in the team's draw step, after the active seat (CR 805.4b, 805.6a);
+- may play a land (CR 805.4c), since land drops are already counted per player;
+- has sorcery timing (`SorcerySpeedOpenLocked`);
+- discards to their own maximum hand size in cleanup.
+
+The team that plays first skips its first draw (CR 103.8b, 810.6, `skipsFirstDrawLocked`).
+
+Priority still passes seat by seat in turn order. All four seats passing in succession is the same as both teams passing in succession (CR 805.5b). Either teammate may act while their team holds priority (805.5a).
 
 In combat:
-- The active team's creatures attack the other team as one declaration (CR 805.10a–b).
-- Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d).
-- "The defending player" of an attacker is the player it attacks (805.10e).
+- A teammate is never a legal attack target, and nor are their planeswalkers or the battles they protect (`canAttackTargetLocked`, `AttackTargetsForEffect`; CR 805.10a).
+- The teammate's creatures join the active seat's declaration. The declaration verb has always taken each creature's own controller, so the team has one combined attack (805.10b).
+- Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d, `defendsAgainstLocked`). The same predicate decides who still owes a block declaration and what a "must block" requirement reads.
+- "The defending player" of an attacker stays the player it attacks (805.10e), which is what `defendingPlayerForAttackerLocked` already returns.
+
+**Known gaps (slice 2c):**
+- The CR 502.3 untap determination (a Winter Orb cap, a "you may choose not to untap") is asked of the active seat for the whole team's set.
+- `EventBeginUpkeep`, `EventBeginDrawStep` and the end step name the active seat only. A teammate's "at the beginning of your upkeep" trigger therefore doesn't fire yet. CR 805.4d's once-per-player rule for "each player's" triggers is the reason this needs its own slice.
+- The bot enumerator offers the teammate attacks only while it holds priority in the declare attackers step.
+- CR 805.7 (the active team's triggers first) and CR 805.8 (an extra turn for the team) follow the per-seat reading.
 
 ### 8. Wire
 
@@ -111,7 +125,7 @@ The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All thr
 ## Slices
 
 1. The option, teams, shared life and poison, team loss and leaving, the game-end gates, the opponent predicate, the snapshot and the wire. **This ADR's branch** (`feat/var2hg1-1`).
-2. Shared team turns, priority and combat (§7), the first-turn draw skip, and teammates' hands (§6). Lane var2hg1, `feat/var2hg1-2`.
+2. Shared team turns, priority and combat (§7), the first-turn draw skip, and teammates' hands (§6). Lane var2hg1, `feat/var2hg1-2`. 2c is §7's known gaps.
    2b. Opponent checks adopt `IsOpponent`, so a teammate is never "target opponent", never "each opponent", and never attacked. Then the option is offered.
 3. The lobby create form with `L.<key>` labels, and the client's team display (lanes var2hg2 and var2hg3).
 4. The bot: it never attacks its own team, it shares its read of threats, and it blocks for its teammate. Then an arena run on a Two-Headed Giant table.

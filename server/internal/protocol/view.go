@@ -14707,7 +14707,14 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// them carrying the owner's `legal_targets`, which hexproof,
 		// shroud, protection and "target opponent" all narrow by who
 		// is asking.
-		out.Hand = applyCastStampsFor(redactZone(p.Hand, isKnower), viewerID, playingFor...)
+		// CR 810.5 (ADR 0248 §6): teammates may review each other's
+		// hands, so a teammate sees the hand as its owner does.
+		handKnower := isKnower
+		if teammateViewer(v.Seats, viewerID, p) {
+			owner := p.ID
+			handKnower = func(c CardView) bool { return isKnower(c) || c.knowers[owner] }
+		}
+		out.Hand = applyCastStampsFor(redactZone(p.Hand, handKnower), viewerID, playingFor...)
 		if viewerID != "" && viewerID != SpectatorViewerID && p.ID == viewerID {
 			out.Hand = stampKnownBySeats(out.Hand, p.Hand, seatIDs, viewerID)
 		}

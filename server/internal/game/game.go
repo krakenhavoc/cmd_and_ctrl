@@ -3189,10 +3189,10 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// first turn skips their draw step on turn 1. CR 103.8c: in
 		// every other multiplayer game nobody skips it, so a 3- or
 		// 4-player table's starting seat draws like everyone else.
-		// (CR 103.8b's Two-Headed Giant case does not apply — the
-		// engine has no team format.) Subsequent turns are normal.
-		if g.Turn.Seq == 1 && g.Turn.ActiveSeat == g.StartingSeat &&
-			g.startingPlayerCountLocked() == 2 {
+		// Subsequent turns are normal.
+		// CR 103.8b, 810.6 (ADR 0248 §7): in Two-Headed Giant the team
+		// that plays first skips it (skipsFirstDrawLocked).
+		if g.skipsFirstDrawLocked() {
 			return
 		}
 		// Best-effort: an empty library on auto-draw is not a hard
@@ -3201,7 +3201,11 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// ErrZoneEmpty, which we swallow so the cursor keeps moving —
 		// the losing player will be caught by the SBA once it exists.
 		activeSeatID := g.Seats[g.Turn.ActiveSeat].ID
-		_ = g.drawCardLocked(activeSeatID)
+		// CR 805.4b, 805.6a (ADR 0248 §7): each player on the active
+		// team draws, the active seat first.
+		for _, drawer := range g.teamDrawStepDrawersLocked() {
+			_ = g.drawCardLocked(drawer)
+		}
 		// #1315 / CR 504.1 widened: "you draw a card during each
 		// opponent's draw step" (Teferi, Who Slows the Sunset's
 		// emblem) is part of the SAME turn-based action as the active
@@ -3308,14 +3312,27 @@ func (g *Game) populateDiscardPendingLocked() {
 	// writing to Player.MaxHandSize, so nothing has to be restored
 	// when the permanent leaves.
 	max := g.EffectiveMaxHandSizeLocked(p)
-	if max == NoMaxHandSize {
-		return
+	over := 0
+	if max != NoMaxHandSize {
+		over = p.Hand.Size() - max
 	}
-	over := p.Hand.Size() - max
-	if over <= 0 {
-		return
+	if over > 0 {
+		g.DiscardPending = map[uuid.UUID]int{p.ID: over}
 	}
-	g.DiscardPending = map[uuid.UUID]int{p.ID: over}
+	// CR 805.4 (ADR 0248 §7): each player on the active team is an
+	// active player, and discards to their own maximum (CR 514.1).
+	for _, q := range g.activeTeammatesLocked() {
+		qmax := g.EffectiveMaxHandSizeLocked(q)
+		if qmax == NoMaxHandSize {
+			continue
+		}
+		if qover := q.Hand.Size() - qmax; qover > 0 {
+			if g.DiscardPending == nil {
+				g.DiscardPending = map[uuid.UUID]int{}
+			}
+			g.DiscardPending[q.ID] = qover
+		}
+	}
 }
 
 // CurrentState returns the game's lifecycle state under the read
