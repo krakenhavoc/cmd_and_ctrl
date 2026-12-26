@@ -119,3 +119,42 @@ func TestAutoTapStillCountsALandInHandWhoseConditionalEntryIsUntapped(t *testing
 		})
 	}
 }
+
+// #8422: an entry no purpose field projects. A land whose only own
+// replacement is effects.SelfEntersTappedUnless's row is asked its own
+// condition: Stingerquill Annex with no planeswalker, Temple of Khonshu
+// with no Dimension and Turbulent Crater with the opponents holding no
+// lands each enter tapped, so the Mountain pays.
+const (
+	tap56StingerquillAnnexOracle = "26e20ae5-4059-4d63-9db5-6e12421d1aba"
+	tap56TempleOfKhonshuOracle   = "34916c4b-fc1b-4864-bb3f-968977fd533d"
+	tap56TurbulentCraterOracle   = "e86a0b64-fe4a-4ea8-99e8-35860dbac765"
+	tap56ChandraTorchOracle      = "12cc800c-c7be-4811-8207-fd01a99cc892"
+)
+
+var tap56Annex = game.Card{Name: "Stingerquill Annex", TypeLine: "Land", OracleID: tap56StingerquillAnnexOracle}
+
+func TestAutoTapAsksAnUnprojectedEntryConditionOfALandInHand(t *testing.T) {
+	for _, land := range []game.Card{
+		tap56Annex,
+		{Name: "Temple of Khonshu", TypeLine: "Land", OracleID: tap56TempleOfKhonshuOracle},
+		{Name: "Turbulent Crater", TypeLine: "Land — Swamp Mountain", OracleID: tap56TurbulentCraterOracle},
+	} {
+		t.Run(land.Name, func(t *testing.T) {
+			g, me, ids := tap56Board(t, []game.Card{tap56Swamp, tap56Mountain}, []game.Card{land})
+			tap56Pay(t, g, me, "{1}")
+			assertTapped(t, g, ids[0], false, "the Swamp (the held {B} instant needs it)")
+			assertTapped(t, g, ids[1], true, "the Mountain")
+		})
+	}
+}
+
+// Guard: beside a planeswalker the Annex enters untapped, so it stands
+// in for the Swamp and the Mountain is kept for the {R}{B} instant.
+func TestAutoTapStillCountsAnAnnexBesideAPlaneswalker(t *testing.T) {
+	chandra := game.Card{Name: "Chandra, Torch of Defiance", TypeLine: "Legendary Planeswalker — Chandra", OracleID: tap56ChandraTorchOracle}
+	g, me, ids := tap56Board(t, []game.Card{tap56Swamp, tap56Mountain, chandra}, []game.Card{tap56Annex})
+	tap56Pay(t, g, me, "{1}")
+	assertTapped(t, g, ids[0], true, "the Swamp")
+	assertTapped(t, g, ids[1], false, "the Mountain (the {R}{B} instant needs it)")
+}

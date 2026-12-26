@@ -21,7 +21,8 @@ import (
 // unconditional tapland is "tapped" in its purpose. A conditional one is
 // read against the controller's board and hand. A shockland's life is
 // the player's to pay, so it counts as untapped, and an entry this can't
-// read counts as untapped, as before.
+// read counts as untapped, as before. An entry with no projected field
+// asks its own condition (ownEntryConditionFailsLocked).
 func landEntersTappedNowLocked(g *Game, c *Card, controller uuid.UUID) bool {
 	p := CardPurposeOfPtr(c)
 	if p.LandEntry != "" {
@@ -41,7 +42,28 @@ func landEntersTappedNowLocked(g *Game, c *Card, controller uuid.UUID) bool {
 	case p.LandEntryRevealsLandTypes != "":
 		return !g.handHoldsLandOfTypeLocked(controller, c.InstanceID, strings.Fields(p.LandEntryRevealsLandTypes))
 	}
-	return false
+	return ownEntryConditionFailsLocked(g, c, controller)
+}
+
+// ownEntryConditionFailsLocked is landEntersTappedNowLocked for an entry
+// no purpose field projects (#8422): a land whose only own replacement is
+// effects.SelfEntersTappedUnless's row (a Reality Fracture Annex's "unless
+// you control a planeswalker", a Turbulent land's, Temple of Khonshu's).
+// The row's AppliesTo is asked with the entry event playing the land
+// would make; true is the condition failing, so the land enters tapped.
+func ownEntryConditionFailsLocked(g *Game, c *Card, controller uuid.UUID) bool {
+	d := catalogDef(catalogKeyOf(c))
+	if d == nil || len(d.Replacements) != 1 {
+		return false
+	}
+	r := &d.Replacements[0]
+	if !r.SelfEntersTappedUnlessCondition || r.ActiveWhen != (Designation{}) || r.AppliesTo == nil {
+		return false
+	}
+	src := *c
+	src.Controller = controller
+	ev := &ReplacementEvent{Kind: RepEventMove, OldZone: ZoneHand, NewZone: ZoneBattlefield, CardID: c.InstanceID, Actor: controller}
+	return r.AppliesTo(ev, g, &src)
 }
 
 // controlsLandOfTypeLocked reports whether `controller` controls a land
