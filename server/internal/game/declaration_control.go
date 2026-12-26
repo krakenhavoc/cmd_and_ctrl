@@ -551,7 +551,7 @@ func (g *Game) settleOrphanedHandoffLocked() {
 	for _, c := range g.stagedAttackersLocked() {
 		g.removeFromCombatLocked(c)
 		if g.attackTapsLocked(c) {
-			c.Tapped = false
+			g.setAttackTapLocked(c, false)
 		}
 	}
 	g.AttackHandoff = nil
@@ -592,7 +592,7 @@ func (g *Game) declineChosenAttackersLocked(cards []*Card) {
 		// Declaring it tapped it (CR 508.1f); the declaration that
 		// tapped it is being made again.
 		if g.attackTapsLocked(c) {
-			c.Tapped = false
+			g.setAttackTapLocked(c, false)
 		}
 	}
 	h.Stage = AttackHandoffDeclarer

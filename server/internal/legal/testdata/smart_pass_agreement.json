@@ -1887,7 +1887,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -2689,7 +2689,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -2980,6 +2980,9 @@
                   "min_power": 4
                 }
               }
+            ],
+            "abilities": [
+              "trample"
             ]
           },
           {
@@ -3595,7 +3598,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -6872,7 +6875,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -7163,6 +7166,9 @@
                   "min_power": 4
                 }
               }
+            ],
+            "abilities": [
+              "trample"
             ]
           },
           {
@@ -7725,7 +7731,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -8605,7 +8611,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,
@@ -9434,7 +9440,7 @@
             "colors": [
               "W"
             ],
-            "power": 1,
+            "power": 3,
             "toughness": 4,
             "is_commander": true,
             "known_by_you": true,

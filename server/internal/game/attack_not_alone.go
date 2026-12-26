@@ -328,7 +328,7 @@ func (g *Game) attackAloneCheckpointLocked() error {
 		}
 		g.removeFromCombatLocked(c)
 		if g.attackTapsLocked(c) {
-			c.Tapped = false
+			g.setAttackTapLocked(c, false)
 		}
 	}
 }
