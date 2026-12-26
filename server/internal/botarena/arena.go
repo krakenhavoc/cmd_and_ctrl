@@ -6479,6 +6479,11 @@ type Config struct {
 	// game (TeamOrder, teams.go), Pressure on, and each game's TeamFire
 	// and team winner in the Summary. Off by default.
 	TwoHeadedGiant bool
+	// Archenemy is the table's Archenemy option, set before Start (ADR
+	// 0231): 0 off, game.ArchenemyRandom, or the 1-based chair. The
+	// caller installs game.SchemeCards; with none, Start refuses
+	// (game.ErrNoSchemeCards). Off by default.
+	Archenemy int
 	// Note is free-form text recorded in the report — the model's
 	// quantisation, what was being tested, whatever the next reader
 	// will wish somebody had written down.
@@ -7438,6 +7443,9 @@ func Play(ctx context.Context, cfg Config, seed uint64, order []int) (GameResult
 		return GameResult{}, err
 	}
 	if err := setTwoHeadedGiant(g, cfg.TwoHeadedGiant); err != nil {
+		return GameResult{}, err
+	}
+	if err := setArchenemy(g, cfg.Archenemy); err != nil {
 		return GameResult{}, err
 	}
 	// The same two-stream seeding the whole-game tests use, so an
