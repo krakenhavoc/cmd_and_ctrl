@@ -742,8 +742,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
 	}
-	as := v.Turn.ActiveSeat
-	st.myTurn = as >= 0 && as < len(v.Seats) && v.Seats[as].ID == st.me
+	// #8521 (teams.go): under shared team turns (CR 805.4) the bot's
+	// team's turn is its own, whichever teammate the wire names active.
+	st.myTurn = st.isActive(st.me)
 	if st.myTurn && p.cfg.BorrowedCreaturesAttack {
 		// #7640 (home_worth.go). On another's turn it can still block.
 		st.borrowed = st.borrowedCreatures()
@@ -757,7 +758,9 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	st.stackDestroyRows = p.cfg.StackDestroyRows
 	st.damageDoublers = p.cfg.CountsDamageDoublers
 	st.stackSelfSacrifice = p.cfg.StackSelfSacrifice
-	st.beforeMyUntap = st.step == "end" && nextTurnSeat(v) >= 0 && v.Seats[nextTurnSeat(v)].ID == st.me
+	// #8521: under shared team turns the next turn may be the team's.
+	ns := nextTurnSeat(v)
+	st.beforeMyUntap = st.step == "end" && ns >= 0 && (v.Seats[ns].ID == st.me || st.sameTeam(v.Seats[ns].ID, st.me))
 	st.leftover = stackEmpty &&
 		(st.beforeMyUntap || (st.myTurn && st.step == "postcombat_main" && !mainPhaseUpcoming(v)))
 	// #5405: an upkeep an effect added after a phase (Obeka, Splitter of

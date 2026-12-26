@@ -189,3 +189,18 @@ func withTeammates(evals map[string]*SeatEval, mates map[string]bool) map[string
 	}
 	return out
 }
+
+// isActive reports whether seat id is an active player: the active seat,
+// or under shared team turns (CR 805.4, 805.4a) any player of the active
+// team. A team table's wire names the team's primary seat active.
+func (st *state) isActive(id string) bool {
+	v := st.view
+	if v == nil || id == "" {
+		return false
+	}
+	as := v.Turn.ActiveSeat
+	if as < 0 || as >= len(v.Seats) {
+		return false
+	}
+	return v.Seats[as].ID == id || st.sameTeam(v.Seats[as].ID, id)
+}
