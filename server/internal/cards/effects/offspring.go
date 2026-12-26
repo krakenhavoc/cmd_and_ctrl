@@ -79,8 +79,13 @@ func Offspring(mana string) game.AdditionalCost {
 // the time the trigger resolves. A creature killed in response is
 // still copied, off its printed values in the graveyard, which is
 // last-known information doing what it should.
+//
+// The row fires only as its own permanent enters (Self), so it is marked
+// Enters, as the granted keyword's row is (#8488): once the permanent is
+// on the battlefield the trigger-order check reads it as reacting to no
+// other entry in the batch (#8539).
 func OffspringToken(cardName string) game.TriggeredAbility {
-	return On(game.EventETB, AllOf(Self, offspringWasPaid),
+	t := On(game.EventETB, AllOf(Self, offspringWasPaid),
 		cardName+" — create a 1/1 token copy of it",
 		func(g *game.Game, item *game.StackItem) error {
 			return CreateTokenCopy{
@@ -90,6 +95,8 @@ func OffspringToken(cardName string) game.TriggeredAbility {
 				Except:     OffspringOneOne,
 			}.Apply(NewContext(g, item))
 		})
+	t.Enters = true
+	return t
 }
 
 // offspringWasPaid is the intervening if: was this permanent's spell
