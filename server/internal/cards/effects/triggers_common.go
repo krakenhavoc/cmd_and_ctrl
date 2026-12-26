@@ -343,10 +343,23 @@ func YouCastACreatureSpell(ev game.Event, source *game.Card, _ game.Characterist
 	return ok && spell.IsCreature()
 }
 
-// ByAnOpponent — the event's actor is a seated player other than the
-// source's controller. Excludes the actor-less admin / SBA events.
-func ByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+// ByAnOpponent — the event's actor is an opponent of the source's
+// controller: another player, and at a team table one not on their team
+// (CR 102.3, ADR 0248 §6). Excludes the actor-less admin / SBA events.
+func ByAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	return ActorIsAnOpponent(ev, source, g)
+}
+
+// ActorIsAnOpponent reports whether ev's actor is an opponent of
+// source's controller (CR 102.3): another player, never a teammate at a
+// Two-Headed Giant table, whose teammate's draws, casts and steps are not
+// an opponent's (ADR 0248 §6). With no game it reads every other player
+// as one, the free-for-all answer.
+func ActorIsAnOpponent(ev game.Event, source *game.Card, g *game.Game) bool {
+	if ev.Actor == uuid.Nil || source == nil || ev.Actor == source.Controller {
+		return false
+	}
+	return g == nil || g.IsOpponent(source.Controller, ev.Actor)
 }
 
 // AnyPlayer — no condition beyond the event kind: "at the beginning

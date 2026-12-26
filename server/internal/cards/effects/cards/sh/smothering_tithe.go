@@ -1,8 +1,6 @@
 package cardssh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -32,8 +30,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventDrawCard},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return ev.Actor != uuid.Nil && ev.Actor != source.Controller
+			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+				return effects.ActorIsAnOpponent(ev, source, g)
 			},
 			Key: "Smothering Tithe — Treasure unless drawer pays {2}",
 			// What a decline gives the Tithe's controller (ADR 0126 §6):
