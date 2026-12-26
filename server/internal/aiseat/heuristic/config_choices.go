@@ -211,6 +211,14 @@ type ChoiceConfig struct {
 	// `heuristic-clashtop`, every answer is unrecognised and the card is
 	// always left on top. On in DefaultConfig; off in BaselineConfig.
 	PriceClashKeep bool
+	// PriceMutateOverUnder prices the bot's own mutate question, "put X
+	// over or under Y?", by the printed body each answer leaves, and
+	// charges Over a same-named legend the bot already controls
+	// (mutate_pick.go, #8569). Off, the arena's
+	// `heuristic-without:PriceMutateOverUnder`, both answers are
+	// unrecognised and Over always wins. On in DefaultConfig; off in
+	// BaselineConfig.
+	PriceMutateOverUnder bool
 	// PriceDefensePicks answers "secretly choose an opponent" on a card
 	// that then answers that player's attack (Stalking Leonin, Guardian
 	// Archon) with the biggest attacker the threat model reads
@@ -333,6 +341,8 @@ func choiceDefaults(c *ChoiceConfig) {
 	c.LowLifePicks = true
 	// data51: a clash's "where do you put it?" is priced as a scry.
 	c.PriceClashKeep = true
+	// #8569: mutate goes over or under by the body it leaves.
+	c.PriceMutateOverUnder = true
 	// #7553: Stalking Leonin names the biggest attacker.
 	c.PriceDefensePicks = true
 	c.PickSkipsLeavingOwner = true
@@ -384,6 +394,7 @@ func choiceBaseline(c *ChoiceConfig) {
 	c.UndeclaredModePicks = false
 	c.LowLifePicks = false
 	c.PriceClashKeep = false
+	c.PriceMutateOverUnder = false
 	c.PriceDefensePicks = false
 	c.PickSkipsLeavingOwner = false
 	c.DeclinePutForSpareDrop = false
