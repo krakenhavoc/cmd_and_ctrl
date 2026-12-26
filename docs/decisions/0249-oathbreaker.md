@@ -21,7 +21,11 @@ The cloud session that wrote this ADR could reach none of oathbreakermtg.org, ma
 
 - **The Oathbreaker rules** below were taken on **2026-12-26** from search-engine extracts of oathbreakermtg.org/rules, its FAQ and the Wizards format page. They were not read from the page itself. Each rule is paraphrased, never quoted, and is marked **(verify)** until someone reads the page and confirms or corrects it here. The ADR stays *Proposed* until that is done.
 - **The banned list** is read from data, not from the page. Scryfall's `legalities.oathbreaker` follows the format's list, and the deck check reads that key the way every format's card pool is read (ADR 0222 §2). In the dump on branch `work/s82-cards` (commit `383662320e`, 2026-12-08), 210 card names are `banned` in Oathbreaker. Most are the acorn and Un cards Commander also bars. The Oathbreaker-specific names include Sol Ring, Mana Vault, Dark Ritual, High Tide, Ad Nauseam, Doomsday, Natural Order, Tooth and Nail, Primal Surge, Lion's Eye Diamond, Expropriate, Biorhythm, Painter's Servant and Saheeli, the Gifted. A ban that changes reaches C2 with the next dump, and a curated deck that rots fails at Load (`realdump_oathbreaker_manual_test.go`), as the Standard decks do.
-- **CR numbers.** The pinned text, `MagicCompRules 20260925.txt`, could not be downloaded either. Every CR number here is one the tree already cites for the same rule, with its text quoted beside it (CR 903.3 in `game/format.go`, CR 903.4 in `deck/validate.go`, CR 903.8 in `game/mutations.go`, CR 903.9a in `game/commander_return.go`, CR 903.9b in `game/builtin_replacements.go`, CR 903.10a in `game/player.go`). None was cited from memory. Oathbreaker uses these rules **by analogy**: they govern Commander, and the format borrows them.
+- **CR numbers.** Lane oath1 could not download the pinned text, so it cited only CR numbers the tree already quotes for the same rule. On **2026-12-26** lane oath3 checked every CR number in this ADR and in the Oathbreaker code against the pinned text, `MagicCompRules 20260925.txt`. The copy used is `cr.txt` on branch `work/s82-cards`, effective September 25, 2026. Results:
+  - **They match:** 903.3 (the designation is an attribute of the card, kept across zone changes), 903.4 (colour identity), 903.5b (singleton, basic lands aside), 903.8 (cast from the command zone, {2} more per earlier cast), 903.9a (the state-based return from a graveyard or exile), 903.9b (the hand and library replacement), 903.10a (21 combat damage from one commander) and 616.1 (the order in which replacements are applied).
+  - **One fix:** the rule that every card must sit inside the commander's identity is **CR 903.5c**, not 903.4. 903.4 only defines colour identity. The deck check's comments now cite 903.5c for that rule.
+  - **Why "by analogy":** CR 903.3 lets only a creature, a Vehicle or a Spacecraft be a commander, so a planeswalker Oathbreaker is a commander by the format's rule alone. Oathbreaker uses these rules **by analogy**: they govern Commander, and the format borrows them.
+  - **For the owner question below:** CR 903.3d (controlling or casting "a commander") and 903.3e (the characteristics of "your commander") are the rules a "your commander" card reads.
 
 ### The format's rules, as read
 
@@ -61,7 +65,7 @@ Carrying `IsCommander` means Commander's paths work unchanged:
 
 - **Casting from the command zone, and the tax (rule 5).** `Player.CommanderCasts` is keyed by card instance, so the two taxes were already separate. The tax is CR 903.8's {2} per earlier cast, by analogy.
 - **The Oathbreaker's return (rule 6)** is CR 903.9a and 903.9b by analogy: the optional state-based return from a graveyard or exile (ADR 0115) and the optional hand and library replacement. Nothing new.
-- **Colour identity** is read as CR 903.4 reads it, by analogy, and the deck's identity is the union of the two cards'. Because the signature spell must sit inside the Oathbreaker's identity, that union is the Oathbreaker's own.
+- **Colour identity** is read as CR 903.4 reads it, by analogy. Every card must sit inside it, as CR 903.5c requires of a commander's deck, and the deck's identity is the union of the two cards'. Because the signature spell must sit inside the Oathbreaker's identity, that union is the Oathbreaker's own.
 
 ### 3. The signature spell's two rules
 

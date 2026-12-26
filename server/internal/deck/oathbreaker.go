@@ -18,8 +18,9 @@ import (
 // spell is an instant or sorcery card inside the Oathbreaker's colour
 // identity; one copy of each card but basic lands; and every card
 // inside the Oathbreaker's colour identity. The shared commander rules
-// are reused: colour identity is CR 903.4's and the singleton rule is CR
-// 903.5b's, exceptions and all (deckCopyLimit). The banned list is
+// are reused: colour identity is CR 903.4's, the rule that every card
+// sits inside the commander's identity is CR 903.5c's, and the singleton
+// rule is CR 903.5b's, exceptions and all (deckCopyLimit). The banned list is
 // Scryfall's "oathbreaker" legality, the way every other format's pool
 // is read (game.FormatOathbreaker's DeckRules.Legality).
 //
@@ -144,7 +145,7 @@ func validateOathbreaker(list *List, spec game.FormatSpec, casual bool) error {
 	}
 
 	// The Oathbreaker's colour identity (CR 903.4) bounds the signature
-	// spell and every card in the deck.
+	// spell and every card in the deck (CR 903.5c's rule, by analogy).
 	allowed := map[string]struct{}{}
 	if len(walkers) == 1 {
 		for _, col := range commanderColorIdentity(walkers[0]) {

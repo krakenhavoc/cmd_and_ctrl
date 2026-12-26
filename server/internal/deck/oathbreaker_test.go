@@ -15,7 +15,7 @@ import (
 // rule oathbreaker.go enforces: the 60 cards, singleton (CR 903.5b's
 // rule), the Oathbreaker as a planeswalker card, one signature spell
 // that is an instant or sorcery inside the Oathbreaker's colour identity
-// (CR 903.4), every card inside that identity, and the "oathbreaker"
+// (CR 903.4), every card inside that identity (CR 903.5c), and the "oathbreaker"
 // legality as the banned list.
 
 func oathCard(name, typeLine string, colors ...string) cards.Card {
