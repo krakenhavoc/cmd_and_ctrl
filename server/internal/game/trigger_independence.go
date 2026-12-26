@@ -274,6 +274,13 @@ const (
 	// EventCounterPlaced. The counters are placed as any counter is,
 	// through the replacements that scale them.
 	FootprintCounterOnSubject FootprintKind = "counter_on_subject"
+	// FootprintUntapSubject: the permanent whose entering triggered the
+	// item (its Trigger.Object on an EventETB) is untapped, if it is still
+	// that object on the battlefield (Amulet of Vigor's "untap it",
+	// #8538). FootprintKeywordOnSubject's object with
+	// FootprintUntapSource's step: it writes that object, so anything
+	// else that touches it ties, and it emits EventUntapCard.
+	FootprintUntapSubject FootprintKind = "untap_subject"
 	// FootprintImpulseExile: the controller exiles the top N cards of
 	// their library and may play them for a while (impulse draw: Stella
 	// Lee, Wild Card's "exile the top card of your library; until the end
@@ -724,6 +731,13 @@ type FootprintStep struct {
 	// not react to a token known to be weaker (#8494).
 	TokenPower      int
 	TokenPowerKnown bool
+	// TokenUntapped marks a FootprintCreateToken step whose tokens are
+	// known to enter untapped: the template is not tapped and the step
+	// enters it as it is. False is the conservative value: the token
+	// might enter tapped. A watcher that declares it sees only permanents
+	// entering tapped (EntryWatch.Tapped) does not react to such a token
+	// (#8538).
+	TokenUntapped bool
 	// Options are the templates of a FootprintCreateOneOfTokens step,
 	// one FootprintCreateToken step each.
 	Options []FootprintStep
@@ -766,6 +780,7 @@ func FootprintTokenStep(kind FootprintKind, n int, tmpl Card) FootprintStep {
 		TokenNonland:  footprintTemplateNonland(tmpl),
 		TokenTypeLine: tmpl.TypeLine, TokenChangeling: templateHasChangeling(tmpl),
 		TokenPower: tmpl.Power, TokenPowerKnown: templatePowerKnown(tmpl),
+		TokenUntapped: !tmpl.Tapped,
 	}
 }
 
@@ -967,6 +982,23 @@ type footprintEntry struct {
 	// powerKnown whether that is a real number (templatePowerKnown).
 	power      int
 	powerKnown bool
+	// untapped marks a token known to enter untapped (#8538): a token
+	// step's that declares TokenUntapped, or a token adder's untapped
+	// template.
+	untapped bool
+}
+
+// withoutUntapped is b without the entries known to enter untapped, for
+// a watcher that sees only permanents entering tapped (#8538).
+func (b batchEntries) withoutUntapped() batchEntries {
+	out := b
+	out.entries = nil
+	for _, e := range b.entries {
+		if !e.untapped {
+			out.entries = append(out.entries, e)
+		}
+	}
+	return out
 }
 
 // mayHaveSubtype reports whether the entering permanent might have one
@@ -2320,9 +2352,9 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject:
-			// Counters on or damage to the entering object (#8439,
-			// #8487), or a destroyed target: it reveals nothing.
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject:
+			// Counters on, damage to or an untap of the entering object
+			// (#8439, #8487, #8538), or a destroyed target: it reveals nothing.
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -2345,9 +2377,9 @@ func footprintReveals(steps []FootprintStep) bool {
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
-		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject:
-			// Counters on or damage to the entering object (#8439,
-			// #8487), or a destroyed target: it decides nothing.
+		case FootprintCounterOnSubject, FootprintDestroyTargets, FootprintDamageSubject, FootprintUntapSubject:
+			// Counters on, damage to or an untap of the entering object
+			// (#8439, #8487, #8538), or a destroyed target: it decides nothing.
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets,
@@ -3087,7 +3119,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
 		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling,
-			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown})
+			token: true, power: s.TokenPower, powerKnown: s.TokenPowerKnown, untapped: s.TokenUntapped})
 		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
 		a.tokenStep = false
@@ -3158,6 +3190,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				a.writes[subject.ID] = true
 			}
 		}
+	case FootprintUntapSubject:
+		// FootprintKeywordOnSubject's object, refused the same way; the
+		// untap is FootprintUntapSource's.
+		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		a.ownReads = true
+		if c, ok := g.LookupCardForEffect(subject.ID); ok && c.ObjectEpoch == subject.Epoch {
+			if z := g.findCardZoneLocked(subject.ID); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[subject.ID] = true
+			}
+		}
+		a.emit(EventUntapCard)
 	case FootprintCounterOnSubject:
 		// FootprintKeywordOnSubject's object, refused the same way; the
 		// counters are FootprintCounterOnSource's. A counters-on-self
@@ -4235,7 +4282,7 @@ func suspendLastCounterSetAside(t TriggeredAbility, c Card, counters batchCounte
 //
 // Caller must hold g.mu.
 func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[EventKind]bool, entries batchEntries, typesChange **boardTypeChange) bool {
-	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 {
+	if !t.EntryWatch.Land && len(t.EntryWatch.Subtypes) == 0 && !t.EntryWatch.Creature && !t.EntryWatch.Nontoken && t.EntryWatch.MinPower == 0 && !t.EntryWatch.Tapped {
 		return false
 	}
 	// A subtype filter reads the row's words, which a text change can
@@ -4256,7 +4303,34 @@ func (g *Game) entryWatchSetAsideLocked(t TriggeredAbility, c *Card, emits map[E
 	if t.EntryWatch.MinPower > 0 {
 		powerChanges = g.boardChangesEntryPowerLocked()
 	}
+	if t.EntryWatch.Tapped && !g.boardMayTapEntriesLocked() {
+		entries = entries.withoutUntapped()
+	}
 	return !entries.mayMatch(c.Controller, t.EntryWatch, **typesChange, powerChanges)
+}
+
+// boardMayTapEntriesLocked reports whether a replacement on the
+// battlefield could make an entering permanent enter tapped (#8538): one
+// that is undeclared or declares an enters-tapped modification, other
+// than an entry-only one, which changes only its own object's entry.
+// Blunt on purpose: Blind Obedience's opponents-only filter still counts.
+//
+// Caller must hold g.mu.
+func (g *Game) boardMayTapEntriesLocked() bool {
+	if g.Battlefield == nil || CatalogReplacements == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if r.EntryOnly {
+				continue
+			}
+			if !r.Modification.Declared() || r.Modification.entersTapped() {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // boardChangesEntryPowerLocked reports whether something on the board

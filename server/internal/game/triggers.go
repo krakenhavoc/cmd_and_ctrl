@@ -112,11 +112,16 @@ type EntryWatch struct {
 	// only beside Creature: a token's printed power counts only when no
 	// static or entry replacement on the board could change it.
 	MinPower int
+	// Tapped: only a permanent that enters tapped (Amulet of Vigor's
+	// "whenever a permanent you control enters tapped", #8538). A token
+	// the batch is known to create untapped is not seen, unless a
+	// replacement on the board could make it enter tapped.
+	Tapped bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,

@@ -8207,3 +8207,32 @@ card" asking beside Puppet Master, String Puller's Treasure (11 prompts in 3 gam
   whose payment the check can't compare, it still asks. The footprint conformance probe has a case for the new step.
 
 **Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fifth) — an "enters tapped" entry filter and an untap of the entered permanent (#8538) · Accepted · S75
+
+The trig80 audit (#8538) found 7 prompts in 2 games from Amulet of Vigor ("whenever a permanent you control enters
+tapped, untap it"), a hand-built row with no entry filter and a closure for its untap. It asked as a reactor beside
+batches whose tokens all enter untapped (Pitiless Plunderer's Treasure beside Cruel Celebrant's drain, seed 8080204
+t8), and its own trigger asked beside anything (Skeleton Crew's token, 8080204 t6).
+
+1. **`EntryWatch.Tapped`.** A row that sees only permanents entering tapped. A token step's entry is known to enter
+   untapped (`FootprintStep.TokenUntapped`, set by `FootprintTokenStep` from an untapped template, cleared by
+   `CreateTokenAdvanced` for a spec that enters tapped; a token adder's untapped template too), and such entries are
+   left out of the filter's match unless a battlefield replacement could make an entering permanent enter tapped
+   (`boardMayTapEntriesLocked`: undeclared, or an enters-tapped modification, other than an entry-only one). Any
+   other entry, a card returned or put onto the battlefield, may be tapped.
+2. **`FootprintUntapSubject`** ("untap_subject", `effects.UntapTheEntered`): the permanent whose entering triggered
+   the item is untapped, if it is still that object on the battlefield. `FootprintKeywordOnSubject`'s object with
+   `FootprintUntapSource`'s step: it writes that object and emits EventUntapCard.
+3. **Where it is set.** Amulet of Vigor's row declares `EntryWatch{YourControl, Tapped}` and
+   `Do(UntapTheEntered{})`. A bounce land's return is undescribed and still asks beside it (#6966).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_enters_tapped_8538_test.go`: Murmuring Mystic's and Third Path Iconoclast's
+  untapped tokens under Amulet give no prompt, and Amulet's untap of Temple of Silence beside the Temple's scry gives
+  none and leaves the Temple untapped (on the base both asked). Orzhov Basilica's return beside Amulet still asks.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes an enters-tapped row with untapped permanents and an opponent's
+  tapped land; `TestFootprintStepsDoOnlyWhatTheyDeclare` probes `UntapTheEntered` on a tapped subject.
+
+**Back-out.** Restoring Amulet of Vigor's closure and dropping its `EntryWatch` brings the prompts back.
