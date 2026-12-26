@@ -53,30 +53,22 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventDealDamage},
+			// Combat damage only (#8177), so the Sword doesn't watch the
+			// damage another trigger's step deals (#8346).
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			},
 			Targets: effects.TargetAny(),
 			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Key:     "Sword of Fire and Ice — 2 damage, draw a card",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				if err := ctx.Game.DamageInstanceForEffect(func() error {
-					for _, t := range ctx.LegalTargets() {
-						if err := (effects.DealDamage{Target: t.ID, Amount: 2, Source: item.SourceCardID}.Apply(ctx)); err != nil {
-							return err
-						}
-					}
-					return nil
-				}); err != nil {
-					return err
-				}
-				// The draw is not conditional on the damage
-				// landing — "and you draw a card" is a
-				// separate clause, so a fizzled target still
-				// draws.
-				return effects.DrawCards{Player: item.Controller, N: 1}.Apply(ctx)
-			},
+			// The draw is not conditional on the damage landing: "and
+			// you draw a card" is a separate clause, so a fizzled target
+			// still draws. Both clauses declare their footprints (#8346).
+			Effect: effects.Do(
+				effects.DamageChosenTargets{N: 2},
+				effects.DrawCards{N: 1},
+			),
 		}},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipAbility("{2}"),
