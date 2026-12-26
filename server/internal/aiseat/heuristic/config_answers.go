@@ -556,14 +556,6 @@ type AnswerConfig struct {
 	// `heuristic-without:KeepAnswersForCommanders`) every answer held
 	// lowers the bar.
 	KeepAnswersForCommanders bool
-	// KeepAnswersThroughStack lets an opponent's stack item release a
-	// kept answer (keep_answers.go) only when the item targets one of the
-	// answer's picks, as #6691's HoldRemovalThroughStack does for the
-	// creature hold (keep_answers_stack.go). Off (BaselineConfig and
-	// `heuristic-without:KeepAnswersThroughStack`) anything of an
-	// opponent's on the stack released it, so a third player's creature
-	// spell let Utter End go at a Thought Vessel.
-	KeepAnswersThroughStack bool
 	// KeepAnswersReadBareModes reads a chosen mode that declares no
 	// purpose of its own with the card's purpose when keepsAnswer asks
 	// whether a pick is removal (keep_answers_modes.go), as
@@ -1148,8 +1140,6 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersThroughStack = true
 	// #8399: nor does one the uncast commanders will want.
 	c.KeepAnswersForCommanders = true
-	// A kept answer waits through a stack item that doesn't target its pick.
-	c.KeepAnswersThroughStack = true
 	// A kept answer's bare mode reads the card's "remove".
 	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
@@ -1423,7 +1413,6 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswersSkipsCounters = false
 	c.KeepAnswersThroughStack = false
 	c.KeepAnswersForCommanders = false
-	c.KeepAnswersThroughStack = false
 	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
 	c.PricePowerSweeps = false
