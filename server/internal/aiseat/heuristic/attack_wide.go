@@ -171,33 +171,45 @@ func (p *Policy) wideValue(st *state, def *SeatEval, fixed, members []*protocol.
 			blocks = append(blocks, w)
 		}
 	}
-	for {
-		bi, ai, gain := -1, -1, 0.0
-		var bk, ak bool
-		for i := range blockers {
-			if used[i] {
-				continue
-			}
-			for j := range swing {
-				w := blocks[i*len(swing)+j]
-				if w.ok && !blocked[j] && w.gain > gain {
-					bi, ai, gain, bk, ak = i, j, w.gain, w.blockerKills, w.attackerKills
+	// The one-to-one blocks, each blocker in front of the attacker where
+	// it gains most, then the gangs that kill what no one blocker can
+	// (attack_wide_gang.go). With WideGangBeforeBlocks (#8497) the gangs
+	// may also go first, and the defender keeps whichever answer gains
+	// it more (attack_wide_regang.go).
+	oneToOne := func(used, blocked []bool) float64 {
+		dv := 0.0
+		for {
+			bi, ai, gain := -1, -1, 0.0
+			var bk, ak bool
+			for i := range blockers {
+				if used[i] {
+					continue
+				}
+				for j := range swing {
+					w := blocks[i*len(swing)+j]
+					if w.ok && !blocked[j] && w.gain > gain {
+						bi, ai, gain, bk, ak = i, j, w.gain, w.blockerKills, w.attackerKills
+					}
 				}
 			}
-		}
-		if bi < 0 {
-			break
-		}
-		used[bi], blocked[ai] = true, true
-		if bk {
-			v -= p.wideLoss(st, unpumped[ai])
-		}
-		if ak {
-			v += p.tradedBlockerLoss(st, blockers[bi], st.w.CombatValue(blockers[bi]))
+			if bi < 0 {
+				return dv
+			}
+			used[bi], blocked[ai] = true, true
+			if bk {
+				dv -= p.wideLoss(st, unpumped[ai])
+			}
+			if ak {
+				dv += p.tradedBlockerLoss(st, blockers[bi], st.w.CombatValue(blockers[bi]))
+			}
 		}
 	}
-	// attack_wide_gang.go: and the gangs that kill what no one blocker can.
-	v += p.wideGangs(st, def, swing, unpumped, blockers, used, blocked)
+	bv := oneToOne(used, blocked)
+	bv += p.wideGangs(st, def, swing, unpumped, blockers, used, blocked, false)
+	if p.cfg.WideGangBeforeBlocks {
+		bv, blocked = p.wideGangFirst(st, def, swing, unpumped, blockers, bv, blocked, oneToOne)
+	}
+	v += bv
 	through := 0
 	for j, a := range swing {
 		if !blocked[j] {
