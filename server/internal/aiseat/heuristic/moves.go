@@ -71,6 +71,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 	if p.idleSaverTap(st, m) {
 		return emptyActivation, "a saver's tap that gains nothing now keeps its save"
 	}
+	// #8518 (saver_tap_cost.go): nor is her tap spent as another
+	// activation's cost.
+	if p.tapCostTakesSaver(st, m) {
+		return emptyActivation, "its cost taps a saver, who keeps her save"
+	}
 	// #3615 judged26 (payment_target.go): the mana payment sacrifices
 	// every pick, as the cost does above.
 	if p.paymentTakesTargets(st, m) {
