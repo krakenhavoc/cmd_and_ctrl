@@ -146,8 +146,12 @@ func (st *state) ownDamagePayoff(keyword bool) bool {
 // that kills neither is worth nothing. It is left alone, as
 // FightRowsHarmOwn leaves its fight, while the bot has a payoff for its
 // creatures being dealt damage, or when the fighter's own death pays (a
-// dies row, Dinosaur Egg's discover; a death payoff on the board): there
-// the fight may be the point. A pick the row's purpose declares an entry
+// dies row, Dinosaur Egg's discover): there the fight may be the point.
+// A death payoff elsewhere on the board (Tributary Instructor's draw) is
+// added to the outcome under Config.FightDeathReadsOutcome (#8480), and a
+// commander fighter that dies is charged its recast; without it that
+// payoff left the fight unpriced too, and Wayta sent Pantlaza 4/4 into
+// Thassa 5/5 at +13.48. A pick the row's purpose declares an entry
 // for keeps its price, and so does a fight whose picks are not a creature
 // of the bot's and an opponent's.
 //
@@ -196,13 +200,31 @@ func (p *Policy) opposingFightPicks(st *state, cp activateParams, rowTargets []t
 	if payoff && !p.cfg.FightPayoffReadsOutcome {
 		return rowTargets, 0, false
 	}
-	if damageKills(victim, fighter, max(victim.Power, 0)) && (diesRow(fighter) || p.myDeathValue(st, fighter) > 0) {
-		return rowTargets, 0, false
+	var deathPay float64
+	if damageKills(victim, fighter, max(victim.Power, 0)) {
+		if diesRow(fighter) {
+			// Its own dies row (Dinosaur Egg's discover): the death is
+			// the point.
+			return rowTargets, 0, false
+		}
+		if pays := p.myDeathValue(st, fighter); pays > 0 {
+			if !p.cfg.FightDeathReadsOutcome {
+				return rowTargets, 0, false
+			}
+			// #8480: a death payoff elsewhere on the board is added to
+			// the outcome, not read as the fight's whole point.
+			deathPay = pays
+		}
+		if p.cfg.FightDeathReadsOutcome && fighter.IsCommander && fighter.Owner == st.me {
+			// #8480: and the commander it loses is cast again for more.
+			deathPay -= p.cfg.CommanderBonus + st.w.CommanderTax*float64(1+st.commanderCasts(fighter.InstanceID))
+		}
 	}
 	v, ok := p.fightValue(st, fighter, []targetRef{{Kind: "card", ID: victim.InstanceID}})
 	if !ok {
 		return rowTargets, 0, false
 	}
+	v += deathPay
 	if payoff {
 		// #8429 (Config.FightPayoffReadsOutcome): the damage pays, so the
 		// fight is worth the row's flat price on top of what it does, the
