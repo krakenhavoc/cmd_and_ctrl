@@ -96,6 +96,33 @@ func TestAMayDestroyDeclinesTheTeammatesPermanent(t *testing.T) {
 	}
 }
 
+// data119 seed 1190004, round 4: Fleshbag Marauder's "each player
+// sacrifices a creature" took the teammate's only creature, its commander
+// cast that turn, for two of the other team's 1/1s. The teammate's loss
+// is charged to the cast.
+func TestAnEnterEdictChargesTheTeammatesCreature(t *testing.T) {
+	row := protocol.AbilityRowView{Kind: "triggered", Label: "Each player sacrifices a creature",
+		Purpose: &protocol.PurposeView{Answers: &[]string{"remove"}}}
+	orc := creature(cardID(1), 0, "Fleshbag Marauder", 3, 1, func(c *protocol.CardView) {
+		c.ManaCost = "{2}{B}"
+		c.AbilityRows = []protocol.AbilityRowView{row}
+	})
+	token := func(c *protocol.CardView) { c.IsToken = true }
+	seats := teamSeats(30, 30)
+	seats[0].Hand.Cards = []protocol.CardView{orc}
+	board := append(manaLands(4, 0, 100),
+		creature(cardID(2), 1, "Y'shtola, Night's Blessed", 2, 4),
+		creature(cardID(3), 2, "Goblin", 1, 1, token),
+		creature(cardID(4), 3, "Goblin", 1, 1, token))
+	v := newView(seats, withBattlefield(board...), withTurn(8, 0, "precombat_main"))
+	m := castMove(t, 0, cardID(1), "Cast Fleshbag Marauder")
+	on := valueOf(t, lossPolicy(true), v, 1, passMove(0), m)
+	off := valueOf(t, lossPolicy(false), v, 1, passMove(0), m)
+	if on >= off-1 {
+		t.Errorf("the cast scored %.2f with the teammate's loss and %.2f without, want the 2/4 charged", on, off)
+	}
+}
+
 // At a table with no teams the switch changes nothing.
 func TestTeamLossesIsInertWithoutTeams(t *testing.T) {
 	sphinx := creature(cardID(1), 1, "Consecrated Sphinx", 4, 6)

@@ -45,3 +45,32 @@ func (p *Policy) teamLossCard(st *state, c *protocol.CardView) bool {
 func (p *Policy) teamLossSeat(st *state, id string) bool {
 	return p.cfg.TeamLosses && st.mate(id)
 }
+
+// mateEdictLoss is what an "each player sacrifices" edict e takes from the
+// bot's teammates: each gives up its cheapest creature that qualifies, its
+// own choice, priced as enterEdictValue prices an opponent's.
+func (p *Policy) mateEdictLoss(st *state, e enterEdict) float64 {
+	if !p.cfg.TeamLosses || !e.everyone || len(st.mates) == 0 {
+		return 0
+	}
+	var v float64
+	for id := range st.mates {
+		least, found := 0.0, false
+		for _, b := range st.bf {
+			if b.Controller != id || !e.takes(b) {
+				continue
+			}
+			x := st.permanentValue(b)
+			if isCreature(b) {
+				x = st.w.CombatValue(b)
+			}
+			if !found || x < least {
+				least, found = x, true
+			}
+		}
+		if found {
+			v += least
+		}
+	}
+	return v
+}
