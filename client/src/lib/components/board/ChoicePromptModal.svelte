@@ -103,6 +103,15 @@
     triggerOrderAnswer,
   } from "../../triggerOrderMemory";
   import {
+    isAtFront,
+    moveToFront,
+    runPosition,
+    shouldGroup,
+    toggleRun,
+    triggerRuns,
+    type TriggerRun,
+  } from "../../triggerOrderGroups";
+  import {
     rejectionForPrompt,
     type ChoiceRejection,
     type ChoiceSubmission,
@@ -1345,6 +1354,21 @@
 
   function positionFor(id: string): number {
     return ordered.indexOf(id) + 1; // 1-indexed; 0 = unselected
+  }
+
+  // #8084: a long trigger batch with repeats (a wipe under Blood
+  // Artists) shows each run of identical triggers as one row with a
+  // count, and each row has To front (the whole row) and, on a grouped
+  // row, 1 to front. The answer still names every trigger once.
+  const groupedTriggers = $derived(
+    isTriggerOrder && shouldGroup(replacementOptions, sourceCardName),
+  );
+  const triggerRunList = $derived<TriggerRun[]>(
+    groupedTriggers ? triggerRuns(ordered, replacementOptions, sourceCardName) : [],
+  );
+  function runName(run: TriggerRun): string {
+    const label = run.label || "triggered ability";
+    return run.source ? `${run.source}: ${label}` : label;
   }
 
   function sourceCardName(opt: ReplacementOptionView): string {
@@ -4126,9 +4150,17 @@
           resolves first{active.trigger_order_suggested_why
             ? ` (${active.trigger_order_suggested_why})`
             : ""}. Click a trigger to take it out, and again to put it last.
+          {#if groupedTriggers}
+            The same triggers share a row; To front moves a row, or one of its triggers, to resolve
+            first.
+          {/if}
         {:else if isTriggerOrder}
           Two or more of your abilities triggered at once. Click them in the order they should
           resolve — the first you pick resolves first.
+          {#if groupedTriggers}
+            The same triggers share a row; To front moves a row, or one of its triggers, to resolve
+            first.
+          {/if}
         {:else if hasSuggestedReplacementOrder}
           Two or more effects change the same event. They are in a suggested order, the first
           applies first{active.replacement_order_suggested_why
@@ -4139,28 +4171,78 @@
           results — you choose as the affected player.
         {/if}
       </p>
-      <ul class="prompt-options">
-        {#each replacementOptions as opt (opt.id)}
-          {@const pos = positionFor(opt.id)}
-          {@const src = sourceCardName(opt)}
-          <li>
-            <button
-              type="button"
-              class="prompt-opt"
-              class:on={pos > 0}
-              onclick={() => toggleReplacement(opt.id)}
-              aria-pressed={pos > 0}
-              aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}`}
-            >
-              <span class="prompt-num">{pos > 0 ? pos : "·"}</span>
-              <span class="order-label">
-                <strong>{opt.label || "Replacement effect"}</strong>
-                {#if src}<span class="order-src">{src}</span>{/if}
-              </span>
-            </button>
-          </li>
-        {/each}
-      </ul>
+      {#if groupedTriggers}
+        <ul class="prompt-options trigger-runs">
+          {#each triggerRunList as run (`${run.placed ? "p" : "w"}${run.ids[0]}`)}
+            {@const name = runName(run)}
+            {@const front = isAtFront(run)}
+            <li class="trigger-run">
+              <button
+                type="button"
+                class="prompt-opt"
+                class:on={run.placed}
+                onclick={() => (ordered = toggleRun(ordered, run))}
+                aria-pressed={run.placed}
+                aria-label={`${run.placed ? "deselect" : "select"} ${run.ids.length > 1 ? `all ${run.ids.length} ` : ""}${name}`}
+              >
+                <span class="prompt-num run-num">{runPosition(run)}</span>
+                <span class="order-label">
+                  <strong
+                    >{run.label || "Triggered ability"}{#if run.ids.length > 1}<span
+                        class="order-count">&nbsp;×{run.ids.length}</span
+                      >{/if}</strong
+                  >
+                  {#if run.source}<span class="order-src">{run.source}</span>{/if}
+                </span>
+              </button>
+              <div class="run-moves">
+                <button
+                  type="button"
+                  class="run-move"
+                  disabled={front}
+                  aria-label={L.moveTriggersToFront(name, run.ids.length)}
+                  title={run.ids.length > 1 ? "Resolve all of these first" : "Resolve this first"}
+                  onclick={() => (ordered = moveToFront(ordered, run.ids))}>To front</button
+                >
+                {#if run.ids.length > 1}
+                  <button
+                    type="button"
+                    class="run-move"
+                    disabled={front}
+                    aria-label={L.moveOneTriggerToFront(name)}
+                    title="Resolve one of these first"
+                    onclick={() => (ordered = moveToFront(ordered, run.ids.slice(0, 1)))}
+                    >1 to front</button
+                  >
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ul>
+      {:else}
+        <ul class="prompt-options">
+          {#each replacementOptions as opt (opt.id)}
+            {@const pos = positionFor(opt.id)}
+            {@const src = sourceCardName(opt)}
+            <li>
+              <button
+                type="button"
+                class="prompt-opt"
+                class:on={pos > 0}
+                onclick={() => toggleReplacement(opt.id)}
+                aria-pressed={pos > 0}
+                aria-label={`${pos > 0 ? "deselect" : "select"} ${opt.label || "effect"}`}
+              >
+                <span class="prompt-num">{pos > 0 ? pos : "·"}</span>
+                <span class="order-label">
+                  <strong>{opt.label || "Replacement effect"}</strong>
+                  {#if src}<span class="order-src">{src}</span>{/if}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
       {#if showRememberOrder}
         <!-- #3016: reuse this order for the same abilities, this game. -->
         <div class="remember-order">
@@ -4982,6 +5064,55 @@
   .order-src {
     color: var(--fg-muted);
     font-size: 11.5px;
+  }
+  /* #8084: a grouped trigger row — the row's toggle, then its moves,
+     in fixed columns so every row's toggle is the same width. */
+  .trigger-run {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: stretch;
+  }
+  .run-num {
+    width: auto;
+    min-width: 22px;
+    padding: 0 5px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-count {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  .run-moves {
+    display: grid;
+    grid-template-columns: 5.6em 6.6em;
+    gap: 4px;
+    align-items: center;
+  }
+  .run-move {
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--fg);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .run-move:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+  .run-move:disabled {
+    color: var(--fg-dim);
+    cursor: default;
+  }
+  .run-move:focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
   }
   .assign-list {
     list-style: none;
