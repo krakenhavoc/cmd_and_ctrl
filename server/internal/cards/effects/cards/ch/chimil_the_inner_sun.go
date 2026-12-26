@@ -18,6 +18,9 @@ import (
 // is out with its abilities — one cast before Chimil arrived, a copy,
 // the spell discover casts — and none once Chimil has gone.
 //
+// The end-step row declares its discover for the bot (#8388): one
+// discover 5 at each of its controller's end steps.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -29,7 +32,8 @@ func init() {
 			effects.SpellsYouControlCantBeCountered("Spells you control can't be countered."),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourEndStep("Chimil, the Inner Sun — discover 5", effects.DiscoverN(5)),
+			effects.TriggerWithPurpose(effects.AtYourEndStep("Chimil, the Inner Sun — discover 5", effects.DiscoverN(5)),
+				game.Purpose{Fires: game.FiresYourEndStep, Discover: 5}),
 		},
 	})
 }
