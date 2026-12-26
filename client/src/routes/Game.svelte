@@ -215,6 +215,7 @@
   import OpeningRollDock from "../lib/components/board/OpeningRollDock.svelte";
   import MatchClock from "../lib/components/board/MatchClock.svelte";
   import MatchScore from "../lib/components/board/MatchScore.svelte";
+  import TeamLife from "../lib/components/board/TeamLife.svelte";
   import SideboardingSheet from "../lib/components/board/SideboardingSheet.svelte";
   import { lastGameText, matchOf, poolOf, scoreLine, sideboardingOf } from "../lib/match";
   import BotFeed from "../lib/components/BotFeed.svelte";
@@ -3476,6 +3477,11 @@
     {/if}
     {#if match && view}
       <MatchScore {match} seats={view.seats} />
+    {/if}
+    <!-- #8521 (ADR 0248 §6): a Two-Headed Giant table's shared life, once
+         per team, with the team whose shared turn it is marked. -->
+    {#if view?.teams?.length}
+      <TeamLife teams={view.teams} seats={view.seats} activeTeam={view.turn.active_team} />
     {/if}
     <span class="bar-spacer"></span>
     {#if isSpectator}

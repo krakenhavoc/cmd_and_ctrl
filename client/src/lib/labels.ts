@@ -733,8 +733,13 @@ export const LABEL_SPECS = {
     example: [1],
     kind: "text",
     role: "generic",
-    owners: ["lib/components/SeatTile.svelte", `${BOARD}PlayerIdentity.svelte`],
-    doc: "a Two-Headed Giant team (#8521, ADR 0248): the tag on a lobby seat tile and beside a player's name on the board; the first two seats are team 1, the last two team 2",
+    owners: [
+      "lib/components/SeatTile.svelte",
+      `${BOARD}PlayerIdentity.svelte`,
+      `${BOARD}TeamLife.svelte`,
+      `${BOARD}PhaseDisplay.svelte`,
+    ],
+    doc: "a Two-Headed Giant team (#8521, ADR 0248): the tag on a lobby seat tile and beside a player's name on the board, each entry of the command bar's team life, and the active team in the turn line; the first two seats are team 1, the last two team 2",
   }),
   seatSwap: dynamicLabel({
     stem: "move ",
@@ -823,6 +828,20 @@ export const LABEL_SPECS = {
     role: "radio",
     owners: ["lib/matchLength.ts"],
     doc: "the match length picker's second radio (ADR 0222 §3), and a best-of-three table's chip in the table list",
+  }),
+  teamLife: label({
+    name: "team life totals",
+    kind: "aria",
+    role: "group",
+    owners: [`${BOARD}TeamLife.svelte`],
+    doc: "the command bar's shared life readout at a Two-Headed Giant table (#8521, ADR 0248 §6): each team's shared life and poison once, the team whose turn it is marked; absent at a table without teams",
+  }),
+  teamLost: label({
+    name: "out",
+    kind: "text",
+    role: "generic",
+    owners: [`${BOARD}TeamLife.svelte`],
+    doc: "a Two-Headed Giant team that has lost or left the game (CR 810.8), in place of its life in the command bar's team readout",
   }),
   matchScore: label({
     name: "match score",
