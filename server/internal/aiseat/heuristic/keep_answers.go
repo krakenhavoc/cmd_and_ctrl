@@ -88,6 +88,10 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 		// commanders', so it is not spare.
 		n--
 	}
+	if p.cfg.KeepOverloadAnswers && forgoesSweep(card, cp) {
+		// #8438 (keep_overload.go): no answer beside it is its sweep.
+		n = 1
+	}
 	return threat < p.cfg.KeepAnswerThreat/float64(max(n, 1))
 }
 

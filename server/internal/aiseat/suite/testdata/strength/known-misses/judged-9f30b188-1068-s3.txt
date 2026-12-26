@@ -1,1 +1,0 @@
-judged (choice): Storm of Memories needs RRR, and the bot had only one red source (the Talisman). Its graveyard held no instant or sorcery for Storm to recast, so the card was nearly dead. Leaping Ambush is a castable one-mana trick, so discarding it over Storm threw away the more useful card. [#7242]; chose "Miasmic Mummy — discard a card: choose Leaping Ambush"

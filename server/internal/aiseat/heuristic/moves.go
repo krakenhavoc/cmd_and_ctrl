@@ -66,6 +66,11 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		// stack.
 		return restackedValue, "the same activation is already on the stack"
 	}
+	// #8454 (saver_idle_tap.go): Mother of Runes keeps her tap for a
+	// save or for evasion that matters.
+	if p.idleSaverTap(st, m) {
+		return emptyActivation, "a saver's tap that gains nothing now keeps its save"
+	}
 	// #3615 judged26 (payment_target.go): the mana payment sacrifices
 	// every pick, as the cost does above.
 	if p.paymentTakesTargets(st, m) {
@@ -851,6 +856,12 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 				rowTargets, animV = st.splitManaValueAnimatePicks(rowTargets, p.cfg.ManaValueAnimateSparesOwn, p.cfg.ManaValueAnimateTappedOwn)
 			}
 		}
+		// #8442: a row that doubles the counters on its target, by what
+		// the doubling adds there (double_counter_row.go).
+		var dblV float64
+		if !across && src != nil {
+			rowTargets, dblV = p.doubleCounterRowPicks(st, src, cp.AbilityIndex, rowTargets)
+		}
 		// #7694: an activated fight at an opponent's creature is worth
 		// what the fight does (own_fight_row.go).
 		var fightV float64
@@ -881,7 +892,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			return p.countedLossEntry(st, entryAtDrawsX(entryAtX(rowEntryFor(src, cp.AbilityIndex, t), cp.XValue, p.cfg.PriceXPumps), cp.XValue, p.cfg.PriceTargetDrawsX))
 		}, nil, src)
 		st.grantPay, st.moveDraws = nil, 0
-		targetV += benefitV + tapV + pmV + animV + fightV
+		targetV += benefitV + tapV + pmV + animV + fightV + dblV
 		if pmPriced {
 			targetsPriced = true
 		}
@@ -1987,6 +1998,15 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 				v -= dv
 			}
 		}
+		// #8441 (sweep_own_death_loss.go): and what the deaths cost the
+		// bot through its own triggers (Life Insurance).
+		if p.cfg.PriceSweeps && len(ps.sweeps) > 0 {
+			if dv, refuse := p.sweepOwnDeathCost(st, card, ps.sweeps, cp.XValue, ps.sweepSpares); refuse {
+				return suicideValue, "cast declined: its own death triggers would take the bot's last life"
+			} else {
+				v -= dv
+			}
+		}
 		// #8305 (sweep_opposing_tokens.go): nor one whose deaths give an
 		// opponent the tokens that kill the bot next.
 		if p.cfg.PriceSweeps && p.sweepTokensKill(st, card, ps.sweeps, cp.XValue, ps.sweepSpares) {
@@ -2633,12 +2653,17 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			return 0
 		}
 		// #6719 (pick_by_outcome.go): an Aura on a land.
-		base := st.landAuraValue(cfg, c, st.permanentValue(opposingLossUntapped(cfg, c)))
+		// #8444 (removal_spent_rows.go): not for a trigger it has used.
+		vc := c
+		if cfg.RemovalDropsSpentRows {
+			vc = spentRowsDropped(c)
+		}
+		base := st.landAuraValue(cfg, c, st.permanentValue(opposingLossUntapped(cfg, vc)))
 		if isCreature(c) {
-			base = st.w.CreatureValue(c)
+			base = st.w.CreatureValue(vc)
 			if cfg.RemovalSeesAttackGrowth {
 				// #6921: Kalonian Hydra at its next attack's size.
-				base = max(base, st.w.CreatureValue(attackGrown(c)))
+				base = max(base, st.w.CreatureValue(attackGrown(vc)))
 			}
 		}
 		// #8055 (duel_dork_kill.go): a duel opponent's opening mana.

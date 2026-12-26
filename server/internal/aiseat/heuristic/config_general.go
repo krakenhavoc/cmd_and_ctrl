@@ -47,6 +47,14 @@ type GeneralConfig struct {
 	// (replaced_value.go, #7119). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-blindswap`.
 	PriceReplacedValue bool
+	// ImprintNeedsItsExile reads an unmarked creature card in exile as
+	// Mimic Vat's imprint only when the view's log shows the Vat's own
+	// trigger exiling it (replaced_value.go, #8458). A live view marks an
+	// imprint (`exiled_with`), so an unmarked card is usually something
+	// else's: an encore's or an escape's. Off (the baseline and
+	// `heuristic-without:ImprintNeedsItsExile`) the only creature card in
+	// exile is the imprint, and an empty Vat refused every creature.
+	ImprintNeedsItsExile bool
 	// PriceFreeActivations prices a tap row in the last window before the bot
 	// untaps by the counters it puts, and a sacrifice whose creature comes
 	// back at the end step without the body (free_activation.go, #7120). On in
@@ -293,6 +301,16 @@ type GeneralConfig struct {
 	PriceBlackMarketModes bool
 	PriceTwoStreamsChoice bool
 	PriceCircusReturns    bool
+	// PriceExileForSoldiers prices Abdel Adrian, Gorion's Ward's enters
+	// pick ("exile any number of other nonland permanents you control
+	// until Abdel Adrian leaves the battlefield; a 1/1 Soldier for each")
+	// by each pick's Soldier against the permanent it takes off the
+	// battlefield until it comes back, and never exiles a noncreature
+	// permanent: its own Background, an Oblivion Ring (abdel_exile.go,
+	// #8402). Off (the baseline and `heuristic-without:PriceExileForSoldiers`)
+	// every answer is the flat 0.5, so the enumerator's "choose nothing"
+	// stands.
+	PriceExileForSoldiers bool
 	// RareCastEngines prices a noncreature "whenever you cast a <kind>
 	// spell" permanent a surveil looks at by what its trigger is expected
 	// to give, when the bot's own cards are seldom of the kind
@@ -511,6 +529,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceBlackMarketModes = true
 	c.PriceTwoStreamsChoice = true
 	c.PriceCircusReturns = true
+	// #8402: Abdel Adrian's exile for Soldiers.
+	c.PriceExileForSoldiers = true
 	// #7073: an opponent's damage amplifier is priced by its damage.
 	c.PriceOpponentAmps = true
 	// #7331: nor is an engine nothing fires worth a draw.
@@ -522,6 +542,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.XSearchWaits = true
 	// #7119: an offer is weighed against what it replaces.
 	c.PriceReplacedValue = true
+	c.ImprintNeedsItsExile = true
 	// #7120: an activation that costs nothing is taken.
 	c.PriceFreeActivations = true
 	// #7629: a dead creature's trigger is priced by what it does.
@@ -623,12 +644,14 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceBlackMarketModes = false
 	c.PriceTwoStreamsChoice = false
 	c.PriceCircusReturns = false
+	c.PriceExileForSoldiers = false
 	c.PriceOpponentAmps = false
 	c.RareCastEngines = false
 	c.BenefitsNoThreat = false
 	c.UnsupportedCasts = false
 	c.XSearchWaits = false
 	c.PriceReplacedValue = false
+	c.ImprintNeedsItsExile = false
 	c.PriceFreeActivations = false
 	c.PriceDepartedSources = false
 	c.PricePreconRows = false

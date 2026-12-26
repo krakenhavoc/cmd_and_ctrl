@@ -132,7 +132,9 @@ func TestCantBlockIsNothingAfterBlocks(t *testing.T) {
 			if v := valueOf(t, cantBlockOn(), c.view, 1, moves...); v > 0.6 {
 				t.Errorf("the restriction is priced %.2f, want nothing for it", v)
 			}
-			if v := valueOf(t, noCantBlock(), c.view, 1, moves...); v < 1.0 {
+			// #7627's CantBlockNeedsBlocker also prices it at nothing
+			// after blocks; the old removal price is with both off.
+			if v := valueOf(t, withConfig(func(c *heuristic.Config) { c.CantBlockNeedsBlocker = false }), c.view, 1, moves...); v < 1.0 {
 				t.Errorf("with PriceCantBlock off it is priced %.2f, want the old removal price", v)
 			}
 		})

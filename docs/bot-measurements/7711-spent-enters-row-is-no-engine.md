@@ -29,3 +29,28 @@ flattened, the curated tables.
 The switch decided no move in these games (the curated decks hold no Clue with an enters trigger): every pair split, as two identical
 policies do. It is kept because it removes a clearly wrong decision and nothing
 regressed.
+
+## The rest: `Config.IdleEntersReadsEntersMark` and the stamped windows (bot169)
+
+`idleEntersCost` now charges an {X} permanent at X=0 only for a row the view
+marks `enters`; off is `heuristic-without:IdleEntersReadsEntersMark`. The two
+frozen views gain, additively, the marks the live catalog sends: Ransom Note's
+surveil row on `judged-1a87e343-417-s2` (`enters`, `spent`), which now passes
+and leaves `known-misses/`, and The Master of Keys's row in hand on
+`judged-2eb709a2-589-s1` (`enters`), which keeps passing. Without that stamp the
+switch loses it, as bot94 found.
+
+All runs: develop `ed5de6668` (roll-up 110) with and without the change, the
+`work/s82-cards` dump with its 35 `reversible_card` printings flattened, the
+curated tables.
+
+| measure | develop | branch |
+|---|---|---|
+| head to head, `boteval strength --seeds 16 --baseline heuristic-without:IdleEntersReadsEntersMark` (seeds 1000–1015, 3 tables, both seatings, lockstep, rotation) | — | 48 / 96, 50.0% (40.2–59.8), Elo +0; same side won both seatings 0, 48 split; 0 stalls |
+| `boteval strength --seeds 4` against the pin `7f9090ce8b6f` | 15 / 24, 62.5% (42.7–78.8), Elo +89, pairs 7 (5/2) / 5 split | identical game by game (24 of 24) |
+| strength suite | 2711 / 2908, pin 893 | 2712 / 2908, pin 893; only `judged-1a87e343-417-s2` changes, 0 new misses |
+
+No curated deck holds an {X} permanent whose only trigger isn't its enters
+row, so the switch decided no move in these games: every pair split, as two
+identical policies do. It is kept because it removes a clearly wrong charge and
+nothing regressed.

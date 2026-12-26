@@ -129,6 +129,9 @@ type threats struct {
 	// Under Config.SurviveSavesByThreat a targeted spell that declares
 	// RemovesByExile sets it too (#6789: Deadly Rollick).
 	beyondDestroy bool
+	// sweepBeyondDestroy is beyondDestroy set by a declared sweep alone:
+	// what neither hexproof nor indestructible answers (#8453).
+	sweepBeyondDestroy bool
 }
 
 // threatsTo reads the stack for what would remove creature c, with conf
@@ -224,10 +227,11 @@ func (st *state) threatsTo(c *protocol.CardView, conf float64) (threats, bool) {
 			case "damage":
 				add(i, threatDamage, share, n, src, cantPrevent || it.DamageCantBePrevented)
 			case "minus":
-				t.beyondDestroy = true
+				t.beyondDestroy, t.sweepBeyondDestroy = true, true
 				add(i, threatMinus, share, n, nil, false)
 			default:
 				t.beyondDestroy = t.beyondDestroy || s.How != "destroy"
+				t.sweepBeyondDestroy = t.sweepBeyondDestroy || s.How != "destroy"
 				add(i, threatRemoval, share, 0, nil, false)
 			}
 		}

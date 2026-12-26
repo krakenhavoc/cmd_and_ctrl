@@ -7435,3 +7435,107 @@ wire or closure-field change.
   `effects/tests/p` still pass Strixhaven Rivalry's and Ten Wizards Mountain's own tests.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-third) — a counter on the creature that entered, with a footprint (#8439) · Accepted · S75
+
+The trig69 audit (#8439) put catalog boards in `effects/tests/to` for three angles: death and leaves-the-battlefield
+triggers in a wipe, entry batches with counters and tokens, and triggers controlled by different players. Raise the
+Alarm under Good-Fortune Unicorn and Soul Warden asked "The game can't yet compare Good-Fortune Unicorn's trigger with
+the others". Each Soldier gets its counter and you gain 2 in every order. The Great Henge's "put a +1/+1 counter on it
+and draw a card" asked the same way beside Soul Warden: its draw had a footprint, but its counter was a closure.
+
+1. **`FootprintCounterOnSubject`**: N counters of kind `Counter` on the permanent whose entering triggered the item, its
+   `Trigger.Object` on an `EventETB`, if it is still that object on the battlefield (CR 400.7). It takes
+   `FootprintKeywordOnSubject`'s object (#8128), refused the same way when there is no entry or no object snapshot, and
+   `FootprintCounterOnSource`'s step. It reads and writes that object, so anything else that touches it ties. It puts
+   the object in `countersOn` and emits `EventCounterPlaced`, so a counter watcher still reacts. The counters go through
+   the replacements that scale them, as any counter does. It reveals nothing and decides nothing.
+2. **`effects.CounterOnTheEntered{Kind, N}`** declares it, finding the object as `TheEnteredGainsUntilEOT` does. Good-
+   Fortune Unicorn's row is now a `Do` of it, and The Great Henge's counter step is too, before its draw. Keleth,
+   Sunmane Familiar's counter goes on an attacker, not an entering creature, so it keeps
+   `B33PutCounterOnEnteredCreature` and no footprint.
+
+No snapshot, wire or closure-field change. The rows keep their keys, and the Henge's `Do` keeps its two steps.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counter_on_entered_8439_test.go`: both rows declare the step. Raise the Alarm
+  under Good-Fortune Unicorn and Soul Warden gives no prompt (on the base it asked), with one counter on each Soldier
+  and +2 life. A creature cast under The Great Henge and Soul Warden gives no prompt, with one counter, one card and one
+  life. Beside Simic Ascendancy, which watches counters, it still asks.
+
+**Back-out.** Removing the `FootprintCounterOnSubject` case from `addFootprintStepLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-fourth) — Agyrem's end-step returns, with footprints (#8089) · Accepted · S75
+
+#8089's Agyrem rows schedule one delayed return per dead creature (the twenty-third amendment's
+`FootprintScheduleForEventCard`), so a wipe under the plane no longer asks. The returns themselves declared nothing, so
+the end step asked again: seed 4501000 ordered 11 returns at T6 end, and a wipe of two white and three nonwhite
+creatures asked "The game can't yet compare Agyrem's trigger with the others". The number follows the fifty-third on
+`feat/trig69-2` (#8439), taken first in roll-up 113.
+
+1. **`FootprintReturnFromGraveyard`** ("return_from_graveyard"): each card the item lists that is still in a graveyard
+   returns to the battlefield under its owner's control (CR 603.7). The card is read and written, its owner's cards are
+   touched (it leaves their graveyard), and its entry is read as a flicker's return is (`returningCardInertLocked`,
+   #8039): a card that brings a triggered ability, a static, a replacement beyond its own "enters tapped" or "enters with
+   counters", text left to the table or a legend-rule choice leaves the item undescribed, and the batch asks as before. A
+   card listed twice (in `Cards` and as `Params.Object`) is one entry. The step emits `EventETB` and `EventZoneMove`,
+   and `EventCounterPlaced` for a card that enters with counters. A card no longer in a graveyard, or a token, is
+   skipped, as the body skips it; it is still read, so another item that moves it ties.
+2. **The bodies.** `agyrem/return-to-the-battlefield` declares `FootprintReturnFromGraveyard` and `agyrem/return-to-hand`
+   declares the existing `FootprintReturnToHandTargets` (#8216), both through `FootprintOfObject`, since each acts on the
+   card object its trigger names (CR 400.7). The keys are unchanged; the two `BodyRef`s are exported so the conformance
+   test can name them. What the bodies do is unchanged.
+3. **The argument.** Each return moves one card of its own between its owner's graveyard and the battlefield or their
+   hand. Two returns of different cards touch different objects; the entries are inert, so no watcher's trigger and no
+   rule tells their order apart. A returning card with an enters trigger (Charming Prince) still asks, and so does a
+   watcher on the board that reads entries or a graveyard, through the existing rules. The new kind isn't in
+   `footprintReveals` or `footprintDecides`' lists, as `FootprintReturnExiled` isn't, so an optional item beside it
+   still asks.
+
+Ten Wizards Mountain's flying grant, the chaos rows and the other planes on #8089 stay open. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: both Agyrem bodies resolve on a graveyard card named as
+  `Params.Object` within their declarations (new `listsGraveyardObject`).
+- `effects/tests/to/trigger_independence_agyrem_endstep_8089_test.go`: after a wipe of two white and three nonwhite
+  creatures under Agyrem, the end step's five returns give no prompt (on the base it asked), the white creatures are on
+  the battlefield and the nonwhite cards in their owners' hands. A returning Charming Prince still asks.
+
+**Back-out.** Dropping the two declarations brings the end-step prompts back.
+
+## Amendment 2026-12-26 (fifty-fifth) — Valakut Exploration's linked impulse exile, with a footprint (#8460) · Accepted · S75
+
+The trig71 audit (#8460) found Valakut Exploration's landfall "exile the top card of your library. You may play that card
+for as long as it remains exiled" written as a closure, so 4 land drops in 2 arena games asked "The game can't yet
+compare Valakut Exploration's trigger with the others". Three of them sat beside only Evolution Sage's proliferate and
+Courser of Kruphix's life (seed 7172004, T5–T7). The number follows the fifty-second (#8089, roll-up 111).
+
+1. **A third window for the twenty-sixth amendment's step.** `effects.ExileTopYouMayPlay` gains
+   `ImpulseWhileExiledWithSource`: the controller exiles the top N cards of their own library, linked to the item's
+   source (`ExileTopLinked`), and may play them for as long as they remain exiled. It declares the same
+   `FootprintImpulseExile` as the other two windows: a beyond-draw touch of that library and an exile zone move.
+2. **The argument.** The play permission names only the cards the step exiled, as before. The link is keyed by the
+   source and the item's label (`B27ExiledWith`), and only a later row of the same card reads it (Valakut's end-step
+   sweep, which triggers on its own event and is never in a landfall batch). Two of the same source's items in one batch
+   only add cards to it. So the link is read by no step of the batch, and a land drop beside rows that touch neither the
+   library nor exile gives the same game in every order. A mill, draw, scry, surveil or other impulse exile of the same
+   library still ties on it and asks (Icetill Explorer), as does an exile watcher.
+3. **The card.** The landfall row is now `Do(ExileTopYouMayPlay{N: 1, Window: ImpulseWhileExiledWithSource})`, with
+   the same label and slot, so its catalog ref and the end-step sweep's linked read are unchanged. What the row does is
+   unchanged.
+
+Lotus Cobra's "add one mana of any color" landfall, seen beside it, has no footprint and keeps asking. No snapshot, wire
+or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: the new window stays within its declaration.
+- `effects/tests/to/trigger_independence_valakut_linked_impulse_8460_test.go`: a land drop under Valakut Exploration,
+  Courser of Kruphix and Evolution Sage gives no prompt (on the base it asked), exiles one card and gains 1. Beside
+  Icetill Explorer's mill it still asks. `effects/tests/u/valakut_exploration_test.go` and the restore test in
+  `effects/tests/t/tail_leftovers_restore_test.go` still pass.
+
+**Back-out.** Restoring the closure brings the prompts back.

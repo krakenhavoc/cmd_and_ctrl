@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "05fc62d3-9b3c-409a-a623-9f81f395a5a0",
 		Name:            "Revenant",
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsGraveyardCreatures}, // #8451
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Static: []game.StaticAbility{{

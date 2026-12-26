@@ -27,7 +27,7 @@ func init() {
 		Name:         "Mentor of the Meek",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, true)
 				return ok && c.IsCreature() && c.CurrentPower() <= 2
 			}, "Mentor of the Meek — pay {1} to draw a card", func(g *game.Game, item *game.StackItem) error {
@@ -37,7 +37,7 @@ func init() {
 					Question: "Mentor of the Meek — pay {1} to draw a card?",
 					Then:     effects.MayPayDrawACard,
 				}.Apply(effects.NewContext(g, item))
-			}),
+			}), true),
 		},
 	})
 }

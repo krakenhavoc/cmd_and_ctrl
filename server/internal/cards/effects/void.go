@@ -94,13 +94,17 @@ func AtYourEndStepUnlessVoid(label string, effect Effect) game.TriggeredAbility 
 	return On(game.EventBeginEndStep, ByYou, label, unlessVoid(effect))
 }
 
-// youLoseLife is the step "you lose N life" (CR 119.3): a life change that
-// names the item's source and deals no damage. A step, not a bare call, so
-// the steps after it wait for any prompt it asks (CR 608.2c).
-func YouLoseLife(n int) Instruction {
-	return func(ctx *Context) error {
-		return ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), ctx.Controller(), -n)
-	}
+// YouLoseLife is the step "you lose N life": a life change that names the
+// item's source and deals no damage. A step, not a bare call, so the steps
+// after it wait for any prompt it asks (CR 608.2c).
+//
+// It is the GainLife primitive with a negative amount (Bitterblossom's
+// form, #7779), so a row that uses it inside a Do declares
+// game.FootprintLoseLife and the trigger-order check can compare it
+// (#8433). Before, it was a closure, and every batch with one of its rows
+// asked. Apply makes the same call; a zero amount does nothing.
+func YouLoseLife(n int) GainLife {
+	return GainLife{Amount: -n}
 }
 
 // CostsLessIfVoid is the self cost modifier "This spell costs {n} less to

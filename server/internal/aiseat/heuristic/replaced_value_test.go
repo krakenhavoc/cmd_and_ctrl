@@ -90,11 +90,21 @@ func TestImprintSwapKeepsTheBetterCard(t *testing.T) {
 		{"switch off", blindSwap(), []protocol.CardView{marked(big), other}, small, "yes"},
 		{"better card died", heuristic.New(), []protocol.CardView{marked(small)}, big, "yes"},
 		{"nothing imprinted", heuristic.New(), nil, small, "yes"},
-		{"unmarked, one creature in exile", heuristic.New(), []protocol.CardView{big}, small, "no"},
+		{"unmarked, the Vat's trigger exiled it", heuristic.New(), []protocol.CardView{big}, small, "no"},
 		{"unmarked, two creatures in exile", heuristic.New(), []protocol.CardView{big, other}, small, "yes"},
+		// #8458: an empty Vat beside an opponent's encored creature.
+		{"unmarked, exiled by something else", heuristic.New(), []protocol.CardView{other}, small, "yes"},
+		{"unmarked, exiled by something else, switch off", noImprintLog(), []protocol.CardView{other}, small, "no"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			v := newView([]protocol.PlayerView{newSeat(0, withGraveyard(tc.died)), newSeat(1)}, withBattlefield(vat), withExile(tc.exile...),
+			// The Vat's trigger resolved in batch 7 and exiled big there;
+			// other went to exile in batch 9 under its own ability.
+			log := withLog(
+				protocol.LogEvent{Seq: 1, Batch: 7, Kind: "resolve", CardID: vat.InstanceID},
+				protocol.LogEvent{Seq: 2, Batch: 7, Kind: "zone", CardID: big.InstanceID, OldZone: "graveyard", NewZone: "exile"},
+				protocol.LogEvent{Seq: 3, Batch: 9, Kind: "resolve", CardID: other.InstanceID},
+				protocol.LogEvent{Seq: 4, Batch: 9, Kind: "zone", CardID: other.InstanceID, OldZone: "graveyard", NewZone: "exile"})
+			v := newView([]protocol.PlayerView{newSeat(0, withGraveyard(tc.died)), newSeat(1)}, withBattlefield(vat), withExile(tc.exile...), log,
 				withChoice(protocol.PendingChoiceView{ID: choiceID, Kind: "trigger_prompt", Chooser: seatID(0).String(), Source: vat.InstanceID,
 					AutoAnswerKey: "exile that card; if you do, return each other card exiled with this artifact to its owner's graveyard"}))
 			in := input(0, v, yesNoMoves(t, choiceID)...)
@@ -103,4 +113,10 @@ func TestImprintSwapKeepsTheBetterCard(t *testing.T) {
 			}
 		})
 	}
+}
+
+func noImprintLog() *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.ImprintNeedsItsExile = false
+	return heuristic.NewWithConfig(c)
 }

@@ -187,6 +187,13 @@ type BodyConfig struct {
 	// flat pick and the first set offered wins. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceDoubleCounterPicks bool
+	// PriceDoubleCounterRows prices the targets of an activated row that
+	// doubles the counters on its target (Vorel of the Hull Clade) the way
+	// PriceDoubleCounterPicks prices a pick (double_counter_row.go, #8442).
+	// Off (`heuristic-without:PriceDoubleCounterRows`), the row's target is
+	// priced as a harmful pick, an opposing creature by its size. On in
+	// DefaultConfig; off in BaselineConfig.
+	PriceDoubleCounterRows bool
 	// PriceHostTriggers adds an Equipment's "whenever equipped creature
 	// attacks" and "deals combat damage" triggers to what PriceAttachHosts
 	// ranks its hosts by (attach_host_triggers.go, #7669): a host that can
@@ -413,6 +420,13 @@ type BodyConfig struct {
 	// baseline and the arena's `heuristic-without:PriceCountedBodies`) it
 	// is a 0/0, as its card in hand reads.
 	PriceCountedBodies bool
+	// PriceCountedPower counts a Purpose.SizeCounts creature whose
+	// toughness is printed and only its power is a count (Necrogoyf's
+	// */4, Nightstalker Engine's */3; cast_size.go, #8451): its power is
+	// the count and its toughness stays. Off (the baseline and
+	// `heuristic-without:PriceCountedPower`) a nonzero toughness in the
+	// view leaves the card a 0/4 however full the graveyards are.
+	PriceCountedPower bool
 	// PriceOffspring prices a cast that pays an offspring cost with the 1/1
 	// token copy it makes (offspring.go, #7653). Off (the baseline and the
 	// arena's `heuristic-without:PriceOffspring`) the paid cast prices as
@@ -646,6 +660,14 @@ type BodyConfig struct {
 	// (counter_known.go, #8425). Off (the baseline and the arena's
 	// `heuristic-without:ReadKnownCounters`) it is one more unseen card.
 	ReadKnownCounters bool
+	// CounterWaitCountsQueue gives WaryOfOpenCounters' wait test a key
+	// spell's two-turn value when another key spell waits in hand and
+	// next turn's mana pays only one of them (counter_wary_queue.go,
+	// #8459): the lower-priced one is cast now as the other's bait, so the
+	// turn's mana isn't spent on nothing. Off (the baseline and the
+	// arena's `heuristic-without:CounterWaitCountsQueue`) each key spell
+	// meets the one-turn test alone, and both wait.
+	CounterWaitCountsQueue bool
 	// AnimateNeedsUntapped declines an ability that makes its own mana
 	// source a creature until end of turn when the source is tapped or has
 	// to tap to pay for it (animate_self_paid.go, #7632). Off (the baseline
@@ -943,6 +965,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.PriceCounterHosts = true
 	// #8113: a counter-doubling pick goes where the counters are.
 	c.PriceDoubleCounterPicks = true
+	// #8442: and so does a counter-doubling activation's target.
+	c.PriceDoubleCounterRows = true
 	// #7669: and by the triggers its host's combat fires.
 	c.PriceHostTriggers = true
 	// #7833: a host that is a creature this turn only keeps it this turn.
@@ -997,6 +1021,7 @@ func bodyDefaults(c *BodyConfig) {
 	// #7977: a counter's payment to the countered player.
 	c.CounterPaysBack = true
 	c.PriceCountedBodies = true
+	c.PriceCountedPower = true
 	c.PriceOffspring = true
 	c.PriceTokenDoublers = true
 	// #6658, #6719: an engine is priced with the board it grows.
@@ -1088,6 +1113,8 @@ func bodyDefaults(c *BodyConfig) {
 	c.WaryOfOpenCounters = true
 	// #8425: and reads the counters it knows are in a hand.
 	c.ReadKnownCounters = true
+	// #8459: and two waiting key spells count the turn's queue.
+	c.CounterWaitCountsQueue = true
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
 	c.AnimateNeedsUntapped = true
@@ -1176,6 +1203,7 @@ func bodyBaseline(c *BodyConfig) {
 	// #7618: a gift of counters goes on the first creature listed.
 	c.PriceCounterHosts = false
 	c.PriceDoubleCounterPicks = false
+	c.PriceDoubleCounterRows = false
 	c.PriceHostTriggers = false
 	c.AttachHostsLastTheTurn = false
 	c.CombatGrant = 0
@@ -1216,6 +1244,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CommanderReadsTeamGrowth = false
 	c.CounterPaysBack = false
 	c.PriceCountedBodies = false
+	c.PriceCountedPower = false
 	c.PriceOffspring = false
 	c.PriceTokenDoublers = false
 	c.PriceEngineGrowth = false
@@ -1264,6 +1293,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceTeamBaseXHand = false
 	c.WaryOfOpenCounters = false
 	c.ReadKnownCounters = false
+	c.CounterWaitCountsQueue = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.

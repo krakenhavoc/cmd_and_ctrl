@@ -924,6 +924,9 @@ func (g *Game) keepHeldCardsLocked(controller uuid.UUID, plan tapPlan, short Par
 	if sc, _ := j.judge(best, sources); sc.payable < len(held) || sc.together < sc.payable || sc.painless < sc.payable || sc.keep > 0 || sc.faces < boardFaces {
 		best = g.swapHeldLocked(controller, short, excluded, wish, held, sources, best, firstThrift)
 	}
+	// tap59 (#8443): and a plan two swaps away, when a held card the
+	// untapped board could pay for is still stranded.
+	best = g.swapTwoHeldLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	best = g.keepBlindHeldLocked(j, controller, short, excluded, wish, held, sources, best, firstThrift)
 	best = g.oneMoreTapLocked(j, controller, short, excluded, wish, sources, best, firstThrift)
 	return g.trimOvershootLocked(j, controller, short, excluded, wish, sources, best)

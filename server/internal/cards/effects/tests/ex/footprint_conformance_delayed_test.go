@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	cardsa "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/cards/a"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -42,6 +43,10 @@ const (
 	// opponent's creature card and a creature card still on the
 	// battlefield.
 	listsGraveyard
+	// listsGraveyardObject: one card in a graveyard, named both as the
+	// card the trigger lists and in Params.Object (Agyrem's end-step
+	// returns, #8089): the controller's creature card.
+	listsGraveyardObject
 )
 
 // delayedConformanceCases lists, for each body that declares a footprint,
@@ -59,6 +64,8 @@ var delayedConformanceCases = map[string]delayedLists{
 	effects.ZaraReturnToHandBody.Key():                   listsObject,
 	effects.ReturnListedGraveyardToHandBody.Key():        listsGraveyard,
 	effects.ReturnExiledWithAPlusOneCounterBody.Key():    listsExiled,
+	cardsa.AgyremReturnToBattlefieldBody.Key():           listsGraveyardObject,
+	cardsa.AgyremReturnToHandBody.Key():                  listsGraveyardObject,
 }
 
 func TestEveryDelayedFootprintBodyHasAConformanceCase(t *testing.T) {
@@ -89,6 +96,12 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 			case listsObject:
 				id := effectstest.PushBattlefieldCreature(g, me.ID)
 				c, _ := g.LookupCardForEffect(id)
+				params.Object = game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}
+			case listsGraveyardObject:
+				id := uuid.New()
+				me.Graveyard.PushTop(game.Card{InstanceID: id, Owner: me.ID, Controller: me.ID, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
+				c, _ := g.LookupCardForEffect(id)
+				cards = []uuid.UUID{id}
 				params.Object = game.ObjectRef{ID: id, Epoch: c.ObjectEpoch}
 			case listsGraveyard:
 				mine, theirs := uuid.New(), uuid.New()
@@ -131,13 +144,14 @@ func TestDelayedBodyFootprintsDoOnlyWhatTheyDeclare(t *testing.T) {
 				t.Fatal("the delayed trigger is not on the stack at the end step")
 			}
 
-			if (lists == listsObject) != game.DelayedBodyIsObjectKeyed(key) {
-				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", lists == listsObject, game.DelayedBodyIsObjectKeyed(key))
+			objectKeyed := lists == listsObject || lists == listsGraveyardObject
+			if objectKeyed != game.DelayedBodyIsObjectKeyed(key) {
+				t.Fatalf("the case lists an object: %v; the body is object-keyed: %v", objectKeyed, game.DelayedBodyIsObjectKeyed(key))
 			}
 			// The steps' listed card is the object for an object-keyed
 			// body, as delayedTriggerAccessLocked reads it. The body reads
 			// only Params, so the probe resolves as the item does.
-			if lists == listsObject {
+			if objectKeyed {
 				cp := *item
 				cp.Targets = append(append([]game.TargetRef(nil), item.Targets...), game.TargetRef{Kind: game.TargetCard, ID: params.Object.ID})
 				item = &cp
@@ -228,6 +242,7 @@ func bodyRefOf(t *testing.T, key string) game.BodyRef {
 		effects.ReturnExiledWithAdditionalCountersBody, effects.ReturnExiledLandsTappedBody,
 		effects.StdB66MeekAttackSacrifice, effects.Cmdr2S12SoulstokeSacrifice,
 		effects.ZaraReturnToHandBody, effects.ReturnListedGraveyardToHandBody, effects.ReturnExiledWithAPlusOneCounterBody,
+		cardsa.AgyremReturnToBattlefieldBody, cardsa.AgyremReturnToHandBody,
 	} {
 		if b.Key() == key {
 			return b

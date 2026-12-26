@@ -34,8 +34,9 @@ func init() {
 		Name:         "Warstorm Surge",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventETB},
-			Key:     "Warstorm Surge — the creature deals damage equal to its power to any target",
+			Watches:    []game.EventKind{game.EventETB},
+			EntryWatch: game.EntryWatch{Creature: true, YourControl: true},
+			Key:        "Warstorm Surge — the creature deals damage equal to its power to any target",
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()

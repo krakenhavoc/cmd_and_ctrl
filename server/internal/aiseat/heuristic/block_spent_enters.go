@@ -25,7 +25,16 @@ func rowSpent(r *protocol.AbilityRowView) bool { return r.Spent || r.Enters }
 // spentEntersDropped is c without the rows that rowSpent marks,
 // or c itself when it has none or the switch is off.
 func (p *Policy) spentEntersDropped(c *protocol.CardView) *protocol.CardView {
-	if !p.cfg.BlockDropsSpentEnters || c == nil {
+	if !p.cfg.BlockDropsSpentEnters {
+		return c
+	}
+	return spentRowsDropped(c)
+}
+
+// spentRowsDropped is c without the rows that rowSpent marks, or c itself
+// when it has none.
+func spentRowsDropped(c *protocol.CardView) *protocol.CardView {
+	if c == nil {
 		return c
 	}
 	n := 0

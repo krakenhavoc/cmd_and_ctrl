@@ -35,7 +35,8 @@ import (
 //   - ControllerLosesLife anywhere but an any-player activated row,
 //     where the activator and the controller differ (ADR 0106), or a
 //     your_first_main or your_upkeep trigger, where it is the life the
-//     engine costs each turn (#7654, #8168);
+//     engine costs each turn (#7654, #8168), or a nontoken_creature_dies
+//     trigger, where it is what one death costs (#8441);
 //   - DeathPayoff anywhere but a triggered row;
 //   - a DiscardPayoff anywhere but a triggered row, or one that names
 //     no cards, names them two ways, or pays nothing (ADR 0126's
@@ -173,7 +174,9 @@ import (
 //     anywhere but the card (#7087), HalvesX anywhere but the card or
 //     without DrawsIsX or GainLifeX (#7138),
 //     DevotionDrain anywhere but the card, beside it, or
-//     naming a letter outside WUBRG (#6724), EachPlayerLosesLifeShare
+//     naming a letter outside WUBRG (#6724), SubtypeDrain anywhere but
+//     the card or beside DevotionDrain or LoseLifeEachOpponentX (#8385),
+//     EachPlayerLosesLifeShare
 //     anywhere but the card or below 2 (#8333), WinsGame anywhere but
 //     the card, of an unknown kind or without what its kind counts
 //     (#8277), a DamageBonus anywhere
@@ -372,8 +375,8 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if p.ExtraLandDrops != 0 && slot != PurposeOnCard {
 		fail("sets ExtraLandDrops off the card — an additional land drop is the card's own static or its spell's effect (#2678)")
 	}
-	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep)) {
-		fail("names ControllerLosesLife off an any-player activated row or a your_first_main or your_upkeep trigger — elsewhere the activator and the controller are one player (#7654, #8168)")
+	if p.ControllerLosesLife != 0 && slot != PurposeOnAnyPlayerActivated && !(slot == PurposeOnTriggered && (p.Fires == game.FiresYourFirstMain || p.Fires == game.FiresYourUpkeep || p.Fires == game.FiresNontokenCreatureDies)) {
+		fail("names ControllerLosesLife off an any-player activated row or a your_first_main, your_upkeep or nontoken_creature_dies trigger — elsewhere the activator and the controller are one player (#7654, #8168, #8441)")
 	}
 	if (p.ExtraTurns != 0 || p.SkipsTurns != 0) && slot == PurposeOnAnyPlayerActivated {
 		fail("sets ExtraTurns or SkipsTurns on an any-player activated row — the activator is not the controller, so the caster's own turns would be the wrong player's, and a bot must never activate another player's copy (ADR 0106 decision 2, ADR 0188 Decision 10)")
@@ -719,6 +722,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 			fail("sets both LoseLifeEachOpponentX and DevotionDrain (#6724)")
 		}
 	}
+	if p.SubtypeDrain != "" && (slot != PurposeOnCard || p.DevotionDrain != "" || p.LoseLifeEachOpponentX) {
+		fail("sets SubtypeDrain off the card, or beside DevotionDrain or LoseLifeEachOpponentX — it is a permanent's enters drain counted by one subtype (#8385)")
+	}
 	if n := p.EachPlayerLosesLifeShare; n != 0 && (slot != PurposeOnCard || n < 2) {
 		fail("sets EachPlayerLosesLifeShare off the card or below 2 — it is a permanent's enters loss of 1/N of each player's life (#8333)")
 	}
@@ -792,6 +798,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.TeamPumpExceptSubtype != "" && p.TeamPump == nil {
 		fail("sets TeamPumpExceptSubtype without a TeamPump — it says which creatures the TeamPump leaves out (#7155)")
+	}
+	if p.TeamPumpOthers && p.TeamPump == nil {
+		fail("sets TeamPumpOthers without a TeamPump — it says the TeamPump leaves out its own source (#8217)")
 	}
 	if p.TeamPumpExceptSubtype != "" && p.TeamPumpSubtype != "" {
 		fail("sets TeamPumpExceptSubtype beside a TeamPumpSubtype — a pump reaches one subtype or every creature but one (#7155)")
@@ -1196,7 +1205,8 @@ func checkPump(pm *game.Pump, fail func(string)) {
 // on an activated row of the controller's own or on the card (#6594: a
 // spell's effect, Overrun, or a permanent's enters effect, Craterhoof
 // Behemoth), or on a triggered row that fires as its source attacks
-// (#6608: Goreclaw), a pump that gives something (checkPump) and takes
+// (#6608: Goreclaw) or as its controller attacks (#8217: Salvation
+// Colossus), a pump that gives something (checkPump) and takes
 // nothing away. A row that shrinks the team is not the benefit the bot prices
 // it as.
 func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
@@ -1207,7 +1217,8 @@ func checkTeamPump(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	// #6608: an attack trigger's pump ("whenever Goreclaw attacks, each
 	// creature you control with power 4 or greater gets +1/+1") rides on
 	// its triggered row, which says it fires on the attack.
-	attackRow := slot == PurposeOnTriggered && p.Fires == game.FiresSelfAttacks
+	// #8217: so does a "whenever you attack" pump (Salvation Colossus).
+	attackRow := slot == PurposeOnTriggered && (p.Fires == game.FiresSelfAttacks || p.Fires == game.FiresYouAttack)
 	if slot != PurposeOnActivated && slot != PurposeOnCard && slot != PurposeOnSpellMode && !attackRow {
 		fail("sets TeamPump off an activated row of its controller's own, the card or a spell's mode — it is what a row, a spell or an enters effect gives the creatures its controller controls, and an any-player row pumps another player's (#4320, #6594, #6610)")
 	}

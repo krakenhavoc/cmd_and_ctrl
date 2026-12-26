@@ -41,10 +41,10 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.OptionalDraw(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.OptionalDraw(effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.CurrentPower() >= 4
-			}, "Temur Ascendancy — draw a card", effects.Do(effects.DrawCards{N: 1})), "Temur Ascendancy — draw a card?", 1),
+			}, "Temur Ascendancy — draw a card", effects.Do(effects.DrawCards{N: 1})), true), "Temur Ascendancy — draw a card?", 1),
 		},
 	})
 }

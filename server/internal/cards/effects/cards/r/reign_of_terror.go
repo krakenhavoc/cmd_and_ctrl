@@ -65,5 +65,5 @@ var reignOfTerrorLoss = effects.MassTail("mass/reign-of-terror-life-loss", func(
 	if destroyed <= 0 {
 		return nil
 	}
-	return effects.YouLoseLife(2 * destroyed)(ctx)
+	return effects.YouLoseLife(2 * destroyed).Apply(ctx)
 })

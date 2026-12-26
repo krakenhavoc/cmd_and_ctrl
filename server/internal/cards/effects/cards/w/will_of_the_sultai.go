@@ -44,11 +44,13 @@ func init() {
 		Modes: effects.ChooseOne(
 			effects.Mode("Target player mills three cards. Return all land cards from your graveyard to the battlefield tapped.",
 				effects.TargetPlayer("target player")),
-			// #8434: the counters stay, so the pick is a lasting benefit and a
-			// policy prices it at an opponent's creature as a gift, not as
-			// removal. X is counted as it resolves, so no amount is declared.
+			// #8434, #8447: the counters and trample help the pick, a lasting
+			// benefit and not removal. X is counted
+			// at resolution, so no amount is declared: a floor.
 			effects.ModeWithPurpose(effects.Mode("Put X +1/+1 counters on target creature, where X is the number of lands you control. It gains trample until end of turn.",
-				effects.TargetCreature("target creature")), effects.ForTargets(effects.LastingBenefit(0, 0, 0))),
+				effects.TargetCreature("target creature")),
+				game.Purpose{Targets: game.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit, Lasting: game.TargetBenefit,
+					Pump: &game.Pump{Keywords: []string{"trample"}}})}),
 		).OrUpToIf(2, effects.YouControlACommander),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if !ctx.HasMode(0) {

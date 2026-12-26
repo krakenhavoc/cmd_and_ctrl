@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "128b6751-4b47-4d7d-895e-c5d85776f6c4",
 		Name:         "Nightstalker Engine",
+		Purpose:      game.Purpose{SizeCounts: game.SizeCountsGraveyardCreatures}, // #8451
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{{
 			Label:    "Power is equal to the number of creature cards in your graveyard.",

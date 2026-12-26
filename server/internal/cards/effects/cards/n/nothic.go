@@ -34,5 +34,5 @@ var nothicTable = effects.DiceTail("dice/nothic-table", func(ctx *effects.Contex
 	if err := (effects.DrawCards{N: n}).Apply(ctx); err != nil {
 		return err
 	}
-	return effects.YouLoseLife(n)(ctx)
+	return effects.YouLoseLife(n).Apply(ctx)
 })

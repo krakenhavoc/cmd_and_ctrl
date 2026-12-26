@@ -15,6 +15,10 @@ import (
 // the graveyards, so Pyrogoyf was a 4/5, and the bot cast the 2/4 Sawhorn
 // Nemesis over it.
 //
+// A creature whose toughness is printed and only its power is a count
+// (Necrogoyf's */4) keeps that toughness (Config.PriceCountedPower,
+// #8451): the view's nonzero toughness says so, as "1+*" reads 0.
+//
 // Two counts are read: Purpose.SizeCounts (Lumra's lands, which #6699
 // reads for a card that is returned), and the Tarmogoyf family's "number
 // of card types among cards in all graveyards", off its static row's
@@ -36,7 +40,16 @@ var graveyardCardTypes = [...]string{"artifact", "battle", "creature", "enchantm
 // battlefield now, or c itself when the view gives its size or declares
 // no count. The view is not touched.
 func (p *Policy) countedBody(st *state, c *protocol.CardView) *protocol.CardView {
-	if !p.cfg.PriceCountedBodies || c == nil || !isCreature(c) || c.Power != 0 || c.Toughness != 0 {
+	if !p.cfg.PriceCountedBodies || c == nil || !isCreature(c) || c.Power != 0 {
+		return c
+	}
+	if c.Toughness != 0 {
+		// #8451: a printed toughness, so only the power is a count.
+		if p.cfg.PriceCountedPower && c.Purpose != nil && c.Purpose.SizeCounts != "" {
+			body := *c
+			body.Power = st.sizeCount(c, c.Purpose.SizeCounts)
+			return &body
+		}
 		return c
 	}
 	if c.Purpose != nil && c.Purpose.SizeCounts != "" {

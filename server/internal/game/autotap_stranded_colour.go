@@ -91,23 +91,23 @@ func meetsPip(makes map[string]bool, r ColorRequirement) bool {
 
 // otherCostedPlansLocked is the costed planner's plans for `cost` with
 // one costed source `cplan` books left out, once per such permanent,
-// when another costed source `cplan` does not tap is left to stand in.
+// when another costed ability `cplan` does not book is left to stand in.
 // A caller's named source is never left out. At most heldSearchCap.
 //
 // Caller must hold g.mu.
 func (g *Game) otherCostedPlansLocked(p *Player, cplan tapPlan, costed []tapSource, cost ParsedCost, xValue int, excluded map[uuid.UUID]bool, wish *autoTapWish, filter func(tapSource) bool) []tapPlan {
-	in := make(map[uuid.UUID]bool, len(cplan))
-	for _, e := range cplan {
-		in[e.CardID] = true
-	}
 	booked := map[uuid.UUID]bool{}
 	other := false
 	for _, s := range costed {
-		switch {
-		case !in[s.CardID]:
-			other = other || !s.Doomed
-		case cplan.books(s):
+		// tap59 (#8465): a costed ability of a permanent the plan taps some other
+		// way stands in too, not only one of a permanent it leaves. Mystic
+		// Gate's {C} funded Azorius Signet for a {W}{W} beside Tundra and
+		// Scrubland; with the Signet left out, Tundra pays the Gate's
+		// {W/U} and Scrubland stays for a held {B}.
+		if cplan.books(s) {
 			booked[s.CardID] = true
+		} else {
+			other = other || !s.Doomed
 		}
 	}
 	if !other {

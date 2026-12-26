@@ -36,6 +36,9 @@ var board7247Mana = map[string][]string{
 	"Shadowblood Ridge": {"{1}:{B}{R}"}, "Skycloud Expanse": {"{1}:{W}{U}"},
 	"Adarkar Wastes": {"{C}", "!{W|U}"}, "Brushland": {"{C}", "!{G|W}"}, "Talisman of Progress": {"{C}", "!{W|U}"},
 	"Wooded Bastion": {"{C}", "{G/W}:{G|W}{G|W}"},
+	// tap59's boards (autotap_tap59_two_swaps_test.go).
+	"Swamp": {"{B}"}, "Scrubland": {"{W|B}"}, "Dimir Aqueduct": {"{U}{B}"},
+	"Mystic Gate": {"{C}", "{W/U}:{W|U}{W|U}"}, "Sunken Ruins": {"{C}", "{U/B}:{U|B}{U|B}"},
 }
 
 // board7247 seats a player in their main phase with `board` (comma

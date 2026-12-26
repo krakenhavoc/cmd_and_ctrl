@@ -99,7 +99,7 @@ func TestAnXPermanentIsChargedAtXZero(t *testing.T) {
 	} {
 		c := creature(cardID(30), 0, "Master", 3, 3, func(c *protocol.CardView) {
 			c.ManaCost, c.IsCommander = tc.cost, tc.commander
-			c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Put X +1/+1 counters on it"}}
+			c.AbilityRows = []protocol.AbilityRowView{{Kind: "triggered", Label: "Put X +1/+1 counters on it", Enters: true}}
 		})
 		v := earlyBoard(8, []protocol.CardView{c}, swamps(4, 40))
 		m := castMove(t, 0, c.InstanceID, "Cast Master")
@@ -129,7 +129,7 @@ func TestAnIdleXPermanentIsNotChargedForItsDiesTrigger(t *testing.T) {
 		return valueOf(t, off, v, 1, moves...) - valueOf(t, heuristic.New(), v, 1, moves...)
 	}
 	near := func(a, b float64) bool { return a-b < 1e-9 && b-a < 1e-9 }
-	enters := protocol.AbilityRowView{Kind: "triggered", Label: "Mill X cards"}
+	enters := protocol.AbilityRowView{Kind: "triggered", Label: "Mill X cards", Enters: true}
 	dies := protocol.AbilityRowView{Kind: "triggered", Label: "Create Thopters", Dies: true}
 	exert := protocol.AbilityRowView{Kind: "triggered", Label: "When you do", Exert: "linked"}
 	none, one := charge(), charge(enters)

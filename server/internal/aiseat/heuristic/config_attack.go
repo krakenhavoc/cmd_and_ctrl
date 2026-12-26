@@ -135,6 +135,13 @@ type AttackConfig struct {
 	// off and the arena's `heuristic-cantblock` turns it on
 	// (docs/bot-testing.md). Read only with PriceTemporaryEffects on.
 	PriceCantBlock bool
+	// CantBlockNeedsBlocker prices a declared "can't block this turn" with
+	// no -N/-N at nothing on a creature that can't block this turn anyway:
+	// tapped, already barred from blocking, or after the turn's blocks are
+	// declared (cant_block_idle.go, #7627). Off (BaselineConfig and
+	// `heuristic-without:CantBlockNeedsBlocker`) Duct Crawler's row was
+	// priced as removal of an already-tapped Custodi Soulbinders (+16.89).
+	CantBlockNeedsBlocker bool
 	// PriceExert turns on ADR 0130 §9 (owner decision 4): the twin
 	// attack move that exerts its attacker is priced by what the
 	// exert's rows declare against what the creature gives up by
@@ -711,6 +718,15 @@ type AttackConfig struct {
 	// her protection was gone for the turn cycle. On in DefaultConfig;
 	// off in BaselineConfig and the arena's `heuristic-saversattack`.
 	AttackKeepsSavers bool
+	// SaverHoldsIdleTap prices a saver's {T} grant (tapSaver) at
+	// emptyActivation where it gains nothing now: it saves no pick from
+	// the stack or from combat damage, and its protection shuts out no
+	// seat's blockers before blocks (saver_idle_tap.go, #8454). Mother
+	// of Runes was tapped on the bot's turn for protection a flier did not
+	// need, and could not save the commander from the next seat's
+	// Blasphemous Act. On in DefaultConfig; off in BaselineConfig and the
+	// arena's `heuristic-without:SaverHoldsIdleTap`.
+	SaverHoldsIdleTap bool
 	// AttackReadsMenace prices an attacker with menace as unblocked where
 	// fewer than two of the defender's untapped creatures could block it
 	// (attack_menace.go, #7630). A 3/3 with menace stayed home from a seat
@@ -1023,6 +1039,8 @@ type AttackConfig struct {
 
 // attackDefaults sets the shipped values.
 func attackDefaults(c *AttackConfig) {
+	// #7627: a can't-block on a creature that can't block is nothing.
+	c.CantBlockNeedsBlocker = true
 	// #8302: Labyrinth of Skophos only at an attacker aimed at the bot.
 	c.CombatRemovalAimsAtMe = true
 	// #8380: an attacker the bot's own Labyrinth already takes.
@@ -1199,6 +1217,8 @@ func attackDefaults(c *AttackConfig) {
 	c.AttackKeepsCastMana = true
 	// #7538: a creature whose tap saves one stays home but for a kill.
 	c.AttackKeepsSavers = true
+	// #8454: a saver's tap waits for a save or real evasion.
+	c.SaverHoldsIdleTap = true
 	// #7630: one creature cannot block a menace attacker.
 	c.AttackReadsMenace = true
 	// #7644: a guard for a planeswalker or against poison, or a tap
@@ -1289,6 +1309,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackReadsDamageDoublers = false
 	// #4977: "can't block" was removal.
 	c.PriceCantBlock = false
+	c.CantBlockNeedsBlocker = false
 	// ADR 0130 §9: exert, never taken before it.
 	c.PriceExert = false
 	c.ExertCostWeight = 0
@@ -1313,6 +1334,7 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackKeepsBlockers = false
 	c.AttackKeepsCastMana = false
 	c.AttackKeepsSavers = false
+	c.SaverHoldsIdleTap = false
 	c.AttackReadsMenace = false
 	c.AttackKeepsHomeJobs = false
 	c.AttackPlaneswalkers = false

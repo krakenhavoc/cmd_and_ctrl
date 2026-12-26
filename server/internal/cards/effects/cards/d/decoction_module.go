@@ -49,10 +49,10 @@ func init() {
 		Name:         "Decoction Module",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature()
-			}, "Decoction Module — you get {E}", effects.Do(effects.GetEnergy{N: 1})),
+			}, "Decoction Module — you get {E}", effects.Do(effects.GetEnergy{N: 1})), true),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}, {T}: Return target creature you control to its owner's hand.",

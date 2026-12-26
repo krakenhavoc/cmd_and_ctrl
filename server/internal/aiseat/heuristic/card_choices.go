@@ -230,7 +230,8 @@ func (st *state) nonlandKeepValue(cfg Config, c *protocol.CardView) float64 {
 	if !cfg.DiscardByDistance {
 		return st.cardValue(cfg, c)
 	}
-	return st.spellKeepValue(cfg, c, st.manaSources(), "")
+	// #7242 (discard_color_gap.go): a card far from its colours.
+	return st.spellKeepValue(cfg, c, st.manaSources(), "") * st.colorGapKeep(cfg, c)
 }
 
 // spellKeepValue is a nonland card's keep value, with the land
@@ -242,6 +243,8 @@ func (st *state) spellKeepValue(cfg Config, c *protocol.CardView, sources int, w
 		v = st.keptPermanentValue(cfg, c) // #7615 (discard_board.go)
 	default:
 		v = cfg.DiscardSpellPerMana * float64(manaValue(c.ManaCost, 0))
+		// #8456 (discard_tutor.go): a tutor keeps the card it would find.
+		v = max(v, st.tutorKeep(cfg, c))
 	}
 	// #6924 (passing_damage.go): an answer to the Alexios the bot holds
 	// is worth the damage Alexios will deal it.

@@ -123,6 +123,11 @@ func (p *Policy) temporaryBenefitValue(st *state, c *protocol.CardView, pump *pr
 // temporaryHarmValue is what a change until end of turn is worth on an
 // opponent's permanent c.
 func (p *Policy) temporaryHarmValue(st *state, c *protocol.CardView, pump *protocol.PumpView) float64 {
+	// #7627 (cant_block_idle.go): a can't-block on a creature that can't
+	// block this turn anyway.
+	if p.idleCantBlock(st, c, pump) {
+		return 0
+	}
 	if pump == nil || (pump.CantBlock && pump.Power == 0 && pump.Toughness == 0) {
 		// -X/-X: no printed amount to test, so the old reading, an
 		// opposing pick removed. "Can't block" reads the same with

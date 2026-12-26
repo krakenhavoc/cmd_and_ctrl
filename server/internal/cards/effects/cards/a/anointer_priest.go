@@ -24,10 +24,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated:    []effects.ActivatedAbility{effects.Embalm("{3}{W}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && effects.IsToken(c)
-			}, "Anointer Priest — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Anointer Priest — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})), true),
 		},
 	})
 }

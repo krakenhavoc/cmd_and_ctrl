@@ -25,13 +25,13 @@ func init() {
 		Name:         "Cleric of Life's Bond",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.WithEntryCreature(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				if ev.CardID == source.InstanceID {
 					return false
 				}
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Cleric"))
-			}, "Cleric of Life's Bond — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			}, "Cleric of Life's Bond — you gain 1 life", effects.Do(effects.GainLife{Amount: 1})), true),
 			effects.WhenYouGainLifeOnly(effects.On(game.EventChangeLife, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.SocB28FirstLifeGainThisTurn(ev, source, g)
 			}, "Cleric of Life's Bond — put a +1/+1 counter on it", effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))),

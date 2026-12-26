@@ -60,6 +60,20 @@ type AnswerConfig struct {
 	// bot120). Off (the baseline and
 	// `heuristic-without:KeepSorceryAnswers`) only instants are kept.
 	KeepSorceryAnswers bool
+	// KeepOverloadAnswers holds the single-target cast of a card whose
+	// overload declares a sweep (Cyclonic Rift, Vandalblast, Damn) to
+	// KeepAnswers' whole bar, not a share of it (keep_overload.go, #8438,
+	// bot165). Off (the baseline and
+	// `heuristic-without:KeepOverloadAnswers`) the answers beside it share
+	// the bar with it.
+	KeepOverloadAnswers bool
+	// RemovalDropsSpentRows prices a removal pick without the triggered
+	// rows the view marks as spent (rowSpent: a "when this enters", cast or
+	// turned-face-up trigger that has had its one chance), as blocks and
+	// clamps already do (removal_spent_rows.go, #8444, bot165). Off (the
+	// baseline and `heuristic-without:RemovalDropsSpentRows`) a spent row
+	// adds RowTriggered to what removing its permanent is worth.
+	RemovalDropsSpentRows bool
 	// KeepAnswerThreat is the removal price a target needs for the bot's
 	// only instant answer (keep_answers.go).
 	KeepAnswerThreat float64
@@ -669,6 +683,14 @@ type AnswerConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceSweepOpposingDeathTokens`.
 	PriceSweepOpposingDeathTokens bool
+	// PriceSweepOwnDeathLoss charges a sweep the life the bot's own
+	// nontoken_creature_dies rows that declare ControllerLosesLife take
+	// from it for the creatures it kills, and refuses one that, with the X
+	// paid in life and the opponents' drains, takes the bot below
+	// LifeFloor (Life Insurance; sweep_own_death_loss.go, #8441). On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceSweepOwnDeathLoss`.
+	PriceSweepOwnDeathLoss bool
 	// PriceOwnRemoval prices a pick of the bot's own permanent by a spell
 	// that declares it removes ("remove" in its answers) and nothing that
 	// helps (protect, survive, pump) at what losing the permanent costs,
@@ -1171,6 +1193,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceSweepAftermath = true
 	// #8305: and the tokens other seats make from their opponents' deaths.
 	c.PriceSweepOpposingDeathTokens = true
+	// #8441: and the life its own death triggers take from the bot.
+	c.PriceSweepOwnDeathLoss = true
 	// #6566: no removal at its own permanent.
 	c.PriceOwnRemoval = true
 	// #7781: a removal cast's own picks come after opponents'.
@@ -1250,6 +1274,10 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswerThreat = keepAnswerThreat
 	// #8227: and a sorcery answer too.
 	c.KeepSorceryAnswers = true
+	// #8438: and an overload card on its own bar.
+	c.KeepOverloadAnswers = true
+	// #8444: removal is not priced for a spent enters trigger.
+	c.RemovalDropsSpentRows = true
 	// #6696: a counter at Grave Pact by the creatures it takes.
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
@@ -1430,6 +1458,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceActivatedSweepDrains = false
 	c.PriceSweepAftermath = false
 	c.PriceSweepOpposingDeathTokens = false
+	c.PriceSweepOwnDeathLoss = false
 	c.PriceOwnRemoval = false
 	c.RemovalOrdersOwnLast = false
 	c.BareModesRemove = false
@@ -1476,6 +1505,8 @@ func answerBaseline(c *AnswerConfig) {
 	c.LeftoverKeepsAnswers = false
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
+	c.KeepOverloadAnswers = false
+	c.RemovalDropsSpentRows = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false

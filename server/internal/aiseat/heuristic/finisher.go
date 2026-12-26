@@ -153,7 +153,7 @@ func (p *Policy) xDrainCastValue(st *state, card *protocol.CardView, x int) (flo
 	}
 	v, kills := 0.0, 0
 	if !card.Purpose.LoseLifeEachOpponentX {
-		x = p.devotionDrain(st, card)
+		x = p.devotionDrain(st, card) + p.subtypeDrain(st, card) // #8385
 		// #6699: and the life it gains the bot (return_aftermath.go).
 		v = p.drainGainValue(st, x)
 	}

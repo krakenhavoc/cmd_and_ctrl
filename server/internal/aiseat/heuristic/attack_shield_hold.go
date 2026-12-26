@@ -39,7 +39,8 @@ import (
 // Colossus's +2/+2 was on the stack, and Sawhorn Nemesis doubled the
 // damage to its chosen player. #8217 (damage_doubler.go) reads the
 // doubling, so the seed's attack reads 18, half of the bot's 35, and the
-// Gift waits. The pump on the stack is still not read.
+// Gift waits. With Config.ReadsStackAttackPumps (stack_attack_pump.go)
+// the Colossus's pump on the stack is read too, and the attack reads 26.
 //
 // Off (BaselineConfig and the arena's `heuristic-without:AttackKeepsShield`)
 // the fog's mana is spent as before.
@@ -64,7 +65,7 @@ func (p *Policy) attackShieldSave(st *state, card *protocol.CardView) float64 {
 		if a.AttackingTarget != st.me {
 			continue
 		}
-		d := combatDamage(a) * twice
+		d := combatDamage(p.stackPumped(st, a)) * twice
 		if d <= 0 {
 			continue
 		}
