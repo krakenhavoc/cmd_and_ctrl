@@ -36,27 +36,17 @@ func init() {
 		// permanent's enters effect).
 		Purpose: game.Purpose{TokensCounted: game.TokenCountLandsYouControl, CreatureTokenPower: 0, CreatureTokenToughness: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Avenger of Zendikar — a Plant for each land you control", func(g *game.Game, item *game.StackItem) error {
-				n := effects.B02CountLandsControlledBy(g, item.Controller)
-				if n == 0 {
-					return nil
-				}
-				return effects.CreateToken{
-					Controller: item.Controller,
-					Template:   effects.TokenCard("0/1 green Plant"),
-					N:          n,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			// #8475: a Do of footprinted steps, so a batch beside it asks
+			// only when the order can show (ADR 0018).
+			effects.WhenThisEnters("Avenger of Zendikar — a Plant for each land you control", effects.Do(effects.CreateTokensForEach{
+				Template: effects.TokenCard("0/1 green Plant"),
+				Name:     "the lands you control",
+				Count: func(ctx *effects.Context) int {
+					return effects.B02CountLandsControlledBy(ctx.Game, ctx.Item.Controller)
+				},
+			})),
 			// #6658: the growth declared for a bot's price.
-			effects.Optional(effects.TriggerWithPurpose(effects.Landfall("Avenger of Zendikar — +1/+1 counter on each Plant (landfall)", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				for _, id := range effects.B02PlantsYouControl(g, item.Controller, g.TextReaderForEffect(item).TextSubtype("Plant")) {
-					if err := (effects.AddCounter{Target: id, Kind: "+1/+1", N: 1}).Apply(ctx.AsGroupMember()); err != nil {
-						return err
-					}
-				}
-				return nil
-			}), game.Purpose{LandfallPayoff: &game.LandfallPayoff{TeamCounters: 1, TeamSubtype: "Plant"}}), "Avenger of Zendikar — put a +1/+1 counter on each Plant you control?"),
+			effects.Optional(effects.TriggerWithPurpose(effects.Landfall("Avenger of Zendikar — +1/+1 counter on each Plant (landfall)", effects.Do(effects.CounterOnEachOfTypeYouControl{Subtype: "Plant"})), game.Purpose{LandfallPayoff: &game.LandfallPayoff{TeamCounters: 1, TeamSubtype: "Plant"}}), "Avenger of Zendikar — put a +1/+1 counter on each Plant you control?"),
 		},
 	})
 }

@@ -896,6 +896,45 @@ func (a *triggerAccess) entersUnder(p uuid.UUID) bool {
 	return false
 }
 
+// entryJoinsReadSetLocked reports whether a can put onto the
+// battlefield, under b's controller, a permanent that one of b's set
+// reads counts as it resolves (#8475): a creature with one of
+// b.subtypeReads, any creature for b.creatureSetReads, a land for
+// b.landSetReads. An item that emits an entry without recording it, and
+// an entry whose type the footprint doesn't know, may be anything; so
+// may every entering token while a static on the board could give it a
+// type it was not printed with (boardChangesTypesLocked).
+//
+// Caller must hold g.mu.
+func (g *Game) entryJoinsReadSetLocked(a, b *triggerAccess) bool {
+	if a.emits[EventETB] && len(a.entries) == 0 {
+		return true
+	}
+	var typesChange *bool
+	changes := func() bool {
+		if typesChange == nil {
+			v := g.boardChangesTypesLocked()
+			typesChange = &v
+		}
+		return *typesChange
+	}
+	for _, e := range a.entries {
+		if e.controller != b.controller {
+			continue
+		}
+		if b.landSetReads && (!e.nonland || changes()) {
+			return true
+		}
+		if b.creatureSetReads && e.mayBeCreature(changes()) {
+			return true
+		}
+		if len(b.subtypeReads) > 0 && e.mayBeCreature(changes()) && e.mayHaveSubtype(b.subtypeReads, changes()) {
+			return true
+		}
+	}
+	return false
+}
+
 // writesAnything reports whether the item changes any game state a
 // static ability's output could depend on.
 func (a *triggerAccess) writesAnything() bool {
@@ -1340,9 +1379,12 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	// b counts the creatures of a type its controller controls as it
 	// resolves (#8298), and a puts a permanent onto the battlefield
-	// under that player: one entering before b is counted, one after is
-	// not. An entry the footprint does not place is read as anyone's.
-	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads) && a.entersUnder(b.controller) {
+	// under that player that b's set could count: one entering before b
+	// is counted, one after is not. An entry the footprint does not
+	// place is read as anyone's, and one it does not type as anything;
+	// a typed token outside b's set (a Clue beside Avenger of Zendikar's
+	// Plants) is set aside (#8475).
+	if (len(b.subtypeReads) > 0 || b.creatureSetReads || b.landSetReads) && a.entersUnder(b.controller) && g.entryJoinsReadSetLocked(a, b) {
 		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventETB}
 	}
 	if a.pumpRules && (b.charReads || b.traitReads || b.boardReads) {
