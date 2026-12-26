@@ -240,6 +240,13 @@ type BlockConfig struct {
 	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-crackbacktrample`.
 	CrackBackTrample bool
+	// CrackKillsGangTramplers reads whether one opponent's crack-back
+	// kills the bot (crackBackSwings' killers) through crackThrough's
+	// trample slots too, so blockers that absorb a trampler together
+	// stop it, in place of crackUnblocked's one-blocker-holds-it-all
+	// (crack_kills_trample.go, #8419). On in DefaultConfig; off in
+	// BaselineConfig.
+	CrackKillsGangTramplers bool
 	// CrackBackFocus weighs each opponent in that crack-back by the
 	// chance it swings at the bot, raised when the bot is the lowest
 	// living seat and when the bot is attacking that opponent this
@@ -767,6 +774,8 @@ func blockDefaults(c *BlockConfig) {
 	// trample a chump blocker soaks up.
 	c.CrackBackAttackPumps = true
 	c.CrackBackTrample = true
+	// #8419: and a crack-back kill reads the same gang blocks.
+	c.CrackKillsGangTramplers = true
 	c.CrackBackFocus = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
@@ -897,6 +906,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockerShieldsOthers = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.CrackKillsGangTramplers = false
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false

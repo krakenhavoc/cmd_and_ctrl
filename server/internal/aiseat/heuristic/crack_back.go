@@ -144,6 +144,7 @@ func (p *Policy) crackBackSwings(st *state, home []*protocol.CardView, skip map[
 		if cantLose {
 			lost = 0
 		}
+		lost = p.gangAbsorbedLoss(st, theirs, home, lost) // #8419
 		r.swings = append(r.swings, crackSwing{lost: lost, poison: poisoned, commander: cmdrDead})
 		if (!cantLose && lost >= life) || poisoned >= budget || cmdrDead {
 			killers++
