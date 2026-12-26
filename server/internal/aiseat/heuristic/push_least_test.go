@@ -34,11 +34,14 @@ func TestPushSendsTheLeastPowerThatKills(t *testing.T) {
 			moves = append(moves, attackMove(t, 0, cardID(i), seat))
 		}
 	}
-	old := withConfig(func(c *heuristic.Config) { c.PushLeastPower = false })
+	// #8567's AssignSeparateKills plans both kills before the push is
+	// priced (lethal_assign.go), so this pins the push with it off.
+	old := withConfig(func(c *heuristic.Config) { c.PushLeastPower = false; c.AssignSeparateKills = false })
 	if i, why := decideOn(t, old, v, moves...); i != 2 {
 		t.Fatalf("back-out chose %q (%s); want it to reproduce Yahenni at the seat on 2", moves[i].Label, why)
 	}
-	i, why := decideOn(t, heuristic.New(), v, moves...)
+	push := withConfig(func(c *heuristic.Config) { c.AssignSeparateKills = false })
+	i, why := decideOn(t, push, v, moves...)
 	if i != 11 && i != 14 {
 		t.Fatalf("chose %q (%s); want a 2/2 Vampire at the seat on 2", moves[i].Label, why)
 	}
@@ -60,7 +63,7 @@ func TestPushSendsTheLeastPowerThatKills(t *testing.T) {
 			rest = append(rest, m)
 		}
 	}
-	j, why := decideOn(t, heuristic.New(), v, rest...)
+	j, why := decideOn(t, push, v, rest...)
 	if got := decodeTarget(t, rest[j]); got != seatID(3).String() {
 		t.Errorf("then chose %q (%s); want the rest at the seat on 24", rest[j].Label, why)
 	}

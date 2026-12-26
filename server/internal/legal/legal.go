@@ -1319,12 +1319,14 @@ func holdsPriority(g *game.Game, seat uuid.UUID) bool {
 	return g.Seats[ph].ID == seat
 }
 
+// isActiveSeat reports whether seat is an active player: the active seat
+// or, under shared team turns, its teammate (CR 805.4a, ADR 0248 §7).
 func isActiveSeat(g *game.Game, seat uuid.UUID) bool {
 	as := g.Turn.ActiveSeat
 	if as < 0 || as >= len(g.Seats) || g.Seats[as] == nil {
 		return false
 	}
-	return g.Seats[as].ID == seat
+	return g.IsActiveTeamPlayerLocked(seat)
 }
 
 // targetsStackObject reports whether any of the chosen refs names an

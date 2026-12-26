@@ -161,6 +161,11 @@ type TableSettings struct {
 	// Fixed once the game is active: Start deals the scheme deck.
 	// omitempty keeps every other table's snapshot byte-identical.
 	Archenemy int `json:"archenemy,omitempty"`
+	// TwoHeadedGiant plays the game as Two-Headed Giant (CR 810, ADR
+	// 0248): two teams of two with a shared life total. Fixed once the
+	// game is active: Start seats the teams. omitempty keeps every other
+	// table's snapshot byte-identical.
+	TwoHeadedGiant bool `json:"twoHeadedGiant,omitempty"`
 	// Format is the table's format (ADR 0222 §1, format.go). Read it
 	// only through EffectiveFormat or FormatSpec: the stored zero value
 	// is Commander, which is what a snapshot written before the field
@@ -233,6 +238,8 @@ type SettingsPatch struct {
 	Ranks *bool `json:"ranks,omitempty"`
 	// Archenemy is refused after Start (ErrArchenemyLocked).
 	Archenemy *int `json:"archenemy,omitempty"`
+	// TwoHeadedGiant is refused after Start (ErrTwoHeadedGiantLocked).
+	TwoHeadedGiant *bool `json:"two_headed_giant,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
 	// seats are taken than the format has (ErrFormatSeats). A change
 	// with no StartingLife beside it also sets the format's own
@@ -358,6 +365,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Archenemy != nil && *patch.Archenemy != g.Settings.Archenemy && g.State != StateLobby {
 		return ErrArchenemyLocked
 	}
+	if patch.TwoHeadedGiant != nil && *patch.TwoHeadedGiant != g.Settings.TwoHeadedGiant && g.State != StateLobby {
+		return ErrTwoHeadedGiantLocked
+	}
 	old := g.Settings
 	next := old
 	if patch.Format != nil {
@@ -430,6 +440,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Archenemy != nil {
 		next.Archenemy = *patch.Archenemy
 	}
+	if patch.TwoHeadedGiant != nil {
+		next.TwoHeadedGiant = *patch.TwoHeadedGiant
+	}
 	if patch.AwayAfter != nil {
 		next.AwayAfter = *patch.AwayAfter
 		if next.AwayAfter == 0 {
@@ -482,6 +495,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingRanks, strconv.FormatBool(old.Ranks), strconv.FormatBool(next.Ranks))
 	emit(SettingCasual, strconv.FormatBool(old.Casual), strconv.FormatBool(next.Casual))
 	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
+	emit(SettingTwoHeadedGiant, strconv.FormatBool(old.TwoHeadedGiant), strconv.FormatBool(next.TwoHeadedGiant))
 	return nil
 }
 

@@ -35,3 +35,27 @@ func (p *Policy) stealsOnlyOwn(st *state, card *protocol.CardView, targets []tar
 	}
 	return true
 }
+
+// stealRowOnlyOwn is #8570's Config.StealRowOwnDeclined: the activated-row
+// half of stealsOnlyOwn. An activated row can't declare Steals, so a row
+// whose label is a lasting steal (stealLabel, owner_leaves.go) is read by
+// its label. In the data117 round (seed 11710402, rounds 7 to 11) the bot
+// tapped five Vampires for Captivating Vampire's "gain control of target
+// creature" at its own Edgar Markov and Qarsi Revenant 13 times, each
+// priced at the flat activation (+0.60 to +3.90): taking what it already
+// controls changes nothing but the five creatures it taps.
+func (p *Policy) stealRowOnlyOwn(st *state, row *protocol.ActivatedAbilityView, targets []targetRef) bool {
+	if !p.cfg.StealRowOwnDeclined || row == nil || !stealLabel(row.Label) || len(targets) == 0 {
+		return false
+	}
+	for _, t := range targets {
+		if t.Kind == "player" {
+			return false
+		}
+		c := st.bf[t.ID]
+		if c == nil || c.Controller != st.me {
+			return false
+		}
+	}
+	return true
+}

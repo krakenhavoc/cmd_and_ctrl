@@ -44,7 +44,7 @@ func (st *state) incomingCombatDamage(skip map[string]bool) (int, bool) {
 	lethal := false
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
-		if a.AttackingTarget != st.me || skip[a.InstanceID] || st.leavesCombat(a.InstanceID) {
+		if !st.atUs(a.AttackingTarget) || skip[a.InstanceID] || st.leavesCombat(a.InstanceID) {
 			continue
 		}
 		through := combatDamage(a)
@@ -110,7 +110,7 @@ func (st *state) blocksKnown(evasion bool) bool {
 func (st *state) blocksAnAttacker(b *protocol.CardView) bool {
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
-		if a.AttackingTarget == st.me && couldBlock(st, st.me, a, b) {
+		if st.atUs(a.AttackingTarget) && couldBlock(st, st.me, a, b) {
 			return true
 		}
 	}
@@ -140,7 +140,7 @@ func (p *Policy) attackerRemovalSave(st *state, targets []targetRef, entryOf fun
 			continue
 		}
 		c := st.bf[t.ID]
-		if c == nil || c.AttackingTarget != st.me {
+		if c == nil || !st.atUs(c.AttackingTarget) {
 			continue
 		}
 		if dead[t.ID] || takesFromCombat(entryOf(t)) {

@@ -166,7 +166,7 @@ func (g *Game) CanBlockByEffectForEffect(blocker, attacker uuid.UUID) bool {
 	if b == nil || a == nil || !b.IsCreature() || a.AttackingTarget == uuid.Nil {
 		return false
 	}
-	if g.defendingPlayerForAttackerLocked(a) != b.Controller {
+	if !g.defendsAgainstLocked(a, b.Controller) {
 		return false
 	}
 	return g.BlockPairRefusalLocked(a, b).Legal()

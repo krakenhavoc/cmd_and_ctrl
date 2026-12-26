@@ -124,7 +124,7 @@ func (st *state) yieldFor(cfg Config, c *protocol.CardView, seat string) float64
 func (st *state) liveOpponentsOf(seat string) int {
 	n := 0
 	for id, e := range st.evals {
-		if id != seat && e != nil && !e.Eliminated {
+		if id != seat && !st.sameTeam(id, seat) && e != nil && !e.Eliminated {
 			n++
 		}
 	}

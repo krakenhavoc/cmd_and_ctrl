@@ -758,12 +758,21 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7627: an untap row's pick that is already untapped
 		// (untap_up_to.go).
 		if p.cfg.UntapPicksSkipUntapped && !across && src != nil {
-			rowTargets = st.dropUntappedPicks(rowPurpose(src, cp.AbilityIndex), rowTargets)
+			var idle bool
+			rowTargets, idle = st.untapRowPicks(p.cfg, m, rowPurpose(src, cp.AbilityIndex), rowTargets)
+			if idle {
+				return emptyActivation, "activate: every pick is untapped, the untap does nothing"
+			}
 		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).
 		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {
 			return valueInResponse, "steal: it leaves with its owner this turn"
+		}
+		// #8570: a steal row at a permanent the bot already controls
+		// (own_steal.go).
+		if !across && p.stealRowOnlyOwn(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "activate: it steals only what we already control"
 		}
 		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
 		// only when -X/-X kills it (target_outcomes.go).
@@ -2591,7 +2600,9 @@ func (st *state) targetsValue(cfg Config, targets []targetRef) float64 {
 	for _, t := range targets {
 		switch t.Kind {
 		case "player":
-			if t.ID == st.me {
+			// #8521 (teams.go): the teammate is priced as the bot, so
+			// damage and "target player" harm go at the other team.
+			if t.ID == st.me || st.mate(t.ID) {
 				v -= cfg.SelfTargetPenalty
 				continue
 			}
@@ -2663,7 +2674,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		}
 		// #6924: a permanent whose control passes on is priced as the
 		// opponent's it becomes (passing_control.go).
-		if st.countsAsMine(c) {
+		// #8521 (teams.go): and so is the teammate's, as removal's
+		// target; a pump at it is worth what one at the bot's own is.
+		if st.countsAsMine(c) || st.mateCard(c) {
 			return cfg.OwnPermanentTarget
 		}
 		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {
@@ -2729,7 +2742,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		return (st.threatRemovalValue(cfg, c, base) + st.heldReturnValue(cfg, c) - st.heldOwnLoss(cfg, c)) * left
 	}
 	if c := st.stack[id]; c != nil {
-		if c.Controller == st.me {
+		// #8521: the teammate's spell is not countered.
+		if c.Controller == st.me || st.mate(c.Controller) {
 			return -cfg.CounterValue * 2
 		}
 		if cfg.PriceUncounterable && st.stackItemCantBeCountered(id) {

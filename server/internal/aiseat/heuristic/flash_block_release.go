@@ -55,7 +55,7 @@ func (st *state) attacksMine(a *protocol.CardView) bool {
 	if a.AttackingTarget == "" {
 		return false
 	}
-	if a.AttackingTarget == st.me {
+	if st.atUs(a.AttackingTarget) {
 		return true
 	}
 	t := st.bf[a.AttackingTarget]

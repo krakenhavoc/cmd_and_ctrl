@@ -59,6 +59,9 @@ func init() {
 				Label:   "0: Untap target artifact or creature. If it's an artifact creature, put a +1/+1 counter on it.",
 				Cost:    effects.LoyaltyCost(0),
 				Targets: effects.Beneficial(effects.TargetPermanent("target artifact or creature", effects.Or(effects.Artifact(), effects.Creature()))),
+				// An untapped pick gains only the counter, and only an
+				// artifact creature gets one (#7627).
+				Purpose: game.Purpose{UntapsTargets: true, UntapGrowsArtifactCreature: true},
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					for _, t := range ctx.LegalTargets() {

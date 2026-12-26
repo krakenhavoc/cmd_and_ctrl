@@ -41,17 +41,15 @@ func Preview() []Deck {
 // creatures that leave something behind, sacrifices them to cast a
 // Kraken, Leviathan, Octopus, Serpent or Whale for less, and draws off
 // Xeketh each time. Tecton draws on every sacrifice; Salinae copies each
-// creature spell; Reanimate and Dread Return bring a monster back. Abyssal Lotus, Ring of Unity and the nac reprint of Crucible of
-// Worlds are the set's colourless cards.
-//
-// The Noble Serpent is left out until its name settles: the catalog still
-// has it under its preview name, "The Ignoble Serpent", and a deck file
-// must name a card as both Scryfall and the catalog do.
+// creature spell; The Noble Serpent, Reanimate and Dread Return bring a
+// monster back. Abyssal Lotus, Ring of Unity and the nac reprint of
+// Crucible of Worlds are the set's colourless cards.
 //
 // The spoiled cards are named as Scryfall names them now. A preview card
 // is sometimes renamed before release (Xeketh was previewed as "Zekes,
-// Acid Rock Fan"); the oracle-ID check in Load catches a name that now
-// resolves to another card, and a host whose dump predates a rename
+// Acid Rock Fan", and The Noble Serpent as "The Ignoble Serpent"); the
+// oracle-ID check in Load catches a name that now resolves to another
+// card, and a host whose dump predates a rename
 // cannot load the deck until its next Scryfall refresh.
 var nauctisSeaMonsters = Deck{
 	ID:        "preview-nauctis-sea-monsters",
@@ -65,6 +63,7 @@ var nauctisSeaMonsters = Deck{
 		// The spoiled Nauctis cards in the deck's colours.
 		{Name: "Tecton, Malignant Ruin", OracleID: "2ffc69c3-04bf-4f28-8739-fffd13350300", Identity: "B"},
 		{Name: "Salinae, the Ocean Mother", OracleID: "763382f5-146b-45aa-a306-03406dd6abd6", Identity: "U"},
+		{Name: "The Noble Serpent", OracleID: "71112e61-a9af-47a9-9798-5bace5b2886c", Identity: "UBG"},
 		{Name: "Abyssal Lotus", OracleID: "3424cd7f-4fe8-4ab5-8e24-fb2eb2478d1b", Identity: ""},
 		{Name: "Ring of Unity", OracleID: "27833a39-7a80-4cb4-9c57-88c4b323709a", Identity: ""},
 		{Name: "Crucible of Worlds", OracleID: "33c722cf-b4bf-431f-aefd-ee96241a7fbf", Identity: ""},
@@ -86,7 +85,6 @@ var nauctisSeaMonsters = Deck{
 		{Name: "The Watcher in the Water", OracleID: "a9ddb3dc-f289-46a1-af17-3a8523a26b0d", Identity: "U"},
 		{Name: "Simic Sky Swallower", OracleID: "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7", Identity: "UG"},
 		{Name: "Verdant Kraken", OracleID: "83c61083-b357-4775-a855-5a9013cc2bdf", Identity: "G"},
-		{Name: "Spawning Kraken", OracleID: "f0357833-80b5-40ba-874a-bd22ea6e4e46", Identity: "U"},
 
 		// Creatures to emerge from: each leaves something behind when it is sacrificed or enters.
 		{Name: "Sakura-Tribe Elder", OracleID: "e3afc704-220f-498f-9eaa-0821b17dc24c", Identity: "G"},

@@ -37,6 +37,21 @@ describe("parseConfig", () => {
     );
   });
 
+  // #8521 (ADR 0248): the Two-Headed Giant offer is not a dev feature:
+  // any deployment may send it, and only an exact true turns it on.
+  it("reads the Two-Headed Giant offer on any deployment", () => {
+    expect(parseConfig({ env: "prod", features: { two_headed_giant: true } }).twoHeadedGiant).toBe(
+      true,
+    );
+    expect(parseConfig({ env: "dev", features: { two_headed_giant: true } }).twoHeadedGiant).toBe(
+      true,
+    );
+    expect(parseConfig({ env: "prod", features: { two_headed_giant: "yes" } })).toEqual(
+      PROD_CONFIG,
+    );
+    expect(PROD_CONFIG.twoHeadedGiant).toBe(false);
+  });
+
   it("survives a dev response with no features object", () => {
     expect(parseConfig({ env: "dev" }).features.card_spawn).toBe(false);
   });

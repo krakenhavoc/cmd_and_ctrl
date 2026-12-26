@@ -48,7 +48,7 @@ func (st *state) tapStopsAttack(c *protocol.CardView) bool {
 		return false
 	}
 	as := st.view.Turn.ActiveSeat
-	if as < 0 || as >= len(st.view.Seats) || c.Controller != st.view.Seats[as].ID {
+	if as < 0 || as >= len(st.view.Seats) || !st.isActive(c.Controller) {
 		return false
 	}
 	return c.Power > 0 && !hasKeyword(c, "defender") && (!c.SummoningSick || hasKeyword(c, "haste"))

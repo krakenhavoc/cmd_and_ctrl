@@ -24,7 +24,7 @@ const (
 func TestGap8bMisc01CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		gap8bIsland: "Island", gap8bSwamp: "Swamp", gap8bMountain: "Mountain",
-		gap8bSerpent: "\"The Ignoble Serpent\"", gap8bGoramou: "Goramou the Coral-Taken",
+		gap8bSerpent: "The Noble Serpent", gap8bGoramou: "Goramou the Coral-Taken",
 		gap8bSalinae: "Salinae, the Ocean Mother", gap8bJaguar: "Aswan Jaguar", gap8bVolcanist: "Skirk Volcanist",
 	} {
 		spec, ok := effects.Lookup(oracle)
@@ -51,13 +51,13 @@ func TestGap8bMisc01BasicsTapForTheirColour(t *testing.T) {
 	}
 }
 
-// --- "The Ignoble Serpent" -----------------------------------------------
+// --- The Noble Serpent ---------------------------------------------------
 
 func gap8bSerpentInCommand(g *game.Game, p *game.Player) uuid.UUID {
 	id := uuid.New()
 	g.WithWriteLock(func() {
 		p.Command.PushTop(game.Card{
-			InstanceID: id, OracleID: gap8bSerpent, Name: "\"The Ignoble Serpent\"", TypeLine: "Legendary Creature — Serpent Noble",
+			InstanceID: id, OracleID: gap8bSerpent, Name: "The Noble Serpent", TypeLine: "Legendary Creature — Serpent Noble",
 			ManaCost: "{5}{B}{G}{U}", ColorIdentity: []string{"B", "G", "U"}, Power: 7, Toughness: 9, Owner: p.ID, Controller: p.ID,
 		})
 		g.MakeCommanderForEffect(p.ID, id)
@@ -65,9 +65,9 @@ func gap8bSerpentInCommand(g *game.Game, p *game.Player) uuid.UUID {
 	return id
 }
 
-// "At the beginning of your first upkeep, if "The Ignoble Serpent" is in your
+// "At the beginning of your first upkeep, if The Noble Serpent is in your
 // command zone, mill four cards."
-func TestGap8bIgnobleSerpentMillsFourAtTheFirstUpkeepFromTheCommandZone(t *testing.T) {
+func TestGap8bNobleSerpentMillsFourAtTheFirstUpkeepFromTheCommandZone(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[1]
 	gap8bSerpentInCommand(g, me)
@@ -89,12 +89,12 @@ func TestGap8bIgnobleSerpentMillsFourAtTheFirstUpkeepFromTheCommandZone(t *testi
 }
 
 // Not in the command zone (still in the library, say): no mill.
-func TestGap8bIgnobleSerpentDoesNothingOutsideTheCommandZone(t *testing.T) {
+func TestGap8bNobleSerpentDoesNothingOutsideTheCommandZone(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	me := g.Seats[1]
 	effectstest.AuraSeedLibrary(me, 10)
 	g.WithWriteLock(func() {
-		me.Library.PushTop(game.Card{InstanceID: uuid.New(), OracleID: gap8bSerpent, Name: "\"The Ignoble Serpent\"",
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), OracleID: gap8bSerpent, Name: "The Noble Serpent",
 			TypeLine: "Legendary Creature — Serpent Noble", Owner: me.ID, Controller: me.ID})
 	})
 	before := len(me.Graveyard.Cards)
@@ -108,12 +108,12 @@ func TestGap8bIgnobleSerpentDoesNothingOutsideTheCommandZone(t *testing.T) {
 // "At the beginning of your end step, return target sea monster creature card
 // from your graveyard to the battlefield." A Whale comes back; a Bear is not a
 // sea monster and can't be targeted.
-func TestGap8bIgnobleSerpentReturnsASeaMonsterAtYourEndStep(t *testing.T) {
+func TestGap8bNobleSerpentReturnsASeaMonsterAtYourEndStep(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	seat := g.Turn.ActiveSeat
 	me := g.Seats[seat]
 	effectstest.AdvanceToMain(t, g)
-	effectstest.PushCatalogPermanent(g, me.ID, "\"The Ignoble Serpent\"", "Legendary Creature — Serpent Noble", gap8bSerpent, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "The Noble Serpent", "Legendary Creature — Serpent Noble", gap8bSerpent, false)
 	whale, bear := uuid.New(), uuid.New()
 	g.WithWriteLock(func() {
 		me.Graveyard.PushTop(game.Card{InstanceID: bear, Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})

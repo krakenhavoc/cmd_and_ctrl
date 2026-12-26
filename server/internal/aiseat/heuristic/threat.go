@@ -28,11 +28,12 @@ const (
 // rankOpponents orders the live opponents by Threat, highest first,
 // with the seat index as a deterministic tiebreak. Map iteration
 // order must never reach a decision.
-func (w Weights) rankOpponents(evals map[string]*SeatEval, me string, order []string) []*SeatEval {
+func (w Weights) rankOpponents(evals map[string]*SeatEval, me string, order []string, mates map[string]bool) []*SeatEval {
 	out := make([]*SeatEval, 0, len(order))
 	for _, id := range order {
 		e := evals[id]
-		if e == nil || e.ID == me || e.Eliminated {
+		// A teammate is no opponent (CR 102.3, teams.go).
+		if e == nil || e.ID == me || e.Eliminated || mates[e.ID] {
 			continue
 		}
 		out = append(out, e)

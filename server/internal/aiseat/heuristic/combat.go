@@ -458,6 +458,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			return d, true
 		}
 	}
+	// #3615 judged99: two or more kills past every blocker are declared
+	// as the assignment that makes the most of them (lethal_assign.go).
+	if d, ok := p.assignedKill(st, moves, secured); ok {
+		return d, true
+	}
 	// #6970: a kill its defender can still answer keeps the spare
 	// attackers as margin (lethal_push.go).
 	if seat := p.answerableKill(st, secured, push); seat != "" && (keepHome == 0 || bodies > keepHome) {
@@ -830,12 +835,15 @@ func declaredAgainst(st *state, defender string, powered bool) (count, power int
 }
 
 // defenderBlockers lists a seat's untapped creatures — everything it
-// could put in front of an attacker.
+// could put in front of an attacker. At a team table that is its
+// teammate's too: the defending team blocks together, any of its
+// creatures in front of an attacker at either defending player (CR
+// 805.10d, teams.go).
 func defenderBlockers(st *state, seat string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller == seat && isCreature(c) && !c.Tapped {
+		if (c.Controller == seat || st.sameTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
 			out = append(out, c)
 		}
 	}
@@ -1461,7 +1469,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	incoming := map[string]*protocol.CardView{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttackingTarget == st.me {
+		if st.atUs(c.AttackingTarget) {
 			incoming[c.InstanceID] = c
 		}
 	}

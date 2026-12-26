@@ -156,7 +156,7 @@ func (st *state) growthTimes(seat string, src *protocol.CardView, ab *protocol.A
 	}
 
 	active := st.view.Turn.ActiveSeat
-	theirTurn := active >= 0 && active < len(st.view.Seats) && st.view.Seats[active].ID == seat
+	theirTurn := active >= 0 && active < len(st.view.Seats) && st.isActive(seat)
 	mana := 0
 	makes := map[string]int{}
 	for i := range st.view.Battlefield.Cards {

@@ -1,0 +1,1 @@
+judged (instant): Negate at an opponent's Gitaxian Probe aimed at the bot spends a card on a cantrip. [#8571: a player target of the bot is priced at the flat CounterValue, and Gitaxian Probe declares no purpose]; chose "Cast Negate targeting Gitaxian Probe"

@@ -451,6 +451,18 @@ type ManaConfig struct {
 	// state, and the walkers untapped untapped permanents in 83 of 92
 	// activations (bot68, data69).
 	UntapPicksSkipUntapped bool
+	// UntapRowsNeedEffect extends UntapPicksSkipUntapped to a row that
+	// also declares UntapGrowsArtifactCreature (Tezzeret, Cruel Captain's
+	// "0: Untap target artifact or creature. If it's an artifact creature,
+	// put a +1/+1 counter on it."): an untapped artifact creature keeps
+	// its pick for the counter, any other untapped pick is dropped. And a
+	// row whose every named pick is dropped, and that adds no loyalty, is
+	// priced below passing: it does nothing (untap_up_to.go, #7627). Off
+	// (the baseline and `heuristic-without:UntapRowsNeedEffect`) such a
+	// row keeps the flat activation price whatever it names, and data69's
+	// Tezzeret, Cruel Captain untapped an untapped Atraxa in 37 of 40
+	// activations, once over its own −3 tutor.
+	UntapRowsNeedEffect bool
 	// UntapSwapIsIdle prices a "{T}: Untap another target permanent." row
 	// aimed at another of the bot's tapped untappers, no bigger than the
 	// source, below passing: one of the two stays tapped, so it nets
@@ -641,6 +653,8 @@ func manaDefaults(c *ManaConfig) {
 	c.IdleUntapPicks = true
 	// #7627: an untap row's already-untapped pick adds nothing.
 	c.UntapPicksSkipUntapped = true
+	// #7627: Tezzeret, Cruel Captain's 0 at an untapped non-artifact.
+	c.UntapRowsNeedEffect = true
 	// #8081: two untappers untapping each other net nothing.
 	c.UntapSwapIsIdle = true
 	// #7425: no untap paid for a permanent already untapped.
@@ -731,6 +745,7 @@ func manaBaseline(c *ManaConfig) {
 	c.SpareManaSourceCost = 0
 	c.IdleUntapPicks = false
 	c.UntapPicksSkipUntapped = false
+	c.UntapRowsNeedEffect = false
 	c.IdleUntapPayments = false
 	c.IdleManaNow = false
 	c.IdleEnergyFree = false

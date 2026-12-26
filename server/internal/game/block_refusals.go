@@ -60,7 +60,7 @@ func (g *Game) LoneBlockRefusalsForEffect() map[uuid.UUID][]LoneBlockRefusal {
 			if c.AttackingTarget == uuid.Nil || c.FaceDown {
 				continue
 			}
-			if g.defendingPlayerForAttackerLocked(c) == s.ID {
+			if g.defendsAgainstLocked(c, s.ID) {
 				attackers = append(attackers, c)
 			}
 		}

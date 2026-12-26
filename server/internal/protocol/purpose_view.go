@@ -169,6 +169,10 @@ type PurposeView struct {
 	// UntapsTargets: an activated row whose whole effect untaps its
 	// targets (#7627, Tezzeret the Seeker's +1).
 	UntapsTargets bool `json:"untaps_targets,omitempty"`
+	// UntapGrowsArtifactCreature: beside UntapsTargets, the row also puts
+	// a +1/+1 counter on a pick that is an artifact creature (#7627,
+	// Tezzeret, Cruel Captain's 0), so such a pick gains even untapped.
+	UntapGrowsArtifactCreature bool `json:"untap_grows_artifact_creature,omitempty"`
 	// SelfMills: an activated row whose effect mills its controller's own
 	// library that many cards (#7175, Skola Grovedancer), or an enters
 	// trigger that does (#8375, Deadbridge Chant).
@@ -1117,7 +1121,7 @@ func (p *PurposeView) Priced() bool {
 	// (#6713, life_buys.go).
 	q.UntapsLands, q.LosesLifeTargetManaValue = false, false
 	// Nor what a row untaps (#7627, untap_up_to.go).
-	q.UntapsTargets = false
+	q.UntapsTargets, q.UntapGrowsArtifactCreature = false, false
 	// Lands a spell untaps are mana for the turn plan alone (#6767,
 	// plan_land_refunds.go).
 	q.RefundsLands = 0
@@ -1964,6 +1968,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		ControllerLosesLife:         p.ControllerLosesLife,
 		UntapsLands:                 p.UntapsLands,
 		UntapsTargets:               p.UntapsTargets,
+		UntapGrowsArtifactCreature:  p.UntapGrowsArtifactCreature,
 		SelfMills:                   p.SelfMills,
 		ShieldsController:           p.ShieldsController,
 		StripsProtection:            p.StripsProtection,

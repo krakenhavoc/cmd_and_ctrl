@@ -274,7 +274,7 @@ func (g *Game) isDefendingPlayerLocked(seat uuid.UUID) bool {
 		if c.AttackingTarget == uuid.Nil {
 			continue
 		}
-		if g.defendingPlayerForAttackerLocked(c) == seat {
+		if g.defendsAgainstLocked(c, seat) {
 			return true
 		}
 	}

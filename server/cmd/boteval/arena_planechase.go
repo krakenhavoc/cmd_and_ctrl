@@ -13,3 +13,10 @@ import (
 func installPlanarCards(idx *cards.Index) {
 	game.PlanarCards = deck.NewCollection(idx)
 }
+
+// installSchemeCards is `boteval arena --archenemy`: game.SchemeCards
+// from the dump, through the same deck.Collection reader cmd/server's
+// main installs (ADR 0231 §3).
+func installSchemeCards(idx *cards.Index) {
+	game.SchemeCards = deck.NewCollection(idx)
+}

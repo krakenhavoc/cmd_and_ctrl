@@ -374,12 +374,14 @@ func (g *Game) canAttackTargetLocked(attackerController, target uuid.UUID) error
 	case AttackTargetNone:
 		return ErrIllegalAttackTarget
 	case AttackTargetPlayer:
-		if target == attackerController {
+		// CR 805.10a (ADR 0248 §7): a team attacks the other team, so a
+		// teammate is no more a legal target than yourself.
+		if target == attackerController || g.AreTeammates(attackerController, target) {
 			return ErrIllegalAttackTarget
 		}
 		return nil
 	case AttackTargetPlaneswalker, AttackTargetBattle:
-		if g.defendingPlayerForAttackLocked(target) == attackerController {
+		if d := g.defendingPlayerForAttackLocked(target); d == attackerController || g.AreTeammates(attackerController, d) {
 			return ErrIllegalAttackTarget
 		}
 		if c := findBattlefieldCard(g, target); c != nil && c.Effective().CantBeAttacked {
@@ -405,7 +407,7 @@ func (g *Game) canAttackTargetLocked(attackerController, target uuid.UUID) error
 func (g *Game) AttackTargetsForEffect(attackerController uuid.UUID) []AttackTargetRef {
 	var out []AttackTargetRef
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.ID == attackerController {
+		if p == nil || p.Eliminated || p.ID == attackerController || g.AreTeammates(attackerController, p.ID) {
 			continue
 		}
 		out = append(out, AttackTargetRef{Kind: AttackTargetPlayer, ID: p.ID})

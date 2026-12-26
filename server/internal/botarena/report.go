@@ -353,6 +353,9 @@ type Summary struct {
 	// Autopass is #4734 slice 8's smart auto-pass measurement, nil
 	// unless Config.Autopass was on.
 	Autopass *AutopassReport `json:"autopass,omitempty"`
+	// Teams is a Two-Headed Giant run's team tally (teams.go), nil at
+	// any other table.
+	Teams *TeamSummary `json:"teams,omitempty"`
 }
 
 // Policies returns the tally keys in a stable order: most games
@@ -641,6 +644,24 @@ func (s Summary) Markdown() string {
 	}
 
 	names := s.Policies()
+
+	if t := s.Teams; t != nil {
+		// teams.go: a Two-Headed Giant run.
+		b.WriteString("\n### Two-Headed Giant teams\n\n")
+		b.WriteString("| team | wins | of games | 95% CI |\n|---|---:|---:|---|\n")
+		labels := make([]string, 0, len(t.Wins))
+		for l := range t.Wins {
+			labels = append(labels, l)
+		}
+		sort.Strings(labels)
+		for _, l := range labels {
+			lo, hi := Wilson(t.Wins[l], t.Games, 1.96)
+			fmt.Fprintf(&b, "| %s | %d | %d | %.0f–%.0f%% |\n", l, t.Wins[l], t.Games, 100*lo, 100*hi)
+		}
+		fmt.Fprintf(&b, "| no team won | %d | %d |\n", t.NoWinner, t.Games)
+		fmt.Fprintf(&b, "\nTeammate fire: %d attacks and %d removals at a teammate (%d games with any), %d damage and %d other life loss from a teammate's sources.\n",
+			t.Fire.Attacks, t.Fire.Removed, t.FireGames, t.Fire.Damage, t.Fire.LifeLoss)
+	}
 
 	b.WriteString("\n### Play\n\n")
 	b.WriteString("| policy | seat-games | decided | wins | win% of decided | 95% CI of decided | null | draws | stalled seat-games | turns p50 | beats null |\n")

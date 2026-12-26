@@ -278,7 +278,7 @@ func EmergeForSeaMonsterSpellsYouCast() game.GrantedAlternativeCost {
 }
 
 // seaMonsterTypes are the creature types a "sea monster" is (the
-// reminder text on The Ignoble Serpent and Xeketh, Revenist Faithful).
+// reminder text on The Noble Serpent and Xeketh, Revenist Faithful).
 var seaMonsterTypes = []string{"Kraken", "Leviathan", "Octopus", "Serpent", "Whale"}
 
 // PayZeroForZombieCreatureSpellsYouCast is Rooftop Storm's static: "You

@@ -248,6 +248,11 @@ type Player struct {
 	// Plain data, carried by Clone and the snapshot.
 	Archenemy bool
 
+	// Team is the player's team at a Two-Headed Giant table (CR 810.1,
+	// ADR 0248 §2): 1 or 2, set at Start from the seat; 0 at a table
+	// without teams. Plain data, carried by Clone and the snapshot.
+	Team int
+
 	// SchemeDeck is the archenemy's scheme deck (CR 904.3, ADR 0231 §4):
 	// face down in the command zone, bottom first and top last, outside
 	// the card index like AttractionDeck, so nothing but archenemy.go

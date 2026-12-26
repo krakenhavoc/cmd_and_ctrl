@@ -54,6 +54,12 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnArchenemy() {
 		return game.TableSettings{}, game.ErrArchenemyNotOffered
 	}
+	// ADR 0248 §7: and Two-Headed Giant, until shared team turns and its
+	// client slices land (twoHeadedGiantOffered, which GET /config also
+	// reports).
+	if patch.TurnsOnTwoHeadedGiant() && !twoHeadedGiantOffered {
+		return game.TableSettings{}, game.ErrTwoHeadedGiantNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
@@ -117,6 +123,15 @@ func (l *Lobby) Settings(id uuid.UUID) (game.TableSettings, error) {
 	return entry.room.Game.TableSettingsSnapshot(), nil
 }
 
+// twoHeadedGiantOffered is whether this server lets a table turn the
+// Two-Headed Giant option on (#8521, ADR 0248). It was false until the
+// engine's shared team turns (ADR 0248 §7), the defending teammate's
+// blocks (CR 805.10d) and the client's team readout were built; while
+// false the lobby refuses the option with
+// game.ErrTwoHeadedGiantNotOffered, as it does Archenemy, and GET
+// /config tells the client not to draw it.
+const twoHeadedGiantOffered = true
+
 // syncFormatLocked copies the table's format and its seat cap from the
 // engine's settings onto the entry's meta (ADR 0222 §1). The engine is
 // the authority; the meta is a cache for the table list and the join
@@ -126,6 +141,8 @@ func syncFormatLocked(entry *gameEntry) {
 	settings := entry.room.Game.TableSettingsSnapshot()
 	spec := settings.FormatSpec()
 	entry.meta.Format, entry.meta.MaxSeats, entry.meta.BestOf = "", 0, 0
+	// ADR 0248: whether the seats pair into teams, for the lobby list.
+	entry.meta.TwoHeadedGiant = settings.TwoHeadedGiant
 	// ADR 0222 §3: and the match length, for a best-of-three.
 	if n := settings.EffectiveBestOf(); n > 1 {
 		entry.meta.BestOf = n

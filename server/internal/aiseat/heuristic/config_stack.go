@@ -250,6 +250,14 @@ type StackConfig struct {
 	// DefaultConfig; off in BaselineConfig and
 	// `heuristic-without:StackExileIgnoresIndestructible`.
 	StackExileIgnoresIndestructible bool
+	// CounterSavesCommander credits a counter at an opponent's removal
+	// aimed at the bot's own commander with the commander's loss as
+	// sacrificeLoss prices it: the untapped body, CommanderBonus and the
+	// recast's tax (counter_commander.go, #8568, judged98). Off (the
+	// baseline and `heuristic-without:CounterSavesCommander`) the save is
+	// the commander's board price alone, and the bot held Swan Song while
+	// Infernal Grasp took its attacking Veyran (−0.10).
+	CounterSavesCommander bool
 }
 
 // stackDefaults sets the shipped values.
@@ -316,6 +324,8 @@ func stackDefaults(c *StackConfig) {
 	c.StackTriggerSweeps = true
 	// data70: an exile on the stack takes an indestructible pick.
 	c.StackExileIgnoresIndestructible = true
+	// #8568: a counter saves the commander's tax, not its body alone.
+	c.CounterSavesCommander = true
 }
 
 // stackBaseline turns off what BaselineConfig leaves out.
@@ -352,4 +362,5 @@ func stackBaseline(c *StackConfig) {
 	c.CounterPricesLifeLoss = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
+	c.CounterSavesCommander = false
 }

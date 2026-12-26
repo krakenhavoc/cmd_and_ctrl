@@ -33,10 +33,10 @@ func (st *state) mazeAimedElsewhere(row *protocol.ActivatedAbilityView, targets 
 	}
 	for _, t := range targets {
 		c := st.bf[t.ID]
-		if t.Kind == "player" || c == nil || c.Controller == st.me || c.AttackingTarget == "" || c.AttackingTarget == st.me {
+		if t.Kind == "player" || c == nil || c.Controller == st.me || c.AttackingTarget == "" || st.atUs(c.AttackingTarget) {
 			return false
 		}
-		if at := st.bf[c.AttackingTarget]; at != nil && at.Controller == st.me {
+		if at := st.bf[c.AttackingTarget]; at != nil && st.ally(at.Controller) {
 			return false
 		}
 	}
