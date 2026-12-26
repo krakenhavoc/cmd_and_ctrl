@@ -21,7 +21,7 @@ func init() {
 		Name:         "Acquisition Octopus",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisOrEquippedCreatureDealsCombatDamageToAPlayer,
 				"Acquisition Octopus — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 		Activated: effects.Reconfigure("{2}"),

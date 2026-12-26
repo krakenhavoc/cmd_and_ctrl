@@ -34,7 +34,7 @@ func init() {
 			}, "hexproof"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.OncePerBatch(effects.On(game.EventDealDamage, effects.F215CombatDamageDealtToYou,
+			effects.OncePerBatch(effects.OnCombatDamage(effects.F215CombatDamageDealtToYou,
 				"I Am Untouchable — create a 4/4 Scarecrow, then abandon this scheme",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

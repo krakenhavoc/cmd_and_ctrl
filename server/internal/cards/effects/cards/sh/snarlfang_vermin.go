@@ -45,7 +45,7 @@ func init() {
 
 func snarlfangVerminSuspect() game.TriggeredAbility {
 	const label = "Snarlfang Vermin — suspect that creature; it perpetually gains this ability"
-	t := effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToACreature, label, func(g *game.Game, item *game.StackItem) error {
+	t := effects.OnCombatDamage(effects.ThisDealtCombatDamageToACreature, label, func(g *game.Game, item *game.StackItem) error {
 		ref := item.Params.Object
 		c, ok := g.LookupCardForEffect(ref.ID)
 		if !ok || c.ObjectEpoch != ref.Epoch {

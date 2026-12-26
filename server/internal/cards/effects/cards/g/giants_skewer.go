@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(2, 1)},
 		Triggered: []game.TriggeredAbility{
-			effects.NotHostTrigger(effects.On(game.EventDealDamage, effects.OldB148AttachedCreatureDealtCombatDamageToACreature,
+			effects.NotHostTrigger(effects.OnCombatDamage(effects.OldB148AttachedCreatureDealtCombatDamageToACreature,
 				"Giant's Skewer — create a Food token", effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{effects.EquipAbility("{3}")},

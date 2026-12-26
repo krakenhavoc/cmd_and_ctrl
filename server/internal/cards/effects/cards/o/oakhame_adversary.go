@@ -41,7 +41,7 @@ func init() {
 				}),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Oakhame Adversary — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

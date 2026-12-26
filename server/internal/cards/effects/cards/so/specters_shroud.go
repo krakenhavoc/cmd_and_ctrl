@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.PumpAttached(1, 0)},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.Cmdr2S45EquippedCreatureDealtCombatDamageToAPlayer,
 				"Specter's Shroud — that player discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger != nil {

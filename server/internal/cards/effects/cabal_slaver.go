@@ -21,7 +21,7 @@ func init() {
 		Name:         "Cabal Slaver",
 		Completeness: CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			On(game.EventDealDamage, ACreatureOfTypeDealtCombatDamageToAPlayer("Goblin"),
+			OnCombatDamage(ACreatureOfTypeDealtCombatDamageToAPlayer("Goblin"),
 				"Cabal Slaver — that player discards a card",
 				func(g *game.Game, item *game.StackItem) error {
 					return DiscardOne(g, item, NewContext(g, item).Trigger().Event.Target)

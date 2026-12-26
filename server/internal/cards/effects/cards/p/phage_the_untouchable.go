@@ -51,7 +51,7 @@ func init() {
 				},
 				Effect: effects.OldC003DestroyDamagedCreatureNoRegeneration,
 			},
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Phage the Untouchable — that player loses the game",
 				func(g *game.Game, item *game.StackItem) error {
 					loser := item.Trigger.Event.Target

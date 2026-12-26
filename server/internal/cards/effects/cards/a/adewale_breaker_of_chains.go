@@ -44,7 +44,7 @@ func init() {
 						Key:    effects.TakeRevealRestBottomRandom,
 					}.Apply(ctx)
 				}),
-			effects.Optional(effects.InGraveyard(effects.On(game.EventDealDamage, effects.GapB37VehicleYouControlDealtCombatDamageToAPlayer,
+			effects.Optional(effects.InGraveyard(effects.OnCombatDamage(effects.GapB37VehicleYouControlDealtCombatDamageToAPlayer,
 				"Adéwalé, Breaker of Chains — return this card from your graveyard to your hand",
 				effects.ReturnThisFromYourGraveyardToHand)),
 				"Return Adéwalé, Breaker of Chains from your graveyard to your hand?"),

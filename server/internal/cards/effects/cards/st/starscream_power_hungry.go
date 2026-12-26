@@ -60,7 +60,7 @@ func init() {
 					}
 					return nil
 				}), effects.TargetPlayer("target opponent", effects.Opponent())),
-			effects.OncePerBatch(effects.On(game.EventDealDamage, effects.CreatureDealtCombatDamageToYou,
+			effects.OncePerBatch(effects.OnCombatDamage(effects.CreatureDealtCombatDamageToYou,
 				"Starscream, Power Hungry — convert Starscream", effects.Do(effects.ConvertThis{}))),
 		},
 	})

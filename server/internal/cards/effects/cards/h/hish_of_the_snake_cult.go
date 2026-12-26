@@ -45,7 +45,7 @@ func init() {
 			{
 				Key: hishPoisonous,
 				Triggered: []game.TriggeredAbility{
-					effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+					effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 						"Poisonous 2 — that player gets two poison counters",
 						func(g *game.Game, item *game.StackItem) error {
 							victim := item.Trigger.Event.Target

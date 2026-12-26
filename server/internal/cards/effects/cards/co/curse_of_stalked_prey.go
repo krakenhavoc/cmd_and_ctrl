@@ -22,7 +22,7 @@ func init() {
 		Targets:      effects.EnchantPlayer(),
 		Purpose:      game.Purpose{Aura: game.AuraHarm},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.OldB444CombatDamageToEnchantedPlayerBy,
+			effects.OnCombatDamage(effects.OldB444CombatDamageToEnchantedPlayerBy,
 				"Curse of Stalked Prey — put a +1/+1 counter on that creature",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

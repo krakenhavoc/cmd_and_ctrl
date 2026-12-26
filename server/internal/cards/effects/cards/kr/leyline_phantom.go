@@ -26,7 +26,7 @@ func init() {
 		Name:         "Leyline Phantom",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, leylinePhantomDealtCombatDamage,
+			effects.OnCombatDamage(leylinePhantomDealtCombatDamage,
 				"Leyline Phantom — return it to its owner's hand",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

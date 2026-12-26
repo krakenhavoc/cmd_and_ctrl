@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tutors: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ANontokenCreatureYouControlDealtCombatDamageToAnOpponent,
+			effects.OnCombatDamage(effects.ANontokenCreatureYouControlDealtCombatDamageToAnOpponent,
 				"Higure, the Still Wind Avatar — a creature card at random from your library into your hand, then shuffle",
 				effects.Do(effects.Instruction(higureAvatarTakeACreature), effects.ShuffleLibrary{})),
 		},

@@ -41,7 +41,7 @@ func init() {
 					}
 					return effects.RestrictUntilEOT{Target: item.SourceCardID, Restrictions: game.CantBeBlocked, Label: "Basim Ibn Ishaq can't be blocked this turn"}.Apply(ctx)
 				})),
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Basim Ibn Ishaq — put a +1/+1 counter on it",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},

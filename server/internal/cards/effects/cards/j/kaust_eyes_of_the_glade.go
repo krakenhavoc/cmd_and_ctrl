@@ -26,7 +26,7 @@ func init() {
 		Name:         "Kaust, Eyes of the Glade",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.Cmdr2S38FaceUpCreatureDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.Cmdr2S38FaceUpCreatureDealtCombatDamageToAPlayer,
 				"Kaust — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{

@@ -26,7 +26,7 @@ func init() {
 		Name:         "Glass Asp",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Glass Asp — that player loses 2 life at the beginning of their next draw step unless they pay {2}",
 				func(g *game.Game, item *game.StackItem) error {
 					victim := item.Trigger.Event.Target

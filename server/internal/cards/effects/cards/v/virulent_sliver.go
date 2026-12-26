@@ -28,7 +28,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: virulentSliverGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 					"Poisonous 1 — that player gets a poison counter",
 					func(g *game.Game, item *game.StackItem) error {
 						victim := item.Trigger.Event.Target

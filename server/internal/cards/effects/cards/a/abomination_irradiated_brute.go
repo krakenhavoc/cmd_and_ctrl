@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, msc16GammaOrVillainDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(msc16GammaOrVillainDealtCombatDamageToAPlayer,
 				"Abomination, Irradiated Brute — put that many +1/+1 counters on him",
 				effects.Do(effects.Instruction(effects.AfrB18CountersEqualToDamageOnThis))),
 		},

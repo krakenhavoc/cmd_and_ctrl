@@ -23,7 +23,7 @@ func init() {
 		Name:         "Noble Purpose",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.OldB610YourCreatureDealtCombatDamage, "Noble Purpose — you gain that much life",
+			effects.OnCombatDamage(effects.OldB610YourCreatureDealtCombatDamage, "Noble Purpose — you gain that much life",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.GainLife{Player: item.Controller, Amount: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
 				}),

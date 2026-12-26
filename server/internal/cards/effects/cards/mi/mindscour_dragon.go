@@ -24,7 +24,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAnOpponent,
+			effects.Targeting(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAnOpponent,
 				"Mindscour Dragon — target player mills four cards",
 				func(g *game.Game, item *game.StackItem) error { return effects.TargetPlayerMillsEffect(4)(g, item) }),
 				effects.TargetPlayer("target player")),

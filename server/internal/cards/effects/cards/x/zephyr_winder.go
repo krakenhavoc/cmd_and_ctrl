@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 					"Zephyr Winder — untap up to one target creature", effects.UntapEachLegalTarget),
 				effects.TargetCreature("up to one target creature").WithCount(0, 1)),
 		},

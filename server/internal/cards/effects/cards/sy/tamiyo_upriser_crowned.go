@@ -32,7 +32,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "double strike", "haste"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEntersYouBecomeTheMonarch("Tamiyo, Upriser Crowned"),
-			effects.On(game.EventDealDamage, rfCreatureECombatDamageToYouWhileMonarch,
+			effects.OnCombatDamage(rfCreatureECombatDamageToYouWhileMonarch,
 				"Tamiyo, Upriser Crowned — tap the creature and put a stun counter on it", rfCreatureETapAndStunTheDamager),
 		},
 	})

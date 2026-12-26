@@ -26,7 +26,7 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{B}")},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer, name+" — that player discards a card",
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer, name+" — that player discards a card",
 				func(g *game.Game, item *game.StackItem) error { return effects.DamagedPlayerDiscards(g, item, 1, name) }),
 		},
 	})

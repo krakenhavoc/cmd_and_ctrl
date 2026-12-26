@@ -27,7 +27,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			Targeting(WhenThisEnters("SP//dr — put a +1/+1 counter on target creature",
 				OnePlusOneCounterOnFirstLegalTarget), TargetCreature("target creature")),
-			On(game.EventDealDamage, ModifiedCreatureDealtCombatDamageToPlayer, "SP//dr — a modified creature dealt combat damage to a player: draw a card",
+			OnCombatDamage(ModifiedCreatureDealtCombatDamageToPlayer, "SP//dr — a modified creature dealt combat damage to a player: draw a card",
 				Do(DrawCards{N: 1})),
 		},
 	})

@@ -29,7 +29,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				name+" — that player reveals their hand; you choose a nonland card and exile every card with its name from their graveyard, hand and library",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

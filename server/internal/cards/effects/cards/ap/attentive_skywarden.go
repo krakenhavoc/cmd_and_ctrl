@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 					"Attentive Skywarden — transform up to one target Incubator token you control",
 					func(g *game.Game, item *game.StackItem) error {
 						return effects.TransformTargetIncubator(effects.NewContext(g, item))

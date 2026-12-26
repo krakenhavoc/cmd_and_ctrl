@@ -42,7 +42,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			destroy,
-			effects.Optional(effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+			effects.Optional(effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 				"Ohran Viper — draw a card", effects.Do(effects.DrawCards{N: 1})),
 				"Ohran Viper — draw a card?"),
 		},

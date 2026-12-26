@@ -31,7 +31,7 @@ func init() {
 		Name:         "Duchess, Wayward Tavernkeep",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.GapB63CreatureYouControlDealtCombatDamageToAPlayer,
 				"Duchess, Wayward Tavernkeep — put a quest counter on it",
 				func(g *game.Game, item *game.StackItem) error {
 					id, ok := effects.GapB63DamageDealer(g, item)

@@ -27,7 +27,7 @@ func init() {
 			Key: stormTheCitadelGrant,
 			Triggered: []game.TriggeredAbility{
 				effects.WithTargetsFrom(
-					effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+					effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 						"Storm the Citadel — destroy target artifact or enchantment defending player controls",
 						effects.DestroyFirstLegalCardTarget),
 					effects.TargetOfDefendingPlayer("permanent", "target artifact or enchantment defending player controls",

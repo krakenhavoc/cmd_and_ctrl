@@ -27,7 +27,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrBattle,
+	t := effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrBattle,
 		"Rankle and Torbran — choose any number", func(*game.Game, *game.StackItem) error { return nil })
 	t.Modes = effects.ChooseN("Choose any number", 0, 3,
 		effects.ModeSteps("Each player creates a Treasure token.", nil,

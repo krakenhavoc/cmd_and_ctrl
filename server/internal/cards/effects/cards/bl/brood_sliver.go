@@ -22,7 +22,7 @@ import (
 //
 // No simplification.
 func init() {
-	t := effects.On(game.EventDealDamage, effects.ACreatureOfTypeDealtCombatDamageToAPlayer("Sliver"),
+	t := effects.OnCombatDamage(effects.ACreatureOfTypeDealtCombatDamageToAPlayer("Sliver"),
 		"Brood Sliver — its controller may create a 1/1 colorless Sliver creature token",
 		func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)

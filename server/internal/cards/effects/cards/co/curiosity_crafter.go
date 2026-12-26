@@ -27,7 +27,7 @@ func init() {
 		PrintedKeywords: []string{"flying"},
 		NoMaxHandSize:   true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.SocB3CreatureTokenYouControlDealtCombatDamageToAPlayer,
+			effects.OnCombatDamage(effects.SocB3CreatureTokenYouControlDealtCombatDamageToAPlayer,
 				"Curiosity Crafter — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})

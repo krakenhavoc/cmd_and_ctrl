@@ -31,7 +31,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: grant,
 			Triggered: []game.TriggeredAbility{
-				effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayer,
+				effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayer,
 					"Poisonous 3 — that player gets three poison counters",
 					func(g *game.Game, item *game.StackItem) error {
 						victim := item.Trigger.Event.Target

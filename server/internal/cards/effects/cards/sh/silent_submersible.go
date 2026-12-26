@@ -28,7 +28,7 @@ func init() {
 			Effect:  effects.CrewEffect("Silent Submersible"),
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
+			effects.OnCombatDamage(effects.ThisDealtCombatDamageToAPlayerOrPlaneswalker,
 				"Silent Submersible — draw a card", effects.Do(effects.DrawCards{N: 1})),
 		},
 	})
