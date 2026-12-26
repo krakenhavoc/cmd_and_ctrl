@@ -111,6 +111,16 @@ const (
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
+	// FootprintProliferate: the item's controller proliferates once
+	// (CR 701.34a), choosing as it resolves among the permanents and
+	// players with counters (#8464). It reads every counter on the board
+	// and on every player, and writes the ones chosen: each permanent
+	// with a counter now is written, and the set is read
+	// (triggerAccess.counterSetReads). The step is refused while a
+	// counter it could add has a rule of its own: poison on a player, a
+	// -1/-1 counter (or a toughness-lowering one) or a lore counter on a
+	// permanent, or charge counters on a Spacecraft.
+	FootprintProliferate FootprintKind = "proliferate"
 	// FootprintWardTax: "counter that spell or ability unless its
 	// controller pays {N}" (ward {N}, CR 702.21a), read off the row's
 	// declared ManaTax rather than a Do step (#8342, wardTaxAccessLocked).
@@ -818,6 +828,12 @@ type triggerAccess struct {
 	// untaps every land under the item's controller as it resolves
 	// (#8346): a land entering before it is untapped, one after is not.
 	landSetReads bool
+	// counterSetReads is set when a FootprintProliferate step chooses
+	// among every permanent and player with counters as it resolves
+	// (#8464): another item that puts a counter anywhere, puts a
+	// permanent onto or off the battlefield, or changes one, can change
+	// what it may choose (counterSetSeesLocked).
+	counterSetReads bool
 	// tokenWatches are the event kinds the keyword triggers of a token
 	// the item creates watch. Such a token enters partway through the
 	// batch, so it sees the events of the items after it and not of
@@ -1511,6 +1527,15 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if a.manaPick && (b.cards[a.controller] || b.draws[a.controller] > 0 || footprintReveals(b.steps)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(a.source)}
 	}
+	// b proliferates (#8464): it chooses among the permanents and players
+	// with counters as it resolves, so a counter a puts anywhere, a
+	// permanent a puts onto or off the battlefield or changes, can change
+	// that set. Its choice is a pick, like a's mana colour above: made
+	// after its controller sees a hidden card a shows them, it can follow
+	// that card.
+	if b.counterSetReads && (g.counterSetSeesLocked(a) || a.cards[b.controller] || a.draws[b.controller] > 0 || footprintReveals(a.steps)) {
+		return triggerOrderWhy{reason: TriggerOrderReasonReactor, card: g.whyCardNameLocked(b.source), event: EventCounterPlaced}
+	}
 	// b counts the creatures of a type its controller controls as it
 	// resolves (#8298), and a puts a permanent onto the battlefield
 	// under that player that b's set could count: one entering before b
@@ -1590,7 +1615,7 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		// A player who leaves takes their permanents with them (CR
 		// 800.4a), which a board condition sees, and is no longer one
 		// of the players a life or hand condition compares.
-		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads ||
+		if b.life[p]&lifeUp != 0 || b.cards[p] || b.playerReads[p] || b.boardReads || b.graveyardReads || b.counterSetReads ||
 			b.lifeReads[p] != 0 || b.handReads[p] != 0 {
 			return triggerOrderWhy{reason: TriggerOrderReasonElimination, player: p}
 		}
@@ -1622,6 +1647,64 @@ func boardConditionSees(a *triggerAccess, statics func() layerStatics) bool {
 		return true
 	}
 	return len(a.cards) > 0 && statics().anyCards
+}
+
+// addProliferateLocked adds a FootprintProliferate step (#8464): every
+// permanent with a counter is read and may be written, and the set is
+// read. It refuses while a counter the step could add does more than
+// sit there: poison (CR 704.5c), a -1/-1 counter or another that lowers
+// toughness (CR 704.5f, CR 704.5q), lore (CR 714.2b) and charge on a
+// Spacecraft (its station, S11-14).
+func (g *Game) addProliferateLocked(a *triggerAccess) bool {
+	for _, p := range g.Seats {
+		if p != nil && !p.Eliminated && p.Counters[CounterPoison] > 0 {
+			return false
+		}
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		kinds := sortedCounterKinds(c.Counters)
+		if len(kinds) == 0 {
+			continue
+		}
+		for _, k := range kinds {
+			if _, t, ok := ParsePTCounter(k); ok && t < 0 {
+				return false
+			}
+			if k == CounterMinusOne || k == CounterLore || (k == CounterCharge && c.HasSubtype("Spacecraft")) {
+				return false
+			}
+		}
+		a.reads[c.InstanceID] = true
+		a.writes[c.InstanceID] = true
+		a.countersOn[c.InstanceID] = true
+	}
+	a.counterSetReads = true
+	a.emit(EventCounterPlaced, EventPlayerCounterPlaced, EventProliferate)
+	return true
+}
+
+// counterSetSeesLocked reports whether what a does can change the set a
+// proliferate chooses from, or what is on it (#8464): a counter it puts
+// on a permanent or a player, a permanent it puts onto or takes off the
+// battlefield, a permanent it changes (which could leave or lose its
+// counters), or the rules. A gain, a draw, a mill or an exile from a
+// library touches none of them.
+func (g *Game) counterSetSeesLocked(a *triggerAccess) bool {
+	if a.rules || a.pumpRules || len(a.countersOn) > 0 || len(a.entries) > 0 {
+		return true
+	}
+	for _, k := range []EventKind{EventTokenCreated, EventETB, EventLTB, EventCounterPlaced, EventPlayerCounterPlaced} {
+		if a.emits[k] {
+			return true
+		}
+	}
+	for id := range a.writes {
+		if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+			return true
+		}
+	}
+	return false
 }
 
 // graveyardConditionSees reports whether what a does can change a
@@ -2145,7 +2228,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
-			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController:
+			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
 		default:
 			return true
 		}
@@ -2471,6 +2554,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[t.SourceCardID] = true
 		}
 		a.emit(EventCounterPlaced)
+	case FootprintProliferate:
+		if !g.addProliferateLocked(a) {
+			return false
+		}
 	case FootprintCounterOnEachSubtype:
 		// B17PutCounterOnEachVampireYouControl's read: the creatures
 		// the controller controls with the subtype as the source's text
