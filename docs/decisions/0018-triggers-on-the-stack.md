@@ -8237,7 +8237,7 @@ t8), and its own trigger asked beside anything (Skeleton Crew's token, 8080204 t
 
 **Back-out.** Restoring Amulet of Vigor's closure and dropping its `EntryWatch` brings the prompts back.
 
-## Amendment 2026-12-26 (seventy-first) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
+## Amendment 2026-12-26 (seventy-second) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
 
 The trig80 audit (#8537) found 16 prompts in 6 games from Combat Calligrapher ("that attacking player creates a tapped
 2/1 white and black Inkling … that's attacking that opponent") and Soaring Lightbringer ("create a 1/1 white Glimmer
@@ -8263,7 +8263,7 @@ enchantment creature token that's tapped and attacking that player"), both closu
 
 **Back-out.** Restoring the two closures brings the prompts back.
 
-## Amendment 2026-12-26 (sixty-ninth) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
+## Amendment 2026-12-26 (seventy-third) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
 
 The trig80 audit (#8536) found 13 prompts in 3 games where Persistent Constrictor's "at the beginning of each
 opponent's upkeep, they lose 1 life and you put a -1/-1 counter on up to one target creature they control" asked
@@ -8293,3 +8293,33 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
   -1/-1 counter.
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fourth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
+
+The trig80 audit (#8535) found 12 prompts in 4 games that asked "Grumgully watches cards changing zones" beside
+batches that made no creature (Tireless Provisioner's Treasure beside Mossborn Hydra's doubling, seed 8080005 t4) or
+whose creature gets its counter the same way in either order (Oketra's Monument's Warrior, 8080008 t4). Grumgully's
+"each other non-Human creature you control enters with an additional +1/+1 counter" is a CR 614.1c replacement: the
+counter is part of each entry, as Doubling Season's scaling (#8095) is part of each creation.
+
+1. **`ScaledEntryCounters`.** A new `ScalesOnly` kind, watched as EventZoneMove, with a `ModifyEntersWithCounters`
+   modification. `scalingReplacementSetAside` reads it past as a reactor, like the other kinds.
+2. **The counters are still put on something.** CR 122.6: a permanent entering with counters has them put on it. When
+   such a replacement could apply to a creature the batch puts onto the battlefield under its controller
+   (`entryCountersEmitLocked`, which does not read the replacement's own filter), the batch is recorded as putting
+   counters on objects it can't name (EventCounterPlaced, `batchCounters.unknown`), so a row that watches counters
+   being put still reacts. The entering creature's power was already read as changeable
+   (`boardChangesEntryPowerLocked`).
+3. **Where it is set.** Grumgully's body, `effects.B41OtherNonHumanCreaturesYouControlEnterWithACounter`. Other
+   entry-counter rows keep their prompt until they are declared.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_entry_counters_8535_test.go`: Murmuring Mystic's Bird and Third Path
+  Iconoclast's Soldier under Grumgully give no prompt and each get the counter (on the base it asked); with Moss-Pit
+  Skeleton in the graveyard, which sees counters put on a creature, the batch still asks.
+- `TestScalesOnlyDeclarationsReadOnlyTheirEvent` probes the declaration with creatures, Humans and artifacts entering
+  for each player; `TestAWrongScalesOnlyDeclarationIsCaught` refuses an enters-tapped and a board count declared as
+  entry counters.
+
+**Back-out.** Dropping the declaration from Grumgully's body brings the prompts back.
