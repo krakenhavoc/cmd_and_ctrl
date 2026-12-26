@@ -723,6 +723,11 @@ type triggerAccess struct {
 	// item resolves (#7821): optionalOrderShowsLocked reads both.
 	steps    []FootprintStep
 	optional bool
+	// nonTokenZoneMove is set when the item emits EventZoneMove from any
+	// step but a token's creation: a card that moves, not a token that
+	// comes into the game (#8403). tokenStep is set while a token step
+	// emits.
+	nonTokenZoneMove, tokenStep bool
 }
 
 // footprintEntry is one permanent a step puts onto the battlefield: the
@@ -780,6 +785,9 @@ type batchEntries struct {
 	// anywhere other than the battlefield (triggerAccess.graveyardFeed),
 	// or when the batch is not read step by step.
 	graveyard bool
+	// cardMoves is set when an item emits EventZoneMove from a step other
+	// than a token's creation (triggerAccess.nonTokenZoneMove, #8403).
+	cardMoves bool
 }
 
 // mayLetALandEnter reports whether the batch could put a land onto the
@@ -959,6 +967,9 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 func (a *triggerAccess) emit(kinds ...EventKind) {
 	for _, k := range kinds {
 		a.emits[k] = true
+		if k == EventZoneMove && !a.tokenStep {
+			a.nonTokenZoneMove = true
+		}
 	}
 }
 
@@ -1138,6 +1149,7 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 		entries.entries = append(entries.entries, a.entries...)
 		entries.graveyard = entries.graveyard || a.graveyardFeed
+		entries.cardMoves = entries.cardMoves || a.nonTokenZoneMove
 	}
 	// The extra token a token adder makes beside each creation (#8382).
 	entries.entries = append(entries.entries, g.tokenAdderEntriesLocked(emits)...)
@@ -2435,7 +2447,9 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// it (CR 111.2), the item's controller: no token step declares
 		// another.
 		a.entries = append(a.entries, footprintEntry{controller: you, nonland: s.TokenNonland, typeLine: s.TokenTypeLine, changeling: s.TokenChangeling})
+		a.tokenStep = true
 		a.emit(EventTokenCreated, EventETB, EventZoneMove)
+		a.tokenStep = false
 		if s.Kind == FootprintInvestigate {
 			a.emit(EventInvestigate)
 		}
@@ -2977,6 +2991,10 @@ var knownBuiltinReplacementLabels = map[string]bool{
 //     that sees only cards put into a graveyard from anywhere other than
 //     the battlefield does not react to a batch whose footprints put none
 //     there (graveyardWatchSetAside).
+//   - a graveyard-moves filter (GraveyardWatch.GraveyardMovesOnly,
+//     #8403): a row that sees only cards put into or leaving a graveyard
+//     does not react to a batch whose only zone moves are tokens being
+//     created (graveyardMovesSetAside).
 //   - a damage filter (TriggeredAbility.DamageWatch, #8177): a row that
 //     sees only combat damage does not react to the damage a batch's
 //     items deal, which is never combat damage (damageWatchSetAside).
@@ -3021,6 +3039,9 @@ func (g *Game) reactorLocked(emits map[EventKind]bool, entries batchEntries, liv
 						continue
 					}
 					if graveyardWatchSetAside(t, emits, entries) {
+						continue
+					}
+					if graveyardMovesSetAside(t, emits, entries) {
 						continue
 					}
 					if damageWatchSetAside(t, emits) {
@@ -3267,6 +3288,25 @@ func graveyardWatchSetAside(t TriggeredAbility, emits map[EventKind]bool, entrie
 	}
 	for _, k := range t.Watches {
 		if emits[k] && k != EventZoneMove && k != EventMill && k != EventDiscardCard {
+			return false
+		}
+	}
+	return true
+}
+
+// graveyardMovesSetAside reports whether the trigger row t, which
+// watches an event kind the batch causes, can be set aside because its
+// graveyard filter excludes everything the batch does (TriggeredAbility.
+// GraveyardWatch.GraveyardMovesOnly, #8403): a zone move is the only kind
+// it watches that the batch causes, and every zone move the batch's items
+// make is a token coming into the game, which is neither a card put into
+// a graveyard nor one leaving it.
+func graveyardMovesSetAside(t TriggeredAbility, emits map[EventKind]bool, entries batchEntries) bool {
+	if !t.GraveyardWatch.GraveyardMovesOnly || entries.cardMoves {
+		return false
+	}
+	for _, k := range t.Watches {
+		if emits[k] && k != EventZoneMove {
 			return false
 		}
 	}

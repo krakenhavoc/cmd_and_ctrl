@@ -22,8 +22,9 @@ func init() {
 		Name:         "Skola Grovedancer",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove, game.EventLTB}, effects.Cmdr2B13LandCardToYourGraveyard,
-				"Skola Grovedancer — gain 1 life", effects.Do(effects.GainLife{Amount: 1})),
+			// Its zone moves are land cards put into your graveyard (#8403).
+			effects.GraveyardMovesOnly(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove, game.EventLTB}, effects.Cmdr2B13LandCardToYourGraveyard,
+				"Skola Grovedancer — gain 1 life", effects.Do(effects.GainLife{Amount: 1}))),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}{G}: Mill a card.",

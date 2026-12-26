@@ -106,6 +106,11 @@ func (st *state) landSources(cfg Config, picked *protocol.CardView) map[string]i
 			have[colorless]++
 		}
 	}
+	for _, b := range st.searchPicked {
+		if makesColorless(b) {
+			have[colorless]++
+		}
+	}
 	for i := range st.seat.Hand.Cards {
 		h := &st.seat.Hand.Cards[i]
 		if isLand(h) && h.InstanceID != picked.InstanceID && makesColorless(h) {

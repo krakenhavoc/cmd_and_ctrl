@@ -139417,6 +139417,8 @@ seats[].lifeHistory[].At	custom(time.Time)
 seats[].lifeHistory[].Delta	number:int
 seats[].lifeHistory[].NewTotal	number:int
 seats[].lifeHistory[].Seq	number:uint64
+seats[].lifeLostSinceTurnOf	map:array
+seats[].lifeLostSinceTurnOf{}	number:int
 seats[].losesAtNextSba	bool
 seats[].lossCause	string
 seats[].lostToSinceLastWin	map:array

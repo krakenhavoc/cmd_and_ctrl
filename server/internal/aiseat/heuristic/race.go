@@ -137,6 +137,11 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 		if len(joinable) == 0 {
 			continue
 		}
+		// #7943: no new race at a seat the table already hit hard this
+		// round (attack_spread.go).
+		if len(committed) == 0 && p.spreadSkips(st, def.ID) {
+			continue
+		}
 		plan := p.raceWith(st, def, committed, joinable, nil)
 		if plan == nil {
 			continue
@@ -146,17 +151,24 @@ func (p *Policy) planRace(st *state, moves []legal.Move, focus string) *racePlan
 		}
 		// #6724: a race that survives losing an attacker before one that
 		// does not (race_sturdy.go).
-		beats := best == nil || plan.key.beats(best.key)
-		if best != nil && p.cfg.RaceSturdySeat && plan.key.turns == best.key.turns && plan.sturdy != best.sturdy {
+		// #7943: a race at a seat the table already hit hard this round
+		// is weighed a turn slower (attack_spread.go).
+		key := p.spreadRaceKey(st, plan)
+		var bestKey swingKey
+		if best != nil {
+			bestKey = p.spreadRaceKey(st, best)
+		}
+		beats := best == nil || key.beats(bestKey)
+		if best != nil && p.cfg.RaceSturdySeat && key.turns == bestKey.turns && plan.sturdy != best.sturdy {
 			beats = plan.sturdy
 		}
 		if beats {
 			// #6985: of two races that end as soon, the runaway
 			// leader's is kept.
-			if best == nil || best.target != p.runawayLeader(st, moves) || plan.key.turns < best.key.turns {
+			if best == nil || best.target != p.runawayLeader(st, moves) || key.turns < bestKey.turns {
 				best = plan
 			}
-		} else if leader := p.runawayLeader(st, moves); plan.target == leader && leader != "" && plan.key.turns == best.key.turns {
+		} else if leader := p.runawayLeader(st, moves); plan.target == leader && leader != "" && key.turns == bestKey.turns {
 			best = plan
 		}
 	}

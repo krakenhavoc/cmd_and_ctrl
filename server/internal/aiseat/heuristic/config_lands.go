@@ -212,6 +212,14 @@ type LandConfig struct {
 	// arena's `heuristic-searchcolorsum`) prices it as SearchColorsAhead
 	// does.
 	SearchFillsShortColor bool
+	// SearchPickCountsEarlier (#8412, search_pick_sources.go) prices a
+	// search that takes two or more cards in one pick (Harrow, Hour of
+	// Promise) land by land, each counting the lands before it in the pick
+	// as sources: a second Forest is the third green source, not the
+	// second. Harrow beside a red and white hand takes two colours, not
+	// Forest Forest. Off (the baseline) prices each land as if it came
+	// alone.
+	SearchPickCountsEarlier bool
 	// PriceLandWorth (#7612, land_worth.go) reads what a land is worth to
 	// the bot the same way wherever it picks one or gives one up: the
 	// commander's hybrid colours and {C} pips count as needed; a Tron
@@ -696,6 +704,8 @@ func landDefaults(c *LandConfig) {
 	c.SearchColorsAhead = true
 	// #7343: and fills the colour a card is short of first.
 	c.SearchFillsShortColor = true
+	// #8412: and a two-land pick counts its first land for the second.
+	c.SearchPickCountsEarlier = true
 	// #7612: one price for a land, wherever one is picked or given up.
 	c.PriceLandWorth = true
 	// #7184: and next turn's unlock counts for a tapped entry too.
@@ -836,6 +846,7 @@ func landBaseline(c *LandConfig) {
 	c.GraveyardLandsByHand = false
 	c.SearchColorsAhead = false
 	c.SearchFillsShortColor = false
+	c.SearchPickCountsEarlier = false
 	c.PriceLandWorth = false
 	c.SearchNextTurnAnyEntry = false
 	c.LandGiveUpColors = false

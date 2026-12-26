@@ -3406,6 +3406,12 @@ type PlayerView struct {
 	// written against.
 	CommanderDamage map[string]int   `json:"commander_damage"`
 	LifeHistory     []LifeChangeView `json:"life_history"`
+	// LifeLostSinceTurnOf maps a player ID to the life this player has
+	// lost since that player's last turn ended
+	// (game.Player.LifeLostSinceTurnOf, #7943): every seat's entry for
+	// one player covers that player's "this round". The heuristic bot
+	// reads its own entry on each opponent to spread its attacks.
+	LifeLostSinceTurnOf map[string]int `json:"life_lost_since_turn_of,omitempty"`
 	// Eliminated reflects Player.Eliminated. Set when the player
 	// concedes (S08); future state-based action work in S13+ may
 	// also flip it. An eliminated player still appears in seats[],
@@ -13922,6 +13928,22 @@ func viewOfSeats(g *game.Game, seats []*game.Player, ids *idStrings) []PlayerVie
 	return out
 }
 
+// viewOfLifeLostSince is Player.LifeLostSinceTurnOf keyed by player ID
+// string, leaving out the zero entries; nil when none is left (#7943).
+func viewOfLifeLostSince(m map[uuid.UUID]int) map[string]int {
+	var out map[string]int
+	for k, v := range m {
+		if v <= 0 {
+			continue
+		}
+		if out == nil {
+			out = make(map[string]int, len(m))
+		}
+		out[k.String()] = v
+	}
+	return out
+}
+
 func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	cmdrDamage := make(map[string]int, len(p.CommanderDamage))
 	for k, v := range p.CommanderDamage {
@@ -14030,6 +14052,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Command:               viewOfZone(p.Command, ids),
 		CommanderDamage:       cmdrDamage,
 		LifeHistory:           history,
+		LifeLostSinceTurnOf:   viewOfLifeLostSince(p.LifeLostSinceTurnOf),
 		Eliminated:            p.Eliminated,
 		LossCause:             string(p.LossCause),
 		FinalBoard:            viewOfFinalBoard(p.FinalBoard),
@@ -14378,6 +14401,39 @@ func stackAlternativeCostPurposes(c *game.Card) []AlternativeCostView {
 	return out
 }
 
+// stackModePurposes is the public half of a modal spell's clause on the
+// stack (#8390): the prompt, the printed bounds and each option's label
+// and declared purpose. Nil for a card with no modes, or whose options
+// declare no purpose at all, since then there is nothing to read. No
+// legal sets and no per-seat bounds: the modes are already chosen, and
+// StackItemView.Modes says which.
+func stackModePurposes(c *game.Card) *ModeSpecView {
+	ms := game.ModeSpecFor(c.OracleID)
+	if ms == nil {
+		return nil
+	}
+	out := &ModeSpecView{
+		Prompt:     ms.Prompt,
+		Min:        ms.Min,
+		Max:        ms.Max,
+		printedMin: ms.Min,
+		printedMax: ms.Max,
+		Repeatable: ms.Repeatable,
+		CountIsX:   ms.CountIsX,
+		Options:    make([]ModeOptionView, 0, len(ms.Options)),
+	}
+	priced := false
+	for _, o := range ms.Options {
+		pv := viewOfPurpose(o.Purpose)
+		priced = priced || pv != nil
+		out.Options = append(out.Options, ModeOptionView{Label: o.Label, Purpose: pv})
+	}
+	if !priced {
+		return nil
+	}
+	return out
+}
+
 func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 	if z == nil {
 		return ZoneView{}
@@ -14448,6 +14504,13 @@ func viewOfZone(z *game.Zone, ids *idStrings) ZoneView {
 		// is. Only the key and the purpose: the cast is already made.
 		if z.Kind == game.ZoneStack && cards[i].AlternativeCosts == nil {
 			cards[i].AlternativeCosts = stackAlternativeCostPurposes(c)
+		}
+		// #8390: and each mode's label and purpose, so a seat can read
+		// an Austere Command whose StackItemView.Modes chose both
+		// creature halves as the wipe it is. Printed text only: the
+		// chosen modes are already public on the stack item.
+		if z.Kind == game.ZoneStack && cards[i].Modes == nil && !c.FaceDown {
+			cards[i].Modes = stackModePurposes(c)
 		}
 	}
 	owner := ""

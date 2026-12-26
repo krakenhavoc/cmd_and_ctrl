@@ -493,6 +493,16 @@ type Player struct {
 	// damage is dealt to them, cleared as each of their turns ends.
 	// Read through DealtCombatDamageSinceLastTurnForEffect.
 	CombatDamagedSinceLastTurn bool
+	// LifeLostSinceTurnOf maps a player's ID to the life this player has
+	// lost since that player's last turn ended (#7943,
+	// since_last_turn.go): the sum the per-turn tally's LifeLost counts,
+	// kept across turns. A player's entry is dropped from every seat as
+	// each of their turns ends; before their first turn it counts from
+	// the start of the game. So every seat's entry for one player covers
+	// the same span, that player's "this round", and the heuristic bot
+	// reads its own entry on each opponent to spread its attacks
+	// (Config.SpreadAttacks).
+	LifeLostSinceTurnOf map[uuid.UUID]int
 
 	// Eliminated is set when the player leaves the game: a concession,
 	// a state-based loss or an effect loss (ADR 0057, game_end.go). An
