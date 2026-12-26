@@ -608,6 +608,14 @@ func TriggerTraitsOf(item *StackItemView, pu *PurposeView) TriggerTraits {
 	} else if t.MakesTokens && !t.MakesCreatures && copiesCreature(text) {
 		t.MakesCreatures = true
 	}
+	// #8472: discover and cascade cast the card they find as they
+	// resolve (CR 701.57a, 702.85a), and that spell resolves before the
+	// rest of the batch, so a creature it finds enters under its
+	// controller's control as a maker's does: Pantlaza, Sun-Favored's
+	// discover goes after its controller's Wakening Sun's Avatar.
+	if castsFound(withoutReminder(text)) {
+		t.MakesCreatures = true
+	}
 	if has("+1/+1 counter") && !has("remove") &&
 		strings.Count(text, "+1/+1 counter") > strings.Count(text, "with a +1/+1 counter") {
 		t.MakesCounters = true
@@ -1293,6 +1301,22 @@ func createsCreatureType(text string) bool {
 // target attacking creature", "a token that's a copy of this creature"
 // (#8125). "Noncreature" is no creature, and a copy of "it" or of a token
 // names no creature, so neither is read.
+// castsFound reports a trigger that casts the card it finds: "discover
+// 4", "you may discover x", and cascade's keyword trigger, labelled
+// "<source> — cascade" (#8472).
+func castsFound(text string) bool {
+	if strings.HasPrefix(text, "cascade") || strings.Contains(text, " — cascade") {
+		return true
+	}
+	for _, rest := range strings.Split(text, "discover ")[1:] {
+		n := strings.TrimRight(strings.Fields(rest + " .")[0], ",.;:")
+		if n == "x" || n != "" && strings.Trim(n, "0123456789") == "" {
+			return true
+		}
+	}
+	return false
+}
+
 func copiesCreature(text string) bool {
 	for _, p := range []string{"token that's a copy of ", "tokens that are copies of ", "token copy of ", "token copies of "} {
 		for rest := text; ; {
@@ -1306,7 +1330,9 @@ func copiesCreature(text string) bool {
 				if w == "creature" || w == "creatures" {
 					return true
 				}
-				if !slices.Contains([]string{"equipped", "enchanted", "this", "that", "another", "target", "up", "to", "one",
+				// #8473: Satya, Aetherflux Genius's "a copy of up to one
+				// other target nontoken creature you control".
+				if !slices.Contains([]string{"equipped", "enchanted", "this", "that", "another", "other", "target", "up", "to", "one",
 					"attacking", "nontoken", "each", "the"}, w) {
 					break
 				}
