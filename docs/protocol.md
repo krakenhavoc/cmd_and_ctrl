@@ -4731,6 +4731,12 @@ alternative cost whose cast declares one, and nothing else: an
 overloaded Damn or Cyclonic Rift on the stack names its claimed cost in
 `stack_items[i].alt_cost`, and that offer's `purpose` is the wipe it
 does, which the card's own one-target `purpose` does not say.
+A modal spell on the stack also carries `modes` (#8390): the prompt, the
+printed bounds and each option's `label` and `purpose`, with no legal
+sets, when at least one option declares a purpose. `stack_items[i].modes`
+names the options chosen, so an Austere Command that chose both creature
+bullets reads as the wipe it is, though the card itself declares no
+`purpose`.
 
 A face-up card in exile carries `purpose` too (#6712), as a hand card
 does, because a seat casts from there (Arcane Bombardment's copies, an
