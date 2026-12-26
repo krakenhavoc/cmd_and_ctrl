@@ -1661,6 +1661,8 @@ names its source (`ManaSpendContext.plansRestricted`: purpose `activate` with an
 It covers every activated ability with a mana cost: equip, level up, cycling and channel from the hand, and a mana
 ability's own cost (a Signet's {1}, CR 605.1a), which is planned as its own payment when the player activates it. A
 prompt's cost, a combat tax and the special actions (unlock, turn face up, foretell) plan no restricted mana, as before.
+*Superseded for the special actions and a cumulative upkeep by the
+[2026-12-26 amendment](#amendment-2026-12-26--restricted-mana-is-planned-for-the-special-action-or-upkeep-it-names-8364).*
 Another player's land under Piracy stays a source for casts only (#6204). The costed planner still takes none.
 
 **Ranking.** `tapSource.Restricted` as in the 2026-10-16 amendment: among sources the thrift tiers rank equal, mana only
@@ -1721,3 +1723,31 @@ Tests: `cards/effects/tests/cm/costed_computed_output_test.go` has the Coffers, 
 develop. Its guards are Coffers left untapped for a {1}{B}, and Doubling Cube never planned, with or without mana
 floating. `game/autotap_costed_test.go`'s `TestComputedOutputIsPlannedOnlyWithAnEmptyPool` replaces
 `TestComputedOutputIsNotPlanned`.
+
+## Amendment 2026-12-26 — restricted mana is planned for the special action or upkeep it names (#8364)
+
+**The gap.** The 2026-12-24 amendment admitted restricted mana for an activation and left "the special actions (unlock,
+turn face up, foretell)" and a prompt's cost as before. Those payments already pay under their own purposes
+(`specialActionSpendContextFor`: `turn_face_up`, `foretell`, `unlock`, and #6189's `cumulative_upkeep` on the upkeep
+prompt), and the pool solver spends mana made for exactly them. But the planner never booked such a row. So Overgrown
+Zealot beside a face-down Willbender was offered no turn-face-up move and auto-pay refused it, though tapping the Zealot
+by hand paid. The same went for Karfell Harbinger and foretell, Creeping Peeper and an unlock, and Adarkar Unicorn and a
+cumulative upkeep. That's 7 catalog cards. Each restriction names the payment, so no other spend could want that mana.
+
+**The decision.** `ManaSpendContext.plansRestricted` also admits the four purposes `turn_face_up`, `foretell`, `unlock`
+and `cumulative_upkeep`. The other demands stand: the matcher (`allows`) decides which rows pay, so Cavern of Souls or
+Ancient Ziggurat is never planned for one, and the object-property tags (colorless, monocolored) answer as the pool
+solver answers them (`hasPaidForObject`). No symbol-level tag is planned. Any other pay-unless, a
+combat tax, the planar die and Ignore's cost still plan none. The source memo keys these gathers by the restriction
+lists they admit, as it keys an activation's (`gatherInto`).
+
+**The bound.** The enumerator prices each special action under `SpecialActionSpendContextFor`, the context the payer
+pays under, so the move offered is the payment made. The pay-unless payer (`payCostWithLifeSpendLocked`) now carries
+its plan out under that context too (`materializePlanInLocked`). Before, it executed with no context, which is why the
+cumulative upkeep could not find the row its plan booked.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+Tests: `cards/effects/tests/r/restricted_purpose_autopay_test.go` has the four boards (the move is offered and
+auto-pay taps the source), which fail on develop, and the Zealot's face-up mana refused for a creature spell.
+Back-out: drop the four purposes from `plansRestricted` and those boards fail.

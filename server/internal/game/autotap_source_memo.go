@@ -224,8 +224,11 @@ func (m *ManaSourceMemo) gatherInto(buf []tapSource, g *Game, controller uuid.UU
 	if key.wished == (wishKey{}) && m.parent != nil {
 		return m.parent.gatherInto(buf, g, controller, excluded, wish, costed)
 	}
-	// The costed pass takes no restricted mana (withoutRestricted).
-	if spend := wish.restrictedSpend(); spend != nil && spend.Purpose == SpendPurposeActivate && !costed {
+	// The costed pass takes no restricted mana (withoutRestricted). A cast's
+	// context is fixed by the cast memo's lifetime; every other payment that
+	// plans restricted mana (an activation, #7847; a special action or a
+	// cumulative upkeep, #8364) is keyed by the lists it admits.
+	if spend := wish.restrictedSpend(); spend != nil && spend.Purpose != SpendPurposeCast && !costed {
 		bits, ok := m.admits(controller, spend)
 		if !ok {
 			m.Gathers++

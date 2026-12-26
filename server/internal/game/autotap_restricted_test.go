@@ -225,7 +225,7 @@ func TestAutoPaySpendsAdmittedRestrictedManaBeforeOrdinaryMana(t *testing.T) {
 // context names no source, and the planner's own context-free entry points
 // all leave restricted output to the click. So does a symbol-level clause,
 // for a cast and an activation alike.
-func TestRestrictedManaIsPlannedForACastOrAnActivationAndNothingElse(t *testing.T) {
+func TestRestrictedManaIsPlannedOnlyForAPaymentItsRestrictionNames(t *testing.T) {
 	g, me := restrictedBoard(t)
 	pushIntrinsicPermanent(g, me, "Halfling", "Creature — Halfling", halflingShape()[1:], nil)
 	activator := pushIntrinsicPermanent(g, me, "Activator", "Land", activateOnlyShape(), nil)
@@ -251,9 +251,15 @@ func TestRestrictedManaIsPlannedForACastOrAnActivationAndNothingElse(t *testing.
 		if _, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendContext{Purpose: SpendPurposeActivate}, nil, 0); ok {
 			t.Error("an activation that names no source planned restricted mana")
 		}
+		// #8364: a payment a restriction names by purpose asks for
+		// restricted mana; the matcher still refuses the activate-only
+		// land and the legendary-only Halfling for it.
 		for _, purpose := range []ManaSpendPurpose{SpendPurposeUnlock, SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeCumulativeUpkeep} {
-			if (&autoTapWish{spend: ManaSpendContext{Purpose: purpose, Object: source.InstanceID}}).restrictedSpend() != nil {
-				t.Errorf("a %s payment asks for restricted mana", purpose)
+			if (&autoTapWish{spend: ManaSpendContext{Purpose: purpose}}).restrictedSpend() == nil {
+				t.Errorf("a %s payment asks for no restricted mana", purpose)
+			}
+			if _, _, ok := g.autoTapTopUpLocked(me.ID, green, 0, ManaSpendContext{Purpose: purpose}, nil, 0); ok {
+				t.Errorf("a %s payment planned mana restricted to activations or legendary casts", purpose)
 			}
 		}
 	})

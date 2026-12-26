@@ -2630,10 +2630,12 @@ func manaAbilityRestricted(a ManaAbilityShape) bool {
 // Three demands:
 //
 //   - the payment names the object it is for (plansRestricted): a CAST
-//     (ManaSpendForCast and its siblings) or an ACTIVATION whose context
-//     names its source (ManaSpendForAbility and its siblings, #7847). A
-//     prompt's cost, a combat tax, a special action and a caller with no
-//     context leave restricted output to the click, as S32 left all of it.
+//     (ManaSpendForCast and its siblings), an ACTIVATION whose context
+//     names its source (ManaSpendForAbility and its siblings, #7847), or a
+//     payment a restriction names by purpose: turn face up, foretell,
+//     unlock, cumulative upkeep (#8364). Any other prompt's cost, a combat
+//     tax, the planar die and a caller with no context leave restricted
+//     output to the click, as S32 left all of it.
 //   - the restrictions, resolved for this source exactly as the mint
 //     will resolve them (restrictionsFor: Cavern's chosen type is read
 //     now), admit the spell or the ability (ManaSpendContext.allows, the
@@ -2663,14 +2665,22 @@ func (g *Game) autoTapAdmitsRestricted(asker uuid.UUID, source Card, a ManaAbili
 }
 
 // plansRestricted reports whether the auto-tapper may consider restricted
-// mana for this payment at all: a cast, or an activated ability (a mana
-// ability's own mana cost included) whose source the context names.
+// mana for this payment at all: a cast, an activated ability (a mana
+// ability's own mana cost included) whose source the context names, or
+// one of the payments a restriction names by its purpose (#8364): turning
+// a permanent face up, foretelling, unlocking a door and paying a
+// cumulative upkeep. Each of those contexts says exactly what the mana is
+// spent on, so `allows` can answer for it as it does for a cast; the
+// object-property tags (colorless, monocolored) still refuse them
+// (hasPaidForObject).
 func (ctx ManaSpendContext) plansRestricted() bool {
 	switch ctx.Purpose {
 	case SpendPurposeCast:
 		return true
 	case SpendPurposeActivate:
 		return ctx.Object != uuid.Nil
+	case SpendPurposeTurnFaceUp, SpendPurposeForetell, SpendPurposeUnlock, SpendPurposeCumulativeUpkeep:
+		return true
 	}
 	return false
 }

@@ -5385,7 +5385,10 @@ func (g *Game) payCostWithLifeSpendLocked(p *Player, cost ParsedCost, source uui
 		return false, nil
 	}
 	if tap {
-		g.materializePlanLocked(p, plan, short)
+		// #8364: carried out under the context it was planned in, so a
+		// restricted row the plan booked (Adarkar Unicorn's cumulative-
+		// upkeep mana) is the row the executor finds.
+		g.materializePlanInLocked(p, plan, short, spend)
 	}
 	spent, ok := p.ManaPool.SpendManaFor(cost, 0, spend)
 	if !ok {
