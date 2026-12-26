@@ -24,7 +24,10 @@ import (
 //   - 13400203 turn 5, seat 1: Oko's +1 at its own commander, Atraxa, with
 //     Generous Gift in hand.
 //
-// With the switch on, each aims at the Sower.
+// With the switch on, each aims at the Sower. A cast held for an
+// opponent's turn aims where its hold says: since #8424
+// (Config.KeepAnswersReadBareModes) Abrade's artifact mode is kept, so the
+// 3 damage is held rather than cast through that mode's cheap pick.
 func TestHeldStealRemovalAimsAtTheHolder(t *testing.T) {
 	for _, tc := range []struct{ file, logged, want, own string }{
 		{"testdata/bot134-swords-own-kamber.json.gz", "Cast Swords to Plowshares targeting Kamber, the Plunderer", "Cast Swords to Plowshares targeting Sower of Temptation", "Kamber, the Plunderer"},
@@ -41,7 +44,7 @@ func TestHeldStealRemovalAimsAtTheHolder(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			return in.Moves[d.Index].Label
+			return heldOrChosen(in.Moves[d.Index].Label, d.Reason)
 		}
 		if got := chose(false); got != tc.logged {
 			t.Errorf("%s, switch off: chose %q, want the logged %q, or the test shows nothing", tc.file, got, tc.logged)
@@ -129,4 +132,15 @@ func TestHeldReturnValueReadsOnlyALinkedSteal(t *testing.T) {
 	if v := st.heldReturnValue(DefaultConfig(), st.bf["h"]); v != 0 {
 		t.Errorf("Sower holding another opponent's card: held return %.2f, want 0", v)
 	}
+}
+
+// heldOrChosen is the move a decision aims at: the cast its hold names
+// when it passes to hold one for an opponent's turn, else its own label.
+func heldOrChosen(label, reason string) string {
+	if held, ok := strings.CutPrefix(reason, "hold for an opponent's turn: "); ok && label == "Pass priority" {
+		if i := strings.LastIndex(held, " (+"); i >= 0 {
+			return held[:i]
+		}
+	}
+	return label
 }

@@ -1014,6 +1014,14 @@ type ManaAbilityShape struct {
 	// reaches for it only when nothing quieter could pay.
 	TriggerOpponentDamage int
 
+	// TriggerActsOnOpponent is TriggerOpponentDamage for a trigger that
+	// gives an opponent something other than damage: Forbidden Orchard's
+	// "target opponent creates a 1/1 colorless Spirit creature token"
+	// (#8432, effects.ManaAbility.TriggerActsOnOpponent). Nothing here runs
+	// it; the auto-tapper tiers the source as Table, as it does Zhur-Taa
+	// Druid.
+	TriggerActsOnOpponent bool `json:",omitempty"`
+
 	// PreRider is Rider's mirror image: everything the oracle text
 	// says BEFORE the "Add …" clause, run once the cost is paid and
 	// BEFORE the produced string is computed (Produced / ProducedFunc

@@ -30,6 +30,13 @@ type GraveyardConfig struct {
 	// (idle_return.go, #6655). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-without:ChargeIdleReturns`.
 	ChargeIdleReturns bool
+	// ChargeIdleGraveyardCasts charges a permanent's cast for its enters
+	// trigger that casts a card it picks from a graveyard when no
+	// graveyard it names holds one: Dire Fleet Daredevil with no instant
+	// or sorcery in an opponent's graveyard (idle_graveyard_cast.go,
+	// #8424). On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:ChargeIdleGraveyardCasts`.
+	ChargeIdleGraveyardCasts bool
 	// SacrificesRecur prices a free sacrifice outlet's activation whose
 	// creature the bot's own end step returns (Meren of Clan Nel Toth,
 	// Mirko, Obsessive Theorist) by what is left once it is back
@@ -485,6 +492,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.CastMillsKeepLibrary = true
 	// #6655: an enters trigger with nothing to return.
 	c.ChargeIdleReturns = true
+	// #8424: nor one with no graveyard spell to cast.
+	c.ChargeIdleGraveyardCasts = true
 	// #7150: a sacrifice the end step brings back, and what a returned
 	// creature's entry pays.
 	c.SacrificesRecur = true
@@ -584,6 +593,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.MillsKeepLibrary = false
 	c.CastMillsKeepLibrary = false
 	c.ChargeIdleReturns = false
+	c.ChargeIdleGraveyardCasts = false
 	c.SacrificesRecur = false
 	c.ReturnsPayEnters = false
 	c.PriceGraveyardSearch = false

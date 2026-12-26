@@ -136,6 +136,16 @@ const (
 	// any permanent another item puts onto the battlefield under that
 	// player.
 	FootprintCounterOnEachCreature FootprintKind = "counter_on_each_creature"
+	// FootprintCounterOnTargets: N counters of kind Counter on the first
+	// card among the item's targets still legal as it resolves (CR
+	// 608.2b), if it is on the battlefield (Strixhaven Rivalry's and Ten
+	// Wizards Mountain's "put a +1/+1 counter on up to one target
+	// creature", #8089). FootprintCounterOnSource for a chosen target:
+	// each card target is read and, while on the battlefield, written,
+	// and the placement emits EventCounterPlaced. With no target chosen
+	// the item does nothing. The counters are placed as any counter is,
+	// through the replacements that scale them.
+	FootprintCounterOnTargets FootprintKind = "counter_on_targets"
 	// FootprintExileTargets: exile the card the item targets.
 	FootprintExileTargets FootprintKind = "exile_targets"
 	// FootprintSacrificeTargets: its controller sacrifices each permanent
@@ -1860,7 +1870,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
-			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
+			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker:
@@ -1880,7 +1890,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
@@ -2289,6 +2299,21 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			a.writes[t.SourceCardID] = true
 		}
 		a.emit(EventUntapCard)
+	case FootprintCounterOnTargets:
+		// AddCounter on the chosen target: nothing for a card that has
+		// left the battlefield (CR 608.2b), so only one still there is
+		// written. Each target is read already (its legality).
+		if s.N <= 0 || s.Counter == "" {
+			return false
+		}
+		for _, id := range targets {
+			a.reads[id] = true
+			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[id] = true
+				a.countersOn[id] = true
+			}
+		}
+		a.emit(EventCounterPlaced)
 	case FootprintExileTargets:
 		for _, id := range targets {
 			a.writes[id] = true

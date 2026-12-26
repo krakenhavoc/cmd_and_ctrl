@@ -32,6 +32,9 @@ func init() {
 			Cost:     effects.ManaAbilityCost{Tap: true},
 			Produced: "{W|U|B|R|G}",
 			Label:    "Add one mana of any color",
+			// #8432: the Spirit trigger below acts on an opponent, so the
+			// auto-tapper reaches for the Orchard after the quieter sources.
+			TriggerActsOnOpponent: true,
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventManaAbilityActivated},

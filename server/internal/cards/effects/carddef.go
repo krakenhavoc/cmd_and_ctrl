@@ -166,6 +166,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			RiderOpponentLifeGain:     a.OpponentsGainLife,
 			RiderSacrificeWhenOutOf:   a.SacrificeWhenOutOf,
 			TriggerOpponentDamage:     a.PingOpponentsTrigger,
+			TriggerActsOnOpponent:     a.TriggerActsOnOpponent,
 			PreRider:                  a.PreRider,
 			Random:                    a.Random,
 			NarrowToCommanderIdentity: a.NarrowToCommanderIdentity,
