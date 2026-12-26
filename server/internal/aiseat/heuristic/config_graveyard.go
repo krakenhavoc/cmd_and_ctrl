@@ -386,6 +386,14 @@ type GraveyardConfig struct {
 	// five spells in the graveyard). Off (the baseline and
 	// `heuristic-without:PriceFaceUpReturns`) the return is unpriced.
 	PriceFaceUpReturns bool
+	// PriceFaceUpBody prices the turn_face_up special action by the
+	// creature the face-down permanent becomes, read off the controller's
+	// own CardView.FaceUp: its creature value less the 2/2's
+	// (face_up_body.go, #8172, data89: a cloaked Hellkite Tyrant was
+	// offered face up in 32 windows at +1.00 and turned up in round 11).
+	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
+	// keeps its flat price.
+	PriceFaceUpBody bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -493,6 +501,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = true
 	// #7975: Den Protector's flip is priced by the card it returns.
 	c.PriceFaceUpReturns = true
+	// #8172: and by the creature it turns into.
+	c.PriceFaceUpBody = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -550,4 +560,5 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepReanimationTarget = false
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
+	c.PriceFaceUpBody = false
 }

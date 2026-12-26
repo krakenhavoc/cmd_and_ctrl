@@ -2888,6 +2888,7 @@ func (p *Policy) turnedFaceUpValue(st *state, c *protocol.CardView) (float64, st
 func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionParams) (float64, string) {
 	v := p.cfg.SpecialActionValue
 	pumpNote := ""
+	bodyNote := ""
 	xNote := ""
 	if sp.XValue > 0 {
 		xNote = " for X=" + strconv.Itoa(sp.XValue)
@@ -2901,6 +2902,11 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 		pv, note := p.turnedFaceUpValue(st, c)
 		v += pv
 		pumpNote = note
+		// #8172: and the creature it becomes (face_up_body.go).
+		if bv := p.faceUpBodyValue(st, c); bv > 0 {
+			v += bv
+			bodyNote = " into " + c.FaceUp.Name
+		}
 	}
 	// S82: a morph cost paid with a card from hand or permanents returned
 	// to hand costs what those are worth, as a cast's costs do.
@@ -2915,7 +2921,7 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 		v -= st.selfReturnCost(st.bf[id])
 	}
 	if sp.Route == "morph" && strings.Contains(m.Label, "megamorph") {
-		return v * 1.1, "turn face up (megamorph, +1/+1 counter)"
+		return v * 1.1, "turn face up (megamorph, +1/+1 counter)" + bodyNote
 	}
-	return v, "special action: turn_face_up" + xNote + pumpNote
+	return v, "special action: turn_face_up" + xNote + bodyNote + pumpNote
 }
