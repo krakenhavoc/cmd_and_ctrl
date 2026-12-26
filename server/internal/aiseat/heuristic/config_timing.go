@@ -275,6 +275,14 @@ type TimingConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-noloyaltyeot`.
 	LoyaltyInEndStep bool
+	// LoyaltyOnOpponentsTurn widens LoyaltyInEndStep to every window of
+	// an opponent's turn with an empty stack, the first of them its
+	// upkeep (loyalty_eot.go, #8614): a walker that may activate on any
+	// player's turn and is killed before the end step loses the turn's
+	// activation, and the +1 it skipped would have stood in the combat.
+	// Needs LoyaltyInEndStep. On in DefaultConfig; off in BaselineConfig
+	// and the arena's `heuristic-without:LoyaltyOnOpponentsTurn`.
+	LoyaltyOnOpponentsTurn bool
 	// HoldFlashSacrifice holds an instant-speed cast of a card that
 	// prints the "flash, but sacrificed at cleanup" rider (Necromancy,
 	// Lightning Reflexes; #3712, flash_sacrifice.go) for the bot's own
@@ -529,6 +537,8 @@ func timingDefaults(c *TimingConfig) {
 	c.WaitPastTriggers = true
 	// #6681: a plus loyalty ability is used in the end step.
 	c.LoyaltyInEndStep = true
+	// #8614: and in any empty-stack window of an opponent's turn.
+	c.LoyaltyOnOpponentsTurn = true
 	// #7061: a rock beside a held instant, its colours kept.
 	c.HoldKeepsColours = true
 	// #7061: and a rock whose mana keeps the hold payable is cast.
@@ -609,6 +619,7 @@ func timingBaseline(c *TimingConfig) {
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false
 	c.LoyaltyInEndStep = false
+	c.LoyaltyOnOpponentsTurn = false
 	c.HoldKeepsColours = false
 	c.RockBeforeAnyHold = false
 	c.RampRockBeforeHold = false
