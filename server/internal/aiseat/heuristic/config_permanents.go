@@ -27,6 +27,15 @@ type PermanentConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:PriceLandingSweep`.
 	PriceLandingSweep bool
+	// PriceVentureCastTriggers widens PriceVentureTriggers to a row that
+	// ventures as its controller casts a spell (Varis, Silverymoon
+	// Ranger, once a turn) or as a creature enters under its control
+	// (Radiant Solar's others): the creature's cast is worth one venture
+	// for each such spell in hand the bot expects to cast over the window
+	// (venture_triggers.go, #8338). Needs PriceVentureTriggers. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:PriceVentureCastTriggers`.
+	PriceVentureCastTriggers bool
 	// PriceVentures adds to a cast or an activated row that ventures into
 	// the dungeon (Purpose.Ventures: Bar the Gate, Veteran Dungeoneer,
 	// Dungeon Map) VentureWeight of the room it would enter, read off the
@@ -567,6 +576,8 @@ func permanentDefaults(c *PermanentConfig) {
 	// #8354: the fourth Blood is paid before the last rock.
 	c.PriceSpareUtilityTokens = true
 	c.SpareUtilityTokenKeep = 3
+	// #8338: and a venture as a spell is cast or a creature enters.
+	c.PriceVentureCastTriggers = true
 }
 
 // permanentBaseline turns off what BaselineConfig leaves out.
@@ -636,4 +647,5 @@ func permanentBaseline(c *PermanentConfig) {
 	c.OwnFlickerRepeatsEnters = false
 	c.PriceSpareUtilityTokens = false
 	c.SpareUtilityTokenKeep = 0
+	c.PriceVentureCastTriggers = false
 }

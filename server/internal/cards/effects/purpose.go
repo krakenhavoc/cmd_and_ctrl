@@ -866,9 +866,16 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 // venturesFire reports whether a triggered row of frequency f may
 // declare Ventures beside it (#8338): one firing on its source attacking
 // (Triumphant Adventurer), dealing combat damage to a player (Yuan-Ti
-// Malison) or dying (Clattering Skeletons) ventures that many times.
+// Malison) or dying (Clattering Skeletons) ventures that many times, and
+// so does one on its controller casting a spell (Varis, Silverymoon
+// Ranger, once a turn) or a creature entering under its control
+// (Radiant Solar's other nontoken creatures).
 func venturesFire(f game.TriggerFrequency) bool {
-	return f == game.FiresSelfAttacks || f == game.FiresCombatDamageToPlayer || f == game.FiresSelfDies
+	switch f {
+	case game.FiresSelfAttacks, game.FiresCombatDamageToPlayer, game.FiresSelfDies, game.FiresYouCast, game.FiresCreatureEnters:
+		return true
+	}
+	return false
 }
 
 // checkFires is the guard for Purpose.Fires and the fields that ride on
