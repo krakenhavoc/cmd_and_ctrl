@@ -270,6 +270,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.defensePickValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8423: demonstrate's opponent copy (demonstrate_pick.go).
+		if v, why, ok := p.demonstrateOpponentValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #3615: "choose a player / an opponent" (choose_player.go).
 		if v, why, ok := st.choosePlayerValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why
