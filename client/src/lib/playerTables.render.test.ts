@@ -135,9 +135,11 @@ describe("the lobby's create flow for a signed-in player", () => {
     const group = container.querySelector<HTMLElement>('[role="radiogroup"][aria-label="Format"]');
     expect(group).not.toBeNull();
     const radios = [...group!.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
-    expect(radios.map((r) => r.value)).toEqual(["commander", "standard"]);
+    expect(radios.map((r) => r.value)).toEqual(["commander", "standard", "oathbreaker"]);
     expect(radios[0].checked).toBe(true);
-    expect(group!.textContent).toMatch(/Commander.*40 life.*Standard.*2 players, 20 life/s);
+    expect(group!.textContent).toMatch(
+      /Commander.*40 life.*Standard.*2 players, 20 life.*Oathbreaker.*60-card decks/s,
+    );
     // The Commander setup is offered while Commander is chosen.
     expect(container.querySelector(".use-setup")?.textContent).toMatch(/Use my last setup/);
 

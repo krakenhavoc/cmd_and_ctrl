@@ -482,6 +482,9 @@ var cardFields = plan(
 	"CommanderOf", carried, "",
 	// ADR 0172 §4: the companion stamp; the badge reads it.
 	"IsCompanion", carried, "",
+	// #8522: the Oathbreaker signature-spell stamp; seating and the
+	// engine slice read it.
+	"IsSignatureSpell", carried, "",
 	// ADR 0191 §3: the sideboard stamp; it routes seating only.
 	"IsSideboard", carried, "",
 	// ADR 0207 §5: printed facts about an Attraction card.

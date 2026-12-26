@@ -38,6 +38,15 @@ const (
 	//	cards in a player's card pool not included in their deck are in
 	//	that player's sideboard."
 	FormatLimited Format = "limited"
+	// FormatOathbreaker is Oathbreaker (#8522, epic #8520): a
+	// planeswalker as the Oathbreaker and an instant or sorcery as its
+	// signature spell, both starting in the command zone, with 60-card
+	// singleton decks and 20 life. It is not in the Comprehensive Rules;
+	// its rules and banned list are the Oathbreaker rules committee's
+	// (oathbreakermtg.org), and its card pool is Scryfall's "oathbreaker"
+	// legality. The shared commander rules (colour identity, CR 903.4;
+	// singleton, CR 903.5b) are reused.
+	FormatOathbreaker Format = "oathbreaker"
 )
 
 // DeckRules is a format's deck construction rules, as numbers. The deck
@@ -113,6 +122,17 @@ var formats = []FormatSpec{
 		MaxSeats:     2,
 		Matches:      true,
 		Deck:         DeckRules{MinCards: 60, MaxCopies: 4, SideboardSize: 15, Legality: "standard"},
+	},
+	{
+		// Oathbreaker (#8522): up to four seats like Commander, 20 life,
+		// exactly 60 cards counting the Oathbreaker and the signature
+		// spell, one of each card but basic lands.
+		Format:            FormatOathbreaker,
+		Name:              "Oathbreaker",
+		StartingLife:      20,
+		MaxSeats:          MaxPlayers,
+		CommanderExpected: true,
+		Deck:              DeckRules{MinCards: 60, ExactCards: true, MaxCopies: 1, Legality: "oathbreaker"},
 	},
 	{
 		// 20 life (CR 103.4), two seats (ADR 0222 owner decision 5), no

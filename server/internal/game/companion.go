@@ -72,7 +72,9 @@ func countCompanions(deck []Card) int {
 // card outside the game, anything else in the library.
 func seatDeckCard(p *Player, c Card) {
 	switch {
-	case c.IsCommander:
+	case c.IsCommander, c.IsSignatureSpell:
+		// An Oathbreaker deck's signature spell starts in the command
+		// zone beside its Oathbreaker (#8522).
 		p.Command.PushTop(c)
 	case c.IsCompanion:
 		if p.Companion == nil {

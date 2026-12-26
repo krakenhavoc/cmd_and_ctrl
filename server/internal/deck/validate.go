@@ -188,6 +188,9 @@ func ValidateAt(list *List, t Table) error {
 	if spec.Format == game.FormatCommander {
 		return validateCommander(list, t.Casual)
 	}
+	if spec.Format == game.FormatOathbreaker {
+		return validateOathbreaker(list, spec, t.Casual)
+	}
 	if spec.Deck.FromPool {
 		// A limited deck is legal against a card pool, which a list
 		// alone does not carry (ValidateLimited, limited.go).
