@@ -7,6 +7,7 @@
 **Amended:** 2026-10-12 · #2980: hosted model calls are capped per day and per month, behind an admin kill switch; over the cap the model tiers fall back to the heuristic and leave the picker (see the last amendment)
 **Amended:** 2026-09-19 · #1060 / #735: an optional Policy extension survives being wrapped — a wrapper declares what it wraps and the lookup walks the chain — and a game's model spend is one record, split into deciding and improvising (see the amendment at the end)
 **Amended:** 2026-12-17 · #6716: with a bot's ranking, an "up to N targets" clause is also offered its fullest set on each side of the table, inside the per-source cap (see the amendment at the end)
+**Amended:** 2026-12-26 · #8408: with a bot's ranking, an optional choose_cards prompt with a set rule is also offered the smallest accepted set holding each of its best-ranked candidates, inside the per-source cap (see the last amendment)
 **Supersedes:** the architecture section of [S31](../sprints.md#s31--ai-bot-seat-legal-move-enumeration--tiered-policy) (heuristic-only, gated behind S27–S30).
 **Depends on:** [ADR 0010](0010-card-effect-catalog.md) (effect specs), [ADR 0019](0019-structured-targeting.md) (target specs), [ADR 0020](0020-activated-abilities.md).
 
@@ -1610,3 +1611,38 @@ the opponents' best. Without the field (every non-bot caller, the
 browser's list, the wire, and the pinned heuristic) the enumeration is
 unchanged. `heuristic-singletargets` seats today's heuristic without it.
 
+## Amendment (2026-12-26, #8408): a set-rule pick is offered the smallest set holding each best card
+
+**What broke.** Winter, Cynical Opportunist's end-step trigger asks the
+seat to "exile any number of cards from your graveyard with four or more
+card types among them", then puts one permanent from among them. It is a
+choose_cards prompt with a set rule (`RegisterChooseCardsThenRule`). The
+walk (`filteredCombinations`, #544) spends the 12-move cap round-robin by
+size and takes the first accepted set of each size in pool order. Almost
+every prefix of a graveyard holds four types, so the list was one prefix
+per size. A permanent deep in the graveyard came only with every card
+before it. In bot159's games 7 of 25 Winter exiles took more cards than
+the smallest legal set holding the permanent put, up to 14 for
+Metamorphosis Fanatic where 4 would do. Each was the smallest set
+**offered** holding it. #7625's price already preferred the small set;
+the set wasn't on the list.
+
+**Decision.** A fourth `legal.Options` field beside #6716's,
+`SmallestSetPerCard`, opted into through `aiseat.SmallestSetsOfferer`.
+With it and a ranking, an optional (floor zero) choose_cards prompt whose
+continuation has a set rule is first offered, for each of its
+best-ranked candidates, the smallest set the rule accepts that holds it.
+The walk looks in the order "that card, then the rest one card of each
+card type first", #7521's covering order, under a scan budget of 512 sets
+per card. A candidate the rule accepts on its own adds nothing: a rule
+such as Eerie Ultimatum's "with different names" rewards a big set, and
+the walk's sets are the big ones. These sets take at most half the cap,
+and the walk's own sets fill the rest without repeats.
+
+**What it is not.** No set the engine would refuse is offered. Every set
+offered is one a walk with a big enough cap would reach. A prompt with no
+set rule, or with a floor above zero, is untouched (a floor above zero
+keeps #7521's fallback). Without the field (every non-bot caller, the
+browser's list, the wire and the pinned heuristic) the enumeration is
+unchanged. `heuristic-without:SmallestSetPerCard` seats today's
+heuristic without it.

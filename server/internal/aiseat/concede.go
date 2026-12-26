@@ -42,6 +42,7 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 	keeper, wantsKeep := Capability[ManaKeeper](r.policy)
 	xer, wantsX := Capability[XOfferer](r.policy)
 	fullest, wantsFullest := Capability[FullestSetsOfferer](r.policy)
+	smallest, wantsSmallest := Capability[SmallestSetsOfferer](r.policy)
 	if !wantsOrder && !wantsFuel && !wantsBearer && !wantsDiscard && !wantsUntap && !wantsSearch && !wantsKeep && !wantsX {
 		return legal.Options{}, Input{}
 	}
@@ -51,6 +52,8 @@ func (r *Runner) enumerationOrder() (legal.Options, Input) {
 		opts.OrderTargets = orderer.TargetOrder(in)
 		// #6716: and the fullest set of an "up to N targets" clause.
 		opts.FullestTargetSets = wantsFullest && fullest.FullestTargetSets()
+		// #8408: and the smallest set holding each best card of a set rule.
+		opts.SmallestSetPerCard = wantsSmallest && smallest.SmallestSetPerCard()
 	}
 	if wantsFuel {
 		opts.OrderCostFuel = pricer.CostFuelPrice(in)

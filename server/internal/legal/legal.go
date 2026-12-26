@@ -740,6 +740,17 @@ type Options struct {
 	// every non-bot caller passes, enumerates as before.
 	FullestTargetSets bool
 
+	// SmallestSetPerCard, with OrderTargets, also offers an optional
+	// choose_cards prompt with a set rule, inside the per-source cap, the
+	// smallest set the rule accepts that holds each of its best-ranked
+	// candidates (#8408, smallestSetsPerCard in choices.go). Winter,
+	// Cynical Opportunist's "exile any number of cards with four or more
+	// card types among them" was offered one prefix of the graveyard per
+	// size, so a permanent deep in it came only with ten cards it need not
+	// exile. False, the default and what every non-bot caller passes,
+	// enumerates as before.
+	SmallestSetPerCard bool
+
 	// OrderCostFuel prices the cards a CARD-SHAPED COST would eat —
 	// the blue card Force of Will pitches, the five cards an Uro
 	// escapes with — so the payment the enumerator offers first is the

@@ -411,6 +411,15 @@ type GraveyardConfig struct {
 	// Off (the baseline and `heuristic-without:PriceFaceUpBody`) the flip
 	// keeps its flat price.
 	PriceFaceUpBody bool
+	// SmallestSetPerCard asks the enumerator to offer an optional
+	// choose_cards prompt with a set rule the smallest accepted set
+	// holding each of its best-ranked candidates (#8408,
+	// legal.Options.SmallestSetPerCard): Winter, Cynical Opportunist then
+	// exiles four cards for Metamorphosis Fanatic, not the fourteen the
+	// graveyard holds before it (bot159, seed 1590000 turn 8). Off (the
+	// baseline and `heuristic-without:SmallestSetPerCard`) the prompt is
+	// offered the walk's prefixes only.
+	SmallestSetPerCard bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -524,6 +533,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceFaceUpReturns = true
 	// #8172: and by the creature it turns into.
 	c.PriceFaceUpBody = true
+	// #8408: Winter is offered the smallest set holding each best card.
+	c.SmallestSetPerCard = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -584,4 +595,5 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.KeepBoardReanimationTarget = false
 	c.PriceFaceUpReturns = false
 	c.PriceFaceUpBody = false
+	c.SmallestSetPerCard = false
 }
