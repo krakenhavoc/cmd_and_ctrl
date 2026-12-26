@@ -7188,7 +7188,7 @@ closure-field change.
 
 **Back-out.** Restoring the closures and dropping `EntryOnly` brings the prompts back.
 
-## Amendment 2026-12-26 (forty-fifth) — a modal trigger's chosen bullets, with footprints (#8381) · Accepted · S75
+## Amendment 2026-12-26 (forty-sixth) — a modal trigger's chosen bullets, with footprints (#8381) · Accepted · S75
 
 The trig64 audit (#8381) found every modal triggered row undescribed: `triggerAccessLocked` gave up on `row.Modes !=
 nil`, and the registry declared no footprint for a row with a mode clause. In arena seed 64640901, turn 6, Charming
@@ -7211,7 +7211,7 @@ on the stack (CR 603.3c), before the order is, so the check can read them.
    footprint.
 3. **Converted rows.** Charming Prince's row body is `Do()`. Its "Scry 2." and "You gain 3 life." bullets are
    `ModeSteps` of `Scry{N: 2}` and `GainLife{Amount: 3}`. Its targeted exile bullet is unchanged. Voracious Hydra's row
-   body is `Do()`, and its doubling bullet is `ModeSteps` of the forty-fourth amendment's `DoubleCountersOnThis`. Its
+   body is `Do()`, and its doubling bullet is `ModeSteps` of the forty-fifth amendment's `DoubleCountersOnThis`. Its
    targeted fight bullet is unchanged. The labels and slots are the same, so the catalog refs are unchanged.
 
 **Not covered.** The catalog's other modal triggered rows keep their `ModeDoing` closures and keep asking. They can be

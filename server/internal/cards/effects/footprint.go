@@ -229,7 +229,7 @@ func classifyFootprint(d *game.CardDef) {
 }
 
 // modeFootprints stamps each bullet of a modal triggered row with its
-// footprint (game.ModeOption.Footprint, ADR 0018's forty-fifth amendment,
+// footprint (game.ModeOption.Footprint, ADR 0018's forty-sixth amendment,
 // #8381), or clears it. A bullet gets one only when the row itself does
 // nothing but its bullets (its Effect is an empty Do, and it has no "you
 // may" another player decides, no target clause and no built item), the

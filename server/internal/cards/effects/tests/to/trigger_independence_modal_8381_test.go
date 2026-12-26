@@ -9,7 +9,7 @@ import (
 )
 
 // trigger_independence_modal_8381_test.go — #8381, ADR 0018's
-// forty-fifth amendment: a modal trigger's bullets were chosen as it was
+// forty-sixth amendment: a modal trigger's bullets were chosen as it was
 // put on the stack (CR 603.3c), so the order check reads the chosen
 // bullets' declared footprints (game.ModeOption.Footprint). Before it,
 // every modal row was undescribed, so Charming Prince beside Soul Warden

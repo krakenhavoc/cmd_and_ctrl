@@ -12,7 +12,7 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 // same instruction for any permanent.
 //
 // Its footprint is game.FootprintDoubleCountersOnSource (ADR 0018's
-// forty-fourth amendment): the source is read and written, as a counter
+// forty-fifth amendment): the source is read and written, as a counter
 // on it is, so another item that touches the source keeps the prompt.
 type DoubleCountersOnThis struct {
 	Kind string

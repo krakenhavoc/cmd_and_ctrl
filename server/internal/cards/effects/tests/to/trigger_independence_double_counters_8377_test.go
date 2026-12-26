@@ -10,7 +10,7 @@ import (
 )
 
 // trigger_independence_double_counters_8377_test.go — #8377, ADR 0018's
-// forty-fourth amendment: "double the number of +1/+1 counters on this
+// forty-fifth amendment: "double the number of +1/+1 counters on this
 // creature" in a triggered ability (Mossborn Hydra's landfall, Primordial
 // Hydra's upkeep) declares its footprint
 // (game.FootprintDoubleCountersOnSource), and "this creature enters with

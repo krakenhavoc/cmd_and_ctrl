@@ -103,7 +103,7 @@ type ModeOption struct {
 	Pawprints int
 
 	// Footprint is what this bullet does, step by step, in the vocabulary
-	// the trigger-order independence check reads (ADR 0018's forty-fifth
+	// the trigger-order independence check reads (ADR 0018's forty-sixth
 	// amendment, #8381): the footprint of an untargeted bullet written
 	// with effects.ModeSteps whose every step declares one, on a modal
 	// triggered row whose own Effect is an empty effects.Do. The check
