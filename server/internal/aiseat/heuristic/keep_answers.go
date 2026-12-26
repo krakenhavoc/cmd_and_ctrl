@@ -83,6 +83,11 @@ func (p *Policy) keepsAnswer(st *state, m legal.Move, fights func(id string) boo
 	if sorcery {
 		n += st.sorceryAnswers()
 	}
+	if p.cfg.KeepAnswersForCommanders && st.uncastOpposingCommanders() > 0 {
+		// #8399 (keep_answers_commanders.go): one answer is the uncast
+		// commanders', so it is not spare.
+		n--
+	}
 	return threat < p.cfg.KeepAnswerThreat/float64(max(n, 1))
 }
 
