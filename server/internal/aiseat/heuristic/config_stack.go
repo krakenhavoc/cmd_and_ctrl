@@ -156,6 +156,13 @@ type StackConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-restackgrants`.
 	GrantsOnStack bool
+	// RestacksAcrossCopies extends AbilitiesOnStack's restack refusal to an
+	// activation of the same row from another permanent the bot controls,
+	// and to a pick the row only restricts until end of turn (own_stack.go,
+	// #8376): three Endbringers' "can't attack or block" at one Ancient
+	// Stone Idol. On in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:RestacksAcrossCopies`.
+	RestacksAcrossCopies bool
 	// StackDestroyRows extends PriceStackDoom's read of the stack to two
 	// destroys it missed (stack_destroy_rows.go, #7831): an opponent's
 	// activated row that declares destroys_target (Ugin, the Ineffable's
@@ -254,6 +261,8 @@ func stackDefaults(c *StackConfig) {
 	// its pick.
 	c.AbilitiesOnStack = true
 	c.GrantsOnStack = true
+	// #8376: nor on another copy's, nor at a pick it only restricts.
+	c.RestacksAcrossCopies = true
 	// #7831: a loyalty destroy and an enters destroy on the stack.
 	c.StackDestroyRows = true
 	// #7963: a permanent its own upkeep trigger sacrifices.
@@ -305,6 +314,7 @@ func stackBaseline(c *StackConfig) {
 	c.PriceStackRemoval = false
 	c.AbilitiesOnStack = false
 	c.GrantsOnStack = false
+	c.RestacksAcrossCopies = false
 	c.StackDestroyRows = false
 	c.StackSelfSacrifice = false
 	c.DoomSkipsCounteredSpells = false
