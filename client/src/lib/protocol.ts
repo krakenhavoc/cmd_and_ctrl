@@ -6820,6 +6820,13 @@ export interface CardView extends CastSurfaceView {
   // Stamped per-viewer by the server; equals `face_down && known_by_you`.
   // True means "draw the real face plus a face-down badge".
   face_visible?: boolean;
+  /**
+   * #8172: the printed card under a face-down permanent, on its
+   * controller's own view alone (CR 708.5). The object's own name, type
+   * line and P/T stay the public 2/2. Never sent to an opponent, a
+   * look-grant holder, a spectator or a replay.
+   */
+  face_up?: FaceUpView;
   // A phased-out permanent (CR 702.26, #1199, ADR 0084). Always true
   // on a card in `GameView.phased_out` and absent everywhere else, so
   // it is redundant with the zone the card arrived in — carried so a
@@ -8197,4 +8204,14 @@ export interface PrintingOverrideView {
   artist?: string;
   set?: string;
   set_name?: string;
+}
+
+/** #8172: CardView.face_up, the card under the controller's own face-down permanent. */
+export interface FaceUpView {
+  name: string;
+  type_line?: string;
+  colors?: string[];
+  power?: number;
+  toughness?: number;
+  abilities?: string[];
 }

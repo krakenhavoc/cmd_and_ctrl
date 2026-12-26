@@ -295,10 +295,13 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		// 6), and this table is the guard for every card that is NOT
 		// one. TestFaceDownPermanentShipsItsPublicBody covers that
 		// cell.
-		FaceDownKind:        "exiled",
-		PhasedOut:           true,
-		Dredge:              2,
-		FaceVisible:         true,
+		FaceDownKind: "exiled",
+		PhasedOut:    true,
+		Dredge:       2,
+		FaceVisible:  true,
+		// #8172: stamped by the filter from the unexported faceUp, never
+		// trusted from the input, so every viewer's copy drops it.
+		FaceUp:              &FaceUpView{Name: "Underneath", TypeLine: "Creature", Power: 6, Toughness: 5, Abilities: []string{"flying"}},
 		KnownByYou:          true,
 		KnownBySeats:        []string{"stamped-by-the-filter"},
 		knowers:             knowers,
@@ -746,6 +749,8 @@ func TestRedactionZoneByViewer(t *testing.T) {
 					// #671: the filter stamps known_by_seats on the
 					// owner's own hand and nowhere else.
 					want.KnownBySeats = nil
+					// #8172: face_up is the filter's stamp, never the input's.
+					want.FaceUp = nil
 					if zone == "hand" && vw.viewer == ownerID && vw.knowers[oppID] {
 						want.KnownBySeats = []string{oppID}
 					}
