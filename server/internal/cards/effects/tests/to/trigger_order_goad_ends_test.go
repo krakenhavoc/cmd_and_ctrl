@@ -79,3 +79,77 @@ func TestTwoGoadEndsTriggersAreNotAskedAbout(t *testing.T) {
 		}
 	}
 }
+
+// #8574: a goad-ends trigger beside one other upkeep trigger, even a
+// closure the check can't describe (Veiled Ascension's "you may cloak
+// the top card of your library"), gives the same game in either order:
+// the goad item does nothing wherever it resolves. In the trig84 audit
+// that batch asked 7 times in two games. Two closures beside it still
+// ask.
+func TestGoadEndsBesideOneUndescribedUpkeepTriggerIsNotAskedAbout(t *testing.T) {
+	for _, tc := range []struct {
+		names []string
+		ask   bool
+	}{
+		{[]string{"Veiled Ascension"}, false},
+		{[]string{"Veiled Ascension", "Cemetery Tampering"}, true},
+	} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		effectstest.AdvanceToMain(t, g)
+		if g.Turn.ActiveSeat != 0 {
+			t.Fatalf("active seat %d, want 0", g.Turn.ActiveSeat)
+		}
+		src := effectstest.PushBattlefieldCreature(g, me.ID)
+		wall := effectstest.PushTestPermanent(g, opp.ID, game.Card{Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}})
+		for _, name := range tc.names {
+			pushByName(t, g, me, name, "Enchantment")
+		}
+		var card game.Card
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == src {
+				card = c
+			}
+		}
+		item := game.NewTriggeredItem(&card, "goad probe")
+		g.WithWriteLock(func() {
+			if err := effects.GoadAndScheduleClear(effects.NewContext(g, item), []uuid.UUID{wall}); err != nil {
+				t.Fatal(err)
+			}
+		})
+
+		effectstest.AdvanceToUpkeepOfSeat(t, g, 0)
+		var asked *game.PendingChoice
+		for i := 0; i < 8 && len(g.PendingTriggers) > 0; i++ {
+			if asked = effectstest.PendingOfKind(g, game.PendingChoiceTriggerOrder); asked != nil {
+				break
+			}
+			if err := g.PassPriority(); err != nil {
+				t.Fatalf("PassPriority: %v", err)
+			}
+		}
+		if asked == nil {
+			asked = effectstest.PendingOfKind(g, game.PendingChoiceTriggerOrder)
+		}
+		if got := asked != nil; got != tc.ask {
+			why := ""
+			if asked != nil {
+				why = asked.TriggerOrderWhy
+			}
+			t.Errorf("%v beside a goad end: asked %v, want %v (%q)", tc.names, got, tc.ask, why)
+		}
+		if !tc.ask {
+			ends, others := 0, 0
+			for _, it := range g.StackMeta {
+				if it.EndsOnlyExpiredGoads() {
+					ends++
+				} else {
+					others++
+				}
+			}
+			if ends != 1 || others != 1 {
+				t.Errorf("%v: stack holds %d goad ends and %d others, want 1 and 1", tc.names, ends, others)
+			}
+		}
+	}
+}

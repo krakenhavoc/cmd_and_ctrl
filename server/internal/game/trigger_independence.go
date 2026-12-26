@@ -1363,6 +1363,15 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if len(items) < 2 {
 		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed}
 	}
+	// #8574: a legacy "goad — the goad ends" item does nothing wherever
+	// it resolves (EndsOnlyExpiredGoads, #7710), so a batch with one
+	// other item gives the same game in every order, even when that
+	// item is a closure the check can't describe or the board is
+	// opaque: whatever the one item does, and whatever reacts to it,
+	// the goad items beside it still do nothing.
+	if oneItemBesideExpiredGoads(items) {
+		return triggerOrderWhy{}
+	}
 	var stateWatches []stateWatchRef
 	if card, opaque := g.triggerOrderBoardOpaqueLocked(&stateWatches); opaque {
 		return triggerOrderWhy{reason: TriggerOrderReasonBoardOpaque, card: card}
@@ -1526,6 +1535,20 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 		}
 	}
 	return triggerOrderWhy{}
+}
+
+// oneItemBesideExpiredGoads reports a batch in which every item but at
+// most one is a legacy "goad — the goad ends" delayed trigger (#8574).
+// Those end nothing in this binary, and nothing in a batch can change
+// that (EndsOnlyExpiredGoads), so the order of the batch shows nowhere.
+func oneItemBesideExpiredGoads(items []*StackItem) bool {
+	others := 0
+	for _, t := range items {
+		if !t.EndsOnlyExpiredGoads() {
+			others++
+		}
+	}
+	return others <= 1
 }
 
 // sortedKinds lists a set of event kinds in a fixed order.

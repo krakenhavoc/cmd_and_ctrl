@@ -8103,3 +8103,23 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-first) — a batch of goad ends beside one other item (#8574) · Accepted · S75
+
+The trig84 audit (#8574) found Veiled Ascension's upkeep cloak, a closure, asking beside one or two legacy "goad — the
+goad ends" delayed triggers (7 prompts in 2 games). #7710 already reads a goad end as touching nothing, but the batch
+still failed on the closure beside it.
+
+1. **The rule.** `triggerOrderConflictLocked` returns "no conflict" before any other test when every item but at most
+   one is a goad end (`oneItemBesideExpiredGoads`). A goad end does nothing wherever it resolves, and nothing in the
+   batch can change that (`EndsOnlyExpiredGoads`), so with one other item every order gives the same game, whatever that
+   item does, whatever reacts to it, and whether or not the check can describe it or read the board.
+2. **What it leaves.** Two or more other items are compared as before. A standing "No" on an optional trigger is not
+   counted with the goad ends, because whether it holds reads the seat's settings and its controller.
+
+### Tests
+
+- `effects/tests/to/trigger_order_goad_ends_test.go`: Veiled Ascension beside a goad end gives no prompt (on the base it
+  asked with the issue's reason), and Veiled Ascension and Cemetery Tampering beside one still ask.
+
+**Back-out.** Dropping the early return brings the prompts back.
