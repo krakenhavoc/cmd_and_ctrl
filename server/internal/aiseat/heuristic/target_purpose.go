@@ -398,6 +398,13 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 				priced = true
 				continue
 			}
+			// #8557: -1/-1 counters, removal only when they kill
+			// (lasting_shrinks.go).
+			if v, ok := p.lastingShrinkValue(st, t, e); ok {
+				cards += v
+				priced = true
+				continue
+			}
 			// #7635: a counter that stays and removes nothing
 			// (lasting_marks.go).
 			if v, ok := p.lastingMarkValue(st, t, e); ok {

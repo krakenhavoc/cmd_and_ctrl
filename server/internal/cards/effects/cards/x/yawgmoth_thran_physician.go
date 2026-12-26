@@ -42,7 +42,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "Pay 1 life, Sacrifice another creature: Put a -1/-1 counter on up to one target creature and draw a card.",
-				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove},
+				Purpose: game.Purpose{Answers: game.AnswerSacOutlet | game.AnswerRemove, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 				Cost:    effects.Plus(effects.PayLife(1), effects.SacrificeAnotherN(1, "another creature", effects.Creature())),
 				Targets: effects.TargetCreature("up to one target creature").WithCount(0, 1),
 				Effect: effects.Do(
