@@ -5048,6 +5048,11 @@ into another card from its owner's hand.
   with flying"). Sent with `partial`, which stays for a reader that
   doesn't know the field. With it, the class and the keyword are the
   whole set.
+- `spares_counter` (#8368): permanents with at least one counter of this
+  kind are spared (Oblivion Stone's "each nonland permanent without a fate
+  counter on it" is `fate`). Sent with `partial`, which stays for a reader
+  that doesn't know the field. With it, the class less those permanents is
+  the whole set.
 - `opponents_only`: only permanents its controller's opponents control
   ("creatures your opponents control", "target player controls").
 - `min_x` (#8025): the sweep happens only when the announced X is at

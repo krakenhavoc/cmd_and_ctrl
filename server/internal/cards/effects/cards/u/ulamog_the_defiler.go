@@ -58,6 +58,8 @@ func init() {
 				return nil
 			},
 			Label: "Ulamog, the Defiler: enters with +1/+1 counters equal to the greatest mana value among cards in exile",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 	})
 }

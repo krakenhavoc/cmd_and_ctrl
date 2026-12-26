@@ -69,9 +69,9 @@ func TestATargetedGiftIsWorthMoreOnTheBot(t *testing.T) {
 	cfg := pol.Config()
 	loot := 2*cfg.Weights.Hand - 2*cfg.DiscardWeight
 	treasure := cfg.TokenWeight
-	// Two seats: a gift to the only opponent costs OpponentMean +
-	// OpponentMax of it.
-	opp := cfg.Weights.OpponentMean + cfg.Weights.OpponentMax
+	// Two seats: the only opponent is counted once (#8116), so a gift to
+	// it costs OpponentMean of it.
+	opp := cfg.Weights.OpponentMean
 	want := map[string]float64{
 		mine.Label:     loot + treasure - cfg.Weights.Hand,
 		lootMe.Label:   loot - opp*treasure - cfg.Weights.Hand,
@@ -238,8 +238,9 @@ func TestDamageIsPricedByWhetherItKills(t *testing.T) {
 	if got["my elf"] >= 0 {
 		t.Errorf("Shock at the bot's own 1/1 priced %.3f, want below zero", got["my elf"])
 	}
-	// Two seats: 2 x DamageToOpponent x (OpponentMean + OpponentMax).
-	face := 2 * cfg.DamageToOpponent * (cfg.Weights.OpponentMean + cfg.Weights.OpponentMax)
+	// Two seats: 2 x DamageToOpponent x OpponentMean, the only opponent
+	// counted once (#8116).
+	face := 2 * cfg.DamageToOpponent * cfg.Weights.OpponentMean
 	if !nearly(got["them"], face) {
 		t.Errorf("Shock at the opponent on 30 priced %.3f, want %.3f", got["them"], face)
 	}

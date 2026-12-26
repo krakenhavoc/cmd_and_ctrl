@@ -217,7 +217,62 @@ func classifyFootprint(d *game.CardDef) {
 	}
 	for i := range d.Triggered {
 		d.Triggered[i].Footprint = FootprintOfRow(d.Triggered[i])
+		if ms := d.Triggered[i].Modes; ms != nil {
+			// The registry's own copy, so the card file's spec is
+			// untouched (fileDef works on IdentifyCatalogRows' copy).
+			cp := *ms
+			cp.Options = append([]game.ModeOption(nil), ms.Options...)
+			modeFootprints(d.Triggered[i], &cp)
+			d.Triggered[i].Modes = &cp
+		}
 	}
+}
+
+// modeFootprints stamps each bullet of a modal triggered row with its
+// footprint (game.ModeOption.Footprint, ADR 0018's forty-sixth amendment,
+// #8381), or clears it. A bullet gets one only when the row itself does
+// nothing but its bullets (its Effect is an empty Do, and it has no "you
+// may" another player decides, no target clause and no built item), the
+// bullet is untargeted and written with ModeSteps, and every step
+// declares a footprint. Anything else stays undescribed and keeps asking.
+func modeFootprints(t game.TriggeredAbility, ms *game.ModeSpec) {
+	own, ok := DoStepsOf(t.Effect)
+	plain := ok && len(own) == 0 && t.Targets == nil && t.Build == nil && t.TargetsFrom == nil && !t.TargetsFromReadsBoard
+	if p := t.OptionalPrompt; p != nil && (p.Chooser != nil || p.Trade || p.BeforeStack) {
+		plain = false
+	}
+	for i := range ms.Options {
+		ms.Options[i].Footprint = nil
+		o := ms.Options[i]
+		if !plain || o.Targets != nil {
+			continue
+		}
+		steps, ok := modeStepsOf(o.Effect)
+		if !ok || len(steps) == 0 {
+			continue
+		}
+		ms.Options[i].Footprint = bulletFootprint(steps)
+	}
+}
+
+// bulletFootprint is an untargeted bullet's steps' footprints, or nil when
+// a step has none or acts on a chosen target, which the bullet has none to
+// choose from.
+func bulletFootprint(steps []Applier) []game.FootprintStep {
+	var out []game.FootprintStep
+	for _, s := range steps {
+		more, ok := StepFootprints(s)
+		if !ok {
+			return nil
+		}
+		for _, step := range more {
+			if step.Kind == game.FootprintExileTargets || step.Kind == game.FootprintTargetPlayerLosesLife {
+				return nil
+			}
+		}
+		out = append(out, more...)
+	}
+	return out
 }
 
 // CounterOnThis is "put N <kind> counters on this permanent" in a

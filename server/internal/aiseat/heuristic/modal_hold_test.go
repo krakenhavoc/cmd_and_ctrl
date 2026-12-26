@@ -51,6 +51,10 @@ func commandWindow(t *testing.T) aiseat.Input {
 func noModalHold() *heuristic.Policy {
 	cfg := heuristic.DefaultConfig()
 	cfg.HoldModalInstants = false
+	// #8116: with the last opponent counted once, 2 to the face and a
+	// discard are worth the card and no more, so the off path is shown
+	// at the old heads-up weight.
+	cfg.CountLastOpponentOnce = false
 	return heuristic.NewWithConfig(cfg)
 }
 

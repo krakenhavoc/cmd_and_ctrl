@@ -18,7 +18,8 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // lethal attack lethal (stopsNextKill), and a cast sweep now gets the same.
 //
 // Only a creature the sweep removes whole counts: a partial sweep's
-// survivors are unknown. A bounce counts, because the creature is gone for
+// survivors are unknown, unless the sweep names them by a counter
+// (Oblivion Stone's fate counters, SweepSparesCounter, #8368). A bounce counts, because the creature is gone for
 // that attack. A creature its controller can save for free does not count
 // (freelySaved). An attacking-creatures sweep (Aetherize) is a combat
 // answer, priced in combat. The bot's own creatures the sweep removes
@@ -52,7 +53,7 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 		}
 		for i := range sweeps {
 			s := &sweeps[i]
-			if s.Matches == "attacking_creatures" || s.Partial {
+			if s.Matches == "attacking_creatures" || (s.Partial && !p.countedSpares(s)) {
 				continue
 			}
 			if st.sweepShare(c, s, x) > 0 {
@@ -66,4 +67,12 @@ func (p *Policy) sweepStopsKillValue(st *state, card *protocol.CardView, sweeps 
 		return 0, ""
 	}
 	return p.cfg.LethalBonus, " (it stops the attack that kills me next)"
+}
+
+// countedSpares reports a partial sweep whose survivors are all named by
+// its SparesCounter, read under Config.SweepSparesCounter (#8368): a
+// permanent with the counter is spared and every other one is taken whole
+// (only_keyword_sweep.go), so sweepShare's answer is exact.
+func (p *Policy) countedSpares(s *protocol.SweepView) bool {
+	return p.cfg.SweepSparesCounter && s.SparesCounter != ""
 }

@@ -134,6 +134,14 @@ type HandConfig struct {
 	DiscardKeepsVehicles bool
 
 	DiscardKeepsScarceColor bool
+	// DiscardKeepsCountedBodies keeps a creature card whose size is a
+	// count (Ulvenwald Hydra's lands, Mortivore's graveyard creatures,
+	// the Tarmogoyf family's card types) at the size it would have if
+	// cast now, read by cast_size.go's countedBody as the cast price is
+	// (discard_board.go, #8378). Off (BaselineConfig and
+	// `heuristic-without:DiscardKeepsCountedBodies`) it is kept as the
+	// 0/0 the view shows off the battlefield, as before.
+	DiscardKeepsCountedBodies bool
 	// DiscardKeepsWantedRocks keeps a mana rock in the bot's own
 	// discard at 0.8 of DiscardLandFloor while it has fewer than
 	// LandsWanted sources, can cast the rock by its next land drop, and
@@ -436,6 +444,8 @@ func handDefaults(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = true
 	c.DiscardKeepsVehicles = true
 	c.DiscardKeepsScarceColor = true
+	// #8378: and a counted size at its count.
+	c.DiscardKeepsCountedBodies = true
 	// #8224: and a rock it still wants.
 	c.DiscardKeepsWantedRocks = true
 	// #7615: one source, one pip; and the last land in hand.
@@ -530,6 +540,7 @@ func handBaseline(c *HandConfig) {
 	c.DiscardKeepsEntryPayoffs = false
 	c.DiscardKeepsVehicles = false
 	c.DiscardKeepsScarceColor = false
+	c.DiscardKeepsCountedBodies = false
 	c.DiscardKeepsWantedRocks = false
 	c.ShortPaysPipsOnce = false
 	c.DiscardKeepsLastLand = false

@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "40b85f70-78b6-427a-9fb9-c3a72b8528ed",
 		Name:            "Ulvenwald Hydra",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{SizeCounts: game.SizeCountsLands}, // #8378
 		PrintedKeywords: []string{"reach"},
 		Static: []game.StaticAbility{{
 			Label:    "Power and toughness are each equal to the number of lands you control.",

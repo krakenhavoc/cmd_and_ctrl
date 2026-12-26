@@ -1820,6 +1820,10 @@ type SweepView struct {
 	// removed ("destroy all creatures with flying", #8100). Sent with
 	// partial; with it, the class and the keyword are the whole set.
 	OnlyKeyword string `json:"only_keyword,omitempty"`
+	// SparesCounter: permanents with at least one counter of this kind
+	// are spared (Oblivion Stone's fate counters, #8368). Sent with
+	// partial; with it, the class less those permanents is the whole set.
+	SparesCounter string `json:"spares_counter,omitempty"`
 	// OpponentsOnly: only permanents its controller's opponents
 	// control are removed.
 	OpponentsOnly bool `json:"opponents_only,omitempty"`
@@ -2286,6 +2290,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 			DefendingPlayer: s.DefendingPlayer,
 			SparesKeyword:   s.SparesKeyword,
 			OnlyKeyword:     s.OnlyKeyword,
+			SparesCounter:   s.SparesCounter,
 			OpponentsOnly:   s.OpponentsOnly,
 			MinX:            s.MinX,
 			Partial:         s.Partial,

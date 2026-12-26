@@ -987,6 +987,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					}
 					v -= dv
 				}
+				// #8368 (sweep_stops_kill.go): at low life, the wipe that
+				// stops the attack that kills the bot next, as a cast one.
+				if p.cfg.ActivatedSweepStopsNextKill {
+					if sv, why := p.sweepStopsKillValue(st, src, ps.sweeps, cp.XValue, ps.sweepSpares); sv > 0 {
+						v += sv
+						reason += why
+					}
+				}
 				// A row that taps a creature pays for it below, by when the
 				// tap happens (tapCreatureCost): a loot before combat
 				// costs the attack it replaces.

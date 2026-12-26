@@ -7143,3 +7143,87 @@ No snapshot, wire or closure-field change.
   beside Feast and Famine still asks.
 
 **Back-out.** Restoring the closure brings the prompt back.
+
+## Amendment 2026-12-26 (forty-fifth) — doubling the counters on its own source, with a footprint, and "enters with counters" set aside in play (#8377) · Accepted · S75
+
+The trig64 audit (#8377) looked at creatures that enter with +1/+1 counters, beside the replacements that scale
+counters. It played 22 arena games on fresh seeds 64640000 and up. Mossborn Hydra asked in 5 prompts. Four of them
+said "The game can't yet compare Mossborn Hydra's trigger with the others", because its landfall "double the number of
++1/+1 counters on this creature" was a closure. One said "Mossborn Hydra watches cards changing zones", because its
+own "enters with a +1/+1 counter" replacement wasn't marked as applying only to its own entry. In fixtures, Mossborn
+Hydra beside Rampaging Baloths asked on every land, and so did the same board with Hardened Scales or Doubling Season.
+
+1. **`FootprintDoubleCountersOnSource`** ("double_counters_on_source"): as many counters of kind `Counter` on the item's
+   source as it has as the item resolves, if it is still on the battlefield (CR 701.10e). The count reads only the
+   source's own counters, so the step's access is `FootprintCounterOnSource`'s. The source is read and written, the
+   step records counters on it (`triggerAccess.countersOn`) and emits `EventCounterPlaced`. Another item that writes or
+   reads the source is an object tie and asks. The counters are placed through `AddCounter`, so Hardened Scales and
+   Doubling Season scale the doubling the same way in every order. The rule from #8095 already sets those replacements
+   aside as scaling only. The primitive is `effects.DoubleCountersOnThis{Kind}`. Mossborn Hydra's landfall and
+   Primordial Hydra's upkeep rows are now `Do(DoubleCountersOnThis{Kind: +1/+1})`, with the same labels and slots, so
+   their catalog refs are unchanged.
+2. **`EntryOnly` on "enters with N counters".** Eight catalog self-replacements apply only to their own object's entry
+   but didn't declare `EntryOnly`: Mossborn Hydra, Reyhan, Storm Entity, Ulamog the Defiler, Agent's Toolkit,
+   Arixmethes, Unbreathing Horde and Myriad Construct. Each now does.
+   `TestEntryOnlyReplacementsApplyOnlyToTheirOwnEntry` holds them to the meaning, which `reactorLocked` and
+   `objectInertLocked` already read. On a permanent in play, the replacement is set aside, as a tapland's is.
+3. **The argument.** A doubling of the Hydra's own counters, beside a token, a gain, a draw or a drain that doesn't
+   touch the Hydra, gives the same counters and the same board in every order. Where the order shows, it still asks:
+   under Cathars' Crusade, the Beast entering before the doubling puts a counter on the Hydra that the doubling then
+   doubles.
+
+**Not covered.** Primordial Hydra's own "trample as long as it has ten or more +1/+1 counters" static makes it a
+rules-bearing object (`markRulesLocked`). So any counter on it still asks, footprint or not. Voracious Hydra's modal
+ETB ("double the counters, or fight") is a modal trigger, and modal rows have no footprint. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DoubleCountersOnThis` doubles a source's two counters, within its
+  declaration.
+- `effects/tests/to/trigger_independence_double_counters_8377_test.go`: both Hydras' rows declare the step. Mossborn
+  Hydra beside Baloths gives no prompt, with no replacement (2 → 4), with Hardened Scales (2 → 5) or with Doubling
+  Season (2 → 6 and two Beasts); on the base all three asked. Storm Entity in play beside Baloths and Tatyova gives no
+  prompt; on the base it asked, "Storm Entity watches cards changing zones". Under Cathars' Crusade it still asks.
+
+**Back-out.** Restoring the closures and dropping `EntryOnly` brings the prompts back.
+
+## Amendment 2026-12-26 (forty-sixth) — a modal trigger's chosen bullets, with footprints (#8381) · Accepted · S75
+
+The trig64 audit (#8381) found every modal triggered row undescribed: `triggerAccessLocked` gave up on `row.Modes !=
+nil`, and the registry declared no footprint for a row with a mode clause. In arena seed 64640901, turn 6, Charming
+Prince entering beside Soul Warden asked "The game can't yet compare Charming Prince's trigger with the others". With
+"You gain 3 life" chosen, that's two gains, the same in either order. A modal trigger's bullets are chosen as it's put
+on the stack (CR 603.3c), before the order is, so the check can read them.
+
+1. **`game.ModeOption.Footprint`**, engine-owned like `TriggeredAbility.Footprint`. The registry
+   (`effects.classifyFootprint`, `modeFootprints`) stamps it on its own copy of the row's `ModeSpec`. A bullet gets one
+   only when:
+   - the row does nothing but its bullets: its `Effect` is an empty `Do()`, with no target clause, no `Build`, no
+     `TargetsFrom`, and no "you may" another player decides, traded or asked before the stack;
+   - the bullet is untargeted and written with `effects.ModeSteps` (#4019);
+   - every step declares a footprint.
+
+   Anything else stays nil.
+2. **The check.** For a modal row, `chosenModesFootprint` is the item's footprint: each chosen bullet's, in printed
+   order (CR 608.2c, `PrintedModeOrder`), as the item will resolve them. A chosen bullet with no footprint, or an item
+   with no chosen bullet, keeps the batch asking ("can't yet compare"). The rest of the check reads it as any row's
+   footprint.
+3. **Converted rows.** Charming Prince's row body is `Do()`. Its "Scry 2." and "You gain 3 life." bullets are
+   `ModeSteps` of `Scry{N: 2}` and `GainLife{Amount: 3}`. Its targeted exile bullet is unchanged. Voracious Hydra's row
+   body is `Do()`, and its doubling bullet is `ModeSteps` of the forty-fifth amendment's `DoubleCountersOnThis`. Its
+   targeted fight bullet is unchanged. The labels and slots are the same, so the catalog refs are unchanged.
+
+**Not covered.** The catalog's other modal triggered rows keep their `ModeDoing` closures and keep asking. They can be
+converted one at a time, with no further engine change. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_modal_8381_test.go`:
+  - Charming Prince's scry and gain bullets declare their steps and its exile bullet doesn't; Voracious Hydra's
+    doubling does and its fight doesn't.
+  - Charming Prince's gain beside Soul Warden doesn't ask (+4 life), and Voracious Hydra's doubling beside Soul Warden
+    doesn't ask (X = 3 → 6 counters, +1 life). On the base both asked: every modal row was undescribed.
+  - Charming Prince's exile bullet beside Soul Warden still asks.
+
+**Back-out.** Dropping the stamp (or the check's read of it) brings the prompts back.

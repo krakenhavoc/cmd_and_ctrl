@@ -27,6 +27,10 @@ func TestMartialCoupBelowItsFloorIsNoWipe(t *testing.T) {
 	}
 	off := DefaultConfig()
 	off.SweepXFloor = false
+	// #8116: with the last opponent counted once, three Soldiers no
+	// longer outbid Prosperous Bandit even without the floor, so the
+	// window is shown at the old heads-up weight.
+	off.CountLastOpponentOnce = false
 	if got := pick(off); got != coup {
 		t.Errorf("SweepXFloor off chose %q; the window no longer shows the difference (want %q)", got, coup)
 	}

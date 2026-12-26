@@ -32,6 +32,16 @@ import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 // bare. Heaven (Heaven // Earth) was one: it was cast twice at an end
 // step as a "wipe" with no flier on the battlefield (seeds 11500305 r8,
 // 11500300 r10).
+//
+// #8368's Config.SweepSparesCounter reads a counter the same way
+// (Sweep.SparesCounter): Oblivion Stone's "each nonland permanent without
+// a fate counter on it". Declared Partial and nothing else, the wipe was
+// priced at half of every permanent, and SweepStopsNextKill, which skips
+// a partial sweep, never saw it. At 1 life with no creatures, against four
+// opposing creatures due to attack, the bot cast a 3/3 over the wipe (seed
+// 8383305, round 8, judged-8ba342f9-1528-s3). With the switch on, a
+// permanent with the counter is not in the sweep, and every other one is
+// in the whole printed set.
 
 // onlyKeywordSpares reports whether sweep s spares permanent c because c
 // lacks the keyword the sweep's class must have, or has the keyword the
@@ -46,6 +56,12 @@ func (st *state) onlyKeywordSpares(c *protocol.CardView, s *protocol.SweepView) 
 	}
 	if st.sweepSparesKeyword && s.SparesKeyword != "" {
 		if hasKeyword(c, s.SparesKeyword) {
+			return true, false
+		}
+		exact = true
+	}
+	if st.sweepSparesCounter && s.SparesCounter != "" {
+		if c.Counters[s.SparesCounter] > 0 {
 			return true, false
 		}
 		exact = true

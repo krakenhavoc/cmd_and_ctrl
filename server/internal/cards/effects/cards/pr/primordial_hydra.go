@@ -62,9 +62,8 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Primordial Hydra — double its +1/+1 counters", func(g *game.Game, item *game.StackItem) error {
-				return effects.B23DoublePlusOneCountersOn(effects.NewContext(g, item), item.SourceCardID)
-			}),
+			// #8377: a Do, so the row declares a footprint.
+			effects.AtYourUpkeep("Primordial Hydra — double its +1/+1 counters", effects.Do(effects.DoubleCountersOnThis{Kind: game.CounterPlusOne})),
 		},
 	})
 }

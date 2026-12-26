@@ -3182,6 +3182,13 @@ type Sweep struct {
 	// which a reader that does not know it still prices as an upper
 	// bound; with it, Matches and OnlyKeyword are the whole printed set.
 	OnlyKeyword string
+	// SparesCounter is a counter kind whose holders the sweep spares:
+	// Oblivion Stone's "each nonland permanent without a fate counter on
+	// it" is fate (#8368). Declared with Partial, which a reader that does
+	// not know it still prices as an upper bound; with it, Matches less
+	// the permanents with at least one such counter is the whole printed
+	// set.
+	SparesCounter string
 	// OpponentsOnly is set when only permanents its controller's
 	// opponents control are removed: "creatures your opponents
 	// control", "you don't control", and "target player controls",

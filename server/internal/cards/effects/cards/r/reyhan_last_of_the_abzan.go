@@ -43,6 +43,8 @@ func init() {
 			},
 			Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 3),
 			Label:        "Reyhan, Last of the Abzan: enters with three +1/+1 counters",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventLTB},
