@@ -1058,6 +1058,15 @@ removal. An untapped source's own mana counts as open. Colours are not read.
 `heuristic-without:ManaSourceWaitsForUse` turns it off; `BaselineConfig`
 leaves it off.
 
+With `Config.ManaSourceKeepsBestReturn` (#8365), the return's targets are
+weighed together, since every target shares the one sacrifice. A target
+the bot could cast now also waits while another target of the same row
+waits at a higher price. In data100 (seed 10010503), Atzocan Seer took back
+Sunfrill Imitator (+0.87) with Apex Altisaur's return (+5.34) held for want
+of mana, and the Altisaur stayed in the graveyard for good
+(`judged-d6f6d9fa-2342-s1`). `heuristic-without:ManaSourceKeepsBestReturn`
+turns it off; `BaselineConfig` leaves it off.
+
 With `Config.RemovalRowsHarmOwn` (`own_removal_row.go`, #7274), an
 activated row that destroys or exiles its pick, never returns it, and
 declares no purpose entry for the pick (Seal of Cleansing's "Sacrifice
