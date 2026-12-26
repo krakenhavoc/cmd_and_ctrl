@@ -263,6 +263,8 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 	var noBlock []*protocol.CardView // #4977: can't-block picks, priced together
 	var tapped []*protocol.CardView  // #7627: and the picks only tapped
 	biter := p.biterOf(st, targets, entryOf)
+	// #8308 (bites.go): the counters it gets before it bites.
+	grow := p.biterCounters(biter, targets, entryOf)
 	// #7086: shrinks on one creature add up (stacked_shrinks.go).
 	stacked := p.stackedShrinks(st, targets, entryOf)
 	var stackedDone map[string]bool
@@ -279,7 +281,7 @@ func (p *Policy) pricedTargetsGross(st *state, targets []targetRef, entryOf func
 			}
 			// #6700: a bite's picks, by the biter's damage (bites.go).
 			if biter != nil {
-				if v, ok := p.biteValue(st, biter, t); ok {
+				if v, ok := p.biteValue(st, biter, grow, t); ok {
 					cards += v
 					priced = true
 					continue

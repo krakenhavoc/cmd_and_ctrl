@@ -167,6 +167,7 @@ PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
 PurposeView.upkeep_sacrifices_self_without_creature
 PurposeView.ventures
+PurposeView.wins_game
 RematchView.accepted
 RematchView.left
 ReplayAnnotation
@@ -192,3 +193,4 @@ TargetPurposeView.threatens
 TargetPurposeView.to_hand
 TargetRelationView
 VoiceView.access
+WinConditionView

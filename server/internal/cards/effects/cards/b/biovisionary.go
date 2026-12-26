@@ -25,6 +25,7 @@ func init() {
 		OracleID:     "e99fde0d-ca28-4a49-abe0-d01cf4e322b6",
 		Name:         "Biovisionary",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinControlsNamedAtLeast, N: 4}},
 		Triggered: []game.TriggeredAbility{
 			effects.InterveningIfYou("you control four or more creatures named Biovisionary", biovisionaryFour, t),
 		},

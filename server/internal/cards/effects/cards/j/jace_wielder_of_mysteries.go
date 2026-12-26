@@ -27,6 +27,7 @@ func init() {
 		OracleID:        "5277a68e-1ceb-4b40-8e10-3d0564f5d7be",
 		Name:            "Jace, Wielder of Mysteries",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinDrawFromEmptyLibrary}},
 		StartingLoyalty: 4,
 		Replacements:    []game.ReplacementEffect{effects.WinInsteadOfDrawingFromAnEmptyLibrary("Jace, Wielder of Mysteries")},
 		Activated: []effects.ActivatedAbility{

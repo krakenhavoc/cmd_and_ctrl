@@ -22,6 +22,7 @@ func init() {
 		OracleID:        "9ddc5a06-b4e1-459a-9e39-7cd1aa994fe1",
 		Name:            "Helix Pinnacle",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSelfCountersAtLeast, N: 100, Counter: "tower"}},
 		PrintedKeywords: []string{"shroud"},
 		XMatters:        true,
 		Activated: []effects.ActivatedAbility{{

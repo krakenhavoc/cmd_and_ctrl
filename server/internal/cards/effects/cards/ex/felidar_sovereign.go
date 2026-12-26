@@ -36,6 +36,7 @@ func init() {
 		OracleID:        "5ae3cbb9-9f0c-4077-ae7c-fba660d7fb4b",
 		Name:            "Felidar Sovereign",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinLifeAtLeast, N: 40}},
 		PrintedKeywords: []string{"vigilance", "lifelink"},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

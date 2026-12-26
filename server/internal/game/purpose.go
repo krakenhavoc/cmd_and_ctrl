@@ -1257,6 +1257,15 @@ type Purpose struct {
 	// 608.2c), so a reader counts each seat's from its own total.
 	// Refused off the card and below 2.
 	EachPlayerLosesLifeShare int
+	// WinsGame is set on a card that wins its controller the game when
+	// a condition holds (CR 104.2b, #8277): Felidar Sovereign's 40 life,
+	// Simic Ascendancy's 20 growth counters, Thassa's Oracle's devotion
+	// against the library. It names what the condition counts, not when
+	// it is checked; the card's own trigger or replacement does the win.
+	// A reader counts how near it is from what it sees. Refused off the
+	// card, on an unknown kind, and without the number or name its kind
+	// needs.
+	WinsGame *WinCondition
 	// DamageBonus is set on a permanent that makes the damage its
 	// controller's sources deal to opponents bigger while it is on the
 	// battlefield (#6638): Torbran, Thane of Red Fell's "plus 2" for a
@@ -2355,6 +2364,12 @@ type TargetPurpose struct {
 	// protection from creatures takes nothing (CR 702.16e). Declared on
 	// the biter's slot; the biter itself is not harmed.
 	Bites bool
+	// BiterCounters is how many +1/+1 counters the biter gets before it
+	// bites (#8308): Archdruid's Charm's and Felling Blow's "put a +1/+1
+	// counter on target creature you control. It deals damage equal to its
+	// power to target creature you don't control" is 1, so the bite reads
+	// the grown power. Only beside Bites.
+	BiterCounters int
 	// PhasesOut is set when the clause phases its picked permanent out
 	// (CR 702.26): Teferi, Master of Time's "−3: Target creature you don't
 	// control phases out." The permanent is treated as though it does not
@@ -2590,7 +2605,7 @@ func (r TargetReturn) IsZero() bool { return r == TargetReturn{} }
 func (t TargetPurpose) IsZero() bool {
 	return !t.HasPlayerAmount() && t.Damage == 0 && !t.DamageIsX && t.DamagePerTapped == 0 && !t.DamageIsCastMV && !t.DamageIsEnteredPower && t.Returns.IsZero() && !t.Reanimates &&
 		!t.Exiles && t.ExileGrows == "" && t.ExileCounterAt == 0 && t.ExileLends == nil && t.UntilEndOfTurn == "" && t.Pump == nil &&
-		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
+		!t.PumpPowerIsX && !t.PumpToughnessIsX && t.Lasting == "" && !t.Bites && t.BiterCounters == 0 && !t.PhasesOut && !t.Flickers && !t.FlickersLater && !t.MakesTokenCopy && t.Taps == "" && t.Sacrifices == "" && !t.Copies && !t.Animates && !t.Redirects && !t.Threatens && !t.MovesGraveyardCard()
 }
 
 // HasPlayerAmount reports whether the entry names an amount only a
@@ -3778,6 +3793,65 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	}
 	out.Targets = ForTargets(targets...)
 	return out
+}
+
+// WinConditionKind is what an alternate win counts (Purpose.WinsGame,
+// #8277). Each is an on-disk name in the view: never renamed, never
+// reused.
+type WinConditionKind string
+
+const (
+	// WinLifeAtLeast: its controller has N or more life (Felidar
+	// Sovereign 40, Test of Endurance 50).
+	WinLifeAtLeast WinConditionKind = "life_at_least"
+	// WinSelfCountersAtLeast: N or more counters of kind Counter on the
+	// card itself (Simic Ascendancy's 20 growth, Helix Pinnacle's 100
+	// tower).
+	WinSelfCountersAtLeast WinConditionKind = "self_counters_at_least"
+	// WinGraveyardCreaturesAtLeast: N or more creature cards in its
+	// controller's graveyard (Mortal Combat 20).
+	WinGraveyardCreaturesAtLeast WinConditionKind = "graveyard_creatures_at_least"
+	// WinControlsAtLeast: its controller controls N or more permanents
+	// of type or subtype Type (Hellkite Tyrant's 20 "Artifact", Epic
+	// Struggle's 20 "Creature", Revel in Riches' 10 "Treasure").
+	WinControlsAtLeast WinConditionKind = "controls_at_least"
+	// WinControlsNamedAtLeast: its controller controls N or more
+	// permanents with the card's name, the card among them
+	// (Biovisionary 4).
+	WinControlsNamedAtLeast WinConditionKind = "controls_named_at_least"
+	// WinHandExactly: exactly N cards in its controller's hand
+	// (Triskaidekaphile 13).
+	WinHandExactly WinConditionKind = "hand_exactly"
+	// WinPowerAtLeast: its controller controls a creature with power N
+	// or greater (Mayael's Aria 20).
+	WinPowerAtLeast WinConditionKind = "power_at_least"
+	// WinDevotionCoversLibrary: as it enters, its controller's devotion
+	// to Color, the card's own cost counted, is at least the cards in
+	// their library (Thassa's Oracle "U").
+	WinDevotionCoversLibrary WinConditionKind = "devotion_covers_library"
+	// WinDrawFromEmptyLibrary: its controller would draw from an empty
+	// library (Laboratory Maniac, Jace, Wielder of Mysteries).
+	WinDrawFromEmptyLibrary WinConditionKind = "draw_from_empty_library"
+	// WinSecondCast: the spell resolves, cast from hand, after its
+	// controller has cast another spell of its name this game (Approach
+	// of the Second Sun).
+	WinSecondCast WinConditionKind = "second_cast"
+)
+
+// WinCondition is what an alternate win counts (Purpose.WinsGame,
+// #8277).
+type WinCondition struct {
+	Kind WinConditionKind
+	// N is the threshold: the life, counters, cards or power the kind
+	// counts. Unused by devotion_covers_library, draw_from_empty_library
+	// and second_cast.
+	N int
+	// Counter is self_counters_at_least's counter kind ("growth").
+	Counter string
+	// Type is controls_at_least's card type or subtype ("Artifact").
+	Type string
+	// Color is devotion_covers_library's colour letters ("U").
+	Color string
 }
 
 // DamageBonus is what a damage amplifier adds to each damage event a

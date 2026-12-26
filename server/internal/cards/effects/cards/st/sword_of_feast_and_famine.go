@@ -47,23 +47,18 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{{
 			Watches: []game.EventKind{game.EventDealDamage},
+			// Combat damage only (#8177), so the Sword doesn't watch the
+			// damage another trigger's step deals (#8346).
+			DamageWatch: game.DamageWatch{CombatOnly: true},
 			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.AttachedCreatureDealtCombatDamageToPlayer(ev, source, g)
 			},
 			Key: "Sword of Feast and Famine — discard, untap your lands",
+			// The untap waits for the discard (CR 608.2c, #4155). Both
+			// clauses declare their footprints (#8346).
 			Effect: effects.Do(
-				// The untap waits for the discard (CR 608.2c, #4155).
-				effects.Instruction(func(ctx *effects.Context) error {
-					ctx.Game.QueueDiscardChoiceForEffect(game.DiscardPrompt{
-						Player: ctx.Item.Trigger.Event.Target,
-						Source: ctx.Source(),
-						N:      1,
-					})
-					return nil
-				}),
-				effects.Instruction(func(ctx *effects.Context) error {
-					return effects.UntapAllLandsControlledBy(ctx.Game, ctx.Controller(), ctx)
-				}),
+				effects.DamagedPlayerDiscardsStep{N: 1},
+				effects.UntapLandsYouControl{},
 			),
 		}},
 		Activated: []effects.ActivatedAbility{

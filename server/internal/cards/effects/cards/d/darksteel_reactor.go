@@ -28,6 +28,7 @@ func init() {
 		OracleID:        "bc483bab-14fb-498d-9310-9c070766c7ae",
 		Name:            "Darksteel Reactor",
 		Completeness:    effects.CompletenessFull,
+		Purpose:         game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSelfCountersAtLeast, N: 20, Counter: game.CounterCharge}},
 		PrintedKeywords: []string{"indestructible"},
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.AtYourUpkeep("Darksteel Reactor — put a charge counter", effects.PutACounterOnThis(game.CounterCharge)),

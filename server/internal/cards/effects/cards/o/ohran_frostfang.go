@@ -65,9 +65,11 @@ func init() {
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+			// Combat damage only (#8177): another trigger's damage, such
+			// as Sword of Fire and Ice's, isn't watched (#8346).
+			effects.CombatDamageOnly(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.CombatDamageToPlayerBy(ev, source.Controller, g)
-			}, "Ohran Frostfang — draw a card", effects.Do(effects.DrawCards{N: 1})),
+			}, "Ohran Frostfang — draw a card", effects.Do(effects.DrawCards{N: 1}))),
 		},
 	})
 }

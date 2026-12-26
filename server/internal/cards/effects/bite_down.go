@@ -51,9 +51,17 @@ func BitingSpell(oracleID, name string) Spec {
 // BitePurpose is a one-sided bite's declared purpose: it removes, and
 // slot 0 deals damage equal to its power to the pick in the other slot
 // (#6700, #7099). It goes on a spell whose bite is the biter's power as it
-// stands, not on one that grows the biter first.
+// stands; one that grows the biter first is CounterThenBitePurpose.
 func BitePurpose() game.Purpose {
 	return game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Bites: true})}
+}
+
+// CounterThenBitePurpose is BitePurpose for a bite whose biter gets n
+// +1/+1 counters first (#8308): Felling Blow's "put a +1/+1 counter on
+// target creature you control. Then that creature deals damage equal to
+// its power to target creature you don't control" is 1.
+func CounterThenBitePurpose(n int) game.Purpose {
+	return game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, Bites: true, BiterCounters: n})}
 }
 
 // oneSidedBite is "target creature you control deals damage equal to

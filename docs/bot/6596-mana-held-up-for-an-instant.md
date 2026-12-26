@@ -97,6 +97,21 @@ phase, so it was held there for nothing, not even a lethal board; the hold now
 reads it from the hand. A shield that also declares `survive` or `protect`
 (Teferi's Protection) is left out. `BaselineConfig()` turns it off.
 
+**A held fog's blockers are the ones that stay home** (#8274,
+`fog_hold_blockers.go`, `Config.FogHoldSkipsAttackers`, on; the owner's
+decision of 2026-12-25). A main-phase hold asks `attackReach` before the
+bot's own combat, and attacking with its creatures leaves them tapped through
+every opponent's turn: at 12 life the bot read 19 opposing power as 11, tapped
+out for its commander over Riot Control, swung with all three creatures and
+died to the 19. Now, for the holds against an attack (`shieldHoldValue`,
+`halfLifeFogHold`, `attackBounceHoldValue`), a creature the bot can still
+attack with this turn (its first main phase or beginning of combat, untapped,
+not summoning sick, some power, no defender) and without vigilance is not a
+blocker; the half-blocked reading applies only when some other creature is
+home. After combat, and in every other reader of `attackReach`, every
+creature counts as before. `heuristic-without:FogHoldSkipsAttackers` is
+today's heuristic with the switch off; `BaselineConfig()` turns it off.
+
 `BaselineConfig()` turns both off; `heuristic-noholdup` seats today's
 heuristic without them. The measurement is in
 [the measurement](../bot-measurements/6596-mana-held-up-for-an-instant.md).

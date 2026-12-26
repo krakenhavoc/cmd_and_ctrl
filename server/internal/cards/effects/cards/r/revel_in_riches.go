@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "cc3fcd26-c088-4335-9a35-0e11019e3d5b",
 		Name:         "Revel in Riches",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Tokens: 1},
+		Purpose:      game.Purpose{Tokens: 1, WinsGame: &game.WinCondition{Kind: game.WinControlsAtLeast, N: 10, Type: "Treasure"}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.OldB11OpponentCreatureDied(ev, source, g)

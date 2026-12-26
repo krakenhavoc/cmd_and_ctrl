@@ -25,6 +25,7 @@ func init() {
 		OracleID:      "ef238ba8-acf0-4e62-9abd-5291886a32e8",
 		Name:          "Triskaidekaphile",
 		Completeness:  effects.CompletenessFull,
+		Purpose:       game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinHandExactly, N: 13}},
 		NoMaxHandSize: true,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginUpkeep, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

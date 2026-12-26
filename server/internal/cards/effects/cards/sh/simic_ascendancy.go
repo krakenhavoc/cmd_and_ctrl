@@ -27,6 +27,7 @@ func init() {
 		OracleID:     "57c1a98e-c4fb-4144-9e3e-d0fe6789ba26",
 		Name:         "Simic Ascendancy",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{WinsGame: &game.WinCondition{Kind: game.WinSelfCountersAtLeast, N: 20, Counter: effects.Cmdr2B23GrowthCounter}},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}{U}: Put a +1/+1 counter on target creature you control.",
 			Purpose: game.Purpose{Answers: game.AnswerPump},
