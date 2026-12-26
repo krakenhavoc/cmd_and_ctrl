@@ -740,9 +740,18 @@ func (j *heldJudge) judge(plan tapPlan, sources []tapSource) (heldScore, heldThr
 	snowPips := 0
 	var alone []heldCard
 	for _, h := range j.held {
-		if j.payable(h, out) {
+		ok := j.payable(h, out)
+		if ok {
 			sc.payable++
 			alone = append(alone, h)
+		}
+		// tap68 (#8560): a held ability adds no colour demand unless what
+		// this plan leaves could pay for it. Castle Ardenvale's {2}{W}{W}
+		// beside two Plains kept them back from a {1}{W}{U} and spent
+		// the only Forest, though neither payment leaves the ability
+		// payable. A card in hand still counts as before.
+		if !ok && h.abilitySource != uuid.Nil {
+			continue
 		}
 		for k, ok := range h.colors {
 			need[k] = need[k] || ok
