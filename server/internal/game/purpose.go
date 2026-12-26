@@ -210,6 +210,13 @@ type Purpose struct {
 	// target creature". A pick that is already untapped gains nothing
 	// from it, so a reader prices only the tapped ones.
 	UntapsTargets bool
+	// UntapGrowsArtifactCreature is set beside UntapsTargets on a row
+	// that also puts a +1/+1 counter on a pick that is an artifact
+	// creature (#7627): Tezzeret, Cruel Captain's "0: Untap target
+	// artifact or creature. If it's an artifact creature, put a +1/+1
+	// counter on it." Such a pick gains the counter even when it is
+	// already untapped; any other untapped pick gains nothing.
+	UntapGrowsArtifactCreature bool
 	// SelfMills is set on an activated row whose effect mills its
 	// controller's own library (#7175): Skola Grovedancer's "{2}{G}: Mill a
 	// card." 1. Not a payoff, but cards the library loses, which a nearly
@@ -3654,23 +3661,24 @@ func CardPurposeOfPtr(c *Card) Purpose {
 // them (split_fuse.go).
 func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 	out := Purpose{
-		Draws:               p.Draws + o.Draws,
-		DrawsIsX:            p.DrawsIsX || o.DrawsIsX,
-		HalvesX:             p.HalvesX || o.HalvesX,
-		DrawsCounted:        p.DrawsCounted,
-		DrawCountSubtype:    p.DrawCountSubtype,
-		DrawLosesLife:       p.DrawLosesLife || o.DrawLosesLife,
-		PileSplit:           p.PileSplit + o.PileSplit,
-		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
-		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
-		ControllerLosesLife: p.ControllerLosesLife + o.ControllerLosesLife,
-		UntapsLands:         p.UntapsLands || o.UntapsLands,
-		UntapsTargets:       p.UntapsTargets || o.UntapsTargets,
-		RefundsLands:        p.RefundsLands + o.RefundsLands,
-		ReturnsLandsToHand:  p.ReturnsLandsToHand + o.ReturnsLandsToHand,
-		SelfMills:           p.SelfMills + o.SelfMills,
-		MillPlan:            p.MillPlan || o.MillPlan,
-		ShieldsController:   p.ShieldsController || o.ShieldsController,
+		Draws:                      p.Draws + o.Draws,
+		DrawsIsX:                   p.DrawsIsX || o.DrawsIsX,
+		HalvesX:                    p.HalvesX || o.HalvesX,
+		DrawsCounted:               p.DrawsCounted,
+		DrawCountSubtype:           p.DrawCountSubtype,
+		DrawLosesLife:              p.DrawLosesLife || o.DrawLosesLife,
+		PileSplit:                  p.PileSplit + o.PileSplit,
+		EachPlayerDrawsX:           p.EachPlayerDrawsX || o.EachPlayerDrawsX,
+		EachPlayerDraws:            p.EachPlayerDraws + o.EachPlayerDraws,
+		ControllerLosesLife:        p.ControllerLosesLife + o.ControllerLosesLife,
+		UntapsLands:                p.UntapsLands || o.UntapsLands,
+		UntapsTargets:              p.UntapsTargets || o.UntapsTargets,
+		UntapGrowsArtifactCreature: p.UntapGrowsArtifactCreature || o.UntapGrowsArtifactCreature,
+		RefundsLands:               p.RefundsLands + o.RefundsLands,
+		ReturnsLandsToHand:         p.ReturnsLandsToHand + o.ReturnsLandsToHand,
+		SelfMills:                  p.SelfMills + o.SelfMills,
+		MillPlan:                   p.MillPlan || o.MillPlan,
+		ShieldsController:          p.ShieldsController || o.ShieldsController,
 		// Declared on the card alone, so at most one half has them.
 		EachPlayerReanimates:      p.EachPlayerReanimates + o.EachPlayerReanimates,
 		EachPlayerReanimatesMaxMV: max(p.EachPlayerReanimatesMaxMV, o.EachPlayerReanimatesMaxMV),

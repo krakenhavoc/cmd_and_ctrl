@@ -758,7 +758,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7627: an untap row's pick that is already untapped
 		// (untap_up_to.go).
 		if p.cfg.UntapPicksSkipUntapped && !across && src != nil {
-			rowTargets = st.dropUntappedPicks(rowPurpose(src, cp.AbilityIndex), rowTargets)
+			var idle bool
+			rowTargets, idle = st.untapRowPicks(p.cfg, m, rowPurpose(src, cp.AbilityIndex), rowTargets)
+			if idle {
+				return emptyActivation, "activate: every pick is untapped, the untap does nothing"
+			}
 		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).

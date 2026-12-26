@@ -164,6 +164,7 @@ PurposeView.team_pump_subtype
 PurposeView.team_subtype
 PurposeView.treasure_extra_mana
 PurposeView.unlocks_at_power
+PurposeView.untap_grows_artifact_creature
 PurposeView.untaps_lands
 PurposeView.untaps_targets
 PurposeView.upkeep_damage_each_player_grows
