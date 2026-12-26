@@ -33,6 +33,8 @@ func GodUnlessDevotion(color string) game.StaticAbility {
 		// #6659: what the card's purpose says of the gate.
 		DevotionGateColors:    color,
 		DevotionGateThreshold: 5,
+		// It applies to the God alone (#8383).
+		SelfOnly: true,
 		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 			// The colour is a word of the God's text (CR 612.2).
 			return target.InstanceID == source.InstanceID &&
@@ -102,6 +104,8 @@ func GodUnlessDevotionToColors(threshold int, colors ...string) game.StaticAbili
 		// #6659: what the card's purpose says of the gate.
 		DevotionGateColors:    strings.Join(colors, ""),
 		DevotionGateThreshold: threshold,
+		// It applies to the God alone (#8383).
+		SelfOnly: true,
 		AppliesTo: func(target *game.Card, g *game.Game, source *game.Card) bool {
 			if target.InstanceID != source.InstanceID {
 				return false

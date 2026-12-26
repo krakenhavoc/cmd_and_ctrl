@@ -31,6 +31,8 @@ func init() {
 				return effects.S82OldB400NonbasicLandTappedForMana(ev, g)
 			},
 			Key: "Burning Earth — deal 1 damage to that player",
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Damage: 1, Nonbasic: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DealDamage{Source: item.SourceCardID, Target: item.Trigger.Event.Actor, Amount: 1}.Apply(effects.NewContext(g, item))
 			},

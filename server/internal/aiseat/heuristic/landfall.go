@@ -223,7 +223,7 @@ func (st *state) expectedLandfalls(self *protocol.CardView) float64 {
 		drops += self.Purpose.ExtraLandDrops
 	}
 	now := st.landsThisTurn(self)
-	later := min(float64(hand-now)+millLandShare*landfallCastTurns, float64(drops*landfallCastTurns))
+	later := min(float64(hand-now)+st.libraryLandShare()*landfallCastTurns, float64(drops*landfallCastTurns))
 	return float64(now) + later
 }
 

@@ -36,6 +36,12 @@ a painland that makes its printed colour; since #6994 City of Brass is
 ranked with the painlands (its tap trigger deals the damage), and a
 Treasure under Goldspan Dragon pays alone with its two mana rather than
 beside a painland.
+Since #8386 and #8387 a land tap that another permanent or a face-up
+plane charges for is ranked by that charge: damage (Manabarbs, Tember
+City, Overabundance) as pain, and a land that is destroyed, returned or
+kept tapped (Price of Glory on another player's turn, Storm Cauldron, an
+opponent's Vorinclex or Mana Web) behind an untap it would miss. A Mind
+Stone then pays a `{1}` that such a land would have paid.
 Since #7919 a permanent booked for a colour that costs life (a painland,
 a Talisman, Grand Coliseum, Tarnished Citadel) pays with its painless {C}
 instead when another source the plan taps anyway makes that colour, so

@@ -24,6 +24,12 @@ func TestRidersGuardOnSlots(t *testing.T) {
 		{"the Ring on a spell's mode", effects.PurposeOnSpellMode, game.Purpose{RingTempts: 1}, ""},
 		{"amass when turned face up", effects.PurposeOnFaceUp, game.Purpose{Amass: 1}, ""},
 		{"learn on a triggered row", effects.PurposeOnTriggered, game.Purpose{Learn: 1}, "on a triggered row"},
+		// #8388: a discover on a row that fires at its controller's end
+		// step is priced per firing (Chimil); on any other triggered row
+		// it is still refused.
+		{"discover on an end-step row", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourEndStep, Discover: 5}, ""},
+		{"discover on an upkeep row", effects.PurposeOnTriggered, game.Purpose{Fires: game.FiresYourUpkeep, Discover: 5}, "on a triggered row"},
+		{"discover on a triggered row", effects.PurposeOnTriggered, game.Purpose{Discover: 5}, "on a triggered row"},
 		{"a negative scry", effects.PurposeOnCard, game.Purpose{Scry: -1}, "negative rider"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

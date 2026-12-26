@@ -119,6 +119,11 @@ type Policy struct {
 	// orderedTop is the card the policy last left on top of a library it
 	// put in order (Config.KeepOrderedTop, ordered_top_shuffle.go).
 	orderedTop *orderedTopMemo
+	// ownDeck is the seat's own decklist, as the runner handed it
+	// (SetOwnDeck, ADR 0247 §1), and ownDeckSeat the seat it is for. It
+	// is given, not learned, so Reset keeps it.
+	ownDeck     []aiseat.DeckCard
+	ownDeckSeat string
 	// libMarks is the bot's library count at its last few turns, the
 	// library clock (#6790, library_clock.go).
 	libMarks []libraryMark
@@ -227,6 +232,9 @@ type state struct {
 	// trimLethal is Config.TrimCountsLethalCombat under SearchLethal,
 	// for committedPower.
 	trimLethal bool
+	// ownLib is the bot's library as its own decklist reads it, or nil
+	// (Config.DrawsReadOwnLibrary, own_library.go, ADR 0247 §2).
+	ownLib *ownLibrary
 	// drawsPerTurn is nextTurnCards, the cards the bot draws a turn
 	// (#7633, draw_punisher_lethal.go).
 	drawsPerTurn float64
@@ -402,6 +410,8 @@ type state struct {
 	protectionEvades bool
 	// blockerBars is Config.ReadBlockerBars (#7550) for couldBlock.
 	blockerBars bool
+	// attackerBars is Config.ReadAttackerBars (#8392) for couldBlock.
+	attackerBars bool
 	// lifelinkBlocks is Config.LifelinkBlocks for the free functions
 	// that ask whether a swing kills a seat (lifelink_blocks.go).
 	lifelinkBlocks bool
@@ -442,6 +452,11 @@ type state struct {
 	// stackExileKnown is Config.StackExileIgnoresIndestructible for
 	// stackHarmToBesides (stack_doom.go, data70).
 	stackExileKnown bool
+	// pendingCombatRemoval is Config.PendingCombatRemoval for
+	// incomingCombatDamage (combat_removal_pending.go, #8380), and
+	// leaving the attackers it reads, built on first use.
+	pendingCombatRemoval bool
+	leaving              map[string]bool
 	// sacExiledTriggers is Config.SacrificeExiledTriggers for
 	// itemRemovesByExile (sacrifice_exiled.go, #6850).
 	sacExiledTriggers bool
@@ -535,6 +550,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if p.cfg.ReadComputedMana {
 		// #7249: a computed mana row reads as what it adds now.
 		in.View = withComputedMana(in.View, &p.computedMana)
+		if p.cfg.LandDropReadsComputedMana {
+			// judged84: and a land in the bot's own hand.
+			in.View = withComputedHandMana(in.View, in.Seat.String())
+		}
 	}
 	if !p.cfg.CombatReadsPrevention {
 		in.View = withoutDamageLimits(in.View)
@@ -579,6 +598,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		itemRemovalKnown:   p.cfg.ThreatReadsItemRemoval,
 		// data70 (stack_doom.go): an exile on the stack ignores indestructible.
 		stackExileKnown: p.cfg.StackExileIgnoresIndestructible,
+		// #8380 (combat_removal_pending.go).
+		pendingCombatRemoval: p.cfg.PendingCombatRemoval,
 		// #6850 (sacrifice_exiled.go).
 		sacExiledTriggers: p.cfg.SacrificeExiledTriggers,
 		// #6729 (trample.go).
@@ -617,7 +638,8 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		// #6723 (protection_evasion.go).
 		protectionEvades: p.cfg.ProtectionEvasion,
 		// #7550 (blocker_bars.go).
-		blockerBars: p.cfg.ReadBlockerBars,
+		blockerBars:  p.cfg.ReadBlockerBars,
+		attackerBars: p.cfg.ReadAttackerBars,
 		// #7270 (opponent_cards.go).
 		castsTheirCards:   p.cfg.CastSeesOpponentCards,
 		wardReadsRow:      p.cfg.WardCostReadsRow,
@@ -717,6 +739,7 @@ func (p *Policy) newState(in aiseat.Input) *state {
 		(len(v.Turn.Upcoming) == 0 || mainPhaseUpcoming(v))
 	st.pastTriggers = pastTriggers(v, st.myTurn, st.step, p.cfg.WaitPastGoadEnds)
 	p.noteLibrary(st)
+	st.ownLib = p.ownLibraryFor(st)
 	st.drawsPerTurn = p.nextTurnCards(st)
 	p.noteEnterPayoffs(st)
 	p.noteSecondCasts(st)
@@ -1005,6 +1028,11 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		d, plan = d2, nil
 	} else if d2, ok := p.drawForLandFirst(st, in.Moves, d, plan); ok {
 		// #7654 (draw_for_land.go): a land it finds pays for the cast.
+		d, plan = d2, nil
+	}
+	if d2, ok := p.clampKillBeforeCast(st, in.Moves, d, plan); ok {
+		// judged84 (clamp_before_cast.go): the killing equip first, when
+		// the cast is still paid for after it.
 		d, plan = d2, nil
 	}
 	if d2, ok := p.freeHandCastFirst(st, in.Moves, d, plan); ok {

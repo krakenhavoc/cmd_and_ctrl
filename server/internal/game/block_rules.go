@@ -81,6 +81,14 @@ type BlockRule struct {
 	Bar   BlockerBar
 	Binds func(g *Game, attacker, source *Card) bool
 
+	// AttackerBar is the barred set of a blocker-side Pair rule ("<the
+	// blockers BindsBlocker accepts> can't block creatures with power 2 or
+	// less") as data, and BindsBlocker the blockers it applies to, for the
+	// view (#8392, blocker_bars.go). BlockRuleBarringAttackers sets both
+	// and builds Pair from them.
+	AttackerBar  AttackerBar
+	BindsBlocker func(g *Game, blocker, source *Card) bool
+
 	// Count bounds how many creatures may block this attacker. Zero
 	// means "no bound" on either end, so a rule that only sets a
 	// maximum returns (0, n). The effective minimum over all rules is

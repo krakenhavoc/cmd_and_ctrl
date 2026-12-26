@@ -199,6 +199,7 @@ type crackMemoInputs struct {
 	cantLose                              bool
 	me                                    string
 	cmdr, menace, protection, blockerBars bool
+	attackerBars                          bool
 }
 
 // crackMemoEntry is one remembered answer.
@@ -218,6 +219,7 @@ func (st *state) crackMemo() *crackMemoState {
 		owner: st, view: st.view, cards: len(st.view.Battlefield.Cards), seat: st.seat, myEval: st.myEval,
 		life: st.myEval.Life, cantLose: st.myEval.CantLoseLife, me: st.me,
 		cmdr: st.crackCmdr, menace: st.menaceBlocks, protection: st.protectionEvades, blockerBars: st.blockerBars,
+		attackerBars: st.attackerBars,
 	}
 	if want.cards > 0 {
 		want.board = &st.view.Battlefield.Cards[0]

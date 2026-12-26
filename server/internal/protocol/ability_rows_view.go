@@ -52,6 +52,12 @@ type AbilityRowView struct {
 	// Innkeeper 1. Absent on every other row, and on one that makes them
 	// tapped or only if something holds.
 	EntersTreasures int `json:"enters_treasures,omitempty"`
+	// DeathTreasures is how many untapped Treasures a death_payoff row is
+	// sure to make for its controller each time it resolves
+	// (game.TriggeredAbility.DeathTreasures, judged84): Pitiless
+	// Plunderer 1. Absent on every other row, and on one that makes them
+	// tapped or only if something holds.
+	DeathTreasures int `json:"death_treasures,omitempty"`
 	// TapsArtifacts is on a static row that makes artifacts enter tapped
 	// (game.AbilityRow.TapsArtifacts, #7871): "all" (Root Maze) or
 	// "opponents", relative to the row's controller (Kismet). Absent on
@@ -154,7 +160,7 @@ func viewOfAbilityRowList(rows []game.AbilityRow) []AbilityRowView {
 	}
 	out := make([]AbilityRowView, len(rows))
 	for i, r := range rows {
-		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
+		out[i] = AbilityRowView{Kind: string(r.Kind), Label: r.Label, Purpose: viewOfPurpose(r.Purpose), Exert: string(r.Exert), Dies: r.Dies, DamagedPayoff: r.DamagedPayoff, Enters: r.Enters, Spent: r.Spent, HostTrigger: string(r.HostTrigger), EntersTreasures: r.EntersTreasures, DeathTreasures: r.DeathTreasures, TapsArtifacts: string(r.TapsArtifacts), SacrificeOutlet: r.SacrificeOutlet, StopsDeaths: viewOfDeathStop(r.StopsDeaths), Discounts: viewOfSpellDiscount(r.Discounts), GrantsKeywords: viewOfGrants(r.GrantsKeywords), LocksOpponentsOnYourTurn: r.LocksOpponentsOnYourTurn}
 	}
 	return out
 }

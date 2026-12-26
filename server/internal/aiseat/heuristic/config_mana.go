@@ -84,6 +84,16 @@ type ManaConfig struct {
 	// and the arena's `heuristic-computedmanablind`) such a row reads as
 	// one mana of no colour.
 	ReadComputedMana bool
+	// LandDropReadsComputedMana (judged84, computed_mana.go) reads the
+	// `produces_now` the server stamps on a land in the bot's own hand
+	// the same way, so a land drop is priced by the mana it would add
+	// once played: Urza's Mine beside an Urza's Tower and an Urza's
+	// Power-Plant (Omo's everything counters made Command Tower and an
+	// Island both) is two mana, and it pays for Benthic Anomaly this
+	// turn. Needs ReadComputedMana. Off (the baseline and
+	// `heuristic-without:LandDropReadsComputedMana`) a computed row in
+	// hand reads as one mana of no colour, and the Forest went first.
+	LandDropReadsComputedMana bool
 	// PriceControlTax (#7496, control_tax.go) weighs "an opponent gains
 	// control of this creature unless you sacrifice a land" (Custody
 	// Battle): the creature against the land and the next upkeep's. Off
@@ -522,6 +532,8 @@ func manaDefaults(c *ManaConfig) {
 	c.NinjutsuKeepsMana = true
 	// #7249: a computed mana row reads as what it adds now.
 	c.ReadComputedMana = true
+	// judged84: and a Tron piece in hand, priced as the land drop.
+	c.LandDropReadsComputedMana = true
 	// #7496: a creature an opponent takes unless a land goes.
 	c.PriceControlTax = true
 	// judged62: an equip paid with the Treasure it replaces.
@@ -640,6 +652,7 @@ func manaBaseline(c *ManaConfig) {
 	c.PriceNextSpellReductions = false
 	c.NinjutsuKeepsMana = false
 	c.ReadComputedMana = false
+	c.LandDropReadsComputedMana = false
 	c.PriceControlTax = false
 	c.EquipKeepsAttachedTreasure = false
 	c.EquipKeepsTreasureEquipment = false

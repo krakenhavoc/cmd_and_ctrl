@@ -50,6 +50,8 @@ func init() {
 				return effects.B20LandTappedForMana(ev, g) && ev.Actor != source.Controller
 			},
 			Key: "Vorinclex, Voice of Hunger — that land doesn't untap during its controller's next untap step",
+			// tap55 (#8386, #8387): the auto-tapper ranks this tap as it costs.
+			TapToll: game.TapToll{Loss: true, OpponentsOnly: true},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				land := item.Trigger.Event.Source
 				if land == uuid.Nil {

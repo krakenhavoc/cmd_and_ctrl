@@ -2833,6 +2833,17 @@ export interface BlockerBarView {
   amount?: number;
 }
 
+/**
+ * One blocker-side rule (#8392): `power_at_most` or `power_at_least`, the
+ * attackers this creature can't block by their power. A reader ignores a
+ * kind it doesn't know.
+ */
+export interface AttackerBarView {
+  kind: string;
+  /** The bound; 0 is sent. */
+  amount: number;
+}
+
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
 // a decimal-string ReplacementEffectID; label is the prompt copy
@@ -6798,6 +6809,11 @@ export interface CardView extends CastSurfaceView {
   // that bind this creature now. Comparisons of power only; for a bot's
   // attack pricing. Public; battlefield only.
   cant_be_blocked_by?: BlockerBarView[];
+  // #8392: the blocker-side rules that keep this creature from blocking
+  // attackers by their power (Sidar Kondo's "can't block creatures with
+  // power 2 or less" on each creature it binds). For a bot's attack
+  // pricing. Public; battlefield only.
+  cant_block_attackers?: AttackerBarView[];
   // S13.5 visual face-down flag (CR 708 — morph / manifest /
   // mutate-bottom, Necropotence's exile). Distinct from known_by_you:
   // a viewer who doesn't know a face-down card gets it redacted to
@@ -7435,6 +7451,9 @@ export interface AbilityRowView {
   // #7871: the untapped Treasures such a row is sure to make for its
   // controller (Prosperous Innkeeper). Bot data.
   enters_treasures?: number;
+  // judged84: the untapped Treasures a death-payoff row is sure to make
+  // each time it resolves (Pitiless Plunderer). Bot data.
+  death_treasures?: number;
   // #7871: on a static row that makes artifacts enter tapped: everyone's
   // (Root Maze) or its controller's opponents' (Kismet). Bot data.
   taps_artifacts?: "all" | "opponents";

@@ -69,7 +69,12 @@ func init() {
 				Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 					return src.Controller
 				},
-				Label: "Stridehangar Automaton: an additional Thopter",
+				// The extra Thopter, as the CR 616.1 suggestion and the
+				// trigger-order check read it (#8382): AppliesTo reads the
+				// creation's controller and templates alone.
+				Modification: game.ModifyAddTokens(effects.TokenCard("1/1 colorless Thopter artifact with flying"), 1),
+				ScalesOnly:   game.ScaledTokenCreation,
+				Label:        "Stridehangar Automaton: an additional Thopter",
 			},
 		},
 	})

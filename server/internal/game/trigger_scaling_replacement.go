@@ -56,10 +56,64 @@ func WatchOfScaledEvent(e ScaledEvent) EventKind { return scaledEventWatch[e] }
 // the rules flag's (markRulesLocked: an item that changes a permanent
 // bearing a replacement conflicts with every other item), and a control
 // change of the object an event names is a tie on that object.
+//
+// A token adder (ModifyAddTokens: Stridehangar Automaton's Thopter, Xorn's
+// Treasure; #8382) declaring ScaledTokenCreation is read past the same
+// way: it adds one fixed group to each creation it applies to, deciding
+// from that creation alone, so each item's creation gets the same extra
+// token in either order. The extra token is a permanent entering, which
+// the caller adds to the batch's entries (tokenAdderEntriesLocked), and
+// it must bring nothing onto the battlefield that reacts.
 func scalingReplacementSetAside(r *ReplacementEffect) bool {
-	if r.ScalesOnly == "" || r.Optional || !r.Modification.ScalesAmount() {
+	if r.ScalesOnly == "" || r.Optional {
+		return false
+	}
+	if !r.Modification.ScalesAmount() && !(r.ScalesOnly == ScaledTokenCreation && addedTokenInert(r.Modification)) {
 		return false
 	}
 	want, ok := scaledEventWatch[r.ScalesOnly]
 	return ok && len(r.Watches) == 1 && r.Watches[0] == want
+}
+
+// AddsTokens reports whether m appends a fixed group of a printed token
+// to a creation (ModifyAddTokens), and returns that token and how many.
+func (m ReplacementModification) AddsTokens() (Card, int, bool) {
+	if m.op != modificationAddTokens || m.token == nil || m.n < 1 {
+		return Card{}, 0, false
+	}
+	return *m.token, m.n, true
+}
+
+// addedTokenInert reports whether m adds a token that brings nothing onto
+// the battlefield that reads or changes the game (tokenTemplateInert) and
+// no keyword trigger: one that would watch the batch's own events.
+func addedTokenInert(m ReplacementModification) bool {
+	tok, _, ok := m.AddsTokens()
+	return ok && tokenTemplateInert(tok.TokenKey, false) && len(tokenKeywordWatches(tok.TokenKey, tok.Keywords)) == 0
+}
+
+// tokenAdderEntriesLocked is the permanents the battlefield's token adders
+// that reactorLocked reads past (#8382) can put onto the battlefield in a
+// batch that creates a token: each adder's token, under its controller,
+// as an entry filter must see it. Read for any batch that creates a
+// token, whoever creates it, which is wider than the adder's own filter
+// and so only ever costs a prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) tokenAdderEntriesLocked(emits map[EventKind]bool) []footprintEntry {
+	if !emits[EventTokenCreated] || CatalogReplacements == nil || g.Battlefield == nil {
+		return nil
+	}
+	var out []footprintEntry
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(c)) {
+			tok, _, adds := r.Modification.AddsTokens()
+			if !adds || !scalingReplacementSetAside(&r) {
+				continue
+			}
+			out = append(out, footprintEntry{controller: c.Controller, nonland: footprintTemplateNonland(tok), typeLine: tok.TypeLine, changeling: templateHasChangeling(tok)})
+		}
+	}
+	return out
 }

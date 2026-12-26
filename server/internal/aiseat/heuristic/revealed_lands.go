@@ -77,6 +77,10 @@ func (st *state) libraryLandEstimate() (lib, lands int) {
 	if lib <= 0 {
 		return 0, 0
 	}
+	// ADR 0247 §2: the bot's own decklist, where it has one.
+	if st.ownLib != nil {
+		return lib, st.ownLib.landCount()
+	}
 	seen, seenLands := 0, 0
 	count := func(cards []protocol.CardView, mine bool) {
 		for i := range cards {

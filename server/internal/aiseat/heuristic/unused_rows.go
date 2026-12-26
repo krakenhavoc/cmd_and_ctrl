@@ -165,7 +165,7 @@ func (p *Policy) freeCastTopValue(st *state, subtype string, maxMana int) float6
 	if st.seat != nil && st.seat.Library.Kind == "library" {
 		n = min(n, st.seat.Library.Count)
 	}
-	share := min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, 0.6)
+	share := st.spellShareOr(maxMana, min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, 0.6))
 	hit := 1 - math.Pow(1-share, float64(n))
 	return hit * (st.w.Hand + p.cfg.DiscoverPerMana*float64(maxMana))
 }
@@ -177,9 +177,9 @@ func (p *Policy) freeCastCountValue(st *state, n, maxMana int) float64 {
 	if st.seat != nil && st.seat.Library.Kind == "library" {
 		n = min(n, st.seat.Library.Count)
 	}
-	share, mana := uncappedSpellShare, uncappedFreeCastMana
+	share, mana := st.spellShareOr(-1, uncappedSpellShare), uncappedFreeCastMana
 	if maxMana > 0 {
-		share = min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, uncappedSpellShare)
+		share = st.spellShareOr(maxMana, min(cheapSpellShare*float64(maxMana)/freeCastBaseMana, uncappedSpellShare))
 		mana = maxMana
 	}
 	hit := 1 - math.Pow(1-share, float64(n))

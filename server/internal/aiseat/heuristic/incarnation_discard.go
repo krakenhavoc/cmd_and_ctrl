@@ -211,13 +211,8 @@ func (st *state) outletDiscards(pv *protocol.PurposeView, ap activateParams, inc
 	}
 	for _, id := range ap.ReturnIDs {
 		l := st.bf[id]
-		if l == nil || !isLand(l) {
+		if l == nil || !isLand(l) || hasNonbasicLandType(l) {
 			return false
-		}
-		for t := range nonbasicLandTypes {
-			if hasSubtype(l.TypeLine, t) {
-				return false
-			}
 		}
 	}
 	return true

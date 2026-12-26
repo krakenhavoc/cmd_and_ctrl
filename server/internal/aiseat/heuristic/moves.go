@@ -91,7 +91,9 @@ func (p *Policy) valueOf(st *state, m legal.Move) (float64, string) {
 		return millCostDeclined, "its mill would leave the library too short (#7175)"
 	}
 	if m.Cost == nil {
-		return v, reason
+		// #8391 (sacrifice_punisher_nocost.go): a Clue's crack carries
+		// no MoveCost, and its poison is charged all the same.
+		return p.uncostedSacrificePoison(st, m, v, reason)
 	}
 	if m.Cost.PhyrexianLife > 0 && st.myLife()-m.Cost.Life < st.lifeBar(phyrexianLifeFloor) {
 		return phyrexianLifeDeclined, "Phyrexian life would take it below the floor"
@@ -1352,7 +1354,7 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		}
 		// #8069: a token returned to pay the cost is gone
 		// (activation_return_cost.go).
-		v -= p.activationReturnCost(st, cp.ReturnIDs)
+		v -= p.activationReturnCost(st, rowAt(src, cp.AbilityIndex), cp.ReturnIDs)
 		// #1600: a permanent exiled to pay the cost leaves the board as
 		// surely as a sacrificed one, so it costs the same.
 		for _, id := range cp.ExilePermanentIDs {

@@ -22,7 +22,7 @@ func init() {
 		Name:         "Ironclaw Buzzardiers",
 		Completeness: effects.CompletenessFull,
 		BlockRules: []game.BlockRule{
-			effects.CantBlockAttackers(effects.OnSelf(), effects.OnMatching(effects.And(effects.Creature(), effects.PowerGE(2))),
+			effects.CantBlockAttackersPowerAtLeast(effects.OnSelf(), 2,
 				"it can't block creatures with power 2 or greater"),
 		},
 		Activated: []effects.ActivatedAbility{{

@@ -234,6 +234,12 @@ type TimingConfig struct {
 	// first (#8035, own_mana_spell.go). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:CastWaitsForOwnManaSpell`.
 	CastWaitsForOwnManaSpell bool
+	// CastWaitsForOwnRamp widens it again to the bot's own item that makes
+	// Treasures (Rain of Riches and its entry trigger) or untapped lands
+	// (Harrow) as it resolves (#8397, own_ramp.go). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CastWaitsForOwnRamp`.
+	CastWaitsForOwnRamp bool
 	// LoyaltyInEndStep lets a plus loyalty ability that costs nothing else
 	// clear LeftoverThreshold in an end step with an empty stack, where
 	// the turn's activation is otherwise lost (loyalty_eot.go, #6681).
@@ -311,6 +317,14 @@ type TimingConfig struct {
 	// bare +3.00 permanent, never cast in 22 offers. On in DefaultConfig;
 	// off in BaselineConfig.
 	PriceEndStepTokens bool
+	// PriceEndStepDiscover prices a triggered row that fires at the
+	// beginning of its controller's end step and declares a discover (no
+	// targets) over PriceEngineYield's window, one discover a turn at
+	// riders.go's price (end_step_discover.go, #8388). Off, the arena's
+	// `heuristic-without:PriceEndStepDiscover`, such a row yielded nothing
+	// and Chimil, the Inner Sun was a bare +2.90 permanent, never cast in
+	// 13 offers. On in DefaultConfig; off in BaselineConfig.
+	PriceEndStepDiscover bool
 	// HoldKeepsColours reads holdUp's "this turn's line leaves the held
 	// card payable" check with the held card's coloured symbols kept out
 	// of the line's payment, as KeepManaSources and the auto-tapper pay
@@ -406,6 +420,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CombatGrantWindows = true
 	// #8070: an end-step token maker's yield.
 	c.PriceEndStepTokens = true
+	// #8388: and an end-step discover's.
+	c.PriceEndStepDiscover = true
 	// #7269: a cast offered once is never held.
 	c.OnceOfferedCastsSkipHolds = true
 	// #8253: nor one whose grant ends this turn, on the bot's own turn.
@@ -454,6 +470,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnStack = true
 	// #8035: and for its own mana rock or dork spell.
 	c.CastWaitsForOwnManaSpell = true
+	// #8397: and for its own Treasure or untapped-land item.
+	c.CastWaitsForOwnRamp = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
 	// #6700: so do cycling and a cast another permanent gives flash.
@@ -508,6 +526,7 @@ func timingBaseline(c *TimingConfig) {
 	c.LeftoverRampSparesCreatures = false
 	c.CombatGrantWindows = false
 	c.PriceEndStepTokens = false
+	c.PriceEndStepDiscover = false
 	c.OnceOfferedCastsSkipHolds = false
 	c.TurnGrantsSkipHolds = false
 	c.HoldThroughEquip = false
@@ -532,6 +551,7 @@ func timingBaseline(c *TimingConfig) {
 	c.FetchForEndStepDraw = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnManaSpell = false
+	c.CastWaitsForOwnRamp = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false

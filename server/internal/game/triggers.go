@@ -214,6 +214,17 @@ type TriggeredAbility struct {
 	// that pays the same mana for nothing. Zero on every other row.
 	TapSelfDamage int
 
+	// TapToll declares, as data beside AppliesTo, that this row watches
+	// another player's or its own controller's permanent being tapped for
+	// mana and charges whoever tapped it: damage (Manabarbs, Tember City),
+	// or the permanent itself (Price of Glory destroys it, Storm Cauldron
+	// returns it, an opponent's Vorinclex keeps it tapped). The trigger is
+	// unchanged and still fires by its own AppliesTo; only the auto-tapper
+	// reads the toll, to rank such a source with the painlands or behind
+	// an untap it would miss (tap55, #8386, #8387). The zero value
+	// declares nothing.
+	TapToll TapToll
+
 	// CountersEventSpell declares, as data beside the Effect, that this
 	// row's effect counters the spell whose cast triggered it ("Whenever
 	// a player casts …, counter that spell": Chalice of the Void,
@@ -856,6 +867,14 @@ type TriggeredAbility struct {
 	// `ability_rows` entry for the bot, whose turn plan may spend that
 	// mana on its next cast (#7871). The engine never reads it.
 	EntersTreasures int
+	// DeathTreasures is how many untapped Treasures a death_payoff row
+	// (Purpose.DeathPayoff) makes for its controller each time it
+	// resolves, with no choice, target or condition (Pitiless Plunderer
+	// 1, judged84). ENGINE-OWNED, read off the row's Effect as
+	// EntersTreasures is (effects.classifyEntersTreasures). Projected
+	// onto the row's `ability_rows` entry for the bot, which may spend
+	// that mana after a death it causes. The engine never reads it.
+	DeathTreasures int
 
 	// TurnedUp marks a row that triggers only as its own object is turned
 	// face up, or as it enters or is turned face up (Ainok Survivalist,

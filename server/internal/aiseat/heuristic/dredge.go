@@ -190,7 +190,8 @@ func (p *Policy) millValue(st *state, dredged *protocol.CardView) float64 {
 		}
 	}
 	if n == 0 {
-		return millLandShare*p.cfg.FuelFloor + (1-millLandShare)*p.cfg.FuelIdle
+		share := st.libraryLandShare()
+		return share*p.cfg.FuelFloor + (1-share)*p.cfg.FuelIdle
 	}
 	return sum / float64(n)
 }
@@ -212,7 +213,7 @@ func (p *Policy) dredgedLandsValue(st *state, ch *protocol.PendingChoiceView, ca
 	if most <= 0 {
 		return 0
 	}
-	lands := millLandShare * float64(ch.Dredge)
+	lands := st.libraryLandShare() * float64(ch.Dredge)
 	for i := range st.seat.Graveyard.Cards {
 		if isLand(&st.seat.Graveyard.Cards[i]) {
 			lands++

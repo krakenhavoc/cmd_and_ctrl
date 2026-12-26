@@ -21,7 +21,9 @@ func init() {
 			Watches:   []game.EventKind{game.EventManaAbilityActivated},
 			AppliesTo: effects.S82OldB723TappedAnIsland,
 			Key:       "Scald — deal 1 damage to that player",
-			Effect:    effects.S82OldB723DamageThatPlayer(1),
+			// tap55 (#8386): the auto-tapper ranks this tap as pain.
+			TapToll: game.TapToll{Damage: 1, Subtype: "Island"},
+			Effect:  effects.S82OldB723DamageThatPlayer(1),
 		}},
 	})
 }
