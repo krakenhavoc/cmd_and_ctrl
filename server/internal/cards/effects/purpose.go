@@ -717,7 +717,7 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 		if slot != PurposeOnCard {
 			fail("sets WinsGame off the card — it is the card's alternate win (#8277)")
 		}
-		if msg := winConditionProblem(*w); msg != "" {
+		if msg := WinConditionProblem(*w); msg != "" {
 			fail(msg)
 		}
 	}
@@ -2544,9 +2544,9 @@ func oneLowerWord(s string) bool {
 	return s == strings.ToLower(s) && !strings.ContainsAny(s, " \t—")
 }
 
-// winConditionProblem is why a WinsGame declaration is refused, or ""
+// WinConditionProblem is why a WinsGame declaration is refused, or ""
 // (#8277).
-func winConditionProblem(w game.WinCondition) string {
+func WinConditionProblem(w game.WinCondition) string {
 	switch w.Kind {
 	case game.WinLifeAtLeast, game.WinGraveyardCreaturesAtLeast, game.WinControlsNamedAtLeast, game.WinHandExactly, game.WinPowerAtLeast:
 		if w.N <= 0 {
