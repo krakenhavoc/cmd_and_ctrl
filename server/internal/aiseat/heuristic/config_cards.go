@@ -351,6 +351,14 @@ type CardFlowConfig struct {
 	// proxy it had when it declared nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-nodrawcount`.
 	PriceCountedDraws bool
+	// PriceSubtypeCountedDraws prices a draw declared as a count of the
+	// permanents of a subtype its controller controls (DrawsCounted
+	// "subtype_you_control", subtype_draws.go, #8385) by the bot's tribe,
+	// the entering card among them, and casts the tribe first. Off
+	// (BaselineConfig and `heuristic-without:PriceSubtypeCountedDraws`)
+	// such a cast is priced as before the draw was declared: Champion of
+	// Dusk a flat body.
+	PriceSubtypeCountedDraws bool
 	// PriceSymmetricDraws prices a draw each player gets (Folio of
 	// Fancies, symmetric_draw.go, #6714): the bot's X by what its hand
 	// can use, each opponent's X as a gift at the opposition weights.
@@ -587,6 +595,8 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	// #6593: a draw of X, of a count or of a pile is priced by its
 	// cards, and a card past the hand-size room by a quarter.
 	c.PriceCountedDraws = true
+	// #8385: Champion of Dusk's Vampires.
+	c.PriceSubtypeCountedDraws = true
 	c.PriceDrawRoom = true
 	// #6714: a symmetric draw gives the opponents their cards too.
 	c.PriceSymmetricDraws = true
@@ -710,6 +720,7 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	c.DrawFitsMana = false
 	c.DrawKeepsInstants = false
 	c.PriceCountedDraws = false
+	c.PriceSubtypeCountedDraws = false
 	c.PriceSymmetricDraws = false
 	c.PriceFixedSymmetricDraws = false
 	c.PriceHalfXDraws = false

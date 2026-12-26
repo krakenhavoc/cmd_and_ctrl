@@ -127,8 +127,11 @@ type PurposeView struct {
 	// "creatures_with_plus_one_counter" (the creatures its controller
 	// controls with a +1/+1 counter: Armorcraft Judge, #6655) or
 	// "opponents_lost_life" (its opponents who lost life this turn:
-	// Kaito, Bane of Nightmares, #7620). Draws is then zero.
-	DrawsCounted string `json:"draws_counted,omitempty"`
+	// Kaito, Bane of Nightmares, #7620) or "subtype_you_control" (the
+	// permanents its controller controls of DrawCountSubtype: Champion of
+	// Dusk's Vampires, #8385). Draws is then zero.
+	DrawsCounted     string `json:"draws_counted,omitempty"`
+	DrawCountSubtype string `json:"draw_count_subtype,omitempty"`
 	// ManaCounted names what a spell that only adds mana, one amount for
 	// each, counts as it resolves (#7242): "creatures" (its controller's:
 	// Battle Hymn), "creature_cards_in_your_graveyard" (Songs of the
@@ -1910,6 +1913,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		Draws:                       p.Draws,
 		DrawsIsX:                    p.DrawsIsX,
 		DrawsCounted:                string(p.DrawsCounted),
+		DrawCountSubtype:            p.DrawCountSubtype,
 		ManaCounted:                 string(p.ManaCounted),
 		ManaCountSubtype:            p.ManaCountSubtype,
 		PileSplit:                   p.PileSplit,

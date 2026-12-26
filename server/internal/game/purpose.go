@@ -146,6 +146,9 @@ type Purpose struct {
 	// mode or an activated row (#6790: Garruk, Primal Hunter's −3,
 	// DrawCountGreatestPower).
 	DrawsCounted DrawCount
+	// DrawCountSubtype is the subtype DrawCountSubtypeYouControl counts
+	// ("Vampire", #8385). Empty for every other count.
+	DrawCountSubtype string
 	// EachPlayerDrawsX is set when each player, its controller among
 	// them, draws the announced X (#6714): Folio of Fancies' "{X}{X},
 	// {T}: Each player draws X cards". Draws is then zero. A reader
@@ -2120,6 +2123,11 @@ const (
 	// DrawCountOpponentsLostLife counts its controller's opponents who
 	// lost life this turn (#7620: Kaito, Bane of Nightmares' 0).
 	DrawCountOpponentsLostLife DrawCount = "opponents_lost_life"
+	// DrawCountSubtypeYouControl counts the permanents its controller
+	// controls with Purpose.DrawCountSubtype (#8385: Champion of Dusk's
+	// "where X is the number of Vampires you control", itself among them
+	// once it has entered).
+	DrawCountSubtypeYouControl DrawCount = "subtype_you_control"
 )
 
 // MillCount is Purpose.EachOpponentMillsCounted: what a counted mill of
@@ -3577,6 +3585,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		DrawsIsX:            p.DrawsIsX || o.DrawsIsX,
 		HalvesX:             p.HalvesX || o.HalvesX,
 		DrawsCounted:        p.DrawsCounted,
+		DrawCountSubtype:    p.DrawCountSubtype,
 		PileSplit:           p.PileSplit + o.PileSplit,
 		EachPlayerDrawsX:    p.EachPlayerDrawsX || o.EachPlayerDrawsX,
 		EachPlayerDraws:     p.EachPlayerDraws + o.EachPlayerDraws,
@@ -3799,7 +3808,7 @@ func (p Purpose) plus(o Purpose, leftClauses int) Purpose {
 		out.TokensPerControlled = o.TokensPerControlled
 	}
 	if out.DrawsCounted == "" {
-		out.DrawsCounted = o.DrawsCounted
+		out.DrawsCounted, out.DrawCountSubtype = o.DrawsCounted, o.DrawCountSubtype
 	}
 	if out.CreatureEnterPayoff == nil {
 		out.CreatureEnterPayoff = o.CreatureEnterPayoff
