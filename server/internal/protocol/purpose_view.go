@@ -866,6 +866,11 @@ type PurposeView struct {
 	// controller's devotion to these colour letters with it on the
 	// battlefield (#6724): Gray Merchant of Asphodel "B".
 	DevotionDrain string `json:"devotion_drain,omitempty"`
+	// SubtypeDrain: as it enters, each opponent loses X life, X the
+	// permanents of this subtype its controller controls, it among them,
+	// and its controller gains the life lost (#8385): Malakir Bloodwitch
+	// "Vampire".
+	SubtypeDrain string `json:"subtype_drain,omitempty"`
 	// EachPlayerLosesLifeShare: as it enters, each player, its controller
 	// among them, loses 1/N of their life, rounded up, N this number
 	// (#8333): Dire Fleet Ravager's 3.
@@ -1217,6 +1222,10 @@ func (p *PurposeView) Priced() bool {
 	// And a venture, by its own price (#8338, venture_value.go): the
 	// cast or the row keeps the price it had, and the room is added.
 	q.Ventures = 0
+	// And a drain counted by a subtype, by its own price (#8385,
+	// subtype_drain.go): the cast keeps the price it had, and the drain
+	// is added.
+	q.SubtypeDrain = ""
 	// And a hit's counted drain, by the casts that wait for it (#7631,
 	// graveyard_drain_first.go).
 	q.LoseLifeEachOpponentCounted = ""
@@ -2024,6 +2033,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		HalvesX:                     p.HalvesX,
 		Ventures:                    p.Ventures,
 		DevotionDrain:               p.DevotionDrain,
+		SubtypeDrain:                p.SubtypeDrain,
 		EachPlayerLosesLifeShare:    p.EachPlayerLosesLifeShare,
 		OpponentsCreaturesShrink:    p.OpponentsCreaturesShrink,
 		OpponentsCantBlock:          p.OpponentsCantBlock,

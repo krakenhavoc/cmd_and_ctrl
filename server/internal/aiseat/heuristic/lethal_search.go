@@ -499,6 +499,8 @@ func (p *Policy) killPieceOf(st *state, index int, m legal.Move, card *protocol.
 	}
 	// #6724: Gray Merchant's drain counts the bot's devotion with it.
 	k.eachOpp += p.devotionDrain(st, card)
+	// #8385: Malakir Bloodwitch's counts the bot's Vampires with it.
+	k.eachOpp += p.subtypeDrain(st, card)
 	for _, t := range cp.Targets {
 		if k.spares != "" && t.ID == k.spares {
 			// #7655: the bot's creature that deals the sweep's damage.

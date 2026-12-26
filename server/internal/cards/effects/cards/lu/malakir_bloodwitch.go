@@ -17,6 +17,10 @@ import (
 // gain is what the opponents really lost, told once every loss has settled
 // (Gray Merchant's shared drain).
 //
+// The card declares its drain as counted by Vampires you control
+// (#8385), so the bot prices a drain of one beside no other Vampire and
+// of five beside four, and casts the Vampires it can first.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -24,6 +28,7 @@ func init() {
 		Name:            "Malakir Bloodwitch",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", game.ProtectionFromColor("W")},
+		Purpose:         game.Purpose{SubtypeDrain: "Vampire"},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Malakir Bloodwitch — each opponent loses life equal to the number of Vampires you control and you gain the life lost",
 				func(g *game.Game, item *game.StackItem) error {

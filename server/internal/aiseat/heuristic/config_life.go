@@ -124,6 +124,14 @@ type LifeConfig struct {
 	// Off (the baseline and the arena's `heuristic-nodevotiondrains`)
 	// the drain is not seen, as before.
 	DevotionDrains bool
+	// PriceSubtypeDrains counts a permanent's enters drain by the
+	// permanents of a subtype the bot controls (Purpose.SubtypeDrain,
+	// Malakir Bloodwitch's Vampires), the entering card among them, in
+	// the drain's price and the kill search, and casts the tribe first
+	// (subtype_drain.go, #8385). Off (BaselineConfig and
+	// `heuristic-without:PriceSubtypeDrains`) the drain is not seen, as
+	// before it was declared.
+	PriceSubtypeDrains bool
 	// PriceLifeShareLoss prices a permanent whose enters effect makes
 	// each player lose a share of their life (Purpose.EachPlayerLosesLifeShare,
 	// Dire Fleet Ravager's third, #8333): each opponent's loss at
@@ -343,6 +351,8 @@ func lifeDefaults(c *LifeConfig) {
 	c.NextSpellLifeShare = 0.5
 	// #6724: Gray Merchant's drain is a kill on board.
 	c.DevotionDrains = true
+	// #8385: Malakir Bloodwitch's drain by the Vampires.
+	c.PriceSubtypeDrains = true
 	// #8333: Dire Fleet Ravager's third of each player's life.
 	c.PriceLifeShareLoss = true
 	// #6762: a locked life total and protection from everything.
@@ -432,6 +442,7 @@ func lifeBaseline(c *LifeConfig) {
 	c.PriceNextSpellLife = false
 	c.NextSpellLifeShare = 0
 	c.DevotionDrains = false
+	c.PriceSubtypeDrains = false
 	c.PriceLifeShareLoss = false
 	c.PunisherKillsSeat = false
 	c.LifeGainReadsLock = false

@@ -1263,6 +1263,14 @@ type Purpose struct {
 	// the reader counts. Refused off the card and on a letter outside
 	// WUBRG.
 	DevotionDrain string
+	// SubtypeDrain is set on a permanent whose enters effect makes each
+	// opponent lose X life, X the permanents of this subtype its
+	// controller controls, the permanent itself among them, and gives its
+	// controller the life lost that way (#8385): Malakir Bloodwitch
+	// "Vampire". Like DevotionDrain it names what the reader counts.
+	// Refused off the card and beside DevotionDrain or
+	// LoseLifeEachOpponentX.
+	SubtypeDrain string
 	// EachPlayerLosesLifeShare is set on a permanent whose enters effect
 	// makes each player, its controller among them, lose 1/N of their
 	// life, rounded up, N this number (#8333): Dire Fleet Ravager's 3.

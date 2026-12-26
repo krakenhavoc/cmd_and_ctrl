@@ -34,6 +34,9 @@ func (p *Policy) orderCountedDrawsLast(st *state, cands []*planCandidate) {
 		if len(c.adds) > 0 {
 			continue
 		}
+		if p.orderSubtypeDrainLast(st, c, cands) { // #8385
+			continue
+		}
 		ps := castPurpose(c.card, decode[castParams](c.move.Params))
 		if ps.drawsCounted == drawsSubtypeYouControl && !p.cfg.PriceSubtypeCountedDraws {
 			continue

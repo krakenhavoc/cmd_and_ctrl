@@ -5514,6 +5514,9 @@ export interface PurposeView {
   draws_counted?: string;
   // #8385: the subtype a "subtype_you_control" draw counts ("Vampire").
   draw_count_subtype?: string;
+  // #8385: an enters drain of each opponent counted by the permanents of
+  // this subtype its controller controls (Malakir Bloodwitch "Vampire").
+  subtype_drain?: string;
   // #7242: what a spell that only adds mana counts. Bot data.
   mana_counted?: string;
   mana_count_subtype?: string;
