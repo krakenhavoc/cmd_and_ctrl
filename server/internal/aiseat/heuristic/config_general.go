@@ -43,6 +43,15 @@ type GeneralConfig struct {
 	// no teams it changes nothing. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
 	TeamAware bool
+	// ArchenemyTeam, with TeamAware, plays an Archenemy table (ADR 0231,
+	// GameView.archenemy) as a team game (#8582, archenemyTeams in
+	// teams.go): the archenemy's opponents are one team (ADR 0231 owner
+	// answer Q4(b)), so each takes the archenemy as its only opponent and
+	// never attacks, burns or targets another with harm. They share no
+	// life and no turns. Off, they play free-for-all, as before: 33 of 36
+	// arena games went to the archenemy. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:ArchenemyTeam`.
+	ArchenemyTeam bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -572,6 +581,7 @@ func generalDefaults(c *GeneralConfig) {
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
 	c.TeamAware = true
+	c.ArchenemyTeam = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -678,6 +688,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
 	c.TeamAware = false
+	c.ArchenemyTeam = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

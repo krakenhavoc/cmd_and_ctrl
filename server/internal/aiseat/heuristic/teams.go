@@ -37,37 +37,78 @@ import (
 // Everything reads protocol.GameView; nothing imports internal/game
 // (AGENTS.md §5).
 
-// teamOf is seat id's team on the wire, 0 for none or an unknown seat.
-func teamOf(v *protocol.GameView, id string) int {
-	if v == nil || id == "" {
-		return 0
-	}
-	for i := range v.Seats {
-		if v.Seats[i].ID == id {
-			return v.Seats[i].Team
-		}
-	}
-	return 0
-}
-
-// teamMates is the set of me's teammates: the other seats on me's team.
-// Nil at a table with no teams.
-func teamMates(v *protocol.GameView, me string) map[string]bool {
-	t := teamOf(v, me)
+// matesIn is the set of me's teammates under the team map teams (seat
+// ID to team), nil when me has no team or no teammate.
+func matesIn(teams map[string]int, me string) map[string]bool {
+	t := teams[me]
 	if t == 0 {
 		return nil
 	}
 	var out map[string]bool
-	for i := range v.Seats {
-		s := &v.Seats[i]
-		if s.ID != me && s.Team == t {
+	for id, tt := range teams {
+		if id != me && tt == t {
 			if out == nil {
 				out = map[string]bool{}
 			}
-			out[s.ID] = true
+			out[id] = true
 		}
 	}
 	return out
+}
+
+// archenemyTeams is an Archenemy table's teams read off the wire
+// (GameView.archenemy, ADR 0231, #8582, Config.ArchenemyTeam): the
+// archenemy is team 1, alone, and every other seat team 2. Owner
+// answer Q4(b) to ADR 0231 makes the archenemy a team member's only
+// opponent: the other players play as one team against the archenemy.
+// Nil at a table that is not playing Archenemy, or
+// one whose wire already carries teams (PlayerView.Team), which win.
+//
+// These teams share no life and no turns (ADR 0231 §6 builds neither),
+// so st.sharedTeams stays false and only the opponent relation moves:
+// the archenemy's opponents never attack, burn or target one another
+// with harm, and rank, race and plan against the archenemy alone. The
+// engine still offers an attack at a teammate until ADR 0231's team map
+// (slice 2b) lands; withoutTeamAttackMoves drops it.
+func archenemyTeams(v *protocol.GameView) map[string]int {
+	if v == nil || v.Archenemy == nil || v.Archenemy.Archenemy == "" {
+		return nil
+	}
+	found := false
+	for i := range v.Seats {
+		if v.Seats[i].Team != 0 {
+			return nil
+		}
+		if v.Seats[i].ID == v.Archenemy.Archenemy {
+			found = true
+		}
+	}
+	if !found {
+		return nil
+	}
+	out := make(map[string]int, len(v.Seats))
+	for i := range v.Seats {
+		if id := v.Seats[i].ID; id == v.Archenemy.Archenemy {
+			out[id] = 1
+		} else {
+			out[id] = 2
+		}
+	}
+	return out
+}
+
+// tableTeams is the team map the bot plays by: the wire's
+// PlayerView.Team (Two-Headed Giant, with shared life and turns, so
+// shared is true), else, with archenemy set, an Archenemy table's
+// (archenemyTeams, shared false). Nil at a free-for-all table.
+func tableTeams(v *protocol.GameView, archenemy bool) (teams map[string]int, shared bool) {
+	if t := seatTeams(v); t != nil {
+		return t, true
+	}
+	if archenemy {
+		return archenemyTeams(v), false
+	}
+	return nil, false
 }
 
 // mate reports whether seat id is the bot's teammate (never the bot
@@ -89,6 +130,9 @@ func (st *state) sameTeam(a, b string) bool {
 // seatTeams is every seat's team off the wire, nil at a table with none.
 func seatTeams(v *protocol.GameView) map[string]int {
 	var out map[string]int
+	if v == nil {
+		return nil
+	}
 	for i := range v.Seats {
 		if s := &v.Seats[i]; s.Team != 0 {
 			if out == nil {
@@ -108,9 +152,16 @@ func (st *state) ally(id string) bool {
 // atUs reports whether an attack aimed at target takes the bot's life:
 // it is aimed at the bot, or, under a team's shared life total (CR
 // 810.4, 810.9), at its teammate. A planeswalker's or battle's ID is
-// neither.
+// neither. An Archenemy team shares no life (st.sharedTeams false).
 func (st *state) atUs(target string) bool {
-	return target != "" && (target == st.me || st.mates[target])
+	return target != "" && (target == st.me || (st.sharedTeams && st.mates[target]))
+}
+
+// shareTeam reports whether seats a and b are different players of one
+// team that shares its turns and its blocks (Two-Headed Giant, CR 805.4,
+// 805.10d). An Archenemy team shares neither.
+func (st *state) shareTeam(a, b string) bool {
+	return st.sharedTeams && st.sameTeam(a, b)
 }
 
 // mateCard reports whether permanent c is controlled by the bot's
@@ -147,9 +198,10 @@ func (st *state) teamAttackTarget(target string) bool {
 // offers none; this is the bot's own guarantee that it never swings at
 // its teammate, whatever a view or an older server offers. It reads the
 // view alone, before any state is built.
-func withoutTeamAttackMoves(in aiseat.Input) (aiseat.Input, []int) {
+func withoutTeamAttackMoves(in aiseat.Input, archenemy bool) (aiseat.Input, []int) {
 	me := in.Seat.String()
-	mates := teamMates(&in.View, me)
+	teams, _ := tableTeams(&in.View, archenemy)
+	mates := matesIn(teams, me)
 	if len(mates) == 0 {
 		return in, nil
 	}
@@ -202,5 +254,5 @@ func (st *state) isActive(id string) bool {
 	if as < 0 || as >= len(v.Seats) {
 		return false
 	}
-	return v.Seats[as].ID == id || st.sameTeam(v.Seats[as].ID, id)
+	return v.Seats[as].ID == id || st.shareTeam(v.Seats[as].ID, id)
 }

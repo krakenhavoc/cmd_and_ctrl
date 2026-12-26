@@ -46,3 +46,31 @@ A head to head of `heuristic,heuristic,heuristic-without:TeamAware,heuristic-wit
 is two seats with the switch against two without. Decks follow their spec, so
 play each lineup twice, as `a,a,b,b` and as `b,b,a,a`, on the same seeds. The
 numbers are on #8521.
+
+## At an Archenemy table (#8582)
+
+At an Archenemy table ([ADR 0231](../decisions/0231-archenemy-as-a-table-option.md))
+the wire carries no `team`, and the heuristic played free-for-all: the
+archenemy's two opponents attacked and burned each other nearly as hard as
+the archenemy, which won 33 of 36 of data117's arena games.
+
+**`Config.ArchenemyTeam`** (with `TeamAware`; `archenemyTeams` and
+`tableTeams` in `teams.go`; without it: `heuristic-without:ArchenemyTeam`)
+reads `GameView.archenemy` and plays the table as two teams: the archenemy
+alone, and everyone else (owner answer Q4(b): a team member's only opponent is
+the archenemy). A wire that carries `team` wins. Everything in the opponent
+and target list above applies. The life and block rows don't: ADR 0231 §6
+builds no shared life and no shared turns, so `st.sharedTeams` is false,
+`atUs` reads only the bot, and `isActive`, `defenderBlockers` and
+`beforeMyUntap` read only the bot's own seat (`shareTeam`). The archenemy
+itself has no teammate and plays as before.
+
+Until ADR 0231's engine team map (slice 2b) lands, the engine still offers an
+attack at a teammate. `withoutTeamAttackMoves` drops it, except when every
+offered move is one (an attack the rules require, such as a goaded creature's).
+
+`boteval arena --archenemy 1 --rotate`
+measures it. Chair 1 is the archenemy,
+and the per-seat pressure in `games.jsonl` splits attacks and damage into
+archenemy → others, others → archenemy and others → each other. The numbers
+are on #8582.

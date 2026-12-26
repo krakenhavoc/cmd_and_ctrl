@@ -217,7 +217,7 @@ func (t *TableThreat) sorted() []*SeatThreat {
 func (st *state) table() *TableThreat {
 	if st.threat == nil {
 		// Config.TeamAware (teams.go): st.mates is nil with it off.
-		st.threat = st.w.Table.assess(st.view, st.evals, st.me, st.mates != nil)
+		st.threat = st.w.Table.assess(st.view, st.evals, st.me, st.teams)
 	}
 	return st.threat
 }
@@ -262,28 +262,24 @@ var evasiveKeywords = []string{"flying", "menace", "trample", "shadow", "horsema
 // AssessTable builds the threat model for `me` from the view and the
 // SeatEvals Evaluate made of it.
 //
-// At a team table (PlayerView.Team, teams.go) a seat's teammates are not
+// At a team table (PlayerView.Team, or an Archenemy table's teams:
+// tableTeams, teams.go) a seat's teammates are not
 // its opponents (CR 102.3): Ranked leaves out me's teammates, a seat's
 // Clock is against the other team, and a commander's damage to a
 // teammate of its owner is not counted.
 func (tw TableWeights) AssessTable(v *protocol.GameView, evals map[string]*SeatEval, me string) *TableThreat {
-	return tw.assess(v, evals, me, true)
+	teams, _ := tableTeams(v, true)
+	return tw.assess(v, evals, me, teams)
 }
 
-// assess is AssessTable, reading the teams only when teams is set.
-func (tw TableWeights) assess(v *protocol.GameView, evals map[string]*SeatEval, me string, teams bool) *TableThreat {
+// assess is AssessTable under the team map teams (seat ID to team, nil
+// at a free-for-all table or with Config.TeamAware off).
+func (tw TableWeights) assess(v *protocol.GameView, evals map[string]*SeatEval, me string, teams map[string]int) *TableThreat {
 	t := &TableThreat{Me: me, Seats: map[string]*SeatThreat{}, margin: tw.ArchenemyMargin}
 	if v == nil {
 		return t
 	}
-	team := map[string]int{}
-	if teams {
-		for i := range v.Seats {
-			if s := &v.Seats[i]; s.Team != 0 {
-				team[s.ID] = s.Team
-			}
-		}
-	}
+	team := teams
 	// mates reports whether a and b are different seats of one team.
 	mates := func(a, b string) bool {
 		return a != b && team[a] != 0 && team[a] == team[b]

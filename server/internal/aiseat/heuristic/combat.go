@@ -843,7 +843,7 @@ func defenderBlockers(st *state, seat string) []*protocol.CardView {
 	var out []*protocol.CardView
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if (c.Controller == seat || st.sameTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
+		if (c.Controller == seat || st.shareTeam(c.Controller, seat)) && isCreature(c) && !c.Tapped {
 			out = append(out, c)
 		}
 	}
