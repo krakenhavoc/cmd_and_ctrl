@@ -651,6 +651,18 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 ---
 
+### Amendment 2026-12-26: a {2/R} pip paid as {2} by lands a held card can spare ([#8566](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8566))
+
+**Why.** Plains, Plains, Mountain and Island paid {2/R} with the Mountain beside a held {W}{R} instant, so the held card couldn't be cast; Plains and Island pay the pip as {2} (CR 107.4e) and keep it. The held cards' climb left the Mountain out, the planner paid {2} with the first two lands it found, the two Plains, and that scored no better, so the climb never moved. #7675's retry solves the pip as generic only when the plan spends a dear source. Board order decided it: with the Island first the first plan was already right (tap66).
+
+**What changes.** `twobridHeldLocked` (`autotap_twobrid_held.go`) runs in `keepHeldCardsLocked` just before #7038's one-more-tap step, only when a held card is still unpayable that the untapped board could pay for and the cost has a two-mana hybrid pip. It solves each choice of those pips as two generic apiece, climbs each plan for the held cards, and takes one only when strictly more held cards stay payable, under #7038's bound: one permanent more than the first plan at most, and nothing dearer. Between such plans the one that taps less wins, then the usual order.
+
+**Never weaker or stronger.** Ordering only. A {2/R} pip paid with two mana of any type is a legal payment, and `planFundsLocked` carries the plan out on a clone first. With nothing held, or a held card two extra taps would save, the pip is paid as before.
+
+**Back-outs** are in `cards/effects/tests/m/mana_twobrid_held_test.go`. Without the step the "issue's order", "Mountain first" and "beside Mana Confluence" rows of `TestAutoTapPaysATwobridPipAsGenericToKeepAHeldCard` fail. The "Island first" row and `TestAutoTapTwobridHeldIsBounded` are the guards.
+
+---
+
 ### Amendment 2026-12-22: a plan whose every entry is dear ([#7246](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7246))
 
 **Why.** Beside Goldspan Dragon the auto-tapper paid City of Brass's point of life where a land that costs nothing, or a Treasure's second mana, pays the same. Obelisk Spider {1}{B}{G} (seed 45103 r7) was paid with City of Brass, Sulfurous Springs' {B} and a Treasure's one mana, two life, where the Treasure's two and one of the lands pay for one. Every entry of that plan is dear, and `fewerBesideDearLocked` returned early on such a plan, so the change above (#7145), which lets it leave a painful entry out, never ran. Deathbloom Ritualist {3}{B}{G} (seed 49904 r8, and Rendmaw 49908 r6) paid City of Brass beside two Treasures and an untapped Overgrown Tomb; #7145's change already pays those with the Tomb.

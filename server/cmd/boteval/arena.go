@@ -117,6 +117,10 @@ type arenaFlags struct {
 	// (ADR 0248, #8521): --seats' first two specs one team, the last two
 	// the other.
 	twoHeadedGiant bool
+	// archenemy is the table's Archenemy option (ADR 0231): 0 off, -1 a
+	// random seat, 1..seats the chair that plays the archenemy, with the
+	// dump's schemes as its scheme deck.
+	archenemy int
 
 	// needsModel and needsIndex are conclusions parse drew, kept so
 	// the caller does not re-derive them.
@@ -163,6 +167,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	format := fs.String("format", "", "the table's format (ADR 0222 §1): empty for Commander, or a format name such as oathbreaker (ADR 0249), whose games need decks of that format")
 	twoHeadedGiant := fs.Bool("two-headed-giant", false, "play every game as a Two-Headed Giant table (CR 810, ADR 0248): four seats, the first two specs one team and the last two the other in every game (--rotate swaps the teams' sides and chairs), pressure recorded, and the team tally and teammate fire in the report")
 	planechase := fs.Bool("planechase", false, "play every game as a Planechase table (ADR 0216): the table's Planechase option on, and the communal planar deck drawn from the dump's planes and phenomena, as the live server does. Needs --dump")
+	archenemy := fs.Int("archenemy", 0, "play every game as an Archenemy table (ADR 0231): 0 off, -1 a random seat, or the 1-based chair that is the archenemy (with --rotate every contestant takes it in turn), its scheme deck dealt from the dump's schemes as the live server does. Needs --dump")
 	pressure := fs.Bool("pressure", false, "record per-seat pressure (#8030): each turn's attacks, damage, life loss, removal and targeting by source and victim seat, beside both threat reads' leader, in games.jsonl; `boteval pressure` sums it")
 	autopass := fs.Bool("autopass", false, "measure smart auto-pass (#4734 slice 8): read every priority window through the browser's rule at the default settings and report stops, passes, false stops and missed answers by window kind")
 	// One line per variant, off the --seats line above: every bot change edits
@@ -188,7 +193,7 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 		stall: *stall, maxThink: *maxThink, think: *think, maxTokens: *maxTokens, blockGrace: *blockGrace, minThink: *minThink, out: *out2,
 		decLog: *decLog, decMode: *decMode,
 		replays: *replays, note: *note, printMD: *printMD, printJSON: *printJSON, autopass: *autopass, pressure: *pressure, oracleText: *oracleText,
-		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant,
+		planechase: *planechase, format: *format, twoHeadedGiant: *twoHeadedGiant, archenemy: *archenemy,
 	}
 	var err error
 	if a.seats, err = parseSeats(*seats); err != nil {
@@ -217,6 +222,11 @@ func parseArenaFlags(args []string, out io.Writer) (*arenaFlags, error) {
 	a.needsIndex = a.needsIndex || a.oracleText
 	// --planechase reads its planar deck from the same index.
 	a.needsIndex = a.needsIndex || a.planechase
+	// --archenemy deals its scheme deck from the same index.
+	a.needsIndex = a.needsIndex || a.archenemy != 0
+	if a.archenemy < -1 || a.archenemy > len(a.seats) {
+		return nil, fmt.Errorf("--archenemy %d: want 0 (off), -1 (random) or a chair 1..%d", a.archenemy, len(a.seats))
+	}
 
 	a.endpoint = firstNonEmpty(*endpoint, os.Getenv(model.EnvOpenAIEndpoint))
 	a.modelID = firstNonEmpty(*modelID, os.Getenv("CMDCTRL_BOT_MODEL"))
@@ -366,7 +376,7 @@ func (a *arenaFlags) config(idx *cards.Index, client model.Client, dl *decisionl
 		Temperature: a.temperature,
 		Models:      tiers.Models{Routine: a.modelID, Frontier: a.frontier},
 		DecisionLog: dl, Log: log, Autopass: a.autopass, Pressure: a.pressure,
-		Planechase: a.planechase, Format: game.Format(a.format), TwoHeadedGiant: a.twoHeadedGiant,
+		Planechase: a.planechase, Format: game.Format(a.format), TwoHeadedGiant: a.twoHeadedGiant, Archenemy: a.archenemy,
 	}
 	// botarena.Config.Runner's zero BlockGrace means "production's
 	// 4s", so an operator asking for none has to be spelled with a
@@ -458,6 +468,14 @@ func runArena(args []string) int {
 		}
 		installPlanarCards(idx)
 		say(progress, "planechase: on, with the dump's planes as the communal planar deck (ADR 0216)\n")
+	}
+	if a.archenemy != 0 {
+		if idx == nil {
+			fmt.Fprintln(os.Stderr, "boteval arena: --archenemy needs a Scryfall dump: pass --dump or set CMDCTRL_SCRYFALL_DUMP")
+			return 2
+		}
+		installSchemeCards(idx)
+		say(progress, "archenemy: chair %d, with the dump's schemes as the scheme deck (ADR 0231)\n", a.archenemy)
 	}
 
 	started := time.Now().UTC()

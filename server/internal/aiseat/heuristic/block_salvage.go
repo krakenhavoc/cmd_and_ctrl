@@ -56,6 +56,15 @@ func (p *Policy) blockSalvage(st *state, atk *protocol.CardView, have, gang, add
 	if s := lost - st.w.Hand; s > 0 && gangKills(atk, gang) && !gangKills(atk, have) && p.handGrantSaves(st, atk, adding[0]) {
 		return v + s, why + ", saved by a spell in hand"
 	}
+	// #8565 (Config.BlockPumpKills, block_pump_kill.go): a pump that
+	// saves the blocker and makes the kill.
+	if len(have) == 0 && !gangKills(atk, gang) {
+		if kv, ok := p.pumpKillValue(st, atk, adding[0]); ok {
+			if s := lost + kv - st.w.Hand; s > 0 {
+				return v + s, why + ", kills with a pump in hand"
+			}
+		}
+	}
 	return v, why
 }
 
@@ -112,7 +121,7 @@ func (p *Policy) handGrantSaves(st *state, atk, b *protocol.CardView) bool {
 			continue
 		}
 		e := (*c.Purpose.Targets)[0]
-		if e.UntilEndOfTurn != targetBenefit || e.Pump == nil || !grantOutlasts(b, e.Pump, []*protocol.CardView{atk}, combatPower(atk)) {
+		if e.UntilEndOfTurn != targetBenefit || e.Pump == nil || !grantOutlasts(b, e.Pump, []*protocol.CardView{atk}, p.grantDamage(atk)) {
 			continue
 		}
 		if c.LegalTargets == nil || !slices.Contains(c.LegalTargets.Cards, b.InstanceID) {

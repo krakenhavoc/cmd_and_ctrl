@@ -108,6 +108,9 @@ func (st *state) counterThreatOf(cfg Config, c *protocol.CardView) (v float64, w
 					continue
 				}
 				v += st.permanentValue(bc)
+				// #8568 (counter_commander.go): and, for its own
+				// commander, the command zone's price.
+				v += st.counterCommanderSave(cfg, c, item, bc, ref.Slot)
 				if cfg.CounterReadsYield {
 					// #7204: Doom Blade at the bot's Consecrated Sphinx
 					// takes the cards it would draw, not only a 4/6.

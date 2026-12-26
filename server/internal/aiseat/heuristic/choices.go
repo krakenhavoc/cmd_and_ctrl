@@ -211,6 +211,10 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.clashKeepValue(st, ch, cp.OptionIndex); ok {
 			return v, why
 		}
+		// #8569: mutate's "over or under" (mutate_pick.go).
+		if v, why, ok := p.mutateOverUnderValue(st, ch, cp.OptionIndex); ok {
+			return v, why
+		}
 		// #8112: "choose one of those rolls to ignore" (dice_ignore.go).
 		if v, why, ok := st.diceIgnoreValue(p.cfg, ch, cp.OptionIndex); ok {
 			return v, why

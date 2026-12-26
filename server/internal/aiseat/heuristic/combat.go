@@ -458,6 +458,11 @@ func (p *Policy) decideAttack(st *state, moves []legal.Move) (aiseat.Decision, b
 			return d, true
 		}
 	}
+	// #3615 judged99: two or more kills past every blocker are declared
+	// as the assignment that makes the most of them (lethal_assign.go).
+	if d, ok := p.assignedKill(st, moves, secured); ok {
+		return d, true
+	}
 	// #6970: a kill its defender can still answer keeps the spare
 	// attackers as margin (lethal_push.go).
 	if seat := p.answerableKill(st, secured, push); seat != "" && (keepHome == 0 || bodies > keepHome) {

@@ -22,3 +22,18 @@ func setPlanechase(g *game.Game, on bool) error {
 	}
 	return nil
 }
+
+// setArchenemy applies Config.Archenemy to a game still in its lobby, as
+// the table option would (ADR 0231). Zero changes nothing.
+func setArchenemy(g *game.Game, v int) error {
+	if v == 0 {
+		return nil
+	}
+	if len(g.Seats) == 0 {
+		return errors.New("botarena: archenemy: no seat to set it")
+	}
+	if err := g.UpdateSettings(g.Seats[0].ID, game.SettingsPatch{Archenemy: &v}); err != nil {
+		return fmt.Errorf("botarena: archenemy: %w", err)
+	}
+	return nil
+}

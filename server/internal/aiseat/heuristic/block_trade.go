@@ -154,7 +154,7 @@ func (p *Policy) trickRisk(st *state, atk *protocol.CardView, gang, adding []*pr
 		return 0
 	}
 	lost := p.blockLosses(st, atk, gang)
-	dmg := combatPower(atk)
+	dmg := p.grantDamage(atk) // #8564: both of a double striker's hits
 	v := 0.0
 	for _, b := range adding {
 		if containsCard(lost, b) {

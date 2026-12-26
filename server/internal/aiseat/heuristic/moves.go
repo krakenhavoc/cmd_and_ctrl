@@ -758,12 +758,21 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7627: an untap row's pick that is already untapped
 		// (untap_up_to.go).
 		if p.cfg.UntapPicksSkipUntapped && !across && src != nil {
-			rowTargets = st.dropUntappedPicks(rowPurpose(src, cp.AbilityIndex), rowTargets)
+			var idle bool
+			rowTargets, idle = st.untapRowPicks(p.cfg, m, rowPurpose(src, cp.AbilityIndex), rowTargets)
+			if idle {
+				return emptyActivation, "activate: every pick is untapped, the untap does nothing"
+			}
 		}
 		// #7022: a steal from the opponent the attack kills this turn
 		// (owner_leaves.go).
 		if row := rowAt(src, cp.AbilityIndex); !across && row != nil && stealLabel(row.Label) && p.onlyDoomedSteals(st, rowTargets) {
 			return valueInResponse, "steal: it leaves with its owner this turn"
+		}
+		// #8570: a steal row at a permanent the bot already controls
+		// (own_steal.go).
+		if !across && p.stealRowOnlyOwn(st, rowAt(src, cp.AbilityIndex), cp.Targets) {
+			return emptyActivation, "activate: it steals only what we already control"
 		}
 		// #6715, #6763: "+X/+X or -X/-X" prices an opposing creature
 		// only when -X/-X kills it (target_outcomes.go).

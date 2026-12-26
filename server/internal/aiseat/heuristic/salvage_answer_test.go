@@ -13,8 +13,14 @@ import (
 // data31, #7324, salvage_answer.go): Pongify does not salvage the bot's
 // own commander from a removal spell the bot can counter.
 
+// CounterSavesCommander (#8568) is off too: it prices the counter at
+// the commander's tax, which by itself also beats the salvage, and this
+// test is about SalvageYieldsToOwnAnswer.
 func salvageOverAnswer() *heuristic.Policy {
-	return withConfig(func(c *heuristic.Config) { c.SalvageYieldsToOwnAnswer = false })
+	return withConfig(func(c *heuristic.Config) {
+		c.SalvageYieldsToOwnAnswer = false
+		c.CounterSavesCommander = false
+	})
 }
 
 // trophyTable is data31's wide 53101 B, turn 4, combat damage step:

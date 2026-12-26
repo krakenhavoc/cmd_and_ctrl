@@ -196,6 +196,12 @@ type AnswerConfig struct {
 	// #7782: Connive at its own Mirko). On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:StealOwnDeclined`.
 	StealOwnDeclined bool
+	// StealRowOwnDeclined declines an activated row whose label is a
+	// lasting steal ("gain control of", not "until end of turn") when every
+	// target is a permanent the bot already controls (own_steal.go, #8570:
+	// Captivating Vampire at its own Edgar Markov). On in DefaultConfig;
+	// off in BaselineConfig and `heuristic-without:StealRowOwnDeclined`.
+	StealRowOwnDeclined bool
 	// PriceHeldSteals prices removal at an opponent's permanent that holds
 	// one of the bot's own cards "for as long as" it stays (Sower of
 	// Temptation) with the card that comes back (held_steals.go, #8307:
@@ -1330,6 +1336,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.PriceOwnHolders = true
 	// #7782: a steal at its own permanent does nothing.
 	c.StealOwnDeclined = true
+	// #8570: an activated steal at its own permanent does nothing.
+	c.StealRowOwnDeclined = true
 	// #7099: a pick in combat reads the damage already coming.
 	c.DamagePicksReadCombat = true
 	// #7296: damage that kills an opposing walker is worth the walker.
@@ -1541,6 +1549,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceHeldSteals = false
 	c.PriceOwnHolders = false
 	c.StealOwnDeclined = false
+	c.StealRowOwnDeclined = false
 	c.DamagePicksReadCombat = false
 	c.DamageKillsWalker = false
 	c.DoomedTapRows = false

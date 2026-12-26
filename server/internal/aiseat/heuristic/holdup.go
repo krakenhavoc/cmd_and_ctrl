@@ -598,6 +598,8 @@ func (p *Policy) holdCards(st *state, moves []legal.Move, vals []float64) []hold
 			if chance <= 0 || v <= 0 {
 				continue
 			}
+			// #8517 (holdup_gas.go): priced by the bot's own next draws.
+			v *= p.counterGasFactor(st)
 			cost := parseManaCost(c.ManaCost, 0)
 			cost.admits = st.castAdmits(c, "hand", 0, 0)
 			add(holdCard{card: c, cost: cost, kind: holdCounter, value: v, chance: chance})
