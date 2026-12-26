@@ -38,6 +38,11 @@ const scarceColorKeep = 0.05
 // keptPermanentValue is what a nonland permanent card in the bot's hand is
 // worth to keep, before the discount for the mana it is short of.
 func (st *state) keptPermanentValue(cfg Config, c *protocol.CardView) float64 {
+	if cfg.DiscardKeepsCountedBodies {
+		// #8378: a `*` size at the count it would have if cast
+		// (cast_size.go), not the 0/0 the view shows in hand.
+		c = (&Policy{cfg: cfg}).countedBody(st, c)
+	}
 	v := st.w.permanentValue(c)
 	if cfg.DiscardKeepsVehicles && !c.Unimplemented && isType(c, "vehicle") && !isCreature(c) && st.controlsCreature() {
 		v = max(v, vehicleShare*st.w.CreatureValue(crewedVehicle(c)))
