@@ -26,9 +26,8 @@ func init() {
 		Name:         "Creeping Bloodsucker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Creeping Bloodsucker — 1 damage to each opponent, gain that much life", func(g *game.Game, item *game.StackItem) error {
-				return effects.B14DamageEachOpponentGainThatMuch(g, item, 1)
-			}),
+			effects.AtYourUpkeep("Creeping Bloodsucker — 1 damage to each opponent, gain that much life",
+				effects.Do(effects.DamageEachOpponentGainThatMuch{N: 1})),
 		},
 	})
 }

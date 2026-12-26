@@ -42,17 +42,10 @@ func init() {
 				_, ok := effects.Cmdr2B21AnotherCreatureYouControlEntered(ev, source, g)
 				return ok && effects.Cmdr2B21EnteredWithoutBeingCast(g, ev.CardID)
 			}, "Rapid Augmenter — put a +1/+1 counter on this creature and it can't be blocked this turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					if !effects.OnBattlefield(g, ctx.Source()) {
-						return nil
-					}
-					if err := (effects.AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.RestrictUntilEOT{Target: ctx.Source(), Restrictions: game.CantBeBlocked,
-						Label: "Rapid Augmenter — can't be blocked this turn"}.Apply(ctx)
-				}),
+				// Do steps, so the row declares a write of its source alone
+				// (#8578).
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1},
+					effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "Rapid Augmenter — can't be blocked this turn"})),
 		},
 	})
 }

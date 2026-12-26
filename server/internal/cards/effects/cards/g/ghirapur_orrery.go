@@ -27,11 +27,10 @@ func init() {
 		AdditionalLandPlays:              1,
 		AdditionalLandPlaysForEachPlayer: true,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.Cmdr2B01CondActorHandEmpty{},
+			effects.InterveningIf(effects.CondThatPlayerHasNoCardsInHand,
+				// A Do step, so the row declares its draw (#8581).
 				effects.AtEachUpkeep("Ghirapur Orrery — that player draws three cards",
-					func(g *game.Game, item *game.StackItem) error {
-						return effects.DrawCards{Player: item.Trigger.Event.Actor, N: 3}.Apply(effects.NewContext(g, item))
-					})),
+					effects.Do(effects.TheUpkeepPlayerDraws{N: 3}))),
 		},
 	})
 }

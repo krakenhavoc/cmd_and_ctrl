@@ -35,7 +35,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventAttack, frontierWarmongerAttackedAnOpponentOrTheirWalker,
 				"Frontier Warmonger — the attacking creature gains menace until end of turn",
-				frontierWarmongerMenace),
+				// A Do step, so the row declares a write of the attacker
+				// alone (#8579).
+				effects.Do(effects.TheAttackerGainsUntilEOT{Keywords: []string{"menace"}, Label: "Frontier Warmonger — menace"})),
 		},
 	})
 }
@@ -54,14 +56,4 @@ func frontierWarmongerAttackedAnOpponentOrTheirWalker(ev game.Event, source *gam
 		return false
 	}
 	return effects.AttacksYouOrYourPlaneswalker(g, ev.Target, defender)
-}
-
-// frontierWarmongerMenace gives the attacker menace until end of turn, if it
-// is still on the battlefield.
-func frontierWarmongerMenace(g *game.Game, item *game.StackItem) error {
-	attacker := item.Trigger.Event.CardID
-	if !effects.OnBattlefield(g, attacker) {
-		return nil
-	}
-	return effects.GrantKeywordUntilEOT{Target: attacker, Keywords: []string{"menace"}, Label: "Frontier Warmonger — menace"}.Apply(effects.NewContext(g, item))
 }

@@ -53,6 +53,9 @@ type conformanceCase struct {
 	// drawStep gives the item a triggering draw step: an opponent's
 	// (TheDrawStepPlayerDraws, #7984).
 	drawStep bool
+	// upkeep gives the item a triggering upkeep: an opponent's
+	// (TheUpkeepPlayerDraws, #8581).
+	upkeep bool
 	// left gives the item a triggering exit: an opponent's creature left
 	// the battlefield under that opponent's control
 	// (TheLeaverControllerDraws, #8089).
@@ -74,10 +77,15 @@ type conformanceCase struct {
 	// usual checks hold the step to its declaration.
 	imprints bool
 	// grants is a step that registers a keyword record on the item's
-	// subject and emits no event (TheEnteredGainsUntilEOT, #8128): it
+	// subject (with attacked, on the attacking source) and emits no event (TheEnteredGainsUntilEOT, #8128): it
 	// needs subject, the probe proves it did something by the subject's
 	// keywords, and holds it to declaring the subject written.
 	grants bool
+	// restricts is a step that registers a combat restriction on its
+	// source and emits no event (ThisRestrictedThisTurn, #8578): the probe
+	// proves it did something by the source's restrictions, and holds it
+	// to declaring the source written.
+	restricts bool
 	// board seeds permanents before the probe, outside the write lock
 	// (the seeding helpers take it): Cordial Vampire's Vampires (#8298).
 	board func(g *game.Game, me *game.Player)
@@ -214,6 +222,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ThePlayerWhoDrewLosesLife":       {step: effects.ThePlayerWhoDrewLosesLife{N: 2}, drew: true},
 	// #7984: Howling Mine's and Rites of Flourishing's "that player".
 	"TheDrawStepPlayerDraws": {step: effects.TheDrawStepPlayerDraws{N: 2}, drawStep: true},
+	// #8581: Ghirapur Orrery's "that player draws three cards".
+	"TheUpkeepPlayerDraws": {step: effects.TheUpkeepPlayerDraws{N: 3}, upkeep: true},
 	// #8089: Takenuma's "its controller draws a card".
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
 	// #8295: Massacre Wurm's "that player loses 2 life".
@@ -223,12 +233,19 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
 	"TheEnteredGainsUntilEOT": {step: effects.TheEnteredGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, subject: true, grants: true},
 	"CounterOnTheEntered":     {step: effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}, subject: true},
+	// #8579: Frontier Warmonger's menace, on the attacker its event names
+	// (with attacked, grants checks the attacking source).
+	"TheAttackerGainsUntilEOT": {step: effects.TheAttackerGainsUntilEOT{Keywords: []string{"haste"}, Label: "probe haste"}, attacked: true, grants: true},
 	// #8487: Marauding Raptor's damage to the creature that entered, the
 	// 2/3 surviving it, and the same damage made lethal.
 	"DamageTheEnteredPermanent":        {step: effects.DamageTheEnteredPermanent{N: 2}, subject: true},
 	"DamageTheEnteredPermanent:lethal": {step: effects.DamageTheEnteredPermanent{N: 3}, subject: true},
 	// #8487: Bladegriff Prototype's destroy, on the opponent's creature.
 	"DestroyChosenTarget": {step: effects.DestroyChosenTarget{}, target: true},
+	// #8578: Rapid Augmenter's "can't be blocked this turn" and Junk
+	// Winder's tap.
+	"ThisRestrictedThisTurn":   {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	"TapChosenTargetAndFreeze": {step: effects.TapChosenTargetAndFreeze{Label: "probe freeze"}, target: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
@@ -282,7 +299,9 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"ExileAttackerReturnAtOwnersAttack": {step: effects.ExileAttackerReturnAtOwnersAttack{}, attacked: true},
 	"TargetPlayerLosesItemAmount":       {step: effects.TargetPlayerLosesItemAmount{}, targetPlayer: true, amount: 2},
 	"DrainEachOpponentGainTheTotal":     {step: effects.DrainEachOpponentGainTheTotal{N: 2}},
-	"ExileChosenTarget":                 {step: effects.ExileChosenTarget{}, target: true},
+	// #8581: Creeping Bloodsucker's upkeep.
+	"DamageEachOpponentGainThatMuch": {step: effects.DamageEachOpponentGainThatMuch{N: 1}},
+	"ExileChosenTarget":              {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
 	},
@@ -656,6 +675,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
 				}
 			}
+			if c.upkeep {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBeginUpkeep, Actor: opp.ID},
+				}
+			}
 			if c.left {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventLTB, CardID: uuid.New(), LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
@@ -768,14 +792,37 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
 				}
+			case c.restricts:
+				if len(emitted) > 0 {
+					t.Errorf("a restriction emitted %v", emitted)
+				}
+				var restricted bool
+				g.ReadSnapshot(func() {
+					for _, card := range g.Battlefield.Cards {
+						if card.InstanceID == src {
+							restricted = card.Effective().Restrictions.Has(game.CantBeBlocked)
+						}
+					}
+				})
+				if !restricted {
+					t.Error("the source can still be blocked: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[src] {
+					t.Error("the step changes its source and does not declare it written")
+				}
 			case c.grants:
+				granted := subject
+				if c.attacked {
+					// The attack event's creature, the item's source.
+					granted = src
+				}
 				if len(emitted) > 0 {
 					t.Errorf("a keyword grant emitted %v", emitted)
 				}
-				if !effectstest.HasKeywordOf(g, subject, "haste") {
+				if !effectstest.HasKeywordOf(g, granted, "haste") {
 					t.Error("the subject did not gain haste: the probe did nothing, so it proves nothing")
 				}
-				if !decl.Writes[subject] {
+				if !decl.Writes[granted] {
 					t.Error("the step changes the subject and does not declare it written")
 				}
 			case c.died:

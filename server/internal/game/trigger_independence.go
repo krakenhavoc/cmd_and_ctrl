@@ -86,7 +86,9 @@ const (
 	// cards (Howling Mine's and Rites of Flourishing's "that player draws
 	// an additional card", #7984). One player fixed by the triggering
 	// event, as for FootprintDamageDrawer, read only while that player is
-	// in the game.
+	// in the game. The player whose upkeep triggered it, the Actor of an
+	// EventBeginUpkeep, is the same one fixed player (Ghirapur Orrery's
+	// "that player draws three cards", #8581).
 	FootprintDrawStepPlayerDraws FootprintKind = "draw_step_player_draws"
 	// FootprintLeaverControllerDraws: the player who controlled the
 	// permanent whose leaving the battlefield triggered the item, as it
@@ -253,6 +255,8 @@ const (
 	// end of turn, a layer-6 record pinned to that object, if it is still
 	// that object on the battlefield (Rapid Augmenter's "it gains haste
 	// until end of turn", #8128). Registering the record emits no event.
+	// On an EventAttack it is the declared attacker the event names
+	// (Frontier Warmonger's menace, #8579).
 	// The step writes the object, so anything else that touches it ties,
 	// and markRulesLocked treats a rules-bearing one as it treats any
 	// written object.
@@ -285,6 +289,19 @@ const (
 	// source was tapped (CR 701.26b: an untapped permanent does not
 	// untap).
 	FootprintUntapSource FootprintKind = "untap_source"
+	// FootprintRestrictSource: the item's source gets a combat
+	// restriction until end of turn ("this creature can't be blocked this
+	// turn", Rapid Augmenter, #8578), if it is still on the battlefield. A
+	// write of the source alone: registering the record emits no event,
+	// the argument FootprintPumpSource makes (#7817).
+	FootprintRestrictSource FootprintKind = "restrict_source"
+	// FootprintTapTargets: each chosen target still on the battlefield
+	// is tapped and doesn't untap during its controller's next untap step
+	// (Junk Winder, #8578). A write of each target, and an EventTapCard
+	// (CR 701.26a: one already tapped does not become tapped and emits
+	// nothing). A face-down target is refused: a tap can turn one face
+	// up (Illusionary Mask, #6219).
+	FootprintTapTargets FootprintKind = "tap_targets"
 	// FootprintUntapLandsYouControl: every land the item's controller
 	// controls untaps (Sword of Feast and Famine's "you untap all lands
 	// you control", #8346). Each such land is read and written, and the
@@ -2253,7 +2270,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
-			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
+			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate:
 		default:
@@ -2279,7 +2296,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
-			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
+			FootprintImpulseExile, FootprintUntapSource, FootprintRestrictSource, FootprintTapTargets, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent:
 		case FootprintAddMana:
@@ -2716,6 +2733,24 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		a.graveyardFeed = true
 		a.emit(EventZoneMove)
+	case FootprintRestrictSource:
+		a.reads[t.SourceCardID] = true
+		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
+			a.writes[t.SourceCardID] = true
+		}
+	case FootprintTapTargets:
+		for _, id := range targets {
+			a.reads[id] = true
+			z := g.findCardZoneLocked(id)
+			if z == nil || z.Kind != ZoneBattlefield {
+				continue
+			}
+			if c, ok := g.LookupCardForEffect(id); !ok || c.FaceDown {
+				return false
+			}
+			a.writes[id] = true
+		}
+		a.emit(EventTapCard)
 	case FootprintUntapSource:
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {
@@ -2881,7 +2916,7 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		var who uuid.UUID
 		switch {
-		case s.Kind == FootprintDrawStepPlayerDraws && t.Trigger.Event.Kind == EventBeginDrawStep:
+		case s.Kind == FootprintDrawStepPlayerDraws && (t.Trigger.Event.Kind == EventBeginDrawStep || t.Trigger.Event.Kind == EventBeginUpkeep):
 			who = t.Trigger.Event.Actor
 		case s.Kind == FootprintLeaverControllerDraws:
 			who, _ = t.Trigger.Event.LeftUnderControlOf()
@@ -3055,6 +3090,22 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		// The object that entered, from the triggering event. No entry,
 		// or one with no object snapshot: refused. Nothing for an object
 		// that left, or left and came back as a new one (CR 400.7).
+		if t.Trigger != nil && t.Trigger.Event.Kind == EventAttack {
+			// The declared attacker the event names (Frontier
+			// Warmonger's "those creatures gain menace", #8579): a
+			// write of it while it is on the battlefield, and the item
+			// reads its own event (two name different attackers).
+			id := t.Trigger.Event.CardID
+			if id == uuid.Nil {
+				return false
+			}
+			a.reads[id] = true
+			a.ownReads = true
+			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[id] = true
+			}
+			break
+		}
 		if t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
 			return false
 		}

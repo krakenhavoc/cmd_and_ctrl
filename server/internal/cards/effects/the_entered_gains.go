@@ -81,3 +81,35 @@ func (s CounterOnTheEntered) Apply(ctx *Context) error {
 func (s CounterOnTheEntered) Footprint() (game.FootprintStep, bool) {
 	return game.FootprintStep{Kind: game.FootprintCounterOnSubject, N: s.N, Counter: s.Kind}, s.N > 0 && s.Kind != ""
 }
+
+// TheAttackerGainsUntilEOT is "it gains <keywords> until end of turn" on
+// a "whenever a creature attacks" row that the engine announces once per
+// declared attacker (Frontier Warmonger's "those creatures gain menace
+// until end of turn", #8579): a layer-6 record on the attacker the
+// triggering EventAttack names, if it is still on the battlefield. An
+// item with no attack event does nothing.
+//
+// Its footprint (game.FootprintKeywordOnSubject on an attack) writes that
+// attacker and nothing else: registering the record emits no event.
+type TheAttackerGainsUntilEOT struct {
+	Keywords []string
+	Label    string
+}
+
+func (s TheAttackerGainsUntilEOT) Apply(ctx *Context) error {
+	item := ctx.Item
+	if len(s.Keywords) == 0 || item == nil || item.Trigger == nil || item.Trigger.Event.Kind != game.EventAttack {
+		return nil
+	}
+	id := item.Trigger.Event.CardID
+	if !OnBattlefield(ctx.Game, id) {
+		return nil
+	}
+	return GrantKeywordUntilEOT{Target: id, Keywords: s.Keywords, Label: s.Label}.Apply(ctx)
+}
+
+// Footprint: a write of the attacker; a row with no keyword or label
+// declares none.
+func (s TheAttackerGainsUntilEOT) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintKeywordOnSubject}, len(s.Keywords) > 0 && s.Label != ""
+}

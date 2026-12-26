@@ -1,8 +1,6 @@
 package cardsj
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -27,14 +25,9 @@ func init() {
 					c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
 					return ok && effects.IsToken(c)
 				}, "Junk Winder — tap target nonland permanent an opponent controls; it doesn't untap during its controller's next untap step",
-					func(g *game.Game, item *game.StackItem) error {
-						ctx := effects.NewContext(g, item)
-						id, ok := effects.B16FirstLegalTargetCard(ctx)
-						if !ok {
-							return nil
-						}
-						return effects.TapAndFreeze{Targets: []uuid.UUID{id}, Label: "Junk Winder — doesn't untap during its controller's next untap step"}.Apply(ctx)
-					}),
+					// A Do step, so the row declares a write of its target
+					// alone (#8578).
+					effects.Do(effects.TapChosenTargetAndFreeze{Label: "Junk Winder — doesn't untap during its controller's next untap step"})),
 				effects.TargetPermanent("target nonland permanent an opponent controls", effects.Nonland(), effects.OpponentControls())),
 		},
 	})

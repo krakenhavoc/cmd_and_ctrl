@@ -39,9 +39,8 @@ func init() {
 				effects.WhenThisEnters(tataruTaruEnterLabel, tataruTaruEnter),
 				effects.TargetPlayer("target opponent", effects.Opponent())),
 			effects.On(game.EventDrawCard, tataruTaruOpponentDrewOffTurn, tataruTaruSecretaryLabel,
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.B13CreateTappedTreasures(effects.NewContext(g, item), item.Controller, 1)
-				}),
+				// A Do step, so the row declares its token (#8572).
+				effects.Do(effects.CreateTokenAdvanced{Spec: effects.Token(effects.TreasureToken()).EntersTapped(), N: 1})),
 		},
 	})
 }

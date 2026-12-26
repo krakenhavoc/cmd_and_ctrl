@@ -8103,3 +8103,61 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fifth) — seven closures with footprints: a restriction on the source, a tapped target, an attacker's keyword, an upkeep player's draw (#8572, #8578, #8579, #8581) · Accepted · S75
+
+The data116, data117 and trig84 audits found hand-written closures that asked for an order beside items that touch none
+of what they touch: 21 prompts (#8572), 19 (#8578), 10 (#8579) and 23 (#8581). This amendment describes seven rows. The
+number follows the seventy-fourth (#8535, `feat/trig82-1`), the highest on a queued branch at the time of writing.
+
+1. **Rapid Augmenter** ("put a +1/+1 counter on this creature and it can't be blocked this turn"): `CounterOnThis`,
+   then **`FootprintRestrictSource`** ("restrict_source"). The source is read, and while it is on the battlefield it is
+   written. Registering a restriction record emits no event, the argument `FootprintPumpSource` makes (#7817).
+   Primitive: `effects.ThisRestrictedThisTurn`.
+2. **Junk Winder** ("tap target nonland permanent an opponent controls. It doesn't untap during its controller's next
+   untap step"): **`FootprintTapTargets`** ("tap_targets"). Each card target is read, and while it is on the battlefield
+   it is written. The step emits `EventTapCard`. A face-down target is refused, because a tap can turn one face up
+   (Illusionary Mask, #6219). The skipped untap is a record on the target and emits nothing. Primitive:
+   `effects.TapChosenTargetAndFreeze`, which needs a declared target clause. Two taps of one target still tie on that
+   object and ask, though tapping is idempotent (CR 701.26a). Telling the check so is left on #8578.
+3. **Frontier Warmonger** ("those creatures gain menace until end of turn", one trigger per declared attacker):
+   **`FootprintKeywordOnSubject`** (the fifty-third amendment, #8128) on an `EventAttack`. The step writes the attacker the
+   event names while it is on the battlefield, and the item reads its own event. Primitive:
+   `effects.TheAttackerGainsUntilEOT`.
+4. **Ghirapur Orrery** ("if that player has no cards in hand, that player draws three cards"):
+   the condition is now `effects.CondThatPlayerHasNoCardsInHand`, a `CondPlayers` that declares its read, `HandAtMost`
+   of `FootprintThatPlayer` (#7660), in place of `Cmdr2B01CondActorHandEmpty`, which declared none. The draw is
+   **`FootprintDrawStepPlayerDraws`**, which now also takes the Actor of an `EventBeginUpkeep`: one player, fixed by the
+   triggering step. Primitive: `effects.TheUpkeepPlayerDraws`. Asylum Visitor's row shares the condition, so it declares
+   the read too. A draw for that player beside the Orrery still asks: drawn first, it breaks the "if" (CR 603.4).
+5. **Creeping Bloodsucker** ("deals 1 damage to each opponent. You gain life equal to the damage dealt this way"):
+   `FootprintDamageEachOpponent`, then `FootprintGainLife`, the shape `DrainEachOpponentGainTheTotal` declares (#8080).
+   Primitive: `effects.DamageEachOpponentGainThatMuch`.
+6. **Beast-Kin Ranger** ("+1/+0 until end of turn"): `ThisGetsUntilEOT`, `FootprintPumpSource`.
+7. **Tataru Taru** ("create a tapped Treasure token"): `CreateTokenAdvanced` with `EntersTapped`, `FootprintCreateToken`.
+
+Each card row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Mycosynthwave's affinity grant and Meren of Clan Nel Toth's end-step return (#8581). Uro's sacrifice,
+Clavileño's Demon grant and Smothering Tithe's Treasure (#8572). Chitterspitter beside the Orrery is a real choice: its
+"you may sacrifice a token" is made as it resolves, and its controller is the player the Orrery draws for, so
+`optionalOrderShows` keeps asking (the sixty-ninth amendment's Yuma case). The "Something in play" prompt in 8480208
+(#8579) is not named here. No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `ThisRestrictedThisTurn`, `TapChosenTargetAndFreeze`,
+  `TheAttackerGainsUntilEOT`, `TheUpkeepPlayerDraws` and `DamageEachOpponentGainThatMuch` each resolve within their
+  declarations.
+- `effects/tests/to/trigger_independence_closures_8578_test.go`: two tokens entering under Junk Winder and Rapid Augmenter
+  (two taps of different targets, two counters, two hastes) give no prompt. Two taps of one target still ask.
+- `effects/tests/to/trigger_independence_warmonger_8579_test.go`: two and three Warmonger triggers beside Captain Lannery
+  Storm's Treasure give no prompt, and every attacker has menace. Beside Operations Officer's counter on itself, an
+  attacker, the batch still asks.
+- `effects/tests/to/trigger_independence_closures_8581_test.go`: Creeping Bloodsucker beside Phyrexian Arena gives no
+  prompt, and beside Bitterblossom it asks only at 1 life. Ghirapur Orrery beside Bitterblossom with an empty hand gives no
+  prompt, and beside Phyrexian Arena it still asks.
+- `effects/tests/to/trigger_independence_closures_8572_test.go`: Beast-Kin Ranger beside Soul Warden and Tataru Taru beside
+  Scrawling Crawler give no prompt. On the base, each of the batches that no longer ask named the converted row.
+
+**Back-out.** Restoring the closures brings the prompts back.
