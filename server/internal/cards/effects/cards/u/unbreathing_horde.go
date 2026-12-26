@@ -41,6 +41,8 @@ func init() {
 					return nil
 				},
 				Label: "Unbreathing Horde: enters with a +1/+1 counter for each other Zombie you control and Zombie card in your graveyard",
+				// Only its own entry (#8377): set aside by the trigger-order check once in play.
+				EntryOnly: true,
 			},
 			effects.PreventDamageDealtTo(effects.PreventionStatic{
 				To:          effects.ToThisCreature,

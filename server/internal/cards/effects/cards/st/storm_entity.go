@@ -41,6 +41,8 @@ func init() {
 				return nil
 			},
 			Label: "Storm Entity: enters with a +1/+1 counter for each other spell cast this turn",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 	})
 }

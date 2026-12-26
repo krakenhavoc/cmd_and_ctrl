@@ -146,6 +146,13 @@ var footprintConformanceCases = map[string]conformanceCase{
 			t.Fatalf("tapping the source: %v", err)
 		}
 	}},
+	// #8377: Mossborn Hydra's "double the number of +1/+1 counters on
+	// this creature", on a source with two.
+	"DoubleCountersOnThis": {step: effects.DoubleCountersOnThis{Kind: game.CounterPlusOne}, setup: func(t *testing.T, g *game.Game, _ *game.Player, src uuid.UUID) {
+		if err := g.AddCounterForEffect(src, game.CounterPlusOne, 2); err != nil {
+			t.Fatalf("seeding the source's counters: %v", err)
+		}
+	}},
 	// "Double this creature's power" (Devilish Valet, #7836).
 	"DoubleThisPower":    {step: effects.DoubleThisPower{Label: "Footprint conformance — double power"}, silent: true},
 	"DamageEachOpponent": {step: effects.DamageEachOpponent{N: 2}},

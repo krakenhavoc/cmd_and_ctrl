@@ -44,6 +44,8 @@ func init() {
 				return nil
 			},
 			Label: "Agent's Toolkit: enters with a +1/+1 counter, a flying counter, a deathtouch counter, and a shield counter",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

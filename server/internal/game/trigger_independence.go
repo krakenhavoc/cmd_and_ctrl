@@ -111,6 +111,15 @@ const (
 	// FootprintCounterOnSource: N counters of kind Counter on the item's
 	// source, if it is still on the battlefield.
 	FootprintCounterOnSource FootprintKind = "counter_on_source"
+	// FootprintDoubleCountersOnSource: as many counters of kind Counter
+	// on the item's source as it has as the item resolves, if it is still
+	// on the battlefield ("double the number of +1/+1 counters on this
+	// creature", CR 701.10e; Mossborn Hydra's landfall, Primordial Hydra's
+	// upkeep, #8377). The amount reads only the source's own counters, so
+	// it touches what FootprintCounterOnSource touches: another item that
+	// writes or reads the source still asks. The counters are placed as
+	// any counter is, through the replacements that scale them.
+	FootprintDoubleCountersOnSource FootprintKind = "double_counters_on_source"
 	// FootprintCounterOnEachSubtype: N counters of kind Counter on each
 	// creature the item's controller controls with subtype Subtype, as
 	// the source's text names it (CR 612.2), read as the item resolves
@@ -1783,7 +1792,7 @@ func footprintReveals(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
-			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource,
+			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
 			FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintEnergy, FootprintPlayerCounter, FootprintCreateToken,
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
@@ -1804,7 +1813,7 @@ func footprintDecides(steps []FootprintStep) bool {
 		switch s.Kind {
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
-			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
+			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets,
 			FootprintDraw, FootprintMill, FootprintMillEachOpponent, FootprintEnergy, FootprintPlayerCounter,
 			FootprintCreateToken, FootprintInvestigate, FootprintMonarch, FootprintHeadChef,
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
@@ -2068,7 +2077,10 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[you] |= lifeDown
 		a.lifeLoss[you] += s.N
 		a.emit(EventChangeLife)
-	case FootprintCounterOnSource:
+	case FootprintCounterOnSource, FootprintDoubleCountersOnSource:
+		if s.Kind == FootprintDoubleCountersOnSource && s.Counter == "" {
+			return false
+		}
 		a.countersOn[t.SourceCardID] = true
 		a.reads[t.SourceCardID] = true
 		if z := g.findCardZoneLocked(t.SourceCardID); z != nil && z.Kind == ZoneBattlefield {

@@ -62,6 +62,8 @@ func init() {
 			},
 			Modification: game.ModifyEntersTappedWithCounters("slumber", 5),
 			Label:        "Arixmethes enters tapped with five slumber counters",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 		Static: []game.StaticAbility{{
 			Label: "Is a land while it has a slumber counter on it.",

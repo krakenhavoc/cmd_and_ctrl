@@ -24,7 +24,9 @@ import (
 //   - Landfall is the Tireless Provisioner trigger; doubling places N
 //     more counters where N is the current count, through AddCounter,
 //     so Doubling Season and Hardened Scales apply to the doubling as
-//     printed.
+//     printed. It is an effects.Do of DoubleCountersOnThis, so the row
+//     declares a footprint and the trigger-order check can compare it
+//     with the rest of a landfall batch (#8377).
 //
 // The landfall row declares DoublesCounters (#7135), so the bot casts the
 // Hydra before the land that doubles it.
@@ -48,19 +50,12 @@ func init() {
 			},
 			Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1),
 			Label:        "Mossborn Hydra: enters with a +1/+1 counter",
+			// Only its own entry (#8377): set aside by the trigger-order check once in play.
+			EntryOnly: true,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.LandfallPaying("Mossborn Hydra — double its +1/+1 counters (landfall)", game.LandfallPayoff{DoublesCounters: true}, func(g *game.Game, item *game.StackItem) error {
-				c, ok := g.LookupCardForEffect(item.SourceCardID)
-				if !ok || c.Counters == nil {
-					return nil
-				}
-				n := c.Counters["+1/+1"]
-				if n <= 0 {
-					return nil
-				}
-				return effects.AddCounter{Target: item.SourceCardID, Kind: "+1/+1", N: n}.Apply(effects.NewContext(g, item))
-			}),
+			effects.LandfallPaying("Mossborn Hydra — double its +1/+1 counters (landfall)", game.LandfallPayoff{DoublesCounters: true},
+				effects.Do(effects.DoubleCountersOnThis{Kind: game.CounterPlusOne})),
 		},
 	})
 }

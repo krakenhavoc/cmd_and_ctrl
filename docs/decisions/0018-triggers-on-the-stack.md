@@ -7143,3 +7143,47 @@ No snapshot, wire or closure-field change.
   beside Feast and Famine still asks.
 
 **Back-out.** Restoring the closure brings the prompt back.
+
+## Amendment 2026-12-26 (forty-fifth) — doubling the counters on its own source, with a footprint, and "enters with counters" set aside in play (#8377) · Accepted · S75
+
+The trig64 audit (#8377) looked at creatures that enter with +1/+1 counters, beside the replacements that scale
+counters. It played 22 arena games on fresh seeds 64640000 and up. Mossborn Hydra asked in 5 prompts. Four of them
+said "The game can't yet compare Mossborn Hydra's trigger with the others", because its landfall "double the number of
++1/+1 counters on this creature" was a closure. One said "Mossborn Hydra watches cards changing zones", because its
+own "enters with a +1/+1 counter" replacement wasn't marked as applying only to its own entry. In fixtures, Mossborn
+Hydra beside Rampaging Baloths asked on every land, and so did the same board with Hardened Scales or Doubling Season.
+
+1. **`FootprintDoubleCountersOnSource`** ("double_counters_on_source"): as many counters of kind `Counter` on the item's
+   source as it has as the item resolves, if it is still on the battlefield (CR 701.10e). The count reads only the
+   source's own counters, so the step's access is `FootprintCounterOnSource`'s. The source is read and written, the
+   step records counters on it (`triggerAccess.countersOn`) and emits `EventCounterPlaced`. Another item that writes or
+   reads the source is an object tie and asks. The counters are placed through `AddCounter`, so Hardened Scales and
+   Doubling Season scale the doubling the same way in every order. The rule from #8095 already sets those replacements
+   aside as scaling only. The primitive is `effects.DoubleCountersOnThis{Kind}`. Mossborn Hydra's landfall and
+   Primordial Hydra's upkeep rows are now `Do(DoubleCountersOnThis{Kind: +1/+1})`, with the same labels and slots, so
+   their catalog refs are unchanged.
+2. **`EntryOnly` on "enters with N counters".** Eight catalog self-replacements apply only to their own object's entry
+   but didn't declare `EntryOnly`: Mossborn Hydra, Reyhan, Storm Entity, Ulamog the Defiler, Agent's Toolkit,
+   Arixmethes, Unbreathing Horde and Myriad Construct. Each now does.
+   `TestEntryOnlyReplacementsApplyOnlyToTheirOwnEntry` holds them to the meaning, which `reactorLocked` and
+   `objectInertLocked` already read. On a permanent in play, the replacement is set aside, as a tapland's is.
+3. **The argument.** A doubling of the Hydra's own counters, beside a token, a gain, a draw or a drain that doesn't
+   touch the Hydra, gives the same counters and the same board in every order. Where the order shows, it still asks:
+   under Cathars' Crusade, the Beast entering before the doubling puts a counter on the Hydra that the doubling then
+   doubles.
+
+**Not covered.** Primordial Hydra's own "trample as long as it has ten or more +1/+1 counters" static makes it a
+rules-bearing object (`markRulesLocked`). So any counter on it still asks, footprint or not. Voracious Hydra's modal
+ETB ("double the counters, or fight") is a modal trigger, and modal rows have no footprint. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_test.go`: `DoubleCountersOnThis` doubles a source's two counters, within its
+  declaration.
+- `effects/tests/to/trigger_independence_double_counters_8377_test.go`: both Hydras' rows declare the step. Mossborn
+  Hydra beside Baloths gives no prompt, with no replacement (2 → 4), with Hardened Scales (2 → 5) or with Doubling
+  Season (2 → 6 and two Beasts); on the base all three asked. Storm Entity in play beside Baloths and Tatyova gives no
+  prompt; on the base it asked, "Storm Entity watches cards changing zones". Under Cathars' Crusade it still asks.
+
+**Back-out.** Restoring the closures and dropping `EntryOnly` brings the prompts back.
