@@ -547,6 +547,14 @@ type AnswerConfig struct {
 	// opponent's on the stack released it, so a third player's creature
 	// spell let Utter End go at a Thought Vessel.
 	KeepAnswersThroughStack bool
+	// KeepAnswersReadBareModes reads a chosen mode that declares no
+	// purpose of its own with the card's purpose when keepsAnswer asks
+	// whether a pick is removal (keep_answers_modes.go), as
+	// BareModesRemove does for the bot's own permanent. Off
+	// (BaselineConfig and `heuristic-without:KeepAnswersReadBareModes`)
+	// such a mode was never kept: Abrade's "Destroy target artifact." went
+	// at a Wayfarer's Bauble on turn 2.
+	KeepAnswersReadBareModes bool
 	// AnswerSymmetricDamage prices removing a symmetric upkeep damage
 	// engine already on the table (Descent into Avernus,
 	// symmetric_damage.go, #6793) by the race it would win against the
@@ -1113,6 +1121,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepAnswersSkipsCounters = true
 	// A kept answer waits through a stack item that doesn't target its pick.
 	c.KeepAnswersThroughStack = true
+	// A kept answer's bare mode reads the card's "remove".
+	c.KeepAnswersReadBareModes = true
 	// #6793: a Descent that kills the bot first is worth answering.
 	c.AnswerSymmetricDamage = true
 	c.PricePowerSweeps = true
@@ -1382,6 +1392,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.PriceSagaChapterSweep = false
 	c.KeepAnswersSkipsCounters = false
 	c.KeepAnswersThroughStack = false
+	c.KeepAnswersReadBareModes = false
 	c.AnswerSymmetricDamage = false
 	c.PricePowerSweeps = false
 	c.PriceColoredSweeps = false
