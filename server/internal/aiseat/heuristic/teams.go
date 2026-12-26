@@ -140,35 +140,38 @@ func (st *state) teamAttackTarget(target string) bool {
 	return false
 }
 
-// withoutTeamAttacks drops every attack aimed at the bot's own team
-// (teamAttackTarget) from moves, and returns the map from the kept
-// list's indices back to moves'. CR 805.10a has each team's creatures
-// attack the other team, so the engine should offer none; this is the
-// bot's own guarantee that it never swings at its teammate whatever a
-// view or an older server offers.
-func (st *state) withoutTeamAttacks(moves []legal.Move) ([]legal.Move, func(aiseat.Decision) aiseat.Decision) {
-	same := func(d aiseat.Decision) aiseat.Decision { return d }
-	if len(st.mates) == 0 {
-		return moves, same
+// withoutTeamAttackMoves is in without the attacks aimed at the bot's own
+// team (teamAttackTarget), and the map from the kept moves' indices back
+// to in.Moves' (nil when nothing was dropped). CR 805.10a has each
+// team's creatures attack the other team, so a Two-Headed Giant engine
+// offers none; this is the bot's own guarantee that it never swings at
+// its teammate, whatever a view or an older server offers. It reads the
+// view alone, before any state is built.
+func withoutTeamAttackMoves(in aiseat.Input) (aiseat.Input, []int) {
+	me := in.Seat.String()
+	mates := teamMates(&in.View, me)
+	if len(mates) == 0 {
+		return in, nil
 	}
-	kept := make([]legal.Move, 0, len(moves))
-	idx := make([]int, 0, len(moves))
-	for i := range moves {
-		if moves[i].Kind == legal.KindAttack && st.teamAttackTarget(decode[attackParams](moves[i].Params).Target) {
+	st := &state{me: me, mates: mates, bf: map[string]*protocol.CardView{}}
+	for i := range in.View.Battlefield.Cards {
+		c := &in.View.Battlefield.Cards[i]
+		st.bf[c.InstanceID] = c
+	}
+	kept := make([]legal.Move, 0, len(in.Moves))
+	idx := make([]int, 0, len(in.Moves))
+	for i := range in.Moves {
+		if in.Moves[i].Kind == legal.KindAttack && st.teamAttackTarget(decode[attackParams](in.Moves[i].Params).Target) {
 			continue
 		}
-		kept = append(kept, moves[i])
+		kept = append(kept, in.Moves[i])
 		idx = append(idx, i)
 	}
-	if len(kept) == len(moves) || len(kept) == 0 {
-		return moves, same
+	if len(kept) == len(in.Moves) || len(kept) == 0 {
+		return in, nil
 	}
-	return kept, func(d aiseat.Decision) aiseat.Decision {
-		if d.Index >= 0 && d.Index < len(idx) {
-			d.Index = idx[d.Index]
-		}
-		return d
-	}
+	in.Moves = kept
+	return in, idx
 }
 
 // withTeammates is evals with each of mates' entries copied and marked

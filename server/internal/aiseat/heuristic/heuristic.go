@@ -838,8 +838,31 @@ func (p *Policy) Decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 }
 
 // decide is Decide with the turn plan it chose, if any (ADR 0136 §7),
-// which DecideTraced records.
+// which DecideTraced records. At a team table it first drops every attack
+// at the bot's own team (teams.go, #8521): each path below, the owed
+// attack of a CR 508.1d requirement included, then chooses among the
+// rest, and the answer is mapped back onto in.Moves.
 func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
+	if !p.cfg.TeamAware {
+		return p.decideAll(ctx, in)
+	}
+	run, idx := withoutTeamAttackMoves(in)
+	d, plan, err := p.decideAll(ctx, run)
+	if idx != nil {
+		if d.Index >= 0 && d.Index < len(idx) {
+			d.Index = idx[d.Index]
+		}
+		for i := range plan {
+			if plan[i].Index >= 0 && plan[i].Index < len(idx) {
+				plan[i].Index = idx[plan[i].Index]
+			}
+		}
+	}
+	return d, plan, err
+}
+
+// decideAll is decide on the moves it keeps.
+func (p *Policy) decideAll(ctx context.Context, in aiseat.Input) (aiseat.Decision, []aiseat.PlanMember, error) {
 	if len(in.Moves) == 0 {
 		return aiseat.Decision{}, nil, aiseat.ErrNoMoves
 	}
@@ -895,10 +918,7 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		}
 		// #7538: a creature whose {T} saves one stays home unless its
 		// damage completes a kill (attack_keeps_savers.go).
-		// #8521 (teams.go): never an attack at the bot's own team.
-		tm, teamBack := st.withoutTeamAttacks(in.Moves)
-		am, saverBack := p.keepSaversHome(st, tm)
-		back := func(d aiseat.Decision) aiseat.Decision { return teamBack(saverBack(d)) }
+		am, back := p.keepSaversHome(st, in.Moves)
 		d, ok := p.decideAttack(st, am)
 		// #6610: the seat an attack-count trigger kills needs no attacker
 		// (attack_punisher_seat.go).

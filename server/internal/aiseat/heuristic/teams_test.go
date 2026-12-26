@@ -155,3 +155,30 @@ func TestBurnNeverGoesAtTheTeammate(t *testing.T) {
 		t.Errorf("switch off chose %q, want the teammate in reach; the test no longer shows the difference", got)
 	}
 }
+
+// var2hg3's curated 2HG run (t1 seed 8535, round 4): a Goblin token that
+// must attack (CR 508.1d) went at the teammate, "the seat it does most
+// against", on the owed-attack path that runs when no pass is on offer.
+// It goes at the other team.
+func TestAnOwedAttackNeverGoesAtTheTeammate(t *testing.T) {
+	gob := creature(cardID(1), 0, "Goblin", 1, 1)
+	gob.TypeLine, gob.IsToken = "Token Creature — Goblin", true
+	// The other team's seats have blockers, the teammate none: the seat
+	// a free-for-all bot "does most against" is the teammate.
+	v := newView(teamSeats(30, 30),
+		withBattlefield(gob,
+			creature(cardID(2), 2, "Wall", 0, 4), creature(cardID(3), 3, "Wall", 0, 4)),
+		withTurn(9, 0, "declare_attackers"))
+	owed := func(target int) legal.Move {
+		m := attackMove(t, 0, cardID(1), target)
+		m.AlwaysLegal = true
+		return m
+	}
+	in := input(0, v, owed(1), owed(2), owed(3))
+	if got := chose(t, in, decide(t, teamPolicy(true), in)); got == "Attack Seat1 with "+cardID(1) {
+		t.Errorf("chose %q, want the owed attack at the other team", got)
+	}
+	if got := chose(t, in, decide(t, teamPolicy(false), in)); got != "Attack Seat1 with "+cardID(1) {
+		t.Errorf("switch off chose %q, want the teammate; the test no longer shows the difference", got)
+	}
+}
