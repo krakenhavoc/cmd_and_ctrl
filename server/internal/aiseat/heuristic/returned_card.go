@@ -206,6 +206,8 @@ func (p *Policy) returnedPermanentValue(st *state, c *protocol.CardView) float64
 		v += p.reanimatedBlockerValue(st, body)
 		// #6699 (return_surveil_kill.go): its surveil ping finishes a seat.
 		v += p.surveilKillReturn(st, c)
+		// #6699 (return_saver.go): Mother of Runes' protection.
+		v += p.returnedSaverValue(st, c)
 	}
 	return v
 }

@@ -450,6 +450,12 @@ type GraveyardConfig struct {
 	// `heuristic-without:PriceLibraryTopReturns`) each card is priced as a
 	// return to hand, as before.
 	PriceLibraryTopReturns bool
+	// ReturnPricesSaver adds, to a returned creature whose {T} activation
+	// saves a creature (Mother of Runes' protection), a share of the
+	// bot's best creature it can protect (return_saver.go, #6699). Off
+	// (BaselineConfig, the arena's `heuristic-without:ReturnPricesSaver`)
+	// the saver is priced as its body.
+	ReturnPricesSaver bool
 }
 
 // graveyardDefaults sets the shipped values.
@@ -573,6 +579,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.SmallestSetPerCard = true
 	// #8415: a graveyard card put on top of the library is the next draw.
 	c.PriceLibraryTopReturns = true
+	// #6699: Mother of Runes comes back for the creature she protects.
+	c.ReturnPricesSaver = true
 }
 
 // graveyardBaseline turns off what BaselineConfig leaves out.
@@ -638,4 +646,5 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.PriceFaceUpBody = false
 	c.SmallestSetPerCard = false
 	c.PriceLibraryTopReturns = false
+	c.ReturnPricesSaver = false
 }
