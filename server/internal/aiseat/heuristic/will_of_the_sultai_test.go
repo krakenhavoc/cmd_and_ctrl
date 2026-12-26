@@ -14,7 +14,9 @@ import (
 // benefit, so the bot aims it at its own creature, not an opponent's as
 // removal.
 
-func willOfTheSultai(id string, declared bool) protocol.CardView {
+// willOfTheSultaiCounting is the card; its counters entry names the
+// permanents X counts (#8447's CountersPerControlled) when counted is set.
+func willOfTheSultaiCounting(id string, declared bool, counted string) protocol.CardView {
 	c := spell(id, 0, "Will of the Sultai", "{4}{G}")
 	c.TypeLine = "Sorcery"
 	c.Modes = &protocol.ModeSpecView{Min: 1, Max: 2, Options: []protocol.ModeOptionView{
@@ -23,7 +25,7 @@ func willOfTheSultai(id string, declared bool) protocol.CardView {
 	}}
 	if declared {
 		targets := []protocol.TargetPurposeView{{Slot: 0,
-			UntilEndOfTurn: "benefit", Lasting: "benefit", Pump: &protocol.PumpView{Keywords: []string{"trample"}}}}
+			UntilEndOfTurn: "benefit", Lasting: "benefit", CountersPerControlled: counted, Pump: &protocol.PumpView{Keywords: []string{"trample"}}}}
 		c.Modes.Options[1].Purpose = &protocol.PurposeView{Targets: &targets}
 	}
 	return c
@@ -52,15 +54,38 @@ const willTheirs, willMine = "Will on the Spawn", "Will on Hakbal"
 
 func willBoard(t *testing.T, declared bool) aiseat.Input {
 	t.Helper()
+	return willBoardCounting(t, declared, "")
+}
+
+func willBoardCounting(t *testing.T, declared bool, counted string) aiseat.Input {
+	t.Helper()
 	hakbal := creature(cardID(1), 0, "Hakbal of the Surging Soul", 4, 4)
 	spawn := creature(cardID(2), 3, "Demolisher Spawn", 7, 7, keywords("trample", "haste"))
 	id := cardID(20)
 	v := newView(
-		[]protocol.PlayerView{newSeat(0, withLife(19), withHand(willOfTheSultai(id, declared))), newSeat(1, withEliminated()), newSeat(2, withEliminated()), newSeat(3, withLife(5))},
+		[]protocol.PlayerView{newSeat(0, withLife(19), withHand(willOfTheSultaiCounting(id, declared, counted))), newSeat(1, withEliminated()), newSeat(2, withEliminated()), newSeat(3, withLife(5))},
 		withBattlefield(append([]protocol.CardView{hakbal, spawn}, manaLands(7, 0, 100)...)...),
 		withTurn(14, 0, "precombat_main"),
 	)
 	return input(0, v, passMove(0),
 		bulletCast(t, id, willTheirs, []int{1}, bulletPick("card", spawn.InstanceID, 0)),
 		bulletCast(t, id, willMine, []int{1}, bulletPick("card", hakbal.InstanceID, 0)))
+}
+
+// #8447's part left: with the X declared as one counter per land, the bot
+// on seven lands puts seven counters on its own Hakbal, where the floor
+// price passed. Off, it passes as before.
+func TestWillOfTheSultaisCountedCountersAreCast(t *testing.T) {
+	in := willBoardCounting(t, true, "land")
+	if got := chose(t, in, decide(t, heuristic.New(), in)); got != willMine {
+		t.Errorf("chose %q; want the seven counters on Hakbal", got)
+	}
+	cfg := heuristic.DefaultConfig()
+	cfg.PriceCountedCounters = false
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in)); got == willMine {
+		t.Errorf("switch off: chose %q; want the floor price, which does not cast it", got)
+	}
+	if theirs, mine := rankValue(t, heuristic.New(), in, willTheirs), rankValue(t, heuristic.New(), in, willMine); theirs >= mine {
+		t.Errorf("the Spawn pick is %.2f and Hakbal %.2f; want the Spawn below", theirs, mine)
+	}
 }

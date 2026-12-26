@@ -853,6 +853,13 @@ type BodyConfig struct {
 	// counters it gains. Off (the baseline and the arena's
 	// `heuristic-counterbulletflat`) such a pick is priced as any pick.
 	CounterBulletIsGift bool
+	// PriceCountedCounters prices a pick's +1/+1 counters counted at
+	// resolution (TargetPurpose.CountersPerControlled, Will of the
+	// Sultai's one per land the caster controls, #8447,
+	// counted_counters.go) by what that many add to the creature's body:
+	// a gain at the bot's own, a loss at an opponent's. Off (the baseline)
+	// they add nothing and the entry's other effects price the pick.
+	PriceCountedCounters bool
 	// ClampCapsTokens charges a token a clamp kills at most what a one-mana
 	// creature card costs to have again (Weights.Hand plus one
 	// PermanentPerMana), as ClampReplacementLoss caps a card (clamp_loss.go,
@@ -1164,6 +1171,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.AmassedArmyDamagePicks = true
 	// #7347: a modal +1/+1 counter bullet is priced by whose creature.
 	c.CounterBulletIsGift = true
+	c.PriceCountedCounters = true
 	// #7364: a token a clamp kills costs at most a one-mana card.
 	c.ClampCapsTokens = true
 	// #7146: an X/1 a clamp kills costs its size, not its mana value.
@@ -1325,6 +1333,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.PriceCasualtyCopy = false
 	c.AmassedArmyDamagePicks = false
 	c.CounterBulletIsGift = false
+	c.PriceCountedCounters = false
 	c.ClampCapsTokens = false
 	c.ClampBodyBySize = false
 	c.ClampHostByGain = false
