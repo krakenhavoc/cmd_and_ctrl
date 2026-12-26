@@ -17,8 +17,10 @@ package heuristic
 //
 // With the switch on, an attacker that a pending activation the bot
 // controls targets, whose row declares RemovesAttacker, is left out of
-// the combat damage coming at the bot (incomingCombatDamage, and the
-// damage attackerSaved prices). Its body is still priced as before: what
+// the combat damage coming at the bot (incomingCombatDamage, the damage
+// attackerSaved prices, and combatDamageComing, which a fog or a shield
+// is priced by: Riot Control after the Labyrinth already stopped the
+// lethal attack saves nothing it needed to). Its body is still priced as before: what
 // is left of a second answer is removing a creature that is no longer
 // attacking. An opponent's Labyrinth is not read: it may be aimed to
 // let the attacker's other blockers die. Like the bot's other stack

@@ -5,6 +5,7 @@ import (
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -24,7 +25,7 @@ func labyrinthAbsenceTable(t *testing.T, pending bool) aiseat.Input {
 	hydra := creature(cardID(1), 1, "Kalonian Hydra", 16, 16, keywords("trample"))
 	hydra.Counters = map[string]int{"+1/+1": 16}
 	ursine := creature(cardID(2), 1, "Evercoat Ursine", 6, 6, keywords("trample"))
-	tek := creature(cardID(3), 1, "Tekuthal, Inquiry Dominus", 5, 5, keywords("flying"))
+	tek := creature(cardID(3), 1, "Tekuthal, Inquiry Dominus", 1, 5, keywords("flying"))
 	for _, a := range []*protocol.CardView{&hydra, &ursine, &tek} {
 		a.Tapped, a.AttackingTarget, a.AttackingTargetKind = true, me, "player"
 	}
@@ -70,6 +71,25 @@ func TestPendingCombatRemovalTakesTheAttackersDamage(t *testing.T) {
 	// lethal-attack credit.
 	if hOn >= h0 {
 		t.Errorf("the Hydra pick over the Labyrinth is %.2f, on an empty stack %.2f; want it lower", hOn, h0)
+	}
+	// A fog: Riot Control is cast to stop the lethal attack, but not once
+	// the bot's own Labyrinth has taken the Hydra out of it, leaving 7.
+	fog := labyrinthAbsenceTable(t, true)
+	fog.View.Seats[0].Hand.Cards = []protocol.CardView{riotControl(cardID(21))}
+	fog.View.Seats[0].Hand.Count = 1
+	fog.View.Battlefield.Cards = append(fog.View.Battlefield.Cards, plains(cardID(200)))
+	fog.Moves = []legal.Move{passMove(0), castMove(t, 0, cardID(21), "Riot Control")}
+	t.Logf("Riot Control: off %.2f (%s), on %.2f (%s)", rankValue(t, off, fog, "Riot Control"), decide(t, off, fog).Reason, rankValue(t, on, fog, "Riot Control"), decide(t, on, fog).Reason)
+	if got := chose(t, fog, decide(t, off, fog)); got != "Riot Control" {
+		t.Errorf("back-out: with the switch off chose %q; want Riot Control against the lethal attack", got)
+	}
+	if got := chose(t, fog, decide(t, on, fog)); got == "Riot Control" {
+		t.Errorf("cast Riot Control with the Labyrinth already taking the Hydra: 7 of 22 is no lethal attack")
+	}
+	// Its body still outranks the Ursine's: a 16/16 Hydra that doubles its
+	// counters each attack is the kill, the Labyrinth's mana already spent.
+	if uOn := rankValue(t, on, pending, "Absence at the Ursine"); hOn <= uOn {
+		t.Errorf("over the Labyrinth the Hydra pick is %.2f, the Ursine %.2f; want the Hydra still first", hOn, uOn)
 	}
 	// An empty stack is unchanged.
 	if v := rankValue(t, off, empty, "Absence at the Hydra"); v != h0 {
