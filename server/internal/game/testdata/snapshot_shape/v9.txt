@@ -143326,6 +143326,7 @@ seats[].stickerSheets[].stickers[].power	number:int
 seats[].stickerSheets[].stickers[].text	string
 seats[].stickerSheets[].stickers[].ticketCost	number:int
 seats[].stickerSheets[].stickers[].toughness	number:int
+seats[].team	number:int
 seats[].tokensAreCards	bool
 seats[].triggerOrder	string
 seats[].triggerOrderAlwaysAsk	bool
@@ -143358,6 +143359,7 @@ settings.freeMulligans	number:int
 settings.planechase	bool
 settings.ranks	bool
 settings.startingLife	number:int
+settings.twoHeadedGiant	bool
 settings.undoLimit	number:int
 settings.undoScope	string
 settings.vanguard	bool
@@ -144988,6 +144990,11 @@ tableRollNext	number:uint64
 takenAt	custom(time.Time)
 tapForeignLandsThisTurn	map:array
 tapForeignLandsThisTurn{}	bool
+teams	array
+teams[]	object
+teams[].id	number:int
+teams[].life	number:int
+teams[].poison	number:int
 turn	object
 turn.ActiveSeat	number:int
 turn.Extra	bool

@@ -145,6 +145,9 @@ var gameFields = plan(
 	// counter. Plain data.
 	"ExtraTurns", carried, "",
 	"NextExtraRef", carried, "",
+	// ADR 0248 §3: each team's shared totals as of the last sync. Plain
+	// data.
+	"Teams", carried, "",
 	// ADR 0059 Decisions 3 and 10: the rest of the turn and its phase-id
 	// counter. Plain data. planAt is derived: it names the cursor the
 	// plan describes, and restore stamps it from the restored cursor.
@@ -947,6 +950,8 @@ var playerFields = plan(
 	// ADR 0231 §4: the archenemy and the scheme deck. Written only for
 	// the archenemy; a face-up scheme rides Emblems.
 	"Archenemy", carried, "",
+	// ADR 0248 §2: the player's team. Plain data.
+	"Team", carried, "",
 	"SchemeDeck", carried, "",
 	// S7-23: Plots That Span Centuries' pending replacement.
 	"SchemesInMotionInstead", carried, "",

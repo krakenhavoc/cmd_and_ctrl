@@ -408,6 +408,10 @@ type GameSnapshot struct {
 	ExtraTurns   []ExtraTurn `json:"extraTurns,omitempty"`
 	NextExtraRef int         `json:"nextExtraRef,omitempty"`
 
+	// Teams is Game.Teams, each team's shared totals as of the last sync
+	// (ADR 0248 §3). Additive within v9: absent means no teams.
+	Teams []TeamTotals `json:"teams,omitempty"`
+
 	// TurnPlan / NextPhaseID are the rest of the turn (ADR 0059
 	// Decisions 3 and 10). Pure data, additive within v7. A file
 	// without them (written before the plan, or by an older binary)
@@ -926,6 +930,9 @@ type playerSnapshot struct {
 	// written before the option existed. A face-up scheme rides Emblems.
 	Archenemy  bool          `json:"archenemy,omitempty"`
 	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
+	// Team is Player.Team (ADR 0248 §2). Additive within v9: absent is no
+	// team.
+	Team int `json:"team,omitempty"`
 	// SchemesInMotionInstead is Player.SchemesInMotionInstead (GAP7 seam
 	// S7-23, Plots That Span Centuries). Additive within v9: absent is
 	// no pending replacement, right for every file written before it.
@@ -3257,6 +3264,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		}
 	}
 	s.ExtraTurns = cloneExtraTurns(g.ExtraTurns)
+	s.Teams = append([]TeamTotals(nil), g.Teams...)
 	s.NextExtraRef = g.NextExtraRef
 	s.TurnPlan = clonePlan(g.TurnPlan)
 	s.NextPhaseID = g.NextPhaseID
@@ -3958,6 +3966,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
+		Team:                        p.Team,
 		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
 		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
@@ -4801,6 +4810,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	}
 
 	g.ExtraTurns = cloneExtraTurns(s.ExtraTurns)
+	g.Teams = append([]TeamTotals(nil), s.Teams...)
 	g.NextExtraRef = s.NextExtraRef
 	g.TurnPlan = clonePlan(s.TurnPlan)
 	g.NextPhaseID = s.NextPhaseID
@@ -5341,6 +5351,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Scrapheap:                   restoreCommandPile(p.Scrapheap),
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
+		Team:                        p.Team,
 		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
 		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),

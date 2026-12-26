@@ -134,6 +134,10 @@ type GameView struct {
 	// the command zone, and the scheme deck's cards are on nobody's wire,
 	// only its size.
 	Archenemy *ArchenemyView `json:"archenemy,omitempty"`
+	// Teams is a Two-Headed Giant table's teams and their shared totals
+	// (CR 810, ADR 0248 §6, team_view.go). Absent at a table without
+	// teams. Public.
+	Teams []TeamView `json:"teams,omitempty"`
 	// Match is the table's match (ADR 0222 §3, match_view.go): its
 	// score and, between two of its games, the sideboarding window.
 	// Absent at a table with no match, which is every Commander table.
@@ -3368,6 +3372,11 @@ type PlayerView struct {
 	// while they have none, then 1 to 4; 4 is max speed (CR 702.178a).
 	// Public: every viewer gets the same number.
 	Speed int `json:"speed,omitempty"`
+	// Team is the player's team at a Two-Headed Giant table (ADR 0248
+	// §2): 1 or 2, omitted at a table without teams. Life and Poison
+	// above already carry the team's shared totals (CR 810.9a, 810.10a).
+	// Public.
+	Team int `json:"team,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
 	Coolness int `json:"coolness,omitempty"`
@@ -7296,6 +7305,10 @@ type TurnView struct {
 	// other way round the table ("reverse the game's turn order", Aeon
 	// Engine, #6223). Absent is the default order. Public.
 	TurnOrderReversed bool `json:"turn_order_reversed,omitempty"`
+	// ActiveTeam is the active team (CR 805.4a, ADR 0248 §6): the team of
+	// the active seat at a Two-Headed Giant table, omitted at a table
+	// without teams. Public.
+	ActiveTeam int `json:"active_team,omitempty"`
 	// PassHint is what the viewer's own next pass hands over (#3826):
 	// "ends_turn" when it is the viewer's turn and no later step of it
 	// grants priority, "your_turn_next" when it is another player's turn,
@@ -7657,6 +7670,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 				ExtraTurns:        viewOfExtraTurns(g),
 				NextSeat:          viewOfNextSeat(g),
 				TurnOrderReversed: g.TurnOrderReversedForEffect(),
+				ActiveTeam:        activeTeamOf(g),
 				BetweenTurns:      g.TurnChangePending,
 				PhaseID:           g.Turn.PhaseID,
 				PhaseOrdinal:      g.Turn.PhaseOrdinal,
@@ -7678,6 +7692,7 @@ func viewOfGameLocked(g *game.Game) GameView {
 			OpeningRoll:           viewOfOpeningRoll(g.OpeningRoll),
 			Planechase:            viewOfPlanechase(g, ids),
 			Archenemy:             viewOfArchenemy(g),
+			Teams:                 viewOfTeams(g),
 			Match:                 viewOfMatch(g, ids),
 			NoCommanders:          !g.HasCommanderLocked(),
 			StackItems:            viewOfStackItemsInStackOrder(g),
@@ -14055,6 +14070,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Poison:                p.Poison,
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
+		Team:                  p.Team,
 		Coolness:              p.Coolness,
 		HeadChef:              g.HeadChef != uuid.Nil && g.HeadChef == p.ID,
 		Guild:                 g.GuildForEffect(p.ID),
@@ -14877,6 +14893,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		Planechase: filterPlanechaseFor(v.Planechase, isKnower, viewerID, playingFor...),
 		// ADR 0231 §7: the face-up schemes are public.
 		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
+		// ADR 0248 §6: the teams and their totals are public.
+		Teams: v.Teams,
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
 		// who plays first until the window closes.
 		Match:                 filterMatchFor(v.Match, viewerID),
@@ -18301,6 +18319,9 @@ type TableSettingsView struct {
 	// for an archenemy chosen at random as the game starts, or the
 	// 1-based seat the host chose. Fixed once the game is active.
 	Archenemy int `json:"archenemy,omitempty"`
+	// TwoHeadedGiant is the Two-Headed Giant option (CR 810, ADR 0248):
+	// omitted when off. Fixed once the game is active.
+	TwoHeadedGiant bool `json:"two_headed_giant,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -18436,15 +18457,16 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		BotPace:         string(s.BotPace),
 		AllowSpawn:      s.AllowSpawn,
 
-		FreeMulligans: s.EffectiveFreeMulligans(),
-		AwayAfter:     s.EffectiveAwayAfter(),
-		Planechase:    s.Planechase,
-		Vanguard:      s.Vanguard,
-		Ranks:         s.Ranks,
-		Archenemy:     s.Archenemy,
-		Format:        string(storedFormatOf(s)),
-		BestOf:        storedBestOfOf(s),
-		Casual:        s.Casual,
+		FreeMulligans:  s.EffectiveFreeMulligans(),
+		AwayAfter:      s.EffectiveAwayAfter(),
+		Planechase:     s.Planechase,
+		Vanguard:       s.Vanguard,
+		Ranks:          s.Ranks,
+		Archenemy:      s.Archenemy,
+		TwoHeadedGiant: s.TwoHeadedGiant,
+		Format:         string(storedFormatOf(s)),
+		BestOf:         storedBestOfOf(s),
+		Casual:         s.Casual,
 	}
 }
 

@@ -1,0 +1,124 @@
+# ADR 0248 — Two-Headed Giant and the team seam (CR 810, 805)
+
+**Status:** Accepted · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520), issue [#8521](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8521)).
+**Numbering:** checked on 2026-12-26 at 17:58Z after `git fetch --prune`, with the loop in [README.md](README.md#picking-a-number) over `docs/decisions/` on all 874 remote heads. The highest number in use was 0247, so this ADR is **0248**. Oathbreaker ([#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522)) is being built at the same time and was asked on that issue to take 0249 or higher.
+**Builds on:** [ADR 0231](0231-archenemy-as-a-table-option.md) (a table option that is built before it is offered, and the team map its §6 left for later), [ADR 0216](0216-planechase-as-a-table-option.md) (a table option locked at Start), [ADR 0060](0060-leaving-the-game.md) (CR 800.4a, and the departure that ends the game keeps its board), [ADR 0057](0057-win-and-lose-by-effect.md) (one door for a loss, and `GameOutcome.WinnerSeats`), [ADR 0041](0041-game-persistence.md) (additive snapshots and the closure ratchet) and [ADR 0075](0075-table-settings-and-host-controls.md) (table settings).
+
+---
+
+## Context
+
+Ian asked for Two-Headed Giant on 2026-12-26 (epic #8520). C2 had no notion of teams: every table was free-for-all, and the engine read "opponent" as "another player" everywhere. Emperor (#8523) will reuse whatever this ADR builds.
+
+The rules come from the pinned text (`MagicCompRules 20260925.txt`, "effective as of September 25, 2026"). Every number below was checked against it:
+
+- **CR 102.3.** In a game between teams, a player's teammates are the other players on their team, and their opponents are every player not on it.
+- **CR 103.4a, 810.4.** Each team has a shared life total, which starts at 30.
+- **CR 103.8b, 810.6.** The team that plays first skips the draw step of its first turn.
+- **CR 104.2a.** A player still in the game wins once all of their opponents have left it.
+- **CR 805.** The shared team turns option, which CR 810.2 makes part of Two-Headed Giant:
+  - Teammates sit next to each other (805.1).
+  - The primary player decides when the team disagrees (805.2).
+  - Teams, not players, take turns (805.4), and each player on the team draws (805.4b) and may play a land (805.4c).
+  - Teams, not players, have priority (805.5).
+  - The team attacks as one, with one combined attack (805.10a–b), and the defending team blocks with one combined block (805.10d).
+- **CR 810.1, 810.3.** Two teams of two, each sitting together.
+- **CR 810.5.** Teammates may look at each other's hands. Nothing else is shared except life and poison.
+- **CR 810.8.** Players win and lose only as a team (810.8a):
+  - A concession takes the whole team out (810.8b).
+  - A team at 0 or less life loses (810.8c, 704.6a).
+  - A team with 15 or more poison counters loses (810.8d, 704.6b). CR 704.5c's ten is ignored in this variant.
+  - "Can't lose" and "can't win" on one player apply to the whole team (810.8a).
+- **CR 810.9.** Damage, life loss and life gain happen to each player individually, and the result is applied to the team's total. A player's own life total *is* the team's (810.9a). 810.9b–h cover payments, setting and exchanging life, and "can't gain" or "can't lose" life.
+- **CR 810.10.** Poison counters are given to each player and shared by the team, and a player's own count is the team's (810.10a).
+- **CR 903.10a.** A player who has been dealt 21 or more combat damage by the same commander loses the game.
+
+## Decision
+
+### 1. The option
+
+`TableSettings.TwoHeadedGiant` (`twoHeadedGiant`, `omitempty`). It is locked at Start like `Planechase` (`ErrTwoHeadedGiantLocked`), logged as the `two_headed_giant` settings line, and sent on the wire as `TableSettingsView.two_headed_giant`.
+
+Start refuses the option in two cases, before anything moves:
+- unless exactly four seats are filled (`ErrTwoHeadedGiantSeats`, CR 810.1);
+- when Archenemy is also on (`ErrTwoHeadedGiantArchenemy`), because the two options seat the table in different ways.
+
+The variant works in any format. The CR 903 commander rules apply as usual, except where §5 says otherwise.
+
+**Not offered yet.** Both the lobby's settings route and `set_table_settings` refuse to turn the option on (`ErrTwoHeadedGiantNotOffered`, 400) until shared team turns (§7, slice 2) and the client (slice 3) land. This is the same approach ADR 0231 took with Archenemy.
+
+### 2. Teams and seats
+
+`Player.Team` is plain data: 1 or 2, and 0 at a table without teams. The team comes from the seat: seats 0 and 1 are team 1, and seats 2 and 3 are team 2. That way teammates always sit next to each other (CR 805.1, 810.3), and a host moves a player to the other team by moving their seat in the lobby. A team's first seat is its primary player (CR 805.2, `PrimaryPlayerLocked`).
+
+Bots can fill any seat, so a bot can be a teammate.
+
+### 3. Shared life and poison: one number, written on both seats
+
+`Game.Teams` (`[]TeamTotals{ID, Life, Poison}`) holds each team's totals as of the last sync. Each teammate's `Player.Life` and poison always hold those same totals.
+
+The engine keeps writing a change to the one player it happened to, which is what CR 810.9 says. `syncTeamTotalsLocked` then folds the change in. The team's new total is its last synced total plus the sum of every member's change since. That total is written back to each member, and the teammate's `LifeHistory` records the change.
+
+- **Why mirror rather than redirect.** Every one of the engine's readers of `p.Life` and `p.Poison` already gives CR 810.9a's and 810.10a's answer: "you have 50 or more life", "pay half your life" and Serra Ascendant all read the team's total. So does every card helper and the bot. A pointer shared between two players would break `Clone` and the snapshot.
+- **Why fold deltas.** Two teammates who each lose 3 before a sync leave the team 6 lower, and a sync with nothing new changes nothing. Any writer, a sandbox correction included, is caught by the next sync without having to know about teams.
+- **When it runs.** After every life change (`damage_tail.go`, `life_tail.go`), after every player-counter placement of poison (`player_counters.go`), and at the top of every state-based-action pass. That last run catches a write made anywhere else before anything reads a total.
+
+A team's starting life is CR 103.4a's 30. The exception is a host who has moved the table's `starting_life` away from its format's default; the team then starts at that number. That covers the 60-life Commander Two-Headed Giant house rule without a second setting. The CR has no Commander-specific starting life for Two-Headed Giant (CR 903 doesn't mention it), so 30 is the default because that is what the rules say. `setUpTeamLifeLocked` runs at the end of `beginPregameLocked`, so a restart (CR 727) and a new game of a match start the same way.
+
+### 4. Winning and losing as a team
+
+- **The team leaves together.** `leaveGameLocked`, the one door that both a loss and a concession go through, takes the player's teammates out with the same cause (CR 810.8a, 810.8b; `teamLeavesWithLocked`).
+- **Can't lose, can't win.** `canLoseLocked` reads every teammate's gates, so one player's "can't lose" covers the whole team. `winGateLocked` does the same for "can't win" (CR 810.8a, including the Platinum Angel example).
+- **"Your opponents".** A `GateOpponents` gate reads CR 102.3's opponents (`gateAppliesTo`), so a player's Platinum Angel doesn't stop their own teammate winning.
+- **Poison.** `poisonLethalLocked` makes the loss threshold 15 at a team table (CR 704.6b, 810.8d) instead of 704.5c's 10. CR 810.11's larger teams don't exist here, because the seat count is fixed at four.
+- **Last team standing.** `checkGameOverLocked` ends the game when every player left is on one team, and that team wins as a team: `GameOutcome.WinnerSeats` names both seats (CR 104.2a read with 102.3). `gameGoesOnWithoutLocked` replaces `survivingSeatsLocked() > 1` on the departure path. A team's departure therefore ends the game *before* its objects are stripped, and the final board stays as it was (ADR 0060 Decision 5).
+- **"If you would lose, instead…" (CR 614.6).** This is read only for the player whose loss it is. The teammate who leaves with them is not asked again: CR 810.8a makes the team's loss one event.
+
+### 5. Commander damage is per player
+
+CR 903.10a counts combat damage "dealt to" a player, and CR 810.9 says damage happens to each player individually. So commander damage stays on `Player.CommanderDamage`, the player it was dealt to, with the table's threshold (21). A player who reaches it loses, and so does their team (§4). It is not pooled per team: 20 from one commander to each teammate is not a loss. This needs no new code, only the team rule above.
+
+### 6. Opponents, teammates and hands
+
+- **Opponents and teammates.** `IsOpponent(a, b)` and `AreTeammates(a, b)` (CR 102.3), with `TeammatesLocked(p)`, are the team map that ADR 0231 §6 left for later. At a free-for-all table every other player is an opponent, as before. The engine's existing "another player" checks adopt the predicate in slice 2b. There are well over a hundred of them, in the engine and the card helpers, and the option isn't offered until they have. Slice 1 uses the predicate wherever a team rule depends on it: the game-end gates (§4).
+- **Hands.** Teammates may look at each other's hands (CR 810.5), so in slice 2 the view filter shows a teammate's hand to its teammate.
+
+### 7. Shared team turns (slice 2)
+
+Turns rotate by team (CR 805.4). The active seat is the active team's primary player, and its teammate is active too:
+- Each of them untaps, draws (805.4b) and may play a land (805.4c).
+- Either may cast a sorcery.
+- The team that plays first skips its first draw (CR 103.8b, 810.6).
+
+Priority still passes seat by seat in turn order. All four seats passing in succession is the same as both teams passing in succession (CR 805.5b). Each team's two passes are its pass, and either teammate may act while their team holds priority (805.5a).
+
+In combat:
+- The active team's creatures attack the other team as one declaration (CR 805.10a–b).
+- Either defending player may block a creature attacking either of them, or a planeswalker or battle of theirs (805.10d).
+- "The defending player" of an attacker is the player it attacks (805.10e).
+
+### 8. Wire
+
+- `PlayerView.team`: 1 or 2.
+- `GameView.teams` (`TeamView`: `team`, `players`, `life`, `poison`, `lost`).
+- `TurnView.active_team`.
+- `TableSettingsView.two_headed_giant`.
+
+All of these are public, and absent at a table without teams. Each member's `PlayerView.life` and `poison` already carry the team's totals, so a client that ignores `teams` still shows the right numbers. `docs/protocol.md` and `client/src/lib/protocol.ts` carry the new fields.
+
+The snapshot adds `settings.twoHeadedGiant`, `seats[].team` and `teams`. All three are written only at a team table, so they are additive within v9 (#522), and a free-for-all table's file is byte-identical. All the team state is plain data, so the closure ratchet doesn't move.
+
+## Slices
+
+1. The option, teams, shared life and poison, team loss and leaving, the game-end gates, the opponent predicate, the snapshot and the wire. **This ADR's branch** (`feat/var2hg1-1`).
+2. Shared team turns, priority and combat (§7), the first-turn draw skip, and teammates' hands (§6). Lane var2hg1, `feat/var2hg1-2`.
+   2b. Opponent checks adopt `IsOpponent`, so a teammate is never "target opponent", never "each opponent", and never attacked. Then the option is offered.
+3. The lobby create form with `L.<key>` labels, and the client's team display (lanes var2hg2 and var2hg3).
+4. The bot: it never attacks its own team, it shares its read of threats, and it blocks for its teammate. Then an arena run on a Two-Headed Giant table.
+5. CR 810.9b–h's life payments and life setting: a payment by both teammates capped at the team's total (810.9b, 119.4a), "each player's life total becomes" (810.9d), and no exchange between teammates (810.9e). Proliferate's one extra poison counter per team (CR 701.34b) is in this slice too. Until then these follow the per-player reading, and the sync applies the result to the team. 810.9g and 810.9h ("can't gain life" or "can't lose life" covering the team) come with them.
+
+## Consequences
+
+- A team table is four seats, which is within [ADR 0148](0148-capacity-limits-for-a-public-launch.md)'s per-table caps. Emperor's six seats will need sizing there.
+- A free-for-all table is unchanged. With no teams, every new predicate falls back to the old reading (`IsOpponent` is "another player", `survivingSidesLocked` is `survivingSeatsLocked`), and no team field is written.
+- Emperor reuses `Player.Team`, `IsOpponent` and the team loss rules. Its life totals are per player, so it won't create `Game.Teams` entries.
