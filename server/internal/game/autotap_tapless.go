@@ -1,6 +1,11 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"math/bits"
+	"strings"
+
+	"github.com/google/uuid"
+)
 
 // autotap_tapless.go — tap17 (#7326): a permanent with a mana ability
 // that needs no {T} beside one that does.
@@ -66,4 +71,35 @@ func tapOnlyPlanned(plan tapPlan, sources []tapSource) map[uuid.UUID]bool {
 		delete(out, id)
 	}
 	return out
+}
+
+// stampPermanentColors sets each candidate's PermanentColors (tap67,
+// #8575): the colours (W, U, B, R, G) its permanent's candidates make
+// between them, as permanentGenericTiers reads them, so a row of a
+// permanent with a wider row ranks after a source that makes only what
+// it pays. No map: a board has tens of candidates, and only a permanent
+// with two of them needs the second loop.
+func stampPermanentColors(sources []tapSource) {
+	var buf [32]uint8
+	masks := buf[:0]
+	for i := range sources {
+		var m uint8
+		for _, slot := range sources[i].Slots {
+			for _, opt := range slot.Options {
+				if k := strings.Index("WUBRG", opt); k >= 0 && len(opt) == 1 {
+					m |= 1 << k
+				}
+			}
+		}
+		masks = append(masks, m)
+	}
+	for i := range sources {
+		m := masks[i]
+		for j := range sources {
+			if j != i && sources[j].CardID == sources[i].CardID {
+				m |= masks[j]
+			}
+		}
+		sources[i].PermanentColors = int8(bits.OnesCount8(m))
+	}
 }

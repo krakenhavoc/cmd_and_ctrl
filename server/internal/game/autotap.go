@@ -1156,6 +1156,16 @@ func sortTapSources(sources []tapSource) {
 		if sources[i].TriggerSlots != sources[j].TriggerSlots {
 			return sources[i].TriggerSlots > sources[j].TriggerSlots
 		}
+		// tap67 (#8575): between rows equal on their own slots, the row
+		// whose permanent makes fewer colours across all its rows first,
+		// as #6777 reads a permanent for the generic recruit. A Vivid
+		// Grove's {G} row ties a Forest's, but tapping the Grove spends
+		// its any-colour counter row too: the Forest pays and the Grove
+		// stays open for any colour. A counter row is still last
+		// (SpendsCounter, above).
+		if sources[i].PermanentColors != sources[j].PermanentColors {
+			return sources[i].PermanentColors < sources[j].PermanentColors
+		}
 		// tap17 (#7326): between sources equal on every key above, the
 		// tap of a permanent that keeps a tapless row (Heart of Ramos's
 		// sacrifice) before a Mountain: it still makes that mana after.
@@ -1234,6 +1244,13 @@ type tapSource struct {
 	// same land, an Island, a Reflecting Pool or Birds of Paradise. Above
 	// #6690's Keep, because a tap comes back next turn and a counter does not.
 	SpendsCounter bool
+
+	// PermanentColors is how many colours the permanent's candidates make
+	// between them (tap67, #8575; permanentGenericTiers): a Vivid Grove's
+	// {G} row is 5 while its counter row is a candidate, a Forest's 1.
+	// Stamped at gather (stampPermanentColors), read by sortTapSources
+	// below restrictiveness only.
+	PermanentColors int8
 
 	// SacrificesCreature marks a Sacrifices source that is a CREATURE
 	// (#1242) — an Eldrazi Spawn, an Eldrazi Scion. Never set without
@@ -1594,6 +1611,7 @@ func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded 
 		stampActivating(out, wish)
 		stampDoomed(out, excluded)
 		stampKeepsTapless(out)
+		stampPermanentColors(out)
 		wish.notePairs(out)
 		return out
 	}
@@ -1603,6 +1621,7 @@ func gatherSourcesInto(buf []tapSource, g *Game, controller uuid.UUID, excluded 
 	stampActivating(out, wish)
 	stampDoomed(out, excluded)
 	stampKeepsTapless(out)
+	stampPermanentColors(out)
 	wish.notePairs(out)
 	return out
 }
