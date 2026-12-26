@@ -894,6 +894,10 @@ type manaModel struct {
 	// tagSources marks the units of lands and of the pool, for a hand
 	// that holds a spell that untaps lands (plan_land_refunds.go).
 	tagSources bool
+	// tappedRocks is Config.PlanSkipsTappedRockMana: a permanent spell
+	// that enters tapped adds no mana this turn (castAddsMana,
+	// plan_tapped_rock.go, #8510).
+	tappedRocks bool
 }
 
 // manaModel is the mana model p plans with in st.
@@ -903,6 +907,7 @@ func (p *Policy) manaModel(st *state) manaModel {
 		mm.classes = st.restrictionClasses()
 	}
 	mm.tagSources = p.cfg.PlanLandRefunds && len(st.landRefundSpells()) > 0
+	mm.tappedRocks = p.cfg.PlanSkipsTappedRockMana
 	return mm
 }
 
@@ -1319,10 +1324,12 @@ func producedUnits(produced string, colorOptions [][]string) []manaUnit {
 // a noncreature permanent's repeatable mana ability (a rock enters
 // untapped and has no summoning sickness, CR 302.6), a hasty creature's,
 // and one mana of any colour for each land its purpose says enters
-// untapped (PurposeView.lands_untapped, owner answer 4).
+// untapped (PurposeView.lands_untapped, owner answer 4). With
+// mm.tappedRocks, a permanent that enters tapped (Worn Powerstone, the
+// Diamonds) adds none of its own (#8510).
 func castAddsMana(c *protocol.CardView, ps purposeSet, mm manaModel) []manaSource {
 	var out []manaSource
-	if !isLand(c) && isPermanentSpell(c) && (!isCreature(c) || hasKeyword(c, "haste")) {
+	if !isLand(c) && isPermanentSpell(c) && (!isCreature(c) || hasKeyword(c, "haste")) && !(mm.tappedRocks && entersTappedPermanent(c)) {
 		if src, ok := manaSourceOf(c, mm); ok && len(c.ManaAbilities) > 0 {
 			out = append(out, src)
 		}

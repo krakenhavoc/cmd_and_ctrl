@@ -171,6 +171,13 @@ type PlanConfig struct {
 	// extort spends mana the plan does not budget), so it ships off and
 	// the arena's `heuristic-triggermana` turns it on (docs/bot-testing.md).
 	PlanTriggerMana bool
+	// PlanSkipsTappedRockMana counts no mana this turn from a permanent
+	// spell whose own row says it enters tapped (Worn Powerstone,
+	// Coldsteel Heart, the Diamonds; plan_tapped_rock.go, #8510). Off,
+	// castAddsMana counted the rock's mana the turn it was cast, and the
+	// plan "Worn Powerstone → Burnished Hart" on four mana never cast Hart
+	// (seed 11201102). On in DefaultConfig; off in BaselineConfig.
+	PlanSkipsTappedRockMana bool
 	// PlanLandRefunds counts the lands a spell untaps as it resolves
 	// ("untap up to three lands", Frantic Search's refunds_lands) as mana
 	// back for the plan's members after it, limited by the lands that are
@@ -341,6 +348,8 @@ func planDefaults(c *PlanConfig) {
 	c.PlanOneShotRefunds = true
 	// #4770: PlanTriggerMana stays off (no gain in the arena);
 	// `heuristic-triggermana` turns it on.
+	// #8510: a rock that enters tapped makes no mana this turn.
+	c.PlanSkipsTappedRockMana = true
 	// A quarter off next turn: see ADR 0136's amendment of
 	// 2026-10-09 for the reason.
 	c.PlanRockTwoTurns = true
@@ -421,6 +430,7 @@ func planBaseline(c *PlanConfig) {
 	c.PlanRestrictedMana = false
 	// #4770: trigger mana uncounted.
 	c.PlanTriggerMana = false
+	c.PlanSkipsTappedRockMana = false
 	c.PlanLandRefunds = false
 	c.PlanOneShotRefunds = false
 	c.PlanRockTwoTurns = false

@@ -14,6 +14,7 @@ and off in `BaselineConfig()`:
 | `PlanOneShotRefunds` | on | A Treasure may pay for a spell that untaps lands worth its whole cost (#7628). |
 | `PlanSweepBeforeLoot` | on | In a set the mana pays for either way, a declared sweep goes before the draw whose discard may take it (#6767, `plan_sweep.go`): Damnation, then Faithless Looting. |
 | `PlanEnterTreasures` | on | The Treasures a permanent makes as it enters may pay for the casts after it, in a set nothing else pays for (#7871). |
+| `PlanSkipsTappedRockMana` | on | A rock whose own row says it enters tapped (Worn Powerstone, Coldsteel Heart, the Diamonds) adds no mana for the casts after it this turn (#8510, `plan_tapped_rock.go`). The land two-turn model still counts it next turn. `heuristic-without:PlanSkipsTappedRockMana` turns it off. |
 | `PlanTriggerMana` | **off** (off in both) | Triggered mana (`trigger_adds`) counted on each source (#4770). |
 | `PlanRockTwoTurns`, `PlanNextTurnDiscount` | on, 0.75 | The two-turn comparison. |
 | `PlanCommanderEngine` | 0.50 | In the two-turn comparison, the commander's cast counts its price again at this share, in whichever turn a line casts it (#6655, `rocknow.go`). The commander is the deck's engine, so landing it a turn earlier is worth more than a body's turn: the commander on curve beats a rock and a two-drop, and a rock that puts it out a turn early beats a two-drop. The arena's `heuristic-nocommanderengine` turns it off. |
