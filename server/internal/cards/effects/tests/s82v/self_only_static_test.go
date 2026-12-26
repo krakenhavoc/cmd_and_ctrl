@@ -95,7 +95,9 @@ func TestAWrongSelfOnlyDeclarationIsCaught(t *testing.T) {
 	const purphoros = "4fdbbec2-e921-4b63-958d-f9ba1e417197"
 	notACreature := func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) { effects.NotACreature(c) }
 	right := game.StaticAbility{Layer: game.Layer4Type, SelfOnly: true, Apply: notACreature,
-		AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool { return target.InstanceID == source.InstanceID }}
+		AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
+			return target.InstanceID == source.InstanceID
+		}}
 	if p := selfOnlyProblems(t, purphoros, "Purphoros, God of the Forge", right); len(p) != 0 {
 		t.Fatalf("a plain self-only static is refused: %v", p)
 	}
