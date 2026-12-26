@@ -493,6 +493,11 @@ func (g *Game) autoTapTopUpMemoLocked(
 	if !ok || probe {
 		return plan, short, ok
 	}
+	// tap63 (#8507): a utility source the plan keeps back for an ability
+	// nothing left could use is a plain source (autotap_keep_empty.go).
+	if alt, altShort, w, eok := g.emptyKeepLocked(p, plan, cost, xValue, ctx, excluded, wish); eok {
+		plan, short, wish = alt, altShort, w
+	}
 	// #7562: a Spawn is sacrificed before a Treasure on a generic pip. An
 	// ordinary plan pays `short`, X already counted; a costed one pays the
 	// whole cost.

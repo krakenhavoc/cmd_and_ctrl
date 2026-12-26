@@ -48,6 +48,13 @@ func heldAbilitiesFor(g *Game, controller uuid.UUID) []heldCard {
 			if ab.Cost.Mana == "" || ab.Cost.Loyalty != nil || !AbilityFunctionsFromZone(ab, ZoneBattlefield) {
 				continue
 			}
+			// tap63 (#8507): nor one that can't be activated now for want
+			// of a legal target, or whose "Activate only if" condition is
+			// unmet. Hall of Heliod's Generosity with no enchantment card
+			// in the graveyard has no {W} to keep open.
+			if !abilityActivatableNowLocked(g, controller, c, ab) {
+				continue
+			}
 			var self uuid.UUID
 			if ab.Cost.Tap {
 				if c.Tapped || g.ActivationSummoningSickLocked(c, controller) {

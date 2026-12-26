@@ -100,11 +100,31 @@ func TestTap62ArchWithoutBlessingPaysALoneGenericBeforeSolRing(t *testing.T) {
 }
 
 // The guard: with the city's blessing the draw can be activated, so the
-// Arch is a utility land again and the plain lands pay.
+// Arch is a utility land again and the plain lands pay. tap63 (#8507):
+// only while the lands left can still fund its {5}, so the board has
+// seven of them.
 func TestTap62ArchWithBlessingStaysBack(t *testing.T) {
-	g, me, ids := tap62ArchBoard(t, "", true, "Arch of Orazca", "Swamp", "Mountain")
+	g, me, ids := tap62ArchBoard(t, "", true, "Arch of Orazca", "Swamp", "Mountain", "Swamp", "Swamp", "Swamp", "Swamp", "Swamp")
 	tap62Cast(t, g, me, "{1}{B}")
 	assertTapped(t, g, ids[0], false, "Arch of Orazca")
+	tapped := 0
+	for _, id := range ids[1:] {
+		if c, ok := effectstest.AangCardOnBF(g, id); ok && c.Tapped {
+			tapped++
+		}
+	}
+	if tapped != 2 {
+		t.Fatalf("%d lands tapped for {1}{B}, want 2", tapped)
+	}
+}
+
+// tap63 (#8507): with the blessing but nothing left to fund the {5}
+// after the payment, keeping the Arch back keeps nothing: it pays the
+// generic, and the Mountain's {R} stays open.
+func TestTap63ArchWithBlessingButNoFiveLeftPays(t *testing.T) {
+	g, me, ids := tap62ArchBoard(t, "", true, "Arch of Orazca", "Swamp", "Mountain")
+	tap62Cast(t, g, me, "{1}{B}")
+	assertTapped(t, g, ids[0], true, "Arch of Orazca")
 	assertTapped(t, g, ids[1], true, "Swamp")
-	assertTapped(t, g, ids[2], true, "Mountain")
+	assertTapped(t, g, ids[2], false, "Mountain")
 }
