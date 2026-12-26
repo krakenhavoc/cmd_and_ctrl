@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
@@ -105,5 +106,27 @@ func TestTeamLossesIsInertWithoutTeams(t *testing.T) {
 	m := castMove(t, 0, mine, "Throat the Sphinx", cardTarget(sphinx.InstanceID))
 	if on, off := valueOf(t, lossPolicy(true), v, 1, passMove(0), m), valueOf(t, lossPolicy(false), v, 1, passMove(0), m); on != off {
 		t.Errorf("free-for-all: %.2f with the switch, %.2f without", on, off)
+	}
+}
+
+// data119 seed 1190101, round 4: Arc Trail's capped "creature and …"
+// pairs each took the top-ranked seat as the second pick, and the top
+// seat was the teammate, so 1 damage went at the team's own life. The
+// teammate ranks after every opponent, just before the bot.
+func TestTargetOrderPutsTheTeammateAfterTheOpponents(t *testing.T) {
+	seats := teamSeats(25, 30)
+	seats[1].Hand.Count = 7
+	v := newView(seats, withBattlefield(creature(cardID(1), 1, "Colossus", 11, 11)))
+	for _, on := range []bool{true, false} {
+		order := orderOf(t, lossPolicy(on), v, 0)
+		mate := order(legal.TargetCandidate{ID: seatID(1), Player: true})
+		opp := order(legal.TargetCandidate{ID: seatID(2), Player: true})
+		me := order(legal.TargetCandidate{ID: seatID(0), Player: true})
+		if on && (mate >= opp || mate <= me) {
+			t.Errorf("teammate %v, opponent %v, bot %v: want the teammate between them", mate, opp, me)
+		}
+		if !on && mate <= opp {
+			t.Errorf("switch off: teammate %v below the opponent's %v; the test no longer shows the difference", mate, opp)
+		}
 	}
 }

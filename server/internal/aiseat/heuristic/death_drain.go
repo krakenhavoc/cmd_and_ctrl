@@ -620,7 +620,9 @@ func (st *state) drainTargetValue(cfg Config, ch *protocol.PendingChoiceView, ta
 		return 0, false
 	}
 	t := targets[0]
-	if t.ID == st.me {
+	// data119 (team_losses.go): under the shared life (CR 810.9) a drain
+	// at the teammate moves no life at all.
+	if t.ID == st.me || (cfg.TeamLosses && st.mate(t.ID)) {
 		return -100, true
 	}
 	e := st.evals[t.ID]

@@ -70,6 +70,12 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			if p.cfg.OwnSeatLast && id == st.me {
 				return ownSeatOrder
 			}
+			// data119 (team_losses.go): and the teammate's just before
+			// it, so Arc Trail's "creature and …" pairs end at the other
+			// team (seed 1190101).
+			if p.cfg.OwnSeatLast && p.teamLossSeat(st, id) {
+				return ownSeatOrder + 1
+			}
 			return st.w.Threat(st.evals[id])
 		}
 		if card := st.bf[id]; card != nil {
@@ -77,7 +83,7 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			if own && card.Controller == st.me {
 				return v + ownBeneficialOrder
 			}
-			if card.Controller == st.me && p.removalCast(st, c.Source, removes) {
+			if (card.Controller == st.me || p.teamLossCard(st, card)) && p.removalCast(st, c.Source, removes) {
 				return v + ownRemovalOrder
 			}
 			return v
