@@ -51,8 +51,11 @@ func drainPolicy(on bool) *heuristic.Policy {
 
 var eachDrain = protocol.PurposeView{LoseLifeEachOpponent: 1, LifeGain: 1}
 
+// The opponent is on 3. On 5 the drain was worth the cast only while the
+// last opponent counted 1.5 times (#8116): counted once, the 3/3 token
+// is the dearer side.
 func TestACastsSacrificeDrainsTheLastOpponentNearDeath(t *testing.T) {
-	in := disputeInput(t, eachDrain, nil, newSeat(1, withLife(5)))
+	in := disputeInput(t, eachDrain, nil, newSeat(1, withLife(3)))
 	if got := chose(t, in, decide(t, drainPolicy(false), in)); got != "Pass priority" {
 		t.Fatalf("with CastDeathDrainByLife off the bot chose %q; this board no longer shows the problem", got)
 	}

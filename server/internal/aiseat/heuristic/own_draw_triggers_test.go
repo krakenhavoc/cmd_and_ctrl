@@ -63,17 +63,25 @@ func noOwnDrawCredit() *heuristic.Policy {
 	return heuristic.NewWithConfig(c)
 }
 
+// The table is heads-up. Since #8116 counts the last opponent once,
+// "you and target opponent each draw" nets exactly zero there, so the
+// switch's difference is shown at the old heads-up weight (1.5x), where
+// the opponent's card is a loss.
 func TestLoranDrawsForTheSphinx(t *testing.T) {
+	cur := heuristic.DefaultConfig()
+	cur.CountLastOpponentOnce = false
+	off := cur
+	off.CreditOwnDrawTriggers = false
 	in := loranInput(t, 4, consecratedSphinx(0))
-	if got := chose(t, in, decide(t, heuristic.New(), in)); got != loranDraw {
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(cur), in)); got != loranDraw {
 		t.Errorf("chose %q beside Consecrated Sphinx, want Loran's draw", got)
 	}
-	if got := chose(t, in, decide(t, noOwnDrawCredit(), in)); got == loranDraw {
+	if got := chose(t, in, decide(t, heuristic.NewWithConfig(off), in)); got == loranDraw {
 		t.Error("with CreditOwnDrawTriggers off Loran still draws; the test no longer shows the difference")
 	}
 	// Nobody's trigger, or an opponent's: the opponent's card is only a loss.
 	for name, in := range map[string]aiseat.Input{"alone": loranInput(t, 4), "an opponent's Sphinx": loranInput(t, 4, consecratedSphinx(1))} {
-		if got := chose(t, in, decide(t, heuristic.New(), in)); got == loranDraw {
+		if got := chose(t, in, decide(t, heuristic.NewWithConfig(cur), in)); got == loranDraw {
 			t.Errorf("%s: Loran gave an opponent a card for nothing", name)
 		}
 	}

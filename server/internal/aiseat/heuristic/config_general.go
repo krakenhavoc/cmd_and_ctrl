@@ -434,6 +434,16 @@ type GeneralConfig struct {
 	// still counted. Off (the baseline and
 	// `heuristic-without:StopActivationLoops`) only casts are capped.
 	StopActivationLoops bool
+	// CountLastOpponentOnce counts the last opponent's Strength once in
+	// ScoreEval when two seats are left (#8116, ADR 0126 §4 amendment of
+	// 2026-12-26). With one opponent the mean and the max are the same
+	// seat, so OpponentMean plus OpponentMax counted it 1.5 times against
+	// the bot's own once, and any sweep that cost the bot less than 1.5
+	// times what it cost the opponent read as a gain, even well ahead
+	// (9900300 round 9). On, both sides weigh 1x (OpponentMean). Off (the
+	// baseline and `heuristic-without:CountLastOpponentOnce`) the opponent
+	// weighs OpponentMean + OpponentMax. Three or more seats are unchanged.
+	CountLastOpponentOnce bool
 }
 
 // generalDefaults sets the shipped values.
@@ -551,6 +561,8 @@ func generalDefaults(c *GeneralConfig) {
 	c.StopCastLoops = true
 	// #8241: and so does a loop of its own activations.
 	c.StopActivationLoops = true
+	// #8116: heads-up, the last opponent counts once.
+	c.CountLastOpponentOnce = true
 }
 
 // generalBaseline turns off what BaselineConfig leaves out.
@@ -626,4 +638,5 @@ func generalBaseline(c *GeneralConfig) {
 	c.CommanderAwaitsReturn = false
 	c.StopCastLoops = false
 	c.StopActivationLoops = false
+	c.CountLastOpponentOnce = false
 }

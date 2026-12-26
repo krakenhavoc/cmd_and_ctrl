@@ -154,6 +154,8 @@ func NewWithConfig(cfg Config) *Policy {
 	if cfg.Weights == (Weights{}) {
 		cfg.Weights = DefaultWeights()
 	}
+	// ScoreEval is a Weights method, so the switch rides on the weights.
+	cfg.Weights.lastOpponentOnce = cfg.CountLastOpponentOnce
 	return &Policy{cfg: cfg}
 }
 

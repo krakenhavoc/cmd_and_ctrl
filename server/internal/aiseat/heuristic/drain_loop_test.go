@@ -38,9 +38,14 @@ func loopWindow(t *testing.T, blood bool) (on, off string) {
 		newSeat(0, withHand(wipe), withLife(12)), newSeat(1, withHandCount(3), withLife(8)),
 	}, withBattlefield(bf...), withTurn(12, 0, "precombat_main"))
 	in := input(0, v, passMove(0), castMove(t, 0, wipe.InstanceID, "Cast Day of Judgment"))
-	cfg := heuristic.DefaultConfig()
+	// #8116: with the last opponent counted once, trading Y'shtola and
+	// the card for Konrad prices at +0.03, below the bar, so the loop's
+	// difference is shown at the old heads-up weight on both paths.
+	cur := heuristic.DefaultConfig()
+	cur.CountLastOpponentOnce = false
+	cfg := cur
 	cfg.DrainLoopLethal = false
-	return chose(t, in, decide(t, heuristic.New(), in)), chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
+	return chose(t, in, decide(t, heuristic.NewWithConfig(cur), in)), chose(t, in, decide(t, heuristic.NewWithConfig(cfg), in))
 }
 
 func TestAWipeIntoAnAssembledDrainLoopIsRefused(t *testing.T) {
