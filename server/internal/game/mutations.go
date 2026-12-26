@@ -13602,10 +13602,17 @@ func (g *Game) RemovePlayer(playerID uuid.UUID) error {
 		return ErrPlayerNotFound
 	}
 	g.Seats = append(g.Seats[:idx], g.Seats[idx+1:]...)
+	g.renumberLobbySeatsLocked()
+	return nil
+}
+
+// renumberLobbySeatsLocked sets each seat's number from its place in
+// g.Seats, after a lobby seat leaves (RemovePlayer) or two swap
+// (SwapSeats). Deck source ordinals follow the seat, so a later join
+// cannot reuse a surviving card's ordinal.
+func (g *Game) renumberLobbySeatsLocked() {
 	for i, p := range g.Seats {
 		p.Seat = i
-		// Lobby seats compact after a departure. Keep deck source ordinals
-		// aligned so a later join cannot reuse a surviving card's ordinal.
 		for _, zone := range []*Zone{p.Library, p.Command, p.Companion, p.Sideboard, p.AttractionDeck, p.ContraptionDeck} {
 			if zone == nil {
 				continue
@@ -13617,7 +13624,6 @@ func (g *Game) RemovePlayer(playerID uuid.UUID) error {
 			}
 		}
 	}
-	return nil
 }
 
 // SetPoison sets a player's poison counter total. 10 is loss in MTG

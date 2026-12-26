@@ -1215,6 +1215,12 @@ func sameAnswerProbes() []sameAnswerProbe {
 		{"DELETE /games/{id}/seats/bot/{player}", []string{"botSeatAuthorised", "removeBot"}, true, func(t *testing.T, fx *probeFixture) answer {
 			return fx.call(t, "DELETE", fx.tablePath("/seats/bot/"+fx.bob.String()), nil)
 		}},
+		// #8521: a seat swap takes the removal's authority. Alice and Bob
+		// are the seats swapped, so admin mode swaps them and player mode
+		// is refused.
+		{"POST /games/{id}/seats/swap", []string{"swapSeats"}, true, func(t *testing.T, fx *probeFixture) answer {
+			return fx.call(t, "POST", fx.tablePath("/seats/swap"), swapSeatsRequest{A: fx.alice.String(), B: fx.bob.String()})
+		}},
 		// ADR 0177: the admin may always answer the away offer, but the
 		// table here has not started, so nobody is away and every caller
 		// is told so. The take-back reads the admin only to redact.

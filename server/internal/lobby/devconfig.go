@@ -36,9 +36,14 @@ type clientConfigResponse struct {
 // #8042); it is offered on every deployment now, and the key stays so
 // a client built before that still draws the option. The wire stays
 // additive: a key is never dropped from /config.
+//
+// "two_headed_giant" is whether this server offers the Two-Headed
+// Giant option (#8521, ADR 0248); the client draws the option only when
+// it is true. It follows twoHeadedGiantOffered.
 type clientFeatures struct {
 	appenv.Features
-	Planechase bool `json:"planechase"`
+	Planechase     bool `json:"planechase"`
+	TwoHeadedGiant bool `json:"two_headed_giant"`
 }
 
 // clientConfig serves GET /config. Unauthenticated, mirroring
@@ -50,7 +55,7 @@ type clientFeatures struct {
 func clientConfig(c Config, w http.ResponseWriter, _ *http.Request) error {
 	return writeJSON(w, http.StatusOK, clientConfigResponse{
 		Env:      c.Env.String(),
-		Features: clientFeatures{Features: c.Features, Planechase: true},
+		Features: clientFeatures{Features: c.Features, Planechase: true, TwoHeadedGiant: twoHeadedGiantOffered},
 		Shops:    shopsOrEmpty(c.Shops),
 		Support:  c.Support,
 	})
