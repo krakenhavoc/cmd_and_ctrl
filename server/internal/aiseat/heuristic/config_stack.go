@@ -209,6 +209,14 @@ type StackConfig struct {
 	// board value alone, and Consecrated Sphinx was a 4/6 flier not worth
 	// a pitched Force of Negation.
 	CounterReadsYield bool
+	// CounterOneShotByEffect prices a noncreature permanent spell whose
+	// every ability row is activated and sacrifices it (the row's
+	// `sacrifice_self`) as a counter target like a nonpermanent spell of
+	// its mana value, not by its body (counter_one_shot.go, #8495): a free
+	// Fierce Guardianship no longer goes at a Wayfarer's Bauble. Off (the
+	// baseline and `heuristic-without:CounterOneShotByEffect`) it is
+	// priced as any utility permanent.
+	CounterOneShotByEffect bool
 	// CounterPricesLifeLoss adds, to what countering an opponent's spell
 	// is worth, the life it declares the bot loses (damage or life loss
 	// to each opponent or at the bot, at its X) on the life curve, and
@@ -291,6 +299,8 @@ func stackDefaults(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = true
 	// #7204: a counter saves an engine's yield, not its body alone.
 	c.CounterReadsYield = true
+	// #8495: a one-shot "sacrifice this" permanent by what it does.
+	c.CounterOneShotByEffect = true
 	// #8141: and the life a spell takes from the bot.
 	c.CounterPricesLifeLoss = true
 	// #7803: a triggered sweep dooms what it takes.
@@ -328,6 +338,7 @@ func stackBaseline(c *StackConfig) {
 	c.RemovalPastCounter = false
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
+	c.CounterOneShotByEffect = false
 	c.CounterPricesLifeLoss = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
