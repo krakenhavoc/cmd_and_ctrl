@@ -234,6 +234,12 @@ type TimingConfig struct {
 	// first (#8035, own_mana_spell.go). On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:CastWaitsForOwnManaSpell`.
 	CastWaitsForOwnManaSpell bool
+	// CastWaitsForOwnRamp widens it again to the bot's own item that makes
+	// Treasures (Rain of Riches and its entry trigger) or untapped lands
+	// (Harrow) as it resolves (#8397, own_ramp.go). On in DefaultConfig;
+	// off in BaselineConfig and the arena's
+	// `heuristic-without:CastWaitsForOwnRamp`.
+	CastWaitsForOwnRamp bool
 	// LoyaltyInEndStep lets a plus loyalty ability that costs nothing else
 	// clear LeftoverThreshold in an end step with an empty stack, where
 	// the turn's activation is otherwise lost (loyalty_eot.go, #6681).
@@ -454,6 +460,8 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnStack = true
 	// #8035: and for its own mana rock or dork spell.
 	c.CastWaitsForOwnManaSpell = true
+	// #8397: and for its own Treasure or untapped-land item.
+	c.CastWaitsForOwnRamp = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
 	// #6700: so do cycling and a cast another permanent gives flash.
@@ -532,6 +540,7 @@ func timingBaseline(c *TimingConfig) {
 	c.FetchForEndStepDraw = false
 	c.CastWaitsForOwnStack = false
 	c.CastWaitsForOwnManaSpell = false
+	c.CastWaitsForOwnRamp = false
 	c.ActivationsWaitForMain = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false
