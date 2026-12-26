@@ -47,8 +47,8 @@ func init() {
 			},
 			{
 				Watches: []game.EventKind{game.EventDrawCard},
-				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-					return effects.B35OpponentDrewACard(ev, source)
+				AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+					return effects.B35OpponentDrewACard(ev, source, g)
 				},
 				Key: "Nekusar, the Mindrazer — 1 damage to the player who drew",
 				// #6920: the drawer takes 1 for each card, which an

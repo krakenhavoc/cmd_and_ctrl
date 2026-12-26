@@ -162,8 +162,8 @@ func B35DrawStepBegan(ev game.Event) bool {
 
 // b35OpponentDrewACard is Nekusar's second condition: a player other
 // than the source's controller drew a card. Fires once per card.
-func B35OpponentDrewACard(ev game.Event, source *game.Card) bool {
-	return ev.Kind == game.EventDrawCard && ev.Actor != uuid.Nil && ev.Actor != source.Controller
+func B35OpponentDrewACard(ev game.Event, source *game.Card, g *game.Game) bool {
+	return ev.Kind == game.EventDrawCard && ActorIsAnOpponent(ev, source, g)
 }
 
 // b35EndStepAndThirtyCounters is Lux Artillery's intervening-if at
