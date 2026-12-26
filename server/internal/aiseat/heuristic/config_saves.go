@@ -28,6 +28,14 @@ type SaveConfig struct {
 	// payment's price). Off (the baseline and
 	// `heuristic-without:CountsDamageDoublers`) the damage is read undoubled.
 	CountsDamageDoublers bool
+	// ReadsStackAttackPumps adds an opponent's attack-trigger team pump
+	// still on the stack (a triggered item whose row declares Fires
+	// you_attack or self_attacks with a TeamPump: Salvation Colossus's
+	// +2/+2) to the attack attackShieldSave reads at the bot in the
+	// declare attackers step (stack_attack_pump.go, #8217). Off (the
+	// baseline and `heuristic-without:ReadsStackAttackPumps`) the
+	// attackers are read as they stand.
+	ReadsStackAttackPumps bool
 	// ShieldsWithExtras prices a spell that declares `prevent` and
 	// ShieldsController as a shield against the combat damage coming at
 	// the bot, whatever else it declares (shield_save.go, #7169): Take the
@@ -340,6 +348,8 @@ func saveDefaults(c *SaveConfig) {
 	c.ShieldsTakeTeamTricks = true
 	// #8217: and a Sawhorn Nemesis that chose the bot.
 	c.CountsDamageDoublers = true
+	// #8217: and an attack-trigger pump still on the stack.
+	c.ReadsStackAttackPumps = true
 	// #7169: a fog that does something else too.
 	c.ShieldsWithExtras = true
 	// #8046: and not against an exile when it only grants indestructible.
@@ -398,6 +408,7 @@ func saveBaseline(c *SaveConfig) {
 	c.ShieldSavesCombatDeaths = false
 	c.ShieldsTakeTeamTricks = false
 	c.CountsDamageDoublers = false
+	c.ReadsStackAttackPumps = false
 	c.ShieldsWithExtras = false
 	c.ShieldSkipsExile = false
 	c.FogSavesHalfLife = false

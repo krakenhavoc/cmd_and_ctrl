@@ -12,7 +12,7 @@ package heuristic
 // (4 + 9) × 2. Neither was on the view. The chosen player is now on
 // the CardView (chosen_player_id) and the Nemesis declares its
 // replacement, so the doubling is read; the Colossus's trigger on the
-// stack is not (it declares no TeamPump).
+// stack is read by Config.ReadsStackAttackPumps (stack_attack_pump.go).
 //
 // Read by combatDamageComing (shield_save.go: what a fog or a shield
 // saves once blockers are declared), attackShieldSave
