@@ -137,9 +137,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 			me.Counters = map[string]int{"experience": 1}
 		})
 	}},
-	"Surveil":     {step: effects.Surveil{N: 2}},
-	"GetEnergy":   {step: effects.GetEnergy{N: 2}},
-	"CreateToken": {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
+	"Surveil":   {step: effects.Surveil{N: 2}},
+	"GetEnergy": {step: effects.GetEnergy{N: 2}},
+	// "You get that many {E}" off the triggering combat damage (#8573).
+	"GetEnergyThatMany": {step: effects.GetEnergyThatMany{}, damaged: true},
+	"CreateToken":       {step: effects.CreateToken{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 2}},
 	// #8159: Ruin Crab's "each opponent mills three cards".
 	"MillEachOpponent": {step: effects.MillEachOpponent{N: 2}},
 	// Tireless Provisioner and Ant-Man's Army (#4455, #3556): the

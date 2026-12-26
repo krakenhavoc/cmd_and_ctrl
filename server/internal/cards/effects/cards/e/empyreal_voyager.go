@@ -22,10 +22,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer("Empyreal Voyager — you get that many {E}",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.GetEnergy{N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-				}),
+			effects.WheneverThisDealsCombatDamageToAPlayer("Empyreal Voyager — you get that many {E}", effects.YouGetThatManyEnergy),
 		},
 	})
 }
