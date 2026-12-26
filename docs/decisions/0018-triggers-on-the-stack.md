@@ -8262,3 +8262,34 @@ enchantment creature token that's tapped and attacking that player"), both closu
 - `effects/tests/ex/footprint_conformance_test.go`: both forms of `CreateTokensAttackingThatPlayer`.
 
 **Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-26 (sixty-ninth) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
+
+The trig80 audit (#8536) found 13 prompts in 3 games where Persistent Constrictor's "at the beginning of each
+opponent's upkeep, they lose 1 life and you put a -1/-1 counter on up to one target creature they control" asked
+"The game can't yet compare Persistent Constrictor's trigger with the others" (seed 8080201 from turn 7). Its two
+steps were closures, and its row builds its clause from the upkeep's player (`TargetsFrom`).
+
+1. **`FootprintUpkeepPlayerLosesLife`** ("upkeep_player_loses_life", `effects.TheUpkeepPlayerLosesLife`): the player
+   whose upkeep triggered the item, its EventBeginUpkeep's Actor, loses N life. Read only while that player is in
+   the game; life loss named to no damage source, like `FootprintLoseLifeEachOpponent`.
+2. **A -1/-1 counter on a chosen target.** `FootprintCounterOnTargets` with a -1/-1 counter is read only while the
+   counters leave each target alive: not a creature, or a known toughness that stays above its marked damage (CR
+   704.5f, 704.5g), with no battlefield replacement that watches counters being put (Doubling Season could add
+   more). Otherwise the death would put triggers mid-batch, which the step does not describe, so the item is
+   undescribed and asks, as `FootprintReturnSourceFromGraveyard` already refuses a persist return its counter kills.
+3. **`TargetsFrom`.** A row's clause built by `TargetsFrom` that does not declare `TargetsFromReadsBoard` reads only
+   its trigger context (ADR 0041 P9's audit), so it is fixed as the trigger is put on the stack, as a printed
+   `Targets` clause is. `FootprintOfRow` and `triggerAccessLocked` no longer refuse it; the item's chosen targets are
+   what the steps read. A catalog sweep found one row that gains a footprint from this: Persistent Constrictor's.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_upkeep_loss_8536_test.go`: two Constrictors putting their counters on a 2/2
+  and a 3/3 give no prompt (on the base they asked), and each creature gets its counter while the opponent loses 2.
+  They still ask when a counter kills a 1/1, when both target one creature, and beside Bloodthirsty Conqueror, which
+  sees the life loss. The row declares both steps.
+- `effects/tests/ex/footprint_conformance_test.go`: `TheUpkeepPlayerLosesLife`, and `CounterOnChosenTarget` with a
+  -1/-1 counter.
+
+**Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
