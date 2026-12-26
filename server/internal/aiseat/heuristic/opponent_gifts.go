@@ -126,12 +126,6 @@ func (p *Policy) opponentGiftValue(st *state, ch *protocol.PendingChoiceView, ta
 	return v, true
 }
 
-// isActive reports whether it is seat's turn.
-func (st *state) isActive(seat string) bool {
-	as := st.view.Turn.ActiveSeat
-	return as >= 0 && as < len(st.view.Seats) && st.view.Seats[as].ID == seat
-}
-
 // ownsScionsSecretary reports whether the bot has Tataru Taru's
 // "Whenever an opponent draws a card, if it isn't that player's turn,
 // create a tapped Treasure token" (its row's label names the ability).

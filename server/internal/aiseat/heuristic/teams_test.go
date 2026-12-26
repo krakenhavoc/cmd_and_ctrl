@@ -182,3 +182,4 @@ func TestAnOwedAttackNeverGoesAtTheTeammate(t *testing.T) {
 		t.Errorf("switch off chose %q, want the teammate; the test no longer shows the difference", got)
 	}
 }
+

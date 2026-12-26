@@ -51,7 +51,7 @@ func (st *state) pumpSwingThreat(cfg Config, c *protocol.CardView, it *protocol.
 		return 0, false
 	}
 	as := st.view.Turn.ActiveSeat
-	if as < 0 || as >= len(st.view.Seats) || st.view.Seats[as].ID != it.Controller {
+	if as < 0 || as >= len(st.view.Seats) || !st.isActive(it.Controller) {
 		return 0, false
 	}
 	switch st.step {

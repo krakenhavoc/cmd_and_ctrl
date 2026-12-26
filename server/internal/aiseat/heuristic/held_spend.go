@@ -213,7 +213,7 @@ func (p *Policy) taxAgainstHeld(st *state, ch *protocol.PendingChoiceView) (decl
 		ch.PayCost == "" || ch.PayCards != nil || len(ch.PayEither) > 0 || ch.PayEnergy != nil || ch.PayLife != nil || ch.PayDamage != nil || ch.PayNothing || ch.TapCost != nil || ch.PhyrexianSymbols > 0 || ch.AnyPlayerOffer != nil {
 		return false, "", false
 	}
-	if as := st.view.Turn.ActiveSeat; as >= 0 && as < len(st.view.Seats) && st.view.Seats[as].ID == st.me {
+	if st.isActive(st.me) {
 		return false, "", false
 	}
 	memo := p.held
