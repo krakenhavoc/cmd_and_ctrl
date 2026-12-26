@@ -8494,3 +8494,43 @@ happen. A described reflexive item, read like #8152's induced items, would serve
   declaring its source read.
 
 **Back-out.** Returning Earthbender Ascension's row to its `Instruction` brings the prompts back.
+
+## Amendment 2026-12-26 (eighty-first) — a described "whenever you gain life" row, read as items of the batch (#8553) · Accepted · S75
+
+A "whenever you gain life, (target / each) opponent loses …" row was described (#8064) but still a reactor, so any batch
+that gained its controller life asked "Vito watches life totals": 17 prompts in 3 games (Vito, Thorn of the Dusk Rose
+beside Sangromancer's gain and Elenda's counter, Sanguine Bond, Marauding Blight-Priest). Each gain triggers the row
+once, and its item goes on the stack above the items still waiting, so it is the shape #8152 settled for draws.
+
+1. **`inducedGainItemsLocked`**, beside `inducedDrawItemsLocked`. A `FootprintGainLife` step now records each gain's
+   amount (`triggerAccess.gains`, -1 for an amount read off another object). For every row on the battlefield that
+   declares `LifeWatch.YouGain`, watches only `EventChangeLife`, and has no "you may", mode, `TargetsFrom` or
+   intervening "if" and a footprint, one item per gain its controller makes is built as the harvester builds it (a
+   `Build` fill-in included, held to `builtItemIsPlain` by `triggerAccessLocked`). The items are read as more items of
+   the batch: they must commute with every item, and their losses count toward who could leave the game.
+2. **A player target is read for every player its `PlayerOK` allows.** Vito's and Sanguine Bond's "target opponent" is
+   chosen as the item goes on the stack, after some batch items have resolved. Each candidate gets its own copy of the
+   item, so every opponent is a possible loser. That is a superset of what the item does, the conservative reading of
+   a choice. A target that isn't a player keeps the prompt.
+3. **It's read as triggering on every gain**, even for a row that also asks "the first time each turn". More items
+   than it makes can only make the batch ask more.
+4. **Refused, so the prompt stays:** a gain whose amount isn't known, and an induced item that gains life or draws,
+   because that would trigger the row or a draw watcher again. Other life watchers stay reactors: Exquisite Blood's
+   "whenever an opponent loses life" sees the induced loss and asks.
+
+The rows this covers include Ajani's Pridemate's counter on itself. So the tests that held a Pridemate batch to asking
+(#2884, #7820, the drain pair) now hold it to not asking, and their "still asks" cases use Exquisite Blood. A gain under
+Vito and Bond beside Cruel Celebrant's drain doesn't ask either: every loss falls on opponents nobody can bring to 0.
+Order: draw items first, then gain items, then #8580's first-loss items, so each counts what the earlier ones add. No
+snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_induced_gain_8553_test.go`: Zulaport Cutthroat's drain beside Pitiless
+  Plunderer's Treasure under Vito, Sanguine Bond or Marauding Blight-Priest gives no prompt, and the losses land.
+  Sangromancer's gain beside Elenda under Vito (the issue's 8080307) gives none. Blood Artist aimed at an opponent on 2
+  life under Sanguine Bond still asks (the elimination rule), and so does Vito beside Exquisite Blood. On the base
+  the no-ask cases asked "<row> watches life totals."
+- The #2884, #7820, #8064, #8533 and drain tests are updated as above.
+
+**Back-out.** Dropping the `inducedGainItemsLocked` call brings the prompts back, and the old expectations with them.

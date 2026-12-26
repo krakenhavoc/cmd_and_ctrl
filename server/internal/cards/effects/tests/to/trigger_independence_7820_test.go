@@ -67,8 +67,10 @@ func TestBlightPriestBesidePridemateDoesNotAsk(t *testing.T) {
 	}
 }
 
-// Whose life goes up is what counts. My two gains set an opponent's
-// Pridemate aside and keep the prompt for mine.
+// Whose life goes up is what counts. My gain sets an opponent's
+// Pridemate aside. Mine reacts, and since #8553 its counter is read as
+// one more item of the batch, which commutes with the drain and the
+// Treasure, so neither asks.
 func TestPridemateReactsOnlyToItsControllersGain(t *testing.T) {
 	for _, mine := range []bool{false, true} {
 		g := effectstest.NewCatalogGame(t)
@@ -82,15 +84,17 @@ func TestPridemateReactsOnlyToItsControllersGain(t *testing.T) {
 		}
 		mate := pushPridemate(g, owner)
 		wipe(g, bear)
-		ch := effectstest.SettleUntilOrderPrompt(t, g)
-		if (ch != nil) != mine {
-			t.Errorf("Pridemate mine=%v: prompt=%v", mine, ch != nil)
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Errorf("Pridemate mine=%v: asked for an order: %q", mine, ch.TriggerOrderWhy)
+			continue
 		}
-		if !mine {
-			effectstest.SettleWithoutPrompts(t, g)
-			if got := effectstest.CounterCount(g, mate, game.CounterPlusOne); got != 0 {
-				t.Errorf("the opponent's Pridemate has %d counters off my gain", got)
-			}
+		effectstest.SettleWithoutPrompts(t, g)
+		want := 0
+		if mine {
+			want = 1
+		}
+		if got := effectstest.CounterCount(g, mate, game.CounterPlusOne); got != want {
+			t.Errorf("Pridemate mine=%v has %d counters, want %d", mine, got, want)
 		}
 	}
 }

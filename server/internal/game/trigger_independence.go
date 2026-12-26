@@ -911,6 +911,10 @@ type triggerAccess struct {
 	pumped map[uuid.UUID]bool
 	// countersOn are the objects the item puts counters on (#8208).
 	countersOn map[uuid.UUID]bool
+	// gains lists, by player, the amount of each life gain the item's
+	// FootprintGainLife steps make, one per gain event, -1 for an amount
+	// read off another object (#8553).
+	gains map[uuid.UUID][]int
 	// sourceCounters counts, by kind, the counters the item's
 	// FootprintCounterOnSource steps put on its source, for a later
 	// FootprintReflexiveIfSourceCounters step (#8576).
@@ -1611,6 +1615,19 @@ func (g *Game) triggerOrderConflictLocked(items []*StackItem) triggerOrderWhy {
 	if len(inducedItems) > 0 {
 		items = append(items[:len(items):len(items)], inducedItems...)
 		accs = append(accs, inducedAccs...)
+	}
+	// A described "whenever you gain life" row adds one item per gain the
+	// batch makes its controller (#8553). Read the same way.
+	gainItems, gainAccs, gainRows := g.inducedGainItemsLocked(accs)
+	if len(gainItems) > 0 {
+		items = append(items[:len(items):len(items)], gainItems...)
+		accs = append(accs, gainAccs...)
+	}
+	for r := range gainRows {
+		if induced == nil {
+			induced = map[inducedRow]bool{}
+		}
+		induced[r] = true
 	}
 	// A described "the first time an opponent loses life during each of
 	// their turns" row adds at most one item, after the first loss the
@@ -2731,6 +2748,14 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 			}
 		}
 		a.life[you] |= lifeUp
+		if a.gains == nil {
+			a.gains = map[uuid.UUID][]int{}
+		}
+		if s.AmountFromSubject || s.N <= 0 {
+			a.gains[you] = append(a.gains[you], -1)
+		} else {
+			a.gains[you] = append(a.gains[you], s.N)
+		}
 		a.emit(EventChangeLife)
 	case FootprintDamageEachOpponent:
 		if !g.footprintDamageSourceLocked(a, t.SourceCardID) {
@@ -4012,6 +4037,136 @@ func (g *Game) inducedDrawItemsLocked(accs []triggerAccess, drawers batchDraws) 
 				for n := 0; n < count[p]; n++ {
 					its = append(its, item)
 					as = append(as, a)
+				}
+			}
+			if !ok {
+				continue
+			}
+			items = append(items, its...)
+			out = append(out, as...)
+			if rows == nil {
+				rows = map[inducedRow]bool{}
+			}
+			rows[inducedRow{c.InstanceID, t.Key}] = true
+		}
+	}
+	return items, out, rows
+}
+
+// inducedGainItemsLocked finds the "whenever you gain life" rows on the
+// battlefield (LifeWatch.YouGain) that the check can read as more items
+// of the batch (#8553, beside #8152's draws): Vito, Thorn of the Dusk
+// Rose's and Sanguine Bond's "target opponent loses that much life",
+// Marauding Blight-Priest's "each opponent loses 1 life". Each gain event
+// of the row's controller triggers it once, and its item goes on the
+// stack above the batch items still waiting, so where it lands depends on
+// the order. Read as items of the batch, they must commute with all of
+// them, and their losses count toward who could leave the game.
+//
+//   - The row has no "you may", no mode, no TargetsFrom and no
+//     intervening "if", and declares a footprint. A row with a Build
+//     is built from the gain, as the harvester builds it, and must be
+//     plain (builtItemIsPlain, read by triggerAccessLocked).
+//   - A target is a player (Mode "player"). Its item is read once for
+//     every player its PlayerOK allows: the loss can fall on any of
+//     them, so each is a possible loser. That is a superset of what
+//     the item does, the conservative reading of a choice.
+//   - It is read as triggering on every gain, even a row that also asks
+//     "the first time each turn": more items than it makes can only make
+//     the batch ask more.
+//   - Every gain must have a known amount, and no item read may gain
+//     life or draw: those would trigger it, or a draw watcher, again.
+//
+// Anything else keeps the reactor rule's prompt.
+//
+// Caller must hold g.mu.
+func (g *Game) inducedGainItemsLocked(accs []triggerAccess) ([]*StackItem, []triggerAccess, map[inducedRow]bool) {
+	gains := map[uuid.UUID][]int{}
+	for i := range accs {
+		for p, ns := range accs[i].gains {
+			gains[p] = append(gains[p], ns...)
+		}
+	}
+	if len(gains) == 0 || g.Battlefield == nil {
+		return nil, nil, nil
+	}
+	var items []*StackItem
+	var out []triggerAccess
+	var rows map[inducedRow]bool
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		gs := gains[c.Controller]
+		if len(gs) == 0 {
+			continue
+		}
+		for _, t := range triggersOf(c) {
+			if !t.LifeWatch.YouGain || t.State != "" || t.OptionalPrompt != nil || t.TargetsFrom != nil || t.TargetsFromReadsBoard ||
+				t.Modes != nil || len(t.Footprint) == 0 {
+				continue
+			}
+			if len(t.Watches) != 1 || t.Watches[0] != EventChangeLife {
+				continue
+			}
+			plain := true
+			for _, s := range t.Footprint {
+				if s.Kind == FootprintCondition {
+					plain = false
+				}
+			}
+			if !plain || triggeredAbilityRefFor(t) == nil {
+				continue
+			}
+			var targets [][]TargetRef
+			if spec := t.Targets; spec != nil {
+				if spec.Mode != "player" || !spec.Players || len(spec.Zones) > 0 {
+					continue
+				}
+				for _, p := range g.Seats {
+					if p == nil || p.Eliminated || (spec.PlayerOK != nil && !spec.PlayerOK(g, c.Controller, p)) {
+						continue
+					}
+					targets = append(targets, []TargetRef{{Kind: TargetPlayer, ID: p.ID}})
+				}
+				if len(targets) == 0 {
+					continue
+				}
+			} else {
+				targets = [][]TargetRef{nil}
+			}
+			var its []*StackItem
+			var as []triggerAccess
+			ok := true
+			for _, n := range gs {
+				if n <= 0 {
+					ok = false
+					break
+				}
+				ev := Event{Kind: EventChangeLife, Target: c.Controller, Actor: c.Controller, Amount: n}
+				for _, tg := range targets {
+					// The item the harvester would build (buildTriggerItemBodyLocked).
+					item := g.buildTriggerItemBodyLocked(t, ev, *c, c.Effective())
+					if item == nil {
+						ok = false
+						break
+					}
+					item.Trigger = &TriggerContext{Event: ev}
+					item.Targets = tg
+					a, described := g.triggerAccessLocked(item)
+					if !described || a.emits[EventDrawCard] || len(a.draws) > 0 || len(a.gains) > 0 {
+						ok = false
+						break
+					}
+					for _, dir := range a.life {
+						if dir&lifeUp != 0 {
+							ok = false
+						}
+					}
+					a.source = c.InstanceID
+					its = append(its, item)
+					as = append(as, a)
+				}
+				if !ok {
+					break
 				}
 			}
 			if !ok {

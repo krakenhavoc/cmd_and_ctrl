@@ -207,9 +207,11 @@ func TestDamageFromALifelinkSourceAsks(t *testing.T) {
 }
 
 // Two different lifegain triggers commute — gains add up in any order.
-// With a "whenever you gain life" payoff on the board, each gain
-// triggers it between the two, and the batch asks.
-func TestLifegainTriggersAskOnlyWithAPayoffOnTheBoard(t *testing.T) {
+// A described "whenever you gain life" payoff on the board triggers
+// between the two, and since #8553 its triggers are read as more items
+// of the batch: Ajani's Pridemate's counters on itself commute with both
+// gains, so the batch doesn't ask either way.
+func TestLifegainTriggersBesideADescribedPayoffDoNotAsk(t *testing.T) {
 	for _, withPayoff := range []bool{false, true} {
 		g := effectstest.NewCatalogGame(t)
 		me := g.Seats[0]
@@ -225,12 +227,8 @@ func TestLifegainTriggersAskOnlyWithAPayoffOnTheBoard(t *testing.T) {
 		}
 
 		g.WithWriteLock(func() { _ = g.CreateTokenForEffect(me.ID, effects.RedGoblinToken(), 1) })
-		ch := effectstest.SettleUntilOrderPrompt(t, g)
-		if withPayoff && ch == nil {
-			t.Error("a lifegain payoff on the board must keep the prompt")
-		}
-		if !withPayoff && ch != nil {
-			t.Errorf("two lifegain triggers asked for an order: %+v", ch)
+		if ch := effectstest.SettleUntilOrderPrompt(t, g); ch != nil {
+			t.Errorf("payoff=%v: two lifegain triggers asked for an order: %q", withPayoff, ch.TriggerOrderWhy)
 		}
 	}
 }
