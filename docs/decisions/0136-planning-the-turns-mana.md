@@ -695,6 +695,14 @@ Both comparators rank lower `Keep` first. In the coloured pass the key sits belo
 
 **Back-outs** are in `autotap_follow4_test.go`. Dropping the tie-break fails `TestAutoTapLeavesWateryGraveNotAnIslandBesideFundedCatacombs` and `TestAutoTapLeavesSteamVentsNotASwampBesideAFundedRidge`; `TestAutoTapLeavesTheSwampAHeldCardNeedsOverSteamVents` (a held {B} keeps a Swamp) is the guard.
 
+#### Follow-up 2026-12-26: the generic recruit spares the only source of a colour ([#8560](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8560))
+
+**Why.** The tie-break above is read only by `betterCostedLocked`'s score. The ordinary plan's generic recruit ranked equal plain sources by board order, and with nothing held `keepHeldCardsLocked` has nothing to weigh. So a `{1}` beside a Forest and two Plains could be the Forest, and a `{2}` beside a Swamp, two Mountains and two Forests could be both Mountains, which leaves no `{R}`. tap63's probe of 400 random boards found it on 4 of the 16 boards still flagged after #8507.
+
+**What changes.** `genericRank` gains `lone`: how many of the colours a candidate's permanent makes that no other permanent the plan leaves untapped makes (`stampLoneColours`). `recruitGeneric` stamps it before the order is made and again before each pick. It ranks after #6690's Keep and before #2278's colour-count tier, so a dual whose colours the basics beside it make pays before the lone Forest. It sits below the wish, every thrift tier and the hand's demand (#3604), so a held card's colours still decide first.
+
+**Never weaker or stronger.** Ordering only (#1212): the candidates and the cost are the same. Manual tapping is untouched. The tests are in `tests/a/autotap_tap63_lone_colour_test.go`. `TestTap63HeldDemandStillBeatsTheLoneColour` is the guard: a held `{W}{W}` keeps both Plains, and the Forest pays.
+
 ---
 
 ### Amendment 2026-12-22: the held-card judge widens its costed solve to every candidate ([#7292](https://github.com/krakenhavoc/cmd_and_ctrl/issues/7292))

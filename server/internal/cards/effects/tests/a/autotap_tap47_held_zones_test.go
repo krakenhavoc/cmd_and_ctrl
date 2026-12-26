@@ -77,9 +77,15 @@ func TestAutoTapKeepsTheMountainForAnImpulseDrawInExile(t *testing.T) {
 
 // Guard: a red card in the graveyard with no way to be cast from there is
 // not weighed, so the board's order still decides, as before.
+//
+// tap63 (#8560): the guards add a second Mountain and the card costs
+// {R}{R}. With one Mountain the generic recruit now keeps it as the
+// only {R} whether or not the card is weighed; with two, only weighing
+// a {R}{R} keeps both, so the board order still shows which happened.
 func TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast(t *testing.T) {
 	g, me, mountain, spell := tap47MountainBoard(t, true)
-	tap47Graveyard(me, "Shock", "Instant", "", "{R}")
+	effectstest.PushCatalogPermanent(g, me.ID, "Mountain", "Basic Land — Mountain", "", false)
+	tap47Graveyard(me, "Fireblast Echo", "Instant", "", "{R}{R}")
 	tap44Cast(t, g, me, spell, "the {1} artifact")
 	assertTapped(t, g, mountain, true, "the Mountain")
 }
@@ -87,6 +93,7 @@ func TestAutoTapStillIgnoresAGraveyardCardWithNoGraveyardCast(t *testing.T) {
 // Guard: nothing in the graveyard, the same.
 func TestAutoTapWithAnEmptyGraveyardIsUnchanged(t *testing.T) {
 	g, me, mountain, spell := tap47MountainBoard(t, true)
+	effectstest.PushCatalogPermanent(g, me.ID, "Mountain", "Basic Land — Mountain", "", false)
 	tap44Cast(t, g, me, spell, "the {1} artifact")
 	assertTapped(t, g, mountain, true, "the Mountain")
 }

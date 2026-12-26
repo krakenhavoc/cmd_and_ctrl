@@ -1235,6 +1235,12 @@ type tapSource struct {
 	// #6690's Keep, because a tap comes back next turn and a counter does not.
 	SpendsCounter bool
 
+	// Lone is how many of the colours this candidate's permanent makes no
+	// other permanent the plan leaves untapped makes (tap63, #8560),
+	// stamped by recruitGeneric before it orders the generic recruit
+	// (genericRank.lone). Zero outside it.
+	Lone int
+
 	// SacrificesCreature marks a Sacrifices source that is a CREATURE
 	// (#1242) — an Eldrazi Spawn, an Eldrazi Scion. Never set without
 	// Sacrifices.
@@ -3283,10 +3289,13 @@ func recruitGeneric(
 	// (below) from keys sorted once per call.
 	var candidateOrder []int
 	var order *genericRecruitOrder
+	// tap63 (#8560): which candidates are the only source of a colour
+	// the plan leaves, read before the order is made and again before
+	// each pick below.
+	stampLoneColours(sources, used, *plan)
+	// The order without the hand read is made before each pick below.
 	if needs != nil && recruitSortOnce {
 		order = newGenericRecruitOrder(sources)
-	} else {
-		candidateOrder = orderUnusedByGenericPreference(sources, used)
 	}
 	var swappedIn []int // the picks #3604's fit swapped in (dropCoveredRecruits)
 	eligible := func(i int) bool {
@@ -3296,13 +3305,21 @@ func recruitGeneric(
 		return !used[i] && !plan.hasCard(sources[i].CardID) && pain.covers(sources[i])
 	}
 	for deficit > 0 {
+		// tap63 (#8560): a pick can leave another source the only one of
+		// its colour (two Mountains beside a Swamp and two Forests for
+		// {2}: after one Mountain, the other is the last {R}).
+		if len(*plan) > 0 {
+			stampLoneColours(sources, used, *plan)
+		}
 		// #6704: what the hand still needs, against what is left untapped
 		// after the sources this plan already spends.
 		if order != nil {
 			order.stamp(sources, used, *plan, needs, deficit)
 			candidateOrder = order.order(sources, used)
-		} else if needs != nil {
-			stampScarceDemand(sources, used, *plan, needs, deficit)
+		} else {
+			if needs != nil {
+				stampScarceDemand(sources, used, *plan, needs, deficit)
+			}
 			candidateOrder = orderUnusedByGenericPreference(sources, used)
 		}
 		pick := -1
@@ -3817,6 +3834,51 @@ func colourShort(need int, free bool, left, leftFree int) bool {
 
 // sourceColorIdx is the distinct colours (WUBRG indices) a candidate's
 // slots can make.
+// stampLoneColours sets each unused candidate's Lone (tap63, #8560):
+// how many of the colours its permanent makes no other permanent left
+// untapped by `plan` and `used` makes. A permanent the plan already taps
+// neither counts nor is counted.
+func stampLoneColours(sources []tapSource, used []bool, plan tapPlan) {
+	gone := make(map[uuid.UUID]bool, len(plan))
+	for _, e := range plan {
+		gone[e.CardID] = true
+	}
+	for i := range sources {
+		if used[i] {
+			gone[sources[i].CardID] = true
+		}
+	}
+	colours := make(map[uuid.UUID][5]bool, len(sources))
+	for i := range sources {
+		if gone[sources[i].CardID] {
+			continue
+		}
+		had := colours[sources[i].CardID]
+		for _, k := range sourceColorIdx(sources[i]) {
+			had[k] = true
+		}
+		colours[sources[i].CardID] = had
+	}
+	var makers [5]int
+	for _, had := range colours {
+		for k, ok := range had {
+			if ok {
+				makers[k]++
+			}
+		}
+	}
+	for i := range sources {
+		had, ok := colours[sources[i].CardID]
+		n := 0
+		for k := range had {
+			if ok && had[k] && makers[k] == 1 {
+				n++
+			}
+		}
+		sources[i].Lone = n
+	}
+}
+
 func sourceColorIdx(s tapSource) []int {
 	var out []int
 	var seen [5]bool
@@ -3903,6 +3965,7 @@ type genericRank struct {
 	counter    bool // tap61 #8484: the row removes a counter from its source
 	demand     int  // #3604: distinct colours the hand still wants
 	keep       int8 // #6690: a utility source or a mana creature
+	lone       int  // tap63 #8560: colours no other unused permanent makes
 	doomed     bool // #6856: the cast sacrifices its permanent
 	tapless    bool // tap17 #7326: a {T} row whose permanent keeps a tapless row
 	tier       int  // 0 = colorless-only, else how many colours (#2278)
@@ -3931,6 +3994,7 @@ func genericRankOf(i int, s tapSource, tier int) genericRank {
 		counter:    s.SpendsCounter,
 		demand:     s.HandDemand,
 		keep:       s.Keep,
+		lone:       s.Lone,
 		doomed:     s.Doomed,
 		tapless:    s.KeepsTapless,
 		fight:      s.Fight,
@@ -4082,6 +4146,14 @@ func cmpGenericBelow(a, b genericRank) int {
 	// mana creature. Above the colour-count tier, which would spend a
 	// colourless Strip Mine or Mind Stone ahead of the basic beside it.
 	if c := cmp.Compare(a.keep, b.keep); c != 0 {
+		return c
+	}
+	// tap63 (#8560): then a source whose colours another unused
+	// permanent also makes, before the only source of a colour. With
+	// nothing held, a {1} beside a Forest and two Plains is a Plains, and
+	// the {G} stays open. Above the colour-count tier, so a dual whose two
+	// colours the basics beside it make pays before the lone Forest.
+	if c := cmp.Compare(a.lone, b.lone); c != 0 {
 		return c
 	}
 	if c := cmp.Compare(a.tier, b.tier); c != 0 {

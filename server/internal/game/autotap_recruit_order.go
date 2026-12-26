@@ -79,6 +79,9 @@ func newGenericRecruitOrder(sources []tapSource) *genericRecruitOrder {
 			}
 		}
 		ranks[i] = genericRankOf(i, sources[i], tier)
+		// tap63 (#8560): lone changes from pick to pick, so the keys
+		// sorted once leave it out; order's run sort applies it.
+		ranks[i].lone = 0
 	}
 	o.sorted = make([]int, len(sources))
 	for i := range o.sorted {
@@ -159,7 +162,16 @@ func (o *genericRecruitOrder) order(sources []tapSource, used []bool) []int {
 		// A stable sort by demand: the run is already in (below, index)
 		// order.
 		slices.SortStableFunc(o.run, func(a, b int) int {
-			return sources[a].HandDemand - sources[b].HandDemand
+			if d := sources[a].HandDemand - sources[b].HandDemand; d != 0 {
+				return d
+			}
+			// tap63 (#8560): then genericRank's keep and lone, which
+			// recruitGeneric re-stamps before each pick. The keys below
+			// them keep the order the run was sorted in.
+			if d := int(sources[a].Keep) - int(sources[b].Keep); d != 0 {
+				return d
+			}
+			return sources[a].Lone - sources[b].Lone
 		})
 		out = append(out, o.run...)
 		o.run = o.run[:0]
