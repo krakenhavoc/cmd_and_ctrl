@@ -49,6 +49,14 @@ type TimingConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-upkeepactivations`.
 	ActivationsWaitForMain bool
+	// TapRowKeepsHeldTapRow (#8428, tap_row_wait.go) drops a take that is
+	// a {T} row while a {T} row of the same permanent worth more waits for
+	// a later window (the main phase, or a held activation's window), so
+	// tapping for the cheaper row does not throw the better one away. Off
+	// (the baseline and `heuristic-without:TapRowKeepsHeldTapRow`),
+	// Endbringer pinged a player in its own upkeep (+3.90) while its
+	// can't-block row at Drakuseth (+13.23) waited for the main phase.
+	TapRowKeepsHeldTapRow bool
 	// WaitForMainFromHand extends WaitForMain to the plays from hand that
 	// cost mana and that it did not see (waitmain_hand.go, #6700): a cast
 	// another permanent lets the bot make at instant speed, and cycling
@@ -484,6 +492,7 @@ func timingDefaults(c *TimingConfig) {
 	c.CastWaitsForOwnRamp = true
 	// #6700: an activation that costs mana waits for the main phase.
 	c.ActivationsWaitForMain = true
+	c.TapRowKeepsHeldTapRow = true
 	// #6700: so do cycling and a cast another permanent gives flash.
 	c.WaitForMainFromHand = true
 	// data98: and a graveyard card's instant-speed activation.
@@ -564,6 +573,7 @@ func timingBaseline(c *TimingConfig) {
 	c.CastWaitsForOwnManaSpell = false
 	c.CastWaitsForOwnRamp = false
 	c.ActivationsWaitForMain = false
+	c.TapRowKeepsHeldTapRow = false
 	c.WaitForMainFromHand = false
 	c.WaitForMainFromGraveyard = false
 	c.WaitPastTriggers = false
