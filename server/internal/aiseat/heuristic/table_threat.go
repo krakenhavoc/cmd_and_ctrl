@@ -234,6 +234,11 @@ func (st *state) table() *TableThreat {
 // far behind still drew half-price damage and a runaway leader at a
 // 55% Score share drew only 22–39% of the harm, so the owner widened it.
 func (st *state) threatDamageScale(def string) float64 {
+	if st.teamOpponents() {
+		// #8521 (teams_play.go): damage at either opponent comes off one
+		// life (CR 810.9).
+		return 1
+	}
 	t := st.table()
 	if len(t.Ranked) < 2 {
 		return 1
