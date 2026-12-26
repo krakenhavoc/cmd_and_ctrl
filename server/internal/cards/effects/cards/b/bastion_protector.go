@@ -48,7 +48,7 @@ import (
 func init() {
 	commanderCreatureYouControl := func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.IsCreature() &&
-			target.IsCommander &&
+			target.CommanderForEffect() &&
 			target.Controller == source.Controller
 	}
 	effects.Register(effects.Spec{

@@ -1169,7 +1169,7 @@ func Snow() CardPredicate {
 // equip target.
 func YourCommander() CardPredicate {
 	return func(_ *game.Game, caster uuid.UUID, c game.Card) bool {
-		return c.IsCommander && c.Controller == caster
+		return c.CommanderForEffect() && c.Controller == caster
 	}
 }
 
@@ -1177,7 +1177,7 @@ func YourCommander() CardPredicate {
 // CR 903.4), whoever controls it: Timely Ward's "if it targets a
 // commander". YourCommander is the narrower, controller-bound one.
 func ACommander() CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.IsCommander }
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CommanderForEffect() }
 }
 
 // Clauses builds a multi-clause target statement out of the ordinary

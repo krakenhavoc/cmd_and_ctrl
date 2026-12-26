@@ -57,7 +57,7 @@ func campfireRecoverCommanders(ctx *effects.Context) error {
 			continue
 		}
 		for _, c := range z.Cards {
-			if c.IsCommander && c.CommanderPlayer() == me && !c.IsToken() {
+			if c.CommanderForEffect() && c.CommanderPlayer() == me && !c.IsToken() {
 				ids = append(ids, c.InstanceID)
 			}
 		}

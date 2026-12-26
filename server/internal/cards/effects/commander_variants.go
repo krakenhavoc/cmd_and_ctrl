@@ -48,7 +48,7 @@ func IsYourCommander(g *game.Game, owner, id uuid.UUID) bool {
 func CommandersYouControl(g *game.Game, controller uuid.UUID) []uuid.UUID {
 	var out []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == controller && c.IsCommander && !c.IsToken() {
+		if c.Controller == controller && c.CommanderForEffect() && !c.IsToken() {
 			out = append(out, c.InstanceID)
 		}
 	}
@@ -125,12 +125,12 @@ func AttackOrBlockWithBothThisAndItsPartner(ev game.Event, source *game.Card, _ 
 // battlefield directly, as a static's Apply may not ask the game to refresh
 // characteristics. Nil when there is none.
 func OtherCommanderInPlay(g *game.Game, source *game.Card) *game.Card {
-	if g == nil || g.Battlefield == nil || source == nil || !source.IsCommander || source.Controller != source.Owner {
+	if g == nil || g.Battlefield == nil || source == nil || !source.CommanderForEffect() || source.Controller != source.Owner {
 		return nil
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.InstanceID != source.InstanceID && c.IsCommander && !c.IsToken() &&
+		if c.InstanceID != source.InstanceID && c.CommanderForEffect() && !c.IsToken() &&
 			c.Owner == source.Owner && c.Controller == source.Controller {
 			return c
 		}

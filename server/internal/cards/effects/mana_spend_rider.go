@@ -189,7 +189,7 @@ func SharesCreatureTypeWithYourCommander(g *game.Game, controller uuid.UUID, spe
 		}
 		for i := range zone.Cards {
 			c := zone.Cards[i]
-			if c.IsCommander && c.CommanderPlayer() == controller && game.SharesCreatureType(&spell, &c) {
+			if c.CommanderForEffect() && c.CommanderPlayer() == controller && game.SharesCreatureType(&spell, &c) {
 				found = true
 				return
 			}

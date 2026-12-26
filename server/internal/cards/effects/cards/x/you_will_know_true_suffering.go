@@ -39,7 +39,7 @@ func init() {
 					}
 					var ids []uuid.UUID
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsCreature() && c.Controller != item.Controller && !c.IsCommander {
+						if c.IsCreature() && c.Controller != item.Controller && !c.CommanderForEffect() {
 							ids = append(ids, c.InstanceID)
 						}
 					}

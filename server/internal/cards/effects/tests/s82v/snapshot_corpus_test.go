@@ -741,6 +741,13 @@ func corpusBoards() []corpusBoard {
 		// controller, no scope), made by Illusionist's Gambit. No new
 		// field; the board pins the shape an older binary also reads.
 		{"gambit_combat_rule_waiting", corpusGambitCombatRuleWaiting},
+		// #8522, ADR 0249: an Oathbreaker table (settings.format
+		// "oathbreaker") with seat 0's Oathbreaker on the battlefield and
+		// its signature spell back in the command zone after one cast
+		// (cards[].isSignatureSpell, both seats[].commanderCasts entries).
+		// Additive within v9: an older binary drops isSignatureSpell and
+		// restores the spell as a plain commander.
+		{"oathbreaker_signature_spell_home", corpusOathbreakerSignatureSpellHome},
 	}
 }
 

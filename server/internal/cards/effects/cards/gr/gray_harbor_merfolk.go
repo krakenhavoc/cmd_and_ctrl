@@ -34,7 +34,7 @@ func init() {
 						return false
 					}
 					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.IsCommander && c.Controller == source.Controller && (c.IsCreature() || c.IsPlaneswalker()) {
+						if c.CommanderForEffect() && c.Controller == source.Controller && (c.IsCreature() || c.IsPlaneswalker()) {
 							return true
 						}
 					}

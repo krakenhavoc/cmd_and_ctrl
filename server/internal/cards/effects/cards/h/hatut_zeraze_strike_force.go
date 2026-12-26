@@ -31,12 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Hatut Zeraze Strike Force — copy this spell for each time you've cast your commander from the command zone",
 				func(g *game.Game, item *game.StackItem) error {
-					n := 0
-					if p := g.PlayerByIDForEffect(item.Controller); p != nil {
-						for _, casts := range p.CommanderCasts {
-							n += casts
-						}
-					}
+					n := g.CommanderCastsForEffect(item.Controller)
 					if n == 0 {
 						return nil
 					}

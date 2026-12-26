@@ -41,5 +41,5 @@ func AnotherCommanderDied(ev game.Event, source *game.Card, _ game.Characteristi
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander
+	return ok && c.CommanderForEffect()
 }

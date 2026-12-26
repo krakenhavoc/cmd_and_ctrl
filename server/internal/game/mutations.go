@@ -10813,7 +10813,7 @@ func commanderIdentityFor(g *Game, p *Player) commanderIdentity {
 	var out commanderIdentity
 	var found, missing bool
 	add := func(c *Card) {
-		if !c.IsCommander || c.CommanderPlayer() != p.ID {
+		if !c.CommanderForEffect() || c.CommanderPlayer() != p.ID {
 			return
 		}
 		found = true

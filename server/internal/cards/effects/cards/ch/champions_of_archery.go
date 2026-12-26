@@ -44,7 +44,7 @@ func init() {
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.IsCommander && !target.IsToken() && target.Controller == source.Controller
+				return target.CommanderForEffect() && !target.IsToken() && target.Controller == source.Controller
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				c.Power += len(effects.CommandersYouControl(g, source.Controller))

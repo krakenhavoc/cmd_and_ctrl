@@ -68,7 +68,8 @@ func commandBeaconToHand(g *game.Game, item *game.StackItem) error {
 // 608.2c); with none nothing happens. `name` heads the question.
 // `commandersOnly` narrows the candidates to the commanders the
 // controller owns (Road of Return); Command Beacon keeps every card in
-// its activator's command zone, as it always has.
+// its activator's command zone, as it always has, but an Oathbreaker
+// deck's signature spell, which is never "your commander" (rule 906.14).
 func PutCommanderIntoHand(g *game.Game, item *game.StackItem, name string, commandersOnly bool) error {
 	p := g.PlayerByIDForEffect(item.Controller)
 	if p == nil || p.Command == nil {
@@ -76,7 +77,12 @@ func PutCommanderIntoHand(g *game.Game, item *game.StackItem, name string, comma
 	}
 	candidates := make([]uuid.UUID, 0, len(p.Command.Cards))
 	for _, c := range p.Command.Cards {
-		if commandersOnly && (!c.IsCommander || c.CommanderPlayer() != item.Controller) {
+		if commandersOnly && (!c.CommanderForEffect() || c.CommanderPlayer() != item.Controller) {
+			continue
+		}
+		if c.SignatureSpell() {
+			// An Oathbreaker deck's signature spell is not "your
+			// commander" (Oathbreaker rule 906.14, ADR 0249).
 			continue
 		}
 		candidates = append(candidates, c.InstanceID)

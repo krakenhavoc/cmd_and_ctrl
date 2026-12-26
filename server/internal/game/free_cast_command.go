@@ -57,7 +57,7 @@ func (g *Game) OwnCommandersInCommandZoneForEffect(player uuid.UUID) []uuid.UUID
 	var out []uuid.UUID
 	for i := range p.Command.Cards {
 		c := &p.Command.Cards[i]
-		if c.IsCommander && c.CommanderPlayer() == player {
+		if c.CommanderForEffect() && c.CommanderPlayer() == player {
 			out = append(out, c.InstanceID)
 		}
 	}

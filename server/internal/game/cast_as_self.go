@@ -81,7 +81,7 @@ func (g *Game) commanderOracleIDsLocked(player uuid.UUID) []string {
 	g.eachIndexedZoneLocked(func(_ cardSlot, _ int, z *Zone) bool {
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if !c.IsCommander || c.Owner != player || IsTokenPtr(c) {
+			if !c.CommanderForEffect() || c.Owner != player || IsTokenPtr(c) {
 				continue
 			}
 			id := c.OracleID

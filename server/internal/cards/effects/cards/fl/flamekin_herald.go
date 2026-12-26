@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.GrantsCascade("Flamekin Herald — cascade",
-				func(spell game.Card, _ *game.Card, _ *game.Game) bool { return spell.IsCommander }),
+				func(spell game.Card, _ *game.Card, _ *game.Game) bool { return spell.CommanderForEffect() }),
 		},
 	})
 }

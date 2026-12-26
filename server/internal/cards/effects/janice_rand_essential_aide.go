@@ -61,7 +61,7 @@ func JaniceRandCommanderYouControl(ev game.Event, source *game.Card, _ game.Char
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCommander && c.Controller == source.Controller
+	return ok && c.CommanderForEffect() && c.Controller == source.Controller
 }
 
 // janiceRandReveal is the clause after the counter: reveal until a land

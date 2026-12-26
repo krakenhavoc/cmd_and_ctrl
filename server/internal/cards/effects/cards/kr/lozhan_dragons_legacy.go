@@ -28,7 +28,7 @@ func init() {
 	targets.Label = "any target that isn't a commander"
 	cardOK := targets.CardOK
 	targets.CardOK = func(g *game.Game, caster uuid.UUID, c game.Card, z game.ZoneKind) bool {
-		return !c.IsCommander && cardOK(g, caster, c, z)
+		return !c.CommanderForEffect() && cardOK(g, caster, c, z)
 	}
 	effects.Register(effects.Spec{
 		OracleID:        "be2075af-1cd8-42fe-a29b-a0fd2b047a44",

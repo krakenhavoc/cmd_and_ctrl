@@ -35,4 +35,4 @@ func init() {
 
 // g2IsCommander passes for a card that is a commander (CR 903.3),
 // whoever controls it.
-func g2IsCommander(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.IsCommander }
+func g2IsCommander(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CommanderForEffect() }

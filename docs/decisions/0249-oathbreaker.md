@@ -1,10 +1,11 @@
 # ADR 0249 — Oathbreaker as a format
 
 **Status:** Proposed · 2026-12-26 · S75 — Agents at the table: a current seat, quieter turns, sharper bots (owner-requested addition, epic [#8520](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8520))
+**Still Proposed because:** rules 1–9 below are paraphrased from search extracts and marked *(verify)*. On 2026-12-26 at 21:45Z lane oath4 tried again: oathbreakermtg.org and magic.wizards.com are still refused by the cloud's network policy. The owner question on "your commander" is settled (§7), so reading the rules page is the only thing left before Accepted.
 **Issue:** [#8522](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8522)
-**Owner decision:** Ian, 2026-12-26 12:45 ET, recorded on #8520: build Oathbreaker as well as Two-Headed Giant, Emperor and Star.
+**Owner decisions:** Ian, 2026-12-26 12:45 ET, recorded on #8520: build Oathbreaker as well as Two-Headed Giant, Emperor and Star. Ian, 2026-12-26 14:40 ET, recorded on #8522: "your commander" in card text means the Oathbreaker only (§7).
 **Numbering:** checked on 2026-12-26 at 17:55Z over `docs/decisions/` on all 874 remote heads. 0247 was the highest anywhere. Lane var2hg1 took **0248** for Two-Headed Giant (#8521), so this is **0249**. The comments on #8521 and #8522 record both choices.
-**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). #8522 records the split.
+**Lanes:** oath2 built the format row, the deck check and import, the card flag and its snapshot and view fields, and the client (`feat/oath2-*`). oath1 built this ADR, the engine rules and the bot (`feat/oath1-*`). oath3 checked the CR numbers and added the e2e spec and the bot's timing (`feat/oath3-*`). oath4 made "your commander" the Oathbreaker alone (`feat/oath4-*`). #8522 records the split.
 **Builds on:** [ADR 0222](0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) (a format is a row: starting life, seats, deck rules), [ADR 0115](0115-commanders-die.md) (the CR 903.9a return as a state-based action), [ADR 0072](0072-protection.md) §4 (a Preemptive built-in replacement), [ADR 0041](0041-game-persistence.md) (additive snapshots, the closure ratchet) and [ADR 0148](0148-capacity-limits-for-a-public-launch.md) (capacity).
 
 ---
@@ -38,6 +39,7 @@ The cloud session that wrote this ADR could reach none of oathbreakermtg.org, ma
 7. The **signature spell** can be cast only while its owner's Oathbreaker is on the battlefield under their control. (verify)
 8. If the signature spell would go anywhere other than the stack or the command zone, it **goes to the command zone instead**. This is not a choice, and it takes precedence over other replacements; buyback is the example given. (verify)
 9. There is **no commander damage**. (verify)
+10. **"Your commander" means the Oathbreaker.** Rule 906.14: "If another rule or effect refers to your commander, it instead refers to your Oathbreaker." This one is quoted, not paraphrased: the owner read it at oathbreakermtg.org/rules on 2026-12-26 and posted it on #8522.
 
 ## Decision
 
@@ -91,9 +93,23 @@ The heuristic bot needs no Oathbreaker logic of its own. It reads the legal move
 
 Every non-basic card in both is Full in the catalog and legal in Oathbreaker against the dump.
 
+### 7. "Your commander" is the Oathbreaker (rule 10, owner decision)
+
+The first build let card text see the signature spell, because it carries `IsCommander`. The owner settled it on #8522 (Ian, 2026-12-26, quoting rule 906.14): a card that refers to "your commander" means the Oathbreaker only.
+
+The engine now has two readings of the designation:
+
+- **The format's own rules read `IsCommander`**, so the signature spell keeps them: it is cast from the command zone (CR 903.8 by analogy), it pays its own tax (`Player.CommanderCasts`, keyed by card), it goes home (§3), and it is cleared on a copy.
+- **Card text reads `(*Card).CommanderForEffect()`**, which is `IsCommander` less a signature spell. At every other table it equals `IsCommander`, so nothing else changes. Every catalog row and effect helper that reads a commander now asks it: "your commander", "commanders you control", "a commander spell" and "noncommander". So do the engine's `…ForEffect` accessors: `OwnedCommandersForEffect`, `CommandersOfForEffect`, `YourCommandersForEffect`, `OwnCommandersInCommandZoneForEffect`, `GreatestCommanderManaValueForEffect` and `CommandersAllRevealedForEffect`. The commander colour identity that Command Tower, Arcane Signet and Commander's Plate read, the "spend only on your commander" mana restriction, "commanders you own" granted costs, "cast as your commander", the per-player commander limit and the Shedding Snake tax reset read it too.
+- **"For each time you've cast your commander from the command zone"** is `Game.CommanderCastsForEffect`: the sum of `Player.CommanderCasts` less the signature spell's entries. It is used by Commander's Insignia, Hatut Zeraze, Jeska and every reader of the shared `SocB3CommanderCastsFromCommandZone` (Echo Storm, Font of Magic, The Swarmlord, Vanguard of the Restless and others).
+- **Command Beacon** ("put your commander into your hand from the command zone") skips the signature spell. It had taken any card in the command zone.
+- **Commander damage** is already off at an Oathbreaker table (§4). Where the engine credits damage to "your commander", it now picks only from the Oathbreaker.
+
+Nothing new is stored, and the snapshot is unchanged. The engine computes the reading from the existing flags.
+
 ## Calls made here
 
-- **The signature spell counts as "your commander" for card text.** It carries `IsCommander`, so Commander's Insignia counts its casts, and anything that asks for "your commander" sees it. Command Tower and Arcane Signet are unaffected, because the spell is inside the Oathbreaker's identity. **Owner question:** whether official Oathbreaker treats the signature spell as a commander for card text could not be checked (see Context). If it doesn't, the fix is to read `SignatureSpell()` in the "your commander" helpers. The tax and the command-zone cast must keep working either way.
+- **"Your commander" in card text is the Oathbreaker alone** (§7). This was an open owner question in the first build, which counted both. The owner settled it on 2026-12-26 with rule 906.14.
 - **One Oathbreaker per deck.** Partner planeswalkers are left out for now. That is the strict direction, and a follow-up can add pairs.
 - **Seats.** Up to four, as in Commander. The format is often played with more, but ADR 0148's caps decide that, not this ADR.
 
@@ -118,3 +134,11 @@ Every non-basic card in both is Full in the catalog and legal in Oathbreaker aga
   - a snapshot round trip.
 - `decks/oathbreaker_test.go` and `realdump_oathbreaker_manual_test.go`: the curated decks by the numbers, Full, parsed, and legal against the dump.
 - The deck-check tests are oath2's (`deck/oathbreaker_test.go`).
+- `game/oathbreaker_your_commander_test.go` (§7):
+  - `CommanderForEffect` is the Oathbreaker and not the spell, and the spell keeps `IsCommander`;
+  - the cast count counts only the Oathbreaker, while the spell's own tax still climbs to {4};
+  - every "your commander" accessor, identity included, skips the spell;
+  - the mana restriction and the granted cost skip it;
+  - there is no commander-damage loss;
+  - a mid-game snapshot restore keeps the flag, both taxes, the reading and the cast gate.
+- `cards/effects/tests/o/oathbreaker_your_commander_8522_test.go`: Commander's Insignia, Command Beacon and Commander's Plate read the Oathbreaker alone. All three fail on the first build.

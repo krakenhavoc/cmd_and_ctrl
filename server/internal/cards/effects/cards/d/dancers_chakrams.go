@@ -34,7 +34,7 @@ import (
 func init() {
 	const commandersKey = "dancers-chakrams/other-commanders"
 	otherCommandersYouControl := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.IsCommander &&
+		return target.CommanderForEffect() &&
 			target.InstanceID != source.InstanceID &&
 			target.Controller == source.Controller
 	}

@@ -34,7 +34,7 @@ func init() {
 			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "lifelink")),
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target commander",
-				func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.IsCommander }),
+				func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return c.CommanderForEffect() }),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, target := range ctx.LegalTargets() {
