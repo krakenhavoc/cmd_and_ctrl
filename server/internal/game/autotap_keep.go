@@ -54,7 +54,10 @@ const (
 // ordering above. Read off the permanent as it is now (layers applied),
 // so an animated manland is a creature and a land that lost its
 // abilities has none to keep.
-func autoTapKeepRank(c *Card) int8 {
+//
+// Caller must hold g.mu (an ability's activation condition reads the
+// board).
+func autoTapKeepRank(g *Game, c *Card) int8 {
 	if c.IsCreature() {
 		return keepManaCreature
 	}
@@ -63,9 +66,20 @@ func autoTapKeepRank(c *Card) int8 {
 		// a tap. Sheltered Thicket's cycling works only from the hand
 		// (AbilityFunctionsFromZone, CR 113.6), so on the battlefield it
 		// is a plain dual land, not a utility land kept back.
-		if AbilityFunctionsFromZone(ab, ZoneBattlefield) {
-			return keepUtility
+		if !AbilityFunctionsFromZone(ab, ZoneBattlefield) {
+			continue
 		}
+		// tap62 (#8503): nor is one whose "Activate only if …"
+		// instruction (CR 602.5b) is unmet now. Arch of Orazca without
+		// the city's blessing is a plain {C} land, so it pays a generic
+		// before the Mountain whose {R} the rest of the turn may need.
+		// Read as the board stands: a condition this payment's spell
+		// would meet on resolving is not foreseen, as nothing else in
+		// Keep is.
+		if ab.Condition != nil && g != nil && !ab.Condition(g, c.Controller, c.InstanceID) {
+			continue
+		}
+		return keepUtility
 	}
 	// tap51 (#8275): a mana row with a mana cost and a computed output
 	// (Nykthos's devotion, Cabal Stronghold's basic Swamps, Crypt of
