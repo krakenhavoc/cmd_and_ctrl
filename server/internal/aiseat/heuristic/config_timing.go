@@ -204,6 +204,13 @@ type TimingConfig struct {
 	// each window charges it again, and a hold chosen precombat was undone
 	// postcombat by a small drift in its price.
 	HoldUpKeepsTurn bool
+	// HoldCounterReadsGas scales a counterspell held up by HoldUpMana by
+	// the bot's own library's nonland share against the base rate
+	// (holdup_gas.go, #8517, ADR 0247 §2). It needs DrawsReadOwnLibrary.
+	// Off in DefaultConfig and BaselineConfig: measured both ways, it
+	// changed no game (docs/bot-measurements/8517-counter-held-for-gas.md).
+	// `heuristic-with:HoldCounterReadsGas` plays it.
+	HoldCounterReadsGas bool
 	// InstantKeepsHeldMana makes an instant-speed cast or activation,
 	// and an opponent's mana tax on its own turn, wait or decline when it
 	// would leave held instant removal uncastable that is worth more
@@ -484,6 +491,8 @@ func timingDefaults(c *TimingConfig) {
 	c.HoldUpChargesRows = true
 	// #6770: and a hold chosen earlier this turn pays its margin once.
 	c.HoldUpKeepsTurn = true
+	// #8517: off; in neither direction did it change a game.
+	c.HoldCounterReadsGas = false
 	// #7084: an instant-speed spend keeps a held card's mana.
 	c.InstantKeepsHeldMana = true
 	// #8268: and the mana of a held flash creature.
@@ -574,6 +583,7 @@ func timingBaseline(c *TimingConfig) {
 	c.SinkKeepsHeldMana = false
 	c.HoldUpChargesRows = false
 	c.HoldUpKeepsTurn = false
+	c.HoldCounterReadsGas = false
 	c.InstantKeepsHeldMana = false
 	c.TakeKeepsFlashMana = false
 	c.InstantKeepsHeldX = false
