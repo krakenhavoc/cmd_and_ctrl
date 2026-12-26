@@ -7260,7 +7260,7 @@ watches the extra token entering is a reactor on its own. No snapshot, wire or c
 
 **Back-out.** Removing the adders' `ScalesOnly` brings the prompts back.
 
-## Amendment 2026-12-26 (forty-sixth) — a God's own type removal doesn't type an entering token (#8383) · Accepted · S75
+## Amendment 2026-12-26 (forty-eighth) — a God's own type removal doesn't type an entering token (#8383) · Accepted · S75
 
 The trig64 audit (#8383) found `boardChangesTypesLocked` reading any layer-4 static as one that could make an entering
 token a creature or a land, which turns off every entry filter (`EntryWatch.Creature`, the fortieth amendment; `Land`,
