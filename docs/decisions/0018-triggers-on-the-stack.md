@@ -8237,7 +8237,7 @@ t8), and its own trigger asked beside anything (Skeleton Crew's token, 8080204 t
 
 **Back-out.** Restoring Amulet of Vigor's closure and dropping its `EntryWatch` brings the prompts back.
 
-## Amendment 2026-12-26 (seventy-second) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
+## Amendment 2026-12-26 (seventy-sixth) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
 
 The trig80 audit (#8537) found 16 prompts in 6 games from Combat Calligrapher ("that attacking player creates a tapped
 2/1 white and black Inkling … that's attacking that opponent") and Soaring Lightbringer ("create a 1/1 white Glimmer
@@ -8263,7 +8263,7 @@ enchantment creature token that's tapped and attacking that player"), both closu
 
 **Back-out.** Restoring the two closures brings the prompts back.
 
-## Amendment 2026-12-26 (seventy-third) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
+## Amendment 2026-12-26 (seventy-seventh) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
 
 The trig80 audit (#8536) found 13 prompts in 3 games where Persistent Constrictor's "at the beginning of each
 opponent's upkeep, they lose 1 life and you put a -1/-1 counter on up to one target creature they control" asked
@@ -8294,7 +8294,7 @@ steps were closures, and its row builds its clause from the upkeep's player (`Ta
 
 **Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
 
-## Amendment 2026-12-26 (seventy-fourth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
+## Amendment 2026-12-26 (seventy-eighth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
 
 The trig80 audit (#8535) found 12 prompts in 4 games that asked "Grumgully watches cards changing zones" beside
 batches that made no creature (Tireless Provisioner's Treasure beside Mossborn Hydra's doubling, seed 8080005 t4) or
