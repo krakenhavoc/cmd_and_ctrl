@@ -206,6 +206,16 @@ const (
 	// and markRulesLocked treats a rules-bearing one as it treats any
 	// written object.
 	FootprintKeywordOnSubject FootprintKind = "keyword_on_subject"
+	// FootprintCounterOnSubject: N counters of kind Counter on the
+	// permanent whose entering triggered the item (its Trigger.Object on
+	// an EventETB), if it is still that object on the battlefield (Good-
+	// Fortune Unicorn's "put a +1/+1 counter on that creature", The Great
+	// Henge's "put a +1/+1 counter on it", #8439). FootprintKeywordOnSubject's
+	// object with FootprintCounterOnSource's step: it writes that object,
+	// so anything else that touches it ties, and it emits
+	// EventCounterPlaced. The counters are placed as any counter is,
+	// through the replacements that scale them.
+	FootprintCounterOnSubject FootprintKind = "counter_on_subject"
 	// FootprintImpulseExile: the controller exiles the top N cards of
 	// their library and may play them for a while (impulse draw: Stella
 	// Lee, Wild Card's "exile the top card of your library; until the end
@@ -1867,6 +1877,8 @@ func sameOptionalDraw(a, b *triggerAccess) bool {
 func footprintReveals(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
+		case FootprintCounterOnSubject:
+			// Counters on the entering object (#8439): it reveals nothing.
 		case FootprintGainLife, FootprintCreateOneOfTokens, FootprintDamageEachOpponent,
 			FootprintLoseLifeEachOpponent, FootprintDamageController, FootprintLoseLife,
 			FootprintTargetPlayerLosesLife, FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource,
@@ -1888,6 +1900,8 @@ func footprintReveals(steps []FootprintStep) bool {
 func footprintDecides(steps []FootprintStep) bool {
 	for _, s := range steps {
 		switch s.Kind {
+		case FootprintCounterOnSubject:
+			// Counters on the entering object (#8439): it decides nothing.
 		case FootprintGainLife, FootprintDamageEachOpponent, FootprintLoseLifeEachOpponent,
 			FootprintDamageController, FootprintLoseLife, FootprintTargetPlayerLosesLife,
 			FootprintDamageAttackedPlayer, FootprintCounterOnSource, FootprintDoubleCountersOnSource, FootprintCounterOnEachSubtype, FootprintCounterOnEachCreature, FootprintExileTargets, FootprintCounterOnTargets,
@@ -2558,6 +2572,24 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 				a.writes[subject.ID] = true
 			}
 		}
+	case FootprintCounterOnSubject:
+		// FootprintKeywordOnSubject's object, refused the same way; the
+		// counters are FootprintCounterOnSource's. A counters-on-self
+		// watcher on the subject sees them, so the subject is in
+		// countersOn whether or not it is still there.
+		if s.N <= 0 || s.Counter == "" || t.Trigger == nil || t.Trigger.Event.Kind != EventETB || t.Trigger.Object == nil {
+			return false
+		}
+		subject := t.Trigger.Object
+		a.reads[subject.ID] = true
+		a.ownReads = true
+		a.countersOn[subject.ID] = true
+		if c, ok := g.LookupCardForEffect(subject.ID); ok && c.ObjectEpoch == subject.Epoch {
+			if z := g.findCardZoneLocked(subject.ID); z != nil && z.Kind == ZoneBattlefield {
+				a.writes[subject.ID] = true
+			}
+		}
+		a.emit(EventCounterPlaced)
 	case FootprintPumpObject:
 		// resolveExaltedLocked: nothing for an attacker that left, or
 		// left and came back as a new object (CR 400.7); otherwise a

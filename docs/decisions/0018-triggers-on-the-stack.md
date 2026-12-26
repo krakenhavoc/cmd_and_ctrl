@@ -7435,3 +7435,33 @@ wire or closure-field change.
   `effects/tests/p` still pass Strixhaven Rivalry's and Ten Wizards Mountain's own tests.
 
 **Back-out.** Restoring the closures brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-third) — a counter on the creature that entered, with a footprint (#8439) · Accepted · S75
+
+The trig69 audit (#8439) put catalog boards in `effects/tests/to` for three angles: death and leaves-the-battlefield
+triggers in a wipe, entry batches with counters and tokens, and triggers controlled by different players. Raise the
+Alarm under Good-Fortune Unicorn and Soul Warden asked "The game can't yet compare Good-Fortune Unicorn's trigger with
+the others". Each Soldier gets its counter and you gain 2 in every order. The Great Henge's "put a +1/+1 counter on it
+and draw a card" asked the same way beside Soul Warden: its draw had a footprint, but its counter was a closure.
+
+1. **`FootprintCounterOnSubject`**: N counters of kind `Counter` on the permanent whose entering triggered the item, its
+   `Trigger.Object` on an `EventETB`, if it is still that object on the battlefield (CR 400.7). It takes
+   `FootprintKeywordOnSubject`'s object (#8128), refused the same way when there is no entry or no object snapshot, and
+   `FootprintCounterOnSource`'s step. It reads and writes that object, so anything else that touches it ties. It puts
+   the object in `countersOn` and emits `EventCounterPlaced`, so a counter watcher still reacts. The counters go through
+   the replacements that scale them, as any counter does. It reveals nothing and decides nothing.
+2. **`effects.CounterOnTheEntered{Kind, N}`** declares it, finding the object as `TheEnteredGainsUntilEOT` does. Good-
+   Fortune Unicorn's row is now a `Do` of it, and The Great Henge's counter step is too, before its draw. Keleth,
+   Sunmane Familiar's counter goes on an attacker, not an entering creature, so it keeps
+   `B33PutCounterOnEnteredCreature` and no footprint.
+
+No snapshot, wire or closure-field change. The rows keep their keys, and the Henge's `Do` keeps its two steps.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_counter_on_entered_8439_test.go`: both rows declare the step. Raise the Alarm
+  under Good-Fortune Unicorn and Soul Warden gives no prompt (on the base it asked), with one counter on each Soldier
+  and +2 life. A creature cast under The Great Henge and Soul Warden gives no prompt, with one counter, one card and one
+  life. Beside Simic Ascendancy, which watches counters, it still asks.
+
+**Back-out.** Removing the `FootprintCounterOnSubject` case from `addFootprintStepLocked` brings the prompts back.

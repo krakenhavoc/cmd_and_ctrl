@@ -31,9 +31,8 @@ func init() {
 				return effects.B13AnotherCreatureYouControlEntered(ev, source, g)
 			},
 			Key: "Good-Fortune Unicorn — put a +1/+1 counter on the creature that entered",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.B33PutCounterOnEnteredCreature(item.Trigger.Event.CardID)(g, item)
-			},
+			// A declared step, so the row has a footprint (#8439).
+			Effect: effects.Do(effects.CounterOnTheEntered{Kind: game.CounterPlusOne, N: 1}),
 		}},
 	})
 }
