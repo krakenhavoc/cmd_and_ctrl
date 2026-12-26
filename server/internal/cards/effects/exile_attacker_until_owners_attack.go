@@ -16,7 +16,7 @@ import (
 // exiled object (CR 400.7): a card that left exile before then is not
 // returned. The owner controls the return and chooses what it attacks
 // (CR 508.4); it is never declared as an attacker. Its footprint is
-// game.FootprintExileEventAttacker (ADR 0018's fiftieth amendment,
+// game.FootprintExileEventAttacker (ADR 0018's fifty-first amendment,
 // #8089).
 //
 // The tail, the delayed body and the attack pick were the plane's own
