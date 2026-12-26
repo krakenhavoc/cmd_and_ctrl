@@ -33,7 +33,7 @@ A player at the table knows more than that about their own deck: they built it, 
 
 4. **Fairness is tested at both ends.** `aiseat/own_deck_test.go` holds that the list holds no card another seat owns (even one in the seat's own hand), no token, the same list for any library order, and that the runner tells the policy once, through a wrapper, before its first decision, for its own seat. `heuristic/own_library_internal_test.go` holds that changing everything an opponent has, in every zone the view carries, leaves the model unchanged, and that a list told for another seat is not used. `TestPolicyPackagesDoNotImportGame` still walks every policy package.
 
-5. **A switch, measured before it ships.** `Config.DrawsReadOwnLibrary` lives in `config_lands.go`. It is off in `BaselineConfig`, and the arena seats it as `heuristic-with:DrawsReadOwnLibrary` / `heuristic-without:DrawsReadOwnLibrary`. It is on in `DefaultConfig` only if the arena and the strength check show no regression. The measurement is [8362-draws-read-the-own-library.md](../bot-measurements/8362-draws-read-the-own-library.md). Nothing changes on the wire, in a snapshot or in the catalog.
+5. **A switch, measured before it ships.** `Config.DrawsReadOwnLibrary` lives in `config_lands.go`. It is off in `BaselineConfig`, and the arena seats it as `heuristic-with:DrawsReadOwnLibrary` / `heuristic-without:DrawsReadOwnLibrary`. It is on in `DefaultConfig`, because the 576-game head to head showed no regression: 287 of 574 decided games, 50.0% (95% CI 45.9–54.1%), Elo +0 (−28 to +28). The measurement is [8362-draws-read-the-own-library.md](../bot-measurements/8362-draws-read-the-own-library.md). Nothing changes on the wire, in a snapshot or in the catalog.
 
 ## Consequences
 

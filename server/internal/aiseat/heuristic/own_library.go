@@ -33,9 +33,10 @@ import (
 // Nothing here reads another seat. An opponent's draws stay with the
 // public-information estimates (ADR 0247 §3; ADR 0246's counterChance).
 //
-// Off (DefaultConfig until measured, BaselineConfig, and the arena's
+// On in DefaultConfig. Off (BaselineConfig, and the arena's
 // `heuristic-without:DrawsReadOwnLibrary`) every consumer keeps its
-// constant.
+// constant. The measurement is
+// docs/bot-measurements/8362-draws-read-the-own-library.md.
 
 // ownLibrary is the expected make-up of the bot's library: its size on
 // the view and the expected number of lands and of nonland cards at each
