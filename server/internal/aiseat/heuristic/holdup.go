@@ -192,10 +192,12 @@ func (p *Policy) holdUp(ctx context.Context, st *state, moves []legal.Move, d ai
 		return d, false
 	}
 	full := max(lineVal, p.fullSetValue(ctx, st, devs, base))
-	if best.value <= full+p.cfg.PassThreshold {
+	// #6770 (holdup_turn.go): the margin is charged once a turn.
+	if best.value <= full+p.holdUpMargin(st, best.hold) {
 		return d, false
 	}
 	hold := best.hold
+	p.noteHoldUp(st, hold)
 	why := fmt.Sprintf("hold up: %d mana for %s (+%.2f) over %s", hold.cost.total(), best.name, hold.value, d.Reason)
 	if best.first == nil || best.value-hold.value <= p.cfg.PassThreshold {
 		return aiseat.Decision{Index: passOrDecline(moves), Reason: why}, true
