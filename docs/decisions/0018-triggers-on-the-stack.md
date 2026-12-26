@@ -8103,3 +8103,35 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-first) — a P/T static a batch can't change (#8540) · Accepted · S75
+
+The trig80 audit (#8540) found the "characteristic" reason asked where no item of the batch can change the static it
+names: Nesting Dovehawk's +1/+1 counter beside Devilish Valet's doubling under Skullclamp (7 prompts, 8080102 t11),
+and Mystic Remora beside Esper Sentinel under Sword of the Squeak (3 prompts, 8080101 t9). `layerStaticsLocked` read
+every layer-7 static as one that any write can change. The number skips the ordinals other open branches use.
+
+1. **`StaticAbility.FixedPT`.** A layer-7c static that adds a fixed amount to the one object its source is attached to,
+   and reads nothing else. `effects.PumpAttached` sets it, and the registry (`classifyFixedPT`) clears it wherever a
+   card file narrows the static's `AppliesTo` (Toralf's Hammer's "as long as it's legendary"). When every P/T static
+   on the board declares it, `characteristicReadConflict` asks only for an item that writes one of their sources, or
+   attaches, unattaches or moves a nontoken object.
+2. **`StaticAbility.ReadsCreaturesOnly`.** A layer-7 static whose output depends only on which creatures are on the
+   battlefield (controllers, types, base power and toughness) and on its source's attachment. Sword of the Squeak sets
+   it. The tax batch's Esper Sentinel check (`taxBatchWhyLocked`) reads past a static that declares either flag,
+   unless paying can cost more than tapping: a tax's payment taps, its decline draws or counters a spell, and none of
+   that changes such a static.
+
+Still asked: an anthem (it declares neither), a counter on the creature whose power is read (an object tie), and
+Skullclamp on the counter's creature or on Valet, where its "whenever equipped creature dies" keeps track of it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_fixed_pt_8540_test.go`: the two batches give no prompt (on the base each asked
+  with the issue's sentence). Glorious Anthem and Cathars' Crusade keep it.
+- `effects/tests/ex/fixed_pt_static_test.go`: every declaration of either flag gives the same output after taps,
+  counters, draws, cards put into graveyards, life changes and a new turn, and a `FixedPT` static applies only to its
+  source's host. Wrong declarations (a pump per card in hand, per ten life, per counter, per untapped permanent, an
+  anthem) are caught, and Toralf's Hammer's narrowed pump is filed without the flag.
+
+**Back-out.** Dropping the two fields brings the prompts back.

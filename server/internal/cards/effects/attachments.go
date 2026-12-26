@@ -2,6 +2,7 @@ package effects
 
 import (
 	"fmt"
+	"reflect"
 
 	"github.com/google/uuid"
 
@@ -174,6 +175,35 @@ func AttachedToSource(target *game.Card, _ *game.Game, source *game.Card) bool {
 	return source.IsAttachedTo(target.InstanceID)
 }
 
+var attachedToSourcePC = reflect.ValueOf(AttachedToSource).Pointer()
+
+// classifyFixedPT keeps PumpAttached's FixedPT declaration (#8540) only
+// on a static that still applies to its source's host alone: a card file
+// that narrows AppliesTo ("as long as it's legendary", "while its partner
+// is attached") reads something a batch could change, so it loses the
+// declaration. The slice is copied before it is changed, so the card
+// file's own is untouched.
+func classifyFixedPT(d *game.CardDef) {
+	if d == nil {
+		return
+	}
+	copied := false
+	for i := range d.Static {
+		st := d.Static[i]
+		if !st.FixedPT {
+			continue
+		}
+		if st.AppliesTo != nil && reflect.ValueOf(st.AppliesTo).Pointer() == attachedToSourcePC && st.ActiveWhen == (game.Designation{}) {
+			continue
+		}
+		if !copied {
+			d.Static = append([]game.StaticAbility(nil), d.Static...)
+			copied = true
+		}
+		d.Static[i].FixedPT = false
+	}
+}
+
 // PumpAttached is "Equipped creature gets +P/+T" / "Enchanted
 // creature gets +P/+T" — a layer 7c modify, which is where every
 // non-setting P/T change belongs (CR 613.4c).
@@ -187,6 +217,8 @@ func PumpAttached(power, toughness int) game.StaticAbility {
 			c.Power += power
 			c.Toughness += toughness
 		},
+		// A fixed amount on the host alone (#8540).
+		FixedPT: true,
 	}
 }
 

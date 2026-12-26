@@ -1144,6 +1144,18 @@ type layerStatics struct {
 	// ptCard and lifeCard name the first card behind each flag, for
 	// the sentence that says why the prompt was asked.
 	ptCard, lifeCard string
+	// ptOpen is set when a static that can change power or toughness
+	// does not declare FixedPT, and ptOpenCard names the first card
+	// behind it. Without it, every such static adds a fixed amount to
+	// the object its source is attached to, and fixedSources are those
+	// sources (#8540).
+	ptOpen       bool
+	ptOpenCard   string
+	fixedSources []uuid.UUID
+	// ptTaxOpen is set when a static that can change power or toughness
+	// declares neither FixedPT nor ReadsCreaturesOnly: one a tax's
+	// payment, draw or countered spell could change (#8540).
+	ptTaxOpen bool
 	// anyLife and anyCards are set when any static, in any layer, reads
 	// a life total, or a hand or the top of a library: what a board
 	// condition can see change when another item only moves life or
@@ -1189,6 +1201,16 @@ func (g *Game) layerStaticsLocked() layerStatics {
 						out.ptCard = whyCardName(z.Cards[i])
 					}
 					out.pt = true
+					fixed := st.FixedPT && st.Layer == Layer7PT && !st.RemovesAbilities
+					switch {
+					case fixed:
+						out.fixedSources = append(out.fixedSources, z.Cards[i].InstanceID)
+					case !out.ptOpen:
+						out.ptOpen, out.ptOpenCard = true, whyCardName(z.Cards[i])
+					}
+					if !fixed && !(st.ReadsCreaturesOnly && st.Layer == Layer7PT && !st.RemovesAbilities) {
+						out.ptTaxOpen = true
+					}
 					out.cards = out.cards || st.DependsOnHandSize || st.DependsOnLibraryTop || st.DependsOnLibrarySize
 					if st.DependsOnLifeTotal {
 						if !out.life {
@@ -1907,7 +1929,20 @@ func characteristicReadConflict(a, b *triggerAccess, statics func() layerStatics
 	// A gain, a loss or a draw changes nothing a P/T static reads unless
 	// it declares a life total (above) or a hand or library (#8127).
 	if st.pt && !a.writesOnlyLife() && (st.cards || !a.writesOnlyLifeAndDraws()) {
-		return st.ptCard, true
+		if st.ptOpen {
+			return st.ptOpenCard, true
+		}
+		// Every such static adds a fixed amount to its source's host
+		// (FixedPT, #8540): only a change to a source or to what one is
+		// attached to can change it.
+		if a.emits[EventAttach] || a.emits[EventUnattach] || a.nonTokenZoneMove {
+			return st.ptCard, true
+		}
+		for _, id := range st.fixedSources {
+			if a.writes[id] {
+				return st.ptCard, true
+			}
+		}
 	}
 	return "", false
 }

@@ -122,7 +122,8 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 	// graveyard from the stack (#8156).
 	entries := batchEntries{graveyard: true}
 	var lives batchLives
-	if g.payerManaCostsMoreThanTappingLocked(payer) {
+	costsMore := g.payerManaCostsMoreThanTappingLocked(payer)
+	if costsMore {
 		for _, k := range manaCostEvents {
 			emits[k] = true
 		}
@@ -159,9 +160,12 @@ func (g *Game) taxBatchWhyLocked(items []*StackItem) (why triggerOrderWhy, isTax
 	}
 	// Esper Sentinel's X is its power as the tax resolves. A static that
 	// changes power could read what an earlier tax did: the controller's
-	// hand, the payer's untapped lands, the spell in a graveyard.
+	// hand, the payer's untapped lands, the spell in a graveyard. One
+	// that declares it reads only the creatures on the battlefield, or
+	// adds a fixed amount to its host (#8540), reads none of that, unless
+	// paying can sacrifice something.
 	if len(power) > 0 {
-		if st := g.layerStaticsLocked(); st.pt || st.anyCards {
+		if st := g.layerStaticsLocked(); st.anyCards || st.ptTaxOpen || st.pt && costsMore {
 			return triggerOrderWhy{reason: TriggerOrderReasonCharacteristic, card: st.ptCard}, true
 		}
 		for _, t := range power {
