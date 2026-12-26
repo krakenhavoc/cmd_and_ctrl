@@ -329,6 +329,16 @@ type PermanentConfig struct {
 	// Faerie Mastermind to counter the Infernal Grasp aimed at it, and
 	// its tapped commander Dragonlord Ojutai to counter an Imperiosaur.
 	AltCostSacrificeLoss bool
+	// OutletChargesCommander charges the bot's own commander, sacrificed
+	// to pay an activated ability's or a spell's cost (Yawgmoth's "Pay 1
+	// life, Sacrifice another creature", Deadly Dispute), what
+	// sacrificeLoss charges an edict for it: CommanderBonus and the tax
+	// of the recast, less the chance it dies anyway
+	// (outlet_commander.go, #8554). Off (the baseline and
+	// `heuristic-without:OutletChargesCommander`) the bot gave Teysa
+	// Karlov to Yawgmoth for a card and a -1/-1 counter the turn it
+	// recast her.
+	OutletChargesCommander bool
 	// PricePlaneswalkerLoyalty prices a planeswalker's cast with its
 	// printed loyalty as counters, as the board prices it once it
 	// resolves (engine_value.go, #6595). Off, the card in hand had no
@@ -504,6 +514,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceSacrificeLoss = true
 	// #7976: an alternative cost's sacrifice is a sacrifice.
 	c.AltCostSacrificeLoss = true
+	// #8554: an outlet's or a cost's sacrifice of the commander costs its recast.
+	c.OutletChargesCommander = true
 	// #6595: a planeswalker's loyalty and an Altar's outlet.
 	c.PricePlaneswalkerLoyalty = true
 	c.PriceSacOutlets = true
@@ -600,6 +612,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.SacrificePayoffReadsLeftSource = false
 	c.PriceSacrificeLoss = false
 	c.AltCostSacrificeLoss = false
+	c.OutletChargesCommander = false
 	c.PricePlaneswalkerLoyalty = false
 	c.PriceExposedLoyalty = false
 	c.PriceSacOutlets = false
