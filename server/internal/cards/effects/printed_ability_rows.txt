@@ -2316,7 +2316,7 @@
 70e4025f-41de-4b47-a590-3c922dc1e209	fCastTimings	Dosan the Falling Leaf
 70f26726-0373-4e50-a1de-37392ca94890	fBlockRules | t0	Ox Drover
 70ff487d-96b3-4322-9975-59bf3c6b517f	x | x | s0	Animus of Predation
-71112e61-a9af-47a9-9798-5bace5b2886c	t0 | t1	"The Ignoble Serpent"
+71112e61-a9af-47a9-9798-5bace5b2886c	t0 | t1	The Noble Serpent
 7116da4a-96c1-4183-b123-29c6b70ef543	s0	Geist Trappers
 7126be80-cebc-4868-b39d-8b215410f575	r0 | t0	Selenia, the Cursed Heart
 712d7eb4-4044-4852-a5da-57635d3086b0	fOptionalCosts | a0 | fEntersWithCountersFromCast	Urborg Skeleton
