@@ -293,6 +293,9 @@ func B41OtherNonHumanCreaturesYouControlEnterWithACounter(label string) game.Rep
 			return nil
 		},
 		Modification: game.ModifyEntersWithCounters(game.CounterPlusOne, 1),
+		// AppliesTo reads only the entering creature and the source's
+		// controller (#8535): every entry gets the counter in any order.
+		ScalesOnly: game.ScaledEntryCounters,
 		Controller: func(_ *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
 			return src.Controller
 		},

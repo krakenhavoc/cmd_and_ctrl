@@ -46,7 +46,7 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Remove an arrowhead counter from this artifact: Put a -1/-1 counter on target creature.",
-			Purpose: game.Purpose{Answers: game.AnswerRemove},
+			Purpose: game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 			Cost:    effects.Plus(effects.TapCost(), effects.RemoveCountersFromThis(arrowhead, 1)),
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  effects.OldB822TargetGetsACounter(game.CounterMinusOne),

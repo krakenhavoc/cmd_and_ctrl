@@ -42,24 +42,14 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, effects.SocB3APlayerAttackedYourOpponent,
 				"Combat Calligrapher — the attacking player creates a tapped 2/1 Inkling attacking that opponent",
-				combatCalligrapherInkling)),
+				// #8537: a declared step, so the trigger-order check can
+				// read it.
+				effects.Do(effects.CreateTokensAttackingThatPlayer{
+					Template: effects.TokenCard("2/1 white and black Inkling with flying"), N: 1, ForAttacker: true,
+				}))),
 		},
 	})
 }
 
 // combatCalligrapherInkling reads the attacking player and the attacked
 // opponent off the triggering declaration.
-func combatCalligrapherInkling(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	ev := item.Trigger.Event
-	attacker := g.PlayerByIDForEffect(ev.Actor)
-	if attacker == nil || attacker.Eliminated {
-		return nil
-	}
-	ctx := effects.NewContext(g, item)
-	tmpl := effects.TokenCard("2/1 white and black Inkling with flying")
-	tmpl.Tapped = true
-	return g.CreateTokensAttackingForEffect(ev.Actor, ctx.TextToken(tmpl), 1, ev.Target)
-}

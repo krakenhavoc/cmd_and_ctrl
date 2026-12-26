@@ -112,11 +112,16 @@ type EntryWatch struct {
 	// only beside Creature: a token's printed power counts only when no
 	// static or entry replacement on the board could change it.
 	MinPower int
+	// Tapped: only a permanent that enters tapped (Amulet of Vigor's
+	// "whenever a permanent you control enters tapped", #8538). A token
+	// the batch is known to create untapped is not seen, unless a
+	// replacement on the board could make it enter tapped.
+	Tapped bool
 }
 
 // Declared reports whether the row declares any entry filter.
 func (w EntryWatch) Declared() bool {
-	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0
+	return w.Land || w.YourControl || len(w.Subtypes) > 0 || w.Creature || w.Nontoken || w.MinPower > 0 || w.Tapped
 }
 
 // LifeWatch declares what a row that watches life totals changing sees,
@@ -892,7 +897,7 @@ type TriggeredAbility struct {
 
 	// Enters marks a row that triggers only as its own object enters
 	// ("When this creature enters, …": Gray Merchant of Asphodel). Set by
-	// effects.WhenThisEnters, and by the registry for a row that spells the
+	// effects.WhenThisEnters and effects.OffspringToken (#8539), and by the registry for a row that spells the
 	// same trigger out (effects.IsWhenThisEntersRow, #8019); projected onto the row's
 	// `ability_rows` entry for the bot, which does not price a permanent
 	// on the battlefield for a trigger it has used (#7637). It is also a

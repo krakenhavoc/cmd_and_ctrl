@@ -8103,3 +8103,223 @@ seen asking. No snapshot, wire or closure-field change, and each card row keeps 
 
 **Back-out.** Reverting `OnCombatDamage` to `On(EventDealDamage, …)`, or dropping the `SubtypesOnly` case in
 `boardTypeChangesLocked`, brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-first) — a P/T static a batch can't change (#8540) · Accepted · S75
+
+The trig80 audit (#8540) found the "characteristic" reason asked where no item of the batch can change the static it
+names: Nesting Dovehawk's +1/+1 counter beside Devilish Valet's doubling under Skullclamp (7 prompts, 8080102 t11),
+and Mystic Remora beside Esper Sentinel under Sword of the Squeak (3 prompts, 8080101 t9). `layerStaticsLocked` read
+every layer-7 static as one that any write can change. The number skips the ordinals other open branches use.
+
+1. **`StaticAbility.FixedPT`.** A layer-7c static that adds a fixed amount to the one object its source is attached to,
+   and reads nothing else. `effects.PumpAttached` sets it, and the registry (`classifyFixedPT`) clears it wherever a
+   card file narrows the static's `AppliesTo` (Toralf's Hammer's "as long as it's legendary"). When every P/T static
+   on the board declares it, `characteristicReadConflict` asks only for an item that writes one of their sources, or
+   attaches, unattaches or moves a nontoken object.
+2. **`StaticAbility.ReadsCreaturesOnly`.** A layer-7 static whose output depends only on which creatures are on the
+   battlefield (controllers, types, base power and toughness) and on its source's attachment. Sword of the Squeak sets
+   it. The tax batch's Esper Sentinel check (`taxBatchWhyLocked`) reads past a static that declares either flag,
+   unless paying can cost more than tapping: a tax's payment taps, its decline draws or counters a spell, and none of
+   that changes such a static.
+
+Still asked: an anthem (it declares neither), a counter on the creature whose power is read (an object tie), and
+Skullclamp on the counter's creature or on Valet, where its "whenever equipped creature dies" keeps track of it.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_fixed_pt_8540_test.go`: the two batches give no prompt (on the base each asked
+  with the issue's sentence). Glorious Anthem and Cathars' Crusade keep it.
+- `effects/tests/ex/fixed_pt_static_test.go`: every declaration of either flag gives the same output after taps,
+  counters, draws, cards put into graveyards, life changes and a new turn, and a `FixedPT` static applies only to its
+  source's host. Wrong declarations (a pump per card in hand, per ten life, per counter, per untapped permanent, an
+  anthem) are caught, and Toralf's Hammer's narrowed pump is filed without the flag.
+
+**Back-out.** Dropping the two fields brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-second) — Gonti's exile, Witty Roastmaster's ping and Old Gnawbone's Treasures, with footprints (#8545) · Accepted · S75
+
+The data114 round (#8545) found four closures with no footprint naming 26 of 291 prompts. This amendment describes
+three of them.
+
+1. **Gonti, Canny Acquisitor and Dream-Thief's Bandana** ("look at the top card of that player's library, then exile
+   it face down; you may play it"): **`FootprintDamagedPlayerExilesTop`** ("damaged_player_exiles_top"). The player is
+   `FootprintDamagedPlayerMills`' player, the item's `Trigger.Event.Target` on an EventDealDamage. Their library is
+   touched beyond a draw, as `FootprintExileBottomEachOpponent` touches each opponent's, and the step emits
+   EventZoneMove. The card is seen by the item's controller only, so the step isn't in `footprintReveals`' list.
+   Primitive: `effects.DamagedPlayerExilesTopToPlay`, which calls the closure it replaces.
+2. **Witty Roastmaster** ("1 damage to each opponent"): Purphoros's `effects.DamageEachOpponent{N: 1}`.
+3. **Old Gnawbone** ("create that many Treasures"): its Build freezes the damage into `Params.Amount`, and the row is
+   `effects.CreateTokensForItemAmount` (the thirty-eighth amendment's `AmountFromItem` token step). Its new
+   `OrEventAmount` reads the event's amount for an item saved before the freeze, so a restored stack is unchanged.
+
+Each row keeps its label and slot, so its catalog ref is unchanged.
+
+**Not covered.** Ghirapur Grand Prix's "X counters, where X is your speed", and Old Gnawbone beside speed's increase:
+the `speed/increase` body declares no footprint, and a speed that reaches 4 partway through a batch can turn on a
+"Max speed" ability, so describing it needs its own argument.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_footprints_8545_test.go`: the four rows declare their steps. Witty Roastmaster
+  beside Purphoros, Old Gnawbone beside Sword of Body and Mind, and Gonti beside Old Gnawbone give no prompt (on the
+  base each asked). Gonti beside Sword of Body and Mind's mill of the same library still asks. An Old Gnawbone item with
+  no frozen amount makes as many Treasures as its event's damage.
+- `footprint_conformance_test.go` has a case for `DamagedPlayerExilesTopToPlay`.
+
+**Back-out.** Restoring the three closures brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-third) — a batch of goad ends beside one other item (#8574) · Accepted · S75
+
+The trig84 audit (#8574) found Veiled Ascension's upkeep cloak, a closure, asking beside one or two legacy "goad — the
+goad ends" delayed triggers (7 prompts in 2 games). #7710 already reads a goad end as touching nothing, but the batch
+still failed on the closure beside it.
+
+1. **The rule.** `triggerOrderConflictLocked` returns "no conflict" before any other test when every item but at most
+   one is a goad end (`oneItemBesideExpiredGoads`). A goad end does nothing wherever it resolves, and nothing in the
+   batch can change that (`EndsOnlyExpiredGoads`), so with one other item every order gives the same game, whatever that
+   item does, whatever reacts to it, and whether or not the check can describe it or read the board.
+2. **What it leaves.** Two or more other items are compared as before. A standing "No" on an optional trigger is not
+   counted with the goad ends, because whether it holds reads the seat's settings and its controller.
+
+### Tests
+
+- `effects/tests/to/trigger_order_goad_ends_test.go`: Veiled Ascension beside a goad end gives no prompt (on the base it
+  asked with the issue's reason), and Veiled Ascension and Cemetery Tampering beside one still ask.
+
+**Back-out.** Dropping the early return brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fourth) — the damaging creatures' controller draws, with a footprint (#8577) · Accepted · S75
+
+The trig84 audit (#8577) found Nelly Borca, Impulsive Accuser's "you and the controller of those creatures each draw a
+card" asking beside Puppet Master, String Puller's Treasure (11 prompts in 3 games): the row was a closure.
+
+1. **`FootprintDamagerControllerDraws`.** The player whose creatures dealt the triggering damage, the EventDealDamage's
+   Actor, draws N cards. It is `FootprintCasterDraws` (#8089) for a damage event: one player fixed by the event before
+   the batch exists, refused when the event is not damage or that player has left the game, and read like a draw
+   everywhere a caster's draw is.
+2. **`effects.TheDamagerControllerDraws`** declares it, and Nelly's row is `Do(DrawCards{N: 1},
+   TheDamagerControllerDraws{N: 1})`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_nelly_borca_8577_test.go`: a goaded creature's hit gives Nelly's draws and
+  Puppet Master's Treasure with no prompt (on the base it asked with the issue's reason), and under Smothering Tithe,
+  whose payment the check can't compare, it still asks. The footprint conformance probe has a case for the new step.
+
+**Back-out.** Restoring the closure brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-fifth) — an "enters tapped" entry filter and an untap of the entered permanent (#8538) · Accepted · S75
+
+The trig80 audit (#8538) found 7 prompts in 2 games from Amulet of Vigor ("whenever a permanent you control enters
+tapped, untap it"), a hand-built row with no entry filter and a closure for its untap. It asked as a reactor beside
+batches whose tokens all enter untapped (Pitiless Plunderer's Treasure beside Cruel Celebrant's drain, seed 8080204
+t8), and its own trigger asked beside anything (Skeleton Crew's token, 8080204 t6).
+
+1. **`EntryWatch.Tapped`.** A row that sees only permanents entering tapped. A token step's entry is known to enter
+   untapped (`FootprintStep.TokenUntapped`, set by `FootprintTokenStep` from an untapped template, cleared by
+   `CreateTokenAdvanced` for a spec that enters tapped; a token adder's untapped template too), and such entries are
+   left out of the filter's match unless a battlefield replacement could make an entering permanent enter tapped
+   (`boardMayTapEntriesLocked`: undeclared, or an enters-tapped modification, other than an entry-only one). Any
+   other entry, a card returned or put onto the battlefield, may be tapped.
+2. **`FootprintUntapSubject`** ("untap_subject", `effects.UntapTheEntered`): the permanent whose entering triggered
+   the item is untapped, if it is still that object on the battlefield. `FootprintKeywordOnSubject`'s object with
+   `FootprintUntapSource`'s step: it writes that object and emits EventUntapCard.
+3. **Where it is set.** Amulet of Vigor's row declares `EntryWatch{YourControl, Tapped}` and
+   `Do(UntapTheEntered{})`. A bounce land's return is undescribed and still asks beside it (#6966).
+
+### Tests
+
+- `effects/tests/to/trigger_independence_enters_tapped_8538_test.go`: Murmuring Mystic's and Third Path Iconoclast's
+  untapped tokens under Amulet give no prompt, and Amulet's untap of Temple of Silence beside the Temple's scry gives
+  none and leaves the Temple untapped (on the base both asked). Orzhov Basilica's return beside Amulet still asks.
+- `TestEntryWatchRowsMatchOnlyTheirFilter` probes an enters-tapped row with untapped permanents and an opponent's
+  tapped land; `TestFootprintStepsDoOnlyWhatTheyDeclare` probes `UntapTheEntered` on a tapped subject.
+
+**Back-out.** Restoring Amulet of Vigor's closure and dropping its `EntryWatch` brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-sixth) — tokens created tapped and attacking, and by the attacking player (#8537) · Accepted · S75
+
+The trig80 audit (#8537) found 16 prompts in 6 games from Combat Calligrapher ("that attacking player creates a tapped
+2/1 white and black Inkling … that's attacking that opponent") and Soaring Lightbringer ("create a 1/1 white Glimmer
+enchantment creature token that's tapped and attacking that player"), both closures (seeds 8080106 t7, 8080104 t6).
+
+1. **`TokenAttacking` and `TokenForAttacker`** on a `FootprintCreateToken` step (`effects.CreateTokensAttackingThatPlayer`):
+   the tokens enter tapped and attacking the player the triggering attack is at (CR 506.3c), and with
+   `TokenForAttacker` under the attacking player, the attack's Actor (CR 111.2), not the item's controller. The step is
+   read only from an attack at a player still in the game. Each token is an entry under its creator, marked attacking.
+2. **The attacking creatures are a set that grows.** `FootprintCounterOnEachCreature` with `Attacking` (Drana, #8461)
+   read the set as closed, since a permanent put onto the battlefield isn't attacking. A token created attacking does
+   join it: the step now records `attackingSetReads`, and an item that puts a creature entering attacking under that
+   player conflicts with it (`entryJoinsReadSetLocked`). Wingmate Roc's "gain 1 life for each attacking creature" is
+   still a closure, and asks.
+3. **Where it is set.** Combat Calligrapher's and Soaring Lightbringer's rows are now `Do(CreateTokensAttackingThatPlayer{…})`.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_attacking_tokens_8537_test.go`: Calligrapher beside Lightbringer gives no
+  prompt and makes two tapped tokens attacking the opponent (on the base it asked); a seat attacking two opponents of
+  another seat's Calligrapher gets one Inkling at each; Lightbringer beside Wingmate Roc still asks.
+- `effects/tests/ex/footprint_conformance_test.go`: both forms of `CreateTokensAttackingThatPlayer`.
+
+**Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-seventh) — an upkeep player's life loss, a -1/-1 counter that spares its creature, and an event-only TargetsFrom (#8536) · Accepted · S75
+
+The trig80 audit (#8536) found 13 prompts in 3 games where Persistent Constrictor's "at the beginning of each
+opponent's upkeep, they lose 1 life and you put a -1/-1 counter on up to one target creature they control" asked
+"The game can't yet compare Persistent Constrictor's trigger with the others" (seed 8080201 from turn 7). Its two
+steps were closures, and its row builds its clause from the upkeep's player (`TargetsFrom`).
+
+1. **`FootprintUpkeepPlayerLosesLife`** ("upkeep_player_loses_life", `effects.TheUpkeepPlayerLosesLife`): the player
+   whose upkeep triggered the item, its EventBeginUpkeep's Actor, loses N life. Read only while that player is in
+   the game; life loss named to no damage source, like `FootprintLoseLifeEachOpponent`.
+2. **A -1/-1 counter on a chosen target.** `FootprintCounterOnTargets` with a -1/-1 counter is read only while the
+   counters leave each target alive: not a creature, or a known toughness that stays above its marked damage (CR
+   704.5f, 704.5g), with no battlefield replacement that watches counters being put (Doubling Season could add
+   more). Otherwise the death would put triggers mid-batch, which the step does not describe, so the item is
+   undescribed and asks, as `FootprintReturnSourceFromGraveyard` already refuses a persist return its counter kills.
+3. **`TargetsFrom`.** A row's clause built by `TargetsFrom` that does not declare `TargetsFromReadsBoard` reads only
+   its trigger context (ADR 0041 P9's audit), so it is fixed as the trigger is put on the stack, as a printed
+   `Targets` clause is. `FootprintOfRow` and `triggerAccessLocked` no longer refuse it; the item's chosen targets are
+   what the steps read. A catalog sweep found one row that gains a footprint from this: Persistent Constrictor's.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_upkeep_loss_8536_test.go`: two Constrictors putting their counters on a 2/2
+  and a 3/3 give no prompt (on the base they asked), and each creature gets its counter while the opponent loses 2.
+  They still ask when a counter kills a 1/1, when both target one creature, and beside Bloodthirsty Conqueror, which
+  sees the life loss. The row declares both steps.
+- `effects/tests/ex/footprint_conformance_test.go`: `TheUpkeepPlayerLosesLife`, and `CounterOnChosenTarget` with a
+  -1/-1 counter.
+
+**Back-out.** Restoring the two closures in Persistent Constrictor's file brings the prompts back.
+
+## Amendment 2026-12-26 (seventy-eighth) — an entry-counter replacement is not a reactor (#8535) · Accepted · S75
+
+The trig80 audit (#8535) found 12 prompts in 4 games that asked "Grumgully watches cards changing zones" beside
+batches that made no creature (Tireless Provisioner's Treasure beside Mossborn Hydra's doubling, seed 8080005 t4) or
+whose creature gets its counter the same way in either order (Oketra's Monument's Warrior, 8080008 t4). Grumgully's
+"each other non-Human creature you control enters with an additional +1/+1 counter" is a CR 614.1c replacement: the
+counter is part of each entry, as Doubling Season's scaling (#8095) is part of each creation.
+
+1. **`ScaledEntryCounters`.** A new `ScalesOnly` kind, watched as EventZoneMove, with a `ModifyEntersWithCounters`
+   modification. `scalingReplacementSetAside` reads it past as a reactor, like the other kinds.
+2. **The counters are still put on something.** CR 122.6: a permanent entering with counters has them put on it. When
+   such a replacement could apply to a creature the batch puts onto the battlefield under its controller
+   (`entryCountersEmitLocked`, which does not read the replacement's own filter), the batch is recorded as putting
+   counters on objects it can't name (EventCounterPlaced, `batchCounters.unknown`), so a row that watches counters
+   being put still reacts. The entering creature's power was already read as changeable
+   (`boardChangesEntryPowerLocked`).
+3. **Where it is set.** Grumgully's body, `effects.B41OtherNonHumanCreaturesYouControlEnterWithACounter`. Other
+   entry-counter rows keep their prompt until they are declared.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_entry_counters_8535_test.go`: Murmuring Mystic's Bird and Third Path
+  Iconoclast's Soldier under Grumgully give no prompt and each get the counter (on the base it asked); with Moss-Pit
+  Skeleton in the graveyard, which sees counters put on a creature, the batch still asks.
+- `TestScalesOnlyDeclarationsReadOnlyTheirEvent` probes the declaration with creatures, Humans and artifacts entering
+  for each player; `TestAWrongScalesOnlyDeclarationIsCaught` refuses an enters-tapped and a board count declared as
+  entry counters.
+
+**Back-out.** Dropping the declaration from Grumgully's body brings the prompts back.

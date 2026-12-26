@@ -62,6 +62,12 @@ const (
 
 // entersWithCounters reports whether the change makes a permanent enter
 // with counters (#8494): it can change the power that entry has.
+// entersTapped reports whether m makes the entering permanent enter
+// tapped (#8538).
+func (m ReplacementModification) entersTapped() bool {
+	return m.op == modificationEntersTapped || m.op == modificationEntersTappedWithCounters
+}
+
 func (m ReplacementModification) entersWithCounters() bool {
 	return m.op == modificationEntersWithCounters || m.op == modificationEntersTappedWithCounters
 }

@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "65410f7a-c749-4b23-ad61-8a7136efcad2",
 		Name:         "Blur of Blades",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, DamagesUntargetedPlayer: true, Targets: game.ForTargets(effects.LastingShrink(0, 1))},
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

@@ -51,6 +51,9 @@ type blockSet struct {
 	can  [][]int
 
 	life, poison int
+	// poisonLimit is the poison that loses: ten, or a team's fifteen
+	// (teams_play.go, #8521).
+	poisonLimit  int
 	cantLoseLife bool
 	// fsTramples is Config.BlockFirstStrikeTramples
 	// (block_first_strike_trample.go).
@@ -120,7 +123,7 @@ func (b *blockSet) setOn(a int, blockers []*protocol.CardView) {
 // the enumerator's exact CR 509.1 answer for this window — so a pair it
 // does not offer is never searched.
 func newBlockSet(st *state, moves []legal.Move) *blockSet {
-	b := &blockSet{life: StartingLife, cmdrLethal: 21}
+	b := &blockSet{life: StartingLife, cmdrLethal: 21, poisonLimit: st.poisonLimit()}
 	if st.myEval != nil {
 		b.life = st.myEval.Life
 		b.cantLoseLife = st.myEval.CantLoseLife
@@ -215,7 +218,7 @@ func (b *blockSet) dies() bool {
 			return true
 		}
 	}
-	if (!b.cantLoseLife && b.life-lost <= 0) || poison >= poisonLethal {
+	if (!b.cantLoseLife && b.life-lost <= 0) || poison >= b.poisonLimit {
 		return true
 	}
 	if b.deaths == nil || b.cantLoseLife {
@@ -299,7 +302,7 @@ func (b *blockSet) hopeless(k int) bool {
 	if !b.cantLoseLife && b.life-lost <= 0 && b.life-(lost-topSum(lifeHits, n)) <= 0 {
 		return true
 	}
-	return poison >= poisonLethal && poison-topSum(poisonHits, n) >= poisonLethal
+	return poison >= b.poisonLimit && poison-topSum(poisonHits, n) >= b.poisonLimit
 }
 
 // topSum is the sum of the n largest of xs.

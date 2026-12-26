@@ -1,8 +1,6 @@
 package cardsp
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -30,23 +28,10 @@ import (
 func init() {
 	t := effects.AtEachOpponentsUpkeep("Persistent Constrictor — they lose 1 life, -1/-1 counter on up to one creature they control",
 		effects.Do(
-			// The counter waits for a prompt the life loss asks (CR 608.2c, #4155).
-			effects.Instruction(func(ctx *effects.Context) error {
-				player := ctx.Trigger().Event.Actor
-				if player == uuid.Nil {
-					return nil
-				}
-				return effects.GainLife{Player: player, Amount: -1}.Apply(ctx)
-			}),
-			effects.Instruction(func(ctx *effects.Context) error {
-				if ctx.Trigger().Event.Actor == uuid.Nil {
-					return nil
-				}
-				for _, t := range ctx.LegalTargets() {
-					return effects.AddCounter{Target: t.ID, Kind: game.CounterMinusOne, N: 1}.Apply(ctx)
-				}
-				return nil
-			}),
+			// The counter waits for a prompt the life loss asks (CR 608.2c,
+			// #4155). Both steps declare footprints (#8536).
+			effects.TheUpkeepPlayerLosesLife{N: 1},
+			effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1},
 		))
 	t.TargetsFrom = func(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
 		spec := effects.TargetCreature("up to one target creature they control", effects.ControlledBy(tc.Event.Actor))

@@ -38,12 +38,9 @@ func init() {
 			effects.TriggerWithPurpose(effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				return effects.B16YouAttackedAPlayer(ev, source, g)
 			}, "Soaring Lightbringer — create a 1/1 white Glimmer enchantment creature token tapped and attacking that player",
-				func(g *game.Game, item *game.StackItem) error {
-					tmpl := effects.NewContext(g, item).TextToken(effects.TokenCard("1/1 white Glimmer enchantment"))
-					tmpl.Tapped = true
-					tmpl.AttackingTarget = effects.TriggerAttackTarget(item)
-					return effects.CreateToken{Template: tmpl, N: 1}.Apply(effects.NewContext(g, item))
-				})), game.Purpose{Fires: game.FiresYouAttackPlayer, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
+				// #8537: a declared step, so the trigger-order check can
+				// read it.
+				effects.Do(effects.CreateTokensAttackingThatPlayer{Template: effects.TokenCard("1/1 white Glimmer enchantment"), N: 1}))), game.Purpose{Fires: game.FiresYouAttackPlayer, Tokens: 1, CreatureTokens: 1, CreatureTokenPower: 1, CreatureTokenToughness: 1}),
 		},
 	})
 }
