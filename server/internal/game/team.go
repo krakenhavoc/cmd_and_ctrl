@@ -102,18 +102,6 @@ func (g *Game) teamsInPlayLocked() bool { return len(g.Teams) > 0 }
 // hold g.mu (read or write).
 func (g *Game) TeamsInPlay() bool { return g.teamsInPlayLocked() }
 
-// teamTotalsLocked is the team's entry, nil for none.
-//
-// Caller must hold g.mu.
-func (g *Game) teamTotalsLocked(team int) *TeamTotals {
-	for i := range g.Teams {
-		if g.Teams[i].ID == team {
-			return &g.Teams[i]
-		}
-	}
-	return nil
-}
-
 // AreTeammates reports whether a and b are different players on the same
 // team (CR 102.3). Always false at a table without teams. Caller must
 // hold g.mu (read or write).
