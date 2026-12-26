@@ -32,6 +32,7 @@ import {
   type ExileCostBadge,
   type ExileStripEntry,
 } from "./exileStrip";
+import { L } from "./labels";
 import { canCastFromHand, castAnywayBlocked, castAnywayOffered, type Legality } from "./timing";
 
 /** The `from_zone` a strip card is cast from. */
@@ -51,6 +52,26 @@ export interface CastStripEntry extends ExileStripEntry {
  */
 export function commanderTax(casts: number | undefined): number {
   return Math.max(0, casts ?? 0) * 2;
+}
+
+/** A command-zone card's "+N" tax chip: the text and its hover. */
+export interface CommandTaxBadge {
+  text: string;
+  title: string;
+}
+
+/**
+ * commandTaxBadge is the "+N" chip beside a command-zone card that has
+ * been cast from there before (CR 903.8's {2} per earlier cast; ADR 0249
+ * rule 5 for an Oathbreaker deck's two cards, each taxed on its own).
+ * The hover names which tax it is: a signature spell's is its own, so it
+ * says so. Null before the first cast. Display only, like commanderTax.
+ */
+export function commandTaxBadge(card: CardView, casts: number | undefined): CommandTaxBadge | null {
+  const tax = commanderTax(casts);
+  if (tax <= 0) return null;
+  const which = card.is_signature_spell ? L.signatureSpellTax : "commander tax";
+  return { text: `+${tax}`, title: `${which} · +${tax} mana` };
 }
 
 /**
@@ -156,13 +177,14 @@ export function commanderCostBadge(card: CardView, casts = 0): ExileCostBadge | 
   ];
   if (card.mana_cost) lines.push(`printed cost ${card.mana_cost}`);
   const tax = commanderTax(casts);
+  const which = card.is_signature_spell ? L.signatureSpellTax : "commander tax";
   if (cheapest.commander_tax_life) {
     // #6151: Liesa pays the tax in life, 2 per earlier cast.
     lines.push(
-      `commander tax ${cheapest.commander_tax_life} life (cast ${casts} ${casts === 1 ? "time" : "times"} before)`,
+      `${which} ${cheapest.commander_tax_life} life (cast ${casts} ${casts === 1 ? "time" : "times"} before)`,
     );
   } else if (tax > 0) {
-    lines.push(`commander tax +{${tax}} (cast ${casts} ${casts === 1 ? "time" : "times"} before)`);
+    lines.push(`${which} +{${tax}} (cast ${casts} ${casts === 1 ? "time" : "times"} before)`);
   }
   for (const p of prices.slice(1)) {
     lines.push(`or ${priceText(p)}${p.label ? ` (${p.label})` : ""}`);

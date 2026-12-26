@@ -767,6 +767,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Card.svelte`, `${BOARD}CommandStrip.svelte`],
     doc: "an Oathbreaker deck's signature spell (#8522): the SIG badge on the card in every zone, and the command-zone slot's title beside the Oathbreaker",
   }),
+  signatureSpellTax: label({
+    name: "signature spell tax",
+    kind: "aria",
+    role: "generic",
+    owners: ["lib/castStrip.ts"],
+    doc: "the hover of an Oathbreaker deck's signature spell's \"+N\" tax chip in the command zone, and its line in the cast price's hover (#8522, ADR 0249 rule 5): its tax is its own, apart from the Oathbreaker's",
+  }),
   matchBestOfOne: label({
     name: "Best of one",
     kind: "text",

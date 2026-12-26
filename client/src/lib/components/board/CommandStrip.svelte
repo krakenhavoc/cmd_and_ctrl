@@ -14,7 +14,7 @@
   // e2e suite and the tutorial's resolver read. Renders nothing for an
   // empty command zone.
   import type { PlayerView } from "../../protocol";
-  import { commanderTax } from "../../castStrip";
+  import { commandTaxBadge } from "../../castStrip";
   import { openZoneBrowser } from "../../zoneBrowser";
   import { L } from "../../labels";
   import Card from "./Card.svelte";
@@ -52,7 +52,7 @@
       </span>
     {/if}
     {#each cards as card (card.instance_id)}
-      {@const tax = commanderTax(seat.commander_casts?.[card.instance_id])}
+      {@const tax = commandTaxBadge(card, seat.commander_casts?.[card.instance_id])}
       <!-- S10-03: a commander kept secret until its first cast (Command
            From the Shadows) reaches other seats as a nameless back. -->
       <div
@@ -64,8 +64,8 @@
             : `${card.name} · command zone`}
       >
         <Card {card} onClick={browse} />
-        {#if tax > 0}
-          <span class="tax-badge" title={`commander tax · +${tax} mana`}>+{tax}</span>
+        {#if tax}
+          <span class="tax-badge" title={tax.title}>{tax.text}</span>
         {/if}
       </div>
     {/each}
