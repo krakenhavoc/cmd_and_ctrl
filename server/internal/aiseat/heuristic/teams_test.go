@@ -1,0 +1,115 @@
+package heuristic_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// teams_test.go pins Config.TeamAware (#8521, teams.go): at a
+// Two-Headed Giant table the bot's teammate is not an opponent (CR
+// 102.3), and the team's life is one total (CR 810.4).
+
+func teamPolicy(on bool) *heuristic.Policy {
+	c := heuristic.DefaultConfig()
+	c.HoldInstantRemoval = false
+	c.TeamAware = on
+	return heuristic.NewWithConfig(c)
+}
+
+// teamSeats is a 2HG table as ADR 0248 seats it: seats 0 and 1 are team
+// 1, seats 2 and 3 team 2, each player showing the team's life.
+func teamSeats(life1, life2 int, opts ...func([]protocol.PlayerView)) []protocol.PlayerView {
+	seats := []protocol.PlayerView{newSeat(0), newSeat(1), newSeat(2), newSeat(3)}
+	for i := range seats {
+		seats[i].Team = 1 + i/2
+		seats[i].Life = life1
+		if i >= 2 {
+			seats[i].Life = life2
+		}
+		seats[i].Hand.Count = 4
+	}
+	for _, o := range opts {
+		o(seats)
+	}
+	return seats
+}
+
+// The teammate's Shivan Dragon is the biggest creature on the table, but
+// it is the bot's team's: the removal goes at the other team's Angel.
+func TestRemovalNeverGoesAtTheTeammate(t *testing.T) {
+	dragon := creature(cardID(1), 1, "Shivan Dragon", 5, 5, keywords("flying"))
+	dragon.ManaCost, dragon.TypeLine = "{4}{R}{R}", "Creature — Dragon"
+	angel := creature(cardID(2), 2, "Serra Angel", 4, 4, keywords("flying", "vigilance"))
+	angel.ManaCost, angel.TypeLine = "{3}{W}{W}", "Creature — Angel"
+	mine := cardID(20)
+	seats := teamSeats(30, 30)
+	seats[0].Hand.Cards = []protocol.CardView{myThroat(mine, "remove")}
+	v := newView(seats,
+		withBattlefield(append([]protocol.CardView{dragon, angel}, manaLands(2, 0, 100)...)...),
+		withTurn(7, 0, "precombat_main"))
+	in := input(0, v, passMove(0),
+		castMove(t, 0, mine, "Throat the Dragon", cardTarget(dragon.InstanceID)),
+		castMove(t, 0, mine, "Throat the Angel", cardTarget(angel.InstanceID)))
+	if got := chose(t, in, decide(t, teamPolicy(true), in)); got != "Throat the Angel" {
+		t.Errorf("chose %q, want the other team's Angel", got)
+	}
+	if got := chose(t, in, decide(t, teamPolicy(false), in)); got != "Throat the Dragon" {
+		t.Errorf("switch off chose %q, want the Dragon; the test no longer shows the difference", got)
+	}
+}
+
+// A teammate's planeswalker on one loyalty is the kill a free-for-all
+// bot takes (attack_walker_test.go). At a team table it is the bot's own
+// side's: no attack is declared at it, nor at the teammate.
+func TestNoAttackAtTheTeammateOrItsPlaneswalker(t *testing.T) {
+	v := newView(teamSeats(30, 30),
+		withBattlefield(
+			creature(cardID(1), 0, "Coruscation Mage", 2, 2),
+			walkerCard(cardID(900), 1, "Teferi", 1),
+		),
+		withTurn(16, 0, "declare_attackers"))
+	moves := []legal.Move{
+		passMove(0),
+		attackMove(t, 0, cardID(1), 1),
+		attackMove(t, 0, cardID(1), 2),
+		attackMove(t, 0, cardID(1), 3),
+		walkerAttackMove(t, 0, cardID(1), cardID(900), "Teferi"),
+	}
+	in := input(0, v, moves...)
+	got := chose(t, in, decide(t, teamPolicy(true), in))
+	if strings.Contains(got, "Teferi") || strings.Contains(got, "Seat1") {
+		t.Fatalf("chose %q; want no attack at the bot's own team", got)
+	}
+	if off := chose(t, in, decide(t, teamPolicy(false), in)); !strings.Contains(off, "Teferi") {
+		t.Errorf("switch off chose %q, want the Teferi kill; the test no longer shows the difference", off)
+	}
+}
+
+// CR 810.4 and 805.10d: a 14/14 at the teammate takes the team's last 14
+// life, so the bot chumps it as it would one at itself.
+func TestTheBotBlocksForItsTeammate(t *testing.T) {
+	ogre := creature(cardID(5), 2, "Craterhoof Ogre", 14, 14, attacking(1))
+	token := creature(cardID(6), 0, "Grizzly Bears", 2, 2)
+	v := newView(teamSeats(14, 30), withBattlefield(ogre, token), withTurn(9, 2, "declare_blockers"))
+	in := input(0, v, finishBlocksMove(0), blockMove(t, 0, token.InstanceID, ogre.InstanceID))
+	if got := chose(t, in, decide(t, teamPolicy(true), in)); !strings.HasPrefix(got, "Block") {
+		t.Errorf("chose %q, want the chump that saves the team", got)
+	}
+	if got := chose(t, in, decide(t, teamPolicy(false), in)); strings.HasPrefix(got, "Block") {
+		t.Errorf("switch off chose %q (%s), want no block; the test no longer shows the difference", got, decide(t, teamPolicy(false), in).Reason)
+	}
+}
+
+// At a table with no teams the switch changes nothing.
+func TestTeamAwareIsInertWithoutTeams(t *testing.T) {
+	v, moves := teferiBoard(t, 1)
+	in := input(0, v, moves...)
+	on, off := decide(t, teamPolicy(true), in), decide(t, teamPolicy(false), in)
+	if on.Index != off.Index {
+		t.Errorf("free-for-all: on chose %q, off %q", chose(t, in, on), chose(t, in, off))
+	}
+}

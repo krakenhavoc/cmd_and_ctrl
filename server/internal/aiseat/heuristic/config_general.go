@@ -33,6 +33,16 @@ type GeneralConfig struct {
 	// DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:CountActivationsWaitForMain`.
 	CountActivationsWaitForMain bool
+	// TeamAware reads a Two-Headed Giant table's teams off the wire
+	// (PlayerView.Team, ADR 0248, #8521): a teammate is not an opponent
+	// (CR 102.3), so it is left out of the opponent ranking and the
+	// threat model, never attacked, and its permanents, spells and seat
+	// are priced as the bot's own when a target is picked; and since the
+	// team's life is shared (CR 810.4, 810.9), an attacker at the
+	// teammate is blocked as one at the bot (teams.go). At a table with
+	// no teams it changes nothing. On in DefaultConfig; off in
+	// BaselineConfig and the arena's `heuristic-without:TeamAware`.
+	TeamAware bool
 	// XSearchWaits holds, in the bot's own turn, an X spell that searches
 	// the library for a card of mana value X or less (Green Sun's Zenith,
 	// Finale of Devastation) while next turn's X is at least twice this
@@ -561,6 +571,7 @@ func generalDefaults(c *GeneralConfig) {
 	c.PriceUnusedRows = true
 	// #8067: and Krenko waits for the Goblin in hand.
 	c.CountActivationsWaitForMain = true
+	c.TeamAware = true
 	// #8142: and a key spell is no bait the wait rule would hold.
 	c.BaitPassesWaitTest = true
 	c.FreeHandCastFirst = true
@@ -666,6 +677,7 @@ func generalBaseline(c *GeneralConfig) {
 	c.PricePreconRows = false
 	c.PriceUnusedRows = false
 	c.CountActivationsWaitForMain = false
+	c.TeamAware = false
 	c.BaitPassesWaitTest = false
 	c.FreeHandCastFirst = false
 	c.CommanderFreesHolds = false

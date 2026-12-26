@@ -131,7 +131,7 @@ func (p *Policy) handGrantSaves(st *state, atk, b *protocol.CardView) bool {
 // stoppedHits is what atk's combat damage triggers would have paid its
 // controller, when this block is what stops them.
 func (p *Policy) stoppedHits(st *state, atk *protocol.CardView, have, gang, kept []*protocol.CardView) float64 {
-	if !p.cfg.BlockStopsHits || atk.Unimplemented || atk.AttackingTarget != st.me || p.blockConnects(atk, have) <= 0 || p.blockConnects(atk, gang) > 0 {
+	if !p.cfg.BlockStopsHits || atk.Unimplemented || !st.atUs(atk.AttackingTarget) || p.blockConnects(atk, have) <= 0 || p.blockConnects(atk, gang) > 0 {
 		return 0
 	}
 	if !gangKills(atk, gang) {

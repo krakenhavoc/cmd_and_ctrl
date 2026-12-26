@@ -286,6 +286,9 @@ type state struct {
 	order []string
 	// opps is the live opposition, threat-ranked, highest first.
 	opps []*SeatEval
+	// mates is the bot's teammates at a team table (teams.go, #8521,
+	// Config.TeamAware); nil at a free-for-all table.
+	mates map[string]bool
 	// leader is the highest-threat opponent, or "" when there is
 	// none left.
 	leader string
@@ -725,7 +728,10 @@ func (p *Policy) newState(in aiseat.Input) *state {
 	if st.myEval != nil {
 		st.myMana = st.myEval.UntappedMana
 	}
-	st.opps = st.w.rankOpponents(st.evals, st.me, st.order)
+	if p.cfg.TeamAware {
+		st.mates = teamMates(v, st.me)
+	}
+	st.opps = st.w.rankOpponents(st.evals, st.me, st.order, st.mates)
 	if len(st.opps) > 0 {
 		st.leader = st.opps[0].ID
 	}
@@ -886,7 +892,10 @@ func (p *Policy) decide(ctx context.Context, in aiseat.Input) (aiseat.Decision, 
 		}
 		// #7538: a creature whose {T} saves one stays home unless its
 		// damage completes a kill (attack_keeps_savers.go).
-		am, back := p.keepSaversHome(st, in.Moves)
+		// #8521 (teams.go): never an attack at the bot's own team.
+		tm, teamBack := st.withoutTeamAttacks(in.Moves)
+		am, saverBack := p.keepSaversHome(st, tm)
+		back := func(d aiseat.Decision) aiseat.Decision { return teamBack(saverBack(d)) }
 		d, ok := p.decideAttack(st, am)
 		// #6610: the seat an attack-count trigger kills needs no attacker
 		// (attack_punisher_seat.go).

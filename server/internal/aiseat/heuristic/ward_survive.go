@@ -58,7 +58,7 @@ func (st *state) wardSavesMe(ch *protocol.PendingChoiceView, life int) bool {
 		return false
 	}
 	src := st.bf[ch.Source]
-	if src == nil || src.Controller == st.me || src.AttackingTarget != st.me || !st.myRemovalTargets(src.InstanceID) {
+	if src == nil || src.Controller == st.me || !st.atUs(src.AttackingTarget) || !st.myRemovalTargets(src.InstanceID) {
 		return false
 	}
 	if life >= st.myEval.Life || !st.combatKills(nil, 0) {

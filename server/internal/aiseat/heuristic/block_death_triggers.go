@@ -86,7 +86,7 @@ func (p *Policy) newDeathTriggers(st *state) *deathTriggers {
 	t := &deathTriggers{p: p, st: st, gainEach: map[string]int{}, gainThatMuch: map[string]int{}}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttackingTarget == st.me {
+		if st.atUs(c.AttackingTarget) {
 			t.atks = append(t.atks, c)
 		}
 		if c.Controller == st.me || c.Unimplemented {

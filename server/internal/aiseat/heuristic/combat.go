@@ -1461,7 +1461,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 	incoming := map[string]*protocol.CardView{}
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.AttackingTarget == st.me {
+		if st.atUs(c.AttackingTarget) {
 			incoming[c.InstanceID] = c
 		}
 	}
