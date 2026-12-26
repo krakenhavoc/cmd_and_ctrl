@@ -42,3 +42,10 @@ func (a GrantNextSpellPromise) Apply(ctx *Context) error {
 	ctx.Game.GrantNextSpellPromiseForEffect(player, a.Promise, a.From, ctx.Source(), d)
 	return nil
 }
+
+// Footprint declares game.FootprintNextSpellPromise for a promise to the
+// item's controller (Mycosynthwave's chaos ability, #8581): it is read
+// only as that player casts their next spell.
+func (a GrantNextSpellPromise) Footprint() (game.FootprintStep, bool) {
+	return game.FootprintStep{Kind: game.FootprintNextSpellPromise}, a.Player == uuid.Nil
+}

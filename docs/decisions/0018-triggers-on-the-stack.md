@@ -8360,3 +8360,32 @@ trigger". The number follows the seventy-eighth (`feat/trig82-1`, roll-up 123).
 - `footprint_conformance_test.go`: `If:this-resolution` and `WhileResolvedAtMost`.
 
 **Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-26 (eightieth) — a next-spell promise, and Meren's return by experience (#8581) · Accepted · S75
+
+The data117 audit (#8581) found two closures that `feat/trig85-1` left: Mycosynthwave's "the next spell you cast this
+turn has affinity for artifacts" (6 prompts, seed 11710704 r4–8) and Meren of Clan Nel Toth's end-step return (5
+prompts beside the monarch's draw, 11710604 r5–10). Each asked "The game can't yet compare X's trigger with the
+others".
+
+1. **`FootprintNextSpellPromise`.** `effects.GrantNextSpellPromise` to the item's controller declares it. The promise
+   is a player static read only as that player casts a spell (CR 601.2f), and no described step casts one, so the step
+   writes nothing, reads nothing and emits nothing. Two promises both apply to the next spell, whichever came first.
+2. **`FootprintReturnTargetByExperience`.** `effects.ReturnChosenCardByExperience`, Meren's body, declares it. The
+   check reads the controller's experience counters now and describes the chosen card's move where they send it: to
+   the battlefield as `FootprintReturnFromGraveyard` does, or to hand as `FootprintReturnToHandTargets`' graveyard
+   leg does. Where the card goes is read as the item resolves, so the step records the player's experience as read,
+   and another item that emits `EventPlayerCounterPlaced` (any player counter, since that step does not name one, or a
+   proliferate) conflicts with it as a condition.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_trig88_8581_test.go`: Mycosynthwave's chaos beside Brazen Dwarf's damage
+  gives no prompt, and Meren's return beside the monarch's draw gives none either, whether the card goes to hand (no
+  counters) or to the battlefield (three). On the base each asked with the audit's sentence.
+- `game/footprint_return_by_experience_test.go`: the return asks beside an experience counter and beside energy, and
+  not beside a draw, a life gain or a promise. A promise touches nothing.
+- `effects/tests/ex/footprint_conformance_test.go`: `ReturnChosenCardByExperience` both ways, and
+  `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
+
+**Back-out.** Dropping the two `Footprint` methods brings the prompts back.
