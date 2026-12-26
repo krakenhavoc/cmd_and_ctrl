@@ -224,6 +224,14 @@ type StackConfig struct {
 	// baseline and `heuristic-without:CounterOneShotByEffect`) it is
 	// priced as any utility permanent.
 	CounterOneShotByEffect bool
+	// CounterPlayerTargetByHarm prices an opponent's nonpermanent spell
+	// whose only claim on the bot is a player target, and which declares
+	// no purpose, like any other spell of its mana value
+	// (counter_player_target.go, #8571): Negate no longer goes at a
+	// Gitaxian Probe naming the bot. Off (the baseline and
+	// `heuristic-without:CounterPlayerTargetByHarm`) every player target
+	// of the bot is priced at CounterValue.
+	CounterPlayerTargetByHarm bool
 	// CounterPricesLifeLoss adds, to what countering an opponent's spell
 	// is worth, the life it declares the bot loses (damage or life loss
 	// to each opponent or at the bot, at its X) on the life curve, and
@@ -318,6 +326,8 @@ func stackDefaults(c *StackConfig) {
 	c.CounterReadsYield = true
 	// #8495: a one-shot "sacrifice this" permanent by what it does.
 	c.CounterOneShotByEffect = true
+	// #8571: and a Gitaxian Probe naming the bot by its mana value.
+	c.CounterPlayerTargetByHarm = true
 	// #8141: and the life a spell takes from the bot.
 	c.CounterPricesLifeLoss = true
 	// #7803: a triggered sweep dooms what it takes.
@@ -359,6 +369,7 @@ func stackBaseline(c *StackConfig) {
 	c.AnswerWaitsForOwnCopy = false
 	c.CounterReadsYield = false
 	c.CounterOneShotByEffect = false
+	c.CounterPlayerTargetByHarm = false
 	c.CounterPricesLifeLoss = false
 	c.StackTriggerSweeps = false
 	c.StackExileIgnoresIndestructible = false
