@@ -100,6 +100,15 @@ type FormatSpec struct {
 	// hand: nobody has a limited deck without a card pool to check it
 	// against.
 	DraftOnly bool
+	// Oathbreaker says the format is Oathbreaker (#8522): a deck's
+	// command zone holds its Oathbreaker and that Oathbreaker's
+	// signature spell (Card.IsSignatureSpell), and the engine's
+	// signature-spell rules apply.
+	Oathbreaker bool
+	// NoCommanderDamage says the format has no commander damage: the
+	// CR 903.10a tally and the loss it causes do not apply (Oathbreaker
+	// has none).
+	NoCommanderDamage bool
 	// Deck is the format's deck construction rules.
 	Deck DeckRules
 }
@@ -132,6 +141,8 @@ var formats = []FormatSpec{
 		StartingLife:      20,
 		MaxSeats:          MaxPlayers,
 		CommanderExpected: true,
+		Oathbreaker:       true,
+		NoCommanderDamage: true,
 		Deck:              DeckRules{MinCards: 60, ExactCards: true, MaxCopies: 1, Legality: "oathbreaker"},
 	},
 	{
