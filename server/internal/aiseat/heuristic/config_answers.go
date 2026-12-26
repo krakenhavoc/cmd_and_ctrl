@@ -844,6 +844,16 @@ type AnswerConfig struct {
 	// board priced the victim as removed whatever the powers, so Wayta
 	// sent a 13/13 into a 22/22 at +32.31.
 	FightPayoffReadsOutcome bool
+	// FightDeathReadsOutcome (#8480, own_fight_row.go) keeps
+	// FightRowsReadOutcome's price for a fighter whose death pays through
+	// a death payoff elsewhere on the bot's board (myDeathValue): the
+	// fight's outcome plus what the death pays, and a commander fighter
+	// that dies is charged its recast. A fighter with its own dies row
+	// (Dinosaur Egg) still keeps the old price. Off (the baseline and
+	// `heuristic-without:FightDeathReadsOutcome`) any death payoff priced
+	// the victim as removed whatever the powers, so Wayta sent Pantlaza
+	// 4/4 into Thassa 5/5 at +13.48 beside Tributary Instructor's draw.
+	FightDeathReadsOutcome bool
 	// FightReflectsDamage prices an activated fight row whose fighter is
 	// the bot's own creature with a damaged_payoff row that deals "that
 	// much damage" (Brash Taunter, #7892, #3615 data71): the damage the
@@ -1228,6 +1238,7 @@ func answerDefaults(c *AnswerConfig) {
 	c.FightRowsReadEnrage = true
 	c.FightRowsReadOutcome = true
 	c.FightPayoffReadsOutcome = true
+	c.FightDeathReadsOutcome = true
 	c.FightReflectsDamage = true
 	// #6719: Seal of Cleansing waits for a threat.
 	c.OneShotAnswersWait = true
@@ -1479,6 +1490,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.FightRowsReadEnrage = false
 	c.FightRowsReadOutcome = false
 	c.FightPayoffReadsOutcome = false
+	c.FightDeathReadsOutcome = false
 	c.FightReflectsDamage = false
 	c.OneShotAnswersWait = false
 	c.PriceTargetOutcomes = false

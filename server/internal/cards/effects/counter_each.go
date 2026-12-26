@@ -54,5 +54,8 @@ func WheneverACounterIsRemovedFromThis(kind, label string, effect Effect, zones 
 	}, label, effect)
 	t.PerCounterRemoved = kind
 	t.Zones = zones
+	// #8477: it sees only counters removed from its own object, so a
+	// batch whose counters all go elsewhere is set aside for it.
+	t.CounterWatch = game.CounterWatch{OnSelf: true}
 	return t
 }

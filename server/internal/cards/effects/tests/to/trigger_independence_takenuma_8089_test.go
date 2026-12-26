@@ -74,8 +74,10 @@ func TestTakenumaDrawsStillAskWhereTheOrderShows(t *testing.T) {
 		name  string
 		setup func(g *game.Game, me, opp *game.Player)
 	}{
-		{"Scrawling Crawler watches the opponent's draw", func(g *game.Game, me, _ *game.Player) {
-			effectstest.PushCatalogPermanent(g, me.ID, "Scrawling Crawler", "Artifact Creature — Phyrexian Construct", effectstest.B05ScrawlingCrawlerOracle, false)
+		// Kederekt Parasite's damage is a closure, so the check can't
+		// read the triggers it would add as items of the batch (#8152).
+		{"Kederekt Parasite watches the opponent's draw", func(g *game.Game, me, _ *game.Player) {
+			effectstest.PushCatalogPermanent(g, me.ID, "Kederekt Parasite", "Creature — Horror", effectstest.OracleByName("Kederekt Parasite"), false)
 		}},
 		{"the opponent's library is empty", func(g *game.Game, _, opp *game.Player) {
 			opp.Library.Cards = nil

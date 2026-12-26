@@ -3659,6 +3659,14 @@ type PlayerView struct {
 	LandDropsPerTurn    int `json:"land_drops_per_turn"`
 	LandsPlayedThisTurn int `json:"lands_played_this_turn"`
 
+	// SpellsCastThisTurn is how many spells this seat has cast this
+	// turn (#8334): Game.SpellsCastThisTurn's CastTally.Total, reset at
+	// each turn's start. A copy is not cast (CR 707.10), so it is not
+	// counted. Storm copies a spell once for each other spell cast before
+	// it this turn by any player (CR 702.40a), so a reader sums it over
+	// the seats. Public, like the casts the log shows. Omitted at 0.
+	SpellsCastThisTurn int `json:"spells_cast_this_turn,omitempty"`
+
 	// ManaPool is the player's current mana pool projection, in
 	// insertion order, as runs of one colour (#3041): `{color,
 	// count}`, with `color` an uppercase single-character mana letter
@@ -14090,6 +14098,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		// public accessors would take it a second time.
 		LandDropsPerTurn:     g.EffectiveLandDropsLocked(p),
 		LandsPlayedThisTurn:  g.LandsPlayedThisTurnFor(p.ID),
+		SpellsCastThisTurn:   g.CastTallyFor(p.ID).Total,
 		ManaPool:             manaPool,
 		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
 		Emblems:              emblems,

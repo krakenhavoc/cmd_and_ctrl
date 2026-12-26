@@ -182,7 +182,9 @@ func exileCountdownTriggers(e ExileCountdown) []TriggeredAbility {
 	return append(upkeepRow, TriggeredAbility{
 		Zones:   []ZoneKind{ZoneExile},
 		Watches: []EventKind{EventCounterPlaced},
-		Key:     cast,
+		// #8477: it sees only the counters removed from this card.
+		CounterWatch: CounterWatch{OnSelf: true},
+		Key:          cast,
 		AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
 			// A post-change count of zero is "the last one was removed"
 			// (suspend.go's SuspendLastCounterTrigger says why).

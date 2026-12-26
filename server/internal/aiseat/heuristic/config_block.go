@@ -21,6 +21,13 @@ type BlockConfig struct {
 	// `heuristic-without:FlashReleaseSkipsRefusedTrades`) any trade
 	// releases it.
 	FlashReleaseSkipsRefusedTrades bool
+	// FlashReleaseReadsEntryCounters has FlashReleaseNeedsABlock read the
+	// held flash creature at the size its cast enters with: its declared
+	// entry counters at the move's X (flash_block_release.go's
+	// heldCastBody, #8455). Off (BaselineConfig and the arena's
+	// `heuristic-without:FlashReleaseReadsEntryCounters`) it reads the
+	// printed size, and Wan Shi Tong at X=8 is a 1/1 that blocks nothing.
+	FlashReleaseReadsEntryCounters bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -352,6 +359,14 @@ type BlockConfig struct {
 	// in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:BlockPairDeathCosts`.
 	BlockPairDeathCosts bool
+	// TapSpendsDyingCreatures charges no lost block for tapping a
+	// creature of the bot's that dies to this combat's damage
+	// (tap_dying_blocker.go, #8485): Mother of Runes blocked "saved by a
+	// grant", and her own save was then charged −107 as "taps blockers
+	// it needs at home", so she died. On in DefaultConfig; off in
+	// BaselineConfig and the arena's
+	// `heuristic-without:TapSpendsDyingCreatures`.
+	TapSpendsDyingCreatures bool
 	// CounterDamageDoublers reads a DamageBonus whose sources are
 	// creatures with a +1/+1 counter (PlusOneCounterSources, Uncivil
 	// Unrest): such an attacker's damage is changed in the attack's
@@ -758,6 +773,8 @@ func blockDefaults(c *BlockConfig) {
 	c.FlashReleaseNeedsABlock = true
 	// #8420: and a trade only when the block would make it.
 	c.FlashReleaseSkipsRefusedTrades = true
+	// #8455: at the size the cast's X buys.
+	c.FlashReleaseReadsEntryCounters = true
 	// #7139: a planeswalker a block keeps alive is worth its board value at
 	// the loyalty left.
 	c.BlockKeepsWalkerAlive = true
@@ -818,6 +835,8 @@ func blockDefaults(c *BlockConfig) {
 	// #8435: a pair is priced with the costs its partner pays.
 	c.BlockPairTradeCosts = true
 	c.BlockPairDeathCosts = true
+	// #8485: a creature dying this combat loses no block by tapping.
+	c.TapSpendsDyingCreatures = true
 	// #7729: Uncivil Unrest doubles a countered creature's damage.
 	c.CounterDamageDoublers = true
 	// #7841: Bloodletter doubles the life opponents lose in its turn.
@@ -946,6 +965,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockGangPairKills = false
 	c.BlockPairTradeCosts = false
 	c.BlockPairDeathCosts = false
+	c.TapSpendsDyingCreatures = false
 	c.CounterDamageDoublers = false
 	c.OwnTurnLifeDoublers = false
 	c.BlockDeathPunish = false
@@ -1006,6 +1026,7 @@ func blockBaseline(c *BlockConfig) {
 	c.HorizonKeepsPlayableExile = false
 	c.FlashReleaseNeedsABlock = false
 	c.FlashReleaseSkipsRefusedTrades = false
+	c.FlashReleaseReadsEntryCounters = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.BlockPricesDeathTokens = false

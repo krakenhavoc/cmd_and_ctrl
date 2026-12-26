@@ -206,6 +206,9 @@ const (
 	// TriggerOrderReasonCondition: an intervening "if" another item can
 	// change (#3033).
 	TriggerOrderReasonCondition = "condition"
+	// TriggerOrderReasonMana: two items spend one player's mana, or one
+	// changes what a ward's payer can pay with (#8342).
+	TriggerOrderReasonMana = "mana"
 	// TriggerOrderReasonOther is a reason this list does not hold: a
 	// value the engine added without adding it here.
 	TriggerOrderReasonOther = "other"
@@ -216,7 +219,7 @@ var triggerOrderReasonLabels = []string{
 	TriggerOrderReasonReactor, TriggerOrderReasonRipple, TriggerOrderReasonElimination,
 	TriggerOrderReasonObjectTie, TriggerOrderReasonRules, TriggerOrderReasonLibrary,
 	TriggerOrderReasonMonarch, TriggerOrderReasonCharacteristic, TriggerOrderReasonCondition,
-	TriggerOrderReasonOther,
+	TriggerOrderReasonMana, TriggerOrderReasonOther,
 }
 
 // TriggerOrderReasonLabels is the reason label's closed set, other

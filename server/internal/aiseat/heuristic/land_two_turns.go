@@ -48,6 +48,19 @@ import (
 // mana of this turn's left unspent and the bigger body a turn later. Both
 // orders above give up exactly one.
 
+// Config.LandTwoTurnsSpendsMore (#8476): an order that spends more over
+// the two turns takes the tapped land now without the commander when
+// the gap is at least landTwoTurnsSpendMargin. Either order gives up the
+// one mana the tapped land costs, so a gap of two is mana the untapped
+// order strands next turn: in judged-3f327f5a-423-s3 the Mountain now
+// casts Devilish Valet and holds Pongify (3 + 1), and next turn's tapped
+// Glacial Fortress leaves no white, so only Resculpt is payable (2).
+// Glacial Fortress now casts the Valet (3), and next turn's five mana
+// with white and blue cast Boss's Chauffeur (5): 8 against 6. A gap of
+// one is left to the rules above, since next turn's draw (not counted)
+// can fill a mana the untapped order leaves.
+const landTwoTurnsSpendMargin = 2
+
 // spendCard is one hand or command-zone spell the spend search packs.
 type spendCard struct {
 	id        string
@@ -263,7 +276,11 @@ func (p *Policy) taplandNowOverTwoTurns(st *state, slow, fast *protocol.CardView
 		return false
 	}
 	fastTotal, slowTotal := nowFast+nextFast, nowSlow+nextSlow
-	ok := (slowTotal == fastTotal || p.cfg.LandTwoTurnsMore && slowTotal > fastTotal && nowSlow > 0) && commanderTurn(cards, setSlow, setSlow2) < commanderTurn(cards, setFast, setFast2)
+	cmdSlow, cmdFast := commanderTurn(cards, setSlow, setSlow2), commanderTurn(cards, setFast, setFast2)
+	ok := (slowTotal == fastTotal || p.cfg.LandTwoTurnsMore && slowTotal > fastTotal && nowSlow > 0) && cmdSlow < cmdFast
+	// #8476: two more mana value over the two turns is the tapped land's
+	// order whether or not the commander is in either set.
+	ok = ok || p.cfg.LandTwoTurnsSpendsMore && slowTotal >= fastTotal+landTwoTurnsSpendMargin && nowSlow > 0 && cmdSlow <= cmdFast
 	st.landTwoTurns[key] = ok
 	return ok
 }

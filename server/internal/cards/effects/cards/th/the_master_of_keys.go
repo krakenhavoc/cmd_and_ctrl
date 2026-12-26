@@ -34,6 +34,8 @@ func init() {
 		Name:            "The Master of Keys",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
+		// #8455: its enters trigger puts X +1/+1 counters on it.
+		Purpose: game.Purpose{EntersTriggerXCounters: true},
 		CastPermissions: []game.CastPermission{{
 			Zone:                    game.ZoneGraveyard,
 			Filter:                  game.PermissionFilter{CardInZone: true, CardType: "enchantment"},

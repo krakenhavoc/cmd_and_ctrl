@@ -54,8 +54,10 @@ func (p *Policy) tapKeepExtra(st *state, tapped []*protocol.CardView, charged fl
 	gone := make(map[string]bool, len(tapped))
 	for _, c := range tapped {
 		// #8010 (Config.TapUntapsOnOthersTurns): untapped before the
-		// next block (untap_others.go).
-		if p.untapsBeforeNextBlock(st, c) {
+		// next block (untap_others.go). #8485
+		// (Config.TapSpendsDyingCreatures): or dead in this combat
+		// either way (tap_dying_blocker.go).
+		if p.tapLosesNoBlock(st, c) {
 			continue
 		}
 		gone[c.InstanceID] = true

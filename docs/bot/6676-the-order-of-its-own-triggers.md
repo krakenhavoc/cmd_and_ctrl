@@ -356,6 +356,15 @@ creature" and Flamerush Rider's attacking copy go before Kamahl, Heart of
 Krosa's +3/+3, Ouroboroid's counters on each creature and Legion
 Loyalist's battalion grant. So does populate (CR 701.36a). A copy of a
 noncreature artifact, a token or "it" names no creature (#8125).
+Satya, Aetherflux Genius's attacking copy of "up to one other target
+nontoken creature you control" is one too, so it goes before Salvation
+Colossus's +2/+2 and indestructible (#8473, data110).
+Discover and cascade cast the card they find as they resolve (CR
+701.57a, 702.85a), and that spell resolves before the rest of the batch,
+so they are makers of their controller's creature: Pantlaza, Sun-Favored's
+discover goes after its controller's Wakening Sun's Avatar, which had
+destroyed the Hornet Nest the discover cast first (#8472, data110, seed
+11010100).
 The
 expert check behind these is
 in [Trigger prompts a player

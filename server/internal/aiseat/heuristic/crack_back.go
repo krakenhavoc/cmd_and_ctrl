@@ -394,16 +394,18 @@ func (p *Policy) keepValue(st *state, home []*protocol.CardView, atk *protocol.C
 	if !found {
 		return 0
 	}
+	// #8478 (crack_lifelink.go): without it, at the life its hit gains.
+	out := lifelinkState(st, p.attackLifelinkGain(st, atk))
 	if p.cfg.CrackBackFocus {
 		// #8135 (crack_focus.go): each opponent by its chance of swinging
 		// at the bot.
-		return max(p.crackFocusCost(st, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
+		return max(p.crackFocusCost(out, without)-p.crackFocusCost(st, home), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 	}
 	eqIn, killIn := p.crackBackThreat(st, home)
-	eqOut, killOut := p.crackBackThreat(st, without)
+	eqOut, killOut := p.crackBackThreat(out, without)
 	// #6791: a lone blocker their board can answer (crack_answered.go).
 	killIn += p.answeredKillers(st, home)
-	killOut += p.answeredKillers(st, without)
+	killOut += p.answeredKillers(out, without)
 	// #7644: or the other jobs it does untapped (attack_home_jobs.go).
-	return max(p.crackCost(st, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
+	return max(p.crackCost(out, eqOut, killOut)-p.crackCost(st, eqIn, killIn), p.homeJobs(st, home, without, []*protocol.CardView{atk}))
 }

@@ -74,8 +74,13 @@ func (p *Policy) ventureValue(st *state, n int) float64 {
 
 // ventureCastValue is a cast's declared ventures.
 func (p *Policy) ventureCastValue(st *state, card *protocol.CardView) float64 {
-	if card == nil || card.Purpose == nil {
+	if card == nil {
 		return 0
 	}
-	return p.ventureValue(st, card.Purpose.Ventures)
+	// #8338: and its triggered rows' (venture_triggers.go).
+	v := p.ventureTriggerValue(st, card)
+	if card.Purpose != nil {
+		v += p.ventureValue(st, card.Purpose.Ventures)
+	}
+	return v
 }

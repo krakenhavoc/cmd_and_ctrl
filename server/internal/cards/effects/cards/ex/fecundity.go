@@ -20,6 +20,13 @@ import (
 // read it off the event. "Dies" is graveyard-only, so a bounced or
 // exiled creature draws nothing, and a token does draw (it died).
 //
+// The draw is a Do of TheLeaverControllerDraws, the same player read off
+// the exit's stamp, so the row declares a footprint and a wipe beside
+// drains goes on with no order prompt (#8298, ADR 0018's fifty-sixth
+// amendment). The Build that once stamped Params.Player is gone: an item
+// restored from an older snapshot still carries it, and the step reads
+// the event instead, which names the same player.
+//
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
@@ -32,17 +39,8 @@ func init() {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
 			},
-			Key: "Fecundity — that creature's controller may draw a card",
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, "Fecundity — that creature's controller may draw a card")
-				if dead, ok := g.LookupCardForEffect(ev.CardID); ok {
-					item.Params.Player = effects.LeftUnderControlOf(ev, dead)
-				}
-				return item
-			},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				return effects.DrawCards{Player: item.Params.Player, N: 1}.Apply(effects.NewContext(g, item))
-			},
+			Key:    "Fecundity — that creature's controller may draw a card",
+			Effect: effects.Do(effects.TheLeaverControllerDraws{N: 1}),
 			OptionalPrompt: &game.TriggerOptionalPrompt{
 				Question: "Fecundity — draw a card?",
 				Chooser: func(ev game.Event, _ *game.Card, g *game.Game) uuid.UUID {

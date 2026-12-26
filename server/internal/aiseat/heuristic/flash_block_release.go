@@ -1,6 +1,9 @@
 package heuristic
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
 
 // flash_block_release.go — #7791: an opponent's attack releases a held
 // flash creature only for a block worth making.
@@ -85,4 +88,38 @@ func (p *Policy) flashTradeTaken(st *state, a, card *protocol.CardView) bool {
 		p.tradeKillValue(st, a) - p.attackerDeathCost(st, a, true)
 	v -= p.blockerLossNow(st, card) + p.cardTradeCost(st, a, gang, nil, false)
 	return v > 0
+}
+
+// heldCastBody is #8455's Config.FlashReleaseReadsEntryCounters: the
+// held flash creature card as cast by m, with its declared +1/+1 and
+// -1/-1 entry counters on it at the move's X.
+//
+// #7791's release read the card in hand, at its printed size. Wan Shi
+// Tong, Librarian is a 1/1 there; cast for X=8 it enters as a 9/9
+// flier (its enters trigger's counters, EntersTriggerXCounters). Read as
+// a 1/1 it could neither kill nor survive any attacker, so it was held
+// through a five-creature attack (seed 17300000, turn 12), and the bot
+// died at 15 life with 8 lands open. The copy is private: the view
+// keeps the card's printed size.
+func (p *Policy) heldCastBody(card *protocol.CardView, m legal.Move) *protocol.CardView {
+	if !p.cfg.FlashReleaseReadsEntryCounters || card == nil || card.Purpose == nil || card.Purpose.EntryCounters == nil {
+		return card
+	}
+	x := decode[castParams](m.Params).XValue
+	body := *card
+	for _, e := range *card.Purpose.EntryCounters {
+		n := e.Amount
+		if e.AmountIsX {
+			n = x
+		}
+		switch e.Kind {
+		case "+1/+1":
+			body.Power += n
+			body.Toughness += n
+		case "-1/-1":
+			body.Power -= n
+			body.Toughness -= n
+		}
+	}
+	return &body
 }

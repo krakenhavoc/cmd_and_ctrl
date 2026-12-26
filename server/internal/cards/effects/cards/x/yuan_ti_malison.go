@@ -23,7 +23,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		BlockRules:   []game.BlockRule{effects.CantBeBlockedWhile(effects.OnSelf(), effects.AttackingAlone())},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Yuan-Ti Malison"), effects.Venture),
+			// #8338: one firing ventures once, priced at the room it would enter.
+			effects.TriggerWithPurpose(effects.WheneverThisDealsCombatDamageToAPlayer(effects.VentureLabel("Yuan-Ti Malison"), effects.Venture),
+				game.Purpose{Fires: game.FiresCombatDamageToPlayer, Ventures: 1}),
 		},
 	})
 }

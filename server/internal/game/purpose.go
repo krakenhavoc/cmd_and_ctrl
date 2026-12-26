@@ -54,6 +54,15 @@ type Purpose struct {
 	// EntryCounters describes reliable fixed and X own-entry clauses from
 	// catalog constructors. It excludes conditional/board-dependent amounts.
 	EntryCounters *EntryCounterAmounts
+	// EntersTriggerXCounters is declared on the card slot of a creature
+	// whose own enters trigger puts X +1/+1 counters on it, X being the
+	// value announced for it (CR 107.3m): Wan Shi Tong, Librarian, The
+	// Master of Keys (#8455). Those counters are a trigger's, not an
+	// "enters with" clause (CR 614.1c), so no Replacement or
+	// EntersWithCountersFromCast projects them; CardPurposeOfPtr projects
+	// this one onto EntryCounters as an X amount, so the reader sees the
+	// body the cast's X buys.
+	EntersTriggerXCounters bool
 
 	// LandEntry is projected from a land's own catalog replacements:
 	// "tapped" for an unconditional self-tap, "untapped" for no entry
@@ -1259,7 +1268,10 @@ type Purpose struct {
 	// Ventures is how many times it ventures into the dungeon (CR
 	// 701.49) as it resolves (#8338): a spell's effect (Bar the Gate's
 	// 1), a permanent's enters effect (Veteran Dungeoneer's 1), or what
-	// an activated row of the controller's own does (Dungeon Map's 1).
+	// an activated row of the controller's own does (Dungeon Map's 1),
+	// or what one firing of a triggered row does, beside Fires
+	// self_attacks, combat_damage_to_player or self_dies (Triumphant
+	// Adventurer's, Yuan-Ti Malison's, Clattering Skeletons' 1).
 	// A reader prices each at the room it would enter, from the
 	// controller's dungeon on the board. Refused below zero and on
 	// every other slot.
@@ -3541,6 +3553,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if r.PerKick > 0 {
 			counters = append(counters, EntryCounterAmount{Kind: r.Kind, PerKick: r.PerKick})
 		}
+	}
+	if p.EntersTriggerXCounters {
+		// #8455: the enters trigger's X counters.
+		counters = append(counters, EntryCounterAmount{Kind: CounterPlusOne, AmountIsX: true})
 	}
 	if len(counters) > 0 {
 		p.EntryCounters = &counters

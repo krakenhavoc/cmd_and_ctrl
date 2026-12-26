@@ -1623,7 +1623,7 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// where it is, it may be cast without one.
 		yes := cp.Apply != nil && *cp.Apply
 		// #7784: a delayed or a waiting trigger returns it for nothing.
-		if p.cfg.CommanderAwaitsReturn && ch != nil && st.commanderReturnOwed(ch.Source, st.commanderReturnName(ch.Source)) {
+		if p.cfg.CommanderAwaitsReturn && ch != nil && st.commanderReturnOwed(ch.Source, st.commanderReturnName(ch.Source), p.cfg.CommanderSkipsLeavesReturns) {
 			if yes {
 				return 0.5, "commander: a return is owed, so leave it there"
 			}
