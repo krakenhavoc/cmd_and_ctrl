@@ -223,7 +223,7 @@ func (st *state) combatDamageComing() (int, bool) {
 		a := &st.view.Battlefield.Cards[i]
 		// #8380 (combat_removal_pending.go): not one the bot's own
 		// Labyrinth is taking out of combat.
-		if a.AttackingTarget != st.me || st.leavesCombat(a.InstanceID) {
+		if !st.atUs(a.AttackingTarget) || st.leavesCombat(a.InstanceID) {
 			continue
 		}
 		through := combatDamage(a)

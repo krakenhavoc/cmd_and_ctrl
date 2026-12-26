@@ -32,7 +32,7 @@ func (st *state) inCombatWithMe(id string) bool {
 		return false
 	}
 	if src.AttackingTarget != "" {
-		if src.AttackingTarget == st.me {
+		if st.atUs(src.AttackingTarget) {
 			return true
 		}
 		if t := st.bf[src.AttackingTarget]; t != nil && (t.Controller == st.me || t.ProtectorPlayer == st.me) {

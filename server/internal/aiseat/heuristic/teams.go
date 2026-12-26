@@ -1,0 +1,158 @@
+package heuristic
+
+import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
+)
+
+// teams.go — the bot at a Two-Headed Giant table (ADR 0248, #8521,
+// Config.TeamAware).
+//
+// CR 102.3: "In a multiplayer game between teams, a player's teammates
+// are the other players on their team, and the player's opponents are
+// all players not on their team." The heuristic was written for
+// free-for-all tables, where every other seat is an opponent, and reads
+// "not the bot" as "an opponent" in a great many places. This file is
+// the team predicate those places consult, read off the wire's
+// PlayerView.Team (0 at a table with no teams), and the few seams that
+// carry it everywhere at once:
+//
+//   - st.opps and st.leader (rankOpponents) leave the teammate out, and
+//     so does the threat model (AssessTable): every attack plan, race,
+//     lethal search and focus works from those lists.
+//   - targetsValue and cardTargetValue price the teammate, its
+//     permanents and its spells as the bot's own, so removal, damage
+//     and counters go at the other team and a pump may go at either of
+//     the bot's team.
+//   - an attack at the teammate, its planeswalker or a battle it
+//     protects is never declared (withoutTeamAttacks), whatever the
+//     engine offers.
+//   - CR 810.4 and 810.9 give a team one shared life total, and CR
+//     805.10d lets the defending team block an attacker aimed at either
+//     defending player. So an attacker at the teammate costs the bot's
+//     own life: atUs is "aimed at a player of the bot's team", and the
+//     blocks read it where they read "aimed at the bot".
+//
+// Everything reads protocol.GameView; nothing imports internal/game
+// (AGENTS.md §5).
+
+// teamOf is seat id's team on the wire, 0 for none or an unknown seat.
+func teamOf(v *protocol.GameView, id string) int {
+	if v == nil || id == "" {
+		return 0
+	}
+	for i := range v.Seats {
+		if v.Seats[i].ID == id {
+			return v.Seats[i].Team
+		}
+	}
+	return 0
+}
+
+// teamMates is the set of me's teammates: the other seats on me's team.
+// Nil at a table with no teams.
+func teamMates(v *protocol.GameView, me string) map[string]bool {
+	t := teamOf(v, me)
+	if t == 0 {
+		return nil
+	}
+	var out map[string]bool
+	for i := range v.Seats {
+		s := &v.Seats[i]
+		if s.ID != me && s.Team == t {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[s.ID] = true
+		}
+	}
+	return out
+}
+
+// mate reports whether seat id is the bot's teammate (never the bot
+// itself).
+func (st *state) mate(id string) bool {
+	return id != "" && st.mates[id]
+}
+
+// sameTeam reports whether seats a and b are different players of one
+// team, read with Config.TeamAware (st.mates is nil without it).
+func (st *state) sameTeam(a, b string) bool {
+	if st.mates == nil || a == b {
+		return false
+	}
+	ta := teamOf(st.view, a)
+	return ta != 0 && ta == teamOf(st.view, b)
+}
+
+// ally reports whether seat id is the bot or its teammate.
+func (st *state) ally(id string) bool {
+	return id != "" && (id == st.me || st.mates[id])
+}
+
+// atUs reports whether an attack aimed at target takes the bot's life:
+// it is aimed at the bot, or, under a team's shared life total (CR
+// 810.4, 810.9), at its teammate. A planeswalker's or battle's ID is
+// neither.
+func (st *state) atUs(target string) bool {
+	return target != "" && (target == st.me || st.mates[target])
+}
+
+// mateCard reports whether permanent c is controlled by the bot's
+// teammate. The bot's own permanents are countsAsMine's question.
+func (st *state) mateCard(c *protocol.CardView) bool {
+	return c != nil && st.mate(c.Controller)
+}
+
+// teamAttackTarget reports whether an attack aimed at target lands on
+// the bot's own team: a teammate, a permanent a teammate controls (a
+// planeswalker), or a battle a teammate protects.
+func (st *state) teamAttackTarget(target string) bool {
+	if len(st.mates) == 0 || target == "" {
+		return false
+	}
+	if st.ally(target) {
+		return true
+	}
+	if c := st.bf[target]; c != nil {
+		// A battle sides with its protector (CR 310.9a), who need not
+		// control it.
+		if c.ProtectorPlayer != "" {
+			return st.ally(c.ProtectorPlayer)
+		}
+		return st.ally(c.Controller)
+	}
+	return false
+}
+
+// withoutTeamAttacks drops every attack aimed at the bot's own team
+// (teamAttackTarget) from moves, and returns the map from the kept
+// list's indices back to moves'. CR 805.10a has each team's creatures
+// attack the other team, so the engine should offer none; this is the
+// bot's own guarantee that it never swings at its teammate whatever a
+// view or an older server offers.
+func (st *state) withoutTeamAttacks(moves []legal.Move) ([]legal.Move, func(aiseat.Decision) aiseat.Decision) {
+	same := func(d aiseat.Decision) aiseat.Decision { return d }
+	if len(st.mates) == 0 {
+		return moves, same
+	}
+	kept := make([]legal.Move, 0, len(moves))
+	idx := make([]int, 0, len(moves))
+	for i := range moves {
+		if moves[i].Kind == legal.KindAttack && st.teamAttackTarget(decode[attackParams](moves[i].Params).Target) {
+			continue
+		}
+		kept = append(kept, moves[i])
+		idx = append(idx, i)
+	}
+	if len(kept) == len(moves) || len(kept) == 0 {
+		return moves, same
+	}
+	return kept, func(d aiseat.Decision) aiseat.Decision {
+		if d.Index >= 0 && d.Index < len(idx) {
+			d.Index = idx[d.Index]
+		}
+		return d
+	}
+}

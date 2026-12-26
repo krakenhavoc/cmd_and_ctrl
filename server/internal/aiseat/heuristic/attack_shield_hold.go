@@ -62,7 +62,7 @@ func (p *Policy) attackShieldSave(st *state, card *protocol.CardView) float64 {
 	twice := st.damageToMeFactor()
 	for i := range st.view.Battlefield.Cards {
 		a := &st.view.Battlefield.Cards[i]
-		if a.AttackingTarget != st.me {
+		if !st.atUs(a.AttackingTarget) {
 			continue
 		}
 		d := combatDamage(p.stackPumped(st, a)) * twice
@@ -94,7 +94,7 @@ func (st *state) attackedAtMe() bool {
 		return false
 	}
 	for i := range st.view.Battlefield.Cards {
-		if st.view.Battlefield.Cards[i].AttackingTarget == st.me {
+		if st.atUs(st.view.Battlefield.Cards[i].AttackingTarget) {
 			return true
 		}
 	}

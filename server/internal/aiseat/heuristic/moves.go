@@ -2580,7 +2580,9 @@ func (st *state) targetsValue(cfg Config, targets []targetRef) float64 {
 	for _, t := range targets {
 		switch t.Kind {
 		case "player":
-			if t.ID == st.me {
+			// #8521 (teams.go): the teammate is priced as the bot, so
+			// damage and "target player" harm go at the other team.
+			if t.ID == st.me || st.mate(t.ID) {
 				v -= cfg.SelfTargetPenalty
 				continue
 			}
@@ -2652,7 +2654,9 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		}
 		// #6924: a permanent whose control passes on is priced as the
 		// opponent's it becomes (passing_control.go).
-		if st.countsAsMine(c) {
+		// #8521 (teams.go): and so is the teammate's, as removal's
+		// target; a pump at it is worth what one at the bot's own is.
+		if st.countsAsMine(c) || st.mateCard(c) {
 			return cfg.OwnPermanentTarget
 		}
 		if cfg.PriceStackDoom && st.doomedOnStack(c, cfg.PriceStackRemoval, cfg.AbilitiesOnStack) {
@@ -2718,7 +2722,8 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 		return (st.threatRemovalValue(cfg, c, base) + st.heldReturnValue(cfg, c) - st.heldOwnLoss(cfg, c)) * left
 	}
 	if c := st.stack[id]; c != nil {
-		if c.Controller == st.me {
+		// #8521: the teammate's spell is not countered.
+		if c.Controller == st.me || st.mate(c.Controller) {
 			return -cfg.CounterValue * 2
 		}
 		if cfg.PriceUncounterable && st.stackItemCantBeCountered(id) {

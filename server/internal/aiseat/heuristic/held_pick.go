@@ -168,13 +168,13 @@ func (p *Policy) weakPickWaits(st *state, m legal.Move, v float64) bool {
 // damage, and HeldPickMargin more.
 func (p *Policy) attackerSaved(st *state, id string) (float64, bool) {
 	atk := st.bf[id]
-	if !p.cfg.BestPickInCombat || atk == nil || atk.AttackingTarget != st.me || st.seat == nil || st.myEval == nil {
+	if !p.cfg.BestPickInCombat || atk == nil || !st.atUs(atk.AttackingTarget) || st.seat == nil || st.myEval == nil {
 		return 0, false
 	}
 	through := 0
 	for i := range st.view.Battlefield.Cards {
 		c := &st.view.Battlefield.Cards[i]
-		if c.Controller != st.me && c.AttackingTarget == st.me && !st.leavesCombat(c.InstanceID) {
+		if c.Controller != st.me && st.atUs(c.AttackingTarget) && !st.leavesCombat(c.InstanceID) {
 			through += combatPower(c)
 		}
 	}

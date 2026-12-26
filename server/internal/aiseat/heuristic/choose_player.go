@@ -47,6 +47,14 @@ func (st *state) choosePlayerValue(cfg Config, ch *protocol.PendingChoiceView, i
 		}
 		return tie + 1000, "choose a player: ourselves for a benefit (" + opt.Label + ")", true
 	}
+	if st.mate(opt.Player) {
+		// #8521 (teams.go): the teammate is the bot's own team, just
+		// below the bot itself.
+		if harm {
+			return tie - 900, "choose a player: not our teammate for a harm (" + opt.Label + ")", true
+		}
+		return tie + 900, "choose a player: our teammate for a benefit (" + opt.Label + ")", true
+	}
 	t := st.table()
 	if t.Of(opt.Player) == nil {
 		// A seat the model has no read of: below every live one.
