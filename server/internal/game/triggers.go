@@ -128,6 +128,15 @@ type GraveyardWatch struct {
 	// put into your graveyard from anywhere other than the battlefield",
 	// Disa the Restless), whatever else the row asks.
 	NotFromBattlefield bool
+	// GraveyardMovesOnly: the zone moves the row sees are only cards put
+	// into a graveyard or leaving one (Syr Konrad's "a creature card is put
+	// into a graveyard from anywhere other than the battlefield, or a
+	// creature card leaves your graveyard", Turntimber Sower's "land cards
+	// are put into your graveyard from anywhere"), never a permanent or a
+	// token entering the battlefield from elsewhere, or an exile from
+	// anywhere but a graveyard (#8403). Its other watched kinds (a death,
+	// a mill, a discard, a cast) are read as before.
+	GraveyardMovesOnly bool
 }
 
 // DamageWatch declares what a row that watches damage being dealt sees,
@@ -827,7 +836,9 @@ type TriggeredAbility struct {
 	// by effects.WhenThisDies and effects.WhenThisEntersOrDies and
 	// nowhere else; projected onto the row's `ability_rows` entry for
 	// the bot, which prices a creature whose death pays something as
-	// costing less to lose (#6611). The engine never reads it.
+	// costing less to lose (#6611). The engine reads it in one place:
+	// the trigger-order check allows such a row on a token template
+	// (tokenTemplateInert, #8409).
 	Dies bool
 
 	// DamagedPayoff marks a row that pays its controller whenever its own

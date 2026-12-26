@@ -3404,6 +3404,11 @@ export interface PlayerView {
   // (possibly empty); each entry is server-stamped at the moment of
   // change. Added in S08.
   life_history: LifeChangeView[];
+  // Player ID → life this player has lost since that player's last turn
+  // ended (#7943): one player's entries on every seat cover the same
+  // round. Absent when empty. The heuristic bot reads it to spread its
+  // attacks.
+  life_lost_since_turn_of?: Record<string, number>;
   // Set when the player has left the game: a concession (S08), a
   // state-based loss, or an effect loss (ADR 0057). An effect WIN
   // eliminates nobody. Eliminated players still appear in the
@@ -5459,8 +5464,14 @@ export interface PurposeView {
   // from combat (Labyrinth of Skophos).
   removes_attacker?: boolean;
   // #7613: the board on which an activated row does nothing, the cards its
-  // target player mills, and a card that wants opponents milled.
-  empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand";
+  // target player mills, and a card that wants opponents milled. #8414:
+  // `without_targets` is a spell card's, cast with no target.
+  empty_when?:
+    | "without_combat"
+    | "under_own_copy"
+    | "on_noncreature"
+    | "without_hand"
+    | "without_targets";
   target_mills?: number;
   // #7655: each opponent mills this many cards, or a count.
   each_opponent_mills?: number;
@@ -5477,6 +5488,10 @@ export interface PurposeView {
   // (Kami of Whispered Hopes' 1). Bot data; the client does not read them.
   equip_cost?: string;
   extra_plus_one_counters?: number;
+  // #8393: what the card lets its controller play from the top of their
+  // library (CR 401.5), projected from its own permission. Bot data; the
+  // client does not read it.
+  top_of_library_play?: TopOfLibraryPlayView;
   // An optional trigger's yes makes its chooser's spells cost this much
   // more generic mana this turn (#7574).
   yes_spell_tax?: number;
@@ -7478,6 +7493,16 @@ export interface AbilityRowView {
 
 // The generic mana an AbilityRowView.discounts row takes off each spell
 // its controller casts that has every part set here.
+// #8393: what a card lets its controller play from the top of their
+// library (CR 401.5). Bot data; the client does not read it.
+export interface TopOfLibraryPlayView {
+  lands?: boolean;
+  spells?: boolean;
+  types?: string;
+  creature_types?: string;
+  narrow?: boolean;
+}
+
 export interface SpellDiscountView {
   amount: number;
   // Type-line words, space-separated; any one of them matches.

@@ -34,7 +34,12 @@ func (p *Policy) flashReleasedByAttack(st *state, card *protocol.CardView) bool 
 		if a.Controller == st.me || !st.attacksMine(a) || !couldBlock(st, st.me, a, card) {
 			continue
 		}
-		if lethal || kills(card, a) || !kills(a, card) {
+		if lethal || !kills(a, card) {
+			return true
+		}
+		// #8420 (Config.FlashReleaseSkipsRefusedTrades): a trade
+		// releases it only when the block would make that trade.
+		if kills(card, a) && (!p.cfg.FlashReleaseSkipsRefusedTrades || p.flashTradeTaken(st, a, card)) {
 			return true
 		}
 	}
@@ -52,4 +57,32 @@ func (st *state) attacksMine(a *protocol.CardView) bool {
 	}
 	t := st.bf[a.AttackingTarget]
 	return t != nil && (t.Controller == st.me || t.ProtectorPlayer == st.me)
+}
+
+// flashTradeTaken is #8420's Config.FlashReleaseSkipsRefusedTrades:
+// whether a block of attacker a by card, a flash creature still in hand
+// that kills a and dies to it, is a trade the block decision would make.
+//
+// #7791's release took any block that kills the attacker, a trade
+// included. At a comfortable total against two or more opponents the
+// block decision charges a traded creature card cardTradeCost (#6797), so
+// it turned down the very trade the hold let go for: Shimmer Myr 2/2 for
+// Ghostly Pilferer 2/1 at 31 life (seed 1550000, turn 22), High Fae
+// Trickster 4/2 for Dire Fleet Daredevil 2/1 at 31 (1550002, turn 21)
+// and Valley Floodcaller 2/2 for a 2/1 at 32 (1550001, turn 37) all came
+// down in declare attackers and blocked nothing. The trade is priced on
+// the block's own terms: the life it saves at the bot's marginal life,
+// plus what killing a is worth (tradeKillValue, less its controller's
+// death triggers), against what losing card costs (blockerLossNow) and
+// the card-trade cost.
+func (p *Policy) flashTradeTaken(st *state, a, card *protocol.CardView) bool {
+	if st.myEval == nil {
+		return true
+	}
+	gang := []*protocol.CardView{card}
+	saved := max(p.lifeThrough(a, nil)-p.lifeThrough(a, gang), 0)
+	v := float64(saved)*st.w.MarginalLife(st.myEval.Life) +
+		p.tradeKillValue(st, a) - p.attackerDeathCost(st, a, true)
+	v -= p.blockerLossNow(st, card) + p.cardTradeCost(st, a, gang, nil, false)
+	return v > 0
 }

@@ -7287,3 +7287,72 @@ No snapshot, wire or closure-field change.
   battlefield"), and the opponent loses 3. Under March of the Machines the same board still asks.
 
 **Back-out.** Removing the `SelfOnly` skip in `boardChangesTypesLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (forty-ninth) — a token coming into the game is no graveyard move (#8403) · Accepted · S75
+
+The trig65 audit (#8403) logged every trigger-order prompt in 12 four-seat heuristic games (seeds 65650000 + 100·t +
+0…3). 12 of 130 asked "Syr Konrad watches cards changing zones" or "Turntimber Sower watches cards changing zones" beside
+batches whose only zone moves were tokens being created: Pawn of Ulamog's Spawn beside Falkenrath Noble drains,
+Tireless Tracker's Clue beside a scry, Young Pyromancer's Elementals beside Fiery Inscription. A token being created
+emits `EventZoneMove`, and both rows watch zone moves, but each sees only a card put into a graveyard or leaving one.
+
+1. **`GraveyardWatch.GraveyardMovesOnly`** declares that the zone moves a row sees are only cards put into a graveyard
+   or leaving one. Its other watched kinds (a death, a mill, a discard, a cast) are read as before. Declared on Syr
+   Konrad, the Grim (through `effects.GraveyardMovesOnly`), and on every row built on the "a land card is put into your
+   graveyard from anywhere" predicate (`GitrogLandToGraveyard`): `Cmdr2B13OneOrMoreLandCardsToYourGraveyard` (Turntimber
+   Sower), `S82MidB15LandCardToYourGraveyard` (Slogurk), The Gitrog Monster, Skola Grovedancer, Titania, Voice of Gaea,
+   Crawling Sensation and Sand Scout. The replayed audit found Skola Grovedancer next in line once Syr Konrad was set
+   aside.
+2. **The batch side.** A footprint step's `EventZoneMove` is recorded as a card moving (`triggerAccess.nonTokenZoneMove`)
+   unless it is a token's creation (`FootprintCreateToken`, `FootprintInvestigate`, and each option of
+   `FootprintCreateOneOfTokens`). `graveyardMovesSetAside` reads past such a row when a zone move is the only kind it
+   watches that the batch causes, and no item moves a card.
+3. **The probe.** `TestGraveyardMovesOnlyRowsMatchOnlyTheirFilter` asks each declaring row about a creature card and a
+   land card its controller owns. It must match neither on a token's entry, an entry from the hand or the stack, an
+   exile from the library or the battlefield, a bounce or a tutor, and must match one of them milled. #8156's probe now
+   reads only `NotFromBattlefield` rows, since Syr Konrad's row also watches deaths.
+
+No snapshot, wire or closure-field change.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_graveyard_moves_8403_test.go`: an instant under Young Pyromancer and
+  Guttersnipe beside Syr Konrad, and beside Turntimber Sower, gives no prompt (on the base both asked), with one Elemental
+  and 2 damage to the opponent. A mill beside Young Pyromancer under Syr Konrad still asks.
+
+**Back-out.** Removing `graveyardMovesSetAside` from `reactorLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (fiftieth) — a token's own "when this token dies" leaves it inert as it enters (#8409) · Accepted · S75
+
+**Context.** The rule above said that a token step is declared only for a template whose definition has no
+triggered ability, because a token's own "when this enters" would react to its own entry. A token's own **"when
+this token dies"** can't fire as it enters. Under that rule, though, every batch with a maker of such a token asked
+"can't yet compare". Examples: Sedgemoor Witch's magecraft Pest beside Guttersnipe or Young Pyromancer, and Wrath of
+God over Mitotic Slime and Blood Artist. Six catalog token templates carry only a self-dies row (`token:pest`,
+`token:devil`, `token:fish`, `token:dragon-egg`, `token:smaug` and Mitotic Slime's Ooze), and 11 triggered rows make them.
+
+**Decision.**
+1. `tokenTemplateInert` allows triggered rows that fire only on their own object's death. That means
+   `TriggeredAbility.Dies` (set by `effects.WhenThisDies` and `effects.WhenThisEntersOrDies`) on a row that watches
+   `ltb` alone and is no state trigger, which excludes the "enters or dies" rows. Any other triggered row still makes
+   the template not inert.
+2. Those rows' event kinds join the item's `tokenWatches`, as a token's keyword triggers did in the #3013 amendment.
+   The token enters partway through the batch, so the batch asks (`reactor`, "A token these triggers create
+   watches…") when another item makes a permanent leave the battlefield.
+3. Everything else is unchanged. An entry watcher (Soul Warden, Impact Tremors, Cathars' Crusade) still makes the
+   token's entry ask, and statics, replacements and rules-bearing slots on the template still refuse it.
+
+**Not covered.** No change to snapshots, the wire or closure fields. `Dies` was bot-only data until now. Its doc now
+names this one engine read.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_token_own_death_8409_test.go`:
+  - The five templates checked by name each carry only a self-dies row.
+  - Sedgemoor Witch beside Guttersnipe doesn't ask: one Pest, and the opponent loses 5. Beside Young Pyromancer it
+    doesn't ask either: one Pest and one Elemental.
+  - Wrath of God over Mitotic Slime and Blood Artist doesn't ask, and makes two Oozes.
+  - Each of these asked "can't yet compare" on the base.
+  - The Witch beside Guttersnipe and Soul Warden still asks, and so does the wipe under Cathars' Crusade.
+
+**Back-out.** Restoring `len(d.Triggered) > 0` as a refusal in `tokenTemplateInert` brings the prompts back.

@@ -112,6 +112,11 @@ type Purpose struct {
 	// #7614): the type word of the permanents that make this spell {1}
 	// cheaper each ("Artifact"). Empty for every other card.
 	AffinityFor string
+	// TopOfLibraryPlay is projected from the card's own standing
+	// permission to play or cast cards from the top of its controller's
+	// library (CR 401.5, #8393): Mystic Forge, Future Sight, Courser of
+	// Kruphix. Nil for every other card, and never declared.
+	TopOfLibraryPlay *TopOfLibraryPlay
 	// EquipCost is projected from the card's own equip ability (CR 702.6a,
 	// #7736): its mana cost ("{1}" on Swiftfoot Boots), so a reader can
 	// price casting and equipping an Equipment still in hand. Empty for
@@ -328,7 +333,8 @@ type Purpose struct {
 	// was aimed at, so the reader asks whom. Refused off an activated row.
 	RemovesAttacker bool
 	// EmptyWhen names a board on which an activated row does nothing for
-	// its controller, so its cost buys nothing (#7613).
+	// its controller, so its cost buys nothing (#7613). On the card it is
+	// EmptyWithoutTargets alone (#8414).
 	EmptyWhen EmptyCase
 	// TargetMills is set on an activated row whose whole effect is that
 	// its target player mills that many cards (#7613): Nephalia
@@ -1842,12 +1848,18 @@ const (
 	// (Geier Reach Sanitarium), so with no other card in hand its
 	// controller keeps nothing.
 	EmptyWithoutHand EmptyCase = "without_hand"
+	// EmptyWithoutTargets: declared on a spell card, whose every target
+	// clause is "up to" and whose whole effect is on what they pick
+	// (Finale of Promise's "up to one target instant card and/or up to one
+	// target sorcery card from your graveyard"), so cast with no target it
+	// does nothing (#8414).
+	EmptyWithoutTargets EmptyCase = "without_targets"
 )
 
 // Known reports whether e is one of the declared cases.
 func (e EmptyCase) Known() bool {
 	switch e {
-	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand:
+	case EmptyWithoutCombat, EmptyUnderOwnCopy, EmptyOnNoncreature, EmptyWithoutHand, EmptyWithoutTargets:
 		return true
 	}
 	return false
@@ -3500,6 +3512,7 @@ func CardPurposeOfPtr(c *Card) Purpose {
 			p.CreatureAtDevotion = &DevotionGate{Colors: s.DevotionGateColors, Threshold: s.DevotionGateThreshold}
 		}
 	}
+	p.TopOfLibraryPlay = topOfLibraryPlayOf(d)
 	for i := range d.Activated {
 		if a := &d.Activated[i]; a.Equip && p.EquipCost == "" {
 			p.EquipCost = a.Cost.Mana

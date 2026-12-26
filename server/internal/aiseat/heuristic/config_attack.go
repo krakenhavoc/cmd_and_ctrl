@@ -85,6 +85,15 @@ type AttackConfig struct {
 	// token). Off, the may keeps its default yes. On in DefaultConfig; off
 	// in BaselineConfig and the arena's `heuristic-equipfollowsentry`.
 	EquipStaysOnAttacker bool
+	// EquipTakesCheaperRow prices an equip at idleEquipMove when another
+	// offered equip of the same Equipment onto the same host costs
+	// strictly less mana (equip_cheaper_row.go, #8418: under Puresteel
+	// Paladin's Equip {0}, Kaldra Compleat's own Equip {7} tied it at
+	// +0.90 and, offered first, was the one paid). Off, both rows keep
+	// their price and the first offered wins the tie. On in
+	// DefaultConfig; off in BaselineConfig and
+	// `heuristic-without:EquipTakesCheaperRow`.
+	EquipTakesCheaperRow bool
 	// CreditAttackerRemoval credits removal at an attacker with
 	// shieldLethalSave when the combat damage coming at the bot kills it
 	// and, without that attacker, no longer does (attacker_save.go,
@@ -500,6 +509,31 @@ type AttackConfig struct {
 	// is not scaled. On in DefaultConfig; off in BaselineConfig and the
 	// arena's `heuristic-nothreatdamage`.
 	ThreatWeightedAttacks bool
+	// SpreadAttacks prices an ordinary attack's damage lower at a seat
+	// the other seats have already hit hard this round (attack_spread.go,
+	// #7943, owner decision 2026-12-25): each point of life the seat has
+	// lost since its last turn, past the other opponents' average, takes
+	// SpreadWeight off a point of damage there, down to SpreadFloor, and
+	// a seat SpreadHardHit or more past that average is no open door for
+	// #6609's open-seat rules. A kill, an all-in push and a lethal
+	// attack are not scaled. Off in BaselineConfig and the arena's
+	// `heuristic-without:SpreadAttacks`.
+	SpreadAttacks bool
+	// SpreadWeight is the share of a point of damage's worth each point of
+	// excess life lost this round takes off (Config.SpreadAttacks).
+	SpreadWeight float64
+	// SpreadFloor is the least a point of damage at a seat hit hard this
+	// round is worth, as a multiple of its unspread worth.
+	SpreadFloor float64
+	// SpreadHardHit is the excess life lost this round at which a seat no
+	// longer counts as open to an attacker (Config.SpreadAttacks); 0 keeps
+	// every open seat open.
+	SpreadHardHit int
+	// SpreadSkipsPlans has the race and attrition plans start no new
+	// line at a seat Config.SpreadAttacks reads as hit hard this round
+	// (attack_spread.go); a line already under way is finished. Off, the
+	// race at such a seat is only weighed a turn slower.
+	SpreadSkipsPlans bool
 	// AttackStrikeOrder reads each blocker an attack could meet the way
 	// combat damage is dealt, first strike, double strike and deathtouch
 	// included (strike_order.go, #3615), where attackValue read power
@@ -1096,6 +1130,8 @@ func attackDefaults(c *AttackConfig) {
 	// #8065: and a held kill is cast before its pick outgrows it.
 	c.ReleaseBeforeOutgrow = true
 	c.EquipStaysOnAttacker = true
+	// #8418: an equip takes the cheapest row that does the same.
+	c.EquipTakesCheaperRow = true
 	// #7089: removal at an attacker is credited with the kill it stops.
 	c.CreditAttackerRemoval = true
 	c.EvasiveAttackSave = true
@@ -1107,6 +1143,12 @@ func attackDefaults(c *AttackConfig) {
 	c.CrewCountsAttackTriggers = true
 	// #3615: damage at the leader is worth more than at the weakest.
 	c.ThreatWeightedAttacks = true
+	// #7943: and less at a seat the table already hit hard this round.
+	c.SpreadAttacks = true
+	c.SpreadWeight = 0.10
+	c.SpreadFloor = 0.25
+	c.SpreadHardHit = 3
+	c.SpreadSkipsPlans = true
 	// #3615: an attack meets its blockers in damage-step order.
 	c.AttackStrikeOrder = true
 	c.DamageToOpponent = 0.30
@@ -1342,12 +1384,15 @@ func attackBaseline(c *AttackConfig) {
 	c.AttackBounceSweepsBoard = false
 	c.ReleaseBeforeOutgrow = false
 	c.EquipStaysOnAttacker = false
+	c.EquipTakesCheaperRow = false
 	c.CreditAttackerRemoval = false
 	c.EvasiveAttackSave = false
 	c.WaitPastGoadEnds = false
 	c.PriceCrewAttacks = false
 	c.CrewCountsAttackTriggers = false
 	c.ThreatWeightedAttacks = false
+	c.SpreadAttacks = false
+	c.SpreadSkipsPlans = false
 	c.AttackStrikeOrder = false
 	c.HoldNinjasPastBlockers = false
 	c.LoneAttackGrants = false

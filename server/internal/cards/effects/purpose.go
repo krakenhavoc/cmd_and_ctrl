@@ -65,7 +65,9 @@ import (
 //   - RemovesAttacker off an activated row (#8302);
 //   - EmptyWhen or TargetMills off an activated row of the controller's
 //     own, an EmptyWhen that is no known case, a negative TargetMills, or
-//     MillPlan anywhere but the card (#7613);
+//     MillPlan anywhere but the card (#7613); EmptyWhen "without_targets"
+//     anywhere but the card, or on a card with a clause that must pick a
+//     target or with none (#8414);
 //   - EachOpponentMills or EachOpponentMillsCounted anywhere but the card
 //     or an activated row, or both at once, or Sweep.DamagesOpponents on
 //     a sweep that deals no damage or a printed amount (#7655);
@@ -638,7 +640,11 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	if (p.EmptyWhen != "" && !p.EmptyWhen.Known()) || p.TargetMills < 0 {
 		fail("sets an EmptyWhen that is no known case, or a negative TargetMills (#7613)")
 	}
-	if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
+	if p.EmptyWhen == game.EmptyWithoutTargets {
+		if slot != PurposeOnCard {
+			fail("sets EmptyWhen \"without_targets\" off the card — it says a spell cast with no target does nothing (#8414)")
+		}
+	} else if (p.EmptyWhen != "" || p.TargetMills != 0) && slot != PurposeOnActivated {
 		fail("sets EmptyWhen or TargetMills off an activated row — they say what one activation does (#7613)")
 	}
 	if (p.EachOpponentMills != 0 || p.EachOpponentMillsCounted != "") && slot != PurposeOnCard && slot != PurposeOnActivated {
@@ -855,6 +861,9 @@ func checkFires(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	}
 	if p.ExtraPlusOneCounters < 0 {
 		fail("has a negative ExtraPlusOneCounters")
+	}
+	if p.TopOfLibraryPlay != nil {
+		fail("declares TopOfLibraryPlay — it is projected from the card's top-of-library permission, never declared (#8393)")
 	}
 	if p.EquipCost != "" {
 		fail("declares EquipCost — it is projected from the card's equip ability, never declared (#7736)")
@@ -1483,6 +1492,18 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))
+	}
+	if spec.Purpose.EmptyWhen == game.EmptyWithoutTargets {
+		// #8414: a spell that does nothing with no target has target
+		// clauses, and every one of them may pick none.
+		if spec.Targets.ClauseCount() == 0 {
+			panic(fmt.Sprintf("effects.Register: %q declares EmptyWhen \"without_targets\" but has no target clause (#8414)", name))
+		}
+		for i := 0; i < spec.Targets.ClauseCount(); i++ {
+			if spec.Targets.Clause(i).Min != 0 {
+				panic(fmt.Sprintf("effects.Register: %q declares EmptyWhen \"without_targets\" but its clause %d must pick a target: only an \"up to\" clause can pick none (#8414)", name, i))
+			}
+		}
 	}
 	checkExileLendsBorrow(spec)
 	checkTargetPurposes(name, "card", spec.Purpose, spec.Targets, true)

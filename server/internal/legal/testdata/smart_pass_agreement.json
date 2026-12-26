@@ -33846,6 +33846,43 @@
             ],
             "known_by_you": true,
             "auto": true,
+            "modes": {
+              "prompt": "Choose one or more",
+              "min": 1,
+              "max": 4,
+              "options": [
+                {
+                  "label": "Exile all artifacts.",
+                  "purpose": {
+                    "sweep": {
+                      "matches": "artifacts",
+                      "how": "exile"
+                    }
+                  }
+                },
+                {
+                  "label": "Exile all creatures.",
+                  "purpose": {
+                    "sweep": {
+                      "matches": "creatures",
+                      "how": "exile"
+                    }
+                  }
+                },
+                {
+                  "label": "Exile all enchantments.",
+                  "purpose": {
+                    "sweep": {
+                      "matches": "enchantments",
+                      "how": "exile"
+                    }
+                  }
+                },
+                {
+                  "label": "Exile all graveyards."
+                }
+              ]
+            },
             "mana_cost": "{4}{W}{W}"
           }
         ]

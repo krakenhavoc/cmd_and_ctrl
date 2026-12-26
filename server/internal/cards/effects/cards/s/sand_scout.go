@@ -42,9 +42,10 @@ func init() {
 					Reason:        "Sand Scout — a Desert card",
 				}.Apply(effects.NewContext(g, item))
 			}),
-			effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.Cmdr2S14GraveyardEvents, effects.GitrogLandToGraveyard,
+			// Its zone moves are land cards put into your graveyard (#8403).
+			effects.GraveyardMovesOnly(effects.TriggersOnlyOnceEachTurn(effects.OncePerBatch(effects.OnAny(effects.Cmdr2S14GraveyardEvents, effects.GitrogLandToGraveyard,
 				"Sand Scout — create a 1/1 red, green, and white Sand Warrior creature token",
-				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red and green and white Sand Warrior"), N: 1})))),
+				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 red and green and white Sand Warrior"), N: 1}))))),
 		},
 	})
 }

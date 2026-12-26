@@ -39,6 +39,9 @@ func EntersUnderTheControlOfAnOpponentOfYourChoice(name string, purpose game.Con
 			Question: name + " — choose an opponent to control it",
 		},
 		ChangesEntryController: true,
-		Label:                  name + ": enters under the control of an opponent of your choice",
+		// It applies only to its own object entering (#8404): on a
+		// permanent in play the trigger-order check sets it aside.
+		EntryOnly: true,
+		Label:     name + ": enters under the control of an opponent of your choice",
 	}
 }

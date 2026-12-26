@@ -75,6 +75,9 @@ func (p *Policy) engineYieldValue(st *state, c *protocol.CardView) float64 {
 	// #6610, #6595: a death drain's yield over the deaths expected
 	// (death_drain.go).
 	v += st.deathDrainYield(p.cfg, c)
+	// #8393: the cards it lets the bot play from the top of its library
+	// (top_of_library_play.go).
+	v += st.topOfLibraryPlayYield(p.cfg, c)
 	// #6699: and an outlet's, by the payoffs it feeds (outlet_payoffs.go).
 	v += p.outletFeedsValue(st, c)
 	if c.Purpose != nil {

@@ -74,9 +74,11 @@ func TestFlashCreatureIsCastInTheEndStepBeforeMyTurn(t *testing.T) {
 }
 
 // When an opponent attacks the bot, the flash creature comes in to block.
+// #8420: for a trade its block takes, a 5/1; Commando for a 2/2 is one
+// the block refuses at 40 (flash_block_release_test.go).
 func TestFlashCreatureAmbushesAnAttacker(t *testing.T) {
-	bear := creature(cardID(30), 1, "Bear", 2, 2, attacking(0))
-	in := flashTable(t, commando(cardID(20)), 1, "declare_attackers", bear)
+	brute := creature(cardID(30), 1, "Brute", 5, 1, attacking(0))
+	in := flashTable(t, commando(cardID(20)), 1, "declare_attackers", brute)
 	if got := chose(t, in, decide(t, heuristic.New(), in)); got != "Cast Cathar Commando" {
 		t.Errorf("attacked, the heuristic chose %q, want to flash in the blocker", got)
 	}

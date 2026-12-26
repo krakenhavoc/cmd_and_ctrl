@@ -66,5 +66,17 @@ var Cmdr2B13LandCardToYourGraveyard = GitrogLandToGraveyard
 // cmdr2B13OneOrMoreLandCardsToYourGraveyard is the "one or more land
 // cards" form of the same trigger: one batch fires it once (CR 603.2c).
 func Cmdr2B13OneOrMoreLandCardsToYourGraveyard(label string, effect Effect) game.TriggeredAbility {
-	return OncePerBatch(OnAny([]game.EventKind{game.EventMill, game.EventZoneMove, game.EventLTB}, Cmdr2B13LandCardToYourGraveyard, label, effect))
+	t := OncePerBatch(OnAny([]game.EventKind{game.EventMill, game.EventZoneMove, game.EventLTB}, Cmdr2B13LandCardToYourGraveyard, label, effect))
+	// Its zone moves are land cards put into your graveyard (#8403).
+	t.GraveyardWatch.GraveyardMovesOnly = true
+	return t
+}
+
+// GraveyardMovesOnly declares on t that the zone moves it watches are
+// only cards put into a graveyard or leaving one (game.GraveyardWatch,
+// #8403). TestGraveyardWatchRowsMatchOnlyTheirFilter holds every row that
+// declares it to that.
+func GraveyardMovesOnly(t game.TriggeredAbility) game.TriggeredAbility {
+	t.GraveyardWatch.GraveyardMovesOnly = true
+	return t
 }

@@ -44,6 +44,35 @@ func (g *Game) resetSinceLastTurnLocked() {
 		return
 	}
 	g.Seats[seat].CombatDamagedSinceLastTurn = false
+	// #7943: and every seat's life lost since this player's last turn.
+	ended := g.Seats[seat].ID
+	for _, p := range g.Seats {
+		if p != nil {
+			delete(p.LifeLostSinceTurnOf, ended)
+		}
+	}
+}
+
+// noteLifeLostSinceLastTurnLocked adds `lost` to the life `player` has
+// lost since each seat's last turn (#7943, Player.LifeLostSinceTurnOf):
+// every life loss the per-turn tally's LifeLost counts, from a life
+// change or from damage. Caller must hold g.mu.
+func (g *Game) noteLifeLostSinceLastTurnLocked(player uuid.UUID, lost int) {
+	if lost <= 0 {
+		return
+	}
+	p := g.playerByIDLocked(player)
+	if p == nil {
+		return
+	}
+	if p.LifeLostSinceTurnOf == nil {
+		p.LifeLostSinceTurnOf = make(map[uuid.UUID]int, len(g.Seats))
+	}
+	for _, q := range g.Seats {
+		if q != nil {
+			p.LifeLostSinceTurnOf[q.ID] += lost
+		}
+	}
 }
 
 // DealtCombatDamageSinceLastTurnForEffect reports whether `player` has

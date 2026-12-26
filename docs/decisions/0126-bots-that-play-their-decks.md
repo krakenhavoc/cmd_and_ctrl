@@ -3359,3 +3359,25 @@ Archdruid's Charm's second bullet ("put a +1/+1 counter on target creature you c
 
 1. **`TargetPurpose.BiterCounters`** (`biter_counters` on the wire), only beside `Bites` and never below zero: the +1/+1 counters the biter gets before it bites. `effects.CounterThenBitePurpose(n)` declares it on a card. Felling Blow and Domri's Ambush declare 1, and so does Archdruid's Charm on its second bullet's own purpose (`ModeWithPurpose`). Hunt the Weak, Outmuscle, Struggle for Skemfar, Colossal Collision and Vigorbloom Charm declare nothing yet. Some of them fight, which `Bites` doesn't say.
 2. **The bite reads the grown power** (`PriceBiterCounters`, `aiseat/heuristic/bites.go`): the recipient is priced through `damageCardValue` at the biter's power plus its declared counters, unless the biter can't have counters. A recipient that power doesn't kill is a chip, not removal.
+
+## Amendment 2026-12-26 (#8393): a permanent that plays from the top of the library says what it plays
+
+**Status:** Accepted. The code is in the change that adds this section, behind one `Config` switch, `PriceTopOfLibraryPlay`, on in `DefaultConfig()` and off in `BaselineConfig()`; the arena's `heuristic-without:PriceTopOfLibraryPlay` is `DefaultConfig()` with it off.
+**Issue:** [#8393](https://github.com/krakenhavoc/cmd_and_ctrl/issues/8393). Sprint: S75 — Agents at the table: a current seat, quieter turns, sharper bots.
+**Amends:** §6 (a declared purpose).
+
+### The problem
+
+Mystic Forge ("you may cast artifact spells and colorless spells from the top of your library") was offered 24 times in data102 and never cast. In an all-colourless Eldrazi deck it was priced +2.20, a 4-mana artifact that does nothing. The permission is a `CastPermission` on the card's def (`effects.PlayFromTopOfYourLibrary`, 50 catalog cards), and nothing on a card in hand said so.
+
+### Decision
+
+1. **The purpose carries the permission, projected and never declared.** `Purpose.TopOfLibraryPlay` (`top_of_library_play` on the wire) is read off the card's own standing permissions over the top of its controller's library, as `equip_cost` is read off its equip ability. `effects.Register` refuses it declared by hand. A gated permission is left out, since it may not be on. `Priced` ignores it.
+2. **A small vocabulary, failing closed.** `lands` (a land on top may be played), `spells` (a spell on top may be cast), `types` (the card types a spell must have one of, with `colorless` and `noncreature` as words of their own; absent is any spell) and `creature_types` (the creature types it must also have one of). A filter clause outside these (historic, snow, a rarity, a keyword, a chosen type, "noncreature or a Spider") sets `narrow`, so a reader knows fewer cards qualify than the other fields admit.
+3. **The cast is priced by the cards it plays** (`aiseat/heuristic/top_of_library_play.go`): for each of the bot's next `engineTurns` turns, the chance the top card is one it may play, at a card in hand apiece, the window Phyrexian Arena's upkeep draw is priced over. The chance is estimated, not told: a land's is the land estimate the bot already uses, and a spell's is the share of the bot's own nonland cards it can see that the filter admits, pulled toward a prior while it has seen few. `narrow` halves it. A second such permanent adds nothing to what one already on the battlefield opens.
+
+### Not priced
+
+- The life Bolas's Citadel charges for each spell. Each cast from the top is priced when it is offered.
+- "Look at the top card any time" on its own, and an exile or mill row beside the permission (Mystic Forge's `{T}`, pay 1 life).
+- A permission over another player's library, and one a resolution grants for a turn (an impulse draw), which are not standing permissions of the card.

@@ -1724,6 +1724,14 @@ type ReplacementEffect struct {
 	// #8246): N, set by the shared constructor. Read by the card-purpose
 	// projection; never used to execute the replacement.
 	SelfUntappedWithOpponentsAtLeast int
+	// SelfEntersTappedUnlessCondition is printed metadata for a row built
+	// by effects.SelfEntersTappedUnless: "this land enters tapped unless
+	// <condition>", with no choice and no cost. Its AppliesTo, asked with
+	// the land's own entry event, is true exactly when the condition fails
+	// and its Replace only taps the land. Set by that constructor; read by
+	// the auto-tapper's land-drop check (tap56, #8422), which asks
+	// AppliesTo and never Replace.
+	SelfEntersTappedUnlessCondition bool
 	// SelfEntryCounters describes an unconditional fixed self-entry clause.
 	// Catalog projection only; replacement execution never reads it.
 	SelfEntryCounters *EntryCounterAmount

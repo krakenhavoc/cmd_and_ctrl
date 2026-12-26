@@ -432,6 +432,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			!(p.cfg.PriceColoredSweeps && sweepsAtZeroX(rowPurpose(st.bf[cp.SourceCardID], cp.AbilityIndex))) {
 			return zeroXActivation, "activate for X=0"
 		}
+		// #8418: another offered row equips the same host for less mana
+		// (equip_cheaper_row.go).
+		if p.costlierEquipRow(st, cp) {
+			return idleEquipMove, "equip: a cheaper equip row does the same"
+		}
 		// #6808: ninjutsu is priced by the swap it makes (ninjutsu.go).
 		if p.cfg.PriceNinjutsu {
 			if v, why, ok := p.ninjutsuValue(st, cp); ok {
@@ -456,6 +461,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		// #7009: a graveyard row that returns its card, priced by the
 		// creature it gets back (graveyard_return.go).
 		if v, why, ok := p.graveyardReturnValue(st, cp); ok {
+			return v, why
+		}
+		// #8415: a graveyard card put on top of the library is the next
+		// draw, not a card in hand (library_top_return.go).
+		if v, why, ok := p.libraryTopReturnValue(st, cp); ok {
 			return v, why
 		}
 		v := p.cfg.ActivateBase
@@ -2002,6 +2012,10 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// graveyard with nothing there to return.
 		if st.ownReturnEmpty(p.cfg, card) {
 			return emptyReturnValue, "cast declined: its graveyard holds nothing it returns"
+		}
+		// #8414 (empty_cast.go): an "up to" spell cast with no target.
+		if untargetedEmptyCast(p.cfg, card, cp) {
+			return emptyReturnValue, "cast declined: with no target it does nothing"
 		}
 		// #8012 (own_return_value.go): and the creatures it returns.
 		if rv, ok := p.ownReturnCreaturesValue(st, card); ok && rv != 0 {

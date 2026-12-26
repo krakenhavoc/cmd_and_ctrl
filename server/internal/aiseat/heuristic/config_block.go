@@ -12,6 +12,15 @@ type BlockConfig struct {
 	// early and blocked nothing. On in DefaultConfig; off in
 	// BaselineConfig and `heuristic-without:FlashReleaseNeedsABlock`.
 	FlashReleaseNeedsABlock bool
+	// FlashReleaseSkipsRefusedTrades narrows FlashReleaseNeedsABlock's
+	// "kill it": a block that kills the attacker and loses the flash
+	// creature releases it only when the block decision would make that
+	// trade, by the life saved and the kill against the creature and
+	// cardTradeCost (flash_block_release.go's flashTradeTaken, #8420).
+	// Off (BaselineConfig and the arena's
+	// `heuristic-without:FlashReleaseSkipsRefusedTrades`) any trade
+	// releases it.
+	FlashReleaseSkipsRefusedTrades bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -231,6 +240,13 @@ type BlockConfig struct {
 	// (crackThrough, #6608). On in DefaultConfig; off in BaselineConfig
 	// and the arena's `heuristic-crackbacktrample`.
 	CrackBackTrample bool
+	// CrackKillsGangTramplers reads whether one opponent's crack-back
+	// kills the bot (crackBackSwings' killers) through crackThrough's
+	// trample slots too, so blockers that absorb a trampler together
+	// stop it, in place of crackUnblocked's one-blocker-holds-it-all
+	// (crack_kills_trample.go, #8419). On in DefaultConfig; off in
+	// BaselineConfig.
+	CrackKillsGangTramplers bool
 	// CrackBackFocus weighs each opponent in that crack-back by the
 	// chance it swings at the bot, raised when the bot is the lowest
 	// living seat and when the bot is attacking that opponent this
@@ -722,6 +738,8 @@ func blockDefaults(c *BlockConfig) {
 	c.HorizonKeepsPlayableExile = true
 	// #7791: an attack releases it only for a block worth making.
 	c.FlashReleaseNeedsABlock = true
+	// #8420: and a trade only when the block would make it.
+	c.FlashReleaseSkipsRefusedTrades = true
 	// #7139: a planeswalker a block keeps alive is worth its board value at
 	// the loyalty left.
 	c.BlockKeepsWalkerAlive = true
@@ -756,6 +774,8 @@ func blockDefaults(c *BlockConfig) {
 	// trample a chump blocker soaks up.
 	c.CrackBackAttackPumps = true
 	c.CrackBackTrample = true
+	// #8419: and a crack-back kill reads the same gang blocks.
+	c.CrackKillsGangTramplers = true
 	c.CrackBackFocus = true
 	// #7170 (goad_crack.go).
 	c.CrackBackReadsGoad = true
@@ -886,6 +906,7 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockerShieldsOthers = false
 	c.CrackBackAttackPumps = false
 	c.CrackBackTrample = false
+	c.CrackKillsGangTramplers = false
 	c.CrackBackFocus = false
 	c.CrackBackReadsGoad = false
 	c.CrackBackTeamGrowth = false
@@ -961,6 +982,7 @@ func blockBaseline(c *BlockConfig) {
 	c.ShieldsMakeBlockers = false
 	c.HorizonKeepsPlayableExile = false
 	c.FlashReleaseNeedsABlock = false
+	c.FlashReleaseSkipsRefusedTrades = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.BlockPricesDeathTokens = false

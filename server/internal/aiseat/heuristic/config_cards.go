@@ -413,6 +413,22 @@ type CardFlowConfig struct {
 	// twelve picks offers the bot's twelve best (search_order.go, #8154).
 	// Off (the baseline) the picks are the first twelve in library order.
 	SearchOrderByPick bool
+	// LookOrderByPick ranks the cards of a look at the bot's library that
+	// takes more than one (Dig Through Time) the same way, so the twelve
+	// pairs offered are built from the cards it prices highest
+	// (search_order.go, #8264). Off (the baseline) they are the first
+	// twelve in reveal order.
+	LookOrderByPick bool
+	// LookPickDrawPunish charges a draw spell taken from a look into the
+	// bot's hand for the life its draws cost while an opponent's
+	// permanent punishes each draw (library_pick.go, #8264).
+	LookPickDrawPunish bool
+	// PriceTopOfLibraryPlay prices a permanent that lets the bot play or
+	// cast cards from the top of its library (Mystic Forge, Future Sight)
+	// by the cards it will play from there over its next turns
+	// (top_of_library_play.go, #8393). Off (the baseline) it is a bare
+	// permanent.
+	PriceTopOfLibraryPlay bool
 	// ScryKeep is the indifference point for scry: a card the bot
 	// values below this is worth bottoming.
 	ScryKeep float64
@@ -504,6 +520,11 @@ func cardFlowDefaults(c *CardFlowConfig) {
 	c.PriceLibraryExileCost = true
 	// #8154: and a capped search offers the cards it wants most.
 	c.SearchOrderByPick = true
+	// #8264: and a look that takes two, with its draws' life charged.
+	c.LookOrderByPick = true
+	c.LookPickDrawPunish = true
+	// #8393: Mystic Forge's top-of-library casts.
+	c.PriceTopOfLibraryPlay = true
 	c.PricePutsFromHand = true
 	// #8324: and a put of the bot's own commander from the command zone.
 	c.PricePutsFromCommandZone = true
@@ -644,6 +665,9 @@ func cardFlowBaseline(c *CardFlowConfig) {
 	// #3966: a library exile cost, read as free before it.
 	c.PriceLibraryExileCost = false
 	c.SearchOrderByPick = false
+	c.LookOrderByPick = false
+	c.LookPickDrawPunish = false
+	c.PriceTopOfLibraryPlay = false
 	// #2680 and #2678: puts from hand, own-permanent picks and extra
 	// land drops.
 	c.PricePutsFromHand = false

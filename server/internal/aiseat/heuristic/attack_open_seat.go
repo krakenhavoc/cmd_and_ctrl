@@ -59,7 +59,9 @@ func (p *Policy) openSeats(st *state, moves []legal.Move) map[string]bool {
 		if atk == nil || def == nil || def.Life <= 0 || def.CantLoseLife || out[ap.Attacker] {
 			continue
 		}
-		if !canBeBlockedAt(st, ap.Target, atk) {
+		// #7943: a seat the table already hit hard this round is no
+		// open door (attack_spread.go).
+		if !canBeBlockedAt(st, ap.Target, atk) && !p.hitHard(st, ap.Target) {
 			out[ap.Attacker] = true
 		}
 	}

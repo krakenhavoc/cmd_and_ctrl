@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/aiseat/heuristic"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
@@ -52,5 +53,42 @@ func TestSearchOrderIgnoresOtherPrompts(t *testing.T) {
 	in.View.PendingChoices[0].Kind = "choose_cards"
 	if heuristic.New().SearchOrder(in) != nil {
 		t.Error("a choose_cards prompt got a search order")
+	}
+}
+
+// #8264: a look at the bot's own library that takes two (Dig Through Time)
+// is ranked like a search, so legal's twelve pairs are built from the cards
+// it prices highest. A look that takes one is never cut, a pick over the
+// hand is not a look, and with the switch off there is no hook.
+func TestLookOrderRanksALookThatTakesTwo(t *testing.T) {
+	dragon := creature(cardID(1), 0, "Dragon", 6, 6)
+	bear := creature(cardID(2), 0, "Bear", 2, 2)
+	shock := spell(cardID(3), 0, "Shock", "{R}")
+	look := func(hi int) aiseat.Input {
+		v := newView([]protocol.PlayerView{newSeat(0, withLibrary(shock, bear, dragon)), newSeat(1)},
+			withBattlefield(sixLands()...),
+			withChoice(libraryChoice("dig", "Dig Through Time — put two of them into your hand", hi, hi, shock, bear, dragon)))
+		return input(0, v)
+	}
+	order := heuristic.New().SearchOrder(look(2))
+	if order == nil {
+		t.Fatal("no order for the bot's own two-card look")
+	}
+	score := func(id string) float64 { return order(legal.TargetCandidate{ID: uuid.MustParse(id)}) }
+	if score(cardID(1)) <= score(cardID(2)) {
+		t.Errorf("Dragon %.2f, Bear %.2f: want the Dragon first", score(cardID(1)), score(cardID(2)))
+	}
+	if heuristic.New().SearchOrder(look(1)) != nil {
+		t.Error("a look that takes one card got an order")
+	}
+	if withConfig(func(c *heuristic.Config) { c.LookOrderByPick = false }).SearchOrder(look(2)) != nil {
+		t.Error("with LookOrderByPick off the look keeps its reveal order (nil)")
+	}
+	// The same pick over the hand.
+	v := newView([]protocol.PlayerView{newSeat(0, withHand(shock, bear, dragon)), newSeat(1)},
+		withBattlefield(sixLands()...),
+		withChoice(libraryChoice("pick", "choose two cards in your hand", 2, 2, shock, bear, dragon)))
+	if heuristic.New().SearchOrder(input(0, v)) != nil {
+		t.Error("a pick over the hand got a look order")
 	}
 }

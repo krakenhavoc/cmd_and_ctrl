@@ -687,8 +687,12 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 		// as a card in hand.
 		byHand := st.tutorPicksByHand(p.cfg, ch)
 		answers := 0
+		// #8412 (search_pick_sources.go): each land counts the ones
+		// before it in the pick as sources.
+		defer st.endSearchPick()
 		for _, id := range cp.CardIDs {
 			c := lookup(id)
+			st.searchPickNext(p.cfg, len(cp.CardIDs), c)
 			// #8079 (enters_land_tokens.go): the tokens its enters effect
 			// makes, one for each land the bot controls.
 			v += p.searchLandTokensValue(st, ch, c)
@@ -1862,7 +1866,8 @@ func (st *state) valueTakenFromLibrary(cfg Config, ch *protocol.PendingChoiceVie
 				answers++
 				base = max(base, a)
 			}
-			v += libraryTakeFloor + max(st.tutorBoardValue(cfg, opts[id], base, true), st.lookAnswerValue(cfg, opts[id]))
+			worth := max(st.tutorBoardValue(cfg, opts[id], base, true), st.lookAnswerValue(cfg, opts[id]))
+			v += libraryTakeFloor + st.lookDrawPunished(cfg, opts[id], worth)
 			continue
 		}
 		v += libraryTakeFloor + st.tutorBoardValue(cfg, opts[id], st.searchValue(cfg, opts[id]), false)

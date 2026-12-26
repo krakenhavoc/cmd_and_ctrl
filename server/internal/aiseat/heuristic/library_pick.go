@@ -96,6 +96,24 @@ func (st *state) libraryPickValue(cfg Config, c *protocol.CardView) float64 {
 	return v
 }
 
+// lookDrawPunished is worth, a card's price taken from a look into the
+// bot's hand, less what its draws will cost (Config.LookPickDrawPunish,
+// #8264). A draw spell's cards each cost the life an opponent's per-draw
+// punisher takes (drawPunishCost: Sheoldred, the Apocalypse's 2), and a
+// spell whose draws would take all the bot's life is one it will never
+// cast, worth nothing. Treasure Cruise was taken at 7 life under
+// Sheoldred as if its three cards were free (judged-85ef7b58-1866-s3).
+func (st *state) lookDrawPunished(cfg Config, c *protocol.CardView, worth float64) float64 {
+	if !cfg.LookPickDrawPunish || c == nil || c.Purpose == nil || c.Purpose.Draws <= 0 || worth <= 0 {
+		return worth
+	}
+	cost, dead := st.drawPunishCost(cfg, float64(c.Purpose.Draws))
+	if dead {
+		return 0
+	}
+	return max(worth-cost, 0)
+}
+
 // isPureRock reports whether c is a noncreature, nonland permanent whose
 // only use is its repeatable mana.
 func isPureRock(c *protocol.CardView) bool {

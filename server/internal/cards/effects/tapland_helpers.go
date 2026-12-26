@@ -45,7 +45,9 @@ func SelfEntersTappedUnless(untapped func(g *game.Game, controller uuid.UUID) bo
 	return game.ReplacementEffect{
 		RowLabel:  "Enters tapped unless a condition is met.",
 		EntryOnly: true,
-		Watches:   []game.EventKind{game.EventZoneMove},
+		// tap56 (#8422): the auto-tapper's land-drop check asks AppliesTo.
+		SelfEntersTappedUnlessCondition: true,
+		Watches:                         []game.EventKind{game.EventZoneMove},
 		AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 			if ev.Kind != game.RepEventMove || ev.NewZone != game.ZoneBattlefield {
 				return false

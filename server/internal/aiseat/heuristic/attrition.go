@@ -118,6 +118,9 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 	if p.cfg.AttritionOpenSeats {
 		order = openSeatsFirst(st, moves, order)
 	}
+	// #7943: a seat the table already hit hard this round is tried last
+	// (attack_spread.go).
+	order = p.hitHardLast(st, order)
 	// #6985: no slow line at a trailing seat while one runs away.
 	leader := p.runawayLeader(st, moves)
 	for _, def := range order {
@@ -126,6 +129,9 @@ func (p *Policy) planAttritionWith(st *state, moves []legal.Move, focus string, 
 		}
 		committed, joinable := raceSwing(st, moves, def)
 		if len(joinable) == 0 {
+			continue
+		}
+		if len(committed) == 0 && p.spreadSkips(st, def.ID) {
 			continue
 		}
 		step := p.attritionLine(st, def, committed, joinable, attritionHorizon, s, p.cfg.RaceEndsSoonest)
