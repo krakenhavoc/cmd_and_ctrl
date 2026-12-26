@@ -102,6 +102,14 @@ const (
 	// Dross's "its controller loses 2 life", #8295). Read only from a
 	// stamped exit and while that player is in the game.
 	FootprintLeaverControllerLosesLife FootprintKind = "leaver_controller_loses_life"
+	// FootprintUpkeepPlayerLosesLife: the player whose upkeep triggered
+	// the item, its Trigger.Event.Actor on an EventBeginUpkeep, loses N
+	// life (Persistent Constrictor's "they lose 1 life", #8536). One
+	// player fixed by the triggering event, as for
+	// FootprintDrawStepPlayerDraws, read only while that player is in the
+	// game. Life loss named to no damage source, like
+	// FootprintLoseLifeEachOpponent.
+	FootprintUpkeepPlayerLosesLife FootprintKind = "upkeep_player_loses_life"
 	// FootprintCasterDraws: the player who cast the spell that triggered
 	// the item, its Trigger.Event.Actor on an EventCast, draws N cards
 	// (Coal Hill School's "that player draws a card", #8089). One player
@@ -962,6 +970,38 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+}
+
+// minusCountersSpareLocked reports whether n -1/-1 counters put on the
+// permanent id leave it alive (#8536): it is not a creature, or its
+// toughness is known and stays above the damage marked on it (CR 704.5f,
+// 704.5g). A replacement on the battlefield that watches counters being
+// put could add more (Doubling Season), so with one there no creature is
+// spared.
+//
+// Caller must hold g.mu.
+func (g *Game) minusCountersSpareLocked(id uuid.UUID, n int) bool {
+	c, ok := g.LookupCardForEffect(id)
+	if !ok {
+		return false
+	}
+	if !c.IsCreature() {
+		return true
+	}
+	if !c.ToughnessIsKnown() || c.CurrentToughness()-n <= c.DamageMarked {
+		return false
+	}
+	if CatalogReplacements == nil || g.Battlefield == nil {
+		return true
+	}
+	for i := range g.Battlefield.Cards {
+		for _, r := range CatalogReplacements(catalogAbilityKeyOf(&g.Battlefield.Cards[i])) {
+			if !r.EntryOnly && (len(r.Watches) == 0 || triggerWatches(r.Watches, EventCounterPlaced)) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // footprintEntry is one permanent a step puts onto the battlefield: the
@@ -2141,7 +2181,7 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 		return triggerAccess{}, false
 	}
 	// Unknown: a mode clause or chosen modes, a clause built from the
-	// trigger, anything recorded on the item for it alone, or a "you
+	// board, anything recorded on the item for it alone, or a "you
 	// may" traded for or asked before the stack. A "you may" is
 	// described by its "yes" (#7821), the most it can do; its "No" does
 	// nothing. Whether the decision can depend on the order is
@@ -2156,7 +2196,10 @@ func (g *Game) triggerAccessLocked(t *StackItem) (triggerAccess, bool) {
 	if p := row.OptionalPrompt; p != nil && p.Chooser != nil && t.Optional == nil {
 		return triggerAccess{}, false
 	}
-	if row.TargetsFrom != nil || row.TargetsFromReadsBoard || (row.Modes == nil && len(t.Modes) > 0) {
+	// A TargetsFrom clause that reads only its trigger context is fixed
+	// before the batch exists, as a printed clause is (#8536); the item's
+	// chosen targets are read below.
+	if row.TargetsFromReadsBoard || (row.Modes == nil && len(t.Modes) > 0) {
 		return triggerAccess{}, false
 	}
 	// A Build fill-in (owner answer to ADR 0018's #2884 question,
@@ -2789,6 +2832,12 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		for _, id := range targets {
 			a.reads[id] = true
 			if z := g.findCardZoneLocked(id); z != nil && z.Kind == ZoneBattlefield {
+				// A -1/-1 counter that can kill its creature (CR 704.5f,
+				// 704.5g) makes a death the step does not describe,
+				// whose triggers land mid-batch (#8536).
+				if s.Counter == CounterMinusOne && !g.minusCountersSpareLocked(id, s.N) {
+					return false
+				}
 				a.writes[id] = true
 				a.countersOn[id] = true
 			}
@@ -2952,6 +3001,19 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[drawer.ID] = true
 		a.draws[drawer.ID] += s.N
 		a.emit(EventDrawCard)
+	case FootprintUpkeepPlayerLosesLife:
+		// The player whose upkeep it is, from the triggering event. No
+		// upkeep event, or a player who has left the game: refused.
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventBeginUpkeep {
+			return false
+		}
+		loser := g.playerByIDLocked(t.Trigger.Event.Actor)
+		if loser == nil || loser.Eliminated {
+			return false
+		}
+		a.life[loser.ID] |= lifeDown
+		a.lifeLoss[loser.ID] += s.N
+		a.emit(EventChangeLife)
 	case FootprintLeaverControllerLosesLife:
 		// The loser is fixed by the triggering exit before the batch
 		// exists, as FootprintLeaverControllerDraws's drawer is; the loss

@@ -55,6 +55,9 @@ type conformanceCase struct {
 	// drawStep gives the item a triggering draw step: an opponent's
 	// (TheDrawStepPlayerDraws, #7984).
 	drawStep bool
+	// upkeep gives the item a triggering upkeep: an opponent's
+	// (TheUpkeepPlayerLosesLife, #8536).
+	upkeep bool
 	// left gives the item a triggering exit: an opponent's creature left
 	// the battlefield under that opponent's control
 	// (TheLeaverControllerDraws, #8089).
@@ -220,6 +223,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"TheLeaverControllerDraws": {step: effects.TheLeaverControllerDraws{N: 2}, left: true},
 	// #8295: Massacre Wurm's "that player loses 2 life".
 	"TheLeaverControllerLosesLife": {step: effects.TheLeaverControllerLosesLife{N: 2}, left: true},
+	// #8536: Persistent Constrictor's "they lose 1 life".
+	"TheUpkeepPlayerLosesLife": {step: effects.TheUpkeepPlayerLosesLife{N: 2}, upkeep: true},
 	// #8089: Coal Hill School's "that player draws a card".
 	"TheCasterDraws": {step: effects.TheCasterDraws{N: 2}, cast: true},
 	// #8128: Rapid Augmenter's "it gains haste until end of turn".
@@ -397,6 +402,8 @@ var footprintConformanceCases = map[string]conformanceCase{
 	// #8089: Strixhaven Rivalry's and Ten Wizards Mountain's "put a +1/+1
 	// counter on up to one target creature".
 	"CounterOnChosenTarget": {step: effects.CounterOnChosenTarget{Kind: game.CounterPlusOne, N: 1}, target: true},
+	// #8536: Persistent Constrictor's -1/-1 counter.
+	"CounterOnChosenTarget:minus": {step: effects.CounterOnChosenTarget{Kind: game.CounterMinusOne, N: 1}, target: true},
 }
 
 // footprinterTypes lists the receiver types of every footprint() method
@@ -666,6 +673,11 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 			if c.drawStep {
 				item.Trigger = &game.TriggerContext{
 					Event: game.Event{Kind: game.EventBeginDrawStep, Actor: opp.ID},
+				}
+			}
+			if c.upkeep {
+				item.Trigger = &game.TriggerContext{
+					Event: game.Event{Kind: game.EventBeginUpkeep, Actor: opp.ID},
 				}
 			}
 			if c.left {
