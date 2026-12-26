@@ -1792,7 +1792,7 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 			// #7729 (Config.BlockGangPairKills): and the first of two
 			// that join a block and complete its kill together.
 			if !record && p.cfg.BlockPairKills && (len(have) == 0 || p.cfg.BlockGangPairKills) && len(adding) == 1 && bandSaved == 0 {
-				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], func(s int) float64 {
+				pairSaved := func(s int) float64 {
 					if shielded {
 						return 0
 					}
@@ -1810,7 +1810,8 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						return p.spareTokenSaved(s)
 					}
 					return float64(s) * st.w.MarginalLife(life)
-				}, func(q *protocol.CardView) float64 {
+				}
+				pv, partner := p.pairBlockValue(st, moves, atk, have, adding[0], pairSaved, func(q *protocol.CardView) float64 {
 					alt := 0.0
 					for a, sv := range single[q.InstanceID] {
 						if a != atk.InstanceID {
@@ -1818,7 +1819,19 @@ func (p *Policy) decideBlock(st *state, moves []legal.Move) (aiseat.Decision, bo
 						}
 					}
 					return alt
-				}, func(have, pair []*protocol.CardView) float64 { return clamp(have, pair, nil) })
+				}, func(have, pair []*protocol.CardView) float64 {
+					v := clamp(have, pair, nil)
+					// #8435 (Config.BlockPairTradeCosts): the trade
+					// costs the partner's own block is charged when it
+					// completes the pair (block_pair_costs.go).
+					v -= p.pairTradeCost(st, atk, have, adding[0], pair, desperate)
+					// #8435 (Config.BlockPairDeathCosts): and the
+					// opposing death triggers its deaths set off.
+					if p.cfg.BlockPairDeathCosts && !fogCovers {
+						v += p.pairDeathAdjust(st, atk, have, pair, deaths, deathLoss, life, through, desperate || nextLethal, shielded, pairSaved)
+					}
+					return v
+				})
 				if partner != nil && pv > v {
 					v = pv
 					chump, kills = false, false

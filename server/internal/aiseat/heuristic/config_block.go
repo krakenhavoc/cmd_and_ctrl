@@ -334,6 +334,24 @@ type BlockConfig struct {
 	// 6/6). On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:BlockGangPairKills`.
 	BlockGangPairKills bool
+	// BlockPairTradeCosts charges the first half of a double block the
+	// card trade (BlockTradeCosts) its partner's block will be charged
+	// when it completes the pair, when the first half dies blocking alone
+	// (block_pair_costs.go, #8435). Without it a pair is begun at a price
+	// its partner then refuses, and the first blocker is left chumping:
+	// Adeline's Human Warrior token in front of Fertilid at 34 life. On in
+	// DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockPairTradeCosts`.
+	BlockPairTradeCosts bool
+	// BlockPairDeathCosts nets the first half of a double block of the
+	// opposing death triggers (BlockDeathTriggers) its two deaths set off,
+	// as the partner's own block is netted when it completes the pair
+	// (block_pair_costs.go, #8435): Erebor Flamesmith began a pair on Syr
+	// Konrad at 12 life beside Falkenrath Noble, priced at +9.85 with
+	// neither death's two points of drain, and its partners refused. On
+	// in DefaultConfig; off in BaselineConfig and the arena's
+	// `heuristic-without:BlockPairDeathCosts`.
+	BlockPairDeathCosts bool
 	// CounterDamageDoublers reads a DamageBonus whose sources are
 	// creatures with a +1/+1 counter (PlusOneCounterSources, Uncivil
 	// Unrest): such an attacker's damage is changed in the attack's
@@ -797,6 +815,9 @@ func blockDefaults(c *BlockConfig) {
 	c.BlockPairKills = true
 	// #7729: and two that join a block and complete its kill.
 	c.BlockGangPairKills = true
+	// #8435: a pair is priced with the costs its partner pays.
+	c.BlockPairTradeCosts = true
+	c.BlockPairDeathCosts = true
 	// #7729: Uncivil Unrest doubles a countered creature's damage.
 	c.CounterDamageDoublers = true
 	// #7841: Bloodletter doubles the life opponents lose in its turn.
@@ -923,6 +944,8 @@ func blockBaseline(c *BlockConfig) {
 	c.BlockSetSurvives = false
 	c.BlockPairKills = false
 	c.BlockGangPairKills = false
+	c.BlockPairTradeCosts = false
+	c.BlockPairDeathCosts = false
 	c.CounterDamageDoublers = false
 	c.OwnTurnLifeDoublers = false
 	c.BlockDeathPunish = false
