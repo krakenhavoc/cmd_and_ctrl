@@ -28,7 +28,7 @@ func init() {
 		Madness:      "{1}{B}",
 		Purpose:      game.Purpose{Draws: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIf(effects.Cmdr2B01CondActorHandEmpty{},
+			effects.InterveningIf(effects.CondThatPlayerHasNoCardsInHand,
 				effects.AtEachUpkeep("Asylum Visitor — you draw a card and you lose 1 life",
 					effects.Do(effects.DrawCards{N: 1}, effects.GainLife{Amount: -1}))),
 		},

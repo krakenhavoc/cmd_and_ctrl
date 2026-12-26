@@ -26,10 +26,8 @@ func init() {
 		PrintedKeywords: []string{"trample"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverAnotherCreatureEntersUnderYourControl("Beast-Kin Ranger — +1/+0 until end of turn",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					return effects.BoostUntilEOT{Target: ctx.Source(), Power: 1, Label: "Beast-Kin Ranger — +1/+0"}.Apply(ctx)
-				}),
+				// A Do step, so the row declares FootprintPumpSource (#8572).
+				effects.Do(effects.ThisGetsUntilEOT{Power: 1, Label: "Beast-Kin Ranger — +1/+0"})),
 		},
 	})
 }
