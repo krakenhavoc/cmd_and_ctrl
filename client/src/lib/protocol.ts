@@ -6018,6 +6018,8 @@ export interface SweepView {
   spares_keyword?: string;
   // #8100: only creatures of the class with this keyword are removed.
   only_keyword?: string;
+  // #8368: permanents with a counter of this kind are spared.
+  spares_counter?: string;
   opponents_only?: boolean;
   // #8025: the sweep happens only at an announced X of at least this.
   min_x?: number;

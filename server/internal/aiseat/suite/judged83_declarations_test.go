@@ -58,7 +58,12 @@ func TestFateCounterAtAnOpponentIsAGift(t *testing.T) {
 			c.ActivatedAbilities[0].LegalTargets.Beneficial = false
 		}
 	}
-	if r := judged83Pick(t, stripped); !strings.Contains(r.Label, fate) {
+	// #8368's switches read the wipe that turns this window; off, the
+	// stripped view is the one the game was played on.
+	cfg := heuristic.DefaultConfig()
+	cfg.SweepSparesCounter = false
+	cfg.ActivatedSweepStopsNextKill = false
+	if r := Run(context.Background(), []Position{stripped}, heuristic.NewWithConfig(cfg), RunOptions{}).Results[0]; !strings.Contains(r.Label, fate) {
 		t.Errorf("undeclared: the bot chose %q (%s), want the fate counter at Gisela it made in the game", r.Label, r.Reason)
 	}
 }
