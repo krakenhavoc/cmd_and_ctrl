@@ -367,3 +367,13 @@ Two more windows of #7654 turned on a card that said nothing: Parallel Lives (`j
 1. **A new frequency, `opponent_nontoken_creature_dies`** (`game.FiresOpponentNontokenCreatureDies`): once for each nontoken creature an opponent of its controller controls that dies. It is `opponent_creature_dies` without the tokens, as `your_nontoken_creature_dies` is for its controller's side. Overseer of the Damned declares `{fires: opponent_nontoken_creature_dies, tokens: 1, creature_tokens: 1, creature_token_power: 2, creature_token_toughness: 2}`.
 2. **The heuristic** (`Config.PriceSweepOpposingDeathTokens`, `aiseat/heuristic/sweep_opposing_tokens.go`; arena `heuristic-without:PriceSweepOpposingDeathTokens`) gives each seat a sweep's price the creature tokens its `opponent_creature_dies` and `opponent_nontoken_creature_dies` rows make from the sweep's deaths, times its `death_extra_triggers`. It refuses a sweep that leaves the bot no creature when one live opponent's new tokens, with that seat's survivors, have the power to deal the bot the life it has left. The combat readers of `opponent_creature_dies` don't read the new frequency.
 3. As decision 7: nothing here is game state.
+
+## Amendment 2026-12-26: any player's nontoken creature dying, at a cost
+
+**Context.** Life Insurance's "Whenever a nontoken creature dies, you lose 1 life and create a Treasure token" declared nothing, and no frequency fired on any player's nontoken creature. In judged89's games (#8441, seed 8909301, round 14) the bot was on 8 life with a lethal 12/12 flier on board. It cast Toxic Deluge for 6, and its own Life Insurance took 1 life for each of the seven nontoken creatures that died. The bot died on its own turn. `sweepDrainCost` (#6712) reads only the opponents' drains.
+
+**Decisions.**
+
+1. **A new frequency, `nontoken_creature_dies`** (`game.FiresNontokenCreatureDies`): once for each nontoken creature that dies, whoever controls it. Such a row may declare `ControllerLosesLife`, what one firing costs its controller, as a `your_upkeep` or `your_first_main` row may. `effects.Register` still refuses it on any other triggered row. Life Insurance declares `{fires: nontoken_creature_dies, controller_loses_life: 1}` and leaves its Treasure undeclared.
+2. **The heuristic** (`Config.PriceSweepOwnDeathLoss`, `aiseat/heuristic/sweep_own_death_loss.go`; arena `heuristic-without:PriceSweepOwnDeathLoss`) charges a sweep the life the bot's own such rows take for each nontoken creature it kills, times the bot's `death_extra_triggers`, at `LifeCostValue`. It refuses a sweep when that loss, with the X paid in life and the opponents' drains, would take the bot below `LifeFloor`.
+3. As decision 7: nothing here is game state.

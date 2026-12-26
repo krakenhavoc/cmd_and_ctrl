@@ -505,7 +505,8 @@ type PurposeView struct {
 	// +1/+1 counters put on its source), "your_nontoken_creature_dies"
 	// (#7952, a nontoken creature its controller controls),
 	// "opponent_nontoken_creature_dies" (#8305, a nontoken creature an
-	// opponent of its controller controls), "you_surveil"
+	// opponent of its controller controls), "nontoken_creature_dies"
+	// (#8441, any player's nontoken creature), "you_surveil"
 	// (#7150), "opponent_upkeep" or "each_upkeep" (#7617),
 	// "opponent_loses_life" (#8011, each life loss of an opponent of its
 	// controller's), once per event. The row's other amounts are what one
