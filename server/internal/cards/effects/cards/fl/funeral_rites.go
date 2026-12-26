@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "771210f7-0f00-4438-a886-a1f716e3d80e",
 		Name:         "Funeral Rites",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 2},
+		Purpose:      game.Purpose{Draws: 2, DamagesController: 2}, // #8592: you lose 2
 		OnResolve: effects.ResolveSteps(
 			effects.DrawCards{N: 2},
 			effects.Instruction(func(ctx *effects.Context) error {
