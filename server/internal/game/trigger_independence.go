@@ -359,6 +359,33 @@ const (
 	// (#3033). Every step a condition guards is declared as if it runs,
 	// the conservative reading of "maybe".
 	FootprintCondition FootprintKind = "condition"
+	// FootprintAddMana: N mana is added to the item's controller's mana
+	// pool (Lotus Cobra's landfall "add one mana of any color", a
+	// triggered ability that uses the stack, CR 605.1b, #8463). The mana
+	// stays in that pool until the step ends (CR 106.4), and every item
+	// of a batch resolves within one step, so the step writes only that
+	// player's pool, which no described step reads or spends. Each mana
+	// emits EventManaAdded, which the reactor rule reads. ManaPick marks
+	// mana whose colour its controller picks as the item resolves: a
+	// choice, so an item that shows that player a hidden card (a draw, a
+	// mill, an impulse exile) still ties with it, since the pick made
+	// after the card is seen can follow it.
+	FootprintAddMana FootprintKind = "add_mana"
+	// FootprintEventAttackerDamagesController: the creature the item's
+	// triggering EventAttack names (Trigger.Event.CardID) deals N damage
+	// to its own controller (Vengeful Ancestor's "that creature deals 1
+	// damage to its controller", #8461). Read only while that creature is
+	// on the battlefield and its controller is in the game: the creature
+	// is the damage source, read as FootprintDamageController reads the
+	// item's source, and its controller's life goes down.
+	FootprintEventAttackerDamagesController FootprintKind = "event_attacker_damages_controller"
+	// FootprintExileBottomEachOpponent: the bottom card of each opponent's
+	// library is exiled face down, and the item's controller may cast it
+	// while it stays exiled (Arvinox, the Mind Flail's end step, #8461).
+	// Each opponent's library is touched beyond a draw, as an impulse
+	// exile touches its controller's (FootprintImpulseExile), and the
+	// step counts as showing its controller a hidden card.
+	FootprintExileBottomEachOpponent FootprintKind = "exile_bottom_each_opponent"
 )
 
 // FootprintCond names the state an intervening "if" reads (#3033). The
@@ -611,6 +638,20 @@ type FootprintStep struct {
 	// every returned card, not only on a creature or planeswalker
 	// (Otherworldly Journey's "with a +1/+1 counter on it", #8216).
 	CounterOnEach bool
+	// ManaPick marks a FootprintAddMana step whose colour is picked as
+	// the item resolves ("one mana of any color", #8463).
+	ManaPick bool
+	// Attacking narrows a FootprintCounterOnEachCreature step to the
+	// attacking creatures the item's controller controls (Drana,
+	// Liberator of Malakir, #8461). A permanent put onto the battlefield
+	// isn't attacking (CR 506.3), so the set can't grow while the batch
+	// resolves; a creature that leaves is an object tie.
+	Attacking bool
+	// AmountFromCastCount marks a FootprintCreateToken step whose count
+	// is the number of spells the item's controller has cast this turn,
+	// read as it resolves (Murmuration, #8461). No described step casts a
+	// spell, so no other item of the batch can change it. N is unused.
+	AmountFromCastCount bool
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -780,6 +821,11 @@ type triggerAccess struct {
 	// controller, or the player stamped on it as it was built
 	// (OptionalTrigger.Chooser, #8298).
 	chooser uuid.UUID
+	// manaPools are the players whose mana pool a FootprintAddMana step
+	// adds to, and manaPick is set when one of them picks the colour as
+	// the item resolves (#8463).
+	manaPools map[uuid.UUID]bool
+	manaPick  bool
 	// nonTokenZoneMove is set when the item emits EventZoneMove from any
 	// step but a token's creation: a card that moves, not a token that
 	// comes into the game (#8403). tokenStep is set while a token step
@@ -1057,6 +1103,7 @@ func newTriggerAccess(controller uuid.UUID) triggerAccess {
 		lifeReads:    map[uuid.UUID]lifeDirection{},
 		handReads:    map[uuid.UUID]lifeDirection{},
 		emits:        map[EventKind]bool{},
+		manaPools:    map[uuid.UUID]bool{},
 	}
 }
 
@@ -1376,6 +1423,13 @@ func sortedKinds(set map[EventKind]bool) []EventKind {
 func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.UUID]bool, statics func() layerStatics) triggerOrderWhy {
 	if a.rules {
 		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
+	}
+	// a's controller picks a mana colour as a resolves, and b can show
+	// that player a hidden card first: a library, hand or graveyard b
+	// touches, or a step that reveals. Picked after the card is seen,
+	// the colour can follow it (#8463).
+	if a.manaPick && (b.cards[a.controller] || b.draws[a.controller] > 0 || footprintReveals(b.steps)) {
+		return triggerOrderWhy{reason: TriggerOrderReasonUndescribed, card: g.whyCardNameLocked(a.source)}
 	}
 	// b counts the creatures of a type its controller controls as it
 	// resolves (#8298), and a puts a permanent onto the battlefield
@@ -2011,7 +2065,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintInvestigate, FootprintMonarch, FootprintHeadChef, FootprintPumpSource, FootprintPumpObject,
 			FootprintScheduleForEventCard, FootprintKeywordOnSubject, FootprintUntapSource, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintExileEventAttacker,
-			FootprintWardTax:
+			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController:
 		default:
 			return true
 		}
@@ -2036,7 +2090,13 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintPumpSource, FootprintPumpObject, FootprintScheduleForEventCard, FootprintKeywordOnSubject,
 			FootprintImpulseExile, FootprintUntapSource, FootprintCondition,
 			FootprintUntapLandsYouControl, FootprintDamageTargetPlayer, FootprintExileDeadCardWithSource, FootprintDamagedPlayerMills,
-			FootprintExileEventAttacker:
+			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent:
+		case FootprintAddMana:
+			// The colour of "one mana of any color" is picked as it
+			// resolves; mana of a fixed colour is no choice (#8463).
+			if s.ManaPick {
+				return true
+			}
 		default:
 			return true
 		}
@@ -2216,6 +2276,32 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.life[you] |= lifeDown
 		a.lifeLoss[you] += s.N
 		a.emit(EventDealDamage, EventChangeLife)
+	case FootprintEventAttackerDamagesController:
+		// The attacker from the triggering event, still on the
+		// battlefield, and its controller still in the game (#8461).
+		if s.N <= 0 || t.Trigger == nil || t.Trigger.Event.Kind != EventAttack {
+			return false
+		}
+		attacker := t.Trigger.Event.CardID
+		z := g.findCardZoneLocked(attacker)
+		if z == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		c, ok := g.LookupCardForEffect(attacker)
+		if !ok {
+			return false
+		}
+		victim := g.playerByIDLocked(c.Controller)
+		if victim == nil || victim.Eliminated {
+			return false
+		}
+		if !g.footprintDamageSourceLocked(a, attacker) {
+			return false
+		}
+		a.ownReads = true
+		a.life[victim.ID] |= lifeDown
+		a.lifeLoss[victim.ID] += s.N
+		a.emit(EventDealDamage, EventChangeLife)
 	case FootprintDamageAttackedPlayer:
 		// The player the attack is at, from the triggering event. Not a
 		// player (a planeswalker or battle), gone, or no event: refused.
@@ -2333,13 +2419,15 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		}
 		for i := range g.Battlefield.Cards {
 			c := &g.Battlefield.Cards[i]
-			if c.Controller == you && c.IsCreature() {
+			if c.Controller == you && c.IsCreature() && (!s.Attacking || c.AttackingTarget != uuid.Nil) {
 				a.reads[c.InstanceID] = true
 				a.writes[c.InstanceID] = true
 			}
 		}
 		a.traitReads = true
-		a.creatureSetReads = true
+		// Only attacking creatures: nothing entering joins the set (CR
+		// 506.3), so an entry doesn't change it (#8461).
+		a.creatureSetReads = a.creatureSetReads || !s.Attacking
 		a.emit(EventCounterPlaced)
 	case FootprintUntapLandsYouControl:
 		// UntapAllLandsControlledBy's read: every land the controller
@@ -2605,6 +2693,18 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.cards[you] = true
 		a.beyondDraw[you] = true
 		a.emit(EventZoneMove)
+	case FootprintExileBottomEachOpponent:
+		// Each opponent still in the game: the bottom card of their
+		// library goes to exile face down (#8461), as an impulse exile's
+		// top card does (#8129).
+		for _, p := range g.Seats {
+			if p == nil || p.Eliminated || p.ID == you {
+				continue
+			}
+			a.cards[p.ID] = true
+			a.beyondDraw[p.ID] = true
+		}
+		a.emit(EventZoneMove)
 	case FootprintMillEachOpponent:
 		// Every opponent still in the game, as the item resolves it
 		// (EachPlayerInTurn skips one who has left): each library and
@@ -2677,6 +2777,16 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 	case FootprintMonarch:
 		a.monarch = true
 		a.emit(EventMonarchChanged)
+	case FootprintAddMana:
+		// Only the controller's pool, which keeps the mana until the step
+		// ends (CR 106.4): no described step reads or spends a pool, and
+		// a "whenever mana is added" watcher is the reactor rule's (#8463).
+		if s.N <= 0 || g.effectManaReplacedLocked(you, t.SourceCardID) {
+			return false
+		}
+		a.manaPools[you] = true
+		a.manaPick = a.manaPick || s.ManaPick
+		a.emit(EventManaAdded)
 	case FootprintHeadChef:
 		a.monarch = true
 		a.emit(EventHeadChefChanged)
@@ -2780,6 +2890,23 @@ func (g *Game) footprintDamageSourceLocked(a *triggerAccess, source uuid.UUID) b
 	return true
 }
 
+// effectManaReplacedLocked reports a replacement on the board that would
+// apply to mana an effect of source adds to player's pool (CR 106.12b,
+// replaceProducedManaLocked with fromTap false). The add-mana step
+// describes the mana as printed; a replacement may read the board as it
+// applies, which the step does not declare, so the step is refused
+// while one applies (#8463). Mana Reflection, Damping Sphere and the
+// like apply only to tapping for mana and stay out of it.
+func (g *Game) effectManaReplacedLocked(player, source uuid.UUID) bool {
+	ev := &ReplacementEvent{
+		Kind: RepEventProduceMana, Actor: player, Source: source,
+		ManaPlayer: player, ManaSource: source, ManaColors: []string{"G"},
+		// Only gathered, never applied; set as the real window sets it.
+		mustSettleNow: true,
+	}
+	return len(g.gatherActiveReplacementsReadOnlyLocked(ev)) > 0
+}
+
 // FootprintDeclaration is what the independence check makes of one
 // FootprintStep resolved against an item and the board: the objects it
 // reads and writes, the players whose life it moves up or down, whose
@@ -2798,6 +2925,8 @@ type FootprintDeclaration struct {
 	// far as it says: the player each enters under, and whether it is
 	// known not to be a land.
 	Entries []FootprintEntryDeclaration
+	// ManaPools are the players whose mana pool the step adds to (#8463).
+	ManaPools map[uuid.UUID]bool
 }
 
 // FootprintEntryDeclaration is one footprintEntry, for the conformance
@@ -2830,7 +2959,7 @@ func (g *Game) FootprintDeclarationForTest(item *StackItem, s FootprintStep) (Fo
 	}
 	d := FootprintDeclaration{
 		Reads: a.reads, Writes: a.writes, Cards: a.cards, Monarch: a.monarch, Emits: a.emits,
-		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{},
+		LifeUp: map[uuid.UUID]bool{}, LifeDown: map[uuid.UUID]bool{}, ManaPools: a.manaPools,
 	}
 	for _, e := range a.entries {
 		d.Entries = append(d.Entries, FootprintEntryDeclaration{Controller: e.controller, Nonland: e.nonland})

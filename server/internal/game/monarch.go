@@ -178,19 +178,23 @@ func (g *Game) monarchEndStepTriggerLocked(ev Event) {
 		// player" — the monarch when the ability triggered, not
 		// whoever holds the crown at resolution — carried as
 		// Params.Player rather than captured.
-		Body:   monarchDrawBody.Key(),
+		Body:   MonarchDrawBody.Key(),
 		Params: params,
-		Effect: bodyEffect(monarchDrawBody.Key(), params),
+		Effect: bodyEffect(MonarchDrawBody.Key(), params),
 	})
 }
 
-// monarchDrawBody is "monarch/draw" (ADR 0041 P9, #1497, tier 4):
+// MonarchDrawBody is "monarch/draw" (ADR 0041 P9, #1497, tier 4):
 // Params.Player draws a card. Losing the crown in response to your own
 // end-step trigger does not cost you the card, because Params.Player
 // is fixed when the trigger was created, not re-read off g.Monarch.
-var monarchDrawBody = DelayedBody("monarch/draw", func(g *Game, _ *StackItem, p EffectParams) error {
+//
+// Params.Player is the item's controller, the monarch the trigger was
+// created for, so the body declares that player's one draw for the
+// trigger-order check (#8461). Exported for the conformance test.
+var MonarchDrawBody = DelayedBody("monarch/draw", func(g *Game, _ *StackItem, p EffectParams) error {
 	return g.DrawNForEffect(p.Player, 1)
-})
+}).FootprintOfController(FootprintStep{Kind: FootprintDraw, N: 1})
 
 // monarchLeftTheGameLocked is CR 725.4: the crown never falls off the
 // table. When the monarch leaves, the active player takes it; if the

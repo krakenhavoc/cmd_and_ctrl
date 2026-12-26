@@ -352,6 +352,10 @@ type PurposeView struct {
 	// mana is there the turn it resolves (ADR 0136 §2). Never more than
 	// Lands.
 	LandsUntapped int `json:"lands_untapped,omitempty"`
+	// LandsUntappedAtLands: the lands that enter tapped untap once their
+	// controller controls this many lands, the found land counted (#8482:
+	// Fabled Passage 4).
+	LandsUntappedAtLands int `json:"lands_untapped_at_lands,omitempty"`
 	// RefundsLands is the N of its "untap up to N lands" (#6767).
 	RefundsLands int `json:"refunds_lands,omitempty"`
 	// TutorsOntoBattlefield is how many of Tutors it puts onto the
@@ -1108,6 +1112,9 @@ func (p *PurposeView) Priced() bool {
 	// Lands a spell untaps are mana for the turn plan alone (#6767,
 	// plan_land_refunds.go).
 	q.RefundsLands = 0
+	// When a fetch's tapped land untaps after all is read by the fetch's
+	// timing alone (#8482, fetch_untap_at_lands.go).
+	q.LandsUntappedAtLands = 0
 	// Nor does what a spell returns after its surveil (#7331,
 	// binned_returns.go): the cast keeps its proxy.
 	q.SurveilsThenReturnsCreature = false
@@ -1990,6 +1997,7 @@ func viewOfPurpose(p game.Purpose) *PurposeView {
 		DrawsIfDiscards:             p.DrawsIfDiscards,
 		Lands:                       p.Lands,
 		LandsUntapped:               p.LandsUntapped,
+		LandsUntappedAtLands:        p.LandsUntappedAtLands,
 		RefundsLands:                p.RefundsLands,
 		TutorsOntoBattlefield:       p.TutorsOntoBattlefield,
 		TutorsLandToHand:            p.TutorsLandToHand,
