@@ -125,6 +125,13 @@ type GraveyardConfig struct {
 	// On in DefaultConfig; off in BaselineConfig and the arena's
 	// `heuristic-without:SelfExilePickSkipsSource`.
 	SelfExilePickSkipsSource bool
+	// CoinPickNeedsReturn prices Athreos, Shroud-Veiled's coin-counter
+	// pick by the card it can bring back to the bot: nothing for a token,
+	// a commander, an indestructible creature or one already coined, an
+	// opposing creature's body, and half of the bot's own (coin_pick.go,
+	// #7627, judged-64c0fcbe-2989-s2). On in DefaultConfig; off in
+	// BaselineConfig and `heuristic-without:CoinPickNeedsReturn`.
+	CoinPickNeedsReturn bool
 	// RegrowthSkipsCastable prices the return of one of the bot's graveyard
 	// cards to its hand at 1 − FuelRecast of the card when the bot can
 	// already cast it from the graveyard (escape, flashback, Muldrotha's or
@@ -521,6 +528,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.PriceGraveyardCopyCasts = true
 	// #7577: a self-exiling trigger is not aimed at its own source.
 	c.SelfExilePickSkipsSource = true
+	// #7627: Athreos's coin goes where it can bring a card back.
+	c.CoinPickNeedsReturn = true
 	// #7579: a card castable from the graveyard gains less from a regrowth.
 	c.RegrowthSkipsCastable = true
 	c.DelveIsLeftover = true
@@ -607,6 +616,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	c.ReturnReadsHandRoom = false
 	c.PriceGraveyardCopyCasts = false
 	c.SelfExilePickSkipsSource = false
+	c.CoinPickNeedsReturn = false
 	c.RegrowthSkipsCastable = false
 	c.DelveIsLeftover = false
 	c.FuelReadsAltCosts = false
