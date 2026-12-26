@@ -7465,3 +7465,43 @@ No snapshot, wire or closure-field change. The rows keep their keys, and the Hen
   life. Beside Simic Ascendancy, which watches counters, it still asks.
 
 **Back-out.** Removing the `FootprintCounterOnSubject` case from `addFootprintStepLocked` brings the prompts back.
+
+## Amendment 2026-12-26 (fifty-fourth) — Agyrem's end-step returns, with footprints (#8089) · Accepted · S75
+
+#8089's Agyrem rows schedule one delayed return per dead creature (the twenty-third amendment's
+`FootprintScheduleForEventCard`), so a wipe under the plane no longer asks. The returns themselves declared nothing, so
+the end step asked again: seed 4501000 ordered 11 returns at T6 end, and a wipe of two white and three nonwhite
+creatures asked "The game can't yet compare Agyrem's trigger with the others". The number follows the fifty-second on
+`feat/trig68-1`, queued on #6980.
+
+1. **`FootprintReturnFromGraveyard`** ("return_from_graveyard"): each card the item lists that is still in a graveyard
+   returns to the battlefield under its owner's control (CR 603.7). The card is read and written, its owner's cards are
+   touched (it leaves their graveyard), and its entry is read as a flicker's return is (`returningCardInertLocked`,
+   #8039): a card that brings a triggered ability, a static, a replacement beyond its own "enters tapped" or "enters with
+   counters", text left to the table or a legend-rule choice leaves the item undescribed, and the batch asks as before. A
+   card listed twice (in `Cards` and as `Params.Object`) is one entry. The step emits `EventETB` and `EventZoneMove`,
+   and `EventCounterPlaced` for a card that enters with counters. A card no longer in a graveyard, or a token, is
+   skipped, as the body skips it; it is still read, so another item that moves it ties.
+2. **The bodies.** `agyrem/return-to-the-battlefield` declares `FootprintReturnFromGraveyard` and `agyrem/return-to-hand`
+   declares the existing `FootprintReturnToHandTargets` (#8216), both through `FootprintOfObject`, since each acts on the
+   card object its trigger names (CR 400.7). The keys are unchanged; the two `BodyRef`s are exported so the conformance
+   test can name them. What the bodies do is unchanged.
+3. **The argument.** Each return moves one card of its own between its owner's graveyard and the battlefield or their
+   hand. Two returns of different cards touch different objects; the entries are inert, so no watcher's trigger and no
+   rule tells their order apart. A returning card with an enters trigger (Charming Prince) still asks, and so does a
+   watcher on the board that reads entries or a graveyard, through the existing rules. The new kind isn't in
+   `footprintReveals` or `footprintDecides`' lists, as `FootprintReturnExiled` isn't, so an optional item beside it
+   still asks.
+
+Ten Wizards Mountain's flying grant, the chaos rows and the other planes on #8089 stay open. No snapshot, wire or
+closure-field change.
+
+### Tests
+
+- `effects/tests/ex/footprint_conformance_delayed_test.go`: both Agyrem bodies resolve on a graveyard card named as
+  `Params.Object` within their declarations (new `listsGraveyardObject`).
+- `effects/tests/to/trigger_independence_agyrem_endstep_8089_test.go`: after a wipe of two white and three nonwhite
+  creatures under Agyrem, the end step's five returns give no prompt (on the base it asked), the white creatures are on
+  the battlefield and the nonwhite cards in their owners' hands. A returning Charming Prince still asks.
+
+**Back-out.** Dropping the two declarations brings the end-step prompts back.

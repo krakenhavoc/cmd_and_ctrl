@@ -174,6 +174,15 @@ const (
 	// #8284). The intervening "if" reads the departed permanent's
 	// last-known counters, which nothing can change.
 	FootprintReturnSourceFromGraveyard FootprintKind = "return_source_from_graveyard"
+	// FootprintReturnFromGraveyard: each card the item lists that is
+	// still in a graveyard returns to the battlefield under its owner's
+	// control (Agyrem's delayed "return it to the battlefield under its
+	// owner's control at the beginning of the next end step", CR 603.7,
+	// #8089). The card leaves its owner's graveyard, so the step touches
+	// that player's cards, and its entry is read as a flicker's return is
+	// (returningCardInertLocked): a card that brings anything another
+	// item can feel leaves the item undescribed.
+	FootprintReturnFromGraveyard FootprintKind = "return_from_graveyard"
 	// FootprintScheduleForEventCard: one delayed trigger is created
 	// naming the card the item's triggering EventLTB moved, if that card
 	// is still in a graveyard and not a token (Agyrem's "return it ... at
@@ -2399,6 +2408,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addReturnExiledStepLocked(a, s, targets)
 	case FootprintReturnSourceFromGraveyard:
 		return g.addReturnSourceFromGraveyardStepLocked(a, t, s)
+	case FootprintReturnFromGraveyard:
+		return g.addReturnFromGraveyardStepLocked(a, targets)
 	case FootprintScheduleForEventCard:
 		// The card the triggering exit moved. No exit, or one that names
 		// no card: refused. Whether it is still in a graveyard is read as
