@@ -2633,12 +2633,17 @@ func (st *state) cardTargetValue(cfg Config, id string) float64 {
 			return 0
 		}
 		// #6719 (pick_by_outcome.go): an Aura on a land.
-		base := st.landAuraValue(cfg, c, st.permanentValue(opposingLossUntapped(cfg, c)))
+		// #8444 (removal_spent_rows.go): not for a trigger it has used.
+		vc := c
+		if cfg.RemovalDropsSpentRows {
+			vc = spentRowsDropped(c)
+		}
+		base := st.landAuraValue(cfg, c, st.permanentValue(opposingLossUntapped(cfg, vc)))
 		if isCreature(c) {
-			base = st.w.CreatureValue(c)
+			base = st.w.CreatureValue(vc)
 			if cfg.RemovalSeesAttackGrowth {
 				// #6921: Kalonian Hydra at its next attack's size.
-				base = max(base, st.w.CreatureValue(attackGrown(c)))
+				base = max(base, st.w.CreatureValue(attackGrown(vc)))
 			}
 		}
 		// #8055 (duel_dork_kill.go): a duel opponent's opening mana.

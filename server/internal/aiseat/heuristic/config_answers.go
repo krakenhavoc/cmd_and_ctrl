@@ -67,6 +67,13 @@ type AnswerConfig struct {
 	// `heuristic-without:KeepOverloadAnswers`) the answers beside it share
 	// the bar with it.
 	KeepOverloadAnswers bool
+	// RemovalDropsSpentRows prices a removal pick without the triggered
+	// rows the view marks as spent (rowSpent: a "when this enters", cast or
+	// turned-face-up trigger that has had its one chance), as blocks and
+	// clamps already do (removal_spent_rows.go, #8444, bot165). Off (the
+	// baseline and `heuristic-without:RemovalDropsSpentRows`) a spent row
+	// adds RowTriggered to what removing its permanent is worth.
+	RemovalDropsSpentRows bool
 	// KeepAnswerThreat is the removal price a target needs for the bot's
 	// only instant answer (keep_answers.go).
 	KeepAnswerThreat float64
@@ -1259,6 +1266,8 @@ func answerDefaults(c *AnswerConfig) {
 	c.KeepSorceryAnswers = true
 	// #8438: and an overload card on its own bar.
 	c.KeepOverloadAnswers = true
+	// #8444: removal is not priced for a spent enters trigger.
+	c.RemovalDropsSpentRows = true
 	// #6696: a counter at Grave Pact by the creatures it takes.
 	c.PriceEdictEngines = true
 	// #7206: Pongify at its own creature the stack already takes.
@@ -1486,6 +1495,7 @@ func answerBaseline(c *AnswerConfig) {
 	c.KeepAnswers = false
 	c.KeepSorceryAnswers = false
 	c.KeepOverloadAnswers = false
+	c.RemovalDropsSpentRows = false
 	c.PriceEdictEngines = false
 	c.SalvageDoomedOwn = false
 	c.SalvageNetsDoomReturn = false
