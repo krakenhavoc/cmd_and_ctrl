@@ -78,6 +78,7 @@
     castStripEntries,
     castStripLegality,
     castStripOffersCastAnyway,
+    commandTaxBadge,
     type CastStripEntry,
     type CastStripZone,
   } from "../../castStrip";
@@ -530,6 +531,11 @@
 {#snippet slot(e: CastStripEntry)}
   {@const leg = legalityFor(e)}
   {@const badge = castStripBadge(e)}
+  <!-- #8522: a signature spell's own tax, beside it (ADR 0249 rule 5).
+       The price tag is the total; this chip is the part of it that is
+       the spell's tax, which the Oathbreaker's does not share. -->
+  {@const sigTax =
+    e.zone === "command" && e.card.is_signature_spell ? commandTaxBadge(e.card, e.casts) : null}
   <!-- #1622: the pointer handler is the drag-to-cast gesture, a
                pointer-only enhancement. The Card inside is the button;
                click and Enter cast exactly as before. -->
@@ -570,6 +576,9 @@
               <span class="life">+{badge.life}♥</span>
             {/if}
           </span>
+        {/if}
+        {#if sigTax}
+          <span class="tax-chip" title={sigTax.title} aria-label={sigTax.title}>{sigTax.text}</span>
         {/if}
         {#if e.hint}
           <span class="hint">{e.hint}</span>
@@ -767,6 +776,24 @@
 
   /* ---- the price tag ------------------------------------------ */
 
+  /* #8522: a signature spell's tax, top-left, styled like the opponents'
+     command-zone "+N" (CommandStrip's .tax-badge), so the two read as
+     one thing. The price tag keeps the top-right. */
+  .tax-chip {
+    position: absolute;
+    top: -6px;
+    left: -4px;
+    z-index: 6;
+    background: rgba(8, 7, 6, 0.9);
+    color: var(--accent-strong);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    border: 1px solid var(--accent-line);
+    pointer-events: none;
+  }
   .cost-tag {
     position: absolute;
     top: -6px;
