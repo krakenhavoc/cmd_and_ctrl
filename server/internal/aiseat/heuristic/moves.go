@@ -463,6 +463,11 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 		if v, why, ok := p.graveyardReturnValue(st, cp); ok {
 			return v, why
 		}
+		// #8415: a graveyard card put on top of the library is the next
+		// draw, not a card in hand (library_top_return.go).
+		if v, why, ok := p.libraryTopReturnValue(st, cp); ok {
+			return v, why
+		}
 		v := p.cfg.ActivateBase
 		reason := "activate"
 		// ADR 0106 §1 decision 8 (owner decision 2): an "Any player may
