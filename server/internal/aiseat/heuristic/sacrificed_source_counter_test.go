@@ -52,6 +52,9 @@ func TestCarrionFeederDoesNotSacrificeItselfForItsOwnCounter(t *testing.T) {
 	}
 	off := heuristic.DefaultConfig()
 	off.SourceCounterSkipsSacrificedSource = false
+	// bot192 (KeepLastOutlet) charges the last outlet's sacrifice of
+	// itself beside Blood Artist too: off as well, to isolate #7837.
+	off.KeepLastOutlet = false
 	if v := rankValue(t, heuristic.NewWithConfig(off), in, self); v <= 0 {
 		t.Errorf("with SourceCounterSkipsSacrificedSource off the self-sacrifice is priced %.2f; the test no longer shows the difference", v)
 	}

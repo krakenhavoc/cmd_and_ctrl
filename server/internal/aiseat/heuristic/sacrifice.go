@@ -91,6 +91,9 @@ func (p *Policy) sacrificeCost(st *state, ids []string) float64 {
 		lost += p.countedTokensBank(st, c)
 		// #8144: a permanent that returns itself (sacrifice_self_return.go).
 		lost *= st.sacrificeReturnKeep(p.cfg, c)
+		// bot192 (last_outlet.go): the last free outlet, the deaths it
+		// would still feed.
+		lost += p.lastOutletKeep(st, c, ids)
 		v += keep * lost
 		if p.cfg.DeathPayoff != 0 && isCreature(c) {
 			if payoffs < 0 {

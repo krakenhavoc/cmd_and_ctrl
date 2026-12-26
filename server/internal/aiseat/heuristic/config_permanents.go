@@ -420,6 +420,14 @@ type PermanentConfig struct {
 	// own wipe while Skeleton Pirate and Cordial Vampire died for nothing
 	// (outlet_last.go, #7853, judged59).
 	OutletSacrificesLast bool
+	// KeepLastOutlet charges a sacrifice of the bot's only free sacrifice
+	// outlet, while it is not dying anyway, Config.DeathPayoff for each
+	// death payoff that stays, per creature that stays (up to
+	// outletFodderCap). Off (the baseline and
+	// `heuristic-without:KeepLastOutlet`) Viscera Seer, tapped under
+	// Kinjalli's Sunwing, scried off itself beside Syr Konrad and
+	// Falkenrath Noble (last_outlet.go, #3615 bot192).
+	KeepLastOutlet bool
 	// OwnFlickerRepeatsEnters prices a declared flicker of the bot's own
 	// nontoken permanent with an enters trigger by what that trigger
 	// does again (entersValue of its declared purpose), so Ghostly
@@ -535,6 +543,8 @@ func permanentDefaults(c *PermanentConfig) {
 	c.PriceKeepLegs = true
 	// #7853: under a wipe, an outlet sacrifices itself last.
 	c.OutletSacrificesLast = true
+	// bot192: the last free outlet keeps itself.
+	c.KeepLastOutlet = true
 	// #8028: a flicker that hands its pick's enters trigger back is no
 	// removal.
 	c.FlickerSparesEntersPicks = true
@@ -607,6 +617,7 @@ func permanentBaseline(c *PermanentConfig) {
 	c.PriceTypedEnterTriggers = false
 	c.PriceKeepLegs = false
 	c.OutletSacrificesLast = false
+	c.KeepLastOutlet = false
 	c.FlickerSparesEntersPicks = false
 	c.PriceDelayedFlickers = false
 	c.OwnFlickerRepeatsEnters = false
