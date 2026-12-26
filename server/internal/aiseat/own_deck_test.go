@@ -207,3 +207,42 @@ func TestRunnerTellsThePolicyItsOwnDeckOnce(t *testing.T) {
 	}
 	checkOwnRedDeck(t, pol.deck)
 }
+
+// TestOwnDeckOfMarksTheSeatsWipes (#8470): a card of the seat's own deck
+// whose catalog row declares a board sweep is a Wipe; a sweep of
+// attacking creatures only (Aetherize) and a plain card are not, and a
+// wipe another seat owns, even one in this seat's library, is not listed.
+func TestOwnDeckOfMarksTheSeatsWipes(t *testing.T) {
+	const (
+		oracleDayOfJudgment = "d057289d-5e28-43d5-8ff3-4a1bc723477d"
+		oracleAetherize     = "7c779721-cd1b-4696-9ae9-68ccc284ed2a"
+	)
+	room := newSecretRoom(t)
+	g := room.Game
+	me, them := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		doj := game.NewCard("Day of Judgment", me.ID)
+		doj.OracleID, doj.TypeLine, doj.ManaCost = oracleDayOfJudgment, "Sorcery", "{2}{W}{W}"
+		aeth := game.NewCard("Aetherize", me.ID)
+		aeth.OracleID, aeth.TypeLine, aeth.ManaCost = oracleAetherize, "Instant", "{3}{U}"
+		theirs := game.NewCard("Their Day of Judgment", them.ID)
+		theirs.OracleID, theirs.TypeLine, theirs.ManaCost = oracleDayOfJudgment, "Sorcery", "{2}{W}{W}"
+		me.Library.Cards = append(me.Library.Cards, doj, aeth, theirs)
+	})
+	got := map[string]aiseat.DeckCard{}
+	for _, d := range aiseat.OwnDeckOf(g, me.ID) {
+		got[d.Name] = d
+	}
+	if !got["Day of Judgment"].Wipe {
+		t.Errorf("Day of Judgment = %+v, want a Wipe", got["Day of Judgment"])
+	}
+	if got["Aetherize"].Wipe {
+		t.Errorf("Aetherize (attacking creatures only) = %+v, want no Wipe", got["Aetherize"])
+	}
+	if got["Bear"].Wipe || got["Mountain"].Wipe {
+		t.Errorf("a plain card is a Wipe: %+v %+v", got["Bear"], got["Mountain"])
+	}
+	if _, leak := got["Their Day of Judgment"]; leak {
+		t.Errorf("another seat's wipe in this seat's library reached its list")
+	}
+}

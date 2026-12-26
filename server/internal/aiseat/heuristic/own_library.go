@@ -44,6 +44,9 @@ import (
 type ownLibrary struct {
 	lib   int
 	lands float64
+	// wipes is the expected cards in it that clear a board
+	// (aiseat.DeckCard.Wipe, #8470).
+	wipes float64
 	// spellsAt[i] is the expected nonland cards of mana value i, the
 	// last one counting that value and above.
 	spellsAt [ownLibraryMaxMV + 1]float64
@@ -88,7 +91,7 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 		count(&st.view.Exile)
 		count(&st.view.PhasedOut)
 	}
-	var lands, total float64
+	var lands, wipes, total float64
 	var spells [ownLibraryMaxMV + 1]float64
 	for _, d := range p.ownDeck {
 		left := d.Count - seen[d.Name]
@@ -96,6 +99,9 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 			continue
 		}
 		total += float64(left)
+		if d.Wipe {
+			wipes += float64(left)
+		}
 		if d.Land {
 			lands += float64(left)
 			continue
@@ -107,11 +113,19 @@ func (p *Policy) ownLibraryFor(st *state) *ownLibrary {
 	}
 	lib := st.seat.Library.Count
 	scale := float64(lib) / total
-	m := &ownLibrary{lib: lib, lands: lands * scale}
+	m := &ownLibrary{lib: lib, lands: lands * scale, wipes: wipes * scale}
 	for i := range spells {
 		m.spellsAt[i] = spells[i] * scale
 	}
 	return m
+}
+
+// wipeCount is the wipes the library is expected to hold, rounded.
+func (m *ownLibrary) wipeCount() int {
+	if m == nil {
+		return 0
+	}
+	return min(max(int(math.Round(m.wipes)), 0), m.lib)
 }
 
 // landShare is the chance that one card of the library is a land.
