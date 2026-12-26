@@ -36,8 +36,11 @@ func init() {
 		Name:         "Loot Dispute",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Loot Dispute — you take the initiative and create a Treasure token",
+			// #8338: the enters row declares the initiative it takes, so the
+			// cast is priced with it (aiseat/heuristic/crown_cast.go).
+			effects.TriggerWithPurpose(effects.WhenThisEnters("Loot Dispute — you take the initiative and create a Treasure token",
 				effects.Do(effects.TakeTheInitiative{}, effects.CreateToken{Template: effects.TreasureToken(), N: 1})),
+				game.Purpose{TakesInitiative: true}),
 			effects.OncePerBatchPerPlayer(effects.On(game.EventAttack, lootDisputeAttackedTheInitiative,
 				"Loot Dispute — you attacked the player who has the initiative: create a Treasure token",
 				effects.Do(effects.CreateToken{Template: effects.TreasureToken(), N: 1}))),

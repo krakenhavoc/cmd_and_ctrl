@@ -1064,6 +1064,14 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 					}
 					v += vv
 				}
+				// #8338: a row that takes the initiative, at the crown
+				// it takes (initiative_rows.go).
+				if iv := p.initiativeTakeValue(st, row.Purpose); iv > 0 {
+					if !purposed {
+						v, reason, purposed = 0, "activate (take the initiative)", true
+					}
+					v += iv
+				}
 			}
 			if tv, ok := p.teamPumpValue(st, src, row); ok {
 				if !purposed {
@@ -1846,6 +1854,9 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 		// #8338: and each venture, at the room it would enter
 		// (venture_value.go).
 		v += p.ventureCastValue(st, card)
+		// #8338: and the initiative its spell text takes
+		// (initiative_rows.go).
+		v += p.initiativeSpellValue(st, card)
 		// #6921: an untargeted pick is removal at the pick the bot
 		// votes for (picked_removal.go).
 		if pv, pick := p.pickedRemovalValue(st, card); pick != nil {
