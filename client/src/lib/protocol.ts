@@ -5466,7 +5466,12 @@ export interface PurposeView {
   // #7613: the board on which an activated row does nothing, the cards its
   // target player mills, and a card that wants opponents milled. #8414:
   // `without_targets` is a spell card's, cast with no target.
-  empty_when?: "without_combat" | "under_own_copy" | "on_noncreature" | "without_hand" | "without_targets";
+  empty_when?:
+    | "without_combat"
+    | "under_own_copy"
+    | "on_noncreature"
+    | "without_hand"
+    | "without_targets";
   target_mills?: number;
   // #7655: each opponent mills this many cards, or a count.
   each_opponent_mills?: number;
