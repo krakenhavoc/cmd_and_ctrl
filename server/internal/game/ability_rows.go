@@ -98,6 +98,10 @@ type AbilityRow struct {
 	// TriggeredAbility.DeathTreasures (judged84): the untapped Treasures
 	// its death payoff is sure to make each time it resolves.
 	DeathTreasures int
+	// Chaos is true on a plane's chaos ability (CR 311.7, #8337): a
+	// triggered row that "chaos ensues" triggers, read off what the row
+	// watches (IsChaosEnsuesRow), so no card declares it.
+	Chaos bool
 	// TapsArtifacts is a static row's ReplacementEffect.TapsArtifacts
 	// (#7871): whose artifacts, Treasures included, it makes enter tapped.
 	TapsArtifacts ArtifactTapWhose
@@ -176,7 +180,7 @@ func abilityRowsOf(c *Card, onBattlefield bool) []AbilityRow {
 			continue
 		}
 		label, generic := abilityRowText(t.Key, names, "Triggered ability")
-		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures})
+		out = append(out, AbilityRow{Kind: AbilityRowTriggered, Label: label, Generic: generic, Purpose: t.Purpose, Exert: t.Exert, Dies: t.Dies, DamagedPayoff: t.DamagedPayoff, Enters: t.Enters, Spent: onBattlefield && (t.Enters || t.TurnedUp || t.FromStack), HostTrigger: hostTriggerOf(c, &t), EntersTreasures: t.EntersTreasures, DeathTreasures: t.DeathTreasures, Chaos: IsChaosEnsuesRow(t, c)})
 	}
 	out = appendStaticRows(out, c, names, onBattlefield)
 	for _, a := range activatedAbilitiesOf(c) {

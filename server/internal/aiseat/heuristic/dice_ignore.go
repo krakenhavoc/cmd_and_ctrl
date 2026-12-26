@@ -50,9 +50,15 @@ func (st *state) diceIgnoreValue(cfg Config, ch *protocol.PendingChoiceView, ind
 	}
 	planar := strings.Contains(ch.Reason, planarDiceWords)
 	keeps := make([]float64, len(ch.PickOptions))
-	best := 0.0
+	best := -1.0
+	chaosKeep := 1.0
+	if planar && cfg.PriceChaosRows && st.chaosHurts(cfg) {
+		// #8337 (chaos_price.go): a chaos that costs the bot is the roll
+		// to ignore first.
+		chaosKeep = -1
+	}
 	for i, o := range ch.PickOptions {
-		k, ok := diceKeepValue(o.Label, planar)
+		k, ok := diceKeepValue(o.Label, planar, chaosKeep)
 		if !ok {
 			return 0, "", false
 		}
@@ -76,14 +82,17 @@ func (st *state) namesMyRoll(question string) bool {
 // diceKeepValue is what keeping the roll an answer names is worth to the
 // roller: a numbered die's result, and on the planar die 1 for a chaos and
 // 0 for a blank or a planeswalk.
-func diceKeepValue(label string, planar bool) (float64, bool) {
+//
+// chaosKeep is what a chaos is worth: 1, or -1 when Config.PriceChaosRows
+// reads the face-up planes' chaos as a cost (#8337).
+func diceKeepValue(label string, planar bool, chaosKeep float64) (float64, bool) {
 	roll, ok := diceIgnoredRoll(label)
 	if !ok {
 		return 0, false
 	}
 	if planar {
 		if roll == "chaos" {
-			return 1, true
+			return chaosKeep, true
 		}
 		return 0, true
 	}

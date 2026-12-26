@@ -5291,6 +5291,12 @@ condition, or that makes a number the board decides (Dockside
 Extortionist) leaves it out. **`ability_rows[i].death_treasures`**
 (judged84) is the same count on a death-payoff row: the untapped Treasures
 it is sure to make each time it resolves (Pitiless Plunderer `1`).
+**`ability_rows[i].chaos`** (#8337) is `true` on a plane's chaos ability
+(CR 311.7): the triggered row the planar die's chaos face, or a resolving
+"chaos ensues", triggers (Academy at Tolaria West's "discard your hand").
+The server reads it off the events the row watches; it is absent on every
+other row, additive, `v` unmoved, no snapshot change, and bot data a client
+may ignore.
 **`ability_rows[i].taps_artifacts`** is on a
 static row that makes artifacts enter tapped, Treasures included: `"all"`
 (Root Maze) or `"opponents"`, relative to the row's controller (Kismet,

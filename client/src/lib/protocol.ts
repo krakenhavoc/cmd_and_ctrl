@@ -7471,6 +7471,9 @@ export interface AbilityRowView {
   // judged84: the untapped Treasures a death-payoff row is sure to make
   // each time it resolves (Pitiless Plunderer). Bot data.
   death_treasures?: number;
+  // #8337: true on a plane's chaos ability, the row the planar die's chaos
+  // face triggers (Academy at Tolaria West's "discard your hand"). Bot data.
+  chaos?: true;
   // #7871: on a static row that makes artifacts enter tapped: everyone's
   // (Root Maze) or its controller's opponents' (Kismet). Bot data.
   taps_artifacts?: "all" | "opponents";

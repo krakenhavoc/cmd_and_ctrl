@@ -264,6 +264,15 @@ type TimingConfig struct {
 	// face-up plane declaring a sweep row. On in DefaultConfig; off in
 	// BaselineConfig and the arena's `heuristic-without:RollSpareManaDie`.
 	RollSpareManaDie bool
+	// PriceChaosRows prices a planar die roll by the face-up planes'
+	// chaos rows (chaos_price.go, #8337): a declared sweep through
+	// sweepCostBy, a "discard your hand" by the bot's hand, at the chaos
+	// face's 1-in-6 odds. The free roll is skipped when the chaos costs
+	// more than the flat price, RollSpareManaDie's paid roll reads the
+	// same price in place of its two gates, and PriceDiceIgnore keeps a
+	// chaos only when it is worth keeping. Off in BaselineConfig and
+	// `heuristic-without:PriceChaosRows`.
+	PriceChaosRows bool
 	// ActivationsWaitOffTurn holds, in the bot's own main phase, an
 	// instant-speed activation that costs no mana and gives nothing usable
 	// this turn: a card-flow row (scry, surveil, draw) with no mana or land
@@ -411,6 +420,7 @@ func timingDefaults(c *TimingConfig) {
 	c.RollDieBeforeHold = true
 	// #8328: and a paid roll with the mana the turn would lose.
 	c.RollSpareManaDie = true
+	c.PriceChaosRows = true
 	// #7217: free activations wait for a later window.
 	c.ActivationsWaitOffTurn = true
 	c.LeftoverKeepsTreasures = true
@@ -520,6 +530,7 @@ func timingBaseline(c *TimingConfig) {
 	c.HoldTramplePumps = false
 	c.RollDieBeforeHold = false
 	c.RollSpareManaDie = false
+	c.PriceChaosRows = false
 	c.ActivationsWaitOffTurn = false
 	c.LeftoverKeepsTreasures = false
 	c.LeftoverTreasureBuysMana = false
