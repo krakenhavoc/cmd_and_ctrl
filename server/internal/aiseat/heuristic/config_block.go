@@ -21,6 +21,13 @@ type BlockConfig struct {
 	// `heuristic-without:FlashReleaseSkipsRefusedTrades`) any trade
 	// releases it.
 	FlashReleaseSkipsRefusedTrades bool
+	// FlashReleaseReadsEntryCounters has FlashReleaseNeedsABlock read the
+	// held flash creature at the size its cast enters with: its declared
+	// entry counters at the move's X (flash_block_release.go's
+	// heldCastBody, #8455). Off (BaselineConfig and the arena's
+	// `heuristic-without:FlashReleaseReadsEntryCounters`) it reads the
+	// printed size, and Wan Shi Tong at X=8 is a 1/1 that blocks nothing.
+	FlashReleaseReadsEntryCounters bool
 	// BlockKeepsWalkerAlive prices a block that keeps the bot's planeswalker
 	// alive, where the attackers at it would otherwise kill it, at the
 	// walker's board value with the loyalty it is left on (block_walker.go,
@@ -758,6 +765,8 @@ func blockDefaults(c *BlockConfig) {
 	c.FlashReleaseNeedsABlock = true
 	// #8420: and a trade only when the block would make it.
 	c.FlashReleaseSkipsRefusedTrades = true
+	// #8455: at the size the cast's X buys.
+	c.FlashReleaseReadsEntryCounters = true
 	// #7139: a planeswalker a block keeps alive is worth its board value at
 	// the loyalty left.
 	c.BlockKeepsWalkerAlive = true
@@ -1006,6 +1015,7 @@ func blockBaseline(c *BlockConfig) {
 	c.HorizonKeepsPlayableExile = false
 	c.FlashReleaseNeedsABlock = false
 	c.FlashReleaseSkipsRefusedTrades = false
+	c.FlashReleaseReadsEntryCounters = false
 	c.BlockKeepsWalkerAlive = false
 	c.BlockKeepsWalkerAtCost = false
 	c.BlockPricesDeathTokens = false

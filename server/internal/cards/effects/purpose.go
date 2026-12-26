@@ -217,7 +217,8 @@ import (
 //     DoublesPlusOneCounters, DoublesTokens, DoublesDamageToChosen (#8217) or ExtraPlusOneCounters off the card or on
 //     one with no Replacement, a declared EquipCost (#7736),
 //     CreatureEntryCounters off the card or on one with no Static or
-//     Replacement.
+//     Replacement; EntersTriggerXCounters off the card or on one with no
+//     enters trigger (#8455).
 
 // purposeSlot says where a Purpose was declared, for the guard's rules.
 type PurposeSlot int
@@ -708,6 +709,9 @@ func CheckPurpose(name, where string, slot PurposeSlot, p game.Purpose) {
 	}
 	if p.GainLifeX && slot != PurposeOnCard {
 		fail("sets GainLifeX off the card — it is the announced X of a spell (#7087)")
+	}
+	if p.EntersTriggerXCounters && slot != PurposeOnCard {
+		fail("sets EntersTriggerXCounters off the card — it is the creature's own enters trigger putting the announced X counters on it (#8455)")
 	}
 	if p.HalvesX && (slot != PurposeOnCard || !p.DrawsIsX && !p.GainLifeX) {
 		fail("sets HalvesX off the card or without DrawsIsX or GainLifeX — it halves the announced X they read (#7138)")
@@ -1512,6 +1516,9 @@ func CheckSpecPurposes(spec Spec) {
 	}
 	if spec.Purpose.DoublesDamageToChosen && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares DoublesDamageToChosen but has no Replacement: the purpose says what the replacement does (#8217)", name))
+	}
+	if spec.Purpose.EntersTriggerXCounters && !hasEntersTrigger(spec) {
+		panic(fmt.Sprintf("effects.Register: %q declares EntersTriggerXCounters but has no enters trigger: the purpose says what that trigger does (#8455)", name))
 	}
 	if spec.Purpose.CreatureEntryCounters != 0 && len(spec.Static) == 0 && len(spec.Replacements) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CreatureEntryCounters but has no Static or Replacement: the purpose says what the static does (#6595, #6655)", name))
@@ -2623,4 +2630,17 @@ func WinConditionProblem(w game.WinCondition) string {
 		return "declares a WinsGame of unknown kind " + string(w.Kind) + " (#8277)"
 	}
 	return ""
+}
+
+// hasEntersTrigger reports whether spec has a triggered ability that
+// watches an enters-the-battlefield event (#8455).
+func hasEntersTrigger(spec Spec) bool {
+	for i := range spec.Triggered {
+		for _, k := range spec.Triggered[i].Watches {
+			if k == game.EventETB {
+				return true
+			}
+		}
+	}
+	return false
 }

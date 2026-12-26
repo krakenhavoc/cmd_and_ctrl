@@ -48,8 +48,10 @@ func init() {
 		Name:         "Wan Shi Tong, Librarian",
 		Completeness: effects.CompletenessFull,
 		// #8004: "draw half X cards, rounded down" (DrawsIsX, HalvesX), so the
-		// cast is priced by the X it announces.
-		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker, DrawsIsX: true, HalvesX: true},
+		// cast is priced by the X it announces. #8455: and "put X +1/+1
+		// counters on him" (EntersTriggerXCounters), so it is priced, and
+		// held for a block, as the body that X buys.
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker, DrawsIsX: true, HalvesX: true, EntersTriggerXCounters: true},
 		PrintedKeywords: []string{"flash", "flying", "vigilance"},
 		Triggered: []game.TriggeredAbility{
 			{

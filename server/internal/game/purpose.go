@@ -54,6 +54,15 @@ type Purpose struct {
 	// EntryCounters describes reliable fixed and X own-entry clauses from
 	// catalog constructors. It excludes conditional/board-dependent amounts.
 	EntryCounters *EntryCounterAmounts
+	// EntersTriggerXCounters is declared on the card slot of a creature
+	// whose own enters trigger puts X +1/+1 counters on it, X being the
+	// value announced for it (CR 107.3m): Wan Shi Tong, Librarian, The
+	// Master of Keys (#8455). Those counters are a trigger's, not an
+	// "enters with" clause (CR 614.1c), so no Replacement or
+	// EntersWithCountersFromCast projects them; CardPurposeOfPtr projects
+	// this one onto EntryCounters as an X amount, so the reader sees the
+	// body the cast's X buys.
+	EntersTriggerXCounters bool
 
 	// LandEntry is projected from a land's own catalog replacements:
 	// "tapped" for an unconditional self-tap, "untapped" for no entry
@@ -3544,6 +3553,10 @@ func CardPurposeOfPtr(c *Card) Purpose {
 		if r.PerKick > 0 {
 			counters = append(counters, EntryCounterAmount{Kind: r.Kind, PerKick: r.PerKick})
 		}
+	}
+	if p.EntersTriggerXCounters {
+		// #8455: the enters trigger's X counters.
+		counters = append(counters, EntryCounterAmount{Kind: CounterPlusOne, AmountIsX: true})
 	}
 	if len(counters) > 0 {
 		p.EntryCounters = &counters

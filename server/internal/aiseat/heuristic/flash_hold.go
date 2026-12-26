@@ -105,7 +105,7 @@ func (p *Policy) holdsFlash(st *state, m legal.Move) bool {
 		// #8218 (flash_combat_discount.go): no later window offers it.
 		return false
 	}
-	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, card) {
+	if !st.myTurn && st.step == "declare_attackers" && st.attackedNow() && p.flashReleasedByAttack(st, p.heldCastBody(card, m)) {
 		return false
 	}
 	if st.myTurn && attackAhead(st.step) && hasKeyword(card, "haste") {
