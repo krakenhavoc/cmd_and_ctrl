@@ -36,10 +36,11 @@ func stampHand(t *testing.T, pos Position, name string, set func(*protocol.CardV
 
 // TestDiscardSeesTheGraveyardOnItsWindows pins #7242's
 // Config.DiscardSeesGraveyard on the two judged24 windows it was written
-// for. Both frozen views predate the field the price reads
-// (flashback_life, Anguished Unmaking's damages_controller), so both stay
-// known misses; with the field a live view now carries, today's heuristic
-// makes the judge's discard, and with the switch off it does not.
+// for. Both frozen views predated the field the price reads
+// (flashback_life, Anguished Unmaking's damages_controller); bot163
+// stamped it onto the frozen files, so both pass in the suite now. With the
+// field a live view carries, today's heuristic makes the judge's discard,
+// and with the switch off it does not.
 func TestDiscardSeesTheGraveyardOnItsWindows(t *testing.T) {
 	stamps := map[string]func(Position) Position{
 		"judged-50945cb6-1177-s1": func(p Position) Position {
