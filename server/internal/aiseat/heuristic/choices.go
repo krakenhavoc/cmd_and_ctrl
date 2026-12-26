@@ -1445,6 +1445,15 @@ func (p *Policy) choiceValue(st *state, m legal.Move) (float64, string) {
 			}
 			// #3615: Smothering Tithe in the bot's own draw step, before
 			// any plan (tax_before_main.go).
+			// #8300: Hellkite Charger's added combat
+			// (extra_combat_payment.go).
+			if decline, why, ok := p.extraCombatPayment(st, ch); ok {
+				yes := cp.Apply != nil && *cp.Apply
+				if yes == decline {
+					return 0.25, why
+				}
+				return 1, why
+			}
 			// #6635: the bot's own upkeep cost (upkeep_cost.go).
 			if decline, why, ok := p.ownUpkeepCost(st, ch); ok {
 				yes := cp.Apply != nil && *cp.Apply

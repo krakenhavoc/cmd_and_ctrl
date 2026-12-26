@@ -432,6 +432,14 @@ type AttackConfig struct {
 	// mana-value proxy and SpellFloor. On in DefaultConfig; off in
 	// BaselineConfig.
 	PriceEachCombatUntaps bool
+	// PriceExtraCombatPayments answers the bot's own "you may pay … for an
+	// additional combat" prompt by the attacks that combat adds, when the
+	// prompt's source row declares who attacks in it (#8300,
+	// extra_combat_payment.go): Hellkite Charger's {5}{R}{R} is declined
+	// when its untapped attackers are worth nothing in the added combat.
+	// Off (BaselineConfig and `heuristic-without:PriceExtraCombatPayments`)
+	// every payable one is paid, as before.
+	PriceExtraCombatPayments bool
 	// HasteNeedsOpenAttack prices haste for a summoning-sick creature at
 	// nothing once the bot has declared an attacker: the pass that lets the
 	// haste resolve ends the declaration (haste_window.go, #7150). Off (the
@@ -1100,6 +1108,8 @@ func attackDefaults(c *AttackConfig) {
 	c.PriceExtraCombatRows = true
 	// #8300: and Full Throttle's, whose combats each untap the attackers.
 	c.PriceEachCombatUntaps = true
+	// #8300: and Hellkite Charger's payment.
+	c.PriceExtraCombatPayments = true
 	c.HasteNeedsOpenAttack = true
 	// #6767: an attack tax is priced with the attacks it stops.
 	c.PriceAttackTaxRelief = true
@@ -1369,6 +1379,7 @@ func attackBaseline(c *AttackConfig) {
 	c.PriceExtraCombatCasts = false
 	c.PriceExtraCombatRows = false
 	c.PriceEachCombatUntaps = false
+	c.PriceExtraCombatPayments = false
 	c.HasteNeedsOpenAttack = false
 	c.PriceAttackTaxRelief = false
 	c.PriceForcedAttacks = false
