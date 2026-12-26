@@ -60,6 +60,7 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 	st := p.newState(in)
 	p.mu.Unlock()
 	removes := map[uuid.UUID]bool{}
+	untaps := map[uuid.UUID]bool{}
 	return func(c legal.TargetCandidate) float64 {
 		id := c.ID.String()
 		own := p.cfg.BeneficialOrdersOwnFirst && c.Beneficial
@@ -79,6 +80,11 @@ func (p *Policy) TargetOrder(in aiseat.Input) legal.TargetOrder {
 			return st.w.Threat(st.evals[id])
 		}
 		if card := st.bf[id]; card != nil {
+			// #8611 (untap_lands_order.go): a land-untap row's own
+			// tapped lands first.
+			if p.cfg.UntapLandsOrderTapped && isLand(card) && st.untapsLandsSource(c.Source, untaps) {
+				return st.untapLandOrder(card)
+			}
 			v := st.w.boardValue(card, st.attach)
 			if own && card.Controller == st.me {
 				return v + ownBeneficialOrder
