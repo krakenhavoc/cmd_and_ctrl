@@ -127,8 +127,8 @@ func heldCardsFor(g *Game, controller, paid uuid.UUID) []heldCard {
 				if !g.heldOffHandOpenLocked(controller, &c, z.Kind) {
 					continue
 				}
-			} else if c.ManaCost == "" {
-				continue
+			} else if c.ManaCost == "" || g.heldSignatureShutLocked(controller, paid, &c) {
+				continue // tap67 (#8600): a signature spell with no Oathbreaker out
 			}
 			// tap53 (#8345): the card's other faces, each at its own price
 			// and its own timing.
