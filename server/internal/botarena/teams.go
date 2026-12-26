@@ -1,5 +1,7 @@
 package botarena
 
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 // teams.go — Two-Headed Giant tables in the arena (#8521, ADR 0248).
 //
 // ADR 0248 seats a 2HG table by seat: seats 0 and 1 are team 1, seats 2
@@ -20,7 +22,7 @@ package botarena
 
 // TwoHeadedGiantSeats is the table size a Two-Headed Giant game needs
 // (CR 810.1: two teams of two players each).
-const TwoHeadedGiantSeats = 4
+const TwoHeadedGiantSeats = game.TwoHeadedGiantSeats
 
 // TeamOfPosition is position p's team at a Two-Headed Giant table, 1 or
 // 2 (ADR 0248's seating).

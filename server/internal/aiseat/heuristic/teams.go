@@ -170,3 +170,19 @@ func (st *state) withoutTeamAttacks(moves []legal.Move) ([]legal.Move, func(aise
 		return d
 	}
 }
+
+// withTeammates is evals with each of mates' entries copied and marked
+// Teammate, so ScoreEval counts it with the bot (the map and the other
+// entries are shared with the caller's, as Evaluate made them).
+func withTeammates(evals map[string]*SeatEval, mates map[string]bool) map[string]*SeatEval {
+	out := make(map[string]*SeatEval, len(evals))
+	for id, e := range evals {
+		if e != nil && mates[id] {
+			cp := *e
+			cp.Teammate = true
+			e = &cp
+		}
+		out[id] = e
+	}
+	return out
+}
