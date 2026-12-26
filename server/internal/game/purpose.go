@@ -1746,7 +1746,8 @@ type Purpose struct {
 	Proliferate int
 	// Surveil is the cards its controller surveils (CR 701.25a): Mission
 	// Briefing 2. Declared on an untargeted instant that always surveils,
-	// for the FiresYouSurveil rows it sets off (#7150).
+	// for the FiresYouSurveil rows it sets off (#7150), and on an activated
+	// row that does (Tocasia's Dig Site's 1, #6699).
 	Surveil int
 
 	// Targets is what happens TO each target the statement names, one

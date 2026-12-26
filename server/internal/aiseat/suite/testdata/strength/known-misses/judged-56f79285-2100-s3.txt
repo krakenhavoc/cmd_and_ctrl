@@ -1,1 +1,0 @@
-judged (target): You're at 1 life and heuristic1 is at 1. Whispering Snitch's surveil trigger (Tocasia's Dig Site next turn) pings every opponent, killing heuristic1, and gains you life. HERBIE is only a 1/1 mana flier. [#6699]; chose "target creature card with power less than Mirko's power from your graveyard targeting H.E.R.B.I.E., Lovable Robot"

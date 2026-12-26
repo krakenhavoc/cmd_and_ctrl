@@ -939,7 +939,8 @@ type PurposeView struct {
 	Populate    int `json:"populate,omitempty"`
 	Proliferate int `json:"proliferate,omitempty"`
 	// Surveil is the cards an untargeted instant surveils (CR 701.25a):
-	// Mission Briefing 2 (#7150). Not an amount: Priced ignores it.
+	// Mission Briefing 2 (#7150), or an activated row that always does:
+	// Tocasia's Dig Site 1 (#6699). Not an amount: Priced ignores it.
 	Surveil int `json:"surveil,omitempty"`
 	// Targets is what happens to each target the statement names, one
 	// entry per target clause, keyed by the clause's slot: the slot a

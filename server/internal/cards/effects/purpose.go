@@ -1135,8 +1135,8 @@ func checkRiders(p game.Purpose, slot PurposeSlot, fail func(string)) {
 	if p.Scry < 0 || p.Learn < 0 || p.Discover < 0 || p.Amass < 0 || p.RingTempts < 0 || p.Populate < 0 || p.Proliferate < 0 {
 		fail("has a negative rider (#4978)")
 	}
-	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard) {
-		fail("sets Surveil below 0 or off the card — it is what a spell surveils as it resolves (#7150)")
+	if p.Surveil < 0 || (p.Surveil != 0 && slot != PurposeOnCard && slot != PurposeOnActivated) {
+		fail("sets Surveil below 0 or on a triggered row — it is what a spell or an activation surveils as it resolves (#7150, #6699)")
 	}
 	endStepDiscover := p.Discover != 0 && p.Fires == game.FiresYourEndStep
 	if slot == PurposeOnTriggered && (p.Scry != 0 || p.Learn != 0 || (p.Discover != 0 && !endStepDiscover) || p.Amass != 0 || p.RingTempts != 0 || p.Populate != 0 || p.Proliferate != 0) {

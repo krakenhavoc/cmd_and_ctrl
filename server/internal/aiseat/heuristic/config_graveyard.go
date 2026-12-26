@@ -192,6 +192,14 @@ type GraveyardConfig struct {
 	// leaves the game with its owner (CR 800.4a; owner_leaves.go,
 	// #7022). On in DefaultConfig.
 	ReanimateLeavesWithOwner bool
+	// ReturnSeesSurveilKill adds, to a returned creature card whose
+	// you_surveil rows deal or drain each opponent at least a live
+	// opponent's life, returnSurveilKillShare × LethalBonus per such
+	// opponent, once the bot has a surveil to make by its next turn
+	// (return_surveil_kill.go, #6699: Whispering Snitch with an opponent at
+	// 1 and Tocasia's Dig Site). On in DefaultConfig; off in
+	// BaselineConfig.
+	ReturnSeesSurveilKill bool
 	// PriceGraveyardToHand prices a graveyard pick whose clause puts the
 	// card, or a duplicate of it, into the bot's hand
 	// (TargetPurpose.ToHand, #7071, graveyard_to_hand.go) at what the
@@ -548,6 +556,8 @@ func graveyardDefaults(c *GraveyardConfig) {
 	c.ReturnReadsNonbasicDiscard = true
 	// #7022: not a card that leaves with the owner the bot kills.
 	c.ReanimateLeavesWithOwner = true
+	// #6699: a returned Whispering Snitch that pings the seat at 1 out.
+	c.ReturnSeesSurveilKill = true
 	// #7071: an opponent's graveyard card coming to the bot's hand.
 	c.PriceGraveyardToHand = true
 	// #7204: a held card's fuel price reads its alternative costs.
@@ -573,6 +583,7 @@ func graveyardBaseline(c *GraveyardConfig) {
 	// #3161: a reanimation target priced as the permanent it becomes.
 	c.PriceReanimation = false
 	c.ReanimateLeavesWithOwner = false
+	c.ReturnSeesSurveilKill = false
 	c.PriceGraveyardToHand = false
 	c.SelfMillWeight = 0
 	c.ActivationReturnsTokenCost = false
