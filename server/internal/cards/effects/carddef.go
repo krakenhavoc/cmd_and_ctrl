@@ -264,7 +264,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		AttachOnlyTo:                      spec.AttachOnlyTo,
 		Modes:                             spec.Modes,
 		Purpose:                           declaredPurpose(spec),
-		Replacements:                      spec.Replacements,
+		Replacements:                      game.WithPreventionReach(spec.Replacements),
 		EntersWithCountersFromCast:        spec.EntersWithCountersFromCast,
 		PrintedKeywords:                   spec.PrintedKeywords,
 		GraveyardManaValue:                spec.GraveyardManaValue,

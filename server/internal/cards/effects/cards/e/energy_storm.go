@@ -28,9 +28,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{effects.CumulativeUpkeep("Energy Storm — cumulative upkeep {1}", "{1}")},
 		Replacements: []game.ReplacementEffect{{
-			Watches:     []game.EventKind{game.EventDealDamage},
-			Prevention:  true, // CR 615.1a — "prevent"; CR 615.12 reads it
-			PreventsAll: true,
+			Watches:         []game.EventKind{game.EventDealDamage},
+			Prevention:      true,                       // CR 615.1a — "prevent"; CR 615.12 reads it
+			PreventionNames: game.PreventionNamesSource, // CR 801.13b
+			PreventsAll:     true,
 			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) bool {
 				if ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || ev.SourceLKI == nil {
 					return false

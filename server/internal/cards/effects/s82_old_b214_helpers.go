@@ -37,8 +37,9 @@ func oldB214DestroyAttachedEquipment(g *game.Game, item *game.StackItem) error {
 // damage of N or less is prevented entirely, larger damage loses N.
 func OldB214PreventOfDamageToEquipped(n int, label string) game.ReplacementEffect {
 	return game.ReplacementEffect{
-		Watches:    []game.EventKind{game.EventDealDamage},
-		Prevention: true, // CR 615.1a
+		Watches:         []game.EventKind{game.EventDealDamage},
+		Prevention:      true,                          // CR 615.1a
+		PreventionNames: game.PreventionNamesRecipient, // CR 801.13b
 		AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {
 			return src != nil && ev.Kind == game.RepEventDamage && ev.DamageAmount > 0 && src.IsAttachedTo(ev.DamageTarget)
 		},
