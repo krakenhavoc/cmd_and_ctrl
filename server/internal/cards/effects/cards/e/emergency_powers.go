@@ -36,15 +36,22 @@ func init() {
 // and, if it was cast in its controller's main phase, the controller may put
 // a permanent card with mana value 7 or less from their hand onto the
 // battlefield. The tuck can pause on a CR 903.9b prompt, so the chain is keyed
-// (Echo of Eons' shape) and carries the controller ahead of the roster.
+// (Echo of Eons' shape) and carries the player the addendum is offered to, or
+// no one, ahead of the roster.
 func emergencyPowers(item *game.StackItem, ctx *effects.Context) error {
 	players := effects.TablePlayers(ctx)
+	// Who the addendum is offered to: nobody unless the spell was cast in
+	// their main phase (a copy wasn't cast, and is gone by the last draw).
+	offer := uuid.Nil
+	if effects.CastInYourMainPhase(ctx) {
+		offer = ctx.Controller()
+	}
 	// Exile the spell first: on the stack it is in nobody's graveyard, so the
 	// order against the shuffles cannot be seen.
 	if err := ctx.Game.ExileCardForEffect(item.SourceCardID); err != nil {
 		return err
 	}
-	return emergencyShuffleEach(ctx.Game, ctx.Controller(), item.SourceCardID, players, players)
+	return emergencyShuffleEach(ctx.Game, offer, item.SourceCardID, players, players)
 }
 
 // emergencyShuffleEach tucks the head player's hand and graveyard into
