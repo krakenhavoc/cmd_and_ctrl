@@ -9428,6 +9428,9 @@ object that entered; Rapid Augmenter, #8128),
 `ExileTopYouMayPlay` (impulse draw from your own library: "exile the
 top N cards of your library; you may play them this turn" or "until the
 end of your next turn"; Stella Lee, Wild Card, #8129),
+`CreaturesYouControlGainUntilEOT` ("creatures you control gain
+<keyword> until end of turn", the set read as it resolves; Ten Wizards
+Mountain, #8089; see "keyword grants" below),
 `UntapThis` ("untap this creature" in a triggered row, the item's
 source while it is still the object that triggered; Thermo-Alchemist,
 #8151),
@@ -9485,6 +9488,20 @@ trigger's body declares its footprint beside its registration with
 declares `FootprintReturnExiled`, #8039), and each one needs
 a case in `effects/tests/ex/footprint_conformance_delayed_test.go`. A
 body that declares none keeps its batches asking.
+
+**Keyword grants (#8089, #8488).** The trigger-order check skips the
+prompt for a batch that grants flying, reach, menace, vigilance, trample,
+first strike, double strike or haste, but only when nothing in play could
+read a keyword. A static says so with `StaticAbility.KeywordBlind`. Statics
+built by `TribalAnthem`, `TribalKeywordGrant`, `KeywordGrant` with a
+`TribeFilter`, `PumpAttached` and `GrantToAttached` get it from the
+registry. One with a closure of your own gets none, and keeps the prompt:
+set `KeywordBlind: true` only if neither `AppliesTo` nor `Apply` reads a
+keyword of any object (Thopter Engineer). A target clause has the same
+field, which `TargetCreature` with no predicate sets.
+`TestKeywordBlindStaticsReadNoKeyword` and
+`TestKeywordBlindClausesReadNoKeyword` give every permanent on a board
+those keywords and fail on a declaration whose answer changes.
 
 **A row that watches only combat damage declares it (#8177).** "Whenever
 ~ deals combat damage to a player" and "whenever one or more creatures

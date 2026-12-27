@@ -40,6 +40,8 @@ func init() {
 			Label:    "Gets +X/+0, where X is the number of other creatures you control with base power 1.",
 			Layer:    game.Layer7PT,
 			SubLayer: game.SubLayer7C_Modify,
+			// It counts creatures by base power, never by a keyword.
+			KeywordBlind: true,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
 				return target.InstanceID == source.InstanceID
 			},

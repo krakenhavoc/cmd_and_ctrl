@@ -8565,3 +8565,65 @@ Holding's unconditional "exile that card from your graveyard" shared the same bo
   Currency Converter and makes the Spirit; Bag of Holding beside Currency Converter on one discard still asks.
 
 **Back-out.** Restoring the two closures brings the prompts back.
+
+## Amendment 2026-12-27 (eighty-fifth) — a keyword grant beside steps that read no keyword (#8089, #8488) · Accepted · S83
+
+Two batches asked for an order that cannot show. Ten Wizards Mountain's chaos roll puts "a +1/+1 counter on up to one
+target creature" beside "creatures you control gain flying until end of turn", which had no footprint (#8089). Offspring's
+token copy of Blade Splicer ("Golems you control have first strike") or Thopter Engineer ("artifact creatures you control
+have haste") stood beside the creature's own enters trigger, and a copy that brings any static was refused (#8488).
+
+A keyword grant commutes with another item when the other neither reads a keyword nor changes who receives the grant.
+A prompt wrongly skipped takes a choice away and one wrongly shown is only an annoyance, so both halves are allow-lists,
+and whatever is on none of them asks.
+
+1. **The keywords** (`combatOnlyGrantKeywords`): flying, reach, menace, vigilance, trample, first strike, double strike,
+   haste. The engine reads them for attacking, blocking, combat damage and summoning sickness, none of which happens while
+   a batch resolves. Left out: deathtouch, lifelink, infect, wither and toxic (a step's damage), indestructible
+   (destruction, state-based actions), hexproof, shroud, protection and ward (targets), persist, undying and every other
+   triggered keyword, and changeling and devoid (types, colours).
+2. **The until-end-of-turn grant** is `FootprintKeywordsOnYourCreatures`, declared by `CreaturesYouControlGainUntilEOT`.
+   Its set is locked in as it resolves (CR 611.2c), so it reads the set of creatures its controller controls, and a
+   creature token entering under that player asks. It writes each member, but that is no tie with steps that only put
+   +1/+1 counters, pump without lowering, or grant more keywords (`keywordTieSteps`).
+3. **The static that arrives with a token copy** is never locked in: it covers what entered before it and after it, so a
+   creature token beside it does not ask. `arrivingKeywordStatics` allows only layer-6 grants of the listed keywords
+   that declare `KeywordBlind`. Flying is not allowed there, because a creature that has flying as it enters is tallied
+   for the turn (`TurnTally.EnteredFliers`), and that depends on the order.
+4. **The other items** (`keywordBlindSteps`) may gain or lose life by a fixed amount, draw, scry, get energy, create
+   tokens, investigate, take the monarchy, or do what item 2 allows. A step not listed asks: damage, destroy, exile, tap,
+   untap, mill, -1/-1 and keyword counters, an intervening "if", a second token copy that brings a static. So does
+   an item the check itself added for a draw or life watcher. A card target must come from one clause that declares
+   `TargetSpec.KeywordBlind`, because "target creature without flying" is checked again on resolution (CR 608.2b).
+5. **The board** (`keywordReaderLocked`): every continuous effect of the layer pass must be known to read no keyword. A
+   static says so with `StaticAbility.KeywordBlind`; `effects.FileDef` sets it on what the shared constructors built, by
+   the code of both closures, so a card file that swaps one loses it. "Loses all abilities", "can't have", granted
+   abilities, a replacement, any Aura on a permanent, and scoped records outside `keywordBlindModKinds` ask. Beside an
+   until-end-of-turn grant, so does any effect in layers 1 to 4 except one that only adds subtypes, since it could change
+   who is a creature or who controls it.
+6. **A player who could leave the game** asks, because permanents and control effects leave with them (CR 800.4a).
+7. **Printed offspring** (`OffspringToken`) now has a footprint, `OffspringCopyOfThis`. It is marked `OnlyIfCast`: the
+   token copy carries the row, but was not cast, so the row never fires for it.
+8. **A legendary offspring source now asks.** The token is legendary too, so the legend rule (CR 704.5j) takes one of the
+   two between the resolutions. The step never declared that and the prompt was skipped, so this case is stricter than it
+   was.
+
+`KeywordBlind`, `Keywords` and `OnlyIfCast` are catalog declarations, not game state: no snapshot, wire or
+closure-field change. Undercity Reaches, the suspend tick that removes the last counter, Takenuma, Golden City, Lorwyn
+Arena and Isle of Vesuva are not covered here.
+
+### Tests
+
+- `effects/tests/to/trigger_independence_keyword_grant_8089_test.go`: the grant beside one probe trigger or board at a
+  time. Each case that no longer asks is played three times (skipped, the offered order, the reverse) and must end in
+  one game. The cases that still ask include three whose two orders are shown to end differently.
+- `effects/tests/to/trigger_independence_offspring_8488_test.go`: the same comparison for Blade Splicer, Thopter
+  Engineer, a printed offspring creature, and printed and granted offspring together; copies and boards that still ask.
+- `effects/tests/p/planes_f003_test.go`: Ten Wizards Mountain's chaos roll, targeting a creature that gains flying and one
+  that does not.
+- `effects/tests/i/keyword_blind_test.go` holds every `KeywordBlind` declaration in the catalog to a board where every
+  permanent gains the listed keywords, and shows that wrong declarations are caught. `footprint_conformance_test.go` has a
+  case for each new primitive.
+
+**Back-out.** Dropping `CreaturesYouControlGainUntilEOT`'s `Footprint` and the `arrivingKeywordStatics` branch brings the
+prompts back.

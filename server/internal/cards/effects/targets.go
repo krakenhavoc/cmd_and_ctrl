@@ -483,7 +483,10 @@ func TargetPlayer(label string, preds ...PlayerPredicate) *game.TargetSpec {
 // TargetCreature — "target creature" narrowed by predicates
 // (NonBlack(), OpponentControls(), PowerLE(2), …).
 func TargetCreature(label string, preds ...CardPredicate) *game.TargetSpec {
-	return BattlefieldSpec("creature", label, And(append([]CardPredicate{Creature()}, preds...)...))
+	spec := BattlefieldSpec("creature", label, And(append([]CardPredicate{Creature()}, preds...)...))
+	// With no predicate it asks only whether the candidate is a creature.
+	spec.KeywordBlind = len(preds) == 0
+	return spec
 }
 
 // TargetPermanent — "target permanent" narrowed by predicates

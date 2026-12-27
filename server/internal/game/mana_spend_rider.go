@@ -766,6 +766,8 @@ func (g *Game) manaRiderContinuousEffectsLocked() []ContinuousEffect {
 		out = append(out, staticContinuousEffect{
 			ability: StaticAbility{
 				Layer: Layer6Ability,
+				// One fixed creature gains haste, whatever it has.
+				KeywordBlind: true,
 				AppliesTo: func(target *Card, _ *Game, _ *Card) bool {
 					return target != nil && target.InstanceID == id
 				},
