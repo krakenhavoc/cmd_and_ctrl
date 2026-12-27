@@ -1411,6 +1411,25 @@ describe("building a deck", () => {
     expect(help).not.toContain("There is no timer");
   });
 
+  it("says a deck is short of lands, and still lets it be submitted (#8771)", async () => {
+    const pool = Array.from({ length: 45 }, (_, i) => ({
+      id: `b${i}`,
+      name: `Bear ${i}`,
+      colors: ["G"],
+      mana_cost: "{1}{G}",
+      mana_value: 2,
+      type_line: "Creature",
+    }));
+    const c = await room(building({ pool }));
+    const status = () => text(c.querySelector('[data-testid="draft-build-status"]'));
+    expect(status()).toBe(
+      "45 cards, but only 0 lands. Add basic lands before you submit, or submit it as it is.",
+    );
+    expect(button(c, L.draftSubmitDeck).disabled).toBe(false);
+    click(button(c, L.draftUseSuggestion));
+    expect(status()).toMatch(/Ready to submit\.$/);
+  });
+
   it("moves a card with a click, adds basics with the steppers, and submits the deck", async () => {
     const c = await room(building());
     // Each card is a button named for what a click does and for the card.
