@@ -51,13 +51,7 @@ func init() {
 				c.Power += g.TimesAttackedThisTurn(target.InstanceID)
 			},
 		}},
-		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventETB, effects.AllOf(effects.LandEnteredUnderYourControl, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				return source != nil && effects.B14InYourMainPhase(g, source.Controller)
-			}),
-				"Moraug, Fury of Akoum — additional combat phase, untap all creatures you control",
-				moraugExtraCombat),
-		},
+		Triggered: []game.TriggeredAbility{moraugLandfall()},
 	})
 }
 
@@ -72,3 +66,19 @@ var moraugExtraCombat = func() effects.Effect {
 	}
 	return effects.Do(a)
 }()
+
+// moraugLandfall is "landfall — whenever a land you control enters, if
+// it's your main phase, there's an additional combat phase after this
+// phase". It declares the landfall filter as data (game.EntryWatch, as
+// effects.Landfall does), so the trigger-order check reads that it
+// doesn't react to a token or a creature entering (#8721); the main-phase
+// "if" only narrows it further.
+func moraugLandfall() game.TriggeredAbility {
+	t := effects.On(game.EventETB, effects.AllOf(effects.LandEnteredUnderYourControl, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		return source != nil && effects.B14InYourMainPhase(g, source.Controller)
+	}),
+		"Moraug, Fury of Akoum — additional combat phase, untap all creatures you control",
+		moraugExtraCombat)
+	t.EntryWatch = game.EntryWatch{Land: true, YourControl: true}
+	return t
+}

@@ -9435,3 +9435,37 @@ No snapshot, wire or closure-field change.
   keywords, declare the source written and emit nothing.
 
 **Back-out.** Restoring the twelve closures brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-eighth) — a step kind for adding phases (#8721) · Accepted · S75
+
+The trig101 audit played a Forest beside each of the catalog's 224 landfall cards and 17 common landfall cards. Moraug,
+Fury of Akoum asked beside every partner, 103 prompts, more than any other card: "The game can't yet compare Moraug's
+trigger with the others". Its row is `effects.Do(ExtraCombatAfterThisPhase with AtThatCombat)`, and
+`effects.AddPhases` declared no footprint.
+
+1. **`FootprintAddPhases`, a new step kind.** `AddPhases.Footprint` declares it, with `FootprintStep.Phases` naming the
+   anchor, the phases in printed order and the body of the delayed trigger bound to the first added combat
+   (`AtThatCombat`). An `AddPhases` with a rule bound to that combat (`DuringThatCombat`,
+   `ThoseCreaturesThatCombat`), or a delayed trigger that carries more than its label and body, declares none. The step
+   changes only the turn's plan, which no other described step reads, and the delayed trigger waits for that combat.
+   It reads and writes no object and emits `EventPhasesAdded`, which the reactor rule reads.
+2. **Two items that add phases conflict** (`phasesConflict`) unless their `Phases` are equal and they have one
+   controller. The most recently added phase comes first (CR 500.8), so two different additions run in an order the
+   batch decides. Two Moraug triggers add two combats, each with its own untap, which are interchangeable.
+3. **Moraug's landfall declares its entry filter** (`EntryWatch{Land, YourControl}`, as `effects.Landfall` does). Its
+   `AllOf` with the main-phase "if" had hidden it, so Tireless Tracker's Clue read as a land it might react to.
+
+Still asks: Moraug beside another extra-combat item with a different rider or anchor, or another player's.
+
+No snapshot, wire or closure-field change: `Phases` is a new field of a footprint step, which is never stored.
+
+### Tests
+
+- `effects/tests/to/trigger_order_moraug_8721_test.go`: Moraug beside Tireless Tracker, Lotus Cobra, Tatyova or a second
+  Moraug gives no prompt, and each Moraug trigger still adds a combat with an untap bound to it. On the base each asked.
+- `game/add_phases_footprint_test.go`: equal additions under one controller don't conflict; a different rider, no rider,
+  a combat and a main, or another player's do.
+- `effects/tests/ex/footprint_conformance_test.go`: the `AddPhases` cases (Moraug's and Relentless Assault's) add to
+  the turn plan, bind the untap, emit only what they declare, and declare no object.
+
+**Back-out.** Dropping `AddPhases.Footprint`, the step kind and Moraug's `EntryWatch` brings the prompts back.

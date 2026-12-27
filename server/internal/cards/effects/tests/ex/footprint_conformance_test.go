@@ -185,6 +185,11 @@ type conformanceCase struct {
 	// and emits no event (GrantNextSpellPromise, #8581): the probe proves
 	// it did something by the new promise.
 	promises bool
+	// addsPhases is the number of phases an AddPhases case adds to the
+	// turn (#8721); with a rider, one delayed trigger is bound to the
+	// first added combat. main puts the game in a main phase first.
+	addsPhases int
+	main       bool
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -433,6 +438,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 		Keys: []string{"clavileno-first-of-the-blessed/demon-dies"}, Label: "probe Demon"}, target: true, becomes: true},
 	"TapChosenTargetAndFreeze": {step: effects.TapChosenTargetAndFreeze{Label: "probe freeze"}, target: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
+	// #8721: Moraug's "after this phase, there is an additional combat
+	// phase; at the beginning of that combat, untap all creatures you
+	// control", and the bare extra combat.
+	"AddPhases": {step: effects.AddPhases{Anchor: game.PhaseAnchor{Kind: game.AnchorThisPhase}, Kinds: []game.PhaseKind{game.PhaseKindCombat},
+		AtThatCombat: &effects.ScheduleDelayedTrigger{Label: "Footprint conformance — untap", Body: effects.UntapAllYouControlAtThatCombatBody}}, addsPhases: 1},
+	"AddPhases:combat-and-main":      {step: effects.ExtraCombatAndMainAfterThisMain(), addsPhases: 2, main: true},
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
 	"DamageAttackedPlayer:defending": {step: effects.DamageAttackedPlayer{N: 2, ToDefendingPlayer: true}, attacked: true},
 	"EachOpponentLosesLife":          {step: effects.EachOpponentLosesLife{N: 2}},
@@ -1132,6 +1143,9 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 					Event: game.Event{Kind: game.EventLTB, CardID: dead, LastKnownController: opp.ID, LastKnownTypes: []string{"Creature"}},
 				}
 			}
+			if c.main {
+				effectstest.ToMain(t, g)
+			}
 			steps, ok := effects.StepFootprints(c.step)
 			if !ok {
 				t.Fatalf("the case's %s declares no footprint: give it fields that do", name)
@@ -1167,7 +1181,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				return [2]int{}
 			}
-			var delayed int
+			var delayed, plan int
 			if c.board != nil {
 				c.board(g, me)
 			}
@@ -1179,6 +1193,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				before = captureConformance(g)
 				events = len(g.Events)
 				delayed = len(g.DelayedTriggers)
+				plan = len(g.TurnPlan)
 				powerBefore = power()
 				targetPTBefore = targetPower()
 				applyErr = c.step.Apply(effects.NewContext(g, item))
@@ -1366,6 +1381,25 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				}
 				if !decl.Writes[item.Targets[0].ID] {
 					t.Error("the step changes its target and does not declare it written")
+				}
+			case c.addsPhases > 0:
+				if len(g.TurnPlan) <= plan {
+					t.Fatalf("the turn plan has %d steps, %d before: the probe added no phase, so it proves nothing", len(g.TurnPlan), plan)
+				}
+				if a, ok := c.step.(effects.AddPhases); ok {
+					want := 0
+					if a.AtThatCombat != nil {
+						want = 1
+					}
+					if got := len(g.DelayedTriggers) - delayed; got != want {
+						t.Fatalf("queued %d delayed triggers, want %d", got, want)
+					}
+					if want == 1 && g.DelayedTriggers[len(g.DelayedTriggers)-1].OnPhaseID == 0 {
+						t.Error("the delayed trigger is bound to no added combat")
+					}
+				}
+				if len(decl.Writes) > 0 || len(decl.Reads) > 0 {
+					t.Errorf("adding phases declares objects: reads %v, writes %v", decl.Reads, decl.Writes)
 				}
 			case c.died:
 				if len(emitted) > 0 {

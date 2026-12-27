@@ -1060,6 +1060,11 @@ type FootprintStep struct {
 	// ManaCost is the cost of a FootprintMayPayMana step ("{1}{U}",
 	// #8508).
 	ManaCost string
+	// Phases is what a FootprintAddPhases step adds and where, with the
+	// delayed trigger bound to its first added combat, as one string
+	// (effects.AddPhases' Footprint, #8721). Two such steps commute only
+	// when theirs are equal.
+	Phases string
 }
 
 // FootprintTokenOf describes a token template for a FootprintStep.
@@ -1388,6 +1393,10 @@ type triggerAccess struct {
 	// comes into the game (#8403). tokenStep is set while a token step
 	// emits.
 	nonTokenZoneMove, tokenStep bool
+	// phases are the FootprintAddPhases steps' Phases (#8721): the
+	// additional phases the item adds after this one, and what is bound
+	// to them.
+	phases []string
 }
 
 // minusCountersSpareLocked reports whether n -1/-1 counters put on the
@@ -2266,6 +2275,9 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	}
 	if a.monarch && b.monarch {
 		return triggerOrderWhy{reason: TriggerOrderReasonMonarch}
+	}
+	if phasesConflict(a, b) {
+		return triggerOrderWhy{reason: TriggerOrderReasonRules, card: g.whyCardNameLocked(a.source)}
 	}
 	// b sends its card to the battlefield or to hand by its controller's
 	// experience counters, read as it resolves (#8581), and a gives a
@@ -3212,7 +3224,7 @@ func footprintReveals(steps []FootprintStep) bool {
 			FootprintWardTax, FootprintAddMana, FootprintEventAttackerDamagesController, FootprintProliferate,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource:
+			FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
 			// A copied spell or creature is public; what its token's entry
 			// does is in the steps as folded.
 		case FootprintCreateTokenCopyOfTarget:
@@ -3267,7 +3279,7 @@ func footprintDecides(steps []FootprintStep) bool {
 			FootprintExileEventAttacker, FootprintEventAttackerDamagesController, FootprintExileBottomEachOpponent,
 			FootprintPumpOtherAttackers, FootprintSubjectDamagesTarget,
 			FootprintSwitchTargetsPT, FootprintBasePTTargets, FootprintExileDeadCard,
-			FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource:
+			FootprintDamagedPlayerExilesTop, FootprintExileTopEachPlayer, FootprintRemoveCounterFromSource, FootprintCopyTriggeringSpell, FootprintCreateTokenCopyOfSource, FootprintAddPhases:
 		case FootprintAddMana:
 			// The colour of "one mana of any color" is picked as it
 			// resolves; mana of a fixed colour is no choice (#8463).
@@ -4612,6 +4624,8 @@ func (g *Game) addFootprintStepLocked(a *triggerAccess, t *StackItem, s Footprin
 		return g.addTargetPTLocked(a, s, targets)
 	case FootprintExileDeadCard:
 		return g.addExileDeadCardLocked(a, t)
+	case FootprintAddPhases:
+		return addPhasesStep(a, s)
 	case FootprintPumpSource, FootprintDoubleSourcePower:
 		// resolveProwess: nothing for a source that left, or left and
 		// came back as a new object (CR 400.7); otherwise a layer-7c
