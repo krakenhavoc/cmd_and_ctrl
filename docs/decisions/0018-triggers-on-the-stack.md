@@ -8799,3 +8799,46 @@ others".
   `GrantNextSpellPromise`, with `graveyardTarget` and `promises` probes.
 
 **Back-out.** Dropping the two `Footprint` methods brings the prompts back.
+
+## Amendment 2026-12-27 (ninety-first) — battle cry and melee with footprints, two pumps of one creature, and block assignments (#8683) · Accepted · S75
+
+The trig97 audit (#8683) put pairs of catalog attack and block triggers on four-seat boards and declared the combat.
+Battle cry asked beside every other trigger, as "The game can't yet compare Accorder Paladin's trigger with the
+others": 9 of its 12 pairs, including two battle cries and battle cry beside exalted or melee. Two attacking bushido
+creatures that were blocked asked "Something else in play is keeping track of Numai Outcast".
+
+1. **Battle cry is a step.** `effects.BattleCry` and Hero of Bladehold's battle cry are
+   `Do(OtherAttackersGetUntilEOT{Power: 1})`, the step Demolisher Spawn declares (`FootprintPumpOtherAttackers`,
+   eighty-eighth amendment). The labels are the ones they had. Syr Joshua and Syr Saxon's granted battle cry pumps
+   every attacker but the one that triggered it, not its source, and stays a closure.
+2. **Melee is keyed.** `melee/pump` declares `FootprintPumpObject`, as exalted's body does. Its count is read from
+   this combat's attack records. No item adds one (a creature put onto the battlefield attacking is no record), and
+   a player who leaves the game stays in `Seats`, so the count can't change between two resolutions.
+3. **Two pumps of one creature commute.** "A tie on one object asks" now skips an object both items pump when every
+   step of each is `FootprintPumpSource`, `FootprintPumpObject` or `FootprintPumpOtherAttackers` (`pumpsCommuteOn`).
+   Those steps declare only a pump that is not negative, so each adds a +N/+N in layer 7c, which sums the same in
+   either order (CR 613.4c), kills nothing and emits no event. Doubling a power, a counter, a pump of a creature whose
+   own statics shape the rules, and an item that does anything else keep the tie. Without this, two battle cries
+   with any third attacker, and battle cry beside melee, still asked "These triggers both change …".
+4. **A block assignment is no ripple.** `BlockingTarget` and `AlsoBlocking` join the damage records #7455 set aside
+   (`recordOnlyCardFields`). They name the attackers a creature blocks, and nothing about them changes between two
+   resolutions when an item pumps, counters or moves that attacker. An item that reads who blocks whom declares that
+   read itself.
+
+What still asks: battle cry beside tokens that enter attacking (Hero of Bladehold's Soldiers, Adeline, myriad), which
+are pumped only if they enter first; annihilator, whose sacrifices keep asking by the owner's decision on #8083;
+rampage and flanking, which have no footprint yet.
+
+### Tests
+
+- `effects/tests/to/trigger_order_combat_8683_test.go`: two battle cries with a third attacker, battle cry beside
+  melee and beside exalted, and two blocked attackers' pumps (bushido, Viashino Weaponsmith, Tin Street Cadet's
+  token) give no prompt, and each creature ends with the power both triggers give it. At a Two-Headed Giant table the
+  active seat's two battle cries pump the teammate's attacker, and the team's batch (CR 805.7) asks nothing. Battle
+  cry beside Hero of Bladehold or Adeline still asks, the teammate's Adeline included, and the suggestion makes the
+  tokens first. On the base every no-prompt case asked.
+- `game/trigger_pumps_commute_8683_test.go`: the commute holds only for pump-only items on a creature both pump.
+- `game/trigger_footprint_keyed_test.go`: a conformance case for `melee/pump`.
+
+**Back-out.** Restoring the closures, dropping the `melee/pump` row, `pumpsCommuteOn` and the two fields brings the
+prompts back.

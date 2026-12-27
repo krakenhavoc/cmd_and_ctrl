@@ -763,6 +763,16 @@ var keyedBodyFootprints = map[string][]FootprintStep{
 	// same object on the battlefield, writes only a +1/+1 pinned to it,
 	// and registering the record emits no event (trig60).
 	exaltedPumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
+	// CR 702.121a: "it gets +1/+1 until end of turn for each opponent you
+	// attacked with a creature this combat" (resolveMeleeLocked), for the
+	// melee creature pinned in Params.Object. The count is read from this
+	// combat's attack records, which no item on the stack adds to (a
+	// creature put onto the battlefield attacking is no record) and which
+	// keep a player who has left the game, so like exalted it reads only
+	// whether that creature is still the same object on the battlefield
+	// and writes only a +N/+N pinned to it (#8683). Melee beside battle
+	// cry, or beside another described pump, then asks for no order.
+	meleePumpBody.key: {{Kind: FootprintPumpObject, N: 1}},
 	// CR 702.93a, CR 702.79a: "return it to the battlefield under its
 	// owner's control with a +1/+1 [-1/-1] counter on it"
 	// (resolveDiesReturn), and Hound of Urabrask's oildying (#8284).
@@ -2034,9 +2044,13 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 	if (b.graveyardReads && graveyardConditionSees(a)) || (b.graveyardGrowOnly && g.graveyardMayShrinkLocked(a, b.controller)) {
 		return triggerOrderWhy{reason: TriggerOrderReasonCondition, card: g.whyCardNameLocked(b.source)}
 	}
-	// A tie on one object asks, whatever the two do to it.
+	// A tie on one object asks, whatever the two do to it, unless both
+	// only pump it (pumpsCommuteOn).
 	for _, id := range sortedIDs(a.writes) {
 		if b.writes[id] || b.reads[id] {
+			if pumpsCommuteOn(a, b, id) {
+				continue
+			}
 			return triggerOrderWhy{reason: TriggerOrderReasonObjectTie, card: g.whyCardNameLocked(id), both: b.writes[id]}
 		}
 	}
@@ -2086,6 +2100,40 @@ func (g *Game) accessesConflictLocked(a, b *triggerAccess, eliminable map[uuid.U
 		}
 	}
 	return triggerOrderWhy{}
+}
+
+// pumpOnlySteps are the steps that do nothing but give a creature a
+// positive +N/+N until end of turn (each declares itself only for a pump
+// that is not negative): a layer-7c record that emits no event. Doubling
+// a power is not one: it reads the power it doubles.
+var pumpOnlySteps = map[FootprintKind]bool{
+	FootprintPumpSource: true, FootprintPumpObject: true, FootprintPumpOtherAttackers: true,
+}
+
+// pumpOnlyAccess reports an item whose every step is a pumpOnlySteps step.
+func pumpOnlyAccess(a *triggerAccess) bool {
+	if len(a.steps) == 0 || a.rules || len(a.countersOn) > 0 {
+		return false
+	}
+	for _, s := range a.steps {
+		if !pumpOnlySteps[s.Kind] {
+			return false
+		}
+	}
+	return true
+}
+
+// pumpsCommuteOn reports two items that both only pump id (#8683): two
+// battle cries pumping the same third attacker, battle cry and melee on the
+// melee creature, exalted beside a pump of the lone attacker. Each adds a
+// +N/+N in layer 7c, which adds the same whichever is applied first (CR
+// 613.4c), and neither reads the creature but to find it: a positive pump
+// kills nothing between them and registers no event, and a pump of a
+// creature whose own abilities shape the rules (pumpRules) or a power read
+// elsewhere is handled by the rules above. So the order leaves the same
+// creature in either case.
+func pumpsCommuteOn(a, b *triggerAccess, id uuid.UUID) bool {
+	return a.pumped[id] && b.pumped[id] && pumpOnlyAccess(a) && pumpOnlyAccess(b)
 }
 
 // boardConditionSees reports whether what a does can change a board
@@ -5592,7 +5640,7 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 	return false
 }
 
-// damageRecordCardFields are the Card fields that only record damage
+// recordOnlyCardFields are the Card fields that only record damage
 // already dealt: whom the card has dealt damage to, and which sources
 // dealt the damage marked on it. Such a record names an object without
 // following it: changing the object, or moving it, neither changes the
@@ -5600,15 +5648,25 @@ func (g *Game) writtenObjectsRippleLocked(written map[uuid.UUID]bool) bool {
 // the check cannot describe, or a rules slot that makes the board opaque).
 // So it is no ripple. Before #7455 a creature that had once attacked Ral,
 // Crackling Wit made every later loyalty counter on him ask.
-var damageRecordCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true}
+//
+// A block assignment is the same (#8683): BlockingTarget and AlsoBlocking
+// name the attackers a creature blocks, and pumping one of them, putting a
+// counter on it or even moving it changes nothing the assignment does
+// between two resolutions. Whatever reads who blocks whom (rampage's
+// count, Gang of Elk's) declares that read itself. Before this, every batch of two
+// different items that touched a blocked attacker asked, because the
+// creature blocking it named it: two bushido triggers of attackers, or a
+// "whenever this becomes blocked" pump beside another trigger.
+var recordOnlyCardFields = map[string]bool{"DealtDamageThisGame": true, "MarkedBySource": true,
+	"BlockingTarget": true, "AlsoBlocking": true}
 
 // cardMentionsAnyID is mentionsAnyID over a card's fields, less
-// damageRecordCardFields.
+// recordOnlyCardFields.
 func cardMentionsAnyID(c *Card, ids map[uuid.UUID]bool, seen map[uintptr]bool) bool {
 	v := reflect.ValueOf(c).Elem()
 	ty := v.Type()
 	for i := 0; i < v.NumField(); i++ {
-		if !damageRecordCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
+		if !recordOnlyCardFields[ty.Field(i).Name] && mentionsAnyID(v.Field(i), ids, seen) {
 			return true
 		}
 	}
