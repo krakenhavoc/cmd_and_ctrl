@@ -2695,8 +2695,8 @@ answer for every table — so the client fetches it once.
   "tiers": [
     { "tier": "random", "label": "Random", "description": "…", "available": true },
     { "tier": "heuristic", "label": "Heuristic", "description": "…", "available": true },
-    { "tier": "assisted", "label": "Assisted (experimental)", "description": "…", "available": false, "reason": "needs a model: set CMDCTRL_OPENAI_ENDPOINT … or CMDCTRL_ANTHROPIC_API_KEY …" },
-    { "tier": "strong", "label": "Strong (experimental)", "description": "…", "available": false, "reason": "needs a model: …" }
+    { "tier": "assisted", "label": "Assisted (experimental)", "description": "…", "available": false, "reason": "this server has no AI model for them to use" },
+    { "tier": "strong", "label": "Strong (experimental)", "description": "…", "available": false, "reason": "this server has no AI model for them to use" }
   ],
   "decks": [
     { "id": "mono-red-aggro", "name": "Forge and Fury", "description": "aggro — …", "colors": ["R"], "commander": "Purphoros, God of the Forge",
@@ -2790,7 +2790,7 @@ The player-facing form names a curated deck from `GET /bot/options`:
 {
   "tier": "random",
   "deck": "mono-red-aggro",
-  "name": "Bot 1"            // optional; defaults to "Bot N"
+  "name": "Bot 1"            // optional; defaults to "Bot N". One already used at the table is changed to a free one
 }
 ```
 
