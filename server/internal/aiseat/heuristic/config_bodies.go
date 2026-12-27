@@ -704,6 +704,14 @@ type BodyConfig struct {
 	// `heuristic-without:CounterWarByStake`) a counter war is always
 	// fought, whatever it is over.
 	CounterWarByStake bool
+	// CounterWarGuardsLethal never keeps a counter that would protect a
+	// spell the bot cast this turn as its lethal line (lethalLine) from
+	// an opponent's counter (counter_war_lethal.go, #6770 / bot241: an
+	// Overrun that killed a seat, Force of Negation'd while Counterspell
+	// was held for +3.00). Off (the baseline and the arena's
+	// `heuristic-without:CounterWarGuardsLethal`) the war is priced by
+	// the spell's stake alone.
+	CounterWarGuardsLethal bool
 	// AnimateNeedsUntapped declines an ability that makes its own mana
 	// source a creature until end of turn when the source is tapped or has
 	// to tap to pay for it (animate_self_paid.go, #7632). Off (the baseline
@@ -1166,6 +1174,7 @@ func bodyDefaults(c *BodyConfig) {
 	c.CounterHoldActivatesLoyalty = true
 	// #8483: and a counter war is fought only over a spell worth it.
 	c.CounterWarByStake = true
+	c.CounterWarGuardsLethal = true
 	// #6612: a buff Aura is worth a share of its host.
 	c.ShareAuraBenefit = true
 	c.AnimateNeedsUntapped = true
@@ -1351,6 +1360,7 @@ func bodyBaseline(c *BodyConfig) {
 	c.CounterWaitBaitsPair = false
 	c.CounterHoldActivatesLoyalty = false
 	c.CounterWarByStake = false
+	c.CounterWarGuardsLethal = false
 	c.AnimateNeedsUntapped = false
 	c.PriceLandAnimation = false
 	// #4976: a pump of the announced X was a benefit with no amount.
