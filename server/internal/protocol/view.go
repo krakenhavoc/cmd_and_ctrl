@@ -3193,7 +3193,7 @@ type StackItemView struct {
 	FirstResolutionsUpTo int             `json:"first_resolutions_up_to,omitempty"`
 	ResolvedThisTurn     int             `json:"resolved_this_turn,omitempty"`
 	Targets              []TargetRefView `json:"targets,omitempty"`
-	Modes       []int           `json:"modes,omitempty"`
+	Modes                []int           `json:"modes,omitempty"`
 	// ModeLabels is the oracle bullet of each chosen mode, in
 	// printed (resolution) order and with repeats — what "modes: 0, 2" used to
 	// make the table guess. The caster's hand card is gone by the
