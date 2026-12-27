@@ -8651,4 +8651,67 @@ draws when an emerged creature enters. The audit's own seeds were not replayed: 
   holds each `WhileOwnCounter` static to "the same at one counter as at seven".
 - `footprint_conformance_test.go`: a case for each new primitive; the copy is resolved before the board is compared.
 
+## Amendment 2026-12-27 (eighty-seventh) — Uro's sacrifice and land drop, and Clavileño's Demon, with footprints (#8572) · Accepted · S75
+
+The data116 audit (#8572) found Uro, Titan of Nature's Wrath asking for the order of its own two triggers on every hard
+cast (11601000 t7 and t8, 11601002 t8, 11601003 t5), and Clavileño, First of the Blessed asking beside Glass-Cast Heart's
+Blood token (11600102 t5, 11600103 t5). Three closures declared nothing: "sacrifice it unless it escaped", "you may put a
+land card from your hand onto the battlefield", and "becomes a Demon … It gains …". Smothering Tithe, the issue's other
+row, is not here: another player's payment is an open owner question.
+
+1. **`FootprintSacrificeSourceUnlessEscaped`.** The source, while its controller controls it and it did not escape (CR
+   702.138b; how it was cast is fixed, CR 400.7d). A sacrifice of that one permanent. The card it puts into a graveyard is
+   recorded as `buries`, not as a touched card zone: it ties only with an item that touches a graveyard
+   (`footprintSparesGraveyard`, an allow-list), so a scry or a draw beside it does not ask.
+2. **`FootprintPutLandFromHand`** (`put_land_footprint.go`). The land is picked as the item resolves, and may be the card
+   the item just drew. The check reads every land in that player's **hand and library together**, as the forty-second
+   amendment's hidden pool does, so whether a prompt appears tells the table about a deck and never about a hand. The
+   step is described while each of those lands is one the check can read:
+   - A land's own "when this enters" trigger goes on the stack above the items still waiting, so it resolves straight
+     after the land's item in every order, and is folded into that item. Folded steps are a token, life, a scry, a
+     surveil, a returned land (`FootprintReturnLandYouControl`) and Field of the Dead's "if" (`FootprintCondLands`).
+   - "Enters tapped", a shockland's life and a count or type of lands you control are read (`landReads`).
+   - Anything else keeps the prompt. Mortuary Mire can target the Uro that was just sacrificed, Rivendell enters untapped
+     only beside a legendary creature, High Market could eat Uro first. So do an "as this enters" choice, a targeted or
+     modal entry trigger, a second copy of a legendary land you control, and a static that adds a card type.
+   - The land enters after everything its own item did, so its other triggers count only against other items' events
+     (`landWatches`). A landfall row already on the battlefield is still a reactor: Uro beside Tatyova asks.
+   - The pick can follow a card another item draws or shows, so such a batch asks (`handPick`).
+3. **`FootprintGrantTargets`.** Clavileño's one record on its target: a write of the target and no event. A count of a
+   creature type another item reads ties with it (`grantsTypes`).
+4. **Hand sizes.** `playerConditionSees` held a draw to be the only step that changes a hand. The land drop lowers one, and
+   a bounce land or a "return target … to its owner's hand" raises one, so those record it (`handMoves`) and an "if" that
+   counts a hand sees it.
+
+5. **The Ring.** `boardTypeChangesLocked` took the Ring emblem's "your Ring-bearer is legendary" (CR 701.54c) for a static
+   that could change the type line of anything entering. A permanent that enters is a new object nobody chose (CR 400.7),
+   so the emblem is read past. This also quiets token batches on any table with a Ring.
+
+The rows that share the steps change with them: Phlage's sacrifice, the bounce lands, and every trigger built on
+`MayPutALandFromHand` alone (Burgeoning, Chulane's second clause). Keys, labels and purposes are unchanged. As elsewhere in
+this ADR, what a player could do with priority between two of the items is set aside. No snapshot, wire or closure-field
+change.
+
+### Measured
+
+60 all-heuristic games on each build (a table with the stock Simic deck, and the four Lost Caverns precons), same seeds.
+Prompts fell from 461 to 453. Uro's own pair asked 30 times on both: that deck is built on landfall and sits beside an
+aristocrats deck, so each prompt but one now names a real or possible watcher (Tatyova, Field of the Dead, Icetill
+Explorer, Syr Konrad, Blood Artist) where it said "can't yet compare". The other is an aristocrats seat that took Uro and
+runs Urborg, Tomb of Yawgmoth. The gain is for a deck without such a watcher in play. Three of the 30 name Wurmcoil Engine,
+which only sees its own death: setting such a row aside is left for later. Clavileño beside Glass-Cast Heart no longer
+asks; its other prompts wait on the other row (Carmen, Majestic Heliopterus, Redemption Choir) or a watcher.
+
+### Tests
+
+- `footprint_conformance_test.go`: a case for each step and for the lands "if", including a shockland with its life paid.
+- `trigger_independence_uro_clavileno_8572_test.go`: for ten lands (a basic, Breeding Pool, Hinterland Harbor, Dreamroot
+  Cascade, Rejuvenating Springs, Temple of Mystery, Simic Growth Chamber, Path of Ancestry, City of Brass, Field of the
+  Dead) both orders are played and give the same game, and Uro's pair does not ask. Mortuary Mire and Rivendell give two
+  different games, and ask from the hand and from the library alike. Every nonbasic land of the stock Simic deck is
+  described. High Market, Elemental Bond, Tatyova and Life and Limb still ask; an escaped Uro beside Blood Artist, and
+  Uro beside an opponent's The Ring, do not. Clavileño beside Glass-Cast Heart gives no prompt, the Vampire is a Demon
+  and leaves its token; beside a counter on the same Vampire it still asks.
+- `trigger_hand_moves_test.go`: a hand-size "if" sees a land leave or join that hand, in the direction that can break it.
+
 **Back-out.** Restoring the closures brings the prompts back.

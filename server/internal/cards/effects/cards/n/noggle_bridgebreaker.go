@@ -21,8 +21,7 @@ func init() {
 		Name:         "Noggle Bridgebreaker",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters("Noggle Bridgebreaker — return a land you control", effects.Do(effects.ReturnOneYouControl{
-				Match:    effects.MatchLand,
+			effects.WhenThisEnters("Noggle Bridgebreaker — return a land you control", effects.Do(effects.ReturnALandYouControl{
 				Question: "Noggle Bridgebreaker — return a land you control to its owner's hand",
 			})),
 		},

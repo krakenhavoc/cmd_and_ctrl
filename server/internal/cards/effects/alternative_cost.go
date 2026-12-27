@@ -675,13 +675,7 @@ func EscapeWithCounters(cost string, n, counters int) game.AlternativeCost {
 // the cost, and a Titan put onto the battlefield without being cast
 // at all is sacrificed too.
 func SacrificeThisUnlessItEscaped(cardName string) game.TriggeredAbility {
-	return WhenThisEnters(cardName+" — sacrifice it unless it escaped", func(g *game.Game, item *game.StackItem) error {
-		ctx := NewContext(g, item)
-		if !OnBattlefield(g, item.SourceCardID) || ctx.Escaped() {
-			return nil
-		}
-		return SacrificePermanent{Target: item.SourceCardID}.Apply(ctx)
-	})
+	return WhenThisEnters(cardName+" — sacrifice it unless it escaped", Do(SacrificeThisUnlessItEscapedStep{}))
 }
 
 // numberWord spells a small count the way an oracle line does —

@@ -327,3 +327,19 @@ func (c CondBoard) Holds(ctx *Context) bool { return c.Test != nil && c.Test(ctx
 func (c CondBoard) Condition() (game.FootprintStep, bool) {
 	return CondStep(game.FootprintCondBoard, 0), c.Test != nil
 }
+
+// CondLands is an intervening "if" about the lands the item's controller
+// controls and nothing else (Field of the Dead's seven names): Test may
+// read only those lands, through the layers. A CondBoard that narrow says
+// so, so an item that changes no land doesn't conflict with it.
+type CondLands struct {
+	// Name says what it checks, for a reader of the card file.
+	Name string
+	Test func(ctx *Context) bool
+}
+
+func (c CondLands) Holds(ctx *Context) bool { return c.Test != nil && c.Test(ctx) }
+
+func (c CondLands) Condition() (game.FootprintStep, bool) {
+	return CondStep(game.FootprintCondLands, 0), c.Test != nil
+}

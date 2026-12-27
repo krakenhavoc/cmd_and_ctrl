@@ -98,6 +98,11 @@ type conformanceCase struct {
 	// proves it did something by the source's restrictions, and holds it
 	// to declaring the source written.
 	restricts bool
+	// becomes is a step that registers a type and ability record on its
+	// target and emits no event (TheTargetBecomesAndGains, #8572): the
+	// probe proves it did something by the target being a Demon, and holds
+	// it to declaring the target written.
+	becomes bool
 	// board seeds permanents before the probe, outside the write lock
 	// (the seeding helpers take it): Cordial Vampire's Vampires (#8298).
 	board func(g *game.Game, me *game.Player)
@@ -291,7 +296,25 @@ var footprintConformanceCases = map[string]conformanceCase{
 
 	// #8578: Rapid Augmenter's "can't be blocked this turn" and Junk
 	// Winder's tap.
-	"ThisRestrictedThisTurn":   {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	"ThisRestrictedThisTurn": {step: effects.ThisRestrictedThisTurn{Restrictions: game.CantBeBlocked, Label: "probe unblockable"}, restricts: true},
+	// #8572: Uro's sacrifice and land drop, a bounce land's return, and
+	// Clavileño's Demon grant.
+	"SacrificeThisUnlessItEscapedStep": {step: effects.SacrificeThisUnlessItEscapedStep{}},
+	"PutFromHandOntoBattlefield": {step: effects.MayPutALandFromHand("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Forest", "Basic Land — Forest", "")
+	}},
+	"PutFromHandOntoBattlefield:tapped": {step: effects.MayPutALandFromHandTapped("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Forest", "Basic Land — Forest", "")
+	}},
+	// A shockland, its 2 life paid.
+	"PutFromHandOntoBattlefield:shockland": {step: effects.MayPutALandFromHand("Conformance"), board: func(_ *game.Game, me *game.Player) {
+		effectstest.HandCardForTest(me, "Breeding Pool", "Land — Forest Island", effectstest.OracleByName("Breeding Pool"))
+	}},
+	"ReturnALandYouControl": {step: effects.ReturnALandYouControl{Question: "Conformance — return a land you control to its owner's hand"}, board: func(g *game.Game, me *game.Player) {
+		effectstest.PushCatalogPermanent(g, me.ID, "Forest", "Basic Land — Forest", "", false)
+	}},
+	"TheTargetBecomesAndGains": {step: effects.TheTargetBecomesAndGains{Subtype: "Demon",
+		Keys: []string{"clavileno-first-of-the-blessed/demon-dies"}, Label: "probe Demon"}, target: true, becomes: true},
 	"TapChosenTargetAndFreeze": {step: effects.TapChosenTargetAndFreeze{Label: "probe freeze"}, target: true},
 	// #8089: Agyrem's "return it at the beginning of the next end step".
 	"ScheduleForTheDeadCard":         {step: effects.ScheduleForTheDeadCard{Label: "Footprint conformance — return it", Body: conformanceReturnBody}, died: true},
@@ -427,6 +450,12 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"If:board": ifCase(effects.CondBoard{Name: "a creature", Test: func(ctx *effects.Context) bool {
 		return len(ctx.Game.Battlefield.Cards) > 0
 	}}, effects.EachOpponentLosesLife{N: 2}, nil),
+	// #8572: Field of the Dead's "if", on a land its controller controls.
+	"If:lands": ifCase(effects.CondLands{Name: "a land you control", Test: func(ctx *effects.Context) bool {
+		return effects.B04LandNamesControlled(ctx.Game, ctx.Controller()) >= 1
+	}}, effects.EachOpponentLosesLife{N: 2}, func(_ *testing.T, g *game.Game, me *game.Player, _ uuid.UUID) {
+		g.Battlefield.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID})
+	}),
 	"If:players": ifCase(effects.CondPlayers{Name: "you have 5 or less life",
 		Reads: effects.PlayerReads{effects.LifeAtMost(game.FootprintYou)},
 		Test: func(ctx *effects.Context) bool {
@@ -659,6 +688,12 @@ func answerConformancePrompts(t *testing.T, g *game.Game) {
 		case game.PendingChoiceProliferate:
 			// Every permanent and player offered (#8464).
 			err = g.ResolveProliferate(c.ID, c.Chooser, append(append([]uuid.UUID(nil), c.ChooseCards...), c.ChoosePlayers...))
+		case game.PendingChoiceEntryPayLife:
+			// A shockland's life, paid (#8572).
+			err = g.ResolveEntryPayLife(c.ID, c.Chooser, true)
+		case game.PendingChoiceOwnPermanents:
+			// A land to return (#8572): the first one offered.
+			err = g.ResolveOwnPermanents(c.ID, c.Chooser, c.ChooseCards[:1])
 		case game.PendingChoiceMana:
 			// A mana colour (#8463): the first one offered.
 			err = g.ResolveManaChoice(c.ID, c.Chooser, c.ColorOptions[0])
@@ -924,6 +959,24 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				if !decl.Writes[src] {
 					t.Error("the step changes its source and does not declare it written")
 				}
+			case c.becomes:
+				if len(emitted) > 0 {
+					t.Errorf("a type and ability grant emitted %v", emitted)
+				}
+				var demon bool
+				g.ReadSnapshot(func() {
+					for _, card := range g.Battlefield.Cards {
+						if card.InstanceID == item.Targets[0].ID {
+							demon = card.HasSubtype("Demon")
+						}
+					}
+				})
+				if !demon {
+					t.Error("the target is no Demon: the probe did nothing, so it proves nothing")
+				}
+				if !decl.Writes[item.Targets[0].ID] {
+					t.Error("the step changes its target and does not declare it written")
+				}
 			case c.grants:
 				granted := subject
 				if c.attacked {
@@ -1025,6 +1078,13 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				// the same player's graveyard.
 				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "library" &&
 					confZoneOf(a) == "exile" && decl.Emits[game.EventZoneMove] {
+					continue
+				}
+				// A card put onto the battlefield from a declared hand, by
+				// a step that declares the entry (#8572).
+				if h := cardZoneHolder(b); h != uuid.Nil && decl.Cards[h] && still && confZoneOf(b) == "hand" &&
+					confZoneOf(a) == "battlefield" && decl.Emits[game.EventETB] &&
+					slices.ContainsFunc(decl.Entries, func(e game.FootprintEntryDeclaration) bool { return e.Controller == h && !e.Nonland }) {
 					continue
 				}
 				t.Errorf("object %s changed undeclared: %q → %q", id, b, a)

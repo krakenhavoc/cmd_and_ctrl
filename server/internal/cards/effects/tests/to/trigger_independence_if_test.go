@@ -29,7 +29,7 @@ func TestInterveningIfRowsDeclareTheirCondition(t *testing.T) {
 		{"Deadeye Brawler", "a7c36b66-4f58-41af-b1c5-704ff0d9eac8", game.FootprintCondCitysBlessing},
 		{"Mausoleum Harpy", "ba682da8-50f5-478f-99cc-60a57d229a04", game.FootprintCondCitysBlessing},
 		{"Edgar, Moonlit Sovereign", "1917bda6-c0e1-4c80-8009-74c28cf6b8e9", game.FootprintCondNoSpellsCast},
-		{"Field of the Dead", "aa959340-c869-4caa-92c7-572bd8d23eef", game.FootprintCondBoard},
+		{"Field of the Dead", "aa959340-c869-4caa-92c7-572bd8d23eef", game.FootprintCondLands},
 		{"Keeper of the Accord", "49b9a3ac-d245-431a-bf40-64d1b8dc2b91", game.FootprintCondBoard},
 		{"Ginger, Queen of Sweets", "5ea93956-085d-409b-bd95-dd669fa69eeb", game.FootprintCondMonarch},
 		{"Inventors' Fair", "91d4a5fe-fd6d-4b14-a63f-61b4d0ecd9c4", game.FootprintCondBoard},
