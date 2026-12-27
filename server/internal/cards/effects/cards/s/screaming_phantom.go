@@ -25,7 +25,8 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.WheneverThisAttacks("Screaming Phantom — mill a card", effects.Do(effects.MillCards{N: 1})),
+			effects.TriggerWithPurpose(effects.WheneverThisAttacks("Screaming Phantom — mill a card", effects.Do(effects.MillCards{N: 1})),
+				game.Purpose{Fires: game.FiresSelfAttacks, SelfMills: 1}),
 		},
 	})
 }
