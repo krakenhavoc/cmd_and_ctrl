@@ -82,3 +82,26 @@ func TestFrontierWarmongerBesideTheAttackersOwnCounterStillAsks(t *testing.T) {
 		t.Fatal("Frontier Warmonger beside Operations Officer's counter did not ask")
 	}
 }
+
+// Seed 8480208's "Something in play could change how these triggers
+// resolve" named no card because the cause was a player static: Panoptic
+// Projektor's "the next face-down creature spell you cast this turn costs
+// {3} less to cast". Activated before combat, it no longer makes
+// Warmonger's batch ask.
+func TestFrontierWarmongerUnderPanopticProjektorsPromiseDoesNotAsk(t *testing.T) {
+	_, attackers, first := t8579Attack(t, func(g *game.Game, me *game.Player) []uuid.UUID {
+		effectstest.AdvanceToMain(t, g)
+		proj := effectstest.PushCatalogPermanent(g, me.ID, "Panoptic Projektor", "Artifact", effectstest.OracleByName("Panoptic Projektor"), false)
+		if err := g.ActivateCatalogAbility(me.ID, proj, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+			t.Fatalf("tap Panoptic Projektor: %v", err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+		if len(me.Statics) != 1 || !me.Statics[0].NextSpell.Active {
+			t.Fatalf("setup: statics %+v, want the one promise", me.Statics)
+		}
+		return []uuid.UUID{effectstest.PushCatalogPermanent(g, me.ID, "Captain Lannery Storm", "Legendary Creature — Human Pirate", effectstest.OracleByName("Captain Lannery Storm"), false)}
+	}, 2)
+	if first != nil {
+		t.Fatalf("%d attackers under the promise asked: %q", len(attackers), first.TriggerOrderWhy)
+	}
+}
