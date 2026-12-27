@@ -180,7 +180,7 @@ func (TapChosenTarget) Apply(ctx *Context) error {
 	if !ok {
 		return nil
 	}
-	return ctx.Game.TapTargetForEffect(id)
+	return TapTarget{Target: id}.Apply(ctx)
 }
 
 func (TapChosenTarget) Footprint() (game.FootprintStep, bool) {
