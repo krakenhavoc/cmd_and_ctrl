@@ -1895,6 +1895,11 @@ func (p *Policy) valueOfCast(st *state, m legal.Move) (float64, string) {
 			// target it spares.
 			ps.sweeps, ps.sweepSpares = st.countedSweeps(ps.sweeps, cp.Targets)
 		}
+		if len(ps.sweeps) > 0 {
+			// #9123: a sweep that spares the type the bot names, at the
+			// type it would name (chosen_type_sweep.go).
+			ps.sweeps, ps.sweepSpares = p.chosenTypeSweeps(st, ps.sweeps, ps.sweepSpares)
+		}
 		// #2469: a land swap is priced by what it nets. The lands that
 		// replace the sacrificed ones are untapped lands, ManaSource
 		// each, outside the purpose; the rest are the ramp, with the
