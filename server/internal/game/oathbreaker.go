@@ -284,9 +284,12 @@ var signatureSpellZoneReplacement = ReplacementEffect{
 // and for every other card, it returns nothing, so Commander is
 // unchanged.
 //
-// A mana ability is the one payment that still cannot ask: CR 605.3a
-// gives it no window, and it has no parked announcement to make again.
-// An Oathbreaker paid to one lands first and CR 903.9a asks afterwards.
+// A mana ability asks too when a player activates it directly (#8675,
+// manaActivationMayParkLocked): it parks before it begins, as a CR 602
+// activation does. One activated inside a resolution or while a prompt is
+// open still cannot ask: CR 605.3a gives it no window, and there is no
+// announcement of its own to make again. An Oathbreaker paid to one of
+// those lands first and CR 903.9a asks afterwards.
 //
 // Caller must hold g.mu.
 func (g *Game) oathbreakerCostMovesLocked(to ZoneKind, ids ...uuid.UUID) []costCommanderMove {
@@ -316,4 +319,18 @@ func (g *Game) clearOathbreakerDeclinedDueLocked(cardID uuid.UUID) {
 		return
 	}
 	c.CommanderReturnDue = false
+}
+
+// manaActivationMayParkLocked reports whether a mana ability activated now
+// can park on rule 906.10's question before it begins (#8675, ADR 0249
+// §9): no resolution is running on the Go stack (resolutionDepth) and no
+// prompt is open, so the activation is the player's own move and nothing
+// waits on its mana. A
+// mana ability activated to answer a prompt, or by an effect mid-
+// resolution, cannot: its mana is wanted now (CR 605.3a), and it keeps
+// the CR 903.9a fallback.
+//
+// Caller must hold g.mu.
+func (g *Game) manaActivationMayParkLocked() bool {
+	return g.resolutionDepth == 0 && len(g.PendingChoices) == 0
 }
