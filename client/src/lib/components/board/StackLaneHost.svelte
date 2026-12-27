@@ -48,6 +48,7 @@
   // with none, placement is untouched. The drag, save and reset are
   // lib/stackPlacement.svelte.ts, shared with the docked card.
 
+  import { prioritySeatID } from "../../turnSeats";
   import type { Component } from "svelte";
   import { untrack } from "svelte";
   import type { CardView, GameView, StackItemView, StackPositionView } from "../../protocol";
@@ -201,7 +202,7 @@
     return card.scryfall_id ? oracle[card.scryfall_id] : undefined;
   }
 
-  const prioritySeatID = $derived(view.seats[view.turn.priority_holder]?.id ?? null);
+  const priorityHolder = $derived(prioritySeatID(view));
   const waitingFor = $derived(tableWaitShort(view, viewerID));
 
   const model = $derived(
@@ -216,7 +217,7 @@
       exile: view.exile,
       planes: view.planechase?.face_up,
       viewerID,
-      priorityHolder: prioritySeatID,
+      priorityHolder,
       splitSecondActive: view.split_second_active === true,
       considering,
       oracleTextFor,
