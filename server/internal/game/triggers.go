@@ -1510,9 +1510,14 @@ func (g *Game) dispatchTriggerFromContextLocked(tc TriggerContext, source Card, 
 	// against — not its controller.
 	src := SourceObject(source.Controller, &source).WithTrigger(tc)
 	spec := g.triggerTargetsLocked(t, tc, &source)
-	if t.Modes == nil && spec != nil &&
-		g.anyClauseUnfillableLocked(src, AnnouncedClauses(spec, nil, nil)) {
-		return
+	// The answer is only final once the event is over: a card that is
+	// still on its way to a graveyard is a legal target by the time the
+	// ability goes on the stack (trigger_target_timing.go).
+	if t.Modes == nil && spec != nil {
+		steps := AnnouncedClauses(spec, nil, nil)
+		if g.anyClauseUnfillableLocked(src, steps) && !g.unfillableClausesMayFillLocked(src, steps) {
+			return
+		}
 	}
 	// ADR 0097: the ability's own "hasn't been chosen" memory is part
 	// of the same question — an instance left with too few unused

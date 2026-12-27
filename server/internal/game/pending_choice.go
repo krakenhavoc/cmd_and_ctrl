@@ -4429,16 +4429,22 @@ func (g *Game) queuePickTargetStepLocked(f *pickTargetFrame) {
 			return
 		}
 		if len(lt.Players) == 0 && len(lt.Cards) == 0 {
-			if clause.Min > 0 {
+			// A required clause whose cards may still be on their way to a
+			// graveyard is asked with nothing on offer yet: the refresh at
+			// the priority-grant boundary fills the list in or withdraws
+			// the prompt (trigger_target_timing.go).
+			if clause.Min > 0 && !g.clauseMayStillFillLocked(clause) {
 				// The whole ability is removed (CR 603.3d), together
 				// with the picks already made for earlier clauses —
 				// nothing was put on the stack, so nothing is undone.
 				return
 			}
-			// "Up to one target" with nothing to point at: the step is
-			// answered by choosing nothing.
-			f.step++
-			continue
+			if clause.Min == 0 {
+				// "Up to one target" with nothing to point at: the step is
+				// answered by choosing nothing.
+				f.step++
+				continue
+			}
 		}
 		if clause.AtRandom {
 			// #1815: "target … chosen at random" — the engine draws it
